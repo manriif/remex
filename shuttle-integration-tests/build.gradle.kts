@@ -26,4 +26,12 @@ plugins {
 
 kotlin {
     allTargets()
+
+    sourceSets {
+        commonTest.dependencies {
+            implementation(projects.shuttleBufferMemory)
+            implementation(projects.shuttleClient)
+            implementation(projects.shuttleServer)
+        }
+    }
 }

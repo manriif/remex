@@ -25,4 +25,11 @@ plugins {
 
 kotlin {
     webTargets()
+
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.kotlin.wrappers.js)
+            api(projects.shuttleBuffer)
+        }
+    }
 }

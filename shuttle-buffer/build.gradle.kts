@@ -26,4 +26,10 @@ plugins {
 
 kotlin {
     allTargets()
+
+    sourceSets {
+        commonMain.dependencies {
+            api(libs.kotlinx.coroutinesCore)
+        }
+    }
 }
