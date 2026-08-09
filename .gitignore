@@ -1,0 +1,9 @@
+.gradle/
+.idea/
+.kotlin/
+.cxx/
+.run/
+
+build
+docs
+local.properties
