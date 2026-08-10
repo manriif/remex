@@ -5,7 +5,7 @@ import kotlin.reflect.KProperty1
 /**
  * Map [Input] into [Ref].
  */
-public fun interface InputReferenceMapper<Input : Any, Ref : Any> {
+public fun interface InputReferenceMapper<Input, Ref> {
 
     /**
      * Returns a [Ref] wrapping [Input].
@@ -70,6 +70,6 @@ public fun interface InputReferenceMapper<Input : Any, Ref : Any> {
         /**
          * Creates a [Reference] wrapping [property].
          */
-        public fun <T : Any> reference(property: KProperty1<I, T>): Reference<T>
+        public fun <T> reference(property: KProperty1<I, T>): Reference<T>
     }
 }

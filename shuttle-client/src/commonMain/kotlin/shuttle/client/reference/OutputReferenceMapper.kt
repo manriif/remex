@@ -5,7 +5,7 @@ import kotlin.reflect.KMutableProperty1
 /**
  * Map [Output] to [Ref].
  */
-public fun interface OutputReferenceMapper<Output : Any, Ref : Any> {
+public fun interface OutputReferenceMapper<Output, Ref> {
 
     /**
      * Returns a [Ref] wrapping [Output].
@@ -70,6 +70,6 @@ public fun interface OutputReferenceMapper<Output : Any, Ref : Any> {
         /**
          * Creates a [Reference] wrapping [property].
          */
-        public fun <T : Any> reference(property: KMutableProperty1<O, T>): Reference.Raw<O, T>
+        public fun <T> reference(property: KMutableProperty1<O, T>): Reference.FunctionOutput<O, T>
     }
 }

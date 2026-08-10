@@ -3,21 +3,21 @@ package shuttle.instruction
 import shuttle.bytecode.BytecodeReader
 import shuttle.bytecode.BytecodeWriter
 
-public class Path(
+public class VariablePath(
     public val deepness: Short,
-    public val index: Short
+    public val slot: Short
 ) {
 
     internal companion object  {
 
-        fun BytecodeWriter.writePath(value: Path) {
+        fun BytecodeWriter.writePath(value: VariablePath) {
             writeShort(value.deepness)
-            writeShort(value.index)
+            writeShort(value.slot)
         }
 
-        fun BytecodeReader.readPath(): Path = Path(
+        fun BytecodeReader.readPath(): VariablePath = VariablePath(
             deepness = readShort(),
-            index = readShort()
+            slot = readShort()
         )
     }
 }

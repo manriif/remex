@@ -15,7 +15,7 @@ import shuttle.codec.StringEncoder
 import shuttle.instruction.DataType
 import kotlin.reflect.KProperty1
 
-internal class InputReferenceMapperScope<I : Any>(
+internal class InputReferenceMapperScope<I>(
     private val inputReferences: MutableList<InputReference<I, *>>
 ) : InputReferenceMapper.Scope<I>,
     UnsafeCloseableScope() {
@@ -61,5 +61,5 @@ internal class InputReferenceMapperScope<I : Any>(
         createInputReference(property, NullableStringEncoder, DataType.NullableString)
 
     override fun <T : Any> reference(property: KProperty1<I, T>): Reference<T> =
-        RawReference(property)
+        FunctionInputReference(property)
 }

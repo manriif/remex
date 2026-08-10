@@ -1,86 +1,121 @@
 package shuttle.client.function
 
 import shuttle.bytecode.BytecodeWriter
-import shuttle.client.reference.InputReference
-import shuttle.client.reference.ReadableVariable
-import shuttle.client.reference.OutputReference
+import shuttle.client.reference.InputVariable
+import shuttle.client.reference.OutputVariable
 import shuttle.client.reference.Reference
-import shuttle.client.reference.ReferenceResolvers
 import shuttle.client.reference.Variable
-import shuttle.closeable.UnsafeCloseableScope
+import shuttle.client.reference.VariableBase
+import shuttle.client.reference.VariableReference
+import shuttle.client.reference.VariableRegistry
 import shuttle.client.reference.impl
-import shuttle.instruction.Path
-import shuttle.instruction.ValuePull
+import shuttle.closeable.UnsafeCloseableScope
+import shuttle.instruction.ProcedureCall
+import shuttle.instruction.VariableDeclare
+import shuttle.instruction.VariableLoad
+import shuttle.instruction.VariablePath
+import shuttle.instruction.VariablePull
 import shuttle.instruction.VariablePush
+import shuttle.instruction.VariableStore
 import shuttle.instruction.writeInstruction
 
-internal class FunctionScopeImpl<Input, InputRef, OutputRef, Output>(
-    private val resolvers: ReferenceResolvers<Input, InputRef, OutputRef, Output>,
-    private val writer: BytecodeWriter,
+internal class FunctionScopeImpl<Input, Output>(
+    private val registry: VariableRegistry<Input, Output>,
+    private val byteCode: BytecodeWriter,
     private val deepness: Short,
 ) : FunctionScope<Input, Output>,
     UnsafeCloseableScope() {
 
-    private var nextVariableIndex: Int = 0
+    private var nextVariableSlot: Short = 0
 
-    private fun scoped(block: FunctionScopeImpl<Input, InputRef, OutputRef, Output>.() -> Unit) {
-        check(deepness <= Short.MAX_VALUE) { "No more scopes can be opened" }
-        FunctionScopeImpl(resolvers, writer, (deepness + 1).toShort()).use(block)
+    private fun scoped(block: FunctionScopeImpl<Input, Output>.() -> Unit) {
+        check(deepness <= Short.MAX_VALUE) {
+            "No more scopes can be opened"
+        }
+
+        FunctionScopeImpl(
+            registry = registry,
+            byteCode = byteCode,
+            deepness = (deepness + 1).toShort()
+        ).use(block)
     }
 
     ///////////////////////////////////////////////////////////////////////////
     // Variables
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun nextVariableIndex(): Short {
-        check(nextVariableIndex <= Short.MAX_VALUE) { "No more variables can be declared" }
-        return (nextVariableIndex++).toShort()
-    }
+    private inline fun <T, R : VariableReference<T>, V : VariableBase<T>> createVariable(
+        reference: R,
+        block: (reference: R, path: VariablePath) -> V
+    ): V {
+        check(nextVariableSlot <= Short.MAX_VALUE) {
+            "No more slot are available for new variable"
+        }
 
-    override fun <T> variable(input: Reference.Input<Input, T>): Variable<T> {
-        val input = input.impl
-        val path = Path(deepness, nextVariableIndex())
-        val variable = ReadableVariable<T>(path)
-        val identifier = resolvers.createResolver(input)
+        val path = VariablePath(deepness, nextVariableSlot++)
+        val variable = block(reference, path)
 
-        writer.writeInstruction(VariablePush(input.dataType))
-        writer.writeInstruction(ValuePull(identifier, path))
-
+        byteCode.writeInstruction(VariableDeclare(reference.dataType))
         return variable
     }
 
-    override fun <T> variable(output: Reference.Output<Output, T>): Variable.Mutable<T> {
-        TODO("Not yet implemented")
+    override fun <T> variable(
+        input: Reference.Input<Input, T>
+    ): Variable.Input<T> = createVariable(input.impl) { reference, path ->
+        registry.registerPullableVariable { identifier ->
+            InputVariable(reference, identifier, path)
+        }
     }
 
-    override fun <T> Variable.Mutable<T>.assign(value: Variable<T>) {
-        TODO("Not yet implemented")
+    override fun <T> variable(
+        output: Reference.Output<Output, T>
+    ): Variable.Output<T> = createVariable(output.impl) { reference, path ->
+        registry.registerPushableVariable { identifier ->
+            OutputVariable(reference, identifier, path)
+        }
+    }
+
+    /**
+     * TODO: ensure variable is in current or parent scope
+     */
+    private inline fun VariableBase<*>.access(block: () -> Unit) {
+        if (!isAccessed) {
+            isAccessed = true
+            block()
+        }
+    }
+
+    private fun InputVariable<*, *>.pullIfNecessary() = access {
+        byteCode.writeInstruction(VariablePull(identifier, path))
+    }
+
+    private fun OutputVariable<*, *>.pushIfNecessary() = access {
+        byteCode.writeInstruction(VariablePush(identifier, path))
     }
 
     ///////////////////////////////////////////////////////////////////////////
     // Procedures
     ///////////////////////////////////////////////////////////////////////////
 
-    fun <I : Any, IR : Any, OR : Any, O : Any> callProcedure(
-        identifier: Int,
-        inputReferences: List<InputReference<I, *>>,
-        outputReferences: List<OutputReference<O, *>>,
+    fun callProcedure(
+        identifier: Short,
+        inputVariables: Collection<InputVariable<Input, *>>,
+        outputVariables: Collection<OutputVariable<Output, *>>
     ) {
+        inputVariables.reversed().forEach { variable ->
+            variable.pullIfNecessary()
+            byteCode.writeInstruction(VariableLoad(variable.path))
+        }
 
+        byteCode.writeInstruction(ProcedureCall(identifier))
+
+        outputVariables.reversed().forEach { variable ->
+            byteCode.writeInstruction(VariableStore(variable.path))
+            variable.pushIfNecessary()
+        }
     }
 
-    override fun Function.Void.invoke() {
-        TODO("Not yet implemented")
-    }
-
-    override fun <R : Any> Function.Output<*, R>.invoke(): Variable<R> {
-        TODO("Not yet implemented")
-    }
-
-    override fun <I : Any, IR : Any, OR : Any, O : Any> Function<I, IR, OR, O>.invoke(
-        input: Reference.Raw<Input, I>
-    ): Variable<OR> {
-        TODO("Not yet implemented")
-    }
-
+    ///////////////////////////////////////////////////////////////////////////
+    // Functions
+    ///////////////////////////////////////////////////////////////////////////
 }

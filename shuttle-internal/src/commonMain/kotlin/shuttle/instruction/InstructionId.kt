@@ -2,12 +2,11 @@ package shuttle.instruction
 
 internal enum class InstructionId(internal val id: Byte) {
     ProcedureCall(0),
-    RegistryLoad(1),
-    RegistryStore(2),
-    ScopePush(3),
-    ScopePop(4),
-    VariablePush(5),
-    VariableSelect(6),
-    ValuePull(7),
-    ValuePush(8),
+    ScopePush(1),
+    ScopePop(2),
+    VariableDeclare(3),
+    VariableLoad(4),
+    VariableStore(5),
+    VariablePull(6),
+    VariablePush(7),
 }

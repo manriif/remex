@@ -6,7 +6,6 @@ import shuttle.codec.ByteArrayDecoder
 import shuttle.codec.ByteDecoder
 import shuttle.codec.Decoder
 import shuttle.codec.DoubleDecoder
-import shuttle.codec.Encoder
 import shuttle.codec.FloatDecoder
 import shuttle.codec.IntDecoder
 import shuttle.codec.LongDecoder
@@ -15,11 +14,10 @@ import shuttle.codec.ShortDecoder
 import shuttle.codec.StringDecoder
 import shuttle.instruction.DataType
 import kotlin.reflect.KMutableProperty1
-import kotlin.reflect.KProperty1
 
-internal class OutputReferenceMapperScope<O : Any>(
+internal class OutputReferenceMapperScope<O>(
     private val outputReferences: MutableList<OutputReference<O, *>>
-): OutputReferenceMapper.Scope<O>,
+) : OutputReferenceMapper.Scope<O>,
     UnsafeCloseableScope() {
 
     private fun <T> createOutputReference(
@@ -62,6 +60,6 @@ internal class OutputReferenceMapperScope<O : Any>(
     override fun reference(property: KMutableProperty1<O, String?>): Reference.Output<O, String?> =
         createOutputReference(property, NullableStringDecoder, DataType.NullableString)
 
-    override fun <T : Any> reference(property: KMutableProperty1<O, T>): Reference.Raw<O, T> =
-        RawReference(property)
+    override fun <T> reference(property: KMutableProperty1<O, T>): Reference.FunctionOutput<O, T> =
+        FunctionOutputReference(property)
 }
