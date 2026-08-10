@@ -32,6 +32,7 @@ kotlin {
             implementation(projects.shuttleBufferMemory)
             implementation(projects.shuttleClient)
             implementation(projects.shuttleServer)
+            implementation(libs.kotlin.test)
         }
     }
 }

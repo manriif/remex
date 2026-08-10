@@ -15,50 +15,50 @@ internal abstract class VariableReference<T>(val dataType: DataType) : Reference
 // Input
 ///////////////////////////////////////////////////////////////////////////
 
-internal class InputReference<Input, T>(
+internal class ImportReference<Input, T>(
     val property: KProperty1<Input, T>,
     val encoder: Encoder<T>,
     dataType: DataType
-) : Reference.Input<Input, T>,
+) : Reference.Import<Input, T>,
     VariableReference<T>(dataType)
 
 /**
  * Casts this input reference into its implementation type.
  */
-internal val <Input, T> Reference.Input<Input, T>.impl: InputReference<Input, T>
-    get() = this as InputReference
+internal val <Input, T> Reference.Import<Input, T>.impl: ImportReference<Input, T>
+    get() = this as ImportReference
 
-internal class FunctionInputReference<Input, T>(val property: KProperty1<Input, T>) :
-    Reference.FunctionInput<Input, T>
+internal class FunctionImportReference<Input, T>(val property: KProperty1<Input, T>) :
+    Reference.FunctionImport<Input, T>
 
 /**
  * Casts this function input reference into its implementation type.
  */
-internal val <Input, T> Reference.FunctionInput<Input, T>.impl: FunctionInputReference<Input, T>
-    get() = this as FunctionInputReference
+internal val <Input, T> Reference.FunctionImport<Input, T>.impl: FunctionImportReference<Input, T>
+    get() = this as FunctionImportReference
 
 ///////////////////////////////////////////////////////////////////////////
 // Output
 ///////////////////////////////////////////////////////////////////////////
 
-internal class OutputReference<Output, T>(
+internal class ExportReference<Output, T>(
     val property: KMutableProperty1<Output, T>,
     val decoder: Decoder<T>,
     dataType: DataType
-) : Reference.Output<Output, T>,
+) : Reference.Export<Output, T>,
     VariableReference<T>(dataType)
 
 /**
  * Casts this output reference into its implementation type.
  */
-internal val <Output, T> Reference.Output<Output, T>.impl: OutputReference<Output, T>
-    get() = this as OutputReference
+internal val <Output, T> Reference.Export<Output, T>.impl: ExportReference<Output, T>
+    get() = this as ExportReference
 
-internal class FunctionOutputReference<Output, T>(val property: KMutableProperty1<Output, T>) :
-    Reference.FunctionOutput<Output, T>
+internal class FunctionExportReference<Output, T>(val property: KMutableProperty1<Output, T>) :
+    Reference.FunctionExport<Output, T>
 
 /**
  * Casts this function output reference into its implementation type.
  */
-internal val <Output, T> Reference.FunctionOutput<Output, T>.impl: FunctionOutputReference<Output, T>
-    get() = this as FunctionOutputReference
+internal val <Output, T> Reference.FunctionExport<Output, T>.impl: FunctionExportReference<Output, T>
+    get() = this as FunctionExportReference

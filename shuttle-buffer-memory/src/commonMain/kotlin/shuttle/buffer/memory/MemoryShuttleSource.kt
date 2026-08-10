@@ -1,10 +1,7 @@
-@file:OptIn(ExperimentalAtomicApi::class)
-
 package shuttle.buffer.memory
 
 import shuttle.buffer.ShuttleSource
 import shuttle.buffer.ShuttleReader
-import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import shuttle.buffer.memory.MemoryElement as Element
 
 /**

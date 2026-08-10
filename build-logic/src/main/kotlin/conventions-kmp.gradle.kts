@@ -45,4 +45,10 @@ kotlin {
     jvmToolchain {
         languageVersion = JavaLanguageVersion.of(project.libs.versions.jvm.toolchain.get())
     }
+
+    sourceSets.configureEach {
+        languageSettings {
+            optIn("kotlin.concurrent.atomics.ExperimentalAtomicApi")
+        }
+    }
 }

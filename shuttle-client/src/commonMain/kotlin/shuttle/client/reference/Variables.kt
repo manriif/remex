@@ -33,11 +33,11 @@ internal abstract class PullableVariable<Input, T>(
     abstract fun Encoder.Scope.encode(input: Input)
 }
 
-internal class InputVariable<Input, T>(
-    private val reference: InputReference<Input, T>,
+internal class ImportVariable<Input, T>(
+    private val reference: ImportReference<Input, T>,
     identifier: Short,
     path: VariablePath
-) : Variable.Input<T>,
+) : Variable.Import<T>,
     PullableVariable<Input, T>(identifier, path) {
 
     override fun Encoder.Scope.encode(input: Input) {
@@ -68,11 +68,11 @@ internal abstract class PushableVariable<Output, T>(
     abstract fun Decoder.Scope.decode(output: Output)
 }
 
-internal class OutputVariable<Output, T>(
-    private val reference: OutputReference<Output, T>,
+internal class ExportVariable<Output, T>(
+    private val reference: ExportReference<Output, T>,
     identifier: Short,
     path: VariablePath
-) : Variable.Output<T>,
+) : Variable.Export<T>,
     PushableVariable<Output, T>(identifier, path) {
 
     override fun Decoder.Scope.decode(output: Output) {

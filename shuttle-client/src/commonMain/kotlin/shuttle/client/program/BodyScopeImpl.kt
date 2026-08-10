@@ -1,10 +1,9 @@
-package shuttle.client.function
+package shuttle.client.program
 
 import shuttle.bytecode.BytecodeWriter
-import shuttle.client.reference.InputVariable
-import shuttle.client.reference.OutputVariable
+import shuttle.client.reference.ExportVariable
+import shuttle.client.reference.ImportVariable
 import shuttle.client.reference.Reference
-import shuttle.client.reference.Variable
 import shuttle.client.reference.VariableBase
 import shuttle.client.reference.VariableReference
 import shuttle.client.reference.VariableRegistry
@@ -19,21 +18,21 @@ import shuttle.instruction.VariablePush
 import shuttle.instruction.VariableStore
 import shuttle.instruction.writeInstruction
 
-internal class FunctionScopeImpl<Input, Output>(
+internal class BodyScopeImpl<Input, Output>(
     private val registry: VariableRegistry<Input, Output>,
     private val byteCode: BytecodeWriter,
     private val deepness: Short,
-) : FunctionScope<Input, Output>,
+) : BodyScope<Input, Output>,
     UnsafeCloseableScope() {
 
     private var nextVariableSlot: Short = 0
 
-    private fun scoped(block: FunctionScopeImpl<Input, Output>.() -> Unit) {
+    private fun scoped(block: BodyScopeImpl<Input, Output>.() -> Unit) {
         check(deepness <= Short.MAX_VALUE) {
             "No more scopes can be opened"
         }
 
-        FunctionScopeImpl(
+        BodyScopeImpl(
             registry = registry,
             byteCode = byteCode,
             deepness = (deepness + 1).toShort()
@@ -60,18 +59,18 @@ internal class FunctionScopeImpl<Input, Output>(
     }
 
     override fun <T> variable(
-        input: Reference.Input<Input, T>
-    ): Variable.Input<T> = createVariable(input.impl) { reference, path ->
+        import: Reference.Import<Input, T>
+    ): ImportVariable<Input, T> = createVariable(import.impl) { reference, path ->
         registry.registerPullableVariable { identifier ->
-            InputVariable(reference, identifier, path)
+            ImportVariable(reference, identifier, path)
         }
     }
 
     override fun <T> variable(
-        output: Reference.Output<Output, T>
-    ): Variable.Output<T> = createVariable(output.impl) { reference, path ->
+        export: Reference.Export<Output, T>
+    ): ExportVariable<Output, T> = createVariable(export.impl) { reference, path ->
         registry.registerPushableVariable { identifier ->
-            OutputVariable(reference, identifier, path)
+            ExportVariable(reference, identifier, path)
         }
     }
 
@@ -85,11 +84,11 @@ internal class FunctionScopeImpl<Input, Output>(
         }
     }
 
-    private fun InputVariable<*, *>.pullIfNecessary() = access {
+    private fun ImportVariable<*, *>.pullIfNecessary() = access {
         byteCode.writeInstruction(VariablePull(identifier, path))
     }
 
-    private fun OutputVariable<*, *>.pushIfNecessary() = access {
+    private fun ExportVariable<*, *>.pushIfNecessary() = access {
         byteCode.writeInstruction(VariablePush(identifier, path))
     }
 
@@ -97,10 +96,10 @@ internal class FunctionScopeImpl<Input, Output>(
     // Procedures
     ///////////////////////////////////////////////////////////////////////////
 
-    fun callProcedure(
+    fun callFunction(
         identifier: Short,
-        inputVariables: Collection<InputVariable<Input, *>>,
-        outputVariables: Collection<OutputVariable<Output, *>>
+        inputVariables: Collection<ImportVariable<Input, *>>,
+        outputVariables: Collection<ExportVariable<Output, *>>
     ) {
         inputVariables.reversed().forEach { variable ->
             variable.pullIfNecessary()

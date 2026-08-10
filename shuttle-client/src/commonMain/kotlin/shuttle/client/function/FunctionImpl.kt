@@ -1,99 +1,81 @@
 package shuttle.client.function
 
-import shuttle.bytecode.Bytecode
-import shuttle.bytecode.BytecodeWriter
-import shuttle.client.reference.InputReference
-import shuttle.client.reference.InputReferenceMapper
-import shuttle.client.reference.InputReferenceMapperScope
-import shuttle.client.reference.OutputReference
-import shuttle.client.reference.OutputReferenceMapper
-import shuttle.client.reference.OutputReferenceMapperScope
-import shuttle.client.reference.PullableVariable
-import shuttle.client.reference.PushableVariable
-import shuttle.client.reference.VariableRegistry
+import shuttle.client.invocable.InvocableContext
+import shuttle.client.invocable.InvocableImpl
+import shuttle.client.invocable.Invoker
+import shuttle.client.invocable.createInvocableContext
+import kotlin.properties.ReadOnlyProperty
+import kotlin.reflect.KProperty
 
-/**
- * Actual [Function] implementation.
- */
-internal class FunctionImpl<Input : Any, InputRef : Any, OutputRef : Any, Output : Any>(
-    val identifier: Int,
-    val byteCode: Bytecode,
-    val inputs: FunctionInputs<Input, InputRef>,
-    val outputs: FunctionOutputs<Output, OutputRef>
-) : Function<Input, InputRef, OutputRef, Output>
+internal class FunctionImpl<Import : Any, Input : Any, Output : Any, Export : Any>(
+    invoker: Invoker,
+    name: String,
+    identifier: Short,
+    importMapper: FunctionImportMapper<Import, Input>,
+    exportMapper: FunctionExportMapper<Export, Output>,
+    exportFactory: () -> Export
+) : Function<Import, Input, Output, Export>,
+    InvocableImpl<Import, Input, Output, Export>(invoker) {
 
-/**
- * Casts [Function] to [FunctionImpl].
- */
-internal inline val <
-        I : Any,
-        IR : Any,
-        OR : Any,
-        O : Any
-        > Function<I, IR, OR, O>.impl: FunctionImpl<I, IR, OR, O>
-    get() = this as FunctionImpl
+    override val context: InvocableContext<Import, Input, Output, Export> by lazy {
+        createInvocableContext(
+            identifier = identifier,
+            name = name,
+            importMapper = importMapper,
+            exportMapper = exportMapper,
+            exportFactory = exportFactory
+        ) { _, _, inputReferences, outputReferences ->
+            callFunction(
+                identifier = identifier,
+                inputVariables = inputReferences.map { variable(it) },
+                outputVariables = outputReferences.map { variable(it) }
+            )
+        }
+    }
+}
 
 ///////////////////////////////////////////////////////////////////////////
-// Factory
+// Property
 ///////////////////////////////////////////////////////////////////////////
 
-internal val UnitInputMapper = InputReferenceMapper<Unit, Unit> {}
-internal val UnitOutputMapper = OutputReferenceMapper<Unit, Unit> {}
-internal val UnitOutputFactory = {}
+internal class FunctionProperty<Import : Any, Input : Any, Output : Any, Export : Any>(
+    invoker: Invoker,
+    identifier: FunctionIdentifier,
+    importMapper: FunctionImportMapper<Import, Input>,
+    exportMapper: FunctionExportMapper<Export, Output>,
+    exportFactory: () -> Export
+) : ReadOnlyProperty<Any?, Function<Import, Input, Output, Export>> {
 
-internal fun <Input : Any, InputRef : Any, OutputRef : Any, Output : Any> createFunctionImpl(
-    identifier: Int,
-    inputMapper: InputReferenceMapper<Input, InputRef>,
-    outputMapper: OutputReferenceMapper<Output, OutputRef>,
-    outputFactory: () -> Output,
-    build: FunctionBuilderImpl<Input, InputRef, OutputRef, Output>.(
-        inputReferences: List<InputReference<Input, *>>,
-        outputReferences: List<OutputReference<Output, *>>
-    ) -> Unit
-): Function<Input, InputRef, OutputRef, Output> {
-    val inputReferencesMutable = mutableListOf<InputReference<Input, *>>()
+    private var holder: Holder<Import, Input, Output, Export>? =
+        Holder(invoker, identifier, importMapper, exportMapper, exportFactory)
 
-    val input = InputReferenceMapperScope(inputReferencesMutable).use { scope ->
-        with(inputMapper) { scope.create() }
-    }
+    private var instance: Function<Import, Input, Output, Export>? = null
 
-    val outputReferencesMutable = mutableListOf<OutputReference<Output, *>>()
-
-    val output = OutputReferenceMapperScope(outputReferencesMutable).use { scope ->
-        with(outputMapper) { scope.create() }
-    }
-
-    val inputReferences = inputReferencesMutable.toList()
-    val outputReferences = outputReferencesMutable.toList()
-    val pullableVariables = mutableMapOf<Short, PullableVariable<Input, *>>()
-    val pushableVariables = mutableMapOf<Short, PushableVariable<Output, *>>()
-
-    val registry = VariableRegistry(
-        pullableVariables = pullableVariables,
-        pushableVariables = pushableVariables
-    )
-
-    val writer = BytecodeWriter()
-
-    FunctionScopeImpl(registry, writer, 0).use { scope ->
-        FunctionBuilderImpl(scope, input, output).use { builder ->
-            builder.build(inputReferences, outputReferences)
+    override fun getValue(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): Function<Import, Input, Output, Export> = instance ?: run {
+        checkNotNull(holder).create(property.name).also { function ->
+            holder = null
+            instance = function
         }
     }
 
-    return FunctionImpl(
-        identifier = identifier,
-        byteCode = writer.toByteCode(),
-        inputs = FunctionInputs(
-            variables = pullableVariables.toMap(),
-            references = inputReferences,
-            mapper = inputMapper
-        ),
-        outputs = FunctionOutputs(
-            variables = pushableVariables.toMap(),
-            references = outputReferences,
-            mapper = outputMapper,
-            factory = outputFactory
+    private class Holder<Import : Any, Input : Any, Output : Any, Export : Any>(
+        private val invoker: Invoker,
+        private val identifier: FunctionIdentifier,
+        private val importMapper: FunctionImportMapper<Import, Input>,
+        private val exportMapper: FunctionExportMapper<Export, Output>,
+        private val exportFactory: () -> Export
+    ) {
+
+        fun create(name: String) = FunctionImpl(
+            invoker = invoker,
+            name = name,
+            identifier = identifier.identifier,
+            importMapper = importMapper,
+            exportMapper = exportMapper,
+            exportFactory = exportFactory
         )
-    )
+    }
 }

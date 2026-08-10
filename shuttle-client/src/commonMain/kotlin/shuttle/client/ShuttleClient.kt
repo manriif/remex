@@ -1,31 +1,31 @@
 package shuttle.client
 
+import kotlinx.coroutines.Dispatchers
 import shuttle.buffer.ShuttleSink
 import shuttle.buffer.ShuttleSource
-import shuttle.client.execution.Execution
-import shuttle.client.function.Function
+import shuttle.client.function.HasFunctions
+import shuttle.client.program.ProgramFactory
 import kotlin.coroutines.CoroutineContext
 
-public interface ShuttleClient : AutoCloseable {
+public interface ShuttleClient<Functions> :
+    HasFunctions<Functions>,
+    AutoCloseable {
 
-    public suspend fun <Input : Any, InputRef : Any, OutputRef : Any, Output : Any> execute(
-        function: Function<Input, InputRef, OutputRef, Output>,
-        input: Input
-    ): Execution<Output>
+    public val programs: ProgramFactory<Functions>
 }
 
 ///////////////////////////////////////////////////////////////////////////
 // Factory
 ///////////////////////////////////////////////////////////////////////////
 
-public fun ShuttleClient(
+public fun <Functions> ShuttleClient(
+    context: ShuttleClientContext<Functions>,
     source: ShuttleSource,
     sink: ShuttleSink,
-    context: CoroutineContext,
-    maxConcurrentSessions: Int = 1
-): ShuttleClient = ShuttleClientImpl(
+    coroutineContext: CoroutineContext = Dispatchers.Default
+): ShuttleClient<Functions> = ShuttleClientImpl(
+    context = context,
     source = source,
     sink = sink,
-    context = context,
-    maxConcurrentSessions = maxConcurrentSessions
+    coroutineContext = coroutineContext
 )
