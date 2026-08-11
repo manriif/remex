@@ -4,31 +4,43 @@ import shuttle.client.invocable.InvocableContext
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.Invoker
 import shuttle.client.invocable.createInvocableContext
+import shuttle.client.program.ExportVariable
+import shuttle.client.program.ImportVariable
 import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KProperty
 
-internal class FunctionImpl<Imports : Any, Inputs : Any, Outputs : Any, Exports : Any>(
+internal class FunctionImpl<Imports : Any,  Exports : Any>(
     invoker: Invoker,
     name: String,
     identifier: Short,
-    importMapper: FunctionImportMapper<Imports, Inputs>,
-    exportMapper: FunctionExportMapper<Exports, Outputs>,
+    importDescriptor: ImportDescriptor<Imports>,
+    exportDescriptor: ExportDescriptor<Exports>,
     exportFactory: () -> Exports
-) : Function<Imports, Inputs, Outputs, Exports>,
-    InvocableImpl<Imports, Inputs, Outputs, Exports>(invoker) {
+) : Function<Imports, Exports>,
+    InvocableImpl<Imports, Exports>(invoker) {
 
-    override val context: InvocableContext<Imports, Inputs, Outputs, Exports> by lazy {
+    override val context: InvocableContext<Imports, Exports> by lazy {
         createInvocableContext(
             identifier = identifier,
             name = name,
-            importMapper = importMapper,
-            exportMapper = exportMapper,
             exportFactory = exportFactory
-        ) { _, _, inputReferences, outputReferences ->
+        ) { registry ->
+            val importVariables = mutableListOf<ImportVariable<Imports, *>>()
+            val exportVariables = mutableListOf<ExportVariable<Exports, *>>()
+
+            ImportDescriptorScope(registry).use { scope ->
+                importDescriptor.run { scope.describe() }
+            }
+
+            ExportDescriptorScope(registry).use { scope ->
+                exportDescriptor.run { scope.describe() }
+            }
+
+            // TODO keep only the KProperties and declare the variables
             callFunction(
                 identifier = identifier,
-                inputVariables = inputReferences.map { variable(it) },
-                outputVariables = outputReferences.map { variable(it) }
+                inputVariables = importVariables.map { declare() },
+                outputVariables = outputReferences.map { declare(it) }
             )
         }
     }
@@ -38,34 +50,34 @@ internal class FunctionImpl<Imports : Any, Inputs : Any, Outputs : Any, Exports 
 // Property
 ///////////////////////////////////////////////////////////////////////////
 
-internal class FunctionProperty<Imports : Any, Inputs : Any, Outputs : Any, Exports : Any>(
+internal class FunctionProperty<Imports : Any, Exports : Any>(
     invoker: Invoker,
     identifier: FunctionIdentifier,
-    importMapper: FunctionImportMapper<Imports, Inputs>,
-    exportMapper: FunctionExportMapper<Exports, Outputs>,
+    importDescriptor: ImportDescriptor<Imports>,
+    exportDescriptor: ExportDescriptor<Exports>,
     exportFactory: () -> Exports
-) : ReadOnlyProperty<Any?, Function<Imports, Inputs, Outputs, Exports>> {
+) : ReadOnlyProperty<Any?, Function<Imports, Exports>> {
 
-    private var holder: Holder<Imports, Inputs, Outputs, Exports>? =
-        Holder(invoker, identifier, importMapper, exportMapper, exportFactory)
+    private var holder: Holder<Imports, Exports>? =
+        Holder(invoker, identifier, importDescriptor, exportDescriptor, exportFactory)
 
-    private var instance: Function<Imports, Inputs, Outputs, Exports>? = null
+    private var instance: Function<Imports, Exports>? = null
 
     override fun getValue(
         thisRef: Any?,
         property: KProperty<*>
-    ): Function<Imports, Inputs, Outputs, Exports> = instance ?: run {
+    ): Function<Imports, Exports> = instance ?: run {
         checkNotNull(holder).create(property.name).also { function ->
             holder = null
             instance = function
         }
     }
 
-    private class Holder<Imports : Any, Inputs : Any, Outputs : Any, Exports : Any>(
+    private class Holder<Imports : Any, Exports : Any>(
         private val invoker: Invoker,
         private val identifier: FunctionIdentifier,
-        private val importMapper: FunctionImportMapper<Imports, Inputs>,
-        private val exportMapper: FunctionExportMapper<Exports, Outputs>,
+        private val importDescriptor: ImportDescriptor<Imports>,
+        private val exportDescriptor: ExportDescriptor<Exports>,
         private val exportFactory: () -> Exports
     ) {
 
@@ -73,8 +85,8 @@ internal class FunctionProperty<Imports : Any, Inputs : Any, Outputs : Any, Expo
             invoker = invoker,
             name = name,
             identifier = identifier.identifier,
-            importMapper = importMapper,
-            exportMapper = exportMapper,
+            importDescriptor = importDescriptor,
+            exportDescriptor = exportDescriptor,
             exportFactory = exportFactory
         )
     }

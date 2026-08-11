@@ -1,38 +1,29 @@
 package shuttle.client.program
 
 import shuttle.bytecode.BytecodeWriter
-import shuttle.client.reference.ExportVariable
-import shuttle.client.reference.ImportVariable
-import shuttle.client.reference.Reference
-import shuttle.client.reference.VariableBase
-import shuttle.client.reference.VariableReference
-import shuttle.client.reference.VariableRegistry
-import shuttle.client.reference.impl
 import shuttle.closeable.UnsafeCloseableScope
-import shuttle.instruction.ProcedureCall
-import shuttle.instruction.VariableDeclare
+import shuttle.instruction.FunctionCall
 import shuttle.instruction.VariableLoad
-import shuttle.instruction.VariablePath
 import shuttle.instruction.VariablePull
 import shuttle.instruction.VariablePush
 import shuttle.instruction.VariableStore
 import shuttle.instruction.writeInstruction
 
-internal class BodyScopeImpl<Inputs, Outputs>(
-    private val registry: VariableRegistry<Inputs, Outputs>,
+internal class FrameScopeImpl<Imports, Exports>(
+    private val registry: VariableRegistry<Imports, Exports>,
     private val byteCode: BytecodeWriter,
     private val deepness: Short,
-) : BodyScope<Inputs, Outputs>,
+) : FrameScope<Imports, Exports>,
     UnsafeCloseableScope() {
 
     private var nextVariableSlot: Short = 0
 
-    private fun scoped(block: BodyScopeImpl<Inputs, Outputs>.() -> Unit) {
+    private fun scoped(block: FrameScopeImpl<Imports, Exports>.() -> Unit) {
         check(deepness <= Short.MAX_VALUE) {
             "No more scopes can be opened"
         }
 
-        BodyScopeImpl(
+        FrameScopeImpl(
             registry = registry,
             byteCode = byteCode,
             deepness = (deepness + 1).toShort()
@@ -43,7 +34,7 @@ internal class BodyScopeImpl<Inputs, Outputs>(
     // Variables
     ///////////////////////////////////////////////////////////////////////////
 
-    private inline fun <T, R : VariableReference<T>, V : VariableBase<T>> createVariable(
+    /*private inline fun <T, R : VariableReference<T>, V : VariableBase<T>> createVariable(
         reference: R,
         block: (reference: R, path: VariablePath) -> V
     ): V {
@@ -56,23 +47,22 @@ internal class BodyScopeImpl<Inputs, Outputs>(
 
         byteCode.writeInstruction(VariableDeclare(reference.dataType))
         return variable
-    }
+    }*/
 
-    override fun <T> variable(
-        import: Reference.Import<Inputs, T>
-    ): ImportVariable<Inputs, T> = createVariable(import.impl) { reference, path ->
-        registry.registerPullableVariable { identifier ->
-            ImportVariable(reference, identifier, path)
-        }
-    }
 
-    override fun <T> variable(
-        export: Reference.Export<Outputs, T>
-    ): ExportVariable<Outputs, T> = createVariable(export.impl) { reference, path ->
-        registry.registerPushableVariable { identifier ->
-            ExportVariable(reference, identifier, path)
+    /*override fun <T> declare(init: Reference.Import<Imports, T>): ImportVariable<Imports, T> =
+        createVariable(init.impl) { reference, path ->
+            registry.importVariable { identifier ->
+                ImportVariable(reference, identifier, path)
+            }
         }
-    }
+
+    override fun <T> declare(initialValue: Reference.Export<Exports, T>): ExportVariable<Exports, T> =
+        createVariable(initialValue.impl) { reference, path ->
+            registry.exportVariable { identifier ->
+                ExportVariable(reference, identifier, path)
+            }
+        }*/
 
     /**
      * TODO: ensure variable is in current or parent scope
@@ -85,11 +75,11 @@ internal class BodyScopeImpl<Inputs, Outputs>(
     }
 
     private fun ImportVariable<*, *>.pullIfNecessary() = access {
-        byteCode.writeInstruction(VariablePull(identifier, path))
+        byteCode.writeInstruction(VariablePull(index, path))
     }
 
     private fun ExportVariable<*, *>.pushIfNecessary() = access {
-        byteCode.writeInstruction(VariablePush(identifier, path))
+        byteCode.writeInstruction(VariablePush(index, path))
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -98,23 +88,19 @@ internal class BodyScopeImpl<Inputs, Outputs>(
 
     fun callFunction(
         identifier: Short,
-        inputVariables: Collection<ImportVariable<Inputs, *>>,
-        outputVariables: Collection<ExportVariable<Outputs, *>>
+        inputVariables: Collection<ImportVariable<Imports, *>>,
+        outputVariables: Collection<ExportVariable<Exports, *>>
     ) {
         inputVariables.reversed().forEach { variable ->
             variable.pullIfNecessary()
             byteCode.writeInstruction(VariableLoad(variable.path))
         }
 
-        byteCode.writeInstruction(ProcedureCall(identifier))
+        byteCode.writeInstruction(FunctionCall(identifier))
 
         outputVariables.reversed().forEach { variable ->
             byteCode.writeInstruction(VariableStore(variable.path))
             variable.pushIfNecessary()
         }
     }
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Functions
-    ///////////////////////////////////////////////////////////////////////////
 }

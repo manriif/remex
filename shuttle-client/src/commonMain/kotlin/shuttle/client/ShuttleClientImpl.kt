@@ -32,8 +32,8 @@ internal class ShuttleClientImpl<Functions>(
     override val functions by lazy { FunctionFactoryImpl(this).use(context::registerFunctions) }
     override val programs by lazy { ProgramFactoryImpl(this, functions) }
 
-    override fun <Import, Input, Output, Export> execute(
-        config: InvocableContext<Import, Input, Output, Export>,
+    override fun <Import, Export> execute(
+        config: InvocableContext<Import, Export>,
         import: Import
     ): Invocation<Export> {
         TODO("Not yet implemented")

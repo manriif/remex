@@ -26,7 +26,7 @@ public class VariableDeclare(public val dataType: DataType) :
 public class VariableLoad(public val path: VariablePath) : Instruction() {
 
     override val instructionId: InstructionId
-        get() = InstructionId.VariableLoad
+        get() = InstructionId.LocalImport
 
     internal object Codec : InstructionCodec<VariableLoad> {
 
@@ -43,7 +43,7 @@ public class VariableLoad(public val path: VariablePath) : Instruction() {
 public class VariableStore(public val path: VariablePath) : Instruction() {
 
     override val instructionId: InstructionId
-        get() = InstructionId.VariableStore
+        get() = InstructionId.LocalExport
 
     internal object Codec : InstructionCodec<VariableStore> {
 
@@ -63,7 +63,7 @@ public class VariablePull(
 ) : Instruction() {
 
     override val instructionId: InstructionId
-        get() = InstructionId.VariablePull
+        get() = InstructionId.LocalImport
 
     internal companion object Codec : InstructionCodec<VariablePull> {
 
@@ -85,7 +85,7 @@ public class VariablePush(
 ) : Instruction() {
 
     override val instructionId: InstructionId
-        get() = InstructionId.VariablePush
+        get() = InstructionId.LocalExport
 
     internal companion object Codec : InstructionCodec<VariablePush> {
 

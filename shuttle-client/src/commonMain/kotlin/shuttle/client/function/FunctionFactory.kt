@@ -4,78 +4,78 @@ import kotlin.properties.ReadOnlyProperty
 
 public sealed interface FunctionFactory {
 
-    public fun <Imports : Any, Inputs : Any, Outputs : Any, Exports : Any> creating(
+    public fun <Imports : Any, Exports : Any> creating(
         identifier: FunctionIdentifier,
-        importMapper: FunctionImportMapper<Imports, Inputs>,
-        exportMapper: FunctionExportMapper<Exports, Outputs>,
+        importDescriptor: ImportDescriptor<Imports>,
+        exportDescriptor: ExportDescriptor<Exports>,
         exportFactory: () -> Exports
-    ): ReadOnlyProperty<Any?, Function<Imports, Inputs, Outputs, Exports>>
+    ): ReadOnlyProperty<Any?, Function<Imports, Exports>>
 }
 
 ///////////////////////////////////////////////////////////////////////////
 // Extensions
 ///////////////////////////////////////////////////////////////////////////
 
-public fun <Imports : Any, Inputs : Any, Outputs : Any, Exports : Any> FunctionFactory.creating(
+public fun <Imports : Any, Exports : Any> FunctionFactory.creating(
     identifier: Short,
-    importMapper: FunctionImportMapper<Imports, Inputs>,
-    exportMapper: FunctionExportMapper<Exports, Outputs>,
+    importDescriptor: ImportDescriptor<Imports>,
+    exportDescriptor: ExportDescriptor<Exports>,
     exportFactory: () -> Exports
-): ReadOnlyProperty<Any?, Function<Imports, Inputs, Outputs, Exports>> = creating(
-    identifier = DefaultFunctionIdentifier(identifier),
-    importMapper = importMapper,
-    exportMapper = exportMapper,
+): ReadOnlyProperty<Any?, Function<Imports, Exports>> = creating(
+    identifier = FunctionIdentifierImpl(identifier),
+    importDescriptor = importDescriptor,
+    exportDescriptor = exportDescriptor,
     exportFactory = exportFactory
 )
 
-public fun <Imports : Any, Inputs : Any> FunctionFactory.creating(
+public fun <Imports : Any> FunctionFactory.creating(
     identifier: FunctionIdentifier,
-    importMapper: FunctionImportMapper<Imports, Inputs>,
-): ReadOnlyProperty<Any?, Function.Consumer<Imports, Inputs>> = creating(
+    importDescriptor: ImportDescriptor<Imports, Inputs>,
+): ReadOnlyProperty<Any?, Function<Imports, Unit>> = creating(
     identifier = identifier,
-    importMapper = importMapper,
-    exportMapper = UnitFunctionExportMapper,
+    importDescriptor = importDescriptor,
+    exportDescriptor = UnitExportDescriptor,
     exportFactory = UnitFunctionExportFactory
 )
 
-public fun <Imports : Any, Inputs : Any> FunctionFactory.creating(
+public fun <Imports : Any> FunctionFactory.creating(
     identifier: Short,
-    importMapper: FunctionImportMapper<Imports, Inputs>,
+    importDescriptor: ImportDescriptor<Imports, Inputs>,
 ): ReadOnlyProperty<Any?, Function.Consumer<Imports, Inputs>> = creating(
     identifier = identifier,
-    importMapper = importMapper,
-    exportMapper = UnitFunctionExportMapper,
+    importDescriptor = importDescriptor,
+    exportDescriptor = UnitExportDescriptor,
     exportFactory = UnitFunctionExportFactory
 )
 
-public fun <Exports : Any, Outputs : Any> FunctionFactory.creating(
+public fun <Exports : Any> FunctionFactory.creating(
     identifier: FunctionIdentifier,
-    exportMapper: FunctionExportMapper<Exports, Outputs>,
+    exportDescriptor: ExportDescriptor<Exports, Outputs>,
     exportFactory: () -> Exports
 ): ReadOnlyProperty<Any?, Function.Supplier<Exports, Outputs>> = creating(
     identifier = identifier,
-    importMapper = UnitFunctionImportMapper,
-    exportMapper = exportMapper,
+    importDescriptor = UnitImportDescriptor,
+    exportDescriptor = exportDescriptor,
     exportFactory = exportFactory
 )
 
-public fun <Exports : Any, Outputs : Any> FunctionFactory.creating(
+public fun <Exports : Any> FunctionFactory.creating(
     identifier: Short,
-    exportMapper: FunctionExportMapper<Exports, Outputs>,
+    exportDescriptor: ExportDescriptor<Exports, Outputs>,
     exportFactory: () -> Exports
 ): ReadOnlyProperty<Any?, Function.Supplier<Exports, Outputs>> = creating(
     identifier = identifier,
-    importMapper = UnitFunctionImportMapper,
-    exportMapper = exportMapper,
+    importDescriptor = UnitImportDescriptor,
+    exportDescriptor = exportDescriptor,
     exportFactory = exportFactory
 )
 
 public fun FunctionFactory.creating(
     identifier: FunctionIdentifier,
-): ReadOnlyProperty<Any?, Function.Void> = creating(
+): ReadOnlyProperty<Any?, Function<Unit, Unit>> = creating(
     identifier = identifier,
-    importMapper = UnitFunctionImportMapper,
-    exportMapper = UnitFunctionExportMapper,
+    importDescriptor = UnitImportDescriptor,
+    exportDescriptor = UnitExportDescriptor,
     exportFactory = UnitFunctionExportFactory
 )
 
@@ -83,7 +83,7 @@ public fun FunctionFactory.creating(
     identifier: Short,
 ): ReadOnlyProperty<Any?, Function.Void> = creating(
     identifier = identifier,
-    importMapper = UnitFunctionImportMapper,
-    exportMapper = UnitFunctionExportMapper,
+    importDescriptor = UnitImportDescriptor,
+    exportDescriptor = UnitExportDescriptor,
     exportFactory = UnitFunctionExportFactory
 )

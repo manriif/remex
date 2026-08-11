@@ -17,14 +17,14 @@ public sealed class Instruction {
 
 private val InstructionCodecs = InstructionId.entries.associate { id ->
     id.id to when (id) {
-        InstructionId.ProcedureCall -> ProcedureCall.Codec
-        InstructionId.ScopePush -> ScopePush.Codec
-        InstructionId.ScopePop -> ScopePop.Codec
-        InstructionId.VariableLoad -> VariableLoad.Codec
-        InstructionId.VariableStore -> VariableStore.Codec
+        InstructionId.CallBegin -> FunctionCall.Codec
+        InstructionId.LocalPush -> ScopePush.Codec
+        InstructionId.LocalPop -> ScopePop.Codec
+        InstructionId.LocalImport -> VariableLoad.Codec
+        InstructionId.LocalExport -> VariableStore.Codec
         InstructionId.VariableDeclare -> VariableDeclare.Codec
-        InstructionId.VariablePull -> VariablePull.Codec
-        InstructionId.VariablePush -> VariablePush.Codec
+        InstructionId.LocalImport -> VariablePull.Codec
+        InstructionId.LocalExport -> VariablePush.Codec
     }
 }
 

@@ -8,17 +8,17 @@ internal class FunctionFactoryImpl(private val invoker: Invoker) :
     FunctionFactory,
     UnsafeCloseableScope() {
 
-    override fun <Imports : Any, Inputs : Any, Outputs : Any, Exports : Any> creating(
+    override fun <Imports : Any, Exports : Any> creating(
         identifier: FunctionIdentifier,
-        importMapper: FunctionImportMapper<Imports, Inputs>,
-        exportMapper: FunctionExportMapper<Exports, Outputs>,
+        importDescriptor: ImportDescriptor<Imports>,
+        exportDescriptor: ExportDescriptor<Exports>,
         exportFactory: () -> Exports
-    ): ReadOnlyProperty<Any?, Function<Imports, Inputs, Outputs, Exports>> = notClosed {
+    ): ReadOnlyProperty<Any?, Function<Imports, Exports>> = notClosed {
         FunctionProperty(
             invoker = invoker,
             identifier = identifier,
-            importMapper = importMapper,
-            exportMapper = exportMapper,
+            importDescriptor = importDescriptor,
+            exportDescriptor = exportDescriptor,
             exportFactory = exportFactory
         )
     }
@@ -28,6 +28,5 @@ internal class FunctionFactoryImpl(private val invoker: Invoker) :
 // Unit
 ///////////////////////////////////////////////////////////////////////////
 
-internal val UnitFunctionImportMapper: FunctionImportMapper<Unit, Unit> = {}
-internal val UnitFunctionExportMapper: FunctionExportMapper<Unit, Unit> = {}
-internal val UnitFunctionExportFactory = {}
+internal val UnitImportDescriptor: ImportDescriptor<Unit> = {}
+internal val UnitExportDescriptor: ExportDescriptor<Unit> = {}

@@ -7,5 +7,5 @@ public interface ShuttleClientContext<Functions> {
 
     public fun registerFunctions(factory: FunctionFactory): Functions
 
-    public fun createExceptionHandler(): ExceptionHandler<*, *>
+    public fun createExceptionHandler(): ExceptionHandler<*, *>? = null
 }

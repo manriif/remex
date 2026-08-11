@@ -1,82 +1,45 @@
 package shuttle.client.invocable
 
-import shuttle.Binary
+import shuttle.ShuttleBinary
 import shuttle.bytecode.BytecodeWriter
-import shuttle.client.program.BodyScopeImpl
-import shuttle.client.reference.ExportMapperScope
-import shuttle.client.reference.ExportReference
-import shuttle.client.reference.ExtendedExportMapper
-import shuttle.client.reference.ExtendedImportMapper
-import shuttle.client.reference.ImportMapperScope
-import shuttle.client.reference.ImportReference
-import shuttle.client.reference.PullableVariable
-import shuttle.client.reference.PushableVariable
-import shuttle.client.reference.VariableRegistry
+import shuttle.client.program.FrameScopeImpl
+import shuttle.client.program.PullableVariable
+import shuttle.client.program.PushableVariable
+import shuttle.client.program.VariableRegistry
 
-internal class InvocableContext<Imports, Inputs, Outputs, Exports>(
+internal val UnitExportFactory = {}
+
+internal class InvocableContext<Imports, Exports>(
     val identifier: Short,
     val name: String,
-    val binary: Binary,
-    val imports: InvocationImports<Imports, Inputs>,
-    val exports: InvocationExports<Exports, Outputs>
-)
-
-internal class InvocationImports<Imports, Inputs>(
-    val variables: Map<Short, PullableVariable<Imports, *>>,
-    val references: List<ImportReference<Imports, *>>,
-    val mapper: ExtendedImportMapper<Imports, Inputs>,
-)
-
-internal class InvocationExports<Exports, Outputs>(
-    val variables: Map<Short, PushableVariable<Exports, *>>,
-    val references: List<ExportReference<Exports, *>>,
-    val mapper: ExtendedExportMapper<Exports, Outputs>,
-    val factory: () -> Exports
+    val importedVariables: Map<Short, PullableVariable<Imports, *>>,
+    val exportedVariables: Map<Short, PushableVariable<Exports, *>>,
+    val exportFactory: () -> Exports,
+    val binary: ShuttleBinary
 )
 
 ///////////////////////////////////////////////////////////////////////////
 // Factory
 ///////////////////////////////////////////////////////////////////////////
 
-internal fun <Imports, Inputs, Outputs, Exports> createInvocableContext(
+internal fun <Imports, Exports> createInvocableContext(
     identifier: Short,
     name: String,
-    importMapper: ExtendedImportMapper<Imports, Inputs>,
-    exportMapper: ExtendedExportMapper<Exports, Outputs>,
     exportFactory: () -> Exports,
-    build: BodyScopeImpl<Imports, Exports>.(
-        input: Inputs,
-        output: Outputs,
-        importReferences: List<ImportReference<Imports, *>>,
-        exportReferences: List<ExportReference<Exports, *>>
-    ) -> Unit
-): InvocableContext<Imports, Inputs, Outputs, Exports> {
-    val mutableImportsReferences = mutableListOf<ImportReference<Imports, *>>()
-
-    val input = ImportMapperScope(mutableImportsReferences).use { scope ->
-        with(importMapper) { scope.create() }
-    }
-
-    val mutableExportsReferences = mutableListOf<ExportReference<Exports, *>>()
-
-    val output = ExportMapperScope(mutableExportsReferences).use { scope ->
-        with(exportMapper) { scope.create() }
-    }
-
-    val importReferences = mutableImportsReferences.toList()
-    val exportReferences = mutableExportsReferences.toList()
+    build: FrameScopeImpl<Imports, Exports>.(registry: VariableRegistry<Imports, Exports>) -> Unit
+): InvocableContext<Imports, Exports> {
     val pullableVariables = mutableMapOf<Short, PullableVariable<Imports, *>>()
     val pushableVariables = mutableMapOf<Short, PushableVariable<Exports, *>>()
 
     val registry = VariableRegistry(
-        pullableVariables = pullableVariables,
-        pushableVariables = pushableVariables
+        importVariables = pullableVariables,
+        exportVariables = pushableVariables
     )
 
     val bytecode = BytecodeWriter()
 
-    BodyScopeImpl(registry, bytecode, 0).use { scope ->
-        build(scope, input, output, importReferences, exportReferences)
+    FrameScopeImpl(registry, bytecode, 0).use { scope ->
+        build(scope)
     }
 
     // TODO binary
@@ -84,23 +47,14 @@ internal fun <Imports, Inputs, Outputs, Exports> createInvocableContext(
     return InvocableContext(
         identifier = identifier,
         name = name,
-        binary = Binary(
+        binary = ShuttleBinary(
             code = bytecode.toByteCode(),
             constants = emptyList(),
             locals = emptyList(),
-            imports = emptyList(),
-            exports = emptyList()
+            externals = 0
         ),
-        imports = InvocationImports(
-            variables = pullableVariables.toMap(),
-            references = importReferences,
-            mapper = importMapper
-        ),
-        exports = InvocationExports(
-            variables = pushableVariables.toMap(),
-            references = exportReferences,
-            mapper = exportMapper,
-            factory = exportFactory
-        )
+        importedVariables = pullableVariables.toMap(),
+        exportedVariables = pushableVariables.toMap(),
+        exportFactory = exportFactory
     )
 }

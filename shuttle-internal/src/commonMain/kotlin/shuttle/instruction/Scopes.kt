@@ -6,7 +6,7 @@ import shuttle.bytecode.BytecodeWriter
 public data object ScopePush : Instruction() {
 
     override val instructionId: InstructionId
-        get() = InstructionId.ScopePush
+        get() = InstructionId.LocalPush
 
     internal object Codec : InstructionCodec<ScopePush> {
 
@@ -19,7 +19,7 @@ public data object ScopePush : Instruction() {
 public data object ScopePop : Instruction() {
 
     override val instructionId: InstructionId
-        get() = InstructionId.ScopePop
+        get() = InstructionId.LocalPop
 
     internal object Codec : InstructionCodec<ScopePop> {
 
