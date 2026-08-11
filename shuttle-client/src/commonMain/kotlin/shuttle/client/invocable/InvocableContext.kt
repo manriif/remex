@@ -13,61 +13,60 @@ import shuttle.client.reference.PullableVariable
 import shuttle.client.reference.PushableVariable
 import shuttle.client.reference.VariableRegistry
 
-internal class InvocableContext<Import, Input, Output, Export>(
+internal class InvocableContext<Imports, Inputs, Outputs, Exports>(
     val identifier: Short,
     val name: String,
     val binary: Binary,
-    val imports: Imports<Import, Input>,
-    val exports: Exports<Export, Output>
-) {
+    val imports: InvocationImports<Imports, Inputs>,
+    val exports: InvocationExports<Exports, Outputs>
+)
 
-    internal class Imports<Import, Input>(
-        val variables: Map<Short, PullableVariable<Import, *>>,
-        val references: List<ImportReference<Import, *>>,
-        val mapper: ExtendedImportMapper<Import, Input>,
-    )
+internal class InvocationImports<Imports, Inputs>(
+    val variables: Map<Short, PullableVariable<Imports, *>>,
+    val references: List<ImportReference<Imports, *>>,
+    val mapper: ExtendedImportMapper<Imports, Inputs>,
+)
 
-    internal class Exports<Export, Output>(
-        val variables: Map<Short, PushableVariable<Export, *>>,
-        val references: List<ExportReference<Export, *>>,
-        val mapper: ExtendedExportMapper<Export, Output>,
-        val factory: () -> Export
-    )
-}
+internal class InvocationExports<Exports, Outputs>(
+    val variables: Map<Short, PushableVariable<Exports, *>>,
+    val references: List<ExportReference<Exports, *>>,
+    val mapper: ExtendedExportMapper<Exports, Outputs>,
+    val factory: () -> Exports
+)
 
 ///////////////////////////////////////////////////////////////////////////
 // Factory
 ///////////////////////////////////////////////////////////////////////////
 
-internal fun <Import, Input, Output, Export> createInvocableContext(
+internal fun <Imports, Inputs, Outputs, Exports> createInvocableContext(
     identifier: Short,
     name: String,
-    importMapper: ExtendedImportMapper<Import, Input>,
-    exportMapper: ExtendedExportMapper<Export, Output>,
-    exportFactory: () -> Export,
-    build: BodyScopeImpl<Import, Export>.(
-        input: Input,
-        output: Output,
-        importReferences: List<ImportReference<Import, *>>,
-        exportReferences: List<ExportReference<Export, *>>
+    importMapper: ExtendedImportMapper<Imports, Inputs>,
+    exportMapper: ExtendedExportMapper<Exports, Outputs>,
+    exportFactory: () -> Exports,
+    build: BodyScopeImpl<Imports, Exports>.(
+        input: Inputs,
+        output: Outputs,
+        importReferences: List<ImportReference<Imports, *>>,
+        exportReferences: List<ExportReference<Exports, *>>
     ) -> Unit
-): InvocableContext<Import, Input, Output, Export> {
-    val mutableImportReferences = mutableListOf<ImportReference<Import, *>>()
+): InvocableContext<Imports, Inputs, Outputs, Exports> {
+    val mutableImportsReferences = mutableListOf<ImportReference<Imports, *>>()
 
-    val input = ImportMapperScope(mutableImportReferences).use { scope ->
+    val input = ImportMapperScope(mutableImportsReferences).use { scope ->
         with(importMapper) { scope.create() }
     }
 
-    val mutableExportReferences = mutableListOf<ExportReference<Export, *>>()
+    val mutableExportsReferences = mutableListOf<ExportReference<Exports, *>>()
 
-    val output = ExportMapperScope(mutableExportReferences).use { scope ->
+    val output = ExportMapperScope(mutableExportsReferences).use { scope ->
         with(exportMapper) { scope.create() }
     }
 
-    val importReferences = mutableImportReferences.toList()
-    val exportReferences = mutableExportReferences.toList()
-    val pullableVariables = mutableMapOf<Short, PullableVariable<Import, *>>()
-    val pushableVariables = mutableMapOf<Short, PushableVariable<Export, *>>()
+    val importReferences = mutableImportsReferences.toList()
+    val exportReferences = mutableExportsReferences.toList()
+    val pullableVariables = mutableMapOf<Short, PullableVariable<Imports, *>>()
+    val pushableVariables = mutableMapOf<Short, PushableVariable<Exports, *>>()
 
     val registry = VariableRegistry(
         pullableVariables = pullableVariables,
@@ -92,12 +91,12 @@ internal fun <Import, Input, Output, Export> createInvocableContext(
             imports = emptyList(),
             exports = emptyList()
         ),
-        imports = InvocableContext.Imports(
+        imports = InvocationImports(
             variables = pullableVariables.toMap(),
             references = importReferences,
             mapper = importMapper
         ),
-        exports = InvocableContext.Exports(
+        exports = InvocationExports(
             variables = pushableVariables.toMap(),
             references = exportReferences,
             mapper = exportMapper,

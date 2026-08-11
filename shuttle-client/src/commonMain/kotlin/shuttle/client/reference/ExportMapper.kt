@@ -3,14 +3,14 @@ package shuttle.client.reference
 import kotlin.reflect.KMutableProperty1
 
 /**
- * Map [Export] to [Output].
+ * Map [Exports] to [Outputs].
  */
-public fun interface ExportMapper<Export, Output, Scope : ExportMapper.Scope<Export>> {
+public fun interface ExportMapper<Exports, Outputs, Scope : ExportMapper.Scope<Exports>> {
 
     /**
-     * Returns an [Output] wrapping [Export].
+     * Returns an [Outputs] wrapping [Exports].
      */
-    public fun Scope.create(): Output
+    public fun Scope.create(): Outputs
 
     /**
      * Scope for [ExportMapper] transformation.

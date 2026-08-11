@@ -4,11 +4,11 @@ import shuttle.client.reference.ExtendedExportMapper
 import shuttle.client.reference.ExtendedImportMapper
 
 /**
- * Map [Import] to [Input].
+ * Map [Imports] to [Inputs].
  */
-public typealias ProgramImportMapper<Import, Input> = ExtendedImportMapper<Import, Input>
+public typealias ProgramImportsMapper<Imports, Inputs> = ExtendedImportMapper<Imports, Inputs>
 
 /**
- * Map [Export] to [Output].
+ * Map [Exports] to [Outputs].
  */
-public typealias ProgramExportMapper<Export, Output> = ExtendedExportMapper<Export, Output>
+public typealias ProgramExportsMapper<Exports, Outputs> = ExtendedExportMapper<Exports, Outputs>

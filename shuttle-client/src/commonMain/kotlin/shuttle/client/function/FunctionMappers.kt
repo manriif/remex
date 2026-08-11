@@ -4,11 +4,11 @@ import shuttle.client.reference.RegularExportMapper
 import shuttle.client.reference.RegularImportMapper
 
 /**
- * Map [Import] to [Input].
+ * Map [Imports] to [Inputs].
  */
-public typealias FunctionImportMapper<Import, Input> = RegularImportMapper<Import, Input>
+public typealias FunctionImportMapper<Imports, Inputs> = RegularImportMapper<Imports, Inputs>
 
 /**
- * Map [Export] to [Output].
+ * Map [Exports] to [Outputs].
  */
-public typealias FunctionExportMapper<Export, Output> = RegularExportMapper<Export, Output>
+public typealias FunctionExportMapper<Exports, Outputs> = RegularExportMapper<Exports, Outputs>

@@ -10,52 +10,52 @@ import kotlin.reflect.KProperty
 /**
  * Actual [Program] implementation.
  */
-internal class ProgramImpl<Import : Any, Input : Any, Output : Any, Export : Any>(
+internal class ProgramImpl<Imports : Any, Inputs : Any, Outputs : Any, Exports : Any>(
     invoker: Invoker,
-    override val context: InvocableContext<Import, Input, Output, Export>
-) : Program<Import, Input, Output, Export>,
-    InvocableImpl<Import, Input, Output, Export>(invoker)
+    override val context: InvocableContext<Imports, Inputs, Outputs, Exports>
+) : Program<Imports, Inputs, Outputs, Exports>,
+    InvocableImpl<Imports, Inputs, Outputs, Exports>(invoker)
 
 ///////////////////////////////////////////////////////////////////////////
 // Property
 ///////////////////////////////////////////////////////////////////////////
 
-internal class ProgramProperty<Functions, Import : Any, Input : Any, Output : Any, Export : Any>(
+internal class ProgramProperty<Functions, Imports : Any, Inputs : Any, Outputs : Any, Exports : Any>(
     identifier: Short,
     invoker: Invoker,
     functions: Functions,
-    importMapper: ProgramImportMapper<Import, Input>,
-    exportMapper: ProgramExportMapper<Export, Output>,
-    exportFactory: () -> Export,
-    build: ProgramBuilder<Functions, Import, Input, Output, Export>.() -> Unit
-) : ReadOnlyProperty<Any?, Program<Import, Input, Output, Export>> {
+    importMapper: ProgramImportMapper<Imports, Inputs>,
+    exportMapper: ProgramExportMapper<Exports, Outputs>,
+    exportFactory: () -> Exports,
+    build: ProgramBuilder<Functions, Imports, Inputs, Outputs, Exports>.() -> Unit
+) : ReadOnlyProperty<Any?, Program<Imports, Inputs, Outputs, Exports>> {
 
-    private var holder: Holder<Functions, Import, Input, Output, Export>? =
+    private var holder: Holder<Functions, Imports, Inputs, Outputs, Exports>? =
         Holder(identifier, invoker, functions, importMapper, exportMapper, exportFactory, build)
 
-    private var instance: Program<Import, Input, Output, Export>? = null
+    private var instance: Program<Imports, Inputs, Outputs, Exports>? = null
 
     override fun getValue(
         thisRef: Any?,
         property: KProperty<*>
-    ): Program<Import, Input, Output, Export> = instance ?: run {
+    ): Program<Imports, Inputs, Outputs, Exports> = instance ?: run {
         checkNotNull(holder).create(property.name).also { program ->
             holder = null
             instance = program
         }
     }
 
-    private class Holder<Functions, Import : Any, Input : Any, Output : Any, Export : Any>(
+    private class Holder<Functions, Imports : Any, Inputs : Any, Outputs : Any, Exports : Any>(
         private val identifier: Short,
         private val invoker: Invoker,
         private val functions: Functions,
-        private val importMapper: ProgramImportMapper<Import, Input>,
-        private val exportMapper: ProgramExportMapper<Export, Output>,
-        private val exportFactory: () -> Export,
-        private val build: ProgramBuilder<Functions, Import, Input, Output, Export>.() -> Unit
+        private val importMapper: ProgramImportMapper<Imports, Inputs>,
+        private val exportMapper: ProgramExportMapper<Exports, Outputs>,
+        private val exportFactory: () -> Exports,
+        private val build: ProgramBuilder<Functions, Imports, Inputs, Outputs, Exports>.() -> Unit
     ) {
 
-        fun create(name: String): Program<Import, Input, Output, Export> = ProgramImpl(
+        fun create(name: String): Program<Imports, Inputs, Outputs, Exports> = ProgramImpl(
             invoker = invoker,
             context = createInvocableContext(
                 identifier = identifier,

@@ -4,66 +4,66 @@ import kotlin.properties.ReadOnlyProperty
 
 public sealed interface FunctionFactory {
 
-    public fun <Import : Any, Input : Any, Output : Any, Export : Any> creating(
+    public fun <Imports : Any, Inputs : Any, Outputs : Any, Exports : Any> creating(
         identifier: FunctionIdentifier,
-        importMapper: FunctionImportMapper<Import, Input>,
-        exportMapper: FunctionExportMapper<Export, Output>,
-        exportFactory: () -> Export
-    ): ReadOnlyProperty<Any?, Function<Import, Input, Output, Export>>
+        importMapper: FunctionImportMapper<Imports, Inputs>,
+        exportMapper: FunctionExportMapper<Exports, Outputs>,
+        exportFactory: () -> Exports
+    ): ReadOnlyProperty<Any?, Function<Imports, Inputs, Outputs, Exports>>
 }
 
 ///////////////////////////////////////////////////////////////////////////
 // Extensions
 ///////////////////////////////////////////////////////////////////////////
 
-public fun <Import : Any, Input : Any, Output : Any, Export : Any> FunctionFactory.creating(
+public fun <Imports : Any, Inputs : Any, Outputs : Any, Exports : Any> FunctionFactory.creating(
     identifier: Short,
-    importMapper: FunctionImportMapper<Import, Input>,
-    exportMapper: FunctionExportMapper<Export, Output>,
-    exportFactory: () -> Export
-): ReadOnlyProperty<Any?, Function<Import, Input, Output, Export>> = creating(
+    importMapper: FunctionImportMapper<Imports, Inputs>,
+    exportMapper: FunctionExportMapper<Exports, Outputs>,
+    exportFactory: () -> Exports
+): ReadOnlyProperty<Any?, Function<Imports, Inputs, Outputs, Exports>> = creating(
     identifier = DefaultFunctionIdentifier(identifier),
     importMapper = importMapper,
     exportMapper = exportMapper,
     exportFactory = exportFactory
 )
 
-public fun <Import : Any, Input : Any> FunctionFactory.creating(
+public fun <Imports : Any, Inputs : Any> FunctionFactory.creating(
     identifier: FunctionIdentifier,
-    importMapper: FunctionImportMapper<Import, Input>,
-): ReadOnlyProperty<Any?, Function.Consumer<Import, Input>> = creating(
+    importMapper: FunctionImportMapper<Imports, Inputs>,
+): ReadOnlyProperty<Any?, Function.Consumer<Imports, Inputs>> = creating(
     identifier = identifier,
     importMapper = importMapper,
     exportMapper = UnitFunctionExportMapper,
     exportFactory = UnitFunctionExportFactory
 )
 
-public fun <Import : Any, Input : Any> FunctionFactory.creating(
+public fun <Imports : Any, Inputs : Any> FunctionFactory.creating(
     identifier: Short,
-    importMapper: FunctionImportMapper<Import, Input>,
-): ReadOnlyProperty<Any?, Function.Consumer<Import, Input>> = creating(
+    importMapper: FunctionImportMapper<Imports, Inputs>,
+): ReadOnlyProperty<Any?, Function.Consumer<Imports, Inputs>> = creating(
     identifier = identifier,
     importMapper = importMapper,
     exportMapper = UnitFunctionExportMapper,
     exportFactory = UnitFunctionExportFactory
 )
 
-public fun <Export : Any, Output : Any> FunctionFactory.creating(
+public fun <Exports : Any, Outputs : Any> FunctionFactory.creating(
     identifier: FunctionIdentifier,
-    exportMapper: FunctionExportMapper<Export, Output>,
-    exportFactory: () -> Export
-): ReadOnlyProperty<Any?, Function.Supplier<Export, Output>> = creating(
+    exportMapper: FunctionExportMapper<Exports, Outputs>,
+    exportFactory: () -> Exports
+): ReadOnlyProperty<Any?, Function.Supplier<Exports, Outputs>> = creating(
     identifier = identifier,
     importMapper = UnitFunctionImportMapper,
     exportMapper = exportMapper,
     exportFactory = exportFactory
 )
 
-public fun <Export : Any, Output : Any> FunctionFactory.creating(
+public fun <Exports : Any, Outputs : Any> FunctionFactory.creating(
     identifier: Short,
-    exportMapper: FunctionExportMapper<Export, Output>,
-    exportFactory: () -> Export
-): ReadOnlyProperty<Any?, Function.Supplier<Export, Output>> = creating(
+    exportMapper: FunctionExportMapper<Exports, Outputs>,
+    exportFactory: () -> Exports
+): ReadOnlyProperty<Any?, Function.Supplier<Exports, Outputs>> = creating(
     identifier = identifier,
     importMapper = UnitFunctionImportMapper,
     exportMapper = exportMapper,

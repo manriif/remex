@@ -1,8 +1,8 @@
 package shuttle.client.invocable
 
-public interface Invocable<Import, Export> {
+public interface Invocable<Imports, Exports> {
 
-    public operator fun invoke(import: Import): Invocation<Export>
+    public operator fun invoke(imports: Imports): Invocation<Exports>
 
     /**
      * Returns a representation of this program.

@@ -3,14 +3,14 @@ package shuttle.client.reference
 import kotlin.reflect.KProperty1
 
 /**
- * Map [Import] into [Input].
+ * Map [Imports] into [Inputs].
  */
-public fun interface ImportMapper<Import, Input, Scope: ImportMapper.Scope<Import>> {
+public fun interface ImportMapper<Imports, Inputs, Scope: ImportMapper.Scope<Imports>> {
 
     /**
-     * Returns a [Input] wrapping [Import].
+     * Returns a [Inputs] wrapping [Imports].
      */
-    public fun Scope.create(): Input
+    public fun Scope.create(): Inputs
 
     /**
      * Scope for [ImportMapper] transformation.

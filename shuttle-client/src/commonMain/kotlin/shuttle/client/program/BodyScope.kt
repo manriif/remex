@@ -3,15 +3,15 @@ package shuttle.client.program
 import shuttle.client.reference.Reference
 import shuttle.client.reference.Variable
 
-public interface BodyScope<Import, Export> {
+public interface BodyScope<Imports, Exports> {
 
     ///////////////////////////////////////////////////////////////////////////
     // Variables
     ///////////////////////////////////////////////////////////////////////////
 
-    public fun <T> variable(import: Reference.Import<Import, T>): Variable.Import<T>
+    public fun <T> variable(import: Reference.Import<Imports, T>): Variable.Import<T>
 
-    public fun <T> variable(export: Reference.Export<Export, T>): Variable.Export<T>
+    public fun <T> variable(export: Reference.Export<Exports, T>): Variable.Export<T>
 
     ///////////////////////////////////////////////////////////////////////////
     // Control flow

@@ -2,8 +2,8 @@ package shuttle.client.invocable
 
 internal interface Invoker {
 
-    fun <Import, Input, Output, Export> execute(
-        config: InvocableContext<Import, Input, Output, Export>,
-        import: Import
-    ): Invocation<Export>
+    fun <Imports, Inputs, Outputs, Exports> execute(
+        config: InvocableContext<Imports, Inputs, Outputs, Exports>,
+        import: Imports
+    ): Invocation<Exports>
 }

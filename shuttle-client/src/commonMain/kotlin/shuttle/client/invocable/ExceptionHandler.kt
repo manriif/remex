@@ -2,12 +2,12 @@ package shuttle.client.invocable
 
 import shuttle.client.reference.RegularExportMapper
 
-public interface ExceptionHandler<Export : Any, Output : Any> {
+public interface ExceptionHandler<Exports : Any, Outputs : Any> {
 
-    public fun createMapper(): RegularExportMapper<Export, Output>
+    public fun createMapper(): RegularExportMapper<Exports, Outputs>
 
     public fun createException(
-        export: Export,
+        exports: Exports,
         stackTrace: String
     ): Throwable
 }

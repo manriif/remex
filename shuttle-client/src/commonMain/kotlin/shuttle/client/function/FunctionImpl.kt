@@ -7,17 +7,17 @@ import shuttle.client.invocable.createInvocableContext
 import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KProperty
 
-internal class FunctionImpl<Import : Any, Input : Any, Output : Any, Export : Any>(
+internal class FunctionImpl<Imports : Any, Inputs : Any, Outputs : Any, Exports : Any>(
     invoker: Invoker,
     name: String,
     identifier: Short,
-    importMapper: FunctionImportMapper<Import, Input>,
-    exportMapper: FunctionExportMapper<Export, Output>,
-    exportFactory: () -> Export
-) : Function<Import, Input, Output, Export>,
-    InvocableImpl<Import, Input, Output, Export>(invoker) {
+    importMapper: FunctionImportMapper<Imports, Inputs>,
+    exportMapper: FunctionExportMapper<Exports, Outputs>,
+    exportFactory: () -> Exports
+) : Function<Imports, Inputs, Outputs, Exports>,
+    InvocableImpl<Imports, Inputs, Outputs, Exports>(invoker) {
 
-    override val context: InvocableContext<Import, Input, Output, Export> by lazy {
+    override val context: InvocableContext<Imports, Inputs, Outputs, Exports> by lazy {
         createInvocableContext(
             identifier = identifier,
             name = name,
@@ -38,35 +38,35 @@ internal class FunctionImpl<Import : Any, Input : Any, Output : Any, Export : An
 // Property
 ///////////////////////////////////////////////////////////////////////////
 
-internal class FunctionProperty<Import : Any, Input : Any, Output : Any, Export : Any>(
+internal class FunctionProperty<Imports : Any, Inputs : Any, Outputs : Any, Exports : Any>(
     invoker: Invoker,
     identifier: FunctionIdentifier,
-    importMapper: FunctionImportMapper<Import, Input>,
-    exportMapper: FunctionExportMapper<Export, Output>,
-    exportFactory: () -> Export
-) : ReadOnlyProperty<Any?, Function<Import, Input, Output, Export>> {
+    importMapper: FunctionImportMapper<Imports, Inputs>,
+    exportMapper: FunctionExportMapper<Exports, Outputs>,
+    exportFactory: () -> Exports
+) : ReadOnlyProperty<Any?, Function<Imports, Inputs, Outputs, Exports>> {
 
-    private var holder: Holder<Import, Input, Output, Export>? =
+    private var holder: Holder<Imports, Inputs, Outputs, Exports>? =
         Holder(invoker, identifier, importMapper, exportMapper, exportFactory)
 
-    private var instance: Function<Import, Input, Output, Export>? = null
+    private var instance: Function<Imports, Inputs, Outputs, Exports>? = null
 
     override fun getValue(
         thisRef: Any?,
         property: KProperty<*>
-    ): Function<Import, Input, Output, Export> = instance ?: run {
+    ): Function<Imports, Inputs, Outputs, Exports> = instance ?: run {
         checkNotNull(holder).create(property.name).also { function ->
             holder = null
             instance = function
         }
     }
 
-    private class Holder<Import : Any, Input : Any, Output : Any, Export : Any>(
+    private class Holder<Imports : Any, Inputs : Any, Outputs : Any, Exports : Any>(
         private val invoker: Invoker,
         private val identifier: FunctionIdentifier,
-        private val importMapper: FunctionImportMapper<Import, Input>,
-        private val exportMapper: FunctionExportMapper<Export, Output>,
-        private val exportFactory: () -> Export
+        private val importMapper: FunctionImportMapper<Imports, Inputs>,
+        private val exportMapper: FunctionExportMapper<Exports, Outputs>,
+        private val exportFactory: () -> Exports
     ) {
 
         fun create(name: String) = FunctionImpl(

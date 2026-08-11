@@ -2,11 +2,11 @@ package shuttle.client.program
 
 import shuttle.closeable.UnsafeCloseableScope
 
-internal class ProgramBuilderImpl<Functions, Import, Input, Output, Export>(
-    val scope: BodyScopeImpl<Import, Export>,
+internal class ProgramBuilderImpl<Functions, Imports, Inputs, Outputs, Exports>(
+    val scope: BodyScopeImpl<Imports, Exports>,
     override val functions: Functions,
-    override val input: Input,
-    override val output: Output
-) : ProgramBuilder<Functions, Import, Input, Output, Export>,
-    BodyScope<Import, Export> by scope,
+    override val inputs: Inputs,
+    override val outputs: Outputs
+) : ProgramBuilder<Functions, Imports, Inputs, Outputs, Exports>,
+    BodyScope<Imports, Exports> by scope,
     UnsafeCloseableScope()

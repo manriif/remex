@@ -2,9 +2,9 @@ package shuttle.client.reference
 
 import shuttle.closeable.UnsafeCloseableScope
 
-internal class VariableRegistry<Input, Output>(
-    private val pullableVariables: MutableMap<Short, PullableVariable<Input, *>>,
-    private val pushableVariables: MutableMap<Short, PushableVariable<Output, *>>
+internal class VariableRegistry<Imports, Exports>(
+    private val pullableVariables: MutableMap<Short, PullableVariable<Imports, *>>,
+    private val pushableVariables: MutableMap<Short, PushableVariable<Exports, *>>
 ) : UnsafeCloseableScope() {
 
     private var nextVariableId: Short = 0
@@ -22,7 +22,7 @@ internal class VariableRegistry<Input, Output>(
         return variable
     }
 
-    inline fun <V : PullableVariable<Input, *>> registerPullableVariable(
+    inline fun <V : PullableVariable<Imports, *>> registerPullableVariable(
         block: (identifier: Short) -> V
     ): V = registerVariable { identifier ->
         val variable = block(identifier)
@@ -30,7 +30,7 @@ internal class VariableRegistry<Input, Output>(
         return variable
     }
 
-    inline fun <V : PushableVariable<Output, *>> registerPushableVariable(
+    inline fun <V : PushableVariable<Exports, *>> registerPushableVariable(
         block: (identifier: Short) -> V
     ): V = registerVariable { identifier ->
         val variable = block(identifier)

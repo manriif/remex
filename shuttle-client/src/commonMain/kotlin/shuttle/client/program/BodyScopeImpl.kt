@@ -18,16 +18,16 @@ import shuttle.instruction.VariablePush
 import shuttle.instruction.VariableStore
 import shuttle.instruction.writeInstruction
 
-internal class BodyScopeImpl<Input, Output>(
-    private val registry: VariableRegistry<Input, Output>,
+internal class BodyScopeImpl<Inputs, Outputs>(
+    private val registry: VariableRegistry<Inputs, Outputs>,
     private val byteCode: BytecodeWriter,
     private val deepness: Short,
-) : BodyScope<Input, Output>,
+) : BodyScope<Inputs, Outputs>,
     UnsafeCloseableScope() {
 
     private var nextVariableSlot: Short = 0
 
-    private fun scoped(block: BodyScopeImpl<Input, Output>.() -> Unit) {
+    private fun scoped(block: BodyScopeImpl<Inputs, Outputs>.() -> Unit) {
         check(deepness <= Short.MAX_VALUE) {
             "No more scopes can be opened"
         }
@@ -59,16 +59,16 @@ internal class BodyScopeImpl<Input, Output>(
     }
 
     override fun <T> variable(
-        import: Reference.Import<Input, T>
-    ): ImportVariable<Input, T> = createVariable(import.impl) { reference, path ->
+        import: Reference.Import<Inputs, T>
+    ): ImportVariable<Inputs, T> = createVariable(import.impl) { reference, path ->
         registry.registerPullableVariable { identifier ->
             ImportVariable(reference, identifier, path)
         }
     }
 
     override fun <T> variable(
-        export: Reference.Export<Output, T>
-    ): ExportVariable<Output, T> = createVariable(export.impl) { reference, path ->
+        export: Reference.Export<Outputs, T>
+    ): ExportVariable<Outputs, T> = createVariable(export.impl) { reference, path ->
         registry.registerPushableVariable { identifier ->
             ExportVariable(reference, identifier, path)
         }
@@ -93,13 +93,13 @@ internal class BodyScopeImpl<Input, Output>(
     }
 
     ///////////////////////////////////////////////////////////////////////////
-    // Procedures
+    // Function
     ///////////////////////////////////////////////////////////////////////////
 
     fun callFunction(
         identifier: Short,
-        inputVariables: Collection<ImportVariable<Input, *>>,
-        outputVariables: Collection<ExportVariable<Output, *>>
+        inputVariables: Collection<ImportVariable<Inputs, *>>,
+        outputVariables: Collection<ExportVariable<Outputs, *>>
     ) {
         inputVariables.reversed().forEach { variable ->
             variable.pullIfNecessary()

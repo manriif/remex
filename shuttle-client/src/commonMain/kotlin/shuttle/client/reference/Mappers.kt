@@ -4,19 +4,19 @@ package shuttle.client.reference
 // Imports
 ///////////////////////////////////////////////////////////////////////////
 
-public typealias RegularImportMapper<Import, Input> = 
-        ImportMapper<Import, Input, ImportMapper.Scope<Import>>
+public typealias RegularImportMapper<Imports, Inputs> =
+        ImportMapper<Imports, Inputs, ImportMapper.Scope<Imports>>
 
-public typealias ExtendedImportMapper<Import, Input> = 
-        ImportMapper<Import, Input, in ImportMapper.Scope.Extended<Import>>
+public typealias ExtendedImportMapper<Imports, Inputs> =
+        ImportMapper<Imports, Inputs, in ImportMapper.Scope.Extended<Imports>>
 
 ///////////////////////////////////////////////////////////////////////////
 // Exports
 ///////////////////////////////////////////////////////////////////////////
 
-public typealias RegularExportMapper<Export, Output> =
-        ExportMapper<Export, Output, ExportMapper.Scope<Export>>
+public typealias RegularExportMapper<Exports, Outputs> =
+        ExportMapper<Exports, Outputs, ExportMapper.Scope<Exports>>
 
-public typealias ExtendedExportMapper<Export, Output> =
-        ExportMapper<Export, Output, in ExportMapper.Scope.Extended<Export>>
+public typealias ExtendedExportMapper<Exports, Outputs> =
+        ExportMapper<Exports, Outputs, in ExportMapper.Scope.Extended<Exports>>
 

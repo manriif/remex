@@ -1,12 +1,12 @@
 package shuttle.client.invocable
 
-internal abstract class InvocableImpl<Import, Input, Output, Export>(
+internal abstract class InvocableImpl<Imports, Inputs, Outputs, Exports>(
     private val invoker: Invoker
-) : Invocable<Import, Export> {
+) : Invocable<Imports, Exports> {
 
-    abstract val context: InvocableContext<Import, Input, Output, Export>
+    abstract val context: InvocableContext<Imports, Inputs, Outputs, Exports>
 
-    override fun invoke(import: Import): Invocation<Export> = invoker.execute(context, import)
+    override fun invoke(imports: Imports): Invocation<Exports> = invoker.execute(context, imports)
 
     override fun toString(): String {
         TODO()
