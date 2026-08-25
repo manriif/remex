@@ -1,6 +1,5 @@
 package shuttle.client.program
 
-import shuttle.Value
 import shuttle.client.program.ProgramScope.ReadableVariable
 import shuttle.client.program.ProgramScope.WritableVariable
 import shuttle.client.program.compile.Frame
@@ -13,30 +12,9 @@ import shuttle.client.program.variable.Variable
 import shuttle.client.program.variable.VariableRegistry
 import shuttle.client.program.variable.impl
 import shuttle.closeable.UnsafeCloseableScope
-import shuttle.codec.BooleanDecoder
-import shuttle.codec.BooleanEncoder
-import shuttle.codec.ByteArrayDecoder
-import shuttle.codec.ByteArrayEncoder
-import shuttle.codec.ByteDecoder
-import shuttle.codec.ByteEncoder
-import shuttle.codec.Decoder
-import shuttle.codec.DoubleDecoder
-import shuttle.codec.DoubleEncoder
-import shuttle.codec.Encoder
-import shuttle.codec.FloatDecoder
-import shuttle.codec.FloatEncoder
-import shuttle.codec.IntDecoder
-import shuttle.codec.IntEncoder
-import shuttle.codec.LongDecoder
-import shuttle.codec.LongEncoder
-import shuttle.codec.NullableStringDecoder
-import shuttle.codec.NullableStringEncoder
-import shuttle.codec.ShortDecoder
-import shuttle.codec.ShortEncoder
-import shuttle.codec.StringDecoder
-import shuttle.codec.StringEncoder
-import shuttle.instruction.DataType
 import shuttle.instruction.ProcedureScope
+import shuttle.value.DataType
+import shuttle.value.Value
 import kotlin.reflect.KMutableProperty1
 import kotlin.reflect.KProperty1
 
@@ -96,42 +74,41 @@ internal class ProgramScopeImpl<Imports, Exports>(
     ///////////////////////////////////////////////////////////////////////////
 
     private fun <T> createImportVariable(
-        dataType: DataType,
         property: KProperty1<Imports, T>,
-        encoder: Encoder<T>
+        dataType: DataType<T>
     ): ReadableVariable<T> = notClosed {
-        ImportVariable.Property(frame, registry, dataType, property, encoder)
+        ImportVariable.Property(frame, registry, dataType, property)
     }
 
     override fun declare(property: KProperty1<Imports, Boolean>): ReadableVariable<Boolean> =
-        createImportVariable(DataType.Boolean, property, BooleanEncoder)
+        createImportVariable(property, DataType.OfBoolean)
 
     override fun declare(property: KProperty1<Imports, Byte>): ReadableVariable<Byte> =
-        createImportVariable(DataType.Byte, property, ByteEncoder)
+        createImportVariable(property, DataType.OfByte)
 
     override fun declare(property: KProperty1<Imports, Short>): ReadableVariable<Short> =
-        createImportVariable(DataType.Short, property, ShortEncoder)
+        createImportVariable(property, DataType.OfShort)
 
     override fun declare(property: KProperty1<Imports, Int>): ReadableVariable<Int> =
-        createImportVariable(DataType.Int, property, IntEncoder)
+        createImportVariable(property, DataType.OfInt)
 
     override fun declare(property: KProperty1<Imports, Long>): ReadableVariable<Long> =
-        createImportVariable(DataType.Long, property, LongEncoder)
+        createImportVariable(property, DataType.OfLong)
 
     override fun declare(property: KProperty1<Imports, Float>): ReadableVariable<Float> =
-        createImportVariable(DataType.Float, property, FloatEncoder)
+        createImportVariable(property, DataType.OfFloat)
 
     override fun declare(property: KProperty1<Imports, Double>): ReadableVariable<Double> =
-        createImportVariable(DataType.Double, property, DoubleEncoder)
+        createImportVariable(property, DataType.OfDouble)
 
     override fun declare(property: KProperty1<Imports, ByteArray>): ReadableVariable<ByteArray> =
-        createImportVariable(DataType.ByteArray, property, ByteArrayEncoder)
+        createImportVariable(property, DataType.OfByteArray)
 
     override fun declare(property: KProperty1<Imports, String>): ReadableVariable<String> =
-        createImportVariable(DataType.String, property, StringEncoder)
+        createImportVariable(property, DataType.OfString)
 
     override fun declare(property: KProperty1<Imports, String?>): ReadableVariable<String?> =
-        createImportVariable(DataType.NullableString, property, NullableStringEncoder)
+        createImportVariable(property, DataType.OfNullableString)
 
     override fun <T> declare(import: KProperty1<Imports, T>): ReadableVariable<T> {
         TODO("Not yet implemented")
@@ -142,42 +119,41 @@ internal class ProgramScopeImpl<Imports, Exports>(
     ///////////////////////////////////////////////////////////////////////////
 
     private fun <T> createExportVariable(
-        dataType: DataType,
         property: KMutableProperty1<Exports, T>,
-        decoder: Decoder<T>
+        dataType: DataType<T>,
     ): WritableVariable<T> = notClosed {
-        ExportVariable.Property(frame, registry, dataType, property, decoder)
+        ExportVariable.Property(frame, registry, dataType, property)
     }
 
     override fun declare(property: KMutableProperty1<Exports, Boolean>): WritableVariable<Boolean> =
-        createExportVariable(DataType.Boolean, property, BooleanDecoder)
+        createExportVariable(property, DataType.OfBoolean)
 
     override fun declare(property: KMutableProperty1<Exports, Byte>): WritableVariable<Byte> =
-        createExportVariable(DataType.Byte, property, ByteDecoder)
+        createExportVariable(property, DataType.OfByte)
 
     override fun declare(property: KMutableProperty1<Exports, Short>): WritableVariable<Short> =
-        createExportVariable(DataType.Short, property, ShortDecoder)
+        createExportVariable(property, DataType.OfShort)
 
     override fun declare(property: KMutableProperty1<Exports, Int>): WritableVariable<Int> =
-        createExportVariable(DataType.Int, property, IntDecoder)
+        createExportVariable(property, DataType.OfInt)
 
     override fun declare(property: KMutableProperty1<Exports, Long>): WritableVariable<Long> =
-        createExportVariable(DataType.Long, property, LongDecoder)
+        createExportVariable(property, DataType.OfLong)
 
     override fun declare(property: KMutableProperty1<Exports, Float>): WritableVariable<Float> =
-        createExportVariable(DataType.Float, property, FloatDecoder)
+        createExportVariable(property, DataType.OfFloat)
 
     override fun declare(property: KMutableProperty1<Exports, Double>): WritableVariable<Double> =
-        createExportVariable(DataType.Double, property, DoubleDecoder)
+        createExportVariable(property, DataType.OfDouble)
 
     override fun declare(property: KMutableProperty1<Exports, ByteArray>): WritableVariable<ByteArray> =
-        createExportVariable(DataType.ByteArray, property, ByteArrayDecoder)
+        createExportVariable(property, DataType.OfByteArray)
 
     override fun declare(property: KMutableProperty1<Exports, String>): WritableVariable<String> =
-        createExportVariable(DataType.String, property, StringDecoder)
+        createExportVariable(property, DataType.OfString)
 
     override fun declare(property: KMutableProperty1<Exports, String?>): WritableVariable<String?> =
-        createExportVariable(DataType.NullableString, property, NullableStringDecoder)
+        createExportVariable(property, DataType.OfNullableString)
 
     override fun <T> declare(export: KMutableProperty1<Exports, T>): WritableVariable<T> {
         TODO("Not yet implemented")

@@ -2,6 +2,7 @@ package shuttle
 
 import shuttle.bytecode.Bytecode
 import shuttle.instruction.DataType
+import shuttle.value.Value
 
 public class ShuttleBinary(
     public val code: Bytecode,

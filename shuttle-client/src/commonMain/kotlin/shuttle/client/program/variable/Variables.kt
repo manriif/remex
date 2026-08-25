@@ -1,15 +1,13 @@
 package shuttle.client.program.variable
 
-import shuttle.Value
 import shuttle.client.external.ExportResolver
 import shuttle.client.external.ImportResolver
 import shuttle.client.helpers.NamedInstance
 import shuttle.client.program.ProgramScope
 import shuttle.client.program.compile.Frame
 import shuttle.client.program.compile.VariableInstructionResolver
-import shuttle.codec.Decoder
-import shuttle.codec.Encoder
-import shuttle.instruction.DataType
+import shuttle.value.DataType
+import shuttle.value.Value
 import kotlin.properties.ReadOnlyProperty
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KMutableProperty1
@@ -120,7 +118,7 @@ internal class LocalVariable<T>(
  */
 internal sealed class ExternalVariable<T>(
     name: String,
-    val dataType: DataType,
+    val dataType: DataType<T>,
 ) : VariableImpl<T>(name)
 
 /**
@@ -128,15 +126,14 @@ internal sealed class ExternalVariable<T>(
  */
 internal class ImportVariable<Imports, T>(
     name: String,
-    dataType: DataType,
-    private val property: KProperty1<Imports, T>,
-    private val encoder: Encoder<T>,
+    dataType: DataType<T>,
+    private val property: KProperty1<Imports, T>
 ) : ExternalVariable<T>(name, dataType) {
 
     var isImported = false
         private set
 
-    fun resolver() = ImportResolver(property, encoder)
+    fun resolver() = ImportResolver(property, dataType)
 
     /**
      * Property for [ImportVariable].
@@ -144,11 +141,10 @@ internal class ImportVariable<Imports, T>(
     internal class Property<Imports, T>(
         frame: Frame,
         registry: VariableRegistry<Imports, *>,
-        dataType: DataType,
-        property: KProperty1<Imports, T>,
-        encoder: Encoder<T>,
+        dataType: DataType<T>,
+        property: KProperty1<Imports, T>
     ) : VariableProperty<T, ImportVariable<Imports, T>>(frame, { name ->
-        registry.add { ImportVariable(name, dataType, property, encoder) }
+        registry.add { ImportVariable(name, dataType, property) }
     }) {
 
         override fun getValue(
@@ -168,12 +164,11 @@ internal class ImportVariable<Imports, T>(
  */
 internal class ExportVariable<Exports, T>(
     name: String,
-    dataType: DataType,
-    private val property: KMutableProperty1<Exports, T>,
-    private val decoder: Decoder<T>,
+    dataType: DataType<T>,
+    private val property: KMutableProperty1<Exports, T>
 ) : ExternalVariable<T>(name, dataType) {
 
-    fun resolver() = ExportResolver(property, decoder)
+    fun resolver() = ExportResolver(property, dataType)
 
     /**
      * Property for [ExportVariable].
@@ -181,11 +176,10 @@ internal class ExportVariable<Exports, T>(
     internal class Property<Exports, T>(
         frame: Frame,
         registry: VariableRegistry<*, Exports>,
-        dataType: DataType,
+        dataType: DataType<T>,
         property: KMutableProperty1<Exports, T>,
-        decoder: Decoder<T>,
     ) : WritableVariableProperty<T, ExportVariable<Exports, T>>(frame, { name ->
-        registry.add { ExportVariable(name, dataType, property, decoder) }
+        registry.add { ExportVariable(name, dataType, property) }
     }) {
 
         override fun getValue(

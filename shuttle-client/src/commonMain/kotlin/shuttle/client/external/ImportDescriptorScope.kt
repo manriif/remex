@@ -3,18 +3,7 @@ package shuttle.client.external
 import shuttle.client.program.variable.ImportVariable
 import shuttle.client.program.variable.VariableRegistry
 import shuttle.closeable.UnsafeCloseableScope
-import shuttle.codec.BooleanEncoder
-import shuttle.codec.ByteArrayEncoder
-import shuttle.codec.ByteEncoder
-import shuttle.codec.DoubleEncoder
-import shuttle.codec.Encoder
-import shuttle.codec.FloatEncoder
-import shuttle.codec.IntEncoder
-import shuttle.codec.LongEncoder
-import shuttle.codec.NullableStringEncoder
-import shuttle.codec.ShortEncoder
-import shuttle.codec.StringEncoder
-import shuttle.instruction.DataType
+import shuttle.value.DataType
 import kotlin.reflect.KProperty1
 
 internal class ImportDescriptorScope<Imports>(
@@ -24,39 +13,38 @@ internal class ImportDescriptorScope<Imports>(
 
     private fun <T> import(
         property: KProperty1<Imports, T>,
-        encoder: Encoder<T>,
-        dataType: DataType
+        dataType: DataType<T>
     ) {
-        registry.add { ImportVariable(property.name, dataType, property, encoder) }
+        registry.add { ImportVariable(property.name, dataType, property) }
     }
 
     override fun import(property: KProperty1<Imports, Boolean>) =
-        import(property, BooleanEncoder, DataType.Boolean)
+        import(property, DataType.OfBoolean)
 
     override fun import(property: KProperty1<Imports, Byte>) =
-        import(property, ByteEncoder, DataType.Byte)
+        import(property, DataType.OfByte)
 
     override fun import(property: KProperty1<Imports, Short>) =
-        import(property, ShortEncoder, DataType.Short)
+        import(property, DataType.OfShort)
 
     override fun import(property: KProperty1<Imports, Int>) =
-        import(property, IntEncoder, DataType.Int)
+        import(property, DataType.OfInt)
 
     override fun import(property: KProperty1<Imports, Long>) =
-        import(property, LongEncoder, DataType.Long)
+        import(property, DataType.OfLong)
 
     override fun import(property: KProperty1<Imports, Float>) =
-        import(property, FloatEncoder, DataType.Float)
+        import(property, DataType.OfFloat)
 
     override fun import(property: KProperty1<Imports, Double>) =
-        import(property, DoubleEncoder, DataType.Double)
+        import(property, DataType.OfDouble)
 
     override fun import(property: KProperty1<Imports, ByteArray>) =
-        import(property, ByteArrayEncoder, DataType.ByteArray)
+        import(property, DataType.OfByteArray)
 
     override fun import(property: KProperty1<Imports, String>) =
-        import(property, StringEncoder, DataType.String)
+        import(property, DataType.OfString)
 
     override fun import(property: KProperty1<Imports, String?>) =
-        import(property, NullableStringEncoder, DataType.NullableString)
+        import(property, DataType.OfNullableString)
 }

@@ -1,7 +1,7 @@
 package shuttle.client.program
 
 import shuttle.ShuttleBinary
-import shuttle.Value
+import shuttle.value.Value
 import shuttle.bytecode.BytecodeWriter
 import shuttle.client.external.ExportResolver
 import shuttle.client.external.ImportResolver
@@ -14,8 +14,8 @@ import shuttle.client.program.variable.ImportVariable
 import shuttle.client.program.variable.LocalVariable
 import shuttle.client.program.variable.VariableImpl
 import shuttle.client.program.variable.VariableRegistry
-import shuttle.instruction.DataType
 import shuttle.toShortChecking
+import shuttle.value.DataType
 
 internal class Program<Imports, Exports>(
     val identifier: Short,
@@ -60,7 +60,7 @@ internal fun <Imports, Exports> compileProgram(
     val exportResolvers = mutableMapOf<Short, ExportResolver<Exports, *>>()
     val constants = mutableListOf<Value<*>>()
     val locals = mutableListOf<Value<*>>()
-    val externals = mutableListOf<DataType>()
+    val externals = mutableListOf<DataType<*>>()
 
     localVariables.forEach { variable ->
         if (variable.isConstant) {
