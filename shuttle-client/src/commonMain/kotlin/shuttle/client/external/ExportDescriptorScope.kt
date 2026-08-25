@@ -1,7 +1,7 @@
-package shuttle.client.function
+package shuttle.client.external
 
-import shuttle.client.program.ExportVariable
-import shuttle.client.program.VariableRegistry
+import shuttle.client.program.variable.ExportVariable
+import shuttle.client.program.variable.VariableRegistry
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.codec.BooleanDecoder
 import shuttle.codec.ByteArrayDecoder
@@ -17,9 +17,8 @@ import shuttle.codec.StringDecoder
 import shuttle.instruction.DataType
 import kotlin.reflect.KMutableProperty1
 
-internal class ExportDescriptorScope<Exports>(
-    private val registry: VariableRegistry<*, Exports>
-) : ExportDescriptor.Scope<Exports>,
+internal class ExportDescriptorScope<Exports>(private val registry: VariableRegistry<*, Exports>) :
+    ExportDescriptor.Scope<Exports>,
     UnsafeCloseableScope() {
 
     private fun <T> export(
@@ -27,9 +26,7 @@ internal class ExportDescriptorScope<Exports>(
         decoder: Decoder<T>,
         dataType: DataType
     ) {
-        registry.exportVariable { index ->
-            ExportVariable(index, dataType, property, decoder)
-        }
+        registry.add { ExportVariable(property.name, dataType, property, decoder) }
     }
 
     override fun export(property: KMutableProperty1<Exports, Boolean>) =

@@ -25,6 +25,7 @@ public abstract class CloseableScope : AutoCloseable {
     /**
      * Returns [block]'s result or throws [IllegalStateException] if [closed] is `true`.
      */
+    @IgnorableReturnValue
     public inline fun <R> notClosed(
         crossinline lazyMessage: () -> String = { "Scope is closed" },
         block: () -> R

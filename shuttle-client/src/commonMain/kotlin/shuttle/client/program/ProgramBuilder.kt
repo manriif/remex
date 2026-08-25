@@ -3,7 +3,7 @@ package shuttle.client.program
 import shuttle.client.function.HasFunctions
 
 public interface ProgramBuilder<Functions, Imports, Exports> :
-    FrameScope<Imports, Exports>,
+    ProgramScope<Imports, Exports>,
     HasFunctions<Functions> {
 
     ///////////////////////////////////////////////////////////////////////////

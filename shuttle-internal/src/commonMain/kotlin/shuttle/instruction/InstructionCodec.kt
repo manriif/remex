@@ -1,23 +1,23 @@
 package shuttle.instruction
 
-import shuttle.bytecode.BytecodeReader
-import shuttle.bytecode.BytecodeWriter
+import shuttle.bytecode.BufferReader
+import shuttle.bytecode.BufferWriter
 
 internal interface InstructionCodec<I : Instruction> {
 
-    fun BytecodeWriter.write(value: I)
+    fun BufferWriter.write(value: I)
 
-    fun BytecodeReader.read(): I
+    fun BufferReader.read(): I
 }
 
 ///////////////////////////////////////////////////////////////////////////
 // Extensions
 ///////////////////////////////////////////////////////////////////////////
 
-context(writer: BytecodeWriter)
+context(writer: BufferWriter)
 internal fun <T : Instruction> InstructionCodec<T>.write(value: T) {
     writer.write(value)
 }
 
-context(reader: BytecodeReader)
+context(reader: BufferReader)
 internal fun <T : Instruction> InstructionCodec<T>.read(): T = reader.read()

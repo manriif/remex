@@ -1,4 +1,4 @@
-package shuttle.client.function
+package shuttle.client.external
 
 import kotlin.reflect.KProperty1
 

@@ -1,7 +1,7 @@
 package shuttle.instruction
 
-import shuttle.bytecode.BytecodeReader
-import shuttle.bytecode.BytecodeWriter
+import shuttle.bytecode.BufferReader
+import shuttle.bytecode.BufferWriter
 
 /**
  * The `id` is not encoded.
@@ -17,14 +17,18 @@ public sealed class Instruction {
 
 private val InstructionCodecs = InstructionId.entries.associate { id ->
     id.id to when (id) {
-        InstructionId.CallBegin -> FunctionCall.Codec
-        InstructionId.LocalPush -> ScopePush.Codec
-        InstructionId.LocalPop -> ScopePop.Codec
-        InstructionId.LocalImport -> VariableLoad.Codec
-        InstructionId.LocalExport -> VariableStore.Codec
-        InstructionId.VariableDeclare -> VariableDeclare.Codec
-        InstructionId.LocalImport -> VariablePull.Codec
-        InstructionId.LocalExport -> VariablePush.Codec
+        InstructionId.Abort -> Abort.Codec
+        InstructionId.ProcedureCall -> ProcedureCall.Codec
+        InstructionId.JumpIfFalse -> JumpIfFalse.Codec
+        InstructionId.JumpIfTrue -> JumpIfTrue.Codec
+        InstructionId.Jump -> Jump.Codec
+        InstructionId.FramePush -> FramePush.Codec
+        InstructionId.FramePop -> FramePop.Codec
+        InstructionId.ConstantLoad -> ConstantLoad.Codec
+        InstructionId.LocalLoad -> LocalLoad.Codec
+        InstructionId.LocalStore -> LocalStore.Codec
+        InstructionId.ExternalImport -> ExternalImport.Codec
+        InstructionId.ExternalExport -> ExternalExport.Codec
     }
 }
 
@@ -38,7 +42,7 @@ private fun instructionCodecForId(id: Byte): InstructionCodec<*> =
 ///////////////////////////////////////////////////////////////////////////
 
 @Suppress("UNCHECKED_CAST")
-public fun BytecodeWriter.writeInstruction(instruction: Instruction) {
+internal fun BufferWriter.writeInstruction(instruction: Instruction) {
     val id = instruction.instructionId.id
     val codec = instructionCodecForId(id) as InstructionCodec<Instruction>
 
@@ -46,7 +50,7 @@ public fun BytecodeWriter.writeInstruction(instruction: Instruction) {
     codec.write(instruction)
 }
 
-public fun BytecodeReader.readInstruction(): Instruction? {
+internal fun BufferReader.readInstruction(): Instruction? {
     if (hasRemaining()) {
         val id = readByte()
 

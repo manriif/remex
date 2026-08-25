@@ -1,39 +1,40 @@
 package shuttle.client.program
 
+import shuttle.client.program.variable.Variable
 import kotlin.properties.ReadOnlyProperty
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KMutableProperty1
 import kotlin.reflect.KProperty1
 
-public interface FrameScope<Imports, Exports> {
+public sealed interface ProgramScope<Imports, Exports> {
 
-    public typealias ReadableVariable<T> = ReadOnlyProperty<Any?, Variable<T>>
+    public typealias ReadableVariable<T> = ReadOnlyProperty<ProgramScope<*, *>, Variable<T>>
 
-    public typealias WritableVariable<T> = ReadWriteProperty<Any?, Variable<T>>
+    public typealias WritableVariable<T> = ReadWriteProperty<ProgramScope<*, *>, Variable<T>>
 
     ///////////////////////////////////////////////////////////////////////////
     // Local variables
     ///////////////////////////////////////////////////////////////////////////
 
-    public fun declare(init: Boolean): WritableVariable<Boolean>
+    public fun declare(initialValue: Boolean): WritableVariable<Boolean>
 
-    public fun declare(init: Byte): WritableVariable<Byte>
+    public fun declare(initialValue: Byte): WritableVariable<Byte>
 
-    public fun declare(init: Short): WritableVariable<Short>
+    public fun declare(initialValue: Short): WritableVariable<Short>
 
-    public fun declare(init: Int): WritableVariable<Int>
+    public fun declare(initialValue: Int): WritableVariable<Int>
 
-    public fun declare(init: Long): WritableVariable<Long>
+    public fun declare(initialValue: Long): WritableVariable<Long>
 
-    public fun declare(init: Float): WritableVariable<Float>
+    public fun declare(initialValue: Float): WritableVariable<Float>
 
-    public fun declare(init: Double): WritableVariable<Double>
+    public fun declare(initialValue: Double): WritableVariable<Double>
 
-    public fun declare(init: ByteArray): WritableVariable<ByteArray>
+    public fun declare(initialValue: ByteArray): WritableVariable<ByteArray>
 
-    public fun declare(init: String): WritableVariable<String>
+    public fun declare(initialValue: String): WritableVariable<String>
 
-    public fun declare(init: String?): WritableVariable<String?>
+    public fun declare(initialValue: String?): WritableVariable<String?>
 
     ///////////////////////////////////////////////////////////////////////////
     // Import variables

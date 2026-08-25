@@ -1,5 +1,6 @@
 package shuttle.client.program
 
+import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.Invoker
 import shuttle.closeable.AtomicCloseableScope
 import shuttle.getAndIncrementChecking
@@ -17,7 +18,7 @@ internal class ProgramFactoryImpl<Functions>(
     override fun <Imports : Any, Exports : Any> creating(
         exportFactory: () -> Exports,
         build: ProgramBuilder<Functions, Imports, Exports>.() -> Unit
-    ): ReadOnlyProperty<Any?, Program<Imports, Exports>> = notClosed {
+    ): ReadOnlyProperty<Any?, Invocable<Imports, Exports>> = notClosed {
         ProgramProperty(
             identifier = nextProgramIdentifier.getAndIncrementChecking(Short.MAX_VALUE) {
                 "Reached the maximum number of programs that can be created"

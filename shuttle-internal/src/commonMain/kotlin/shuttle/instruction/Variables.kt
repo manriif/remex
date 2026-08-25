@@ -1,102 +1,123 @@
 package shuttle.instruction
 
-import shuttle.bytecode.BytecodeReader
-import shuttle.bytecode.BytecodeWriter
-import shuttle.instruction.VariablePath.Companion.readPath
-import shuttle.instruction.VariablePath.Companion.writePath
+import shuttle.bytecode.BufferReader
+import shuttle.bytecode.BufferWriter
 
-public class VariableDeclare(public val dataType: DataType) :
-    Instruction() {
+public class ConstantLoad(public val index: Short) : Instruction() {
 
     override val instructionId: InstructionId
-        get() = InstructionId.VariableDeclare
+        get() = InstructionId.ConstantLoad
 
-    internal companion object Codec : InstructionCodec<VariableDeclare> {
+    internal companion object Codec : InstructionCodec<ConstantLoad> {
 
-        override fun BytecodeWriter.write(value: VariableDeclare) {
-            writeByte(value.dataType.id)
+        override fun BufferWriter.write(value: ConstantLoad) {
+            writeShort(value.index)
         }
 
-        override fun BytecodeReader.read(): VariableDeclare = VariableDeclare(
-            dataType = DataType.from(readByte())
+        override fun BufferReader.read(): ConstantLoad = ConstantLoad(
+            index = readShort()
         )
     }
 }
 
-public class VariableLoad(public val path: VariablePath) : Instruction() {
+public class LocalLoad(public val index: Short) : Instruction() {
 
     override val instructionId: InstructionId
-        get() = InstructionId.LocalImport
+        get() = InstructionId.LocalLoad
 
-    internal object Codec : InstructionCodec<VariableLoad> {
+    internal companion object Codec : InstructionCodec<LocalLoad> {
 
-        override fun BytecodeWriter.write(value: VariableLoad) {
-            writePath(value.path)
+        override fun BufferWriter.write(value: LocalLoad) {
+            writeShort(value.index)
         }
 
-        override fun BytecodeReader.read(): VariableLoad = VariableLoad(
-            path = readPath()
+        override fun BufferReader.read(): LocalLoad = LocalLoad(
+            index = readShort()
         )
     }
 }
 
-public class VariableStore(public val path: VariablePath) : Instruction() {
+public class LocalStore(public val index: Short) : Instruction() {
 
     override val instructionId: InstructionId
-        get() = InstructionId.LocalExport
+        get() = InstructionId.LocalStore
 
-    internal object Codec : InstructionCodec<VariableStore> {
+    internal companion object Codec : InstructionCodec<LocalStore> {
 
-        override fun BytecodeWriter.write(value: VariableStore) {
-            writePath(value.path)
+        override fun BufferWriter.write(value: LocalStore) {
+            writeShort(value.index)
         }
 
-        override fun BytecodeReader.read(): VariableStore = VariableStore(
-            path = readPath()
+        override fun BufferReader.read(): LocalStore = LocalStore(
+            index = readShort()
         )
     }
 }
 
-public class VariablePull(
-    public val identifier: Short,
-    public val path: VariablePath
-) : Instruction() {
+public class ExternalLoad(public val index: Short) : Instruction() {
 
     override val instructionId: InstructionId
-        get() = InstructionId.LocalImport
+        get() = InstructionId.ExternalLoad
 
-    internal companion object Codec : InstructionCodec<VariablePull> {
+    internal companion object Codec : InstructionCodec<ExternalLoad> {
 
-        override fun BytecodeWriter.write(value: VariablePull) {
-            writeShort(value.identifier)
-            writePath(value.path)
+        override fun BufferWriter.write(value: ExternalLoad) {
+            writeShort(value.index)
         }
 
-        override fun BytecodeReader.read(): VariablePull = VariablePull(
-            identifier = readShort(),
-            path = readPath()
+        override fun BufferReader.read(): ExternalLoad = ExternalLoad(
+            index = readShort()
         )
     }
 }
 
-public class VariablePush(
-    public val identifier: Short,
-    public val path: VariablePath
-) : Instruction() {
+public class ExternalStore(public val index: Short) : Instruction() {
 
     override val instructionId: InstructionId
-        get() = InstructionId.LocalExport
+        get() = InstructionId.ExternalStore
 
-    internal companion object Codec : InstructionCodec<VariablePush> {
+    internal companion object Codec : InstructionCodec<ExternalStore> {
 
-        override fun BytecodeWriter.write(value: VariablePush) {
-            writeShort(value.identifier)
-            writePath(value.path)
+        override fun BufferWriter.write(value: ExternalStore) {
+            writeShort(value.index)
         }
 
-        override fun BytecodeReader.read(): VariablePush = VariablePush(
-            identifier = readShort(),
-            path = readPath()
+        override fun BufferReader.read(): ExternalStore = ExternalStore(
+            index = readShort()
+        )
+    }
+}
+
+public class ExternalImport(public val index: Short) : Instruction() {
+
+    override val instructionId: InstructionId
+        get() = InstructionId.ExternalImport
+
+    internal companion object Codec : InstructionCodec<ExternalImport> {
+
+        override fun BufferWriter.write(value: ExternalImport) {
+            writeShort(value.index)
+        }
+
+        override fun BufferReader.read(): ExternalImport = ExternalImport(
+            index = readShort()
+        )
+    }
+}
+
+public class ExternalExport(public val index: Short) : Instruction() {
+
+    override val instructionId: InstructionId
+        get() = InstructionId.ExternalExport
+
+    internal companion object Codec : InstructionCodec<ExternalExport> {
+
+        override fun BufferWriter.write(value: ExternalExport) {
+            writeShort(value.index)
+        }
+
+        override fun BufferReader.read(): ExternalExport = ExternalExport(
+            index = readShort()
         )
     }
 }

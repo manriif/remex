@@ -1,9 +1,11 @@
 package shuttle.client.invocable
 
+import shuttle.client.program.Program
+
 internal interface Invoker {
 
     fun <Imports, Exports> execute(
-        config: InvocableContext<Imports, Exports>,
+        program: Program<Imports, Exports>,
         import: Imports
     ): Invocation<Exports>
 }

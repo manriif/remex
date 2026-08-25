@@ -1,7 +1,7 @@
-package shuttle.client.function
+package shuttle.client.external
 
-import shuttle.client.program.ImportVariable
-import shuttle.client.program.VariableRegistry
+import shuttle.client.program.variable.ImportVariable
+import shuttle.client.program.variable.VariableRegistry
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.codec.BooleanEncoder
 import shuttle.codec.ByteArrayEncoder
@@ -27,9 +27,7 @@ internal class ImportDescriptorScope<Imports>(
         encoder: Encoder<T>,
         dataType: DataType
     ) {
-        registry.importVariable { index ->
-            ImportVariable(index, dataType, property, encoder)
-        }
+        registry.add { ImportVariable(property.name, dataType, property, encoder) }
     }
 
     override fun import(property: KProperty1<Imports, Boolean>) =

@@ -13,6 +13,17 @@ public class LimitReachedException(message: String) : RuntimeException(message)
 // Short
 ///////////////////////////////////////////////////////////////////////////
 
+public fun Int.toShortChecking(
+    maxValue: Short = Short.MAX_VALUE,
+    lazyMessage: () -> String = { "Unexpected short value: $this" }
+): Short {
+    if (this >= maxValue.toInt()) {
+        throw LimitReachedException(lazyMessage())
+    }
+
+    return toShort()
+}
+
 /**
  * Returns the actual value held by this [AtomicInt] and increments it, throwing a
  * [LimitReachedException] if the maximum allowed value have been reached.

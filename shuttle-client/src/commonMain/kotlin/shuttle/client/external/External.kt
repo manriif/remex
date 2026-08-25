@@ -1,0 +1,9 @@
+package shuttle.client.external
+
+///////////////////////////////////////////////////////////////////////////
+// Unit
+///////////////////////////////////////////////////////////////////////////
+
+internal val UnitExportFactory = {}
+internal val UnitImportDescriptor: ImportDescriptor<Unit> = {}
+internal val UnitExportDescriptor: ExportDescriptor<Unit> = {}
