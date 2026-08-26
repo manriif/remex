@@ -1,21 +1,21 @@
 package shuttle.client.program
 
 import shuttle.ShuttleBinary
-import shuttle.value.Value
 import shuttle.bytecode.BytecodeWriter
-import shuttle.client.external.ExportResolver
-import shuttle.client.external.ImportResolver
-import shuttle.client.program.compile.CompilerElement
-import shuttle.client.program.compile.Frame
-import shuttle.client.program.compile.InstructionResolver
-import shuttle.client.program.compile.ProgramCompiler
-import shuttle.client.program.variable.ExportVariable
-import shuttle.client.program.variable.ImportVariable
-import shuttle.client.program.variable.LocalVariable
-import shuttle.client.program.variable.VariableImpl
-import shuttle.client.program.variable.VariableRegistry
+import shuttle.client.reference.ExportResolver
+import shuttle.client.reference.ImportResolver
+import shuttle.client.compiler.Node
+import shuttle.client.compiler.Branch
+import shuttle.client.compiler.CompilationMetadata
+import shuttle.client.compiler.ProgramScopeImpl
+import shuttle.client.reference.ExportVariable
+import shuttle.client.reference.ImportVariable
+import shuttle.client.reference.LocalVariable
+import shuttle.client.reference.Variable
+import shuttle.client.reference.VariableRegistry
 import shuttle.toShortChecking
 import shuttle.value.DataType
+import shuttle.value.Value
 
 internal class Program<Imports, Exports>(
     val identifier: Short,
@@ -34,28 +34,26 @@ internal fun <Imports, Exports> compileProgram(
     identifier: Short,
     name: String,
     exportFactory: () -> Exports,
-    build: ProgramScopeImpl<Imports, Exports>.(
-        registry: VariableRegistry<Imports, Exports>,
-        importVariables: List<ImportVariable<Imports, *>>,
-        exportVariables: List<ExportVariable<Exports, *>>,
-    ) -> Unit
+    build: ProgramScopeImpl<Imports, Exports>.() -> Unit
 ): Program<Imports, Exports> {
     val localVariables = mutableListOf<LocalVariable<*>>()
     val importVariables = mutableListOf<ImportVariable<Imports, *>>()
     val exportVariables = mutableListOf<ExportVariable<Exports, *>>()
-    val rootFrame = Frame()
 
-    VariableRegistry(
+    val registry = VariableRegistry(
         localVariables = localVariables,
         importVariables = importVariables,
         exportVariables = exportVariables
-    ).use { registry ->
-        ProgramScopeImpl(rootFrame, registry).use { scope ->
-            build(scope, registry, importVariables, exportVariables)
-        }
-    }
+    )
 
-    val variableIndexes = mutableMapOf<VariableImpl<*>, Short>()
+    val rootBranch = Branch()
+    val frameScope = ProgramScopeImpl(rootBranch, registry)
+
+    frameScope.build()
+    frameScope.close()
+    registry.close()
+
+    val variableIndexes = mutableMapOf<Variable<*>, Short>()
     val importResolvers = mutableMapOf<Short, ImportResolver<Imports, *>>()
     val exportResolvers = mutableMapOf<Short, ExportResolver<Exports, *>>()
     val constants = mutableListOf<Value<*>>()
@@ -72,32 +70,32 @@ internal fun <Imports, Exports> compileProgram(
         }
     }
 
-    importVariables.forEach { variable ->  
+    importVariables.forEach { variable ->
         val index = externals.size.toShortChecking()
         variableIndexes[variable] = index
-        importResolvers[index] = variable.resolver()
+        importResolvers[index] = variable.resolver
         externals.add(variable.dataType)
     }
 
-    exportVariables.forEach { variable ->  
+    exportVariables.forEach { variable ->
         val index = externals.size.toShortChecking()
         variableIndexes[variable] = index
-        exportResolvers[index] = variable.resolver()
+        exportResolvers[index] = variable.resolver
         externals.add(variable.dataType)
     }
 
     val bytecode = BytecodeWriter()
-    val compiler = ProgramCompiler(variableIndexes)
+    val compilation = CompilationMetadata(variableIndexes)
 
-    fun CompilerElement.resolve() {
+    fun Node.resolve() {
         when (this) {
-            is Frame -> this.elements.forEach { it.resolve() }
-            is InstructionResolver -> bytecode.addInstruction(compiler.resolve())
+            is Branch -> this.nodes.forEach { it.resolve() }
+            is Leaf -> bytecode.addInstruction(compilation.resolve())
         }
     }
 
-    rootFrame.resolve()
-    compiler.close()
+    rootBranch.resolve()
+    compilation.close()
 
     return Program(
         identifier = identifier,

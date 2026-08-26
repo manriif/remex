@@ -8,7 +8,7 @@ import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KProperty
 
 internal class ProgramProperty<Functions, Imports : Any, Exports : Any>(
-    identifier: Short,
+    idGenerator: ProgramIdentifierGenerator,
     invoker: Invoker,
     functions: Functions,
     exportFactory: () -> Exports,
@@ -16,10 +16,10 @@ internal class ProgramProperty<Functions, Imports : Any, Exports : Any>(
 ) : ReadOnlyProperty<Any?, Invocable<Imports, Exports>> {
 
     private val instance = NamedInstance { name ->
-        InvocableImpl(
+        InvocableImpl.OfProgram(
             invoker = invoker,
             program = compileProgram(
-                identifier = identifier,
+                identifier = idGenerator.generate(),
                 name = name,
                 exportFactory = exportFactory
             ) {

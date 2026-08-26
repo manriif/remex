@@ -1,21 +1,20 @@
 package shuttle.client.function
 
 import shuttle.client.external.ExportDescriptor
-import shuttle.client.external.ExportDescriptorScope
 import shuttle.client.external.ImportDescriptor
-import shuttle.client.external.ImportDescriptorScope
 import shuttle.client.helpers.NamedInstance
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.Invoker
-import shuttle.client.program.compileProgram
-import shuttle.instruction.ProcedureScope
+import shuttle.client.program.ProgramIdentifierGenerator
+import shuttle.instruction.FunctionScope
 import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KProperty
 
 internal class FunctionProperty<Imports : Any, Exports : Any>(
+    idGenerator: ProgramIdentifierGenerator,
     invoker: Invoker,
-    scope: ProcedureScope,
+    scope: FunctionScope,
     identifier: Short,
     importDescriptor: ImportDescriptor<Imports>,
     exportDescriptor: ExportDescriptor<Exports>,
@@ -23,28 +22,15 @@ internal class FunctionProperty<Imports : Any, Exports : Any>(
 ) : ReadOnlyProperty<FunctionContainer, Invocable<Imports, Exports>> {
 
     private val instance = NamedInstance { name ->
-        InvocableImpl(
+        InvocableImpl.OfFunction(
+            idGenerator = idGenerator,
             invoker = invoker,
-            program = compileProgram(
-                identifier = identifier,
-                name = name,
-                exportFactory = exportFactory
-            ) { registry, importVariables, exportVariables ->
-                ImportDescriptorScope(registry).use { scope ->
-                    importDescriptor.run { scope.describe() }
-                }
-
-                ExportDescriptorScope(registry).use { scope ->
-                    exportDescriptor.run { scope.describe() }
-                }
-
-                callProcedure(
-                    scope = scope,
-                    identifier = identifier,
-                    inputVariables = importVariables.toList(),
-                    outputVariables = exportVariables.toList()
-                )
-            }
+            name = name,
+            scope = scope,
+            identifier = identifier,
+            importDescriptor = importDescriptor,
+            exportDescriptor = exportDescriptor,
+            exportFactory = exportFactory
         )
     }
 

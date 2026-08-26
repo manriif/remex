@@ -1,20 +1,22 @@
 package shuttle.client.external
 
-import shuttle.client.program.variable.ExportVariable
-import shuttle.client.program.variable.VariableRegistry
+import shuttle.client.reference.ExportVariable
+import shuttle.client.reference.VariableRegistry
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.value.DataType
 import kotlin.reflect.KMutableProperty1
 
-internal class ExportDescriptorScope<Exports>(private val registry: VariableRegistry<*, Exports>) :
-    ExportDescriptor.Scope<Exports>,
+internal class ExportDescriptorScope<Exports>(
+    private val registry: VariableRegistry<*, Exports>,
+    private val variables: MutableList<ExportVariable<Exports, *>>
+) : ExportDescriptor.Scope<Exports>,
     UnsafeCloseableScope() {
 
     private fun <T> export(
         property: KMutableProperty1<Exports, T>,
         dataType: DataType<T>
     ) {
-        registry.add { ExportVariable(property.name, dataType, property) }
+        variables.add(registry.add { ExportVariable(property.name, dataType, property) }.variable)
     }
 
     override fun export(property: KMutableProperty1<Exports, Boolean>) =

@@ -18,7 +18,7 @@ public sealed class Instruction {
 private val InstructionCodecs = InstructionId.entries.associate { id ->
     id.id to when (id) {
         InstructionId.Abort -> Abort.Codec
-        InstructionId.ProcedureCall -> ProcedureCall.Codec
+        InstructionId.CallFunction -> CallFunction.Codec
         InstructionId.JumpIfFalse -> JumpIfFalse.Codec
         InstructionId.JumpIfTrue -> JumpIfTrue.Codec
         InstructionId.Jump -> Jump.Codec

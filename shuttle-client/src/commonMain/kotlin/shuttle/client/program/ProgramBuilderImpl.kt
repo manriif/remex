@@ -1,5 +1,7 @@
 package shuttle.client.program
 
+import shuttle.client.compiler.ProgramScope
+import shuttle.client.compiler.ProgramScopeImpl
 import shuttle.closeable.UnsafeCloseableScope
 
 internal class ProgramBuilderImpl<Functions, Imports, Exports>(

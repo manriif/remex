@@ -1,21 +1,40 @@
 package shuttle.client.external
 
-import shuttle.client.program.variable.ImportVariable
-import shuttle.client.program.variable.VariableRegistry
+import shuttle.client.reference.ImportGetter
+import shuttle.client.reference.ImportVariable
+import shuttle.client.reference.ImportResolver
+import shuttle.client.reference.ValueResolver
+import shuttle.client.reference.Variable
+import shuttle.client.reference.VariableRegistry
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.value.DataType
 import kotlin.reflect.KProperty1
 
-internal class ImportDescriptorScope<Imports>(
-    private val registry: VariableRegistry<Imports, *>
+internal class ImportDescriptorScope<ExtImports, Imports>(
+    private val registry: VariableRegistry<ExtImports, *>,
+    private val variables: MutableList<Variable<*>>,
+    private val resolver: ValueResolver<ExtImports, Imports>,
+    private val parentName: String
 ) : ImportDescriptor.Scope<Imports>,
     UnsafeCloseableScope() {
 
     private fun <T> import(
         property: KProperty1<Imports, T>,
         dataType: DataType<T>
-    ) {
-        registry.add { ImportVariable(property.name, dataType, property) }
+    ): Unit = notClosed {
+        variables.add(registry.add {
+            ImportVariable(
+                name = "${parentName}.${property.name}",
+                dataType = dataType,
+                resolver = ImportResolver(
+                    reader = ImportGetter.Property(
+                        resolver = resolver,
+                        property = property
+                    ),
+                    encoder = dataType
+                )
+            )
+        }.variable)
     }
 
     override fun import(property: KProperty1<Imports, Boolean>) =

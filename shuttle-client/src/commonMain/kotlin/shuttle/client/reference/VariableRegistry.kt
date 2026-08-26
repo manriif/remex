@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalTypeInference::class)
 
-package shuttle.client.program.variable
+package shuttle.client.reference
 
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.getAndIncrementChecking
@@ -17,7 +17,7 @@ internal class VariableRegistry<Imports, Exports>(
     private var localVariableCount: Short = 0
     private var externalVariableCount: Short = 0
 
-    private fun <V : VariableImpl<*>> addVariable(
+    private fun <V : Variable<*>> addVariable(
         counter: KMutableProperty0<Short>,
         block: () -> V,
         lazyMessage: () -> String,
@@ -56,12 +56,10 @@ internal class VariableRegistry<Imports, Exports>(
     )
 
     @OverloadResolutionByLambdaReturnType
-    @IgnorableReturnValue
     fun <V : ImportVariable<Imports, *>> add(block: () -> V): Registration<V> =
         addExternalVariable(block, importVariables::add)
 
     @OverloadResolutionByLambdaReturnType
-    @IgnorableReturnValue
     fun <V : ExportVariable<Exports, *>> add(block: () -> V): Registration<V> =
         addExternalVariable(block, exportVariables::add)
 
@@ -73,5 +71,5 @@ internal class VariableRegistry<Imports, Exports>(
      * Wrapper for a registered variable.
      */
     @JvmInline
-    value class Registration<V: VariableImpl<*>> (val variable: V)
+    value class Registration<V: Variable<*>> (val variable: V)
 }

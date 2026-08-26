@@ -29,7 +29,8 @@ class ShuttleTest {
         val client = ShuttleClient(MyClientProxy, memory.source, memory.sink)
 
         val program by client.programs.creating {
-            functions.test
+            val imports by imports()
+            val z by declare(0)
         }
 
         val invocation = program(Unit)
