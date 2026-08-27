@@ -1,23 +1,28 @@
 package shuttle.bytecode
 
+import shuttle.closeable.UnsafeCloseableScope
 import shuttle.instruction.Instruction
 import shuttle.instruction.writeInstruction
 
-public class BytecodeWriter {
+internal class BytecodeBuilder:
+    Bytecode.Builder,
+    UnsafeCloseableScope() {
 
-    private val buffer = Buffer()
+    private val writer = Writer()
 
-    public fun addInstruction(instruction: Instruction) {
-        buffer.writeInstruction(instruction)
+    override fun addInstruction(instruction: Instruction) = notClosed {
+        writer.writeInstruction(instruction)
     }
 
-    public fun toByteCode(): Bytecode = Bytecode(buffer.toByteArray())
+    fun build(): Bytecode = notClosed {
+        Bytecode(writer.toByteArray())
+    }
 
     ///////////////////////////////////////////////////////////////////////////
     // Buffer
     ///////////////////////////////////////////////////////////////////////////
 
-    private class Buffer : BufferWriter {
+    private class Writer : BufferWriter {
 
         private var buffer = ByteArray(32)
         private var size = 0

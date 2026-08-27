@@ -17,20 +17,18 @@ internal class FunctionProperty<Imports : Any, Exports : Any>(
     scope: FunctionScope,
     identifier: Short,
     importDescriptor: ImportDescriptor<Imports>,
-    exportDescriptor: ExportDescriptor<Exports>,
-    exportFactory: () -> Exports
+    exportDescriptor: ExportDescriptor<Exports>
 ) : ReadOnlyProperty<FunctionContainer, Invocable<Imports, Exports>> {
 
     private val instance = NamedInstance { name ->
         InvocableImpl.OfFunction(
-            idGenerator = idGenerator,
             invoker = invoker,
+            idGenerator = idGenerator,
             name = name,
             scope = scope,
             identifier = identifier,
             importDescriptor = importDescriptor,
-            exportDescriptor = exportDescriptor,
-            exportFactory = exportFactory
+            exportDescriptor = exportDescriptor
         )
     }
 

@@ -25,55 +25,85 @@ import shuttle.codec.StringEncoder
 
 public sealed class DataType<T>(public val id: Byte) : Encoder<T>, Decoder<T> {
 
-    public data object OfBoolean :
+    public object OfBoolean :
         DataType<Boolean>(0),
         Encoder<Boolean> by BooleanEncoder,
-        Decoder<Boolean> by BooleanDecoder
+        Decoder<Boolean> by BooleanDecoder {
 
-    public data object OfByte :
+        override fun toString(): String = "Boolean"
+    }
+
+    public object OfByte :
         DataType<Byte>(1),
         Encoder<Byte> by ByteEncoder,
-        Decoder<Byte> by ByteDecoder
+        Decoder<Byte> by ByteDecoder {
 
-    public data object OfShort :
+        override fun toString(): String = "Byte"
+    }
+
+    public object OfShort :
         DataType<Short>(2),
         Encoder<Short> by ShortEncoder,
-        Decoder<Short> by ShortDecoder
+        Decoder<Short> by ShortDecoder {
 
-    public data object OfInt :
+        override fun toString(): String = "Short"
+    }
+
+    public object OfInt :
         DataType<Int>(3),
         Encoder<Int> by IntEncoder,
-        Decoder<Int> by IntDecoder
+        Decoder<Int> by IntDecoder {
 
-    public data object OfLong :
+        override fun toString(): String = "Int"
+    }
+
+    public object OfLong :
         DataType<Long>(4),
         Encoder<Long> by LongEncoder,
-        Decoder<Long> by LongDecoder
+        Decoder<Long> by LongDecoder {
 
-    public data object OfFloat :
+        override fun toString(): String = "Long"
+    }
+
+    public object OfFloat :
         DataType<Float>(5),
         Encoder<Float> by FloatEncoder,
-        Decoder<Float> by FloatDecoder
+        Decoder<Float> by FloatDecoder {
 
-    public data object OfDouble :
+        override fun toString(): String = "Float"
+    }
+
+    public object OfDouble :
         DataType<Double>(6),
         Encoder<Double> by DoubleEncoder,
-        Decoder<Double> by DoubleDecoder
+        Decoder<Double> by DoubleDecoder {
 
-    public data object OfByteArray :
+        override fun toString(): String = "Double"
+    }
+
+    public object OfByteArray :
         DataType<ByteArray>(7),
         Encoder<ByteArray> by ByteArrayEncoder,
-        Decoder<ByteArray> by ByteArrayDecoder
+        Decoder<ByteArray> by ByteArrayDecoder {
 
-    public data object OfString :
+        override fun toString(): String = "ByteArray"
+    }
+
+    public object OfString :
         DataType<String>(8),
         Encoder<String> by StringEncoder,
-        Decoder<String> by StringDecoder
+        Decoder<String> by StringDecoder {
 
-    public data object OfNullableString :
+        override fun toString(): String = "String"
+    }
+
+    public object OfNullableString :
         DataType<String?>(9),
         Encoder<String?> by NullableStringEncoder,
-        Decoder<String?> by NullableStringDecoder
+        Decoder<String?> by NullableStringDecoder {
+
+        override fun toString(): String = "String?"
+    }
 
     public companion object {
 

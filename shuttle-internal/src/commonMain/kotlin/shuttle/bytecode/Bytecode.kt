@@ -1,8 +1,96 @@
 package shuttle.bytecode
 
-public value class Bytecode(private val bytes: ByteArray) {
+import shuttle.instruction.Instruction
+import shuttle.instruction.readInstruction
 
-    public fun debug(): String {
+public value class Bytecode(private val code: ByteArray) {
 
+    public fun instructions(): Sequence<Instruction> = sequence {
+        val reader = Reader(code)
+
+        while (reader.hasRemaining) {
+            yield(try {
+                reader.readInstruction()
+            } catch (cause: Throwable) {
+                throw InvalidBytecodeException("Incomplete instruction", cause)
+            })
+        }
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Reader
+    ///////////////////////////////////////////////////////////////////////////
+
+    private class Reader(private val buffer: ByteArray) : BufferReader {
+
+        private var position = 0
+
+        val hasRemaining
+            get() = position < buffer.size
+
+        private fun ensureRemaining(count: Int) {
+            require(position + count <= buffer.size) {
+                "Not enough bytes: requested $count at position $position, size ${buffer.size}"
+            }
+        }
+
+        override fun readByte(): Byte {
+            ensureRemaining(1)
+            return buffer[position++]
+        }
+
+        override fun readShort(): Short {
+            ensureRemaining(2)
+
+            val v = ((buffer[position].toInt() and 0xFF) shl 8) or
+                    (buffer[position + 1].toInt() and 0xFF)
+
+            position += 2
+            return v.toShort()
+        }
+
+        override fun readInt(): Int {
+            ensureRemaining(4)
+
+            val v = ((buffer[position].toInt() and 0xFF) shl 24) or
+                    ((buffer[position + 1].toInt() and 0xFF) shl 16) or
+                    ((buffer[position + 2].toInt() and 0xFF) shl 8) or
+                    (buffer[position + 3].toInt() and 0xFF)
+
+            position += 4
+            return v
+        }
+
+        override fun readLong(): Long {
+            ensureRemaining(8)
+            var v = 0L
+
+            for (i in 0 until 8) {
+                v = (v shl 8) or (buffer[position + i].toLong() and 0xFF)
+            }
+
+            position += 8
+            return v
+        }
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Builder
+    ///////////////////////////////////////////////////////////////////////////
+
+    public interface Builder {
+
+        public fun addInstruction(instruction: Instruction)
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Companion
+    ///////////////////////////////////////////////////////////////////////////
+
+    public companion object {
+
+        public fun build(block: Builder.() -> Unit): Bytecode = BytecodeBuilder().use { builder ->
+            builder.apply(block).build()
+        }
     }
 }

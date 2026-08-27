@@ -9,9 +9,9 @@ import shuttle.buffer.ShuttleSink
 import shuttle.buffer.ShuttleSource
 import shuttle.client.function.FunctionContainer
 import shuttle.client.function.FunctionFactoryImpl
-import shuttle.client.program.Program
 import shuttle.client.invocable.Invocation
 import shuttle.client.invocable.Invoker
+import shuttle.client.program.Program
 import shuttle.client.program.ProgramFactoryImpl
 import shuttle.client.program.ProgramIdentifierGenerator
 import shuttle.closeable.AtomicCloseableScope
@@ -19,13 +19,13 @@ import shuttle.getAndIncrementChecking
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.coroutines.CoroutineContext
-import kotlin.getValue
 
 internal class ShuttleClientImpl<Functions : FunctionContainer>(
     proxy: ShuttleClientProxy<Functions>,
     private val source: ShuttleSource,
     private val sink: ShuttleSink,
     coroutineContext: CoroutineContext,
+    override val debug: Boolean,
 ) : ShuttleClient<Functions>,
     Invoker,
     AtomicCloseableScope() {

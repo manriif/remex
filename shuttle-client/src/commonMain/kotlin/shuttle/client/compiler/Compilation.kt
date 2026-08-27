@@ -1,90 +1,38 @@
+@file:OptIn(ExperimentalTypeInference::class)
+
 package shuttle.client.compiler
 
-import shuttle.bytecode.Bytecode
-import shuttle.bytecode.BytecodeWriter
-import shuttle.client.reference.Variable
-import shuttle.closeable.UnsafeCloseableScope
+import shuttle.client.compiler.references.ImportVariable
+import shuttle.client.compiler.references.LocalVariable
+import shuttle.client.external.ImportResolver
+import shuttle.value.Value
+import kotlin.experimental.ExperimentalTypeInference
 
-internal class Compilation {
+internal interface Compilation<Imports> {
 
-    private var nextInstructionId: Short = 0
-    private val rootBranch = BranchImpl(null)
-
-    var currentBranch: Node.Branch = rootBranch
-        private set
+    val id: Int
+    val currentBranch: Node.Branch
 
     ///////////////////////////////////////////////////////////////////////////
-    // Compilation
+    // Variables
     ///////////////////////////////////////////////////////////////////////////
 
-    fun compile(): Bytecode {
-        val bytecode = BytecodeWriter()
-    }
+    fun <T> createVariable(
+        name: String,
+        initialValue: Value<T>
+    ): LocalVariable<T>
+
+    fun <T> createVariable(
+        name: String,
+        resolver: ImportResolver<Imports, T>
+    ): ImportVariable<Imports, T>
 
     ///////////////////////////////////////////////////////////////////////////
-    // Nodes
+    // Nesting
     ///////////////////////////////////////////////////////////////////////////
 
-    private sealed interface NodeImpl {
-
-        fun compile(
-            metadata: CompilationMetadata,
-            bytecode: BytecodeWriter
-        )
-    }
-
-    private class LeafImpl(
-        val instructionId: Short,
-        val provider: InstructionProvider
-    ) : Node.Leaf, NodeImpl{
-
-        override fun compile(
-            metadata: CompilationMetadata,
-            bytecode: BytecodeWriter
-        ) {
-            bytecode.addInstruction(provider.run {
-                metadata.resolve()
-            })
-        }
-    }
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Branch
-    ///////////////////////////////////////////////////////////////////////////
-
-    private inner class BranchImpl(val parent: BranchImpl?) : Node.Branch, NodeImpl {
-
-        private val nodes = mutableListOf<NodeImpl>()
-
-        override fun add(provider: InstructionProvider) {
-            nodes.add(LeafImpl(nextInstructionId++, provider))
-        }
-
-        override fun add(
-            marker: InstructionMarker,
-            block: Node.Branch.() -> Unit
-        ) {
-            val branch = BranchImpl(this)
-            currentBranch = branch
-            block(branch)
-            currentBranch = this
-            nodes.add(branch)
-            TODO("marker")
-        }
-
-        override fun compile(metadata: CompilationMetadata, bytecode: BytecodeWriter) {
-            TODO("Not yet implemented")
-        }
-    }
-
-    private class CompilationMetadataImpl():
-        CompilationMetadata,
-        UnsafeCloseableScope() {
-
-        override val Variable<*>.index: Short
-            get() = TODO("Not yet implemented")
-
-        override val InstructionMarker.index: Short
-            get() = TODO("Not yet implemented")
-    }
+    /**
+     * TODO: Imports to I resolver
+     */
+    fun <I> nested(): Compilation<I>
 }

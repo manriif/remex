@@ -23,10 +23,12 @@ public fun <Functions : FunctionContainer> ShuttleClient(
     proxy: ShuttleClientProxy<Functions>,
     source: ShuttleSource,
     sink: ShuttleSink,
-    coroutineContext: CoroutineContext = Dispatchers.Default
+    coroutineContext: CoroutineContext = Dispatchers.Default,
+    debug: Boolean = false
 ): ShuttleClient<Functions> = ShuttleClientImpl(
     proxy = proxy,
     source = source,
     sink = sink,
-    coroutineContext = coroutineContext
+    coroutineContext = coroutineContext,
+    debug = debug
 )

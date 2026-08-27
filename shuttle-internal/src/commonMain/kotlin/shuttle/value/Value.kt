@@ -22,6 +22,8 @@ public sealed interface Value<V> {
 
         override val dataType: DataType.OfBoolean
             get() = DataType.OfBoolean
+
+        override fun toString(): String = value.toString()
     }
 
     /**
@@ -32,6 +34,8 @@ public sealed interface Value<V> {
 
         override val dataType: DataType.OfByte
             get() = DataType.OfByte
+
+        override fun toString(): String = value.toString()
     }
 
     /**
@@ -42,6 +46,8 @@ public sealed interface Value<V> {
 
         override val dataType: DataType.OfShort
             get() = DataType.OfShort
+
+        override fun toString(): String = value.toString()
     }
 
     /**
@@ -52,6 +58,8 @@ public sealed interface Value<V> {
 
         override val dataType: DataType.OfInt
             get() = DataType.OfInt
+
+        override fun toString(): String = value.toString()
     }
 
     /**
@@ -62,6 +70,8 @@ public sealed interface Value<V> {
 
         override val dataType: DataType.OfLong
             get() = DataType.OfLong
+
+        override fun toString(): String = value.toString()
     }
 
     /**
@@ -72,6 +82,8 @@ public sealed interface Value<V> {
 
         override val dataType: DataType.OfFloat
             get() = DataType.OfFloat
+
+        override fun toString(): String = value.toString()
     }
 
     /**
@@ -82,6 +94,8 @@ public sealed interface Value<V> {
 
         override val dataType: DataType.OfDouble
             get() = DataType.OfDouble
+
+        override fun toString(): String = value.toString()
     }
 
     /**
@@ -92,6 +106,8 @@ public sealed interface Value<V> {
 
         override val dataType: DataType.OfByteArray
             get() = DataType.OfByteArray
+
+        override fun toString(): String = value.contentToString()
     }
 
     /**
@@ -102,6 +118,8 @@ public sealed interface Value<V> {
 
         override val dataType: DataType.OfString
             get() = DataType.OfString
+
+        override fun toString(): String = value
     }
 
     /**
@@ -112,5 +130,7 @@ public sealed interface Value<V> {
 
         override val dataType: DataType.OfNullableString
             get() = DataType.OfNullableString
+
+        override fun toString(): String = value ?: "null"
     }
 }

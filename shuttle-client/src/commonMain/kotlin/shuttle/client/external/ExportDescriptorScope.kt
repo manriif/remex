@@ -1,7 +1,6 @@
 package shuttle.client.external
 
 import shuttle.client.reference.ExportVariable
-import shuttle.client.reference.VariableRegistry
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.value.DataType
 import kotlin.reflect.KMutableProperty1

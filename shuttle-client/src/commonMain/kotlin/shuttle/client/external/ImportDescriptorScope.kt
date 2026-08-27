@@ -1,69 +1,62 @@
 package shuttle.client.external
 
-import shuttle.client.reference.ImportGetter
-import shuttle.client.reference.ImportVariable
-import shuttle.client.reference.ImportResolver
-import shuttle.client.reference.ValueResolver
-import shuttle.client.reference.Variable
-import shuttle.client.reference.VariableRegistry
+import shuttle.client.compiler.Compilation
+import shuttle.client.compiler.references.VariableImpl
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.value.DataType
 import kotlin.reflect.KProperty1
 
-internal class ImportDescriptorScope<ExtImports, Imports>(
-    private val registry: VariableRegistry<ExtImports, *>,
-    private val variables: MutableList<Variable<*>>,
-    private val resolver: ValueResolver<ExtImports, Imports>,
-    private val parentName: String
-) : ImportDescriptor.Scope<Imports>,
+internal class ImportDescriptorScope<ExtImports, InImports>(
+    private val compilation: Compilation<ExtImports>,
+    private val variables: MutableList<VariableImpl<*>>,
+    private val getter: ImportGetter<ExtImports, InImports>
+) : ImportDescriptor.Scope<InImports>,
     UnsafeCloseableScope() {
 
     private fun <T> import(
-        property: KProperty1<Imports, T>,
+        property: KProperty1<InImports, T>,
         dataType: DataType<T>
     ): Unit = notClosed {
-        variables.add(registry.add {
-            ImportVariable(
-                name = "${parentName}.${property.name}",
-                dataType = dataType,
+        val childGetter = getter[property]
+
+        variables.add(
+            compilation.createVariable(
+                name = childGetter.name,
                 resolver = ImportResolver(
-                    reader = ImportGetter.Property(
-                        resolver = resolver,
-                        property = property
-                    ),
-                    encoder = dataType
+                    getter = childGetter,
+                    dataType = dataType
                 )
             )
-        }.variable)
+        )
     }
 
-    override fun import(property: KProperty1<Imports, Boolean>) =
+    override fun import(property: KProperty1<InImports, Boolean>) =
         import(property, DataType.OfBoolean)
 
-    override fun import(property: KProperty1<Imports, Byte>) =
+    override fun import(property: KProperty1<InImports, Byte>) =
         import(property, DataType.OfByte)
 
-    override fun import(property: KProperty1<Imports, Short>) =
+    override fun import(property: KProperty1<InImports, Short>) =
         import(property, DataType.OfShort)
 
-    override fun import(property: KProperty1<Imports, Int>) =
+    override fun import(property: KProperty1<InImports, Int>) =
         import(property, DataType.OfInt)
 
-    override fun import(property: KProperty1<Imports, Long>) =
+    override fun import(property: KProperty1<InImports, Long>) =
         import(property, DataType.OfLong)
 
-    override fun import(property: KProperty1<Imports, Float>) =
+    override fun import(property: KProperty1<InImports, Float>) =
         import(property, DataType.OfFloat)
 
-    override fun import(property: KProperty1<Imports, Double>) =
+    override fun import(property: KProperty1<InImports, Double>) =
         import(property, DataType.OfDouble)
 
-    override fun import(property: KProperty1<Imports, ByteArray>) =
+    override fun import(property: KProperty1<InImports, ByteArray>) =
         import(property, DataType.OfByteArray)
 
-    override fun import(property: KProperty1<Imports, String>) =
+    override fun import(property: KProperty1<InImports, String>) =
         import(property, DataType.OfString)
 
-    override fun import(property: KProperty1<Imports, String?>) =
+    override fun import(property: KProperty1<InImports, String?>) =
         import(property, DataType.OfNullableString)
 }

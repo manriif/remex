@@ -1,12 +1,12 @@
 package shuttle.bytecode
 
-public interface BufferWriter {
+internal interface BufferWriter {
 
-    public fun writeByte(value: Byte)
+    fun writeByte(value: Byte)
 
-    public fun writeShort(value: Short)
+    fun writeShort(value: Short)
 
-    public fun writeInt(value: Int)
+    fun writeInt(value: Int)
 
-    public fun writeLong(value: Long)
+    fun writeLong(value: Long)
 }

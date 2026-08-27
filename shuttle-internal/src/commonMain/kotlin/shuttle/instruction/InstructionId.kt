@@ -30,8 +30,8 @@ internal enum class InstructionId(internal val id: Byte) {
     ConstantLoad(6),
     LocalLoad(7),
     LocalStore(8),
-    ExternalLoad(9),
-    ExternalStore(10),
-    ExternalImport(11),
-    ExternalExport(12)
+    ImportLoad(9),
+    ImportStore(10),
+    ImportPull(11),
+    ImportPush(12)
 }

@@ -19,8 +19,7 @@ internal class FunctionFactoryImpl(
     override fun <Imports : Any, Exports : Any> creating(
         identifier: Short,
         importDescriptor: ImportDescriptor<Imports>,
-        exportDescriptor: ExportDescriptor<Exports>,
-        exportFactory: () -> Exports
+        exportDescriptor: ExportDescriptor<Exports>
     ): ReadOnlyProperty<FunctionContainer, Invocable<Imports, Exports>> = notClosed {
         FunctionProperty(
             idGenerator = idGenerator,
@@ -28,8 +27,7 @@ internal class FunctionFactoryImpl(
             scope = scope,
             identifier = identifier,
             importDescriptor = importDescriptor,
-            exportDescriptor = exportDescriptor,
-            exportFactory = exportFactory
+            exportDescriptor = exportDescriptor
         )
     }
 }

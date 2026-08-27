@@ -1,4 +1,4 @@
-package shuttle.client.reference
+package shuttle.client.compiler.references
 
 public sealed interface Reference<T> {
 

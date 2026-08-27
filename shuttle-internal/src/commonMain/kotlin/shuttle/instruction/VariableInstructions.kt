@@ -54,69 +54,69 @@ public class LocalStore(public val index: Short) : Instruction() {
     }
 }
 
-public class ExternalLoad(public val index: Short) : Instruction() {
+public class ImportLoad(public val index: Short) : Instruction() {
 
     override val instructionId: InstructionId
-        get() = InstructionId.ExternalLoad
+        get() = InstructionId.ImportLoad
 
-    internal companion object Codec : InstructionCodec<ExternalLoad> {
+    internal companion object Codec : InstructionCodec<ImportLoad> {
 
-        override fun BufferWriter.write(value: ExternalLoad) {
+        override fun BufferWriter.write(value: ImportLoad) {
             writeShort(value.index)
         }
 
-        override fun BufferReader.read(): ExternalLoad = ExternalLoad(
+        override fun BufferReader.read(): ImportLoad = ImportLoad(
             index = readShort()
         )
     }
 }
 
-public class ExternalStore(public val index: Short) : Instruction() {
+public class ImportStore(public val index: Short) : Instruction() {
 
     override val instructionId: InstructionId
-        get() = InstructionId.ExternalStore
+        get() = InstructionId.ImportStore
 
-    internal companion object Codec : InstructionCodec<ExternalStore> {
+    internal companion object Codec : InstructionCodec<ImportStore> {
 
-        override fun BufferWriter.write(value: ExternalStore) {
+        override fun BufferWriter.write(value: ImportStore) {
             writeShort(value.index)
         }
 
-        override fun BufferReader.read(): ExternalStore = ExternalStore(
+        override fun BufferReader.read(): ImportStore = ImportStore(
             index = readShort()
         )
     }
 }
 
-public class ExternalImport(public val index: Short) : Instruction() {
+public class ImportPull(public val index: Short) : Instruction() {
 
     override val instructionId: InstructionId
-        get() = InstructionId.ExternalImport
+        get() = InstructionId.ImportPull
 
-    internal companion object Codec : InstructionCodec<ExternalImport> {
+    internal companion object Codec : InstructionCodec<ImportPull> {
 
-        override fun BufferWriter.write(value: ExternalImport) {
+        override fun BufferWriter.write(value: ImportPull) {
             writeShort(value.index)
         }
 
-        override fun BufferReader.read(): ExternalImport = ExternalImport(
+        override fun BufferReader.read(): ImportPull = ImportPull(
             index = readShort()
         )
     }
 }
 
-public class ExternalExport(public val index: Short) : Instruction() {
+public class ImportPush(public val index: Short) : Instruction() {
 
     override val instructionId: InstructionId
-        get() = InstructionId.ExternalExport
+        get() = InstructionId.ImportPush
 
-    internal companion object Codec : InstructionCodec<ExternalExport> {
+    internal companion object Codec : InstructionCodec<ImportPush> {
 
-        override fun BufferWriter.write(value: ExternalExport) {
+        override fun BufferWriter.write(value: ImportPush) {
             writeShort(value.index)
         }
 
-        override fun BufferReader.read(): ExternalExport = ExternalExport(
+        override fun BufferReader.read(): ImportPush = ImportPush(
             index = readShort()
         )
     }

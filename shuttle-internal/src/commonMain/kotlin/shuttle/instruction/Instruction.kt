@@ -2,6 +2,7 @@ package shuttle.instruction
 
 import shuttle.bytecode.BufferReader
 import shuttle.bytecode.BufferWriter
+import shuttle.bytecode.DebugSymbols
 
 /**
  * The `id` is not encoded.
@@ -9,6 +10,16 @@ import shuttle.bytecode.BufferWriter
 public sealed class Instruction {
 
     internal abstract val instructionId: InstructionId
+
+    /**
+     * Returns a string representation of this instruction.
+     */
+    public abstract fun toString(resolver: DebugSymbols?): String
+
+    /**
+     * Returns a string representation of this instruction.
+     */
+    override fun toString(): String = toString(null)
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -19,16 +30,17 @@ private val InstructionCodecs = InstructionId.entries.associate { id ->
     id.id to when (id) {
         InstructionId.Abort -> Abort.Codec
         InstructionId.CallFunction -> CallFunction.Codec
+        InstructionId.CallProgram -> CallProgram.Codec
         InstructionId.JumpIfFalse -> JumpIfFalse.Codec
         InstructionId.JumpIfTrue -> JumpIfTrue.Codec
         InstructionId.Jump -> Jump.Codec
-        InstructionId.FramePush -> FramePush.Codec
-        InstructionId.FramePop -> FramePop.Codec
         InstructionId.ConstantLoad -> ConstantLoad.Codec
         InstructionId.LocalLoad -> LocalLoad.Codec
         InstructionId.LocalStore -> LocalStore.Codec
-        InstructionId.ExternalImport -> ExternalImport.Codec
-        InstructionId.ExternalExport -> ExternalExport.Codec
+        InstructionId.ImportLoad -> ImportLoad.Codec
+        InstructionId.ImportStore -> ImportStore.Codec
+        InstructionId.ImportPull -> ImportPull.Codec
+        InstructionId.ImportPush -> ImportPush.Codec
     }
 }
 
@@ -50,16 +62,12 @@ internal fun BufferWriter.writeInstruction(instruction: Instruction) {
     codec.write(instruction)
 }
 
-internal fun BufferReader.readInstruction(): Instruction? {
-    if (hasRemaining()) {
-        val id = readByte()
+internal fun BufferReader.readInstruction(): Instruction {
+    val id = readByte()
 
-        val codec = checkNotNull(InstructionCodecs[id]) {
-            "Unknown instruction identifier: $id"
-        }
-
-        return codec.read()
+    val codec = checkNotNull(InstructionCodecs[id]) {
+        "Unknown instruction identifier: $id"
     }
 
-    return null
+    return codec.read()
 }
