@@ -1,4 +1,4 @@
-package shuttle.client.compiler.resolvers
+package shuttle.client.compiler.instruction
 
 import shuttle.instruction.Instruction
 

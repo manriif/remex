@@ -1,14 +1,14 @@
 package shuttle.codec
 
 /**
- * Encodes a [Encodable].
+ * Encodes a [T].
  */
-public fun interface Encoder<Encodable> {
+public fun interface Encoder<T> {
 
     /**
      * Encodes the given [value].
      */
-    public fun Scope.encode(value: Encodable)
+    public fun Scope.encode(value: T)
 
     /**
      * Scope for encoding.

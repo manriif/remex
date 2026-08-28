@@ -3,42 +3,39 @@ package shuttle.instruction
 import shuttle.bytecode.BufferReader
 import shuttle.bytecode.BufferWriter
 
-public class CallFunction(
-    public val scope: FunctionScope,
+public class CallBuiltinFunction(
     public val identifier: Short
 ) : Instruction() {
 
     override val instructionId: InstructionId
-        get() = InstructionId.CallFunction
+        get() = InstructionId.CallBuiltinFunction
 
-    internal companion object Codec : InstructionCodec<CallFunction> {
+    internal companion object Codec : InstructionCodec<CallBuiltinFunction> {
 
-        override fun BufferWriter.write(value: CallFunction) {
-            writeByte(value.scope.id)
+        override fun BufferWriter.write(value: CallBuiltinFunction) {
             writeShort(value.identifier)
         }
 
-        override fun BufferReader.read(): CallFunction = CallFunction(
-            scope = FunctionScope.from(readByte()),
+        override fun BufferReader.read(): CallBuiltinFunction = CallBuiltinFunction(
             identifier = readShort()
         )
     }
 }
 
-public class CallProgram(
+public class CallProxyFunction(
     public val identifier: Short
 ) : Instruction() {
 
     override val instructionId: InstructionId
-        get() = InstructionId.CallProgram
+        get() = InstructionId.CallProxyFunction
 
-    internal companion object Codec : InstructionCodec<CallProgram> {
+    internal companion object Codec : InstructionCodec<CallProxyFunction> {
 
-        override fun BufferWriter.write(value: CallProgram) {
+        override fun BufferWriter.write(value: CallProxyFunction) {
             writeShort(value.identifier)
         }
 
-        override fun BufferReader.read(): CallProgram = CallProgram(
+        override fun BufferReader.read(): CallProxyFunction = CallProxyFunction(
             identifier = readShort()
         )
     }

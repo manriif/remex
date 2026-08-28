@@ -1,14 +1,13 @@
-package shuttle.client.compiler.resolvers
+package shuttle.client.compiler.instruction
 
-import shuttle.client.compiler.InstructionMarker
 import shuttle.client.compiler.references.VariableImpl
 
 internal class IndexResolver(
-    private val variableIndexes: Map<VariableImpl<*>, Short>,
+    private val variableIndexes: Map<VariableImpl<*, *>, Short>,
     private val instructionMarkerIndexes: Map<InstructionMarker, Short>
 ) {
 
-    val VariableImpl<*>.index: Short
+    val VariableImpl<*, *>.index: Short
         get() = checkNotNull(variableIndexes[this]) {
             "Unreferenced variable $name"
         }

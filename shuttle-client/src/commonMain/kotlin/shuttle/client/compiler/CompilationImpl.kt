@@ -5,102 +5,104 @@ package shuttle.client.compiler
 import shuttle.ShuttleBinary
 import shuttle.bytecode.Bytecode
 import shuttle.bytecode.DebugSymbols
+import shuttle.client.compiler.instruction.IndexResolver
+import shuttle.client.compiler.instruction.InstructionMarker
+import shuttle.client.compiler.instruction.InstructionResolver
+import shuttle.client.compiler.references.ExportVariable
 import shuttle.client.compiler.references.ImportVariable
 import shuttle.client.compiler.references.LocalVariable
 import shuttle.client.compiler.references.VariableImpl
-import shuttle.client.compiler.resolvers.IndexResolver
-import shuttle.client.compiler.resolvers.InstructionResolver
 import shuttle.client.external.Exporter
-import shuttle.client.external.ImportResolver
+import shuttle.client.external.Instantiator
+import shuttle.client.external.Importer
 import shuttle.client.program.Program
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.getAndIncrementChecking
 import shuttle.toShortChecking
+import shuttle.value.ValueType
 import shuttle.value.Value
 import kotlin.experimental.ExperimentalTypeInference
 import kotlin.reflect.KMutableProperty0
 
-internal class CompilationImpl<Imports> : Compilation<Imports>,
+internal class CompilationImpl<Imports>(override val name: String) :
+    Compilation<Imports>,
     UnsafeCloseableScope() {
 
-    private val rootBranch = BranchImpl()
-    private val localVariables = mutableListOf<LocalVariable<*>>()
-    private val importVariables = mutableListOf<ImportVariable<Imports, *>>()
     private val instructionMarkerIndexes = mutableMapOf<InstructionMarker, Short>()
+    private val localVariables = mutableListOf<LocalVariable<*, *>>()
+    private val importVariables = mutableListOf<ImportVariable<Imports, *>>()
+    private val exportVariables = mutableListOf<ExportVariable<Imports, *>>()
+    private val rootBranch = Branch(0)
 
+    private var currentBranch = rootBranch
+    private var nextBlockId: Short = 0
     private var nextInstructionId: Short = 0
     private var localVariableCount: Short = 0
     private var importVariableCount: Short = 0
-    private var _currentBranch = rootBranch
 
-    override val id: Int = 0
-
-    override val currentBranch: Node.Branch
-        get() = notClosed { _currentBranch }
+    override val currentBlock: Block
+        get() = notClosed { currentBranch }
 
     ///////////////////////////////////////////////////////////////////////////
     // Variables
     ///////////////////////////////////////////////////////////////////////////
 
-    private inline fun <V : VariableImpl<*>> createVariable(
+    private inline fun <V : VariableImpl<*, *>> createVariable(
         counter: KMutableProperty0<Short>,
         list: MutableList<in V>,
+        baseName: String,
         noinline lazyMessage: () -> String,
-        compute: () -> V,
+        compute: (name: String) -> V,
     ): V = notClosed {
         getAndIncrementChecking(counter, lazyMessage)
-        val variable = compute()
+
+        val variableName = "${name}_${currentBranch.id}#$baseName"
+        val variable = compute(variableName)
+
         list.add(variable)
         return variable
     }
 
     override fun <T> createVariable(
         name: String,
-        initialValue: Value<T>
-    ): LocalVariable<T> = createVariable(
+        type: ValueType<T>,
+        initialValue: T
+    ): LocalVariable<Imports, T> = createVariable(
         counter = ::localVariableCount,
         list = localVariables,
+        baseName = name,
         lazyMessage = { "Reached the maximum number of local variables" },
-        compute = { LocalVariable(name, initialValue) }
+        compute = { LocalVariable(it, type, initialValue) }
     )
 
     override fun <T> createVariable(
         name: String,
-        resolver: ImportResolver<Imports, T>
+        importer: Importer<Imports, T>
     ): ImportVariable<Imports, T> = createVariable(
         counter = ::importVariableCount,
         list = importVariables,
+        baseName = name,
         lazyMessage = { "Reached the maximum number of import variables" },
-        compute = { ImportVariable(name, resolver) }
+        compute = { ImportVariable(it, importer) }
     )
 
-    ///////////////////////////////////////////////////////////////////////////
-    // Nesting
-    ///////////////////////////////////////////////////////////////////////////
+    override fun <T> createVariable(
+        name: String,
+        exporter: Exporter<T>
+    ): ExportVariable<Imports, T> {
 
-    private class NestedCompilation<I>(
-        parent: Compilation<*>,
-        override val id: Int
-    ): Compilation<I> {
-
-        override val currentBranch: Node.Branch
-            get() = this@CompilationImpl.currentBranch
-    }
-
-    override fun <I> nested(): Compilation<I> {
-        TODO("Not yet implemented")
     }
 
     ///////////////////////////////////////////////////////////////////////////
     // Nodes
     ///////////////////////////////////////////////////////////////////////////
 
-    private sealed interface NodeImpl {
+    private sealed interface Node {
 
         fun contribute(resolver: IndexResolver, builder: Bytecode.Builder)
     }
 
-    private class LeafImpl(private val provider: InstructionResolver) : Node.Leaf, NodeImpl {
+    private class Leaf(private val provider: InstructionResolver) : Node {
 
         override fun contribute(resolver: IndexResolver, builder: Bytecode.Builder) {
             builder.addInstruction(provider.run {
@@ -109,30 +111,35 @@ internal class CompilationImpl<Imports> : Compilation<Imports>,
         }
     }
 
-    private inner class BranchImpl : Node.Branch, NodeImpl {
+    private inner class Branch(val id: Short) : Node, Block {
 
-        private val nodes = mutableListOf<NodeImpl>()
+        private val nodes = mutableListOf<Node>()
 
-        override fun add(provider: InstructionResolver): Unit = notClosed {
+        override fun addInstruction(provider: InstructionResolver): Unit = notClosed {
             getAndIncrementChecking(::nextInstructionId) {
-                "Reached the maximum number of instruction: $nextInstructionId"
+                "Reached the maximum number of instructions"
             }
 
-            nodes.add(LeafImpl(provider))
+            nodes.add(Leaf(provider))
         }
 
-        override fun add(
+        override fun <R> block(
             marker: InstructionMarker,
-            block: Node.Branch.() -> Unit
-        ): Unit = notClosed {
-            instructionMarkerIndexes[marker] = nextInstructionId
-            val branch = BranchImpl()
+            block: Block.() -> R
+        ): R = notClosed {
+            val branch = Branch(
+                getAndIncrementChecking(::nextBlockId) {
+                    "Reached the maximum number of blocks"
+                }
+            )
 
-            _currentBranch = branch
-            block(branch)
-            _currentBranch = this
+            instructionMarkerIndexes[marker] = nextInstructionId
+            currentBranch = branch
+            val result = block(branch)
+            currentBranch = this
 
             nodes.add(branch)
+            return result
         }
 
         override fun contribute(resolver: IndexResolver, builder: Bytecode.Builder) {
@@ -143,17 +150,17 @@ internal class CompilationImpl<Imports> : Compilation<Imports>,
     }
 
     ///////////////////////////////////////////////////////////////////////////
-    // Compile
+    // Bytecode
     ///////////////////////////////////////////////////////////////////////////
 
-    fun <Exports> compile(
+    fun <Exports> toProgram(
         identifier: Short,
         name: String,
         debug: Boolean,
-        exporter: Exporter<Exports>
+        instantiator: Instantiator<Exports>
     ): Program<Imports, Exports> {
         val symbolsBuilder = if (!debug) null else DebugSymbols.builder()
-        val variableIndexes = mutableMapOf<VariableImpl<*>, Short>()
+        val variableIndexes = mutableMapOf<VariableImpl<*, *>, Short>()
         val constants = mutableListOf<Value<*>>()
         val locals = mutableListOf<Value<*>>()
 
@@ -169,14 +176,16 @@ internal class CompilationImpl<Imports> : Compilation<Imports>,
             }
         }
 
-        val importResolvers = importVariables.mapIndexed { index, variable ->
+        val importers = importVariables.mapIndexed { index, variable ->
             variableIndexes[variable] = index.toShortChecking()
             symbolsBuilder?.addImport(variable.name)
-            variable.resolver
+            variable.importer
         }
 
-        val imports = ByteArray(importResolvers.size) { index ->
-            importResolvers[index].dataType.id
+        val exporters =
+
+        val imports = ByteArray(importers.size) { index ->
+            importers[index].type.id
         }
 
         val indexResolver = IndexResolver(
@@ -193,8 +202,8 @@ internal class CompilationImpl<Imports> : Compilation<Imports>,
         return Program(
             identifier = identifier,
             name = name,
-            exporter = exporter,
-            resolvers = importResolvers,
+            instantiator = instantiator,
+            importers = importers,
             symbols = debugSymbols,
             binary = ShuttleBinary(
                 code = bytecode,

@@ -7,14 +7,12 @@ import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.Invoker
 import shuttle.client.program.ProgramIdentifierGenerator
-import shuttle.instruction.FunctionScope
 import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KProperty
 
 internal class FunctionProperty<Imports : Any, Exports : Any>(
     idGenerator: ProgramIdentifierGenerator,
     invoker: Invoker,
-    scope: FunctionScope,
     identifier: Short,
     importDescriptor: ImportDescriptor<Imports>,
     exportDescriptor: ExportDescriptor<Exports>
@@ -25,7 +23,6 @@ internal class FunctionProperty<Imports : Any, Exports : Any>(
             invoker = invoker,
             idGenerator = idGenerator,
             name = name,
-            scope = scope,
             identifier = identifier,
             importDescriptor = importDescriptor,
             exportDescriptor = exportDescriptor

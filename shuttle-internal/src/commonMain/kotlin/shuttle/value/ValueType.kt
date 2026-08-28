@@ -23,91 +23,113 @@ import shuttle.codec.ShortEncoder
 import shuttle.codec.StringDecoder
 import shuttle.codec.StringEncoder
 
-public sealed class DataType<T>(public val id: Byte) : Encoder<T>, Decoder<T> {
+public sealed class ValueType<T>(public val id: Byte) : Encoder<T>, Decoder<T> {
+
+    public abstract fun toValue(value: T): Value<T>
 
     public object OfBoolean :
-        DataType<Boolean>(0),
+        ValueType<Boolean>(0),
         Encoder<Boolean> by BooleanEncoder,
         Decoder<Boolean> by BooleanDecoder {
+
+        override fun toValue(value: Boolean): Value<Boolean> = Value.OfBoolean(value)
 
         override fun toString(): String = "Boolean"
     }
 
     public object OfByte :
-        DataType<Byte>(1),
+        ValueType<Byte>(1),
         Encoder<Byte> by ByteEncoder,
         Decoder<Byte> by ByteDecoder {
+
+        override fun toValue(value: Byte): Value<Byte> = Value.OfByte(value)
 
         override fun toString(): String = "Byte"
     }
 
     public object OfShort :
-        DataType<Short>(2),
+        ValueType<Short>(2),
         Encoder<Short> by ShortEncoder,
         Decoder<Short> by ShortDecoder {
+
+        override fun toValue(value: Short): Value<Short> = Value.OfShort(value)
 
         override fun toString(): String = "Short"
     }
 
     public object OfInt :
-        DataType<Int>(3),
+        ValueType<Int>(3),
         Encoder<Int> by IntEncoder,
         Decoder<Int> by IntDecoder {
+
+        override fun toValue(value: Int): Value<Int> = Value.OfInt(value)
 
         override fun toString(): String = "Int"
     }
 
     public object OfLong :
-        DataType<Long>(4),
+        ValueType<Long>(4),
         Encoder<Long> by LongEncoder,
         Decoder<Long> by LongDecoder {
+
+        override fun toValue(value: Long): Value<Long> = Value.OfLong(value)
 
         override fun toString(): String = "Long"
     }
 
     public object OfFloat :
-        DataType<Float>(5),
+        ValueType<Float>(5),
         Encoder<Float> by FloatEncoder,
         Decoder<Float> by FloatDecoder {
+
+        override fun toValue(value: Float): Value<Float> = Value.OfFloat(value)
 
         override fun toString(): String = "Float"
     }
 
     public object OfDouble :
-        DataType<Double>(6),
+        ValueType<Double>(6),
         Encoder<Double> by DoubleEncoder,
         Decoder<Double> by DoubleDecoder {
+
+        override fun toValue(value: Double): Value<Double> = Value.OfDouble(value)
 
         override fun toString(): String = "Double"
     }
 
     public object OfByteArray :
-        DataType<ByteArray>(7),
+        ValueType<ByteArray>(7),
         Encoder<ByteArray> by ByteArrayEncoder,
         Decoder<ByteArray> by ByteArrayDecoder {
+
+        override fun toValue(value: ByteArray): Value<ByteArray> = Value.OfByteArray(value)
 
         override fun toString(): String = "ByteArray"
     }
 
     public object OfString :
-        DataType<String>(8),
+        ValueType<String>(8),
         Encoder<String> by StringEncoder,
         Decoder<String> by StringDecoder {
+
+        override fun toValue(value: String): Value<String> = Value.OfString(value)
 
         override fun toString(): String = "String"
     }
 
     public object OfNullableString :
-        DataType<String?>(9),
+        ValueType<String?>(9),
         Encoder<String?> by NullableStringEncoder,
         Decoder<String?> by NullableStringDecoder {
+
+        override fun toValue(value: String?): Value<String?> = Value.OfNullableString(value)
 
         override fun toString(): String = "String?"
     }
 
     public companion object {
 
-        private val DataTypes = listOf(
+        private val ValueTypes = listOf(
             OfBoolean,
             OfByte,
             OfShort,
@@ -118,9 +140,9 @@ public sealed class DataType<T>(public val id: Byte) : Encoder<T>, Decoder<T> {
             OfByteArray,
             OfString,
             OfNullableString
-        ).associateBy(DataType<*>::id)
+        ).associateBy(ValueType<*>::id)
 
-        public fun from(id: Byte): DataType<*> = checkNotNull(DataTypes[id]) {
+        public fun from(id: Byte): ValueType<*> = checkNotNull(ValueTypes[id]) {
             "Unknown data type: $id"
         }
     }

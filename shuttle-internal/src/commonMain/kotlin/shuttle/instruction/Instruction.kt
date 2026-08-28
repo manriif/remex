@@ -29,8 +29,8 @@ public sealed class Instruction {
 private val InstructionCodecs = InstructionId.entries.associate { id ->
     id.id to when (id) {
         InstructionId.Abort -> Abort.Codec
-        InstructionId.CallFunction -> CallFunction.Codec
-        InstructionId.CallProgram -> CallProgram.Codec
+        InstructionId.CallBuiltinFunction -> CallBuiltinFunction.Codec
+        InstructionId.CallProxyFunction -> CallProxyFunction.Codec
         InstructionId.JumpIfFalse -> JumpIfFalse.Codec
         InstructionId.JumpIfTrue -> JumpIfTrue.Codec
         InstructionId.Jump -> Jump.Codec
@@ -38,9 +38,9 @@ private val InstructionCodecs = InstructionId.entries.associate { id ->
         InstructionId.LocalLoad -> LocalLoad.Codec
         InstructionId.LocalStore -> LocalStore.Codec
         InstructionId.ImportLoad -> ImportLoad.Codec
-        InstructionId.ImportStore -> ImportStore.Codec
+        InstructionId.ExportStore -> ExportStore.Codec
         InstructionId.ImportPull -> ImportPull.Codec
-        InstructionId.ImportPush -> ImportPush.Codec
+        InstructionId.ExportPush -> ExportPush.Codec
     }
 }
 

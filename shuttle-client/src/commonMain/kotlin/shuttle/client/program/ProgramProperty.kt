@@ -1,7 +1,7 @@
 package shuttle.client.program
 
 import shuttle.client.compiler.references.Reference
-import shuttle.client.external.Exporter
+import shuttle.client.external.Instantiator
 import shuttle.client.function.FunctionContainer
 import shuttle.client.helpers.NamedInstance
 import shuttle.client.invocable.Invocable
@@ -14,7 +14,7 @@ internal class ProgramProperty<Functions : FunctionContainer, Imports, Exports>(
     idGenerator: ProgramIdentifierGenerator,
     invoker: Invoker,
     functions: Functions,
-    build: ProgramBuilder<Functions, Imports>.(imports: Reference<Imports>) -> Exporter<Exports>
+    build: ProgramBuilder<Functions, Imports>.(imports: Reference<Imports>) -> Instantiator<Exports>
 ) : ReadOnlyProperty<Any?, Invocable<Imports, Exports>> {
 
     private val instance = NamedInstance { name ->

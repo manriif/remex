@@ -41,7 +41,7 @@ internal class ShuttleClientImpl<Functions : FunctionContainer>(
     }
 
     override val functions by lazy {
-        FunctionFactoryImpl(programIdGenerator, this, External).use(proxy::registerFunctions)
+        FunctionFactoryImpl(programIdGenerator, this).use(proxy::registerFunctions)
     }
 
     override val programs by lazy {

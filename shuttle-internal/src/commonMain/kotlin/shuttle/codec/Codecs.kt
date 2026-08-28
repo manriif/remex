@@ -69,3 +69,17 @@ public val StringDecoder: Decoder<String> = Decoder { decodeString()!! }
 
 public val NullableStringEncoder: Encoder<String?> = Encoder(Encoder.Scope::encodeString)
 public val NullableStringDecoder: Decoder<String?> = Decoder(Decoder.Scope::decodeString)
+
+///////////////////////////////////////////////////////////////////////////
+// Extensions
+///////////////////////////////////////////////////////////////////////////
+
+context(scope: Encoder.Scope)
+public fun <T> Encoder<T>.encode(value: T): Unit = scope.encode(value)
+
+public fun <T> Encoder<T>.encode(scope: Encoder.Scope, value: T): Unit = scope.encode(value)
+
+context(scope: Decoder.Scope)
+public fun <T> Decoder<T>.decode(): T = scope.decode()
+
+public fun <T> Decoder<T>.decode(scope: Decoder.Scope): T = scope.decode()

@@ -12,17 +12,11 @@ public sealed interface Value<V> {
      */
     public val value: V
 
-    public val dataType: DataType<V>
-
     /**
      * Holds a [Boolean].
      */
     @JvmInline
     public value class OfBoolean(override val value: Boolean) : Value<Boolean> {
-
-        override val dataType: DataType.OfBoolean
-            get() = DataType.OfBoolean
-
         override fun toString(): String = value.toString()
     }
 
@@ -31,10 +25,6 @@ public sealed interface Value<V> {
      */
     @JvmInline
     public value class OfByte(override val value: Byte) : Value<Byte> {
-
-        override val dataType: DataType.OfByte
-            get() = DataType.OfByte
-
         override fun toString(): String = value.toString()
     }
 
@@ -43,10 +33,6 @@ public sealed interface Value<V> {
      */
     @JvmInline
     public value class OfShort(override val value: Short) : Value<Short> {
-
-        override val dataType: DataType.OfShort
-            get() = DataType.OfShort
-
         override fun toString(): String = value.toString()
     }
 
@@ -55,10 +41,6 @@ public sealed interface Value<V> {
      */
     @JvmInline
     public value class OfInt(override val value: Int) : Value<Int> {
-
-        override val dataType: DataType.OfInt
-            get() = DataType.OfInt
-
         override fun toString(): String = value.toString()
     }
 
@@ -67,10 +49,6 @@ public sealed interface Value<V> {
      */
     @JvmInline
     public value class OfLong(override val value: Long) : Value<Long> {
-
-        override val dataType: DataType.OfLong
-            get() = DataType.OfLong
-
         override fun toString(): String = value.toString()
     }
 
@@ -79,10 +57,6 @@ public sealed interface Value<V> {
      */
     @JvmInline
     public value class OfFloat(override val value: Float) : Value<Float> {
-
-        override val dataType: DataType.OfFloat
-            get() = DataType.OfFloat
-
         override fun toString(): String = value.toString()
     }
 
@@ -91,10 +65,6 @@ public sealed interface Value<V> {
      */
     @JvmInline
     public value class OfDouble(override val value: Double) : Value<Double> {
-
-        override val dataType: DataType.OfDouble
-            get() = DataType.OfDouble
-
         override fun toString(): String = value.toString()
     }
 
@@ -103,10 +73,6 @@ public sealed interface Value<V> {
      */
     @JvmInline
     public value class OfByteArray(override val value: ByteArray) : Value<ByteArray> {
-
-        override val dataType: DataType.OfByteArray
-            get() = DataType.OfByteArray
-
         override fun toString(): String = value.contentToString()
     }
 
@@ -115,10 +81,6 @@ public sealed interface Value<V> {
      */
     @JvmInline
     public value class OfString(override val value: String) : Value<String> {
-
-        override val dataType: DataType.OfString
-            get() = DataType.OfString
-
         override fun toString(): String = value
     }
 
@@ -127,10 +89,6 @@ public sealed interface Value<V> {
      */
     @JvmInline
     public value class OfNullableString(override val value: String?) : Value<String?> {
-
-        override val dataType: DataType.OfNullableString
-            get() = DataType.OfNullableString
-
         override fun toString(): String = value ?: "null"
     }
 }

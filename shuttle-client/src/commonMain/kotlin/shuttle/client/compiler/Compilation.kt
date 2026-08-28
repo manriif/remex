@@ -2,16 +2,18 @@
 
 package shuttle.client.compiler
 
+import shuttle.client.compiler.references.ExportVariable
 import shuttle.client.compiler.references.ImportVariable
 import shuttle.client.compiler.references.LocalVariable
-import shuttle.client.external.ImportResolver
-import shuttle.value.Value
+import shuttle.client.external.Exporter
+import shuttle.client.external.Importer
+import shuttle.value.ValueType
 import kotlin.experimental.ExperimentalTypeInference
 
 internal interface Compilation<Imports> {
 
-    val id: Int
-    val currentBranch: Node.Branch
+    val name: String
+    val currentBlock: Block
 
     ///////////////////////////////////////////////////////////////////////////
     // Variables
@@ -19,20 +21,17 @@ internal interface Compilation<Imports> {
 
     fun <T> createVariable(
         name: String,
-        initialValue: Value<T>
-    ): LocalVariable<T>
+        type: ValueType<T>,
+        initialValue: T
+    ): LocalVariable<Imports, T>
 
     fun <T> createVariable(
         name: String,
-        resolver: ImportResolver<Imports, T>
+        importer: Importer<Imports, T>
     ): ImportVariable<Imports, T>
 
-    ///////////////////////////////////////////////////////////////////////////
-    // Nesting
-    ///////////////////////////////////////////////////////////////////////////
-
-    /**
-     * TODO: Imports to I resolver
-     */
-    fun <I> nested(): Compilation<I>
+    fun <T> createVariable(
+        name: String,
+        exporter: Exporter<T>
+    ): ExportVariable<Imports, T>
 }

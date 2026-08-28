@@ -12,8 +12,8 @@ internal enum class InstructionId(internal val id: Byte) {
     // Calls
     ///////////////////////////////////////////////////////////////////////////
 
-    CallFunction(1),
-    CallProgram(2),
+    CallBuiltinFunction(1),
+    CallProxyFunction(2),
 
     ///////////////////////////////////////////////////////////////////////////
     // Jumps
@@ -31,7 +31,7 @@ internal enum class InstructionId(internal val id: Byte) {
     LocalLoad(7),
     LocalStore(8),
     ImportLoad(9),
-    ImportStore(10),
-    ImportPull(11),
-    ImportPush(12)
+    ImportPull(10),
+    ExportStore(11),
+    ExportPush(12)
 }

@@ -1,13 +1,18 @@
 package shuttle.client.external
 
-import shuttle.client.compiler.references.Reference
+import shuttle.codec.Decoder
+import shuttle.codec.decode
+import shuttle.value.ValueType
+import shuttle.value.Value
 
-public fun interface Exporter<Exports> {
+internal class Exporter<T>(val type: ValueType<T>) {
 
-    public fun Scope.export(): Exports
+    private var _value: Value<T>? = null
 
-    public interface Scope {
+    val value: Value<T>
+        get() = checkNotNull(_value) { "Value was not exported" }
 
-        public val <T> Reference<T>.value: T
+    fun export(scope: Decoder.Scope) {
+        _value = type.toValue(type.decode(scope))
     }
 }

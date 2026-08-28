@@ -1,14 +1,14 @@
 package shuttle.codec
 
 /**
- * Decodes a [Decodable].
+ * Decodes a [T].
  */
-public fun interface Decoder<Decodable> {
+public fun interface Decoder<T> {
 
     /**
-     * Constructs and returns a new [Decodable].
+     * Constructs and returns a new [T].
      */
-    public fun Scope.decode(): Decodable
+    public fun Scope.decode(): T
 
     /**
      * Scope for decoding.

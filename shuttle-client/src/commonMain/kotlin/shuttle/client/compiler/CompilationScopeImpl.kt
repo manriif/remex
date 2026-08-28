@@ -1,117 +1,114 @@
 package shuttle.client.compiler
 
-import shuttle.client.compiler.CompilationScope.ReadWriteVarProp
-import shuttle.client.compiler.references.ExportResolvable
+import shuttle.client.compiler.CompilationScope.Ref
+import shuttle.client.compiler.CompilationScope.VarProp
 import shuttle.client.compiler.references.ImportResolvable
 import shuttle.client.compiler.references.ImportVariable
 import shuttle.client.compiler.references.LocalVariable
-import shuttle.client.compiler.references.Reference
 import shuttle.client.compiler.references.UnitResolvable
-import shuttle.client.external.ImportGetter
-import shuttle.client.external.ImportResolver
+import shuttle.client.external.Importer
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.closeable.UnsafeCloseableScope
-import shuttle.value.DataType
-import shuttle.value.Value
+import shuttle.value.ValueType
 import kotlin.reflect.KProperty1
 
-internal class CompilationScopeImpl<Imports>(
-    private val compilation: Compilation<Imports>,
-    private val rootGetter: ImportGetter<Imports, Imports>,
-) : CompilationScope<Imports>,
+internal class CompilationScopeImpl<Imports>(val compilation: Compilation<Imports>) :
+    CompilationScope<Imports>,
     UnsafeCloseableScope() {
 
-    val currentBranch: Node.Branch
-        get() = compilation.currentBranch
+    val resolver = Importer.Resolver.Root<Imports>(compilation.name)
 
     ///////////////////////////////////////////////////////////////////////////
     // Local references
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <T> createLocalVarProp(initialValue: Value<T>): ReadWriteVarProp<T> = notClosed {
-        LocalVariable.Property(compilation, initialValue)
+    private fun <T> createLocalVarProp(
+        type: ValueType<T>,
+        initialValue: T
+    ): VarProp<Imports, T> = notClosed {
+        LocalVariable.Property(compilation, type, initialValue)
     }
 
-    override fun declare(initialValue: Boolean): ReadWriteVarProp<Boolean> =
-        createLocalVarProp(Value.OfBoolean(initialValue))
+    override fun declare(initialValue: Boolean): VarProp<Imports, Boolean> =
+        createLocalVarProp(ValueType.OfBoolean, initialValue)
 
-    override fun declare(initialValue: Byte): ReadWriteVarProp<Byte> =
-        createLocalVarProp(Value.OfByte(initialValue))
+    override fun declare(initialValue: Byte): VarProp<Imports, Byte> =
+        createLocalVarProp(ValueType.OfByte, initialValue)
 
-    override fun declare(initialValue: Short): ReadWriteVarProp<Short> =
-        createLocalVarProp(Value.OfShort(initialValue))
+    override fun declare(initialValue: Short): VarProp<Imports, Short> =
+        createLocalVarProp(ValueType.OfShort, initialValue)
 
-    override fun declare(initialValue: Int): ReadWriteVarProp<Int> =
-        createLocalVarProp(Value.OfInt(initialValue))
+    override fun declare(initialValue: Int): VarProp<Imports, Int> =
+        createLocalVarProp(ValueType.OfInt, initialValue)
 
-    override fun declare(initialValue: Long): ReadWriteVarProp<Long> =
-        createLocalVarProp(Value.OfLong(initialValue))
+    override fun declare(initialValue: Long): VarProp<Imports, Long> =
+        createLocalVarProp(ValueType.OfLong, initialValue)
 
-    override fun declare(initialValue: Float): ReadWriteVarProp<Float> =
-        createLocalVarProp(Value.OfFloat(initialValue))
+    override fun declare(initialValue: Float): VarProp<Imports, Float> =
+        createLocalVarProp(ValueType.OfFloat, initialValue)
 
-    override fun declare(initialValue: Double): ReadWriteVarProp<Double> =
-        createLocalVarProp(Value.OfDouble(initialValue))
+    override fun declare(initialValue: Double): VarProp<Imports, Double> =
+        createLocalVarProp(ValueType.OfDouble, initialValue)
 
-    override fun declare(initialValue: ByteArray): ReadWriteVarProp<ByteArray> =
-        createLocalVarProp(Value.OfByteArray(initialValue))
+    override fun declare(initialValue: ByteArray): VarProp<Imports, ByteArray> =
+        createLocalVarProp(ValueType.OfByteArray, initialValue)
 
-    override fun declare(initialValue: String): ReadWriteVarProp<String> =
-        createLocalVarProp(Value.OfString(initialValue))
+    override fun declare(initialValue: String): VarProp<Imports, String> =
+        createLocalVarProp(ValueType.OfString, initialValue)
 
-    override fun declare(initialValue: String?): ReadWriteVarProp<String?> =
-        createLocalVarProp(Value.OfNullableString(initialValue))
+    override fun declare(initialValue: String?): VarProp<Imports, String?> =
+        createLocalVarProp(ValueType.OfNullableString, initialValue)
 
     ///////////////////////////////////////////////////////////////////////////
     // Import references
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun <T> declare(property: KProperty1<Imports, T>): Reference.Resolvable<T> =
-        notClosed { ImportResolvable(compilation, rootGetter[property]) }
+    override fun <T> declare(property: KProperty1<Imports, T>): Ref<Imports, T> =
+        notClosed { ImportResolvable(resolver[property]) }
 
     private fun <T> createImportVarProp(
         property: KProperty1<Imports, T>,
-        dataType: DataType<T>
-    ): ReadWriteVarProp<T> = notClosed {
+        type: ValueType<T>
+    ): VarProp<Imports, T> = notClosed {
         ImportVariable.Property(
             compilation = compilation,
-            resolver = ImportResolver(
-                getter = rootGetter[property],
-                dataType = dataType
+            importer = Importer(
+                resolver = resolver[property],
+                type = type
             )
         )
     }
 
-    override fun declare(property: KProperty1<Imports, Boolean>): ReadWriteVarProp<Boolean> =
-        createImportVarProp(property, DataType.OfBoolean)
+    override fun declare(property: KProperty1<Imports, Boolean>): VarProp<Imports, Boolean> =
+        createImportVarProp(property, ValueType.OfBoolean)
 
-    override fun declare(property: KProperty1<Imports, Byte>): ReadWriteVarProp<Byte> =
-        createImportVarProp(property, DataType.OfByte)
+    override fun declare(property: KProperty1<Imports, Byte>): VarProp<Imports, Byte> =
+        createImportVarProp(property, ValueType.OfByte)
 
-    override fun declare(property: KProperty1<Imports, Short>): ReadWriteVarProp<Short> =
-        createImportVarProp(property, DataType.OfShort)
+    override fun declare(property: KProperty1<Imports, Short>): VarProp<Imports, Short> =
+        createImportVarProp(property, ValueType.OfShort)
 
-    override fun declare(property: KProperty1<Imports, Int>): ReadWriteVarProp<Int> =
-        createImportVarProp(property, DataType.OfInt)
+    override fun declare(property: KProperty1<Imports, Int>): VarProp<Imports, Int> =
+        createImportVarProp(property, ValueType.OfInt)
 
-    override fun declare(property: KProperty1<Imports, Long>): ReadWriteVarProp<Long> =
-        createImportVarProp(property, DataType.OfLong)
+    override fun declare(property: KProperty1<Imports, Long>): VarProp<Imports, Long> =
+        createImportVarProp(property, ValueType.OfLong)
 
-    override fun declare(property: KProperty1<Imports, Float>): ReadWriteVarProp<Float> =
-        createImportVarProp(property, DataType.OfFloat)
+    override fun declare(property: KProperty1<Imports, Float>): VarProp<Imports, Float> =
+        createImportVarProp(property, ValueType.OfFloat)
 
-    override fun declare(property: KProperty1<Imports, Double>): ReadWriteVarProp<Double> =
-        createImportVarProp(property, DataType.OfDouble)
+    override fun declare(property: KProperty1<Imports, Double>): VarProp<Imports, Double> =
+        createImportVarProp(property, ValueType.OfDouble)
 
-    override fun declare(property: KProperty1<Imports, ByteArray>): ReadWriteVarProp<ByteArray> =
-        createImportVarProp(property, DataType.OfByteArray)
+    override fun declare(property: KProperty1<Imports, ByteArray>): VarProp<Imports, ByteArray> =
+        createImportVarProp(property, ValueType.OfByteArray)
 
-    override fun declare(property: KProperty1<Imports, String>): ReadWriteVarProp<String> =
-        createImportVarProp(property, DataType.OfString)
+    override fun declare(property: KProperty1<Imports, String>): VarProp<Imports, String> =
+        createImportVarProp(property, ValueType.OfString)
 
-    override fun declare(property: KProperty1<Imports, String?>): ReadWriteVarProp<String?> =
-        createImportVarProp(property, DataType.OfNullableString)
+    override fun declare(property: KProperty1<Imports, String?>): VarProp<Imports, String?> =
+        createImportVarProp(property, ValueType.OfNullableString)
 
     ///////////////////////////////////////////////////////////////////////////
     // Invocation
@@ -119,30 +116,22 @@ internal class CompilationScopeImpl<Imports>(
 
     private fun <I, E> invoke(
         invocable: Invocable<I, E>,
-        reference: Reference<I>
-    ): Reference<E> = notClosed {
+        reference: Ref<Imports, I>
+    ): Ref<Imports, E> = notClosed {
         val exporter = when (invocable) {
-            is InvocableImpl -> invocable.run {
-                val nestedCompilation = compilation.nested<I>()
-                val nestedRootName = "${name}_${nestedCompilation.id}"
-                val nestedRootGetter = ImportGetter.Root<I>(nestedRootName)
-
-                CompilationScopeImpl(nestedCompilation, nestedRootGetter).use { scope ->
-                    scope.contribute(nestedCompilation, reference)
-                }
-            }
+            is InvocableImpl -> invocable.contribute()
         }
 
         ExportResolvable(compilation, exporter)
     }
 
-    override fun <I, E> Invocable<I, E>.invoke(reference: Reference<I>): Reference<E> =
-        invoke(this, reference)
+    override fun <I, E> Invocable<I, E>.invoke(ref: Ref<Imports, I>): Ref<Imports, E> =
+        invoke(this, ref)
 
-    override fun <E> Invocable<Unit, E>.invoke(): Reference<E> = invoke(this, UnitResolvable)
+    override fun <E> Invocable<Unit, E>.invoke(): Ref<Imports, E> = invoke(this, UnitResolvable)
 
-    override fun <I> Invocable<I, Unit>.invoke(reference: Reference<I>) {
-        val _ = invoke(this, reference)
+    override fun <I> Invocable<I, Unit>.invoke(ref: Ref<Imports, I>) {
+        val _ = invoke(this, ref)
     }
 
     override fun Invocable<Unit, Unit>.invoke() {

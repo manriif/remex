@@ -71,23 +71,6 @@ public class ImportLoad(public val index: Short) : Instruction() {
     }
 }
 
-public class ImportStore(public val index: Short) : Instruction() {
-
-    override val instructionId: InstructionId
-        get() = InstructionId.ImportStore
-
-    internal companion object Codec : InstructionCodec<ImportStore> {
-
-        override fun BufferWriter.write(value: ImportStore) {
-            writeShort(value.index)
-        }
-
-        override fun BufferReader.read(): ImportStore = ImportStore(
-            index = readShort()
-        )
-    }
-}
-
 public class ImportPull(public val index: Short) : Instruction() {
 
     override val instructionId: InstructionId
@@ -105,18 +88,35 @@ public class ImportPull(public val index: Short) : Instruction() {
     }
 }
 
-public class ImportPush(public val index: Short) : Instruction() {
+public class ExportStore(public val index: Short) : Instruction() {
 
     override val instructionId: InstructionId
-        get() = InstructionId.ImportPush
+        get() = InstructionId.ExportStore
 
-    internal companion object Codec : InstructionCodec<ImportPush> {
+    internal companion object Codec : InstructionCodec<ExportStore> {
 
-        override fun BufferWriter.write(value: ImportPush) {
+        override fun BufferWriter.write(value: ExportStore) {
             writeShort(value.index)
         }
 
-        override fun BufferReader.read(): ImportPush = ImportPush(
+        override fun BufferReader.read(): ExportStore = ExportStore(
+            index = readShort()
+        )
+    }
+}
+
+public class ExportPush(public val index: Short) : Instruction() {
+
+    override val instructionId: InstructionId
+        get() = InstructionId.ExportPush
+
+    internal companion object Codec : InstructionCodec<ExportPush> {
+
+        override fun BufferWriter.write(value: ExportPush) {
+            writeShort(value.index)
+        }
+
+        override fun BufferReader.read(): ExportPush = ExportPush(
             index = readShort()
         )
     }
