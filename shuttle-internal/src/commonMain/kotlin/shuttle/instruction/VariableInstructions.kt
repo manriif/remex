@@ -20,35 +20,69 @@ public class ConstantLoad(public val index: Short) : Instruction() {
     }
 }
 
-public class LocalLoad(public val index: Short) : Instruction() {
+public class InitializedLoad(public val index: Short) : Instruction() {
 
     override val instructionId: InstructionId
-        get() = InstructionId.LocalLoad
+        get() = InstructionId.InitializedLoad
 
-    internal companion object Codec : InstructionCodec<LocalLoad> {
+    internal companion object Codec : InstructionCodec<InitializedLoad> {
 
-        override fun BufferWriter.write(value: LocalLoad) {
+        override fun BufferWriter.write(value: InitializedLoad) {
             writeShort(value.index)
         }
 
-        override fun BufferReader.read(): LocalLoad = LocalLoad(
+        override fun BufferReader.read(): InitializedLoad = InitializedLoad(
             index = readShort()
         )
     }
 }
 
-public class LocalStore(public val index: Short) : Instruction() {
+public class InitializedStore(public val index: Short) : Instruction() {
 
     override val instructionId: InstructionId
-        get() = InstructionId.LocalStore
+        get() = InstructionId.InitializedStore
 
-    internal companion object Codec : InstructionCodec<LocalStore> {
+    internal companion object Codec : InstructionCodec<InitializedStore> {
 
-        override fun BufferWriter.write(value: LocalStore) {
+        override fun BufferWriter.write(value: InitializedStore) {
             writeShort(value.index)
         }
 
-        override fun BufferReader.read(): LocalStore = LocalStore(
+        override fun BufferReader.read(): InitializedStore = InitializedStore(
+            index = readShort()
+        )
+    }
+}
+
+public class UninitializedLoad(public val index: Short) : Instruction() {
+
+    override val instructionId: InstructionId
+        get() = InstructionId.UninitializedLoad
+
+    internal companion object Codec : InstructionCodec<UninitializedLoad> {
+
+        override fun BufferWriter.write(value: UninitializedLoad) {
+            writeShort(value.index)
+        }
+
+        override fun BufferReader.read(): UninitializedLoad = UninitializedLoad(
+            index = readShort()
+        )
+    }
+}
+
+public class UninitializedStore(public val index: Short) : Instruction() {
+
+    override val instructionId: InstructionId
+        get() = InstructionId.UninitializedStore
+
+    internal companion object Codec : InstructionCodec<UninitializedStore> {
+
+        override fun BufferWriter.write(value: UninitializedStore) {
+            writeShort(value.index)
+        }
+
+        override fun BufferReader.read(): UninitializedStore = UninitializedStore(
             index = readShort()
         )
     }

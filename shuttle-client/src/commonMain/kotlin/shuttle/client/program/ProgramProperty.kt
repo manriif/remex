@@ -14,7 +14,9 @@ internal class ProgramProperty<Functions : FunctionContainer, Imports, Exports>(
     idGenerator: ProgramIdentifierGenerator,
     invoker: Invoker,
     functions: Functions,
-    build: ProgramBuilder<Functions, Imports>.(imports: Reference<Imports>) -> Instantiator<Exports>
+    build: ProgramBuilder.Exporting<Functions, Imports, Exports>.(
+        imports: Reference.Root<Imports>
+    ) -> ProgramExport<Exports>
 ) : ReadOnlyProperty<Any?, Invocable<Imports, Exports>> {
 
     private val instance = NamedInstance { name ->

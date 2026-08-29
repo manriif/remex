@@ -1,49 +1,35 @@
 package shuttle.client.compiler.instruction
 
-import shuttle.client.compiler.references.ExportVariable
-import shuttle.client.compiler.references.ImportVariable
-import shuttle.client.compiler.references.LoadableVariable
-import shuttle.client.compiler.references.LocalVariable
-import shuttle.client.compiler.references.StorableVariable
-import shuttle.instruction.ConstantLoad
+import shuttle.client.compiler.references.ExportedVariable
+import shuttle.client.compiler.references.ImportedVariable
+import shuttle.client.compiler.references.Variable
 import shuttle.instruction.ExportPush
-import shuttle.instruction.ExportStore
-import shuttle.instruction.ImportLoad
 import shuttle.instruction.ImportPull
-import shuttle.instruction.Instruction
-import shuttle.instruction.LocalLoad
-import shuttle.instruction.LocalStore
+import kotlin.jvm.JvmInline
 
 internal interface VariableInstructionResolver : InstructionResolver {
 
-    class Load(private val variable: LoadableVariable<*, *>) : VariableInstructionResolver {
+    @JvmInline
+    value class Load(private val variable: Variable.Loadable<*, *>) : VariableInstructionResolver {
 
-        override fun IndexResolver.resolve(): Instruction = when (variable) {
-            is LocalVariable -> if (variable.isConstant) {
-                ConstantLoad(variable.index)
-            } else {
-                LocalLoad(variable.index)
-            }
-
-            is ImportVariable<*, *> -> ImportLoad(variable.index)
-        }
+        override fun SymbolResolver.resolve() = variable.run { loadInstruction(index) }
     }
 
-    class Store(private val variable: StorableVariable<*, *>) : VariableInstructionResolver {
+    @JvmInline
+    value class Store(private val variable: Variable.Storable<*, *>) : VariableInstructionResolver {
 
-        override fun IndexResolver.resolve(): Instruction = when (variable) {
-            is LocalVariable -> LocalStore(variable.index)
-            is ExportVariable -> ExportStore(variable.index)
-        }
+        override fun SymbolResolver.resolve() = variable.run { storeInstruction(index) }
     }
 
-    class Pull(private val variable: ImportVariable<*, *>) : VariableInstructionResolver {
+    @JvmInline
+    value class Pull(private val variable: ImportedVariable<*, *>) : VariableInstructionResolver {
 
-        override fun IndexResolver.resolve(): Instruction = ImportPull(variable.index)
+        override fun SymbolResolver.resolve() = ImportPull(variable.index)
     }
 
-    class Push(private val variable: ExportVariable<*, *>) : VariableInstructionResolver {
+    @JvmInline
+    value class Push(private val variable: ExportedVariable<*, *>) : VariableInstructionResolver {
 
-        override fun IndexResolver.resolve(): Instruction = ExportPush(variable.index)
+        override fun SymbolResolver.resolve() = ExportPush(variable.index)
     }
 }

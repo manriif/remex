@@ -1,9 +1,9 @@
 package shuttle.client.external
 
-import shuttle.client.compiler.references.Exportable
+import shuttle.client.compiler.references.Export
 
 internal class InstantiatorScope : Instantiator.Scope {
 
-    override val <T> Exportable<T>.value: T
+    override val <T> Export<T>.value: T
         get() = TODO("Not yet implemented")
 }

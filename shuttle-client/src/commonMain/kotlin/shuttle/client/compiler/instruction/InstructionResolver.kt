@@ -4,5 +4,5 @@ import shuttle.instruction.Instruction
 
 internal interface InstructionResolver {
 
-    fun IndexResolver.resolve(): Instruction
+    fun SymbolResolver.resolve(): Instruction
 }

@@ -1,54 +1,54 @@
 package shuttle.client.external
 
-import shuttle.client.compiler.Compilation
-import shuttle.client.compiler.references.Exportable
-import shuttle.client.compiler.references.VariableImpl
+import shuttle.client.compiler.references.Variable
+import shuttle.client.compiler.references.VariableContainer
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.value.ValueType
 import kotlin.reflect.KProperty1
 
-internal class ExportDescriptorScope<Exports>(
-    private val compilation: Compilation<*>,
-
-    private val variables: MutableList<VariableImpl<*, *>>
+internal class ExportDescriptorScope<Imports, Exports>(
+    private val container: VariableContainer<Imports>,
+    private val variables: MutableList<Variable.Storable<Imports, *>>
 ) : ExportDescriptor.Scope<Exports>,
     UnsafeCloseableScope() {
 
     private fun <T> export(
         property: KProperty1<Exports, T>,
         type: ValueType<T>
-    ): Exportable<T> {
-        variables.add(compilation.createVariable(property.name) {
-        })
+    ): Export<T> {
+        val resolver = ExportResolver(type)
+        val variable = container.create(property.name,)
+        variables.add(variable)
+        return resolver
     }
 
-    override fun export(property: KProperty1<Exports, Boolean>): Exportable<Boolean> =
+    override fun export(property: KProperty1<Exports, Boolean>): Export<Boolean> =
         export(property, ValueType.OfBoolean)
 
-    override fun export(property: KProperty1<Exports, Byte>): Exportable<Byte> =
+    override fun export(property: KProperty1<Exports, Byte>): Export<Byte> =
         export(property, ValueType.OfByte)
 
-    override fun export(property: KProperty1<Exports, Short>): Exportable<Short> =
+    override fun export(property: KProperty1<Exports, Short>): Export<Short> =
         export(property, ValueType.OfShort)
 
-    override fun export(property: KProperty1<Exports, Int>): Exportable<Int> =
+    override fun export(property: KProperty1<Exports, Int>): Export<Int> =
         export(property, ValueType.OfInt)
 
-    override fun export(property: KProperty1<Exports, Long>): Exportable<Long> =
+    override fun export(property: KProperty1<Exports, Long>): Export<Long> =
         export(property, ValueType.OfLong)
 
-    override fun export(property: KProperty1<Exports, Float>): Exportable<Float> =
+    override fun export(property: KProperty1<Exports, Float>): Export<Float> =
         export(property, ValueType.OfFloat)
 
-    override fun export(property: KProperty1<Exports, Double>): Exportable<Double> =
+    override fun export(property: KProperty1<Exports, Double>): Export<Double> =
         export(property, ValueType.OfDouble)
 
-    override fun export(property: KProperty1<Exports, ByteArray>): Exportable<ByteArray> =
+    override fun export(property: KProperty1<Exports, ByteArray>): Export<ByteArray> =
         export(property, ValueType.OfByteArray)
 
-    override fun export(property: KProperty1<Exports, String>): Exportable<String> =
+    override fun export(property: KProperty1<Exports, String>): Export<String> =
         export(property, ValueType.OfString)
 
-    override fun export(property: KProperty1<Exports, String?>): Exportable<String?> =
+    override fun export(property: KProperty1<Exports, String?>): Export<String?> =
         export(property, ValueType.OfNullableString)
 }

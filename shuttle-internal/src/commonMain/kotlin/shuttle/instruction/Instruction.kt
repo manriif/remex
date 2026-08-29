@@ -35,8 +35,8 @@ private val InstructionCodecs = InstructionId.entries.associate { id ->
         InstructionId.JumpIfTrue -> JumpIfTrue.Codec
         InstructionId.Jump -> Jump.Codec
         InstructionId.ConstantLoad -> ConstantLoad.Codec
-        InstructionId.LocalLoad -> LocalLoad.Codec
-        InstructionId.LocalStore -> LocalStore.Codec
+        InstructionId.InitializedLoad -> InitializedLoad.Codec
+        InstructionId.InitializedStore -> InitializedStore.Codec
         InstructionId.ImportLoad -> ImportLoad.Codec
         InstructionId.ExportStore -> ExportStore.Codec
         InstructionId.ImportPull -> ImportPull.Codec

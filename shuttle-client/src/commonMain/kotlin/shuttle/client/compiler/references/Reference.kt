@@ -2,12 +2,17 @@ package shuttle.client.compiler.references
 
 public sealed interface Reference<Imports, T> {
 
-    public typealias Root<Imports> = Reference<Imports, Imports>
+    public typealias Root<Imports> = Resolvable<Imports, Imports>
 
-    public sealed interface Variable<Imports, T>: Reference<Imports, T> {
+    ///////////////////////////////////////////////////////////////////////////
+    // Variants
+    ///////////////////////////////////////////////////////////////////////////
 
-        public sealed interface Loadable<Imports, T>: Variable<Imports, T>
-        
-        public sealed interface Storable<Imports, T>: Variable<Imports, T>
-    }
+    public sealed interface Exportable<Imports, T> : Reference<Imports, T>
+
+    public sealed interface Resolvable<Imports, T>: Reference<Imports, T>
+
+    public sealed interface Local<Imports, T> : Exportable<Imports, T>
+
+    public sealed interface Imported<Imports, T> : Exportable<Imports, T>
 }

@@ -61,3 +61,12 @@ public fun interface Decoder<T> {
         public fun decodeString(): String?
     }
 }
+
+///////////////////////////////////////////////////////////////////////////
+// Extensions
+///////////////////////////////////////////////////////////////////////////
+
+context(scope: Decoder.Scope)
+public fun <T> Decoder<T>.decode(): T = scope.decode()
+
+public fun <T> Decoder<T>.decode(scope: Decoder.Scope): T = scope.decode()

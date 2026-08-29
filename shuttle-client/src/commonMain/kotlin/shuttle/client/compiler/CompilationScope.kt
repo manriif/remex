@@ -2,7 +2,7 @@ package shuttle.client.compiler
 
 import shuttle.client.invocable.Invocable
 import shuttle.client.compiler.references.Reference
-import kotlin.properties.ReadWriteProperty
+import shuttle.client.compiler.references.ReferenceProperty
 import kotlin.reflect.KProperty1
 
 public interface CompilationScope<Imports> {
@@ -11,32 +11,33 @@ public interface CompilationScope<Imports> {
     // Aliases
     ///////////////////////////////////////////////////////////////////////////
 
-    public typealias Ref<I, T> = Reference<I, T>
-    public typealias VarProp<I, T> = ReadWriteProperty<Any?, Reference.Variable.Loadable<I, T>>
+    public typealias Ref<I, T> = Reference.Resolvable<I, T>
+    public typealias LocalProp<I, T> = ReferenceProperty.Local<I, T>
+    public typealias ImportedProp<I, T> = ReferenceProperty.Imported<I, T>
 
     ///////////////////////////////////////////////////////////////////////////
     // Local references
     ///////////////////////////////////////////////////////////////////////////
 
-    public fun declare(initialValue: Boolean): VarProp<Imports, Boolean>
+    public fun declare(initialValue: Boolean): LocalProp<Imports, Boolean>
 
-    public fun declare(initialValue: Byte): VarProp<Imports, Byte>
+    public fun declare(initialValue: Byte): LocalProp<Imports, Byte>
 
-    public fun declare(initialValue: Short): VarProp<Imports, Short>
+    public fun declare(initialValue: Short): LocalProp<Imports, Short>
 
-    public fun declare(initialValue: Int): VarProp<Imports, Int>
+    public fun declare(initialValue: Int): LocalProp<Imports, Int>
 
-    public fun declare(initialValue: Long): VarProp<Imports, Long>
+    public fun declare(initialValue: Long): LocalProp<Imports, Long>
 
-    public fun declare(initialValue: Float): VarProp<Imports, Float>
+    public fun declare(initialValue: Float): LocalProp<Imports, Float>
 
-    public fun declare(initialValue: Double): VarProp<Imports, Double>
+    public fun declare(initialValue: Double): LocalProp<Imports, Double>
 
-    public fun declare(initialValue: ByteArray): VarProp<Imports, ByteArray>
+    public fun declare(initialValue: ByteArray): LocalProp<Imports, ByteArray>
 
-    public fun declare(initialValue: String): VarProp<Imports, String>
+    public fun declare(initialValue: String): LocalProp<Imports, String>
 
-    public fun declare(initialValue: String?): VarProp<Imports, String?>
+    public fun declare(initialValue: String?): LocalProp<Imports, String?>
 
     ///////////////////////////////////////////////////////////////////////////
     // Import references
@@ -44,25 +45,25 @@ public interface CompilationScope<Imports> {
 
     public fun <T> declare(property: KProperty1<Imports, T>): Ref<Imports, T>
 
-    public fun declare(property: KProperty1<Imports, Boolean>): VarProp<Imports, Boolean>
+    public fun declare(property: KProperty1<Imports, Boolean>): ImportedProp<Imports, Boolean>
 
-    public fun declare(property: KProperty1<Imports, Byte>): VarProp<Imports, Byte>
+    public fun declare(property: KProperty1<Imports, Byte>): ImportedProp<Imports, Byte>
 
-    public fun declare(property: KProperty1<Imports, Short>): VarProp<Imports, Short>
+    public fun declare(property: KProperty1<Imports, Short>): ImportedProp<Imports, Short>
 
-    public fun declare(property: KProperty1<Imports, Int>): VarProp<Imports, Int>
+    public fun declare(property: KProperty1<Imports, Int>): ImportedProp<Imports, Int>
 
-    public fun declare(property: KProperty1<Imports, Long>): VarProp<Imports, Long>
+    public fun declare(property: KProperty1<Imports, Long>): ImportedProp<Imports, Long>
 
-    public fun declare(property: KProperty1<Imports, Float>): VarProp<Imports, Float>
+    public fun declare(property: KProperty1<Imports, Float>): ImportedProp<Imports, Float>
 
-    public fun declare(property: KProperty1<Imports, Double>): VarProp<Imports, Double>
+    public fun declare(property: KProperty1<Imports, Double>): ImportedProp<Imports, Double>
 
-    public fun declare(property: KProperty1<Imports, ByteArray>): VarProp<Imports, ByteArray>
+    public fun declare(property: KProperty1<Imports, ByteArray>): ImportedProp<Imports, ByteArray>
 
-    public fun declare(property: KProperty1<Imports, String>): VarProp<Imports, String>
+    public fun declare(property: KProperty1<Imports, String>): ImportedProp<Imports, String>
 
-    public fun declare(property: KProperty1<Imports, String?>): VarProp<Imports, String?>
+    public fun declare(property: KProperty1<Imports, String?>): ImportedProp<Imports, String?>
 
     ///////////////////////////////////////////////////////////////////////////
     // Invocation

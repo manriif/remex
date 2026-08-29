@@ -1,5 +1,7 @@
 package shuttle.bytecode
 
+import shuttle.codec.Decoder
+import shuttle.codec.Encoder
 import shuttle.instruction.Instruction
 import shuttle.instruction.readInstruction
 
@@ -9,11 +11,13 @@ public value class Bytecode(private val code: ByteArray) {
         val reader = Reader(code)
 
         while (reader.hasRemaining) {
-            yield(try {
-                reader.readInstruction()
-            } catch (cause: Throwable) {
-                throw InvalidBytecodeException("Incomplete instruction", cause)
-            })
+            yield(
+                try {
+                    reader.readInstruction()
+                } catch (cause: Throwable) {
+                    throw InvalidBytecodeException("Incomplete instruction", cause)
+                }
+            )
         }
     }
 
@@ -87,10 +91,14 @@ public value class Bytecode(private val code: ByteArray) {
     // Companion
     ///////////////////////////////////////////////////////////////////////////
 
-    public companion object {
+    public companion object Codec : Encoder<Bytecode>, Decoder<Bytecode> {
 
         public fun build(block: Builder.() -> Unit): Bytecode = BytecodeBuilder().use { builder ->
             builder.apply(block).build()
         }
+
+        override fun Encoder.Scope.encode(value: Bytecode): Unit = encodeByteArray(value.code)
+
+        override fun Decoder.Scope.decode(): Bytecode = Bytecode(decodeByteArray())
     }
 }

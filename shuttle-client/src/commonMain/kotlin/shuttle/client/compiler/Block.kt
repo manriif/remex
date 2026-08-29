@@ -1,14 +1,19 @@
 package shuttle.client.compiler
 
-import shuttle.client.compiler.instruction.InstructionMarker
 import shuttle.client.compiler.instruction.InstructionResolver
+import kotlin.jvm.JvmInline
 
 internal interface Block {
 
+    val name: String
+
     fun <R> block(
-        marker: InstructionMarker,
+        marker: Marker,
         block: Block.() -> R
     ): R
 
     fun addInstruction(provider: InstructionResolver)
+
+    @JvmInline
+    value class Marker(val name: String)
 }

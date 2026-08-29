@@ -8,17 +8,21 @@ public interface DebugSymbols {
 
     public fun import(index: Int): String
 
+    public fun export(index: Int): String
+
     ///////////////////////////////////////////////////////////////////////////
     // Builder
     ///////////////////////////////////////////////////////////////////////////
 
-    public interface Builder {
+    public interface Collector {
 
         public fun addConstant(name: String)
 
         public fun addLocal(name: String)
 
         public fun addImport(name: String)
+
+        public fun addExport(name: String)
 
         public fun build(): DebugSymbols
     }
@@ -29,6 +33,6 @@ public interface DebugSymbols {
 
     public companion object {
 
-        public fun builder(): Builder = DebugSymbolBuilder()
+        public fun builder(): Collector = DebugSymbolCollector()
     }
 }

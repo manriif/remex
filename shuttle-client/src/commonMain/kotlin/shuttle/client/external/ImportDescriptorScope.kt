@@ -1,15 +1,15 @@
 package shuttle.client.external
 
-import shuttle.client.compiler.Compilation
-import shuttle.client.compiler.references.VariableImpl
+import shuttle.client.compiler.references.Variable
+import shuttle.client.compiler.references.VariableContainer
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.value.ValueType
 import kotlin.reflect.KProperty1
 
 internal class ImportDescriptorScope<ExtImports, InImports>(
-    private val compilation: Compilation<ExtImports>,
-    private val importResolver: ImportResolver<ExtImports, InImports>,
-    private val variables: MutableList<VariableImpl<*, *>>
+    private val container: VariableContainer<ExtImports>,
+    private val extractor: ImportExtractor<ExtImports, InImports>,
+    private val variables: MutableList<Variable.Loadable<*, *>>
 ) : ImportDescriptor.Scope<InImports>,
     UnsafeCloseableScope() {
 
@@ -17,13 +17,13 @@ internal class ImportDescriptorScope<ExtImports, InImports>(
         property: KProperty1<InImports, T>,
         type: ValueType<T>
     ): Unit = notClosed {
-        val childImporter = importResolver[property]
+        val childExtractor = extractor[property]
 
         variables.add(
-            compilation.createVariable(
-                name = childImporter.name,
-                importer = Importer(
-                    importResolver = childImporter,
+            container.create(
+                name = childExtractor.name,
+                resolver = ImportResolver(
+                    extractor = childExtractor,
                     type = type
                 )
             )
