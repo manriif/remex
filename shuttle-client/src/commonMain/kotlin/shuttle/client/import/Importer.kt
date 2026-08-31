@@ -2,30 +2,34 @@ package shuttle.client.import
 
 import kotlin.reflect.KProperty1
 
-public fun interface Importer<Imports> {
+public fun interface Importer<Input, Import> {
 
-    public fun Scope<Imports>.import()
+    public fun Scope<Input>.import(): Import
 
-    public interface Scope<Imports> {
+    public interface Scope<Input> {
 
-        public fun declare(property: KProperty1<Imports, Boolean>)
+        public fun <T> import(property: KProperty1<Input, T>): Import.Resolvable<T>
 
-        public fun declare(property: KProperty1<Imports, Byte>)
+        public fun import(property: KProperty1<Input, Boolean>): Import.Resolved<Boolean>
 
-        public fun declare(property: KProperty1<Imports, Short>)
+        public fun import(property: KProperty1<Input, Byte>): Import.Resolved<Byte>
 
-        public fun declare(property: KProperty1<Imports, Int>)
+        public fun import(property: KProperty1<Input, Short>): Import.Resolved<Short>
 
-        public fun declare(property: KProperty1<Imports, Long>)
+        public fun import(property: KProperty1<Input, Int>): Import.Resolved<Int>
 
-        public fun declare(property: KProperty1<Imports, Float>)
+        public fun import(property: KProperty1<Input, Long>): Import.Resolved<Long>
 
-        public fun declare(property: KProperty1<Imports, Double>)
+        public fun import(property: KProperty1<Input, Float>): Import.Resolved<Float>
 
-        public fun declare(property: KProperty1<Imports, ByteArray>)
+        public fun import(property: KProperty1<Input, Double>): Import.Resolved<Double>
 
-        public fun declare(property: KProperty1<Imports, String>)
+        public fun import(property: KProperty1<Input, Char>): Import.Resolved<Char>
 
-        public fun declare(property: KProperty1<Imports, String?>)
+        public fun import(property: KProperty1<Input, String>): Import.Resolved<String>
+
+        public fun import(property: KProperty1<Input, String?>): Import.Resolved<String?>
+
+        public fun import(property: KProperty1<Input, ByteArray>): Import.Resolved<ByteArray>
     }
 }

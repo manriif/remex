@@ -1,8 +1,8 @@
 package shuttle.client.compiler.instructions
 
-import shuttle.client.compiler.references.ExportedVariable
-import shuttle.client.compiler.references.ImportedVariable
-import shuttle.client.compiler.references.Variable
+import shuttle.client.compiler.variables.ExportedVariable
+import shuttle.client.compiler.variables.ImportedVariable
+import shuttle.client.compiler.variables.VariableBase
 import shuttle.instruction.ExportPush
 import shuttle.instruction.ImportPull
 import kotlin.jvm.JvmInline
@@ -10,13 +10,13 @@ import kotlin.jvm.JvmInline
 internal interface VariableInstructionResolver : InstructionResolver {
 
     @JvmInline
-    value class Load(private val variable: Variable.Loadable<*, *>) : VariableInstructionResolver {
+    value class Load(private val variable: VariableBase.Loadable<*, *>) : VariableInstructionResolver {
 
         override fun SymbolResolver.resolve() = variable.run { loadInstruction(index) }
     }
 
     @JvmInline
-    value class Store(private val variable: Variable.Storable<*, *>) : VariableInstructionResolver {
+    value class Store(private val variable: VariableBase.StorableVariable<*, *>) : VariableInstructionResolver {
 
         override fun SymbolResolver.resolve() = variable.run { storeInstruction(index) }
     }

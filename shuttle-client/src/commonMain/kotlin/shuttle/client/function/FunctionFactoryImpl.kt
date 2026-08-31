@@ -5,8 +5,8 @@ import shuttle.client.export.Exporter
 import shuttle.client.import.Importer
 import shuttle.client.invocable.Invoker
 import shuttle.client.invocable.UnitExportMapper
-import shuttle.client.invocable.UnitExporter
-import shuttle.client.invocable.UnitImporter
+import shuttle.client.invocable.UnitExportable
+import shuttle.client.invocable.UnitImportable
 import shuttle.client.program.ProgramIdentifierGenerator
 import shuttle.closeable.UnsafeCloseableScope
 
@@ -38,7 +38,7 @@ internal class FunctionFactoryImpl(
         mapper: ExportMapper<Exports, Output>
     ) = creating(
         identifier = identifier,
-        importer = UnitImporter,
+        importer = UnitImportable,
         exporter = exporter,
         mapper = mapper
     )
@@ -49,14 +49,14 @@ internal class FunctionFactoryImpl(
     ) = creating(
         identifier = identifier,
         importer = importer,
-        exporter = UnitExporter,
+        exporter = UnitExportable,
         mapper = UnitExportMapper
     )
 
     override fun FunctionFactory.creating(identifier: Short) = creating(
         identifier = identifier,
-        importer = UnitImporter,
-        exporter = UnitExporter,
+        importer = UnitImportable,
+        exporter = UnitExportable,
         mapper = UnitExportMapper
     )
 }

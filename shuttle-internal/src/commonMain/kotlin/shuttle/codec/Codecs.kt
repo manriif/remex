@@ -50,11 +50,11 @@ public val DoubleEncoder: Encoder<Double> = Encoder(Encoder.Scope::encodeDouble)
 public val DoubleDecoder: Decoder<Double> = Decoder(Decoder.Scope::decodeDouble)
 
 ///////////////////////////////////////////////////////////////////////////
-// ByteArray
+// Char
 ///////////////////////////////////////////////////////////////////////////
 
-public val ByteArrayEncoder: Encoder<ByteArray> = Encoder(Encoder.Scope::encodeByteArray)
-public val ByteArrayDecoder: Decoder<ByteArray> = Decoder(Decoder.Scope::decodeByteArray)
+public val CharEncoder: Encoder<Char> = Encoder(Encoder.Scope::encodeChar)
+public val CharDecoder: Decoder<Char> = Decoder(Decoder.Scope::decodeChar)
 
 ///////////////////////////////////////////////////////////////////////////
 // String
@@ -64,3 +64,10 @@ public val StringEncoder: Encoder<String> = Encoder(Encoder.Scope::encodeString)
 public val StringDecoder: Decoder<String> = Decoder { decodeString()!! }
 public val NullableStringEncoder: Encoder<String?> = Encoder(Encoder.Scope::encodeString)
 public val NullableStringDecoder: Decoder<String?> = Decoder(Decoder.Scope::decodeString)
+
+///////////////////////////////////////////////////////////////////////////
+// ByteArray
+///////////////////////////////////////////////////////////////////////////
+
+public val ByteArrayEncoder: Encoder<ByteArray> = Encoder(Encoder.Scope::encodeByteArray)
+public val ByteArrayDecoder: Decoder<ByteArray> = Decoder(Decoder.Scope::decodeByteArray)

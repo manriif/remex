@@ -7,16 +7,16 @@ import shuttle.bytecode.Bytecode
 import shuttle.bytecode.DebugSymbols
 import shuttle.client.compiler.instructions.InstructionResolver
 import shuttle.client.compiler.instructions.SymbolResolver
-import shuttle.client.compiler.references.ExportedVariable
-import shuttle.client.compiler.references.ImportedVariable
-import shuttle.client.compiler.references.InitializedVariable
-import shuttle.client.compiler.references.UninitializedVariable
-import shuttle.client.compiler.references.Variable
-import shuttle.client.export.ExportDecoder
-import shuttle.client.export.ExportMapper
+import shuttle.client.compiler.variables.ConstantVariable
+import shuttle.client.compiler.variables.ExportedVariable
+import shuttle.client.compiler.variables.ImportedVariable
+import shuttle.client.compiler.variables.InitializedVariable
+import shuttle.client.compiler.variables.UninitializedVariable
+import shuttle.client.compiler.variables.VariableBase
+import shuttle.client.export.Pusher
 import shuttle.client.export.ExportMarker
-import shuttle.client.import.ImportEncoder
-import shuttle.client.import.ImportMapper
+import shuttle.client.export.Exporter
+import shuttle.client.import.Puller
 import shuttle.client.program.Program
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.getAndIncrementChecking
@@ -26,14 +26,14 @@ import shuttle.value.ValueType
 import kotlin.experimental.ExperimentalTypeInference
 import kotlin.jvm.JvmInline
 
-internal class CompilationImpl<Imports>(override val name: String) :
-    Compilation<Imports>,
+internal class RootCompilation(override val name: String) :
+    Compilation,
     UnsafeCloseableScope() {
 
     private val rootNodes = mutableListOf<Node>()
     private val rootBranch = Branch(rootNodes)
     private val rootBlock = BlockImpl("<root>", rootNodes)
-    private val variables = Variables<Imports>()
+    private val variables = Variables()
 
     private val blockIndexes = mutableMapOf<Block.Marker, Short>()
 
@@ -47,17 +47,18 @@ internal class CompilationImpl<Imports>(override val name: String) :
     // Variables
     ///////////////////////////////////////////////////////////////////////////
 
-    private class Variables<Imports> : UnsafeCloseableScope() {
+    private class Variables : UnsafeCloseableScope() {
 
-        private var variableCount: Short = 0
+        private var variableCount: Short =  0
 
-        val initializeds = mutableListOf<InitializedVariable<*, *>>()
-        val uninitializeds = mutableListOf<UninitializedVariable<*, *>>()
-        val importeds = mutableListOf<ImportedVariable<Imports, *>>()
-        val exporteds = mutableListOf<ExportedVariable<*, *>>()
+        val constants = mutableListOf<ConstantVariable<*>>()
+        val initializeds = mutableListOf<InitializedVariable<*>>()
+        val uninitializeds = mutableListOf<UninitializedVariable<*>>()
+        val importeds = mutableListOf<ImportedVariable<*>>()
+        val exporteds = mutableListOf<ExportedVariable<*>>()
 
-        private inline fun <CImports, V : Variable<*, *>> createVariable(
-            compilation: Compilation<CImports>,
+        private inline fun <V : VariableBase<*>> createVariable(
+            compilation: Compilation,
             variableName: String,
             list: MutableList<in V>,
             compute: (name: String) -> V,
@@ -73,56 +74,75 @@ internal class CompilationImpl<Imports>(override val name: String) :
             return variable
         }
 
-        fun <CImports, T> createInitialized(
-            compilation: Compilation<CImports>,
+        fun <T> createConstant(
+            compilation: Compilation,
+            variableName: String,
+            value: Value<T>
+        ): ConstantVariable<T> = createVariable(
+            compilation = compilation,
+            variableName = variableName,
+            list = constants,
+            compute = { ConstantVariable(it, value) }
+        )
+
+        fun <T> createInitialized(
+            compilation: Compilation,
             variableName: String,
             initialValue: Value<T>
-        ): InitializedVariable<CImports, T> = createVariable(
+        ): InitializedVariable<T> = createVariable(
             list = initializeds,
             compilation = compilation,
             variableName = variableName,
             compute = { InitializedVariable(it, initialValue) }
         )
 
-        fun <CImports, T> createImported(
-            compilation: Compilation<CImports>,
-            variableName: String,
-            type: ValueType<T>,
-            mapper: ImportMapper<CImports, T>,
-        ): ImportedVariable<CImports, T> = createVariable(
-            compilation = compilation,
-            variableName = variableName,
-            list = importeds,
-            compute = { ImportedVariable(it, ImportEncoder(mapper, type)) }
-        )
-
-        fun <CImports, T> createUninitialized(
-            compilation: Compilation<CImports>,
+        fun <T> createUninitialized(
+            compilation: Compilation,
             variableName: String,
             type: ValueType<T>
-        ): UninitializedVariable<CImports, T> = createVariable(
+        ): UninitializedVariable<T> = createVariable(
             compilation = compilation,
             variableName = variableName,
             list = uninitializeds,
             compute = { UninitializedVariable(it, type, ExportMarker(variableName)) }
         )
 
-        fun <CImports, T> createExported(
-            compilation: Compilation<CImports>,
+        fun <T> createImported(
+            compilation: Compilation,
+            variableName: String,
+            type: ValueType<T>,
+        ): ImportedVariable<T> = createVariable(
+            compilation = compilation,
+            variableName = variableName,
+            list = importeds,
+            compute = { ImportedVariable(it, type) }
+        )
+
+        fun <T> createExported(
+            compilation: Compilation,
             variableName: String,
             type: ValueType<T>
-        ): Variable.Exported<CImports, T> = createVariable(
+        ): ExportedVariable<T> = createVariable(
             compilation = compilation,
             variableName = variableName,
             list = exporteds,
-            compute = { ExportedVariable(it, ExportDecoder(ExportMarker(variableName), type)) }
+            compute = { ExportedVariable(it, type, ExportMarker(variableName)) }
         )
     }
+
+    override fun <T> createConstantVariable(
+        name: String,
+        value: Value<T>
+    ): ConstantVariable<T> = variables.createConstant(
+        compilation = this,
+        variableName = name,
+        value = value
+    )
 
     override fun <T> createInitializedVariable(
         name: String,
         initialValue: Value<T>
-    ): InitializedVariable<Imports, T> = variables.createInitialized(
+    ): InitializedVariable<T> = variables.createInitialized(
         compilation = this,
         variableName = name,
         initialValue = initialValue
@@ -131,18 +151,16 @@ internal class CompilationImpl<Imports>(override val name: String) :
     override fun <T> createImportedVariable(
         name: String,
         type: ValueType<T>,
-        mapper: ImportMapper<Imports, T>
-    ): ImportedVariable<Imports, T> = variables.createImported(
+    ): ImportedVariable<T> = variables.createImported(
         compilation = this,
         variableName = name,
-        type = type,
-        mapper = mapper
+        type = type
     )
 
     override fun <T> createExportedVariable(
         name: String,
         type: ValueType<T>
-    ): Variable.Exported<Imports, T> = variables.createExported(
+    ): VariableBase.Exported<T> = variables.createExported(
         compilation = this,
         variableName = name,
         type = type
@@ -152,21 +170,29 @@ internal class CompilationImpl<Imports>(override val name: String) :
     // Nesting
     ///////////////////////////////////////////////////////////////////////////
 
-    private class ChildCompilation<Imports, CImports>(
+    private class NamedCompilation(
         override val name: String,
-        private val parent: Compilation<*>,
-        private val variables: Variables<Imports>,
-        private val exports: MutableList<UninitializedVariable<CImports, *>>
-    ) : Compilation<CImports>,
+        private val parent: Compilation,
+        private val variables: Variables
+    ) : Compilation,
         UnsafeCloseableScope() {
 
         override val currentBlock: Block
             get() = notClosed { parent.currentBlock }
 
+        override fun <T> createConstantVariable(
+            name: String,
+            value: Value<T>
+        ): ConstantVariable<T> = variables.createConstant(
+            compilation = this,
+            variableName = name,
+            value = value
+        )
+
         override fun <T> createInitializedVariable(
             name: String,
             initialValue: Value<T>
-        ): InitializedVariable<CImports, T> = variables.createInitialized(
+        ): InitializedVariable<T> = variables.createInitialized(
             compilation = this,
             variableName = name,
             initialValue = initialValue
@@ -175,49 +201,43 @@ internal class CompilationImpl<Imports>(override val name: String) :
         override fun <T> createImportedVariable(
             name: String,
             type: ValueType<T>,
-            mapper: ImportMapper<CImports, T>
-        ): ImportedVariable<CImports, T> = variables.createImported(
+        ): ImportedVariable<T> = variables.createImported(
             compilation = this,
             variableName = name,
-            type = type,
-            mapper = mapper
+            type = type
         )
 
         override fun <T> createExportedVariable(
             name: String,
             type: ValueType<T>
-        ): Variable.Exported<CImports, T> = variables.createUninitialized(
+        ): VariableBase.Exported<T> = variables.createUninitialized(
             compilation = this,
             variableName = name,
             type = type
-        ).also(exports::add)
+        )
 
-        override fun <I, R> child(
+        override fun <R> named(
             name: String,
-            exports: MutableList<UninitializedVariable<CImports, *>>,
-            block: Compilation<I>.() -> R
+            block: Compilation.() -> R
         ): R {
-            val compilation = ChildCompilation<Imports, I>(
+            val compilation = NamedCompilation(
                 name = "${this.name}.${name}",
                 parent = this,
-                variables = variables,
-                exports = exports
+                variables = variables
             )
 
             return compilation.use(block)
         }
     }
 
-    override fun <CImports, R> child(
+    override fun <R> named(
         name: String,
-        exports: MutableList<UninitializedVariable<Imports, *>>,
-        block: Compilation<CImports>.() -> R
+        block: Compilation.() -> R
     ): R {
-        val compilation = ChildCompilation<Imports, CImports>(
+        val compilation = NamedCompilation(
             name = "${this.name}.${name}",
             parent = this,
-            variables = variables,
-            exports = exports
+            variables = variables
         )
 
         return compilation.use(block)
@@ -290,13 +310,15 @@ internal class CompilationImpl<Imports>(override val name: String) :
     // Compile
     ///////////////////////////////////////////////////////////////////////////
 
-    fun <Exports, Output> compile(
+    fun <Input, Export, Output> compile(
         identifier: Short,
         name: String,
         debug: Boolean,
-        mapper: ExportMapper<Exports, Output>,
-        export: Exports
-    ): Program<Imports, Exports, Output> = notClosed {
+        export: Export,
+        exporter: Exporter<Export, Output>,
+        pullMap: Map<ImportedVariable<*>, Puller<Input, *>>,
+        pushMap: Map<ExportedVariable<*>, Pusher<*>>,
+    ): Program<Input, Export, Output> = notClosed {
         check(_currentBlock == rootBlock) {
             "Cannot create program with a child block open"
         }
@@ -305,47 +327,50 @@ internal class CompilationImpl<Imports>(override val name: String) :
         variables.close()
 
         val symbolsBuilder = if (!debug) null else DebugSymbols.builder()
-        val variableIndexes = mutableMapOf<Variable<*, *>, Short>()
-        val constants = mutableListOf<Value<*>>()
-        val initializeds = mutableListOf<Value<*>>()
+        val variableIndexes = mutableMapOf<VariableBase<*>, Short>()
 
-        variables.initializeds.forEach { variable ->
-            if (variable.isConstant) {
-                variableIndexes[variable] = constants.size.toShortChecking()
-                constants.add(variable.initialValue)
+        val constants = Array(variables.constants.size) { index ->
+            variables.constants[index].let { variable ->
+                variableIndexes[variable] = index.toShortChecking()
                 symbolsBuilder?.addConstant(variable.name)
-            } else {
-                variableIndexes[variable] = initializeds.size.toShortChecking()
-                initializeds.add(variable.initialValue)
+                variable.value
+            }
+        }
+
+        val initializeds = Array(variables.initializeds.size) { index ->
+            variables.initializeds[index].let { variable ->
+                variableIndexes[variable] = index.toShortChecking()
                 symbolsBuilder?.addInitialized(variable.name)
+                variable.initialValue
             }
         }
 
         val uninitializeds = Array(variables.uninitializeds.size) { index ->
             variables.uninitializeds[index].let { variable ->
+                variableIndexes[variable] = index.toShortChecking()
                 symbolsBuilder?.addUninitialized(variable.name)
                 variable.type
             }
         }
 
-        val encoders = variables.importeds.mapIndexed { index, variable ->
+        val pullers = variables.importeds.mapIndexed { index, variable ->
             variableIndexes[variable] = index.toShortChecking()
             symbolsBuilder?.addImport(variable.name)
-            variable.encoder
+            checkNotNull(pullMap[variable])
         }
 
-        val decoders = variables.exporteds.mapIndexed { index, variable ->
+        val pushers = variables.exporteds.mapIndexed { index, variable ->
             variableIndexes[variable] = index.toShortChecking()
-            symbolsBuilder?.addImport(variable.name)
-            variable.decoder
+            symbolsBuilder?.addExport(variable.name)
+            checkNotNull(pushMap[variable])
         }
 
-        val imports = Array(encoders.size) { index ->
-            encoders[index].type
+        val imports = Array(variables.importeds.size) { index ->
+            variables.importeds[index].type
         }
 
-        val exports = Array(decoders.size) { index ->
-            decoders[index].type
+        val exports = Array(variables.exporteds.size) { index ->
+            variables.exporteds[index].type
         }
 
         val symbolResolver = SymbolResolver(
@@ -361,14 +386,14 @@ internal class CompilationImpl<Imports>(override val name: String) :
             identifier = identifier,
             name = name,
             export = export,
-            mapper = mapper,
-            encoders = encoders,
-            decoders = decoders,
+            exporter = exporter,
+            pullers = pullers,
+            pushers = pushers,
             symbols = symbolsBuilder?.build(),
             binary = ShuttleBinary(
                 code = bytecode,
-                constants = constants.toTypedArray(),
-                initializeds = initializeds.toTypedArray(),
+                constants = constants,
+                initializeds = initializeds,
                 uninitializeds = uninitializeds,
                 imports = imports,
                 exports = exports

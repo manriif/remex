@@ -41,12 +41,17 @@ public interface ShuttleReader {
     public suspend fun readDouble(): Double
 
     /**
-     * Suspends until a [ByteArray] is available and returns it.
+     * Suspends until a [Char] is available and returns it.
      */
-    public suspend fun readByteArray(): ByteArray
+    public suspend fun readChar(): Char
 
     /**
      * Suspends until a [String] is available and returns it.
      */
     public suspend fun readString(): String
+
+    /**
+     * Suspends until a [ByteArray] is available and returns it.
+     */
+    public suspend fun readByteArray(): ByteArray
 }

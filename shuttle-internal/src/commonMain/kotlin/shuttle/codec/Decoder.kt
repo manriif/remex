@@ -51,14 +51,19 @@ public fun interface Decoder<T> {
         public fun decodeDouble(): Double
 
         /**
-         * Reads a [ByteArray] from the remote.
+         * Reads a [Char] from the remote.
          */
-        public fun decodeByteArray(): ByteArray
+        public fun decodeChar(): Char
 
         /**
          * Reads a [String] from the remote.
          */
         public fun decodeString(): String?
+
+        /**
+         * Reads a [ByteArray] from the remote.
+         */
+        public fun decodeByteArray(): ByteArray
     }
 }
 

@@ -1,7 +1,7 @@
 package shuttle.buffer.memory
 
-import shuttle.buffer.ShuttleSource
 import shuttle.buffer.ShuttleReader
+import shuttle.buffer.ShuttleSource
 import shuttle.buffer.memory.MemoryElement as Element
 
 /**
@@ -24,7 +24,9 @@ internal class MemoryShuttleSource(private val buffer: MemoryShuttleBuffer) :
 
     override suspend fun readDouble(): Double = buffer.read<Double, Element.OfDouble>()
 
-    override suspend fun readByteArray(): ByteArray = buffer.read<ByteArray, Element.OfBytes>()
+    override suspend fun readChar(): Char = buffer.read<Char, Element.OfChar>()
 
     override suspend fun readString(): String = buffer.read<String, Element.OfString>()
+
+    override suspend fun readByteArray(): ByteArray = buffer.read<ByteArray, Element.OfByteArray>()
 }

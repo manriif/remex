@@ -1,54 +1,60 @@
 package shuttle.client.invocable
 
 import shuttle.client.compiler.Compilation
-import shuttle.client.compiler.CompilationImpl
+import shuttle.client.compiler.RootCompilation
 import shuttle.client.compiler.instructions.CallInstructionResolver
 import shuttle.client.compiler.instructions.VariableInstructionResolver
-import shuttle.client.compiler.references.ExportedVariable
-import shuttle.client.compiler.references.MapperReference
-import shuttle.client.compiler.references.Reference.Root
-import shuttle.client.compiler.references.ResolvableReference
-import shuttle.client.compiler.references.UnitResolvable
-import shuttle.client.compiler.references.Variable
-import shuttle.client.compiler.references.VariableGroup
+import shuttle.client.compiler.variables.ExportedVariable
+import shuttle.client.compiler.variables.ImportedVariable
+import shuttle.client.compiler.variables.Variable
+import shuttle.client.compiler.variables.VariableBase
 import shuttle.client.export.ExportMapper
 import shuttle.client.export.Exporter
 import shuttle.client.export.ExporterScope
-import shuttle.client.import.ImportMapper
+import shuttle.client.export.PushMap
+import shuttle.client.export.Pusher
+import shuttle.client.import.ProducingImporterScope
 import shuttle.client.import.Importer
-import shuttle.client.import.ImporterScope
+import shuttle.client.import.PullMap
+import shuttle.client.import.Puller
 import shuttle.client.program.ProgramBuilder
 import shuttle.client.program.ProgramBuilderImpl
 import shuttle.client.program.ProgramIdentifierGenerator
 
-internal sealed class InvocableImpl<Imports, Exports, Output>(
+internal sealed class InvocableImpl<Input, Import, Export, Output>(
     private val invoker: Invoker,
     idGenerator: ProgramIdentifierGenerator,
     val name: String,
-    mapper: ExportMapper<Exports, Output>
-) : Invocable<Imports, Output> {
+    protected val importer: Importer<Input, Import>,
+    exporter: Exporter<Export, Output>
+) : Invocable<Input, Output> {
 
     private val program = lazy {
-        CompilationImpl<Imports>(name).use { compilation ->
+        RootCompilation(name).use { compilation ->
+            val pullers = mutableMapOf<ImportedVariable<*>, Puller<Input, *>>()
+            val pushers = mutableMapOf<ExportedVariable<*>, Pusher<*>>()
+            val pullMap = PullMap(pullers)
+            val pushMap = PushMap(pushers)
+            val export = contribute(compilation, ProducingImporterScope(pullMap))
+
             compilation.compile(
                 identifier = idGenerator.generate(),
                 name = name,
                 debug = invoker.debug,
-                mapper = mapper,
-                export = contribute(
-                    compilation,
-                    reference = MapperReference(ImportMapper.self())
-                )
+                export = export,
+                exporter = exporter,
+                pullMap = pullers.toMap(),
+                pushMap = pushers.toMap()
             )
         }
     }
 
     abstract fun contribute(
-        compilation: Compilation<Imports>,
-        reference: ResolvableReference<Imports, Imports>,
-    ): Exports
+        compilation: Compilation,
+        importerScope: Importer.Scope<Input>
+    ): Export
 
-    override fun invoke(imports: Imports): Invocation<Output> = invoker.execute(program, imports)
+    override fun invoke(input: Input): Invocation<Output> = invoker.execute(program, input)
 
     override fun toString(): String = program.toString()
 
@@ -72,11 +78,11 @@ internal sealed class InvocableImpl<Imports, Exports, Output>(
         ): Exports {
             val block = compilation.currentBlock
 
-            val inputs: List<Variable.Loadable<*, *>> = when (reference) {
+            val inputs: List<VariableBase.Loadable<*, *>> = when (reference) {
                 is Variable.Loadable -> listOf(reference)
 
-                is MapperReference -> buildList {
-                    ImporterScope(
+                is RootReference -> buildList {
+                    ProducingImporterScope(
                         compilation = compilation,
                         mapper = reference.mapper,
                         variables = this,
@@ -89,7 +95,7 @@ internal sealed class InvocableImpl<Imports, Exports, Output>(
                 UnitResolvable -> emptyList()
             }
 
-            val outputs = mutableListOf<Variable.Exported<*, *>>()
+            val outputs = mutableListOf<VariableBase.Exported<*, *>>()
 
             val exports = ExporterScope<Imports, Exports>(
                 compilation = compilation,
@@ -120,24 +126,27 @@ internal sealed class InvocableImpl<Imports, Exports, Output>(
     // Program variant
     ///////////////////////////////////////////////////////////////////////////
 
-    class OfProgram<Functions, Imports, Exports, Output>(
+    class OfProgram<Api, Input, Import, Export, Output>(
         invoker: Invoker,
         idGenerator: ProgramIdentifierGenerator,
         name: String,
-        private val functions: Functions,
-        mapper: ExportMapper<Exports, Output>,
-        private val build: ProgramBuilder<Functions, Imports>.(Root<Imports>) -> Exports
-    ) : InvocableImpl<Imports, Exports, Output>(invoker, idGenerator, name, mapper) {
+        private val api: Api,
+        importer: Importer<Input, Import>,
+        exporter: Exporter<Export, Output>,
+        private val build: ProgramBuilder<Api>.(Import) -> Export
+    ) : InvocableImpl<Input, Import, Export, Output>(
+        invoker = invoker,
+        idGenerator = idGenerator,
+        name = name,
+        importer = importer,
+        exporter = exporter
+    ) {
 
         override fun contribute(
-            compilation: Compilation<Imports>,
-            reference: ResolvableReference<Imports, Imports>
-        ): Exports = ProgramBuilderImpl(
-            functions = functions,
-            compilation = compilation,
-            reference = reference.toMapper()
-        ).use { builder ->
-            build(builder, reference)
+            compilation: Compilation,
+            importerScope: Importer.Scope<Input>
+        ): Export = ProgramBuilderImpl(compilation, api).use { builder ->
+            build(builder, importer.run { importerScope.import() })
         }
     }
 
@@ -147,12 +156,12 @@ internal sealed class InvocableImpl<Imports, Exports, Output>(
 
     companion object {
 
-        val <I, O> Invocable<I, O>.impl: InvocableImpl<I, *, O>
+        val <I, O> Invocable<I, O>.impl: InvocableImpl<I, *, *, O>
             get() = when (this) {
-                is InvocableImpl<I, *, O> -> this
+                is InvocableImpl<I, *, *, O> -> this
             }
 
-        private fun <V : Variable<*, *>> forEachVariable(
+        private fun <V : VariableBase<*>> forEachVariable(
             variables: List<V>,
             block: (V) -> Unit
         ) {

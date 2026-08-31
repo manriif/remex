@@ -55,14 +55,20 @@ internal sealed interface MemoryElement<Value : Any> {
     value class OfDouble(override val value: Double) : MemoryElement<Double>
 
     /**
-     * Holds a [ByteArray].
+     * Holds a [Char].
      */
     @JvmInline
-    value class OfBytes(override val value: ByteArray) : MemoryElement<ByteArray>
+    value class OfChar(override val value: Char) : MemoryElement<Char>
 
     /**
      * Holds a [String].
      */
     @JvmInline
     value class OfString(override val value: String) : MemoryElement<String>
+
+    /**
+     * Holds a [ByteArray].
+     */
+    @JvmInline
+    value class OfByteArray(override val value: ByteArray) : MemoryElement<ByteArray>
 }

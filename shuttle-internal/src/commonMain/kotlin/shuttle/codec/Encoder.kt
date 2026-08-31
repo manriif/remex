@@ -51,14 +51,19 @@ public fun interface Encoder<T> {
         public fun encodeDouble(value: Double)
 
         /**
-         * Encodes the given [ByteArray].
+         * Encodes the given [Char].
          */
-        public fun encodeByteArray(value: ByteArray)
+        public fun encodeChar(value: Char)
 
         /**
          * Encodes the given [String].
          */
         public fun encodeString(value: String?)
+
+        /**
+         * Encodes the given [ByteArray].
+         */
+        public fun encodeByteArray(value: ByteArray)
     }
 }
 

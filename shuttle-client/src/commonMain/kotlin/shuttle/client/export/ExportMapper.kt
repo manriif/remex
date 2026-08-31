@@ -1,8 +1,8 @@
 package shuttle.client.export
 
-public fun interface ExportMapper<Exports, Output> {
+public fun interface ExportMapper<Export, Output> {
 
-    public fun Scope.transform(exports: Exports): Output
+    public fun Scope.transform(export: Export): Output
 
     public interface Scope {
 

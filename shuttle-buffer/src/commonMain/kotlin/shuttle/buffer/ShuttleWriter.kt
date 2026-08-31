@@ -41,12 +41,17 @@ public interface ShuttleWriter {
     public suspend fun writeDouble(value: Double)
 
     /**
-     * Writes the given [ByteArray] to the sink.
+     * Writes the given [Char] to the sink.
      */
-    public suspend fun writeByteArray(value: ByteArray)
+    public suspend fun writeChar(value: Char)
 
     /**
      * Writes the given [String] to the sink.
      */
     public suspend fun writeString(value: String)
+
+    /**
+     * Writes the given [ByteArray] to the sink.
+     */
+    public suspend fun writeByteArray(value: ByteArray)
 }

@@ -1,53 +1,53 @@
 package shuttle.client.export
 
 import shuttle.client.compiler.Compilation
-import shuttle.client.compiler.references.Variable
+import shuttle.client.compiler.variables.VariableBase
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.value.ValueType
 import kotlin.reflect.KProperty1
 
-internal class ExporterScope<Imports, Exports>(
-    private val compilation: Compilation<Imports>,
-    private val variables: MutableList<Variable.Exported<*, *>>
-) : Exporter.Scope<Exports>,
+internal class ExporterScope<Import, Export>(
+    private val compilation: Compilation<Import>,
+    private val variables: MutableList<VariableBase.Exported<*, *>>
+) : Exporter.Scope<Export>,
     UnsafeCloseableScope() {
 
     private fun <T> declare(
-        property: KProperty1<Exports, T>,
+        property: KProperty1<Export, T>,
         type: ValueType<T>
-    ): Export<T> {
+    ): shuttle.client.export.Export<T> {
         val variable = compilation.createExportedVariable(property.name, type)
         variables.add(variable)
         return ExportImpl(variable.marker)
     }
 
-    override fun declare(property: KProperty1<Exports, Boolean>): Export<Boolean> =
+    override fun declare(property: KProperty1<Export, Boolean>): shuttle.client.export.Export<Boolean> =
         declare(property, ValueType.OfBoolean)
 
-    override fun declare(property: KProperty1<Exports, Byte>): Export<Byte> =
+    override fun declare(property: KProperty1<Export, Byte>): shuttle.client.export.Export<Byte> =
         declare(property, ValueType.OfByte)
 
-    override fun declare(property: KProperty1<Exports, Short>): Export<Short> =
+    override fun declare(property: KProperty1<Export, Short>): shuttle.client.export.Export<Short> =
         declare(property, ValueType.OfShort)
 
-    override fun declare(property: KProperty1<Exports, Int>): Export<Int> =
+    override fun declare(property: KProperty1<Export, Int>): shuttle.client.export.Export<Int> =
         declare(property, ValueType.OfInt)
 
-    override fun declare(property: KProperty1<Exports, Long>): Export<Long> =
+    override fun declare(property: KProperty1<Export, Long>): shuttle.client.export.Export<Long> =
         declare(property, ValueType.OfLong)
 
-    override fun declare(property: KProperty1<Exports, Float>): Export<Float> =
+    override fun declare(property: KProperty1<Export, Float>): shuttle.client.export.Export<Float> =
         declare(property, ValueType.OfFloat)
 
-    override fun declare(property: KProperty1<Exports, Double>): Export<Double> =
+    override fun declare(property: KProperty1<Export, Double>): shuttle.client.export.Export<Double> =
         declare(property, ValueType.OfDouble)
 
-    override fun declare(property: KProperty1<Exports, ByteArray>): Export<ByteArray> =
+    override fun declare(property: KProperty1<Export, ByteArray>): shuttle.client.export.Export<ByteArray> =
         declare(property, ValueType.OfByteArray)
 
-    override fun declare(property: KProperty1<Exports, String>): Export<String> =
+    override fun declare(property: KProperty1<Export, String>): shuttle.client.export.Export<String> =
         declare(property, ValueType.OfString)
 
-    override fun declare(property: KProperty1<Exports, String?>): Export<String?> =
+    override fun declare(property: KProperty1<Export, String?>): shuttle.client.export.Export<String?> =
         declare(property, ValueType.OfNullableString)
 }

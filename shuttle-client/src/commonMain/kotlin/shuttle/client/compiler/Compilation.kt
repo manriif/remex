@@ -2,16 +2,15 @@
 
 package shuttle.client.compiler
 
-import shuttle.client.compiler.references.ImportedVariable
-import shuttle.client.compiler.references.InitializedVariable
-import shuttle.client.compiler.references.UninitializedVariable
-import shuttle.client.compiler.references.Variable
-import shuttle.client.import.ImportMapper
+import shuttle.client.compiler.variables.ConstantVariable
+import shuttle.client.compiler.variables.ImportedVariable
+import shuttle.client.compiler.variables.InitializedVariable
+import shuttle.client.compiler.variables.VariableBase
 import shuttle.value.Value
 import shuttle.value.ValueType
 import kotlin.experimental.ExperimentalTypeInference
 
-internal interface Compilation<Imports> {
+internal interface Compilation {
 
     val name: String
     val currentBlock: Block
@@ -20,29 +19,32 @@ internal interface Compilation<Imports> {
     // Variables
     ///////////////////////////////////////////////////////////////////////////
 
+    fun <T> createConstantVariable(
+        name: String,
+        value: Value<T>
+    ): ConstantVariable<T>
+
     fun <T> createInitializedVariable(
         name: String,
         initialValue: Value<T>
-    ): InitializedVariable<Imports, T>
+    ): InitializedVariable<T>
 
     fun <T> createImportedVariable(
         name: String,
-        type: ValueType<T>,
-        mapper: ImportMapper<Imports, T>
-    ): ImportedVariable<Imports, T>
+        type: ValueType<T>
+    ): ImportedVariable<T>
 
     fun <T> createExportedVariable(
         name: String,
         type: ValueType<T>
-    ): Variable.Exported<Imports, T>
+    ): VariableBase.Exported<T>
 
     ///////////////////////////////////////////////////////////////////////////
     // Nesting
     ///////////////////////////////////////////////////////////////////////////
 
-    fun <ChildImports, R> child(
+    fun <R> named(
         name: String,
-        exports: MutableList<UninitializedVariable<Imports, *>>,
-        block: Compilation<ChildImports>.() -> R
+        block: Compilation.() -> R
     ): R
 }

@@ -1,88 +1,149 @@
 package shuttle.client.program
 
-import shuttle.client.compiler.references.ReadOnlyReferenceProperty
-import shuttle.client.compiler.references.ReadWriteReferenceProperty
-import shuttle.client.compiler.references.Reference.Exportable
-import shuttle.client.compiler.references.Reference.Resolvable
+import shuttle.client.compiler.variables.ReadOnlyVariableProperty
+import shuttle.client.compiler.variables.ReadWriteVariableProperty
+import shuttle.client.compiler.variables.Variable
 import shuttle.client.export.Export
-import shuttle.client.function.HasFunctions
+import shuttle.client.import.Import
 import shuttle.client.invocable.Invocable
-import kotlin.reflect.KProperty1
+import shuttle.client.proxy.HasProxyApi
+import kotlin.reflect.KProperty
 
-public interface ProgramBuilder<Functions, Imports> : HasFunctions<Functions> {
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Aliases
-    ///////////////////////////////////////////////////////////////////////////
-
-    public typealias LocalProp<I, T> = ReadWriteReferenceProperty<I, T>
-    public typealias ImportedProp<I, T> = ReadOnlyReferenceProperty<I, T>
+@Suppress("FunctionName")
+public interface ProgramBuilder<Api> : HasProxyApi<Api> {
+    
+    public typealias ResolvableVar<T> = Variable.Resolvable<T>
+    public typealias ResolvedVar<T> = Variable.Resolved<T>
 
     ///////////////////////////////////////////////////////////////////////////
-    // Local references
+    // Constant global references
     ///////////////////////////////////////////////////////////////////////////
 
-    public fun declare(initialValue: Boolean): LocalProp<Imports, Boolean>
+    public typealias ValProp<T> = ReadOnlyVariableProperty<T>
 
-    public fun declare(initialValue: Byte): LocalProp<Imports, Byte>
+    public fun Val(value: Boolean): ValProp<Boolean>
 
-    public fun declare(initialValue: Short): LocalProp<Imports, Short>
+    public fun Val(value: Byte): ValProp<Byte>
 
-    public fun declare(initialValue: Int): LocalProp<Imports, Int>
+    public fun Val(value: Short): ValProp<Short>
 
-    public fun declare(initialValue: Long): LocalProp<Imports, Long>
+    public fun Val(value: Int): ValProp<Int>
 
-    public fun declare(initialValue: Float): LocalProp<Imports, Float>
+    public fun Val(value: Long): ValProp<Long>
 
-    public fun declare(initialValue: Double): LocalProp<Imports, Double>
+    public fun Val(value: Float): ValProp<Float>
 
-    public fun declare(initialValue: ByteArray): LocalProp<Imports, ByteArray>
+    public fun Val(value: Double): ValProp<Double>
 
-    public fun declare(initialValue: String): LocalProp<Imports, String>
+    public fun Val(value: Char): ValProp<Char>
 
-    public fun declare(initialValue: String?): LocalProp<Imports, String?>
+    public fun Val(value: String): ValProp<String>
+
+    public fun Val(value: String?): ValProp<String?>
+
+    public fun Val(value: ByteArray): ValProp<ByteArray>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Initialized global references
+    ///////////////////////////////////////////////////////////////////////////
+
+    public typealias VarProp<T> = ReadWriteVariableProperty<T>
+
+    public fun Var(initialValue: Boolean): VarProp<Boolean>
+
+    public fun Var(initialValue: Byte): VarProp<Byte>
+
+    public fun Var(initialValue: Short): VarProp<Short>
+
+    public fun Var(initialValue: Int): VarProp<Int>
+
+    public fun Var(initialValue: Long): VarProp<Long>
+
+    public fun Var(initialValue: Float): VarProp<Float>
+
+    public fun Var(initialValue: Double): VarProp<Double>
+
+    public fun Var(initialValue: Char): VarProp<Char>
+
+    public fun Var(initialValue: String): VarProp<String>
+
+    public fun Var(initialValue: String?): VarProp<String?>
+
+    public fun Var(initialValue: ByteArray): VarProp<ByteArray>
 
     ///////////////////////////////////////////////////////////////////////////
     // Import references
     ///////////////////////////////////////////////////////////////////////////
 
-    public fun <T> declare(property: KProperty1<Imports, T>): Resolvable<Imports, T>
+    public operator fun <T> Import.Resolvable<T>.getValue(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): ResolvableVar<T>
 
-    public fun declare(property: KProperty1<Imports, Boolean>): ImportedProp<Imports, Boolean>
+    public operator fun <T> Import.Resolved<T>.getValue(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): ResolvedVar<T>
 
-    public fun declare(property: KProperty1<Imports, Byte>): ImportedProp<Imports, Byte>
+    public operator fun Import.Resolved<Byte>.getValue(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): ResolvedVar<Byte>
 
-    public fun declare(property: KProperty1<Imports, Short>): ImportedProp<Imports, Short>
+    public operator fun Import.Resolved<Short>.getValue(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): ResolvedVar<Short>
 
-    public fun declare(property: KProperty1<Imports, Int>): ImportedProp<Imports, Int>
+    public operator fun Import.Resolved<Int>.getValue(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): ResolvedVar<Int>
 
-    public fun declare(property: KProperty1<Imports, Long>): ImportedProp<Imports, Long>
+    public operator fun Import.Resolved<Long>.getValue(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): ResolvedVar<Long>
 
-    public fun declare(property: KProperty1<Imports, Float>): ImportedProp<Imports, Float>
+    public operator fun Import.Resolved<Float>.getValue(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): ResolvedVar<Float>
 
-    public fun declare(property: KProperty1<Imports, Double>): ImportedProp<Imports, Double>
+    public operator fun Import.Resolved<Double>.getValue(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): ResolvedVar<Double>
 
-    public fun declare(property: KProperty1<Imports, ByteArray>): ImportedProp<Imports, ByteArray>
+    public operator fun Import.Resolved<Char>.getValue(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): ResolvedVar<Char>
 
-    public fun declare(property: KProperty1<Imports, String>): ImportedProp<Imports, String>
+    public operator fun Import.Resolved<String>.getValue(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): ResolvedVar<String>
 
-    public fun declare(property: KProperty1<Imports, String?>): ImportedProp<Imports, String?>
+    public operator fun Import.Resolved<String?>.getValue(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): ResolvedVar<String?>
 
-    ///////////////////////////////////////////////////////////////////////////
-    // Exporting
-    ///////////////////////////////////////////////////////////////////////////
-
-    public fun <T> Exportable<Imports, T>.export(): Export<T>
+    public operator fun Import.Resolved<ByteArray>.getValue(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): ResolvedVar<ByteArray>
 
     ///////////////////////////////////////////////////////////////////////////
     // Invocation
     ///////////////////////////////////////////////////////////////////////////
 
-    public operator fun <I, O> Invocable<I, O>.invoke(reference: Resolvable<Imports, I>): Exportable<Imports, O>
+    public operator fun <I, O> Invocable<I, O>.invoke(input: ResolvableVar<I>): ResolvableVar<O>
 
-    public operator fun <O> Invocable<Unit, O>.invoke(): Exportable<Imports, O>
+    public operator fun <O> Invocable<Unit, O>.invoke(): ResolvableVar<O>
 
-    public operator fun <I> Invocable<I, Unit>.invoke(reference: Resolvable<Imports, I>)
+    public operator fun <I> Invocable<I, Unit>.invoke(input: ResolvableVar<I>)
 
     public operator fun Invocable<Unit, Unit>.invoke()
 
@@ -98,4 +159,10 @@ public interface ProgramBuilder<Functions, Imports> : HasFunctions<Functions> {
      * Terminates the program execution.
      */
     public fun exit(): Nothing
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Export
+    ///////////////////////////////////////////////////////////////////////////
+
+    public fun <T> Variable<T>.export(): Export<T>
 }

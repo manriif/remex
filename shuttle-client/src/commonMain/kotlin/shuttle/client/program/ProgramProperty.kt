@@ -1,29 +1,31 @@
 package shuttle.client.program
 
 import shuttle.client.compiler.NamedSymbol
-import shuttle.client.compiler.references.Reference.Root
-import shuttle.client.export.ExportMapper
-import shuttle.client.function.FunctionContainer
+import shuttle.client.export.Exporter
+import shuttle.client.import.Importer
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.Invoker
+import shuttle.client.proxy.ProxyApi
 import kotlin.reflect.KProperty
 
-internal class ProgramProperty<Functions : FunctionContainer, Imports, Exports, Output>(
+internal class ProgramProperty<Api : ProxyApi, Input, Import, Export, Output>(
     idGenerator: ProgramIdentifierGenerator,
     invoker: Invoker,
-    functions: Functions,
-    mapper: ExportMapper<Exports, Output>,
-    build: ProgramBuilder<Functions, Imports>.(Root<Imports>) -> Exports
-) : Invocable.Property<Imports, Output> {
+    api: Api,
+    importer: Importer<Input, Import>,
+    exporter: Exporter<Export, Output>,
+    build: ProgramBuilder<Api>.(Import) -> Export
+) : Invocable.Property<Input, Output> {
 
     private val instance = NamedSymbol { name ->
         InvocableImpl.OfProgram(
             invoker = invoker,
             idGenerator = idGenerator,
             name = name,
-            functions = functions,
-            mapper = mapper,
+            api = api,
+            importer = importer,
+            exporter = exporter,
             build = build
         )
     }
@@ -31,5 +33,5 @@ internal class ProgramProperty<Functions : FunctionContainer, Imports, Exports, 
     override fun getValue(
         thisRef: Any?,
         property: KProperty<*>
-    ): Invocable<Imports, Output> = instance.getOrCreate(property)
+    ): Invocable<Input, Output> = instance.getOrCreate(property)
 }

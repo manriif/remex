@@ -6,6 +6,8 @@ import shuttle.codec.ByteArrayDecoder
 import shuttle.codec.ByteArrayEncoder
 import shuttle.codec.ByteDecoder
 import shuttle.codec.ByteEncoder
+import shuttle.codec.CharDecoder
+import shuttle.codec.CharEncoder
 import shuttle.codec.Decoder
 import shuttle.codec.DoubleDecoder
 import shuttle.codec.DoubleEncoder
@@ -113,15 +115,15 @@ public sealed class ValueType<T>(private val id: Byte) : Encoder<T>, Decoder<T> 
         override fun toString(): String = "Double"
     }
 
-    public object OfByteArray :
-        ValueType<ByteArray>(7),
-        Encoder<ByteArray> by ByteArrayEncoder,
-        Decoder<ByteArray> by ByteArrayDecoder {
+    public object OfChar :
+        ValueType<Char>(6),
+        Encoder<Char> by CharEncoder,
+        Decoder<Char> by CharDecoder {
 
-        override fun decodeValue(scope: Decoder.Scope): Value<ByteArray> =
-            Value.OfByteArray(scope.decode())
+        override fun decodeValue(scope: Decoder.Scope): Value<Char> =
+            Value.OfChar(scope.decode())
 
-        override fun toString(): String = "ByteArray"
+        override fun toString(): String = "Char"
     }
 
     public object OfString :
@@ -144,6 +146,17 @@ public sealed class ValueType<T>(private val id: Byte) : Encoder<T>, Decoder<T> 
             Value.OfNullableString(scope.decode())
 
         override fun toString(): String = "String?"
+    }
+
+    public object OfByteArray :
+        ValueType<ByteArray>(7),
+        Encoder<ByteArray> by ByteArrayEncoder,
+        Decoder<ByteArray> by ByteArrayDecoder {
+
+        override fun decodeValue(scope: Decoder.Scope): Value<ByteArray> =
+            Value.OfByteArray(scope.decode())
+
+        override fun toString(): String = "ByteArray"
     }
 
     public companion object Codec : Encoder<ValueType<*>>, Decoder<ValueType<*>> {

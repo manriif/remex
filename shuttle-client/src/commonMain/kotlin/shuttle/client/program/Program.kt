@@ -2,17 +2,17 @@ package shuttle.client.program
 
 import shuttle.ShuttleBinary
 import shuttle.bytecode.DebugSymbols
-import shuttle.client.export.ExportDecoder
-import shuttle.client.export.ExportMapper
-import shuttle.client.import.ImportEncoder
+import shuttle.client.export.Pusher
+import shuttle.client.export.Exporter
+import shuttle.client.import.Puller
 
-internal class Program<Imports, Exports, Output>(
+internal class Program<Input, Export, Output>(
     val identifier: Short,
     val name: String,
-    val export: Exports,
-    val mapper: ExportMapper<Exports, Output>,
-    val encoders: List<ImportEncoder<Imports, *>>,
-    val decoders: List<ExportDecoder<*>>,
+    val export: Export,
+    val exporter: Exporter<Export, Output>,
+    val pullers: List<Puller<Input, *>>,
+    val pushers: List<Pusher<*>>,
     val symbols: DebugSymbols?,
     val binary: ShuttleBinary
 ) {

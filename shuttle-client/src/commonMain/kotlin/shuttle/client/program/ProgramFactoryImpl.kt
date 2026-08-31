@@ -1,51 +1,61 @@
 package shuttle.client.program
 
-import shuttle.client.compiler.references.Reference.Root
-import shuttle.client.export.ExportMapper
-import shuttle.client.function.FunctionContainer
+import shuttle.client.export.Exporter
+import shuttle.client.export.UnitExporter
+import shuttle.client.import.Importer
+import shuttle.client.import.UnitImporter
+import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.Invoker
-import shuttle.client.invocable.UnitExportMapper
+import shuttle.client.proxy.ProxyApi
 import shuttle.closeable.AtomicCloseableScope
 
-internal class ProgramFactoryImpl<Functions : FunctionContainer>(
+internal class ProgramFactoryImpl<Api : ProxyApi>(
     private val idGenerator: ProgramIdentifierGenerator,
     private val invoker: Invoker,
-    private val functions: Functions
-) : ProgramFactory<Functions>,
+    private val api: Api
+) : ProgramFactory<Api>,
     AtomicCloseableScope() {
 
-    override fun <Imports : Any, Exports : Any, Output : Any> creating(
-        mapper: ExportMapper<Exports, Output>,
-        build: ProgramBuilder<Functions, Imports>.(Root<Imports>) -> Exports
-    ) = notClosed({ "Factory is closed" }) {
+    override fun <
+            Input : Any,
+            Import : Any,
+            Export : Any,
+            Output : Any> creating(
+        importer: Importer<Input, Import>,
+        exporter: Exporter<Export, Output>,
+        build: ProgramBuilder<Api>.(Import) -> Export
+    ): Invocable.Property<Input, Output> = notClosed({ "Factory is closed" }) {
         ProgramProperty(
             idGenerator = idGenerator,
             invoker = invoker,
-            functions = functions,
-            mapper = mapper,
+            api = api,
+            importer = importer,
+            exporter = exporter,
             build = build
         )
     }
 
-    override fun <Exports : Any, Output : Any> creating(
-        mapper: ExportMapper<Exports, Output>,
-        build: ProgramBuilder<Functions, Unit>.() -> Exports
-    ) = creating<Unit, Exports, Output>(
-        mapper = mapper,
+    override fun <Export : Any, Output : Any> creating(
+        exporter: Exporter<Export, Output>,
+        build: ProgramBuilder<Api>.() -> Export
+    ): Invocable.Property<Unit, Output> = creating(
+        importer = UnitImporter,
+        exporter = exporter,
         build = { build() }
     )
 
-    override fun <Imports : Any> creating(
-        build: ProgramBuilder<Functions, Imports>.(Root<Imports>) -> Unit
-    ) = creating(
-        mapper = UnitExportMapper,
+    override fun <Input : Any, Import : Any> creating(
+        importer: Importer<Input, Import>,
+        build: ProgramBuilder<Api>.(Import) -> Unit
+    ): Invocable.Property<Input, Unit> = creating(
+        importer = importer,
+        exporter = UnitExporter,
         build = build
     )
 
-    override fun creating(
-        build: ProgramBuilder<Functions, Unit>.() -> Unit
-    ) = creating<Unit, Unit, Unit>(
-        mapper = UnitExportMapper,
+    override fun creating(build: ProgramBuilder<Api>.() -> Unit) = creating(
+        importer = UnitImporter,
+        exporter = UnitExporter,
         build = { build() }
     )
 }

@@ -2,11 +2,11 @@ package shuttle.client.invocable
 
 import kotlin.properties.ReadOnlyProperty
 
-public sealed interface Invocable<Imports, Output> {
+public sealed interface Invocable<Input, Output> {
 
-    public typealias Property<Imports, Output> = ReadOnlyProperty<Any?, Invocable<Imports, Output>>
+    public typealias Property<Input, Output> = ReadOnlyProperty<Any?, Invocable<Input, Output>>
 
-    public operator fun invoke(imports: Imports): Invocation<Output>
+    public operator fun invoke(input: Input): Invocation<Output>
 
     /**
      * Returns a representation of this [Invocable].

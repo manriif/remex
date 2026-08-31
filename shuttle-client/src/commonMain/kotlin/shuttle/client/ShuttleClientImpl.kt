@@ -7,26 +7,27 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import shuttle.buffer.ShuttleSink
 import shuttle.buffer.ShuttleSource
-import shuttle.client.function.FunctionContainer
 import shuttle.client.function.FunctionFactoryImpl
 import shuttle.client.invocable.Invocation
 import shuttle.client.invocable.Invoker
 import shuttle.client.program.Program
 import shuttle.client.program.ProgramFactoryImpl
 import shuttle.client.program.ProgramIdentifierGenerator
+import shuttle.client.proxy.ProxyApi
+import shuttle.client.proxy.ShuttleClientProxy
 import shuttle.closeable.AtomicCloseableScope
 import shuttle.getAndIncrementChecking
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.coroutines.CoroutineContext
 
-internal class ShuttleClientImpl<Functions : FunctionContainer>(
-    proxy: ShuttleClientProxy<Functions>,
+internal class ShuttleClientImpl<Api : ProxyApi>(
+    proxy: ShuttleClientProxy<Api>,
     private val source: ShuttleSource,
     private val sink: ShuttleSink,
     coroutineContext: CoroutineContext,
     override val debug: Boolean,
-) : ShuttleClient<Functions>,
+) : ShuttleClient<Api>,
     Invoker,
     AtomicCloseableScope() {
 
@@ -40,17 +41,17 @@ internal class ShuttleClientImpl<Functions : FunctionContainer>(
         }
     }
 
-    override val functions by lazy {
+    override val api by lazy {
         FunctionFactoryImpl(programIdGenerator, this).use(proxy::registerFunctions)
     }
 
     override val programs by lazy {
-        ProgramFactoryImpl(programIdGenerator, this, functions)
+        ProgramFactoryImpl(programIdGenerator, this, api)
     }
 
-    override fun <Import, Export, Output> execute(
-        program: Lazy<Program<Import, Export, Output>>,
-        import: Import
+    override fun <Input, Import, Export, Output> execute(
+        program: Lazy<Program<Input, Import, Export, Output>>,
+        input: Input
     ): Invocation<Output> {
         TODO("Not yet implemented")
     }

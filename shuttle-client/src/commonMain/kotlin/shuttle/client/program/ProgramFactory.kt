@@ -1,26 +1,31 @@
 package shuttle.client.program
 
-import shuttle.client.compiler.references.Reference.Root
-import shuttle.client.export.ExportMapper
+import shuttle.client.export.Exporter
+import shuttle.client.import.Importer
 import shuttle.client.invocable.Invocable
 
-public interface ProgramFactory<Functions> {
+public interface ProgramFactory<Api> {
 
-    public fun <Imports : Any, Exports : Any, Output: Any> creating(
-        mapper: ExportMapper<Exports, Output>,
-        build: ProgramBuilder<Functions, Imports>.(ref: Root<Imports>) -> Exports
-    ): Invocable.Property<Imports, Output>
+    public fun <
+            Input : Any,
+            Import : Any,
+            Export : Any,
+            Output : Any
+            > creating(
+        importer : Importer<Input, Import>,
+        exporter: Exporter<Export, Output>,
+        build: ProgramBuilder<Api>.(Import) -> Export
+    ): Invocable.Property<Input, Output>
 
-    public fun <Exports : Any, Output: Any> creating(
-        mapper: ExportMapper<Exports, Output>,
-        build: ProgramBuilder<Functions, Unit>.() -> Exports
-    ):  Invocable.Property<Unit, Output>
+    public fun <Export : Any, Output : Any> creating(
+        exporter: Exporter<Export, Output>,
+        build: ProgramBuilder<Api>.() -> Export
+    ): Invocable.Property<Unit, Output>
 
-    public fun <Imports : Any> creating(
-        build: ProgramBuilder<Functions, Imports>.(ref: Root<Imports>) -> Unit
-    ): Invocable.Property<Imports, Unit>
+    public fun <Input : Any, Import : Any> creating(
+        importer: Importer<Input, Import>,
+        build: ProgramBuilder<Api>.(Import) -> Unit
+    ): Invocable.Property<Input, Unit>
 
-    public fun creating(
-        build: ProgramBuilder<Functions, Unit>.() -> Unit
-    ): Invocable.Property<Unit, Unit>
+    public fun creating(build: ProgramBuilder<Api>.() -> Unit): Invocable.Property<Unit, Unit>
 }

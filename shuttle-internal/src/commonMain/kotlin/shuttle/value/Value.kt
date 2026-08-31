@@ -1,5 +1,6 @@
 package shuttle.value
 
+import kotlin.Char
 import kotlin.jvm.JvmInline
 
 /**
@@ -102,15 +103,15 @@ public sealed interface Value<V> {
     }
 
     /**
-     * Holds a [ByteArray].
+     * Holds a [Char].
      */
     @JvmInline
-    public value class OfByteArray(override val value: ByteArray) : Value<ByteArray> {
+    public value class OfChar(override val value: Char) : Value<Char> {
 
-        override val type: ValueType<ByteArray>
-            get() = ValueType.OfByteArray
+        override val type: ValueType<Char>
+            get() = ValueType.OfChar
 
-        override fun toString(): String = value.contentToString()
+        override fun toString(): String = value.toString()
     }
 
     /**
@@ -135,5 +136,17 @@ public sealed interface Value<V> {
             get() = ValueType.OfNullableString
 
         override fun toString(): String = value ?: "null"
+    }
+
+    /**
+     * Holds a [ByteArray].
+     */
+    @JvmInline
+    public value class OfByteArray(override val value: ByteArray) : Value<ByteArray> {
+
+        override val type: ValueType<ByteArray>
+            get() = ValueType.OfByteArray
+
+        override fun toString(): String = value.contentToString()
     }
 }
