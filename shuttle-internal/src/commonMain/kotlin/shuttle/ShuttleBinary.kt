@@ -4,19 +4,19 @@ import shuttle.bytecode.Bytecode
 import shuttle.codec.Decoder
 import shuttle.codec.Encoder
 import shuttle.codec.decode
-import shuttle.codec.decodeList
+import shuttle.codec.decodeArray
 import shuttle.codec.encode
-import shuttle.codec.encodeCollection
+import shuttle.codec.encodeArray
 import shuttle.value.Value
 import shuttle.value.ValueType
 
 public class ShuttleBinary(
     public val code: Bytecode,
-    public val constants: List<Value<*>>,
-    public val initialized: List<Value<*>>,
-    public val uninitialized: List<ValueType<*>>,
-    public val imports: List<ValueType<*>>,
-    public val exports: List<ValueType<*>>
+    public val constants: Array<Value<*>>,
+    public val initializeds: Array<Value<*>>,
+    public val uninitializeds: Array<ValueType<*>>,
+    public val imports: Array<ValueType<*>>,
+    public val exports: Array<ValueType<*>>
 ) {
 
     ///////////////////////////////////////////////////////////////////////////
@@ -35,20 +35,20 @@ public class ShuttleBinary(
 
         override fun Encoder.Scope.encode(value: ShuttleBinary) {
             Bytecode.encode(value.code)
-            encodeCollection(value.constants) { encodeValue(it) }
-            encodeCollection(value.initialized) { encodeValue(it) }
-            encodeCollection(value.uninitialized) { ValueType.encode(it) }
-            encodeCollection(value.imports) { ValueType.encode(it) }
-            encodeCollection(value.exports) { ValueType.encode(it) }
+            encodeArray(value.constants) { encodeValue(it) }
+            encodeArray(value.initializeds) { encodeValue(it) }
+            encodeArray(value.uninitializeds) { ValueType.encode(it) }
+            encodeArray(value.imports) { ValueType.encode(it) }
+            encodeArray(value.exports) { ValueType.encode(it) }
         }
 
         override fun Decoder.Scope.decode(): ShuttleBinary = ShuttleBinary(
             code = Bytecode.decode(),
-            constants = decodeList { decodeValue() },
-            initialized = decodeList { decodeValue() },
-            uninitialized = decodeList { ValueType.decode() },
-            imports = decodeList { ValueType.decode() },
-            exports = decodeList { ValueType.decode() }
+            constants = decodeArray { decodeValue() },
+            initializeds = decodeArray { decodeValue() },
+            uninitializeds = decodeArray { ValueType.decode() },
+            imports = decodeArray { ValueType.decode() },
+            exports = decodeArray { ValueType.decode() }
         )
     }
 }

@@ -7,7 +7,6 @@ import shuttle.client.ShuttleClientProxy
 import shuttle.client.function.FunctionContainer
 import shuttle.client.function.FunctionFactory
 import shuttle.client.function.creating
-import shuttle.client.program.creating
 
 class MyFunctions(factory: FunctionFactory) : FunctionContainer {
 

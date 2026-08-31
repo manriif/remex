@@ -1,8 +1,8 @@
-package shuttle.client.helpers
+package shuttle.client.compiler
 
 import kotlin.reflect.KProperty
 
-internal class NamedInstance<V>(holder: Holder<V>) {
+internal class NamedSymbol<V>(holder: Holder<V>) {
 
     private var holder: Holder<V>? = holder
     private var instance: V? = null

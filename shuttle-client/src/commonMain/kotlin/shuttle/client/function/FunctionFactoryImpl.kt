@@ -1,12 +1,14 @@
 package shuttle.client.function
 
-import shuttle.client.external.ExportDescriptor
-import shuttle.client.external.ImportDescriptor
-import shuttle.client.invocable.Invocable
+import shuttle.client.export.ExportMapper
+import shuttle.client.export.Exporter
+import shuttle.client.import.Importer
 import shuttle.client.invocable.Invoker
+import shuttle.client.invocable.UnitExportMapper
+import shuttle.client.invocable.UnitExporter
+import shuttle.client.invocable.UnitImporter
 import shuttle.client.program.ProgramIdentifierGenerator
 import shuttle.closeable.UnsafeCloseableScope
-import kotlin.properties.ReadOnlyProperty
 
 internal class FunctionFactoryImpl(
     private val idGenerator: ProgramIdentifierGenerator,
@@ -14,17 +16,47 @@ internal class FunctionFactoryImpl(
 ) : FunctionFactory,
     UnsafeCloseableScope() {
 
-    override fun <Imports : Any, Exports : Any> creating(
+    override fun <Imports : Any, Exports : Any, Output : Any> creating(
         identifier: Short,
-        importDescriptor: ImportDescriptor<Imports>,
-        exportDescriptor: ExportDescriptor<Exports>
-    ): ReadOnlyProperty<FunctionContainer, Invocable<Imports, Exports>> = notClosed {
+        importer: Importer<Imports>,
+        exporter: Exporter<Exports>,
+        mapper: ExportMapper<Exports, Output>
+    ) = notClosed({ "Factory is closed" }) {
         FunctionProperty(
             idGenerator = idGenerator,
             invoker = invoker,
             identifier = identifier,
-            importDescriptor = importDescriptor,
-            exportDescriptor = exportDescriptor
+            importer = importer,
+            exporter = exporter,
+            mapper = mapper
         )
     }
+
+    override fun <Exports : Any, Output : Any> FunctionFactory.creating(
+        identifier: Short,
+        exporter: Exporter<Exports>,
+        mapper: ExportMapper<Exports, Output>
+    ) = creating(
+        identifier = identifier,
+        importer = UnitImporter,
+        exporter = exporter,
+        mapper = mapper
+    )
+
+    override fun <Imports : Any> FunctionFactory.creating(
+        identifier: Short,
+        importer: Importer<Imports>
+    ) = creating(
+        identifier = identifier,
+        importer = importer,
+        exporter = UnitExporter,
+        mapper = UnitExportMapper
+    )
+
+    override fun FunctionFactory.creating(identifier: Short) = creating(
+        identifier = identifier,
+        importer = UnitImporter,
+        exporter = UnitExporter,
+        mapper = UnitExportMapper
+    )
 }

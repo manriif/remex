@@ -1,173 +1,118 @@
 package shuttle.client.invocable
 
-import shuttle.bytecode.DebugSymbols
-import shuttle.client.compiler.Block
-import shuttle.client.compiler.CompilationScope
-import shuttle.client.compiler.CompilationScopeImpl
-import shuttle.client.compiler.RootCompilation
-import shuttle.client.compiler.instruction.CallInstructionResolver
-import shuttle.client.compiler.instruction.InstructionResolver
-import shuttle.client.compiler.instruction.VariableInstructionResolver
-import shuttle.client.compiler.references.EmptyResolvable
-import shuttle.client.compiler.references.Reference
+import shuttle.client.compiler.Compilation
+import shuttle.client.compiler.CompilationImpl
+import shuttle.client.compiler.instructions.CallInstructionResolver
+import shuttle.client.compiler.instructions.VariableInstructionResolver
+import shuttle.client.compiler.references.ExportedVariable
+import shuttle.client.compiler.references.MapperReference
 import shuttle.client.compiler.references.Reference.Root
-import shuttle.client.compiler.references.TransientExport
-import shuttle.client.compiler.references.TransientImport
+import shuttle.client.compiler.references.ResolvableReference
+import shuttle.client.compiler.references.UnitResolvable
 import shuttle.client.compiler.references.Variable
-import shuttle.client.external.Export
-import shuttle.client.external.ExportDescriptor
-import shuttle.client.external.ExportDescriptorScope
-import shuttle.client.external.ExportResolver
-import shuttle.client.external.ImportDescriptor
-import shuttle.client.external.ImportDescriptorScope
-import shuttle.client.external.Instantiator
-import shuttle.client.program.Program
+import shuttle.client.compiler.references.VariableGroup
+import shuttle.client.export.ExportMapper
+import shuttle.client.export.Exporter
+import shuttle.client.export.ExporterScope
+import shuttle.client.import.ImportMapper
+import shuttle.client.import.Importer
+import shuttle.client.import.ImporterScope
 import shuttle.client.program.ProgramBuilder
-import shuttle.client.program.ProgramExport
-import shuttle.client.program.ProgramExportImpl
+import shuttle.client.program.ProgramBuilderImpl
 import shuttle.client.program.ProgramIdentifierGenerator
-import shuttle.closeable.UnsafeCloseableScope
-import kotlin.reflect.KProperty1
 
-internal sealed class InvocableImpl<Imports, Exports>(
+internal sealed class InvocableImpl<Imports, Exports, Output>(
     private val invoker: Invoker,
     idGenerator: ProgramIdentifierGenerator,
-    val name: String
-) : Invocable<Imports, Exports> {
+    val name: String,
+    mapper: ExportMapper<Exports, Output>
+) : Invocable<Imports, Output> {
 
-    private val program: Program<Imports, Exports> by lazy {
-        RootCompilation<Imports>(name = name).use { compilation ->
+    private val program = lazy {
+        CompilationImpl<Imports>(name).use { compilation ->
             compilation.compile(
                 identifier = idGenerator.generate(),
                 name = name,
                 debug = invoker.debug,
-                instantiator = CompilationScopeImpl(compilation).use { scope ->
-                    contribute(
-                        scope = scope,
-                        reference = TransientImport(scope.resolver)
-                    )
-                }
+                mapper = mapper,
+                export = contribute(
+                    compilation,
+                    reference = MapperReference(ImportMapper.self())
+                )
             )
         }
     }
 
     abstract fun contribute(
-        scope: CompilationScopeImpl<Imports>,
-        reference: Root<Imports>,
-    ): Instantiator<Exports>
+        compilation: Compilation<Imports>,
+        reference: ResolvableReference<Imports, Imports>,
+    ): Exports
 
-    override fun invoke(imports: Imports): Invocation<Exports> = invoker.execute(program, imports)
+    override fun invoke(imports: Imports): Invocation<Output> = invoker.execute(program, imports)
 
-    override fun toString(): String = buildString {
-        fun <T : Any> Iterator<T>.appendEach(
-            getSymbol: DebugSymbols.(Int) -> String,
-            block: (value: T) -> String
-        ) {
-            var index = 0
-
-            forEach { value ->
-                val symbol = program.symbols?.getSymbol(index)?.let { "@$it" } ?: "<null>"
-                appendLine("\tindex=${index++}, ${block(value)}, symbol=$symbol")
-            }
-        }
-
-        appendLine("Shuttle program\n")
-        appendLine("Identifier: ${program.identifier}")
-        appendLine("Name: ${program.name}")
-        appendLine("Constants: [")
-
-        program.binary.constants.iterator().appendEach(DebugSymbols::constant) { value ->
-            "type=${value.type}, value=$value"
-        }
-
-        appendLine("]\nLocals: [")
-
-        program.binary.initialized.iterator().appendEach(DebugSymbols::local) { value ->
-            "type=${value.type}, initValue=$value"
-        }
-
-        appendLine("]\nImports: [")
-
-        program.binary.imports.iterator().appendEach(DebugSymbols::import) { value ->
-            "type=${value}"
-        }
-
-        appendLine("]\nExports: [")
-
-        program.binary.exports.iterator().appendEach(DebugSymbols::export) { value ->
-            "type=${value}"
-        }
-
-        appendLine("]\nInstructions")
-
-        program.binary.code.instructions().forEachIndexed { index, instruction ->
-            appendLine("[$index]: $instruction")
-        }
-    }
+    override fun toString(): String = program.toString()
 
     ///////////////////////////////////////////////////////////////////////////
     // Function variant
     ///////////////////////////////////////////////////////////////////////////
 
-    class OfFunction<Imports, Exports>(
+    class OfFunction<Imports, Exports, Output>(
         invoker: Invoker,
         idGenerator: ProgramIdentifierGenerator,
         name: String,
         private val identifier: Short,
-        private val importDescriptor: ImportDescriptor<Imports>,
-        private val exportDescriptor: ExportDescriptor<Exports>
-    ) : InvocableImpl<Imports, Exports>(invoker, idGenerator, name) {
-
-        private fun <V : Variable<*, *>> Block.instructEachVariable(
-            variables: List<V>,
-            getResolver: (V) -> InstructionResolver
-        ) {
-            when (variables.size) {
-                0 -> Unit
-                1 -> addInstruction(getResolver(variables.first()))
-                else -> variables.reversed().forEach { variable ->
-                    addInstruction(getResolver(variable))
-                }
-            }
-        }
+        private val importer: Importer<Imports>,
+        private val exporter: Exporter<Exports>,
+        mapper: ExportMapper<Exports, Output>
+    ) : InvocableImpl<Imports, Exports, Output>(invoker, idGenerator, name, mapper) {
 
         override fun contribute(
-            scope: CompilationScopeImpl<Imports>,
-            reference: Root<Imports>
-        ): Instantiator<Exports> {
-            val block = scope.compilation.currentBlock
+            compilation: Compilation<Imports>,
+            reference: ResolvableReference<Imports, Imports>
+        ): Exports {
+            val block = compilation.currentBlock
 
             val inputs: List<Variable.Loadable<*, *>> = when (reference) {
                 is Variable.Loadable -> listOf(reference)
 
-                is TransientImport -> buildList {
-                    ImportDescriptorScope(
-                        container = scope.compilation.variables,
-                        extractor = reference.extractor,
-                        variables = this
+                is MapperReference -> buildList {
+                    ImporterScope(
+                        compilation = compilation,
+                        mapper = reference.mapper,
+                        variables = this,
                     ).use { scope ->
-                        importDescriptor.run { scope.describe() }
+                        importer.run { scope.import() }
                     }
                 }
 
-                is TransientExport -> reference.variables
-                EmptyResolvable -> emptyList()
+                is VariableGroup -> reference.variables
+                UnitResolvable -> emptyList()
             }
 
-            block.instructEachVariable(inputs, VariableInstructionResolver::Load)
-            block.addInstruction(CallInstructionResolver.Function(identifier, false)) // TODO
+            val outputs = mutableListOf<Variable.Exported<*, *>>()
 
-            val outputs = mutableListOf<Variable.Storable<Imports, *>>()
-
-            val instantiator = ExportDescriptorScope<Imports, Exports>(
-                container = scope.compilation.variables,
+            val exports = ExporterScope<Imports, Exports>(
+                compilation = compilation,
                 variables = outputs
             ).use { scope ->
-                exportDescriptor.run { scope.describe() }
+                exporter.run { scope.export() }
             }
 
-            block.instructEachVariable(outputs, VariableInstructionResolver::Store)
-            return instantiator
+            forEachVariable(inputs) { variable ->
+                block.addInstruction(VariableInstructionResolver.Load(variable))
+            }
+
+            block.addInstruction(CallInstructionResolver.Function(identifier, false)) // TODO
+
+            forEachVariable(outputs) { variable ->
+                block.addInstruction(VariableInstructionResolver.Store(variable))
+
+                if (variable is ExportedVariable) {
+                    block.addInstruction(VariableInstructionResolver.Push(variable))
+                }
+            }
+
+            return exports
         }
     }
 
@@ -175,64 +120,46 @@ internal sealed class InvocableImpl<Imports, Exports>(
     // Program variant
     ///////////////////////////////////////////////////////////////////////////
 
-    class OfProgram<Functions, Imports, Exports>(
+    class OfProgram<Functions, Imports, Exports, Output>(
         invoker: Invoker,
         idGenerator: ProgramIdentifierGenerator,
         name: String,
         private val functions: Functions,
-        private val build: ProgramBuilder.Exporting<Functions, Imports, Exports>.(
-            Root<Imports>
-        ) -> ProgramExport<Exports>
-    ) : InvocableImpl<Imports, Exports>(invoker, idGenerator, name) {
+        mapper: ExportMapper<Exports, Output>,
+        private val build: ProgramBuilder<Functions, Imports>.(Root<Imports>) -> Exports
+    ) : InvocableImpl<Imports, Exports, Output>(invoker, idGenerator, name, mapper) {
 
         override fun contribute(
-            scope: CompilationScopeImpl<Imports>,
-            reference: Root<Imports>
-        ): Instantiator<Exports> {
-            val export = Builder(scope).use { builder ->
-                build(builder, reference)
-            }
-
-            return when (export) {
-                is ProgramExportImpl -> export.instantiator
-            }
+            compilation: Compilation<Imports>,
+            reference: ResolvableReference<Imports, Imports>
+        ): Exports = ProgramBuilderImpl(
+            functions = functions,
+            compilation = compilation,
+            reference = reference.toMapper()
+        ).use { builder ->
+            build(builder, reference)
         }
+    }
 
-        private inner class Builder(private val scope: CompilationScopeImpl<Imports>) :
-            ProgramBuilder.Exporting<Functions, Imports, Exports>,
-            CompilationScope<Imports> by scope,
-            UnsafeCloseableScope() {
+    ///////////////////////////////////////////////////////////////////////////
+    // Companion
+    ///////////////////////////////////////////////////////////////////////////
 
-            override val functions: Functions
-                get() = this@OfProgram.functions
+    companion object {
 
-            override fun export(
-                block: ProgramExport.Scope<Imports>.() -> Instantiator<Exports>
-            ): ProgramExport<Exports> = ExportScope().use { scope ->
-                ProgramExportImpl(block(scope))
+        val <I, O> Invocable<I, O>.impl: InvocableImpl<I, *, O>
+            get() = when (this) {
+                is InvocableImpl<I, *, O> -> this
             }
 
-            private inner class ExportScope :
-                ProgramExport.Scope<Imports>,
-                UnsafeCloseableScope() {
-
-                private var nextVariableId = 0
-
-                override fun <T> declare(
-                    ref: Reference.Exportable<Imports, T>,
-                    property: KProperty1<Imports, T>?
-                ): Export<T> {
-                    val resolver = ExportResolver(
-                        type = when (ref) {
-                            is Variable.Exportable -> ref.type
-                        }
-                    )
-
-                    scope.compilation.variables.create(
-                        name = property.name,
-                        resolver =
-                    )
-                }
+        private fun <V : Variable<*, *>> forEachVariable(
+            variables: List<V>,
+            block: (V) -> Unit
+        ) {
+            when (variables.size) {
+                0 -> Unit
+                1 -> block(variables.first())
+                else -> variables.reversed().forEach(block)
             }
         }
     }

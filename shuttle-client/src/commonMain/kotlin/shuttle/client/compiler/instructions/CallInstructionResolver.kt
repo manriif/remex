@@ -1,4 +1,4 @@
-package shuttle.client.compiler.instruction
+package shuttle.client.compiler.instructions
 
 import shuttle.instruction.CallBuiltinFunction
 import shuttle.instruction.CallProxyFunction

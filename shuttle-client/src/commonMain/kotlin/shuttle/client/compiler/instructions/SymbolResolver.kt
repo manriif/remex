@@ -1,4 +1,4 @@
-package shuttle.client.compiler.instruction
+package shuttle.client.compiler.instructions
 
 import shuttle.client.compiler.Block
 import shuttle.client.compiler.references.Variable

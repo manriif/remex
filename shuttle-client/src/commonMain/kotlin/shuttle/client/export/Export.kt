@@ -1,3 +1,3 @@
-package shuttle.client.external
+package shuttle.client.export
 
 public sealed interface Export<T>

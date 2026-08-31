@@ -48,10 +48,10 @@ internal class ShuttleClientImpl<Functions : FunctionContainer>(
         ProgramFactoryImpl(programIdGenerator, this, functions)
     }
 
-    override fun <Import, Export> execute(
-        program: Program<Import, Export>,
+    override fun <Import, Export, Output> execute(
+        program: Lazy<Program<Import, Export, Output>>,
         import: Import
-    ): Invocation<Export> {
+    ): Invocation<Output> {
         TODO("Not yet implemented")
     }
 

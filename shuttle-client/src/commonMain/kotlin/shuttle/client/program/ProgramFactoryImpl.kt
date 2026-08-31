@@ -1,11 +1,11 @@
 package shuttle.client.program
 
 import shuttle.client.compiler.references.Reference.Root
+import shuttle.client.export.ExportMapper
 import shuttle.client.function.FunctionContainer
-import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.Invoker
+import shuttle.client.invocable.UnitExportMapper
 import shuttle.closeable.AtomicCloseableScope
-import kotlin.properties.ReadOnlyProperty
 
 internal class ProgramFactoryImpl<Functions : FunctionContainer>(
     private val idGenerator: ProgramIdentifierGenerator,
@@ -14,36 +14,38 @@ internal class ProgramFactoryImpl<Functions : FunctionContainer>(
 ) : ProgramFactory<Functions>,
     AtomicCloseableScope() {
 
-    override fun <Imports : Any, Exports : Any> creating(
-        build: ProgramBuilder.Exporting<Functions, Imports, Exports>.(
-            Root<Imports>
-        ) -> ProgramExport<Exports>
-    ): ReadOnlyProperty<Any?, Invocable<Imports, Exports>> = notClosed {
+    override fun <Imports : Any, Exports : Any, Output : Any> creating(
+        mapper: ExportMapper<Exports, Output>,
+        build: ProgramBuilder<Functions, Imports>.(Root<Imports>) -> Exports
+    ) = notClosed({ "Factory is closed" }) {
         ProgramProperty(
             idGenerator = idGenerator,
             invoker = invoker,
             functions = functions,
+            mapper = mapper,
             build = build
         )
     }
 
-    override fun <Exports : Any> creating(
-        build: ProgramBuilder.Exporting<Functions, Unit, Exports>.() -> ProgramExport<Exports>
-    ): ReadOnlyProperty<Any?, Invocable<Unit, Exports>> = creating<Unit, Exports> {
-        build()
-    }
+    override fun <Exports : Any, Output : Any> creating(
+        mapper: ExportMapper<Exports, Output>,
+        build: ProgramBuilder<Functions, Unit>.() -> Exports
+    ) = creating<Unit, Exports, Output>(
+        mapper = mapper,
+        build = { build() }
+    )
 
     override fun <Imports : Any> creating(
-        build: ProgramBuilder<Functions, Imports>.(imports: Root<Imports>) -> Unit
-    ): ReadOnlyProperty<Any?, Invocable<Imports, Unit>> = creating<Imports, Unit> { imports ->
-        build(imports)
-        UnitProgramExport
-    }
+        build: ProgramBuilder<Functions, Imports>.(Root<Imports>) -> Unit
+    ) = creating(
+        mapper = UnitExportMapper,
+        build = build
+    )
 
     override fun creating(
         build: ProgramBuilder<Functions, Unit>.() -> Unit
-    ): ReadOnlyProperty<Any?, Invocable<Unit, Unit>> = creating<Unit, Unit> {
-        build()
-        UnitProgramExport
-    }
+    ) = creating<Unit, Unit, Unit>(
+        mapper = UnitExportMapper,
+        build = { build() }
+    )
 }

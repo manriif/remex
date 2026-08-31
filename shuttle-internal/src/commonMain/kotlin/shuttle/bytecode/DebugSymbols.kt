@@ -4,7 +4,9 @@ public interface DebugSymbols {
 
     public fun constant(index: Int): String
 
-    public fun local(index: Int): String
+    public fun initialized(index: Int): String
+
+    public fun uninitialized(index: Int): String
 
     public fun import(index: Int): String
 
@@ -18,7 +20,9 @@ public interface DebugSymbols {
 
         public fun addConstant(name: String)
 
-        public fun addLocal(name: String)
+        public fun addInitialized(name: String)
+
+        public fun addUninitialized(name: String)
 
         public fun addImport(name: String)
 

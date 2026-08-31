@@ -1,26 +1,36 @@
-package shuttle.client.compiler
+package shuttle.client.program
 
-import shuttle.client.compiler.CompilationScope.ImportedProp
-import shuttle.client.compiler.CompilationScope.LocalProp
-import shuttle.client.compiler.CompilationScope.Ref
-import shuttle.client.compiler.references.TransientImport
+import shuttle.client.compiler.Compilation
+import shuttle.client.compiler.instructions.VariableInstructionResolver
+import shuttle.client.compiler.references.ExportedVariable
 import shuttle.client.compiler.references.ImportedVariable
 import shuttle.client.compiler.references.InitializedVariable
-import shuttle.client.compiler.references.EmptyResolvable
-import shuttle.client.external.ImportExtractor
-import shuttle.client.external.ImportResolver
+import shuttle.client.compiler.references.MapperReference
+import shuttle.client.compiler.references.Reference.Exportable
+import shuttle.client.compiler.references.Reference.Resolvable
+import shuttle.client.compiler.references.UninitializedVariable
+import shuttle.client.compiler.references.UnitResolvable
+import shuttle.client.compiler.references.Variable
+import shuttle.client.compiler.references.VariableGroup
+import shuttle.client.export.Export
+import shuttle.client.export.ExportImpl
+import shuttle.client.import.ImportMapper
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
+import shuttle.client.invocable.InvocableImpl.Companion.impl
+import shuttle.client.program.ProgramBuilder.ImportedProp
+import shuttle.client.program.ProgramBuilder.LocalProp
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.value.Value
 import shuttle.value.ValueType
 import kotlin.reflect.KProperty1
 
-internal class CompilationScopeImpl<Imports>(val compilation: Compilation<Imports>) :
-    CompilationScope<Imports>,
+internal class ProgramBuilderImpl<Functions, Imports>(
+    override val functions: Functions,
+    private val compilation: Compilation<Imports>,
+    private val reference: ImportMapper<Imports, Imports>
+) : ProgramBuilder<Functions, Imports>,
     UnsafeCloseableScope() {
-
-    val resolver = ImportExtractor.Root<Imports>(compilation.name)
 
     ///////////////////////////////////////////////////////////////////////////
     // Local references
@@ -64,20 +74,15 @@ internal class CompilationScopeImpl<Imports>(val compilation: Compilation<Import
     // Import references
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun <T> declare(property: KProperty1<Imports, T>): Ref<Imports, T> =
-        notClosed { TransientImport(resolver[property]) }
+    override fun <T> declare(property: KProperty1<Imports, T>): Resolvable<Imports, T> = notClosed {
+        MapperReference(reference[property])
+    }
 
     private fun <T> createImportedProperty(
         property: KProperty1<Imports, T>,
         type: ValueType<T>
     ): ImportedProp<Imports, T> = notClosed {
-        ImportedVariable.Property(
-            compilation = compilation,
-            resolver = ImportResolver(
-                extractor = resolver[property],
-                type = type
-            )
-        )
+        ImportedVariable.Property(compilation, type, reference[property])
     }
 
     override fun declare(property: KProperty1<Imports, Boolean>): ImportedProp<Imports, Boolean> =
@@ -111,31 +116,62 @@ internal class CompilationScopeImpl<Imports>(val compilation: Compilation<Import
         createImportedProperty(property, ValueType.OfNullableString)
 
     ///////////////////////////////////////////////////////////////////////////
+    // Exports
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun <T> Exportable<Imports, T>.export(): Export<T> {
+        val type = when (this) {
+            is Variable.Exportable -> type
+            is VariableGroup -> TODO()
+        }
+
+        val variable = compilation.createExportedVariable(name, type)
+
+        if (variable is ExportedVariable) {
+            compilation.currentBlock.addInstruction(
+                VariableInstructionResolver.Push(variable)
+            )
+        }
+
+        return ExportImpl(variable.marker)
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
     // Invocation
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <I, E> invoke(
-        invocable: Invocable<I, E>,
-        reference: Ref<out Imports, I>
-    ): Ref<Imports, E> = notClosed {
-        val exporter = when (invocable) {
-            is InvocableImpl -> invocable.contribute()
+    private fun <ChildImports, ChildExports, ChildOutputs> invoke(
+        invocable: InvocableImpl<ChildImports, ChildExports, ChildOutputs>,
+        reference: Resolvable<out Imports, ChildImports>
+    ): Exportable<Imports, ChildOutputs> = notClosed {
+        val exports = mutableListOf<UninitializedVariable<Imports, *>>()
+
+        val export = compilation.child(
+            name = invocable.name,
+            exports = exports
+        ) {
+            invocable.contribute(this, reference)
         }
 
-        ExportResolvable(compilation, exporter)
+        // TODO markers, group exports
+        VariableGroup(exports.toList())
     }
 
-    override fun <I, E> Invocable<I, E>.invoke(ref: Ref<Imports, I>): Ref<Imports, E> =
-        invoke(this, ref)
+    override fun <I, E> Invocable<I, E>.invoke(reference: Resolvable<Imports, I>): Exportable<Imports, E> =
+        invoke(impl, reference)
 
-    override fun <E> Invocable<Unit, E>.invoke(): Ref<Imports, E> = invoke(this, EmptyResolvable)
+    override fun <E> Invocable<Unit, E>.invoke(): Exportable<Imports, E> =
+        invoke(
+            impl,
+            UnitResolvable
+        )
 
-    override fun <I> Invocable<I, Unit>.invoke(ref: Ref<Imports, I>) {
-        val _ = invoke(this, ref)
+    override fun <I> Invocable<I, Unit>.invoke(reference: Resolvable<Imports, I>) {
+        val _ = invoke(impl, reference)
     }
 
     override fun Invocable<Unit, Unit>.invoke() {
-        val _ = invoke(this, EmptyResolvable)
+        val _ = invoke(impl, UnitResolvable)
     }
 
     ///////////////////////////////////////////////////////////////////////////

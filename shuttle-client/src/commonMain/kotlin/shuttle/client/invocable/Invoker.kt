@@ -6,8 +6,8 @@ internal interface Invoker {
 
     val debug: Boolean
 
-    fun <Imports, Exports> execute(
-        program: Program<Imports, Exports>,
+    fun <Imports, Exports, Output> execute(
+        program: Lazy<Program<Imports, Exports, Output>>,
         import: Imports
-    ): Invocation<Exports>
+    ): Invocation<Output>
 }

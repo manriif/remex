@@ -1,30 +1,29 @@
 package shuttle.client.program
 
-import shuttle.client.compiler.references.Reference
-import shuttle.client.external.Instantiator
+import shuttle.client.compiler.NamedSymbol
+import shuttle.client.compiler.references.Reference.Root
+import shuttle.client.export.ExportMapper
 import shuttle.client.function.FunctionContainer
-import shuttle.client.helpers.NamedInstance
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.Invoker
-import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KProperty
 
-internal class ProgramProperty<Functions : FunctionContainer, Imports, Exports>(
+internal class ProgramProperty<Functions : FunctionContainer, Imports, Exports, Output>(
     idGenerator: ProgramIdentifierGenerator,
     invoker: Invoker,
     functions: Functions,
-    build: ProgramBuilder.Exporting<Functions, Imports, Exports>.(
-        imports: Reference.Root<Imports>
-    ) -> ProgramExport<Exports>
-) : ReadOnlyProperty<Any?, Invocable<Imports, Exports>> {
+    mapper: ExportMapper<Exports, Output>,
+    build: ProgramBuilder<Functions, Imports>.(Root<Imports>) -> Exports
+) : Invocable.Property<Imports, Output> {
 
-    private val instance = NamedInstance { name ->
+    private val instance = NamedSymbol { name ->
         InvocableImpl.OfProgram(
             invoker = invoker,
             idGenerator = idGenerator,
             name = name,
             functions = functions,
+            mapper = mapper,
             build = build
         )
     }
@@ -32,5 +31,5 @@ internal class ProgramProperty<Functions : FunctionContainer, Imports, Exports>(
     override fun getValue(
         thisRef: Any?,
         property: KProperty<*>
-    ): Invocable<Imports, Exports> = instance.getOrCreate(property)
+    ): Invocable<Imports, Output> = instance.getOrCreate(property)
 }

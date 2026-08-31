@@ -1,6 +1,6 @@
 package shuttle.client.compiler
 
-import shuttle.client.compiler.instruction.InstructionResolver
+import shuttle.client.compiler.instructions.InstructionResolver
 import kotlin.jvm.JvmInline
 
 internal interface Block {
