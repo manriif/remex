@@ -5,11 +5,9 @@ import shuttle.client.compiler.Compilation
 import shuttle.client.compiler.RootCompilation
 import shuttle.client.compiler.instructions.CallInstructionResolver
 import shuttle.client.compiler.instructions.VariableInstructionResolver
-import shuttle.client.compiler.references.ExportedVariable
 import shuttle.client.compiler.references.Variable
 import shuttle.client.export.Export
 import shuttle.client.export.Exporter
-import shuttle.client.export.ExporterScope
 import shuttle.client.export.PushMap
 import shuttle.client.export.Pusher
 import shuttle.client.function.FunctionExporter
@@ -39,8 +37,8 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
             val pushMap = PushMap(pushers)
             val scope = ProducingImporterScope(pullMap)
             val export = contribute(compilation, scope)
-            val symbolCollector = if (!invoker.debug) null else DebugSymbols.collector()
-            val binary = compilation.compile(symbolCollector)
+            val symbols = if (!invoker.debug) null else DebugSymbols.collector()
+            val binary = compilation.compile(symbols)
 
             Program(
                 identifier = idGenerator.generate(),
@@ -49,7 +47,7 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
                 exporter = exporter,
                 pullers = pullers,
                 pushers = pushers,
-                symbols = symbolCollector?.build(),
+                symbols = symbols?.build(),
                 binary = binary
             )
         }

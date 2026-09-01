@@ -141,7 +141,7 @@ internal class ProgramBuilderImpl<Api>(
         input: ResolvableVar<Input>
     ): ResolvableVar<Output> = notClosed {
         val variable = when (input) {
-            is ResolvableReference<*, *, > -> input
+            is ResolvableReference<Input, *, *> -> input
         }
 
         val export = compilation.named(invocable.name) {
