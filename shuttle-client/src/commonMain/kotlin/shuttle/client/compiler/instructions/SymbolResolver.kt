@@ -1,17 +1,9 @@
 package shuttle.client.compiler.instructions
 
 import shuttle.client.compiler.Block
-import shuttle.client.compiler.variables.VariableBase
+import shuttle.client.compiler.references.Variable
 
-internal class SymbolResolver(
-    private val variableIndexes: Map<VariableBase<*>, Short>,
-    private val blockIndexes: Map<Block.Marker, Short>
-) {
-
-    val VariableBase<*>.index: Short
-        get() = checkNotNull(variableIndexes[this]) {
-            "Unreferenced variable $name"
-        }
+internal class SymbolResolver(private val blockIndexes: Map<Block.Marker, Short>) {
 
     val Block.Marker.index: Short
         get() = checkNotNull(blockIndexes[this]) {

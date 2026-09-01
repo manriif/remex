@@ -1,3 +1,3 @@
-package shuttle
+package shuttle.codec
 
 public annotation class Transferable

@@ -15,7 +15,9 @@ public class LimitReachedException(message: String) : RuntimeException(message)
 
 public fun Int.toByteChecking(
     maxValue: Byte = Byte.MAX_VALUE,
-    lazyMessage: () -> String = { "Unexpected byte value: $this" }
+    lazyMessage: () -> String = {
+        "Integer value exceed the maximum allowed Byte value ($this > $maxValue)"
+    }
 ): Byte {
     if (this >= maxValue.toInt()) {
         throw LimitReachedException(lazyMessage())
@@ -67,7 +69,9 @@ public fun getAndIncrementChecking(
 
 public fun Int.toShortChecking(
     maxValue: Short = Short.MAX_VALUE,
-    lazyMessage: () -> String = { "Unexpected short value: $this" }
+    lazyMessage: () -> String = {
+        "Integer value exceed the maximum allowed Short value ($this > $maxValue)"
+    }
 ): Short {
     if (this >= maxValue.toInt()) {
         throw LimitReachedException(lazyMessage())

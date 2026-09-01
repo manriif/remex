@@ -1,0 +1,12 @@
+package shuttle.codec
+
+public interface Codec<T>: Encoder<T>, Decoder<T>
+
+///////////////////////////////////////////////////////////////////////////
+// Factory
+///////////////////////////////////////////////////////////////////////////
+
+public fun <T> Codec(
+    encoder: Encoder<T>,
+    decoder: Decoder<T>
+): Codec<T> = DefaultCodec(encoder, decoder)

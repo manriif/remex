@@ -1,10 +1,10 @@
 package shuttle.client.export
 
-import shuttle.client.compiler.variables.ExportedVariable
+import shuttle.client.compiler.references.ExportedVariable
 import kotlin.jvm.JvmInline
 
 @JvmInline
-internal value class PushMap(private val map: MutableMap<ExportedVariable<*>, Pusher<*>>) {
+internal value class PushMap(private val map: MutableMap<Short, Pusher<*>>) {
 
     fun <T> register(variable: ExportedVariable<T>) {
         check(map.put(variable, Pusher(variable.marker, variable.type)) == null) {

@@ -1,0 +1,21 @@
+package shuttle.codec
+
+
+
+///////////////////////////////////////////////////////////////////////////
+// Extensions
+///////////////////////////////////////////////////////////////////////////
+
+context(scope: Encoder.Scope)
+public fun <T> Encoder<T>.encode(value: T): Unit = scope.encode(value)
+
+public fun <T> Encoder<T>.encode(scope: Encoder.Scope, value: T): Unit = scope.encode(value)
+
+///////////////////////////////////////////////////////////////////////////
+// Extensions
+///////////////////////////////////////////////////////////////////////////
+
+context(scope: Decoder.Scope)
+public fun <T> Decoder<T>.decode(): T = scope.decode()
+
+public fun <T> Decoder<T>.decode(scope: Decoder.Scope): T = scope.decode()

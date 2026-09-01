@@ -1,23 +1,24 @@
 package shuttle.client.function
 
 import shuttle.client.compiler.NamedSymbol
-import shuttle.client.export.ExportMapper
+import shuttle.client.export.Export
 import shuttle.client.export.Exporter
+import shuttle.client.import.Import
 import shuttle.client.import.Importer
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.Invoker
 import shuttle.client.program.ProgramIdentifierGenerator
+import shuttle.function.FunctionMetadata
 import kotlin.reflect.KProperty
 
-internal class FunctionProperty<Imports, Exports, Output>(
+internal class FunctionProperty<Input: Any, Output: Any>(
     idGenerator: ProgramIdentifierGenerator,
     invoker: Invoker,
     identifier: Short,
-    importer: Importer<Imports>,
-    exporter: Exporter<Exports>,
-    mapper: ExportMapper<Exports, Output>
-) : Invocable.Property<Imports, Output> {
+    importer: FunctionImporter<Input>,
+    exporter: FunctionExporter<Output>
+) : Invocable.Property<Input, Output> {
 
     private val instance = NamedSymbol { name ->
         InvocableImpl.OfFunction(
@@ -26,13 +27,12 @@ internal class FunctionProperty<Imports, Exports, Output>(
             name = name,
             identifier = identifier,
             importer = importer,
-            exporter = exporter,
-            mapper = mapper
+            exporter = exporter
         )
     }
 
     override fun getValue(
         thisRef: Any?,
         property: KProperty<*>
-    ): Invocable<Imports, Output> = instance.getOrCreate(property)
+    ): Invocable<Input, Output> = instance.getOrCreate(property)
 }

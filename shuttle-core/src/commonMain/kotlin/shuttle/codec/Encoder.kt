@@ -66,12 +66,3 @@ public fun interface Encoder<T> {
         public fun encodeByteArray(value: ByteArray)
     }
 }
-
-///////////////////////////////////////////////////////////////////////////
-// Extensions
-///////////////////////////////////////////////////////////////////////////
-
-context(scope: Encoder.Scope)
-public fun <T> Encoder<T>.encode(value: T): Unit = scope.encode(value)
-
-public fun <T> Encoder<T>.encode(scope: Encoder.Scope, value: T): Unit = scope.encode(value)

@@ -4,7 +4,7 @@ import shuttle.closeable.UnsafeCloseableScope
 import shuttle.value.ValueType
 import kotlin.reflect.KProperty1
 
-internal class ConsumingImporterScope<Input>(private val pullMap: PullMap<Input>):
+internal class ConsumingImporterScope<Input>(private val ):
     Importer.Scope<Input>,
     UnsafeCloseableScope() {
 
@@ -12,7 +12,7 @@ internal class ConsumingImporterScope<Input>(private val pullMap: PullMap<Input>
         notClosed { ResolvableImport(property) }
     
     private fun <T> importResolved(property: KProperty1<Input, T>, type: ValueType<T>) =
-        notClosed { ProducingImport(pullMap, property, type) }
+        notClosed { ConsumingImport(pullMap, property, type) }
 
     override fun import(property: KProperty1<Input, Boolean>) =
         importResolved(property, ValueType.OfBoolean)

@@ -1,22 +1,25 @@
 package shuttle.client.invocable
 
+import shuttle.bytecode.DebugSymbols
 import shuttle.client.compiler.Compilation
 import shuttle.client.compiler.RootCompilation
 import shuttle.client.compiler.instructions.CallInstructionResolver
 import shuttle.client.compiler.instructions.VariableInstructionResolver
-import shuttle.client.compiler.variables.ExportedVariable
-import shuttle.client.compiler.variables.ImportedVariable
-import shuttle.client.compiler.variables.Variable
-import shuttle.client.compiler.variables.VariableBase
-import shuttle.client.export.ExportMapper
+import shuttle.client.compiler.references.ExportedVariable
+import shuttle.client.compiler.references.Variable
+import shuttle.client.export.Export
 import shuttle.client.export.Exporter
 import shuttle.client.export.ExporterScope
 import shuttle.client.export.PushMap
 import shuttle.client.export.Pusher
-import shuttle.client.import.ProducingImporterScope
+import shuttle.client.function.FunctionExporter
+import shuttle.client.function.FunctionImporter
+import shuttle.client.import.Import
 import shuttle.client.import.Importer
+import shuttle.client.import.ProducingImporterScope
 import shuttle.client.import.PullMap
 import shuttle.client.import.Puller
+import shuttle.client.program.Program
 import shuttle.client.program.ProgramBuilder
 import shuttle.client.program.ProgramBuilderImpl
 import shuttle.client.program.ProgramIdentifierGenerator
@@ -25,26 +28,29 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
     private val invoker: Invoker,
     idGenerator: ProgramIdentifierGenerator,
     val name: String,
-    protected val importer: Importer<Input, Import>,
     exporter: Exporter<Export, Output>
 ) : Invocable<Input, Output> {
 
     private val program = lazy {
         RootCompilation(name).use { compilation ->
-            val pullers = mutableMapOf<ImportedVariable<*>, Puller<Input, *>>()
-            val pushers = mutableMapOf<ExportedVariable<*>, Pusher<*>>()
-            val pullMap = PullMap(pullers)
+            val pullers = mutableMapOf<Short, Puller<Input, *>>()
+            val pushers = mutableMapOf<Short, Pusher<*>>()
+            val pullMap = PullMap(compilation, pullers)
             val pushMap = PushMap(pushers)
-            val export = contribute(compilation, ProducingImporterScope(pullMap))
+            val scope = ProducingImporterScope(pullMap)
+            val export = contribute(compilation, scope)
+            val symbolCollector = if (!invoker.debug) null else DebugSymbols.collector()
+            val binary = compilation.compile(symbolCollector)
 
-            compilation.compile(
+            Program(
                 identifier = idGenerator.generate(),
                 name = name,
-                debug = invoker.debug,
                 export = export,
                 exporter = exporter,
-                pullMap = pullers.toMap(),
-                pushMap = pushers.toMap()
+                pullers = pullers,
+                pushers = pushers,
+                symbols = symbolCollector?.build(),
+                binary = binary
             )
         }
     }
@@ -54,57 +60,37 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
         importerScope: Importer.Scope<Input>
     ): Export
 
-    override fun invoke(input: Input): Invocation<Output> = invoker.execute(program, input)
+    final override fun invoke(input: Input): Invocation<Output> = invoker.execute(program, input)
 
-    override fun toString(): String = program.toString()
+    final override fun toString(): String = program.value.toString()
 
     ///////////////////////////////////////////////////////////////////////////
     // Function variant
     ///////////////////////////////////////////////////////////////////////////
 
-    class OfFunction<Imports, Exports, Output>(
+    class OfFunction<Input, Output>(
         invoker: Invoker,
         idGenerator: ProgramIdentifierGenerator,
         name: String,
         private val identifier: Short,
-        private val importer: Importer<Imports>,
-        private val exporter: Exporter<Exports>,
-        mapper: ExportMapper<Exports, Output>
-    ) : InvocableImpl<Imports, Exports, Output>(invoker, idGenerator, name, mapper) {
+        private val importer: FunctionImporter<Input>,
+        private val exporter: FunctionExporter<Output>
+    ) : InvocableImpl<Input, List<Import<*>>, List<Export<*>>, Output>(
+        invoker = invoker,
+        idGenerator = idGenerator,
+        name = name,
+        exporter = exporter
+    ) {
 
         override fun contribute(
-            compilation: Compilation<Imports>,
-            reference: ResolvableReference<Imports, Imports>
-        ): Exports {
+            compilation: Compilation,
+            importerScope: Importer.Scope<Input>
+        ): List<Export<*>> {
             val block = compilation.currentBlock
+            val imports = mutableListOf<Import<*>>()
+            val exports = mutableListOf<Export<*>>()
 
-            val inputs: List<VariableBase.Loadable<*, *>> = when (reference) {
-                is Variable.Loadable -> listOf(reference)
-
-                is RootReference -> buildList {
-                    ProducingImporterScope(
-                        compilation = compilation,
-                        mapper = reference.mapper,
-                        variables = this,
-                    ).use { scope ->
-                        importer.run { scope.import() }
-                    }
-                }
-
-                is VariableGroup -> reference.variables
-                UnitResolvable -> emptyList()
-            }
-
-            val outputs = mutableListOf<VariableBase.Exported<*, *>>()
-
-            val exports = ExporterScope<Imports, Exports>(
-                compilation = compilation,
-                variables = outputs
-            ).use { scope ->
-                exporter.run { scope.export() }
-            }
-
-            forEachVariable(inputs) { variable ->
+            forEachVariable(imports) { variable ->
                 block.addInstruction(VariableInstructionResolver.Load(variable))
             }
 
@@ -112,10 +98,6 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
 
             forEachVariable(outputs) { variable ->
                 block.addInstruction(VariableInstructionResolver.Store(variable))
-
-                if (variable is ExportedVariable) {
-                    block.addInstruction(VariableInstructionResolver.Push(variable))
-                }
             }
 
             return exports
@@ -131,14 +113,13 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
         idGenerator: ProgramIdentifierGenerator,
         name: String,
         private val api: Api,
-        importer: Importer<Input, Import>,
+        private val importer: Importer<Input, Import>,
         exporter: Exporter<Export, Output>,
         private val build: ProgramBuilder<Api>.(Import) -> Export
     ) : InvocableImpl<Input, Import, Export, Output>(
         invoker = invoker,
         idGenerator = idGenerator,
         name = name,
-        importer = importer,
         exporter = exporter
     ) {
 
@@ -161,7 +142,7 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
                 is InvocableImpl<I, *, *, O> -> this
             }
 
-        private fun <V : VariableBase<*>> forEachVariable(
+        private fun <V : Variable<*>> forEachVariable(
             variables: List<V>,
             block: (V) -> Unit
         ) {

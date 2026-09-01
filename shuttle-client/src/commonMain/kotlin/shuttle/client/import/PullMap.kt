@@ -1,20 +1,29 @@
 package shuttle.client.import
 
-import shuttle.client.compiler.variables.ImportedVariable
-import kotlin.jvm.JvmInline
+import shuttle.client.compiler.Compilation
+import shuttle.client.compiler.instructions.VariableInstructionResolver
+import shuttle.client.compiler.references.ReadableVariable
+import shuttle.value.ValueType
 import kotlin.reflect.KProperty1
 
-@JvmInline
-internal value class PullMap<Input>(
-    private val map: MutableMap<ImportedVariable<*>, Puller<Input, *>>
+internal class PullMap<Input>(
+    private val compilation: Compilation,
+    private val map: MutableMap<Short, Puller<Input, *>>,
 ) {
 
-    fun <T> register(
-        variable: ImportedVariable<T>,
+    fun <T> createVariable(
+        name: String,
+        type: ValueType<T>,
         property: KProperty1<Input, T>
-    ) {
-        check(map.put(variable, Puller(property, variable.type)) == null) {
+    ): ReadableVariable<T> {
+        val variable = compilation.variables.createImported(name, type)
+        val puller = Puller(property, variable.type)
+
+        check(map.put(variable.index, puller) == null) {
             "A puller is already associated with the given variable"
         }
+
+        compilation.currentBlock.addInstruction(VariableInstructionResolver.Pull(variable))
+        return variable
     }
 }

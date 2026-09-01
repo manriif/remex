@@ -1,8 +1,8 @@
 package shuttle.client.program
 
-import shuttle.client.compiler.variables.ReadOnlyVariableProperty
-import shuttle.client.compiler.variables.ReadWriteVariableProperty
-import shuttle.client.compiler.variables.Variable
+import shuttle.client.compiler.references.ReadOnlyVariableProperty
+import shuttle.client.compiler.references.ReadWriteVariableProperty
+import shuttle.client.compiler.references.Reference
 import shuttle.client.export.Export
 import shuttle.client.import.Import
 import shuttle.client.invocable.Invocable
@@ -12,8 +12,8 @@ import kotlin.reflect.KProperty
 @Suppress("FunctionName")
 public interface ProgramBuilder<Api> : HasProxyApi<Api> {
     
-    public typealias ResolvableVar<T> = Variable.Resolvable<T>
-    public typealias ResolvedVar<T> = Variable.Resolved<T>
+    public typealias ResolvableVar<T> = Reference.Resolvable<T>
+    public typealias Readable<T> = Reference.Readable<T>
 
     ///////////////////////////////////////////////////////////////////////////
     // Constant global references
@@ -83,57 +83,7 @@ public interface ProgramBuilder<Api> : HasProxyApi<Api> {
     public operator fun <T> Import.Resolved<T>.getValue(
         thisRef: Any?,
         property: KProperty<*>
-    ): ResolvedVar<T>
-
-    public operator fun Import.Resolved<Byte>.getValue(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): ResolvedVar<Byte>
-
-    public operator fun Import.Resolved<Short>.getValue(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): ResolvedVar<Short>
-
-    public operator fun Import.Resolved<Int>.getValue(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): ResolvedVar<Int>
-
-    public operator fun Import.Resolved<Long>.getValue(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): ResolvedVar<Long>
-
-    public operator fun Import.Resolved<Float>.getValue(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): ResolvedVar<Float>
-
-    public operator fun Import.Resolved<Double>.getValue(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): ResolvedVar<Double>
-
-    public operator fun Import.Resolved<Char>.getValue(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): ResolvedVar<Char>
-
-    public operator fun Import.Resolved<String>.getValue(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): ResolvedVar<String>
-
-    public operator fun Import.Resolved<String?>.getValue(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): ResolvedVar<String?>
-
-    public operator fun Import.Resolved<ByteArray>.getValue(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): ResolvedVar<ByteArray>
+    ): Readable<T>
 
     ///////////////////////////////////////////////////////////////////////////
     // Invocation
@@ -164,5 +114,5 @@ public interface ProgramBuilder<Api> : HasProxyApi<Api> {
     // Export
     ///////////////////////////////////////////////////////////////////////////
 
-    public fun <T> Variable<T>.export(): Export<T>
+    public fun <T> Reference<T>.export(): Export<T>
 }

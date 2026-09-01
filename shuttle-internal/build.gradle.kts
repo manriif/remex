@@ -26,4 +26,8 @@ plugins {
 
 kotlin {
     allTargets()
+
+    sourceSets.commonMain.dependencies {
+        api(projects.shuttleCore)
+    }
 }

@@ -1,4 +1,4 @@
-package shuttle.client.function
+package shuttle.client.proxy
 
 public interface ExceptionHandler<Exports : Any> {
 

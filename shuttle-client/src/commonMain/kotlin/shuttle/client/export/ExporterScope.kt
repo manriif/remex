@@ -1,14 +1,14 @@
 package shuttle.client.export
 
 import shuttle.client.compiler.Compilation
-import shuttle.client.compiler.variables.VariableBase
+import shuttle.client.compiler.references.Variable
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.value.ValueType
 import kotlin.reflect.KProperty1
 
 internal class ExporterScope<Import, Export>(
     private val compilation: Compilation<Import>,
-    private val variables: MutableList<VariableBase.Exported<*, *>>
+    private val variables: MutableList<Variable.Exported<*, *>>
 ) : Exporter.Scope<Export>,
     UnsafeCloseableScope() {
 

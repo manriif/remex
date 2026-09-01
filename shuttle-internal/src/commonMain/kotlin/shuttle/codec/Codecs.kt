@@ -1,73 +1,56 @@
 package shuttle.codec
 
-///////////////////////////////////////////////////////////////////////////
-// Boolean
-///////////////////////////////////////////////////////////////////////////
+public val BooleanCodec: Codec<Boolean> = Codec(
+    encoder = Encoder(Encoder.Scope::encodeBoolean),
+    decoder = Decoder(Decoder.Scope::decodeBoolean)
+)
 
-public val BooleanEncoder: Encoder<Boolean> = Encoder(Encoder.Scope::encodeBoolean)
-public val BooleanDecoder: Decoder<Boolean> = Decoder(Decoder.Scope::decodeBoolean)
+public val ByteCodec: Codec<Byte> = Codec(
+    encoder = Encoder(Encoder.Scope::encodeByte),
+    decoder = Decoder(Decoder.Scope::decodeByte)
+)
 
-///////////////////////////////////////////////////////////////////////////
-// Byte
-///////////////////////////////////////////////////////////////////////////
+public val ShortCodec: Codec<Short> = Codec(
+    encoder = Encoder(Encoder.Scope::encodeShort),
+    decoder = Decoder(Decoder.Scope::decodeShort)
+)
 
-public val ByteEncoder: Encoder<Byte> = Encoder(Encoder.Scope::encodeByte)
-public val ByteDecoder: Decoder<Byte> = Decoder(Decoder.Scope::decodeByte)
+public val IntCodec: Codec<Int> = Codec(
+    encoder = Encoder(Encoder.Scope::encodeInt),
+    decoder = Decoder(Decoder.Scope::decodeInt)
+)
 
-///////////////////////////////////////////////////////////////////////////
-// Short
-///////////////////////////////////////////////////////////////////////////
+public val LongCodec: Codec<Long> = Codec(
+    encoder = Encoder(Encoder.Scope::encodeLong),
+    decoder = Decoder(Decoder.Scope::decodeLong)
+)
 
-public val ShortEncoder: Encoder<Short> = Encoder(Encoder.Scope::encodeShort)
-public val ShortDecoder: Decoder<Short> = Decoder(Decoder.Scope::decodeShort)
+public val FloatCodec: Codec<Float> = Codec(
+    encoder = Encoder(Encoder.Scope::encodeFloat),
+    decoder = Decoder(Decoder.Scope::decodeFloat)
+)
 
-///////////////////////////////////////////////////////////////////////////
-// Int
-///////////////////////////////////////////////////////////////////////////
+public val DoubleCodec: Codec<Double> = Codec(
+    encoder = Encoder(Encoder.Scope::encodeDouble),
+    decoder = Decoder(Decoder.Scope::decodeDouble)
+)
 
-public val IntEncoder: Encoder<Int> = Encoder(Encoder.Scope::encodeInt)
-public val IntDecoder: Decoder<Int> = Decoder(Decoder.Scope::decodeInt)
+public val CharCodec: Codec<Char> = Codec(
+    encoder = Encoder(Encoder.Scope::encodeChar),
+    decoder = Decoder(Decoder.Scope::decodeChar)
+)
 
-///////////////////////////////////////////////////////////////////////////
-// Boolean
-///////////////////////////////////////////////////////////////////////////
+public val StringCodec: Codec<String> = Codec(
+    encoder = Encoder(Encoder.Scope::encodeString),
+    decoder = { decodeString()!! }
+)
 
-public val LongEncoder: Encoder<Long> = Encoder(Encoder.Scope::encodeLong)
-public val LongDecoder: Decoder<Long> = Decoder(Decoder.Scope::decodeLong)
+public val NullableStringCodec: Codec<String?> = Codec(
+    encoder = Encoder(Encoder.Scope::encodeString),
+    decoder = Decoder(Decoder.Scope::decodeString)
+)
 
-///////////////////////////////////////////////////////////////////////////
-// Float
-///////////////////////////////////////////////////////////////////////////
-
-public val FloatEncoder: Encoder<Float> = Encoder(Encoder.Scope::encodeFloat)
-public val FloatDecoder: Decoder<Float> = Decoder(Decoder.Scope::decodeFloat)
-
-///////////////////////////////////////////////////////////////////////////
-// Double
-///////////////////////////////////////////////////////////////////////////
-
-public val DoubleEncoder: Encoder<Double> = Encoder(Encoder.Scope::encodeDouble)
-public val DoubleDecoder: Decoder<Double> = Decoder(Decoder.Scope::decodeDouble)
-
-///////////////////////////////////////////////////////////////////////////
-// Char
-///////////////////////////////////////////////////////////////////////////
-
-public val CharEncoder: Encoder<Char> = Encoder(Encoder.Scope::encodeChar)
-public val CharDecoder: Decoder<Char> = Decoder(Decoder.Scope::decodeChar)
-
-///////////////////////////////////////////////////////////////////////////
-// String
-///////////////////////////////////////////////////////////////////////////
-
-public val StringEncoder: Encoder<String> = Encoder(Encoder.Scope::encodeString)
-public val StringDecoder: Decoder<String> = Decoder { decodeString()!! }
-public val NullableStringEncoder: Encoder<String?> = Encoder(Encoder.Scope::encodeString)
-public val NullableStringDecoder: Decoder<String?> = Decoder(Decoder.Scope::decodeString)
-
-///////////////////////////////////////////////////////////////////////////
-// ByteArray
-///////////////////////////////////////////////////////////////////////////
-
-public val ByteArrayEncoder: Encoder<ByteArray> = Encoder(Encoder.Scope::encodeByteArray)
-public val ByteArrayDecoder: Decoder<ByteArray> = Decoder(Decoder.Scope::decodeByteArray)
+public val ByteArrayCodec: Codec<ByteArray> = Codec(
+    encoder = Encoder(Encoder.Scope::encodeByteArray),
+    decoder = Decoder(Decoder.Scope::decodeByteArray)
+)

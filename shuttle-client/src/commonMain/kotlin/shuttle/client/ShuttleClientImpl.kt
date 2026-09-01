@@ -49,8 +49,8 @@ internal class ShuttleClientImpl<Api : ProxyApi>(
         ProgramFactoryImpl(programIdGenerator, this, api)
     }
 
-    override fun <Input, Import, Export, Output> execute(
-        program: Lazy<Program<Input, Import, Export, Output>>,
+    override fun <Input, Export, Output> execute(
+        program: Lazy<Program<Input, Export, Output>>,
         input: Input
     ): Invocation<Output> {
         TODO("Not yet implemented")

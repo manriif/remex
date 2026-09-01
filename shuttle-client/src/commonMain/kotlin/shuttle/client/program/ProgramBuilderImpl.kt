@@ -1,15 +1,11 @@
 package shuttle.client.program
 
 import shuttle.client.compiler.Compilation
-import shuttle.client.compiler.instructions.VariableInstructionResolver
-import shuttle.client.compiler.variables.ConstantVariable
-import shuttle.client.compiler.variables.ExportedVariable
-import shuttle.client.compiler.variables.InitializedVariable
-import shuttle.client.compiler.variables.InvocationVariable
-import shuttle.client.compiler.variables.Variable
-import shuttle.client.compiler.variables.UninitializedVariable
-import shuttle.client.compiler.variables.UnitVariable
-import shuttle.client.compiler.variables.VariableBase
+import shuttle.client.compiler.references.ConstantVariable
+import shuttle.client.compiler.references.InitializedVariable
+import shuttle.client.compiler.references.ResolvableReference
+import shuttle.client.compiler.references.UnitReference
+import shuttle.client.compiler.references.Reference
 import shuttle.client.export.Export
 import shuttle.client.export.ExportImpl
 import shuttle.client.import.Import
@@ -19,7 +15,7 @@ import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.InvocableImpl.Companion.impl
 import shuttle.client.program.ProgramBuilder.ResolvableVar
-import shuttle.client.program.ProgramBuilder.ResolvedVar
+import shuttle.client.program.ProgramBuilder.Readable
 import shuttle.client.program.ProgramBuilder.ValProp
 import shuttle.client.program.ProgramBuilder.VarProp
 import shuttle.closeable.UnsafeCloseableScope
@@ -123,16 +119,16 @@ internal class ProgramBuilderImpl<Api>(
         property: KProperty<*>
     ): ResolvableVar<T> = notClosed {
         when (this) {
-            is ResolvableImport ->
+            is ResolvableImport<*, T> -> get
         }
     }
 
     override fun <T> Import.Resolved<T>.getValue(
         thisRef: Any?,
         property: KProperty<*>
-    ): ResolvedVar<T> = notClosed {
+    ): Readable<T> = notClosed {
         when (this) {
-            is ResolvedImport<*, T> -> getOrCreateVariable(compilation, property.name)
+            is ResolvedImport<*, T> -> getOrCreateVariable(property.name)
         }
     }
 
@@ -140,12 +136,12 @@ internal class ProgramBuilderImpl<Api>(
     // Invocation
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <Input, Output> invoke(
-        invocable: InvocableImpl<Input, *, *, Output>,
+    private fun <Input, Export, Output> invoke(
+        invocable: InvocableImpl<Input, *, Export, Output>,
         input: ResolvableVar<Input>
     ): ResolvableVar<Output> = notClosed {
         val variable = when (input) {
-            is InvocationVariable -> input
+            is ResolvableReference<*, *, > -> input
         }
 
         val export = compilation.named(invocable.name) {
@@ -153,21 +149,21 @@ internal class ProgramBuilderImpl<Api>(
         }
 
         // TODO markers, group exports
-        TODO()
+        ResolvableReference(export)
     }
 
     override fun <I, O> Invocable<I, O>.invoke(input: ResolvableVar<I>): ResolvableVar<O> =
         invoke(impl, input)
 
     override fun <O> Invocable<Unit, O>.invoke(): ResolvableVar<O> =
-        invoke(impl, UnitVariable)
+        invoke(impl, UnitReference)
 
     override fun <I> Invocable<I, Unit>.invoke(input: ResolvableVar<I>) {
         val _ = invoke(impl, input)
     }
 
     override fun Invocable<Unit, Unit>.invoke() {
-        val _ = invoke(impl, UnitVariable)
+        val _ = invoke(impl, UnitReference)
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -182,7 +178,7 @@ internal class ProgramBuilderImpl<Api>(
     //  Export
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun <T> Variable<T>.export(): Export<T> {
+    override fun <T> Reference<T>.export(): Export<T> {
         /*val type = when (this) {
             is VariableBase.Exportable -> type
             is VariableGroup -> TODO()

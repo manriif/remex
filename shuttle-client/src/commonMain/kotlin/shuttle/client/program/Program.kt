@@ -11,13 +11,22 @@ internal class Program<Input, Export, Output>(
     val name: String,
     val export: Export,
     val exporter: Exporter<Export, Output>,
-    val pullers: List<Puller<Input, *>>,
-    val pushers: List<Pusher<*>>,
+    val pullers: Map<Short, Puller<Input, *>>,
+    val pushers: Map<Short, Pusher<*>>,
     val symbols: DebugSymbols?,
     val binary: ShuttleBinary
 ) {
 
     override fun toString(): String = buildString {
+        val bytecode = binary.code
+        val header = bytecode.header()
+
+        appendLine("Shuttle program\n")
+        appendLine("Bytecode version: ${header.version}")
+        appendLine("Identifier: $identifier")
+        appendLine("Name: $name\n")
+        appendLine("Constants: [")
+
         fun <T : Any> Iterator<T>.appendEach(
             getSymbol: DebugSymbols.(Int) -> String,
             block: (value: T) -> String
@@ -29,11 +38,6 @@ internal class Program<Input, Export, Output>(
                 appendLine("\tindex=${index++}, ${block(value)}, symbol=$symbol")
             }
         }
-
-        appendLine("Shuttle program\n")
-        appendLine("Identifier: $identifier")
-        appendLine("Name: $name")
-        appendLine("Constants: [")
 
         binary.constants.iterator().appendEach(DebugSymbols::constant) { value ->
             "type=${value.type}, value=$value"
@@ -53,19 +57,19 @@ internal class Program<Input, Export, Output>(
 
         appendLine("]\nImports: [")
 
-        binary.imports.iterator().appendEach(DebugSymbols::import) { type ->
+        binary.importeds.iterator().appendEach(DebugSymbols::imported) { type ->
             "type=${type}"
         }
 
         appendLine("]\nExports: [")
 
-        binary.exports.iterator().appendEach(DebugSymbols::export) { type ->
+        binary.exporteds.iterator().appendEach(DebugSymbols::exported) { type ->
             "type=${type}"
         }
 
         appendLine("]\n\nInstructions\n")
 
-        binary.code.instructions().forEachIndexed { index, instruction ->
+        bytecode.instructions().forEachIndexed { index, instruction ->
             appendLine("[$index]: $instruction")
         }
     }

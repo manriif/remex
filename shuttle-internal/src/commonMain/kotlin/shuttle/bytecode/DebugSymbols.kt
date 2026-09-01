@@ -8,9 +8,9 @@ public interface DebugSymbols {
 
     public fun uninitialized(index: Int): String
 
-    public fun import(index: Int): String
+    public fun imported(index: Int): String
 
-    public fun export(index: Int): String
+    public fun exported(index: Int): String
 
     ///////////////////////////////////////////////////////////////////////////
     // Builder
@@ -24,9 +24,9 @@ public interface DebugSymbols {
 
         public fun addUninitialized(name: String)
 
-        public fun addImport(name: String)
+        public fun addImported(name: String)
 
-        public fun addExport(name: String)
+        public fun addExported(name: String)
 
         public fun build(): DebugSymbols
     }
@@ -37,6 +37,6 @@ public interface DebugSymbols {
 
     public companion object {
 
-        public fun builder(): Collector = DebugSymbolCollector()
+        public fun collector(): Collector = DebugSymbolCollector()
     }
 }

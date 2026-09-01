@@ -5,8 +5,8 @@ internal class DebugSymbolCollector : DebugSymbols.Collector {
     private val constants = mutableListOf<String>()
     private val initializeds = mutableListOf<String>()
     private val uninitializeds = mutableListOf<String>()
-    private val imports = mutableListOf<String>()
-    private val exports = mutableListOf<String>()
+    private val importeds = mutableListOf<String>()
+    private val exporteds = mutableListOf<String>()
 
     override fun addConstant(name: String) {
         constants.add(name)
@@ -20,20 +20,20 @@ internal class DebugSymbolCollector : DebugSymbols.Collector {
         uninitializeds.add(name)
     }
 
-    override fun addImport(name: String) {
-        imports.add(name)
+    override fun addImported(name: String) {
+        importeds.add(name)
     }
 
-    override fun addExport(name: String) {
-        exports.add(name)
+    override fun addExported(name: String) {
+        exporteds.add(name)
     }
 
     override fun build(): DebugSymbols = Symbols(
         constants = constants.toList(),
         initializeds = initializeds.toList(),
         uninitializeds = uninitializeds.toList(),
-        imports = imports.toList(),
-        exports = exports.toList()
+        importeds = importeds.toList(),
+        exporteds = exporteds.toList()
     )
 
     ///////////////////////////////////////////////////////////////////////////
@@ -44,8 +44,8 @@ internal class DebugSymbolCollector : DebugSymbols.Collector {
         private val constants: List<String>,
         private val initializeds: List<String>,
         private val uninitializeds: List<String>,
-        private val imports: List<String>,
-        private val exports: List<String>
+        private val importeds: List<String>,
+        private val exporteds: List<String>
     ) : DebugSymbols {
 
         override fun constant(index: Int): String = constants[index]
@@ -54,8 +54,8 @@ internal class DebugSymbolCollector : DebugSymbols.Collector {
 
         override fun uninitialized(index: Int): String = uninitializeds[index]
 
-        override fun import(index: Int): String = imports[index]
+        override fun imported(index: Int): String = importeds[index]
 
-        override fun export(index: Int): String = exports[index]
+        override fun exported(index: Int): String = exporteds[index]
     }
 }
