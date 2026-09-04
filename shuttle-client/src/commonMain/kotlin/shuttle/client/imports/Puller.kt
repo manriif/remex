@@ -1,4 +1,4 @@
-package shuttle.client.import
+package shuttle.client.imports
 
 import shuttle.codec.Encoder
 import shuttle.codec.encode

@@ -1,4 +1,4 @@
-package shuttle.client.import
+package shuttle.client.imports
 
 import shuttle.client.compiler.references.ReadableVariable
 import shuttle.value.ValueType
@@ -17,7 +17,8 @@ internal sealed interface ResolvableImport<Input, T> :
 
 }
 
-internal class ProducingResolvableImport<Input, T>(
+internal class PullResolvableImport<Input, T>(
+    private val pullMap: PullMap<Input>,
     private val property: KProperty1<Input, T>
 ) : ResolvableImport<Input, T>
 
@@ -36,7 +37,7 @@ internal sealed interface ResolvedImport<Input, T> :
     fun getOrCreateVariable(name: String): ReadableVariable<T>
 }
 
-internal class ProducingImport<Input, T>(
+internal class PullResolvedImport<Input, T>(
     private val pullMap: PullMap<Input>,
     private val property: KProperty1<Input, T>,
     private val type: ValueType<T>
@@ -47,12 +48,8 @@ internal class ProducingImport<Input, T>(
 }
 
 internal class ConsumingImport<Input, T>(
-    private val pullMap: PullMap<Input>,
-    private val property: KProperty1<Input, T>,
-    private val type: ValueType<T>
+    private val variable: ReadableVariable<T>
 ) : ResolvedImport<Input, T> {
 
-    override fun getOrCreateVariable(name: String): ReadableVariable<T> {
-        TODO("Not yet implemented")
-    }
+    override fun getOrCreateVariable(name: String): ReadableVariable<T> = variable
 }

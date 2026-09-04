@@ -1,15 +1,13 @@
 package shuttle.client.compiler.references
 
 import shuttle.client.compiler.Compilation
-import shuttle.client.compiler.NamedSymbol
+import shuttle.client.named.LazyNamedInstance
 import shuttle.client.compiler.instructions.VariableInstructionResolver
-import shuttle.client.export.ExportMarker
 import shuttle.instruction.ConstantLoad
 import shuttle.instruction.ExportStore
 import shuttle.instruction.ImportLoad
 import shuttle.instruction.InitializedLoad
 import shuttle.instruction.InitializedStore
-import shuttle.instruction.Instruction
 import shuttle.instruction.LoadInstruction
 import shuttle.instruction.StoreInstruction
 import shuttle.instruction.UninitializedLoad
@@ -64,7 +62,7 @@ internal class ConstantVariable<T>(
         value: Value<T>,
     ) : ReadOnlyVariableProperty<T> {
 
-        private val instance = NamedSymbol { name ->
+        private val instance = LazyNamedInstance { name ->
             registry.createConstant(name, value)
         }
 
@@ -95,7 +93,7 @@ internal class InitializedVariable<T>(
         initialValue: Value<T>,
     ) : ReadWriteVariableProperty<T> {
 
-        private val instance = NamedSymbol { name ->
+        private val instance = LazyNamedInstance { name ->
             compilation.variables.createInitialized(name, initialValue)
         }
 
@@ -151,8 +149,7 @@ internal class ImportedVariable<T>(
 internal class ExportedVariable<T>(
     override val index: Short,
     override val name: String,
-    override val type: ValueType<T>,
-    val marker: ExportMarker
+    override val type: ValueType<T>
 ) : WritableVariable<T> {
 
     override fun storeInstruction(): StoreInstruction = ExportStore(index)

@@ -1,4 +1,4 @@
-package shuttle.client.export
+package shuttle.client.exports
 
 public fun interface Exporter<Export, Output> {
 

@@ -1,8 +1,8 @@
 package shuttle.client.program
 
-import shuttle.client.compiler.NamedSymbol
-import shuttle.client.export.Exporter
-import shuttle.client.import.Importer
+import shuttle.client.named.LazyNamedInstance
+import shuttle.client.exports.Exporter
+import shuttle.client.imports.Importer
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.Invoker
@@ -18,7 +18,7 @@ internal class ProgramProperty<Api : ProxyApi, Input, Import, Export, Output>(
     build: ProgramBuilder<Api>.(Import) -> Export
 ) : Invocable.Property<Input, Output> {
 
-    private val instance = NamedSymbol { name ->
+    private val instance = LazyNamedInstance { name ->
         InvocableImpl.OfProgram(
             invoker = invoker,
             idGenerator = idGenerator,

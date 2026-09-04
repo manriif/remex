@@ -4,7 +4,7 @@ import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.Invoker
 import shuttle.client.program.ProgramIdentifierGenerator
 import shuttle.closeable.UnsafeCloseableScope
-import shuttle.function.FunctionMetadata
+import shuttle.function.FunctionConfiguration
 
 internal class FunctionFactoryImpl(
     private val idGenerator: ProgramIdentifierGenerator,
@@ -13,48 +13,44 @@ internal class FunctionFactoryImpl(
     UnsafeCloseableScope() {
 
     private fun <Input : Any, Output : Any> creating(
-        metadata: FunctionMetadata<Input, Output>,
-        importer: FunctionImporter<Input>,
+        configurator: FunctionConfiguration<Input, Output>,
         exporter: FunctionExporter<Output>
     ): Invocable.Property<Input, Output> = notClosed {
         FunctionProperty(
             idGenerator = idGenerator,
             invoker = invoker,
-            identifier = metadata.identifier,
-            importer = importer,
+            identifier = configurator.identifier,
+            inputDescriptor = configurator.inputDescriptor,
+            outputDescriptor = configurator.outputDescriptor,
             exporter = exporter
         )
     }
 
     override fun <Input : Any, Output : Any> creating(
-        metadata: FunctionMetadata<Input, Output>
+        configurator: FunctionConfiguration<Input, Output>
     ): Invocable.Property<Input, Output> = creating(
-        metadata = metadata,
-        importer = EncodingFunctionImporter(metadata.inputCodec),
-        exporter = DecodingFunctionExporter(metadata.outputCodec)
+        configurator = configurator,
+        exporter = DecodingFunctionExporter(configurator.outputCodec)
     )
 
     override fun <Output : Any> FunctionFactory.creating(
-        metadata: FunctionMetadata<Unit, Output>
+        configurator: FunctionConfiguration<Unit, Output>
     ): Invocable.Property<Unit, Output> = creating(
-        metadata = metadata,
-        importer = UnitFunctionImporter,
-        exporter = DecodingFunctionExporter(metadata.outputCodec)
+        configurator = configurator,
+        exporter = DecodingFunctionExporter(configurator.outputCodec)
     )
 
     override fun <Input : Any> FunctionFactory.creating(
-        metadata: FunctionMetadata<Input, Unit>
+        configurator: FunctionConfiguration<Input, Unit>
     ): Invocable.Property<Input, Unit> = creating(
-        metadata = metadata,
-        importer = EncodingFunctionImporter(metadata.inputCodec),
+        configurator = configurator,
         exporter = UnitFunctionExporter
     )
 
     override fun FunctionFactory.creating(
-        metadata: FunctionMetadata<Unit, Unit>
+        configurator: FunctionConfiguration<Unit, Unit>
     ): Invocable.Property<Unit, Unit> = creating(
-        metadata = metadata,
-        importer = UnitFunctionImporter,
+        configurator = configurator,
         exporter = UnitFunctionExporter
     )
 }

@@ -6,15 +6,16 @@ import shuttle.client.compiler.references.InitializedVariable
 import shuttle.client.compiler.references.ResolvableReference
 import shuttle.client.compiler.references.UnitReference
 import shuttle.client.compiler.references.Reference
-import shuttle.client.export.Export
-import shuttle.client.export.ExportImpl
-import shuttle.client.import.Import
-import shuttle.client.import.ResolvableImport
-import shuttle.client.import.ResolvedImport
+import shuttle.client.exports.Export
+import shuttle.client.exports.ExportImpl
+import shuttle.client.exports.ExportResolver
+import shuttle.client.imports.Import
+import shuttle.client.imports.ResolvableImport
+import shuttle.client.imports.ResolvedImport
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.InvocableImpl.Companion.impl
-import shuttle.client.program.ProgramBuilder.ResolvableVar
+import shuttle.client.program.ProgramBuilder.Resolvable
 import shuttle.client.program.ProgramBuilder.Readable
 import shuttle.client.program.ProgramBuilder.ValProp
 import shuttle.client.program.ProgramBuilder.VarProp
@@ -24,7 +25,8 @@ import kotlin.reflect.KProperty
 
 internal class ProgramBuilderImpl<Api>(
     private val compilation: Compilation,
-    override val api: Api
+    override val api: Api,
+    private val exportResolver: ExportResolver
 ) : ProgramBuilder<Api>,
     UnsafeCloseableScope() {
 
@@ -33,7 +35,7 @@ internal class ProgramBuilderImpl<Api>(
     ///////////////////////////////////////////////////////////////////////////
 
     private fun <T> createConstantProperty(value: Value<T>): ValProp<T> = notClosed {
-        ConstantVariable.Property(compilation, value)
+        ConstantVariable.Property(compilation.variables, value)
     }
 
     override fun Val(value: Boolean): ValProp<Boolean> =
@@ -117,7 +119,7 @@ internal class ProgramBuilderImpl<Api>(
     override fun <T> Import.Resolvable<T>.getValue(
         thisRef: Any?,
         property: KProperty<*>
-    ): ResolvableVar<T> = notClosed {
+    ): Resolvable<T> = notClosed {
         when (this) {
             is ResolvableImport<*, T> -> get
         }
@@ -138,27 +140,27 @@ internal class ProgramBuilderImpl<Api>(
 
     private fun <Input, Export, Output> invoke(
         invocable: InvocableImpl<Input, *, Export, Output>,
-        input: ResolvableVar<Input>
-    ): ResolvableVar<Output> = notClosed {
+        input: Resolvable<Input>
+    ): Resolvable<Output> = notClosed {
         val variable = when (input) {
             is ResolvableReference<Input, *, *> -> input
         }
 
         val export = compilation.named(invocable.name) {
-            invocable.contribute(this, input)
+            invocable.contribute(this, input,)
         }
 
         // TODO markers, group exports
         ResolvableReference(export)
     }
 
-    override fun <I, O> Invocable<I, O>.invoke(input: ResolvableVar<I>): ResolvableVar<O> =
+    override fun <I, O> Invocable<I, O>.invoke(input: Resolvable<I>): Resolvable<O> =
         invoke(impl, input)
 
-    override fun <O> Invocable<Unit, O>.invoke(): ResolvableVar<O> =
+    override fun <O> Invocable<Unit, O>.invoke(): Resolvable<O> =
         invoke(impl, UnitReference)
 
-    override fun <I> Invocable<I, Unit>.invoke(input: ResolvableVar<I>) {
+    override fun <I> Invocable<I, Unit>.invoke(input: Resolvable<I>) {
         val _ = invoke(impl, input)
     }
 

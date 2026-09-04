@@ -14,7 +14,7 @@ import shuttle.client.compiler.references.InitializedVariable
 import shuttle.client.compiler.references.UninitializedVariable
 import shuttle.client.compiler.references.Variable
 import shuttle.client.compiler.references.VariableRegistry
-import shuttle.client.export.ExportMarker
+import shuttle.client.exports.NamedExport
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.getAndIncrementChecking
 import shuttle.toShortChecking
@@ -105,7 +105,7 @@ internal class RootCompilation(override val name: String) :
                 list = uninitializeds,
                 name = name
             ) { index, name ->
-                UninitializedVariable(index, name, type)
+                UninitializedVariable(index, name, type,)
             }
 
             override fun <T> createImported(
@@ -120,7 +120,7 @@ internal class RootCompilation(override val name: String) :
             }
 
             override fun <T> createExported(
-                marker: ExportMarker,
+                marker: NamedExport,
                 type: ValueType<T>,
             ): ExportedVariable<T> = createVariable(
                 compilation = compilation,
@@ -238,14 +238,11 @@ internal class RootCompilation(override val name: String) :
         rootBlock.close()
         references.close()
 
-        val variableIndexes = mutableMapOf<Variable<*>, Short>()
-
         inline fun <V : Variable<*>, reified T> List<V>.process(
             noinline setSymbol: DebugSymbols.Collector.(String) -> Unit,
             noinline transform: (V) -> T
         ): Array<T> = Array(size) { index ->
             val variable = get(index)
-            variableIndexes[variable] = index.toShortChecking()
             symbolCollector?.setSymbol(variable.name)
             transform(variable)
         }
@@ -276,7 +273,6 @@ internal class RootCompilation(override val name: String) :
         )
 
         val symbolResolver = SymbolResolver(
-            variableIndexes = variableIndexes.toMap(),
             blockIndexes = blockIndexes.toMap()
         )
 

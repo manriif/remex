@@ -3,8 +3,8 @@ package shuttle.client.program
 import shuttle.client.compiler.references.ReadOnlyVariableProperty
 import shuttle.client.compiler.references.ReadWriteVariableProperty
 import shuttle.client.compiler.references.Reference
-import shuttle.client.export.Export
-import shuttle.client.import.Import
+import shuttle.client.exports.Export
+import shuttle.client.imports.Import
 import shuttle.client.invocable.Invocable
 import shuttle.client.proxy.HasProxyApi
 import kotlin.reflect.KProperty
@@ -12,7 +12,7 @@ import kotlin.reflect.KProperty
 @Suppress("FunctionName")
 public interface ProgramBuilder<Api> : HasProxyApi<Api> {
     
-    public typealias ResolvableVar<T> = Reference.Resolvable<T>
+    public typealias Resolvable<T> = Reference.Resolvable<T>
     public typealias Readable<T> = Reference.Readable<T>
 
     ///////////////////////////////////////////////////////////////////////////
@@ -78,7 +78,7 @@ public interface ProgramBuilder<Api> : HasProxyApi<Api> {
     public operator fun <T> Import.Resolvable<T>.getValue(
         thisRef: Any?,
         property: KProperty<*>
-    ): ResolvableVar<T>
+    ): Resolvable<T>
 
     public operator fun <T> Import.Resolved<T>.getValue(
         thisRef: Any?,
@@ -89,11 +89,11 @@ public interface ProgramBuilder<Api> : HasProxyApi<Api> {
     // Invocation
     ///////////////////////////////////////////////////////////////////////////
 
-    public operator fun <I, O> Invocable<I, O>.invoke(input: ResolvableVar<I>): ResolvableVar<O>
+    public operator fun <I, O> Invocable<I, O>.invoke(input: Resolvable<I>): Resolvable<O>
 
-    public operator fun <O> Invocable<Unit, O>.invoke(): ResolvableVar<O>
+    public operator fun <O> Invocable<Unit, O>.invoke(): Resolvable<O>
 
-    public operator fun <I> Invocable<I, Unit>.invoke(input: ResolvableVar<I>)
+    public operator fun <I> Invocable<I, Unit>.invoke(input: Resolvable<I>)
 
     public operator fun Invocable<Unit, Unit>.invoke()
 

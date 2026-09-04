@@ -1,32 +1,30 @@
 package shuttle.client.function
 
-import shuttle.client.compiler.NamedSymbol
-import shuttle.client.export.Export
-import shuttle.client.export.Exporter
-import shuttle.client.import.Import
-import shuttle.client.import.Importer
+import shuttle.client.named.LazyNamedInstance
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.Invoker
 import shuttle.client.program.ProgramIdentifierGenerator
-import shuttle.function.FunctionMetadata
+import shuttle.codec.Descriptor
 import kotlin.reflect.KProperty
 
-internal class FunctionProperty<Input: Any, Output: Any>(
+internal class FunctionProperty<Input : Any, Output : Any>(
     idGenerator: ProgramIdentifierGenerator,
     invoker: Invoker,
     identifier: Short,
-    importer: FunctionImporter<Input>,
+    inputDescriptor: Descriptor<Input>,
+    outputDescriptor: Descriptor<Output>,
     exporter: FunctionExporter<Output>
 ) : Invocable.Property<Input, Output> {
 
-    private val instance = NamedSymbol { name ->
+    private val instance = LazyNamedInstance { name ->
         InvocableImpl.OfFunction(
             invoker = invoker,
             idGenerator = idGenerator,
             name = name,
             identifier = identifier,
-            importer = importer,
+            inputDescriptor = inputDescriptor,
+            outputDescriptor = outputDescriptor,
             exporter = exporter
         )
     }

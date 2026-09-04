@@ -1,71 +1,68 @@
 package shuttle.client.function
 
-import shuttle.client.export.Export
-import shuttle.client.export.Exporter
+import shuttle.client.exports.Exporter
+import shuttle.client.exports.NamedExport
+import shuttle.closeable.UnsafeCloseableScope
 import shuttle.codec.Decoder
 
-internal typealias FunctionExporter<Output> = Exporter<List<Export<*>>, Output>
+internal typealias FunctionExporter<Output> = Exporter<List<NamedExport<*>>, Output>
 
 internal val UnitFunctionExporter = FunctionExporter { check(it.isEmpty()) }
 
 internal class DecodingFunctionExporter<Output>(private val decoder: Decoder<Output>) :
     FunctionExporter<Output> {
 
-    override fun Exporter.Scope.export(export: List<Export<*>>): Output {
-        val scope = DecoderScope(export)
+    override fun Exporter.Scope.export(export: List<NamedExport<*>>): Output = decoder.run {
+        DecoderScope(this@export, export).use { scope ->
+            scope.decode()
+        }
     }
 
     private class DecoderScope(
-        private val exports: List<Export<*>>,
-        private val scope: Exporter.Scope
-    ) : Decoder.Scope {
+        private val exportScope: Exporter.Scope,
+        private val exports: List<NamedExport<*>>
+    ) : Decoder.Scope,
+        UnsafeCloseableScope() {
 
         private var nextIndex = 0
 
-        private inline fun <T> decode() = scope.run {
-            check(nextIndex)
+        private inline fun <reified T> decodeNextValue(): T {
+            if (nextIndex !in exports.indices) {
+                throw IndexOutOfBoundsException(
+                    "Index out of bounds: $nextIndex > ${exports.lastIndex}"
+                )
+            }
+
             val export = exports[nextIndex++]
+            val value = exportScope.run { export.value }
 
+            check(value is T) {
+                "For property ${export.name}, expected to decode a value of type " +
+                        "${T::class.simpleName} but got a value of type " +
+                        (value?.let { it::class.simpleName } ?: "<null>")
+            }
+
+            return value
         }
 
-        override fun decodeBoolean(): Boolean {
-            TODO("Not yet implemented")
-        }
+        override fun decodeBoolean(): Boolean = decodeNextValue()
 
-        override fun decodeByte(): Byte {
-            TODO("Not yet implemented")
-        }
+        override fun decodeByte(): Byte = decodeNextValue()
 
-        override fun decodeShort(): Short {
-            TODO("Not yet implemented")
-        }
+        override fun decodeShort(): Short = decodeNextValue()
 
-        override fun decodeInt(): Int {
-            TODO("Not yet implemented")
-        }
+        override fun decodeInt(): Int = decodeNextValue()
 
-        override fun decodeLong(): Long {
-            TODO("Not yet implemented")
-        }
+        override fun decodeLong(): Long = decodeNextValue()
 
-        override fun decodeFloat(): Float {
-            TODO("Not yet implemented")
-        }
+        override fun decodeFloat(): Float = decodeNextValue()
 
-        override fun decodeDouble(): Double {
-            TODO("Not yet implemented")
-        }
+        override fun decodeDouble(): Double = decodeNextValue()
 
-        override fun decodeChar(): Char {
-            TODO("Not yet implemented")
-        }
+        override fun decodeChar(): Char = decodeNextValue()
 
-        override fun decodeString(): String? {
-            TODO("Not yet implemented")
-        }
+        override fun decodeString(): String? = decodeNextValue()
 
-        override fun decodeByteArray(): ByteArray {
-            TODO("Not yet implemented")
-        }
+        override fun decodeByteArray(): ByteArray = decodeNextValue()
     }
 }

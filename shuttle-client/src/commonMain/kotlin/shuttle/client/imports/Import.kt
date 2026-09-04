@@ -1,4 +1,4 @@
-package shuttle.client.import
+package shuttle.client.imports
 
 public sealed interface Import<T> {
 

@@ -1,4 +1,4 @@
-package shuttle.client.import
+package shuttle.client.imports
 
 import shuttle.client.compiler.Compilation
 import shuttle.client.compiler.instructions.VariableInstructionResolver

@@ -2,9 +2,9 @@ package shuttle.client.program
 
 import shuttle.ShuttleBinary
 import shuttle.bytecode.DebugSymbols
-import shuttle.client.export.Pusher
-import shuttle.client.export.Exporter
-import shuttle.client.import.Puller
+import shuttle.client.exports.Pusher
+import shuttle.client.exports.Exporter
+import shuttle.client.imports.Puller
 
 internal class Program<Input, Export, Output>(
     val identifier: Short,

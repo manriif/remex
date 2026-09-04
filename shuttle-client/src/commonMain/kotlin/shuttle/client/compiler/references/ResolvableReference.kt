@@ -1,7 +1,7 @@
 package shuttle.client.compiler.references
 
-import shuttle.client.export.Exporter
-import shuttle.client.export.UnitExporter
+import shuttle.client.exports.Exporter
+import shuttle.client.exports.UnitExporter
 
 internal class ResolvableReference<Input, Export, Output>(
     val export: Export,

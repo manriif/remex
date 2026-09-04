@@ -1,23 +1,23 @@
 package shuttle.client.function
 
 import shuttle.client.invocable.Invocable
-import shuttle.function.FunctionMetadata
+import shuttle.function.FunctionConfiguration
 
 public sealed interface FunctionFactory {
 
-    public fun <Input: Any,  Output : Any> creating(
-        metadata: FunctionMetadata<Input, Output>
+    public fun <Input : Any, Output : Any> creating(
+        configurator: FunctionConfiguration<Input, Output>
     ): Invocable.Property<Input, Output>
 
     public fun <Output : Any> FunctionFactory.creating(
-        metadata: FunctionMetadata<Unit, Output>
+        configurator: FunctionConfiguration<Unit, Output>
     ): Invocable.Property<Unit, Output>
 
     public fun <Input : Any> FunctionFactory.creating(
-        metadata: FunctionMetadata<Input, Unit>
+        configurator: FunctionConfiguration<Input, Unit>
     ): Invocable.Property<Input, Unit>
 
     public fun FunctionFactory.creating(
-        metadata: FunctionMetadata<Unit, Unit>
+        configurator: FunctionConfiguration<Unit, Unit>
     ): Invocable.Property<Unit, Unit>
 }
