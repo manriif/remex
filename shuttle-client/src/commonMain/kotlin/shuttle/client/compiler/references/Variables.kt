@@ -1,7 +1,7 @@
 package shuttle.client.compiler.references
 
 import shuttle.client.compiler.Compilation
-import shuttle.client.named.LazyNamedInstance
+import shuttle.client.compiler.NamedSymbol
 import shuttle.client.compiler.instructions.VariableInstructionResolver
 import shuttle.instruction.ConstantLoad
 import shuttle.instruction.ExportStore
@@ -62,7 +62,7 @@ internal class ConstantVariable<T>(
         value: Value<T>,
     ) : ReadOnlyVariableProperty<T> {
 
-        private val instance = LazyNamedInstance { name ->
+        private val instance = NamedSymbol { name ->
             registry.createConstant(name, value)
         }
 
@@ -93,7 +93,7 @@ internal class InitializedVariable<T>(
         initialValue: Value<T>,
     ) : ReadWriteVariableProperty<T> {
 
-        private val instance = LazyNamedInstance { name ->
+        private val instance = NamedSymbol { name ->
             compilation.variables.createInitialized(name, initialValue)
         }
 

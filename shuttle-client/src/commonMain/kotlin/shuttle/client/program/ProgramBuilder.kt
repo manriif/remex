@@ -13,6 +13,7 @@ import kotlin.reflect.KProperty
 public interface ProgramBuilder<Api> : HasProxyApi<Api> {
     
     public typealias Resolvable<T> = Reference.Resolvable<T>
+    public typealias Resolved<T> = Reference.Resolved<T>
     public typealias Readable<T> = Reference.Readable<T>
 
     ///////////////////////////////////////////////////////////////////////////
@@ -89,9 +90,9 @@ public interface ProgramBuilder<Api> : HasProxyApi<Api> {
     // Invocation
     ///////////////////////////////////////////////////////////////////////////
 
-    public operator fun <I, O> Invocable<I, O>.invoke(input: Resolvable<I>): Resolvable<O>
+    public operator fun <I, O> Invocable<I, O>.invoke(input: Resolvable<I>): Resolved<O>
 
-    public operator fun <O> Invocable<Unit, O>.invoke(): Resolvable<O>
+    public operator fun <O> Invocable<Unit, O>.invoke(): Resolved<O>
 
     public operator fun <I> Invocable<I, Unit>.invoke(input: Resolvable<I>)
 

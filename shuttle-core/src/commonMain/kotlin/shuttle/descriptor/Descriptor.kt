@@ -1,4 +1,4 @@
-package shuttle.codec
+package shuttle.descriptor
 
 import kotlin.reflect.KProperty1
 

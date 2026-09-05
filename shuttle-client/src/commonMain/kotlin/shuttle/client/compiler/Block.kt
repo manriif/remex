@@ -12,7 +12,7 @@ internal interface Block {
         block: Block.() -> R
     ): R
 
-    fun addInstruction(provider: InstructionResolver)
+    fun addInstruction(resolver: InstructionResolver)
 
     @JvmInline
     value class Marker(val name: String)

@@ -1,12 +1,11 @@
 package shuttle.client.exports
 
-import shuttle.client.compiler.references.WritableVariable
 import shuttle.value.ValueType
 
 internal interface ExportResolver {
 
-    fun <T> createVariable(
-        export: NamedExport<T>,
+    fun <T> export(
+        name: String,
         type: ValueType<T>
-    ): WritableVariable<T>
+    ): NamedExport<T>
 }

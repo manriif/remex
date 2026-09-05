@@ -5,33 +5,31 @@ import shuttle.client.compiler.Compilation
 import shuttle.client.compiler.RootCompilation
 import shuttle.client.compiler.instructions.CallInstructionResolver
 import shuttle.client.compiler.instructions.VariableInstructionResolver
-import shuttle.client.compiler.references.WritableVariable
-import shuttle.client.exports.ExportDescriptorScope
 import shuttle.client.exports.ExportResolver
 import shuttle.client.exports.Exporter
 import shuttle.client.exports.NamedExport
-import shuttle.client.exports.PushExportResolver
 import shuttle.client.exports.PushMap
 import shuttle.client.exports.Pusher
+import shuttle.client.exports.RootExportResolver
 import shuttle.client.function.FunctionExporter
-import shuttle.client.imports.ImportDescriptorScope
 import shuttle.client.imports.ImportResolver
 import shuttle.client.imports.Importer
 import shuttle.client.imports.ImporterScope
-import shuttle.client.imports.PullImportResolver
 import shuttle.client.imports.PullMap
 import shuttle.client.imports.Puller
+import shuttle.client.imports.RootPullResolver
 import shuttle.client.program.Program
 import shuttle.client.program.ProgramBuilder
 import shuttle.client.program.ProgramBuilderImpl
 import shuttle.client.program.ProgramIdentifierGenerator
-import shuttle.codec.Descriptor
+import shuttle.descriptor.Descriptor
+import shuttle.descriptor.properties
 
 internal sealed class InvocableImpl<Input, Import, Export, Output>(
     private val invoker: Invoker,
     idGenerator: ProgramIdentifierGenerator,
     val name: String,
-    exporter: Exporter<Export, Output>
+    val exporter: Exporter<Export, Output>
 ) : Invocable<Input, Output> {
 
     private val program = lazy {
@@ -40,8 +38,8 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
             val pushers = mutableMapOf<Short, Pusher<*>>()
             val pullMap = PullMap(compilation, pullers)
             val pushMap = PushMap(compilation, pushers)
-            val pullResolver = PullImportResolver(pullMap)
-            val pushResolver = PushExportResolver(pushMap)
+            val pullResolver = ImportResolver(pullMap, RootPullResolver())
+            val pushResolver = RootExportResolver(pushMap)
 
             val export = contribute(
                 compilation = compilation,
@@ -67,7 +65,7 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
 
     abstract fun contribute(
         compilation: Compilation,
-        importResolver: ImportResolver<Input>,
+        importResolver: ImportResolver<*, Input>,
         exportResolver: ExportResolver
     ): Export
 
@@ -83,6 +81,7 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
         invoker: Invoker,
         idGenerator: ProgramIdentifierGenerator,
         name: String,
+        private val builtin: Boolean,
         private val identifier: Short,
         private val inputDescriptor: Descriptor<Input>,
         private val outputDescriptor: Descriptor<Output>,
@@ -96,42 +95,28 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
 
         override fun contribute(
             compilation: Compilation,
-            importResolver: ImportResolver<Input>,
+            importResolver: ImportResolver<*, Input>,
             exportResolver: ExportResolver
         ): List<NamedExport<*>> {
             val block = compilation.currentBlock
 
-            val imports = buildList {
-                ImportDescriptorScope(importResolver, this).use { scope ->
-                    inputDescriptor.run { scope.describe() }
+            forEachReversed(inputDescriptor.properties()) { inputProperty ->
+                block.addInstruction(VariableInstructionResolver.Load(inputProperty.run {
+                    importResolver.import(property, type).createVariable(property.name)
+                }))
+            }
+
+            block.addInstruction(CallInstructionResolver.Function(identifier, builtin))
+
+            val exports = buildList {
+                forEachReversed(outputDescriptor.properties()) { outputProperty ->
+                    add(0, outputProperty.run {
+                        exportResolver.export(property.name, type)
+                    })
                 }
             }
 
-            forEachReversed(imports) { import ->
-                val variable = import.getOrCreateVariable()
-                block.addInstruction(VariableInstructionResolver.Load(import))
-            }
-
-            val inputVariables = buildList {
-                ImportDescriptorScope(importResolver, this).use { scope ->
-                    inputDescriptor.run { scope.describe() }
-                }
-            }
-
-            val outputVariables = mutableListOf<WritableVariable<*>>()
-            val exports = mutableListOf<NamedExport<*>>()
-
-            ExportDescriptorScope<Output>(exportResolver, outputVariables, exports).use { scope ->
-                outputDescriptor.run { scope.describe() }
-            }
-
-            block.addInstruction(CallInstructionResolver.Function(identifier, false)) // TODO
-
-            forEachReversed(outputVariables) { variable ->
-                block.addInstruction(VariableInstructionResolver.Store(variable))
-            }
-
-            return exports
+            return exports.toList()
         }
     }
 
@@ -156,7 +141,7 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
 
         override fun contribute(
             compilation: Compilation,
-            importResolver: ImportResolver<Input>,
+            importResolver: ImportResolver<*, Input>,
             exportResolver: ExportResolver
         ): Export = ProgramBuilderImpl(compilation, api, exportResolver).use { builder ->
             build(builder, ImporterScope(importResolver).use { scope ->

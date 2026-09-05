@@ -1,7 +1,7 @@
 package shuttle.function
 
 import shuttle.codec.Codec
-import shuttle.codec.Descriptor
+import shuttle.descriptor.Descriptor
 
 public interface FunctionConfiguration<Input : Any, Output : Any> {
 

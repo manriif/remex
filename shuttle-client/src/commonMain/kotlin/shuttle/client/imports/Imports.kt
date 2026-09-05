@@ -1,55 +1,36 @@
 package shuttle.client.imports
 
 import shuttle.client.compiler.references.ReadableVariable
+import shuttle.client.compiler.references.ResolvableReference
 import shuttle.value.ValueType
 import kotlin.reflect.KProperty1
 
-internal sealed interface ImportBase<Input, T> : Import<T>
-
-///////////////////////////////////////////////////////////////////////////
-// Resolvable
-///////////////////////////////////////////////////////////////////////////
-
-internal sealed interface ResolvableImport<Input, T> :
-    ImportBase<Input, T>,
-    Import.Resolvable<T> {
-
-
-}
-
-internal class PullResolvableImport<Input, T>(
-    private val pullMap: PullMap<Input>,
-    private val property: KProperty1<Input, T>
-) : ResolvableImport<Input, T>
-
-internal class ConsumingResolvableImport<Input, T>(
-    private val property: KProperty1<Input, T>
-) : ResolvableImport<Input, T>
-
-///////////////////////////////////////////////////////////////////////////
-// Resolved
-///////////////////////////////////////////////////////////////////////////
-
-internal sealed interface ResolvedImport<Input, T> :
-    ImportBase<Input, T>,
-    Import.Resolved<T> {
-
-    fun getOrCreateVariable(name: String): ReadableVariable<T>
-}
-
-internal class PullResolvedImport<Input, T>(
-    private val pullMap: PullMap<Input>,
+internal class ResolvableImport<Parent, Input, T>(
+    private val pullMap: PullMap<Parent>,
+    private val resolver: PullResolver<Parent, Input>,
     private val property: KProperty1<Input, T>,
-    private val type: ValueType<T>
-) : ResolvedImport<Input, T> {
+    private val name: String?
+) : Import.Resolvable<T> {
 
-    override fun getOrCreateVariable(name: String): ReadableVariable<T> =
-        pullMap.createVariable(name, type, property)
+    fun createReference(name: String) = ResolvableReference(
+        pullMap = pullMap,
+        property = property,
+        resolver = resolver,
+        name = this.name?.let { "${it}.${name}" } ?: name
+    )
 }
 
-internal class ConsumingImport<Input, T>(
-    private val variable: ReadableVariable<T>
-) : ResolvedImport<Input, T> {
+internal class ResolvedImport<Parent, Input, T>(
+    private val pullMap: PullMap<Parent>,
+    private val resolver: PullResolver<Parent, Input>,
+    private val property: KProperty1<Input, T>,
+    private val name: String?,
+    private val type: ValueType<T>
+) : Import.Resolved<T> {
 
-    override fun getOrCreateVariable(name: String): ReadableVariable<T> = variable
+    fun createVariable(name: String): ReadableVariable<T> = pullMap.createVariable(
+        name = this.name?.let { "${it}.${name}" } ?: name,
+        type = type,
+        resolver = NestedPullResolver(resolver, property)
+    )
 }

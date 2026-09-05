@@ -15,7 +15,7 @@ internal interface Compilation {
     // Nesting
     ///////////////////////////////////////////////////////////////////////////
 
-    fun <R> named(
+    fun <R> nested(
         name: String,
         block: Compilation.() -> R
     ): R

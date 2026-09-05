@@ -14,10 +14,10 @@ internal class PullMap<Input>(
     fun <T> createVariable(
         name: String,
         type: ValueType<T>,
-        property: KProperty1<Input, T>
+        resolver: PullResolver<Input, T>
     ): ReadableVariable<T> {
         val variable = compilation.variables.createImported(name, type)
-        val puller = Puller(property, variable.type)
+        val puller = Puller(resolver, variable.type)
 
         check(map.put(variable.index, puller) == null) {
             "A puller is already associated with the given variable"

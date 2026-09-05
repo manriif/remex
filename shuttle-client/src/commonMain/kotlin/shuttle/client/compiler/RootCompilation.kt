@@ -14,7 +14,6 @@ import shuttle.client.compiler.references.InitializedVariable
 import shuttle.client.compiler.references.UninitializedVariable
 import shuttle.client.compiler.references.Variable
 import shuttle.client.compiler.references.VariableRegistry
-import shuttle.client.exports.NamedExport
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.getAndIncrementChecking
 import shuttle.toShortChecking
@@ -105,7 +104,7 @@ internal class RootCompilation(override val name: String) :
                 list = uninitializeds,
                 name = name
             ) { index, name ->
-                UninitializedVariable(index, name, type,)
+                UninitializedVariable(index, name, type)
             }
 
             override fun <T> createImported(
@@ -120,14 +119,14 @@ internal class RootCompilation(override val name: String) :
             }
 
             override fun <T> createExported(
-                marker: NamedExport,
-                type: ValueType<T>,
+                name: String,
+                type: ValueType<T>
             ): ExportedVariable<T> = createVariable(
                 compilation = compilation,
                 list = exporteds,
-                name = marker.name
+                name = name
             ) { index, name ->
-                ExportedVariable(index, name, type, marker)
+                ExportedVariable(index, name, type)
             }
         }
     }
@@ -136,13 +135,13 @@ internal class RootCompilation(override val name: String) :
     // Nesting
     ///////////////////////////////////////////////////////////////////////////
 
-    private inline fun <R> namedCompilation(
+    private inline fun <R> nestedCompilation(
         parent: Compilation,
         name: String,
         block: Compilation.() -> R
-    ): R = NamedCompilation("${parent.name}.${name}").use(block)
+    ): R = NestedCompilation("${parent.name}.${name}").use(block)
 
-    private inner class NamedCompilation(override val name: String) :
+    private inner class NestedCompilation(override val name: String) :
         Compilation,
         UnsafeCloseableScope() {
 
@@ -152,16 +151,16 @@ internal class RootCompilation(override val name: String) :
         override val variables: VariableRegistry
             get() = this.notClosed { references.Registry(this) }
 
-        override fun <R> named(
+        override fun <R> nested(
             name: String,
             block: Compilation.() -> R
-        ): R = namedCompilation(this, name, block)
+        ): R = nestedCompilation(this, name, block)
     }
 
-    override fun <R> named(
+    override fun <R> nested(
         name: String,
         block: Compilation.() -> R
-    ): R = namedCompilation(this, name, block)
+    ): R = nestedCompilation(this, name, block)
 
     ///////////////////////////////////////////////////////////////////////////
     // Nodes
@@ -201,12 +200,12 @@ internal class RootCompilation(override val name: String) :
         private val nodes: MutableList<Node>
     ) : Block, UnsafeCloseableScope() {
 
-        override fun addInstruction(provider: InstructionResolver): Unit = notClosed {
+        override fun addInstruction(resolver: InstructionResolver): Unit = notClosed {
             getAndIncrementChecking(::nextInstructionId) {
                 "Reached the maximum number of instructions"
             }
 
-            nodes.add(Leaf(provider))
+            nodes.add(Leaf(resolver))
         }
 
         override fun <R> block(

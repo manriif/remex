@@ -1,6 +1,5 @@
 package shuttle.client.compiler.references
 
-import shuttle.client.exports.NamedExport
 import shuttle.value.Value
 import shuttle.value.ValueType
 
@@ -27,7 +26,7 @@ internal interface VariableRegistry {
     ): ImportedVariable<T>
 
     fun <T> createExported(
-        marker: NamedExport,
+        name: String,
         type: ValueType<T>
     ): ExportedVariable<T>
 }
