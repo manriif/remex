@@ -1,22 +1,25 @@
 package shuttle.client.program
 
 import shuttle.client.compiler.Compilation
+import shuttle.client.compiler.instructions.VariableInstructionResolver
+import shuttle.client.compiler.references.ArgumentReference
 import shuttle.client.compiler.references.ConstantVariable
 import shuttle.client.compiler.references.InitializedVariable
-import shuttle.client.compiler.references.ResolvedReference
-import shuttle.client.compiler.references.UnitReference
+import shuttle.client.compiler.references.OutputArgument
+import shuttle.client.compiler.references.ReadableVariable
 import shuttle.client.compiler.references.Reference
-import shuttle.client.compiler.references.Reference.Resolvable
-import shuttle.client.compiler.references.Reference.Resolved
+import shuttle.client.compiler.references.Reference.Argument
+import shuttle.client.compiler.references.Reference.Exportable
+import shuttle.client.compiler.references.Reference.Input
+import shuttle.client.compiler.references.Reference.Output
 import shuttle.client.compiler.references.Reference.Readable
-import shuttle.client.compiler.references.Reference.Traversable
-import shuttle.client.compiler.references.TraversableReference
 import shuttle.client.compiler.references.UninitializedVariable
-import shuttle.client.compiler.references.Variable
+import shuttle.client.compiler.references.UnitReference
 import shuttle.client.exports.CompositeExport
 import shuttle.client.exports.Export
 import shuttle.client.exports.ExportResolver
-import shuttle.client.exports.LocalExportResolver
+import shuttle.client.exports.NamedExport
+import shuttle.client.exports.OutputExportResolver
 import shuttle.client.imports.Import
 import shuttle.client.imports.ResolvableImport
 import shuttle.client.imports.ResolvedImport
@@ -125,7 +128,7 @@ internal class ProgramBuilderImpl<Api>(
     override fun <T> Import.Resolvable<T>.getValue(
         thisRef: Any?,
         property: KProperty<*>
-    ): Resolvable<T> = notClosed {
+    ): Input<T> = notClosed {
         when (this) {
             is ResolvableImport<T> -> createReference(property.name)
         }
@@ -136,7 +139,7 @@ internal class ProgramBuilderImpl<Api>(
         property: KProperty<*>
     ): Readable<T> = notClosed {
         when (this) {
-            is ResolvedImport<T> -> createVariable(compilation, property.name)
+            is ResolvedImport<T> -> getOrCreateVariable(compilation, property.name)
         }
     }
 
@@ -146,33 +149,34 @@ internal class ProgramBuilderImpl<Api>(
 
     private fun <Input, Exp, Output> invoke(
         invocable: InvocableImpl<Input, *, Exp, Output>,
-        input: Traversable<Input>
-    ): Resolved<Output> = notClosed {
+        input: Argument<Input>
+    ): Reference.Output<Output> = notClosed {
         val importResolver = when (input) {
-            is TraversableReference -> input.createResolver()
+            is ArgumentReference -> input.createResolver()
         }
 
-        val exports = linkedMapOf<Export<*>, UninitializedVariable<*>>()
-        val exportResolver = LocalExportResolver(exports)
+        val propertyExports = linkedMapOf<String, NamedExport<*>>()
+        val exportVariables = linkedMapOf<NamedExport<*>, UninitializedVariable<*>>()
+        val exportResolver = OutputExportResolver(propertyExports, exportVariables)
 
         val export = compilation.nested(invocable.name) {
             invocable.contribute(this, importResolver, exportResolver)
         }
 
-        ResolvedReference(
+        OutputArgument(
             export = export,
             exporter = invocable.exporter,
-            exports = exports.toMap()
+            exportVariables = exportVariables.toMap()
         )
     }
 
-    override fun <I, O> Invocable<I, O>.invoke(input: Traversable<I>): Resolved<O> =
+    override fun <I, O> Invocable<I, O>.invoke(input: Argument<I>): Output<O> =
         invoke(impl, input)
 
-    override fun <O> Invocable<Unit, O>.invoke(): Resolved<O> =
+    override fun <O> Invocable<Unit, O>.invoke(): Output<O> =
         invoke(impl, UnitReference)
 
-    override fun <I> Invocable<I, Unit>.invoke(input: Traversable<I>) {
+    override fun <I> Invocable<I, Unit>.invoke(input: Argument<I>) {
         val _ = invoke(impl, input)
     }
 
@@ -192,12 +196,19 @@ internal class ProgramBuilderImpl<Api>(
     //  Export
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun <T> Reference<T>.export(): Export<T> {
-        val type = when (this) {
-            is Variable -> listOf(type)
-            is ResolvedReference<T, *, *> -> Unit
-        }
+    override fun <T> Exportable<T>.export(): Export<T> {
+        val block = compilation.currentBlock
 
-        return CompositeExport()
+        return when (this) {
+            is ReadableVariable -> {
+                block.addInstruction(VariableInstructionResolver.Load(this))
+                exportResolver.export(compilation, name, type)
+            }
+
+            is OutputArgument<*, T> -> CompositeExport(export, exporter, exportVariables.map { entry ->
+                block.addInstruction(VariableInstructionResolver.Load(entry.value))
+                exportResolver.export(compilation, entry.key.name, entry.value.type)
+            })
+        }
     }
 }

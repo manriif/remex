@@ -2,13 +2,15 @@ package shuttle.client.compiler.references
 
 public sealed interface Reference<T> {
 
-    public sealed interface Traversable<T>: Reference<T>
+    public sealed interface Exportable<T>: Reference<T>
 
-    public sealed interface Resolvable<T> : Traversable<T>
+    public sealed interface Argument<T> : Reference<T>
 
-    public sealed interface Resolved<T> : Traversable<T>
+    public sealed interface Input<T> : Argument<T>
 
-    public sealed interface Readable<T> : Reference<T>
+    public sealed interface Output<T> : Argument<T>, Exportable<T>
+
+    public sealed interface Readable<T> : Argument<T>, Exportable<T>
 
     public sealed interface Writable<T> : Reference<T>
 

@@ -2,10 +2,10 @@ package shuttle.client.program
 
 import shuttle.client.compiler.references.ReadOnlyVariableProperty
 import shuttle.client.compiler.references.ReadWriteVariableProperty
-import shuttle.client.compiler.references.Reference
-import shuttle.client.compiler.references.Reference.Resolved
-import shuttle.client.compiler.references.Reference.Resolvable
-import shuttle.client.compiler.references.Reference.Traversable
+import shuttle.client.compiler.references.Reference.Exportable
+import shuttle.client.compiler.references.Reference.Argument
+import shuttle.client.compiler.references.Reference.Input
+import shuttle.client.compiler.references.Reference.Output
 import shuttle.client.compiler.references.Reference.Readable
 import shuttle.client.exports.Export
 import shuttle.client.imports.Import
@@ -79,7 +79,7 @@ public interface ProgramBuilder<Api> : HasProxyApi<Api> {
     public operator fun <T> Import.Resolvable<T>.getValue(
         thisRef: Any?,
         property: KProperty<*>
-    ): Resolvable<T>
+    ): Input<T>
 
     public operator fun <T> Import.Resolved<T>.getValue(
         thisRef: Any?,
@@ -90,11 +90,11 @@ public interface ProgramBuilder<Api> : HasProxyApi<Api> {
     // Invocation
     ///////////////////////////////////////////////////////////////////////////
 
-    public operator fun <I, O> Invocable<I, O>.invoke(input: Traversable<I>): Resolved<O>
+    public operator fun <I, O> Invocable<I, O>.invoke(input: Argument<I>): Output<O>
 
-    public operator fun <O> Invocable<Unit, O>.invoke(): Resolved<O>
+    public operator fun <O> Invocable<Unit, O>.invoke(): Output<O>
 
-    public operator fun <I> Invocable<I, Unit>.invoke(input: Traversable<I>)
+    public operator fun <I> Invocable<I, Unit>.invoke(input: Argument<I>)
 
     public operator fun Invocable<Unit, Unit>.invoke()
 
@@ -115,5 +115,5 @@ public interface ProgramBuilder<Api> : HasProxyApi<Api> {
     // Export
     ///////////////////////////////////////////////////////////////////////////
 
-    public fun <T> Reference<T>.export(): Export<T>
+    public fun <T> Exportable<T>.export(): Export<T>
 }

@@ -12,7 +12,7 @@ public interface ProgramFactory<Api> {
             Export : Any,
             Output : Any
             > creating(
-        importer : Importer<Input, Import>,
+        importer: Importer<Input, Import>,
         exporter: Exporter<Export, Output>,
         build: ProgramBuilder<Api>.(Import) -> Export
     ): Invocable.Property<Input, Output>

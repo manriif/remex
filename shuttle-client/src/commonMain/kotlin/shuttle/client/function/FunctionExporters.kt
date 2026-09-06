@@ -37,7 +37,7 @@ internal class DecodingFunctionExporter<Output>(private val decoder: Decoder<Out
             val value = exportScope.run { export.value }
 
             check(value is T) {
-                "For property ${export.name}, expected to decode a value of type " +
+                "For reference ${export.name}, expected to decode a value of type " +
                         "${T::class.simpleName} but got a value of type " +
                         (value?.let { it::class.simpleName } ?: "<null>")
             }

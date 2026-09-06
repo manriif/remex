@@ -4,7 +4,6 @@ import shuttle.client.compiler.Compilation
 import shuttle.client.compiler.instructions.VariableInstructionResolver
 import shuttle.client.compiler.references.UninitializedVariable
 import shuttle.value.ValueType
-import kotlin.collections.set
 
 internal interface ExportResolver {
 
@@ -19,7 +18,7 @@ internal interface ExportResolver {
 // Implementations
 ///////////////////////////////////////////////////////////////////////////
 
-internal class ResolvableExportResolver(private val pushMap: PushMap) : ExportResolver {
+internal class PushExportResolver(private val pushMap: PushMap) : ExportResolver {
 
     override fun <T> export(
         compilation: Compilation,
@@ -28,8 +27,9 @@ internal class ResolvableExportResolver(private val pushMap: PushMap) : ExportRe
     ): NamedExport<T> = pushMap.export(compilation, name, type)
 }
 
-internal class LocalExportResolver(
-    private val exports: MutableMap<Export<*>, UninitializedVariable<*>>
+internal class OutputExportResolver(
+    private val propertyExports: MutableMap<String, NamedExport<*>>,
+    private val exportVariables: MutableMap<NamedExport<*>, UninitializedVariable<*>>
 ) : ExportResolver {
 
     override fun <T> export(
@@ -37,12 +37,13 @@ internal class LocalExportResolver(
         name: String,
         type: ValueType<T>
     ): NamedExport<T> {
-        val export = NamedExport<T>(name)
+        val export = NamedExport<T>("${compilation.name}#${name}")
         val variable = compilation.variables.createUninitialized(name, type)
-        val resolver = VariableInstructionResolver.Store(variable)
 
-        compilation.currentBlock.addInstruction(resolver)
-        exports[export] = variable
+        compilation.currentBlock.addInstruction(VariableInstructionResolver.Store(variable))
+
+        propertyExports[name] = export
+        exportVariables[export] = variable
 
         return export
     }

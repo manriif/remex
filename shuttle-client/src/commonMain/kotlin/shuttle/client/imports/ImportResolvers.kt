@@ -1,5 +1,7 @@
 package shuttle.client.imports
 
+import shuttle.client.compiler.references.ReadableVariable
+import shuttle.client.exports.ExportMap
 import shuttle.value.ValueType
 import kotlin.reflect.KProperty1
 
@@ -17,7 +19,7 @@ internal interface ImportResolver<Input> {
 // Implementations
 ///////////////////////////////////////////////////////////////////////////
 
-internal class ResolvableImportResolver<Parent, Input>(
+internal class PullImportResolver<Parent, Input>(
     private val pullMap: PullMap<Parent>,
     private val resolver: PullResolver<Parent, Input>,
     private val name: String? = null
@@ -27,7 +29,7 @@ internal class ResolvableImportResolver<Parent, Input>(
         pullMap = pullMap,
         resolver = resolver,
         property = property,
-        name = name
+        parentName = name
     )
 
     override fun <T> import(
@@ -37,23 +39,32 @@ internal class ResolvableImportResolver<Parent, Input>(
         pullMap = pullMap,
         resolver = resolver,
         property = property,
-        name = name,
+        parentName = name,
         type = type,
     )
 }
 
-internal class ResolvedImportResolver<Input>(
+internal class ExportImportResolver<Input>(private val exportMap: ExportMap) :
+    ImportResolver<Input> {
 
-): ImportResolver<Input> {
+    override fun <T> import(property: KProperty1<Input, T>): ResolvableImport<T> =
+        ExportResolvableImport(exportMap)
+
+    override fun <T> import(
+        property: KProperty1<Input, T>,
+        type: ValueType<T>
+    ): ResolvedImport<T> = VariableResolvedImport.from(type, exportMap[property.name])
+}
+
+internal class VariableImportResolver<Input>(private val variable: ReadableVariable<Input>) :
+    ImportResolver<Input> {
 
     override fun <T> import(property: KProperty1<Input, T>): ResolvableImport<T> {
-        TODO("Not yet implemented")
+        error("Unexpected import from variable")
     }
 
     override fun <T> import(
         property: KProperty1<Input, T>,
         type: ValueType<T>
-    ): ResolvedImport<T> {
-        TODO("Not yet implemented")
-    }
+    ): ResolvedImport<T> = VariableResolvedImport.from(type, variable)
 }

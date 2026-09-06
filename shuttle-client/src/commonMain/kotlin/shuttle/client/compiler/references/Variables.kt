@@ -3,6 +3,8 @@ package shuttle.client.compiler.references
 import shuttle.client.compiler.Compilation
 import shuttle.client.compiler.NamedSymbol
 import shuttle.client.compiler.instructions.VariableInstructionResolver
+import shuttle.client.imports.ImportResolver
+import shuttle.client.imports.VariableImportResolver
 import shuttle.instruction.ConstantLoad
 import shuttle.instruction.ExportStore
 import shuttle.instruction.ImportLoad
@@ -30,7 +32,10 @@ internal sealed interface Variable<T> : Reference<T> {
 
 internal sealed interface ReadableVariable<T> :
     Variable<T>,
-    Reference.Readable<T> {
+    Reference.Readable<T>,
+    ArgumentReference<T> {
+
+    override fun createResolver(): ImportResolver<T> = VariableImportResolver(this)
 
     fun loadInstruction(): LoadInstruction
 }

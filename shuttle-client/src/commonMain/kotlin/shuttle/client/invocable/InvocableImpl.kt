@@ -8,14 +8,14 @@ import shuttle.client.compiler.instructions.VariableInstructionResolver
 import shuttle.client.exports.ExportResolver
 import shuttle.client.exports.Exporter
 import shuttle.client.exports.NamedExport
+import shuttle.client.exports.PushExportResolver
 import shuttle.client.exports.PushMap
 import shuttle.client.exports.Pusher
-import shuttle.client.exports.ResolvableExportResolver
 import shuttle.client.function.FunctionExporter
 import shuttle.client.imports.ImportResolver
 import shuttle.client.imports.Importer
 import shuttle.client.imports.ImporterScope
-import shuttle.client.imports.ResolvableImportResolver
+import shuttle.client.imports.PullImportResolver
 import shuttle.client.imports.PullMap
 import shuttle.client.imports.Puller
 import shuttle.client.imports.RootPullResolver
@@ -39,8 +39,8 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
             val pushers = mutableMapOf<Short, Pusher<*>>()
             val pullMap = PullMap(pullers)
             val pushMap = PushMap(pushers)
-            val pullResolver = ResolvableImportResolver(pullMap, RootPullResolver())
-            val pushResolver = ResolvableExportResolver(pushMap)
+            val pullResolver = PullImportResolver(pullMap, RootPullResolver())
+            val pushResolver = PushExportResolver(pushMap)
 
             val export = contribute(
                 compilation = compilation,
@@ -103,7 +103,9 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
 
             forEachReversed(inputDescriptor.properties()) { inputProperty ->
                 block.addInstruction(VariableInstructionResolver.Load(inputProperty.run {
-                    importResolver.import(property, type).createVariable(compilation, property.name)
+                    importResolver
+                        .import(property, type)
+                        .getOrCreateVariable(compilation, property.name)
                 }))
             }
 
