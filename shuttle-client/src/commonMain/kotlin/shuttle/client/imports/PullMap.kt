@@ -4,14 +4,13 @@ import shuttle.client.compiler.Compilation
 import shuttle.client.compiler.instructions.VariableInstructionResolver
 import shuttle.client.compiler.references.ReadableVariable
 import shuttle.value.ValueType
-import kotlin.reflect.KProperty1
+import kotlin.jvm.JvmInline
 
-internal class PullMap<Input>(
-    private val compilation: Compilation,
-    private val map: MutableMap<Short, Puller<Input, *>>,
-) {
+@JvmInline
+internal value class PullMap<Input>(private val map: MutableMap<Short, Puller<Input, *>>) {
 
     fun <T> createVariable(
+        compilation: Compilation,
         name: String,
         type: ValueType<T>,
         resolver: PullResolver<Input, T>

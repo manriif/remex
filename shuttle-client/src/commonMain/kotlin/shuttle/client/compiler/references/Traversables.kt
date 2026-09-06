@@ -4,10 +4,15 @@ import shuttle.client.exports.Export
 import shuttle.client.exports.Exporter
 import shuttle.client.exports.UnitExporter
 import shuttle.client.imports.ImportResolver
-import shuttle.client.imports.NestedPullResolver
+import shuttle.client.imports.ResolvableImportResolver
 import shuttle.client.imports.PullMap
 import shuttle.client.imports.PullResolver
 import kotlin.reflect.KProperty1
+
+internal sealed interface TraversableReference<T>: Reference.Traversable<T> {
+
+    fun createResolver(): ImportResolver<T>
+}
 
 ///////////////////////////////////////////////////////////////////////////
 // Resolvable
@@ -18,11 +23,12 @@ internal class ResolvableReference<Parent, Input, T>(
     private val resolver: PullResolver<Parent, Input>,
     private val property: KProperty1<Input, T>,
     private val name: String?
-) : Reference.Resolvable<T> {
+) : TraversableReference<T>,
+    Reference.Resolvable<T> {
 
-    fun nestedResolver(): ImportResolver<Parent, T> = ImportResolver(
+    override fun createResolver(): ImportResolver<T> = ResolvableImportResolver(
         pullMap = pullMap,
-        resolver = NestedPullResolver(resolver, property),
+        resolver = resolver[property],
         name = name
     )
 }
@@ -35,11 +41,13 @@ internal class ResolvedReference<Input, Exp, Output>(
     val export: Exp,
     val exporter: Exporter<Exp, Output>,
     val exports: Map<Export<*>, UninitializedVariable<*>>
-) : Reference.Resolved<Input>
+) : TraversableReference<Input>,
+    Reference.Resolved<Input> {
 
-///////////////////////////////////////////////////////////////////////////
-// Unit
-///////////////////////////////////////////////////////////////////////////
+    override fun createResolver(): ImportResolver<Input> {
+        TODO("Not yet implemented")
+    }
+}
 
 internal val UnitReference: Reference.Resolved<Unit> = ResolvedReference(
     export = Unit,

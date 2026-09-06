@@ -4,7 +4,7 @@ import shuttle.closeable.UnsafeCloseableScope
 import shuttle.value.ValueType
 import kotlin.reflect.KProperty1
 
-internal class ImporterScope<Input>(private val resolver: ImportResolver<*, Input>) :
+internal class ImporterScope<Input>(private val resolver: ImportResolver<Input>) :
     Importer.Scope<Input>,
     UnsafeCloseableScope() {
 

@@ -3,6 +3,10 @@ package shuttle.client.program
 import shuttle.client.compiler.references.ReadOnlyVariableProperty
 import shuttle.client.compiler.references.ReadWriteVariableProperty
 import shuttle.client.compiler.references.Reference
+import shuttle.client.compiler.references.Reference.Resolved
+import shuttle.client.compiler.references.Reference.Resolvable
+import shuttle.client.compiler.references.Reference.Traversable
+import shuttle.client.compiler.references.Reference.Readable
 import shuttle.client.exports.Export
 import shuttle.client.imports.Import
 import shuttle.client.invocable.Invocable
@@ -11,10 +15,6 @@ import kotlin.reflect.KProperty
 
 @Suppress("FunctionName")
 public interface ProgramBuilder<Api> : HasProxyApi<Api> {
-    
-    public typealias Resolvable<T> = Reference.Resolvable<T>
-    public typealias Resolved<T> = Reference.Resolved<T>
-    public typealias Readable<T> = Reference.Readable<T>
 
     ///////////////////////////////////////////////////////////////////////////
     // Constant global references
@@ -90,11 +90,11 @@ public interface ProgramBuilder<Api> : HasProxyApi<Api> {
     // Invocation
     ///////////////////////////////////////////////////////////////////////////
 
-    public operator fun <I, O> Invocable<I, O>.invoke(input: Resolvable<I>): Resolved<O>
+    public operator fun <I, O> Invocable<I, O>.invoke(input: Traversable<I>): Resolved<O>
 
     public operator fun <O> Invocable<Unit, O>.invoke(): Resolved<O>
 
-    public operator fun <I> Invocable<I, Unit>.invoke(input: Resolvable<I>)
+    public operator fun <I> Invocable<I, Unit>.invoke(input: Traversable<I>)
 
     public operator fun Invocable<Unit, Unit>.invoke()
 
