@@ -3,14 +3,18 @@ package shuttle
 import shuttle.buffer.ShuttleBuffer
 import shuttle.buffer.memory.memory
 import shuttle.client.ShuttleClient
-import shuttle.client.ShuttleClientProxy
-import shuttle.client.function.ProxyApi
+import shuttle.client.compiler.evaluation.Evaluation
+import shuttle.client.compiler.exception.Catchable
+import shuttle.client.exports.Export
+import shuttle.client.exports.ExportMapper
 import shuttle.client.function.FunctionFactory
-import shuttle.client.function.creating
+import shuttle.client.imports.Import
+import shuttle.client.imports.ImportMapper
+import shuttle.client.proxy.ProxyApi
+import shuttle.client.proxy.ShuttleClientProxy
+import kotlin.jvm.JvmInline
 
 class MyFunctions(factory: FunctionFactory) : ProxyApi {
-
-    val test by factory.creating(0)
 }
 
 object MyClientProxy : ShuttleClientProxy<MyFunctions> {
@@ -18,8 +22,31 @@ object MyClientProxy : ShuttleClientProxy<MyFunctions> {
     override fun registerFunctions(factory: FunctionFactory): MyFunctions = MyFunctions(factory)
 }
 
-class MyImports(val myValue: Int)
-class MyExports(val myResult: Int)
+@JvmInline
+value class MyInput(val myValue: Int) {
+
+    class Imports(val myValue: Import<Int>)
+
+    companion object: ImportMapper<MyInput, Imports> {
+
+        override fun ImportMapper.Scope<MyInput>.import(): Imports = Imports(
+            myValue = import(MyInput::myValue)
+        )
+    }
+}
+
+@JvmInline
+value class MyOutput(val myResult: Int) {
+
+    class Exports(val myResult: Export<Int>)
+
+    companion object: ExportMapper<Exports, MyOutput> {
+
+        override fun ExportMapper.Scope.export(export: Exports): MyOutput = MyOutput(
+            myResult = export.myResult.value
+        )
+    }
+}
 
 class ShuttleTest {
 
@@ -27,12 +54,64 @@ class ShuttleTest {
         val memory = ShuttleBuffer.memory()
         val client = ShuttleClient(MyClientProxy, memory.source, memory.sink)
 
-        val program by client.programs.creating {
-            val imports by imports()
-            val z by Val(0)
+        val program by client.programs.creating(MyInput, MyOutput) { myInput ->
+            Try {
+
+            }.Catch(Catchable) { exception ->
+                exception.Throw()
+            }.Finally {
+
+            }
+
+            For {
+                Break()
+                Continue()
+            }
+
+            Do {
+
+            }.While(Evaluation)
+
+            While(Evaluation) {
+                Return()
+                Break()
+                Continue()
+            }
+
+            val a by myInput.myValue
+            var b by Var(0)
+            val c by Val(0)
+
+            If(Evaluation) {
+                b = a
+            }.Elif(Evaluation) {
+                b = c
+            }.Else {
+                b = c
+            }
+
+            When {
+                Evaluation {
+
+                }
+
+                Evaluation {
+
+                }
+
+                Evaluation {
+
+                }
+
+                Else {
+
+                }
+            }
+
+            MyOutput.Exports(a.export())
         }
 
-        val invocation = program(Unit)
-        invocation.await()
+        val invocation = program(MyInput(0))
+        val myOutput = invocation.await()
     }
 }

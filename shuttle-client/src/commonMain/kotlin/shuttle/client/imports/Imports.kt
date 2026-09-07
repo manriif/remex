@@ -4,9 +4,8 @@ import shuttle.client.compiler.Compilation
 import shuttle.client.compiler.references.ReadableVariable
 import shuttle.descriptor.TypedProperty
 import shuttle.value.ValueType
-import kotlin.reflect.KProperty1
 
-internal sealed interface ImportBase<T> : Import<T> {
+internal sealed interface BoundImport<T> : Import<T> {
 
     fun getOrCreateVariable(
         compilation: Compilation,
@@ -18,7 +17,7 @@ internal class PullImport<Parent, Input, T>(
     private val pullMap: PullMap<Parent>,
     private val resolver: PullResolver<Parent, Input>,
     private val property: TypedProperty<Input, T>
-) : ImportBase<T> {
+) : BoundImport<T> {
 
     override fun getOrCreateVariable(
         compilation: Compilation,
@@ -31,7 +30,7 @@ internal class PullImport<Parent, Input, T>(
     )
 }
 
-internal class VariableImport<T>(private val variable: ReadableVariable<T>) : ImportBase<T> {
+internal class VariableImport<T>(private val variable: ReadableVariable<T>) : BoundImport<T> {
 
     override fun getOrCreateVariable(
         compilation: Compilation,

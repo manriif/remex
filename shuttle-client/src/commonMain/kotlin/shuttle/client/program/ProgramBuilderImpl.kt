@@ -1,6 +1,8 @@
 package shuttle.client.program
 
 import shuttle.client.compiler.Compilation
+import shuttle.client.compiler.exception.Caught
+import shuttle.client.compiler.exception.Try
 import shuttle.client.compiler.instructions.VariableInstructionResolver
 import shuttle.client.compiler.references.ArgumentReference
 import shuttle.client.compiler.references.ConstantVariable
@@ -19,7 +21,7 @@ import shuttle.client.exports.Export
 import shuttle.client.exports.Exporter
 import shuttle.client.exports.OutputExporter
 import shuttle.client.imports.Import
-import shuttle.client.imports.ImportBase
+import shuttle.client.imports.BoundImport
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.InvocableImpl.Companion.impl
@@ -45,7 +47,7 @@ internal class ProgramBuilderImpl<Api>(
         property: KProperty<*>
     ): Readable<T> = notClosed {
         when (this) {
-            is ImportBase<T> -> getOrCreateVariable(compilation, property.name)
+            is BoundImport<T> -> getOrCreateVariable(compilation, property.name)
         }
     }
 
@@ -67,6 +69,46 @@ internal class ProgramBuilderImpl<Api>(
                 }
             )
         }
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Invocation
+    ///////////////////////////////////////////////////////////////////////////
+
+    private fun <Input, Exp, Output> invoke(
+        invocable: InvocableImpl<Input, *, Exp, Output>,
+        input: Argument<Input>
+    ): Reference.Output<Output> = notClosed {
+        val importResolver = when (input) {
+            is ArgumentReference -> input.createResolver()
+        }
+
+        val variables = mutableMapOf<String, UninitializedVariable<*>>()
+        val exportResolver = OutputExporter(variables)
+
+        val export = compilation.nested(invocable.name) {
+            invocable.contribute(this, importResolver, exportResolver)
+        }
+
+        OutputArgument(
+            export = export,
+            exportMapper = invocable.exportMapper,
+            variables = variables.toMap(),
+        )
+    }
+
+    override fun <I, O> Invocable<I, O>.invoke(input: Argument<I>): Output<O> =
+        invoke(impl, input)
+
+    override fun <O> Invocable<Unit, O>.invoke(): Output<O> =
+        invoke(impl, UnitReference)
+
+    override fun <I> Invocable<I, Unit>.invoke(input: Argument<I>) {
+        val _ = invoke(impl, input)
+    }
+
+    override fun Invocable<Unit, Unit>.invoke() {
+        val _ = invoke(impl, UnitReference)
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -152,50 +194,26 @@ internal class ProgramBuilderImpl<Api>(
         createInitializedProperty(Value.OfByteArray(initialValue))
 
     ///////////////////////////////////////////////////////////////////////////
-    // Invocation
+    // Exception
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <Input, Exp, Output> invoke(
-        invocable: InvocableImpl<Input, *, Exp, Output>,
-        input: Argument<Input>
-    ): Reference.Output<Output> = notClosed {
-        val importResolver = when (input) {
-            is ArgumentReference -> input.createResolver()
-        }
-
-        val variables = mutableMapOf<String, UninitializedVariable<*>>()
-        val exportResolver = OutputExporter(variables)
-
-        val export = compilation.nested(invocable.name) {
-            invocable.contribute(this, importResolver, exportResolver)
-        }
-
-        OutputArgument(
-            export = export,
-            exportMapper = invocable.exportMapper,
-            variables = variables.toMap(),
-        )
+    override fun Try(block: () -> Unit): Try {
+        TODO("Not yet implemented")
     }
 
-    override fun <I, O> Invocable<I, O>.invoke(input: Argument<I>): Output<O> =
-        invoke(impl, input)
-
-    override fun <O> Invocable<Unit, O>.invoke(): Output<O> =
-        invoke(impl, UnitReference)
-
-    override fun <I> Invocable<I, Unit>.invoke(input: Argument<I>) {
-        val _ = invoke(impl, input)
+    override fun Throw(caught: Caught): Nothing {
+        TODO("Not yet implemented")
     }
 
-    override fun Invocable<Unit, Unit>.invoke() {
-        val _ = invoke(impl, UnitReference)
+    ///////////////////////////////////////////////////////////////////////////
+    // Control flow
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun Return(): Nothing {
+        TODO("Not yet implemented")
     }
 
     ///////////////////////////////////////////////////////////////////////////
     // Runtime
     ///////////////////////////////////////////////////////////////////////////
-
-    override fun exit(): Nothing {
-        TODO("Not yet implemented")
-    }
 }

@@ -42,9 +42,7 @@ internal sealed interface ReadableVariable<T> :
     fun loadInstruction(): LoadInstruction
 }
 
-internal sealed interface WritableVariable<T> :
-    Variable<T>,
-    Reference.Writable<T> {
+internal sealed interface WritableVariable<T> : Variable<T> {
 
     fun storeInstruction(): StoreInstruction
 }
@@ -86,8 +84,7 @@ internal class InitializedVariable<T>(
     override val name: String,
     override val label: String,
     val initialValue: Value<T>,
-) : Reference.ReadWrite<T>,
-    ReadableVariable<T>,
+) : ReadableVariable<T>,
     WritableVariable<T> {
 
     override val type: ValueType<T>
@@ -109,7 +106,7 @@ internal class InitializedVariable<T>(
         override fun getValue(
             thisRef: Any?,
             property: KProperty<*>
-        ): Reference.ReadWrite<T> = instance.getOrCreate(property)
+        ): Reference.Readable<T> = instance.getOrCreate(property)
 
         override fun setValue(
             thisRef: Any?,

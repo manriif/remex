@@ -9,7 +9,6 @@ import shuttle.client.exports.ExportMapper
 import shuttle.client.exports.Exporter
 import shuttle.client.exports.LabelledExport
 import shuttle.client.exports.PushExporter
-import shuttle.client.exports.PushMap
 import shuttle.client.exports.Pusher
 import shuttle.client.function.FunctionExportMapper
 import shuttle.client.imports.ImportMapper
@@ -37,15 +36,14 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
         RootCompilation(name).use { compilation ->
             val pullers = mutableMapOf<Short, Puller<Input, *>>()
             val pushers = mutableMapOf<Short, Pusher<*>>()
-            val pullMap = PullMap(pullers)
-            val pushMap = PushMap(pushers)
-            val pullResolver = PullImporter(pullMap, RootPullResolver())
-            val pushResolver = PushExporter(pushMap)
 
             val export = contribute(
                 compilation = compilation,
-                importer = pullResolver,
-                exporter = pushResolver
+                importer = PullImporter(
+                    pullMap = PullMap(pullers),
+                    resolver = RootPullResolver()
+                ),
+                exporter = PushExporter(pushers)
             )
 
             val symbols = if (!invoker.debug) null else DebugSymbols.collector()

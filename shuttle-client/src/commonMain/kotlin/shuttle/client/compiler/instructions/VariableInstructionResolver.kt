@@ -13,24 +13,24 @@ internal interface VariableInstructionResolver : InstructionResolver {
     @JvmInline
     value class Load(private val variable: ReadableVariable<*>) : VariableInstructionResolver {
 
-        override fun SymbolResolver.resolve() = variable.loadInstruction()
+        override fun MarkerResolver.resolve() = variable.loadInstruction()
     }
 
     @JvmInline
     value class Store(private val variable: WritableVariable<*>) : VariableInstructionResolver {
 
-        override fun SymbolResolver.resolve() = variable.storeInstruction()
+        override fun MarkerResolver.resolve() = variable.storeInstruction()
     }
 
     @JvmInline
     value class Pull(private val variable: ImportedVariable<*>) : VariableInstructionResolver {
 
-        override fun SymbolResolver.resolve() = ImportPull(variable.index)
+        override fun MarkerResolver.resolve() = ImportPull(variable.index)
     }
 
     @JvmInline
     value class Push(private val variable: ExportedVariable<*>) : VariableInstructionResolver {
 
-        override fun SymbolResolver.resolve() = ExportPush(variable.index)
+        override fun MarkerResolver.resolve() = ExportPush(variable.index)
     }
 }

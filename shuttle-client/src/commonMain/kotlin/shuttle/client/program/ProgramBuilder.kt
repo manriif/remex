@@ -1,5 +1,12 @@
 package shuttle.client.program
 
+import shuttle.client.compiler.controlflow.Do
+import shuttle.client.compiler.controlflow.If
+import shuttle.client.compiler.controlflow.Loop
+import shuttle.client.compiler.controlflow.When
+import shuttle.client.compiler.evaluation.Evaluation
+import shuttle.client.compiler.exception.Caught
+import shuttle.client.compiler.exception.Try
 import shuttle.client.compiler.references.ReadOnlyVariableProperty
 import shuttle.client.compiler.references.ReadWriteVariableProperty
 import shuttle.client.compiler.references.Reference.Argument
@@ -25,6 +32,18 @@ public interface ProgramBuilder<Api> : HasProxyApi<Api> {
     ): Readable<T>
 
     public fun <T> Exportable<T>.export(): Export<T>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Invocation
+    ///////////////////////////////////////////////////////////////////////////
+
+    public operator fun <I, O> Invocable<I, O>.invoke(input: Argument<I>): Output<O>
+
+    public operator fun <O> Invocable<Unit, O>.invoke(): Output<O>
+
+    public operator fun <I> Invocable<I, Unit>.invoke(input: Argument<I>)
+
+    public operator fun Invocable<Unit, Unit>.invoke()
 
     ///////////////////////////////////////////////////////////////////////////
     // Constant global references
@@ -55,7 +74,7 @@ public interface ProgramBuilder<Api> : HasProxyApi<Api> {
     public fun Val(value: ByteArray): ValProp<ByteArray>
 
     ///////////////////////////////////////////////////////////////////////////
-    // Initialized global references
+    // Initialized local references
     ///////////////////////////////////////////////////////////////////////////
 
     public typealias VarProp<T> = ReadWriteVariableProperty<T>
@@ -83,27 +102,37 @@ public interface ProgramBuilder<Api> : HasProxyApi<Api> {
     public fun Var(initialValue: ByteArray): VarProp<ByteArray>
 
     ///////////////////////////////////////////////////////////////////////////
-    // Invocation
+    // Exception
     ///////////////////////////////////////////////////////////////////////////
 
-    public operator fun <I, O> Invocable<I, O>.invoke(input: Argument<I>): Output<O>
-
-    public operator fun <O> Invocable<Unit, O>.invoke(): Output<O>
-
-    public operator fun <I> Invocable<I, Unit>.invoke(input: Argument<I>)
-
-    public operator fun Invocable<Unit, Unit>.invoke()
+    public fun Try(block: () -> Unit): Try
 
     ///////////////////////////////////////////////////////////////////////////
-    // Control flows
+    // Control flow
     ///////////////////////////////////////////////////////////////////////////
 
-    ///////////////////////////////////////////////////////////////////////////
-    // Runtime
-    ///////////////////////////////////////////////////////////////////////////
+    @IgnorableReturnValue
+    public fun Do(block: () -> Unit): Do
+
+    public fun While(
+        evaluation: Evaluation,
+        block: Loop.() -> Unit
+    )
+
+    public fun For(
+        block: Loop.() -> Unit
+    )
+
+    @IgnorableReturnValue
+    public fun If(
+        evaluation: Evaluation,
+        block: () -> Unit
+    ): If
+
+    public fun When(block: When.() -> When.Else)
 
     /**
      * Terminates the program execution.
      */
-    public fun exit(): Nothing
+    public fun Return(): Nothing
 }

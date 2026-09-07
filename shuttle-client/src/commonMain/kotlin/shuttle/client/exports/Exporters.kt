@@ -18,13 +18,28 @@ internal interface Exporter {
 // Implementations
 ///////////////////////////////////////////////////////////////////////////
 
-internal class PushExporter(private val pushMap: PushMap) : Exporter {
+internal class PushExporter(private val pushers: MutableMap<Short, Pusher<*>>) : Exporter {
 
     override fun <T> export(
         compilation: Compilation,
         name: String,
         type: ValueType<T>
-    ): LabelledExport<T> = pushMap.export(compilation, name, type)
+    ): LabelledExport<T> {
+        val variable = compilation.variables.createExported(name, type)
+        val export = LabelledExport<T>(variable.label)
+        val pusher = Pusher(export, variable.type)
+
+        check(pushers.put(variable.index, pusher) == null) {
+            "A pusher is already associated with the given variable"
+        }
+
+        compilation.currentBlock.run {
+            addInstruction(VariableInstructionResolver.Store(variable))
+            addInstruction(VariableInstructionResolver.Push(variable))
+        }
+
+        return export
+    }
 }
 
 internal class OutputExporter(

@@ -6,7 +6,7 @@ import shuttle.ShuttleBinary
 import shuttle.bytecode.Bytecode
 import shuttle.bytecode.DebugSymbols
 import shuttle.client.compiler.instructions.InstructionResolver
-import shuttle.client.compiler.instructions.SymbolResolver
+import shuttle.client.compiler.instructions.MarkerResolver
 import shuttle.client.compiler.references.ConstantVariable
 import shuttle.client.compiler.references.ExportedVariable
 import shuttle.client.compiler.references.ImportedVariable
@@ -182,13 +182,13 @@ internal class RootCompilation(override val name: String) :
 
     private sealed interface Node {
 
-        fun contribute(resolver: SymbolResolver, builder: Bytecode.Builder)
+        fun contribute(resolver: MarkerResolver, builder: Bytecode.Builder)
     }
 
     @JvmInline
     private class Leaf(private val provider: InstructionResolver) : Node {
 
-        override fun contribute(resolver: SymbolResolver, builder: Bytecode.Builder) {
+        override fun contribute(resolver: MarkerResolver, builder: Bytecode.Builder) {
             builder.addInstruction(provider.run {
                 resolver.resolve()
             })
@@ -198,7 +198,7 @@ internal class RootCompilation(override val name: String) :
     @JvmInline
     private value class Branch(private val nodes: List<Node>) : Node {
 
-        override fun contribute(resolver: SymbolResolver, builder: Bytecode.Builder) {
+        override fun contribute(resolver: MarkerResolver, builder: Bytecode.Builder) {
             nodes.forEach { node ->
                 node.contribute(resolver, builder)
             }
@@ -285,12 +285,12 @@ internal class RootCompilation(override val name: String) :
             transform = ExportedVariable<*>::type
         )
 
-        val symbolResolver = SymbolResolver(
+        val markerResolver = MarkerResolver(
             blockIndexes = blockIndexes.toMap()
         )
 
         val code = Bytecode.build {
-            rootBranch.contribute(symbolResolver, this)
+            rootBranch.contribute(markerResolver, this)
         }
 
         return ShuttleBinary(

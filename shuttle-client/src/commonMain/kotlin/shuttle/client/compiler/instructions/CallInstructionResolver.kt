@@ -10,7 +10,7 @@ internal interface CallInstructionResolver : InstructionResolver {
         private val isBuiltin: Boolean
     ) : CallInstructionResolver {
 
-        override fun SymbolResolver.resolve() = if (isBuiltin) {
+        override fun MarkerResolver.resolve() = if (isBuiltin) {
             CallBuiltinFunction(identifier)
         } else {
             CallProxyFunction(identifier)
