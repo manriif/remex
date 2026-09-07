@@ -1,19 +1,18 @@
 package shuttle.client.compiler.references
 
 import shuttle.client.exports.ExportMap
-import shuttle.client.exports.Exporter
-import shuttle.client.exports.NamedExport
-import shuttle.client.exports.UnitExporter
-import shuttle.client.imports.ExportImportResolver
-import shuttle.client.imports.ImportResolver
-import shuttle.client.imports.PullImportResolver
+import shuttle.client.exports.ExportMapper
+import shuttle.client.exports.UnitExportMapper
+import shuttle.client.imports.ExportImporter
+import shuttle.client.imports.Importer
+import shuttle.client.imports.PullImporter
 import shuttle.client.imports.PullMap
 import shuttle.client.imports.PullResolver
 import kotlin.reflect.KProperty1
 
 internal sealed interface ArgumentReference<T> : Reference.Argument<T> {
 
-    fun createResolver(): ImportResolver<T>
+    fun createResolver(): Importer<T>
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -24,22 +23,17 @@ internal class ImportedInputArgument<Parent, Input, T>(
     private val pullMap: PullMap<Parent>,
     private val resolver: PullResolver<Parent, Input>,
     private val property: KProperty1<Input, T>,
-    private val name: String?
 ) : ArgumentReference<T>,
     Reference.Input<T> {
 
-    override fun createResolver(): ImportResolver<T> = PullImportResolver(
-        pullMap = pullMap,
-        resolver = resolver[property],
-        name = name
-    )
+    override fun createResolver() = PullImporter(pullMap, resolver[property])
 }
 
 internal class ExportedInputArgument<T>(private val exportMap: ExportMap) :
     ArgumentReference<T>,
     Reference.Input<T> {
 
-    override fun createResolver(): ImportResolver<T> = ExportImportResolver(exportMap)
+    override fun createResolver() = ExportImporter<T>(exportMap)
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -48,20 +42,16 @@ internal class ExportedInputArgument<T>(private val exportMap: ExportMap) :
 
 internal class OutputArgument<Exp, Output>(
     val export: Exp,
-    val exporter: Exporter<Exp, Output>,
-    val propertyExports: Map<String, NamedExport<*>>,
-    val exportVariables: Map<NamedExport<*>, UninitializedVariable<*>>
+    val exportMapper: ExportMapper<Exp, Output>,
+    val variables: Map<String, UninitializedVariable<*>>
 ) : ArgumentReference<Output>,
     Reference.Output<Output> {
 
-    override fun createResolver(): ImportResolver<Output> = ExportImportResolver(
-        exportMap = ExportMap(exportVariables.mapKeys { it.key.name })
-    )
+    override fun createResolver() = ExportImporter<Output>(ExportMap(variables))
 }
 
 internal val UnitReference: Reference.Output<Unit> = OutputArgument(
     export = Unit,
-    exporter = UnitExporter,
-    exportVariables = emptyMap(),
-    propertyExports = emptyMap()
+    exportMapper = UnitExportMapper,
+    variables = emptyMap()
 )

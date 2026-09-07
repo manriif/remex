@@ -12,9 +12,9 @@ internal value class PushMap(private val map: MutableMap<Short, Pusher<*>>) {
         compilation: Compilation,
         name: String,
         type: ValueType<T>
-    ): NamedExport<T> {
-        val export = NamedExport<T>("${compilation.name}#${name}")
+    ): LabelledExport<T> {
         val variable = compilation.variables.createExported(name, type)
+        val export = LabelledExport<T>(variable.label)
         val pusher = Pusher(export, variable.type)
 
         check(map.put(variable.index, pusher) == null) {

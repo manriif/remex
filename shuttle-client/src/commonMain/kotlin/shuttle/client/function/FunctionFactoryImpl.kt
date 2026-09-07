@@ -15,7 +15,7 @@ internal class FunctionFactoryImpl(
 
     private fun <Input : Any, Output : Any> creating(
         configurator: FunctionConfiguration<Input, Output>,
-        exporter: FunctionExporter<Output>
+        exportMapper: FunctionExportMapper<Output>
     ): Invocable.Property<Input, Output> = notClosed {
         FunctionProperty(
             idGenerator = idGenerator,
@@ -24,7 +24,7 @@ internal class FunctionFactoryImpl(
             identifier = configurator.identifier,
             inputDescriptor = configurator.inputDescriptor,
             outputDescriptor = configurator.outputDescriptor,
-            exporter = exporter
+            exportMapper = exportMapper
         )
     }
 
@@ -32,27 +32,27 @@ internal class FunctionFactoryImpl(
         configurator: FunctionConfiguration<Input, Output>
     ): Invocable.Property<Input, Output> = creating(
         configurator = configurator,
-        exporter = DecodingFunctionExporter(configurator.outputCodec)
+        exportMapper = DecodingFunctionExportMapper(configurator.outputCodec)
     )
 
     override fun <Output : Any> FunctionFactory.creating(
         configurator: FunctionConfiguration<Unit, Output>
     ): Invocable.Property<Unit, Output> = creating(
         configurator = configurator,
-        exporter = DecodingFunctionExporter(configurator.outputCodec)
+        exportMapper = DecodingFunctionExportMapper(configurator.outputCodec)
     )
 
     override fun <Input : Any> FunctionFactory.creating(
         configurator: FunctionConfiguration<Input, Unit>
     ): Invocable.Property<Input, Unit> = creating(
         configurator = configurator,
-        exporter = UnitFunctionExporter
+        exportMapper = UnitFunctionExporter
     )
 
     override fun FunctionFactory.creating(
         configurator: FunctionConfiguration<Unit, Unit>
     ): Invocable.Property<Unit, Unit> = creating(
         configurator = configurator,
-        exporter = UnitFunctionExporter
+        exportMapper = UnitFunctionExporter
     )
 }

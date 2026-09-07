@@ -10,19 +10,16 @@ import shuttle.client.compiler.references.ReadableVariable
 import shuttle.client.compiler.references.Reference
 import shuttle.client.compiler.references.Reference.Argument
 import shuttle.client.compiler.references.Reference.Exportable
-import shuttle.client.compiler.references.Reference.Input
 import shuttle.client.compiler.references.Reference.Output
 import shuttle.client.compiler.references.Reference.Readable
 import shuttle.client.compiler.references.UninitializedVariable
 import shuttle.client.compiler.references.UnitReference
 import shuttle.client.exports.CompositeExport
 import shuttle.client.exports.Export
-import shuttle.client.exports.ExportResolver
-import shuttle.client.exports.NamedExport
-import shuttle.client.exports.OutputExportResolver
+import shuttle.client.exports.Exporter
+import shuttle.client.exports.OutputExporter
 import shuttle.client.imports.Import
-import shuttle.client.imports.ResolvableImport
-import shuttle.client.imports.ResolvedImport
+import shuttle.client.imports.ImportBase
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.InvocableImpl.Companion.impl
@@ -35,9 +32,42 @@ import kotlin.reflect.KProperty
 internal class ProgramBuilderImpl<Api>(
     private val compilation: Compilation,
     override val api: Api,
-    private val exportResolver: ExportResolver
+    private val exporter: Exporter
 ) : ProgramBuilder<Api>,
     UnsafeCloseableScope() {
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Import / Export
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun <T> Import<T>.getValue(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): Readable<T> = notClosed {
+        when (this) {
+            is ImportBase<T> -> getOrCreateVariable(compilation, property.name)
+        }
+    }
+
+    override fun <T> Exportable<T>.export(): Export<T> {
+        val block = compilation.currentBlock
+
+        return when (this) {
+            is ReadableVariable -> {
+                block.addInstruction(VariableInstructionResolver.Load(this))
+                exporter.export(compilation, name, type)
+            }
+
+            is OutputArgument<*, T> -> CompositeExport(
+                export = export,
+                mapper = exportMapper,
+                exports = variables.map { (name, value) ->
+                    block.addInstruction(VariableInstructionResolver.Load(value))
+                    exporter.export(compilation, name, value.type)
+                }
+            )
+        }
+    }
 
     ///////////////////////////////////////////////////////////////////////////
     // Constant global references
@@ -122,28 +152,6 @@ internal class ProgramBuilderImpl<Api>(
         createInitializedProperty(Value.OfByteArray(initialValue))
 
     ///////////////////////////////////////////////////////////////////////////
-    // Import references
-    ///////////////////////////////////////////////////////////////////////////
-
-    override fun <T> Import.Resolvable<T>.getValue(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): Input<T> = notClosed {
-        when (this) {
-            is ResolvableImport<T> -> createReference(property.name)
-        }
-    }
-
-    override fun <T> Import.Resolved<T>.getValue(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): Readable<T> = notClosed {
-        when (this) {
-            is ResolvedImport<T> -> getOrCreateVariable(compilation, property.name)
-        }
-    }
-
-    ///////////////////////////////////////////////////////////////////////////
     // Invocation
     ///////////////////////////////////////////////////////////////////////////
 
@@ -155,9 +163,8 @@ internal class ProgramBuilderImpl<Api>(
             is ArgumentReference -> input.createResolver()
         }
 
-        val propertyExports = linkedMapOf<String, NamedExport<*>>()
-        val exportVariables = linkedMapOf<NamedExport<*>, UninitializedVariable<*>>()
-        val exportResolver = OutputExportResolver(propertyExports, exportVariables)
+        val variables = mutableMapOf<String, UninitializedVariable<*>>()
+        val exportResolver = OutputExporter(variables)
 
         val export = compilation.nested(invocable.name) {
             invocable.contribute(this, importResolver, exportResolver)
@@ -165,8 +172,8 @@ internal class ProgramBuilderImpl<Api>(
 
         OutputArgument(
             export = export,
-            exporter = invocable.exporter,
-            exportVariables = exportVariables.toMap()
+            exportMapper = invocable.exportMapper,
+            variables = variables.toMap(),
         )
     }
 
@@ -190,25 +197,5 @@ internal class ProgramBuilderImpl<Api>(
 
     override fun exit(): Nothing {
         TODO("Not yet implemented")
-    }
-
-    ///////////////////////////////////////////////////////////////////////////
-    //  Export
-    ///////////////////////////////////////////////////////////////////////////
-
-    override fun <T> Exportable<T>.export(): Export<T> {
-        val block = compilation.currentBlock
-
-        return when (this) {
-            is ReadableVariable -> {
-                block.addInstruction(VariableInstructionResolver.Load(this))
-                exportResolver.export(compilation, name, type)
-            }
-
-            is OutputArgument<*, T> -> CompositeExport(export, exporter, exportVariables.map { entry ->
-                block.addInstruction(VariableInstructionResolver.Load(entry.value))
-                exportResolver.export(compilation, entry.key.name, entry.value.type)
-            })
-        }
     }
 }

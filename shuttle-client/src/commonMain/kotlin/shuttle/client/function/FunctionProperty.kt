@@ -15,7 +15,7 @@ internal class FunctionProperty<Input : Any, Output : Any>(
     builtin: Boolean,
     inputDescriptor: Descriptor<Input>,
     outputDescriptor: Descriptor<Output>,
-    exporter: FunctionExporter<Output>
+    exportMapper: FunctionExportMapper<Output>
 ) : Invocable.Property<Input, Output> {
 
     private val instance = NamedSymbol { name ->
@@ -27,7 +27,7 @@ internal class FunctionProperty<Input : Any, Output : Any>(
             identifier = identifier,
             inputDescriptor = inputDescriptor,
             outputDescriptor = outputDescriptor,
-            exporter = exporter
+            exportMapper = exportMapper
         )
     }
 

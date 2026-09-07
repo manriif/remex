@@ -5,7 +5,7 @@ import shuttle.value.Value
 import shuttle.value.ValueType
 
 internal class Pusher<T>(
-    val export: NamedExport<T>,
+    val export: LabelledExport<T>,
     val type: ValueType<T>
 ) : Decoder<Value<T>> {
 

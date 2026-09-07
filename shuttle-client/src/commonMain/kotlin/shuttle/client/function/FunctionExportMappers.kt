@@ -1,26 +1,26 @@
 package shuttle.client.function
 
-import shuttle.client.exports.Exporter
-import shuttle.client.exports.NamedExport
+import shuttle.client.exports.ExportMapper
+import shuttle.client.exports.LabelledExport
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.codec.Decoder
 
-internal typealias FunctionExporter<Output> = Exporter<List<NamedExport<*>>, Output>
+internal typealias FunctionExportMapper<Output> = ExportMapper<List<LabelledExport<*>>, Output>
 
-internal val UnitFunctionExporter = FunctionExporter { check(it.isEmpty()) }
+internal val UnitFunctionExporter = FunctionExportMapper { check(it.isEmpty()) }
 
-internal class DecodingFunctionExporter<Output>(private val decoder: Decoder<Output>) :
-    FunctionExporter<Output> {
+internal class DecodingFunctionExportMapper<Output>(private val decoder: Decoder<Output>) :
+    FunctionExportMapper<Output> {
 
-    override fun Exporter.Scope.export(export: List<NamedExport<*>>): Output = decoder.run {
+    override fun ExportMapper.Scope.export(export: List<LabelledExport<*>>): Output = decoder.run {
         DecoderScope(this@export, export).use { scope ->
             scope.decode()
         }
     }
 
     private class DecoderScope(
-        private val exportScope: Exporter.Scope,
-        private val exports: List<NamedExport<*>>
+        private val exportScope: ExportMapper.Scope,
+        private val exports: List<LabelledExport<*>>
     ) : Decoder.Scope,
         UnsafeCloseableScope() {
 
@@ -37,7 +37,7 @@ internal class DecodingFunctionExporter<Output>(private val decoder: Decoder<Out
             val value = exportScope.run { export.value }
 
             check(value is T) {
-                "For reference ${export.name}, expected to decode a value of type " +
+                "For reference ${export.label}, expected to decode a value of type " +
                         "${T::class.simpleName} but got a value of type " +
                         (value?.let { it::class.simpleName } ?: "<null>")
             }

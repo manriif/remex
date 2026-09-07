@@ -1,15 +1,14 @@
 package shuttle.client.exports
 
 import shuttle.client.compiler.references.ReadableVariable
-import kotlin.jvm.JvmInline
+import kotlin.reflect.KProperty1
 
-@JvmInline
-internal value class ExportMap(private val exports: Map<String, ReadableVariable<*>>) {
+internal class ExportMap(private val variables: Map<String, ReadableVariable<*>>) {
 
     @Suppress("UNCHECKED_CAST")
-    operator fun <T> get(propertyName: String): ReadableVariable<T> {
-        val variable = checkNotNull(exports[propertyName]) {
-            "No variable found for $propertyName"
+    operator fun <T> get(property: KProperty1<*, T>): ReadableVariable<T> {
+        val variable = checkNotNull(variables[property.name]) {
+            "No variable found for ${property.name}"
         }
 
         return variable as ReadableVariable<T>

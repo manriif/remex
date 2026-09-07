@@ -59,16 +59,17 @@ internal class RootCompilation(override val name: String) :
             private inline fun <V : Variable<*>> createVariable(
                 compilation: Compilation,
                 list: MutableList<in V>,
+                kind: Char,
                 name: String,
-                compute: (index: Short, name: String) -> V,
+                compute: (index: Short, label: String) -> V,
             ): V = notClosed {
                 getAndIncrementChecking(::variableCount) {
                     "Reached the maximum number of variables"
                 }
 
                 val index = list.size.toShortChecking()
-                val symbolName = "${compilation.name}@${compilation.currentBlock.name}#${name}"
-                val variable = compute(index, symbolName)
+                val label = "$kind:${compilation.name}@${compilation.currentBlock.name}#${name}"
+                val variable = compute(index, label)
 
                 list.add(variable)
                 return variable
@@ -80,9 +81,10 @@ internal class RootCompilation(override val name: String) :
             ): ConstantVariable<T> = createVariable(
                 compilation = compilation,
                 list = constants,
+                kind = VARIABLE_KIND_CONSTANT,
                 name = name
-            ) { index, name ->
-                ConstantVariable(index, name, value)
+            ) { index, label ->
+                ConstantVariable(index, name, label, value)
             }
 
             override fun <T> createInitialized(
@@ -91,9 +93,10 @@ internal class RootCompilation(override val name: String) :
             ): InitializedVariable<T> = createVariable(
                 compilation = compilation,
                 list = initializeds,
+                kind = VARIABLE_KIND_INITIALIZED,
                 name = name
-            ) { index, name ->
-                InitializedVariable(index, name, initialValue)
+            ) { index, label ->
+                InitializedVariable(index, name, label, initialValue)
             }
 
             override fun <T> createUninitialized(
@@ -102,9 +105,10 @@ internal class RootCompilation(override val name: String) :
             ): UninitializedVariable<T> = createVariable(
                 compilation = compilation,
                 list = uninitializeds,
+                kind = VARIABLE_KIND_UNINITIALIZED,
                 name = name
-            ) { index, name ->
-                UninitializedVariable(index, name, type)
+            ) { index, label ->
+                UninitializedVariable(index, name, label, type)
             }
 
             override fun <T> createImported(
@@ -113,9 +117,10 @@ internal class RootCompilation(override val name: String) :
             ): ImportedVariable<T> = createVariable(
                 compilation = compilation,
                 list = importeds,
+                kind = VARIABLE_KIND_IMPORTED,
                 name = name
-            ) { index, name ->
-                ImportedVariable(index, name, type)
+            ) { index, label ->
+                ImportedVariable(index, name, label, type)
             }
 
             override fun <T> createExported(
@@ -124,10 +129,19 @@ internal class RootCompilation(override val name: String) :
             ): ExportedVariable<T> = createVariable(
                 compilation = compilation,
                 list = exporteds,
+                kind = VARIABLE_KIND_EXPORTED,
                 name = name
-            ) { index, name ->
-                ExportedVariable(index, name, type)
+            ) { index, label ->
+                ExportedVariable(index, name, label, type)
             }
+        }
+
+        companion object {
+            const val VARIABLE_KIND_CONSTANT = 'C' // Constant
+            const val VARIABLE_KIND_INITIALIZED = 'G' // Global
+            const val VARIABLE_KIND_UNINITIALIZED = 'L' // Lateinit
+            const val VARIABLE_KIND_IMPORTED = 'I' // Imported
+            const val VARIABLE_KIND_EXPORTED = 'E' // Exported
         }
     }
 
@@ -242,7 +256,7 @@ internal class RootCompilation(override val name: String) :
             noinline transform: (V) -> T
         ): Array<T> = Array(size) { index ->
             val variable = get(index)
-            symbolCollector?.setSymbol(variable.name)
+            symbolCollector?.setSymbol(variable.label)
             transform(variable)
         }
 

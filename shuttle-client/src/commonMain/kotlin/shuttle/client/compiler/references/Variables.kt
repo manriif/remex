@@ -3,8 +3,8 @@ package shuttle.client.compiler.references
 import shuttle.client.compiler.Compilation
 import shuttle.client.compiler.NamedSymbol
 import shuttle.client.compiler.instructions.VariableInstructionResolver
-import shuttle.client.imports.ImportResolver
-import shuttle.client.imports.VariableImportResolver
+import shuttle.client.imports.Importer
+import shuttle.client.imports.VariableImporter
 import shuttle.instruction.ConstantLoad
 import shuttle.instruction.ExportStore
 import shuttle.instruction.ImportLoad
@@ -27,6 +27,8 @@ internal sealed interface Variable<T> : Reference<T> {
 
     val name: String
 
+    val label: String
+
     val type: ValueType<T>
 }
 
@@ -35,7 +37,7 @@ internal sealed interface ReadableVariable<T> :
     Reference.Readable<T>,
     ArgumentReference<T> {
 
-    override fun createResolver(): ImportResolver<T> = VariableImportResolver(this)
+    override fun createResolver(): Importer<T> = VariableImporter(this)
 
     fun loadInstruction(): LoadInstruction
 }
@@ -54,6 +56,7 @@ internal sealed interface WritableVariable<T> :
 internal class ConstantVariable<T>(
     override val index: Short,
     override val name: String,
+    override val label: String,
     val value: Value<T>,
 ) : ReadableVariable<T> {
 
@@ -81,6 +84,7 @@ internal class ConstantVariable<T>(
 internal class InitializedVariable<T>(
     override val index: Short,
     override val name: String,
+    override val label: String,
     val initialValue: Value<T>,
 ) : Reference.ReadWrite<T>,
     ReadableVariable<T>,
@@ -129,6 +133,7 @@ internal class InitializedVariable<T>(
 internal class UninitializedVariable<T>(
     override val index: Short,
     override val name: String,
+    override val label: String,
     override val type: ValueType<T>
 ) : ReadableVariable<T>,
     WritableVariable<T> {
@@ -145,6 +150,7 @@ internal class UninitializedVariable<T>(
 internal class ImportedVariable<T>(
     override val index: Short,
     override val name: String,
+    override val label: String,
     override val type: ValueType<T>,
 ) : ReadableVariable<T> {
 
@@ -154,6 +160,7 @@ internal class ImportedVariable<T>(
 internal class ExportedVariable<T>(
     override val index: Short,
     override val name: String,
+    override val label: String,
     override val type: ValueType<T>
 ) : WritableVariable<T> {
 

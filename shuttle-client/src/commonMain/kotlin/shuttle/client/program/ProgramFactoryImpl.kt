@@ -1,9 +1,9 @@
 package shuttle.client.program
 
-import shuttle.client.exports.Exporter
-import shuttle.client.exports.UnitExporter
-import shuttle.client.imports.Importer
-import shuttle.client.imports.UnitImporter
+import shuttle.client.exports.ExportMapper
+import shuttle.client.exports.UnitExportMapper
+import shuttle.client.imports.ImportMapper
+import shuttle.client.imports.UnitImportMapper
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.Invoker
 import shuttle.client.proxy.ProxyApi
@@ -21,41 +21,41 @@ internal class ProgramFactoryImpl<Api : ProxyApi>(
             Import : Any,
             Export : Any,
             Output : Any> creating(
-        importer: Importer<Input, Import>,
-        exporter: Exporter<Export, Output>,
+        importMapper: ImportMapper<Input, Import>,
+        exportMapper: ExportMapper<Export, Output>,
         build: ProgramBuilder<Api>.(Import) -> Export
     ): Invocable.Property<Input, Output> = notClosed({ "Factory is closed" }) {
         ProgramProperty(
             idGenerator = idGenerator,
             invoker = invoker,
             api = api,
-            importer = importer,
-            exporter = exporter,
+            importMapper = importMapper,
+            exportMapper = exportMapper,
             build = build
         )
     }
 
     override fun <Export : Any, Output : Any> creating(
-        exporter: Exporter<Export, Output>,
+        exportMapper: ExportMapper<Export, Output>,
         build: ProgramBuilder<Api>.() -> Export
     ): Invocable.Property<Unit, Output> = creating(
-        importer = UnitImporter,
-        exporter = exporter,
+        importMapper = UnitImportMapper,
+        exportMapper = exportMapper,
         build = { build() }
     )
 
     override fun <Input : Any, Import : Any> creating(
-        importer: Importer<Input, Import>,
+        importMapper: ImportMapper<Input, Import>,
         build: ProgramBuilder<Api>.(Import) -> Unit
     ): Invocable.Property<Input, Unit> = creating(
-        importer = importer,
-        exporter = UnitExporter,
+        importMapper = importMapper,
+        exportMapper = UnitExportMapper,
         build = build
     )
 
     override fun creating(build: ProgramBuilder<Api>.() -> Unit) = creating(
-        importer = UnitImporter,
-        exporter = UnitExporter,
+        importMapper = UnitImportMapper,
+        exportMapper = UnitExportMapper,
         build = { build() }
     )
 }

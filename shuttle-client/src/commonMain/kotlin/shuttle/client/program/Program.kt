@@ -3,14 +3,14 @@ package shuttle.client.program
 import shuttle.ShuttleBinary
 import shuttle.bytecode.DebugSymbols
 import shuttle.client.exports.Pusher
-import shuttle.client.exports.Exporter
+import shuttle.client.exports.ExportMapper
 import shuttle.client.imports.Puller
 
 internal class Program<Input, Export, Output>(
     val identifier: Short,
     val name: String,
     val export: Export,
-    val exporter: Exporter<Export, Output>,
+    val exportMapper: ExportMapper<Export, Output>,
     val pullers: Map<Short, Puller<Input, *>>,
     val pushers: Map<Short, Pusher<*>>,
     val symbols: DebugSymbols?,

@@ -2,9 +2,8 @@ package shuttle.client.program
 
 import shuttle.client.compiler.references.ReadOnlyVariableProperty
 import shuttle.client.compiler.references.ReadWriteVariableProperty
-import shuttle.client.compiler.references.Reference.Exportable
 import shuttle.client.compiler.references.Reference.Argument
-import shuttle.client.compiler.references.Reference.Input
+import shuttle.client.compiler.references.Reference.Exportable
 import shuttle.client.compiler.references.Reference.Output
 import shuttle.client.compiler.references.Reference.Readable
 import shuttle.client.exports.Export
@@ -15,6 +14,17 @@ import kotlin.reflect.KProperty
 
 @Suppress("FunctionName")
 public interface ProgramBuilder<Api> : HasProxyApi<Api> {
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Import / Export
+    ///////////////////////////////////////////////////////////////////////////
+
+    public operator fun <T> Import<T>.getValue(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): Readable<T>
+
+    public fun <T> Exportable<T>.export(): Export<T>
 
     ///////////////////////////////////////////////////////////////////////////
     // Constant global references
@@ -73,20 +83,6 @@ public interface ProgramBuilder<Api> : HasProxyApi<Api> {
     public fun Var(initialValue: ByteArray): VarProp<ByteArray>
 
     ///////////////////////////////////////////////////////////////////////////
-    // Import references
-    ///////////////////////////////////////////////////////////////////////////
-
-    public operator fun <T> Import.Resolvable<T>.getValue(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): Input<T>
-
-    public operator fun <T> Import.Resolved<T>.getValue(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): Readable<T>
-
-    ///////////////////////////////////////////////////////////////////////////
     // Invocation
     ///////////////////////////////////////////////////////////////////////////
 
@@ -110,10 +106,4 @@ public interface ProgramBuilder<Api> : HasProxyApi<Api> {
      * Terminates the program execution.
      */
     public fun exit(): Nothing
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Export
-    ///////////////////////////////////////////////////////////////////////////
-
-    public fun <T> Exportable<T>.export(): Export<T>
 }

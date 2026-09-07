@@ -5,17 +5,17 @@ import shuttle.client.compiler.Compilation
 import shuttle.client.compiler.RootCompilation
 import shuttle.client.compiler.instructions.CallInstructionResolver
 import shuttle.client.compiler.instructions.VariableInstructionResolver
-import shuttle.client.exports.ExportResolver
+import shuttle.client.exports.ExportMapper
 import shuttle.client.exports.Exporter
-import shuttle.client.exports.NamedExport
-import shuttle.client.exports.PushExportResolver
+import shuttle.client.exports.LabelledExport
+import shuttle.client.exports.PushExporter
 import shuttle.client.exports.PushMap
 import shuttle.client.exports.Pusher
-import shuttle.client.function.FunctionExporter
-import shuttle.client.imports.ImportResolver
+import shuttle.client.function.FunctionExportMapper
+import shuttle.client.imports.ImportMapper
 import shuttle.client.imports.Importer
 import shuttle.client.imports.ImporterScope
-import shuttle.client.imports.PullImportResolver
+import shuttle.client.imports.PullImporter
 import shuttle.client.imports.PullMap
 import shuttle.client.imports.Puller
 import shuttle.client.imports.RootPullResolver
@@ -30,7 +30,7 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
     private val invoker: Invoker,
     idGenerator: ProgramIdentifierGenerator,
     val name: String,
-    val exporter: Exporter<Export, Output>
+    val exportMapper: ExportMapper<Export, Output>
 ) : Invocable<Input, Output> {
 
     private val program = lazy {
@@ -39,13 +39,13 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
             val pushers = mutableMapOf<Short, Pusher<*>>()
             val pullMap = PullMap(pullers)
             val pushMap = PushMap(pushers)
-            val pullResolver = PullImportResolver(pullMap, RootPullResolver())
-            val pushResolver = PushExportResolver(pushMap)
+            val pullResolver = PullImporter(pullMap, RootPullResolver())
+            val pushResolver = PushExporter(pushMap)
 
             val export = contribute(
                 compilation = compilation,
-                importResolver = pullResolver,
-                exportResolver = pushResolver
+                importer = pullResolver,
+                exporter = pushResolver
             )
 
             val symbols = if (!invoker.debug) null else DebugSymbols.collector()
@@ -55,7 +55,7 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
                 identifier = idGenerator.generate(),
                 name = name,
                 export = export,
-                exporter = exporter,
+                exportMapper = exportMapper,
                 pullers = pullers.toMap(),
                 pushers = pushers.toMap(),
                 symbols = symbols?.build(),
@@ -66,8 +66,8 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
 
     abstract fun contribute(
         compilation: Compilation,
-        importResolver: ImportResolver<Input>,
-        exportResolver: ExportResolver
+        importer: Importer<Input>,
+        exporter: Exporter
     ): Export
 
     final override fun invoke(input: Input): Invocation<Output> = invoker.execute(program, input)
@@ -86,25 +86,25 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
         private val identifier: Short,
         private val inputDescriptor: Descriptor<Input>,
         private val outputDescriptor: Descriptor<Output>,
-        exporter: FunctionExporter<Output>
-    ) : InvocableImpl<Input, Unit, List<NamedExport<*>>, Output>(
+        exportMapper: FunctionExportMapper<Output>
+    ) : InvocableImpl<Input, Unit, List<LabelledExport<*>>, Output>(
         invoker = invoker,
         idGenerator = idGenerator,
         name = name,
-        exporter = exporter
+        exportMapper = exportMapper
     ) {
 
         override fun contribute(
             compilation: Compilation,
-            importResolver: ImportResolver<Input>,
-            exportResolver: ExportResolver
-        ): List<NamedExport<*>> {
+            importer: Importer<Input>,
+            exporter: Exporter
+        ): List<LabelledExport<*>> {
             val block = compilation.currentBlock
 
             forEachReversed(inputDescriptor.properties()) { inputProperty ->
                 block.addInstruction(VariableInstructionResolver.Load(inputProperty.run {
-                    importResolver
-                        .import(property, type)
+                    importer
+                        .import(this)
                         .getOrCreateVariable(compilation, property.name)
                 }))
             }
@@ -114,7 +114,7 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
             val exports = buildList {
                 forEachReversed(outputDescriptor.properties()) { outputProperty ->
                     add(0, outputProperty.run {
-                        exportResolver.export(compilation, property.name, type)
+                        exporter.export(compilation, property.name, type)
                     })
                 }
             }
@@ -132,23 +132,23 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
         idGenerator: ProgramIdentifierGenerator,
         name: String,
         private val api: Api,
-        private val importer: Importer<Input, Import>,
-        exporter: Exporter<Export, Output>,
+        private val importMapper: ImportMapper<Input, Import>,
+        exportMapper: ExportMapper<Export, Output>,
         private val build: ProgramBuilder<Api>.(Import) -> Export
     ) : InvocableImpl<Input, Import, Export, Output>(
         invoker = invoker,
         idGenerator = idGenerator,
         name = name,
-        exporter = exporter
+        exportMapper = exportMapper
     ) {
 
         override fun contribute(
             compilation: Compilation,
-            importResolver: ImportResolver<Input>,
-            exportResolver: ExportResolver
-        ): Export = ProgramBuilderImpl(compilation, api, exportResolver).use { builder ->
-            build(builder, ImporterScope(importResolver).use { scope ->
-                importer.run { scope.import() }
+            importer: Importer<Input>,
+            exporter: Exporter
+        ): Export = ProgramBuilderImpl(compilation, api, exporter).use { builder ->
+            build(builder, ImporterScope(importer).use { scope ->
+                importMapper.run { scope.import() }
             })
         }
     }
