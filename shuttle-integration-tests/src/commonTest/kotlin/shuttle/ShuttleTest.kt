@@ -56,7 +56,11 @@ class ShuttleTest {
 
         val program by client.programs.creating(MyInput, MyOutput) { myInput ->
             Try {
+                When {
+                    Else {
 
+                    }
+                }
             }.Catch(Catchable) { exception ->
                 exception.Throw()
             }.Finally {
@@ -83,6 +87,11 @@ class ShuttleTest {
             val c by Val(0)
 
             If(Evaluation) {
+                When {
+                    Else {
+
+                    }
+                }
                 b = a
             }.Elif(Evaluation) {
                 b = c
@@ -92,7 +101,11 @@ class ShuttleTest {
 
             When {
                 Evaluation {
+                    When {
+                        Else {
 
+                        }
+                    }
                 }
 
                 Evaluation {

@@ -1,6 +1,6 @@
 package shuttle.client.imports
 
-import shuttle.client.compiler.Compilation
+import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.references.ReadableVariable
 import shuttle.descriptor.TypedProperty
 import shuttle.value.ValueType
@@ -8,7 +8,7 @@ import shuttle.value.ValueType
 internal sealed interface BoundImport<T> : Import<T> {
 
     fun getOrCreateVariable(
-        compilation: Compilation,
+        block: Block,
         name: String
     ): ReadableVariable<T>
 }
@@ -20,10 +20,10 @@ internal class PullImport<Parent, Input, T>(
 ) : BoundImport<T> {
 
     override fun getOrCreateVariable(
-        compilation: Compilation,
+        block: Block,
         name: String
     ): ReadableVariable<T> = pullMap.createVariable(
-        compilation = compilation,
+        block,
         name = name,
         type = property.type,
         resolver = resolver[property.property]
@@ -33,7 +33,7 @@ internal class PullImport<Parent, Input, T>(
 internal class VariableImport<T>(private val variable: ReadableVariable<T>) : BoundImport<T> {
 
     override fun getOrCreateVariable(
-        compilation: Compilation,
+        block: Block,
         name: String
     ): ReadableVariable<T> = variable
 

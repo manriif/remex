@@ -31,7 +31,7 @@ public class ConstantLoad(index: Short) : LoadInstruction(index) {
     override val instructionId: InstructionId
         get() = InstructionId.ConstantLoad
 
-    internal companion object : Codec<ConstantLoad>(::ConstantLoad)
+    internal companion object Codec : VariableInstruction.Codec<ConstantLoad>(::ConstantLoad)
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -43,15 +43,16 @@ public class InitializedLoad(index: Short) : LoadInstruction(index) {
     override val instructionId: InstructionId
         get() = InstructionId.InitializedLoad
 
-    internal companion object : Codec<InitializedLoad>(::InitializedLoad)
+    internal companion object Codec : VariableInstruction.Codec<InitializedLoad>(::InitializedLoad)
 }
 
-public class InitializedStore(index: Short) : StoreInstruction() {
+public class InitializedStore(index: Short) : StoreInstruction(index) {
 
     override val instructionId: InstructionId
         get() = InstructionId.InitializedStore
 
-    internal companion object : Codec<InitializedStore>(::InitializedStore)
+    internal companion object Codec :
+        VariableInstruction.Codec<InitializedStore>(::InitializedStore)
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -63,7 +64,8 @@ public class UninitializedLoad(index: Short) : LoadInstruction(index) {
     override val instructionId: InstructionId
         get() = InstructionId.UninitializedLoad
 
-    internal companion object : Codec<UninitializedLoad>(::UninitializedLoad)
+    internal companion object Codec :
+        VariableInstruction.Codec<UninitializedLoad>(::UninitializedLoad)
 }
 
 public class UninitializedStore(index: Short) : StoreInstruction(index) {
@@ -71,7 +73,8 @@ public class UninitializedStore(index: Short) : StoreInstruction(index) {
     override val instructionId: InstructionId
         get() = InstructionId.UninitializedStore
 
-    internal companion object : Codec<UninitializedStore>(::UninitializedStore)
+    internal companion object Codec :
+        VariableInstruction.Codec<UninitializedStore>(::UninitializedStore)
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -83,7 +86,7 @@ public class ImportLoad(index: Short) : LoadInstruction(index) {
     override val instructionId: InstructionId
         get() = InstructionId.ImportLoad
 
-    internal companion object : Codec<ImportLoad>(::ImportLoad)
+    internal companion object Codec : VariableInstruction.Codec<ImportLoad>(::ImportLoad)
 }
 
 public class ImportPull(index: Short) : VariableInstruction(index) {
@@ -91,7 +94,7 @@ public class ImportPull(index: Short) : VariableInstruction(index) {
     override val instructionId: InstructionId
         get() = InstructionId.ImportPull
 
-    internal companion object : Codec<ImportPull>(::ImportPull)
+    internal companion object Codec : VariableInstruction.Codec<ImportPull>(::ImportPull)
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -103,7 +106,7 @@ public class ExportStore(index: Short) : StoreInstruction(index) {
     override val instructionId: InstructionId
         get() = InstructionId.ExportStore
 
-    internal companion object : Codec<ExportStore>(::ExportStore)
+    internal companion object Codec : VariableInstruction.Codec<ExportStore>(::ExportStore)
 }
 
 public class ExportPush(index: Short) : VariableInstruction(index) {
@@ -111,5 +114,5 @@ public class ExportPush(index: Short) : VariableInstruction(index) {
     override val instructionId: InstructionId
         get() = InstructionId.ExportPush
 
-    internal companion object : Codec<ExportPush>(::ExportPush)
+    internal companion object Codec : VariableInstruction.Codec<ExportPush>(::ExportPush)
 }

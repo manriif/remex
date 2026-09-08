@@ -1,8 +1,9 @@
 package shuttle.client.compiler.instructions
 
+import shuttle.client.compiler.block.BlockMarkerResolver
 import shuttle.instruction.Instruction
 
 internal interface InstructionResolver {
 
-    fun MarkerResolver.resolve(): Instruction
+    fun BlockMarkerResolver.resolve(): Instruction
 }

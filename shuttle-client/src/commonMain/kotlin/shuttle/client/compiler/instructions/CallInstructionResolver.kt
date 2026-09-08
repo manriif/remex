@@ -1,19 +1,17 @@
 package shuttle.client.compiler.instructions
 
-import shuttle.instruction.CallBuiltinFunction
-import shuttle.instruction.CallProxyFunction
+import shuttle.client.compiler.block.BlockMarkerResolver
+import shuttle.instruction.CallBuiltin
+import shuttle.instruction.CallProxy
 
-internal interface CallInstructionResolver : InstructionResolver {
+internal class CallInstructionResolver(
+    private val identifier: Short,
+    private val isBuiltin: Boolean
+) : InstructionResolver {
 
-    class Function(
-        private val identifier: Short,
-        private val isBuiltin: Boolean
-    ) : CallInstructionResolver {
-
-        override fun MarkerResolver.resolve() = if (isBuiltin) {
-            CallBuiltinFunction(identifier)
-        } else {
-            CallProxyFunction(identifier)
-        }
+    override fun BlockMarkerResolver.resolve() = if (isBuiltin) {
+        CallBuiltin(identifier)
+    } else {
+        CallProxy(identifier)
     }
 }

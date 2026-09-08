@@ -15,7 +15,7 @@ public sealed class Instruction {
     /**
      * Returns a string representation of this instruction.
      */
-    public abstract fun toString(resolver: DebugSymbols?): String
+    public /*abstract*/ fun toString(resolver: DebugSymbols?): String = TODO()
 
     /**
      * Returns a string representation of this instruction.
@@ -30,20 +30,26 @@ public sealed class Instruction {
 private val InstructionCodecs = InstructionId.entries.associate { id ->
     id.ordinal.toByteChecking() to when (id) {
         InstructionId.Abort -> Abort.Codec
-        InstructionId.CallBuiltinFunction -> CallBuiltinFunction
-        InstructionId.CallProxyFunction -> CallProxyFunction
-        InstructionId.JumpIfFalse -> JumpIfFalse
-        InstructionId.JumpIfTrue -> JumpIfTrue
-        InstructionId.Jump -> Jump
-        InstructionId.ConstantLoad -> ConstantLoad
-        InstructionId.InitializedLoad -> InitializedLoad
-        InstructionId.InitializedStore -> InitializedStore
-        InstructionId.UninitializedLoad -> UninitializedLoad
-        InstructionId.UninitializedStore -> UninitializedStore
-        InstructionId.ImportLoad -> ImportLoad
-        InstructionId.ExportStore -> ExportStore
-        InstructionId.ImportPull -> ImportPull
-        InstructionId.ExportPush -> ExportPush
+        InstructionId.Return -> Return.Codec
+        InstructionId.CallBuiltin -> CallBuiltin.Codec
+        InstructionId.CallProxy -> CallProxy.Codec
+        InstructionId.JumpIfFalse -> JumpIfFalse.Codec
+        InstructionId.JumpIfTrue -> JumpIfTrue.Codec
+        InstructionId.Jump -> Jump.Codec
+        InstructionId.CatchStart -> CatchStart.Codec
+        InstructionId.CatchEnd -> CatchEnd.Codec
+        InstructionId.CatchThrow -> CatchThrow.Codec
+        InstructionId.CatchBuiltin -> CatchEvalBuiltin.Codec
+        InstructionId.CatchProxy -> CatchEvalProxy.Codec
+        InstructionId.ConstantLoad -> ConstantLoad.Codec
+        InstructionId.InitializedLoad -> InitializedLoad.Codec
+        InstructionId.InitializedStore -> InitializedStore.Codec
+        InstructionId.UninitializedLoad -> UninitializedLoad.Codec
+        InstructionId.UninitializedStore -> UninitializedStore.Codec
+        InstructionId.ImportLoad -> ImportLoad.Codec
+        InstructionId.ExportStore -> ExportStore.Codec
+        InstructionId.ImportPull -> ImportPull.Codec
+        InstructionId.ExportPush -> ExportPush.Codec
     }
 }
 

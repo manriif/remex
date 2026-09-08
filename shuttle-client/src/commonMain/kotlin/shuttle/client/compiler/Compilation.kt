@@ -2,21 +2,18 @@
 
 package shuttle.client.compiler
 
-import shuttle.client.compiler.references.VariableRegistry
 import kotlin.experimental.ExperimentalTypeInference
 
 internal interface Compilation {
 
     val name: String
-    val variables: VariableRegistry
-    val currentBlock: Block
 
     ///////////////////////////////////////////////////////////////////////////
-    // Nesting
+    // Naming
     ///////////////////////////////////////////////////////////////////////////
 
-    fun <R> nested(
+    fun <R> named(
         name: String,
-        block: Compilation.() -> R
+        block: (Compilation) -> R
     ): R
 }

@@ -19,7 +19,7 @@ internal class FunctionProperty<Input : Any, Output : Any>(
 ) : Invocable.Property<Input, Output> {
 
     private val instance = NamedSymbol { name ->
-        InvocableImpl.OfFunction(
+        InvocableImpl.Function(
             invoker = invoker,
             idGenerator = idGenerator,
             name = name,

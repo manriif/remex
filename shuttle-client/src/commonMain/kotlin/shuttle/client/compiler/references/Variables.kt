@@ -1,6 +1,6 @@
 package shuttle.client.compiler.references
 
-import shuttle.client.compiler.Compilation
+import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.NamedSymbol
 import shuttle.client.compiler.instructions.VariableInstructionResolver
 import shuttle.client.imports.Importer
@@ -95,12 +95,12 @@ internal class InitializedVariable<T>(
     override fun storeInstruction(): StoreInstruction = InitializedStore(index)
 
     class Property<T>(
-        private val compilation: Compilation,
+        private val block: Block,
         initialValue: Value<T>,
     ) : ReadWriteVariableProperty<T> {
 
         private val instance = NamedSymbol { name ->
-            compilation.variables.createInitialized(name, initialValue)
+            block.variables.createInitialized(name, initialValue)
         }
 
         override fun getValue(
@@ -119,7 +119,7 @@ internal class InitializedVariable<T>(
 
             val storable = instance.getOrCreate(property)
 
-            compilation.currentBlock.run {
+            block.run {
                 addInstruction(VariableInstructionResolver.Load(loadable))
                 addInstruction(VariableInstructionResolver.Store(storable))
             }

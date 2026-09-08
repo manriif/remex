@@ -3,8 +3,8 @@ package shuttle.instruction
 internal enum class InstructionId {
     Abort,
     Return,
-    CallBuiltinFunction,
-    CallProxyFunction,
+    CallBuiltin,
+    CallProxy,
     JumpIfFalse,
     JumpIfTrue,
     Jump,
@@ -16,5 +16,10 @@ internal enum class InstructionId {
     ImportLoad,
     ImportPull,
     ExportStore,
-    ExportPush
+    ExportPush,
+    CatchStart,
+    CatchEnd,
+    CatchThrow,
+    CatchBuiltin,
+    CatchProxy,
 }

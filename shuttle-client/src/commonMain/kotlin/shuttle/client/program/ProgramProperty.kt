@@ -19,7 +19,7 @@ internal class ProgramProperty<Api : ProxyApi, Input, Import, Export, Output>(
 ) : Invocable.Property<Input, Output> {
 
     private val instance = NamedSymbol { name ->
-        InvocableImpl.OfProgram(
+        InvocableImpl.Program(
             invoker = invoker,
             idGenerator = idGenerator,
             name = name,

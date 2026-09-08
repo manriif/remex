@@ -3,6 +3,8 @@ package shuttle.client.invocable
 import shuttle.bytecode.DebugSymbols
 import shuttle.client.compiler.Compilation
 import shuttle.client.compiler.RootCompilation
+import shuttle.client.compiler.block.Block
+import shuttle.client.compiler.block.BlockScopeImpl
 import shuttle.client.compiler.instructions.CallInstructionResolver
 import shuttle.client.compiler.instructions.VariableInstructionResolver
 import shuttle.client.exports.ExportMapper
@@ -22,6 +24,7 @@ import shuttle.client.program.Program
 import shuttle.client.program.ProgramBuilder
 import shuttle.client.program.ProgramBuilderImpl
 import shuttle.client.program.ProgramIdentifierGenerator
+import shuttle.closeable.UnsafeCloseableScope
 import shuttle.descriptor.Descriptor
 import shuttle.descriptor.properties
 
@@ -39,6 +42,7 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
 
             val export = contribute(
                 compilation = compilation,
+                block = compilation.rootBlock,
                 importer = PullImporter(
                     pullMap = PullMap(pullers),
                     resolver = RootPullResolver()
@@ -64,6 +68,7 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
 
     abstract fun contribute(
         compilation: Compilation,
+        block: Block,
         importer: Importer<Input>,
         exporter: Exporter
     ): Export
@@ -76,7 +81,7 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
     // Function variant
     ///////////////////////////////////////////////////////////////////////////
 
-    class OfFunction<Input, Output>(
+    class Function<Input, Output>(
         invoker: Invoker,
         idGenerator: ProgramIdentifierGenerator,
         name: String,
@@ -94,25 +99,22 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
 
         override fun contribute(
             compilation: Compilation,
+            block: Block,
             importer: Importer<Input>,
             exporter: Exporter
         ): List<LabelledExport<*>> {
-            val block = compilation.currentBlock
-
             forEachReversed(inputDescriptor.properties()) { inputProperty ->
                 block.addInstruction(VariableInstructionResolver.Load(inputProperty.run {
-                    importer
-                        .import(this)
-                        .getOrCreateVariable(compilation, property.name)
+                    importer.import(this).getOrCreateVariable(block, property.name)
                 }))
             }
 
-            block.addInstruction(CallInstructionResolver.Function(identifier, builtin))
+            block.addInstruction(CallInstructionResolver(identifier, builtin))
 
             val exports = buildList {
                 forEachReversed(outputDescriptor.properties()) { outputProperty ->
                     add(0, outputProperty.run {
-                        exporter.export(compilation, property.name, type)
+                        exporter.export(block, property.name, type)
                     })
                 }
             }
@@ -125,7 +127,7 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
     // Program variant
     ///////////////////////////////////////////////////////////////////////////
 
-    class OfProgram<Api, Input, Import, Export, Output>(
+    class Program<Api, Input, Import, Export, Output>(
         invoker: Invoker,
         idGenerator: ProgramIdentifierGenerator,
         name: String,
@@ -142,12 +144,18 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
 
         override fun contribute(
             compilation: Compilation,
+            block: Block,
             importer: Importer<Input>,
             exporter: Exporter
-        ): Export = ProgramBuilderImpl(compilation, api, exporter).use { builder ->
-            build(builder, ImporterScope(importer).use { scope ->
+        ): Export = UnsafeCloseableScope().use { scope ->
+            val blockScope = BlockScopeImpl(compilation, block, scope)
+            val builder = ProgramBuilderImpl(block, blockScope, scope, exporter, api)
+
+            val importer = ImporterScope(importer).use { scope ->
                 importMapper.run { scope.import() }
-            })
+            }
+
+            build(builder, importer)
         }
     }
 
