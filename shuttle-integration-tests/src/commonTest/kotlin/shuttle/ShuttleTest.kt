@@ -50,19 +50,17 @@ value class MyOutput(val myResult: Int) {
 
 class ShuttleTest {
 
-    suspend fun basicTest() {
+    suspend fun basicTest(
+        catchable: Catchable,
+        evaluation: Evaluation
+    ) {
         val memory = ShuttleBuffer.memory()
         val client = ShuttleClient(MyClientProxy, memory.source, memory.sink)
 
         val program by client.programs.creating(MyInput, MyOutput) { myInput ->
             Try {
-                When {
-                    Else {
-
-                    }
-                }
-            }.Catch(Catchable) { exception ->
-                exception.Throw()
+            }.Catch(catchable) { caught ->
+                caught.Throw()
             }.Finally {
 
             }
@@ -73,10 +71,14 @@ class ShuttleTest {
             }
 
             Do {
+                If(evaluation) {
+                    Break()
+                }.Elif(!evaluation) {
+                    Continue()
+                }
+            }.While(evaluation)
 
-            }.While(Evaluation)
-
-            While(Evaluation) {
+            While(evaluation) {
                 Return()
                 Break()
                 Continue()
@@ -86,21 +88,21 @@ class ShuttleTest {
             var b by Var(0)
             val c by Val(0)
 
-            If(Evaluation) {
+            If(evaluation) {
                 When {
                     Else {
 
                     }
                 }
                 b = a
-            }.Elif(Evaluation) {
+            }.Elif(!evaluation) {
                 b = c
             }.Else {
                 b = c
             }
 
             When {
-                Evaluation {
+                evaluation {
                     When {
                         Else {
 
@@ -108,11 +110,11 @@ class ShuttleTest {
                     }
                 }
 
-                Evaluation {
+                evaluation {
 
                 }
 
-                Evaluation {
+                evaluation {
 
                 }
 

@@ -1,6 +1,8 @@
 package shuttle.client.compiler.block
 
-import kotlin.jvm.JvmInline
+internal interface BlockMarker {
 
-@JvmInline
-internal value class BlockMarker(val name: String)
+    val isMarked: Boolean
+
+    fun mark()
+}

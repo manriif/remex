@@ -92,19 +92,8 @@ public interface BlockScope {
     public fun Try(body: @BlockDsl BlockScope.() -> Unit): Try
 
     ///////////////////////////////////////////////////////////////////////////
-    // Control flow
+    // Control flows
     ///////////////////////////////////////////////////////////////////////////
-
-    public fun Do(body: @BlockDsl BlockScope.() -> Unit): Do
-
-    public fun While(
-        evaluation: Evaluation,
-        body: @BlockDsl Loop.() -> Unit
-    )
-
-    public fun For(
-        body: @BlockDsl Loop.() -> Unit
-    )
 
     @IgnorableReturnValue
     public fun If(
@@ -114,9 +103,16 @@ public interface BlockScope {
 
     public fun When(body: @BlockDsl When.() -> When.Else)
 
-    /**
-     * Terminates the program execution.
-     */
-    public fun Return(): Nothing
+    public fun For(
+        body: @BlockDsl Loop.() -> Unit
+    )
 
+    public fun While(
+        evaluation: Evaluation,
+        body: @BlockDsl Loop.() -> Unit
+    )
+
+    public fun Do(body: Loop.() -> Unit): Do
+
+    public fun Return(): Nothing
 }

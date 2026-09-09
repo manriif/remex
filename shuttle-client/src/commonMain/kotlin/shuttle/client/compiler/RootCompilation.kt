@@ -26,67 +26,137 @@ import shuttle.value.ValueType
 import kotlin.experimental.ExperimentalTypeInference
 import kotlin.jvm.JvmInline
 
-internal class RootCompilation(override val name: String) :
+internal class RootCompilation :
     Compilation,
     UnsafeCloseableScope() {
 
-    private val rootNodes = mutableListOf<Node>()
-    private val rootMarker = BlockMarker("<root>")
-    private val rootBranch = Branch(rootMarker, rootNodes)
+    private val state = State()
 
     val rootBlock: Block
-        field = BlockImpl(this, rootMarker.name, rootNodes)
-
-    private val constants = mutableListOf<ConstantVariable<*>>()
-    private val initializeds = mutableListOf<InitializedVariable<*>>()
-    private val uninitializeds = mutableListOf<UninitializedVariable<*>>()
-    private val importeds = mutableListOf<ImportedVariable<*>>()
-    private val exporteds = mutableListOf<ExportedVariable<*>>()
-
-    private var instructionCount: Short = 0
-    private var variableCount: Short = 0
+        field = BlockImpl(ROOT_BLOCK_NAME, state)
 
     ///////////////////////////////////////////////////////////////////////////
-    // Naming
+    // State
     ///////////////////////////////////////////////////////////////////////////
 
-    private class NamedCompilation(override val name: String) :
-        Compilation,
+    private class State {
+        val nodes = mutableListOf<Node>()
+
+        val constants = mutableListOf<ConstantVariable<*>>()
+        val initializeds = mutableListOf<InitializedVariable<*>>()
+        val uninitializeds = mutableListOf<UninitializedVariable<*>>()
+        val importeds = mutableListOf<ImportedVariable<*>>()
+        val exporteds = mutableListOf<ExportedVariable<*>>()
+
+        var instructionCount: Short = 0
+        var variableCount: Short = 0
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Block
+    ///////////////////////////////////////////////////////////////////////////
+
+    private class BlockImpl(
+        override val name: String,
+        val state: State
+    ) : Block,
         UnsafeCloseableScope() {
 
-        override fun <R> named(
-            name: String,
-            block: (Compilation) -> R
-        ): R = notClosed {
-            namedCompilation(this, name, block)
+        private val closeListeners = mutableListOf<() -> Unit>()
+        override val variables = VariableRegistryImpl(this)
+
+        private var detachedBlock: BlockImpl? = null
+        private var detachedBlockCount = 0
+        private var markerCount = 0
+
+        private fun closeDetached() {
+            detachedBlock?.close()?.also { detachedBlock = null }
+        }
+
+        override fun addOnCloseListener(listener: () -> Unit): Unit = notClosed {
+            closeListeners.add(listener)
+        }
+
+        override fun detached(name: String): Block = notClosed {
+            closeDetached()
+            BlockImpl("${this.name}.${name}-${detachedBlockCount++}", state)
+        }
+
+        override fun addInstruction(resolver: InstructionResolver): Unit = notClosed {
+            getAndIncrementChecking(state::instructionCount) {
+                "Reached the maximum number of instructions"
+            }
+
+            closeDetached()
+            state.nodes.add(InstructionNode(resolver))
+        }
+
+        override fun marker(name: String): BlockMarker = notClosed {
+            BlockMarkerImpl("${this.name}@${name}-${markerCount++}", this)
+        }
+
+        override fun <R> scoped(body: BlockScope.() -> R): R = notClosed {
+            BlockScopeImpl(this).use(body)
+        }
+
+        override fun onClose() {
+            closeListeners.forEach { it.invoke() }
+            closeDetached()
         }
     }
 
-    override fun <R> named(
-        name: String,
-        block: (Compilation) -> R
-    ): R = namedCompilation(this, name, block)
+    private class BlockMarkerImpl(
+        val name: String,
+        private val block: BlockImpl
+    ): BlockMarker {
+
+        override var isMarked: Boolean = false
+            get() = block.notClosed { field }
+
+        override fun mark() {
+            check(!isMarked) {
+                "Marker is already marked"
+            }
+
+            block.notClosed {
+                block.state.nodes.add(MarkerNode(this))
+                isMarked = true
+            }
+        }
+
+        override fun toString(): String = name
+    }
+
+    private class BlockMarkerResolverImpl(private val markerIndexes: Map<BlockMarker, Short>) :
+        BlockMarkerResolver,
+        UnsafeCloseableScope() {
+
+        override val BlockMarker.index: Short
+            get() = checkNotNull(markerIndexes[this]) {
+                "Unreferenced instruction marker: $this"
+            }
+    }
 
     ///////////////////////////////////////////////////////////////////////////
     // Variables
     ///////////////////////////////////////////////////////////////////////////
 
-    private inner class VariableRegistryImpl(private val block: BlockImpl) :
-        VariableRegistry {
+    private class VariableRegistryImpl(private val block: BlockImpl) : VariableRegistry {
 
         private inline fun <V : Variable<*>> createVariable(
-            list: MutableList<in V>,
             kind: Char,
             name: String,
-            compute: (index: Short, label: String) -> V,
+            getList: State.() -> MutableList<in V>,
+            createVariable: (index: Short, label: String) -> V,
         ): V = block.notClosed {
-            getAndIncrementChecking(::variableCount) {
+            getAndIncrementChecking(block.state::variableCount) {
                 "Reached the maximum number of variables"
             }
 
+            val list = getList(block.state)
             val index = list.size.toShortChecking()
-            val label = "$kind:${block.compilation.name}@${block.name}#${name}"
-            val variable = compute(index, label)
+            val label = "$kind:${block.name}#${name}"
+            val variable = createVariable(index, label)
 
             list.add(variable)
             return variable
@@ -96,9 +166,9 @@ internal class RootCompilation(override val name: String) :
             name: String,
             value: Value<T>
         ): ConstantVariable<T> = createVariable(
-            list = constants,
             kind = VARIABLE_KIND_CONSTANT,
-            name = name
+            name = name,
+            getList = State::constants
         ) { index, label ->
             ConstantVariable(index, name, label, value)
         }
@@ -107,9 +177,9 @@ internal class RootCompilation(override val name: String) :
             name: String,
             initialValue: Value<T>
         ): InitializedVariable<T> = createVariable(
-            list = initializeds,
             kind = VARIABLE_KIND_INITIALIZED,
-            name = name
+            name = name,
+            getList = State::initializeds
         ) { index, label ->
             InitializedVariable(index, name, label, initialValue)
         }
@@ -118,9 +188,9 @@ internal class RootCompilation(override val name: String) :
             name: String,
             type: ValueType<T>
         ): UninitializedVariable<T> = createVariable(
-            list = uninitializeds,
             kind = VARIABLE_KIND_UNINITIALIZED,
-            name = name
+            name = name,
+            getList = State::uninitializeds
         ) { index, label ->
             UninitializedVariable(index, name, label, type)
         }
@@ -129,9 +199,9 @@ internal class RootCompilation(override val name: String) :
             name: String,
             type: ValueType<T>,
         ): ImportedVariable<T> = createVariable(
-            list = importeds,
             kind = VARIABLE_KIND_IMPORTED,
-            name = name
+            name = name,
+            getList = State::importeds
         ) { index, label ->
             ImportedVariable(index, name, label, type)
         }
@@ -140,9 +210,9 @@ internal class RootCompilation(override val name: String) :
             name: String,
             type: ValueType<T>
         ): ExportedVariable<T> = createVariable(
-            list = exporteds,
             kind = VARIABLE_KIND_EXPORTED,
-            name = name
+            name = name,
+            getList = State::exporteds
         ) { index, label ->
             ExportedVariable(index, name, label, type)
         }
@@ -160,11 +230,9 @@ internal class RootCompilation(override val name: String) :
     }
 
     @JvmInline
-    private class Leaf(private val provider: InstructionResolver) : Node {
+    private value class InstructionNode(private val provider: InstructionResolver) : Node {
 
-        override fun preResolve(compile: Compile) {
-            compile.incrementInstruction()
-        }
+        override fun preResolve(compile: Compile) = compile.incrementInstruction()
 
         override fun postResolve(resolver: BlockMarkerResolver, builder: Bytecode.Builder) {
             builder.addInstruction(provider.run {
@@ -173,85 +241,12 @@ internal class RootCompilation(override val name: String) :
         }
     }
 
-    private class Branch(
-        private val marker: BlockMarker,
-        private val nodes: List<Node>
-    ) : Node {
+    @JvmInline
+    private value class MarkerNode(private val marker: BlockMarkerImpl) : Node {
 
-        override fun preResolve(compile: Compile) {
-            compile.resolveMarker(marker)
+        override fun preResolve(compile: Compile) = compile.resolveMarker(marker)
 
-            nodes.forEach { node ->
-                node.preResolve(compile)
-            }
-        }
-
-        override fun postResolve(resolver: BlockMarkerResolver, builder: Bytecode.Builder) {
-            nodes.forEach { node ->
-                node.postResolve(resolver, builder)
-            }
-        }
-    }
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Block
-    ///////////////////////////////////////////////////////////////////////////
-
-    private inner class BlockImpl(
-        val compilation: Compilation,
-        override val name: String,
-        private val nodes: MutableList<Node>,
-    ) : Block,
-        UnsafeCloseableScope() {
-
-        override val variables = VariableRegistryImpl(this)
-        private val closeables = mutableListOf<AutoCloseable>()
-
-        private fun clearCloseables() {
-            closeables.forEach(AutoCloseable::close)
-        }
-
-        override fun addCloseable(closeable: AutoCloseable): Unit = notClosed {
-            closeables.add(closeable)
-        }
-
-        override fun addInstruction(resolver: InstructionResolver): Unit = notClosed {
-            getAndIncrementChecking(::instructionCount) {
-                "Reached the maximum number of instructions"
-            }
-
-            clearCloseables()
-            nodes.add(Leaf(resolver))
-        }
-
-        override fun <R> blocked(
-            marker: BlockMarker,
-            block: BlockScope.(Block) -> R
-        ): R = notClosed {
-            clearCloseables()
-            val childNodes = mutableListOf<Node>()
-
-            val result = BlockImpl(compilation, marker.name, childNodes).use { block ->
-                BlockScopeImpl(compilation, block, block).block(block)
-            }
-
-            nodes.add(Branch(marker, childNodes.toList()))
-            return result
-        }
-
-        override fun onClose() {
-            clearCloseables()
-        }
-    }
-
-    private class BlockMarkerResolverImpl(private val blockIndexes: Map<BlockMarker, Short>) :
-        BlockMarkerResolver,
-        UnsafeCloseableScope() {
-
-        override val BlockMarker.index: Short
-            get() = checkNotNull(blockIndexes[this]) {
-                "Unreferenced instruction marker $name"
-            }
+        override fun postResolve(resolver: BlockMarkerResolver, builder: Bytecode.Builder) = Unit
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -261,7 +256,7 @@ internal class RootCompilation(override val name: String) :
     private class Compile(private val symbolCollector: DebugSymbols.Collector?) {
 
         private var nextInstructionId: Short = 0
-        private val blockIndexes = mutableMapOf<BlockMarker, Short>()
+        private val markerIndexes = mutableMapOf<BlockMarker, Short>()
 
         inline fun <V : Variable<*>, reified T> transformVariables(
             variables: List<V>,
@@ -277,53 +272,59 @@ internal class RootCompilation(override val name: String) :
             nextInstructionId++
         }
 
-        fun resolveMarker(marker: BlockMarker) {
-            check(blockIndexes.put(marker, nextInstructionId) == null) {
+        fun resolveMarker(marker: BlockMarkerImpl) {
+            check(markerIndexes.put(marker, nextInstructionId) == null) {
                 "Block marker ${marker.name} was already processed"
             }
         }
 
-        fun markerResolver(): BlockMarkerResolver = BlockMarkerResolverImpl(blockIndexes.toMap())
+        fun markerResolver(): BlockMarkerResolver = BlockMarkerResolverImpl(markerIndexes.toMap())
     }
 
     fun compile(symbolCollector: DebugSymbols.Collector?): ShuttleBinary = notClosed {
+        rootBlock.close()
         val compile = Compile(symbolCollector)
 
-        rootBlock.close()
-        rootBranch.preResolve(compile)
-
         val constants = compile.transformVariables(
-            variables = constants,
+            variables = state.constants,
             setSymbol = DebugSymbols.Collector::addConstant,
             transform = ConstantVariable<*>::value
         )
 
         val initializeds = compile.transformVariables(
-            variables = initializeds,
+            variables = state.initializeds,
             setSymbol = DebugSymbols.Collector::addInitialized,
             transform = InitializedVariable<*>::initialValue
         )
 
         val uninitializeds = compile.transformVariables(
-            variables = uninitializeds,
+            variables = state.uninitializeds,
             setSymbol = DebugSymbols.Collector::addUninitialized,
             transform = UninitializedVariable<*>::type
         )
 
         val importeds = compile.transformVariables(
-            variables = importeds,
+            variables = state.importeds,
             setSymbol = DebugSymbols.Collector::addImported,
             transform = ImportedVariable<*>::type
         )
 
         val exporteds = compile.transformVariables(
-            variables = exporteds,
+            variables = state.exporteds,
             setSymbol = DebugSymbols.Collector::addExported,
             transform = ExportedVariable<*>::type
         )
 
+        state.nodes.forEach { node ->
+            node.preResolve(compile)
+        }
+
+        val resolver = compile.markerResolver()
+
         val code = Bytecode.build {
-            rootBranch.postResolve(compile.markerResolver(), this)
+            state.nodes.forEach { node ->
+                node.postResolve(resolver, this)
+            }
         }
 
         return ShuttleBinary(
@@ -340,17 +341,13 @@ internal class RootCompilation(override val name: String) :
     // Companion
     ///////////////////////////////////////////////////////////////////////////
 
-    companion object {
-        private const val VARIABLE_KIND_CONSTANT = 'C' // Constant
-        private const val VARIABLE_KIND_INITIALIZED = 'G' // Global
-        private const val VARIABLE_KIND_UNINITIALIZED = 'L' // Lateinit
-        private const val VARIABLE_KIND_IMPORTED = 'I' // Imported
-        private const val VARIABLE_KIND_EXPORTED = 'E' // Exported
+    private companion object {
+        const val ROOT_BLOCK_NAME = "<root>"
 
-        private inline fun <R> namedCompilation(
-            parent: Compilation,
-            name: String,
-            block: Compilation.() -> R
-        ): R = NamedCompilation("${parent.name}.${name}").use(block)
+        const val VARIABLE_KIND_CONSTANT = 'C' // Constant
+        const val VARIABLE_KIND_INITIALIZED = 'G' // Global
+        const val VARIABLE_KIND_UNINITIALIZED = 'L' // Lateinit
+        const val VARIABLE_KIND_IMPORTED = 'I' // Imported
+        const val VARIABLE_KIND_EXPORTED = 'E' // Exported
     }
 }

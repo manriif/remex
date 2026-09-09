@@ -1,9 +1,9 @@
 package shuttle.client.compiler.block
 
-import shuttle.client.compiler.Compilation
 import shuttle.client.compiler.block.BlockScope.ValProp
 import shuttle.client.compiler.block.BlockScope.VarProp
 import shuttle.client.compiler.controlflow.Do
+import shuttle.client.compiler.controlflow.DoImpl
 import shuttle.client.compiler.controlflow.If
 import shuttle.client.compiler.controlflow.Loop
 import shuttle.client.compiler.controlflow.When
@@ -22,14 +22,12 @@ import shuttle.client.exports.OutputExporter
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.InvocableImpl.Companion.impl
-import shuttle.closeable.CloseableScope
+import shuttle.closeable.UnsafeCloseableScope
 import shuttle.value.Value
 
-internal class BlockScopeImpl(
-    val compilation: Compilation,
-    val block: Block,
-    val scope: CloseableScope
-) : BlockScope {
+internal class BlockScopeImpl(val block: Block) :
+    BlockScope,
+    UnsafeCloseableScope() {
 
     ///////////////////////////////////////////////////////////////////////////
     // Invocation
@@ -38,7 +36,7 @@ internal class BlockScopeImpl(
     private fun <In, Exp, Out> invoke(
         invocable: InvocableImpl<In, *, Exp, Out>,
         input: Argument<In>
-    ): Output<Out> = scope.notClosed {
+    ): Output<Out> = notClosed {
         val variables = mutableMapOf<String, UninitializedVariable<*>>()
         val exportResolver = OutputExporter(variables)
 
@@ -46,9 +44,8 @@ internal class BlockScopeImpl(
             is ArgumentReference -> input.createResolver()
         }
 
-        val export = compilation.named(invocable.name) { nestedCompilation ->
-            invocable.contribute(nestedCompilation, block, importResolver, exportResolver)
-        }
+        val invocationBlock = block.detached(invocable.name)
+        val export = invocable.contribute(invocationBlock, importResolver, exportResolver)
 
         OutputArgument(
             export = export,
@@ -75,7 +72,7 @@ internal class BlockScopeImpl(
     // Constant global references
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <T> createConstantProperty(value: Value<T>): ValProp<T> = scope.notClosed {
+    private fun <T> createConstantProperty(value: Value<T>): ValProp<T> = notClosed {
         ConstantVariable.Property(block.variables, value)
     }
 
@@ -116,81 +113,79 @@ internal class BlockScopeImpl(
     // Initialized local references
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <T> createInitProperty(initialValue: Value<T>): VarProp<T> = scope.notClosed {
+    private fun <T> createInitializedProperty(initialValue: Value<T>): VarProp<T> = notClosed {
         InitializedVariable.Property(block, initialValue)
     }
 
     override fun Var(initialValue: Boolean): VarProp<Boolean> =
-        createInitProperty(Value.OfBoolean(initialValue))
+        createInitializedProperty(Value.OfBoolean(initialValue))
 
     override fun Var(initialValue: Byte): VarProp<Byte> =
-        createInitProperty(Value.OfByte(initialValue))
+        createInitializedProperty(Value.OfByte(initialValue))
 
     override fun Var(initialValue: Short): VarProp<Short> =
-        createInitProperty(Value.OfShort(initialValue))
+        createInitializedProperty(Value.OfShort(initialValue))
 
     override fun Var(initialValue: Int): VarProp<Int> =
-        createInitProperty(Value.OfInt(initialValue))
+        createInitializedProperty(Value.OfInt(initialValue))
 
     override fun Var(initialValue: Long): VarProp<Long> =
-        createInitProperty(Value.OfLong(initialValue))
+        createInitializedProperty(Value.OfLong(initialValue))
 
     override fun Var(initialValue: Float): VarProp<Float> =
-        createInitProperty(Value.OfFloat(initialValue))
+        createInitializedProperty(Value.OfFloat(initialValue))
 
     override fun Var(initialValue: Double): VarProp<Double> =
-        createInitProperty(Value.OfDouble(initialValue))
+        createInitializedProperty(Value.OfDouble(initialValue))
 
     override fun Var(initialValue: Char): VarProp<Char> =
-        createInitProperty(Value.OfChar(initialValue))
+        createInitializedProperty(Value.OfChar(initialValue))
 
     override fun Var(initialValue: String): VarProp<String> =
-        createInitProperty(Value.OfString(initialValue))
+        createInitializedProperty(Value.OfString(initialValue))
 
     override fun Var(initialValue: String?): VarProp<String?> =
-        createInitProperty(Value.OfNullableString(initialValue))
+        createInitializedProperty(Value.OfNullableString(initialValue))
 
     override fun Var(initialValue: ByteArray): VarProp<ByteArray> =
-        createInitProperty(Value.OfByteArray(initialValue))
+        createInitializedProperty(Value.OfByteArray(initialValue))
 
     ///////////////////////////////////////////////////////////////////////////
     // Exception
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun Try(body: BlockScope.() -> Unit): Try = scope.notClosed {
-        val impl = TryImpl(block, body)
-        block.addCloseable(impl)
-        return impl
+    override fun Try(body: BlockScope.() -> Unit): Try = notClosed {
+        TryImpl(block.detached("try"), body)
     }
 
     ///////////////////////////////////////////////////////////////////////////
     // Control flow
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun Do(body: BlockScope.() -> Unit): Do {
+    override fun If(
+        evaluation: Evaluation,
+        body: @BlockDsl (BlockScope.() -> Unit)
+    ): If {
+        TODO("Not yet implemented")
+    }
+
+    override fun When(body: @BlockDsl (When.() -> When.Else)) {
+        TODO("Not yet implemented")
+    }
+
+    override fun For(body: @BlockDsl (Loop.() -> Unit)) {
         TODO("Not yet implemented")
     }
 
     override fun While(
         evaluation: Evaluation,
-        body: Loop.() -> Unit
+        body: @BlockDsl (Loop.() -> Unit)
     ) {
         TODO("Not yet implemented")
     }
 
-    override fun For(body: Loop.() -> Unit) {
-        TODO("Not yet implemented")
-    }
-
-    override fun If(
-        evaluation: Evaluation,
-        body: BlockScope.() -> Unit
-    ): If {
-        TODO("Not yet implemented")
-    }
-
-    override fun When(body: When.() -> When.Else) {
-        TODO("Not yet implemented")
+    override fun Do(body: @BlockDsl (Loop.() -> Unit)): Do = notClosed {
+        DoImpl(block.detached("do"), body)
     }
 
     override fun Return(): Nothing {

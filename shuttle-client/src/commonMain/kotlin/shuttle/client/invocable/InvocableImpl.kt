@@ -1,7 +1,6 @@
 package shuttle.client.invocable
 
 import shuttle.bytecode.DebugSymbols
-import shuttle.client.compiler.Compilation
 import shuttle.client.compiler.RootCompilation
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.BlockScopeImpl
@@ -24,7 +23,6 @@ import shuttle.client.program.Program
 import shuttle.client.program.ProgramBuilder
 import shuttle.client.program.ProgramBuilderImpl
 import shuttle.client.program.ProgramIdentifierGenerator
-import shuttle.closeable.UnsafeCloseableScope
 import shuttle.descriptor.Descriptor
 import shuttle.descriptor.properties
 
@@ -36,12 +34,11 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
 ) : Invocable<Input, Output> {
 
     private val program = lazy {
-        RootCompilation(name).use { compilation ->
+        RootCompilation().use { compilation ->
             val pullers = mutableMapOf<Short, Puller<Input, *>>()
             val pushers = mutableMapOf<Short, Pusher<*>>()
 
             val export = contribute(
-                compilation = compilation,
                 block = compilation.rootBlock,
                 importer = PullImporter(
                     pullMap = PullMap(pullers),
@@ -67,7 +64,6 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
     }
 
     abstract fun contribute(
-        compilation: Compilation,
         block: Block,
         importer: Importer<Input>,
         exporter: Exporter
@@ -98,7 +94,6 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
     ) {
 
         override fun contribute(
-            compilation: Compilation,
             block: Block,
             importer: Importer<Input>,
             exporter: Exporter
@@ -143,13 +138,11 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
     ) {
 
         override fun contribute(
-            compilation: Compilation,
             block: Block,
             importer: Importer<Input>,
             exporter: Exporter
-        ): Export = UnsafeCloseableScope().use { scope ->
-            val blockScope = BlockScopeImpl(compilation, block, scope)
-            val builder = ProgramBuilderImpl(block, blockScope, scope, exporter, api)
+        ): Export = BlockScopeImpl(block).use { scope ->
+            val builder = ProgramBuilderImpl(scope, exporter, api)
 
             val importer = ImporterScope(importer).use { scope ->
                 importMapper.run { scope.import() }

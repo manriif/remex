@@ -18,18 +18,20 @@ public sealed class CallInstruction(public val identifier: Short) : Instruction(
     }
 }
 
-public class CallBuiltin(identifier: Short) : CallInstruction(identifier) {
+public class CallBuiltinInstruction(identifier: Short) : CallInstruction(identifier) {
 
     override val instructionId: InstructionId
         get() = InstructionId.CallBuiltin
 
-    internal companion object Codec : CallInstruction.Codec<CallBuiltin>(::CallBuiltin)
+    internal companion object Codec :
+        CallInstruction.Codec<CallBuiltinInstruction>(::CallBuiltinInstruction)
 }
 
-public class CallProxy(identifier: Short) : CallInstruction(identifier) {
+public class CallProxyInstruction(identifier: Short) : CallInstruction(identifier) {
 
     override val instructionId: InstructionId
         get() = InstructionId.CallProxy
 
-    internal companion object Codec : CallInstruction.Codec<CallProxy>(::CallProxy)
+    internal companion object Codec :
+        CallInstruction.Codec<CallProxyInstruction>(::CallProxyInstruction)
 }

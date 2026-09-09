@@ -2,7 +2,7 @@
 
 package shuttle.client.compiler.exception
 
-public interface Caught {
+public sealed interface Caught {
 
     public fun Throw(): Nothing
 }

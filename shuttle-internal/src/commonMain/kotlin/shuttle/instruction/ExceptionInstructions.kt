@@ -3,47 +3,49 @@ package shuttle.instruction
 import shuttle.bytecode.BufferReader
 import shuttle.bytecode.BufferWriter
 
-public sealed class CatchInstruction : Instruction()
+public sealed class ExceptionInstruction : Instruction()
+
+public sealed class ExceptionHandleInstruction : ExceptionInstruction()
 
 ///////////////////////////////////////////////////////////////////////////
-// To
+// Catch / throw
 ///////////////////////////////////////////////////////////////////////////
 
-public object CatchStart(private val instructionId: Short) : CatchInstruction() {
+public class ExceptionCatchInstruction(public val handleInstructionIndex: Short) :
+    ExceptionInstruction() {
 
     override val instructionId: InstructionId
-        get() = InstructionId.CatchStart
+        get() = InstructionId.ExceptionCatch
 
-    internal object Codec : SelfInstructionCodec<CatchStart>(CatchStart)
+    internal companion object Codec : InstructionCodec<ExceptionCatchInstruction> {
+
+        override fun BufferWriter.write(value: ExceptionCatchInstruction) {
+            writeShort(value.handleInstructionIndex)
+        }
+
+        override fun BufferReader.read(): ExceptionCatchInstruction = ExceptionCatchInstruction(
+            handleInstructionIndex = readShort()
+        )
+    }
+}
+
+public object ExceptionThrowInstruction : ExceptionHandleInstruction() {
+
+    override val instructionId: InstructionId
+        get() = InstructionId.ExceptionCatch
+
+    internal object Codec :
+        SelfInstructionCodec<ExceptionThrowInstruction>(ExceptionThrowInstruction)
 }
 
 ///////////////////////////////////////////////////////////////////////////
-// No-arg
+// Check
 ///////////////////////////////////////////////////////////////////////////
 
-public object CatchEnd : CatchInstruction() {
+public sealed class ExceptionCheckInstruction(public val identifier: Short) :
+    ExceptionHandleInstruction() {
 
-    override val instructionId: InstructionId
-        get() = InstructionId.CatchEnd
-
-    internal object Codec : SelfInstructionCodec<CatchStart>(CatchStart)
-}
-
-public object CatchThrow : CatchInstruction() {
-
-    override val instructionId: InstructionId
-        get() = InstructionId.CatchThrow
-
-    internal object Codec : SelfInstructionCodec<CatchThrow>(CatchThrow)
-}
-
-///////////////////////////////////////////////////////////////////////////
-// Catch
-///////////////////////////////////////////////////////////////////////////
-
-public sealed class CatchEvalInstruction(public val identifier: Short) : Instruction() {
-
-    internal abstract class Codec<I : CatchEvalInstruction>(
+    internal abstract class Codec<I : ExceptionCheckInstruction>(
         private val instantiate: (Short) -> I
     ) : InstructionCodec<I> {
 
@@ -57,20 +59,24 @@ public sealed class CatchEvalInstruction(public val identifier: Short) : Instruc
     }
 }
 
-public class CatchEvalBuiltin(identifier: Short) : CatchEvalInstruction(identifier) {
+public class ExceptionCheckBuiltinInstruction(identifier: Short) :
+    ExceptionCheckInstruction(identifier) {
 
     override val instructionId: InstructionId
-        get() = InstructionId.CatchBuiltin
+        get() = InstructionId.ExceptionCheckBuiltin
 
-    internal object Codec :
-        CatchEvalInstruction.Codec<CatchEvalBuiltin>(::CatchEvalBuiltin)
+    internal object Codec : ExceptionCheckInstruction.Codec<ExceptionCheckBuiltinInstruction>(
+        ::ExceptionCheckBuiltinInstruction
+    )
 }
 
-public class CatchEvalProxy(identifier: Short) : CatchEvalInstruction(identifier) {
+public class ExceptionCheckProxyInstruction(identifier: Short) :
+    ExceptionCheckInstruction(identifier) {
 
     override val instructionId: InstructionId
-        get() = InstructionId.CatchProxy
+        get() = InstructionId.ExceptionCheckProxy
 
-    internal object Codec :
-        CatchEvalInstruction.Codec<CatchEvalProxy>(::CatchEvalProxy)
+    internal object Codec : ExceptionCheckInstruction.Codec<ExceptionCheckProxyInstruction>(
+        ::ExceptionCheckProxyInstruction
+    )
 }

@@ -27,48 +27,19 @@ public sealed class Instruction {
 // Codecs
 ///////////////////////////////////////////////////////////////////////////
 
-private val InstructionCodecs = InstructionId.entries.associate { id ->
-    id.ordinal.toByteChecking() to when (id) {
-        InstructionId.Abort -> Abort.Codec
-        InstructionId.Return -> Return.Codec
-        InstructionId.CallBuiltin -> CallBuiltin.Codec
-        InstructionId.CallProxy -> CallProxy.Codec
-        InstructionId.JumpIfFalse -> JumpIfFalse.Codec
-        InstructionId.JumpIfTrue -> JumpIfTrue.Codec
-        InstructionId.Jump -> Jump.Codec
-        InstructionId.CatchStart -> CatchStart.Codec
-        InstructionId.CatchEnd -> CatchEnd.Codec
-        InstructionId.CatchThrow -> CatchThrow.Codec
-        InstructionId.CatchBuiltin -> CatchEvalBuiltin.Codec
-        InstructionId.CatchProxy -> CatchEvalProxy.Codec
-        InstructionId.ConstantLoad -> ConstantLoad.Codec
-        InstructionId.InitializedLoad -> InitializedLoad.Codec
-        InstructionId.InitializedStore -> InitializedStore.Codec
-        InstructionId.UninitializedLoad -> UninitializedLoad.Codec
-        InstructionId.UninitializedStore -> UninitializedStore.Codec
-        InstructionId.ImportLoad -> ImportLoad.Codec
-        InstructionId.ExportStore -> ExportStore.Codec
-        InstructionId.ImportPull -> ImportPull.Codec
-        InstructionId.ExportPush -> ExportPush.Codec
-    }
-}
-
-private fun instructionCodecForId(id: Byte) = checkNotNull(InstructionCodecs[id]) {
-    "Unknown instruction identifier: $id"
-}
-
 @Suppress("UNCHECKED_CAST")
 internal fun BufferWriter.writeInstruction(instruction: Instruction) {
     val id = instruction.instructionId.ordinal.toByteChecking()
-    val codec = instructionCodecForId(id) as InstructionCodec<Instruction>
+    val codec = instruction.instructionId.codec as InstructionCodec<Instruction>
 
     writeByte(id)
     codec.write(instruction)
 }
 
 internal fun BufferReader.readInstruction(): Instruction {
-    val id = readByte()
-    val codec = instructionCodecForId(id)
+    val id = InstructionId.entries.getOrElse(readByte().toInt()) { id ->
+        throw IllegalStateException("Unknown instruction identifier: $id")
+    }
 
-    return codec.read()
+    return id.codec.read()
 }

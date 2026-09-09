@@ -2,18 +2,9 @@
 
 package shuttle.client.compiler
 
+import shuttle.client.compiler.block.Block
 import kotlin.experimental.ExperimentalTypeInference
 
 internal interface Compilation {
 
-    val name: String
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Naming
-    ///////////////////////////////////////////////////////////////////////////
-
-    fun <R> named(
-        name: String,
-        block: (Compilation) -> R
-    ): R
 }

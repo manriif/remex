@@ -8,12 +8,13 @@ internal interface Block {
     val name: String
     val variables: VariableRegistry
 
-    fun addCloseable(closeable: AutoCloseable)
+    fun addOnCloseListener(listener: () -> Unit)
 
     fun addInstruction(resolver: InstructionResolver)
 
-    fun <R> blocked(
-        marker: BlockMarker,
-        block: BlockScope.(Block) -> R
-    ): R
+    fun detached(name: String): Block
+
+    fun marker(name: String): BlockMarker
+
+    fun <R> scoped(body: BlockScope.() -> R): R
 }
