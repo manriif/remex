@@ -1,48 +1,67 @@
 package shuttle.client.imports
 
+import shuttle.client.compiler.references.ReadableVariable
 import shuttle.client.compiler.references.Reference
+import shuttle.client.primitives.BooleanPrimitive
+import shuttle.client.primitives.ByteArrayPrimitive
+import shuttle.client.primitives.BytePrimitive
+import shuttle.client.primitives.CharPrimitive
+import shuttle.client.primitives.DoublePrimitive
+import shuttle.client.primitives.FloatPrimitive
+import shuttle.client.primitives.IntPrimitive
+import shuttle.client.primitives.LongPrimitive
+import shuttle.client.primitives.NullableStringPrimitive
+import shuttle.client.primitives.Primitive
+import shuttle.client.primitives.PrimitiveProperty
+import shuttle.client.primitives.ShortPrimitive
+import shuttle.client.primitives.StringPrimitive
 import shuttle.closeable.UnsafeCloseableScope
-import shuttle.descriptor.TypedProperty
 import shuttle.value.ValueType
 import kotlin.reflect.KProperty1
 
-internal class ImporterScope<Input>(private val resolver: Importer<Input>) :
+internal class ImporterScope<Input>(private val importer: Importer<Input>) :
     ImportMapper.Scope<Input>,
     UnsafeCloseableScope() {
 
     override fun <T> import(property: KProperty1<Input, T>): Reference.Input<T> =
-        resolver.import(property)
+        importer.import(property)
 
-    override fun import(property: KProperty1<Input, Boolean>) =
-        resolver.import(TypedProperty(property, ValueType.OfBoolean))
+    private fun <T, P : Primitive<T>> import(
+        property: KProperty1<Input, T>,
+        type: ValueType<T>,
+        primitiveConstructor: (ReadableVariable<T>) -> P
+    ): Import<P> = importer.import(PrimitiveProperty(property, type, primitiveConstructor))
 
-    override fun import(property: KProperty1<Input, Byte>) =
-        resolver.import(TypedProperty(property, ValueType.OfByte))
+    override fun import(property: KProperty1<Input, Boolean>): Import<BooleanPrimitive> =
+        import(property, OfBoolean, ::BooleanPrimitive)
 
-    override fun import(property: KProperty1<Input, Short>) =
-        resolver.import(TypedProperty(property, ValueType.OfShort))
+    override fun import(property: KProperty1<Input, Byte>): Import<BytePrimitive> =
+        import(property, OfByte, ::BytePrimitive)
 
-    override fun import(property: KProperty1<Input, Int>) =
-        resolver.import(TypedProperty(property, ValueType.OfInt))
+    override fun import(property: KProperty1<Input, Short>): Import<ShortPrimitive> =
+        import(property, OfShort, ::ShortPrimitive)
 
-    override fun import(property: KProperty1<Input, Long>) =
-        resolver.import(TypedProperty(property, ValueType.OfLong))
+    override fun import(property: KProperty1<Input, Int>): Import<IntPrimitive> =
+        import(property, OfInt, ::IntPrimitive)
 
-    override fun import(property: KProperty1<Input, Float>) =
-        resolver.import(TypedProperty(property, ValueType.OfFloat))
+    override fun import(property: KProperty1<Input, Long>): Import<LongPrimitive> =
+        import(property, OfLong, ::LongPrimitive)
 
-    override fun import(property: KProperty1<Input, Double>) =
-        resolver.import(TypedProperty(property, ValueType.OfDouble))
+    override fun import(property: KProperty1<Input, Float>): Import<FloatPrimitive> =
+        import(property, OfFloat, ::FloatPrimitive)
 
-    override fun import(property: KProperty1<Input, Char>) =
-        resolver.import(TypedProperty(property, ValueType.OfChar))
+    override fun import(property: KProperty1<Input, Double>): Import<DoublePrimitive> =
+        import(property, OfDouble, ::DoublePrimitive)
 
-    override fun import(property: KProperty1<Input, String>) =
-        resolver.import(TypedProperty(property, ValueType.OfString))
+    override fun import(property: KProperty1<Input, Char>): Import<CharPrimitive> =
+        import(property, OfChar, ::CharPrimitive)
 
-    override fun import(property: KProperty1<Input, String?>) =
-        resolver.import(TypedProperty(property, ValueType.OfNullableString))
+    override fun import(property: KProperty1<Input, String>): Import<StringPrimitive> =
+        import(property, OfString, ::StringPrimitive)
 
-    override fun import(property: KProperty1<Input, ByteArray>) =
-        resolver.import(TypedProperty(property, ValueType.OfByteArray))
+    override fun import(property: KProperty1<Input, String?>): Import<NullableStringPrimitive> =
+        import(property, OfNullableString, ::NullableStringPrimitive)
+
+    override fun import(property: KProperty1<Input, ByteArray>): Import<ByteArrayPrimitive> =
+        import(property, OfByteArray, ::ByteArrayPrimitive)
 }

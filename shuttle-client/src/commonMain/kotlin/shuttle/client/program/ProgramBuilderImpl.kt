@@ -6,7 +6,6 @@ import shuttle.client.compiler.instructions.VariableInstructionResolver
 import shuttle.client.compiler.references.OutputArgument
 import shuttle.client.compiler.references.ReadableVariable
 import shuttle.client.compiler.references.Reference.Exportable
-import shuttle.client.compiler.references.Reference.Readable
 import shuttle.client.exports.CompositeExport
 import shuttle.client.exports.Export
 import shuttle.client.exports.Exporter
@@ -21,12 +20,16 @@ internal class ProgramBuilderImpl<Api>(
 ) : ProgramBuilder<Api>,
     BlockScope by scope {
 
-    override fun <T> Import<T>.getValue(
+    ///////////////////////////////////////////////////////////////////////////
+    // Import / Export
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun <P> Import<P>.getValue(
         thisRef: Any?,
         property: KProperty<*>
-    ): Readable<T> = scope.notClosed {
+    ): P = scope.notClosed {
         when (this) {
-            is BoundImport<T> -> getOrCreateVariable(scope.block, property.name)
+            is BoundImport<P> -> getOrCreatePrimitive(scope.block, property.name)
         }
     }
 

@@ -2,53 +2,55 @@ package shuttle.client.imports
 
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.references.ReadableVariable
-import shuttle.descriptor.TypedProperty
-import shuttle.value.ValueType
+import shuttle.client.primitives.Primitive
+import shuttle.client.primitives.PrimitiveProperty
 
-internal sealed interface BoundImport<T> : Import<T> {
+internal sealed interface BoundImport<P> : Import<P> {
 
-    fun getOrCreateVariable(
+    fun getOrCreatePrimitive(
         block: Block,
         name: String
-    ): ReadableVariable<T>
+    ): P
 }
 
-internal class PullImport<Parent, Input, T>(
+internal class PullImport<Parent, Input, T, P : Primitive<T>>(
     private val pullMap: PullMap<Parent>,
     private val resolver: PullResolver<Parent, Input>,
-    private val property: TypedProperty<Input, T>
-) : BoundImport<T> {
+    private val property: PrimitiveProperty<Input, T, P>,
+) : BoundImport<P> {
 
-    override fun getOrCreateVariable(
+    override fun getOrCreatePrimitive(
         block: Block,
         name: String
-    ): ReadableVariable<T> = pullMap.createVariable(
-        block,
-        name = name,
-        type = property.type,
-        resolver = resolver[property.property]
+    ): P = property.primitiveConstructor(
+        pullMap.createVariable(
+            block = block,
+            name = name,
+            type = property.type,
+            resolver = resolver[property.property]
+        )
     )
 }
 
-internal class VariableImport<T>(private val variable: ReadableVariable<T>) : BoundImport<T> {
+internal class VariableImport<P : Primitive<*>>(private val primitive: P) : BoundImport<P> {
 
-    override fun getOrCreateVariable(
+    override fun getOrCreatePrimitive(
         block: Block,
         name: String
-    ): ReadableVariable<T> = variable
+    ): P = primitive
 
     companion object {
 
-        fun <T> from(
-            type: ValueType<*>,
+        fun <T, P : Primitive<T>> from(
+            property: PrimitiveProperty<*, T, P>,
             variable: ReadableVariable<out Any?>
-        ): VariableImport<T> {
-            check(type == variable.type) {
-                "Import type differs from variable type ($type vs ${variable.type})"
+        ): VariableImport<P> {
+            check(property.type == variable.type) {
+                "Import type differs from variable type (${property.type} vs ${variable.type})"
             }
 
             @Suppress("UNCHECKED_CAST")
-            return VariableImport(variable as ReadableVariable<T>)
+            return VariableImport(property.primitiveConstructor(variable as ReadableVariable<T>))
         }
     }
 }

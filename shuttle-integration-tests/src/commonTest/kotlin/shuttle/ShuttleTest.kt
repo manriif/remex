@@ -5,6 +5,7 @@ import shuttle.buffer.memory.memory
 import shuttle.client.ShuttleClient
 import shuttle.client.compiler.evaluation.Evaluation
 import shuttle.client.compiler.exception.Catchable
+import shuttle.client.primitives.IntPrimitive
 import shuttle.client.exports.Export
 import shuttle.client.exports.ExportMapper
 import shuttle.client.function.FunctionFactory
@@ -25,7 +26,7 @@ object MyClientProxy : ShuttleClientProxy<MyFunctions> {
 @JvmInline
 value class MyInput(val myValue: Int) {
 
-    class Imports(val myValue: Import<Int>)
+    class Imports(val myValue: Import<IntPrimitive>)
 
     companion object: ImportMapper<MyInput, Imports> {
 
@@ -65,23 +66,23 @@ class ShuttleTest {
 
             }
 
-            For {
-                Break()
-                Continue()
+            For { loop ->
+
             }
 
-            Do {
+            Do { loop ->
                 If(evaluation) {
-                    Break()
+                    Do { nestedLoop ->
+                        nestedLoop.Break()
+                    }.While(evaluation)
+
+                    loop.Break()
                 }.Elif(!evaluation) {
                     Continue()
                 }
             }.While(evaluation)
 
             While(evaluation) {
-                Return()
-                Break()
-                Continue()
             }
 
             val a by myInput.myValue

@@ -1,10 +1,9 @@
 package shuttle.client.compiler.references
 
-import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.NamedSymbol
+import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.instructions.VariableInstructionResolver
-import shuttle.client.imports.Importer
-import shuttle.client.imports.VariableImporter
+import shuttle.client.primitives.Primitive
 import shuttle.instruction.ConstantLoadInstruction
 import shuttle.instruction.ExportStoreInstruction
 import shuttle.instruction.ImportLoadInstruction
@@ -32,12 +31,7 @@ internal sealed interface Variable<T> : Reference<T> {
     val type: ValueType<T>
 }
 
-internal sealed interface ReadableVariable<T> :
-    Variable<T>,
-    Reference.Readable<T>,
-    ArgumentReference<T> {
-
-    override fun createResolver(): Importer<T> = VariableImporter(this)
+internal sealed interface ReadableVariable<T> : Variable<T> {
 
     fun loadInstruction(): LoadInstruction
 }
@@ -63,19 +57,20 @@ internal class ConstantVariable<T>(
 
     override fun loadInstruction(): LoadInstruction = ConstantLoadInstruction(index)
 
-    class Property<T>(
+    class Property<T, P : Primitive<T>>(
         registry: VariableRegistry,
         value: Value<T>,
-    ) : ReadOnlyVariableProperty<T> {
+        primitiveConstructor: (ReadableVariable<T>) -> P
+    ) : ReadOnlyVariableProperty<P> {
 
         private val instance = NamedSymbol { name ->
-            registry.createConstant(name, value)
+            primitiveConstructor(registry.createConstant(name, value))
         }
 
         override fun getValue(
             thisRef: Any?,
             property: KProperty<*>
-        ): Reference.Readable<T> = instance.getOrCreate(property)
+        ): P = instance.getOrCreate(property)
     }
 }
 
@@ -94,33 +89,32 @@ internal class InitializedVariable<T>(
 
     override fun storeInstruction(): StoreInstruction = InitializedStoreInstruction(index)
 
-    class Property<T>(
+    class Property<T, P : Primitive<T>>(
         private val block: Block,
         initialValue: Value<T>,
-    ) : ReadWriteVariableProperty<T> {
+        primitiveConstructor: (ReadableVariable<T>) -> P
+    ) : ReadWriteVariableProperty<P> {
 
         private val instance = NamedSymbol { name ->
-            block.variables.createInitialized(name, initialValue)
+            block.variables.createInitialized(name, initialValue).let { variable ->
+                variable to primitiveConstructor(variable)
+            }
         }
 
         override fun getValue(
             thisRef: Any?,
             property: KProperty<*>
-        ): Reference.Readable<T> = instance.getOrCreate(property)
+        ): P = instance.getOrCreate(property).second
 
         override fun setValue(
             thisRef: Any?,
             property: KProperty<*>,
-            value: Reference.Readable<T>
+            value: P
         ) {
-            val loadable = when (value) {
-                is ReadableVariable -> value
-            }
-
-            val storable = instance.getOrCreate(property)
+            val storable = instance.getOrCreate(property).first
 
             block.run {
-                addInstruction(VariableInstructionResolver.Load(loadable))
+                addInstruction(VariableInstructionResolver.Load(value.variable))
                 addInstruction(VariableInstructionResolver.Store(storable))
             }
         }

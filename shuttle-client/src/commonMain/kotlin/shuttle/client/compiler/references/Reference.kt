@@ -10,5 +10,5 @@ public sealed interface Reference<T> {
 
     public sealed interface Output<T> : Argument<T>, Exportable<T>
 
-    public sealed interface Readable<T> : Argument<T>, Exportable<T>
+    public sealed interface Primitive<T> : Argument<T>, Exportable<T>
 }

@@ -2,9 +2,7 @@
 
 package shuttle.client.compiler.controlflow
 
-import shuttle.client.compiler.block.BlockScope
-
-public interface Loop : BlockScope {
+public interface Loop {
 
     public fun Break(): Nothing
 

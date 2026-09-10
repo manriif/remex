@@ -14,7 +14,7 @@ internal interface Block {
 
     fun detached(name: String): Block
 
-    fun marker(name: String): BlockMarker
+    fun marker(name: String, mark: Boolean = false): BlockMarker
 
-    fun <R> scoped(body: BlockScope.() -> R): R
+    fun scoped(body: BlockScope.() -> Unit)
 }

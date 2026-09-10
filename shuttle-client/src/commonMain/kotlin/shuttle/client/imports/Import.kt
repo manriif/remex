@@ -1,3 +1,3 @@
 package shuttle.client.imports
 
-public sealed interface Import<T>
+public sealed interface Import<R>

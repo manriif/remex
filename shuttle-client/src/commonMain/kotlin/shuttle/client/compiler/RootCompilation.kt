@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalTypeInference::class)
-
 package shuttle.client.compiler
 
 import shuttle.ShuttleBinary
@@ -10,6 +8,7 @@ import shuttle.client.compiler.block.BlockMarker
 import shuttle.client.compiler.block.BlockMarkerResolver
 import shuttle.client.compiler.block.BlockScope
 import shuttle.client.compiler.block.BlockScopeImpl
+import shuttle.client.compiler.block.ReturnException
 import shuttle.client.compiler.instructions.InstructionResolver
 import shuttle.client.compiler.references.ConstantVariable
 import shuttle.client.compiler.references.ExportedVariable
@@ -23,7 +22,6 @@ import shuttle.getAndIncrementChecking
 import shuttle.toShortChecking
 import shuttle.value.Value
 import shuttle.value.ValueType
-import kotlin.experimental.ExperimentalTypeInference
 import kotlin.jvm.JvmInline
 
 internal class RootCompilation :
@@ -91,12 +89,20 @@ internal class RootCompilation :
             state.nodes.add(InstructionNode(resolver))
         }
 
-        override fun marker(name: String): BlockMarker = notClosed {
-            BlockMarkerImpl("${this.name}@${name}-${markerCount++}", this)
+        override fun marker(name: String, mark: Boolean): BlockMarker = notClosed {
+            BlockMarkerImpl("${this.name}@${name}-${markerCount++}", this).apply {
+                if (mark) {
+                    mark()
+                }
+            }
         }
 
-        override fun <R> scoped(body: BlockScope.() -> R): R = notClosed {
-            BlockScopeImpl(this).use(body)
+        override fun scoped(body: BlockScope.() -> Unit): Unit = notClosed {
+            try {
+                BlockScopeImpl(this).use(body)
+            } catch (exception: ReturnException) {
+                exception.intercept(this)
+            }
         }
 
         override fun onClose() {
@@ -108,7 +114,7 @@ internal class RootCompilation :
     private class BlockMarkerImpl(
         val name: String,
         private val block: BlockImpl
-    ): BlockMarker {
+    ) : BlockMarker {
 
         override var isMarked: Boolean = false
             get() = block.notClosed { field }

@@ -1,9 +1,9 @@
 package shuttle.client.compiler.exception
 
 import shuttle.client.compiler.block.Block
-import shuttle.client.compiler.block.BlockIgnoreException
 import shuttle.client.compiler.block.BlockMarker
 import shuttle.client.compiler.block.BlockScope
+import shuttle.client.compiler.block.ReturnException
 import shuttle.client.compiler.instructions.ExceptionInstructionResolver
 import shuttle.client.compiler.instructions.JumpInstructionResolver
 import shuttle.client.compiler.instructions.StackInstructionResolver
@@ -15,14 +15,14 @@ internal class TryImpl(
 ) : Try,
     UnsafeCloseableScope() {
 
-    private val handler = block.marker("try_handler")
-    private val cleaner = block.marker("try_cleaner")
+    private val handleMarker = block.marker("try_handle")
+    private val cleanMarker = block.marker("try_clean")
     private val catches = linkedMapOf<BlockMarker, CatchableImpl>()
 
     init {
         block.run {
             addOnCloseListener(::close)
-            addInstruction(ExceptionInstructionResolver.Catch(handler))
+            addInstruction(ExceptionInstructionResolver.Catch(handleMarker))
             scoped(body)
         }
     }
@@ -31,32 +31,19 @@ internal class TryImpl(
         catchable: Catchable,
         body: (BlockScope.(caught: Caught) -> Unit)
     ): Try = notClosed {
-        check(!handler.isMarked) {
+        check(!handleMarker.isMarked) {
             "Catch block cannot be set after finally block"
         }
 
-        val marker = block.marker("try_catch_${catches.size}")
-        marker.mark()
+        val marker = block.marker("try_catch_${catches.size}", true)
 
-        val thrown = block.scoped {
-            val caught = CaughtImpl()
-
-            // TODO: this won't work and the exception must be caught by the innermost scope
-            try {
-                body(caught)
-                false
-            } catch (_: CaughtThrownException) {
-                true
-            } finally {
-                caught.close()
+        block.scoped {
+            CaughtImpl().use { caught ->
+                body(this, caught)
             }
         }
 
-        if (thrown) {
-            block.addInstruction(ExceptionInstructionResolver.Throw)
-        } else {
-            block.addInstruction(JumpInstructionResolver.To(cleaner))
-        }
+        block.addInstruction(JumpInstructionResolver.To(cleanMarker))
 
         catches[marker] = when (catchable) {
             is CatchableImpl -> catchable
@@ -66,22 +53,21 @@ internal class TryImpl(
     }
 
     override fun Finally(body: (BlockScope.() -> Unit)): Unit = notClosed {
-        check(!handler.isMarked) {
+        check(!handleMarker.isMarked) {
             "Only one finally block is allowed per try"
         }
 
         // Execute the finally block before handling the catch blocks
-        handler.mark()
+        handleMarker.mark()
         block.scoped(body)
     }
 
     override fun onClose(): Unit = block.run {
-        if (!handler.isMarked) {
-            handler.mark()
+        if (!handleMarker.isMarked) {
+            handleMarker.mark()
         }
 
         // Check each catchable and jump to the first one that match
-        // TODO: short path optimization
         catches.forEach { (marker, catchable) ->
             addInstruction(ExceptionInstructionResolver.Check(catchable))
             addInstruction(JumpInstructionResolver.IfTrue(marker))
@@ -92,7 +78,7 @@ internal class TryImpl(
         addInstruction(ExceptionInstructionResolver.Throw)
 
         // Drop the exception result from the stack
-        cleaner.mark()
+        cleanMarker.mark()
         addInstruction(StackInstructionResolver.Drop)
     }
 
@@ -100,11 +86,15 @@ internal class TryImpl(
     // Caught
     ///////////////////////////////////////////////////////////////////////////
 
-    private class CaughtThrownException : BlockIgnoreException()
+    private class CaughtThrownException : ReturnException() {
 
-    private class CaughtImpl :
-        Caught,
-        UnsafeCloseableScope() {
+        override fun intercept(block: Block) {
+            block.addInstruction(ExceptionInstructionResolver.Throw)
+        }
+    }
+
+    @Suppress("CanSealedSubClassBeObject")
+    private class CaughtImpl : Caught, UnsafeCloseableScope() {
 
         override fun Throw(): Nothing = throw CaughtThrownException()
     }

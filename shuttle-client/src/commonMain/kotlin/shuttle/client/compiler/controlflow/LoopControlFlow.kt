@@ -1,68 +1,67 @@
 package shuttle.client.compiler.controlflow
 
 import shuttle.client.compiler.block.Block
-import shuttle.client.compiler.block.BlockIgnoreException
+import shuttle.client.compiler.block.BlockMarker
 import shuttle.client.compiler.block.BlockScope
+import shuttle.client.compiler.block.JumpToReturnException
+import shuttle.client.compiler.evaluation.Evaluatable
+import shuttle.client.compiler.evaluation.EvaluationImpl.Companion.impl
 import shuttle.closeable.UnsafeCloseableScope
 
-internal abstract class LoopControlFlow(protected val block: Block) : UnsafeCloseableScope() {
+internal open class LoopControlFlow(protected val block: Block) : UnsafeCloseableScope() {
 
-    private val bodyMarker = block.marker("loop_body")
-    protected val breakMarker = block.marker("loop_break")
+    protected val conditionsMarker = block.marker("loop_conditions")
+    protected val bodyMarker = block.marker("loop_body")
+    private val exitMarker = block.marker("loop_exit")
 
     init {
         block.addOnCloseListener(::close)
     }
 
-    protected fun init(
-        body: Loop.() -> Unit,
-        onContinue: Block.() -> Unit
-    ) {
+    fun applyBody(body: BlockScope.(Loop) -> Unit) = notClosed {
+        check(!bodyMarker.isMarked) {
+            "Loop body is already set"
+        }
+
         bodyMarker.mark()
 
         block.scoped {
-            val impl = LoopImpl(this)
-
-            // TODO: this won't work and the exception must be caught by the innermost scope
-            try {
-                body(impl)
-            } catch (_: BreakException) {
-                onContinue()
-            } catch (_: ContinueException) {
-
-            } finally {
-                impl.close()
+            LoopImpl(conditionsMarker, exitMarker).use { loop ->
+                body(this, loop)
             }
         }
     }
 
-    override fun onClose() {
-        breakMarker.mark()
+    fun applyConditions(evaluatable: Evaluatable) = notClosed {
+        check(!conditionsMarker.isMarked) {
+            "Condition(s) can only be set once"
+        }
+
+        conditionsMarker.mark()
+        evaluatable.evaluate().impl.load(block)
+        evaluatable.evaluate().impl.loadAndJump(block, bodyMarker)
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // Exceptions
-    ///////////////////////////////////////////////////////////////////////////
-
-    private class BreakException : BlockIgnoreException()
-
-    private class ContinueException : BlockIgnoreException()
+    override fun onClose() {
+        exitMarker.mark()
+    }
 
     ///////////////////////////////////////////////////////////////////////////
     // Loop
     ///////////////////////////////////////////////////////////////////////////
 
-    private class LoopImpl(scope: BlockScope) :
-        Loop,
-        BlockScope by scope,
+    private class LoopImpl(
+        private val conditionsMarker: BlockMarker,
+        private val exitMarker: BlockMarker
+    ) : Loop,
         UnsafeCloseableScope() {
 
         override fun Break(): Nothing = notClosed {
-            throw BreakException()
+            throw JumpToReturnException(exitMarker)
         }
 
         override fun Continue(): Nothing = notClosed {
-            throw ContinueException()
+            throw JumpToReturnException(conditionsMarker)
         }
     }
 }

@@ -3,17 +3,31 @@ package shuttle.client.compiler.block
 import shuttle.client.compiler.block.BlockScope.ValProp
 import shuttle.client.compiler.block.BlockScope.VarProp
 import shuttle.client.compiler.controlflow.Do
-import shuttle.client.compiler.controlflow.DoImpl
+import shuttle.client.compiler.controlflow.DoControlFlow
 import shuttle.client.compiler.controlflow.If
 import shuttle.client.compiler.controlflow.Loop
+import shuttle.client.compiler.controlflow.LoopControlFlow
 import shuttle.client.compiler.controlflow.When
-import shuttle.client.compiler.evaluation.Evaluation
+import shuttle.client.compiler.evaluation.Evaluatable
 import shuttle.client.compiler.exception.Try
 import shuttle.client.compiler.exception.TryImpl
+import shuttle.client.primitives.BooleanPrimitive
+import shuttle.client.primitives.ByteArrayPrimitive
+import shuttle.client.primitives.BytePrimitive
+import shuttle.client.primitives.CharPrimitive
+import shuttle.client.primitives.DoublePrimitive
+import shuttle.client.primitives.FloatPrimitive
+import shuttle.client.primitives.IntPrimitive
+import shuttle.client.primitives.LongPrimitive
+import shuttle.client.primitives.NullableStringPrimitive
+import shuttle.client.primitives.Primitive
+import shuttle.client.primitives.ShortPrimitive
+import shuttle.client.primitives.StringPrimitive
 import shuttle.client.compiler.references.ArgumentReference
 import shuttle.client.compiler.references.ConstantVariable
 import shuttle.client.compiler.references.InitializedVariable
 import shuttle.client.compiler.references.OutputArgument
+import shuttle.client.compiler.references.ReadableVariable
 import shuttle.client.compiler.references.Reference.Argument
 import shuttle.client.compiler.references.Reference.Output
 import shuttle.client.compiler.references.UninitializedVariable
@@ -28,6 +42,14 @@ import shuttle.value.Value
 internal class BlockScopeImpl(val block: Block) :
     BlockScope,
     UnsafeCloseableScope() {
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Runtime
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun Abort(resultCode: Int): Nothing {
+        TODO("Not yet implemented")
+    }
 
     ///////////////////////////////////////////////////////////////////////////
     // Invocation
@@ -72,83 +94,89 @@ internal class BlockScopeImpl(val block: Block) :
     // Constant global references
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <T> createConstantProperty(value: Value<T>): ValProp<T> = notClosed {
-        ConstantVariable.Property(block.variables, value)
+    private fun <T, P: Primitive<T>> createConstantProperty(
+        value: Value<T>,
+        primitiveConstructor: (ReadableVariable<T>) -> P
+    ): ValProp<P> = notClosed {
+        ConstantVariable.Property(block.variables, value, primitiveConstructor)
     }
 
-    override fun Val(value: Boolean): ValProp<Boolean> =
-        createConstantProperty(Value.OfBoolean(value))
+    override fun Val(value: Boolean): ValProp<BooleanPrimitive> =
+        createConstantProperty(Value.OfBoolean(value), ::BooleanPrimitive)
 
-    override fun Val(value: Byte): ValProp<Byte> =
-        createConstantProperty(Value.OfByte(value))
+    override fun Val(value: Byte): ValProp<BytePrimitive> =
+        createConstantProperty(Value.OfByte(value), ::BytePrimitive)
 
-    override fun Val(value: Short): ValProp<Short> =
-        createConstantProperty(Value.OfShort(value))
+    override fun Val(value: Short): ValProp<ShortPrimitive> =
+        createConstantProperty(Value.OfShort(value), ::ShortPrimitive)
 
-    override fun Val(value: Int): ValProp<Int> =
-        createConstantProperty(Value.OfInt(value))
+    override fun Val(value: Int): ValProp<IntPrimitive> =
+        createConstantProperty(Value.OfInt(value), ::IntPrimitive)
 
-    override fun Val(value: Long): ValProp<Long> =
-        createConstantProperty(Value.OfLong(value))
+    override fun Val(value: Long): ValProp<LongPrimitive> =
+        createConstantProperty(Value.OfLong(value), ::LongPrimitive)
 
-    override fun Val(value: Float): ValProp<Float> =
-        createConstantProperty(Value.OfFloat(value))
+    override fun Val(value: Float): ValProp<FloatPrimitive> =
+        createConstantProperty(Value.OfFloat(value), ::FloatPrimitive)
 
-    override fun Val(value: Double): ValProp<Double> =
-        createConstantProperty(Value.OfDouble(value))
+    override fun Val(value: Double): ValProp<DoublePrimitive> =
+        createConstantProperty(Value.OfDouble(value), ::DoublePrimitive)
 
-    override fun Val(value: Char): ValProp<Char> =
-        createConstantProperty(Value.OfChar(value))
+    override fun Val(value: Char): ValProp<CharPrimitive> =
+        createConstantProperty(Value.OfChar(value), ::CharPrimitive)
 
-    override fun Val(value: String): ValProp<String> =
-        createConstantProperty(Value.OfString(value))
+    override fun Val(value: String): ValProp<StringPrimitive> =
+        createConstantProperty(Value.OfString(value), ::StringPrimitive)
 
-    override fun Val(value: String?): ValProp<String?> =
-        createConstantProperty(Value.OfNullableString(value))
+    override fun Val(value: String?): ValProp<NullableStringPrimitive> =
+        createConstantProperty(Value.OfNullableString(value), ::NullableStringPrimitive)
 
-    override fun Val(value: ByteArray): ValProp<ByteArray> =
-        createConstantProperty(Value.OfByteArray(value))
+    override fun Val(value: ByteArray): ValProp<ByteArrayPrimitive> =
+        createConstantProperty(Value.OfByteArray(value), ::ByteArrayPrimitive)
 
     ///////////////////////////////////////////////////////////////////////////
     // Initialized local references
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <T> createInitializedProperty(initialValue: Value<T>): VarProp<T> = notClosed {
-        InitializedVariable.Property(block, initialValue)
+    private fun <T, P: Primitive<T>> createInitializedProperty(
+        initialValue: Value<T>,
+        primitiveConstructor: (ReadableVariable<T>) -> P
+    ): VarProp<P> = notClosed {
+        InitializedVariable.Property(block, initialValue, primitiveConstructor)
     }
 
-    override fun Var(initialValue: Boolean): VarProp<Boolean> =
-        createInitializedProperty(Value.OfBoolean(initialValue))
+    override fun Var(initialValue: Boolean): VarProp<BooleanPrimitive> =
+        createInitializedProperty(Value.OfBoolean(initialValue), ::BooleanPrimitive)
 
-    override fun Var(initialValue: Byte): VarProp<Byte> =
-        createInitializedProperty(Value.OfByte(initialValue))
+    override fun Var(initialValue: Byte): VarProp<BytePrimitive> =
+        createInitializedProperty(Value.OfByte(initialValue), ::BytePrimitive)
 
-    override fun Var(initialValue: Short): VarProp<Short> =
-        createInitializedProperty(Value.OfShort(initialValue))
+    override fun Var(initialValue: Short): VarProp<ShortPrimitive> =
+        createInitializedProperty(Value.OfShort(initialValue), ::ShortPrimitive)
 
-    override fun Var(initialValue: Int): VarProp<Int> =
-        createInitializedProperty(Value.OfInt(initialValue))
+    override fun Var(initialValue: Int): VarProp<IntPrimitive> =
+        createInitializedProperty(Value.OfInt(initialValue), ::IntPrimitive)
 
-    override fun Var(initialValue: Long): VarProp<Long> =
-        createInitializedProperty(Value.OfLong(initialValue))
+    override fun Var(initialValue: Long): VarProp<LongPrimitive> =
+        createInitializedProperty(Value.OfLong(initialValue), ::LongPrimitive)
 
-    override fun Var(initialValue: Float): VarProp<Float> =
-        createInitializedProperty(Value.OfFloat(initialValue))
+    override fun Var(initialValue: Float): VarProp<FloatPrimitive> =
+        createInitializedProperty(Value.OfFloat(initialValue), ::FloatPrimitive)
 
-    override fun Var(initialValue: Double): VarProp<Double> =
-        createInitializedProperty(Value.OfDouble(initialValue))
+    override fun Var(initialValue: Double): VarProp<DoublePrimitive> =
+        createInitializedProperty(Value.OfDouble(initialValue), ::DoublePrimitive)
 
-    override fun Var(initialValue: Char): VarProp<Char> =
-        createInitializedProperty(Value.OfChar(initialValue))
+    override fun Var(initialValue: Char): VarProp<CharPrimitive> =
+        createInitializedProperty(Value.OfChar(initialValue), ::CharPrimitive)
 
-    override fun Var(initialValue: String): VarProp<String> =
-        createInitializedProperty(Value.OfString(initialValue))
+    override fun Var(initialValue: String): VarProp<StringPrimitive> =
+        createInitializedProperty(Value.OfString(initialValue), ::StringPrimitive)
 
-    override fun Var(initialValue: String?): VarProp<String?> =
-        createInitializedProperty(Value.OfNullableString(initialValue))
+    override fun Var(initialValue: String?): VarProp<NullableStringPrimitive> =
+        createInitializedProperty(Value.OfNullableString(initialValue), ::NullableStringPrimitive)
 
-    override fun Var(initialValue: ByteArray): VarProp<ByteArray> =
-        createInitializedProperty(Value.OfByteArray(initialValue))
+    override fun Var(initialValue: ByteArray): VarProp<ByteArrayPrimitive> =
+        createInitializedProperty(Value.OfByteArray(initialValue), ::ByteArrayPrimitive)
 
     ///////////////////////////////////////////////////////////////////////////
     // Exception
@@ -163,7 +191,7 @@ internal class BlockScopeImpl(val block: Block) :
     ///////////////////////////////////////////////////////////////////////////
 
     override fun If(
-        evaluation: Evaluation,
+        evaluatable: Evaluatable,
         body: @BlockDsl (BlockScope.() -> Unit)
     ): If {
         TODO("Not yet implemented")
@@ -173,22 +201,19 @@ internal class BlockScopeImpl(val block: Block) :
         TODO("Not yet implemented")
     }
 
-    override fun For(body: @BlockDsl (Loop.() -> Unit)) {
+    override fun For(body: @BlockDsl (BlockScope.(Loop) -> Unit)) {
         TODO("Not yet implemented")
     }
 
     override fun While(
-        evaluation: Evaluation,
-        body: @BlockDsl (Loop.() -> Unit)
-    ) {
-        TODO("Not yet implemented")
+        evaluatable: Evaluatable,
+        body: @BlockDsl (BlockScope.(Loop) -> Unit)
+    ): Unit = LoopControlFlow(block.detached("while")).run {
+        applyConditions(evaluatable)
+        applyBody(body)
     }
 
-    override fun Do(body: @BlockDsl (Loop.() -> Unit)): Do = notClosed {
-        DoImpl(block.detached("do"), body)
-    }
-
-    override fun Return(): Nothing {
-        TODO("Not yet implemented")
+    override fun Do(body: BlockScope.(Loop) -> Unit): Do = notClosed {
+        DoControlFlow(block.detached("do"), body)
     }
 }

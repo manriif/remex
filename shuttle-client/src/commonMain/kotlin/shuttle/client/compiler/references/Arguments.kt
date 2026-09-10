@@ -8,6 +8,7 @@ import shuttle.client.imports.Importer
 import shuttle.client.imports.PullImporter
 import shuttle.client.imports.PullMap
 import shuttle.client.imports.PullResolver
+import shuttle.client.primitives.Primitive
 import kotlin.reflect.KProperty1
 
 internal sealed interface ArgumentReference<T> : Reference.Argument<T> {
@@ -55,3 +56,11 @@ internal val UnitReference: Reference.Output<Unit> = OutputArgument(
     exportMapper = UnitExportMapper,
     variables = emptyMap()
 )
+
+///////////////////////////////////////////////////////////////////////////
+// Primitive
+///////////////////////////////////////////////////////////////////////////
+
+internal class InternalPrimitiveArgumentReference
+
+public abstract class PrimitiveArgument<T> internal constructor(): ArgumentReference<T> by

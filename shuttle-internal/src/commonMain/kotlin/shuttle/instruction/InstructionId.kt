@@ -22,4 +22,8 @@ internal enum class InstructionId(val codec: InstructionCodec<*>) {
     ExceptionThrow(ExceptionThrowInstruction.Codec),
     ExceptionCheckBuiltin(ExceptionCheckBuiltinInstruction.Codec),
     ExceptionCheckProxy(ExceptionCheckProxyInstruction.Codec),
+    BitwiseAnd(BitwiseAndInstruction.Codec),
+    BitwiseOr(BitwiseOrInstruction.Codec),
+    BitwiseXor(BitwiseXorInstruction.Codec),
+    BitwiseNot(BitwiseNotInstruction.Codec),
 }

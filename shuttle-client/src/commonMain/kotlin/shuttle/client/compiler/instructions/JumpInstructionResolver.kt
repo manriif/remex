@@ -15,8 +15,7 @@ internal interface JumpInstructionResolver : InstructionResolver {
         override fun BlockMarkerResolver.resolve() = JumpToInstruction(handle.index)
     }
 
-    @JvmInline
-    value class IfFalse(private val handle: BlockMarker) : JumpInstructionResolver {
+    class IfFalse(private val handle: BlockMarker) : JumpInstructionResolver {
 
         override fun BlockMarkerResolver.resolve() = JumpIfFalseInstruction(handle.index)
     }
