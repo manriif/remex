@@ -2,7 +2,7 @@ package shuttle.client.compiler.controlflow
 
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.BlockScope
-import shuttle.client.compiler.evaluation.Evaluatable
+import shuttle.client.compiler.evaluation.Evaluation
 
 internal class DoControlFlow(
     block: Block,
@@ -14,5 +14,5 @@ internal class DoControlFlow(
         applyBody(body)
     }
 
-    override fun While(evaluatable: Evaluatable) = applyConditions(evaluatable)
+    override fun While(evaluation: Evaluation) = applyConditions(evaluation)
 }

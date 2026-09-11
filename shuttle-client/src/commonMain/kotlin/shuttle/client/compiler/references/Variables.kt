@@ -1,9 +1,9 @@
 package shuttle.client.compiler.references
 
-import shuttle.client.compiler.NamedSymbol
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.instructions.VariableInstructionResolver
-import shuttle.client.primitives.Primitive
+import shuttle.client.compiler.primitives.Primitive
+import shuttle.client.helpers.LazyPropertyInitializer
 import shuttle.instruction.ConstantLoadInstruction
 import shuttle.instruction.ExportStoreInstruction
 import shuttle.instruction.ImportLoadInstruction
@@ -15,6 +15,8 @@ import shuttle.instruction.UninitializedLoadInstruction
 import shuttle.instruction.UninitializedStoreInstruction
 import shuttle.value.Value
 import shuttle.value.ValueType
+import kotlin.properties.ReadOnlyProperty
+import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 
 /**
@@ -42,7 +44,7 @@ internal sealed interface WritableVariable<T> : Variable<T> {
 }
 
 ///////////////////////////////////////////////////////////////////////////
-// Globals
+// Constant
 ///////////////////////////////////////////////////////////////////////////
 
 internal class ConstantVariable<T>(
@@ -61,9 +63,9 @@ internal class ConstantVariable<T>(
         registry: VariableRegistry,
         value: Value<T>,
         primitiveConstructor: (ReadableVariable<T>) -> P
-    ) : ReadOnlyVariableProperty<P> {
+    ) : ReadOnlyProperty<Any?, P> {
 
-        private val instance = NamedSymbol { name ->
+        private val instance = LazyPropertyInitializer { name ->
             primitiveConstructor(registry.createConstant(name, value))
         }
 
@@ -74,39 +76,30 @@ internal class ConstantVariable<T>(
     }
 }
 
-internal class InitializedVariable<T>(
-    override val index: Short,
-    override val name: String,
-    override val label: String,
-    val initialValue: Value<T>,
-) : ReadableVariable<T>,
-    WritableVariable<T> {
+///////////////////////////////////////////////////////////////////////////
+// Local
+///////////////////////////////////////////////////////////////////////////
 
-    override val type: ValueType<T>
-        get() = initialValue.type
+internal sealed interface LocalVariable<T> : ReadableVariable<T>, WritableVariable<T> {
 
-    override fun loadInstruction(): LoadInstruction = InitializedLoadInstruction(index)
-
-    override fun storeInstruction(): StoreInstruction = InitializedStoreInstruction(index)
-
-    class Property<T, P : Primitive<T>>(
+    open class Property<T, P : Primitive<T>>(
         private val block: Block,
-        initialValue: Value<T>,
-        primitiveConstructor: (ReadableVariable<T>) -> P
-    ) : ReadWriteVariableProperty<P> {
+        primitiveConstructor: (ReadableVariable<T>) -> P,
+        holder: LazyPropertyInitializer.Holder<LocalVariable<T>>
+    ) : ReadWriteProperty<Any?, P> {
 
-        private val instance = NamedSymbol { name ->
-            block.variables.createInitialized(name, initialValue).let { variable ->
+        private val instance = LazyPropertyInitializer { name ->
+            holder.create(name).let { variable ->
                 variable to primitiveConstructor(variable)
             }
         }
 
-        override fun getValue(
+        final override fun getValue(
             thisRef: Any?,
             property: KProperty<*>
         ): P = instance.getOrCreate(property).second
 
-        override fun setValue(
+        final override fun setValue(
             thisRef: Any?,
             property: KProperty<*>,
             value: P
@@ -121,13 +114,27 @@ internal class InitializedVariable<T>(
     }
 }
 
+internal class InitializedVariable<T>(
+    override val index: Short,
+    override val name: String,
+    override val label: String,
+    val initialValue: Value<T>,
+) : LocalVariable<T> {
+
+    override val type: ValueType<T>
+        get() = initialValue.type
+
+    override fun loadInstruction(): LoadInstruction = InitializedLoadInstruction(index)
+
+    override fun storeInstruction(): StoreInstruction = InitializedStoreInstruction(index)
+}
+
 internal class UninitializedVariable<T>(
     override val index: Short,
     override val name: String,
     override val label: String,
     override val type: ValueType<T>
-) : ReadableVariable<T>,
-    WritableVariable<T> {
+) : LocalVariable<T> {
 
     override fun loadInstruction(): LoadInstruction = UninitializedLoadInstruction(index)
 

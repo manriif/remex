@@ -6,27 +6,37 @@ import shuttle.client.compiler.controlflow.Do
 import shuttle.client.compiler.controlflow.If
 import shuttle.client.compiler.controlflow.Loop
 import shuttle.client.compiler.controlflow.When
-import shuttle.client.compiler.evaluation.Evaluatable
+import shuttle.client.compiler.enumerables.Enumerable
+import shuttle.client.compiler.evaluation.Evaluation
 import shuttle.client.compiler.exception.Try
-import shuttle.client.primitives.BooleanPrimitive
-import shuttle.client.primitives.ByteArrayPrimitive
-import shuttle.client.primitives.BytePrimitive
-import shuttle.client.primitives.CharPrimitive
-import shuttle.client.primitives.DoublePrimitive
-import shuttle.client.primitives.FloatPrimitive
-import shuttle.client.primitives.IntPrimitive
-import shuttle.client.primitives.LongPrimitive
-import shuttle.client.primitives.NullableStringPrimitive
-import shuttle.client.primitives.ShortPrimitive
-import shuttle.client.primitives.StringPrimitive
-import shuttle.client.compiler.references.ReadOnlyVariableProperty
-import shuttle.client.compiler.references.ReadWriteVariableProperty
+import shuttle.client.compiler.primitives.BooleanPrimitive
+import shuttle.client.compiler.primitives.ByteArrayPrimitive
+import shuttle.client.compiler.primitives.BytePrimitive
+import shuttle.client.compiler.primitives.CharPrimitive
+import shuttle.client.compiler.primitives.DoublePrimitive
+import shuttle.client.compiler.primitives.FloatPrimitive
+import shuttle.client.compiler.primitives.IntPrimitive
+import shuttle.client.compiler.primitives.LongPrimitive
+import shuttle.client.compiler.primitives.NullableStringPrimitive
+import shuttle.client.compiler.primitives.ShortPrimitive
+import shuttle.client.compiler.primitives.StringPrimitive
 import shuttle.client.compiler.references.Reference.Argument
 import shuttle.client.compiler.references.Reference.Output
 import shuttle.client.invocable.Invocable
+import kotlin.properties.ReadOnlyProperty
+import kotlin.properties.ReadWriteProperty
+import kotlin.reflect.KProperty
 
 @BlockDsl
 public interface BlockScope {
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Properties
+    ///////////////////////////////////////////////////////////////////////////
+
+    public typealias ValProp<P> = ReadOnlyProperty<Any?, P>
+
+    public typealias VarProp<P> = ReadWriteProperty<Any?, P>
 
     ///////////////////////////////////////////////////////////////////////////
     // Runtime
@@ -49,8 +59,6 @@ public interface BlockScope {
     ///////////////////////////////////////////////////////////////////////////
     // Constant global references
     ///////////////////////////////////////////////////////////////////////////
-
-    public typealias ValProp<P> = ReadOnlyVariableProperty<P>
 
     public fun Val(value: Boolean): ValProp<BooleanPrimitive>
 
@@ -78,8 +86,6 @@ public interface BlockScope {
     // Initialized local references
     ///////////////////////////////////////////////////////////////////////////
 
-    public typealias VarProp<T> = ReadWriteVariableProperty<T>
-
     public fun Var(initialValue: Boolean): VarProp<BooleanPrimitive>
 
     public fun Var(initialValue: Byte): VarProp<BytePrimitive>
@@ -103,6 +109,15 @@ public interface BlockScope {
     public fun Var(initialValue: ByteArray): VarProp<ByteArrayPrimitive>
 
     ///////////////////////////////////////////////////////////////////////////
+    // Uninitialized local references
+    ///////////////////////////////////////////////////////////////////////////
+
+    public operator fun Evaluation.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): VarProp<BooleanPrimitive>
+
+    ///////////////////////////////////////////////////////////////////////////
     // Exception
     ///////////////////////////////////////////////////////////////////////////
 
@@ -114,20 +129,21 @@ public interface BlockScope {
 
     @IgnorableReturnValue
     public fun If(
-        evaluatable: Evaluatable,
+        evaluation: Evaluation,
         body: @BlockDsl BlockScope.() -> Unit
     ): If
 
     public fun When(body: @BlockDsl When.() -> When.Else)
 
-    public fun For(
-        body: @BlockDsl BlockScope.(Loop) -> Unit
-    )
+    public fun Do(body: @BlockDsl BlockScope.(Loop) -> Unit): Do
 
     public fun While(
-        evaluatable: Evaluatable,
+        evaluation: Evaluation,
         body: @BlockDsl BlockScope.(Loop) -> Unit
     )
 
-    public fun Do(body: @BlockDsl BlockScope.(Loop) -> Unit): Do
+    public fun <T> For(
+        enumerable: Enumerable<T>,
+        body: @BlockDsl BlockScope.(Loop, T) -> Unit
+    )
 }

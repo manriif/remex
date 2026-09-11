@@ -2,9 +2,9 @@
 
 package shuttle.client.compiler.controlflow
 
-import shuttle.client.compiler.evaluation.Evaluatable
+import shuttle.client.compiler.evaluation.Evaluation
 
 public sealed interface Do {
 
-    public fun While(evaluatable: Evaluatable)
+    public fun While(evaluation: Evaluation)
 }

@@ -1,10 +1,10 @@
 package shuttle.client.compiler.evaluation
 
-public sealed interface Evaluation : Evaluatable {
+public sealed interface Evaluation {
 
-    public operator fun not(): Evaluatable
+    public operator fun not(): Evaluation
 
-    public infix fun and(other: Evaluatable): Evaluatable
+    public infix fun and(other: Evaluation): Evaluation
 
-    public infix fun or(other: Evaluatable): Evaluatable
+    public infix fun or(other: Evaluation): Evaluation
 }

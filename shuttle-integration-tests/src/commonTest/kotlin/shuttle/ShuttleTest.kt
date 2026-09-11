@@ -5,7 +5,7 @@ import shuttle.buffer.memory.memory
 import shuttle.client.ShuttleClient
 import shuttle.client.compiler.evaluation.Evaluation
 import shuttle.client.compiler.exception.Catchable
-import shuttle.client.primitives.IntPrimitive
+import shuttle.client.compiler.primitives.IntPrimitive
 import shuttle.client.exports.Export
 import shuttle.client.exports.ExportMapper
 import shuttle.client.function.FunctionFactory
@@ -66,12 +66,17 @@ class ShuttleTest {
 
             }
 
-            For { loop ->
+            val myFalse by Val(false)
+            var u by myFalse.not()
+
+            u = myFalse
+
+            for (i in 0..1) {
 
             }
 
             Do { loop ->
-                If(evaluation) {
+                If(myFalse) {
                     Do { nestedLoop ->
                         nestedLoop.Break()
                     }.While(evaluation)

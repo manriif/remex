@@ -4,13 +4,13 @@ package shuttle.client.compiler.controlflow
 
 import shuttle.client.compiler.block.BlockDsl
 import shuttle.client.compiler.block.BlockScope
-import shuttle.client.compiler.evaluation.Evaluatable
+import shuttle.client.compiler.evaluation.Evaluation
 
 public interface If {
 
     @IgnorableReturnValue
     public fun Elif(
-        evaluatable: Evaluatable,
+        evaluation: Evaluation,
         body: @BlockDsl BlockScope.() -> Unit
     ): If
 

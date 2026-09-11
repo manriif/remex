@@ -5,15 +5,15 @@ import shuttle.client.exports.ExportMapper
 import shuttle.client.exports.UnitExportMapper
 import shuttle.client.imports.ExportImporter
 import shuttle.client.imports.Importer
+import shuttle.client.imports.PrimitiveImporter
 import shuttle.client.imports.PullImporter
 import shuttle.client.imports.PullMap
 import shuttle.client.imports.PullResolver
-import shuttle.client.primitives.Primitive
 import kotlin.reflect.KProperty1
 
 internal sealed interface ArgumentReference<T> : Reference.Argument<T> {
 
-    fun createResolver(): Importer<T>
+    fun createImporter(): Importer<T>
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -27,14 +27,14 @@ internal class ImportedInputArgument<Parent, Input, T>(
 ) : ArgumentReference<T>,
     Reference.Input<T> {
 
-    override fun createResolver() = PullImporter(pullMap, resolver[property])
+    override fun createImporter() = PullImporter(pullMap, resolver[property])
 }
 
 internal class ExportedInputArgument<T>(private val exportMap: ExportMap) :
     ArgumentReference<T>,
     Reference.Input<T> {
 
-    override fun createResolver() = ExportImporter<T>(exportMap)
+    override fun createImporter() = ExportImporter<T>(exportMap)
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -48,7 +48,7 @@ internal class OutputArgument<Exp, Output>(
 ) : ArgumentReference<Output>,
     Reference.Output<Output> {
 
-    override fun createResolver() = ExportImporter<Output>(ExportMap(variables))
+    override fun createImporter() = ExportImporter<Output>(ExportMap(variables))
 }
 
 internal val UnitReference: Reference.Output<Unit> = OutputArgument(
@@ -61,6 +61,8 @@ internal val UnitReference: Reference.Output<Unit> = OutputArgument(
 // Primitive
 ///////////////////////////////////////////////////////////////////////////
 
-internal class InternalPrimitiveArgumentReference
+internal class PrimitiveArgumentDelegate<T>(private val variable: ReadableVariable<T>):
+    ArgumentReference<T> {
 
-public abstract class PrimitiveArgument<T> internal constructor(): ArgumentReference<T> by
+    override fun createImporter(): Importer<T> = PrimitiveImporter(variable)
+}

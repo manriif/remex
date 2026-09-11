@@ -1,12 +1,11 @@
-package shuttle.client.primitives
+package shuttle.client.compiler.primitives
 
 import shuttle.client.compiler.evaluation.BooleanEvaluation
-import shuttle.client.compiler.evaluation.Evaluatable
-import shuttle.client.compiler.evaluation.Evaluation
-import shuttle.client.compiler.references.PrimitiveArgument
+import shuttle.client.compiler.evaluation.PrimitiveEvaluation
+import shuttle.client.compiler.references.PrimitiveReference
 import shuttle.client.compiler.references.ReadableVariable
 
-public sealed class Primitive<T>(internal val variable: ReadableVariable<T>): PrimitiveArgument<T>()
+public sealed class Primitive<T>(variable: ReadableVariable<T>) : PrimitiveReference<T>(variable)
 
 ///////////////////////////////////////////////////////////////////////////
 // Boolean
@@ -14,10 +13,7 @@ public sealed class Primitive<T>(internal val variable: ReadableVariable<T>): Pr
 
 public class BooleanPrimitive internal constructor(variable: ReadableVariable<Boolean>) :
     Primitive<Boolean>(variable),
-    Evaluatable {
-
-    override fun evaluate(): Evaluation = BooleanEvaluation(variable, false)
-}
+    PrimitiveEvaluation by BooleanEvaluation(variable)
 
 ///////////////////////////////////////////////////////////////////////////
 // Numbers

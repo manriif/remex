@@ -1,16 +1,16 @@
 package shuttle.client.imports
 
-import shuttle.client.primitives.BooleanPrimitive
-import shuttle.client.primitives.ByteArrayPrimitive
-import shuttle.client.primitives.BytePrimitive
-import shuttle.client.primitives.CharPrimitive
-import shuttle.client.primitives.DoublePrimitive
-import shuttle.client.primitives.FloatPrimitive
-import shuttle.client.primitives.IntPrimitive
-import shuttle.client.primitives.LongPrimitive
-import shuttle.client.primitives.NullableStringPrimitive
-import shuttle.client.primitives.ShortPrimitive
-import shuttle.client.primitives.StringPrimitive
+import shuttle.client.compiler.primitives.BooleanPrimitive
+import shuttle.client.compiler.primitives.ByteArrayPrimitive
+import shuttle.client.compiler.primitives.BytePrimitive
+import shuttle.client.compiler.primitives.CharPrimitive
+import shuttle.client.compiler.primitives.DoublePrimitive
+import shuttle.client.compiler.primitives.FloatPrimitive
+import shuttle.client.compiler.primitives.IntPrimitive
+import shuttle.client.compiler.primitives.LongPrimitive
+import shuttle.client.compiler.primitives.NullableStringPrimitive
+import shuttle.client.compiler.primitives.ShortPrimitive
+import shuttle.client.compiler.primitives.StringPrimitive
 import shuttle.client.compiler.references.Reference
 import kotlin.reflect.KProperty1
 

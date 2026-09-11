@@ -4,8 +4,9 @@ import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.BlockMarker
 import shuttle.client.compiler.block.BlockScope
 import shuttle.client.compiler.block.JumpToReturnException
-import shuttle.client.compiler.evaluation.Evaluatable
-import shuttle.client.compiler.evaluation.EvaluationImpl.Companion.impl
+import shuttle.client.compiler.evaluation.Evaluation
+import shuttle.client.compiler.evaluation.EvaluationBase.Companion.impl
+import shuttle.client.compiler.instructions.JumpInstructionResolver
 import shuttle.closeable.UnsafeCloseableScope
 
 internal open class LoopControlFlow(protected val block: Block) : UnsafeCloseableScope() {
@@ -32,14 +33,14 @@ internal open class LoopControlFlow(protected val block: Block) : UnsafeCloseabl
         }
     }
 
-    fun applyConditions(evaluatable: Evaluatable) = notClosed {
+    fun applyConditions(evaluation: Evaluation) = notClosed {
         check(!conditionsMarker.isMarked) {
             "Condition(s) can only be set once"
         }
 
         conditionsMarker.mark()
-        evaluatable.evaluate().impl.load(block)
-        evaluatable.evaluate().impl.loadAndJump(block, bodyMarker)
+        evaluation.impl.addLoadInstruction(block)
+        block.addInstruction(JumpInstructionResolver.IfTrue(bodyMarker))
     }
 
     override fun onClose() {

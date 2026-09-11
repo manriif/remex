@@ -1,24 +1,15 @@
 package shuttle.client.compiler.evaluation
 
 import shuttle.client.compiler.block.Block
-import shuttle.client.compiler.block.BlockMarker
-import shuttle.client.compiler.instructions.JumpInstructionResolver
+import shuttle.client.compiler.evaluation.EvaluationBase.Companion.impl
+import shuttle.client.compiler.instructions.BitwiseInstructionResolver
 import shuttle.client.compiler.instructions.VariableInstructionResolver
+import shuttle.client.compiler.primitives.BitwiseOperation
 import shuttle.client.compiler.references.ReadableVariable
 
-internal abstract class EvaluationImpl : Evaluation {
+internal sealed interface EvaluationBase : Evaluation {
 
-    override fun evaluate(): Evaluation = this
-
-    override fun and(other: Evaluatable): Evaluatable =
-        OperatorEvaluation(this, other, EvaluationOperator.And, false)
-
-    override fun or(other: Evaluatable): Evaluatable =
-        OperatorEvaluation(this, other, EvaluationOperator.Or, false)
-
-    abstract fun load(block: Block)
-
-    abstract fun loadAndJump(block: Block, marker: BlockMarker)
+    fun addLoadInstruction(block: Block)
 
     ///////////////////////////////////////////////////////////////////////////
     // Companion
@@ -26,49 +17,54 @@ internal abstract class EvaluationImpl : Evaluation {
 
     companion object {
 
-        val Evaluation.impl: EvaluationImpl
+        val Evaluation.impl: EvaluationBase
             get() = when (this) {
-                is EvaluationImpl -> this
+                is EvaluationBase -> this
             }
     }
 }
 
-internal class BooleanEvaluation(
-    private val variable: ReadableVariable<Boolean>,
-    private val negate: Boolean
-) : EvaluationImpl() {
+///////////////////////////////////////////////////////////////////////////
+// Implementations
+///////////////////////////////////////////////////////////////////////////
 
-    override fun not(): Evaluatable = BooleanEvaluation(variable, !negate)
+internal abstract class DefaultEvaluation : EvaluationBase {
 
-    override fun load(block: Block) {
+    override fun not(): Evaluation = NegatedEvaluation(this)
+
+    override fun and(other: Evaluation): Evaluation =
+        BitwiseEvaluation(this, other, BitwiseOperation.And)
+
+    override fun or(other: Evaluation): Evaluation =
+        BitwiseEvaluation(this, other, BitwiseOperation.Or)
+}
+
+internal class BooleanEvaluation(private val variable: ReadableVariable<Boolean>) :
+    DefaultEvaluation(),
+    PrimitiveEvaluation {
+
+    override fun addLoadInstruction(block: Block) {
         block.addInstruction(VariableInstructionResolver.Load(variable))
-    }
-
-    override fun loadAndJump(block: Block, marker: BlockMarker) = block.run {
-        load(block)
-
-        if (negate) {
-            addInstruction(JumpInstructionResolver.IfFalse(marker))
-        } else {
-            addInstruction(JumpInstructionResolver.IfTrue(marker))
-        }
     }
 }
 
-internal class OperatorEvaluation(
-    private val lhs: Evaluatable,
-    private val rhs: Evaluatable,
-    private val operator: EvaluationOperator,
-    private val negate: Boolean
-) : EvaluationImpl() {
+internal class BitwiseEvaluation(
+    private val lhs: Evaluation,
+    private val rhs: Evaluation,
+    private val operation: BitwiseOperation.Logical
+) : DefaultEvaluation() {
 
-    override fun not(): Evaluatable = OperatorEvaluation(lhs, rhs, operator, !negate)
-
-    override fun load(block: Block) {
-        lhs.evaluate().impl.load(block)
+    override fun addLoadInstruction(block: Block) {
+        lhs.impl.addLoadInstruction(block)
+        rhs.impl.addLoadInstruction(block)
+        block.addInstruction(BitwiseInstructionResolver(operation))
     }
+}
 
-    override fun loadAndJump(block: Block, marker: BlockMarker) {
-        TODO("Not yet implemented")
+internal class NegatedEvaluation(private val evaluation: EvaluationBase) : DefaultEvaluation() {
+
+    override fun addLoadInstruction(block: Block) {
+        evaluation.addLoadInstruction(block)
+        block.addInstruction(BitwiseInstructionResolver(Not))
     }
 }

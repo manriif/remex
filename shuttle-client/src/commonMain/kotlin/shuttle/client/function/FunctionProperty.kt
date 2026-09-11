@@ -1,6 +1,6 @@
 package shuttle.client.function
 
-import shuttle.client.compiler.NamedSymbol
+import shuttle.client.helpers.LazyPropertyInitializer
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.Invoker
@@ -18,7 +18,7 @@ internal class FunctionProperty<Input : Any, Output : Any>(
     exportMapper: FunctionExportMapper<Output>
 ) : Invocable.Property<Input, Output> {
 
-    private val instance = NamedSymbol { name ->
+    private val instance = LazyPropertyInitializer { name ->
         InvocableImpl.Function(
             invoker = invoker,
             idGenerator = idGenerator,

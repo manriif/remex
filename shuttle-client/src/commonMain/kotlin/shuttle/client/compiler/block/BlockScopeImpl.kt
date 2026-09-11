@@ -8,36 +8,41 @@ import shuttle.client.compiler.controlflow.If
 import shuttle.client.compiler.controlflow.Loop
 import shuttle.client.compiler.controlflow.LoopControlFlow
 import shuttle.client.compiler.controlflow.When
-import shuttle.client.compiler.evaluation.Evaluatable
+import shuttle.client.compiler.evaluation.Evaluation
 import shuttle.client.compiler.exception.Try
 import shuttle.client.compiler.exception.TryImpl
-import shuttle.client.primitives.BooleanPrimitive
-import shuttle.client.primitives.ByteArrayPrimitive
-import shuttle.client.primitives.BytePrimitive
-import shuttle.client.primitives.CharPrimitive
-import shuttle.client.primitives.DoublePrimitive
-import shuttle.client.primitives.FloatPrimitive
-import shuttle.client.primitives.IntPrimitive
-import shuttle.client.primitives.LongPrimitive
-import shuttle.client.primitives.NullableStringPrimitive
-import shuttle.client.primitives.Primitive
-import shuttle.client.primitives.ShortPrimitive
-import shuttle.client.primitives.StringPrimitive
 import shuttle.client.compiler.references.ArgumentReference
 import shuttle.client.compiler.references.ConstantVariable
-import shuttle.client.compiler.references.InitializedVariable
 import shuttle.client.compiler.references.OutputArgument
 import shuttle.client.compiler.references.ReadableVariable
 import shuttle.client.compiler.references.Reference.Argument
 import shuttle.client.compiler.references.Reference.Output
 import shuttle.client.compiler.references.UninitializedVariable
 import shuttle.client.compiler.references.UnitReference
+import shuttle.client.compiler.enumerables.Enumerable
+import shuttle.client.compiler.evaluation.EvaluationBase.Companion.impl
+import shuttle.client.compiler.instructions.VariableInstructionResolver
 import shuttle.client.exports.OutputExporter
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.InvocableImpl.Companion.impl
+import shuttle.client.compiler.primitives.BooleanPrimitive
+import shuttle.client.compiler.primitives.ByteArrayPrimitive
+import shuttle.client.compiler.primitives.BytePrimitive
+import shuttle.client.compiler.primitives.CharPrimitive
+import shuttle.client.compiler.primitives.DoublePrimitive
+import shuttle.client.compiler.primitives.FloatPrimitive
+import shuttle.client.compiler.primitives.IntPrimitive
+import shuttle.client.compiler.primitives.LongPrimitive
+import shuttle.client.compiler.primitives.NullableStringPrimitive
+import shuttle.client.compiler.primitives.Primitive
+import shuttle.client.compiler.primitives.ShortPrimitive
+import shuttle.client.compiler.primitives.StringPrimitive
+import shuttle.client.compiler.references.LocalVariable
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.value.Value
+import shuttle.value.ValueType
+import kotlin.reflect.KProperty
 
 internal class BlockScopeImpl(val block: Block) :
     BlockScope,
@@ -60,14 +65,14 @@ internal class BlockScopeImpl(val block: Block) :
         input: Argument<In>
     ): Output<Out> = notClosed {
         val variables = mutableMapOf<String, UninitializedVariable<*>>()
-        val exportResolver = OutputExporter(variables)
+        val exporter = OutputExporter(variables)
 
-        val importResolver = when (input) {
-            is ArgumentReference -> input.createResolver()
+        val importer = when (input) {
+            is ArgumentReference -> input.createImporter()
         }
 
         val invocationBlock = block.detached(invocable.name)
-        val export = invocable.contribute(invocationBlock, importResolver, exportResolver)
+        val export = invocable.contribute(invocationBlock, importer, exporter)
 
         OutputArgument(
             export = export,
@@ -94,7 +99,7 @@ internal class BlockScopeImpl(val block: Block) :
     // Constant global references
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <T, P: Primitive<T>> createConstantProperty(
+    private fun <T, P : Primitive<T>> createConstantProperty(
         value: Value<T>,
         primitiveConstructor: (ReadableVariable<T>) -> P
     ): ValProp<P> = notClosed {
@@ -138,11 +143,13 @@ internal class BlockScopeImpl(val block: Block) :
     // Initialized local references
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <T, P: Primitive<T>> createInitializedProperty(
+    private fun <T, P : Primitive<T>> createInitializedProperty(
         initialValue: Value<T>,
         primitiveConstructor: (ReadableVariable<T>) -> P
     ): VarProp<P> = notClosed {
-        InitializedVariable.Property(block, initialValue, primitiveConstructor)
+        LocalVariable.Property(block, primitiveConstructor) { name ->
+            block.variables.createInitialized(name, initialValue)
+        }
     }
 
     override fun Var(initialValue: Boolean): VarProp<BooleanPrimitive> =
@@ -179,6 +186,23 @@ internal class BlockScopeImpl(val block: Block) :
         createInitializedProperty(Value.OfByteArray(initialValue), ::ByteArrayPrimitive)
 
     ///////////////////////////////////////////////////////////////////////////
+    // Uninitialized local references
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun Evaluation.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): VarProp<BooleanPrimitive> = notClosed {
+        val variable = block.variables.createUninitialized(property.name, ValueType.OfBoolean)
+        impl.addLoadInstruction(block)
+        block.addInstruction(VariableInstructionResolver.Store(variable))
+
+        return LocalVariable.Property(block, ::BooleanPrimitive) {
+            variable
+        }
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
     // Exception
     ///////////////////////////////////////////////////////////////////////////
 
@@ -191,7 +215,7 @@ internal class BlockScopeImpl(val block: Block) :
     ///////////////////////////////////////////////////////////////////////////
 
     override fun If(
-        evaluatable: Evaluatable,
+        evaluation: Evaluation,
         body: @BlockDsl (BlockScope.() -> Unit)
     ): If {
         TODO("Not yet implemented")
@@ -201,19 +225,22 @@ internal class BlockScopeImpl(val block: Block) :
         TODO("Not yet implemented")
     }
 
-    override fun For(body: @BlockDsl (BlockScope.(Loop) -> Unit)) {
-        TODO("Not yet implemented")
+    override fun Do(body: BlockScope.(Loop) -> Unit): Do = notClosed {
+        DoControlFlow(block.detached("do"), body)
     }
 
     override fun While(
-        evaluatable: Evaluatable,
+        evaluation: Evaluation,
         body: @BlockDsl (BlockScope.(Loop) -> Unit)
     ): Unit = LoopControlFlow(block.detached("while")).run {
-        applyConditions(evaluatable)
+        applyConditions(evaluation)
         applyBody(body)
     }
 
-    override fun Do(body: BlockScope.(Loop) -> Unit): Do = notClosed {
-        DoControlFlow(block.detached("do"), body)
+    override fun <T> For(
+        enumerable: Enumerable<T>,
+        body: @BlockDsl (BlockScope.(Loop, T) -> Unit)
+    ) {
+        TODO("Not yet implemented")
     }
 }

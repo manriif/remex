@@ -1,4 +1,4 @@
-package shuttle.client.primitives
+package shuttle.client.compiler.primitives
 
 import shuttle.client.compiler.references.ReadableVariable
 import shuttle.value.ValueType
