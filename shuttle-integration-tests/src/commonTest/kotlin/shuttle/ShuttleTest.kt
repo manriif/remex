@@ -67,12 +67,18 @@ class ShuttleTest {
             }
 
             val myFalse by Val(false)
-            var u by myFalse.not()
+            var u by !myFalse
 
-            u = myFalse
+            val b0 by Var(0.toByte())
+            val b1 by Var(100)
+            val range = b0.toInt()..<b1
 
-            for (i in 0..1) {
+            var x by b0.toInt()
 
+            val contains by range.contains(x)
+
+            For(range) { a, b ->
+                b
             }
 
             Do { loop ->
@@ -83,7 +89,7 @@ class ShuttleTest {
 
                     loop.Break()
                 }.Elif(!evaluation) {
-                    Continue()
+                    loop.Continue()
                 }
             }.While(evaluation)
 
@@ -97,7 +103,7 @@ class ShuttleTest {
             If(evaluation) {
                 When {
                     Else {
-
+                        val i by myInput.myValue
                     }
                 }
                 b = a
@@ -105,6 +111,10 @@ class ShuttleTest {
                 b = c
             }.Else {
                 b = c
+            }
+
+            For(a..b) { a, b ->
+                b
             }
 
             When {

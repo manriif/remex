@@ -1,8 +1,8 @@
 package shuttle.client.compiler.instructions
 
 import shuttle.client.compiler.block.BlockMarkerResolver
-import shuttle.instruction.CallBuiltinInstruction
-import shuttle.instruction.CallProxyInstruction
+import shuttle.instruction.BuiltinCallInstruction
+import shuttle.instruction.ProxyCallInstruction
 
 internal class CallInstructionResolver(
     private val identifier: Short,
@@ -10,8 +10,8 @@ internal class CallInstructionResolver(
 ) : InstructionResolver {
 
     override fun BlockMarkerResolver.resolve() = if (isBuiltin) {
-        CallBuiltinInstruction(identifier)
+        BuiltinCallInstruction(identifier)
     } else {
-        CallProxyInstruction(identifier)
+        ProxyCallInstruction(identifier)
     }
 }

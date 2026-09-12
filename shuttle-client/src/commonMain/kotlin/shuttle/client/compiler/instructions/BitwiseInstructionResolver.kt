@@ -1,21 +1,21 @@
 package shuttle.client.compiler.instructions
 
 import shuttle.client.compiler.block.BlockMarkerResolver
-import shuttle.client.compiler.primitives.BitwiseOperation
-import shuttle.instruction.BitwiseAndInstruction
-import shuttle.instruction.BitwiseNotInstruction
-import shuttle.instruction.BitwiseOrInstruction
-import shuttle.instruction.BitwiseXorInstruction
+import shuttle.client.compiler.operations.BitwiseOperation
+import shuttle.instruction.AndBitwiseOperationInstruction
+import shuttle.instruction.NotBitwiseOperationInstruction
+import shuttle.instruction.OrBitwiseOperationInstruction
+import shuttle.instruction.XorBitwiseOperationInstruction
 import kotlin.jvm.JvmInline
 
 @JvmInline
-internal value class BitwiseInstructionResolver(private val operation: BitwiseOperation) :
+internal value class BitwiseInstructionResolver(private val operator: BitwiseOperation) :
     InstructionResolver {
 
-    override fun BlockMarkerResolver.resolve() = when (operation) {
-        And -> BitwiseAndInstruction
-        Not -> BitwiseNotInstruction
-        Or -> BitwiseOrInstruction
-        Xor -> BitwiseXorInstruction
+    override fun BlockMarkerResolver.resolve() = when (operator) {
+        And -> AndBitwiseOperationInstruction
+        Not -> NotBitwiseOperationInstruction
+        Or -> OrBitwiseOperationInstruction
+        Xor -> XorBitwiseOperationInstruction
     }
 }

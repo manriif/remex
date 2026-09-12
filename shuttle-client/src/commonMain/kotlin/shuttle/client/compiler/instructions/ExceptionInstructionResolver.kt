@@ -3,10 +3,10 @@ package shuttle.client.compiler.instructions
 import shuttle.client.compiler.block.BlockMarker
 import shuttle.client.compiler.block.BlockMarkerResolver
 import shuttle.client.compiler.exception.CatchableImpl
-import shuttle.instruction.ExceptionCatchInstruction
-import shuttle.instruction.ExceptionCheckBuiltinInstruction
-import shuttle.instruction.ExceptionCheckProxyInstruction
-import shuttle.instruction.ExceptionThrowInstruction
+import shuttle.instruction.CatchExceptionInstruction
+import shuttle.instruction.BuiltinCheckExceptionInstruction
+import shuttle.instruction.ProxyCheckExceptionInstruction
+import shuttle.instruction.ThrowExceptionInstruction
 import kotlin.jvm.JvmInline
 
 internal interface ExceptionInstructionResolver : InstructionResolver {
@@ -14,21 +14,21 @@ internal interface ExceptionInstructionResolver : InstructionResolver {
     @JvmInline
     value class Catch(private val handle: BlockMarker) : ExceptionInstructionResolver {
 
-        override fun BlockMarkerResolver.resolve() = ExceptionCatchInstruction(handle.index)
+        override fun BlockMarkerResolver.resolve() = CatchExceptionInstruction(handle.index)
     }
 
     data object Throw : ExceptionInstructionResolver {
 
-        override fun BlockMarkerResolver.resolve() = ExceptionThrowInstruction
+        override fun BlockMarkerResolver.resolve() = ThrowExceptionInstruction
     }
 
     @JvmInline
     value class Check(private val catchable: CatchableImpl) : ExceptionInstructionResolver {
 
         override fun BlockMarkerResolver.resolve() = if (catchable.isBuiltin) {
-            ExceptionCheckBuiltinInstruction(catchable.identifier)
+            BuiltinCheckExceptionInstruction(catchable.identifier)
         } else {
-            ExceptionCheckProxyInstruction(catchable.identifier)
+            ProxyCheckExceptionInstruction(catchable.identifier)
         }
     }
 }

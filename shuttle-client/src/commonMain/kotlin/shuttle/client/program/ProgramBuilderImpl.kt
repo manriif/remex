@@ -21,17 +21,8 @@ internal class ProgramBuilderImpl<Api>(
     BlockScope by scope {
 
     ///////////////////////////////////////////////////////////////////////////
-    // Import / Export
+    // Export
     ///////////////////////////////////////////////////////////////////////////
-
-    override fun <P> Import<P>.getValue(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): P = scope.notClosed {
-        when (this) {
-            is BoundImport<P> -> getOrCreatePrimitive(scope.block, property.name)
-        }
-    }
 
     override fun <T> Exportable<T>.export(): Export<T> = scope.notClosed {
         when (this) {

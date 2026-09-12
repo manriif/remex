@@ -21,28 +21,28 @@ public sealed class JumpInstruction(public val instructionIndex: Short) : Instru
     }
 }
 
-public class JumpToInstruction(instructionIndex: Short) : JumpInstruction(instructionIndex) {
+public class ToJumpInstruction(instructionIndex: Short) : JumpInstruction(instructionIndex) {
 
     override val instructionId: InstructionId
         get() = InstructionId.JumpTo
 
-    internal companion object Codec : JumpInstruction.Codec<JumpToInstruction>(::JumpToInstruction)
+    internal companion object Codec : JumpInstruction.Codec<ToJumpInstruction>(::ToJumpInstruction)
 }
 
-public class JumpIfFalseInstruction(instructionIndex: Short) : JumpInstruction(instructionIndex) {
+public class IfFalseJumpInstruction(instructionIndex: Short) : JumpInstruction(instructionIndex) {
 
     override val instructionId: InstructionId
         get() = InstructionId.JumpIfFalse
 
     internal companion object Codec :
-        JumpInstruction.Codec<JumpIfFalseInstruction>(::JumpIfFalseInstruction)
+        JumpInstruction.Codec<IfFalseJumpInstruction>(::IfFalseJumpInstruction)
 }
 
-public class JumpIfTrueInstruction(instructionIndex: Short) : JumpInstruction(instructionIndex) {
+public class IfTrueJumpInstruction(instructionIndex: Short) : JumpInstruction(instructionIndex) {
 
     override val instructionId: InstructionId
         get() = InstructionId.JumpIfTrue
 
     internal companion object Codec :
-        JumpInstruction.Codec<JumpIfTrueInstruction>(::JumpIfTrueInstruction)
+        JumpInstruction.Codec<IfTrueJumpInstruction>(::IfTrueJumpInstruction)
 }

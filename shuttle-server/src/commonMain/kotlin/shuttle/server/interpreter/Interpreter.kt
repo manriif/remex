@@ -1,27 +1,27 @@
 package shuttle.server.interpreter
 
-import shuttle.instruction.AbortInstruction
-import shuttle.instruction.CallBuiltinInstruction
-import shuttle.instruction.CallProxyInstruction
-import shuttle.instruction.ConstantLoadInstruction
-import shuttle.instruction.ExceptionCatchInstruction
-import shuttle.instruction.ExceptionCheckBuiltinInstruction
-import shuttle.instruction.ExceptionCheckProxyInstruction
-import shuttle.instruction.ExceptionHandleInstruction
-import shuttle.instruction.ExceptionThrowInstruction
-import shuttle.instruction.ExportPushInstruction
-import shuttle.instruction.ExportStoreInstruction
-import shuttle.instruction.ImportLoadInstruction
-import shuttle.instruction.ImportPullInstruction
-import shuttle.instruction.InitializedLoadInstruction
-import shuttle.instruction.InitializedStoreInstruction
+import shuttle.instruction.AbortRuntimeInstruction
+import shuttle.instruction.BuiltinCallInstruction
+import shuttle.instruction.ProxyCallInstruction
+import shuttle.instruction.ConstantLoadVariableInstruction
+import shuttle.instruction.CatchExceptionInstruction
+import shuttle.instruction.BuiltinCheckExceptionInstruction
+import shuttle.instruction.ProxyCheckExceptionInstruction
+import shuttle.instruction.HandleExceptionInstruction
+import shuttle.instruction.ThrowExceptionInstruction
+import shuttle.instruction.PushVariableInstruction
+import shuttle.instruction.ExportStoreVariableInstruction
+import shuttle.instruction.ImportLoadVariableInstruction
+import shuttle.instruction.PullVariableInstruction
+import shuttle.instruction.InitializedLoadVariableInstruction
+import shuttle.instruction.InitializedStoreVariableInstruction
 import shuttle.instruction.Instruction
-import shuttle.instruction.JumpToInstruction
-import shuttle.instruction.JumpIfFalseInstruction
-import shuttle.instruction.JumpIfTrueInstruction
-import shuttle.instruction.ReturnInstruction
-import shuttle.instruction.UninitializedLoadInstruction
-import shuttle.instruction.UninitializedStoreInstruction
+import shuttle.instruction.ToJumpInstruction
+import shuttle.instruction.IfFalseJumpInstruction
+import shuttle.instruction.IfTrueJumpInstruction
+import shuttle.instruction.ReturnFlowInstruction
+import shuttle.instruction.UninitializedLoadVariableInstruction
+import shuttle.instruction.UninitializedStoreVariableInstruction
 import shuttle.server.exception.ThrowableIdentifier
 
 internal class Interpreter(
@@ -36,29 +36,29 @@ internal class Interpreter(
     // Looping
     ///////////////////////////////////////////////////////////////////////////
 
-    suspend fun loop(handleException: (ExceptionHandleInstruction) -> Unit = {
+    suspend fun loop(handleException: (HandleExceptionInstruction) -> Unit = {
         TODO("Not in catch section")
     }): Unit = try {
         while (instructionPointer < instructions.size) {
             when (val instruction = instructions[instructionPointer++]) {
-                is CallBuiltinInstruction -> TODO()
-                is CallProxyInstruction -> TODO()
-                is JumpToInstruction -> TODO()
-                is JumpIfFalseInstruction -> TODO()
-                is JumpIfTrueInstruction -> TODO()
-                is ExportPushInstruction -> TODO()
-                is ImportPullInstruction -> TODO()
-                is ConstantLoadInstruction -> TODO()
-                is ImportLoadInstruction -> TODO()
-                is InitializedLoadInstruction -> TODO()
-                is UninitializedLoadInstruction -> TODO()
-                is ExportStoreInstruction -> TODO()
-                is InitializedStoreInstruction -> TODO()
-                is UninitializedStoreInstruction -> TODO()
-                AbortInstruction -> TODO()
-                ReturnInstruction -> TODO()
-                is ExceptionCatchInstruction -> loopCatching(instruction)
-                is ExceptionHandleInstruction -> handleException(instruction)
+                is BuiltinCallInstruction -> TODO()
+                is ProxyCallInstruction -> TODO()
+                is ToJumpInstruction -> TODO()
+                is IfFalseJumpInstruction -> TODO()
+                is IfTrueJumpInstruction -> TODO()
+                is PushVariableInstruction -> TODO()
+                is PullVariableInstruction -> TODO()
+                is ConstantLoadVariableInstruction -> TODO()
+                is ImportLoadVariableInstruction -> TODO()
+                is InitializedLoadVariableInstruction -> TODO()
+                is UninitializedLoadVariableInstruction -> TODO()
+                is ExportStoreVariableInstruction -> TODO()
+                is InitializedStoreVariableInstruction -> TODO()
+                is UninitializedStoreVariableInstruction -> TODO()
+                AbortRuntimeInstruction -> TODO()
+                ReturnFlowInstruction -> TODO()
+                is CatchExceptionInstruction -> loopCatching(instruction)
+                is HandleExceptionInstruction -> handleException(instruction)
             }
         }
     } catch (other: Throwable) {
@@ -75,7 +75,7 @@ internal class Interpreter(
 
     private class CatchBlockComplete : Throwable()
 
-    private suspend inline fun loopCatching(catch: ExceptionCatchInstruction) {
+    private suspend inline fun loopCatching(catch: CatchExceptionInstruction) {
         var exception: Throwable? = null
 
         try {
@@ -90,9 +90,9 @@ internal class Interpreter(
 
         loop { handle ->
             when (handle) {
-                is ExceptionCheckBuiltinInstruction -> TODO()
-                is ExceptionCheckProxyInstruction -> TODO()
-                ExceptionThrowInstruction -> throw exception ?: TODO("Fatal error, bad instruction")
+                is BuiltinCheckExceptionInstruction -> TODO()
+                is ProxyCheckExceptionInstruction -> TODO()
+                ThrowExceptionInstruction -> throw exception ?: TODO("Fatal error, bad instruction")
             }
         }
     }

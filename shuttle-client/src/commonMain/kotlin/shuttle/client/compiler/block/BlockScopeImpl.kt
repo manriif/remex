@@ -8,24 +8,20 @@ import shuttle.client.compiler.controlflow.If
 import shuttle.client.compiler.controlflow.Loop
 import shuttle.client.compiler.controlflow.LoopControlFlow
 import shuttle.client.compiler.controlflow.When
+import shuttle.client.compiler.enumerables.Enumerable
 import shuttle.client.compiler.evaluation.Evaluation
+import shuttle.client.compiler.evaluation.EvaluationBase.Companion.impl
 import shuttle.client.compiler.exception.Try
 import shuttle.client.compiler.exception.TryImpl
-import shuttle.client.compiler.references.ArgumentReference
-import shuttle.client.compiler.references.ConstantVariable
-import shuttle.client.compiler.references.OutputArgument
-import shuttle.client.compiler.references.ReadableVariable
-import shuttle.client.compiler.references.Reference.Argument
-import shuttle.client.compiler.references.Reference.Output
-import shuttle.client.compiler.references.UninitializedVariable
-import shuttle.client.compiler.references.UnitReference
-import shuttle.client.compiler.enumerables.Enumerable
-import shuttle.client.compiler.evaluation.EvaluationBase.Companion.impl
 import shuttle.client.compiler.instructions.VariableInstructionResolver
-import shuttle.client.exports.OutputExporter
-import shuttle.client.invocable.Invocable
-import shuttle.client.invocable.InvocableImpl
-import shuttle.client.invocable.InvocableImpl.Companion.impl
+import shuttle.client.compiler.numbers.Numeric
+import shuttle.client.compiler.numbers.Numeric.Float32
+import shuttle.client.compiler.numbers.Numeric.Float64
+import shuttle.client.compiler.numbers.Numeric.Int16
+import shuttle.client.compiler.numbers.Numeric.Int32
+import shuttle.client.compiler.numbers.Numeric.Int64
+import shuttle.client.compiler.numbers.Numeric.Int8
+import shuttle.client.compiler.numbers.NumericImpl
 import shuttle.client.compiler.primitives.BooleanPrimitive
 import shuttle.client.compiler.primitives.ByteArrayPrimitive
 import shuttle.client.compiler.primitives.BytePrimitive
@@ -38,7 +34,21 @@ import shuttle.client.compiler.primitives.NullableStringPrimitive
 import shuttle.client.compiler.primitives.Primitive
 import shuttle.client.compiler.primitives.ShortPrimitive
 import shuttle.client.compiler.primitives.StringPrimitive
+import shuttle.client.compiler.references.ArgumentReference
+import shuttle.client.compiler.references.ConstantVariable
 import shuttle.client.compiler.references.LocalVariable
+import shuttle.client.compiler.references.OutputArgument
+import shuttle.client.compiler.references.ReadableVariable
+import shuttle.client.compiler.references.Reference.Argument
+import shuttle.client.compiler.references.Reference.Output
+import shuttle.client.compiler.references.UninitializedVariable
+import shuttle.client.compiler.references.UnitReference
+import shuttle.client.exports.OutputExporter
+import shuttle.client.imports.BoundImport
+import shuttle.client.imports.Import
+import shuttle.client.invocable.Invocable
+import shuttle.client.invocable.InvocableImpl
+import shuttle.client.invocable.InvocableImpl.Companion.impl
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.value.Value
 import shuttle.value.ValueType
@@ -189,16 +199,107 @@ internal class BlockScopeImpl(val block: Block) :
     // Uninitialized local references
     ///////////////////////////////////////////////////////////////////////////
 
+    private inline fun <T, P : Primitive<T>> createUninitializedProperty(
+        property: KProperty<*>,
+        type: ValueType<T>,
+        noinline primitiveConstructor: (ReadableVariable<T>) -> P,
+        load: () -> Unit
+    ): VarProp<P> = notClosed {
+        val variable = block.variables.createUninitialized(property.name, type)
+        load()
+        block.addInstruction(VariableInstructionResolver.Store(variable))
+        return LocalVariable.Property(block, primitiveConstructor) { variable }
+    }
+
+    private fun <T, P : Primitive<T>> Numeric.createUninitializedNumberProperty(
+        property: KProperty<*>,
+        type: ValueType<T>,
+        primitiveConstructor: (ReadableVariable<T>) -> P
+    ): VarProp<P> = createUninitializedProperty(
+        property = property,
+        type = type,
+        primitiveConstructor = primitiveConstructor,
+        load = {
+            when (this) {
+                is NumericImpl -> addLoadInstruction(block)
+            }
+        }
+    )
+
     override fun Evaluation.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
-    ): VarProp<BooleanPrimitive> = notClosed {
-        val variable = block.variables.createUninitialized(property.name, ValueType.OfBoolean)
-        impl.addLoadInstruction(block)
-        block.addInstruction(VariableInstructionResolver.Store(variable))
+    ): VarProp<BooleanPrimitive> = createUninitializedProperty(
+        property = property,
+        type = OfBoolean,
+        primitiveConstructor = ::BooleanPrimitive,
+        load = { impl.addLoadInstruction(block) }
+    )
 
-        return LocalVariable.Property(block, ::BooleanPrimitive) {
-            variable
+    override fun Int8.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): VarProp<BytePrimitive> = createUninitializedNumberProperty(
+        property = property,
+        type = OfByte,
+        primitiveConstructor = ::BytePrimitive
+    )
+
+    override fun Int16.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): VarProp<ShortPrimitive> = createUninitializedNumberProperty(
+        property = property,
+        type = OfShort,
+        primitiveConstructor = ::ShortPrimitive
+    )
+
+    override fun Int32.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): VarProp<IntPrimitive> = createUninitializedNumberProperty(
+        property = property,
+        type = OfInt,
+        primitiveConstructor = ::IntPrimitive
+    )
+
+    override fun Int64.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): VarProp<LongPrimitive> = createUninitializedNumberProperty(
+        property = property,
+        type = OfLong,
+        primitiveConstructor = ::LongPrimitive
+    )
+
+    override fun Float32.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): VarProp<FloatPrimitive> = createUninitializedNumberProperty(
+        property = property,
+        type = OfFloat,
+        primitiveConstructor = ::FloatPrimitive
+    )
+
+    override fun Float64.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): VarProp<DoublePrimitive> = createUninitializedNumberProperty(
+        property = property,
+        type = OfDouble,
+        primitiveConstructor = ::DoublePrimitive
+    )
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Import references
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun <P> Import<P>.getValue(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): P = notClosed {
+        when (this) {
+            is BoundImport<P> -> getOrCreatePrimitive(block, property.name)
         }
     }
 
@@ -239,7 +340,7 @@ internal class BlockScopeImpl(val block: Block) :
 
     override fun <T> For(
         enumerable: Enumerable<T>,
-        body: @BlockDsl (BlockScope.(Loop, T) -> Unit)
+        body: @BlockDsl (BlockScope.(loop: Loop, value: Argument<T>) -> Unit)
     ) {
         TODO("Not yet implemented")
     }

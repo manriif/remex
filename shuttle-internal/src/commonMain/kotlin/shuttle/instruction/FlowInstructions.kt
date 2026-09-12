@@ -10,10 +10,10 @@ public sealed class FlowInstruction: Instruction()
 // Return
 ///////////////////////////////////////////////////////////////////////////
 
-public data object ReturnInstruction : FlowInstruction() {
+public data object ReturnFlowInstruction : FlowInstruction() {
 
     override val instructionId: InstructionId
         get() = InstructionId.Return
 
-    internal object Codec : SelfInstructionCodec<ReturnInstruction>(ReturnInstruction)
+    internal object Codec : SelfInstructionCodec<ReturnFlowInstruction>(ReturnFlowInstruction)
 }

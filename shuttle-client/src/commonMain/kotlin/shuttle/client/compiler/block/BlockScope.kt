@@ -9,6 +9,12 @@ import shuttle.client.compiler.controlflow.When
 import shuttle.client.compiler.enumerables.Enumerable
 import shuttle.client.compiler.evaluation.Evaluation
 import shuttle.client.compiler.exception.Try
+import shuttle.client.compiler.numbers.Numeric.Float32
+import shuttle.client.compiler.numbers.Numeric.Float64
+import shuttle.client.compiler.numbers.Numeric.Int16
+import shuttle.client.compiler.numbers.Numeric.Int32
+import shuttle.client.compiler.numbers.Numeric.Int64
+import shuttle.client.compiler.numbers.Numeric.Int8
 import shuttle.client.compiler.primitives.BooleanPrimitive
 import shuttle.client.compiler.primitives.ByteArrayPrimitive
 import shuttle.client.compiler.primitives.BytePrimitive
@@ -22,6 +28,7 @@ import shuttle.client.compiler.primitives.ShortPrimitive
 import shuttle.client.compiler.primitives.StringPrimitive
 import shuttle.client.compiler.references.Reference.Argument
 import shuttle.client.compiler.references.Reference.Output
+import shuttle.client.imports.Import
 import shuttle.client.invocable.Invocable
 import kotlin.properties.ReadOnlyProperty
 import kotlin.properties.ReadWriteProperty
@@ -117,6 +124,45 @@ public interface BlockScope {
         property: KProperty<*>
     ): VarProp<BooleanPrimitive>
 
+    public operator fun Int8.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): VarProp<BytePrimitive>
+
+    public operator fun Int16.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): VarProp<ShortPrimitive>
+
+    public operator fun Int32.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): VarProp<IntPrimitive>
+
+    public operator fun Int64.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): VarProp<LongPrimitive>
+
+    public operator fun Float32.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): VarProp<FloatPrimitive>
+
+    public operator fun Float64.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): VarProp<DoublePrimitive>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Import reference
+    ///////////////////////////////////////////////////////////////////////////
+
+    public operator fun <R> Import<R>.getValue(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): R
+
     ///////////////////////////////////////////////////////////////////////////
     // Exception
     ///////////////////////////////////////////////////////////////////////////
@@ -144,6 +190,6 @@ public interface BlockScope {
 
     public fun <T> For(
         enumerable: Enumerable<T>,
-        body: @BlockDsl BlockScope.(Loop, T) -> Unit
+        body: @BlockDsl BlockScope.(loop: Loop, value: Argument<T>) -> Unit
     )
 }

@@ -1,4 +1,4 @@
-package shuttle.client.compiler.primitives
+package shuttle.client.compiler.operations
 
 internal sealed interface BitwiseOperation {
 
@@ -11,4 +11,10 @@ internal sealed interface BitwiseOperation {
     data object Xor : BitwiseOperation
 
     data object Not : BitwiseOperation
+
+    data object Shl : BitwiseOperation
+
+    data object Shr : BitwiseOperation
+
+    data object Ushr : BitwiseOperation
 }

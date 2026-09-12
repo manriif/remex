@@ -2,6 +2,18 @@ package shuttle.client.compiler.primitives
 
 import shuttle.client.compiler.evaluation.BooleanEvaluation
 import shuttle.client.compiler.evaluation.PrimitiveEvaluation
+import shuttle.client.compiler.numbers.Float32Number
+import shuttle.client.compiler.numbers.Float32NumberImpl
+import shuttle.client.compiler.numbers.Float64Number
+import shuttle.client.compiler.numbers.Float64NumberImpl
+import shuttle.client.compiler.numbers.Int16Number
+import shuttle.client.compiler.numbers.Int16NumberImpl
+import shuttle.client.compiler.numbers.Int32Number
+import shuttle.client.compiler.numbers.Int32NumberImpl
+import shuttle.client.compiler.numbers.Int64Number
+import shuttle.client.compiler.numbers.Int64NumberImpl
+import shuttle.client.compiler.numbers.Int8Number
+import shuttle.client.compiler.numbers.Int8NumberImpl
 import shuttle.client.compiler.references.PrimitiveReference
 import shuttle.client.compiler.references.ReadableVariable
 
@@ -19,40 +31,29 @@ public class BooleanPrimitive internal constructor(variable: ReadableVariable<Bo
 // Numbers
 ///////////////////////////////////////////////////////////////////////////
 
-public sealed class NumberPrimitive<T : Number>(variable: ReadableVariable<T>) :
-    Primitive<T>(variable)
-
-///////////////////////////////////////////////////////////////////////////
-// Integers
-///////////////////////////////////////////////////////////////////////////
-
-public sealed class IntegerPrimitive<T : Number>(variable: ReadableVariable<T>) :
-    NumberPrimitive<T>(variable)
-
 public class BytePrimitive internal constructor(variable: ReadableVariable<Byte>) :
-    IntegerPrimitive<Byte>(variable)
+    Primitive<Byte>(variable),
+    Int8Number by Int8NumberImpl(variable)
 
 public class ShortPrimitive internal constructor(variable: ReadableVariable<Short>) :
-    IntegerPrimitive<Short>(variable)
+    Primitive<Short>(variable),
+    Int16Number by Int16NumberImpl(variable)
 
 public class IntPrimitive internal constructor(variable: ReadableVariable<Int>) :
-    IntegerPrimitive<Int>(variable)
+    Primitive<Int>(variable),
+    Int32Number by Int32NumberImpl(variable)
 
 public class LongPrimitive internal constructor(variable: ReadableVariable<Long>) :
-    IntegerPrimitive<Long>(variable)
-
-///////////////////////////////////////////////////////////////////////////
-// Floating
-///////////////////////////////////////////////////////////////////////////
-
-public sealed class FloatingPrimitive<T : Number>(variable: ReadableVariable<T>) :
-    NumberPrimitive<T>(variable)
-
-public class DoublePrimitive internal constructor(variable: ReadableVariable<Double>) :
-    FloatingPrimitive<Double>(variable)
+    Primitive<Long>(variable),
+    Int64Number by Int64NumberImpl(variable)
 
 public class FloatPrimitive internal constructor(variable: ReadableVariable<Float>) :
-    FloatingPrimitive<Float>(variable)
+    Primitive<Float>(variable),
+    Float32Number by Float32NumberImpl(variable)
+
+public class DoublePrimitive internal constructor(variable: ReadableVariable<Double>) :
+    Primitive<Double>(variable),
+    Float64Number by Float64NumberImpl(variable)
 
 ///////////////////////////////////////////////////////////////////////////
 // Char

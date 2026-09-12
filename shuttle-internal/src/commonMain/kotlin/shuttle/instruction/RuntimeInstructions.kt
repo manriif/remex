@@ -2,10 +2,10 @@ package shuttle.instruction
 
 public sealed class RuntimeInstruction : Instruction()
 
-public data object AbortInstruction : RuntimeInstruction() {
+public data object AbortRuntimeInstruction : RuntimeInstruction() {
 
     override val instructionId: InstructionId
         get() = InstructionId.Abort
 
-    internal object Codec : SelfInstructionCodec<AbortInstruction>(AbortInstruction)
+    internal object Codec : SelfInstructionCodec<AbortRuntimeInstruction>(AbortRuntimeInstruction)
 }

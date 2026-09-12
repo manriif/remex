@@ -12,13 +12,8 @@ import kotlin.reflect.KProperty
 public interface ProgramBuilder<Api> : BlockScope, HasProxyApi<Api> {
 
     ///////////////////////////////////////////////////////////////////////////
-    // Import / Export
+    // Export
     ///////////////////////////////////////////////////////////////////////////
-
-    public operator fun <R> Import<R>.getValue(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): R
 
     public fun <T> Exportable<T>.export(): Export<T>
 }

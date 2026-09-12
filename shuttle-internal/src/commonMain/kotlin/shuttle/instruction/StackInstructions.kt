@@ -2,10 +2,10 @@ package shuttle.instruction
 
 public sealed class StackInstruction: Instruction()
 
-public data object DropInstruction : StackInstruction() {
+public data object DropStackInstruction : StackInstruction() {
 
     override val instructionId: InstructionId
         get() = InstructionId.Drop
 
-    internal object Codec : SelfInstructionCodec<DropInstruction>(DropInstruction)
+    internal object Codec : SelfInstructionCodec<DropStackInstruction>(DropStackInstruction)
 }

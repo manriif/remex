@@ -5,8 +5,8 @@ import shuttle.client.compiler.references.ExportedVariable
 import shuttle.client.compiler.references.ImportedVariable
 import shuttle.client.compiler.references.ReadableVariable
 import shuttle.client.compiler.references.WritableVariable
-import shuttle.instruction.ExportPushInstruction
-import shuttle.instruction.ImportPullInstruction
+import shuttle.instruction.PushVariableInstruction
+import shuttle.instruction.PullVariableInstruction
 import kotlin.jvm.JvmInline
 
 internal interface VariableInstructionResolver : InstructionResolver {
@@ -26,12 +26,12 @@ internal interface VariableInstructionResolver : InstructionResolver {
     @JvmInline
     value class Pull(private val variable: ImportedVariable<*>) : VariableInstructionResolver {
 
-        override fun BlockMarkerResolver.resolve() = ImportPullInstruction(variable.index)
+        override fun BlockMarkerResolver.resolve() = PullVariableInstruction(variable.index)
     }
 
     @JvmInline
     value class Push(private val variable: ExportedVariable<*>) : VariableInstructionResolver {
 
-        override fun BlockMarkerResolver.resolve() = ExportPushInstruction(variable.index)
+        override fun BlockMarkerResolver.resolve() = PushVariableInstruction(variable.index)
     }
 }

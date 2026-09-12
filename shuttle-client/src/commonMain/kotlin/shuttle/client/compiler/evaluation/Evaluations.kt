@@ -4,7 +4,7 @@ import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.evaluation.EvaluationBase.Companion.impl
 import shuttle.client.compiler.instructions.BitwiseInstructionResolver
 import shuttle.client.compiler.instructions.VariableInstructionResolver
-import shuttle.client.compiler.primitives.BitwiseOperation
+import shuttle.client.compiler.operations.BitwiseOperation
 import shuttle.client.compiler.references.ReadableVariable
 
 internal sealed interface EvaluationBase : Evaluation {
@@ -33,10 +33,10 @@ internal abstract class DefaultEvaluation : EvaluationBase {
     override fun not(): Evaluation = NegatedEvaluation(this)
 
     override fun and(other: Evaluation): Evaluation =
-        BitwiseEvaluation(this, other, BitwiseOperation.And)
+        BitwiseEvaluation(this, other, And)
 
     override fun or(other: Evaluation): Evaluation =
-        BitwiseEvaluation(this, other, BitwiseOperation.Or)
+        BitwiseEvaluation(this, other, Or)
 }
 
 internal class BooleanEvaluation(private val variable: ReadableVariable<Boolean>) :
