@@ -4,9 +4,9 @@ import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.BlockMarker
 import shuttle.client.compiler.block.BlockScope
 import shuttle.client.compiler.block.ReturnException
-import shuttle.client.compiler.instructions.ExceptionInstructionResolver
-import shuttle.client.compiler.instructions.JumpInstructionResolver
-import shuttle.client.compiler.instructions.StackInstructionResolver
+import shuttle.client.compiler.instruction.ExceptionInstructionResolver
+import shuttle.client.compiler.instruction.JumpInstructionResolver
+import shuttle.client.compiler.instruction.StackInstructionResolver
 import shuttle.closeable.UnsafeCloseableScope
 
 internal class TryImpl(

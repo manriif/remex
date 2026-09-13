@@ -1,12 +1,12 @@
 package shuttle.client.imports
 
-import shuttle.client.compiler.references.ExportedInputArgument
-import shuttle.client.compiler.references.ImportedInputArgument
-import shuttle.client.compiler.references.ReadableVariable
-import shuttle.client.compiler.references.Reference
+import shuttle.client.compiler.reference.ExportedInputArgument
+import shuttle.client.compiler.reference.ImportedInputArgument
+import shuttle.client.compiler.reference.ReadableVariable
+import shuttle.client.compiler.reference.Reference
 import shuttle.client.exports.ExportMap
-import shuttle.client.compiler.primitives.Primitive
-import shuttle.client.compiler.primitives.PrimitiveProperty
+import shuttle.client.compiler.primitive.Primitive
+import shuttle.client.compiler.primitive.PrimitiveProperty
 import kotlin.reflect.KProperty1
 
 internal interface Importer<Input> {

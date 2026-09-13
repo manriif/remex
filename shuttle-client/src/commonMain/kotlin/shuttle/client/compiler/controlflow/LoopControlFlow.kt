@@ -6,7 +6,7 @@ import shuttle.client.compiler.block.BlockScope
 import shuttle.client.compiler.block.JumpToReturnException
 import shuttle.client.compiler.evaluation.Evaluation
 import shuttle.client.compiler.evaluation.EvaluationInternal.Companion.impl
-import shuttle.client.compiler.instructions.JumpInstructionResolver
+import shuttle.client.compiler.instruction.JumpInstructionResolver
 import shuttle.closeable.UnsafeCloseableScope
 
 internal open class LoopControlFlow(protected val block: Block) : UnsafeCloseableScope() {

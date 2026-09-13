@@ -3,9 +3,10 @@ package shuttle
 import shuttle.buffer.ShuttleBuffer
 import shuttle.buffer.memory.memory
 import shuttle.client.ShuttleClient
+import shuttle.client.compiler.block.BlockScope
 import shuttle.client.compiler.evaluation.Evaluation
 import shuttle.client.compiler.exception.Catchable
-import shuttle.client.compiler.primitives.IntPrimitive
+import shuttle.client.compiler.primitive.IntPrimitive
 import shuttle.client.exports.Export
 import shuttle.client.exports.ExportMapper
 import shuttle.client.function.FunctionFactory
@@ -75,7 +76,7 @@ class ShuttleTest {
 
             var x by b0.ToInt()
 
-            val contains by range.contains(x)
+            val contains by range.Contains(x)
 
             For(range) { a, b ->
                 b
@@ -139,7 +140,7 @@ class ShuttleTest {
                 }
             }
 
-            MyOutput.Exports(a.export())
+            MyOutput.Exports(a.Export())
         }
 
         val invocation = program(MyInput(0))

@@ -1,6 +1,6 @@
 package shuttle.client.compiler.block
 
-import shuttle.client.compiler.instructions.JumpInstructionResolver
+import shuttle.client.compiler.instruction.JumpInstructionResolver
 
 internal abstract class ReturnException : Throwable() {
 

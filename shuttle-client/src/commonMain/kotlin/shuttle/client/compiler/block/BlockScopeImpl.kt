@@ -8,40 +8,40 @@ import shuttle.client.compiler.controlflow.If
 import shuttle.client.compiler.controlflow.Loop
 import shuttle.client.compiler.controlflow.LoopControlFlow
 import shuttle.client.compiler.controlflow.When
-import shuttle.client.compiler.enumerables.Enumerable
+import shuttle.client.compiler.enumeration.Enumerable
 import shuttle.client.compiler.evaluation.Evaluation
 import shuttle.client.compiler.evaluation.EvaluationInternal.Companion.impl
 import shuttle.client.compiler.exception.Try
 import shuttle.client.compiler.exception.TryImpl
-import shuttle.client.compiler.instructions.VariableInstructionResolver
-import shuttle.client.compiler.numbers.Float32
-import shuttle.client.compiler.numbers.Float64
-import shuttle.client.compiler.numbers.Int16
-import shuttle.client.compiler.numbers.Int32
-import shuttle.client.compiler.numbers.Int64
-import shuttle.client.compiler.numbers.Int8
-import shuttle.client.compiler.numbers.NumericInternal.Companion.impl
-import shuttle.client.compiler.primitives.BooleanPrimitive
-import shuttle.client.compiler.primitives.ByteArrayPrimitive
-import shuttle.client.compiler.primitives.BytePrimitive
-import shuttle.client.compiler.primitives.CharPrimitive
-import shuttle.client.compiler.primitives.DoublePrimitive
-import shuttle.client.compiler.primitives.FloatPrimitive
-import shuttle.client.compiler.primitives.IntPrimitive
-import shuttle.client.compiler.primitives.LongPrimitive
-import shuttle.client.compiler.primitives.NullableStringPrimitive
-import shuttle.client.compiler.primitives.Primitive
-import shuttle.client.compiler.primitives.ShortPrimitive
-import shuttle.client.compiler.primitives.StringPrimitive
-import shuttle.client.compiler.references.ArgumentReference
-import shuttle.client.compiler.references.ConstantVariable
-import shuttle.client.compiler.references.LocalVariable
-import shuttle.client.compiler.references.OutputArgument
-import shuttle.client.compiler.references.ReadableVariable
-import shuttle.client.compiler.references.Reference.Argument
-import shuttle.client.compiler.references.Reference.Output
-import shuttle.client.compiler.references.UninitializedVariable
-import shuttle.client.compiler.references.UnitReference
+import shuttle.client.compiler.instruction.VariableInstructionResolver
+import shuttle.client.compiler.numeric.Float32
+import shuttle.client.compiler.numeric.Float64
+import shuttle.client.compiler.numeric.Int16
+import shuttle.client.compiler.numeric.Int32
+import shuttle.client.compiler.numeric.Int64
+import shuttle.client.compiler.numeric.Int8
+import shuttle.client.compiler.numeric.NumericInternal.Companion.impl
+import shuttle.client.compiler.primitive.BooleanPrimitive
+import shuttle.client.compiler.primitive.ByteArrayPrimitive
+import shuttle.client.compiler.primitive.BytePrimitive
+import shuttle.client.compiler.primitive.CharPrimitive
+import shuttle.client.compiler.primitive.DoublePrimitive
+import shuttle.client.compiler.primitive.FloatPrimitive
+import shuttle.client.compiler.primitive.IntPrimitive
+import shuttle.client.compiler.primitive.LongPrimitive
+import shuttle.client.compiler.primitive.NullableStringPrimitive
+import shuttle.client.compiler.primitive.Primitive
+import shuttle.client.compiler.primitive.ShortPrimitive
+import shuttle.client.compiler.primitive.StringPrimitive
+import shuttle.client.compiler.reference.ArgumentReference
+import shuttle.client.compiler.reference.ConstantVariable
+import shuttle.client.compiler.reference.LocalVariable
+import shuttle.client.compiler.reference.OutputArgument
+import shuttle.client.compiler.reference.ReadableVariable
+import shuttle.client.compiler.reference.Reference.Argument
+import shuttle.client.compiler.reference.Reference.Output
+import shuttle.client.compiler.reference.UninitializedVariable
+import shuttle.client.compiler.reference.UnitReference
 import shuttle.client.exports.OutputExporter
 import shuttle.client.imports.BoundImport
 import shuttle.client.imports.Import
@@ -199,13 +199,13 @@ internal class BlockScopeImpl(val block: Block) :
     ///////////////////////////////////////////////////////////////////////////
 
     private fun <T, P : Primitive<T>> createUninitializedProperty(
-        stackValue: StackValue,
+        source: StackValueSource,
         property: KProperty<*>,
         type: ValueType<T>,
         primitiveConstructor: (ReadableVariable<T>) -> P,
     ): VarProp<P> = notClosed {
         val variable = block.variables.createUninitialized(property.name, type)
-        stackValue.push(block)
+        source.push(block)
         block.addInstruction(VariableInstructionResolver.Store(variable))
         return LocalVariable.Property(block, primitiveConstructor) { variable }
     }

@@ -1,9 +1,9 @@
 package shuttle.client.exports
 
 import shuttle.client.compiler.block.Block
-import shuttle.client.compiler.instructions.VariableInstructionResolver
-import shuttle.client.compiler.block.StackValue
-import shuttle.client.compiler.references.UninitializedVariable
+import shuttle.client.compiler.instruction.VariableInstructionResolver
+import shuttle.client.compiler.block.StackValueSource
+import shuttle.client.compiler.reference.UninitializedVariable
 import shuttle.value.ValueType
 
 internal interface Exporter {
@@ -12,7 +12,7 @@ internal interface Exporter {
         name: String,
         type: ValueType<T>,
         block: Block,
-        stackValue: StackValue
+        source: StackValueSource
     ): LabelledExport<T>
 }
 
@@ -26,7 +26,7 @@ internal class PushExporter(private val pushers: MutableMap<Short, Pusher<*>>) :
         name: String,
         type: ValueType<T>,
         block: Block,
-        stackValue: StackValue
+        source: StackValueSource
     ): LabelledExport<T> {
         val variable = block.variables.createExported(name, type)
         val export = LabelledExport<T>(variable.label)
@@ -36,7 +36,7 @@ internal class PushExporter(private val pushers: MutableMap<Short, Pusher<*>>) :
             "A pusher is already associated with the given variable"
         }
 
-        stackValue.push(block)
+        source.push(block)
 
         block.run {
             addInstruction(VariableInstructionResolver.Store(variable))
@@ -55,10 +55,10 @@ internal class OutputExporter(
         name: String,
         type: ValueType<T>,
         block: Block,
-        stackValue: StackValue
+        source: StackValueSource
     ): LabelledExport<T> {
         val variable = block.variables.createUninitialized(name, type)
-        stackValue.push(block)
+        source.push(block)
         block.addInstruction(VariableInstructionResolver.Store(variable))
         variables[name] = variable
 

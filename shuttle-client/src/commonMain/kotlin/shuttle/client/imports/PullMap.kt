@@ -1,8 +1,8 @@
 package shuttle.client.imports
 
 import shuttle.client.compiler.block.Block
-import shuttle.client.compiler.instructions.VariableInstructionResolver
-import shuttle.client.compiler.references.ReadableVariable
+import shuttle.client.compiler.instruction.VariableInstructionResolver
+import shuttle.client.compiler.reference.ReadableVariable
 import shuttle.value.ValueType
 import kotlin.jvm.JvmInline
 

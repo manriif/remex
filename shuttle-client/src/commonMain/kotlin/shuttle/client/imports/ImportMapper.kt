@@ -1,17 +1,17 @@
 package shuttle.client.imports
 
-import shuttle.client.compiler.primitives.BooleanPrimitive
-import shuttle.client.compiler.primitives.ByteArrayPrimitive
-import shuttle.client.compiler.primitives.BytePrimitive
-import shuttle.client.compiler.primitives.CharPrimitive
-import shuttle.client.compiler.primitives.DoublePrimitive
-import shuttle.client.compiler.primitives.FloatPrimitive
-import shuttle.client.compiler.primitives.IntPrimitive
-import shuttle.client.compiler.primitives.LongPrimitive
-import shuttle.client.compiler.primitives.NullableStringPrimitive
-import shuttle.client.compiler.primitives.ShortPrimitive
-import shuttle.client.compiler.primitives.StringPrimitive
-import shuttle.client.compiler.references.Reference
+import shuttle.client.compiler.primitive.BooleanPrimitive
+import shuttle.client.compiler.primitive.ByteArrayPrimitive
+import shuttle.client.compiler.primitive.BytePrimitive
+import shuttle.client.compiler.primitive.CharPrimitive
+import shuttle.client.compiler.primitive.DoublePrimitive
+import shuttle.client.compiler.primitive.FloatPrimitive
+import shuttle.client.compiler.primitive.IntPrimitive
+import shuttle.client.compiler.primitive.LongPrimitive
+import shuttle.client.compiler.primitive.NullableStringPrimitive
+import shuttle.client.compiler.primitive.ShortPrimitive
+import shuttle.client.compiler.primitive.StringPrimitive
+import shuttle.client.compiler.reference.Reference
 import kotlin.reflect.KProperty1
 
 public fun interface ImportMapper<Input, Import> {

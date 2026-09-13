@@ -4,8 +4,8 @@ import shuttle.bytecode.DebugSymbols
 import shuttle.client.compiler.RootCompilation
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.BlockScopeImpl
-import shuttle.client.compiler.instructions.CallInstructionResolver
-import shuttle.client.compiler.instructions.VariableInstructionResolver
+import shuttle.client.compiler.instruction.CallInstructionResolver
+import shuttle.client.compiler.instruction.VariableInstructionResolver
 import shuttle.client.descriptor.properties
 import shuttle.client.exports.ExportMapper
 import shuttle.client.exports.Exporter

@@ -1,12 +1,12 @@
 package shuttle.client.compiler.evaluation
 
 import shuttle.client.compiler.block.Block
-import shuttle.client.compiler.block.StackValue
+import shuttle.client.compiler.block.StackValueSource
 import shuttle.client.compiler.evaluation.EvaluationInternal.Companion.impl
-import shuttle.client.compiler.instructions.OperationInstructionResolver
-import shuttle.client.compiler.operations.Operation
+import shuttle.client.compiler.instruction.OperationInstructionResolver
+import shuttle.client.compiler.operation.Operation
 
-internal sealed interface EvaluationInternal : Evaluation, StackValue {
+internal sealed interface EvaluationInternal : Evaluation, StackValueSource {
 
     ///////////////////////////////////////////////////////////////////////////
     // Companion
@@ -36,10 +36,10 @@ internal abstract class DefaultEvaluation : EvaluationInternal {
 // Logical
 ///////////////////////////////////////////////////////////////////////////
 
-internal class RootEvaluation(stackValue: StackValue) :
+internal class RootEvaluation(source: StackValueSource) :
     DefaultEvaluation(),
     PrimitiveEvaluation,
-    StackValue by stackValue
+    StackValueSource by source
 
 internal class TwoPopLogicalEvaluation(
     private val lhs: Evaluation,
@@ -67,8 +67,8 @@ internal class NotEvaluation(private val evaluation: EvaluationInternal) : Defau
 ///////////////////////////////////////////////////////////////////////////
 
 internal class TwoPopComparisonEvaluation(
-    private val lhs: StackValue,
-    private val rhs: StackValue,
+    private val lhs: StackValueSource,
+    private val rhs: StackValueSource,
     private val operation: Operation.Comparison.TwoPop
 ) : DefaultEvaluation() {
 
@@ -80,9 +80,9 @@ internal class TwoPopComparisonEvaluation(
 }
 
 internal class ContainsComparisonEvaluation(
-    private val start: StackValue,
-    private val endInclusive: StackValue,
-    private val value: StackValue
+    private val start: StackValueSource,
+    private val endInclusive: StackValueSource,
+    private val value: StackValueSource
 ) : DefaultEvaluation() {
 
     override fun push(block: Block) {

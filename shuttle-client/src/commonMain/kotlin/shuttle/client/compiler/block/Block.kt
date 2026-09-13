@@ -1,7 +1,7 @@
 package shuttle.client.compiler.block
 
-import shuttle.client.compiler.instructions.InstructionResolver
-import shuttle.client.compiler.references.VariableRegistry
+import shuttle.client.compiler.instruction.InstructionResolver
+import shuttle.client.compiler.reference.VariableRegistry
 
 internal interface Block {
 
