@@ -2,16 +2,94 @@ package shuttle.instruction
 
 public sealed class OperationInstruction : Instruction()
 
-public sealed class BitwiseOperationInstruction : OperationInstruction()
+///////////////////////////////////////////////////////////////////////////
+// Arithmetic
+///////////////////////////////////////////////////////////////////////////
+
+public sealed class ArithmeticOperationInstruction : OperationInstruction()
+
+public data object AddArithmeticOperationInstruction : ArithmeticOperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = Add
+
+    internal object Codec :
+        SelfInstructionCodec<AddArithmeticOperationInstruction>(AddArithmeticOperationInstruction)
+}
+
+public data object SubArithmeticOperationInstruction : ArithmeticOperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = Sub
+
+    internal object Codec :
+        SelfInstructionCodec<SubArithmeticOperationInstruction>(SubArithmeticOperationInstruction)
+}
+
+public data object MulArithmeticOperationInstruction : ArithmeticOperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = Mul
+
+    internal object Codec :
+        SelfInstructionCodec<MulArithmeticOperationInstruction>(MulArithmeticOperationInstruction)
+}
+
+public data object DivArithmeticOperationInstruction : ArithmeticOperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = Div
+
+    internal object Codec :
+        SelfInstructionCodec<AddArithmeticOperationInstruction>(AddArithmeticOperationInstruction)
+}
+
+public data object RemArithmeticOperationInstruction : ArithmeticOperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = Rem
+
+    internal object Codec :
+        SelfInstructionCodec<RemArithmeticOperationInstruction>(RemArithmeticOperationInstruction)
+}
+
+public data object NegArithmeticOperationInstruction : ArithmeticOperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = Neg
+
+    internal object Codec :
+        SelfInstructionCodec<NegArithmeticOperationInstruction>(NegArithmeticOperationInstruction)
+}
+
+public data object IncArithmeticOperationInstruction : ArithmeticOperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = Inc
+
+    internal object Codec :
+        SelfInstructionCodec<IncArithmeticOperationInstruction>(IncArithmeticOperationInstruction)
+}
+
+public data object DecArithmeticOperationInstruction : ArithmeticOperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = Dec
+
+    internal object Codec :
+        SelfInstructionCodec<DecArithmeticOperationInstruction>(DecArithmeticOperationInstruction)
+}
 
 ///////////////////////////////////////////////////////////////////////////
-// Bitwise logical
+// Bitwise
 ///////////////////////////////////////////////////////////////////////////
+
+public sealed class BitwiseOperationInstruction : OperationInstruction()
 
 public data object AndBitwiseOperationInstruction : BitwiseOperationInstruction() {
 
     override val instructionId: InstructionId
-        get() = InstructionId.And
+        get() = And
 
     internal object Codec :
         SelfInstructionCodec<AndBitwiseOperationInstruction>(AndBitwiseOperationInstruction)
@@ -20,7 +98,7 @@ public data object AndBitwiseOperationInstruction : BitwiseOperationInstruction(
 public data object OrBitwiseOperationInstruction : BitwiseOperationInstruction() {
 
     override val instructionId: InstructionId
-        get() = InstructionId.Or
+        get() = Or
 
     internal object Codec :
         SelfInstructionCodec<OrBitwiseOperationInstruction>(OrBitwiseOperationInstruction)
@@ -29,7 +107,7 @@ public data object OrBitwiseOperationInstruction : BitwiseOperationInstruction()
 public data object XorBitwiseOperationInstruction : BitwiseOperationInstruction() {
 
     override val instructionId: InstructionId
-        get() = InstructionId.Xor
+        get() = Xor
 
     internal object Codec :
         SelfInstructionCodec<XorBitwiseOperationInstruction>(XorBitwiseOperationInstruction)
@@ -38,20 +116,137 @@ public data object XorBitwiseOperationInstruction : BitwiseOperationInstruction(
 public data object NotBitwiseOperationInstruction : BitwiseOperationInstruction() {
 
     override val instructionId: InstructionId
-        get() = InstructionId.Not
+        get() = Not
 
     internal object Codec :
         SelfInstructionCodec<NotBitwiseOperationInstruction>(NotBitwiseOperationInstruction)
 }
 
-public sealed class ShiftBitwiseOperationInstruction(public val amount: Short):
-    BitwiseOperationInstruction() {
-
-
-}
-
-public class LeftShiftBitwiseOperation(amount: Short): ShiftBitwiseOperationInstruction(amount) {
+public data object ShlShiftBitwiseOperationInstruction : BitwiseOperationInstruction() {
 
     override val instructionId: InstructionId
-        get() = LeftShift
+        get() = Shl
+
+    internal object Codec :
+        SelfInstructionCodec<ShlShiftBitwiseOperationInstruction>(ShlShiftBitwiseOperationInstruction)
+}
+
+public data object ShrShiftBitwiseOperationInstruction : BitwiseOperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = Shr
+
+    internal object Codec :
+        SelfInstructionCodec<ShrShiftBitwiseOperationInstruction>(ShrShiftBitwiseOperationInstruction)
+}
+
+public data object UshrShiftBitwiseOperationInstruction : BitwiseOperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = Ushr
+
+    internal object Codec :
+        SelfInstructionCodec<UshrShiftBitwiseOperationInstruction>(UshrShiftBitwiseOperationInstruction)
+}
+
+///////////////////////////////////////////////////////////////////////////
+// Comparison
+///////////////////////////////////////////////////////////////////////////
+
+public sealed class ComparisonOperationInstruction : OperationInstruction()
+
+public data object EqComparisonOperationInstruction : ComparisonOperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = Eq
+
+    internal object Codec :
+        SelfInstructionCodec<EqComparisonOperationInstruction>(EqComparisonOperationInstruction)
+}
+
+public data object NeqComparisonOperationInstruction : ComparisonOperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = Neq
+
+    internal object Codec :
+        SelfInstructionCodec<NeqComparisonOperationInstruction>(NeqComparisonOperationInstruction)
+}
+
+public data object LtComparisonOperationInstruction : ComparisonOperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = Lt
+
+    internal object Codec :
+        SelfInstructionCodec<LtComparisonOperationInstruction>(LtComparisonOperationInstruction)
+}
+
+public data object LteComparisonOperationInstruction : ComparisonOperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = Lte
+
+    internal object Codec :
+        SelfInstructionCodec<LteComparisonOperationInstruction>(LteComparisonOperationInstruction)
+}
+
+public data object GtComparisonOperationInstruction : ComparisonOperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = Gt
+
+    internal object Codec :
+        SelfInstructionCodec<GtComparisonOperationInstruction>(GtComparisonOperationInstruction)
+}
+
+public data object GteComparisonOperationInstruction : ComparisonOperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = Gte
+
+    internal object Codec :
+        SelfInstructionCodec<GteComparisonOperationInstruction>(GteComparisonOperationInstruction)
+}
+
+public data object ContainsComparisonOperationInstruction : ComparisonOperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = Contains
+
+    internal object Codec :
+        SelfInstructionCodec<ContainsComparisonOperationInstruction>(ContainsComparisonOperationInstruction)
+}
+
+///////////////////////////////////////////////////////////////////////////
+// Logical
+///////////////////////////////////////////////////////////////////////////
+
+public sealed class LogicalOperationInstruction : OperationInstruction()
+
+public data object LandLogicalOperationInstruction : LogicalOperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = Land
+
+    internal object Codec :
+        SelfInstructionCodec<LandLogicalOperationInstruction>(LandLogicalOperationInstruction)
+}
+
+public data object LorLogicalOperationInstruction : LogicalOperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = Lor
+
+    internal object Codec :
+        SelfInstructionCodec<LorLogicalOperationInstruction>(LorLogicalOperationInstruction)
+}
+
+public data object LnotLogicalOperationInstruction : LogicalOperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = Lnot
+
+    internal object Codec :
+        SelfInstructionCodec<LnotLogicalOperationInstruction>(LnotLogicalOperationInstruction)
 }

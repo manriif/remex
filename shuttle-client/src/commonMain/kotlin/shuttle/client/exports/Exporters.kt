@@ -2,15 +2,17 @@ package shuttle.client.exports
 
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.instructions.VariableInstructionResolver
+import shuttle.client.compiler.block.StackValue
 import shuttle.client.compiler.references.UninitializedVariable
 import shuttle.value.ValueType
 
 internal interface Exporter {
 
     fun <T> export(
-        block: Block,
         name: String,
-        type: ValueType<T>
+        type: ValueType<T>,
+        block: Block,
+        stackValue: StackValue
     ): LabelledExport<T>
 }
 
@@ -21,9 +23,10 @@ internal interface Exporter {
 internal class PushExporter(private val pushers: MutableMap<Short, Pusher<*>>) : Exporter {
 
     override fun <T> export(
-        block: Block,
         name: String,
-        type: ValueType<T>
+        type: ValueType<T>,
+        block: Block,
+        stackValue: StackValue
     ): LabelledExport<T> {
         val variable = block.variables.createExported(name, type)
         val export = LabelledExport<T>(variable.label)
@@ -32,6 +35,8 @@ internal class PushExporter(private val pushers: MutableMap<Short, Pusher<*>>) :
         check(pushers.put(variable.index, pusher) == null) {
             "A pusher is already associated with the given variable"
         }
+
+        stackValue.push(block)
 
         block.run {
             addInstruction(VariableInstructionResolver.Store(variable))
@@ -47,16 +52,16 @@ internal class OutputExporter(
 ) : Exporter {
 
     override fun <T> export(
-        block: Block,
         name: String,
-        type: ValueType<T>
+        type: ValueType<T>,
+        block: Block,
+        stackValue: StackValue
     ): LabelledExport<T> {
         val variable = block.variables.createUninitialized(name, type)
-        val export = LabelledExport<T>(variable.label)
-
+        stackValue.push(block)
         block.addInstruction(VariableInstructionResolver.Store(variable))
         variables[name] = variable
 
-        return export
+        return LabelledExport(variable.label)
     }
 }

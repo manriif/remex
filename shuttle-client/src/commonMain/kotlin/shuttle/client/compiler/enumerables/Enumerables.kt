@@ -1,21 +1,25 @@
 package shuttle.client.compiler.enumerables
 
-import shuttle.client.compiler.references.ReadableVariable
-import shuttle.value.Value
+import shuttle.client.compiler.block.Block
+import shuttle.client.compiler.block.StackValue
 
-internal sealed interface EnumerableImpl<T> : Enumerable<T> {
+internal sealed interface EnumerableInternal<T> : Enumerable<T>, StackValue {
 
 }
 
 ///////////////////////////////////////////////////////////////////////////
-// Integer
+// Progression
 ///////////////////////////////////////////////////////////////////////////
 
-internal interface IntegerEnumerableRange<T>: EnumerableImpl<T>, Enumerable.Range<T>
+internal interface ProgressionInternal<T> : EnumerableInternal<T>, Enumerable.Progression<T>
 
-internal class IntegerEnumerableRangeImpl<T>(
-    private val first: ReadableVariable<T>,
-    private val last: ReadableVariable<T>,
-    private val step: Value<T>
-) : IntegerEnumerableRange<T>,
-    EnumerableImpl<T>
+internal class ProgressionInternalImpl<T>(
+    private val start: StackValue,
+    private val endInclusive: StackValue,
+    private val step: StackValue
+) : ProgressionInternal<T> {
+
+    override fun push(block: Block) {
+
+    }
+}

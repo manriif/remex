@@ -71,9 +71,9 @@ class ShuttleTest {
 
             val b0 by Var(0.toByte())
             val b1 by Var(100)
-            val range = b0.toInt()..<b1
+            val range = b0.ToInt()..<b1
 
-            var x by b0.toInt()
+            var x by b0.ToInt()
 
             val contains by range.contains(x)
 

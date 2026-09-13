@@ -21,7 +21,7 @@ public sealed class CallInstruction(public val identifier: Short) : Instruction(
 public class BuiltinCallInstruction(identifier: Short) : CallInstruction(identifier) {
 
     override val instructionId: InstructionId
-        get() = InstructionId.CallBuiltin
+        get() = CallBuiltin
 
     internal companion object Codec :
         CallInstruction.Codec<BuiltinCallInstruction>(::BuiltinCallInstruction)
@@ -30,7 +30,7 @@ public class BuiltinCallInstruction(identifier: Short) : CallInstruction(identif
 public class ProxyCallInstruction(identifier: Short) : CallInstruction(identifier) {
 
     override val instructionId: InstructionId
-        get() = InstructionId.CallProxy
+        get() = CallProxy
 
     internal companion object Codec :
         CallInstruction.Codec<ProxyCallInstruction>(::ProxyCallInstruction)

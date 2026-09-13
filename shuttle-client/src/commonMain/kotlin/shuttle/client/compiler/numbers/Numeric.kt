@@ -1,65 +1,32 @@
+@file:Suppress("FunctionName")
+
 package shuttle.client.compiler.numbers
 
-import shuttle.client.compiler.characters.Character
-import shuttle.client.compiler.orderables.Orderable
+import shuttle.client.compiler.comparisons.Orderable
 
-public sealed interface Numeric {
+public sealed interface Numeric<N : Numeric<N>> : Orderable<Numeric<*>> {
 
-    public fun compareTo(other: Numeric): Int32
+    public fun Inc(): N
 
-    public fun toInt(): Int32
+    public operator fun inc(): N = Inc()
 
-    public fun toLong(): Int64
+    public fun Dec(): N
 
-    public fun toFloat(): Float32
+    public operator fun dec(): N = Dec()
 
-    public fun toDouble(): Float64
+    public fun UnaryPlus(): N
 
-    ///////////////////////////////////////////////////////////////////////////
-    // Variants
-    ///////////////////////////////////////////////////////////////////////////
+    public operator fun unaryPlus(): N = UnaryPlus()
 
-    public sealed interface Int8 : Numeric, SmallIntConvertible, Orderable<Int8> {
+    public fun UnaryMinus(): N
 
-        public operator fun rangeTo(other: Numeric): Int32Range
+    public operator fun unaryMinus(): N = UnaryMinus()
 
-        public operator fun rangeUntil(other: Numeric): Int32Range
+    public fun ToInt(): Int32
 
-        public fun toChar(): Character
-    }
+    public fun ToLong(): Int64
 
-    public sealed interface Int16 : Numeric, SmallIntConvertible, Orderable<Int16> {
+    public fun ToFloat(): Float32
 
-        public operator fun rangeTo(other: Numeric): Int32Range
-
-        public operator fun rangeUntil(other: Numeric): Int32Range
-    }
-
-    public sealed interface Int32 : Numeric, SmallIntConvertible, Orderable<Int32> {
-
-        public operator fun rangeTo(other: Numeric): Int32Range
-
-        public operator fun rangeUntil(other: Numeric): Int32Range
-    }
-
-    public sealed interface Int64 : Numeric, SmallIntConvertible {
-
-        public operator fun rangeTo(other: Numeric): Int64Range
-
-        public operator fun rangeUntil(other: Numeric): Int64Range
-    }
-
-    public sealed interface Float32 : Numeric {
-
-        public operator fun rangeTo(other: Numeric): Float32Range
-
-        public operator fun rangeUntil(other: Numeric): Float32Range
-    }
-
-    public sealed interface Float64 : Numeric {
-
-        public operator fun rangeTo(other: Numeric): Float64Range
-
-        public operator fun rangeUntil(other: Numeric): Float64Range
-    }
+    public fun ToDouble(): Float64
 }

@@ -1,3 +1,3 @@
 package shuttle.client.compiler.evaluation
 
-internal interface PrimitiveEvaluation: EvaluationBase
+internal interface PrimitiveEvaluation: EvaluationInternal

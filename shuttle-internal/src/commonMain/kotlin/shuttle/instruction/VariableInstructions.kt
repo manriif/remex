@@ -29,7 +29,7 @@ public sealed class StoreVariableInstruction(index: Short) : VariableInstruction
 public class ConstantLoadVariableInstruction(index: Short) : LoadVariableInstruction(index) {
 
     override val instructionId: InstructionId
-        get() = InstructionId.ConstantLoad
+        get() = ConstantLoad
 
     internal companion object Codec :
         VariableInstruction.Codec<ConstantLoadVariableInstruction>(::ConstantLoadVariableInstruction)
@@ -42,15 +42,16 @@ public class ConstantLoadVariableInstruction(index: Short) : LoadVariableInstruc
 public class InitializedLoadVariableInstruction(index: Short) : LoadVariableInstruction(index) {
 
     override val instructionId: InstructionId
-        get() = InstructionId.InitializedLoad
+        get() = InitializedLoad
 
-    internal companion object Codec : VariableInstruction.Codec<InitializedLoadVariableInstruction>(::InitializedLoadVariableInstruction)
+    internal companion object Codec :
+        VariableInstruction.Codec<InitializedLoadVariableInstruction>(::InitializedLoadVariableInstruction)
 }
 
 public class InitializedStoreVariableInstruction(index: Short) : StoreVariableInstruction(index) {
 
     override val instructionId: InstructionId
-        get() = InstructionId.InitializedStore
+        get() = InitializedStore
 
     internal companion object Codec :
         VariableInstruction.Codec<InitializedStoreVariableInstruction>(::InitializedStoreVariableInstruction)
@@ -63,7 +64,7 @@ public class InitializedStoreVariableInstruction(index: Short) : StoreVariableIn
 public class UninitializedLoadVariableInstruction(index: Short) : LoadVariableInstruction(index) {
 
     override val instructionId: InstructionId
-        get() = InstructionId.UninitializedLoad
+        get() = UninitializedLoad
 
     internal companion object Codec :
         VariableInstruction.Codec<UninitializedLoadVariableInstruction>(::UninitializedLoadVariableInstruction)
@@ -72,7 +73,7 @@ public class UninitializedLoadVariableInstruction(index: Short) : LoadVariableIn
 public class UninitializedStoreVariableInstruction(index: Short) : StoreVariableInstruction(index) {
 
     override val instructionId: InstructionId
-        get() = InstructionId.UninitializedStore
+        get() = UninitializedStore
 
     internal companion object Codec :
         VariableInstruction.Codec<UninitializedStoreVariableInstruction>(::UninitializedStoreVariableInstruction)
@@ -85,7 +86,7 @@ public class UninitializedStoreVariableInstruction(index: Short) : StoreVariable
 public class ImportLoadVariableInstruction(index: Short) : LoadVariableInstruction(index) {
 
     override val instructionId: InstructionId
-        get() = InstructionId.ImportLoad
+        get() = ImportLoad
 
     internal companion object Codec :
         VariableInstruction.Codec<ImportLoadVariableInstruction>(::ImportLoadVariableInstruction)
@@ -94,7 +95,7 @@ public class ImportLoadVariableInstruction(index: Short) : LoadVariableInstructi
 public class PullVariableInstruction(index: Short) : VariableInstruction(index) {
 
     override val instructionId: InstructionId
-        get() = InstructionId.ImportPull
+        get() = ImportPull
 
     internal companion object Codec :
         VariableInstruction.Codec<PullVariableInstruction>(::PullVariableInstruction)
@@ -107,7 +108,7 @@ public class PullVariableInstruction(index: Short) : VariableInstruction(index) 
 public class ExportStoreVariableInstruction(index: Short) : StoreVariableInstruction(index) {
 
     override val instructionId: InstructionId
-        get() = InstructionId.ExportStore
+        get() = ExportStore
 
     internal companion object Codec :
         VariableInstruction.Codec<ExportStoreVariableInstruction>(::ExportStoreVariableInstruction)
@@ -116,7 +117,7 @@ public class ExportStoreVariableInstruction(index: Short) : StoreVariableInstruc
 public class PushVariableInstruction(index: Short) : VariableInstruction(index) {
 
     override val instructionId: InstructionId
-        get() = InstructionId.ExportPush
+        get() = ExportPush
 
     internal companion object Codec :
         VariableInstruction.Codec<PushVariableInstruction>(::PushVariableInstruction)

@@ -1,0 +1,89 @@
+package shuttle.client.compiler.numbers
+
+import shuttle.client.compiler.block.StackValue
+import shuttle.client.compiler.operations.Operation
+
+internal interface Float32Internal : Float32, NumericInternal<Float32>
+
+internal class Float32InternalImpl(stackValue: StackValue) :
+    NumericInternalImpl<Float32>(stackValue),
+    Float32Internal {
+
+    override fun Inc(): Float32 = Float32(value(Operation.Arithmetic.Inc))
+
+    override fun Dec(): Float32 = Float32(value(Operation.Arithmetic.Dec))
+
+    override fun UnaryPlus(): Float32 = this
+
+    override fun UnaryMinus(): Float32 = Float32(value(Operation.Arithmetic.Neg))
+
+    override fun Plus(other: Int8): Float32 = Float32(value(Operation.Arithmetic.Add))
+
+    override fun Plus(other: Int16): Float32 = Float32(value(Operation.Arithmetic.Add))
+
+    override fun Plus(other: Int32): Float32 = Float32(value(Operation.Arithmetic.Add))
+
+    override fun Plus(other: Int64): Float32 = Float32(value(Operation.Arithmetic.Add))
+
+    override fun Plus(other: Float32): Float32 = Float32(value(Operation.Arithmetic.Add))
+
+    override fun Plus(other: Float64): Float64 = Float64(value(Operation.Arithmetic.Add))
+
+    override fun Minus(other: Int8): Float32 = Float32(value(Operation.Arithmetic.Sub))
+
+    override fun Minus(other: Int16): Float32 = Float32(value(Operation.Arithmetic.Sub))
+
+    override fun Minus(other: Int32): Float32 = Float32(value(Operation.Arithmetic.Sub))
+
+    override fun Minus(other: Int64): Float32 = Float32(value(Operation.Arithmetic.Sub))
+
+    override fun Minus(other: Float32): Float32 = Float32(value(Operation.Arithmetic.Sub))
+
+    override fun Minus(other: Float64): Float64 = Float64(value(Operation.Arithmetic.Sub))
+
+    override fun Times(other: Int8): Float32 = Float32(value(Operation.Arithmetic.Mul))
+
+    override fun Times(other: Int16): Float32 = Float32(value(Operation.Arithmetic.Mul))
+
+    override fun Times(other: Int32): Float32 = Float32(value(Operation.Arithmetic.Mul))
+
+    override fun Times(other: Int64): Float32 = Float32(value(Operation.Arithmetic.Mul))
+
+    override fun Times(other: Float32): Float32 = Float32(value(Operation.Arithmetic.Mul))
+
+    override fun Times(other: Float64): Float64 = Float64(value(Operation.Arithmetic.Mul))
+
+    override fun Div(other: Int8): Float32 = Float32(value(Operation.Arithmetic.Div))
+
+    override fun Div(other: Int16): Float32 = Float32(value(Operation.Arithmetic.Div))
+
+    override fun Div(other: Int32): Float32 = Float32(value(Operation.Arithmetic.Div))
+
+    override fun Div(other: Int64): Float32 = Float32(value(Operation.Arithmetic.Div))
+
+    override fun Div(other: Float32): Float32 = Float32(value(Operation.Arithmetic.Div))
+
+    override fun Div(other: Float64): Float64 = Float64(value(Operation.Arithmetic.Div))
+
+    override fun Rem(other: Int8): Float32 = Float32(value(Operation.Arithmetic.Rem))
+
+    override fun Rem(other: Int16): Float32 = Float32(value(Operation.Arithmetic.Rem))
+
+    override fun Rem(other: Int32): Float32 = Float32(value(Operation.Arithmetic.Rem))
+
+    override fun Rem(other: Int64): Float32 = Float32(value(Operation.Arithmetic.Rem))
+
+    override fun Rem(other: Float32): Float32 = Float32(value(Operation.Arithmetic.Rem))
+
+    override fun Rem(other: Float64): Float64 = Float64(value(Operation.Arithmetic.Rem))
+
+    override fun RangeTo(other: Float32): Float32Range {
+        TODO("Not yet implemented")
+    }
+
+    override fun RangeUntil(other: Float32): Float32Range {
+        TODO("Not yet implemented")
+    }
+}
+
+internal fun Float32(stackValue: StackValue): Float32 = Float32InternalImpl(stackValue)

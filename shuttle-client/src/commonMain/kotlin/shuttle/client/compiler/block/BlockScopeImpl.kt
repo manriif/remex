@@ -10,18 +10,17 @@ import shuttle.client.compiler.controlflow.LoopControlFlow
 import shuttle.client.compiler.controlflow.When
 import shuttle.client.compiler.enumerables.Enumerable
 import shuttle.client.compiler.evaluation.Evaluation
-import shuttle.client.compiler.evaluation.EvaluationBase.Companion.impl
+import shuttle.client.compiler.evaluation.EvaluationInternal.Companion.impl
 import shuttle.client.compiler.exception.Try
 import shuttle.client.compiler.exception.TryImpl
 import shuttle.client.compiler.instructions.VariableInstructionResolver
-import shuttle.client.compiler.numbers.Numeric
-import shuttle.client.compiler.numbers.Numeric.Float32
-import shuttle.client.compiler.numbers.Numeric.Float64
-import shuttle.client.compiler.numbers.Numeric.Int16
-import shuttle.client.compiler.numbers.Numeric.Int32
-import shuttle.client.compiler.numbers.Numeric.Int64
-import shuttle.client.compiler.numbers.Numeric.Int8
-import shuttle.client.compiler.numbers.NumericImpl
+import shuttle.client.compiler.numbers.Float32
+import shuttle.client.compiler.numbers.Float64
+import shuttle.client.compiler.numbers.Int16
+import shuttle.client.compiler.numbers.Int32
+import shuttle.client.compiler.numbers.Int64
+import shuttle.client.compiler.numbers.Int8
+import shuttle.client.compiler.numbers.NumericInternal.Companion.impl
 import shuttle.client.compiler.primitives.BooleanPrimitive
 import shuttle.client.compiler.primitives.ByteArrayPrimitive
 import shuttle.client.compiler.primitives.BytePrimitive
@@ -199,96 +198,38 @@ internal class BlockScopeImpl(val block: Block) :
     // Uninitialized local references
     ///////////////////////////////////////////////////////////////////////////
 
-    private inline fun <T, P : Primitive<T>> createUninitializedProperty(
+    private fun <T, P : Primitive<T>> createUninitializedProperty(
+        stackValue: StackValue,
         property: KProperty<*>,
         type: ValueType<T>,
-        noinline primitiveConstructor: (ReadableVariable<T>) -> P,
-        load: () -> Unit
+        primitiveConstructor: (ReadableVariable<T>) -> P,
     ): VarProp<P> = notClosed {
         val variable = block.variables.createUninitialized(property.name, type)
-        load()
+        stackValue.push(block)
         block.addInstruction(VariableInstructionResolver.Store(variable))
         return LocalVariable.Property(block, primitiveConstructor) { variable }
     }
 
-    private fun <T, P : Primitive<T>> Numeric.createUninitializedNumberProperty(
-        property: KProperty<*>,
-        type: ValueType<T>,
-        primitiveConstructor: (ReadableVariable<T>) -> P
-    ): VarProp<P> = createUninitializedProperty(
-        property = property,
-        type = type,
-        primitiveConstructor = primitiveConstructor,
-        load = {
-            when (this) {
-                is NumericImpl -> addLoadInstruction(block)
-            }
-        }
-    )
+    override fun Evaluation.provideDelegate(thisRef: Any?, property: KProperty<*>) =
+        createUninitializedProperty(impl, property, OfBoolean, ::BooleanPrimitive)
 
-    override fun Evaluation.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): VarProp<BooleanPrimitive> = createUninitializedProperty(
-        property = property,
-        type = OfBoolean,
-        primitiveConstructor = ::BooleanPrimitive,
-        load = { impl.addLoadInstruction(block) }
-    )
+    override fun Int8.provideDelegate(thisRef: Any?, property: KProperty<*>) =
+        createUninitializedProperty(impl, property, OfByte, ::BytePrimitive)
 
-    override fun Int8.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): VarProp<BytePrimitive> = createUninitializedNumberProperty(
-        property = property,
-        type = OfByte,
-        primitiveConstructor = ::BytePrimitive
-    )
+    override fun Int16.provideDelegate(thisRef: Any?, property: KProperty<*>) =
+        createUninitializedProperty(impl, property, OfShort, ::ShortPrimitive)
 
-    override fun Int16.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): VarProp<ShortPrimitive> = createUninitializedNumberProperty(
-        property = property,
-        type = OfShort,
-        primitiveConstructor = ::ShortPrimitive
-    )
+    override fun Int32.provideDelegate(thisRef: Any?, property: KProperty<*>) =
+        createUninitializedProperty(impl, property, OfInt, ::IntPrimitive)
 
-    override fun Int32.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): VarProp<IntPrimitive> = createUninitializedNumberProperty(
-        property = property,
-        type = OfInt,
-        primitiveConstructor = ::IntPrimitive
-    )
+    override fun Int64.provideDelegate(thisRef: Any?, property: KProperty<*>) =
+        createUninitializedProperty(impl, property, OfLong, ::LongPrimitive)
 
-    override fun Int64.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): VarProp<LongPrimitive> = createUninitializedNumberProperty(
-        property = property,
-        type = OfLong,
-        primitiveConstructor = ::LongPrimitive
-    )
+    override fun Float32.provideDelegate(thisRef: Any?, property: KProperty<*>) =
+        createUninitializedProperty(impl, property, OfFloat, ::FloatPrimitive)
 
-    override fun Float32.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): VarProp<FloatPrimitive> = createUninitializedNumberProperty(
-        property = property,
-        type = OfFloat,
-        primitiveConstructor = ::FloatPrimitive
-    )
-
-    override fun Float64.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): VarProp<DoublePrimitive> = createUninitializedNumberProperty(
-        property = property,
-        type = OfDouble,
-        primitiveConstructor = ::DoublePrimitive
-    )
+    override fun Float64.provideDelegate(thisRef: Any?, property: KProperty<*>) =
+        createUninitializedProperty(impl, property, OfDouble, ::DoublePrimitive)
 
     ///////////////////////////////////////////////////////////////////////////
     // Import references

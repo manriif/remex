@@ -15,7 +15,7 @@ public class CatchExceptionInstruction(public val handleInstructionIndex: Short)
     ExceptionInstruction() {
 
     override val instructionId: InstructionId
-        get() = InstructionId.ExceptionCatch
+        get() = ExceptionCatch
 
     internal companion object Codec : InstructionCodec<CatchExceptionInstruction> {
 
@@ -32,7 +32,7 @@ public class CatchExceptionInstruction(public val handleInstructionIndex: Short)
 public object ThrowExceptionInstruction : HandleExceptionInstruction() {
 
     override val instructionId: InstructionId
-        get() = InstructionId.ExceptionCatch
+        get() = ExceptionThrow
 
     internal object Codec :
         SelfInstructionCodec<ThrowExceptionInstruction>(ThrowExceptionInstruction)

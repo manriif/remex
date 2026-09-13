@@ -6,7 +6,7 @@ import shuttle.bytecode.BufferWriter
 public sealed class JumpInstruction(public val instructionIndex: Short) : Instruction() {
 
     override val instructionId: InstructionId
-        get() = InstructionId.JumpIfFalse
+        get() = JumpIfFalse
 
     internal abstract class Codec<I : JumpInstruction>(private val instantiate: (Short) -> I) :
         InstructionCodec<I> {
@@ -24,7 +24,7 @@ public sealed class JumpInstruction(public val instructionIndex: Short) : Instru
 public class ToJumpInstruction(instructionIndex: Short) : JumpInstruction(instructionIndex) {
 
     override val instructionId: InstructionId
-        get() = InstructionId.JumpTo
+        get() = JumpTo
 
     internal companion object Codec : JumpInstruction.Codec<ToJumpInstruction>(::ToJumpInstruction)
 }
@@ -32,7 +32,7 @@ public class ToJumpInstruction(instructionIndex: Short) : JumpInstruction(instru
 public class IfFalseJumpInstruction(instructionIndex: Short) : JumpInstruction(instructionIndex) {
 
     override val instructionId: InstructionId
-        get() = InstructionId.JumpIfFalse
+        get() = JumpIfFalse
 
     internal companion object Codec :
         JumpInstruction.Codec<IfFalseJumpInstruction>(::IfFalseJumpInstruction)
@@ -41,7 +41,7 @@ public class IfFalseJumpInstruction(instructionIndex: Short) : JumpInstruction(i
 public class IfTrueJumpInstruction(instructionIndex: Short) : JumpInstruction(instructionIndex) {
 
     override val instructionId: InstructionId
-        get() = InstructionId.JumpIfTrue
+        get() = JumpIfTrue
 
     internal companion object Codec :
         JumpInstruction.Codec<IfTrueJumpInstruction>(::IfTrueJumpInstruction)

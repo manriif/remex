@@ -1,7 +1,13 @@
 package shuttle.client.compiler.references
 
+import shuttle.client.compiler.block.Block
+import shuttle.client.compiler.evaluation.Evaluation
+import shuttle.client.compiler.instructions.VariableInstructionResolver.Load
+import shuttle.client.exports.CompositeExport
+import shuttle.client.exports.Export
 import shuttle.client.exports.ExportMap
 import shuttle.client.exports.ExportMapper
+import shuttle.client.exports.Exporter
 import shuttle.client.exports.UnitExportMapper
 import shuttle.client.imports.ExportImporter
 import shuttle.client.imports.Importer
@@ -14,6 +20,14 @@ import kotlin.reflect.KProperty1
 internal sealed interface ArgumentReference<T> : Reference.Argument<T> {
 
     fun createImporter(): Importer<T>
+}
+
+internal sealed interface EvaluatedReference<T> : Reference.Evaluated<T> {
+
+    fun createExport(
+        exporter: Exporter,
+        block: Block
+    ): Export<T>
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -42,13 +56,28 @@ internal class ExportedInputArgument<T>(private val exportMap: ExportMap) :
 ///////////////////////////////////////////////////////////////////////////
 
 internal class OutputArgument<Exp, Output>(
-    val export: Exp,
-    val exportMapper: ExportMapper<Exp, Output>,
-    val variables: Map<String, UninitializedVariable<*>>
+    private val export: Exp,
+    private val exportMapper: ExportMapper<Exp, Output>,
+    private val variables: Map<String, UninitializedVariable<*>>
 ) : ArgumentReference<Output>,
+    EvaluatedReference<Output>,
     Reference.Output<Output> {
 
     override fun createImporter() = ExportImporter<Output>(ExportMap(variables))
+
+    override fun createExport(exporter: Exporter, block: Block): Export<Output> = CompositeExport(
+        export = export,
+        mapper = exportMapper,
+        exports = variables.map { (name, variable) ->
+            exporter.export(name, variable.type, block) { block ->
+                block.addInstruction(Load(variable))
+            }
+        }
+    )
+
+    override fun Equals(): Evaluation {
+        TODO("Not yet implemented")
+    }
 }
 
 internal val UnitReference: Reference.Output<Unit> = OutputArgument(
@@ -61,8 +90,24 @@ internal val UnitReference: Reference.Output<Unit> = OutputArgument(
 // Primitive
 ///////////////////////////////////////////////////////////////////////////
 
-internal class PrimitiveArgumentDelegate<T>(private val variable: ReadableVariable<T>):
-    ArgumentReference<T> {
+internal interface PrimitiveInternal<T> :
+    ArgumentReference<T>,
+    EvaluatedReference<T>,
+    Reference.Primitive<T>
+
+internal class PrimitiveInternalImpl<T>(private val variable: ReadableVariable<T>) :
+    PrimitiveInternal<T> {
 
     override fun createImporter(): Importer<T> = PrimitiveImporter(variable)
+
+    override fun createExport(
+        exporter: Exporter,
+        block: Block
+    ): Export<T> = exporter.export(variable.name, variable.type, block) { block ->
+        block.addInstruction(Load(variable))
+    }
+
+    override fun Equals(): Evaluation {
+        TODO("Not yet implemented")
+    }
 }

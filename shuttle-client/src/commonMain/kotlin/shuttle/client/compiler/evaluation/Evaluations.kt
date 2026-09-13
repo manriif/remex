@@ -1,15 +1,12 @@
 package shuttle.client.compiler.evaluation
 
 import shuttle.client.compiler.block.Block
-import shuttle.client.compiler.evaluation.EvaluationBase.Companion.impl
-import shuttle.client.compiler.instructions.BitwiseInstructionResolver
-import shuttle.client.compiler.instructions.VariableInstructionResolver
-import shuttle.client.compiler.operations.BitwiseOperation
-import shuttle.client.compiler.references.ReadableVariable
+import shuttle.client.compiler.block.StackValue
+import shuttle.client.compiler.evaluation.EvaluationInternal.Companion.impl
+import shuttle.client.compiler.instructions.OperationInstructionResolver
+import shuttle.client.compiler.operations.Operation
 
-internal sealed interface EvaluationBase : Evaluation {
-
-    fun addLoadInstruction(block: Block)
+internal sealed interface EvaluationInternal : Evaluation, StackValue {
 
     ///////////////////////////////////////////////////////////////////////////
     // Companion
@@ -17,54 +14,81 @@ internal sealed interface EvaluationBase : Evaluation {
 
     companion object {
 
-        val Evaluation.impl: EvaluationBase
+        val Evaluation.impl: EvaluationInternal
             get() = when (this) {
-                is EvaluationBase -> this
+                is EvaluationInternal -> this
             }
     }
 }
 
-///////////////////////////////////////////////////////////////////////////
-// Implementations
-///////////////////////////////////////////////////////////////////////////
+internal abstract class DefaultEvaluation : EvaluationInternal {
 
-internal abstract class DefaultEvaluation : EvaluationBase {
+    override fun And(other: Evaluation) =
+        TwoPopLogicalEvaluation(this, other, Operation.Logical.And)
 
-    override fun not(): Evaluation = NegatedEvaluation(this)
+    override fun Or(other: Evaluation) =
+        TwoPopLogicalEvaluation(this, other, Operation.Logical.Or)
 
-    override fun and(other: Evaluation): Evaluation =
-        BitwiseEvaluation(this, other, And)
-
-    override fun or(other: Evaluation): Evaluation =
-        BitwiseEvaluation(this, other, Or)
+    override fun Not(): Evaluation = NotEvaluation(this)
 }
 
-internal class BooleanEvaluation(private val variable: ReadableVariable<Boolean>) :
+///////////////////////////////////////////////////////////////////////////
+// Logical
+///////////////////////////////////////////////////////////////////////////
+
+internal class RootEvaluation(stackValue: StackValue) :
     DefaultEvaluation(),
-    PrimitiveEvaluation {
+    PrimitiveEvaluation,
+    StackValue by stackValue
 
-    override fun addLoadInstruction(block: Block) {
-        block.addInstruction(VariableInstructionResolver.Load(variable))
-    }
-}
-
-internal class BitwiseEvaluation(
+internal class TwoPopLogicalEvaluation(
     private val lhs: Evaluation,
     private val rhs: Evaluation,
-    private val operation: BitwiseOperation.Logical
+    private val operation: Operation.Logical.AndOr
 ) : DefaultEvaluation() {
 
-    override fun addLoadInstruction(block: Block) {
-        lhs.impl.addLoadInstruction(block)
-        rhs.impl.addLoadInstruction(block)
-        block.addInstruction(BitwiseInstructionResolver(operation))
+    override fun push(block: Block) {
+        lhs.impl.push(block)
+        rhs.impl.push(block)
+        block.addInstruction(OperationInstructionResolver(operation))
     }
 }
 
-internal class NegatedEvaluation(private val evaluation: EvaluationBase) : DefaultEvaluation() {
+internal class NotEvaluation(private val evaluation: EvaluationInternal) : DefaultEvaluation() {
 
-    override fun addLoadInstruction(block: Block) {
-        evaluation.addLoadInstruction(block)
-        block.addInstruction(BitwiseInstructionResolver(Not))
+    override fun push(block: Block) {
+        evaluation.push(block)
+        block.addInstruction(OperationInstructionResolver(Operation.Logical.Not))
+    }
+}
+
+///////////////////////////////////////////////////////////////////////////
+// Comparison
+///////////////////////////////////////////////////////////////////////////
+
+internal class TwoPopComparisonEvaluation(
+    private val lhs: StackValue,
+    private val rhs: StackValue,
+    private val operation: Operation.Comparison.TwoPop
+) : DefaultEvaluation() {
+
+    override fun push(block: Block) {
+        lhs.push(block)
+        rhs.push(block)
+        block.addInstruction(OperationInstructionResolver(operation))
+    }
+}
+
+internal class ContainsComparisonEvaluation(
+    private val start: StackValue,
+    private val endInclusive: StackValue,
+    private val value: StackValue
+) : DefaultEvaluation() {
+
+    override fun push(block: Block) {
+        start.push(block)
+        endInclusive.push(block)
+        value.push(block)
+        block.addInstruction(OperationInstructionResolver(Operation.Comparison.Contains))
     }
 }

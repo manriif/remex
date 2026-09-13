@@ -1,9 +1,10 @@
+@file:Suppress("FunctionName")
+
 package shuttle.client.compiler.numbers
 
 import shuttle.client.compiler.evaluation.Evaluation
-import shuttle.client.compiler.references.Reference
 
-public sealed interface NumericRange<T : Number> {
+public sealed interface NumericRange<N: Numeric<N>> {
 
-    public fun contains(other: Reference.Argument<T>): Evaluation
+    public fun Contains(other: N): Evaluation
 }

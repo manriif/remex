@@ -109,7 +109,7 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
             val exports = buildList {
                 forEachReversed(outputDescriptor.properties()) { outputProperty ->
                     add(0, outputProperty.run {
-                        exporter.export(block, property.name, type)
+                        exporter.export(property.name, type, block, Intrinsic)
                     })
                 }
             }

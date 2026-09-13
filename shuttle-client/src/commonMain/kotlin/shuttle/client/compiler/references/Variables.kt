@@ -1,18 +1,10 @@
 package shuttle.client.compiler.references
 
 import shuttle.client.compiler.block.Block
+import shuttle.client.compiler.block.StackValue
 import shuttle.client.compiler.instructions.VariableInstructionResolver
 import shuttle.client.compiler.primitives.Primitive
 import shuttle.client.helpers.LazyPropertyInitializer
-import shuttle.instruction.ConstantLoadVariableInstruction
-import shuttle.instruction.ExportStoreVariableInstruction
-import shuttle.instruction.ImportLoadVariableInstruction
-import shuttle.instruction.InitializedLoadVariableInstruction
-import shuttle.instruction.InitializedStoreVariableInstruction
-import shuttle.instruction.LoadVariableInstruction
-import shuttle.instruction.StoreVariableInstruction
-import shuttle.instruction.UninitializedLoadVariableInstruction
-import shuttle.instruction.UninitializedStoreVariableInstruction
 import shuttle.value.Value
 import shuttle.value.ValueType
 import kotlin.properties.ReadOnlyProperty
@@ -33,15 +25,14 @@ internal sealed interface Variable<T> : Reference<T> {
     val type: ValueType<T>
 }
 
-internal sealed interface ReadableVariable<T> : Variable<T> {
+internal sealed interface ReadableVariable<T> : Variable<T>, StackValue {
 
-    fun loadInstruction(): LoadVariableInstruction
+    override fun push(block: Block) {
+        block.addInstruction(VariableInstructionResolver.Load(this))
+    }
 }
 
-internal sealed interface WritableVariable<T> : Variable<T> {
-
-    fun storeInstruction(): StoreVariableInstruction
-}
+internal sealed interface WritableVariable<T> : Variable<T>
 
 ///////////////////////////////////////////////////////////////////////////
 // Constant
@@ -56,8 +47,6 @@ internal class ConstantVariable<T>(
 
     override val type: ValueType<T>
         get() = value.type
-
-    override fun loadInstruction(): LoadVariableInstruction = ConstantLoadVariableInstruction(index)
 
     class Property<T, P : Primitive<T>>(
         registry: VariableRegistry,
@@ -123,10 +112,6 @@ internal class InitializedVariable<T>(
 
     override val type: ValueType<T>
         get() = initialValue.type
-
-    override fun loadInstruction(): LoadVariableInstruction = InitializedLoadVariableInstruction(index)
-
-    override fun storeInstruction(): StoreVariableInstruction = InitializedStoreVariableInstruction(index)
 }
 
 internal class UninitializedVariable<T>(
@@ -134,12 +119,7 @@ internal class UninitializedVariable<T>(
     override val name: String,
     override val label: String,
     override val type: ValueType<T>
-) : LocalVariable<T> {
-
-    override fun loadInstruction(): LoadVariableInstruction = UninitializedLoadVariableInstruction(index)
-
-    override fun storeInstruction(): StoreVariableInstruction = UninitializedStoreVariableInstruction(index)
-}
+) : LocalVariable<T>
 
 ///////////////////////////////////////////////////////////////////////////
 // Externals
@@ -150,17 +130,11 @@ internal class ImportedVariable<T>(
     override val name: String,
     override val label: String,
     override val type: ValueType<T>,
-) : ReadableVariable<T> {
-
-    override fun loadInstruction(): LoadVariableInstruction = ImportLoadVariableInstruction(index)
-}
+) : ReadableVariable<T>
 
 internal class ExportedVariable<T>(
     override val index: Short,
     override val name: String,
     override val label: String,
     override val type: ValueType<T>
-) : WritableVariable<T> {
-
-    override fun storeInstruction(): StoreVariableInstruction = ExportStoreVariableInstruction(index)
-}
+) : WritableVariable<T>
