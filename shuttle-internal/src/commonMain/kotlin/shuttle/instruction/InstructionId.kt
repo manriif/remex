@@ -52,4 +52,13 @@ internal enum class InstructionId(val codec: InstructionCodec<*>) {
     ToLong(LongConversionInstruction.Codec),
     ToFloat(FloatConversionInstruction.Codec),
     ToDouble(DoubleConversionInstruction.Codec),
+    ToChar(CharConversionInstruction.Codec),
+    PushBoolean(BooleanLiteralInstruction.Codec),
+    PushByte(ByteLiteralInstruction.Codec),
+    PushShort(ShortLiteralInstruction.Codec),
+    PushInt(IntLiteralInstruction.Codec),
+    PushLong(LongLiteralInstruction.Codec),
+    PushFloat(FloatLiteralInstruction.Codec),
+    PushDouble(DoubleLiteralInstruction.Codec),
+    PushChar(CharLiteralInstruction.Codec),
 }

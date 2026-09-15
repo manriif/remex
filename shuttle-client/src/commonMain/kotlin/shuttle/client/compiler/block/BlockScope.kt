@@ -2,6 +2,7 @@
 
 package shuttle.client.compiler.block
 
+import shuttle.client.compiler.character.Character
 import shuttle.client.compiler.controlflow.Do
 import shuttle.client.compiler.controlflow.If
 import shuttle.client.compiler.controlflow.Loop
@@ -15,17 +16,17 @@ import shuttle.client.compiler.numeric.Int16
 import shuttle.client.compiler.numeric.Int32
 import shuttle.client.compiler.numeric.Int64
 import shuttle.client.compiler.numeric.Int8
-import shuttle.client.compiler.primitive.BooleanPrimitive
-import shuttle.client.compiler.primitive.ByteArrayPrimitive
-import shuttle.client.compiler.primitive.BytePrimitive
-import shuttle.client.compiler.primitive.CharPrimitive
-import shuttle.client.compiler.primitive.DoublePrimitive
-import shuttle.client.compiler.primitive.FloatPrimitive
-import shuttle.client.compiler.primitive.IntPrimitive
-import shuttle.client.compiler.primitive.LongPrimitive
-import shuttle.client.compiler.primitive.NullableStringPrimitive
-import shuttle.client.compiler.primitive.ShortPrimitive
-import shuttle.client.compiler.primitive.StringPrimitive
+import shuttle.client.compiler.reference.BooleanReference
+import shuttle.client.compiler.reference.ByteArrayReference
+import shuttle.client.compiler.reference.ByteReference
+import shuttle.client.compiler.reference.CharReference
+import shuttle.client.compiler.reference.DoubleReference
+import shuttle.client.compiler.reference.FloatReference
+import shuttle.client.compiler.reference.IntReference
+import shuttle.client.compiler.reference.LongReference
+import shuttle.client.compiler.reference.NullableStringReference
+import shuttle.client.compiler.reference.ShortReference
+import shuttle.client.compiler.reference.StringReference
 import shuttle.client.compiler.reference.Reference.Argument
 import shuttle.client.compiler.reference.Reference.Output
 import shuttle.client.imports.Import
@@ -41,9 +42,9 @@ public interface BlockScope {
     // Properties
     ///////////////////////////////////////////////////////////////////////////
 
-    public typealias ValProp<P> = ReadOnlyProperty<Any?, P>
+    public typealias ConstantProperty<P> = ReadOnlyProperty<Any?, P>
 
-    public typealias VarProp<P> = ReadWriteProperty<Any?, P>
+    public typealias MutableProperty<P> = ReadWriteProperty<Any?, P>
 
     ///////////////////////////////////////////////////////////////////////////
     // Runtime
@@ -64,95 +65,115 @@ public interface BlockScope {
     public operator fun Invocable<Unit, Unit>.invoke()
 
     ///////////////////////////////////////////////////////////////////////////
-    // Constant global references
+    // Unreferenced literals
     ///////////////////////////////////////////////////////////////////////////
 
-    public fun Val(value: Boolean): ValProp<BooleanPrimitive>
+    public fun Literal(value: Boolean): Evaluation
 
-    public fun Val(value: Byte): ValProp<BytePrimitive>
+    public fun Literal(value: Byte): Int8
 
-    public fun Val(value: Short): ValProp<ShortPrimitive>
+    public fun Literal(value: Short): Int16
 
-    public fun Val(value: Int): ValProp<IntPrimitive>
+    public fun Literal(value: Int): Int32
 
-    public fun Val(value: Long): ValProp<LongPrimitive>
+    public fun Literal(value: Long): Int64
 
-    public fun Val(value: Float): ValProp<FloatPrimitive>
+    public fun Literal(value: Float): Float32
 
-    public fun Val(value: Double): ValProp<DoublePrimitive>
+    public fun Literal(value: Double): Float64
 
-    public fun Val(value: Char): ValProp<CharPrimitive>
-
-    public fun Val(value: String): ValProp<StringPrimitive>
-
-    public fun Val(value: String?): ValProp<NullableStringPrimitive>
-
-    public fun Val(value: ByteArray): ValProp<ByteArrayPrimitive>
+    public fun Literal(value: Char): Character
 
     ///////////////////////////////////////////////////////////////////////////
-    // Initialized local references
+    // Constant references
     ///////////////////////////////////////////////////////////////////////////
 
-    public fun Var(initialValue: Boolean): VarProp<BooleanPrimitive>
+    public fun Constant(value: Boolean): ConstantProperty<BooleanReference>
 
-    public fun Var(initialValue: Byte): VarProp<BytePrimitive>
+    public fun Constant(value: Byte): ConstantProperty<ByteReference>
 
-    public fun Var(initialValue: Short): VarProp<ShortPrimitive>
+    public fun Constant(value: Short): ConstantProperty<ShortReference>
 
-    public fun Var(initialValue: Int): VarProp<IntPrimitive>
+    public fun Constant(value: Int): ConstantProperty<IntReference>
 
-    public fun Var(initialValue: Long): VarProp<LongPrimitive>
+    public fun Constant(value: Long): ConstantProperty<LongReference>
 
-    public fun Var(initialValue: Float): VarProp<FloatPrimitive>
+    public fun Constant(value: Float): ConstantProperty<FloatReference>
 
-    public fun Var(initialValue: Double): VarProp<DoublePrimitive>
+    public fun Constant(value: Double): ConstantProperty<DoubleReference>
 
-    public fun Var(initialValue: Char): VarProp<CharPrimitive>
+    public fun Constant(value: Char): ConstantProperty<CharReference>
 
-    public fun Var(initialValue: String): VarProp<StringPrimitive>
+    public fun Constant(value: String): ConstantProperty<StringReference>
 
-    public fun Var(initialValue: String?): VarProp<NullableStringPrimitive>
+    public fun Constant(value: String?): ConstantProperty<NullableStringReference>
 
-    public fun Var(initialValue: ByteArray): VarProp<ByteArrayPrimitive>
+    public fun Constant(value: ByteArray): ConstantProperty<ByteArrayReference>
 
     ///////////////////////////////////////////////////////////////////////////
-    // Uninitialized local references
+    // Initialized references
+    ///////////////////////////////////////////////////////////////////////////
+
+    public fun Mutable(initialValue: Boolean): MutableProperty<BooleanReference>
+
+    public fun Mutable(initialValue: Byte): MutableProperty<ByteReference>
+
+    public fun Mutable(initialValue: Short): MutableProperty<ShortReference>
+
+    public fun Mutable(initialValue: Int): MutableProperty<IntReference>
+
+    public fun Mutable(initialValue: Long): MutableProperty<LongReference>
+
+    public fun Mutable(initialValue: Float): MutableProperty<FloatReference>
+
+    public fun Mutable(initialValue: Double): MutableProperty<DoubleReference>
+
+    public fun Mutable(initialValue: Char): MutableProperty<CharReference>
+
+    public fun Mutable(initialValue: String): MutableProperty<StringReference>
+
+    public fun Mutable(initialValue: String?): MutableProperty<NullableStringReference>
+
+    public fun Mutable(initialValue: ByteArray): MutableProperty<ByteArrayReference>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Uninitialized references
     ///////////////////////////////////////////////////////////////////////////
 
     public operator fun Evaluation.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
-    ): VarProp<BooleanPrimitive>
+    ): MutableProperty<BooleanReference>
 
     public operator fun Int8.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
-    ): VarProp<BytePrimitive>
+    ): MutableProperty<ByteReference>
 
     public operator fun Int16.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
-    ): VarProp<ShortPrimitive>
+    ): MutableProperty<ShortReference>
 
     public operator fun Int32.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
-    ): VarProp<IntPrimitive>
+    ): MutableProperty<IntReference>
 
     public operator fun Int64.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
-    ): VarProp<LongPrimitive>
+    ): MutableProperty<LongReference>
 
     public operator fun Float32.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
-    ): VarProp<FloatPrimitive>
+    ): MutableProperty<FloatReference>
 
     public operator fun Float64.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
-    ): VarProp<DoublePrimitive>
+    ): MutableProperty<DoubleReference>
 
     ///////////////////////////////////////////////////////////////////////////
     // Import reference

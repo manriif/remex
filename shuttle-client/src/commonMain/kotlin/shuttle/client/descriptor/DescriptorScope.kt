@@ -1,19 +1,19 @@
 package shuttle.client.descriptor
 
 import shuttle.client.compiler.reference.ReadableVariable
-import shuttle.client.compiler.primitive.BooleanPrimitive
-import shuttle.client.compiler.primitive.ByteArrayPrimitive
-import shuttle.client.compiler.primitive.BytePrimitive
-import shuttle.client.compiler.primitive.CharPrimitive
-import shuttle.client.compiler.primitive.DoublePrimitive
-import shuttle.client.compiler.primitive.FloatPrimitive
-import shuttle.client.compiler.primitive.IntPrimitive
-import shuttle.client.compiler.primitive.LongPrimitive
-import shuttle.client.compiler.primitive.NullableStringPrimitive
-import shuttle.client.compiler.primitive.Primitive
-import shuttle.client.compiler.primitive.PrimitiveProperty
-import shuttle.client.compiler.primitive.ShortPrimitive
-import shuttle.client.compiler.primitive.StringPrimitive
+import shuttle.client.compiler.reference.BooleanReference
+import shuttle.client.compiler.reference.ByteArrayReference
+import shuttle.client.compiler.reference.ByteReference
+import shuttle.client.compiler.reference.CharReference
+import shuttle.client.compiler.reference.DoubleReference
+import shuttle.client.compiler.reference.FloatReference
+import shuttle.client.compiler.reference.IntReference
+import shuttle.client.compiler.reference.LongReference
+import shuttle.client.compiler.reference.NullableStringReference
+import shuttle.client.compiler.reference.Reference
+import shuttle.client.compiler.reference.PrimitiveProperty
+import shuttle.client.compiler.reference.ShortReference
+import shuttle.client.compiler.reference.StringReference
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.descriptor.Descriptor
 import shuttle.value.ValueType
@@ -24,7 +24,7 @@ internal class DescriptorScope<Parent>(
 ) : Descriptor.Scope<Parent>,
     UnsafeCloseableScope() {
 
-    private fun <T, P: Primitive<T>> declare(
+    private fun <T, P: Reference<T>> declare(
         property: KProperty1<Parent, T>,
         type: ValueType<T>,
         primitiveConstructor: (ReadableVariable<T>) -> P
@@ -33,37 +33,37 @@ internal class DescriptorScope<Parent>(
     }
 
     override fun declare(property: KProperty1<Parent, Boolean>) =
-        declare(property, OfBoolean, ::BooleanPrimitive)
+        declare(property, OfBoolean, ::BooleanReference)
 
     override fun declare(property: KProperty1<Parent, Byte>) =
-        declare(property, OfByte, ::BytePrimitive)
+        declare(property, OfByte, ::ByteReference)
 
     override fun declare(property: KProperty1<Parent, Short>) =
-        declare(property, OfShort, ::ShortPrimitive)
+        declare(property, OfShort, ::ShortReference)
 
     override fun declare(property: KProperty1<Parent, Int>) =
-        declare(property, OfInt, ::IntPrimitive)
+        declare(property, OfInt, ::IntReference)
 
     override fun declare(property: KProperty1<Parent, Long>) =
-        declare(property, OfLong, ::LongPrimitive)
+        declare(property, OfLong, ::LongReference)
 
     override fun declare(property: KProperty1<Parent, Float>) =
-        declare(property, OfFloat, ::FloatPrimitive)
+        declare(property, OfFloat, ::FloatReference)
 
     override fun declare(property: KProperty1<Parent, Double>) =
-        declare(property, OfDouble, ::DoublePrimitive)
+        declare(property, OfDouble, ::DoubleReference)
 
     override fun declare(property: KProperty1<Parent, Char>) =
-        declare(property, OfChar, ::CharPrimitive)
+        declare(property, OfChar, ::CharReference)
 
     override fun declare(property: KProperty1<Parent, String>) =
-        declare(property, OfString, ::StringPrimitive)
+        declare(property, OfString, ::StringReference)
 
     override fun declare(property: KProperty1<Parent, String?>) =
-        declare(property, OfNullableString, ::NullableStringPrimitive)
+        declare(property, OfNullableString, ::NullableStringReference)
 
     override fun declare(property: KProperty1<Parent, ByteArray>) =
-        declare(property, OfByteArray, ::ByteArrayPrimitive)
+        declare(property, OfByteArray, ::ByteArrayReference)
 }
 
 ///////////////////////////////////////////////////////////////////////////

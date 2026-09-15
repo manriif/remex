@@ -24,27 +24,33 @@ internal sealed interface EvaluationInternal : Evaluation, StackValueSource {
 internal abstract class DefaultEvaluation : EvaluationInternal {
 
     override fun And(other: Evaluation) =
-        TwoPopLogicalEvaluation(this, other, Operation.Logical.And)
+        TwoSideLogicalEvaluation(this, other, Operation.Logical.And)
 
     override fun Or(other: Evaluation) =
-        TwoPopLogicalEvaluation(this, other, Operation.Logical.Or)
+        TwoSideLogicalEvaluation(this, other, Operation.Logical.Or)
 
-    override fun Not(): Evaluation = NotEvaluation(this)
+    override fun Not(): Evaluation = NotLogicalEvaluation(this)
 }
+
+///////////////////////////////////////////////////////////////////////////
+// Boolean
+///////////////////////////////////////////////////////////////////////////
+
+internal interface BooleanInternal : EvaluationInternal
+
+internal class BooleanInternalImpl(source: StackValueSource) :
+    DefaultEvaluation(),
+    BooleanInternal,
+    StackValueSource by source
 
 ///////////////////////////////////////////////////////////////////////////
 // Logical
 ///////////////////////////////////////////////////////////////////////////
 
-internal class RootEvaluation(source: StackValueSource) :
-    DefaultEvaluation(),
-    PrimitiveEvaluation,
-    StackValueSource by source
-
-internal class TwoPopLogicalEvaluation(
+internal class TwoSideLogicalEvaluation(
     private val lhs: Evaluation,
     private val rhs: Evaluation,
-    private val operation: Operation.Logical.AndOr
+    private val operation: Operation.Logical.TwoSide
 ) : DefaultEvaluation() {
 
     override fun push(block: Block) {
@@ -54,7 +60,8 @@ internal class TwoPopLogicalEvaluation(
     }
 }
 
-internal class NotEvaluation(private val evaluation: EvaluationInternal) : DefaultEvaluation() {
+internal class NotLogicalEvaluation(private val evaluation: EvaluationInternal) :
+    DefaultEvaluation() {
 
     override fun push(block: Block) {
         evaluation.push(block)
@@ -66,10 +73,10 @@ internal class NotEvaluation(private val evaluation: EvaluationInternal) : Defau
 // Comparison
 ///////////////////////////////////////////////////////////////////////////
 
-internal class TwoPopComparisonEvaluation(
+internal class TwoSideComparisonEvaluation(
     private val lhs: StackValueSource,
     private val rhs: StackValueSource,
-    private val operation: Operation.Comparison.TwoPop
+    private val operation: Operation.Comparison.TwoSide
 ) : DefaultEvaluation() {
 
     override fun push(block: Block) {

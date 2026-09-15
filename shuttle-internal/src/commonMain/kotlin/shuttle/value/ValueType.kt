@@ -84,7 +84,7 @@ public sealed class ValueType<T>(private val id: Byte) : Codec<T> {
         override fun toString(): String = "Double"
     }
 
-    public object OfChar : ValueType<Char>(6), Codec<Char> by CharCodec {
+    public object OfChar : ValueType<Char>(7), Codec<Char> by CharCodec {
 
         override fun decodeValue(scope: Decoder.Scope): Value<Char> =
             Value.OfChar(scope.decode())
@@ -108,7 +108,7 @@ public sealed class ValueType<T>(private val id: Byte) : Codec<T> {
         override fun toString(): String = "String?"
     }
 
-    public object OfByteArray : ValueType<ByteArray>(7), Codec<ByteArray> by ByteArrayCodec {
+    public object OfByteArray : ValueType<ByteArray>(10), Codec<ByteArray> by ByteArrayCodec {
 
         override fun decodeValue(scope: Decoder.Scope): Value<ByteArray> =
             Value.OfByteArray(scope.decode())

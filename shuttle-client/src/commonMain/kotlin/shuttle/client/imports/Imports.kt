@@ -2,8 +2,8 @@ package shuttle.client.imports
 
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.reference.ReadableVariable
-import shuttle.client.compiler.primitive.Primitive
-import shuttle.client.compiler.primitive.PrimitiveProperty
+import shuttle.client.compiler.reference.Reference
+import shuttle.client.compiler.reference.PrimitiveProperty
 
 internal sealed interface BoundImport<P> : Import<P> {
 
@@ -13,7 +13,7 @@ internal sealed interface BoundImport<P> : Import<P> {
     ): P
 }
 
-internal class PullImport<Parent, Input, T, P : Primitive<T>>(
+internal class PullImport<Parent, Input, T, P : Reference<T>>(
     private val pullMap: PullMap<Parent>,
     private val resolver: PullResolver<Parent, Input>,
     private val property: PrimitiveProperty<Input, T, P>,
@@ -32,7 +32,7 @@ internal class PullImport<Parent, Input, T, P : Primitive<T>>(
     )
 }
 
-internal class VariableImport<P : Primitive<*>>(private val primitive: P) : BoundImport<P> {
+internal class VariableImport<P : Reference<*>>(private val primitive: P) : BoundImport<P> {
 
     override fun getOrCreatePrimitive(
         block: Block,
@@ -41,7 +41,7 @@ internal class VariableImport<P : Primitive<*>>(private val primitive: P) : Boun
 
     companion object {
 
-        fun <T, P : Primitive<T>> from(
+        fun <T, P : Reference<T>> from(
             property: PrimitiveProperty<*, T, P>,
             variable: ReadableVariable<out Any?>
         ): VariableImport<P> {

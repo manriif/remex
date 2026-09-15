@@ -3,7 +3,7 @@ package shuttle.client.compiler.reference
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.StackValueSource
 import shuttle.client.compiler.instruction.VariableInstructionResolver
-import shuttle.client.compiler.primitive.Primitive
+import shuttle.client.compiler.reference.PrimitiveReference.Companion.impl
 import shuttle.client.helpers.LazyPropertyInitializer
 import shuttle.value.Value
 import shuttle.value.ValueType
@@ -48,7 +48,7 @@ internal class ConstantVariable<T>(
     override val type: ValueType<T>
         get() = value.type
 
-    class Property<T, P : Primitive<T>>(
+    class Property<T, P : Reference<T>>(
         registry: VariableRegistry,
         value: Value<T>,
         primitiveConstructor: (ReadableVariable<T>) -> P
@@ -71,7 +71,7 @@ internal class ConstantVariable<T>(
 
 internal sealed interface LocalVariable<T> : ReadableVariable<T>, WritableVariable<T> {
 
-    open class Property<T, P : Primitive<T>>(
+    open class Property<T, P : Reference.Primitive<T>>(
         private val block: Block,
         primitiveConstructor: (ReadableVariable<T>) -> P,
         holder: LazyPropertyInitializer.Holder<LocalVariable<T>>
@@ -96,7 +96,7 @@ internal sealed interface LocalVariable<T> : ReadableVariable<T>, WritableVariab
             val storable = instance.getOrCreate(property).first
 
             block.run {
-                addInstruction(VariableInstructionResolver.Load(value.variable))
+                addInstruction(VariableInstructionResolver.Load(value.impl.variable))
                 addInstruction(VariableInstructionResolver.Store(storable))
             }
         }

@@ -11,7 +11,6 @@ import shuttle.client.exports.Exporter
 import shuttle.client.exports.UnitExportMapper
 import shuttle.client.imports.ExportImporter
 import shuttle.client.imports.Importer
-import shuttle.client.imports.PrimitiveImporter
 import shuttle.client.imports.PullImporter
 import shuttle.client.imports.PullMap
 import shuttle.client.imports.PullResolver
@@ -85,29 +84,3 @@ internal val UnitReference: Reference.Output<Unit> = OutputArgument(
     exportMapper = UnitExportMapper,
     variables = emptyMap()
 )
-
-///////////////////////////////////////////////////////////////////////////
-// Primitive
-///////////////////////////////////////////////////////////////////////////
-
-internal interface PrimitiveInternal<T> :
-    ArgumentReference<T>,
-    EvaluatedReference<T>,
-    Reference.Primitive<T>
-
-internal class PrimitiveInternalImpl<T>(private val variable: ReadableVariable<T>) :
-    PrimitiveInternal<T> {
-
-    override fun createImporter(): Importer<T> = PrimitiveImporter(variable)
-
-    override fun createExport(
-        exporter: Exporter,
-        block: Block
-    ): Export<T> = exporter.export(variable.name, variable.type, block) { block ->
-        block.addInstruction(Load(variable))
-    }
-
-    override fun Equals(): Evaluation {
-        TODO("Not yet implemented")
-    }
-}

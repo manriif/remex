@@ -3,10 +3,9 @@ package shuttle
 import shuttle.buffer.ShuttleBuffer
 import shuttle.buffer.memory.memory
 import shuttle.client.ShuttleClient
-import shuttle.client.compiler.block.BlockScope
 import shuttle.client.compiler.evaluation.Evaluation
 import shuttle.client.compiler.exception.Catchable
-import shuttle.client.compiler.primitive.IntPrimitive
+import shuttle.client.compiler.reference.IntReference
 import shuttle.client.exports.Export
 import shuttle.client.exports.ExportMapper
 import shuttle.client.function.FunctionFactory
@@ -27,7 +26,7 @@ object MyClientProxy : ShuttleClientProxy<MyFunctions> {
 @JvmInline
 value class MyInput(val myValue: Int) {
 
-    class Imports(val myValue: Import<IntPrimitive>)
+    class Imports(val myValue: Import<IntReference>)
 
     companion object: ImportMapper<MyInput, Imports> {
 
@@ -67,19 +66,15 @@ class ShuttleTest {
 
             }
 
-            val myFalse by Val(false)
+            val myFalse by Constant(false)
             var u by !myFalse
-
-            val b0 by Var(0.toByte())
-            val b1 by Var(100)
+            val x by Literal(false)
+            val b0 by Mutable(0.toByte())
+            val b1 by Mutable(100)
             val range = b0.ToInt()..<b1
 
-            var x by b0.ToInt()
+            For(Literal(0)..Literal(100)) { a, b ->
 
-            val contains by range.Contains(x)
-
-            For(range) { a, b ->
-                b
             }
 
             Do { loop ->
@@ -98,11 +93,15 @@ class ShuttleTest {
             }
 
             val a by myInput.myValue
-            var b by Var(0)
-            val c by Val(0)
+            var b by Mutable(0)
+            val c by Constant(0)
 
             If(evaluation) {
                 When {
+                    While(evaluation) {
+
+                    }
+
                     Else {
                         val i by myInput.myValue
                     }

@@ -1,7 +1,7 @@
 package shuttle.client.invocable
 
 import shuttle.bytecode.DebugSymbols
-import shuttle.client.compiler.RootCompilation
+import shuttle.client.compiler.Compilation
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.BlockScopeImpl
 import shuttle.client.compiler.instruction.CallInstructionResolver
@@ -34,7 +34,7 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
 ) : Invocable<Input, Output> {
 
     private val program = lazy {
-        RootCompilation().use { compilation ->
+        Compilation().use { compilation ->
             val pullers = mutableMapOf<Short, Puller<Input, *>>()
             val pushers = mutableMapOf<Short, Pusher<*>>()
 

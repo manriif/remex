@@ -1,4 +1,4 @@
-package shuttle.client.compiler.operation
+package shuttle.client.compiler.conversion
 
 internal enum class Conversion {
     ToByte,
@@ -7,4 +7,5 @@ internal enum class Conversion {
     ToLong,
     ToFloat,
     ToDouble,
+    ToChar
 }

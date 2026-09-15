@@ -2,19 +2,18 @@ package shuttle.client.imports
 
 import shuttle.client.compiler.reference.ReadableVariable
 import shuttle.client.compiler.reference.Reference
-import shuttle.client.compiler.primitive.BooleanPrimitive
-import shuttle.client.compiler.primitive.ByteArrayPrimitive
-import shuttle.client.compiler.primitive.BytePrimitive
-import shuttle.client.compiler.primitive.CharPrimitive
-import shuttle.client.compiler.primitive.DoublePrimitive
-import shuttle.client.compiler.primitive.FloatPrimitive
-import shuttle.client.compiler.primitive.IntPrimitive
-import shuttle.client.compiler.primitive.LongPrimitive
-import shuttle.client.compiler.primitive.NullableStringPrimitive
-import shuttle.client.compiler.primitive.Primitive
-import shuttle.client.compiler.primitive.PrimitiveProperty
-import shuttle.client.compiler.primitive.ShortPrimitive
-import shuttle.client.compiler.primitive.StringPrimitive
+import shuttle.client.compiler.reference.BooleanReference
+import shuttle.client.compiler.reference.ByteArrayReference
+import shuttle.client.compiler.reference.ByteReference
+import shuttle.client.compiler.reference.CharReference
+import shuttle.client.compiler.reference.DoubleReference
+import shuttle.client.compiler.reference.FloatReference
+import shuttle.client.compiler.reference.IntReference
+import shuttle.client.compiler.reference.LongReference
+import shuttle.client.compiler.reference.NullableStringReference
+import shuttle.client.compiler.reference.PrimitiveProperty
+import shuttle.client.compiler.reference.ShortReference
+import shuttle.client.compiler.reference.StringReference
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.value.ValueType
 import kotlin.reflect.KProperty1
@@ -26,42 +25,42 @@ internal class ImporterScope<Input>(private val importer: Importer<Input>) :
     override fun <T> import(property: KProperty1<Input, T>): Reference.Input<T> =
         importer.import(property)
 
-    private fun <T, P : Primitive<T>> import(
+    private fun <T, P : Reference<T>> import(
         property: KProperty1<Input, T>,
         type: ValueType<T>,
         primitiveConstructor: (ReadableVariable<T>) -> P
     ): Import<P> = importer.import(PrimitiveProperty(property, type, primitiveConstructor))
 
-    override fun import(property: KProperty1<Input, Boolean>): Import<BooleanPrimitive> =
-        import(property, OfBoolean, ::BooleanPrimitive)
+    override fun import(property: KProperty1<Input, Boolean>): Import<BooleanReference> =
+        import(property, OfBoolean, ::BooleanReference)
 
-    override fun import(property: KProperty1<Input, Byte>): Import<BytePrimitive> =
-        import(property, OfByte, ::BytePrimitive)
+    override fun import(property: KProperty1<Input, Byte>): Import<ByteReference> =
+        import(property, OfByte, ::ByteReference)
 
-    override fun import(property: KProperty1<Input, Short>): Import<ShortPrimitive> =
-        import(property, OfShort, ::ShortPrimitive)
+    override fun import(property: KProperty1<Input, Short>): Import<ShortReference> =
+        import(property, OfShort, ::ShortReference)
 
-    override fun import(property: KProperty1<Input, Int>): Import<IntPrimitive> =
-        import(property, OfInt, ::IntPrimitive)
+    override fun import(property: KProperty1<Input, Int>): Import<IntReference> =
+        import(property, OfInt, ::IntReference)
 
-    override fun import(property: KProperty1<Input, Long>): Import<LongPrimitive> =
-        import(property, OfLong, ::LongPrimitive)
+    override fun import(property: KProperty1<Input, Long>): Import<LongReference> =
+        import(property, OfLong, ::LongReference)
 
-    override fun import(property: KProperty1<Input, Float>): Import<FloatPrimitive> =
-        import(property, OfFloat, ::FloatPrimitive)
+    override fun import(property: KProperty1<Input, Float>): Import<FloatReference> =
+        import(property, OfFloat, ::FloatReference)
 
-    override fun import(property: KProperty1<Input, Double>): Import<DoublePrimitive> =
-        import(property, OfDouble, ::DoublePrimitive)
+    override fun import(property: KProperty1<Input, Double>): Import<DoubleReference> =
+        import(property, OfDouble, ::DoubleReference)
 
-    override fun import(property: KProperty1<Input, Char>): Import<CharPrimitive> =
-        import(property, OfChar, ::CharPrimitive)
+    override fun import(property: KProperty1<Input, Char>): Import<CharReference> =
+        import(property, OfChar, ::CharReference)
 
-    override fun import(property: KProperty1<Input, String>): Import<StringPrimitive> =
-        import(property, OfString, ::StringPrimitive)
+    override fun import(property: KProperty1<Input, String>): Import<StringReference> =
+        import(property, OfString, ::StringReference)
 
-    override fun import(property: KProperty1<Input, String?>): Import<NullableStringPrimitive> =
-        import(property, OfNullableString, ::NullableStringPrimitive)
+    override fun import(property: KProperty1<Input, String?>): Import<NullableStringReference> =
+        import(property, OfNullableString, ::NullableStringReference)
 
-    override fun import(property: KProperty1<Input, ByteArray>): Import<ByteArrayPrimitive> =
-        import(property, OfByteArray, ::ByteArrayPrimitive)
+    override fun import(property: KProperty1<Input, ByteArray>): Import<ByteArrayReference> =
+        import(property, OfByteArray, ::ByteArrayReference)
 }
