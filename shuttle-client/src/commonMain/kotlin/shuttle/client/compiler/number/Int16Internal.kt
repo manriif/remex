@@ -1,23 +1,23 @@
-package shuttle.client.compiler.numeric
+package shuttle.client.compiler.number
 
 import shuttle.client.compiler.block.StackValueSource
 import shuttle.client.compiler.conversion.Conversion
-import shuttle.client.compiler.numeric.NumericInternal.Companion.impl
+import shuttle.client.compiler.number.NumericInternal.Companion.impl
 import shuttle.client.compiler.operation.Operation
 
-internal interface Int8Internal : Int8, NumericInternal<Int8>
+internal interface Int16Internal : Int16, NumericInternal<Int16>
 
-internal class Int8InternalImpl(source: StackValueSource) :
-    NumericInternalImpl<Int8>(source),
-    Int8Internal {
+internal class Int16InternalImpl(source: StackValueSource) :
+    NumericInternalImpl<Int16>(source),
+    Int16Internal {
 
-    override fun Inc(): Int8 = Int8(operate(Operation.Arithmetic.Inc))
+    override fun Inc(): Int16 = Int16(operate(Operation.Arithmetic.Inc))
 
-    override fun Dec(): Int8 = Int8(operate(Operation.Arithmetic.Dec))
+    override fun Dec(): Int16 = Int16(operate(Operation.Arithmetic.Dec))
 
-    override fun UnaryPlus(): Int8 = this
+    override fun UnaryPlus(): Int16 = this
 
-    override fun UnaryMinus(): Int8 = Int8(operate(Operation.Arithmetic.Neg))
+    override fun UnaryMinus(): Int16 = Int16(operate(Operation.Arithmetic.Neg))
 
     override fun Plus(other: Int8): Int32 = Int32(operate(other, Operation.Arithmetic.Add))
 
@@ -83,9 +83,9 @@ internal class Int8InternalImpl(source: StackValueSource) :
 
     override fun ToShort(): Int16 = Int16(convert(Conversion.ToShort))
 
-    override fun RangeTo(other: Int8): Int32Range = Int32Range(this, other.impl)
+    override fun RangeTo(other: Int16): Int32Range = Int32Range(this, other.impl)
 
-    override fun RangeUntil(other: Int8): Int32Range = Int32Range(this, other.Dec().impl)
+    override fun RangeUntil(other: Int16): Int32Range = Int32Range(this, other.Dec().impl)
 }
 
-internal fun Int8(source: StackValueSource): Int8 = Int8InternalImpl(source)
+internal fun Int16(source: StackValueSource): Int16 = Int16InternalImpl(source)

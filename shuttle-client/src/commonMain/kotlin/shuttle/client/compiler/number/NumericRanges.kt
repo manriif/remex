@@ -1,4 +1,4 @@
-package shuttle.client.compiler.numeric
+package shuttle.client.compiler.number
 
 import shuttle.client.compiler.block.StackValueSource
 import shuttle.client.compiler.enumeration.ProgressionInternal

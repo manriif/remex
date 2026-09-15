@@ -1,9 +1,9 @@
-package shuttle.client.compiler.numeric
+package shuttle.client.compiler.number
 
 import shuttle.client.compiler.block.StackValueSource
 import shuttle.client.compiler.conversion.Conversion
 import shuttle.client.compiler.evaluation.TwoSideComparisonEvaluation
-import shuttle.client.compiler.numeric.NumericInternal.Companion.impl
+import shuttle.client.compiler.number.NumericInternal.Companion.impl
 import shuttle.client.compiler.operation.Operation
 import shuttle.client.compiler.conversion.ConversionSource
 import shuttle.client.compiler.operation.OneSideOperationSource

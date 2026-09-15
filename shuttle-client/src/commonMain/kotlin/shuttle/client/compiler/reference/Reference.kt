@@ -5,12 +5,12 @@ package shuttle.client.compiler.reference
 import shuttle.client.compiler.character.CharacterInternal
 import shuttle.client.compiler.comparison.Equatable
 import shuttle.client.compiler.evaluation.BooleanInternal
-import shuttle.client.compiler.numeric.Float32Internal
-import shuttle.client.compiler.numeric.Float64Internal
-import shuttle.client.compiler.numeric.Int16Internal
-import shuttle.client.compiler.numeric.Int32Internal
-import shuttle.client.compiler.numeric.Int64Internal
-import shuttle.client.compiler.numeric.Int8Internal
+import shuttle.client.compiler.number.Float32Internal
+import shuttle.client.compiler.number.Float64Internal
+import shuttle.client.compiler.number.Int16Internal
+import shuttle.client.compiler.number.Int32Internal
+import shuttle.client.compiler.number.Int64Internal
+import shuttle.client.compiler.number.Int8Internal
 
 public sealed interface Reference<T> {
 

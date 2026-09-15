@@ -4,11 +4,11 @@ import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.BlockScope
 import shuttle.client.compiler.evaluation.Evaluation
 
-internal class DoControlFlow(
+internal class DoImpl(
     block: Block,
     body: BlockScope.(Loop) -> Unit
 ) : Do,
-    LoopControlFlow(block) {
+    LoopFlow(block) {
 
     init {
         applyBody(body)

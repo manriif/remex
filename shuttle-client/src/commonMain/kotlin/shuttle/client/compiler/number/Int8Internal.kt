@@ -1,24 +1,23 @@
-package shuttle.client.compiler.numeric
+package shuttle.client.compiler.number
 
-import shuttle.client.compiler.character.Character
 import shuttle.client.compiler.block.StackValueSource
 import shuttle.client.compiler.conversion.Conversion
-import shuttle.client.compiler.numeric.NumericInternal.Companion.impl
+import shuttle.client.compiler.number.NumericInternal.Companion.impl
 import shuttle.client.compiler.operation.Operation
 
-internal interface Int32Internal : Int32, NumericInternal<Int32>
+internal interface Int8Internal : Int8, NumericInternal<Int8>
 
-internal class Int32InternalImpl(source: StackValueSource) :
-    NumericInternalImpl<Int32>(source),
-    Int32Internal {
+internal class Int8InternalImpl(source: StackValueSource) :
+    NumericInternalImpl<Int8>(source),
+    Int8Internal {
 
-    override fun Inc(): Int32 = Int32(operate(Operation.Arithmetic.Inc))
+    override fun Inc(): Int8 = Int8(operate(Operation.Arithmetic.Inc))
 
-    override fun Dec(): Int32 = Int32(operate(Operation.Arithmetic.Dec))
+    override fun Dec(): Int8 = Int8(operate(Operation.Arithmetic.Dec))
 
-    override fun UnaryPlus(): Int32 = this
+    override fun UnaryPlus(): Int8 = this
 
-    override fun UnaryMinus(): Int32 = Int32(operate(Operation.Arithmetic.Neg))
+    override fun UnaryMinus(): Int8 = Int8(operate(Operation.Arithmetic.Neg))
 
     override fun Plus(other: Int8): Int32 = Int32(operate(other, Operation.Arithmetic.Add))
 
@@ -80,29 +79,13 @@ internal class Int32InternalImpl(source: StackValueSource) :
 
     override fun Rem(other: Float64): Float64 = Float64(operate(other, Operation.Arithmetic.Rem))
 
-    override fun And(): Int32 = Int32(operate(Operation.Bitwise.And))
-
-    override fun Or(): Int32 = Int32(operate(Operation.Bitwise.Or))
-
-    override fun Xor(): Int32 = Int32(operate(Operation.Bitwise.Xor))
-
-    override fun Inv(): Int32 = Int32(operate(Operation.Bitwise.Not))
-
-    override fun Shl(bitCount: Int32): Int32 = Int32(operate(bitCount, Operation.Bitwise.Shl))
-
-    override fun Shr(bitCount: Int32): Int32 = Int32(operate(bitCount, Operation.Bitwise.Shr))
-
-    override fun Ushr(bitCount: Int32): Int32 = Int32(operate(bitCount, Operation.Bitwise.Ushr))
-
-    override fun RangeTo(other: Int32): Int32Range = Int32Range(this, other.impl)
-
-    override fun RangeUntil(other: Int32): Int32Range = Int32Range(this, other.Dec().impl)
-
     override fun ToByte(): Int8 = Int8(convert(Conversion.ToByte))
 
     override fun ToShort(): Int16 = Int16(convert(Conversion.ToShort))
 
-    override fun ToChar(): Character = Character(convert(Conversion.ToChar))
+    override fun RangeTo(other: Int8): Int32Range = Int32Range(this, other.impl)
+
+    override fun RangeUntil(other: Int8): Int32Range = Int32Range(this, other.Dec().impl)
 }
 
-internal fun Int32(source: StackValueSource): Int32 = Int32InternalImpl(source)
+internal fun Int8(source: StackValueSource): Int8 = Int8InternalImpl(source)

@@ -9,7 +9,7 @@ import shuttle.client.compiler.evaluation.EvaluationInternal.Companion.impl
 import shuttle.client.compiler.instruction.JumpInstructionResolver
 import shuttle.closeable.UnsafeCloseableScope
 
-internal open class LoopControlFlow(protected val block: Block) : UnsafeCloseableScope() {
+internal open class LoopFlow(protected val block: Block) : UnsafeCloseableScope() {
 
     protected val conditionsMarker = block.marker("loop_conditions")
     protected val bodyMarker = block.marker("loop_body")

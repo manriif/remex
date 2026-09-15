@@ -3,7 +3,7 @@
 package shuttle.client.compiler.character
 
 import shuttle.client.compiler.comparison.Orderable
-import shuttle.client.compiler.numeric.Int32
+import shuttle.client.compiler.number.Int32
 
 public sealed interface Character: Orderable<Character> {
 

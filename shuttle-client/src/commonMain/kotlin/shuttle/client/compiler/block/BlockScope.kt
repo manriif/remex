@@ -4,18 +4,20 @@ package shuttle.client.compiler.block
 
 import shuttle.client.compiler.character.Character
 import shuttle.client.compiler.controlflow.Do
+import shuttle.client.compiler.controlflow.Expression
 import shuttle.client.compiler.controlflow.If
 import shuttle.client.compiler.controlflow.Loop
 import shuttle.client.compiler.controlflow.When
+import shuttle.client.compiler.controlflow.WhenExpressive
 import shuttle.client.compiler.enumeration.Enumerable
 import shuttle.client.compiler.evaluation.Evaluation
 import shuttle.client.compiler.exception.Try
-import shuttle.client.compiler.numeric.Float32
-import shuttle.client.compiler.numeric.Float64
-import shuttle.client.compiler.numeric.Int16
-import shuttle.client.compiler.numeric.Int32
-import shuttle.client.compiler.numeric.Int64
-import shuttle.client.compiler.numeric.Int8
+import shuttle.client.compiler.number.Float32
+import shuttle.client.compiler.number.Float64
+import shuttle.client.compiler.number.Int16
+import shuttle.client.compiler.number.Int32
+import shuttle.client.compiler.number.Int64
+import shuttle.client.compiler.number.Int8
 import shuttle.client.compiler.reference.BooleanReference
 import shuttle.client.compiler.reference.ByteArrayReference
 import shuttle.client.compiler.reference.ByteReference
@@ -200,7 +202,9 @@ public interface BlockScope {
         body: @BlockDsl BlockScope.() -> Unit
     ): If
 
-    public fun When(body: @BlockDsl When.() -> When.Else)
+    public fun When(body: @BlockDsl When.() -> Unit)
+
+    public fun <T> When(body: @BlockDsl WhenExpressive<T>.() -> Expression<T>): T
 
     public fun Do(body: @BlockDsl BlockScope.(Loop) -> Unit): Do
 

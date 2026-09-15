@@ -4,11 +4,14 @@ import shuttle.client.compiler.block.BlockScope.ConstantProperty
 import shuttle.client.compiler.block.BlockScope.MutableProperty
 import shuttle.client.compiler.character.Character
 import shuttle.client.compiler.controlflow.Do
-import shuttle.client.compiler.controlflow.DoControlFlow
+import shuttle.client.compiler.controlflow.DoImpl
+import shuttle.client.compiler.controlflow.Expression
 import shuttle.client.compiler.controlflow.If
+import shuttle.client.compiler.controlflow.IfImpl
 import shuttle.client.compiler.controlflow.Loop
-import shuttle.client.compiler.controlflow.LoopControlFlow
+import shuttle.client.compiler.controlflow.LoopFlow
 import shuttle.client.compiler.controlflow.When
+import shuttle.client.compiler.controlflow.WhenImpl
 import shuttle.client.compiler.enumeration.Enumerable
 import shuttle.client.compiler.evaluation.BooleanInternalImpl
 import shuttle.client.compiler.evaluation.Evaluation
@@ -24,13 +27,13 @@ import shuttle.client.compiler.literal.FloatLiteral
 import shuttle.client.compiler.literal.IntLiteral
 import shuttle.client.compiler.literal.LongLiteral
 import shuttle.client.compiler.literal.ShortLiteral
-import shuttle.client.compiler.numeric.Float32
-import shuttle.client.compiler.numeric.Float64
-import shuttle.client.compiler.numeric.Int16
-import shuttle.client.compiler.numeric.Int32
-import shuttle.client.compiler.numeric.Int64
-import shuttle.client.compiler.numeric.Int8
-import shuttle.client.compiler.numeric.NumericInternal.Companion.impl
+import shuttle.client.compiler.number.Float32
+import shuttle.client.compiler.number.Float64
+import shuttle.client.compiler.number.Int16
+import shuttle.client.compiler.number.Int32
+import shuttle.client.compiler.number.Int64
+import shuttle.client.compiler.number.Int8
+import shuttle.client.compiler.number.NumericInternal.Companion.impl
 import shuttle.client.compiler.reference.ArgumentReference
 import shuttle.client.compiler.reference.BooleanPrimitive
 import shuttle.client.compiler.reference.BooleanReference
@@ -322,22 +325,22 @@ internal class BlockScopeImpl(val block: Block) :
     override fun If(
         evaluation: Evaluation,
         body: @BlockDsl (BlockScope.() -> Unit)
-    ): If {
-        TODO("Not yet implemented")
+    ): If = notClosed {
+        IfImpl(block.detached("if"), evaluation, body)
     }
 
-    override fun When(body: @BlockDsl (When.() -> When.Else)) {
-        TODO("Not yet implemented")
+    override fun When(body: @BlockDsl (When.() -> Unit)) = notClosed {
+        WhenImpl(block.detached("when")).body()
     }
 
     override fun Do(body: BlockScope.(Loop) -> Unit): Do = notClosed {
-        DoControlFlow(block.detached("do"), body)
+        DoImpl(block.detached("do"), body)
     }
 
     override fun While(
         evaluation: Evaluation,
         body: @BlockDsl (BlockScope.(Loop) -> Unit)
-    ): Unit = LoopControlFlow(block.detached("while")).run {
+    ): Unit = LoopFlow(block.detached("while")).run {
         applyConditions(evaluation)
         applyBody(body)
     }

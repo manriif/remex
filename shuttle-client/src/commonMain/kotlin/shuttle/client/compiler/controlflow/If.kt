@@ -6,7 +6,7 @@ import shuttle.client.compiler.block.BlockDsl
 import shuttle.client.compiler.block.BlockScope
 import shuttle.client.compiler.evaluation.Evaluation
 
-public sealed interface If {
+public interface If {
 
     @IgnorableReturnValue
     public fun Elif(
@@ -14,5 +14,5 @@ public sealed interface If {
         body: @BlockDsl BlockScope.() -> Unit
     ): If
 
-    public fun Else(body: @BlockDsl BlockScope.() -> Unit)
+    public fun Else(body: @BlockDsl BlockScope.() -> Unit): Expression<Unit>
 }

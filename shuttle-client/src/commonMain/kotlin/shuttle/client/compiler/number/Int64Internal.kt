@@ -1,8 +1,8 @@
-package shuttle.client.compiler.numeric
+package shuttle.client.compiler.number
 
 import shuttle.client.compiler.block.StackValueSource
 import shuttle.client.compiler.conversion.Conversion
-import shuttle.client.compiler.numeric.NumericInternal.Companion.impl
+import shuttle.client.compiler.number.NumericInternal.Companion.impl
 import shuttle.client.compiler.operation.Operation
 
 internal interface Int64Internal : Int64, NumericInternal<Int64>

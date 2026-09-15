@@ -1,24 +1,24 @@
 @file:Suppress("FunctionName")
 
-package shuttle.client.compiler.numeric
+package shuttle.client.compiler.number
 
 import shuttle.client.compiler.enumeration.RangeSource
 
-public sealed interface Int64 :
-    Integer<Int64>,
-    RangeSource<Int64, Int64Range> {
+public sealed interface Int32Base<I : Int32Base<I>> :
+    IntegerBase<I>,
+    RangeSource<I, Int32Range> {
 
-    public fun Plus(other: Int8): Int64
+    public fun Plus(other: Int8): Int32
 
-    public operator fun plus(other: Int8): Int64 = Plus(other)
+    public operator fun plus(other: Int8): Int32 = Plus(other)
 
-    public fun Plus(other: Int16): Int64
+    public fun Plus(other: Int16): Int32
 
-    public operator fun plus(other: Int16): Int64 = Plus(other)
+    public operator fun plus(other: Int16): Int32 = Plus(other)
 
-    public fun Plus(other: Int32): Int64
+    public fun Plus(other: Int32): Int32
 
-    public operator fun plus(other: Int32): Int64 = Plus(other)
+    public operator fun plus(other: Int32): Int32 = Plus(other)
 
     public fun Plus(other: Int64): Int64
 
@@ -32,17 +32,17 @@ public sealed interface Int64 :
 
     public operator fun plus(other: Float64): Float64 = Plus(other)
 
-    public fun Minus(other: Int8): Int64
+    public fun Minus(other: Int8): Int32
 
-    public operator fun minus(other: Int8): Int64 = Minus(other)
+    public operator fun minus(other: Int8): Int32 = Minus(other)
 
-    public fun Minus(other: Int16): Int64
+    public fun Minus(other: Int16): Int32
 
-    public operator fun minus(other: Int16): Int64 = Minus(other)
+    public operator fun minus(other: Int16): Int32 = Minus(other)
 
-    public fun Minus(other: Int32): Int64
+    public fun Minus(other: Int32): Int32
 
-    public operator fun minus(other: Int32): Int64 = Minus(other)
+    public operator fun minus(other: Int32): Int32 = Minus(other)
 
     public fun Minus(other: Int64): Int64
 
@@ -56,17 +56,17 @@ public sealed interface Int64 :
 
     public operator fun minus(other: Float64): Float64 = Minus(other)
 
-    public fun Times(other: Int8): Int64
+    public fun Times(other: Int8): Int32
 
-    public operator fun times(other: Int8): Int64 = Times(other)
+    public operator fun times(other: Int8): Int32 = Times(other)
 
-    public fun Times(other: Int16): Int64
+    public fun Times(other: Int16): Int32
 
-    public operator fun times(other: Int16): Int64 = Times(other)
+    public operator fun times(other: Int16): Int32 = Times(other)
 
-    public fun Times(other: Int32): Int64
+    public fun Times(other: Int32): Int32
 
-    public operator fun times(other: Int32): Int64 = Times(other)
+    public operator fun times(other: Int32): Int32 = Times(other)
 
     public fun Times(other: Int64): Int64
 
@@ -80,17 +80,17 @@ public sealed interface Int64 :
 
     public operator fun times(other: Float64): Float64 = Times(other)
 
-    public fun Div(other: Int8): Int64
+    public fun Div(other: Int8): Int32
 
-    public operator fun div(other: Int8): Int64 = Div(other)
+    public operator fun div(other: Int8): Int32 = Div(other)
 
-    public fun Div(other: Int16): Int64
+    public fun Div(other: Int16): Int32
 
-    public operator fun div(other: Int16): Int64 = Div(other)
+    public operator fun div(other: Int16): Int32 = Div(other)
 
-    public fun Div(other: Int32): Int64
+    public fun Div(other: Int32): Int32
 
-    public operator fun div(other: Int32): Int64 = Div(other)
+    public operator fun div(other: Int32): Int32 = Div(other)
 
     public fun Div(other: Int64): Int64
 
@@ -104,17 +104,17 @@ public sealed interface Int64 :
 
     public operator fun div(other: Float64): Float64 = Div(other)
 
-    public fun Rem(other: Int8): Int64
+    public fun Rem(other: Int8): Int32
 
-    public operator fun rem(other: Int8): Int64 = Rem(other)
+    public operator fun rem(other: Int8): Int32 = Rem(other)
 
-    public fun Rem(other: Int16): Int64
+    public fun Rem(other: Int16): Int32
 
-    public operator fun rem(other: Int16): Int64 = Rem(other)
+    public operator fun rem(other: Int16): Int32 = Rem(other)
 
-    public fun Rem(other: Int32): Int64
+    public fun Rem(other: Int32): Int32
 
-    public operator fun rem(other: Int32): Int64 = Rem(other)
+    public operator fun rem(other: Int32): Int32 = Rem(other)
 
     public fun Rem(other: Int64): Int64
 

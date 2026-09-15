@@ -1,6 +1,6 @@
 @file:Suppress("FunctionName")
 
-package shuttle.client.compiler.numeric
+package shuttle.client.compiler.number
 
 public sealed interface Integer<I : Integer<I>> : IntegerBase<I> {
 

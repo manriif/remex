@@ -69,7 +69,7 @@ internal class Compilation : UnsafeCloseableScope() {
         private var detachedBlockCount = 0
         private var markerCount = 0
 
-        private fun closeDetached() {
+        fun closeDetached() {
             detachedBlock?.close()?.also { detachedBlock = null }
         }
 
@@ -290,6 +290,8 @@ internal class Compilation : UnsafeCloseableScope() {
     }
 
     fun compile(symbolCollector: DebugSymbols.Collector?): ShuttleBinary = notClosed {
+        rootBlock.closeDetached()
+
         val compile = Compile(symbolCollector)
 
         val constants = compile.transformVariables(

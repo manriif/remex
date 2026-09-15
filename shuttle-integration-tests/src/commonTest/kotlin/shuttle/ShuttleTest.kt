@@ -5,6 +5,8 @@ import shuttle.buffer.memory.memory
 import shuttle.client.ShuttleClient
 import shuttle.client.compiler.evaluation.Evaluation
 import shuttle.client.compiler.exception.Catchable
+import shuttle.client.compiler.number.Int32
+import shuttle.client.compiler.number.Int64
 import shuttle.client.compiler.reference.IntReference
 import shuttle.client.exports.Export
 import shuttle.client.exports.ExportMapper
@@ -119,9 +121,9 @@ class ShuttleTest {
 
             When {
                 evaluation {
-                    When {
+                    When<Int32> {
                         Else {
-
+                            Literal(0)
                         }
                     }
                 }

@@ -5,8 +5,8 @@ import shuttle.client.compiler.character.CharacterInternal.Companion.impl
 import shuttle.client.compiler.conversion.ConversionSource
 import shuttle.client.compiler.evaluation.Evaluation
 import shuttle.client.compiler.evaluation.TwoSideComparisonEvaluation
-import shuttle.client.compiler.numeric.Int32
-import shuttle.client.compiler.numeric.NumericInternal.Companion.impl
+import shuttle.client.compiler.number.Int32
+import shuttle.client.compiler.number.NumericInternal.Companion.impl
 import shuttle.client.compiler.operation.OneSideOperationSource
 import shuttle.client.compiler.operation.Operation
 import shuttle.client.compiler.operation.TwoSideOperationSource
