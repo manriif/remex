@@ -1,4 +1,4 @@
-package shuttle.client.compiler.controlflow
+package shuttle.client.compiler.controlflow.iteration
 
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.BlockMarker
@@ -9,11 +9,11 @@ import shuttle.client.compiler.evaluation.EvaluationInternal.Companion.impl
 import shuttle.client.compiler.instruction.JumpInstructionResolver
 import shuttle.closeable.UnsafeCloseableScope
 
-internal open class LoopFlow(protected val block: Block) : UnsafeCloseableScope() {
+internal open class IterationFlow(protected val block: Block) : UnsafeCloseableScope() {
 
     protected val conditionsMarker = block.marker("loop_conditions")
     protected val bodyMarker = block.marker("loop_body")
-    private val exitMarker = block.marker("loop_exit")
+    private val endMarker = block.marker("loop_end")
 
     init {
         block.addOnCloseListener(::close)
@@ -27,7 +27,7 @@ internal open class LoopFlow(protected val block: Block) : UnsafeCloseableScope(
         bodyMarker.mark()
 
         block.scoped {
-            LoopImpl(conditionsMarker, exitMarker).use { loop ->
+            LoopImpl(conditionsMarker, endMarker).use { loop ->
                 body(this, loop)
             }
         }
@@ -44,7 +44,7 @@ internal open class LoopFlow(protected val block: Block) : UnsafeCloseableScope(
     }
 
     override fun onClose() {
-        exitMarker.mark()
+        endMarker.mark()
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -53,12 +53,12 @@ internal open class LoopFlow(protected val block: Block) : UnsafeCloseableScope(
 
     private class LoopImpl(
         private val conditionsMarker: BlockMarker,
-        private val exitMarker: BlockMarker
+        private val endMarker: BlockMarker
     ) : Loop,
         UnsafeCloseableScope() {
 
         override fun Break(): Nothing = notClosed {
-            throw JumpToReturnException(exitMarker)
+            throw JumpToReturnException(endMarker)
         }
 
         override fun Continue(): Nothing = notClosed {

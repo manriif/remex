@@ -2,7 +2,7 @@ package shuttle.client.compiler.instruction
 
 import shuttle.client.compiler.block.BlockMarker
 import shuttle.client.compiler.block.BlockMarkerResolver
-import shuttle.client.compiler.exception.CatchableImpl
+import shuttle.client.compiler.controlflow.exception.CatchableImpl
 import shuttle.instruction.CatchExceptionInstruction
 import shuttle.instruction.BuiltinCheckExceptionInstruction
 import shuttle.instruction.ProxyCheckExceptionInstruction

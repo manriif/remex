@@ -1,6 +1,6 @@
 @file:Suppress("FunctionName")
 
-package shuttle.client.compiler.controlflow
+package shuttle.client.compiler.controlflow.iteration
 
 import shuttle.client.compiler.evaluation.Evaluation
 

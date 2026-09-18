@@ -69,7 +69,7 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
         exporter: Exporter
     ): Export
 
-    final override fun invoke(input: Input): Invocation<Output> = invoker.execute(program, input)
+    final override fun invoke(input: Input): Invocation<Output> = invoker(program, input)
 
     final override fun toString(): String = program.value.toString()
 

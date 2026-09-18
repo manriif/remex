@@ -1,4 +1,4 @@
-package shuttle.client.compiler.controlflow
+package shuttle.client.compiler.controlflow.iteration
 
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.BlockScope
@@ -8,7 +8,7 @@ internal class DoImpl(
     block: Block,
     body: BlockScope.(Loop) -> Unit
 ) : Do,
-    LoopFlow(block) {
+    IterationFlow(block) {
 
     init {
         applyBody(body)

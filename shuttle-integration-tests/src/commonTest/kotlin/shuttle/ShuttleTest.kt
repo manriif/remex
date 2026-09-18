@@ -4,9 +4,7 @@ import shuttle.buffer.ShuttleBuffer
 import shuttle.buffer.memory.memory
 import shuttle.client.ShuttleClient
 import shuttle.client.compiler.evaluation.Evaluation
-import shuttle.client.compiler.exception.Catchable
-import shuttle.client.compiler.number.Int32
-import shuttle.client.compiler.number.Int64
+import shuttle.client.compiler.controlflow.exception.Catchable
 import shuttle.client.compiler.reference.IntReference
 import shuttle.client.exports.Export
 import shuttle.client.exports.ExportMapper
@@ -30,7 +28,7 @@ value class MyInput(val myValue: Int) {
 
     class Imports(val myValue: Import<IntReference>)
 
-    companion object: ImportMapper<MyInput, Imports> {
+    companion object : ImportMapper<MyInput, Imports> {
 
         override fun ImportMapper.Scope<MyInput>.import(): Imports = Imports(
             myValue = import(MyInput::myValue)
@@ -43,7 +41,7 @@ value class MyOutput(val myResult: Int) {
 
     class Exports(val myResult: Export<Int>)
 
-    companion object: ExportMapper<Exports, MyOutput> {
+    companion object : ExportMapper<Exports, MyOutput> {
 
         override fun ExportMapper.Scope.export(export: Exports): MyOutput = MyOutput(
             myResult = export.myResult.value
@@ -75,8 +73,10 @@ class ShuttleTest {
             val b1 by Mutable(100)
             val range = b0.ToInt()..<b1
 
-            For(Literal(0)..Literal(100)) { a, b ->
+            var index by Literal(0)
 
+            For(Literal(0)..Literal(100)) { a, b ->
+                index = b
             }
 
             Do { loop ->
@@ -98,16 +98,17 @@ class ShuttleTest {
             var b by Mutable(0)
             val c by Constant(0)
 
-            If(evaluation) {
+            For(a..b) { a, b ->
+                b
+            }
+
+            val z = If(evaluation) {
                 When {
-                    While(evaluation) {
-
-                    }
-
                     Else {
                         val i by myInput.myValue
                     }
                 }
+
                 b = a
             }.Elif(!evaluation) {
                 b = c
@@ -115,30 +116,24 @@ class ShuttleTest {
                 b = c
             }
 
-            For(a..b) { a, b ->
-                b
+            val test by If(evaluation) {
+                Literal(false)
+            }.Elif(!evaluation) {
+                Literal(true)
+            }.Else {
+                Literal(true)
             }
 
-            When {
+            val test2 by When {
                 evaluation {
-                    When<Int32> {
-                        Else {
-                            Literal(0)
-                        }
-                    }
+                    Literal(false)
                 }
 
                 evaluation {
-
+                    Literal(true)
                 }
-
-                evaluation {
-
-                }
-
-                Else {
-
-                }
+            }.Else {
+                Literal(false)
             }
 
             MyOutput.Exports(a.Export())

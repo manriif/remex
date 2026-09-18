@@ -2,16 +2,16 @@
 
 package shuttle.client.compiler.block
 
-import shuttle.client.compiler.character.Character
-import shuttle.client.compiler.controlflow.Do
-import shuttle.client.compiler.controlflow.Expression
-import shuttle.client.compiler.controlflow.If
-import shuttle.client.compiler.controlflow.Loop
-import shuttle.client.compiler.controlflow.When
-import shuttle.client.compiler.controlflow.WhenExpressive
+import shuttle.client.compiler.controlflow.selection.Selection
+import shuttle.client.compiler.controlflow.ExhaustiveExpression
+import shuttle.client.compiler.controlflow.iteration.Do
+import shuttle.client.compiler.controlflow.selection.If
+import shuttle.client.compiler.controlflow.iteration.Loop
+import shuttle.client.compiler.controlflow.selection.WhenScope
 import shuttle.client.compiler.enumeration.Enumerable
 import shuttle.client.compiler.evaluation.Evaluation
-import shuttle.client.compiler.exception.Try
+import shuttle.client.compiler.controlflow.exception.Try
+import shuttle.client.compiler.literal.LiteralScope
 import shuttle.client.compiler.number.Float32
 import shuttle.client.compiler.number.Float64
 import shuttle.client.compiler.number.Int16
@@ -27,10 +27,10 @@ import shuttle.client.compiler.reference.FloatReference
 import shuttle.client.compiler.reference.IntReference
 import shuttle.client.compiler.reference.LongReference
 import shuttle.client.compiler.reference.NullableStringReference
-import shuttle.client.compiler.reference.ShortReference
-import shuttle.client.compiler.reference.StringReference
 import shuttle.client.compiler.reference.Reference.Argument
 import shuttle.client.compiler.reference.Reference.Output
+import shuttle.client.compiler.reference.ShortReference
+import shuttle.client.compiler.reference.StringReference
 import shuttle.client.imports.Import
 import shuttle.client.invocable.Invocable
 import kotlin.properties.ReadOnlyProperty
@@ -38,7 +38,7 @@ import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 
 @BlockDsl
-public interface BlockScope {
+public interface BlockScope : LiteralScope {
 
     ///////////////////////////////////////////////////////////////////////////
     // Properties
@@ -65,26 +65,6 @@ public interface BlockScope {
     public operator fun <I> Invocable<I, Unit>.invoke(input: Argument<I>)
 
     public operator fun Invocable<Unit, Unit>.invoke()
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Unreferenced literals
-    ///////////////////////////////////////////////////////////////////////////
-
-    public fun Literal(value: Boolean): Evaluation
-
-    public fun Literal(value: Byte): Int8
-
-    public fun Literal(value: Short): Int16
-
-    public fun Literal(value: Int): Int32
-
-    public fun Literal(value: Long): Int64
-
-    public fun Literal(value: Float): Float32
-
-    public fun Literal(value: Double): Float64
-
-    public fun Literal(value: Char): Character
 
     ///////////////////////////////////////////////////////////////////////////
     // Constant references
@@ -147,6 +127,11 @@ public interface BlockScope {
         property: KProperty<*>
     ): MutableProperty<BooleanReference>
 
+    public operator fun ExhaustiveExpression<Evaluation>.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): MutableProperty<BooleanReference>
+
     public operator fun Int8.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
@@ -190,21 +175,19 @@ public interface BlockScope {
     // Exception
     ///////////////////////////////////////////////////////////////////////////
 
-    public fun Try(body: @BlockDsl BlockScope.() -> Unit): Try
+    public fun <T> Try(body: @BlockDsl BlockScope.() -> T): Try<T>
 
     ///////////////////////////////////////////////////////////////////////////
     // Control flows
     ///////////////////////////////////////////////////////////////////////////
 
     @IgnorableReturnValue
-    public fun If(
+    public fun <T> If(
         evaluation: Evaluation,
-        body: @BlockDsl BlockScope.() -> Unit
-    ): If
+        body: @BlockDsl BlockScope.() -> T
+    ): If<T>
 
-    public fun When(body: @BlockDsl When.() -> Unit)
-
-    public fun <T> When(body: @BlockDsl WhenExpressive<T>.() -> Expression<T>): T
+    public fun <T> When(body: @BlockDsl WhenScope<T>.() -> Unit): Selection<T>
 
     public fun Do(body: @BlockDsl BlockScope.(Loop) -> Unit): Do
 
@@ -215,6 +198,6 @@ public interface BlockScope {
 
     public fun <T> For(
         enumerable: Enumerable<T>,
-        body: @BlockDsl BlockScope.(loop: Loop, value: Argument<T>) -> Unit
+        body: @BlockDsl BlockScope.(loop: Loop, value: T) -> Unit
     )
 }

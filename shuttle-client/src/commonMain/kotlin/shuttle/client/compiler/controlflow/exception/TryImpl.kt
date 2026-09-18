@@ -1,4 +1,4 @@
-package shuttle.client.compiler.exception
+package shuttle.client.compiler.controlflow.exception
 
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.BlockMarker
@@ -9,10 +9,10 @@ import shuttle.client.compiler.instruction.JumpInstructionResolver
 import shuttle.client.compiler.instruction.StackInstructionResolver
 import shuttle.closeable.UnsafeCloseableScope
 
-internal class TryImpl(
+internal class TryImpl<T>(
     private val block: Block,
-    body: BlockScope.() -> Unit
-) : Try,
+    body: BlockScope.() -> T
+) : Try<T>,
     UnsafeCloseableScope() {
 
     private val handleMarker = block.marker("try_handle")
@@ -23,14 +23,17 @@ internal class TryImpl(
         block.run {
             addOnCloseListener(::close)
             addInstruction(ExceptionInstructionResolver.Catch(handleMarker))
-            scoped(body)
+
+            scoped {
+                val result = body()
+            }
         }
     }
 
     override fun Catch(
         catchable: Catchable,
-        body: (BlockScope.(caught: Caught) -> Unit)
-    ): Try = notClosed {
+        body: (BlockScope.(caught: Caught) -> T)
+    ): Try<T> = notClosed {
         check(!handleMarker.isMarked) {
             "Catch block cannot be set after finally block"
         }
@@ -39,7 +42,8 @@ internal class TryImpl(
 
         block.scoped {
             CaughtImpl().use { caught ->
-                body(this, caught)
+                val result = body(this, caught)
+                TODO()
             }
         }
 

@@ -3,21 +3,21 @@ package shuttle.client.compiler.block
 import shuttle.client.compiler.block.BlockScope.ConstantProperty
 import shuttle.client.compiler.block.BlockScope.MutableProperty
 import shuttle.client.compiler.character.Character
-import shuttle.client.compiler.controlflow.Do
-import shuttle.client.compiler.controlflow.DoImpl
-import shuttle.client.compiler.controlflow.Expression
-import shuttle.client.compiler.controlflow.If
-import shuttle.client.compiler.controlflow.IfImpl
-import shuttle.client.compiler.controlflow.Loop
-import shuttle.client.compiler.controlflow.LoopFlow
-import shuttle.client.compiler.controlflow.When
-import shuttle.client.compiler.controlflow.WhenImpl
+import shuttle.client.compiler.controlflow.iteration.Do
+import shuttle.client.compiler.controlflow.iteration.DoImpl
+import shuttle.client.compiler.controlflow.ExhaustiveExpression
+import shuttle.client.compiler.controlflow.selection.If
+import shuttle.client.compiler.controlflow.selection.IfImpl
+import shuttle.client.compiler.controlflow.iteration.Loop
+import shuttle.client.compiler.controlflow.iteration.IterationFlow
+import shuttle.client.compiler.controlflow.selection.WhenScopeImpl
+import shuttle.client.compiler.controlflow.selection.WhenScope
 import shuttle.client.compiler.enumeration.Enumerable
 import shuttle.client.compiler.evaluation.BooleanInternalImpl
 import shuttle.client.compiler.evaluation.Evaluation
 import shuttle.client.compiler.evaluation.EvaluationInternal.Companion.impl
-import shuttle.client.compiler.exception.Try
-import shuttle.client.compiler.exception.TryImpl
+import shuttle.client.compiler.controlflow.exception.Try
+import shuttle.client.compiler.controlflow.exception.TryImpl
 import shuttle.client.compiler.instruction.VariableInstructionResolver
 import shuttle.client.compiler.literal.BooleanLiteral
 import shuttle.client.compiler.literal.ByteLiteral
@@ -261,6 +261,13 @@ internal class BlockScopeImpl(val block: Block) :
     ): MutableProperty<BooleanReference> =
         createUninitializedProperty(impl, property, OfBoolean, ::BooleanPrimitive)
 
+    override fun ExhaustiveExpression<Evaluation>.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): MutableProperty<BooleanReference> {
+        TODO("Not yet implemented")
+    }
+
     override fun Int8.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
@@ -314,7 +321,7 @@ internal class BlockScopeImpl(val block: Block) :
     // Exception
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun Try(body: BlockScope.() -> Unit): Try = notClosed {
+    override fun <T> Try(body: BlockScope.() -> T): Try<T> = notClosed {
         TryImpl(block.detached("try"), body)
     }
 
@@ -322,15 +329,15 @@ internal class BlockScopeImpl(val block: Block) :
     // Control flow
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun If(
+    override fun <T> If(
         evaluation: Evaluation,
-        body: @BlockDsl (BlockScope.() -> Unit)
-    ): If = notClosed {
+        body: @BlockDsl (BlockScope.() -> T)
+    ): If<T> = notClosed {
         IfImpl(block.detached("if"), evaluation, body)
     }
 
-    override fun When(body: @BlockDsl (When.() -> Unit)) = notClosed {
-        WhenImpl(block.detached("when")).body()
+    override fun <T> When(body: @BlockDsl (WhenScope<T>.() -> Unit)) = notClosed {
+        WhenScopeImpl<T>(block.detached("when"), this).apply(body)
     }
 
     override fun Do(body: BlockScope.(Loop) -> Unit): Do = notClosed {
@@ -340,14 +347,14 @@ internal class BlockScopeImpl(val block: Block) :
     override fun While(
         evaluation: Evaluation,
         body: @BlockDsl (BlockScope.(Loop) -> Unit)
-    ): Unit = LoopFlow(block.detached("while")).run {
+    ): Unit = IterationFlow(block.detached("while")).run {
         applyConditions(evaluation)
         applyBody(body)
     }
 
     override fun <T> For(
         enumerable: Enumerable<T>,
-        body: @BlockDsl (BlockScope.(loop: Loop, value: Argument<T>) -> Unit)
+        body: @BlockDsl (BlockScope.(loop: Loop, value: T) -> Unit)
     ) {
         TODO("Not yet implemented")
     }

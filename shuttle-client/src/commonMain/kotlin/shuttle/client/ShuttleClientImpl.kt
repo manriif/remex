@@ -49,7 +49,7 @@ internal class ShuttleClientImpl<Api : ProxyApi>(
         ProgramFactoryImpl(programIdGenerator, this, api)
     }
 
-    override fun <Input, Export, Output> execute(
+    override fun <Input, Export, Output> invoke(
         program: Lazy<Program<Input, Export, Output>>,
         input: Input
     ): Invocation<Output> {
