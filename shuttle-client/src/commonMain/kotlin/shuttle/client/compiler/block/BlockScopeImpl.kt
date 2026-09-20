@@ -5,7 +5,6 @@ import shuttle.client.compiler.block.BlockScope.MutableProperty
 import shuttle.client.compiler.character.Character
 import shuttle.client.compiler.controlflow.iteration.Do
 import shuttle.client.compiler.controlflow.iteration.DoImpl
-import shuttle.client.compiler.controlflow.ExhaustiveExpression
 import shuttle.client.compiler.controlflow.selection.If
 import shuttle.client.compiler.controlflow.selection.IfImpl
 import shuttle.client.compiler.controlflow.iteration.Loop
@@ -18,6 +17,8 @@ import shuttle.client.compiler.evaluation.Evaluation
 import shuttle.client.compiler.evaluation.EvaluationInternal.Companion.impl
 import shuttle.client.compiler.controlflow.exception.Try
 import shuttle.client.compiler.controlflow.exception.TryImpl
+import shuttle.client.compiler.evaluation.BooleanInternal
+import shuttle.client.compiler.evaluation.EvaluationInternal
 import shuttle.client.compiler.instruction.VariableInstructionResolver
 import shuttle.client.compiler.literal.BooleanLiteral
 import shuttle.client.compiler.literal.ByteLiteral
@@ -153,10 +154,10 @@ internal class BlockScopeImpl(val block: Block) :
     // Constant references
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <T, P : Reference<T>> createConstantProperty(
+    private fun <T, R : Reference<T>> createConstantProperty(
         value: Value<T>,
-        primitiveConstructor: (ReadableVariable<T>) -> P
-    ): ConstantProperty<P> = notClosed {
+        primitiveConstructor: (ReadableVariable<T>) -> R
+    ): ConstantProperty<R> = notClosed {
         ConstantVariable.Property(block.variables, value, primitiveConstructor)
     }
 
@@ -197,46 +198,46 @@ internal class BlockScopeImpl(val block: Block) :
     // Initialized references
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <T, P : Primitive<T>> createInitializedProperty(
+    private fun <T, S: StackValueSource, R : Primitive<T, S>> createInitializedProperty(
         initialValue: Value<T>,
-        primitiveConstructor: (ReadableVariable<T>) -> P
-    ): MutableProperty<P> = notClosed {
+        primitiveConstructor: (ReadableVariable<T>) -> R
+    ): MutableProperty<R, S> = notClosed {
         LocalVariable.Property(block, primitiveConstructor) { name ->
             block.variables.createInitialized(name, initialValue)
         }
     }
 
-    override fun Mutable(initialValue: Boolean): MutableProperty<BooleanReference> =
-        createInitializedProperty(Value.OfBoolean(initialValue), ::BooleanPrimitive)
+    override fun Mutable(initialValue: Boolean): MutableProperty<BooleanReference, Evaluation> =
+        createInitializedProperty(Value.OfBoolean(initialValue)) { BooleanPrimitive(it) }
 
-    override fun Mutable(initialValue: Byte): MutableProperty<ByteReference> =
-        createInitializedProperty(Value.OfByte(initialValue), ::BytePrimitive)
+    override fun Mutable(initialValue: Byte): MutableProperty<ByteReference, Int8> =
+        createInitializedProperty(Value.OfByte(initialValue)) { BooleanPrimitive(it) }
 
-    override fun Mutable(initialValue: Short): MutableProperty<ShortReference> =
+    override fun Mutable(initialValue: Short): MutableProperty<ShortReference, Int16> =
         createInitializedProperty(Value.OfShort(initialValue), ::ShortPrimitive)
 
-    override fun Mutable(initialValue: Int): MutableProperty<IntReference> =
+    override fun Mutable(initialValue: Int): MutableProperty<IntReference, Int32> =
         createInitializedProperty(Value.OfInt(initialValue), ::IntPrimitive)
 
-    override fun Mutable(initialValue: Long): MutableProperty<LongReference> =
+    override fun Mutable(initialValue: Long): MutableProperty<LongReference, Int64> =
         createInitializedProperty(Value.OfLong(initialValue), ::LongPrimitive)
 
-    override fun Mutable(initialValue: Float): MutableProperty<FloatReference> =
+    override fun Mutable(initialValue: Float): MutableProperty<FloatReference, Float32> =
         createInitializedProperty(Value.OfFloat(initialValue), ::FloatPrimitive)
 
-    override fun Mutable(initialValue: Double): MutableProperty<DoubleReference> =
+    override fun Mutable(initialValue: Double): MutableProperty<DoubleReference, Float64> =
         createInitializedProperty(Value.OfDouble(initialValue), ::DoublePrimitive)
 
-    override fun Mutable(initialValue: Char): MutableProperty<CharReference> =
+    override fun Mutable(initialValue: Char): MutableProperty<CharReference, Character> =
         createInitializedProperty(Value.OfChar(initialValue), ::CharPrimitive)
 
-    override fun Mutable(initialValue: String): MutableProperty<StringReference> =
+    override fun Mutable(initialValue: String): MutableProperty<StringReference, StringReference> =
         createInitializedProperty(Value.OfString(initialValue), ::StringPrimitive)
 
-    override fun Mutable(initialValue: String?): MutableProperty<NullableStringReference> =
+    override fun Mutable(initialValue: String?): MutableProperty<NullableStringReference, NullableStringReference> =
         createInitializedProperty(Value.OfNullableString(initialValue), ::NullableStringPrimitive)
 
-    override fun Mutable(initialValue: ByteArray): MutableProperty<ByteArrayReference> =
+    override fun Mutable(initialValue: ByteArray): MutableProperty<ByteArrayReference, ByteArrayReference> =
         createInitializedProperty(Value.OfByteArray(initialValue), ::ByteArrayPrimitive)
 
     ///////////////////////////////////////////////////////////////////////////
@@ -258,50 +259,43 @@ internal class BlockScopeImpl(val block: Block) :
     override fun Evaluation.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
-    ): MutableProperty<BooleanReference> =
+    ): MutableProperty<BooleanReference, Evaluation> =
         createUninitializedProperty(impl, property, OfBoolean, ::BooleanPrimitive)
-
-    override fun ExhaustiveExpression<Evaluation>.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): MutableProperty<BooleanReference> {
-        TODO("Not yet implemented")
-    }
 
     override fun Int8.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
-    ): MutableProperty<ByteReference> =
+    ): MutableProperty<ByteReference, Int8> =
         createUninitializedProperty(impl, property, OfByte, ::BytePrimitive)
 
     override fun Int16.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
-    ): MutableProperty<ShortReference> =
+    ): MutableProperty<ShortReference, Int16> =
         createUninitializedProperty(impl, property, OfShort, ::ShortPrimitive)
 
     override fun Int32.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
-    ): MutableProperty<IntReference> =
+    ): MutableProperty<IntReference, Int32> =
         createUninitializedProperty(impl, property, OfInt, ::IntPrimitive)
 
     override fun Int64.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
-    ): MutableProperty<LongReference> =
+    ): MutableProperty<LongReference, Int64> =
         createUninitializedProperty(impl, property, OfLong, ::LongPrimitive)
 
     override fun Float32.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
-    ): MutableProperty<FloatReference> =
+    ): MutableProperty<FloatReference, Float32> =
         createUninitializedProperty(impl, property, OfFloat, ::FloatPrimitive)
 
     override fun Float64.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
-    ): MutableProperty<DoubleReference> =
+    ): MutableProperty<DoubleReference, Float64> =
         createUninitializedProperty(impl, property, OfDouble, ::DoublePrimitive)
 
     ///////////////////////////////////////////////////////////////////////////

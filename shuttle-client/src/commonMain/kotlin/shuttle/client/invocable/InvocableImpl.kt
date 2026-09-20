@@ -5,7 +5,6 @@ import shuttle.client.compiler.Compilation
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.BlockScopeImpl
 import shuttle.client.compiler.instruction.CallInstructionResolver
-import shuttle.client.compiler.instruction.VariableInstructionResolver
 import shuttle.client.descriptor.properties
 import shuttle.client.exports.ExportMapper
 import shuttle.client.exports.Exporter
@@ -99,22 +98,20 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
             exporter: Exporter
         ): List<LabelledExport<*>> {
             forEachReversed(inputDescriptor.properties()) { inputProperty ->
-                block.addInstruction(VariableInstructionResolver.Load(inputProperty.run {
-                    importer.import(this).getOrCreatePrimitive(block, property.name).variable
-                }))
+                inputProperty.run {
+                    importer.import(this).getOrCreatePrimitive(block, property.name).push()
+                }
             }
 
             block.addInstruction(CallInstructionResolver(identifier, builtin))
 
-            val exports = buildList {
+            return buildList {
                 forEachReversed(outputDescriptor.properties()) { outputProperty ->
                     add(0, outputProperty.run {
                         exporter.export(property.name, type, block, Intrinsic)
                     })
                 }
             }
-
-            return exports.toList()
         }
     }
 

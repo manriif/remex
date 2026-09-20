@@ -2,15 +2,15 @@
 
 package shuttle.client.compiler.block
 
-import shuttle.client.compiler.controlflow.selection.Selection
-import shuttle.client.compiler.controlflow.ExhaustiveExpression
+import shuttle.client.compiler.controlflow.Expression
+import shuttle.client.compiler.controlflow.exception.Try
 import shuttle.client.compiler.controlflow.iteration.Do
-import shuttle.client.compiler.controlflow.selection.If
 import shuttle.client.compiler.controlflow.iteration.Loop
+import shuttle.client.compiler.controlflow.selection.If
+import shuttle.client.compiler.controlflow.selection.Selection
 import shuttle.client.compiler.controlflow.selection.WhenScope
 import shuttle.client.compiler.enumeration.Enumerable
 import shuttle.client.compiler.evaluation.Evaluation
-import shuttle.client.compiler.controlflow.exception.Try
 import shuttle.client.compiler.literal.LiteralScope
 import shuttle.client.compiler.number.Float32
 import shuttle.client.compiler.number.Float64
@@ -98,7 +98,21 @@ public interface BlockScope : LiteralScope {
 
     public fun Mutable(initialValue: Boolean): MutableProperty<BooleanReference>
 
-    public fun Mutable(initialValue: Byte): MutableProperty<ByteReference>
+    public interface BooleanProperty {
+
+        public operator fun getValue(
+            thisRef: Any?,
+            property: KProperty<*>
+        ): BooleanReference
+
+        public operator fun setValue(
+            thisRef: Any?,
+            property: KProperty<*>,
+            value: Evaluation
+        )
+    }
+
+    public fun Mutable(initialValue: Byte): BooleanProperty
 
     public fun Mutable(initialValue: Short): MutableProperty<ShortReference>
 
@@ -127,7 +141,7 @@ public interface BlockScope : LiteralScope {
         property: KProperty<*>
     ): MutableProperty<BooleanReference>
 
-    public operator fun ExhaustiveExpression<Evaluation>.provideDelegate(
+    public operator fun Expression<Evaluation>.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
     ): MutableProperty<BooleanReference>
@@ -187,6 +201,7 @@ public interface BlockScope : LiteralScope {
         body: @BlockDsl BlockScope.() -> T
     ): If<T>
 
+    @IgnorableReturnValue
     public fun <T> When(body: @BlockDsl WhenScope<T>.() -> Unit): Selection<T>
 
     public fun Do(body: @BlockDsl BlockScope.(Loop) -> Unit): Do

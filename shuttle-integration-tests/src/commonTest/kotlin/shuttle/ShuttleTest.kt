@@ -58,11 +58,20 @@ class ShuttleTest {
         val memory = ShuttleBuffer.memory()
         val client = ShuttleClient(MyClientProxy, memory.source, memory.sink)
 
+
         val program by client.programs.creating(MyInput, MyOutput) { myInput ->
-            Try {
+            val zz by Try {
+                Literal(false)
             }.Catch(catchable) { caught ->
                 caught.Throw()
+                //Literal(false)
             }.Finally {
+
+            }
+
+            If(evaluation) {
+
+            }.Elif(evaluation) {
 
             }
 
@@ -73,7 +82,12 @@ class ShuttleTest {
             val b1 by Mutable(100)
             val range = b0.ToInt()..<b1
 
-            var index by Literal(0)
+            val w by Mutable(0.toByte())
+
+
+
+            var index by Literal(0.toByte())
+            index = Literal(0.toByte())
 
             For(Literal(0)..Literal(100)) { a, b ->
                 index = b
@@ -104,8 +118,8 @@ class ShuttleTest {
 
             val z = If(evaluation) {
                 When {
-                    Else {
-                        val i by myInput.myValue
+                    evaluation {
+
                     }
                 }
 

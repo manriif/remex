@@ -4,6 +4,7 @@ import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.BlockMarker
 import shuttle.client.compiler.block.BlockScope
 import shuttle.client.compiler.block.ReturnException
+import shuttle.client.compiler.controlflow.Expression
 import shuttle.client.compiler.instruction.ExceptionInstructionResolver
 import shuttle.client.compiler.instruction.JumpInstructionResolver
 import shuttle.client.compiler.instruction.StackInstructionResolver
@@ -12,8 +13,9 @@ import shuttle.closeable.UnsafeCloseableScope
 internal class TryImpl<T>(
     private val block: Block,
     body: BlockScope.() -> T
-) : Try<T>,
-    UnsafeCloseableScope() {
+) : Try<T>() {
+
+    private val scope = UnsafeCloseableScope()
 
     private val handleMarker = block.marker("try_handle")
     private val cleanMarker = block.marker("try_clean")
@@ -21,11 +23,16 @@ internal class TryImpl<T>(
 
     init {
         block.run {
-            addOnCloseListener(::close)
+            addOnCloseListener {
+                scope.close()
+                onClose()
+            }
+
             addInstruction(ExceptionInstructionResolver.Catch(handleMarker))
 
             scoped {
                 val result = body()
+                TODO()
             }
         }
     }
@@ -33,7 +40,7 @@ internal class TryImpl<T>(
     override fun Catch(
         catchable: Catchable,
         body: (BlockScope.(caught: Caught) -> T)
-    ): Try<T> = notClosed {
+    ): Try<T> = scope.notClosed {
         check(!handleMarker.isMarked) {
             "Catch block cannot be set after finally block"
         }
@@ -56,7 +63,7 @@ internal class TryImpl<T>(
         this
     }
 
-    override fun Finally(body: (BlockScope.() -> Unit)): Unit = notClosed {
+    override fun Finally(body: (BlockScope.() -> Unit)): Expression<T> = scope.notClosed {
         check(!handleMarker.isMarked) {
             "Only one finally block is allowed per try"
         }
@@ -64,9 +71,11 @@ internal class TryImpl<T>(
         // Execute the finally block before handling the catch blocks
         handleMarker.mark()
         block.scoped(body)
+
+        this
     }
 
-    override fun onClose(): Unit = block.run {
+    private fun onClose(): Unit = block.run {
         if (!handleMarker.isMarked) {
             handleMarker.mark()
         }

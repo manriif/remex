@@ -16,6 +16,7 @@ import shuttle.client.compiler.number.Int32Internal
 import shuttle.client.compiler.number.Int32InternalImpl
 import shuttle.client.compiler.number.Int64Internal
 import shuttle.client.compiler.number.Int64InternalImpl
+import shuttle.client.compiler.number.Int8
 import shuttle.client.compiler.number.Int8Internal
 import shuttle.client.compiler.number.Int8InternalImpl
 import shuttle.client.exports.Export
@@ -23,24 +24,24 @@ import shuttle.client.exports.Exporter
 import shuttle.client.imports.Importer
 import shuttle.client.imports.PrimitiveImporter
 
-internal sealed interface PrimitiveReference<T> :
+internal sealed interface PrimitiveReference<T, S> :
     ArgumentReference<T>,
     EvaluatedReference<T>,
-    Reference.Primitive<T> {
+    Reference.Primitive<T, S> {
 
     val variable: ReadableVariable<T>
 
     companion object {
 
-        val <T> Reference.Primitive<T>.impl: PrimitiveReference<T>
+        val <T, S> Reference.Primitive<T, S>.impl: PrimitiveReference<T, S>
             get() = when (this) {
                 is PrimitiveReference -> this
             }
     }
 }
 
-internal class PrimitiveReferenceImpl<T>(override val variable: ReadableVariable<T>) :
-    PrimitiveReference<T> {
+internal class PrimitiveReferenceImpl<T, S>(override val variable: ReadableVariable<T>) :
+    PrimitiveReference<T, S> {
 
     override fun createImporter(): Importer<T> = PrimitiveImporter(variable)
 
@@ -60,12 +61,12 @@ internal class PrimitiveReferenceImpl<T>(override val variable: ReadableVariable
 
 internal class BooleanPrimitive internal constructor(variable: ReadableVariable<Boolean>) :
     BooleanReference(),
-    PrimitiveReference<Boolean> by PrimitiveReferenceImpl(variable),
+    PrimitiveReference<Boolean, Evaluation> by PrimitiveReferenceImpl(variable),
     BooleanInternal by BooleanInternalImpl(variable)
 
 internal class BytePrimitive internal constructor(variable: ReadableVariable<Byte>) :
     ByteReference(),
-    PrimitiveReference<Byte> by PrimitiveReferenceImpl(variable),
+    PrimitiveReference<Byte, Int8> by PrimitiveReferenceImpl(variable),
     Int8Internal by Int8InternalImpl(variable)
 
 internal class ShortPrimitive internal constructor(variable: ReadableVariable<Short>) :

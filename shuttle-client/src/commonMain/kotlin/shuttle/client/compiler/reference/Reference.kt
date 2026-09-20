@@ -5,12 +5,15 @@ package shuttle.client.compiler.reference
 import shuttle.client.compiler.character.CharacterInternal
 import shuttle.client.compiler.comparison.Equatable
 import shuttle.client.compiler.evaluation.BooleanInternal
+import shuttle.client.compiler.evaluation.Evaluation
 import shuttle.client.compiler.number.Float32Internal
 import shuttle.client.compiler.number.Float64Internal
 import shuttle.client.compiler.number.Int16Internal
 import shuttle.client.compiler.number.Int32Internal
 import shuttle.client.compiler.number.Int64Internal
+import shuttle.client.compiler.number.Int8
 import shuttle.client.compiler.number.Int8Internal
+import kotlin.reflect.KProperty
 
 public sealed interface Reference<T> {
 

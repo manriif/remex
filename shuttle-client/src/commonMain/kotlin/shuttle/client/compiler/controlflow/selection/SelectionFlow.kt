@@ -5,7 +5,6 @@ import shuttle.client.compiler.block.BlockDsl
 import shuttle.client.compiler.block.BlockMarker
 import shuttle.client.compiler.block.BlockScope
 import shuttle.client.compiler.controlflow.ExhaustiveExpression
-import shuttle.client.compiler.controlflow.ExhaustiveExpressionImpl
 import shuttle.client.compiler.evaluation.Evaluation
 import shuttle.client.compiler.evaluation.EvaluationInternal.Companion.impl
 import shuttle.client.compiler.instruction.JumpInstructionResolver
@@ -64,7 +63,7 @@ internal abstract class SelectionFlow<T>(protected val block: Block) :
 
         // Prevent future elif
         currentBranchMarker = null
-        return ExhaustiveExpressionImpl<T>()
+        return ExhaustiveExpression<T>()
     }
 
     override fun onClose() {

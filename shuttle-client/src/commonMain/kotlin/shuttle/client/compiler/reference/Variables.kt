@@ -3,12 +3,9 @@ package shuttle.client.compiler.reference
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.StackValueSource
 import shuttle.client.compiler.instruction.VariableInstructionResolver
-import shuttle.client.compiler.reference.PrimitiveReference.Companion.impl
 import shuttle.client.helpers.LazyPropertyInitializer
 import shuttle.value.Value
 import shuttle.value.ValueType
-import kotlin.properties.ReadOnlyProperty
-import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 
 /**
@@ -48,11 +45,11 @@ internal class ConstantVariable<T>(
     override val type: ValueType<T>
         get() = value.type
 
-    class Property<T, P : Reference<T>>(
+    class Property<T, R : Reference<T>>(
         registry: VariableRegistry,
         value: Value<T>,
-        primitiveConstructor: (ReadableVariable<T>) -> P
-    ) : ReadOnlyProperty<Any?, P> {
+        primitiveConstructor: (ReadableVariable<T>) -> R
+    ) : ReadOnlyReferenceProperty<R> {
 
         private val instance = LazyPropertyInitializer { name ->
             primitiveConstructor(registry.createConstant(name, value))
@@ -61,7 +58,7 @@ internal class ConstantVariable<T>(
         override fun getValue(
             thisRef: Any?,
             property: KProperty<*>
-        ): P = instance.getOrCreate(property)
+        ): R = instance.getOrCreate(property)
     }
 }
 
@@ -71,11 +68,11 @@ internal class ConstantVariable<T>(
 
 internal sealed interface LocalVariable<T> : ReadableVariable<T>, WritableVariable<T> {
 
-    open class Property<T, P : Reference.Primitive<T>>(
+    open class Property<T, S : StackValueSource, R : Reference.Primitive<T, S>>(
         private val block: Block,
-        primitiveConstructor: (ReadableVariable<T>) -> P,
+        primitiveConstructor: (ReadableVariable<T>) -> R,
         holder: LazyPropertyInitializer.Holder<LocalVariable<T>>
-    ) : ReadWriteProperty<Any?, P> {
+    ) : ReadWriteReferenceProperty<R, S> {
 
         private val instance = LazyPropertyInitializer { name ->
             holder.create(name).let { variable ->
@@ -86,19 +83,17 @@ internal sealed interface LocalVariable<T> : ReadableVariable<T>, WritableVariab
         final override fun getValue(
             thisRef: Any?,
             property: KProperty<*>
-        ): P = instance.getOrCreate(property).second
+        ): R = instance.getOrCreate(property).second
 
         final override fun setValue(
             thisRef: Any?,
             property: KProperty<*>,
-            value: P
+            value: S
         ) {
             val storable = instance.getOrCreate(property).first
 
-            block.run {
-                addInstruction(VariableInstructionResolver.Load(value.impl.variable))
-                addInstruction(VariableInstructionResolver.Store(storable))
-            }
+            value.push(block)
+            block.addInstruction(VariableInstructionResolver.Store(storable))
         }
     }
 }

@@ -1,9 +1,9 @@
 package shuttle.client.imports
 
 import shuttle.client.compiler.block.Block
+import shuttle.client.compiler.reference.PrimitiveProperty
 import shuttle.client.compiler.reference.ReadableVariable
 import shuttle.client.compiler.reference.Reference
-import shuttle.client.compiler.reference.PrimitiveProperty
 
 internal sealed interface BoundImport<P> : Import<P> {
 
