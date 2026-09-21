@@ -17,8 +17,6 @@ import shuttle.client.compiler.evaluation.Evaluation
 import shuttle.client.compiler.evaluation.EvaluationInternal.Companion.impl
 import shuttle.client.compiler.controlflow.exception.Try
 import shuttle.client.compiler.controlflow.exception.TryImpl
-import shuttle.client.compiler.evaluation.BooleanInternal
-import shuttle.client.compiler.evaluation.EvaluationInternal
 import shuttle.client.compiler.instruction.VariableInstructionResolver
 import shuttle.client.compiler.literal.BooleanLiteral
 import shuttle.client.compiler.literal.ByteLiteral

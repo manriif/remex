@@ -2,7 +2,7 @@
 
 package shuttle.client.compiler.number
 
-public sealed interface IntegerBase<I : IntegerBase<I>> : Numeric<I> {
+public sealed interface IntegerBase<N : IntegerBase<N>> {
 
     public fun ToByte(): Int8
 

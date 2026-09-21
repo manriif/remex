@@ -6,5 +6,5 @@ import shuttle.client.compiler.evaluation.Evaluation
 
 public interface Equatable<T> {
 
-    public fun Equals(): Evaluation
+    public fun Equals(other: T): Evaluation
 }

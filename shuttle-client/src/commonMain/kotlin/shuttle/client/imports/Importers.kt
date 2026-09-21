@@ -2,7 +2,6 @@ package shuttle.client.imports
 
 import shuttle.client.compiler.reference.ExportedInputArgument
 import shuttle.client.compiler.reference.ImportedInputArgument
-import shuttle.client.compiler.reference.ReadableVariable
 import shuttle.client.compiler.reference.Reference
 import shuttle.client.exports.ExportMap
 import shuttle.client.compiler.reference.PrimitiveProperty
@@ -44,15 +43,15 @@ internal class ExportImporter<Input>(private val exportMap: ExportMap) : Importe
         ExportedInputArgument(exportMap)
 
     override fun <T, P : Reference<T>> import(property: PrimitiveProperty<Input, T, P>) =
-        VariableImport.from(property, exportMap[property.property])
+        PrimitiveImport.from(property, exportMap[property.property])
 }
 
-internal class PrimitiveImporter<Input>(private val variable: ReadableVariable<Input>) :
+internal class PrimitiveImporter<Input>(private val reference: Reference.Primitive<Input>) :
     Importer<Input> {
 
     override fun <T> import(property: KProperty1<Input, T>): Reference.Input<T> =
         error("Unexpected input import from variable")
 
     override fun <T, P : Reference<T>> import(property: PrimitiveProperty<Input, T, P>) =
-        VariableImport.from(property, variable)
+        PrimitiveImport.from(property, reference)
 }

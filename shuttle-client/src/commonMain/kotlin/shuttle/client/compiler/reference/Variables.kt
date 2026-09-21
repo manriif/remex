@@ -6,6 +6,8 @@ import shuttle.client.compiler.instruction.VariableInstructionResolver
 import shuttle.client.helpers.LazyPropertyInitializer
 import shuttle.value.Value
 import shuttle.value.ValueType
+import kotlin.properties.ReadOnlyProperty
+import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 
 /**
@@ -49,7 +51,7 @@ internal class ConstantVariable<T>(
         registry: VariableRegistry,
         value: Value<T>,
         primitiveConstructor: (ReadableVariable<T>) -> R
-    ) : ReadOnlyReferenceProperty<R> {
+    ) : ReadOnlyProperty<Any?, R> {
 
         private val instance = LazyPropertyInitializer { name ->
             primitiveConstructor(registry.createConstant(name, value))
@@ -68,11 +70,11 @@ internal class ConstantVariable<T>(
 
 internal sealed interface LocalVariable<T> : ReadableVariable<T>, WritableVariable<T> {
 
-    open class Property<T, S : StackValueSource, R : Reference.Primitive<T, S>>(
+    open class Property<T, S : StackValueSource, R : Reference.Primitive<T>>(
         private val block: Block,
         primitiveConstructor: (ReadableVariable<T>) -> R,
         holder: LazyPropertyInitializer.Holder<LocalVariable<T>>
-    ) : ReadWriteReferenceProperty<R, S> {
+    ) : ReadWriteProperty<Any?, S> {
 
         private val instance = LazyPropertyInitializer { name ->
             holder.create(name).let { variable ->

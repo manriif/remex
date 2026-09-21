@@ -4,9 +4,9 @@ package shuttle.client.compiler.character
 
 import shuttle.client.compiler.comparison.Orderable
 import shuttle.client.compiler.number.Int32
-import shuttle.client.compiler.reference.PrimitiveInternal
+import shuttle.client.compiler.reference.PrimitiveReference
 
-public sealed class Character: Orderable<Character>, PrimitiveInternal<Char>  {
+public sealed class Character : Orderable<Character>, PrimitiveReference<Char> {
 
     public abstract val code: Int32
 

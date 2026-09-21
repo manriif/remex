@@ -4,9 +4,9 @@ package shuttle.client.compiler.number
 
 import shuttle.client.compiler.enumeration.RangeSource
 
-public sealed interface Int32Base<I : Int32Base<I>> :
-    IntegerBase<I>,
-    RangeSource<I, Int32Range> {
+public sealed interface Int32Base<N : Int32Base<N>> :
+    IntegerBase<N>,
+    RangeSource<N, Int32Range> {
 
     public fun Plus(other: Int8): Int32
 

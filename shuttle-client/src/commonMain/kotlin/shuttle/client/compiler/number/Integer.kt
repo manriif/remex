@@ -2,19 +2,19 @@
 
 package shuttle.client.compiler.number
 
-public sealed interface Integer<I : Integer<I>> : IntegerBase<I> {
+public sealed interface Integer<N : Integer<N>> : IntegerBase<N> {
 
-    public fun And(): I
+    public fun And(): N
 
-    public fun Or(): I
+    public fun Or(): N
 
-    public fun Xor(): I
+    public fun Xor(): N
 
-    public fun Inv(): I
+    public fun Inv(): N
 
-    public fun Shl(bitCount: Int32): I
+    public fun Shl(bitCount: Int32): N
 
-    public fun Shr(bitCount: Int32): I
+    public fun Shr(bitCount: Int32): N
 
-    public fun Ushr(bitCount: Int32): I
+    public fun Ushr(bitCount: Int32): N
 }

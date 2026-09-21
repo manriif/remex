@@ -2,6 +2,7 @@ package shuttle.client.imports
 
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.reference.PrimitiveProperty
+import shuttle.client.compiler.reference.PrimitiveReference.Companion.impl
 import shuttle.client.compiler.reference.ReadableVariable
 import shuttle.client.compiler.reference.Reference
 
@@ -22,7 +23,7 @@ internal class PullImport<Parent, Input, T, P : Reference<T>>(
     override fun getOrCreatePrimitive(
         block: Block,
         name: String
-    ): P = property.primitiveConstructor(
+    ): P = property.constructor(
         pullMap.createVariable(
             block = block,
             name = name,
@@ -32,7 +33,7 @@ internal class PullImport<Parent, Input, T, P : Reference<T>>(
     )
 }
 
-internal class VariableImport<P : Reference<*>>(private val primitive: P) : BoundImport<P> {
+internal class PrimitiveImport<P : Reference<*>>(private val primitive: P) : BoundImport<P> {
 
     override fun getOrCreatePrimitive(
         block: Block,
@@ -43,14 +44,10 @@ internal class VariableImport<P : Reference<*>>(private val primitive: P) : Boun
 
         fun <T, P : Reference<T>> from(
             property: PrimitiveProperty<*, T, P>,
-            variable: ReadableVariable<out Any?>
-        ): VariableImport<P> {
-            check(property.type == variable.type) {
-                "Import type differs from variable type (${property.type} vs ${variable.type})"
-            }
-
+            primitive: Reference.Primitive<*>
+        ): PrimitiveImport<P> {
             @Suppress("UNCHECKED_CAST")
-            return VariableImport(property.primitiveConstructor(variable as ReadableVariable<T>))
+            return PrimitiveImport(property.constructor(primitive.impl))
         }
     }
 }

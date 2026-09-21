@@ -1,14 +1,23 @@
 package shuttle.client.compiler.number
 
+import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.StackValueSource
+import shuttle.client.compiler.evaluation.TwoSideComparisonEvaluation
 import shuttle.client.compiler.number.NumericInternal.Companion.impl
 import shuttle.client.compiler.operation.Operation
+import shuttle.client.compiler.operation.Operation.Comparison.Eq
+import shuttle.client.compiler.operation.Operation.Comparison.Gt
+import shuttle.client.compiler.operation.Operation.Comparison.Gte
+import shuttle.client.compiler.operation.Operation.Comparison.Lt
+import shuttle.client.compiler.operation.Operation.Comparison.Lte
+import shuttle.client.compiler.operation.Operation.Comparison.Neq
+import shuttle.client.exports.Export
+import shuttle.client.exports.Exporter
+import shuttle.client.imports.Importer
 
-internal interface Float32Internal : Float32, NumericInternal<Float32>
-
-internal class Float32InternalImpl(source: StackValueSource) :
-    NumericInternalImpl<Float32>(source),
-    Float32Internal {
+internal class Float32Impl(source: StackValueSource) :
+    Float32(),
+    NumericInternal<Float32> {
 
     override fun Inc(): Float32 = Float32(operate(Operation.Arithmetic.Inc))
 
@@ -81,6 +90,21 @@ internal class Float32InternalImpl(source: StackValueSource) :
     override fun RangeTo(other: Float32): Float32Range = Float32Range(this, other.impl)
 
     override fun RangeUntil(other: Float32): Float32Range = Float32Range(this, other.Dec().impl)
+
+    override fun createImporter(): Importer<Float> {
+        TODO("Not yet implemented")
+    }
+
+    override fun createExport(
+        exporter: Exporter,
+        block: Block
+    ): Export<Float> {
+        TODO("Not yet implemented")
+    }
+
+    override fun push(block: Block) {
+        TODO("Not yet implemented")
+    }
 }
 
-internal fun Float32(source: StackValueSource): Float32 = Float32InternalImpl(source)
+internal fun Float32(source: StackValueSource): Float32 = Float32Impl(source)

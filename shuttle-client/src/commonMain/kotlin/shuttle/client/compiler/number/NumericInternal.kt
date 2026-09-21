@@ -2,11 +2,11 @@ package shuttle.client.compiler.number
 
 import shuttle.client.compiler.block.StackValueSource
 import shuttle.client.compiler.conversion.Conversion
+import shuttle.client.compiler.conversion.ConversionSource
 import shuttle.client.compiler.evaluation.TwoSideComparisonEvaluation
 import shuttle.client.compiler.number.NumericInternal.Companion.impl
-import shuttle.client.compiler.operation.Operation
-import shuttle.client.compiler.conversion.ConversionSource
 import shuttle.client.compiler.operation.OneSideOperationSource
+import shuttle.client.compiler.operation.Operation
 import shuttle.client.compiler.operation.TwoSideOperationSource
 
 internal sealed interface NumericInternal<N : Numeric<N>> : Numeric<N>, StackValueSource {
@@ -20,22 +20,9 @@ internal sealed interface NumericInternal<N : Numeric<N>> : Numeric<N>, StackVal
     }
 }
 
-internal abstract class NumericInternalImpl<N : Numeric<N>>(source: StackValueSource) :
-    NumericInternal<N>,
+internal class NumericBase<N : Numeric<N>>(source: StackValueSource) :
+    Numeric<N>,
     StackValueSource by source {
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Resolutions
-    ///////////////////////////////////////////////////////////////////////////
-
-    protected fun operate(operation: Operation.OneSide) =
-        OneSideOperationSource(this, operation)
-
-    protected fun operate(other: Numeric<*>, operation: Operation.TwoSide) =
-        TwoSideOperationSource(this, other.impl, operation)
-
-    protected fun convert(conversion: Conversion) =
-        ConversionSource(this, conversion)
 
     ///////////////////////////////////////////////////////////////////////////
     // Comparisons
@@ -63,11 +50,22 @@ internal abstract class NumericInternalImpl<N : Numeric<N>>(source: StackValueSo
     // Conversions
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun ToInt(): Int32 = Int32(convert(Conversion.ToInt))
+    override fun ToInt(): Int32 = Int32(ConversionSource(this, Conversion.ToInt))
 
-    override fun ToLong(): Int64 = Int64(convert(Conversion.ToLong))
+    override fun ToLong(): Int64 = Int64(ConversionSource(this, Conversion.ToLong))
 
-    override fun ToFloat(): Float32 = Float32(convert(Conversion.ToFloat))
+    override fun ToFloat(): Float32 = Float32(ConversionSource(this, Conversion.ToFloat))
 
-    override fun ToDouble(): Float64 = Float64(convert(Conversion.ToDouble))
+    override fun ToDouble(): Float64 = Float64(ConversionSource(this, Conversion.ToDouble))
 }
+
+internal fun <N : Numeric<N>> NumericInternal<N>.convert(conversion: Conversion) =
+    ConversionSource(this, conversion)
+
+internal fun <N : Numeric<N>> NumericInternal<N>.operate(
+    other: Numeric<*>,
+    operation: Operation.TwoSide
+) = TwoSideOperationSource(this, other.impl, operation)
+
+internal fun <N : Numeric<N>> NumericInternal<N>.operate(operation: Operation.OneSide) =
+    OneSideOperationSource(this, operation)

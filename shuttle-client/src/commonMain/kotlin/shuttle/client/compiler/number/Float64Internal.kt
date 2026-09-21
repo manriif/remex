@@ -7,7 +7,7 @@ import shuttle.client.compiler.operation.Operation
 internal interface Float64Internal : Float64, NumericInternal<Float64>
 
 internal class Float64InternalImpl(source: StackValueSource) :
-    NumericInternalImpl<Float64>(source),
+    NumericBase<Float64>(source),
     Float64Internal {
 
     override fun Inc(): Float64 = Float64(operate(Operation.Arithmetic.Inc))

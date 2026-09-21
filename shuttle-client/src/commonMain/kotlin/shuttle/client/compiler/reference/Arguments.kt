@@ -74,7 +74,7 @@ internal class OutputArgument<Exp, Output>(
         }
     )
 
-    override fun Equals(): Evaluation {
+    override fun Equals(other: Output): Evaluation {
         TODO("Not yet implemented")
     }
 }

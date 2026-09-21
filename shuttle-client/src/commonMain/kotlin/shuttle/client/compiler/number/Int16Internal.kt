@@ -8,7 +8,7 @@ import shuttle.client.compiler.operation.Operation
 internal interface Int16Internal : Int16, NumericInternal<Int16>
 
 internal class Int16InternalImpl(source: StackValueSource) :
-    NumericInternalImpl<Int16>(source),
+    NumericBase<Int16>(source),
     Int16Internal {
 
     override fun Inc(): Int16 = Int16(operate(Operation.Arithmetic.Inc))

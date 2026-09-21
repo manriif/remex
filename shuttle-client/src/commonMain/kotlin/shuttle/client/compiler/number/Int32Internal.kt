@@ -9,7 +9,7 @@ import shuttle.client.compiler.operation.Operation
 internal interface Int32Internal : Int32, NumericInternal<Int32>
 
 internal class Int32InternalImpl(source: StackValueSource) :
-    NumericInternalImpl<Int32>(source),
+    NumericBase<Int32>(source),
     Int32Internal {
 
     override fun Inc(): Int32 = Int32(operate(Operation.Arithmetic.Inc))
