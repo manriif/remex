@@ -3,9 +3,9 @@ package shuttle
 import shuttle.buffer.ShuttleBuffer
 import shuttle.buffer.memory.memory
 import shuttle.client.ShuttleClient
-import shuttle.client.compiler.evaluation.Evaluation
 import shuttle.client.compiler.controlflow.exception.Catchable
-import shuttle.client.compiler.reference.IntReference
+import shuttle.client.compiler.evaluation.Evaluation
+import shuttle.client.compiler.number.IntReference
 import shuttle.client.exports.Export
 import shuttle.client.exports.ExportMapper
 import shuttle.client.function.FunctionFactory
@@ -58,13 +58,12 @@ class ShuttleTest {
         val memory = ShuttleBuffer.memory()
         val client = ShuttleClient(MyClientProxy, memory.source, memory.sink)
 
-
         val program by client.programs.creating(MyInput, MyOutput) { myInput ->
             val zz by Try {
                 Literal(false)
             }.Catch(catchable) { caught ->
                 caught.Throw()
-                //Literal(false)
+                Literal(false)
             }.Finally {
 
             }
@@ -85,12 +84,17 @@ class ShuttleTest {
             val w by Mutable(0.toByte())
 
 
+            val aaa by Literal(0)
+            val ddd by Literal(3)
 
-            var index by Literal(0.toByte())
-            index = Literal(0.toByte())
+            val rgioelrhgil = aaa + ddd
 
-            For(Literal(0)..Literal(100)) { a, b ->
-                index = b
+            var index by Literal(0)
+
+            For(Literal(0.toByte())..Literal(100.toByte())) { a, b ->
+                If (Literal(false)) {
+                    b
+                }
             }
 
             Do { loop ->

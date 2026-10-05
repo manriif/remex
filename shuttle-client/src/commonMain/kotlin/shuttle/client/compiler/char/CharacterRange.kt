@@ -1,4 +1,4 @@
-package shuttle.client.compiler.character
+package shuttle.client.compiler.char
 
 import shuttle.client.compiler.block.StackValueSource
 import shuttle.client.compiler.enumeration.ProgressionInternal
@@ -11,5 +11,5 @@ public class CharacterRange internal constructor(
     start: StackValueSource,
     endInclusive: StackValueSource,
     step: StackValueSource = IncrementOperationSource
-) : RangeInternal<CharacterInternal> by RangeInternalImpl(start, endInclusive),
-    ProgressionInternal<Character> by ProgressionInternalImpl(start, endInclusive, step)
+) : RangeInternal<CharReference> by RangeInternalImpl(start, endInclusive),
+    ProgressionInternal<CharReference> by ProgressionInternalImpl(start, endInclusive, step)

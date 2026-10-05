@@ -1,16 +1,15 @@
 package shuttle.client.imports
 
-import shuttle.client.compiler.reference.BooleanReference
-import shuttle.client.compiler.reference.ByteArrayReference
-import shuttle.client.compiler.reference.ByteReference
-import shuttle.client.compiler.reference.CharReference
-import shuttle.client.compiler.reference.DoubleReference
-import shuttle.client.compiler.reference.FloatReference
-import shuttle.client.compiler.reference.IntReference
-import shuttle.client.compiler.reference.LongReference
-import shuttle.client.compiler.reference.NullableStringReference
-import shuttle.client.compiler.reference.ShortReference
-import shuttle.client.compiler.reference.StringReference
+import shuttle.client.compiler.array.ByteArrayReference
+import shuttle.client.compiler.char.CharReference
+import shuttle.client.compiler.string.StringReference
+import shuttle.client.compiler.evaluation.Evaluation
+import shuttle.client.compiler.number.FloatReference
+import shuttle.client.compiler.number.DoubleReference
+import shuttle.client.compiler.number.ShortReference
+import shuttle.client.compiler.number.IntReference
+import shuttle.client.compiler.number.LongReference
+import shuttle.client.compiler.number.ByteReference
 import shuttle.client.compiler.reference.Reference
 import kotlin.reflect.KProperty1
 
@@ -22,7 +21,7 @@ public fun interface ImportMapper<Input, Import> {
 
         public fun <T> import(property: KProperty1<Input, T>): Reference.Input<T>
 
-        public fun import(property: KProperty1<Input, Boolean>): Import<BooleanReference>
+        public fun import(property: KProperty1<Input, Boolean>): Import<Evaluation>
 
         public fun import(property: KProperty1<Input, Byte>): Import<ByteReference>
 
@@ -40,7 +39,7 @@ public fun interface ImportMapper<Input, Import> {
 
         public fun import(property: KProperty1<Input, String>): Import<StringReference>
 
-        public fun import(property: KProperty1<Input, String?>): Import<NullableStringReference>
+        public fun import(property: KProperty1<Input, String?>): Import<StringReference?>
 
         public fun import(property: KProperty1<Input, ByteArray>): Import<ByteArrayReference>
     }

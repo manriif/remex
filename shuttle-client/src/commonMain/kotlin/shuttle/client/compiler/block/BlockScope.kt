@@ -2,7 +2,8 @@
 
 package shuttle.client.compiler.block
 
-import shuttle.client.compiler.controlflow.Expression
+import shuttle.client.compiler.array.ByteArrayReference
+import shuttle.client.compiler.char.CharReference
 import shuttle.client.compiler.controlflow.exception.Try
 import shuttle.client.compiler.controlflow.iteration.Do
 import shuttle.client.compiler.controlflow.iteration.Loop
@@ -10,27 +11,19 @@ import shuttle.client.compiler.controlflow.selection.If
 import shuttle.client.compiler.controlflow.selection.Selection
 import shuttle.client.compiler.controlflow.selection.WhenScope
 import shuttle.client.compiler.enumeration.Enumerable
+import shuttle.client.compiler.evaluation.BooleanReference
 import shuttle.client.compiler.evaluation.Evaluation
 import shuttle.client.compiler.literal.LiteralScope
-import shuttle.client.compiler.number.Float32
-import shuttle.client.compiler.number.Float64
-import shuttle.client.compiler.number.Int16
-import shuttle.client.compiler.number.Int32
-import shuttle.client.compiler.number.Int64
-import shuttle.client.compiler.number.Int8
-import shuttle.client.compiler.reference.BooleanReference
-import shuttle.client.compiler.reference.ByteArrayReference
-import shuttle.client.compiler.reference.ByteReference
-import shuttle.client.compiler.reference.CharReference
-import shuttle.client.compiler.reference.DoubleReference
-import shuttle.client.compiler.reference.FloatReference
-import shuttle.client.compiler.reference.IntReference
-import shuttle.client.compiler.reference.LongReference
-import shuttle.client.compiler.reference.NullableStringReference
+import shuttle.client.compiler.number.ByteReference
+import shuttle.client.compiler.number.DoubleReference
+import shuttle.client.compiler.number.FloatReference
+import shuttle.client.compiler.number.IntReference
+import shuttle.client.compiler.number.LongReference
+import shuttle.client.compiler.number.ShortReference
 import shuttle.client.compiler.reference.Reference.Argument
 import shuttle.client.compiler.reference.Reference.Output
-import shuttle.client.compiler.reference.ShortReference
-import shuttle.client.compiler.reference.StringReference
+import shuttle.client.compiler.string.NullableStringReference
+import shuttle.client.compiler.string.StringReference
 import shuttle.client.imports.Import
 import shuttle.client.invocable.Invocable
 import kotlin.properties.ReadOnlyProperty
@@ -98,21 +91,7 @@ public interface BlockScope : LiteralScope {
 
     public fun Mutable(initialValue: Boolean): MutableProperty<BooleanReference>
 
-    public interface BooleanProperty {
-
-        public operator fun getValue(
-            thisRef: Any?,
-            property: KProperty<*>
-        ): BooleanReference
-
-        public operator fun setValue(
-            thisRef: Any?,
-            property: KProperty<*>,
-            value: Evaluation
-        )
-    }
-
-    public fun Mutable(initialValue: Byte): BooleanProperty
+    public fun Mutable(initialValue: Byte): MutableProperty<ByteReference>
 
     public fun Mutable(initialValue: Short): MutableProperty<ShortReference>
 
@@ -141,37 +120,32 @@ public interface BlockScope : LiteralScope {
         property: KProperty<*>
     ): MutableProperty<BooleanReference>
 
-    public operator fun Expression<Evaluation>.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): MutableProperty<BooleanReference>
-
-    public operator fun Int8.provideDelegate(
+    public operator fun ByteReference.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
     ): MutableProperty<ByteReference>
 
-    public operator fun Int16.provideDelegate(
+    public operator fun ShortReference.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
     ): MutableProperty<ShortReference>
 
-    public operator fun Int32.provideDelegate(
+    public operator fun IntReference.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
     ): MutableProperty<IntReference>
 
-    public operator fun Int64.provideDelegate(
+    public operator fun LongReference.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
     ): MutableProperty<LongReference>
 
-    public operator fun Float32.provideDelegate(
+    public operator fun FloatReference.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
     ): MutableProperty<FloatReference>
 
-    public operator fun Float64.provideDelegate(
+    public operator fun DoubleReference.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
     ): MutableProperty<DoubleReference>

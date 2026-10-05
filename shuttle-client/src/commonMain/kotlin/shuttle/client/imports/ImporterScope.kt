@@ -1,18 +1,21 @@
 package shuttle.client.imports
 
+import shuttle.client.compiler.array.ByteArrayReference
+import shuttle.client.compiler.char.CharReference
+import shuttle.client.compiler.string.StringReference
+import shuttle.client.compiler.evaluation.Evaluation
+import shuttle.client.compiler.number.FloatReference
+import shuttle.client.compiler.number.DoubleReference
+import shuttle.client.compiler.number.ShortReference
+import shuttle.client.compiler.number.IntReference
+import shuttle.client.compiler.number.LongReference
+import shuttle.client.compiler.number.ByteReference
 import shuttle.client.compiler.reference.ReadableVariable
 import shuttle.client.compiler.reference.Reference
 import shuttle.client.compiler.reference.BooleanReference
 import shuttle.client.compiler.reference.ByteArrayReference
-import shuttle.client.compiler.reference.ByteReference
-import shuttle.client.compiler.reference.CharReference
-import shuttle.client.compiler.reference.DoubleReference
-import shuttle.client.compiler.reference.FloatReference
-import shuttle.client.compiler.reference.IntReference
-import shuttle.client.compiler.reference.LongReference
 import shuttle.client.compiler.reference.NullableStringReference
 import shuttle.client.compiler.reference.PrimitiveProperty
-import shuttle.client.compiler.reference.ShortReference
 import shuttle.client.compiler.reference.StringReference
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.value.ValueType
@@ -31,7 +34,7 @@ internal class ImporterScope<Input>(private val importer: Importer<Input>) :
         primitiveConstructor: (ReadableVariable<T>) -> P
     ): Import<P> = importer.import(PrimitiveProperty(property, type, primitiveConstructor))
 
-    override fun import(property: KProperty1<Input, Boolean>): Import<BooleanReference> =
+    override fun import(property: KProperty1<Input, Boolean>): Import<Evaluation> =
         import(property, OfBoolean, ::BooleanReference)
 
     override fun import(property: KProperty1<Input, Byte>): Import<ByteReference> =
@@ -58,7 +61,7 @@ internal class ImporterScope<Input>(private val importer: Importer<Input>) :
     override fun import(property: KProperty1<Input, String>): Import<StringReference> =
         import(property, OfString, ::StringReference)
 
-    override fun import(property: KProperty1<Input, String?>): Import<NullableStringReference> =
+    override fun import(property: KProperty1<Input, String?>): Import<StringReference?> =
         import(property, OfNullableString, ::NullableStringReference)
 
     override fun import(property: KProperty1<Input, ByteArray>): Import<ByteArrayReference> =

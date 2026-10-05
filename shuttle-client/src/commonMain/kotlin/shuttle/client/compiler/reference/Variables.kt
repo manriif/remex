@@ -3,6 +3,7 @@ package shuttle.client.compiler.reference
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.StackValueSource
 import shuttle.client.compiler.instruction.VariableInstructionResolver
+import shuttle.client.compiler.reference.PrimitiveReference.Companion.impl
 import shuttle.client.helpers.LazyPropertyInitializer
 import shuttle.value.Value
 import shuttle.value.ValueType
@@ -47,14 +48,14 @@ internal class ConstantVariable<T>(
     override val type: ValueType<T>
         get() = value.type
 
-    class Property<T, R : Reference<T>>(
+    class Property<T, R : Reference.Primitive<R>>(
         registry: VariableRegistry,
         value: Value<T>,
-        primitiveConstructor: (ReadableVariable<T>) -> R
+        refFactory: (ReadableVariable<T>) -> R
     ) : ReadOnlyProperty<Any?, R> {
 
         private val instance = LazyPropertyInitializer { name ->
-            primitiveConstructor(registry.createConstant(name, value))
+            refFactory(registry.createConstant(name, value))
         }
 
         override fun getValue(
@@ -70,15 +71,15 @@ internal class ConstantVariable<T>(
 
 internal sealed interface LocalVariable<T> : ReadableVariable<T>, WritableVariable<T> {
 
-    open class Property<T, S : StackValueSource, R : Reference.Primitive<T>>(
+    open class Property<T, R : Reference.Primitive<R>>(
         private val block: Block,
-        primitiveConstructor: (ReadableVariable<T>) -> R,
+        refFactory: (ReadableVariable<T>) -> R,
         holder: LazyPropertyInitializer.Holder<LocalVariable<T>>
-    ) : ReadWriteProperty<Any?, S> {
+    ) : ReadWriteProperty<Any?, R> {
 
         private val instance = LazyPropertyInitializer { name ->
             holder.create(name).let { variable ->
-                variable to primitiveConstructor(variable)
+                variable to refFactory(variable)
             }
         }
 
@@ -90,11 +91,11 @@ internal sealed interface LocalVariable<T> : ReadableVariable<T>, WritableVariab
         final override fun setValue(
             thisRef: Any?,
             property: KProperty<*>,
-            value: S
+            value: R
         ) {
             val storable = instance.getOrCreate(property).first
 
-            value.push(block)
+            value.impl.source.push(block)
             block.addInstruction(VariableInstructionResolver.Store(storable))
         }
     }

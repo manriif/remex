@@ -14,3 +14,10 @@ internal class ConversionSource(
         block.addInstruction(ConversionInstructionResolver(conversion))
     }
 }
+
+///////////////////////////////////////////////////////////////////////////
+// Factory
+///////////////////////////////////////////////////////////////////////////
+
+internal fun StackValueSource.Owner.convert(conversion: Conversion) =
+    ConversionSource(source, conversion)

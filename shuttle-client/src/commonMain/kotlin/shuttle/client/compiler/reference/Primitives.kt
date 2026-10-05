@@ -14,7 +14,7 @@ internal interface PrimitiveReference<T> :
     ArgumentReference<T>,
     EvaluatedReference<T>,
     Reference.Primitive<T>,
-    StackValueSource {
+    StackValueSource.Owner {
 
     companion object {
 
@@ -26,8 +26,7 @@ internal interface PrimitiveReference<T> :
 }
 
 internal class PrimitiveReferenceImpl<T>(source: StackValueSource) :
-    PrimitiveReference<T>,
-    StackValueSource by source {
+    PrimitiveReference<T> {
 
     override fun createImporter(): Importer<T> = PrimitiveImporter(this)
 
@@ -35,10 +34,6 @@ internal class PrimitiveReferenceImpl<T>(source: StackValueSource) :
         exporter: Exporter,
         block: Block
     ): Export<T> = exporter.export(variable.name, variable.type, block, this)
-
-    override fun Equals(other: T): Evaluation {
-        TODO("Not yet implemented")
-    }
 }
 
 internal class PrimitiveProperty<Parent, T, P : Reference<T>>(

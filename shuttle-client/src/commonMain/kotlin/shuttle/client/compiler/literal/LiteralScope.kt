@@ -3,31 +3,31 @@
 package shuttle.client.compiler.literal
 
 import shuttle.client.compiler.block.BlockDsl
-import shuttle.client.compiler.character.Character
+import shuttle.client.compiler.char.CharReference
 import shuttle.client.compiler.evaluation.Evaluation
-import shuttle.client.compiler.number.Float32
-import shuttle.client.compiler.number.Float64
-import shuttle.client.compiler.number.Int16
-import shuttle.client.compiler.number.Int32
-import shuttle.client.compiler.number.Int64
-import shuttle.client.compiler.number.Int8
+import shuttle.client.compiler.number.FloatReference
+import shuttle.client.compiler.number.DoubleReference
+import shuttle.client.compiler.number.ShortReference
+import shuttle.client.compiler.number.IntReference
+import shuttle.client.compiler.number.LongReference
+import shuttle.client.compiler.number.ByteReference
 
 @BlockDsl
 public interface LiteralScope {
 
     public fun Literal(value: Boolean): Evaluation
 
-    public fun Literal(value: Byte): Int8
+    public fun Literal(value: Byte): ByteReference
 
-    public fun Literal(value: Short): Int16
+    public fun Literal(value: Short): ShortReference
 
-    public fun Literal(value: Int): Int32
+    public fun Literal(value: Int): IntReference
 
-    public fun Literal(value: Long): Int64
+    public fun Literal(value: Long): LongReference
 
-    public fun Literal(value: Float): Float32
+    public fun Literal(value: Float): FloatReference
 
-    public fun Literal(value: Double): Float64
+    public fun Literal(value: Double): DoubleReference
 
-    public fun Literal(value: Char): Character
+    public fun Literal(value: Char): CharReference
 }

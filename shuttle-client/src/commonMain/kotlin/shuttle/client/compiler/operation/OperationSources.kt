@@ -34,3 +34,16 @@ internal class TwoSideOperationSource(
         block.addInstruction(OperationInstructionResolver(operation))
     }
 }
+
+///////////////////////////////////////////////////////////////////////////
+// Factories
+///////////////////////////////////////////////////////////////////////////
+
+internal fun StackValueSource.Owner.operate(
+    other: StackValueSource.Owner,
+    operation: Operation.TwoSide
+) = TwoSideOperationSource(source, other.source, operation)
+
+internal fun StackValueSource.Owner.operate(
+    operation: Operation.OneSide
+) = OneSideOperationSource(source, operation)

@@ -6,7 +6,7 @@ import shuttle.client.compiler.evaluation.EvaluationInternal.Companion.impl
 import shuttle.client.compiler.instruction.OperationInstructionResolver
 import shuttle.client.compiler.operation.Operation
 
-internal sealed interface EvaluationInternal : Evaluation, StackValueSource {
+internal sealed interface EvaluationInternal : Evaluation, StackValueSource.Owner {
 
     ///////////////////////////////////////////////////////////////////////////
     // Companion
@@ -21,7 +21,10 @@ internal sealed interface EvaluationInternal : Evaluation, StackValueSource {
     }
 }
 
-internal abstract class DefaultEvaluation : EvaluationInternal {
+internal abstract class DefaultEvaluation : EvaluationInternal, StackValueSource {
+
+    override val source: StackValueSource
+        get() = this
 
     override fun And(other: Evaluation) =
         TwoSideLogicalEvaluation(this, other, Operation.Logical.And)
@@ -36,11 +39,8 @@ internal abstract class DefaultEvaluation : EvaluationInternal {
 // Boolean
 ///////////////////////////////////////////////////////////////////////////
 
-internal interface BooleanInternal : EvaluationInternal
-
 internal class BooleanInternalImpl(source: StackValueSource) :
     DefaultEvaluation(),
-    BooleanInternal,
     StackValueSource by source
 
 ///////////////////////////////////////////////////////////////////////////
@@ -54,8 +54,8 @@ internal class TwoSideLogicalEvaluation(
 ) : DefaultEvaluation() {
 
     override fun push(block: Block) {
-        lhs.impl.push(block)
-        rhs.impl.push(block)
+        lhs.impl.source.push(block)
+        rhs.impl.source.push(block)
         block.addInstruction(OperationInstructionResolver(operation))
     }
 }
@@ -64,7 +64,7 @@ internal class NotLogicalEvaluation(private val evaluation: EvaluationInternal) 
     DefaultEvaluation() {
 
     override fun push(block: Block) {
-        evaluation.push(block)
+        evaluation.source.push(block)
         block.addInstruction(OperationInstructionResolver(Operation.Logical.Not))
     }
 }
@@ -90,7 +90,8 @@ internal class ContainsComparisonEvaluation(
     private val start: StackValueSource,
     private val endInclusive: StackValueSource,
     private val value: StackValueSource
-) : DefaultEvaluation() {
+) : DefaultEvaluation(),
+    StackValueSource {
 
     override fun push(block: Block) {
         start.push(block)

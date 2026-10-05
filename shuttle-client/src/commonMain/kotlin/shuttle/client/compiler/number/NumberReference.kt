@@ -2,9 +2,7 @@
 
 package shuttle.client.compiler.number
 
-import shuttle.client.compiler.comparison.Orderable
-
-public sealed interface Numeric<N : Numeric<N>> : Orderable<Numeric<*>> {
+public sealed interface NumberReference<N : NumberReference<N>> : NumberReferenceBase {
 
     public fun Inc(): N
 
@@ -21,12 +19,4 @@ public sealed interface Numeric<N : Numeric<N>> : Orderable<Numeric<*>> {
     public fun UnaryMinus(): N
 
     public operator fun unaryMinus(): N = UnaryMinus()
-
-    public fun ToInt(): Int32
-
-    public fun ToLong(): Int64
-
-    public fun ToFloat(): Float32
-
-    public fun ToDouble(): Float64
 }
