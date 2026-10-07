@@ -7,7 +7,7 @@ import shuttle.client.compiler.number.IntReference
 import shuttle.client.compiler.reference.PrimitiveReference
 
 public sealed class CharReference :
-    PrimitiveReference<CharReference>,
+    PrimitiveReference<Char, CharReference>,
     Orderable<CharReference> {
 
     public abstract val code: IntReference

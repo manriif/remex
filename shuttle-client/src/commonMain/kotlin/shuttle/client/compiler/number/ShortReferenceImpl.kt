@@ -9,7 +9,7 @@ import shuttle.client.compiler.reference.PrimitiveReferenceImpl
 private class ShortReferenceImpl(source: StackValueSource) :
     ShortReference(),
     NumberReferenceInternal<ShortReference>,
-    PrimitiveReference<ShortReference> by PrimitiveReferenceImpl(source),
+    PrimitiveReference<Short, ShortReference> by PrimitiveReferenceImpl(short, source),
     NumberReferenceBase by NumberReferenceBaseImpl(source),
     IntReferenceBase by IntReferenceBaseImpl(source) {
 

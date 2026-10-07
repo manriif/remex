@@ -5,6 +5,7 @@ import shuttle.client.compiler.Compilation
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.BlockScopeImpl
 import shuttle.client.compiler.instruction.CallInstructionResolver
+import shuttle.client.compiler.reference.PrimitiveReference.Companion.impl
 import shuttle.client.descriptor.properties
 import shuttle.client.exports.ExportMapper
 import shuttle.client.exports.Exporter
@@ -99,7 +100,8 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
         ): List<LabelledExport<*>> {
             forEachReversed(inputDescriptor.properties()) { inputProperty ->
                 inputProperty.run {
-                    importer.import(this).getOrCreatePrimitive(block, property.name).push()
+                    importer.import(this)
+                        .getOrCreatePrimitive(block, property.name).impl.source.push(block)
                 }
             }
 
@@ -108,7 +110,7 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
             return buildList {
                 forEachReversed(outputDescriptor.properties()) { outputProperty ->
                     add(0, outputProperty.run {
-                        exporter.export(property.name, type, block, Intrinsic)
+                        exporter.export(property.name, metadata.type, block, Intrinsic)
                     })
                 }
             }

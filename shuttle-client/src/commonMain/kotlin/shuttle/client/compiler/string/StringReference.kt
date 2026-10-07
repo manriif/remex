@@ -3,5 +3,5 @@ package shuttle.client.compiler.string
 import shuttle.client.compiler.reference.PrimitiveReference
 
 public sealed class StringReference:
-    PrimitiveReference<StringReference>,
+    PrimitiveReference<String, StringReference>,
     StringReferenceBase

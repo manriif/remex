@@ -9,7 +9,7 @@ import shuttle.client.compiler.reference.PrimitiveReferenceImpl
 private class FloatReferenceImpl(source: StackValueSource) :
     FloatReference(),
     NumberReferenceInternal<FloatReference>,
-    PrimitiveReference<FloatReference> by PrimitiveReferenceImpl(source),
+    PrimitiveReference<Float, FloatReference> by PrimitiveReferenceImpl(float, source),
     NumberReferenceBase by NumberReferenceBaseImpl(source) {
 
     override fun Inc(): FloatReference =

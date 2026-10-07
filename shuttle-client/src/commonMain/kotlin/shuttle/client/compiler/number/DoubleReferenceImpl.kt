@@ -9,7 +9,7 @@ import shuttle.client.compiler.reference.PrimitiveReferenceImpl
 private class DoubleReferenceImpl(source: StackValueSource) :
     DoubleReference(),
     NumberReferenceInternal<DoubleReference>,
-    PrimitiveReference<DoubleReference> by PrimitiveReferenceImpl(source),
+    PrimitiveReference<Double, DoubleReference> by PrimitiveReferenceImpl(double, source),
     NumberReferenceBase by NumberReferenceBaseImpl(source) {
 
     override fun Inc(): DoubleReference =

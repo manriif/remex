@@ -24,6 +24,8 @@ public sealed class ValueType<T>(private val id: Byte) : Codec<T> {
 
     public abstract fun decodeValue(scope: Decoder.Scope): Value<T>
 
+    public abstract fun toValue(value: T): Value<T>
+
     ///////////////////////////////////////////////////////////////////////////
     // Types
     ///////////////////////////////////////////////////////////////////////////
@@ -33,6 +35,9 @@ public sealed class ValueType<T>(private val id: Byte) : Codec<T> {
         override fun decodeValue(scope: Decoder.Scope): Value<Boolean> =
             Value.OfBoolean(scope.decode())
 
+        override fun toValue(value: Boolean): Value<Boolean> = 
+            Value.OfBoolean(value)
+
         override fun toString(): String = "Boolean"
     }
 
@@ -40,6 +45,9 @@ public sealed class ValueType<T>(private val id: Byte) : Codec<T> {
 
         override fun decodeValue(scope: Decoder.Scope): Value<Byte> =
             Value.OfByte(scope.decode())
+
+        override fun toValue(value: Byte): Value<Byte> = 
+            Value.OfByte(value)
 
         override fun toString(): String = "Byte"
     }
@@ -49,6 +57,9 @@ public sealed class ValueType<T>(private val id: Byte) : Codec<T> {
         override fun decodeValue(scope: Decoder.Scope): Value<Short> =
             Value.OfShort(scope.decode())
 
+        override fun toValue(value: Short): Value<Short> = 
+            Value.OfShort(value)
+
         override fun toString(): String = "Short"
     }
 
@@ -56,6 +67,9 @@ public sealed class ValueType<T>(private val id: Byte) : Codec<T> {
 
         override fun decodeValue(scope: Decoder.Scope): Value<Int> =
             Value.OfInt(scope.decode())
+
+        override fun toValue(value: Int): Value<Int> =
+            Value.OfInt(value)
 
         override fun toString(): String = "Int"
     }
@@ -65,6 +79,9 @@ public sealed class ValueType<T>(private val id: Byte) : Codec<T> {
         override fun decodeValue(scope: Decoder.Scope): Value<Long> =
             Value.OfLong(scope.decode())
 
+        override fun toValue(value: Long): Value<Long> =
+            Value.OfLong(value)
+
         override fun toString(): String = "Long"
     }
 
@@ -72,6 +89,9 @@ public sealed class ValueType<T>(private val id: Byte) : Codec<T> {
 
         override fun decodeValue(scope: Decoder.Scope): Value<Float> =
             Value.OfFloat(scope.decode())
+
+        override fun toValue(value: Float): Value<Float> =
+            Value.OfFloat(value)
 
         override fun toString(): String = "Float"
     }
@@ -81,6 +101,9 @@ public sealed class ValueType<T>(private val id: Byte) : Codec<T> {
         override fun decodeValue(scope: Decoder.Scope): Value<Double> =
             Value.OfDouble(scope.decode())
 
+        override fun toValue(value: Double): Value<Double> =
+            Value.OfDouble(value)
+
         override fun toString(): String = "Double"
     }
 
@@ -88,6 +111,9 @@ public sealed class ValueType<T>(private val id: Byte) : Codec<T> {
 
         override fun decodeValue(scope: Decoder.Scope): Value<Char> =
             Value.OfChar(scope.decode())
+
+        override fun toValue(value: Char): Value<Char> =
+            Value.OfChar(value)
 
         override fun toString(): String = "Char"
     }
@@ -97,6 +123,9 @@ public sealed class ValueType<T>(private val id: Byte) : Codec<T> {
         override fun decodeValue(scope: Decoder.Scope): Value<String> =
             Value.OfString(scope.decode())
 
+        override fun toValue(value: String): Value<String> =
+            Value.OfString(value)
+
         override fun toString(): String = "String"
     }
 
@@ -105,6 +134,9 @@ public sealed class ValueType<T>(private val id: Byte) : Codec<T> {
         override fun decodeValue(scope: Decoder.Scope): Value<String?> =
             Value.OfNullableString(scope.decode())
 
+        override fun toValue(value: String?): Value<String?> =
+            Value.OfNullableString(value)
+
         override fun toString(): String = "String?"
     }
 
@@ -112,6 +144,9 @@ public sealed class ValueType<T>(private val id: Byte) : Codec<T> {
 
         override fun decodeValue(scope: Decoder.Scope): Value<ByteArray> =
             Value.OfByteArray(scope.decode())
+
+        override fun toValue(value: ByteArray): Value<ByteArray> =
+            Value.OfByteArray(value)
 
         override fun toString(): String = "ByteArray"
     }

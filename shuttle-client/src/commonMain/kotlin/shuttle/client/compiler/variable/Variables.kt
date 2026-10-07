@@ -4,7 +4,7 @@ import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.StackValueSource
 import shuttle.client.compiler.instruction.VariableInstructionResolver
 import shuttle.client.compiler.reference.PrimitiveReference.Companion.impl
-import shuttle.client.compiler.reference.Reference
+import shuttle.client.compiler.reference.Reference.Primitive
 import shuttle.client.helpers.LazyPropertyInitializer
 import shuttle.value.Value
 import shuttle.value.ValueType
@@ -49,14 +49,14 @@ internal class ConstantVariable<T>(
     override val type: ValueType<T>
         get() = value.type
 
-    class Property<T, R : Reference.Primitive<R>>(
+    class Property<T, R : Primitive<T, R>>(
         registry: VariableRegistry,
         value: Value<T>,
-        refFactory: (ReadableVariable<T>) -> R
+        factory: (ReadableVariable<T>) -> R
     ) : ReadOnlyProperty<Any?, R> {
 
         private val instance = LazyPropertyInitializer { name ->
-            refFactory(registry.createConstant(name, value))
+            factory(registry.createConstant(name, value))
         }
 
         override fun getValue(
@@ -72,15 +72,15 @@ internal class ConstantVariable<T>(
 
 internal sealed interface LocalVariable<T> : ReadableVariable<T>, WritableVariable<T> {
 
-    open class Property<T, R : Reference.Primitive<R>>(
+    open class Property<T, R : Primitive<T, R>>(
         private val block: Block,
-        refFactory: (ReadableVariable<T>) -> R,
+        factory: (ReadableVariable<T>) -> R,
         holder: LazyPropertyInitializer.Holder<LocalVariable<T>>
     ) : ReadWriteProperty<Any?, R> {
 
         private val instance = LazyPropertyInitializer { name ->
             holder.create(name).let { variable ->
-                variable to refFactory(variable)
+                variable to factory(variable)
             }
         }
 

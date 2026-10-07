@@ -8,7 +8,7 @@ import shuttle.client.compiler.reference.PrimitiveReferenceImpl
 
 private class BooleanReferenceImpl(source: StackValueSource) :
     BooleanReference(),
-    PrimitiveReference<BooleanReference> by PrimitiveReferenceImpl(source) {
+    PrimitiveReference<Boolean, BooleanReference> by PrimitiveReferenceImpl(boolean, source) {
 
     override fun And(other: BooleanReference) =
         BooleanReference(operate(other, Operation.Logical.And))

@@ -86,11 +86,11 @@ class ShuttleTest {
             val aaa by Literal(0)
             val ddd by Literal(3)
 
-            var index by Literal(0)
+            var index by Literal(0.toByte())
 
             For(Literal(0)..Literal(100)) { a, b ->
                 If(Literal(false)) {
-                    index = b
+                    index = b.ToByte()
                 }
             }
 

@@ -22,6 +22,7 @@ import shuttle.client.compiler.number.LongReference
 import shuttle.client.compiler.number.ShortReference
 import shuttle.client.compiler.reference.Reference
 import shuttle.client.compiler.reference.Reference.Output
+import shuttle.client.compiler.reference.Reference.Primitive
 import shuttle.client.compiler.string.NullableStringReference
 import shuttle.client.compiler.string.StringReference
 import shuttle.client.imports.Import
@@ -58,6 +59,15 @@ public interface BlockScope : LiteralScope {
     public operator fun <I> Invocable<I, Unit>.invoke(input: Reference<I>)
 
     public operator fun Invocable<Unit, Unit>.invoke()
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Import references
+    ///////////////////////////////////////////////////////////////////////////
+
+    public operator fun <R> Import<R>.getValue(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): R
 
     ///////////////////////////////////////////////////////////////////////////
     // Constant references
@@ -112,62 +122,13 @@ public interface BlockScope : LiteralScope {
     public fun Mutable(initialValue: ByteArray): MutableProperty<ByteArrayReference>
 
     ///////////////////////////////////////////////////////////////////////////
-    // Uninitialized references from another reference
+    // Uninitialized references
     ///////////////////////////////////////////////////////////////////////////
 
-    public operator fun BooleanReference.provideDelegate(
+    public operator fun <T, R: Primitive<T, R>> R.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
-    ): MutableProperty<BooleanReference>
-
-    public operator fun ByteReference.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): MutableProperty<ByteReference>
-
-    public operator fun ShortReference.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): MutableProperty<ShortReference>
-
-    public operator fun IntReference.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): MutableProperty<IntReference>
-
-    public operator fun LongReference.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): MutableProperty<LongReference>
-
-    public operator fun FloatReference.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): MutableProperty<FloatReference>
-
-    public operator fun DoubleReference.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): MutableProperty<DoubleReference>
-
-    public operator fun StringReference.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): MutableProperty<StringReference>
-
-    public operator fun NullableStringReference.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): MutableProperty<NullableStringReference>
-
-    public operator fun ByteArrayReference.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): MutableProperty<ByteArrayReference>
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Uninitialized references from an expression
-    ///////////////////////////////////////////////////////////////////////////
+    ): MutableProperty<R>
 
     public operator fun Expression<BooleanReference>.provideDelegate(
         thisRef: Any?,
@@ -218,15 +179,6 @@ public interface BlockScope : LiteralScope {
         thisRef: Any?,
         property: KProperty<*>
     ): MutableProperty<ByteArrayReference>
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Import reference
-    ///////////////////////////////////////////////////////////////////////////
-
-    public operator fun <R> Import<R>.getValue(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): R
 
     ///////////////////////////////////////////////////////////////////////////
     // Control flows

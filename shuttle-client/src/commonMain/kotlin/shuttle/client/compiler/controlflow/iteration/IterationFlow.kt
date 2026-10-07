@@ -5,13 +5,13 @@ import shuttle.client.compiler.block.BlockMarker
 import shuttle.client.compiler.block.BlockScope
 import shuttle.client.compiler.block.JumpToReturnException
 import shuttle.client.compiler.evaluation.BooleanReference
-import shuttle.client.compiler.evaluation.EvaluationInternal.Companion.impl
 import shuttle.client.compiler.instruction.JumpInstructionResolver
+import shuttle.client.compiler.reference.PrimitiveReference.Companion.impl
 import shuttle.closeable.UnsafeCloseableScope
 
 internal open class IterationFlow(protected val block: Block) : UnsafeCloseableScope() {
 
-    protected val conditionsMarker = block.marker("loop_conditions")
+    protected val evaluationMarker = block.marker("loop_evaluation")
     protected val bodyMarker = block.marker("loop_body")
     private val endMarker = block.marker("loop_end")
 
@@ -27,19 +27,19 @@ internal open class IterationFlow(protected val block: Block) : UnsafeCloseableS
         bodyMarker.mark()
 
         block.scoped {
-            LoopImpl(conditionsMarker, endMarker).use { loop ->
+            LoopImpl(evaluationMarker, endMarker).use { loop ->
                 body(this, loop)
             }
         }
     }
 
-    fun applyConditions(evaluation: BooleanReference) = notClosed {
-        check(!conditionsMarker.isMarked) {
+    fun applyEvaluation(evaluation: BooleanReference) = notClosed {
+        check(!evaluationMarker.isMarked) {
             "Condition(s) can only be set once"
         }
 
-        conditionsMarker.mark()
-        evaluation.impl.push(block)
+        evaluationMarker.mark()
+        evaluation.impl.source.push(block)
         block.addInstruction(JumpInstructionResolver.IfTrue(bodyMarker))
     }
 

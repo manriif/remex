@@ -6,7 +6,7 @@ import shuttle.client.compiler.char.CharReference
 import shuttle.client.compiler.reference.PrimitiveReference
 
 public sealed class IntReference :
-    PrimitiveReference<IntReference>,
+    PrimitiveReference<Int, IntReference>,
     NumberReference<IntReference>,
     BitwiseOperatible<IntReference>,
     IntReferenceBase {

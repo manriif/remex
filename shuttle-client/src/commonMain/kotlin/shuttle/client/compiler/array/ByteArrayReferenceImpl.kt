@@ -6,7 +6,7 @@ import shuttle.client.compiler.reference.PrimitiveReferenceImpl
 
 private class ByteArrayReferenceImpl(source: StackValueSource) :
     ByteArrayReference(),
-    PrimitiveReference<ByteArrayReference> by PrimitiveReferenceImpl(source)
+    PrimitiveReference<ByteArray, ByteArrayReference> by PrimitiveReferenceImpl(byteArray, source)
 
 ///////////////////////////////////////////////////////////////////////////
 // Factory

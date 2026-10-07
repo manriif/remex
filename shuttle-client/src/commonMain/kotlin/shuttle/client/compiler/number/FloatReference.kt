@@ -6,7 +6,7 @@ import shuttle.client.compiler.enumeration.RangeSource
 import shuttle.client.compiler.reference.PrimitiveReference
 
 public sealed class FloatReference :
-    PrimitiveReference<FloatReference>,
+    PrimitiveReference<Float, FloatReference>,
     NumberReference<FloatReference>,
     RangeSource<FloatReference, Float32Range> {
 

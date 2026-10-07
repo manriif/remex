@@ -6,7 +6,8 @@ import shuttle.client.compiler.reference.PrimitiveReferenceImpl
 
 private class NullableStringReferenceImpl(source: StackValueSource) :
     NullableStringReference(),
-    PrimitiveReference<NullableStringReference> by PrimitiveReferenceImpl(source),
+    PrimitiveReference<String?, NullableStringReference> by
+    PrimitiveReferenceImpl(nullableString, source),
     StringReferenceBase by StringReferenceBaseImpl(source)
 
 ///////////////////////////////////////////////////////////////////////////

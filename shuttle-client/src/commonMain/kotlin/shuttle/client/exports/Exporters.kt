@@ -47,9 +47,8 @@ internal class PushExporter(private val pushers: MutableMap<Short, Pusher<*>>) :
     }
 }
 
-internal class OutputExporter(
-    private val variables: MutableMap<String, UninitializedVariable<*>>
-) : Exporter {
+internal class OutputExporter(private val variables: MutableMap<String, UninitializedVariable<*>>) :
+    Exporter {
 
     override fun <T> export(
         name: String,

@@ -1,17 +1,18 @@
 package shuttle.client.imports
 
-import shuttle.client.compiler.reference.ExportedInputArgument
-import shuttle.client.compiler.reference.ImportedInputArgument
+import shuttle.client.compiler.reference.ExportedInputReference
+import shuttle.client.compiler.reference.ImportedInputReference
 import shuttle.client.compiler.reference.Reference
 import shuttle.client.exports.ExportMap
 import shuttle.client.compiler.reference.PrimitiveProperty
+import shuttle.client.compiler.reference.Reference.Primitive
 import kotlin.reflect.KProperty1
 
 internal interface Importer<Input> {
 
     fun <T> import(property: KProperty1<Input, T>): Reference.Input<T>
 
-    fun <T, P : Reference<T>> import(property: PrimitiveProperty<Input, T, P>): BoundImport<P>
+    fun <T, P : Primitive<T, P>> import(property: PrimitiveProperty<Input, T, P>): BoundImport<P>
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -23,13 +24,13 @@ internal class PullImporter<Parent, Input>(
     private val resolver: PullResolver<Parent, Input>
 ) : Importer<Input> {
 
-    override fun <T> import(property: KProperty1<Input, T>) = ImportedInputArgument(
+    override fun <T> import(property: KProperty1<Input, T>) = ImportedInputReference(
         pullMap = pullMap,
         resolver = resolver,
         property = property
     )
 
-    override fun <T, P : Reference<T>> import(property: PrimitiveProperty<Input, T, P>) =
+    override fun <T, P : Primitive<T, P>> import(property: PrimitiveProperty<Input, T, P>) =
         PullImport(
             pullMap = pullMap,
             resolver = resolver,
@@ -40,18 +41,18 @@ internal class PullImporter<Parent, Input>(
 internal class ExportImporter<Input>(private val exportMap: ExportMap) : Importer<Input> {
 
     override fun <T> import(property: KProperty1<Input, T>): Reference.Input<T> =
-        ExportedInputArgument(exportMap)
+        ExportedInputReference(exportMap)
 
-    override fun <T, P : Reference<T>> import(property: PrimitiveProperty<Input, T, P>) =
+    override fun <T, P : Primitive<T, P>> import(property: PrimitiveProperty<Input, T, P>) =
         PrimitiveImport.from(property, exportMap[property.property])
 }
 
-internal class PrimitiveImporter<Input>(private val reference: Reference.Primitive<Input>) :
+internal class PrimitiveImporter<Input>(private val reference: Primitive<Input>) :
     Importer<Input> {
 
     override fun <T> import(property: KProperty1<Input, T>): Reference.Input<T> =
         error("Unexpected input import from variable")
 
-    override fun <T, P : Reference<T>> import(property: PrimitiveProperty<Input, T, P>) =
+    override fun <T, P : Primitive<T, P>> import(property: PrimitiveProperty<Input, T, P>) =
         PrimitiveImport.from(property, reference)
 }

@@ -14,5 +14,5 @@ internal class DoImpl(
         applyBody(body)
     }
 
-    override fun While(evaluation: BooleanReference) = applyConditions(evaluation)
+    override fun While(evaluation: BooleanReference) = applyEvaluation(evaluation)
 }

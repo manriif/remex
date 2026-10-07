@@ -6,7 +6,7 @@ import shuttle.client.compiler.enumeration.RangeSource
 import shuttle.client.compiler.reference.PrimitiveReference
 
 public sealed class LongReference :
-    PrimitiveReference<LongReference>,
+    PrimitiveReference<Long, LongReference>,
     NumberReference<LongReference>,
     RangeSource<LongReference, Int64Range>,
     BitwiseOperatible<LongReference>,
