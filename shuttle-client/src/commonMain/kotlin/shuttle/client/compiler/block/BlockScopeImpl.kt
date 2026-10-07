@@ -4,7 +4,8 @@ import shuttle.client.compiler.array.ByteArrayReference
 import shuttle.client.compiler.block.BlockScope.ConstantProperty
 import shuttle.client.compiler.block.BlockScope.MutableProperty
 import shuttle.client.compiler.char.CharReference
-import shuttle.client.compiler.controlflow.Expression
+import shuttle.client.compiler.expression.Expression
+import shuttle.client.compiler.expression.ExpressionInternal.Companion.impl
 import shuttle.client.compiler.controlflow.exception.Try
 import shuttle.client.compiler.controlflow.exception.TryImpl
 import shuttle.client.compiler.controlflow.iteration.Do
@@ -16,10 +17,7 @@ import shuttle.client.compiler.controlflow.selection.IfImpl
 import shuttle.client.compiler.controlflow.selection.WhenScope
 import shuttle.client.compiler.controlflow.selection.WhenScopeImpl
 import shuttle.client.compiler.enumeration.Enumerable
-import shuttle.client.compiler.evaluation.BooleanInternalImpl
 import shuttle.client.compiler.evaluation.BooleanReference
-import shuttle.client.compiler.evaluation.Evaluation
-import shuttle.client.compiler.evaluation.EvaluationInternal.Companion.impl
 import shuttle.client.compiler.instruction.VariableInstructionResolver
 import shuttle.client.compiler.literal.BooleanLiteral
 import shuttle.client.compiler.literal.ByteLiteral
@@ -34,16 +32,16 @@ import shuttle.client.compiler.number.DoubleReference
 import shuttle.client.compiler.number.FloatReference
 import shuttle.client.compiler.number.IntReference
 import shuttle.client.compiler.number.LongReference
-import shuttle.client.compiler.number.NumberReferenceInternal.Companion.impl
 import shuttle.client.compiler.number.ShortReference
-import shuttle.client.compiler.reference.ArgumentReference
-import shuttle.client.compiler.reference.ConstantVariable
-import shuttle.client.compiler.reference.LocalVariable
+import shuttle.client.compiler.reference.ReferenceInternal
+import shuttle.client.compiler.variable.ConstantVariable
+import shuttle.client.compiler.variable.LocalVariable
 import shuttle.client.compiler.reference.OutputArgument
-import shuttle.client.compiler.reference.Reference.Argument
+import shuttle.client.compiler.reference.PrimitiveReference.Companion.impl
+import shuttle.client.compiler.reference.Reference
 import shuttle.client.compiler.reference.Reference.Output
 import shuttle.client.compiler.reference.Reference.Primitive
-import shuttle.client.compiler.reference.UninitializedVariable
+import shuttle.client.compiler.variable.UninitializedVariable
 import shuttle.client.compiler.reference.UnitReference
 import shuttle.client.compiler.string.NullableStringReference
 import shuttle.client.compiler.string.StringReference
@@ -76,13 +74,13 @@ internal class BlockScopeImpl(val block: Block) :
 
     private fun <In, Exp, Out> invoke(
         invocable: InvocableImpl<In, *, Exp, Out>,
-        input: Argument<In>
+        input: Reference<In>
     ): Output<Out> = notClosed {
         val variables = mutableMapOf<String, UninitializedVariable<*>>()
         val exporter = OutputExporter(variables)
 
         val importer = when (input) {
-            is ArgumentReference -> input.createImporter()
+            is ReferenceInternal -> input.createImporter()
         }
 
         val invocationBlock = block.detached(invocable.name)
@@ -95,13 +93,13 @@ internal class BlockScopeImpl(val block: Block) :
         )
     }
 
-    override fun <I, O> Invocable<I, O>.invoke(input: Argument<I>): Output<O> =
+    override fun <I, O> Invocable<I, O>.invoke(input: Reference<I>): Output<O> =
         invoke(impl, input)
 
     override fun <O> Invocable<Unit, O>.invoke(): Output<O> =
         invoke(impl, UnitReference)
 
-    override fun <I> Invocable<I, Unit>.invoke(input: Argument<I>) {
+    override fun <I> Invocable<I, Unit>.invoke(input: Reference<I>) {
         val _ = invoke(impl, input)
     }
 
@@ -113,7 +111,7 @@ internal class BlockScopeImpl(val block: Block) :
     // Unreferenced
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun Literal(value: Boolean): Evaluation = BooleanInternalImpl(BooleanLiteral(value))
+    override fun Literal(value: Boolean): BooleanReference = BooleanReference(BooleanLiteral(value))
 
     override fun Literal(value: Byte): ByteReference = ByteReference(ByteLiteral(value))
 
@@ -220,41 +218,98 @@ internal class BlockScopeImpl(val block: Block) :
         createInitializedProperty(Value.OfByteArray(initialValue), ::ByteArrayReference)
 
     ///////////////////////////////////////////////////////////////////////////
-    // Uninitialized references
+    // Uninitialized references from another reference
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <P : Primitive<P>> createUninitializedProperty(
-        owner: StackValueSource.Owner,
+    private fun <P : Primitive<P>> StackValueSource.Owner.createUninitializedProperty(
         property: KProperty<*>,
         type: ValueType<*>,
         factory: (StackValueSource) -> P,
     ): MutableProperty<P> = notClosed {
         val variable = block.variables.createUninitialized(property.name, type)
-        owner.source.push(block)
+        source.push(block)
         block.addInstruction(VariableInstructionResolver.Store(variable))
         return LocalVariable.Property(block, factory) { variable }
     }
 
-    override fun Evaluation.provideDelegate(thisRef: Any?, property: KProperty<*>) =
-        createUninitializedProperty(impl, property, OfBoolean, ::BooleanReference)
+    override fun BooleanReference.provideDelegate(thisRef: Any?, property: KProperty<*>) =
+        createUninitializedProperty(property, OfBoolean, ::BooleanReference)
 
     override fun ByteReference.provideDelegate(thisRef: Any?, property: KProperty<*>) =
-        createUninitializedProperty(impl, property, OfByte, ::ByteReference)
+        createUninitializedProperty(property, OfByte, ::ByteReference)
 
     override fun ShortReference.provideDelegate(thisRef: Any?, property: KProperty<*>) =
-        createUninitializedProperty(impl, property, OfShort, ::ShortReference)
+        createUninitializedProperty(property, OfShort, ::ShortReference)
 
     override fun IntReference.provideDelegate(thisRef: Any?, property: KProperty<*>) =
-        createUninitializedProperty(impl, property, OfInt, ::IntReference)
+        createUninitializedProperty(property, OfInt, ::IntReference)
 
     override fun LongReference.provideDelegate(thisRef: Any?, property: KProperty<*>) =
-        createUninitializedProperty(impl, property, OfLong, ::LongReference)
+        createUninitializedProperty(property, OfLong, ::LongReference)
 
     override fun FloatReference.provideDelegate(thisRef: Any?, property: KProperty<*>) =
-        createUninitializedProperty(impl, property, OfFloat, ::FloatReference)
+        createUninitializedProperty(property, OfFloat, ::FloatReference)
 
     override fun DoubleReference.provideDelegate(thisRef: Any?, property: KProperty<*>) =
-        createUninitializedProperty(impl, property, OfDouble, ::DoubleReference)
+        createUninitializedProperty(property, OfDouble, ::DoubleReference)
+
+    override fun StringReference.provideDelegate(thisRef: Any?, property: KProperty<*>) =
+        createUninitializedProperty(property, OfString, ::StringReference)
+
+    override fun NullableStringReference.provideDelegate(thisRef: Any?, property: KProperty<*>) =
+        createUninitializedProperty(property, OfNullableString, ::NullableStringReference)
+
+    override fun ByteArrayReference.provideDelegate(thisRef: Any?, property: KProperty<*>) =
+        createUninitializedProperty(property, OfByteArray, ::ByteArrayReference)
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Uninitialized references from an expression
+    ///////////////////////////////////////////////////////////////////////////
+
+    private fun <P : Primitive<P>> Expression<P>.createUninitializedProperty(
+        property: KProperty<*>,
+        type: ValueType<*>,
+        factory: (StackValueSource) -> P,
+    ): MutableProperty<P> = notClosed {
+        val variable = block.variables.createUninitialized(property.name, type)
+
+        impl.handleBranches { contextBlock, value ->
+            value.impl.source.push(contextBlock)
+            contextBlock.addInstruction(VariableInstructionResolver.Store(variable))
+        }
+
+        return LocalVariable.Property(block, factory) { variable }
+    }
+
+    override fun Expression<BooleanReference>.provideDelegate(thisRef: Any?, property: KProperty<*>) =
+        createUninitializedProperty(property, OfBoolean, ::BooleanReference)
+
+    override fun Expression<ByteReference>.provideDelegate(thisRef: Any?, property: KProperty<*>) =
+        createUninitializedProperty(property, OfByte, ::ByteReference)
+
+    override fun Expression<ShortReference>.provideDelegate(thisRef: Any?, property: KProperty<*>) =
+        createUninitializedProperty(property, OfShort, ::ShortReference)
+
+    override fun Expression<IntReference>.provideDelegate(thisRef: Any?, property: KProperty<*>) =
+        createUninitializedProperty(property, OfInt, ::IntReference)
+
+    override fun Expression<LongReference>.provideDelegate(thisRef: Any?, property: KProperty<*>) =
+        createUninitializedProperty(property, OfLong, ::LongReference)
+
+    override fun Expression<FloatReference>.provideDelegate(thisRef: Any?, property: KProperty<*>) =
+        createUninitializedProperty(property, OfFloat, ::FloatReference)
+
+    override fun Expression<DoubleReference>.provideDelegate(thisRef: Any?, property: KProperty<*>) =
+        createUninitializedProperty(property, OfDouble, ::DoubleReference)
+
+    override fun Expression<StringReference>.provideDelegate(thisRef: Any?, property: KProperty<*>) =
+        createUninitializedProperty(property, OfString, ::StringReference)
+
+    override fun Expression<NullableStringReference>.provideDelegate(thisRef: Any?, property: KProperty<*>) =
+        createUninitializedProperty(property, OfNullableString, ::NullableStringReference)
+
+    override fun Expression<ByteArrayReference>.provideDelegate(thisRef: Any?, property: KProperty<*>) =
+        createUninitializedProperty(property, OfByteArray, ::ByteArrayReference)
 
     ///////////////////////////////////////////////////////////////////////////
     // Import references
@@ -270,19 +325,15 @@ internal class BlockScopeImpl(val block: Block) :
     }
 
     ///////////////////////////////////////////////////////////////////////////
-    // Exception
+    // Control flow
     ///////////////////////////////////////////////////////////////////////////
 
     override fun <T> Try(body: BlockScope.() -> T): Try<T> = notClosed {
         TryImpl(block.detached("try"), body)
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // Control flow
-    ///////////////////////////////////////////////////////////////////////////
-
     override fun <T> If(
-        evaluation: Evaluation,
+        evaluation: BooleanReference,
         body: @BlockDsl (BlockScope.() -> T)
     ): If<T> = notClosed {
         IfImpl(block.detached("if"), evaluation, body)
@@ -297,7 +348,7 @@ internal class BlockScopeImpl(val block: Block) :
     }
 
     override fun While(
-        evaluation: Evaluation,
+        evaluation: BooleanReference,
         body: @BlockDsl (BlockScope.(Loop) -> Unit)
     ): Unit = IterationFlow(block.detached("while")).run {
         applyConditions(evaluation)

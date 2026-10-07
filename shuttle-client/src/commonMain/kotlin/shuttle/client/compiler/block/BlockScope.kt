@@ -4,6 +4,7 @@ package shuttle.client.compiler.block
 
 import shuttle.client.compiler.array.ByteArrayReference
 import shuttle.client.compiler.char.CharReference
+import shuttle.client.compiler.expression.Expression
 import shuttle.client.compiler.controlflow.exception.Try
 import shuttle.client.compiler.controlflow.iteration.Do
 import shuttle.client.compiler.controlflow.iteration.Loop
@@ -12,7 +13,6 @@ import shuttle.client.compiler.controlflow.selection.Selection
 import shuttle.client.compiler.controlflow.selection.WhenScope
 import shuttle.client.compiler.enumeration.Enumerable
 import shuttle.client.compiler.evaluation.BooleanReference
-import shuttle.client.compiler.evaluation.Evaluation
 import shuttle.client.compiler.literal.LiteralScope
 import shuttle.client.compiler.number.ByteReference
 import shuttle.client.compiler.number.DoubleReference
@@ -20,7 +20,7 @@ import shuttle.client.compiler.number.FloatReference
 import shuttle.client.compiler.number.IntReference
 import shuttle.client.compiler.number.LongReference
 import shuttle.client.compiler.number.ShortReference
-import shuttle.client.compiler.reference.Reference.Argument
+import shuttle.client.compiler.reference.Reference
 import shuttle.client.compiler.reference.Reference.Output
 import shuttle.client.compiler.string.NullableStringReference
 import shuttle.client.compiler.string.StringReference
@@ -51,11 +51,11 @@ public interface BlockScope : LiteralScope {
     // Invocation
     ///////////////////////////////////////////////////////////////////////////
 
-    public operator fun <I, O> Invocable<I, O>.invoke(input: Argument<I>): Output<O>
+    public operator fun <I, O> Invocable<I, O>.invoke(input: Reference<I>): Output<O>
 
     public operator fun <O> Invocable<Unit, O>.invoke(): Output<O>
 
-    public operator fun <I> Invocable<I, Unit>.invoke(input: Argument<I>)
+    public operator fun <I> Invocable<I, Unit>.invoke(input: Reference<I>)
 
     public operator fun Invocable<Unit, Unit>.invoke()
 
@@ -112,10 +112,10 @@ public interface BlockScope : LiteralScope {
     public fun Mutable(initialValue: ByteArray): MutableProperty<ByteArrayReference>
 
     ///////////////////////////////////////////////////////////////////////////
-    // Uninitialized references
+    // Uninitialized references from another reference
     ///////////////////////////////////////////////////////////////////////////
 
-    public operator fun Evaluation.provideDelegate(
+    public operator fun BooleanReference.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
     ): MutableProperty<BooleanReference>
@@ -150,6 +150,75 @@ public interface BlockScope : LiteralScope {
         property: KProperty<*>
     ): MutableProperty<DoubleReference>
 
+    public operator fun StringReference.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): MutableProperty<StringReference>
+
+    public operator fun NullableStringReference.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): MutableProperty<NullableStringReference>
+
+    public operator fun ByteArrayReference.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): MutableProperty<ByteArrayReference>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Uninitialized references from an expression
+    ///////////////////////////////////////////////////////////////////////////
+
+    public operator fun Expression<BooleanReference>.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): MutableProperty<BooleanReference>
+
+    public operator fun Expression<ByteReference>.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): MutableProperty<ByteReference>
+
+    public operator fun Expression<ShortReference>.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): MutableProperty<ShortReference>
+
+    public operator fun Expression<IntReference>.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): MutableProperty<IntReference>
+
+    public operator fun Expression<LongReference>.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): MutableProperty<LongReference>
+
+    public operator fun Expression<FloatReference>.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): MutableProperty<FloatReference>
+
+    public operator fun Expression<DoubleReference>.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): MutableProperty<DoubleReference>
+
+    public operator fun Expression<StringReference>.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): MutableProperty<StringReference>
+
+    public operator fun Expression<NullableStringReference>.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): MutableProperty<NullableStringReference>
+
+    public operator fun Expression<ByteArrayReference>.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): MutableProperty<ByteArrayReference>
+
     ///////////////////////////////////////////////////////////////////////////
     // Import reference
     ///////////////////////////////////////////////////////////////////////////
@@ -160,18 +229,14 @@ public interface BlockScope : LiteralScope {
     ): R
 
     ///////////////////////////////////////////////////////////////////////////
-    // Exception
+    // Control flows
     ///////////////////////////////////////////////////////////////////////////
 
     public fun <T> Try(body: @BlockDsl BlockScope.() -> T): Try<T>
 
-    ///////////////////////////////////////////////////////////////////////////
-    // Control flows
-    ///////////////////////////////////////////////////////////////////////////
-
     @IgnorableReturnValue
     public fun <T> If(
-        evaluation: Evaluation,
+        evaluation: BooleanReference,
         body: @BlockDsl BlockScope.() -> T
     ): If<T>
 
@@ -181,7 +246,7 @@ public interface BlockScope : LiteralScope {
     public fun Do(body: @BlockDsl BlockScope.(Loop) -> Unit): Do
 
     public fun While(
-        evaluation: Evaluation,
+        evaluation: BooleanReference,
         body: @BlockDsl BlockScope.(Loop) -> Unit
     )
 

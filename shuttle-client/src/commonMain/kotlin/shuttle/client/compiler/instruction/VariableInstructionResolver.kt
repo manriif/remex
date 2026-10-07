@@ -1,13 +1,13 @@
 package shuttle.client.compiler.instruction
 
 import shuttle.client.compiler.block.BlockMarkerResolver
-import shuttle.client.compiler.reference.ConstantVariable
-import shuttle.client.compiler.reference.ExportedVariable
-import shuttle.client.compiler.reference.ImportedVariable
-import shuttle.client.compiler.reference.InitializedVariable
-import shuttle.client.compiler.reference.ReadableVariable
-import shuttle.client.compiler.reference.UninitializedVariable
-import shuttle.client.compiler.reference.WritableVariable
+import shuttle.client.compiler.variable.ConstantVariable
+import shuttle.client.compiler.variable.ExportedVariable
+import shuttle.client.compiler.variable.ImportedVariable
+import shuttle.client.compiler.variable.InitializedVariable
+import shuttle.client.compiler.variable.ReadableVariable
+import shuttle.client.compiler.variable.UninitializedVariable
+import shuttle.client.compiler.variable.WritableVariable
 import shuttle.instruction.ConstantLoadVariableInstruction
 import shuttle.instruction.ExportStoreVariableInstruction
 import shuttle.instruction.ImportLoadVariableInstruction

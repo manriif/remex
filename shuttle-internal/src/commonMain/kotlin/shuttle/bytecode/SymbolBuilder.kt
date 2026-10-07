@@ -1,6 +1,6 @@
 package shuttle.bytecode
 
-internal class DebugSymbolCollector : DebugSymbols.Collector {
+internal class SymbolBuilder : Symbols.Builder {
 
     private val constants = mutableListOf<String>()
     private val initializeds = mutableListOf<String>()
@@ -28,7 +28,7 @@ internal class DebugSymbolCollector : DebugSymbols.Collector {
         exporteds.add(name)
     }
 
-    override fun build(): DebugSymbols = Symbols(
+    override fun build(): shuttle.bytecode.Symbols = Symbols(
         constants = constants.toList(),
         initializeds = initializeds.toList(),
         uninitializeds = uninitializeds.toList(),
@@ -46,7 +46,7 @@ internal class DebugSymbolCollector : DebugSymbols.Collector {
         private val uninitializeds: List<String>,
         private val importeds: List<String>,
         private val exporteds: List<String>
-    ) : DebugSymbols {
+    ) : shuttle.bytecode.Symbols {
 
         override fun constant(index: Int): String = constants[index]
 

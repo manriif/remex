@@ -18,6 +18,8 @@ import shuttle.instruction.InitializedStoreVariableInstruction
 import shuttle.instruction.Instruction
 import shuttle.instruction.ToJumpInstruction
 import shuttle.instruction.IfFalseJumpInstruction
+import shuttle.instruction.IfNotNullJumpInstruction
+import shuttle.instruction.IfNullJumpInstruction
 import shuttle.instruction.IfTrueJumpInstruction
 import shuttle.instruction.ReturnFlowInstruction
 import shuttle.instruction.UninitializedLoadVariableInstruction
@@ -46,6 +48,8 @@ internal class Interpreter(
                 is ToJumpInstruction -> TODO()
                 is IfFalseJumpInstruction -> TODO()
                 is IfTrueJumpInstruction -> TODO()
+                is IfNullJumpInstruction -> TODO()
+                is IfNotNullJumpInstruction -> TODO()
                 is PushVariableInstruction -> TODO()
                 is PullVariableInstruction -> TODO()
                 is ConstantLoadVariableInstruction -> TODO()
@@ -56,7 +60,6 @@ internal class Interpreter(
                 is InitializedStoreVariableInstruction -> TODO()
                 is UninitializedStoreVariableInstruction -> TODO()
                 AbortRuntimeInstruction -> TODO()
-                ReturnFlowInstruction -> TODO()
                 is CatchExceptionInstruction -> loopCatching(instruction)
                 is HandleExceptionInstruction -> handleException(instruction)
             }

@@ -46,3 +46,21 @@ public class IfTrueJumpInstruction(instructionIndex: Short) : JumpInstruction(in
     internal companion object Codec :
         JumpInstruction.Codec<IfTrueJumpInstruction>(::IfTrueJumpInstruction)
 }
+
+public class IfNullJumpInstruction(instructionIndex: Short) : JumpInstruction(instructionIndex) {
+
+    override val instructionId: InstructionId
+        get() = JumpIfNull
+
+    internal companion object Codec :
+        JumpInstruction.Codec<IfNullJumpInstruction>(::IfNullJumpInstruction)
+}
+
+public class IfNotNullJumpInstruction(instructionIndex: Short) : JumpInstruction(instructionIndex) {
+
+    override val instructionId: InstructionId
+        get() = JumpIfNotNull
+
+    internal companion object Codec :
+        JumpInstruction.Codec<IfNotNullJumpInstruction>(::IfNotNullJumpInstruction)
+}

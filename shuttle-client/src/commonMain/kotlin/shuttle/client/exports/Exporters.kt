@@ -3,7 +3,7 @@ package shuttle.client.exports
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.instruction.VariableInstructionResolver
 import shuttle.client.compiler.block.StackValueSource
-import shuttle.client.compiler.reference.UninitializedVariable
+import shuttle.client.compiler.variable.UninitializedVariable
 import shuttle.value.ValueType
 
 internal interface Exporter {

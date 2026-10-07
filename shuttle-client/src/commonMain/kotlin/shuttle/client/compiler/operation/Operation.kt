@@ -8,27 +8,27 @@ internal sealed interface Operation {
 
     sealed interface Arithmetic : Operation {
 
-        data object Neg : OneSide
-        data object Inc : OneSide
-        data object Dec : OneSide
-        data object Add : TwoSide
-        data object Sub : TwoSide
-        data object Mul : TwoSide
-        data object Div : TwoSide
-        data object Rem : TwoSide
+        data object Neg : Arithmetic, OneSide
+        data object Inc : Arithmetic, OneSide
+        data object Dec : Arithmetic, OneSide
+        data object Add : Arithmetic, TwoSide
+        data object Sub : Arithmetic, TwoSide
+        data object Mul : Arithmetic, TwoSide
+        data object Div : Arithmetic, TwoSide
+        data object Rem : Arithmetic, TwoSide
     }
 
     sealed interface Comparison : Operation {
 
-        sealed interface TwoSide : Comparison, Operation.TwoSide
-
-        data object Eq : TwoSide
-        data object Neq : TwoSide
-        data object Lt : TwoSide
-        data object Lte : TwoSide
-        data object Gt : TwoSide
-        data object Gte : TwoSide
+        data object Eq : Comparison, TwoSide
+        data object Neq : Comparison, TwoSide
+        data object Lt : Comparison, TwoSide
+        data object Lte : Comparison, TwoSide
+        data object Gt : Comparison, TwoSide
+        data object Gte : Comparison, TwoSide
         data object Contains : Comparison
+        data object IsNull : Comparison, OneSide
+        data object IsNotNull : Comparison, OneSide
     }
 
     sealed interface Bitwise : Operation {
@@ -44,10 +44,8 @@ internal sealed interface Operation {
 
     sealed interface Logical : Operation {
 
-        sealed interface TwoSide : Logical, Operation.TwoSide
-
-        data object And : TwoSide
-        data object Or : TwoSide
+        data object And : Logical, TwoSide
+        data object Or : Logical, TwoSide
         data object Not : Logical, OneSide
     }
 }

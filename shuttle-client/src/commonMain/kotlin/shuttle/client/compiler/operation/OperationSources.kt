@@ -11,7 +11,21 @@ internal object IncrementOperationSource : StackValueSource {
     }
 }
 
-internal class OneSideOperationSource(
+internal class ContainsComparisonSource(
+    private val start: StackValueSource,
+    private val endInclusive: StackValueSource,
+    private val value: StackValueSource
+) : StackValueSource {
+
+    override fun push(block: Block) {
+        start.push(block)
+        endInclusive.push(block)
+        value.push(block)
+        block.addInstruction(OperationInstructionResolver(Operation.Comparison.Contains))
+    }
+}
+
+private class OneSideOperationSource(
     private val self: StackValueSource,
     private val operation: Operation.OneSide
 ) : StackValueSource {
@@ -22,7 +36,7 @@ internal class OneSideOperationSource(
     }
 }
 
-internal class TwoSideOperationSource(
+private class TwoSideOperationSource(
     private val lhs: StackValueSource,
     private val rhs: StackValueSource,
     private val operation: Operation.TwoSide
@@ -42,8 +56,8 @@ internal class TwoSideOperationSource(
 internal fun StackValueSource.Owner.operate(
     other: StackValueSource.Owner,
     operation: Operation.TwoSide
-) = TwoSideOperationSource(source, other.source, operation)
+): StackValueSource = TwoSideOperationSource(source, other.source, operation)
 
 internal fun StackValueSource.Owner.operate(
     operation: Operation.OneSide
-) = OneSideOperationSource(source, operation)
+) : StackValueSource = OneSideOperationSource(source, operation)

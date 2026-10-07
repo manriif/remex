@@ -41,7 +41,7 @@ public data object DivArithmeticOperationInstruction : ArithmeticOperationInstru
         get() = Div
 
     internal object Codec :
-        SelfInstructionCodec<AddArithmeticOperationInstruction>(AddArithmeticOperationInstruction)
+        SelfInstructionCodec<DivArithmeticOperationInstruction>(DivArithmeticOperationInstruction)
 }
 
 public data object RemArithmeticOperationInstruction : ArithmeticOperationInstruction() {
@@ -127,8 +127,9 @@ public data object ShlShiftBitwiseOperationInstruction : BitwiseOperationInstruc
     override val instructionId: InstructionId
         get() = Shl
 
-    internal object Codec :
-        SelfInstructionCodec<ShlShiftBitwiseOperationInstruction>(ShlShiftBitwiseOperationInstruction)
+    internal object Codec : SelfInstructionCodec<ShlShiftBitwiseOperationInstruction>(
+        ShlShiftBitwiseOperationInstruction
+    )
 }
 
 public data object ShrShiftBitwiseOperationInstruction : BitwiseOperationInstruction() {
@@ -136,8 +137,9 @@ public data object ShrShiftBitwiseOperationInstruction : BitwiseOperationInstruc
     override val instructionId: InstructionId
         get() = Shr
 
-    internal object Codec :
-        SelfInstructionCodec<ShrShiftBitwiseOperationInstruction>(ShrShiftBitwiseOperationInstruction)
+    internal object Codec : SelfInstructionCodec<ShrShiftBitwiseOperationInstruction>(
+        ShrShiftBitwiseOperationInstruction
+    )
 }
 
 public data object UshrShiftBitwiseOperationInstruction : BitwiseOperationInstruction() {
@@ -145,8 +147,9 @@ public data object UshrShiftBitwiseOperationInstruction : BitwiseOperationInstru
     override val instructionId: InstructionId
         get() = Ushr
 
-    internal object Codec :
-        SelfInstructionCodec<UshrShiftBitwiseOperationInstruction>(UshrShiftBitwiseOperationInstruction)
+    internal object Codec : SelfInstructionCodec<UshrShiftBitwiseOperationInstruction>(
+        UshrShiftBitwiseOperationInstruction
+    )
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -214,8 +217,29 @@ public data object ContainsComparisonOperationInstruction : ComparisonOperationI
     override val instructionId: InstructionId
         get() = Contains
 
-    internal object Codec :
-        SelfInstructionCodec<ContainsComparisonOperationInstruction>(ContainsComparisonOperationInstruction)
+    internal object Codec : SelfInstructionCodec<ContainsComparisonOperationInstruction>(
+        ContainsComparisonOperationInstruction
+    )
+}
+
+public data object IsNullComparisonOperationInstruction : ComparisonOperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = IsNull
+
+    internal object Codec : SelfInstructionCodec<IsNullComparisonOperationInstruction>(
+        IsNullComparisonOperationInstruction
+    )
+}
+
+public data object IsNotNullComparisonOperationInstruction : ComparisonOperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = IsNotNull
+
+    internal object Codec : SelfInstructionCodec<IsNotNullComparisonOperationInstruction>(
+        IsNotNullComparisonOperationInstruction
+    )
 }
 
 ///////////////////////////////////////////////////////////////////////////

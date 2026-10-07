@@ -1,4 +1,4 @@
-package shuttle.client.compiler.reference
+package shuttle.client.compiler.variable
 
 import shuttle.value.Value
 import shuttle.value.ValueType

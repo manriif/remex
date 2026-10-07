@@ -1,6 +1,6 @@
 package shuttle.client.descriptor
 
-import shuttle.client.compiler.reference.ReadableVariable
+import shuttle.client.compiler.variable.ReadableVariable
 import shuttle.client.compiler.reference.BooleanReference
 import shuttle.client.compiler.reference.ByteArrayReference
 import shuttle.client.compiler.reference.ByteReference

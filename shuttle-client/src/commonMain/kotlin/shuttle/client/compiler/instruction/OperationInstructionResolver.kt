@@ -11,6 +11,8 @@ import shuttle.instruction.DecArithmeticOperationInstruction
 import shuttle.instruction.GtComparisonOperationInstruction
 import shuttle.instruction.GteComparisonOperationInstruction
 import shuttle.instruction.IncArithmeticOperationInstruction
+import shuttle.instruction.IsNotNullComparisonOperationInstruction
+import shuttle.instruction.IsNullComparisonOperationInstruction
 import shuttle.instruction.LandLogicalOperationInstruction
 import shuttle.instruction.LnotLogicalOperationInstruction
 import shuttle.instruction.LorLogicalOperationInstruction
@@ -49,6 +51,8 @@ internal value class OperationInstructionResolver(private val operation: Operati
         Operation.Comparison.Gt -> GtComparisonOperationInstruction
         Operation.Comparison.Gte -> GteComparisonOperationInstruction
         Operation.Comparison.Contains -> ContainsComparisonOperationInstruction
+        Operation.Comparison.IsNull -> IsNullComparisonOperationInstruction
+        Operation.Comparison.IsNotNull -> IsNotNullComparisonOperationInstruction
         Operation.Logical.And -> LandLogicalOperationInstruction
         Operation.Logical.Or -> LorLogicalOperationInstruction
         Operation.Logical.Not -> LnotLogicalOperationInstruction

@@ -3,7 +3,7 @@ package shuttle.client.imports
 import shuttle.client.compiler.array.ByteArrayReference
 import shuttle.client.compiler.char.CharReference
 import shuttle.client.compiler.string.StringReference
-import shuttle.client.compiler.evaluation.Evaluation
+import shuttle.client.compiler.evaluation.BooleanReference
 import shuttle.client.compiler.number.FloatReference
 import shuttle.client.compiler.number.DoubleReference
 import shuttle.client.compiler.number.ShortReference
@@ -21,7 +21,7 @@ public fun interface ImportMapper<Input, Import> {
 
         public fun <T> import(property: KProperty1<Input, T>): Reference.Input<T>
 
-        public fun import(property: KProperty1<Input, Boolean>): Import<Evaluation>
+        public fun import(property: KProperty1<Input, Boolean>): Import<BooleanReference>
 
         public fun import(property: KProperty1<Input, Byte>): Import<ByteReference>
 

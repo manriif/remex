@@ -2,9 +2,9 @@
 
 package shuttle.client.compiler.comparison
 
-import shuttle.client.compiler.evaluation.Evaluation
+import shuttle.client.compiler.evaluation.BooleanReference
 
 public interface Equatable<T> {
 
-    public fun Equals(other: T): Evaluation
+    public fun Equals(other: T): BooleanReference
 }

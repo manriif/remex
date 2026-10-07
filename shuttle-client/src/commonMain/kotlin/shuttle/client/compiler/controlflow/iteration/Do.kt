@@ -2,9 +2,9 @@
 
 package shuttle.client.compiler.controlflow.iteration
 
-import shuttle.client.compiler.evaluation.Evaluation
+import shuttle.client.compiler.evaluation.BooleanReference
 
 public sealed interface Do {
 
-    public fun While(evaluation: Evaluation)
+    public fun While(evaluation: BooleanReference)
 }

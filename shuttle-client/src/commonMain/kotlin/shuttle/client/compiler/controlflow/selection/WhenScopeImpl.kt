@@ -3,7 +3,7 @@ package shuttle.client.compiler.controlflow.selection
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.BlockDsl
 import shuttle.client.compiler.block.BlockScope
-import shuttle.client.compiler.evaluation.Evaluation
+import shuttle.client.compiler.evaluation.BooleanReference
 import shuttle.client.compiler.literal.LiteralScope
 
 internal class WhenScopeImpl<T>(
@@ -13,7 +13,7 @@ internal class WhenScopeImpl<T>(
     LiteralScope by literalScope,
     SelectionFlow<T>(block) {
 
-    override fun Evaluation.invoke(body: @BlockDsl (BlockScope.() -> T)) {
+    override fun BooleanReference.invoke(body: @BlockDsl (BlockScope.() -> T)) = notClosed {
         applyBranch(this, body)
     }
 }

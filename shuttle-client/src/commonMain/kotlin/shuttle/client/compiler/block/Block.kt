@@ -1,7 +1,7 @@
 package shuttle.client.compiler.block
 
 import shuttle.client.compiler.instruction.InstructionResolver
-import shuttle.client.compiler.reference.VariableRegistry
+import shuttle.client.compiler.variable.VariableRegistry
 
 internal interface Block {
 
@@ -17,4 +17,6 @@ internal interface Block {
     fun marker(name: String, mark: Boolean = false): BlockMarker
 
     fun scoped(body: BlockScope.() -> Unit)
+
+    fun <T> scoped(body: BlockScope.() -> T): Result<T>
 }

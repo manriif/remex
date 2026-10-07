@@ -2,7 +2,7 @@ package shuttle.client.compiler.controlflow.iteration
 
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.BlockScope
-import shuttle.client.compiler.evaluation.Evaluation
+import shuttle.client.compiler.evaluation.BooleanReference
 
 internal class DoImpl(
     block: Block,
@@ -14,5 +14,5 @@ internal class DoImpl(
         applyBody(body)
     }
 
-    override fun While(evaluation: Evaluation) = applyConditions(evaluation)
+    override fun While(evaluation: BooleanReference) = applyConditions(evaluation)
 }

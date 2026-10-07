@@ -1,6 +1,6 @@
 package shuttle.bytecode
 
-public interface DebugSymbols {
+public interface Symbols {
 
     public fun constant(index: Int): String
 
@@ -16,7 +16,7 @@ public interface DebugSymbols {
     // Builder
     ///////////////////////////////////////////////////////////////////////////
 
-    public interface Collector {
+    public interface Builder {
 
         public fun addConstant(name: String)
 
@@ -28,7 +28,7 @@ public interface DebugSymbols {
 
         public fun addExported(name: String)
 
-        public fun build(): DebugSymbols
+        public fun build(): Symbols
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -37,6 +37,6 @@ public interface DebugSymbols {
 
     public companion object {
 
-        public fun collector(): Collector = DebugSymbolCollector()
+        public fun builder(): Builder = SymbolBuilder()
     }
 }

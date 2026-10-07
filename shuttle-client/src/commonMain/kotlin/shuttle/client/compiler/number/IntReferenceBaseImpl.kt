@@ -1,7 +1,6 @@
 package shuttle.client.compiler.number
 
 import shuttle.client.compiler.block.StackValueSource
-import shuttle.client.compiler.number.NumberReferenceInternal.Companion.impl
 import shuttle.client.compiler.operation.Operation
 import shuttle.client.compiler.operation.operate
 
@@ -101,8 +100,8 @@ internal class IntReferenceBaseImpl(override val source: StackValueSource) :
         DoubleReference(operate(other, Operation.Arithmetic.Rem))
 
     override fun RangeTo(other: IntReference): Int32Range =
-        Int32Range(source, other.impl.source)
+        Int32Range(source, other.source)
 
     override fun RangeUntil(other: IntReference): Int32Range =
-        Int32Range(source, other.Dec().impl.source)
+        Int32Range(source, other.Dec().source)
 }

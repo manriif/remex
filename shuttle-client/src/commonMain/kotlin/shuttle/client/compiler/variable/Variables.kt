@@ -1,9 +1,10 @@
-package shuttle.client.compiler.reference
+package shuttle.client.compiler.variable
 
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.StackValueSource
 import shuttle.client.compiler.instruction.VariableInstructionResolver
 import shuttle.client.compiler.reference.PrimitiveReference.Companion.impl
+import shuttle.client.compiler.reference.Reference
 import shuttle.client.helpers.LazyPropertyInitializer
 import shuttle.value.Value
 import shuttle.value.ValueType
@@ -14,7 +15,7 @@ import kotlin.reflect.KProperty
 /**
  * Base for all [Variable] implementations.
  */
-internal sealed interface Variable<T> : Reference<T> {
+internal sealed interface Variable<T> {
 
     val index: Short
 

@@ -1,7 +1,7 @@
 package shuttle.client.program
 
 import shuttle.ShuttleBinary
-import shuttle.bytecode.DebugSymbols
+import shuttle.bytecode.Symbols
 import shuttle.client.exports.Pusher
 import shuttle.client.exports.ExportMapper
 import shuttle.client.imports.Puller
@@ -13,7 +13,7 @@ internal class Program<Input, Export, Output>(
     val exportMapper: ExportMapper<Export, Output>,
     val pullers: Map<Short, Puller<Input, *>>,
     val pushers: Map<Short, Pusher<*>>,
-    val symbols: DebugSymbols?,
+    val symbols: Symbols?,
     val binary: ShuttleBinary
 ) {
 
@@ -28,7 +28,7 @@ internal class Program<Input, Export, Output>(
         appendLine("Constants: [")
 
         fun <T : Any> Iterator<T>.appendEach(
-            getSymbol: DebugSymbols.(Int) -> String,
+            getSymbol: Symbols.(Int) -> String,
             block: (value: T) -> String
         ) {
             var index = 0
@@ -39,31 +39,31 @@ internal class Program<Input, Export, Output>(
             }
         }
 
-        binary.constants.iterator().appendEach(DebugSymbols::constant) { value ->
+        binary.constants.iterator().appendEach(Symbols::constant) { value ->
             "type=${value.type}, value=$value"
         }
 
         appendLine("]\nInitialized globals: [")
 
-        binary.initializeds.iterator().appendEach(DebugSymbols::initialized) { value ->
+        binary.initializeds.iterator().appendEach(Symbols::initialized) { value ->
             "type=${value.type}, initValue=$value"
         }
 
         appendLine("]\nUninitialized globals: [")
 
-        binary.uninitializeds.iterator().appendEach(DebugSymbols::initialized) { type ->
+        binary.uninitializeds.iterator().appendEach(Symbols::initialized) { type ->
             "type=${type}"
         }
 
         appendLine("]\nImports: [")
 
-        binary.importeds.iterator().appendEach(DebugSymbols::imported) { type ->
+        binary.importeds.iterator().appendEach(Symbols::imported) { type ->
             "type=${type}"
         }
 
         appendLine("]\nExports: [")
 
-        binary.exporteds.iterator().appendEach(DebugSymbols::exported) { type ->
+        binary.exporteds.iterator().appendEach(Symbols::exported) { type ->
             "type=${type}"
         }
 

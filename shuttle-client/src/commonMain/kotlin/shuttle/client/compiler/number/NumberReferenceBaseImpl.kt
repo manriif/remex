@@ -2,53 +2,43 @@ package shuttle.client.compiler.number
 
 import shuttle.client.compiler.block.StackValueSource
 import shuttle.client.compiler.conversion.Conversion
-import shuttle.client.compiler.conversion.ConversionSource
-import shuttle.client.compiler.evaluation.TwoSideComparisonEvaluation
+import shuttle.client.compiler.conversion.convert
+import shuttle.client.compiler.evaluation.BooleanReference
 import shuttle.client.compiler.number.NumberReferenceInternal.Companion.impl
-import shuttle.client.compiler.operation.Operation.Comparison.Eq
-import shuttle.client.compiler.operation.Operation.Comparison.Gt
-import shuttle.client.compiler.operation.Operation.Comparison.Gte
-import shuttle.client.compiler.operation.Operation.Comparison.Lt
-import shuttle.client.compiler.operation.Operation.Comparison.Lte
-import shuttle.client.compiler.operation.Operation.Comparison.Neq
+import shuttle.client.compiler.operation.Operation
+import shuttle.client.compiler.operation.operate
 
-internal class NumberReferenceBaseImpl(private val source: StackValueSource) : NumberReferenceBase {
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Comparisons
-    ///////////////////////////////////////////////////////////////////////////
+internal class NumberReferenceBaseImpl(override val source: StackValueSource) :
+    NumberReferenceBase,
+    StackValueSource.Owner {
 
     override fun Equals(other: NumberReference<*>) =
-        TwoSideComparisonEvaluation(source, other.impl.source, Eq)
+        BooleanReference(operate(other.impl, Operation.Comparison.Eq))
 
     override fun NotEquals(other: NumberReference<*>) =
-        TwoSideComparisonEvaluation(source, other.impl.source, Neq)
+        BooleanReference(operate(other.impl, Operation.Comparison.Neq))
 
     override fun LessThan(other: NumberReference<*>) =
-        TwoSideComparisonEvaluation(source, other.impl.source, Lt)
+        BooleanReference(operate(other.impl, Operation.Comparison.Lt))
 
     override fun LessThanOrEqual(other: NumberReference<*>) =
-        TwoSideComparisonEvaluation(source, other.impl.source, Lte)
+        BooleanReference(operate(other.impl, Operation.Comparison.Lte))
 
     override fun GreaterThan(other: NumberReference<*>) =
-        TwoSideComparisonEvaluation(source, other.impl.source, Gt)
+        BooleanReference(operate(other.impl, Operation.Comparison.Gt))
 
     override fun GreaterThanOrEqual(other: NumberReference<*>) =
-        TwoSideComparisonEvaluation(source, other.impl.source, Gte)
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Conversions
-    ///////////////////////////////////////////////////////////////////////////
+        BooleanReference(operate(other.impl, Operation.Comparison.Gte))
 
     override fun ToInt(): IntReference =
-        IntReference(ConversionSource(source, Conversion.ToInt))
+        IntReference(convert(Conversion.ToInt))
 
     override fun ToLong(): LongReference =
-        LongReference(ConversionSource(source, Conversion.ToLong))
+        LongReference(convert(Conversion.ToLong))
 
     override fun ToFloat(): FloatReference =
-        FloatReference(ConversionSource(source, Conversion.ToFloat))
+        FloatReference(convert(Conversion.ToFloat))
 
     override fun ToDouble(): DoubleReference =
-        DoubleReference(ConversionSource(source, Conversion.ToDouble))
+        DoubleReference(convert(Conversion.ToDouble))
 }

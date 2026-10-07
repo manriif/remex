@@ -4,7 +4,7 @@ import shuttle.buffer.ShuttleBuffer
 import shuttle.buffer.memory.memory
 import shuttle.client.ShuttleClient
 import shuttle.client.compiler.controlflow.exception.Catchable
-import shuttle.client.compiler.evaluation.Evaluation
+import shuttle.client.compiler.evaluation.BooleanReference
 import shuttle.client.compiler.number.IntReference
 import shuttle.client.exports.Export
 import shuttle.client.exports.ExportMapper
@@ -53,22 +53,21 @@ class ShuttleTest {
 
     suspend fun basicTest(
         catchable: Catchable,
-        evaluation: Evaluation
+        evaluation: BooleanReference
     ) {
         val memory = ShuttleBuffer.memory()
         val client = ShuttleClient(MyClientProxy, memory.source, memory.sink)
 
         val program by client.programs.creating(MyInput, MyOutput) { myInput ->
             val zz by Try {
-                Literal(false)
+                Literal(0)
             }.Catch(catchable) { caught ->
-                caught.Throw()
-                Literal(false)
+                Literal(0)
             }.Finally {
 
             }
 
-            If(evaluation) {
+            val gvz = If(evaluation) {
 
             }.Elif(evaluation) {
 
@@ -87,18 +86,16 @@ class ShuttleTest {
             val aaa by Literal(0)
             val ddd by Literal(3)
 
-            val rgioelrhgil = aaa + ddd
-
             var index by Literal(0)
 
-            For(Literal(0.toByte())..Literal(100.toByte())) { a, b ->
-                If (Literal(false)) {
-                    b
+            For(Literal(0)..Literal(100)) { a, b ->
+                If(Literal(false)) {
+                    index = b
                 }
             }
 
             Do { loop ->
-                If(myFalse) {
+                If(myFalse And myFalse) {
                     Do { nestedLoop ->
                         nestedLoop.Break()
                     }.While(evaluation)

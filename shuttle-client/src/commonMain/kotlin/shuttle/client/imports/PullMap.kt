@@ -2,7 +2,7 @@ package shuttle.client.imports
 
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.instruction.VariableInstructionResolver
-import shuttle.client.compiler.reference.ReadableVariable
+import shuttle.client.compiler.variable.ReadableVariable
 import shuttle.value.ValueType
 import kotlin.jvm.JvmInline
 

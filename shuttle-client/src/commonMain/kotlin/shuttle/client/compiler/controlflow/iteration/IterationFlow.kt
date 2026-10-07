@@ -4,7 +4,7 @@ import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.BlockMarker
 import shuttle.client.compiler.block.BlockScope
 import shuttle.client.compiler.block.JumpToReturnException
-import shuttle.client.compiler.evaluation.Evaluation
+import shuttle.client.compiler.evaluation.BooleanReference
 import shuttle.client.compiler.evaluation.EvaluationInternal.Companion.impl
 import shuttle.client.compiler.instruction.JumpInstructionResolver
 import shuttle.closeable.UnsafeCloseableScope
@@ -33,7 +33,7 @@ internal open class IterationFlow(protected val block: Block) : UnsafeCloseableS
         }
     }
 
-    fun applyConditions(evaluation: Evaluation) = notClosed {
+    fun applyConditions(evaluation: BooleanReference) = notClosed {
         check(!conditionsMarker.isMarked) {
             "Condition(s) can only be set once"
         }

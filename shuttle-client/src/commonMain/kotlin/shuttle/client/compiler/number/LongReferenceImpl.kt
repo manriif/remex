@@ -1,7 +1,6 @@
 package shuttle.client.compiler.number
 
 import shuttle.client.compiler.block.StackValueSource
-import shuttle.client.compiler.number.NumberReferenceInternal.Companion.impl
 import shuttle.client.compiler.operation.Operation
 import shuttle.client.compiler.operation.operate
 import shuttle.client.compiler.reference.PrimitiveReference
@@ -137,10 +136,10 @@ private class LongReferenceImpl(source: StackValueSource) :
         LongReference(operate(bitCount, Operation.Bitwise.Ushr))
 
     override fun RangeTo(other: LongReference): Int64Range =
-        Int64Range(source, other.impl.source)
+        Int64Range(source, other.source)
 
     override fun RangeUntil(other: LongReference): Int64Range =
-        Int64Range(source, other.Dec().impl.source)
+        Int64Range(source, other.Dec().source)
 }
 
 ///////////////////////////////////////////////////////////////////////////

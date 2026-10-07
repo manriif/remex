@@ -2,7 +2,7 @@ package shuttle.client.compiler
 
 import shuttle.ShuttleBinary
 import shuttle.bytecode.Bytecode
-import shuttle.bytecode.DebugSymbols
+import shuttle.bytecode.Symbols
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.BlockMarker
 import shuttle.client.compiler.block.BlockMarkerResolver
@@ -10,13 +10,13 @@ import shuttle.client.compiler.block.BlockScope
 import shuttle.client.compiler.block.BlockScopeImpl
 import shuttle.client.compiler.block.ReturnException
 import shuttle.client.compiler.instruction.InstructionResolver
-import shuttle.client.compiler.reference.ConstantVariable
-import shuttle.client.compiler.reference.ExportedVariable
-import shuttle.client.compiler.reference.ImportedVariable
-import shuttle.client.compiler.reference.InitializedVariable
-import shuttle.client.compiler.reference.UninitializedVariable
-import shuttle.client.compiler.reference.Variable
-import shuttle.client.compiler.reference.VariableRegistry
+import shuttle.client.compiler.variable.ConstantVariable
+import shuttle.client.compiler.variable.ExportedVariable
+import shuttle.client.compiler.variable.ImportedVariable
+import shuttle.client.compiler.variable.InitializedVariable
+import shuttle.client.compiler.variable.UninitializedVariable
+import shuttle.client.compiler.variable.Variable
+import shuttle.client.compiler.variable.VariableRegistry
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.getAndIncrementChecking
 import shuttle.toShortChecking
@@ -104,6 +104,15 @@ internal class Compilation : UnsafeCloseableScope() {
                 BlockScopeImpl(this).use(body)
             } catch (exception: ReturnException) {
                 exception.intercept(this)
+            }
+        }
+
+        override fun <T> scoped(body: BlockScope.() -> T): Result<T> = notClosed {
+            try {
+                Result.success(BlockScopeImpl(this).use(body))
+            } catch (exception: ReturnException) {
+                exception.intercept(this)
+                Result.failure(exception)
             }
         }
 
@@ -232,7 +241,7 @@ internal class Compilation : UnsafeCloseableScope() {
 
     private sealed interface Node {
 
-        fun preResolve(compile: Compile)
+        fun preResolve(compile: BinaryBuilder)
 
         fun postResolve(resolver: BlockMarkerResolver, builder: Bytecode.Builder)
     }
@@ -240,7 +249,7 @@ internal class Compilation : UnsafeCloseableScope() {
     @JvmInline
     private value class InstructionNode(private val provider: InstructionResolver) : Node {
 
-        override fun preResolve(compile: Compile) = compile.incrementInstruction()
+        override fun preResolve(compile: BinaryBuilder) = compile.incrementInstruction()
 
         override fun postResolve(resolver: BlockMarkerResolver, builder: Bytecode.Builder) {
             builder.addInstruction(provider.run {
@@ -252,7 +261,7 @@ internal class Compilation : UnsafeCloseableScope() {
     @JvmInline
     private value class MarkerNode(private val marker: BlockMarkerImpl) : Node {
 
-        override fun preResolve(compile: Compile) = compile.resolveMarker(marker)
+        override fun preResolve(compile: BinaryBuilder) = compile.resolveMarker(marker)
 
         override fun postResolve(resolver: BlockMarkerResolver, builder: Bytecode.Builder) = Unit
     }
@@ -261,18 +270,18 @@ internal class Compilation : UnsafeCloseableScope() {
     // Compile
     ///////////////////////////////////////////////////////////////////////////
 
-    private class Compile(private val symbolCollector: DebugSymbols.Collector?) {
+    private class BinaryBuilder(private val symbolBuilder: Symbols.Builder?) {
 
         private var nextInstructionId: Short = 0
         private val markerIndexes = mutableMapOf<BlockMarker, Short>()
 
         inline fun <V : Variable<*>, reified T> transformVariables(
             variables: List<V>,
-            setSymbol: DebugSymbols.Collector.(String) -> Unit,
+            setSymbol: Symbols.Builder.(String) -> Unit,
             transform: (V) -> T
         ): Array<T> = Array(variables.size) { index ->
             val variable = variables[index]
-            symbolCollector?.setSymbol(variable.label)
+            symbolBuilder?.setSymbol(variable.label)
             transform(variable)
         }
 
@@ -289,50 +298,50 @@ internal class Compilation : UnsafeCloseableScope() {
         fun markerResolver(): BlockMarkerResolver = BlockMarkerResolverImpl(markerIndexes.toMap())
     }
 
-    fun compile(symbolCollector: DebugSymbols.Collector?): ShuttleBinary = notClosed {
+    fun toBinary(symbolBuilder: Symbols.Builder?): ShuttleBinary = notClosed {
         rootBlock.closeDetached()
 
-        val compile = Compile(symbolCollector)
+        val binaryBuilder = BinaryBuilder(symbolBuilder)
 
-        val constants = compile.transformVariables(
+        val constants = binaryBuilder.transformVariables(
             variables = state.constants,
-            setSymbol = DebugSymbols.Collector::addConstant,
+            setSymbol = Symbols.Builder::addConstant,
             transform = ConstantVariable<*>::value
         )
 
-        val initializeds = compile.transformVariables(
+        val initializeds = binaryBuilder.transformVariables(
             variables = state.initializeds,
-            setSymbol = DebugSymbols.Collector::addInitialized,
+            setSymbol = Symbols.Builder::addInitialized,
             transform = InitializedVariable<*>::initialValue
         )
 
-        val uninitializeds = compile.transformVariables(
+        val uninitializeds = binaryBuilder.transformVariables(
             variables = state.uninitializeds,
-            setSymbol = DebugSymbols.Collector::addUninitialized,
+            setSymbol = Symbols.Builder::addUninitialized,
             transform = UninitializedVariable<*>::type
         )
 
-        val importeds = compile.transformVariables(
+        val importeds = binaryBuilder.transformVariables(
             variables = state.importeds,
-            setSymbol = DebugSymbols.Collector::addImported,
+            setSymbol = Symbols.Builder::addImported,
             transform = ImportedVariable<*>::type
         )
 
-        val exporteds = compile.transformVariables(
+        val exporteds = binaryBuilder.transformVariables(
             variables = state.exporteds,
-            setSymbol = DebugSymbols.Collector::addExported,
+            setSymbol = Symbols.Builder::addExported,
             transform = ExportedVariable<*>::type
         )
 
         state.nodes.forEach { node ->
-            node.preResolve(compile)
+            node.preResolve(binaryBuilder)
         }
 
-        val resolver = compile.markerResolver()
+        val markerResolver = binaryBuilder.markerResolver()
 
         val code = Bytecode.build {
             state.nodes.forEach { node ->
-                node.postResolve(resolver, this)
+                node.postResolve(markerResolver, this)
             }
         }
 
@@ -351,6 +360,7 @@ internal class Compilation : UnsafeCloseableScope() {
     ///////////////////////////////////////////////////////////////////////////
 
     private companion object {
+
         const val ROOT_BLOCK_NAME = "<root>"
 
         const val VARIABLE_KIND_CONSTANT = 'C' // Constant

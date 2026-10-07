@@ -2,9 +2,9 @@
 
 package shuttle.client.compiler.enumeration
 
-import shuttle.client.compiler.evaluation.Evaluation
+import shuttle.client.compiler.evaluation.BooleanReference
 
 public sealed interface Range<T> {
 
-    public fun Contains(other: T): Evaluation
+    public fun Contains(other: T): BooleanReference
 }

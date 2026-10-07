@@ -2,7 +2,7 @@ package shuttle.instruction
 
 import shuttle.bytecode.BufferReader
 import shuttle.bytecode.BufferWriter
-import shuttle.bytecode.DebugSymbols
+import shuttle.bytecode.Symbols
 import shuttle.toByteChecking
 
 /**
@@ -15,7 +15,7 @@ public sealed class Instruction {
     /**
      * Returns a string representation of this instruction.
      */
-    public /*abstract*/ fun toString(resolver: DebugSymbols?): String = TODO()
+    public /*abstract*/ fun toString(resolver: Symbols?): String = TODO()
 
     /**
      * Returns a string representation of this instruction.

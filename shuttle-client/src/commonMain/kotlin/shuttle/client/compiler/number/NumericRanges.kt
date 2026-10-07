@@ -29,4 +29,4 @@ public class Float32Range internal constructor(
 public class Float64Range internal constructor(
     start: StackValueSource,
     endInclusive: StackValueSource
-) : RangeInternal<DoubleReferenceInternal> by RangeInternalImpl(start, endInclusive)
+) : RangeInternal<DoubleReference> by RangeInternalImpl(start, endInclusive)

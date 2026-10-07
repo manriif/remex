@@ -4,7 +4,7 @@ package shuttle.client.compiler.literal
 
 import shuttle.client.compiler.block.BlockDsl
 import shuttle.client.compiler.char.CharReference
-import shuttle.client.compiler.evaluation.Evaluation
+import shuttle.client.compiler.evaluation.BooleanReference
 import shuttle.client.compiler.number.FloatReference
 import shuttle.client.compiler.number.DoubleReference
 import shuttle.client.compiler.number.ShortReference
@@ -15,7 +15,7 @@ import shuttle.client.compiler.number.ByteReference
 @BlockDsl
 public interface LiteralScope {
 
-    public fun Literal(value: Boolean): Evaluation
+    public fun Literal(value: Boolean): BooleanReference
 
     public fun Literal(value: Byte): ByteReference
 

@@ -1,6 +1,6 @@
 package shuttle.client.invocable
 
-import shuttle.bytecode.DebugSymbols
+import shuttle.bytecode.Symbols
 import shuttle.client.compiler.Compilation
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.BlockScopeImpl
@@ -46,8 +46,8 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
                 exporter = PushExporter(pushers)
             )
 
-            val symbols = if (!invoker.debug) null else DebugSymbols.collector()
-            val binary = compilation.compile(symbols)
+            val symbolsBuilder = if (!invoker.debug) null else Symbols.builder()
+            val binary = compilation.toBinary(symbolsBuilder)
 
             Program(
                 identifier = idGenerator.generate(),
@@ -56,7 +56,7 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
                 exportMapper = exportMapper,
                 pullers = pullers.toMap(),
                 pushers = pushers.toMap(),
-                symbols = symbols?.build(),
+                symbols = symbolsBuilder?.build(),
                 binary = binary
             )
         }

@@ -4,8 +4,8 @@ package shuttle.client.compiler.controlflow.exception
 
 import shuttle.client.compiler.block.BlockDsl
 import shuttle.client.compiler.block.BlockScope
-import shuttle.client.compiler.controlflow.Expression
-import shuttle.client.compiler.controlflow.ExpressionInternal
+import shuttle.client.compiler.expression.Expression
+import shuttle.client.compiler.expression.ExpressionInternal
 
 public abstract class Try<T> internal constructor() : ExpressionInternal<T> {
 
