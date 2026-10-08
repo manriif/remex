@@ -2,9 +2,6 @@
 
 package shuttle.client.compiler.block
 
-import shuttle.client.compiler.array.ByteArrayReference
-import shuttle.client.compiler.char.CharReference
-import shuttle.client.compiler.expression.Expression
 import shuttle.client.compiler.controlflow.exception.Try
 import shuttle.client.compiler.controlflow.iteration.Do
 import shuttle.client.compiler.controlflow.iteration.Loop
@@ -13,18 +10,21 @@ import shuttle.client.compiler.controlflow.selection.Selection
 import shuttle.client.compiler.controlflow.selection.WhenScope
 import shuttle.client.compiler.enumeration.Enumerable
 import shuttle.client.compiler.evaluation.BooleanReference
+import shuttle.client.compiler.expression.Expression
 import shuttle.client.compiler.literal.LiteralScope
-import shuttle.client.compiler.number.ByteReference
-import shuttle.client.compiler.number.DoubleReference
-import shuttle.client.compiler.number.FloatReference
-import shuttle.client.compiler.number.IntReference
-import shuttle.client.compiler.number.LongReference
-import shuttle.client.compiler.number.ShortReference
+import shuttle.client.compiler.primitive.array.ByteArrayReference
+import shuttle.client.compiler.primitive.char.CharReference
+import shuttle.client.compiler.primitive.number.ByteReference
+import shuttle.client.compiler.primitive.number.DoubleReference
+import shuttle.client.compiler.primitive.number.FloatReference
+import shuttle.client.compiler.primitive.number.IntReference
+import shuttle.client.compiler.primitive.number.LongReference
+import shuttle.client.compiler.primitive.number.ShortReference
+import shuttle.client.compiler.primitive.string.NullableStringReference
+import shuttle.client.compiler.primitive.string.StringReference
 import shuttle.client.compiler.reference.Reference
 import shuttle.client.compiler.reference.Reference.Output
 import shuttle.client.compiler.reference.Reference.Primitive
-import shuttle.client.compiler.string.NullableStringReference
-import shuttle.client.compiler.string.StringReference
 import shuttle.client.imports.Import
 import shuttle.client.invocable.Invocable
 import kotlin.properties.ReadOnlyProperty
@@ -125,7 +125,7 @@ public interface BlockScope : LiteralScope {
     // Uninitialized references
     ///////////////////////////////////////////////////////////////////////////
 
-    public operator fun <T, R: Primitive<T, R>> R.provideDelegate(
+    public operator fun <T, R : Primitive<T, R>> R.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
     ): MutableProperty<R>

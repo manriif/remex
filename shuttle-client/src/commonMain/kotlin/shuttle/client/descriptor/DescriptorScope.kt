@@ -1,7 +1,7 @@
 package shuttle.client.descriptor
 
-import shuttle.client.compiler.reference.PrimitiveMetadata
-import shuttle.client.compiler.reference.PrimitiveProperty
+import shuttle.client.compiler.primitive.PrimitiveMetadata
+import shuttle.client.compiler.primitive.PrimitiveProperty
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.descriptor.Descriptor
 import kotlin.reflect.KProperty1

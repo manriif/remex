@@ -1,18 +1,18 @@
 package shuttle.client.exports
 
 import shuttle.client.compiler.block.Block
-import shuttle.client.compiler.instruction.VariableInstructionResolver
 import shuttle.client.compiler.block.StackValueSource
-import shuttle.client.compiler.variable.UninitializedVariable
-import shuttle.value.ValueType
+import shuttle.client.compiler.instruction.VariableInstructionResolver
+import shuttle.client.compiler.primitive.PrimitiveMetadata
+import shuttle.client.compiler.reference.Reference.Primitive
 
 internal interface Exporter {
 
     fun <T> export(
-        name: String,
-        type: ValueType<T>,
         block: Block,
-        source: StackValueSource
+        source: StackValueSource,
+        name: String,
+        metadata: PrimitiveMetadata<T, *>
     ): LabelledExport<T>
 }
 
@@ -23,12 +23,12 @@ internal interface Exporter {
 internal class PushExporter(private val pushers: MutableMap<Short, Pusher<*>>) : Exporter {
 
     override fun <T> export(
-        name: String,
-        type: ValueType<T>,
         block: Block,
-        source: StackValueSource
+        source: StackValueSource,
+        name: String,
+        metadata: PrimitiveMetadata<T, *>
     ): LabelledExport<T> {
-        val variable = block.variables.createExported(name, type)
+        val variable = block.variables.createExported(name, metadata.type)
         val export = LabelledExport<T>(variable.label)
         val pusher = Pusher(export, variable.type)
 
@@ -37,29 +37,27 @@ internal class PushExporter(private val pushers: MutableMap<Short, Pusher<*>>) :
         }
 
         source.push(block)
-
-        block.run {
-            addInstruction(VariableInstructionResolver.Store(variable))
-            addInstruction(VariableInstructionResolver.Push(variable))
-        }
+        variable.store(block)
+        block.addInstruction(VariableInstructionResolver.Push(variable))
 
         return export
     }
 }
 
-internal class OutputExporter(private val variables: MutableMap<String, UninitializedVariable<*>>) :
+internal class OutputExporter(private val variables: MutableMap<String, Primitive<*, *>>) :
     Exporter {
 
     override fun <T> export(
-        name: String,
-        type: ValueType<T>,
         block: Block,
-        source: StackValueSource
+        source: StackValueSource,
+        name: String,
+        metadata: PrimitiveMetadata<T, *>
     ): LabelledExport<T> {
-        val variable = block.variables.createUninitialized(name, type)
+        val variable = block.variables.createUninitialized(name, metadata.type)
+        variables[name] = metadata.factory(variable)
+
         source.push(block)
-        block.addInstruction(VariableInstructionResolver.Store(variable))
-        variables[name] = variable
+        variable.store(block)
 
         return LabelledExport(variable.label)
     }

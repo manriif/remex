@@ -7,10 +7,10 @@ import shuttle.client.compiler.operation.ContainsComparisonSource
 internal interface RangeInternal<T> : Range<T>
 
 internal class RangeInternalImpl<T : StackValueSource.Owner>(
-    private val start: StackValueSource,
-    private val endInclusive: StackValueSource
+    private val start: T,
+    private val endInclusive: T
 ) : RangeInternal<T> {
 
     override fun Contains(other: T): BooleanReference =
-        BooleanReference(ContainsComparisonSource(start, endInclusive, other.source))
+        BooleanReference(ContainsComparisonSource(start.source, endInclusive.source, other.source))
 }

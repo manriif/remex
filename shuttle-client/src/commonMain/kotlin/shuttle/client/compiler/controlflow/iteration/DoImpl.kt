@@ -3,6 +3,7 @@ package shuttle.client.compiler.controlflow.iteration
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.BlockScope
 import shuttle.client.compiler.evaluation.BooleanReference
+import shuttle.client.compiler.instruction.JumpInstructionResolver
 
 internal class DoImpl(
     block: Block,
@@ -14,5 +15,8 @@ internal class DoImpl(
         applyBody(body)
     }
 
-    override fun While(evaluation: BooleanReference) = applyEvaluation(evaluation)
+    override fun While(evaluation: BooleanReference) = applyEvaluation {
+        evaluation.source.push(block)
+        block.addInstruction(JumpInstructionResolver.IfTrue(bodyMarker))
+    }
 }

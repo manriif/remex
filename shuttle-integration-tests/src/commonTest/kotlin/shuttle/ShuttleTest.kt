@@ -5,7 +5,8 @@ import shuttle.buffer.memory.memory
 import shuttle.client.ShuttleClient
 import shuttle.client.compiler.controlflow.exception.Catchable
 import shuttle.client.compiler.evaluation.BooleanReference
-import shuttle.client.compiler.number.IntReference
+import shuttle.client.compiler.primitive.number.IntReference
+import shuttle.client.compiler.reference.Reference
 import shuttle.client.exports.Export
 import shuttle.client.exports.ExportMapper
 import shuttle.client.function.FunctionFactory
@@ -15,146 +16,87 @@ import shuttle.client.proxy.ProxyApi
 import shuttle.client.proxy.ShuttleClientProxy
 import kotlin.jvm.JvmInline
 
-class MyFunctions(factory: FunctionFactory) : ProxyApi {
-}
+class MyFunctions(factory: FunctionFactory) : ProxyApi
 
 object MyClientProxy : ShuttleClientProxy<MyFunctions> {
-
     override fun registerFunctions(factory: FunctionFactory): MyFunctions = MyFunctions(factory)
 }
 
 @JvmInline
-value class MyInput(val myValue: Int) {
+value class InA(val myValue: Int) {
 
-    class Imports(val myValue: Import<IntReference>)
+    class Imports(val myValue: Import<shuttle.client.compiler.primitive.number.IntReference>)
 
-    companion object : ImportMapper<MyInput, Imports> {
-
-        override fun ImportMapper.Scope<MyInput>.import(): Imports = Imports(
-            myValue = import(MyInput::myValue)
-        )
+    companion object : ImportMapper<InA, Imports> {
+        override fun ImportMapper.Scope<InA>.import(): Imports = Imports(import(InA::myValue))
     }
 }
 
 @JvmInline
-value class MyOutput(val myResult: Int) {
+value class OutA(val myResult: Int) {
+
+    class Imports(val myResult: Import<shuttle.client.compiler.primitive.number.IntReference>)
 
     class Exports(val myResult: Export<Int>)
 
-    companion object : ExportMapper<Exports, MyOutput> {
+    companion object : ImportMapper<OutA, Imports>, ExportMapper<Exports, OutA> {
+        override fun ImportMapper.Scope<OutA>.import(): Imports = Imports(import(OutA::myResult))
 
-        override fun ExportMapper.Scope.export(export: Exports): MyOutput = MyOutput(
-            myResult = export.myResult.value
-        )
+        override fun ExportMapper.Scope.export(export: Exports): OutA = OutA(export.myResult.value)
+    }
+}
+
+@JvmInline
+value class OutB(val myResult: Int) {
+
+    class Exports(val myResult: Export<Int>)
+
+    companion object : ExportMapper<Exports, OutB> {
+        override fun ExportMapper.Scope.export(export: Exports): OutB = OutB(export.myResult.value)
+    }
+}
+
+@JvmInline
+value class InC(val myValue: InA) {
+
+    class Imports(val myValue: Reference.Input<InA>)
+
+    companion object : ImportMapper<InC, Imports> {
+        override fun ImportMapper.Scope<InC>.import(): Imports = Imports(import(InC::myValue))
+    }
+}
+
+@JvmInline
+value class OutC(val myResult: OutB) {
+
+    class Exports(val myResult: Export<OutB>)
+
+    companion object : ExportMapper<Exports, OutC> {
+        override fun ExportMapper.Scope.export(export: Exports): OutC = OutC(export.myResult.value)
     }
 }
 
 class ShuttleTest {
 
-    suspend fun basicTest(
-        catchable: Catchable,
-        evaluation: BooleanReference
-    ) {
+    fun basicTest() {
         val memory = ShuttleBuffer.memory()
         val client = ShuttleClient(MyClientProxy, memory.source, memory.sink)
 
-        val program by client.programs.creating(MyInput, MyOutput) { myInput ->
-            val zz by Try {
-                Literal(0)
-            }.Catch(catchable) { caught ->
-                Literal(0)
-            }.Finally {
-
-            }
-
-            val gvz = If(evaluation) {
-
-            }.Elif(evaluation) {
-
-            }
-
-            val myFalse by Constant(false)
-            var u by !myFalse
-            val x by Literal(false)
-            val b0 by Mutable(0.toByte())
-            val b1 by Mutable(100)
-            val range = b0.ToInt()..<b1
-
-            val w by Mutable(0.toByte())
-
-
-            val aaa by Literal(0)
-            val ddd by Literal(3)
-
-            var index by Literal(0.toByte())
-
-            For(Literal(0)..Literal(100)) { a, b ->
-                If(Literal(false)) {
-                    index = b.ToByte()
-                }
-            }
-
-            Do { loop ->
-                If(myFalse And myFalse) {
-                    Do { nestedLoop ->
-                        nestedLoop.Break()
-                    }.While(evaluation)
-
-                    loop.Break()
-                }.Elif(!evaluation) {
-                    loop.Continue()
-                }
-            }.While(evaluation)
-
-            While(evaluation) {
-            }
-
-            val a by myInput.myValue
-            var b by Mutable(0)
-            val c by Constant(0)
-
-            For(a..b) { a, b ->
-                b
-            }
-
-            val z = If(evaluation) {
-                When {
-                    evaluation {
-
-                    }
-                }
-
-                b = a
-            }.Elif(!evaluation) {
-                b = c
-            }.Else {
-                b = c
-            }
-
-            val test by If(evaluation) {
-                Literal(false)
-            }.Elif(!evaluation) {
-                Literal(true)
-            }.Else {
-                Literal(true)
-            }
-
-            val test2 by When {
-                evaluation {
-                    Literal(false)
-                }
-
-                evaluation {
-                    Literal(true)
-                }
-            }.Else {
-                Literal(false)
-            }
-
-            MyOutput.Exports(a.Export())
+        val programA by client.programs.creating(InA, OutA) { myInput ->
+            val myValue by myInput.myValue
+            OutA.Exports(myValue.Export())
         }
 
-        val invocation = program(MyInput(0))
-        val myOutput = invocation.await()
+        val programB by client.programs.creating(OutA, OutB) { myInput ->
+            val myResult by myInput.myResult
+            OutB.Exports(myResult.Export())
+        }
+
+        val programC by client.programs.creating(InC, OutC) { myInput ->
+            val aResult = programA(myInput.myValue)
+            val bResult = programB(aResult)
+
+            OutC.Exports(bResult.Export())
+        }
     }
 }

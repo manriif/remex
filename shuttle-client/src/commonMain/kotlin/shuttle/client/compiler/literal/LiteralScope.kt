@@ -3,14 +3,14 @@
 package shuttle.client.compiler.literal
 
 import shuttle.client.compiler.block.BlockDsl
-import shuttle.client.compiler.char.CharReference
 import shuttle.client.compiler.evaluation.BooleanReference
-import shuttle.client.compiler.number.FloatReference
-import shuttle.client.compiler.number.DoubleReference
-import shuttle.client.compiler.number.ShortReference
-import shuttle.client.compiler.number.IntReference
-import shuttle.client.compiler.number.LongReference
-import shuttle.client.compiler.number.ByteReference
+import shuttle.client.compiler.primitive.char.CharReference
+import shuttle.client.compiler.primitive.number.ByteReference
+import shuttle.client.compiler.primitive.number.DoubleReference
+import shuttle.client.compiler.primitive.number.FloatReference
+import shuttle.client.compiler.primitive.number.IntReference
+import shuttle.client.compiler.primitive.number.LongReference
+import shuttle.client.compiler.primitive.number.ShortReference
 
 @BlockDsl
 public interface LiteralScope {

@@ -50,6 +50,7 @@ internal enum class InstructionId(val codec: InstructionCodec<*>) {
     Land(LandLogicalOperationInstruction.Codec),
     Lor(LorLogicalOperationInstruction.Codec),
     Lnot(LnotLogicalOperationInstruction.Codec),
+    Progression(ProgressionOperationInstruction.Codec),
     ToByte(ByteConversionInstruction.Codec),
     ToShort(ShortConversionInstruction.Codec),
     ToInt(IntConversionInstruction.Codec),

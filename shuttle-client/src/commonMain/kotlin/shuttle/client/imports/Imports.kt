@@ -1,7 +1,7 @@
 package shuttle.client.imports
 
 import shuttle.client.compiler.block.Block
-import shuttle.client.compiler.reference.PrimitiveProperty
+import shuttle.client.compiler.primitive.PrimitiveProperty
 import shuttle.client.compiler.reference.Reference.Primitive
 
 internal sealed interface BoundImport<P : Primitive<*, P>> : Import<P> {

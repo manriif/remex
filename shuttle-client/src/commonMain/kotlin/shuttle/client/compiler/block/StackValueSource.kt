@@ -14,10 +14,10 @@ internal interface StackValueSource {
     }
 
     ///////////////////////////////////////////////////////////////////////////
-    // Empty
+    // Implicit
     ///////////////////////////////////////////////////////////////////////////
 
-    companion object Intrinsic : StackValueSource {
+    companion object Implicit : StackValueSource {
 
         override fun push(block: Block) = Unit
     }

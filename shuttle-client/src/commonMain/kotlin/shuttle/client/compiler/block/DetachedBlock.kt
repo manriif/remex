@@ -1,6 +1,3 @@
 package shuttle.client.compiler.block
 
-internal interface DetachedBlock {
-
-
-}
+internal interface DetachedBlock

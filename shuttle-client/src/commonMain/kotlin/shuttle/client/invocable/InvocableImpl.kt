@@ -110,7 +110,7 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
             return buildList {
                 forEachReversed(outputDescriptor.properties()) { outputProperty ->
                     add(0, outputProperty.run {
-                        exporter.export(property.name, metadata.type, block, Intrinsic)
+                        exporter.export(block, Implicit, property.name, metadata)
                     })
                 }
             }
@@ -141,7 +141,7 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
             importer: Importer<Input>,
             exporter: Exporter
         ): Export = BlockScopeImpl(block).use { scope ->
-            val builder = ProgramBuilderImpl(scope, exporter, api)
+            val builder = ProgramBuilderImpl(scope, exporter, name, api)
 
             val importer = ImporterScope(importer).use { scope ->
                 importMapper.run { scope.import() }

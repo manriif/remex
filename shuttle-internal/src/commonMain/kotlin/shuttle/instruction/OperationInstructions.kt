@@ -274,3 +274,16 @@ public data object LnotLogicalOperationInstruction : LogicalOperationInstruction
     internal object Codec :
         SelfInstructionCodec<LnotLogicalOperationInstruction>(LnotLogicalOperationInstruction)
 }
+
+///////////////////////////////////////////////////////////////////////////
+// Progression
+///////////////////////////////////////////////////////////////////////////
+
+public data object ProgressionOperationInstruction : OperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = Progression
+
+    internal object Codec :
+        SelfInstructionCodec<ProgressionOperationInstruction>(ProgressionOperationInstruction)
+}

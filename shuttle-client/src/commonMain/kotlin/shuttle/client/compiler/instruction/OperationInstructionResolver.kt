@@ -23,6 +23,7 @@ import shuttle.instruction.NegArithmeticOperationInstruction
 import shuttle.instruction.NeqComparisonOperationInstruction
 import shuttle.instruction.NotBitwiseOperationInstruction
 import shuttle.instruction.OrBitwiseOperationInstruction
+import shuttle.instruction.ProgressionOperationInstruction
 import shuttle.instruction.RemArithmeticOperationInstruction
 import shuttle.instruction.ShlShiftBitwiseOperationInstruction
 import shuttle.instruction.ShrShiftBitwiseOperationInstruction
@@ -63,5 +64,6 @@ internal value class OperationInstructionResolver(private val operation: Operati
         Operation.Bitwise.Shl -> ShlShiftBitwiseOperationInstruction
         Operation.Bitwise.Shr -> ShrShiftBitwiseOperationInstruction
         Operation.Bitwise.Ushr -> UshrShiftBitwiseOperationInstruction
+        Operation.Progression -> ProgressionOperationInstruction
     }
 }

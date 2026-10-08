@@ -33,7 +33,12 @@ internal sealed interface ReadableVariable<T> : Variable<T>, StackValueSource {
     }
 }
 
-internal sealed interface WritableVariable<T> : Variable<T>
+internal sealed interface WritableVariable<T> : Variable<T> {
+
+    fun store(block: Block) {
+        block.addInstruction(VariableInstructionResolver.Store(this))
+    }
+}
 
 ///////////////////////////////////////////////////////////////////////////
 // Constant
@@ -94,10 +99,8 @@ internal sealed interface LocalVariable<T> : ReadableVariable<T>, WritableVariab
             property: KProperty<*>,
             value: R
         ) {
-            val storable = instance.getOrCreate(property).first
-
             value.impl.source.push(block)
-            block.addInstruction(VariableInstructionResolver.Store(storable))
+            instance.getOrCreate(property).first.store(block)
         }
     }
 }

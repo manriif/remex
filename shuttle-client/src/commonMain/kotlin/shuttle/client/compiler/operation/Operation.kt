@@ -48,4 +48,6 @@ internal sealed interface Operation {
         data object Or : Logical, TwoSide
         data object Not : Logical, OneSide
     }
+
+    data object Progression : Operation
 }

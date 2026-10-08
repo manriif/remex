@@ -4,7 +4,7 @@ import shuttle.client.compiler.reference.ExportedInputReference
 import shuttle.client.compiler.reference.ImportedInputReference
 import shuttle.client.compiler.reference.Reference
 import shuttle.client.exports.ExportMap
-import shuttle.client.compiler.reference.PrimitiveProperty
+import shuttle.client.compiler.primitive.PrimitiveProperty
 import shuttle.client.compiler.reference.Reference.Primitive
 import kotlin.reflect.KProperty1
 
@@ -47,7 +47,7 @@ internal class ExportImporter<Input>(private val exportMap: ExportMap) : Importe
         PrimitiveImport.from(property, exportMap[property.property])
 }
 
-internal class PrimitiveImporter<Input>(private val reference: Primitive<Input>) :
+internal class PrimitiveImporter<Input>(private val reference: Primitive<Input, *>) :
     Importer<Input> {
 
     override fun <T> import(property: KProperty1<Input, T>): Reference.Input<T> =
