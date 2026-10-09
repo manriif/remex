@@ -6,7 +6,7 @@ import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.BlockScopeImpl
 import shuttle.client.compiler.instruction.CallInstructionResolver
 import shuttle.client.compiler.reference.PrimitiveReference.Companion.impl
-import shuttle.client.descriptor.properties
+import shuttle.client.imports.properties
 import shuttle.client.exports.ExportMapper
 import shuttle.client.exports.Exporter
 import shuttle.client.exports.LabelledExport
@@ -15,7 +15,7 @@ import shuttle.client.exports.Pusher
 import shuttle.client.function.FunctionExportMapper
 import shuttle.client.imports.ImportMapper
 import shuttle.client.imports.Importer
-import shuttle.client.imports.ImporterScope
+import shuttle.client.imports.ImportMapperScope
 import shuttle.client.imports.PullImporter
 import shuttle.client.imports.PullMap
 import shuttle.client.imports.Puller
@@ -24,7 +24,7 @@ import shuttle.client.program.Program
 import shuttle.client.program.ProgramBuilder
 import shuttle.client.program.ProgramBuilderImpl
 import shuttle.client.program.ProgramIdentifierGenerator
-import shuttle.descriptor.Descriptor
+import shuttle.function.Descriptor
 
 internal sealed class InvocableImpl<Input, Import, Export, Output>(
     private val invoker: Invoker,
@@ -98,20 +98,15 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
             importer: Importer<Input>,
             exporter: Exporter
         ): List<LabelledExport<*>> {
-            forEachReversed(inputDescriptor.properties()) { inputProperty ->
-                inputProperty.run {
-                    importer.import(this)
-                        .getOrCreatePrimitive(block, property.name).impl.source.push(block)
-                }
+            forEachReversed(inputDescriptor.properties()) { prop ->
+                importer.import(prop).impl.source.push(block)
             }
 
             block.addInstruction(CallInstructionResolver(identifier, builtin))
 
             return buildList {
-                forEachReversed(outputDescriptor.properties()) { outputProperty ->
-                    add(0, outputProperty.run {
-                        exporter.export(block, Implicit, property.name, metadata)
-                    })
+                forEachReversed(outputDescriptor.properties()) { prop ->
+                    add(0, exporter.export(block, Implicit, prop.property.name, prop.metadata))
                 }
             }
         }
@@ -141,9 +136,9 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
             importer: Importer<Input>,
             exporter: Exporter
         ): Export = BlockScopeImpl(block).use { scope ->
-            val builder = ProgramBuilderImpl(scope, exporter, name, api)
+            val builder = ProgramBuilderImpl(scope, exporter, api)
 
-            val importer = ImporterScope(importer).use { scope ->
+            val importer = ImportMapperScope(importer).use { scope ->
                 importMapper.run { scope.import() }
             }
 

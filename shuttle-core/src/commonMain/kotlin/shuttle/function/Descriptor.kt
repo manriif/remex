@@ -1,4 +1,4 @@
-package shuttle.descriptor
+package shuttle.function
 
 import kotlin.reflect.KProperty1
 

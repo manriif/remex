@@ -36,13 +36,11 @@ import shuttle.client.compiler.reference.Reference
 import shuttle.client.compiler.reference.Reference.Output
 import shuttle.client.compiler.reference.Reference.Primitive
 import shuttle.client.compiler.reference.ReferenceInternal
-import shuttle.client.compiler.reference.UnitReference
 import shuttle.client.compiler.variable.ConstantVariable
 import shuttle.client.compiler.variable.LocalVariable
 import shuttle.client.compiler.variable.WritableVariable
+import shuttle.client.exports.LabelledExport
 import shuttle.client.exports.OutputExporter
-import shuttle.client.imports.BoundImport
-import shuttle.client.imports.Import
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.InvocableImpl.Companion.impl
@@ -70,8 +68,8 @@ internal class BlockScopeImpl(val block: Block) :
         invocable: InvocableImpl<In, *, Exp, Out>,
         input: Reference<In>
     ): Output<Out> = notClosed {
-        val variables = mutableMapOf<String, Primitive<*, *>>()
-        val exporter = OutputExporter(variables)
+        val exportReferences = mutableMapOf<LabelledExport<*>, Primitive<*, *>>()
+        val exporter = OutputExporter(exportReferences)
 
         val importer = when (input) {
             is ReferenceInternal -> input.createImporter()
@@ -83,7 +81,7 @@ internal class BlockScopeImpl(val block: Block) :
         OutputReference(
             export = export,
             mapper = invocable.exportMapper,
-            variables = variables.toMap(),
+            exportReferences = exportReferences.toMap(),
         )
     }
 
@@ -91,27 +89,14 @@ internal class BlockScopeImpl(val block: Block) :
         invoke(impl, input)
 
     override fun <O> Invocable<Unit, O>.invoke(): Output<O> =
-        invoke(impl, UnitReference)
+        invoke(impl, OutputReference.unit)
 
     override fun <I> Invocable<I, Unit>.invoke(input: Reference<I>) {
         val _ = invoke(impl, input)
     }
 
     override fun Invocable<Unit, Unit>.invoke() {
-        val _ = invoke(impl, UnitReference)
-    }
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Import references
-    ///////////////////////////////////////////////////////////////////////////
-
-    override fun <P> Import<P>.getValue(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): P = notClosed {
-        when (this) {
-            is BoundImport -> getOrCreatePrimitive(block, property.name)
-        }
+        val _ = invoke(impl, OutputReference.unit)
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -211,10 +196,10 @@ internal class BlockScopeImpl(val block: Block) :
     private inline fun <T, P : Primitive<T, P>> createUninitializedProperty(
         metadata: PrimitiveMetadata<T, P>,
         property: KProperty<*>,
-        push: (WritableVariable<T>) -> Unit
+        pushAndStore: (WritableVariable<T>) -> Unit
     ): MutableProperty<P> = notClosed {
         val variable = block.variables.createUninitialized(property.name, metadata.type)
-        push(variable)
+        pushAndStore(variable)
         LocalVariable.Property(block, metadata.factory) { variable }
     }
 

@@ -1,15 +1,14 @@
 package shuttle.client.compiler.reference
 
-import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.StackValueSource
 import shuttle.client.compiler.primitive.PrimitiveMetadata
-import shuttle.client.compiler.reference.PrimitiveReference.Companion.impl
 import shuttle.client.compiler.reference.Reference.Primitive
 import shuttle.client.exports.CompositeExport
 import shuttle.client.exports.Export
 import shuttle.client.exports.ExportMap
 import shuttle.client.exports.ExportMapper
-import shuttle.client.exports.Exporter
+import shuttle.client.exports.ExportMapperPropertyScope
+import shuttle.client.exports.LabelledExport
 import shuttle.client.exports.UnitExportMapper
 import shuttle.client.imports.ExportImporter
 import shuttle.client.imports.Importer
@@ -27,7 +26,7 @@ internal sealed interface ReferenceInternal<T> : Reference<T> {
 ///////////////////////////////////////////////////////////////////////////
 // Input
 ///////////////////////////////////////////////////////////////////////////
-
+/*
 internal class ImportedInputReference<Parent, Input, T>(
     private val pullMap: PullMap<Parent>,
     private val resolver: PullResolver<Parent, Input>,
@@ -38,42 +37,45 @@ internal class ImportedInputReference<Parent, Input, T>(
     override fun createImporter() = PullImporter(pullMap, resolver[property])
 }
 
-internal class ExportedInputReference<T>(private val exportMap: ExportMap) :
+internal class ExportedInputReference<T>(private val exportMap: ExportMap<T>) :
     ReferenceInternal<T>,
     Reference.Input<T> {
 
-    override fun createImporter() = ExportImporter<T>(exportMap)
-}
+    override fun createImporter() = ExportImporter(exportMap)
+}*/
 
 ///////////////////////////////////////////////////////////////////////////
 // Output
 ///////////////////////////////////////////////////////////////////////////
 
-internal class OutputReference<Exp, Output>(
-    private val export: Exp,
-    private val mapper: ExportMapper<Exp, Output>,
-    private val variables: Map<String, Reference.Primitive<*, *>>
+internal class OutputReference<E, Output>(
+    private val export: E,
+    private val mapper: ExportMapper<E, Output>,
+    private val exportReferences: Map<LabelledExport<*>, Primitive<*, *>>
 ) : ReferenceInternal<Output>,
     Reference.Output<Output> {
 
-    override fun createImporter() = ExportImporter<Output>(ExportMap(variables))
-
-    fun toExport(exporter: Exporter, block: Block): Export<Output> = CompositeExport(
-        export = export,
-        mapper = mapper,
-        exports = variables.map { (name, variable) ->
-            variable.impl.run {
-                exporter.export(block, source, name, metadata)
-            }
+    override fun createImporter(): Importer<Output> = ExportImporter(buildMap {
+        ExportMapperPropertyScope(export, exportReferences, this).use { scope ->
+            mapper.run { scope.associate() }
         }
-    )
-}
+    })
 
-internal val UnitReference: Reference.Output<Unit> = OutputReference(
-    export = Unit,
-    mapper = UnitExportMapper,
-    variables = emptyMap()
-)
+    fun toExport(): Export<Output> = CompositeExport(export, mapper)
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Companion
+    ///////////////////////////////////////////////////////////////////////////
+
+    companion object {
+
+        val unit: Reference.Output<Unit> = OutputReference(
+            export = Unit,
+            mapper = UnitExportMapper,
+            exportReferences = emptyMap()
+        )
+    }
+}
 
 ///////////////////////////////////////////////////////////////////////////
 // Primitives
@@ -89,11 +91,6 @@ internal interface PrimitiveReference<T, P : Primitive<T, P>> :
     companion object {
 
         val <T, P : Primitive<T, P>> Primitive<T, P>.impl: PrimitiveReference<T, P>
-            get() = when (this) {
-                is PrimitiveReference -> this
-            }
-
-        val <T> Primitive<T, *>.impl: PrimitiveReference<T, *>
             get() = when (this) {
                 is PrimitiveReference -> this
             }

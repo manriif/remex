@@ -25,7 +25,6 @@ import shuttle.value.ValueType.OfLong
 import shuttle.value.ValueType.OfNullableString
 import shuttle.value.ValueType.OfShort
 import shuttle.value.ValueType.OfString
-import kotlin.reflect.KProperty1
 
 internal class PrimitiveMetadata<T, P : Reference.Primitive<T, P>>(
     val type: ValueType<T>,
@@ -47,8 +46,3 @@ internal class PrimitiveMetadata<T, P : Reference.Primitive<T, P>>(
         val byteArray = PrimitiveMetadata(OfByteArray, ::ByteArrayReference)
     }
 }
-
-internal class PrimitiveProperty<Parent, T, P : Reference.Primitive<T, P>>(
-    val property: KProperty1<Parent, T>,
-    val metadata: PrimitiveMetadata<T, P>
-)

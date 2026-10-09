@@ -7,19 +7,19 @@ import shuttle.codec.Decoder
 
 internal typealias FunctionExportMapper<Output> = ExportMapper<List<LabelledExport<*>>, Output>
 
-internal val UnitFunctionExporter = FunctionExportMapper { check(it.isEmpty()) }
+internal val UnitFunctionExporter = object = FunctionExportMapper { check(it.isEmpty()) }
 
 internal class DecodingFunctionExportMapper<Output>(private val decoder: Decoder<Output>) :
     FunctionExportMapper<Output> {
 
-    override fun ExportMapper.Scope.export(export: List<LabelledExport<*>>): Output = decoder.run {
-        DecoderScope(this@export, export).use { scope ->
+    override fun ExportMapper.ValueScope.transform(export: List<LabelledExport<*>>): Output = decoder.run {
+        DecoderScope(this@transform, export).use { scope ->
             scope.decode()
         }
     }
 
     private class DecoderScope(
-        private val exportScope: ExportMapper.Scope,
+        private val exportValueScope: ExportMapper.ValueScope,
         private val exports: List<LabelledExport<*>>
     ) : Decoder.Scope,
         UnsafeCloseableScope() {
@@ -34,7 +34,7 @@ internal class DecodingFunctionExportMapper<Output>(private val decoder: Decoder
             }
 
             val export = exports[nextIndex++]
-            val value = exportScope.run { export.value }
+            val value = exportValueScope.run { export.value }
 
             check(value is T) {
                 "For reference ${export.label}, expected to decode a value of type " +

@@ -3,14 +3,16 @@ package shuttle.client.exports
 import shuttle.client.compiler.reference.Reference
 import kotlin.reflect.KProperty1
 
-internal class ExportMap(private val variables: Map<String, Reference.Primitive<*, *>>) {
+internal class ExportMap<Input>(
+    private val propertyReferences: Map<KProperty1<Input, *>, Reference.Primitive<*, *>>
+) {
 
     @Suppress("UNCHECKED_CAST")
-    operator fun <T> get(property: KProperty1<*, T>): Reference.Primitive<T, *> {
-        val variable = checkNotNull(variables[property.name]) {
+    operator fun <T> get(property: KProperty1<Input, T>): Reference.Primitive<T, *> {
+        val reference = checkNotNull(propertyReferences[property]) {
             "No variable found for ${property.name}"
         }
 
-        return variable as Reference.Primitive<T, *>
+        return reference as Reference.Primitive<T, *>
     }
 }

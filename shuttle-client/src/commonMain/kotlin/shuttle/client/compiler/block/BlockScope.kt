@@ -25,7 +25,6 @@ import shuttle.client.compiler.primitive.string.StringReference
 import shuttle.client.compiler.reference.Reference
 import shuttle.client.compiler.reference.Reference.Output
 import shuttle.client.compiler.reference.Reference.Primitive
-import shuttle.client.imports.Import
 import shuttle.client.invocable.Invocable
 import kotlin.properties.ReadOnlyProperty
 import kotlin.properties.ReadWriteProperty
@@ -59,15 +58,6 @@ public interface BlockScope : LiteralScope {
     public operator fun <I> Invocable<I, Unit>.invoke(input: Reference<I>)
 
     public operator fun Invocable<Unit, Unit>.invoke()
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Import references
-    ///////////////////////////////////////////////////////////////////////////
-
-    public operator fun <R> Import<R>.getValue(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): R
 
     ///////////////////////////////////////////////////////////////////////////
     // Constant references

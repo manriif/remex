@@ -10,7 +10,11 @@ import shuttle.client.proxy.HasProxyApi
 
 public interface ProgramBuilder<Api> : BlockScope, HasProxyApi<Api> {
 
-    public fun <T> Output<T>.Export(): Export<T>
+    ///////////////////////////////////////////////////////////////////////////
+    // Exports
+    ///////////////////////////////////////////////////////////////////////////
 
-    public fun <T, P : Primitive<T, P>> P.Export(): Export<T>
+    public fun <T> Export(reference: Output<T>): Export<T>
+
+    public fun <T, P : Primitive<T, P>> Export(reference: P): Export<T>
 }

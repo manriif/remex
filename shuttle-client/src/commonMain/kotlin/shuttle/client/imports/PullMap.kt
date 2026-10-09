@@ -1,8 +1,7 @@
 package shuttle.client.imports
 
 import shuttle.client.compiler.block.Block
-import shuttle.client.compiler.instruction.VariableInstructionResolver
-import shuttle.client.compiler.variable.ReadableVariable
+import shuttle.client.compiler.variable.ImportedVariable
 import shuttle.value.ValueType
 import kotlin.jvm.JvmInline
 
@@ -14,7 +13,7 @@ internal value class PullMap<Input>(private val map: MutableMap<Short, Puller<In
         name: String,
         type: ValueType<T>,
         resolver: PullResolver<Input, T>
-    ): ReadableVariable<T> {
+    ): ImportedVariable<T> {
         val variable = block.variables.createImported(name, type)
         val puller = Puller(resolver, variable.type)
 
@@ -22,7 +21,6 @@ internal value class PullMap<Input>(private val map: MutableMap<Short, Puller<In
             "A puller is already associated with the given variable"
         }
 
-        block.addInstruction(VariableInstructionResolver.Pull(variable))
         return variable
     }
 }

@@ -5,7 +5,7 @@ import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.Invoker
 import shuttle.client.program.ProgramIdentifierGenerator
-import shuttle.descriptor.Descriptor
+import shuttle.function.Descriptor
 import kotlin.reflect.KProperty
 
 internal class FunctionProperty<Input : Any, Output : Any>(

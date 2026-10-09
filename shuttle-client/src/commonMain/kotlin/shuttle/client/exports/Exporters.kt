@@ -44,7 +44,7 @@ internal class PushExporter(private val pushers: MutableMap<Short, Pusher<*>>) :
     }
 }
 
-internal class OutputExporter(private val variables: MutableMap<String, Primitive<*, *>>) :
+internal class OutputExporter(private val mapping: MutableMap<LabelledExport<*>, Primitive<*, *>>) :
     Exporter {
 
     override fun <T> export(
@@ -54,11 +54,12 @@ internal class OutputExporter(private val variables: MutableMap<String, Primitiv
         metadata: PrimitiveMetadata<T, *>
     ): LabelledExport<T> {
         val variable = block.variables.createUninitialized(name, metadata.type)
-        variables[name] = metadata.factory(variable)
+        val export = LabelledExport<T>(variable.label)
+        mapping[export] = metadata.factory(variable)
 
         source.push(block)
         variable.store(block)
 
-        return LabelledExport(variable.label)
+        return export
     }
 }

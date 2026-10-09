@@ -172,7 +172,7 @@ internal class Compilation : UnsafeCloseableScope() {
 
             val list = getList(block.state)
             val index = list.size.toShortChecking()
-            val label = "$kind:${block.name}#${name}"
+            val label = "$kind:${block.name}#${name}_$index"
             val variable = createVariable(index, label)
 
             list.add(variable)

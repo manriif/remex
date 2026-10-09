@@ -1,10 +1,26 @@
 package shuttle.client.exports
 
-public fun interface ExportMapper<Export, Output> {
+import kotlin.reflect.KProperty1
 
-    public fun Scope.export(export: Export): Output
+public interface ExportMapper<Export, Output> {
 
-    public interface Scope {
+    public fun PropertyScope<Export, Output>.associate()
+
+    public fun ValueScope.transform(export: Export): Output
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Scopes
+    ///////////////////////////////////////////////////////////////////////////
+
+    public interface PropertyScope<E, O> {
+
+        public fun <T> associate(
+            outputProperty: KProperty1<O, T>,
+            exportProperty: KProperty1<E, Export<T>>
+        )
+    }
+
+    public interface ValueScope {
 
         public val <T> Export<T>.value: T
     }
