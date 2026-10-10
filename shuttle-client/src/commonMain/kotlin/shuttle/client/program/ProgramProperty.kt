@@ -1,8 +1,8 @@
 package shuttle.client.program
 
 import shuttle.client.helpers.LazyPropertyInitializer
-import shuttle.client.exports.ExportMapper
-import shuttle.client.imports.ImportMapper
+import shuttle.client.exports.ExportAdapter
+import shuttle.client.imports.ImportAdapter
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.Invoker
@@ -13,10 +13,10 @@ internal class ProgramProperty<Api : ProxyApi, Input, Import, Export, Output>(
     idGenerator: ProgramIdentifierGenerator,
     invoker: Invoker,
     api: Api,
-    importMapper: ImportMapper<Input, Import>,
-    exportMapper: ExportMapper<Export, Output>,
+    importAdapter: ImportAdapter<Input, Import>,
+    exportAdapter: ExportAdapter<Export, Output>,
     build: ProgramBuilder<Api>.(Import) -> Export
-) : Invocable.Property<Input, Output> {
+) : Invocable.Property<Input, Import, Export, Output> {
 
     private val instance = LazyPropertyInitializer { name ->
         InvocableImpl.Program(
@@ -24,8 +24,8 @@ internal class ProgramProperty<Api : ProxyApi, Input, Import, Export, Output>(
             idGenerator = idGenerator,
             name = name,
             api = api,
-            importMapper = importMapper,
-            exportMapper = exportMapper,
+            importAdapter = importAdapter,
+            exportAdapter = exportAdapter,
             build = build
         )
     }
@@ -33,5 +33,5 @@ internal class ProgramProperty<Api : ProxyApi, Input, Import, Export, Output>(
     override fun getValue(
         thisRef: Any?,
         property: KProperty<*>
-    ): Invocable<Input, Output> = instance.getOrCreate(property)
+    ): Invocable<Input, Import, Export, Output> = instance.getOrCreate(property)
 }

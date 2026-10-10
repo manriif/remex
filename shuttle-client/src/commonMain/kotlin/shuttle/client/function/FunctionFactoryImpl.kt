@@ -32,14 +32,14 @@ internal class FunctionFactoryImpl(
         configurator: FunctionConfiguration<Input, Output>
     ): Invocable.Property<Input, Output> = creating(
         configurator = configurator,
-        exportMapper = DecodingFunctionExportMapper(configurator.outputCodec)
+        exportMapper = DecodingFunctionExportAdapter(configurator.outputCodec)
     )
 
     override fun <Output : Any> FunctionFactory.creating(
         configurator: FunctionConfiguration<Unit, Output>
     ): Invocable.Property<Unit, Output> = creating(
         configurator = configurator,
-        exportMapper = DecodingFunctionExportMapper(configurator.outputCodec)
+        exportMapper = DecodingFunctionExportAdapter(configurator.outputCodec)
     )
 
     override fun <Input : Any> FunctionFactory.creating(

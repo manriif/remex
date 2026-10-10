@@ -1,11 +1,12 @@
 package shuttle.client.exports
 
+import shuttle.client.compiler.reference.Reference
 import shuttle.codec.Decoder
 import shuttle.value.Value
 import shuttle.value.ValueType
 
 internal class Pusher<T>(
-    val export: LabelledExport<T>,
+    val primitive: Reference.Primitive<*, *>,
     val type: ValueType<T>
 ) : Decoder<Value<T>> {
 

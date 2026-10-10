@@ -13,20 +13,30 @@ import shuttle.client.compiler.primitive.number.ShortReference
 import shuttle.client.compiler.primitive.string.NullableStringReference
 import shuttle.client.compiler.primitive.string.StringReference
 import shuttle.client.compiler.reference.Reference
+import shuttle.client.compiler.variable.PullSource
+import shuttle.client.compiler.variable.VariableRegistry
 import shuttle.closeable.UnsafeCloseableScope
 import kotlin.reflect.KProperty1
 
-internal class ImportMapperScope<Input>(private val importer: Importer<Input>) :
-    ImportMapper.Scope<Input>,
+internal class ImportAdapterScope<Input>(
+    private val registry: VariableRegistry,
+    private val pullers: MutableMap<Short, Puller<Input, *>>
+) : ImportAdapter.Scope<Input>,
     UnsafeCloseableScope() {
-
-    override fun <T> import(property: KProperty1<Input, T>): Reference.Input<T> =
-        importer.import(property)
 
     private fun <T, P : Reference.Primitive<T, P>> import(
         metadata: PrimitiveMetadata<T, P>,
         property: KProperty1<Input, T>
-    ): P = importer.import(PrimitiveProperty(metadata, property))
+    ): P = notClosed {
+        val variable = registry.createImported(property.name, metadata.type)
+        val puller = Puller(property, variable.type)
+
+        check(pullers.put(variable.index, puller) == null) {
+            "A puller is already associated with the given variable"
+        }
+
+        return metadata.factory(PullSource(variable))
+    }
 
     override fun import(property: KProperty1<Input, Boolean>): BooleanReference =
         import(boolean, property)

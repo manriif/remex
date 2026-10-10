@@ -1,9 +1,9 @@
 package shuttle.client.program
 
-import shuttle.client.exports.ExportMapper
-import shuttle.client.exports.UnitExportMapper
-import shuttle.client.imports.ImportMapper
-import shuttle.client.imports.UnitImportMapper
+import shuttle.client.exports.ExportAdapter
+import shuttle.client.exports.UnitExportAdapter
+import shuttle.client.imports.ImportAdapter
+import shuttle.client.imports.UnitImportAdapter
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.Invoker
 import shuttle.client.proxy.ProxyApi
@@ -21,41 +21,43 @@ internal class ProgramFactoryImpl<Api : ProxyApi>(
             Import : Any,
             Export : Any,
             Output : Any> creating(
-        importMapper: ImportMapper<Input, Import>,
-        exportMapper: ExportMapper<Export, Output>,
+        importAdapter: ImportAdapter<Input, Import>,
+        exportAdapter: ExportAdapter<Export, Output>,
         build: ProgramBuilder<Api>.(Import) -> Export
-    ): Invocable.Property<Input, Output> = notClosed({ "Factory is closed" }) {
+    ): Invocable.Property<Input, Import, Export, Output> = notClosed({ "Factory is closed" }) {
         ProgramProperty(
             idGenerator = idGenerator,
             invoker = invoker,
             api = api,
-            importMapper = importMapper,
-            exportMapper = exportMapper,
+            importAdapter = importAdapter,
+            exportAdapter = exportAdapter,
             build = build
         )
     }
 
     override fun <Export : Any, Output : Any> creating(
-        exportMapper: ExportMapper<Export, Output>,
+        exportAdapter: ExportAdapter<Export, Output>,
         build: ProgramBuilder<Api>.() -> Export
-    ): Invocable.Property<Unit, Output> = creating(
-        importMapper = UnitImportMapper,
-        exportMapper = exportMapper,
+    ): Invocable.Property<Unit, Unit, Export, Output> = creating(
+        importAdapter = UnitImportAdapter,
+        exportAdapter = exportAdapter,
         build = { build() }
     )
 
     override fun <Input : Any, Import : Any> creating(
-        importMapper: ImportMapper<Input, Import>,
+        importAdapter: ImportAdapter<Input, Import>,
         build: ProgramBuilder<Api>.(Import) -> Unit
-    ): Invocable.Property<Input, Unit> = creating(
-        importMapper = importMapper,
-        exportMapper = UnitExportMapper,
+    ): Invocable.Property<Input, Import, Unit, Unit> = creating(
+        importAdapter = importAdapter,
+        exportAdapter = UnitExportAdapter,
         build = build
     )
 
-    override fun creating(build: ProgramBuilder<Api>.() -> Unit) = creating(
-        importMapper = UnitImportMapper,
-        exportMapper = UnitExportMapper,
+    override fun creating(
+        build: ProgramBuilder<Api>.() -> Unit
+    ): Invocable.Property<Unit, Unit, Unit, Unit> = creating(
+        importAdapter = UnitImportAdapter,
+        exportAdapter = UnitExportAdapter,
         build = { build() }
     )
 }

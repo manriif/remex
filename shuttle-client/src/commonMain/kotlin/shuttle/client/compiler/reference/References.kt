@@ -4,21 +4,20 @@ import shuttle.client.compiler.block.StackValueSource
 import shuttle.client.compiler.primitive.PrimitiveMetadata
 import shuttle.client.compiler.reference.Reference.Primitive
 import shuttle.client.exports.CompositeExport
-import shuttle.client.exports.Export
-import shuttle.client.exports.ExportMap
-import shuttle.client.exports.ExportMapper
-import shuttle.client.exports.ExportMapperPropertyScope
+import shuttle.client.exports.ExportAdapter
 import shuttle.client.exports.LabelledExport
-import shuttle.client.exports.UnitExportMapper
+import shuttle.client.exports.UnitExportAdapter
 import shuttle.client.imports.ExportImporter
 import shuttle.client.imports.Importer
-import shuttle.client.imports.PrimitiveImporter
 import shuttle.client.imports.PullImporter
-import shuttle.client.imports.PullMap
 import shuttle.client.imports.PullResolver
 import kotlin.reflect.KProperty1
 
-internal sealed interface ReferenceInternal<T> : Reference<T> {
+internal sealed interface ReferenceInternal<T> : Reference<T>
+
+internal sealed interface ArgumentReference<T> :
+    ReferenceInternal<T>,
+    Reference.Argument<T> {
 
     fun createImporter(): Importer<T>
 }
@@ -26,6 +25,17 @@ internal sealed interface ReferenceInternal<T> : Reference<T> {
 ///////////////////////////////////////////////////////////////////////////
 // Input
 ///////////////////////////////////////////////////////////////////////////
+
+internal class InputReference<Parent, Input, T>(
+    private val pullMap: PullMap<Parent>,
+    private val resolver: PullResolver<Parent, Input>,
+    private val property: KProperty1<Input, T>,
+): ArgumentReference<T>,
+    Reference.Input<T> {
+
+    override fun createImporter(): Importer<T> = PullImporter(pullMap, resolver[property])
+}
+
 /*
 internal class ImportedInputReference<Parent, Input, T>(
     private val pullMap: PullMap<Parent>,
@@ -48,20 +58,20 @@ internal class ExportedInputReference<T>(private val exportMap: ExportMap<T>) :
 // Output
 ///////////////////////////////////////////////////////////////////////////
 
-internal class OutputReference<E, Output>(
+internal class OutputReference<E, O>(
     private val export: E,
-    private val mapper: ExportMapper<E, Output>,
+    private val mapper: ExportAdapter<E, O>,
     private val exportReferences: Map<LabelledExport<*>, Primitive<*, *>>
-) : ReferenceInternal<Output>,
-    Reference.Output<Output> {
+) : ArgumentReference<O>,
+    Reference.Output<O> {
 
-    override fun createImporter(): Importer<Output> = ExportImporter(buildMap {
-        ExportMapperPropertyScope(export, exportReferences, this).use { scope ->
+    override fun createImporter(): Importer<O> = ExportImporter(buildMap {
+        ExportAdapterReferenceScope(export, exportReferences, this).use { scope ->
             mapper.run { scope.associate() }
         }
     })
 
-    fun toExport(): Export<Output> = CompositeExport(export, mapper)
+    fun toExport(): Export<O> = CompositeExport(export, mapper)
 
     ///////////////////////////////////////////////////////////////////////////
     // Companion
@@ -71,7 +81,7 @@ internal class OutputReference<E, Output>(
 
         val unit: Reference.Output<Unit> = OutputReference(
             export = Unit,
-            mapper = UnitExportMapper,
+            mapper = UnitExportAdapter,
             exportReferences = emptyMap()
         )
     }
@@ -94,13 +104,15 @@ internal interface PrimitiveReference<T, P : Primitive<T, P>> :
             get() = when (this) {
                 is PrimitiveReference -> this
             }
+
+        val Primitive<*, *>.impl: PrimitiveReference<*, *>
+            get() = when (this) {
+                is PrimitiveReference -> this
+            }
     }
 }
 
 internal class PrimitiveReferenceImpl<T, P : Primitive<T, P>>(
     override val metadata: PrimitiveMetadata<T, P>,
     override val source: StackValueSource
-) : PrimitiveReference<T, P> {
-
-    override fun createImporter(): Importer<P> = PrimitiveImporter(this)
-}
+) : PrimitiveReference<T, P>

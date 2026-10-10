@@ -3,14 +3,15 @@ package shuttle.client.imports
 import shuttle.codec.Encoder
 import shuttle.codec.encode
 import shuttle.value.ValueType
+import kotlin.reflect.KProperty1
 
 internal class Puller<Input, T>(
-    val resolver: PullResolver<Input, T>,
+    val property: KProperty1<Input, T>,
     val type: ValueType<T>
 ) {
 
     fun encode(scope: Encoder.Scope, input: Input) {
-        type.encode(scope, resolver.resolve(input))
+        type.encode(scope, property.get(input))
     }
 }
 

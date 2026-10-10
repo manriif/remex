@@ -22,8 +22,6 @@ import shuttle.client.compiler.primitive.number.LongReference
 import shuttle.client.compiler.primitive.number.ShortReference
 import shuttle.client.compiler.primitive.string.NullableStringReference
 import shuttle.client.compiler.primitive.string.StringReference
-import shuttle.client.compiler.reference.Reference
-import shuttle.client.compiler.reference.Reference.Output
 import shuttle.client.compiler.reference.Reference.Primitive
 import shuttle.client.invocable.Invocable
 import kotlin.properties.ReadOnlyProperty
@@ -51,13 +49,17 @@ public interface BlockScope : LiteralScope {
     // Invocation
     ///////////////////////////////////////////////////////////////////////////
 
-    public operator fun <I, O> Invocable<I, O>.invoke(input: Reference<I>): Output<O>
+    // TODO @GeneratorApi
+    public operator fun <I, E> Invocable<*, I, E, *>.invoke(import: I): E
 
-    public operator fun <O> Invocable<Unit, O>.invoke(): Output<O>
+    // TODO @GeneratorApi
+    public operator fun <E> Invocable<Unit, Unit, E, *>.invoke(): E
 
-    public operator fun <I> Invocable<I, Unit>.invoke(input: Reference<I>)
+    // TODO @GeneratorApi
+    public operator fun <I> Invocable<*, I, Unit, Unit>.invoke(import: I)
 
-    public operator fun Invocable<Unit, Unit>.invoke()
+    // TODO @GeneratorApi
+    public operator fun Invocable<Unit, Unit, Unit, Unit>.invoke()
 
     ///////////////////////////////////////////////////////////////////////////
     // Constant references

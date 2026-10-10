@@ -30,17 +30,11 @@ import shuttle.client.compiler.primitive.number.LongReference
 import shuttle.client.compiler.primitive.number.ShortReference
 import shuttle.client.compiler.primitive.string.NullableStringReference
 import shuttle.client.compiler.primitive.string.StringReference
-import shuttle.client.compiler.reference.OutputReference
 import shuttle.client.compiler.reference.PrimitiveReference.Companion.impl
-import shuttle.client.compiler.reference.Reference
-import shuttle.client.compiler.reference.Reference.Output
 import shuttle.client.compiler.reference.Reference.Primitive
-import shuttle.client.compiler.reference.ReferenceInternal
 import shuttle.client.compiler.variable.ConstantVariable
 import shuttle.client.compiler.variable.LocalVariable
 import shuttle.client.compiler.variable.WritableVariable
-import shuttle.client.exports.LabelledExport
-import shuttle.client.exports.OutputExporter
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.InvocableImpl.Companion.impl
@@ -64,40 +58,20 @@ internal class BlockScopeImpl(val block: Block) :
     // Invocation
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <In, Exp, Out> invoke(
-        invocable: InvocableImpl<In, *, Exp, Out>,
-        input: Reference<In>
-    ): Output<Out> = notClosed {
-        val exportReferences = mutableMapOf<LabelledExport<*>, Primitive<*, *>>()
-        val exporter = OutputExporter(exportReferences)
-
-        val importer = when (input) {
-            is ReferenceInternal -> input.createImporter()
-        }
-
-        val childBlock = block.detached(invocable.name)
-        val export = invocable.contribute(childBlock, importer, exporter)
-
-        OutputReference(
-            export = export,
-            mapper = invocable.exportMapper,
-            exportReferences = exportReferences.toMap(),
-        )
+    private fun <I, E> invoke(
+        invocable: InvocableImpl<*, I, E, *>,
+        import: I
+    ): E = notClosed {
+        invocable(block.detached(invocable.name), import)
     }
 
-    override fun <I, O> Invocable<I, O>.invoke(input: Reference<I>): Output<O> =
-        invoke(impl, input)
+    override fun <I, E> Invocable<*, I, E, *>.invoke(import: I): E = invoke(impl, import)
 
-    override fun <O> Invocable<Unit, O>.invoke(): Output<O> =
-        invoke(impl, OutputReference.unit)
+    override fun <E> Invocable<Unit, Unit, E, *>.invoke(): E = invoke(impl, Unit)
 
-    override fun <I> Invocable<I, Unit>.invoke(input: Reference<I>) {
-        val _ = invoke(impl, input)
-    }
+    override fun <I> Invocable<*, I, Unit, Unit>.invoke(import: I) = invoke(impl, import)
 
-    override fun Invocable<Unit, Unit>.invoke() {
-        val _ = invoke(impl, OutputReference.unit)
-    }
+    override fun Invocable<Unit, Unit, Unit, Unit>.invoke() = invoke(impl, Unit)
 
     ///////////////////////////////////////////////////////////////////////////
     // Constant references

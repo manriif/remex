@@ -1,7 +1,7 @@
 package shuttle.client.program
 
-import shuttle.client.exports.ExportMapper
-import shuttle.client.imports.ImportMapper
+import shuttle.client.exports.ExportAdapter
+import shuttle.client.imports.ImportAdapter
 import shuttle.client.invocable.Invocable
 
 public interface ProgramFactory<Api> {
@@ -12,20 +12,22 @@ public interface ProgramFactory<Api> {
             Export : Any,
             Output : Any
             > creating(
-        importMapper: ImportMapper<Input, Import>,
-        exportMapper: ExportMapper<Export, Output>,
+        importAdapter: ImportAdapter<Input, Import>,
+        exportAdapter: ExportAdapter<Export, Output>,
         build: ProgramBuilder<Api>.(Import) -> Export
-    ): Invocable.Property<Input, Output>
+    ): Invocable.Property<Input, Import, Export, Output>
 
     public fun <Export : Any, Output : Any> creating(
-        exportMapper: ExportMapper<Export, Output>,
+        exportAdapter: ExportAdapter<Export, Output>,
         build: ProgramBuilder<Api>.() -> Export
-    ): Invocable.Property<Unit, Output>
+    ): Invocable.Property<Unit, Unit, Export, Output>
 
     public fun <Input : Any, Import : Any> creating(
-        importMapper: ImportMapper<Input, Import>,
+        importAdapter: ImportAdapter<Input, Import>,
         build: ProgramBuilder<Api>.(Import) -> Unit
-    ): Invocable.Property<Input, Unit>
+    ): Invocable.Property<Input, Import, Unit, Unit>
 
-    public fun creating(build: ProgramBuilder<Api>.() -> Unit): Invocable.Property<Unit, Unit>
+    public fun creating(
+        build: ProgramBuilder<Api>.() -> Unit
+    ): Invocable.Property<Unit, Unit, Unit, Unit>
 }

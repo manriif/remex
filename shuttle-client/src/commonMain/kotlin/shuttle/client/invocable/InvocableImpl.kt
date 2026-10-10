@@ -6,46 +6,44 @@ import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.BlockScopeImpl
 import shuttle.client.compiler.instruction.CallInstructionResolver
 import shuttle.client.compiler.reference.PrimitiveReference.Companion.impl
-import shuttle.client.imports.properties
-import shuttle.client.exports.ExportMapper
-import shuttle.client.exports.Exporter
-import shuttle.client.exports.LabelledExport
-import shuttle.client.exports.PushExporter
+import shuttle.client.imports.ImportReferenceDescriptorScope
+import shuttle.client.compiler.variable.WritableVariable
+import shuttle.client.exports.ExportAdapter
+import shuttle.client.exports.ExportReferenceDescriptorScope
+import shuttle.client.exports.FunctionExportAdapter
+import shuttle.client.exports.FunctionExportAdapterScope
 import shuttle.client.exports.Pusher
-import shuttle.client.function.FunctionExportMapper
-import shuttle.client.imports.ImportMapper
-import shuttle.client.imports.Importer
-import shuttle.client.imports.ImportMapperScope
-import shuttle.client.imports.PullImporter
-import shuttle.client.imports.PullMap
+import shuttle.client.imports.FunctionImportAdapter
+import shuttle.client.imports.ImportAdapter
+import shuttle.client.imports.ImportAdapterScope
 import shuttle.client.imports.Puller
-import shuttle.client.imports.RootPullResolver
 import shuttle.client.program.Program
 import shuttle.client.program.ProgramBuilder
 import shuttle.client.program.ProgramBuilderImpl
 import shuttle.client.program.ProgramIdentifierGenerator
-import shuttle.function.Descriptor
 
 internal sealed class InvocableImpl<Input, Import, Export, Output>(
     private val invoker: Invoker,
     idGenerator: ProgramIdentifierGenerator,
     val name: String,
-    val exportMapper: ExportMapper<Export, Output>
-) : Invocable<Input, Output> {
+    importAdapter: ImportAdapter<Input, Import>,
+    exportAdapter: ExportAdapter<Export, Output>
+) : Invocable<Input, Import, Export, Output> {
 
     private val program = lazy {
         Compilation().use { compilation ->
             val pullers = mutableMapOf<Short, Puller<Input, *>>()
+
+            val import = ImportAdapterScope(compilation.rootBlock.variables, pullers).use { scope ->
+                importAdapter.run { scope.convert() }
+            }
+
+            val export = invoke(compilation.rootBlock, import)
             val pushers = mutableMapOf<Short, Pusher<*>>()
 
-            val export = contribute(
-                block = compilation.rootBlock,
-                importer = PullImporter(
-                    pullMap = PullMap(pullers),
-                    resolver = RootPullResolver()
-                ),
-                exporter = PushExporter(pushers)
-            )
+            ExportReferenceDescriptorScope(compilation.rootBlock, pushers, export).use { scope ->
+                exportAdapter.run { scope.describe() }
+            }
 
             val symbolsBuilder = if (!invoker.debug) null else Symbols.builder()
             val binary = compilation.toBinary(symbolsBuilder)
@@ -54,7 +52,7 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
                 identifier = idGenerator.generate(),
                 name = name,
                 export = export,
-                exportMapper = exportMapper,
+                exportAdapter = exportAdapter,
                 pullers = pullers.toMap(),
                 pushers = pushers.toMap(),
                 symbols = symbolsBuilder?.build(),
@@ -63,11 +61,7 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
         }
     }
 
-    abstract fun contribute(
-        block: Block,
-        importer: Importer<Input>,
-        exporter: Exporter
-    ): Export
+    abstract operator fun invoke(block: Block, import: Import): Export
 
     final override fun invoke(input: Input): Invocation<Output> = invoker(program, input)
 
@@ -77,38 +71,49 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
     // Function variant
     ///////////////////////////////////////////////////////////////////////////
 
-    class Function<Input, Output>(
+    class Function<Input, Import, Export, Output>(
         invoker: Invoker,
         idGenerator: ProgramIdentifierGenerator,
         name: String,
         private val builtin: Boolean,
         private val identifier: Short,
-        private val inputDescriptor: Descriptor<Input>,
-        private val outputDescriptor: Descriptor<Output>,
-        exportMapper: FunctionExportMapper<Output>
-    ) : InvocableImpl<Input, Unit, List<LabelledExport<*>>, Output>(
+        private val importAdapter: FunctionImportAdapter<Input, Import>,
+        private val exportAdapter: FunctionExportAdapter<Export, Output>,
+    ) : InvocableImpl<Input, Import, Export, Output>(
         invoker = invoker,
         idGenerator = idGenerator,
         name = name,
-        exportMapper = exportMapper
+        importAdapter = importAdapter,
+        exportAdapter = exportAdapter
     ) {
 
-        override fun contribute(
-            block: Block,
-            importer: Importer<Input>,
-            exporter: Exporter
-        ): List<LabelledExport<*>> {
-            forEachReversed(inputDescriptor.properties()) { prop ->
-                importer.import(prop).impl.source.push(block)
+        override fun invoke(block: Block, import: Import): Export {
+            val importProperties = buildList {
+                ImportReferenceDescriptorScope(this).use { scope ->
+                    importAdapter.run { scope.describe() }
+                }
+            }
+
+            forEachReversed(importProperties) { property ->
+                property.get(import).impl.source.push(block)
             }
 
             block.addInstruction(CallInstructionResolver(identifier, builtin))
 
-            return buildList {
-                forEachReversed(outputDescriptor.properties()) { prop ->
-                    add(0, exporter.export(block, Implicit, prop.property.name, prop.metadata))
-                }
+            val exportVariables = mutableListOf<WritableVariable<*>>()
+
+            val export = FunctionExportAdapterScope<Export>(
+                registry = block.variables,
+                variables = exportVariables
+            ).use { scope ->
+                exportAdapter.run { scope.describe() }
             }
+
+            forEachReversed(exportVariables) { variable ->
+                variable.store(block)
+            }
+
+            return export
         }
     }
 
@@ -121,28 +126,22 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
         idGenerator: ProgramIdentifierGenerator,
         name: String,
         private val api: Api,
-        private val importMapper: ImportMapper<Input, Import>,
-        exportMapper: ExportMapper<Export, Output>,
+        importAdapter: ImportAdapter<Input, Import>,
+        exportAdapter: ExportAdapter<Export, Output>,
         private val build: ProgramBuilder<Api>.(Import) -> Export
     ) : InvocableImpl<Input, Import, Export, Output>(
         invoker = invoker,
         idGenerator = idGenerator,
         name = name,
-        exportMapper = exportMapper
+        importAdapter = importAdapter,
+        exportAdapter = exportAdapter
     ) {
 
-        override fun contribute(
+        override fun invoke(
             block: Block,
-            importer: Importer<Input>,
-            exporter: Exporter
+            import: Import
         ): Export = BlockScopeImpl(block).use { scope ->
-            val builder = ProgramBuilderImpl(scope, exporter, api)
-
-            val importer = ImportMapperScope(importer).use { scope ->
-                importMapper.run { scope.import() }
-            }
-
-            build(builder, importer)
+            build(ProgramBuilderImpl(scope, api), import)
         }
     }
 
@@ -152,13 +151,13 @@ internal sealed class InvocableImpl<Input, Import, Export, Output>(
 
     companion object {
 
-        val <I, O> Invocable<I, O>.impl: InvocableImpl<I, *, *, O>
+        val <A, B, C, D> Invocable<A, B, C, D>.impl: InvocableImpl<A, B, C, D>
             get() = when (this) {
-                is InvocableImpl<I, *, *, O> -> this
+                is InvocableImpl -> this
             }
 
         private fun <T> forEachReversed(
-            elements: List<T>,
+            elements: Collection<T>,
             block: (T) -> Unit
         ) {
             when (elements.size) {

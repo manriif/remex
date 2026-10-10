@@ -11,16 +11,13 @@ import shuttle.client.compiler.primitive.number.LongReference
 import shuttle.client.compiler.primitive.number.ShortReference
 import shuttle.client.compiler.primitive.string.NullableStringReference
 import shuttle.client.compiler.primitive.string.StringReference
-import shuttle.client.compiler.reference.Reference
 import kotlin.reflect.KProperty1
 
-public interface ImportMapper<Input, Import> {
+public interface ImportAdapter<Input, Import> {
 
-    public fun Scope<Input>.import(): Import
+    public fun Scope<Input>.convert(): Import
 
     public interface Scope<Input> {
-
-        public fun <T> import(property: KProperty1<Input, T>): Reference.Input<T>
 
         public fun import(property: KProperty1<Input, Boolean>): BooleanReference
 
