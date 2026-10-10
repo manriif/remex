@@ -1,21 +1,22 @@
 package shuttle.client.function
 
+import shuttle.client.exports.FunctionExportAdapter
 import shuttle.client.helpers.LazyPropertyInitializer
+import shuttle.client.imports.FunctionImportAdapter
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.Invoker
 import shuttle.client.program.ProgramIdentifierGenerator
 import kotlin.reflect.KProperty
 
-internal class FunctionProperty<Input : Any, Output : Any>(
+internal class FunctionProperty<Input : Any, Import : Any, Export : Any, Output : Any>(
     idGenerator: ProgramIdentifierGenerator,
     invoker: Invoker,
     identifier: Short,
     builtin: Boolean,
-    inputDescriptor: Descriptor<Input>,
-    outputDescriptor: Descriptor<Output>,
-    exportMapper: FunctionExportMapper<Output>
-) : Invocable.Property<Input, Output> {
+    importAdapter: FunctionImportAdapter<Input, Import>,
+    exportAdapter: FunctionExportAdapter<Export, Output>,
+) : Invocable.Property<Input, Import, Export, Output> {
 
     private val instance = LazyPropertyInitializer { name ->
         InvocableImpl.Function(
@@ -24,14 +25,13 @@ internal class FunctionProperty<Input : Any, Output : Any>(
             name = name,
             builtin = builtin,
             identifier = identifier,
-            inputDescriptor = inputDescriptor,
-            outputDescriptor = outputDescriptor,
-            exportAdapter = exportMapper
+            importAdapter = importAdapter,
+            exportAdapter = exportAdapter
         )
     }
 
     override fun getValue(
         thisRef: Any?,
         property: KProperty<*>
-    ): Invocable<Input, Output> = instance.getOrCreate(property)
+    ): Invocable<Input, Import, Export, Output> = instance.getOrCreate(property)
 }

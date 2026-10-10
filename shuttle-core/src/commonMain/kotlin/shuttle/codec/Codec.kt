@@ -8,7 +8,7 @@ public interface Codec<T>: Encoder<T>, Decoder<T> {
 
     public companion object {
 
-        public val Unit: Codec<Unit> = Codec({}, {})
+        public val unit: Codec<Unit> = Codec({}, {})
     }
 }
 
