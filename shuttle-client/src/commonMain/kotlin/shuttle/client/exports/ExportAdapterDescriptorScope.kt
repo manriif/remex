@@ -10,18 +10,17 @@ import shuttle.client.compiler.primitive.number.FloatReference
 import shuttle.client.compiler.primitive.number.IntReference
 import shuttle.client.compiler.primitive.number.LongReference
 import shuttle.client.compiler.primitive.number.ShortReference
-import shuttle.client.compiler.primitive.string.NullableStringReference
 import shuttle.client.compiler.primitive.string.StringReference
 import shuttle.client.compiler.reference.Reference.Primitive
+import shuttle.client.compiler.variable.UninitializedVariable
 import shuttle.client.compiler.variable.VariableRegistry
-import shuttle.client.compiler.variable.WritableVariable
 import shuttle.closeable.UnsafeCloseableScope
 import kotlin.reflect.KProperty1
 
-internal class FunctionExportAdapterScope<Export>(
+internal class ExportAdapterDescriptorScope<Export>(
     private val registry: VariableRegistry,
-    private val variables: MutableList<WritableVariable<*>>
-) : FunctionExportAdapter.Scope<Export>,
+    private val mapping: MutableMap<KProperty1<Export, *>, UninitializedVariable<*>>
+) : ExportAdapter.DescriptorScope<Export>,
     UnsafeCloseableScope() {
 
     private fun <P : Primitive<*, P>> export(
@@ -29,7 +28,11 @@ internal class FunctionExportAdapterScope<Export>(
         property: KProperty1<Export, P>
     ): P = notClosed {
         val variable = registry.createUninitialized(property.name, metadata.type)
-        variables.add(variable)
+
+        check(mapping.put(property, variable) == null) {
+            "Property $property was already exported"
+        }
+
         return metadata.factory(variable)
     }
 
@@ -59,9 +62,6 @@ internal class FunctionExportAdapterScope<Export>(
 
     override fun export(property: KProperty1<Export, StringReference>): StringReference =
         export(string, property)
-
-    override fun export(property: KProperty1<Export, NullableStringReference>): NullableStringReference =
-        export(nullableString, property)
 
     override fun export(property: KProperty1<Export, ByteArrayReference>): ByteArrayReference =
         export(byteArray, property)

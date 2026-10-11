@@ -9,7 +9,7 @@ internal class ConversionSource(
     private val conversion: Conversion
 ) : StackValueSource {
 
-    override fun push(block: Block) {
+    override fun push(block: Block<*>) {
         source.push(block)
         block.addInstruction(ConversionInstructionResolver(conversion))
     }

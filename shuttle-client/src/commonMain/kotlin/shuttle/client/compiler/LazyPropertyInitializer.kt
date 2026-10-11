@@ -1,4 +1,4 @@
-package shuttle.client.helpers
+package shuttle.client.compiler
 
 import kotlin.reflect.KProperty
 

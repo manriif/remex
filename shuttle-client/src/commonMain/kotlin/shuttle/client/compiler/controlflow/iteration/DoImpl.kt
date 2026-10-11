@@ -5,11 +5,11 @@ import shuttle.client.compiler.block.BlockScope
 import shuttle.client.compiler.evaluation.BooleanReference
 import shuttle.client.compiler.instruction.JumpInstructionResolver
 
-internal class DoImpl(
-    block: Block,
-    body: BlockScope.(Loop) -> Unit
+internal class DoImpl<R>(
+    block: Block<R>,
+    body: BlockScope<R>.(Loop) -> Unit
 ) : Do,
-    IterationFlow(block) {
+    IterationFlow<R>(block) {
 
     init {
         applyBody(body)

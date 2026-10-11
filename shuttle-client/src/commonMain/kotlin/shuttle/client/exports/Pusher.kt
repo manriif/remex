@@ -6,7 +6,7 @@ import shuttle.value.Value
 import shuttle.value.ValueType
 
 internal class Pusher<T>(
-    val primitive: Reference.Primitive<*, *>,
+    val primitive: Reference.Primitive<T, *>,
     val type: ValueType<T>
 ) : Decoder<Value<T>> {
 

@@ -6,7 +6,7 @@ import shuttle.client.compiler.instruction.OperationInstructionResolver
 
 internal object IncrementOperationSource : StackValueSource {
 
-    override fun push(block: Block) {
+    override fun push(block: Block<*>) {
         block.addInstruction(OperationInstructionResolver(Operation.Arithmetic.Inc))
     }
 }
@@ -17,7 +17,7 @@ internal class ContainsComparisonSource(
     private val value: StackValueSource
 ) : StackValueSource {
 
-    override fun push(block: Block) {
+    override fun push(block: Block<*>) {
         start.push(block)
         endInclusive.push(block)
         value.push(block)
@@ -30,7 +30,7 @@ private class OneSideOperationSource(
     private val operation: Operation.OneSide
 ) : StackValueSource {
 
-    override fun push(block: Block) {
+    override fun push(block: Block<*>) {
         self.push(block)
         block.addInstruction(OperationInstructionResolver(operation))
     }
@@ -42,7 +42,7 @@ private class TwoSideOperationSource(
     private val operation: Operation.TwoSide
 ) : StackValueSource {
 
-    override fun push(block: Block) {
+    override fun push(block: Block<*>) {
         lhs.push(block)
         rhs.push(block)
         block.addInstruction(OperationInstructionResolver(operation))

@@ -4,15 +4,15 @@ import shuttle.instruction.AbortRuntimeInstruction
 import shuttle.instruction.BuiltinCallInstruction
 import shuttle.instruction.ProxyCallInstruction
 import shuttle.instruction.ConstantLoadVariableInstruction
-import shuttle.instruction.CatchExceptionInstruction
+import shuttle.instruction.CatchEnterExceptionInstruction
 import shuttle.instruction.BuiltinCheckExceptionInstruction
 import shuttle.instruction.ProxyCheckExceptionInstruction
 import shuttle.instruction.HandleExceptionInstruction
 import shuttle.instruction.ThrowExceptionInstruction
-import shuttle.instruction.PushVariableInstruction
+import shuttle.instruction.UninitializedPushVariableInstruction
 import shuttle.instruction.ExportStoreVariableInstruction
 import shuttle.instruction.ImportLoadVariableInstruction
-import shuttle.instruction.PullVariableInstruction
+import shuttle.instruction.UninitializedPullVariableInstruction
 import shuttle.instruction.InitializedLoadVariableInstruction
 import shuttle.instruction.InitializedStoreVariableInstruction
 import shuttle.instruction.Instruction
@@ -21,7 +21,6 @@ import shuttle.instruction.IfFalseJumpInstruction
 import shuttle.instruction.IfNotNullJumpInstruction
 import shuttle.instruction.IfNullJumpInstruction
 import shuttle.instruction.IfTrueJumpInstruction
-import shuttle.instruction.ReturnFlowInstruction
 import shuttle.instruction.UninitializedLoadVariableInstruction
 import shuttle.instruction.UninitializedStoreVariableInstruction
 import shuttle.server.exception.ThrowableIdentifier
@@ -50,8 +49,8 @@ internal class Interpreter(
                 is IfTrueJumpInstruction -> TODO()
                 is IfNullJumpInstruction -> TODO()
                 is IfNotNullJumpInstruction -> TODO()
-                is PushVariableInstruction -> TODO()
-                is PullVariableInstruction -> TODO()
+                is UninitializedPushVariableInstruction -> TODO()
+                is UninitializedPullVariableInstruction -> TODO()
                 is ConstantLoadVariableInstruction -> TODO()
                 is ImportLoadVariableInstruction -> TODO()
                 is InitializedLoadVariableInstruction -> TODO()
@@ -60,7 +59,7 @@ internal class Interpreter(
                 is InitializedStoreVariableInstruction -> TODO()
                 is UninitializedStoreVariableInstruction -> TODO()
                 AbortRuntimeInstruction -> TODO()
-                is CatchExceptionInstruction -> loopCatching(instruction)
+                is CatchEnterExceptionInstruction -> loopCatching(instruction)
                 is HandleExceptionInstruction -> handleException(instruction)
             }
         }
@@ -78,7 +77,7 @@ internal class Interpreter(
 
     private class CatchBlockComplete : Throwable()
 
-    private suspend inline fun loopCatching(catch: CatchExceptionInstruction) {
+    private suspend inline fun loopCatching(catch: CatchEnterExceptionInstruction) {
         var exception: Throwable? = null
 
         try {

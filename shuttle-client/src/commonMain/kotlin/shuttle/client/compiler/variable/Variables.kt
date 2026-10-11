@@ -5,7 +5,7 @@ import shuttle.client.compiler.block.StackValueSource
 import shuttle.client.compiler.instruction.VariableInstructionResolver
 import shuttle.client.compiler.reference.PrimitiveReference.Companion.impl
 import shuttle.client.compiler.reference.Reference.Primitive
-import shuttle.client.helpers.LazyPropertyInitializer
+import shuttle.client.compiler.LazyPropertyInitializer
 import shuttle.value.Value
 import shuttle.value.ValueType
 import kotlin.properties.ReadOnlyProperty
@@ -28,14 +28,14 @@ internal sealed interface Variable<T> {
 
 internal sealed interface ReadableVariable<T> : Variable<T>, StackValueSource {
 
-    override fun push(block: Block) {
+    override fun push(block: Block<*>) {
         block.addInstruction(VariableInstructionResolver.Load(this))
     }
 }
 
 internal sealed interface WritableVariable<T> : Variable<T> {
 
-    fun store(block: Block) {
+    fun store(block: Block<*>) {
         block.addInstruction(VariableInstructionResolver.Store(this))
     }
 }
@@ -78,7 +78,7 @@ internal class ConstantVariable<T>(
 internal sealed interface LocalVariable<T> : ReadableVariable<T>, WritableVariable<T> {
 
     open class Property<T, R : Primitive<T, R>>(
-        private val block: Block,
+        private val block: Block<*>,
         factory: (ReadableVariable<T>) -> R,
         holder: LazyPropertyInitializer.Holder<LocalVariable<T>>
     ) : ReadWriteProperty<Any?, R> {
@@ -122,21 +122,3 @@ internal class UninitializedVariable<T>(
     override val label: String,
     override val type: ValueType<T>
 ) : LocalVariable<T>
-
-///////////////////////////////////////////////////////////////////////////
-// Externals
-///////////////////////////////////////////////////////////////////////////
-
-internal class ImportedVariable<T>(
-    override val index: Short,
-    override val name: String,
-    override val label: String,
-    override val type: ValueType<T>,
-) : ReadableVariable<T>
-
-internal class ExportedVariable<T>(
-    override val index: Short,
-    override val name: String,
-    override val label: String,
-    override val type: ValueType<T>
-) : WritableVariable<T>

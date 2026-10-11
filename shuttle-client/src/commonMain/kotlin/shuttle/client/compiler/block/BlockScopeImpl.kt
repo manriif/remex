@@ -28,7 +28,6 @@ import shuttle.client.compiler.primitive.number.FloatReference
 import shuttle.client.compiler.primitive.number.IntReference
 import shuttle.client.compiler.primitive.number.LongReference
 import shuttle.client.compiler.primitive.number.ShortReference
-import shuttle.client.compiler.primitive.string.NullableStringReference
 import shuttle.client.compiler.primitive.string.StringReference
 import shuttle.client.compiler.reference.PrimitiveReference.Companion.impl
 import shuttle.client.compiler.reference.Reference.Primitive
@@ -41,8 +40,10 @@ import shuttle.client.invocable.InvocableImpl.Companion.impl
 import shuttle.closeable.UnsafeCloseableScope
 import kotlin.reflect.KProperty
 
-internal class BlockScopeImpl(val block: Block) :
-    BlockScope,
+internal class BlockScopeImpl<R: Any>(
+    private val block: Block<R>,
+    private val returnMarker: BlockMarker,
+) : BlockScope<R>,
     LiteralScope by LiteralScopeImpl,
     UnsafeCloseableScope() {
 
@@ -50,24 +51,28 @@ internal class BlockScopeImpl(val block: Block) :
     // Runtime
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun Abort(resultCode: Int): Nothing {
-        TODO("Not yet implemented")
+    override fun Abort(resultCode: IntReference): Nothing = notClosed {
+        throw AbortBlockException(resultCode.impl.source)
+    }
+
+    override fun Return(value: R): Nothing = notClosed {
+        throw ValueReturnException(returnMarker, value)
     }
 
     ///////////////////////////////////////////////////////////////////////////
     // Invocation
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <I, E> invoke(
+    private fun <I, E: Any> invoke(
         invocable: InvocableImpl<*, I, E, *>,
         import: I
     ): E = notClosed {
-        invocable(block.detached(invocable.name), import)
+        block.detached<E>(invocable.name).invoke(invocable, import)
     }
 
-    override fun <I, E> Invocable<*, I, E, *>.invoke(import: I): E = invoke(impl, import)
+    override fun <I, E: Any> Invocable<*, I, E, *>.invoke(import: I): E = invoke(impl, import)
 
-    override fun <E> Invocable<Unit, Unit, E, *>.invoke(): E = invoke(impl, Unit)
+    override fun <E: Any> Invocable<Unit, Unit, E, *>.invoke(): E = invoke(impl, Unit)
 
     override fun <I> Invocable<*, I, Unit, Unit>.invoke(import: I) = invoke(impl, import)
 
@@ -111,9 +116,6 @@ internal class BlockScopeImpl(val block: Block) :
     override fun Constant(value: String): ConstantProperty<StringReference> =
         createConstantProperty(string, value)
 
-    override fun Constant(value: String?): ConstantProperty<NullableStringReference> =
-        createConstantProperty(nullableString, value)
-
     override fun Constant(value: ByteArray): ConstantProperty<ByteArrayReference> =
         createConstantProperty(byteArray, value)
 
@@ -156,9 +158,6 @@ internal class BlockScopeImpl(val block: Block) :
 
     override fun Mutable(initialValue: String): MutableProperty<StringReference> =
         createInitializedProperty(string, initialValue)
-
-    override fun Mutable(initialValue: String?): MutableProperty<NullableStringReference> =
-        createInitializedProperty(nullableString, initialValue)
 
     override fun Mutable(initialValue: ByteArray): MutableProperty<ByteArrayReference> =
         createInitializedProperty(byteArray, initialValue)
@@ -237,11 +236,6 @@ internal class BlockScopeImpl(val block: Block) :
         property: KProperty<*>
     ) = createUninitializedProperty(string, property)
 
-    override fun Expression<NullableStringReference>.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ) = createUninitializedProperty(nullableString, property)
-
     override fun Expression<ByteArrayReference>.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
@@ -251,35 +245,35 @@ internal class BlockScopeImpl(val block: Block) :
     // Control flow
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun <T> Try(body: BlockScope.() -> T): Try<T> = notClosed {
+    override fun <T> Try(body: BlockScope<R>.() -> T): Try<R, T> = notClosed {
         TryImpl(block.detached("try"), body)
     }
 
     override fun <T> If(
         evaluation: BooleanReference,
-        body: @BlockDsl (BlockScope.() -> T)
-    ): If<T> = notClosed {
+        body: @BlockDsl (BlockScope<R>.() -> T)
+    ): If<R, T> = notClosed {
         IfImpl(block.detached("if"), evaluation, body)
     }
 
-    override fun <T> When(body: @BlockDsl (WhenScope<T>.() -> Unit)) = notClosed {
-        WhenScopeImpl<T>(block.detached("when")).apply(body)
+    override fun <T> When(body: @BlockDsl (WhenScope<R, T>.() -> Unit)) = notClosed {
+        WhenScopeImpl<R, T>(block.detached("when")).apply(body)
     }
 
-    override fun Do(body: BlockScope.(Loop) -> Unit): Do = notClosed {
+    override fun Do(body: BlockScope<R>.(Loop) -> Unit): Do = notClosed {
         DoImpl(block.detached("do"), body)
     }
 
     override fun While(
         evaluation: BooleanReference,
-        body: @BlockDsl (BlockScope.(Loop) -> Unit)
+        body: @BlockDsl (BlockScope<R>.(Loop) -> Unit)
     ) = notClosed {
         whileLoop(block.detached("while"), evaluation, body)
     }
 
     override fun <T> For(
         enumerable: Enumerable<T>,
-        body: @BlockDsl (BlockScope.(loop: Loop, value: T) -> Unit)
+        body: @BlockDsl (BlockScope<R>.(loop: Loop, value: T) -> Unit)
     ) = notClosed {
         forLoop(block.detached("for"), enumerable, body)
     }

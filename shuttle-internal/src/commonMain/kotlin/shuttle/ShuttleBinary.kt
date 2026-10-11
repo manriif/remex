@@ -14,9 +14,7 @@ public class ShuttleBinary(
     public val code: Bytecode,
     public val constants: Array<Value<*>>,
     public val initializeds: Array<Value<*>>,
-    public val uninitializeds: Array<ValueType<*>>,
-    public val importeds: Array<ValueType<*>>,
-    public val exporteds: Array<ValueType<*>>
+    public val uninitializeds: Array<ValueType<*>>
 ) {
 
     ///////////////////////////////////////////////////////////////////////////
@@ -38,8 +36,6 @@ public class ShuttleBinary(
             encodeArray(value.constants) { encodeValue(it) }
             encodeArray(value.initializeds) { encodeValue(it) }
             encodeArray(value.uninitializeds) { ValueType.encode(it) }
-            encodeArray(value.importeds) { ValueType.encode(it) }
-            encodeArray(value.exporteds) { ValueType.encode(it) }
         }
 
         override fun Decoder.Scope.decode(): ShuttleBinary = ShuttleBinary(
@@ -47,8 +43,6 @@ public class ShuttleBinary(
             constants = decodeArray { decodeValue() },
             initializeds = decodeArray { decodeValue() },
             uninitializeds = decodeArray { ValueType.decode() },
-            importeds = decodeArray { ValueType.decode() },
-            exporteds = decodeArray { ValueType.decode() }
         )
     }
 }

@@ -4,19 +4,18 @@ import shuttle.ShuttleBinary
 import shuttle.bytecode.Bytecode
 import shuttle.bytecode.Symbols
 import shuttle.client.compiler.block.Block
+import shuttle.client.compiler.block.BlockException
 import shuttle.client.compiler.block.BlockMarker
 import shuttle.client.compiler.block.BlockMarkerResolver
 import shuttle.client.compiler.block.BlockScope
 import shuttle.client.compiler.block.BlockScopeImpl
-import shuttle.client.compiler.block.ReturnException
 import shuttle.client.compiler.instruction.InstructionResolver
 import shuttle.client.compiler.variable.ConstantVariable
-import shuttle.client.compiler.variable.ExportedVariable
-import shuttle.client.compiler.variable.ImportedVariable
 import shuttle.client.compiler.variable.InitializedVariable
 import shuttle.client.compiler.variable.UninitializedVariable
 import shuttle.client.compiler.variable.Variable
 import shuttle.client.compiler.variable.VariableRegistry
+import shuttle.closeable.CloseableScope
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.getAndIncrementChecking
 import shuttle.toShortChecking
@@ -24,12 +23,15 @@ import shuttle.value.Value
 import shuttle.value.ValueType
 import kotlin.jvm.JvmInline
 
-internal class Compilation : UnsafeCloseableScope() {
+internal class Compilation<R : Any> : UnsafeCloseableScope() {
 
     private val state = State()
 
-    val rootBlock: Block
-        field = BlockImpl(ROOT_BLOCK_NAME, state)
+    val rootReturnMarker: BlockMarker
+        field = BlockMarkerImpl(state, this, ROOT_BLOCK_NAME)
+
+    val rootBlock: Block<R>
+        field = BlockImpl(state, rootReturnMarker, ROOT_BLOCK_NAME)
 
     ///////////////////////////////////////////////////////////////////////////
     // State
@@ -45,8 +47,6 @@ internal class Compilation : UnsafeCloseableScope() {
         val constants = mutableListOf<ConstantVariable<*>>()
         val initializeds = mutableListOf<InitializedVariable<*>>()
         val uninitializeds = mutableListOf<UninitializedVariable<*>>()
-        val importeds = mutableListOf<ImportedVariable<*>>()
-        val exporteds = mutableListOf<ExportedVariable<*>>()
 
         var instructionCount: Short = 0
         var variableCount: Short = 0
@@ -56,16 +56,17 @@ internal class Compilation : UnsafeCloseableScope() {
     // Block
     ///////////////////////////////////////////////////////////////////////////
 
-    private class BlockImpl(
-        override val name: String,
-        val state: State
-    ) : Block,
+    private class BlockImpl<R : Any>(
+        val state: State,
+        private val returnMarker: BlockMarker,
+        override val name: String
+    ) : Block<R>,
         UnsafeCloseableScope() {
 
         private val closeListeners = mutableListOf<() -> Unit>()
         override val variables = VariableRegistryImpl(this)
 
-        private var detachedBlock: BlockImpl? = null
+        private var detachedBlock: BlockImpl<*>? = null
         private var detachedBlockCount = 0
         private var markerCount = 0
 
@@ -77,10 +78,18 @@ internal class Compilation : UnsafeCloseableScope() {
             closeListeners.add(listener)
         }
 
-        override fun detached(name: String): Block = notClosed {
-            closeDetached()
-            BlockImpl("${this.name}.${name}-${detachedBlockCount++}", state)
-        }
+        override fun <E : Any> detached(name: String, returnMarker: BlockMarker?): Block<E> =
+            notClosed {
+                closeDetached()
+
+                BlockImpl<E>(
+                    state = state,
+                    returnMarker = returnMarker ?: this.returnMarker,
+                    name = "${this.name}.${name}-${detachedBlockCount++}"
+                ).also { block ->
+                    detachedBlock = block
+                }
+            }
 
         override fun addInstruction(resolver: InstructionResolver): Unit = notClosed {
             getAndIncrementChecking(state::instructionCount) {
@@ -92,25 +101,25 @@ internal class Compilation : UnsafeCloseableScope() {
         }
 
         override fun marker(name: String, mark: Boolean): BlockMarker = notClosed {
-            BlockMarkerImpl("${this.name}@${name}-${markerCount++}", this).apply {
+            BlockMarkerImpl(state, this, "${this.name}@${name}-${markerCount++}").apply {
                 if (mark) {
                     mark()
                 }
             }
         }
 
-        override fun scoped(body: BlockScope.() -> Unit): Unit = notClosed {
+        override fun scoped(body: BlockScope<R>.() -> Unit): Unit = notClosed {
             try {
-                BlockScopeImpl(this).use(body)
-            } catch (exception: ReturnException) {
+                BlockScopeImpl(this, returnMarker).use(body)
+            } catch (exception: BlockException) {
                 exception.intercept(this)
             }
         }
 
-        override fun <T> scoped(body: BlockScope.() -> T): Result<T> = notClosed {
+        override fun <T> scoped(body: BlockScope<R>.() -> T): Result<T> = notClosed {
             try {
-                Result.success(BlockScopeImpl(this).use(body))
-            } catch (exception: ReturnException) {
+                Result.success(BlockScopeImpl(this, returnMarker).use(body))
+            } catch (exception: BlockException) {
                 exception.intercept(this)
                 Result.failure(exception)
             }
@@ -120,28 +129,6 @@ internal class Compilation : UnsafeCloseableScope() {
             closeListeners.forEach { it.invoke() }
             closeDetached()
         }
-    }
-
-    private class BlockMarkerImpl(
-        val name: String,
-        private val block: BlockImpl
-    ) : BlockMarker {
-
-        override var isMarked: Boolean = false
-            get() = block.notClosed { field }
-
-        override fun mark() {
-            check(!isMarked) {
-                "Marker is already marked"
-            }
-
-            block.notClosed {
-                block.state.nodes.add(MarkerNode(this))
-                isMarked = true
-            }
-        }
-
-        override fun toString(): String = name
     }
 
     private class BlockMarkerResolverImpl(private val markerIndexes: Map<BlockMarker, Short>) :
@@ -155,10 +142,39 @@ internal class Compilation : UnsafeCloseableScope() {
     }
 
     ///////////////////////////////////////////////////////////////////////////
+    // Markers
+    ///////////////////////////////////////////////////////////////////////////
+
+    private class BlockMarkerImpl(
+        private val state: State,
+        private val scope: CloseableScope,
+        blockName: String
+    ) : BlockMarker {
+
+        val name = "<end:$blockName>"
+
+        override var isMarked: Boolean = false
+            get() = scope.notClosed { field }
+
+        override fun mark() {
+            check(!isMarked) {
+                "Marker is already marked"
+            }
+
+            scope.notClosed {
+                state.nodes.add(MarkerNode(this))
+                isMarked = true
+            }
+        }
+
+        override fun toString(): String = name
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
     // Variables
     ///////////////////////////////////////////////////////////////////////////
 
-    private class VariableRegistryImpl(private val block: BlockImpl) : VariableRegistry {
+    private class VariableRegistryImpl(private val block: BlockImpl<*>) : VariableRegistry {
 
         private inline fun <V : Variable<*>> createVariable(
             kind: Char,
@@ -210,28 +226,6 @@ internal class Compilation : UnsafeCloseableScope() {
             getList = State::uninitializeds
         ) { index, label ->
             UninitializedVariable(index, name, label, type)
-        }
-
-        override fun <T> createImported(
-            name: String,
-            type: ValueType<T>,
-        ): ImportedVariable<T> = createVariable(
-            kind = VARIABLE_KIND_IMPORTED,
-            name = name,
-            getList = State::importeds
-        ) { index, label ->
-            ImportedVariable(index, name, label, type)
-        }
-
-        override fun <T> createExported(
-            name: String,
-            type: ValueType<T>
-        ): ExportedVariable<T> = createVariable(
-            kind = VARIABLE_KIND_EXPORTED,
-            name = name,
-            getList = State::exporteds
-        ) { index, label ->
-            ExportedVariable(index, name, label, type)
         }
     }
 
@@ -299,6 +293,7 @@ internal class Compilation : UnsafeCloseableScope() {
     }
 
     fun toBinary(symbolBuilder: Symbols.Builder?): ShuttleBinary = notClosed {
+        rootReturnMarker.mark()
         rootBlock.closeDetached()
 
         val binaryBuilder = BinaryBuilder(symbolBuilder)
@@ -321,18 +316,6 @@ internal class Compilation : UnsafeCloseableScope() {
             transform = UninitializedVariable<*>::type
         )
 
-        val importeds = binaryBuilder.transformVariables(
-            variables = state.importeds,
-            setSymbol = Symbols.Builder::addImported,
-            transform = ImportedVariable<*>::type
-        )
-
-        val exporteds = binaryBuilder.transformVariables(
-            variables = state.exporteds,
-            setSymbol = Symbols.Builder::addExported,
-            transform = ExportedVariable<*>::type
-        )
-
         state.nodes.forEach { node ->
             node.preResolve(binaryBuilder)
         }
@@ -349,9 +332,7 @@ internal class Compilation : UnsafeCloseableScope() {
             code = code,
             constants = constants,
             initializeds = initializeds,
-            uninitializeds = uninitializeds,
-            importeds = importeds,
-            exporteds = exporteds
+            uninitializeds = uninitializeds
         )
     }
 
@@ -363,10 +344,8 @@ internal class Compilation : UnsafeCloseableScope() {
 
         const val ROOT_BLOCK_NAME = "<root>"
 
-        const val VARIABLE_KIND_CONSTANT = 'C' // Constant
-        const val VARIABLE_KIND_INITIALIZED = 'G' // Global
-        const val VARIABLE_KIND_UNINITIALIZED = 'L' // Lateinit
-        const val VARIABLE_KIND_IMPORTED = 'I' // Imported
-        const val VARIABLE_KIND_EXPORTED = 'E' // Exported
+        const val VARIABLE_KIND_CONSTANT = 'C'
+        const val VARIABLE_KIND_INITIALIZED = 'I'
+        const val VARIABLE_KIND_UNINITIALIZED = 'U'
     }
 }

@@ -2,7 +2,7 @@ package shuttle.client.compiler.block
 
 internal interface StackValueSource {
 
-    fun push(block: Block)
+    fun push(block: Block<*>)
 
     ///////////////////////////////////////////////////////////////////////////
     // Owner
@@ -19,6 +19,6 @@ internal interface StackValueSource {
 
     companion object Implicit : StackValueSource {
 
-        override fun push(block: Block) = Unit
+        override fun push(block: Block<*>) = Unit
     }
 }

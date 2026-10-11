@@ -8,7 +8,7 @@ import kotlin.jvm.JvmInline
 @JvmInline
 internal value class BooleanLiteral(private val value: Boolean) : StackValueSource {
 
-    override fun push(block: Block) {
+    override fun push(block: Block<*>) {
         block.addInstruction(LiteralInstructionResolver.OfBoolean(value))
     }
 }
@@ -16,7 +16,7 @@ internal value class BooleanLiteral(private val value: Boolean) : StackValueSour
 @JvmInline
 internal value class ByteLiteral(private val value: Byte) : StackValueSource {
 
-    override fun push(block: Block) {
+    override fun push(block: Block<*>) {
         block.addInstruction(LiteralInstructionResolver.OfByte(value))
     }
 }
@@ -24,7 +24,7 @@ internal value class ByteLiteral(private val value: Byte) : StackValueSource {
 @JvmInline
 internal value class ShortLiteral(private val value: Short) : StackValueSource {
 
-    override fun push(block: Block) {
+    override fun push(block: Block<*>) {
         block.addInstruction(LiteralInstructionResolver.OfShort(value))
     }
 }
@@ -32,7 +32,7 @@ internal value class ShortLiteral(private val value: Short) : StackValueSource {
 @JvmInline
 internal value class IntLiteral(private val value: Int) : StackValueSource {
 
-    override fun push(block: Block) {
+    override fun push(block: Block<*>) {
         block.addInstruction(LiteralInstructionResolver.OfInt(value))
     }
 }
@@ -40,7 +40,7 @@ internal value class IntLiteral(private val value: Int) : StackValueSource {
 @JvmInline
 internal value class LongLiteral(private val value: Long) : StackValueSource {
 
-    override fun push(block: Block) {
+    override fun push(block: Block<*>) {
         block.addInstruction(LiteralInstructionResolver.OfLong(value))
     }
 }
@@ -48,7 +48,7 @@ internal value class LongLiteral(private val value: Long) : StackValueSource {
 @JvmInline
 internal value class FloatLiteral(private val value: Float) : StackValueSource {
 
-    override fun push(block: Block) {
+    override fun push(block: Block<*>) {
         block.addInstruction(LiteralInstructionResolver.OfFloat(value))
     }
 }
@@ -56,7 +56,7 @@ internal value class FloatLiteral(private val value: Float) : StackValueSource {
 @JvmInline
 internal value class DoubleLiteral(private val value: Double) : StackValueSource {
 
-    override fun push(block: Block) {
+    override fun push(block: Block<*>) {
         block.addInstruction(LiteralInstructionResolver.OfDouble(value))
     }
 }
@@ -64,7 +64,7 @@ internal value class DoubleLiteral(private val value: Double) : StackValueSource
 @JvmInline
 internal value class CharLiteral(private val value: Char) : StackValueSource {
 
-    override fun push(block: Block) {
+    override fun push(block: Block<*>) {
         block.addInstruction(LiteralInstructionResolver.OfChar(value))
     }
 }

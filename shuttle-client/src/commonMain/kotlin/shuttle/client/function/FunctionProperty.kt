@@ -1,8 +1,8 @@
 package shuttle.client.function
 
-import shuttle.client.exports.FunctionExportAdapter
-import shuttle.client.helpers.LazyPropertyInitializer
-import shuttle.client.imports.FunctionImportAdapter
+import shuttle.client.exports.ExportAdapter
+import shuttle.client.compiler.LazyPropertyInitializer
+import shuttle.client.imports.ImportAdapter
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.Invoker
@@ -14,8 +14,8 @@ internal class FunctionProperty<Input : Any, Import : Any, Export : Any, Output 
     invoker: Invoker,
     identifier: Short,
     builtin: Boolean,
-    importAdapter: FunctionImportAdapter<Input, Import>,
-    exportAdapter: FunctionExportAdapter<Export, Output>,
+    importAdapter: ImportAdapter<Input, Import>,
+    exportAdapter: ExportAdapter<Export, Output>,
 ) : Invocable.Property<Input, Import, Export, Output> {
 
     private val instance = LazyPropertyInitializer { name ->

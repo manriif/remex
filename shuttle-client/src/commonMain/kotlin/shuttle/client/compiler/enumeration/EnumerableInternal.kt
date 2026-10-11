@@ -6,8 +6,8 @@ import shuttle.client.compiler.controlflow.iteration.Loop
 
 internal sealed interface EnumerableInternal<T> : Enumerable<T> {
 
-    fun loop(
-        block: Block,
-        body: (BlockScope.(loop: Loop, value: T) -> Unit)
+    fun <R> loop(
+        block: Block<R>,
+        body: (BlockScope<R>.(loop: Loop, value: T) -> Unit)
     )
 }

@@ -4,7 +4,6 @@ import shuttle.buffer.ShuttleBuffer
 import shuttle.buffer.memory.memory
 import shuttle.client.ShuttleClient
 import shuttle.client.compiler.primitive.number.IntReference
-import shuttle.client.compiler.reference.ReferenceDescriptor
 import shuttle.client.exports.ExportAdapter
 import shuttle.client.function.FunctionFactory
 import shuttle.client.imports.ImportAdapter
@@ -25,13 +24,7 @@ value class InA(val myValue: Int) {
 
     companion object : ImportAdapter<InA, Imports> {
 
-        override fun ReferenceDescriptor.Scope<Imports>.describe() {
-            property(Imports::myValue)
-        }
-
-        override fun ImportAdapter.Scope<InA>.convert(): Imports = Imports(
-            import(InA::myValue)
-        )
+        override fun ImportAdapter.Scope<InA>.convert() = Imports(import(InA::myValue))
     }
 }
 
@@ -44,11 +37,10 @@ value class OutA(val myResult: Int) {
 
         operator fun invoke(myResult: IntReference) = Exports(myResult)
 
-        override fun ReferenceDescriptor.Scope<Exports>.describe() {
-            property(Exports::myResult)
-        }
+        override fun ExportAdapter.DescriptorScope<Exports>.describe(): Exports =
+            invoke(export(Exports::myResult))
 
-        override fun ExportAdapter.Scope.convert(export: Exports) =
+        override fun ExportAdapter.ConverterScope.convert(export: Exports) =
             OutA(export.myResult.value)
     }
 }
@@ -59,8 +51,18 @@ class ShuttleTest {
         val memory = ShuttleBuffer.memory()
         val client = ShuttleClient(MyClientProxy, memory.source, memory.sink)
 
-        val programA by client.programs.creating(InA, OutA) { myInput ->
-            OutA(myInput.myValue)
+        val programA by client.programs.creating(InA, OutA) builder@{ myInput ->
+            val x by If<IntReference>(Literal(0).Equals(Literal(0))) {
+                Return(OutA(myInput.myValue))
+            }.Else {
+                Literal(0)
+            }
+
+            Return(OutA(myInput.myValue))
+        }
+
+        val programB by client.programs.creating {
+
         }
     }
 }

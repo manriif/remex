@@ -9,7 +9,6 @@ import shuttle.client.compiler.primitive.number.FloatReference
 import shuttle.client.compiler.primitive.number.IntReference
 import shuttle.client.compiler.primitive.number.LongReference
 import shuttle.client.compiler.primitive.number.ShortReference
-import shuttle.client.compiler.primitive.string.NullableStringReference
 import shuttle.client.compiler.primitive.string.StringReference
 import kotlin.reflect.KProperty1
 
@@ -36,8 +35,6 @@ public interface ImportAdapter<Input, Import> {
         public fun import(property: KProperty1<Input, Char>): CharReference
 
         public fun import(property: KProperty1<Input, String>): StringReference
-
-        public fun import(property: KProperty1<Input, String?>): NullableStringReference
 
         public fun import(property: KProperty1<Input, ByteArray>): ByteArrayReference
     }

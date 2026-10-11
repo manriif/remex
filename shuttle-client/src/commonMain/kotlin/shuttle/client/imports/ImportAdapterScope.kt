@@ -10,29 +10,28 @@ import shuttle.client.compiler.primitive.number.FloatReference
 import shuttle.client.compiler.primitive.number.IntReference
 import shuttle.client.compiler.primitive.number.LongReference
 import shuttle.client.compiler.primitive.number.ShortReference
-import shuttle.client.compiler.primitive.string.NullableStringReference
 import shuttle.client.compiler.primitive.string.StringReference
-import shuttle.client.compiler.reference.Reference
+import shuttle.client.compiler.reference.Reference.Primitive
 import shuttle.client.compiler.variable.PullSource
+import shuttle.client.compiler.variable.UninitializedVariable
 import shuttle.client.compiler.variable.VariableRegistry
 import shuttle.closeable.UnsafeCloseableScope
 import kotlin.reflect.KProperty1
 
 internal class ImportAdapterScope<Input>(
     private val registry: VariableRegistry,
-    private val pullers: MutableMap<Short, Puller<Input, *>>
+    private val mapping: MutableMap<KProperty1<Input, *>, UninitializedVariable<*>>
 ) : ImportAdapter.Scope<Input>,
     UnsafeCloseableScope() {
 
-    private fun <T, P : Reference.Primitive<T, P>> import(
+    private fun <T, P : Primitive<T, P>> import(
         metadata: PrimitiveMetadata<T, P>,
         property: KProperty1<Input, T>
     ): P = notClosed {
-        val variable = registry.createImported(property.name, metadata.type)
-        val puller = Puller(property, variable.type)
+        val variable = registry.createUninitialized(property.name, metadata.type)
 
-        check(pullers.put(variable.index, puller) == null) {
-            "A puller is already associated with the given variable"
+        check(mapping.put(property, variable) == null) {
+            "Property $property was already imported"
         }
 
         return metadata.factory(PullSource(variable))
@@ -64,9 +63,6 @@ internal class ImportAdapterScope<Input>(
 
     override fun import(property: KProperty1<Input, String>): StringReference =
         import(string, property)
-
-    override fun import(property: KProperty1<Input, String?>): NullableStringReference =
-        import(nullableString, property)
 
     override fun import(property: KProperty1<Input, ByteArray>): ByteArrayReference =
         import(byteArray, property)

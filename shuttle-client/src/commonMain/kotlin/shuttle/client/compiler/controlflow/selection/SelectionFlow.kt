@@ -11,8 +11,8 @@ import shuttle.client.compiler.instruction.JumpInstructionResolver
 import shuttle.client.compiler.reference.PrimitiveReference.Companion.impl
 import shuttle.closeable.UnsafeCloseableScope
 
-internal abstract class SelectionFlow<T>(protected val block: Block) :
-    Selection<T>,
+internal abstract class SelectionFlow<R, T>(protected val block: Block<R>) :
+    Selection<R, T>,
     UnsafeCloseableScope() {
 
     private val branches = mutableListOf<Pair<BlockMarker, Result<T>>>()
@@ -26,7 +26,7 @@ internal abstract class SelectionFlow<T>(protected val block: Block) :
         block.addOnCloseListener(::close)
     }
 
-    private fun finalizeFlow(handle: ((Block, T) -> Unit)?) {
+    private fun finalizeFlow(handle: ((Block<R>, T) -> Unit)?) {
         check(!endMarker.isMarked) {
             "Selection has been finalized"
         }
@@ -50,7 +50,7 @@ internal abstract class SelectionFlow<T>(protected val block: Block) :
         }
     }
 
-    private fun applyBranchBody(body: @BlockDsl (BlockScope.() -> T)) {
+    private fun applyBranchBody(body: @BlockDsl (BlockScope<R>.() -> T)) {
         // Marker for the return of the branch
         val branchId = branches.size
         val returnMarker = block.marker("selection_branch_return_$branchId")
@@ -62,7 +62,7 @@ internal abstract class SelectionFlow<T>(protected val block: Block) :
 
     protected fun applyBranch(
         evaluation: BooleanReference,
-        body: @BlockDsl (BlockScope.() -> T)
+        body: @BlockDsl (BlockScope<R>.() -> T)
     ) {
         // Marker for the next entry the current one will jump to if it evaluates to false
         val nextBranchId = branches.size + 1
@@ -77,7 +77,7 @@ internal abstract class SelectionFlow<T>(protected val block: Block) :
         applyBranchBody(body)
     }
 
-    override fun Else(body: @BlockDsl (BlockScope.() -> T)): Expression<T> {
+    override fun Else(body: @BlockDsl (BlockScope<R>.() -> T)): Expression<T> {
         val elseMarker = checkNotNull(currentBranchMarker) {
             "Only one else block is allowed in a selection flow"
         }
@@ -95,9 +95,9 @@ internal abstract class SelectionFlow<T>(protected val block: Block) :
     // Expression
     ///////////////////////////////////////////////////////////////////////////
 
-    private inner class ExpressionImpl : ExpressionInternal<T> {
+    private inner class ExpressionImpl : ExpressionInternal<R, T> {
 
-        override fun handleBranches(handle: (Block, T) -> Unit) =
+        override fun handleBranches(handle: (Block<R>, T) -> Unit) =
             notClosed { finalizeFlow(handle) }
     }
 }

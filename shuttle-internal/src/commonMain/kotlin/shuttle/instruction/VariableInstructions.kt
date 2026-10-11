@@ -79,46 +79,20 @@ public class UninitializedStoreVariableInstruction(index: Short) : StoreVariable
         VariableInstruction.Codec<UninitializedStoreVariableInstruction>(::UninitializedStoreVariableInstruction)
 }
 
-///////////////////////////////////////////////////////////////////////////
-// Import
-///////////////////////////////////////////////////////////////////////////
-
-public class ImportLoadVariableInstruction(index: Short) : LoadVariableInstruction(index) {
+public class UninitializedPullVariableInstruction(index: Short) : VariableInstruction(index) {
 
     override val instructionId: InstructionId
-        get() = ImportLoad
+        get() = UninitializedPull
 
     internal companion object Codec :
-        VariableInstruction.Codec<ImportLoadVariableInstruction>(::ImportLoadVariableInstruction)
+        VariableInstruction.Codec<UninitializedPullVariableInstruction>(::UninitializedPullVariableInstruction)
 }
 
-public class PullVariableInstruction(index: Short) : VariableInstruction(index) {
+public class UninitializedPushVariableInstruction(index: Short) : VariableInstruction(index) {
 
     override val instructionId: InstructionId
-        get() = ImportPull
+        get() = UninitializedPush
 
     internal companion object Codec :
-        VariableInstruction.Codec<PullVariableInstruction>(::PullVariableInstruction)
-}
-
-///////////////////////////////////////////////////////////////////////////
-// Export
-///////////////////////////////////////////////////////////////////////////
-
-public class ExportStoreVariableInstruction(index: Short) : StoreVariableInstruction(index) {
-
-    override val instructionId: InstructionId
-        get() = ExportStore
-
-    internal companion object Codec :
-        VariableInstruction.Codec<ExportStoreVariableInstruction>(::ExportStoreVariableInstruction)
-}
-
-public class PushVariableInstruction(index: Short) : VariableInstruction(index) {
-
-    override val instructionId: InstructionId
-        get() = ExportPush
-
-    internal companion object Codec :
-        VariableInstruction.Codec<PushVariableInstruction>(::PushVariableInstruction)
+        VariableInstruction.Codec<UninitializedPushVariableInstruction>(::UninitializedPushVariableInstruction)
 }

@@ -23,7 +23,7 @@ internal class ProgramFactoryImpl<Api : ProxyApi>(
             Output : Any> creating(
         importAdapter: ImportAdapter<Input, Import>,
         exportAdapter: ExportAdapter<Export, Output>,
-        build: ProgramBuilder<Api>.(Import) -> Export
+        build: ProgramBuilder<Export, Api>.(Import) -> Nothing
     ): Invocable.Property<Input, Import, Export, Output> = notClosed({ "Factory is closed" }) {
         ProgramProperty(
             idGenerator = idGenerator,
@@ -37,7 +37,7 @@ internal class ProgramFactoryImpl<Api : ProxyApi>(
 
     override fun <Export : Any, Output : Any> creating(
         exportAdapter: ExportAdapter<Export, Output>,
-        build: ProgramBuilder<Api>.() -> Export
+        build: ProgramBuilder<Export, Api>.() -> Nothing
     ): Invocable.Property<Unit, Unit, Export, Output> = creating(
         importAdapter = UnitImportAdapter,
         exportAdapter = exportAdapter,
@@ -46,18 +46,24 @@ internal class ProgramFactoryImpl<Api : ProxyApi>(
 
     override fun <Input : Any, Import : Any> creating(
         importAdapter: ImportAdapter<Input, Import>,
-        build: ProgramBuilder<Api>.(Import) -> Unit
+        build: ProgramBuilder<Unit, Api>.(Import) -> Unit
     ): Invocable.Property<Input, Import, Unit, Unit> = creating(
         importAdapter = importAdapter,
         exportAdapter = UnitExportAdapter,
-        build = build
+        build = { import ->
+            build(import)
+            Return(Unit)
+        }
     )
 
     override fun creating(
-        build: ProgramBuilder<Api>.() -> Unit
+        build: ProgramBuilder<Unit, Api>.() -> Unit
     ): Invocable.Property<Unit, Unit, Unit, Unit> = creating(
         importAdapter = UnitImportAdapter,
         exportAdapter = UnitExportAdapter,
-        build = { build() }
+        build = {
+            build()
+            Return(Unit)
+        }
     )
 }

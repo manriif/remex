@@ -2,10 +2,10 @@ package shuttle.client.compiler.controlflow.iteration
 
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.BlockScope
-import shuttle.client.compiler.block.JumpToReturnException
+import shuttle.client.compiler.block.JumpBlockException
 import shuttle.closeable.UnsafeCloseableScope
 
-internal open class IterationFlow(protected val block: Block) : UnsafeCloseableScope() {
+internal open class IterationFlow<R>(protected val block: Block<R>) : UnsafeCloseableScope() {
 
     val evaluationMarker = block.marker("loop_evaluation")
     val bodyMarker = block.marker("loop_body")
@@ -15,7 +15,7 @@ internal open class IterationFlow(protected val block: Block) : UnsafeCloseableS
         block.addOnCloseListener(::close)
     }
 
-    fun applyBody(body: BlockScope.(Loop) -> Unit) = notClosed {
+    fun applyBody(body: BlockScope<R>.(Loop) -> Unit) = notClosed {
         check(!bodyMarker.isMarked) {
             "Loop body is already set"
         }
@@ -53,11 +53,11 @@ internal open class IterationFlow(protected val block: Block) : UnsafeCloseableS
     private inner class LoopImpl : Loop, UnsafeCloseableScope() {
 
         override fun Break(): Nothing = notClosed {
-            throw JumpToReturnException(endMarker)
+            throw JumpBlockException(endMarker)
         }
 
         override fun Continue(): Nothing = notClosed {
-            throw JumpToReturnException(evaluationMarker)
+            throw JumpBlockException(evaluationMarker)
         }
     }
 }

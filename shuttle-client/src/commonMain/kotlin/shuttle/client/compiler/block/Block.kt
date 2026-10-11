@@ -3,7 +3,7 @@ package shuttle.client.compiler.block
 import shuttle.client.compiler.instruction.InstructionResolver
 import shuttle.client.compiler.variable.VariableRegistry
 
-internal interface Block {
+internal interface Block<R> {
 
     val name: String
     val variables: VariableRegistry
@@ -12,11 +12,11 @@ internal interface Block {
 
     fun addInstruction(resolver: InstructionResolver)
 
-    fun detached(name: String): Block
+    fun <E : Any> detached(name: String, returnMarker: BlockMarker? = null): Block<E>
 
     fun marker(name: String, mark: Boolean = false): BlockMarker
 
-    fun scoped(body: BlockScope.() -> Unit)
+    fun scoped(body: BlockScope<R>.() -> Unit)
 
-    fun <T> scoped(body: BlockScope.() -> T): Result<T>
+    fun <T> scoped(body: BlockScope<R>.() -> T): Result<T>
 }

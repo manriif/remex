@@ -3,23 +3,24 @@ package shuttle.client.compiler.controlflow.exception
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.BlockMarker
 import shuttle.client.compiler.block.BlockScope
-import shuttle.client.compiler.block.ReturnException
+import shuttle.client.compiler.block.ThrowBlockException
 import shuttle.client.compiler.expression.Expression
 import shuttle.client.compiler.instruction.ExceptionInstructionResolver
 import shuttle.client.compiler.instruction.JumpInstructionResolver
 import shuttle.client.compiler.instruction.StackInstructionResolver
 import shuttle.closeable.UnsafeCloseableScope
 
-internal class TryImpl<T>(
-    private val block: Block,
-    body: BlockScope.() -> T
-) : Try<T>() {
+internal class TryImpl<R, T>(
+    private val block: Block<R>,
+    body: BlockScope<R>.() -> T
+) : Try<R, T>() {
 
     private val scope = UnsafeCloseableScope()
 
     private val catches = mutableListOf<Catch<T>>()
-    private val handleMarker = block.marker("try_handle")
     private val endMarker = block.marker("try_end")
+    private val finallyMarker = block.marker("try_finally")
+    private val handleMarker = block.marker("try_handle")
     private val mainReturnMarker = block.marker("try_return")
     private val mainBodyResult: Result<T>
 
@@ -33,19 +34,22 @@ internal class TryImpl<T>(
                 }
             }
 
-            addInstruction(ExceptionInstructionResolver.Catch(handleMarker))
+            addInstruction(ExceptionInstructionResolver.CatchEnter(finallyMarker))
             mainBodyResult = block.scoped(body)
         }
     }
 
-    private fun finalizeFlow(handle: ((Block, T) -> Unit)?)  {
+    private fun finalizeFlow(handle: ((Block<R>, T) -> Unit)?)  {
         check(!endMarker.isMarked) {
             "Try has been finalized"
         }
 
-        if (!handleMarker.isMarked) {
-            handleMarker.mark()
+        if (!finallyMarker.isMarked) {
+            finallyMarker.mark()
         }
+
+        block.addInstruction(ExceptionInstructionResolver.CatchLeave(handleMarker))
+        handleMarker.mark()
 
         // The interpreter adds the exception + a boolean indicating whether the exception is null
         // into the stack
@@ -87,9 +91,9 @@ internal class TryImpl<T>(
 
     override fun Catch(
         catchable: Catchable,
-        body: (BlockScope.(caught: Caught) -> T)
-    ): Try<T> = scope.notClosed {
-        check(!handleMarker.isMarked) {
+        body: (BlockScope<R>.(caught: Caught) -> T)
+    ): Try<R, T> = scope.notClosed {
+        check(!finallyMarker.isMarked) {
             "Catch block cannot be set after finally block"
         }
 
@@ -118,19 +122,18 @@ internal class TryImpl<T>(
         this
     }
 
-    override fun Finally(body: (BlockScope.() -> Unit)): Expression<T> = scope.notClosed {
-        check(!handleMarker.isMarked) {
+    override fun Finally(body: (BlockScope<R>.() -> Unit)): Expression<T> = scope.notClosed {
+        check(!finallyMarker.isMarked) {
             "Only one finally block is allowed per try"
         }
 
-        // Execute the finally block before handling the catch blocks
-        handleMarker.mark()
+        finallyMarker.mark()
         block.scoped(body)
 
         this
     }
 
-    override fun handleBranches(handle: (Block, T) -> Unit) =
+    override fun handleBranches(handle: (Block<R>, T) -> Unit) =
         scope.notClosed { finalizeFlow(handle) }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -144,16 +147,9 @@ internal class TryImpl<T>(
         val catchable: CatchableImpl
     )
 
-    private class CaughtThrownException : ReturnException() {
-
-        override fun intercept(block: Block) {
-            block.addInstruction(ExceptionInstructionResolver.Throw)
-        }
-    }
-
     @Suppress("CanSealedSubClassBeObject")
     private class CaughtImpl : Caught, UnsafeCloseableScope() {
 
-        override fun Throw(): Nothing = throw CaughtThrownException()
+        override fun Throw(): Nothing = throw ThrowBlockException()
     }
 }

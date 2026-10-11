@@ -1,16 +1,15 @@
 package shuttle.client.compiler.primitive
 
-import shuttle.client.compiler.primitive.array.ByteArrayReference
 import shuttle.client.compiler.block.StackValueSource
-import shuttle.client.compiler.primitive.char.CharReference
 import shuttle.client.compiler.evaluation.BooleanReference
+import shuttle.client.compiler.primitive.array.ByteArrayReference
+import shuttle.client.compiler.primitive.char.CharReference
 import shuttle.client.compiler.primitive.number.ByteReference
 import shuttle.client.compiler.primitive.number.DoubleReference
 import shuttle.client.compiler.primitive.number.FloatReference
 import shuttle.client.compiler.primitive.number.IntReference
 import shuttle.client.compiler.primitive.number.LongReference
 import shuttle.client.compiler.primitive.number.ShortReference
-import shuttle.client.compiler.primitive.string.NullableStringReference
 import shuttle.client.compiler.primitive.string.StringReference
 import shuttle.client.compiler.reference.Reference
 import shuttle.value.ValueType
@@ -22,7 +21,6 @@ import shuttle.value.ValueType.OfDouble
 import shuttle.value.ValueType.OfFloat
 import shuttle.value.ValueType.OfInt
 import shuttle.value.ValueType.OfLong
-import shuttle.value.ValueType.OfNullableString
 import shuttle.value.ValueType.OfShort
 import shuttle.value.ValueType.OfString
 
@@ -42,7 +40,6 @@ internal class PrimitiveMetadata<T, P : Reference.Primitive<T, P>>(
         val double = PrimitiveMetadata(OfDouble, ::DoubleReference)
         val char = PrimitiveMetadata(OfChar, ::CharReference)
         val string = PrimitiveMetadata(OfString, ::StringReference)
-        val nullableString = PrimitiveMetadata(OfNullableString, ::NullableStringReference)
         val byteArray = PrimitiveMetadata(OfByteArray, ::ByteArrayReference)
     }
 }

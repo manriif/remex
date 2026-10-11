@@ -1,8 +1,8 @@
 package shuttle.client.function
 
-import shuttle.client.exports.FunctionExportAdapter
+import shuttle.client.exports.ExportAdapter
 import shuttle.client.exports.UnitExportAdapter
-import shuttle.client.imports.FunctionImportAdapter
+import shuttle.client.imports.ImportAdapter
 import shuttle.client.imports.UnitImportAdapter
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.Invoker
@@ -19,8 +19,8 @@ internal class FunctionFactoryImpl(
 
     override fun <Input : Any, Import : Any, Export : Any, Output : Any> creating(
         configurator: FunctionConfiguration<Input, Output>,
-        importAdapter: FunctionImportAdapter<Input, Import>,
-        exportAdapter: FunctionExportAdapter<Export, Output>
+        importAdapter: ImportAdapter<Input, Import>,
+        exportAdapter: ExportAdapter<Export, Output>
     ): Invocable.Property<Input, Import, Export, Output> = notClosed {
         FunctionProperty(
             idGenerator = idGenerator,
@@ -34,7 +34,7 @@ internal class FunctionFactoryImpl(
 
     override fun <Export : Any, Output : Any> FunctionFactory.creating(
         configurator: FunctionConfiguration<Unit, Output>,
-        exportAdapter: FunctionExportAdapter<Export, Output>
+        exportAdapter: ExportAdapter<Export, Output>
     ): Invocable.Property<Unit, Unit, Export, Output> = creating(
         configurator = configurator,
         importAdapter = UnitImportAdapter,
@@ -43,7 +43,7 @@ internal class FunctionFactoryImpl(
 
     override fun <Input : Any, Import : Any> FunctionFactory.creating(
         configurator: FunctionConfiguration<Input, Unit>,
-        importAdapter: FunctionImportAdapter<Input, Import>
+        importAdapter: ImportAdapter<Input, Import>
     ): Invocable.Property<Input, Import, Unit, Unit> = creating(
         configurator = configurator,
         importAdapter = importAdapter,

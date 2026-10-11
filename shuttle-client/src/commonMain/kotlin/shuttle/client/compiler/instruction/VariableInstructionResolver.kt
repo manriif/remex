@@ -2,20 +2,16 @@ package shuttle.client.compiler.instruction
 
 import shuttle.client.compiler.block.BlockMarkerResolver
 import shuttle.client.compiler.variable.ConstantVariable
-import shuttle.client.compiler.variable.ExportedVariable
-import shuttle.client.compiler.variable.ImportedVariable
 import shuttle.client.compiler.variable.InitializedVariable
 import shuttle.client.compiler.variable.ReadableVariable
 import shuttle.client.compiler.variable.UninitializedVariable
 import shuttle.client.compiler.variable.WritableVariable
 import shuttle.instruction.ConstantLoadVariableInstruction
-import shuttle.instruction.ExportStoreVariableInstruction
-import shuttle.instruction.ImportLoadVariableInstruction
 import shuttle.instruction.InitializedLoadVariableInstruction
 import shuttle.instruction.InitializedStoreVariableInstruction
-import shuttle.instruction.PullVariableInstruction
-import shuttle.instruction.PushVariableInstruction
 import shuttle.instruction.UninitializedLoadVariableInstruction
+import shuttle.instruction.UninitializedPullVariableInstruction
+import shuttle.instruction.UninitializedPushVariableInstruction
 import shuttle.instruction.UninitializedStoreVariableInstruction
 import kotlin.jvm.JvmInline
 
@@ -26,7 +22,6 @@ internal interface VariableInstructionResolver : InstructionResolver {
 
         override fun BlockMarkerResolver.resolve() = when (variable) {
             is ConstantVariable -> ConstantLoadVariableInstruction(variable.index)
-            is ImportedVariable -> ImportLoadVariableInstruction(variable.index)
             is InitializedVariable -> InitializedLoadVariableInstruction(variable.index)
             is UninitializedVariable -> UninitializedLoadVariableInstruction(variable.index)
         }
@@ -36,21 +31,22 @@ internal interface VariableInstructionResolver : InstructionResolver {
     value class Store(private val variable: WritableVariable<*>) : VariableInstructionResolver {
 
         override fun BlockMarkerResolver.resolve() = when (variable) {
-            is ExportedVariable -> ExportStoreVariableInstruction(variable.index)
             is InitializedVariable -> InitializedStoreVariableInstruction(variable.index)
             is UninitializedVariable -> UninitializedStoreVariableInstruction(variable.index)
         }
     }
 
     @JvmInline
-    value class Pull(private val variable: ImportedVariable<*>) : VariableInstructionResolver {
+    value class Pull(private val variable: UninitializedVariable<*>) : VariableInstructionResolver {
 
-        override fun BlockMarkerResolver.resolve() = PullVariableInstruction(variable.index)
+        override fun BlockMarkerResolver.resolve() =
+            UninitializedPullVariableInstruction(variable.index)
     }
 
     @JvmInline
-    value class Push(private val variable: ExportedVariable<*>) : VariableInstructionResolver {
+    value class Push(private val variable: UninitializedVariable<*>) : VariableInstructionResolver {
 
-        override fun BlockMarkerResolver.resolve() = PushVariableInstruction(variable.index)
+        override fun BlockMarkerResolver.resolve() =
+            UninitializedPushVariableInstruction(variable.index)
     }
 }

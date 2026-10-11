@@ -5,8 +5,8 @@ import shuttle.client.compiler.block.BlockScope
 import shuttle.client.compiler.evaluation.BooleanReference
 import shuttle.client.compiler.literal.LiteralScope
 
-public interface WhenScope<T> : LiteralScope {
+public interface WhenScope<R, T> : LiteralScope {
 
     @IgnorableReturnValue
-    public operator fun BooleanReference.invoke(body: @BlockDsl BlockScope.() -> T)
+    public operator fun BooleanReference.invoke(body: @BlockDsl BlockScope<R>.() -> T)
 }

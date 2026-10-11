@@ -20,7 +20,6 @@ import shuttle.client.compiler.primitive.number.FloatReference
 import shuttle.client.compiler.primitive.number.IntReference
 import shuttle.client.compiler.primitive.number.LongReference
 import shuttle.client.compiler.primitive.number.ShortReference
-import shuttle.client.compiler.primitive.string.NullableStringReference
 import shuttle.client.compiler.primitive.string.StringReference
 import shuttle.client.compiler.reference.Reference.Primitive
 import shuttle.client.invocable.Invocable
@@ -29,7 +28,7 @@ import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 
 @BlockDsl
-public interface BlockScope : LiteralScope {
+public interface BlockScope<Return> : LiteralScope {
 
     ///////////////////////////////////////////////////////////////////////////
     // Properties
@@ -43,22 +42,20 @@ public interface BlockScope : LiteralScope {
     // Runtime
     ///////////////////////////////////////////////////////////////////////////
 
-    public fun Abort(resultCode: Int): Nothing
+    public fun Abort(resultCode: IntReference): Nothing
+
+    public fun Return(value: Return): Nothing
 
     ///////////////////////////////////////////////////////////////////////////
     // Invocation
     ///////////////////////////////////////////////////////////////////////////
 
-    // TODO @GeneratorApi
-    public operator fun <I, E> Invocable<*, I, E, *>.invoke(import: I): E
+    public operator fun <I, E : Any> Invocable<*, I, E, *>.invoke(import: I): E
 
-    // TODO @GeneratorApi
-    public operator fun <E> Invocable<Unit, Unit, E, *>.invoke(): E
+    public operator fun <E : Any> Invocable<Unit, Unit, E, *>.invoke(): E
 
-    // TODO @GeneratorApi
     public operator fun <I> Invocable<*, I, Unit, Unit>.invoke(import: I)
 
-    // TODO @GeneratorApi
     public operator fun Invocable<Unit, Unit, Unit, Unit>.invoke()
 
     ///////////////////////////////////////////////////////////////////////////
@@ -83,8 +80,6 @@ public interface BlockScope : LiteralScope {
 
     public fun Constant(value: String): ConstantProperty<StringReference>
 
-    public fun Constant(value: String?): ConstantProperty<NullableStringReference>
-
     public fun Constant(value: ByteArray): ConstantProperty<ByteArrayReference>
 
     ///////////////////////////////////////////////////////////////////////////
@@ -108,8 +103,6 @@ public interface BlockScope : LiteralScope {
     public fun Mutable(initialValue: Char): MutableProperty<CharReference>
 
     public fun Mutable(initialValue: String): MutableProperty<StringReference>
-
-    public fun Mutable(initialValue: String?): MutableProperty<NullableStringReference>
 
     public fun Mutable(initialValue: ByteArray): MutableProperty<ByteArrayReference>
 
@@ -162,11 +155,6 @@ public interface BlockScope : LiteralScope {
         property: KProperty<*>
     ): MutableProperty<StringReference>
 
-    public operator fun Expression<NullableStringReference>.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): MutableProperty<NullableStringReference>
-
     public operator fun Expression<ByteArrayReference>.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
@@ -176,26 +164,26 @@ public interface BlockScope : LiteralScope {
     // Control flows
     ///////////////////////////////////////////////////////////////////////////
 
-    public fun <T> Try(body: @BlockDsl BlockScope.() -> T): Try<T>
+    public fun <T> Try(body: @BlockDsl BlockScope<Return>.() -> T): Try<Return, T>
 
     @IgnorableReturnValue
     public fun <T> If(
         evaluation: BooleanReference,
-        body: @BlockDsl BlockScope.() -> T
-    ): If<T>
+        body: @BlockDsl BlockScope<Return>.() -> T
+    ): If<Return, T>
 
     @IgnorableReturnValue
-    public fun <T> When(body: @BlockDsl WhenScope<T>.() -> Unit): Selection<T>
+    public fun <T> When(body: @BlockDsl WhenScope<Return, T>.() -> Unit): Selection<Return, T>
 
-    public fun Do(body: @BlockDsl BlockScope.(Loop) -> Unit): Do
+    public fun Do(body: @BlockDsl BlockScope<Return>.(Loop) -> Unit): Do
 
     public fun While(
         evaluation: BooleanReference,
-        body: @BlockDsl BlockScope.(Loop) -> Unit
+        body: @BlockDsl BlockScope<Return>.(Loop) -> Unit
     )
 
     public fun <T> For(
         enumerable: Enumerable<T>,
-        body: @BlockDsl BlockScope.(loop: Loop, value: T) -> Unit
+        body: @BlockDsl BlockScope<Return>.(loop: Loop, value: T) -> Unit
     )
 }

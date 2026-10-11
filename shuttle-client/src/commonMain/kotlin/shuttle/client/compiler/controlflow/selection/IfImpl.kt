@@ -5,12 +5,12 @@ import shuttle.client.compiler.block.BlockDsl
 import shuttle.client.compiler.block.BlockScope
 import shuttle.client.compiler.evaluation.BooleanReference
 
-internal class IfImpl<T>(
-    block: Block,
+internal class IfImpl<R, T>(
+    block: Block<R>,
     evaluation: BooleanReference,
-    body: BlockScope.() -> T
-) : If<T>,
-    SelectionFlow<T>(block) {
+    body: BlockScope<R>.() -> T
+) : If<R, T>,
+    SelectionFlow<R, T>(block) {
 
     init {
         applyBranch(evaluation, body)
@@ -18,8 +18,8 @@ internal class IfImpl<T>(
 
     override fun Elif(
         evaluation: BooleanReference,
-        body: @BlockDsl (BlockScope.() -> T)
-    ): If<T> = notClosed {
+        body: @BlockDsl (BlockScope<R>.() -> T)
+    ): If<R, T> = notClosed {
         check(!isElseSet) {
             "Elif block cannot be set after else block"
         }

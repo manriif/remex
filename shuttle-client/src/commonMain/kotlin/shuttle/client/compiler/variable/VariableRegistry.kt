@@ -19,14 +19,4 @@ internal interface VariableRegistry {
         name: String,
         type: ValueType<T>
     ): UninitializedVariable<T>
-
-    fun <T> createImported(
-        name: String,
-        type: ValueType<T>
-    ): ImportedVariable<T>
-
-    fun <T> createExported(
-        name: String,
-        type: ValueType<T>
-    ): ExportedVariable<T>
 }

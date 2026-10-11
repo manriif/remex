@@ -7,14 +7,14 @@ import shuttle.client.compiler.block.BlockScope
 import shuttle.client.compiler.expression.Expression
 import shuttle.client.compiler.expression.ExpressionInternal
 
-public abstract class Try<T> internal constructor() : ExpressionInternal<T> {
+public abstract class Try<R, T> internal constructor() : ExpressionInternal<R, T> {
 
     @IgnorableReturnValue
     public abstract fun Catch(
         catchable: Catchable,
-        body: @BlockDsl BlockScope.(exception: Caught) -> T
-    ): Try<T>
+        body: @BlockDsl BlockScope<R>.(exception: Caught) -> T
+    ): Try<R, T>
 
     @IgnorableReturnValue
-    public abstract fun Finally(body: @BlockDsl BlockScope.() -> Unit): Expression<T>
+    public abstract fun Finally(body: @BlockDsl BlockScope<R>.() -> Unit): Expression<T>
 }

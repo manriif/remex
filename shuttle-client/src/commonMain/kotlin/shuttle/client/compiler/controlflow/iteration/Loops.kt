@@ -7,10 +7,10 @@ import shuttle.client.compiler.enumeration.EnumerableInternal
 import shuttle.client.compiler.evaluation.BooleanReference
 import shuttle.client.compiler.instruction.JumpInstructionResolver
 
-internal fun whileLoop(
-    block: Block,
+internal fun <R> whileLoop(
+    block: Block<R>,
     evaluation: BooleanReference,
-    body: BlockScope.(Loop) -> Unit
+    body: BlockScope<R>.(Loop) -> Unit
 ) = IterationFlow(block).run {
     applyEvaluation {
         evaluation.source.push(block)
@@ -24,10 +24,10 @@ internal fun whileLoop(
     }
 }
 
-internal fun <T> forLoop(
-    block: Block,
+internal fun <R, T> forLoop(
+    block: Block<R>,
     enumerable: Enumerable<T>,
-    body: (BlockScope.(loop: Loop, value: T) -> Unit)
+    body: (BlockScope<R>.(loop: Loop, value: T) -> Unit)
 ) = when (enumerable) {
     is EnumerableInternal -> enumerable.loop(block, body)
 }

@@ -22,7 +22,7 @@ internal class ProgressionInternalImpl<T : PrimitiveReference<*, T>, S : Primiti
     override fun Step(value: S): Progression<T, S> =
         ProgressionInternalImpl(start, endInclusive, value)
 
-    override fun loop(block: Block, body: BlockScope.(loop: Loop, value: T) -> Unit) {
+    override fun <R> loop(block: Block<R>, body: BlockScope<R>.(loop: Loop, value: T) -> Unit) {
         val counterVariable = block.variables.createUninitialized("counter", start.metadata.type)
         val lastVariable = block.variables.createUninitialized("last", endInclusive.metadata.type)
         val stepVariable = block.variables.createUninitialized("step", step.metadata.type)

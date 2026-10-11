@@ -7,12 +7,12 @@ import shuttle.client.compiler.evaluation.BooleanReference
 import shuttle.client.compiler.literal.LiteralScope
 import shuttle.client.compiler.literal.LiteralScopeImpl
 
-internal class WhenScopeImpl<T>(block: Block) :
-    WhenScope<T>,
+internal class WhenScopeImpl<R, T>(block: Block<R>) :
+    WhenScope<R, T>,
     LiteralScope by LiteralScopeImpl,
-    SelectionFlow<T>(block) {
+    SelectionFlow<R, T>(block) {
 
-    override fun BooleanReference.invoke(body: @BlockDsl (BlockScope.() -> T)) = notClosed {
+    override fun BooleanReference.invoke(body: @BlockDsl (BlockScope<R>.() -> T)) = notClosed {
         applyBranch(this, body)
     }
 }

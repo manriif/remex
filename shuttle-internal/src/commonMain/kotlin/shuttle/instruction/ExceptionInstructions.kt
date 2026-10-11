@@ -11,20 +11,38 @@ public sealed class HandleExceptionInstruction : ExceptionInstruction()
 // Catch / throw
 ///////////////////////////////////////////////////////////////////////////
 
-public class CatchExceptionInstruction(public val handleInstructionIndex: Short) :
+public class CatchEnterExceptionInstruction(public val finallyInstructionIndex: Short) :
     ExceptionInstruction() {
 
     override val instructionId: InstructionId
-        get() = ExceptionCatch
+        get() = ExceptionCatchEnter
 
-    internal companion object Codec : InstructionCodec<CatchExceptionInstruction> {
+    internal companion object Codec : InstructionCodec<CatchEnterExceptionInstruction> {
 
-        override fun BufferWriter.write(value: CatchExceptionInstruction) {
+        override fun BufferWriter.write(value: CatchEnterExceptionInstruction) {
+            writeShort(value.finallyInstructionIndex)
+        }
+
+        override fun BufferReader.read() = CatchEnterExceptionInstruction(
+            finallyInstructionIndex = readShort()
+        )
+    }
+}
+
+public class CatchLeaveExceptionInstruction(public val handleInstructionIndex: Short) :
+    ExceptionInstruction() {
+
+    override val instructionId: InstructionId
+        get() = InstructionId.ExceptionCatchLeave
+
+    internal companion object Codec : InstructionCodec<CatchLeaveExceptionInstruction> {
+
+        override fun BufferWriter.write(value: CatchLeaveExceptionInstruction) {
             writeShort(value.handleInstructionIndex)
         }
 
-        override fun BufferReader.read(): CatchExceptionInstruction = CatchExceptionInstruction(
-            handleInstructionIndex = readShort()
+        override fun BufferReader.read() = CatchLeaveExceptionInstruction(
+            handleInstructionIndex = readShort(),
         )
     }
 }

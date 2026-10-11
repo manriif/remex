@@ -4,9 +4,9 @@ import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.StackValueSource
 import shuttle.client.compiler.instruction.VariableInstructionResolver
 
-internal class PullSource(private val variable: ImportedVariable<*>) : StackValueSource {
+internal class PullSource(private val variable: UninitializedVariable<*>) : StackValueSource {
 
-    override fun push(block: Block) {
+    override fun push(block: Block<*>) {
         block.addInstruction(VariableInstructionResolver.Pull(variable))
         variable.push(block)
     }

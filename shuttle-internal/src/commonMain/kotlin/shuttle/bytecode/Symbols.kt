@@ -8,10 +8,6 @@ public interface Symbols {
 
     public fun uninitialized(index: Int): String
 
-    public fun imported(index: Int): String
-
-    public fun exported(index: Int): String
-
     ///////////////////////////////////////////////////////////////////////////
     // Builder
     ///////////////////////////////////////////////////////////////////////////
@@ -23,10 +19,6 @@ public interface Symbols {
         public fun addInitialized(name: String)
 
         public fun addUninitialized(name: String)
-
-        public fun addImported(name: String)
-
-        public fun addExported(name: String)
 
         public fun build(): Symbols
     }
