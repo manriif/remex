@@ -3,13 +3,13 @@ package shuttle.client.compiler.primitive.number
 import shuttle.client.compiler.block.StackValueSource
 import shuttle.client.compiler.operation.Operation
 import shuttle.client.compiler.operation.operate
+import shuttle.client.compiler.reference.PrimitiveInternal
 import shuttle.client.compiler.reference.PrimitiveReference
-import shuttle.client.compiler.reference.PrimitiveReferenceImpl
 
 private class LongReferenceImpl(source: StackValueSource) :
     LongReference(),
     NumberReferenceInternal<LongReference>,
-    PrimitiveReference<Long, LongReference> by PrimitiveReferenceImpl(long, source),
+    PrimitiveInternal<Long, LongReference> by PrimitiveReference(long, source),
     NumberReferenceBase by NumberReferenceBaseImpl(source),
     IntegerNarrowable by IntegerNarrowableImpl(source) {
 

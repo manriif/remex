@@ -1,8 +1,8 @@
 package shuttle.client.compiler.primitive.number
 
-import shuttle.client.compiler.reference.PrimitiveReference
+import shuttle.client.compiler.reference.PrimitiveInternal
 
 public sealed class ByteReference :
-    PrimitiveReference<Byte, ByteReference>,
+    PrimitiveInternal<Byte, ByteReference>,
     NumberReference<ByteReference>,
     IntReferenceBase

@@ -1,6 +1,6 @@
 package shuttle.client.imports
 
-import shuttle.client.compiler.reference.Reference.Primitive
+import shuttle.client.compiler.reference.Primitive
 import shuttle.closeable.UnsafeCloseableScope
 import kotlin.reflect.KProperty1
 

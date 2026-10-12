@@ -1,12 +1,12 @@
 package shuttle.client.compiler.primitive.string
 
 import shuttle.client.compiler.block.StackValueSource
+import shuttle.client.compiler.reference.PrimitiveInternal
 import shuttle.client.compiler.reference.PrimitiveReference
-import shuttle.client.compiler.reference.PrimitiveReferenceImpl
 
 private class StringReferenceImpl(source: StackValueSource) :
     StringReference(),
-    PrimitiveReference<String, StringReference> by PrimitiveReferenceImpl(string, source)
+    PrimitiveInternal<String, StringReference> by PrimitiveReference(string, source)
 
 ///////////////////////////////////////////////////////////////////////////
 // Factory

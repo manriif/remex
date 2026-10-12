@@ -3,12 +3,12 @@ package shuttle.client.compiler.evaluation
 import shuttle.client.compiler.block.StackValueSource
 import shuttle.client.compiler.operation.Operation
 import shuttle.client.compiler.operation.operate
+import shuttle.client.compiler.reference.PrimitiveInternal
 import shuttle.client.compiler.reference.PrimitiveReference
-import shuttle.client.compiler.reference.PrimitiveReferenceImpl
 
 private class BooleanReferenceImpl(source: StackValueSource) :
     BooleanReference(),
-    PrimitiveReference<Boolean, BooleanReference> by PrimitiveReferenceImpl(boolean, source) {
+    PrimitiveInternal<Boolean, BooleanReference> by PrimitiveReference(boolean, source) {
 
     override fun And(other: BooleanReference) =
         BooleanReference(operate(other, Operation.Logical.And))

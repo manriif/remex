@@ -5,10 +5,10 @@ package shuttle.client.compiler.primitive.char
 import shuttle.client.compiler.comparison.Orderable
 import shuttle.client.compiler.enumeration.RangeSource
 import shuttle.client.compiler.primitive.number.IntReference
-import shuttle.client.compiler.reference.PrimitiveReference
+import shuttle.client.compiler.reference.PrimitiveInternal
 
 public sealed class CharReference :
-    PrimitiveReference<Char, CharReference>,
+    PrimitiveInternal<Char, CharReference>,
     RangeSource<CharReference, CharacterRange>,
     Orderable<CharReference> {
 

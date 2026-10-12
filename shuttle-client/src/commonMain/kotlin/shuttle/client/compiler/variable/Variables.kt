@@ -3,8 +3,8 @@ package shuttle.client.compiler.variable
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.StackValueSource
 import shuttle.client.compiler.instruction.VariableInstructionResolver
-import shuttle.client.compiler.reference.PrimitiveReference.Companion.impl
-import shuttle.client.compiler.reference.Reference.Primitive
+import shuttle.client.compiler.reference.PrimitiveInternal.Companion.impl
+import shuttle.client.compiler.reference.Primitive
 import shuttle.client.compiler.LazyPropertyInitializer
 import shuttle.value.Value
 import shuttle.value.ValueType

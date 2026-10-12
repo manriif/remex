@@ -3,10 +3,10 @@
 package shuttle.client.compiler.primitive.number
 
 import shuttle.client.compiler.primitive.char.CharReference
-import shuttle.client.compiler.reference.PrimitiveReference
+import shuttle.client.compiler.reference.PrimitiveInternal
 
 public sealed class IntReference :
-    PrimitiveReference<Int, IntReference>,
+    PrimitiveInternal<Int, IntReference>,
     NumberReference<IntReference>,
     BitwiseOperable<IntReference>,
     IntReferenceBase {

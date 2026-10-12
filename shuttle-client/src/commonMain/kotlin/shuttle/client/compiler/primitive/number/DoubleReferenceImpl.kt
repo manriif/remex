@@ -3,13 +3,13 @@ package shuttle.client.compiler.primitive.number
 import shuttle.client.compiler.block.StackValueSource
 import shuttle.client.compiler.operation.Operation
 import shuttle.client.compiler.operation.operate
+import shuttle.client.compiler.reference.PrimitiveInternal
 import shuttle.client.compiler.reference.PrimitiveReference
-import shuttle.client.compiler.reference.PrimitiveReferenceImpl
 
 private class DoubleReferenceImpl(source: StackValueSource) :
     DoubleReference(),
     NumberReferenceInternal<DoubleReference>,
-    PrimitiveReference<Double, DoubleReference> by PrimitiveReferenceImpl(double, source),
+    PrimitiveInternal<Double, DoubleReference> by PrimitiveReference(double, source),
     NumberReferenceBase by NumberReferenceBaseImpl(source) {
 
     override fun Inc(): DoubleReference =

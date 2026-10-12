@@ -8,7 +8,7 @@ import shuttle.client.compiler.evaluation.BooleanReference
 import shuttle.client.compiler.expression.Expression
 import shuttle.client.compiler.expression.ExpressionInternal
 import shuttle.client.compiler.instruction.JumpInstructionResolver
-import shuttle.client.compiler.reference.PrimitiveReference.Companion.impl
+import shuttle.client.compiler.reference.PrimitiveInternal.Companion.impl
 import shuttle.closeable.UnsafeCloseableScope
 
 internal abstract class SelectionFlow<R, T>(protected val block: Block<R>) :

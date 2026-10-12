@@ -2,9 +2,9 @@
 
 package shuttle.client.compiler.evaluation
 
-import shuttle.client.compiler.reference.PrimitiveReference
+import shuttle.client.compiler.reference.PrimitiveInternal
 
-public sealed class BooleanReference : PrimitiveReference<Boolean, BooleanReference> {
+public sealed class BooleanReference : PrimitiveInternal<Boolean, BooleanReference> {
 
     public abstract infix fun And(other: BooleanReference): BooleanReference
 

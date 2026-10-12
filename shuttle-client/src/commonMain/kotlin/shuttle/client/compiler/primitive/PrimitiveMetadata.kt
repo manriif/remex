@@ -11,7 +11,7 @@ import shuttle.client.compiler.primitive.number.IntReference
 import shuttle.client.compiler.primitive.number.LongReference
 import shuttle.client.compiler.primitive.number.ShortReference
 import shuttle.client.compiler.primitive.string.StringReference
-import shuttle.client.compiler.reference.Reference
+import shuttle.client.compiler.reference.Primitive
 import shuttle.value.ValueType
 import shuttle.value.ValueType.OfBoolean
 import shuttle.value.ValueType.OfByte
@@ -24,7 +24,7 @@ import shuttle.value.ValueType.OfLong
 import shuttle.value.ValueType.OfShort
 import shuttle.value.ValueType.OfString
 
-internal class PrimitiveMetadata<T, P : Reference.Primitive<T, P>>(
+internal class PrimitiveMetadata<T, P : Primitive<T, P>>(
     val type: ValueType<T>,
     val factory: (StackValueSource) -> P
 ) {

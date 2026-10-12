@@ -6,13 +6,13 @@ import shuttle.client.compiler.conversion.convert
 import shuttle.client.compiler.operation.Operation
 import shuttle.client.compiler.operation.operate
 import shuttle.client.compiler.primitive.char.CharReference
+import shuttle.client.compiler.reference.PrimitiveInternal
 import shuttle.client.compiler.reference.PrimitiveReference
-import shuttle.client.compiler.reference.PrimitiveReferenceImpl
 
 private class IntReferenceImpl(source: StackValueSource) :
     IntReference(),
     NumberReferenceInternal<IntReference>,
-    PrimitiveReference<Int, IntReference> by PrimitiveReferenceImpl(int, source),
+    PrimitiveInternal<Int, IntReference> by PrimitiveReference(int, source),
     NumberReferenceBase by NumberReferenceBaseImpl(source),
     IntReferenceBase by IntReferenceBaseImpl(source) {
 

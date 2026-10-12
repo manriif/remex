@@ -1,8 +1,8 @@
 package shuttle.client.compiler.primitive.number
 
-import shuttle.client.compiler.reference.PrimitiveReference
+import shuttle.client.compiler.reference.PrimitiveInternal
 
 public sealed class ShortReference :
-    PrimitiveReference<Short, ShortReference>,
+    PrimitiveInternal<Short, ShortReference>,
     NumberReference<ShortReference>,
     IntReferenceBase

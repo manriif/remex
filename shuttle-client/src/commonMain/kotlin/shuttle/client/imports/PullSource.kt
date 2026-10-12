@@ -1,8 +1,9 @@
-package shuttle.client.compiler.variable
+package shuttle.client.imports
 
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.StackValueSource
 import shuttle.client.compiler.instruction.VariableInstructionResolver
+import shuttle.client.compiler.variable.UninitializedVariable
 
 internal class PullSource(private val variable: UninitializedVariable<*>) : StackValueSource {
 

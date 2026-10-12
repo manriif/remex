@@ -29,8 +29,8 @@ import shuttle.client.compiler.primitive.number.IntReference
 import shuttle.client.compiler.primitive.number.LongReference
 import shuttle.client.compiler.primitive.number.ShortReference
 import shuttle.client.compiler.primitive.string.StringReference
-import shuttle.client.compiler.reference.PrimitiveReference.Companion.impl
-import shuttle.client.compiler.reference.Reference.Primitive
+import shuttle.client.compiler.reference.PrimitiveInternal.Companion.impl
+import shuttle.client.compiler.reference.Primitive
 import shuttle.client.compiler.variable.ConstantVariable
 import shuttle.client.compiler.variable.LocalVariable
 import shuttle.client.compiler.variable.WritableVariable

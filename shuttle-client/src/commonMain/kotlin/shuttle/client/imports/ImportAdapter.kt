@@ -10,7 +10,7 @@ import shuttle.client.compiler.primitive.number.IntReference
 import shuttle.client.compiler.primitive.number.LongReference
 import shuttle.client.compiler.primitive.number.ShortReference
 import shuttle.client.compiler.primitive.string.StringReference
-import shuttle.client.compiler.reference.Reference
+import shuttle.client.compiler.reference.Primitive
 import kotlin.reflect.KProperty1
 
 public interface ImportAdapter<Input, Import> {
@@ -23,7 +23,7 @@ public interface ImportAdapter<Input, Import> {
 
     public interface DescriptorScope<Import> {
 
-        public fun property(property: KProperty1<Import, Reference.Primitive<*, *>>)
+        public fun property(property: KProperty1<Import, Primitive<*, *>>)
     }
 
     ///////////////////////////////////////////////////////////////////////////

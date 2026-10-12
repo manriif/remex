@@ -3,10 +3,10 @@
 package shuttle.client.compiler.primitive.number
 
 import shuttle.client.compiler.enumeration.RangeSource
-import shuttle.client.compiler.reference.PrimitiveReference
+import shuttle.client.compiler.reference.PrimitiveInternal
 
 public sealed class DoubleReference :
-    PrimitiveReference<Double, DoubleReference>,
+    PrimitiveInternal<Double, DoubleReference>,
     NumberReference<DoubleReference>,
     RangeSource<DoubleReference, Float64Range> {
 

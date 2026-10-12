@@ -2,7 +2,6 @@ package shuttle.client.compiler.reference
 
 import shuttle.client.compiler.block.StackValueSource
 import shuttle.client.compiler.primitive.PrimitiveMetadata
-import shuttle.client.compiler.reference.Reference.Primitive
 
 internal sealed interface ReferenceInternal<T, P : Primitive<T, P>> : Reference<P> {
 
@@ -13,29 +12,29 @@ internal sealed interface ReferenceInternal<T, P : Primitive<T, P>> : Reference<
 // Primitives
 ///////////////////////////////////////////////////////////////////////////
 
-internal interface PrimitiveReference<T, P : Primitive<T, P>> :
+internal interface PrimitiveInternal<T, P : Primitive<T, P>> :
     ReferenceInternal<T, P>,
     Primitive<T, P>,
     StackValueSource.Owner {
 
     companion object {
 
-        val <T, P : Primitive<T, P>> Primitive<T, P>.impl: PrimitiveReference<T, P>
+        val <T, P : Primitive<T, P>> Primitive<T, P>.impl: PrimitiveInternal<T, P>
             get() = when (this) {
-                is PrimitiveReference -> this
+                is PrimitiveInternal -> this
             }
 
-        val Primitive<*, *>.impl: PrimitiveReference<*, *>
+        val Primitive<*, *>.impl: PrimitiveInternal<*, *>
             get() = when (this) {
-                is PrimitiveReference -> this
+                is PrimitiveInternal -> this
             }
     }
 }
 
-internal class PrimitiveReferenceImpl<T, P : Primitive<T, P>>(
+internal class PrimitiveReference<T, P : Primitive<T, P>>(
     override val metadata: PrimitiveMetadata<T, P>,
     override val source: StackValueSource
-) : PrimitiveReference<T, P>
+) : PrimitiveInternal<T, P>
 
 ///////////////////////////////////////////////////////////////////////////
 // Optional
@@ -44,4 +43,4 @@ internal class PrimitiveReferenceImpl<T, P : Primitive<T, P>>(
 internal class OptionalReference<T, P : Primitive<T, P>, R : Reference<P>>(
     override val metadata: PrimitiveMetadata<T, P>
 ) : ReferenceInternal<T, P>,
-    Reference.Optional<R>
+    Optional<R>

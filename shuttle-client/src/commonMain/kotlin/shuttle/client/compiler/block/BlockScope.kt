@@ -21,7 +21,7 @@ import shuttle.client.compiler.primitive.number.IntReference
 import shuttle.client.compiler.primitive.number.LongReference
 import shuttle.client.compiler.primitive.number.ShortReference
 import shuttle.client.compiler.primitive.string.StringReference
-import shuttle.client.compiler.reference.Reference.Primitive
+import shuttle.client.compiler.reference.Primitive
 import shuttle.client.invocable.Invocable
 import kotlin.properties.ReadOnlyProperty
 import kotlin.properties.ReadWriteProperty

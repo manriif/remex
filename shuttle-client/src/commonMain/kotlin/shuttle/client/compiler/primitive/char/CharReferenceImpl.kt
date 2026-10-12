@@ -6,12 +6,12 @@ import shuttle.client.compiler.evaluation.BooleanReference
 import shuttle.client.compiler.operation.Operation
 import shuttle.client.compiler.operation.operate
 import shuttle.client.compiler.primitive.number.IntReference
+import shuttle.client.compiler.reference.PrimitiveInternal
 import shuttle.client.compiler.reference.PrimitiveReference
-import shuttle.client.compiler.reference.PrimitiveReferenceImpl
 
 private class CharReferenceImpl(source: StackValueSource) :
     CharReference(),
-    PrimitiveReference<Char, CharReference> by PrimitiveReferenceImpl(char, source) {
+    PrimitiveInternal<Char, CharReference> by PrimitiveReference(char, source) {
 
     override val code: IntReference by lazy { IntReference(convert(ToInt)) }
 

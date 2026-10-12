@@ -7,13 +7,13 @@ import shuttle.client.compiler.controlflow.iteration.Loop
 import shuttle.client.compiler.instruction.JumpInstructionResolver
 import shuttle.client.compiler.instruction.OperationInstructionResolver
 import shuttle.client.compiler.operation.Operation
-import shuttle.client.compiler.reference.PrimitiveReference
+import shuttle.client.compiler.reference.PrimitiveInternal
 
 internal interface ProgressionInternal<T, S> :
     EnumerableInternal<T>,
     Progression<T, S>
 
-internal class ProgressionInternalImpl<T : PrimitiveReference<*, T>, S : PrimitiveReference<*, S>>(
+internal class ProgressionInternalImpl<T : PrimitiveInternal<*, T>, S : PrimitiveInternal<*, S>>(
     private val start: T,
     private val endInclusive: T,
     private val step: S
