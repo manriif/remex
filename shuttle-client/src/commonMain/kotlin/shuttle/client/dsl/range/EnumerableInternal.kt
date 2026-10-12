@@ -1,0 +1,13 @@
+package shuttle.client.dsl.range
+
+import shuttle.client.compiler.block.Block
+import shuttle.client.dsl.BlockScope
+import shuttle.client.dsl.flow.LoopControl
+
+internal interface EnumerableInternal<T> : Enumerable<T> {
+
+    fun <R> loop(
+        block: Block<R>,
+        body: (BlockScope<R>.(control: LoopControl, value: T) -> Unit)
+    )
+}

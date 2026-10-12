@@ -1,7 +1,8 @@
 package shuttle.client.compiler.block
 
-import shuttle.client.compiler.instruction.InstructionResolver
+import shuttle.client.compiler.instruction.PendingInstruction
 import shuttle.client.compiler.variable.VariableRegistry
+import shuttle.client.dsl.BlockScope
 
 internal interface Block<R> {
 
@@ -10,17 +11,17 @@ internal interface Block<R> {
 
     fun addOnCloseListener(listener: () -> Unit)
 
-    fun addInstruction(resolver: InstructionResolver)
+    fun addInstruction(resolver: PendingInstruction)
 
-    fun <E : Any> detached(
+    fun <E : Any> child(
         name: String,
         interceptor: ReturnInterceptor<E>,
-        returnMarker: BlockMarker
+        returnMarker: Label
     ): Block<E>
 
-    fun detached(name: String): Block<R>
+    fun child(name: String): Block<R>
 
-    fun marker(name: String, mark: Boolean = false): BlockMarker
+    fun marker(name: String, mark: Boolean = false): Label
 
     fun scoped(body: BlockScope<R>.() -> Unit)
 

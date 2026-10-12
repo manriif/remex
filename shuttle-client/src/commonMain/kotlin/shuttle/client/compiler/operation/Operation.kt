@@ -2,51 +2,51 @@ package shuttle.client.compiler.operation
 
 internal sealed interface Operation {
 
-    sealed interface OneSide : Operation
+    sealed interface Unary : Operation
 
-    sealed interface TwoSide : Operation
+    sealed interface Binary : Operation
 
     sealed interface Arithmetic : Operation {
 
-        data object Neg : Arithmetic, OneSide
-        data object Inc : Arithmetic, OneSide
-        data object Dec : Arithmetic, OneSide
-        data object Add : Arithmetic, TwoSide
-        data object Sub : Arithmetic, TwoSide
-        data object Mul : Arithmetic, TwoSide
-        data object Div : Arithmetic, TwoSide
-        data object Rem : Arithmetic, TwoSide
+        data object Neg : Arithmetic, Unary
+        data object Inc : Arithmetic, Unary
+        data object Dec : Arithmetic, Unary
+        data object Add : Arithmetic, Binary
+        data object Sub : Arithmetic, Binary
+        data object Mul : Arithmetic, Binary
+        data object Div : Arithmetic, Binary
+        data object Rem : Arithmetic, Binary
     }
 
     sealed interface Comparison : Operation {
 
-        data object Eq : Comparison, TwoSide
-        data object Neq : Comparison, TwoSide
-        data object Lt : Comparison, TwoSide
-        data object Lte : Comparison, TwoSide
-        data object Gt : Comparison, TwoSide
-        data object Gte : Comparison, TwoSide
+        data object Eq : Comparison, Binary
+        data object Neq : Comparison, Binary
+        data object Lt : Comparison, Binary
+        data object Lte : Comparison, Binary
+        data object Gt : Comparison, Binary
+        data object Gte : Comparison, Binary
         data object Contains : Comparison
-        data object IsNull : Comparison, OneSide
-        data object IsNotNull : Comparison, OneSide
+        data object IsNull : Comparison, Unary
+        data object IsNotNull : Comparison, Unary
     }
 
     sealed interface Bitwise : Operation {
 
-        data object And : Bitwise, OneSide
-        data object Or : Bitwise, OneSide
-        data object Xor : Bitwise, OneSide
-        data object Not : Bitwise, OneSide
-        data object Shl : Bitwise, TwoSide
-        data object Shr : Bitwise, TwoSide
-        data object Ushr : Bitwise, TwoSide
+        data object And : Bitwise, Unary
+        data object Or : Bitwise, Unary
+        data object Xor : Bitwise, Unary
+        data object Not : Bitwise, Unary
+        data object Shl : Bitwise, Binary
+        data object Shr : Bitwise, Binary
+        data object Ushr : Bitwise, Binary
     }
 
     sealed interface Logical : Operation {
 
-        data object And : Logical, TwoSide
-        data object Or : Logical, TwoSide
-        data object Not : Logical, OneSide
+        data object And : Logical, Binary
+        data object Or : Logical, Binary
+        data object Not : Logical, Unary
     }
 
     data object Progression : Operation

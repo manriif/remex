@@ -1,7 +1,7 @@
 package shuttle.client.program
 
-import shuttle.client.exports.ExportAdapter
-import shuttle.client.imports.ImportAdapter
+import shuttle.client.adapter.ExportAdapter
+import shuttle.client.adapter.ImportAdapter
 import shuttle.client.invocable.Invocable
 
 public interface ProgramFactory<Api> {

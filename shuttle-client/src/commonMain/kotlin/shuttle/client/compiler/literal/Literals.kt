@@ -1,70 +1,70 @@
 package shuttle.client.compiler.literal
 
 import shuttle.client.compiler.block.Block
-import shuttle.client.compiler.block.StackValueSource
-import shuttle.client.compiler.instruction.LiteralInstructionResolver
+import shuttle.client.compiler.block.Operand
+import shuttle.client.compiler.instruction.LiteralPendingInstruction
 import kotlin.jvm.JvmInline
 
 @JvmInline
-internal value class BooleanLiteral(private val value: Boolean) : StackValueSource {
+internal value class BooleanLiteral(private val value: Boolean) : Operand {
 
-    override fun push(block: Block<*>) {
-        block.addInstruction(LiteralInstructionResolver.OfBoolean(value))
+    override fun emit(block: Block<*>) {
+        block.addInstruction(LiteralPendingInstruction.OfBoolean(value))
     }
 }
 
 @JvmInline
-internal value class ByteLiteral(private val value: Byte) : StackValueSource {
+internal value class ByteLiteral(private val value: Byte) : Operand {
 
-    override fun push(block: Block<*>) {
-        block.addInstruction(LiteralInstructionResolver.OfByte(value))
+    override fun emit(block: Block<*>) {
+        block.addInstruction(LiteralPendingInstruction.OfByte(value))
     }
 }
 
 @JvmInline
-internal value class ShortLiteral(private val value: Short) : StackValueSource {
+internal value class ShortLiteral(private val value: Short) : Operand {
 
-    override fun push(block: Block<*>) {
-        block.addInstruction(LiteralInstructionResolver.OfShort(value))
+    override fun emit(block: Block<*>) {
+        block.addInstruction(LiteralPendingInstruction.OfShort(value))
     }
 }
 
 @JvmInline
-internal value class IntLiteral(private val value: Int) : StackValueSource {
+internal value class IntLiteral(private val value: Int) : Operand {
 
-    override fun push(block: Block<*>) {
-        block.addInstruction(LiteralInstructionResolver.OfInt(value))
+    override fun emit(block: Block<*>) {
+        block.addInstruction(LiteralPendingInstruction.OfInt(value))
     }
 }
 
 @JvmInline
-internal value class LongLiteral(private val value: Long) : StackValueSource {
+internal value class LongLiteral(private val value: Long) : Operand {
 
-    override fun push(block: Block<*>) {
-        block.addInstruction(LiteralInstructionResolver.OfLong(value))
+    override fun emit(block: Block<*>) {
+        block.addInstruction(LiteralPendingInstruction.OfLong(value))
     }
 }
 
 @JvmInline
-internal value class FloatLiteral(private val value: Float) : StackValueSource {
+internal value class FloatLiteral(private val value: Float) : Operand {
 
-    override fun push(block: Block<*>) {
-        block.addInstruction(LiteralInstructionResolver.OfFloat(value))
+    override fun emit(block: Block<*>) {
+        block.addInstruction(LiteralPendingInstruction.OfFloat(value))
     }
 }
 
 @JvmInline
-internal value class DoubleLiteral(private val value: Double) : StackValueSource {
+internal value class DoubleLiteral(private val value: Double) : Operand {
 
-    override fun push(block: Block<*>) {
-        block.addInstruction(LiteralInstructionResolver.OfDouble(value))
+    override fun emit(block: Block<*>) {
+        block.addInstruction(LiteralPendingInstruction.OfDouble(value))
     }
 }
 
 @JvmInline
-internal value class CharLiteral(private val value: Char) : StackValueSource {
+internal value class CharLiteral(private val value: Char) : Operand {
 
-    override fun push(block: Block<*>) {
-        block.addInstruction(LiteralInstructionResolver.OfChar(value))
+    override fun emit(block: Block<*>) {
+        block.addInstruction(LiteralPendingInstruction.OfChar(value))
     }
 }

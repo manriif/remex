@@ -1,10 +1,10 @@
 package shuttle.client.function
 
-import shuttle.client.exports.ExportAdapter
-import shuttle.client.compiler.LazyPropertyInitializer
-import shuttle.client.imports.ImportAdapter
+import shuttle.client.adapter.ExportAdapter
+import shuttle.client.internal.LazyPropertyInitializer
+import shuttle.client.adapter.ImportAdapter
 import shuttle.client.invocable.Invocable
-import shuttle.client.invocable.InvocableImpl
+import shuttle.client.invocable.InvocableFunction
 import shuttle.client.invocable.Invoker
 import shuttle.client.program.ProgramIdentifierGenerator
 import kotlin.reflect.KProperty
@@ -12,18 +12,18 @@ import kotlin.reflect.KProperty
 internal class FunctionProperty<Input : Any, Import : Any, Export : Any, Output : Any>(
     idGenerator: ProgramIdentifierGenerator,
     invoker: Invoker,
-    scope: Short,
+    namespace: Short,
     identifier: Short,
     importAdapter: ImportAdapter<Input, Import>,
     exportAdapter: ExportAdapter<Export, Output>,
 ) : Invocable.Property<Input, Import, Export, Output> {
 
     private val instance = LazyPropertyInitializer { name ->
-        InvocableImpl.Function(
+        InvocableFunction(
             invoker = invoker,
             idGenerator = idGenerator,
             name = name,
-            scope = scope,
+            namespace = namespace,
             identifier = identifier,
             importAdapter = importAdapter,
             exportAdapter = exportAdapter

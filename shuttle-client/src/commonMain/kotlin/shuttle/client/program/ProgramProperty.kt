@@ -1,11 +1,11 @@
 package shuttle.client.program
 
-import shuttle.client.compiler.LazyPropertyInitializer
-import shuttle.client.exports.ExportAdapter
-import shuttle.client.imports.ImportAdapter
+import shuttle.client.internal.LazyPropertyInitializer
+import shuttle.client.adapter.ExportAdapter
+import shuttle.client.adapter.ImportAdapter
 import shuttle.client.invocable.Invocable
-import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.Invoker
+import shuttle.client.invocable.InvocableProgram
 import shuttle.client.proxy.ProxyApi
 import kotlin.reflect.KProperty
 
@@ -19,7 +19,7 @@ internal class ProgramProperty<Api : ProxyApi, Input, Import, Export: Any, Outpu
 ) : Invocable.Property<Input, Import, Export, Output> {
 
     private val instance = LazyPropertyInitializer { name ->
-        InvocableImpl.Program(
+        InvocableProgram(
             invoker = invoker,
             idGenerator = idGenerator,
             name = name,

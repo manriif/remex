@@ -3,10 +3,10 @@ package shuttle
 import shuttle.buffer.ShuttleBuffer
 import shuttle.buffer.memory.memory
 import shuttle.client.ShuttleClient
-import shuttle.client.compiler.primitive.number.IntReference
-import shuttle.client.exports.ExportAdapter
+import shuttle.client.dsl.reference.IntReference
+import shuttle.client.adapter.ExportAdapter
 import shuttle.client.function.FunctionFactory
-import shuttle.client.imports.ImportAdapter
+import shuttle.client.adapter.ImportAdapter
 import shuttle.client.proxy.ProxyApi
 import shuttle.client.proxy.ShuttleClientProxy
 import kotlin.jvm.JvmInline
@@ -14,33 +14,37 @@ import kotlin.jvm.JvmInline
 class MyFunctions(factory: FunctionFactory) : ProxyApi
 
 object MyClientProxy : ShuttleClientProxy<MyFunctions> {
-    override fun registerFunctions(factory: FunctionFactory): MyFunctions = MyFunctions(factory)
+    override fun createApi(factory: FunctionFactory): MyFunctions = MyFunctions(factory)
 }
 
 @JvmInline
 value class InA(val myValue: Int) {
 
-    class Imports(val myValue: IntReference)
+    class Import(val myValue: IntReference)
 
-    companion object : ImportAdapter<InA, Imports> {
+    companion object : ImportAdapter<InA, Import> {
 
-        override fun ImportAdapter.ConverterScope<InA>.convert() = Imports(import(InA::myValue))
+        override fun ImportAdapter.DescriptorScope<Import>.describe() {
+            property(Import::myValue)
+        }
+
+        override fun ImportAdapter.ConverterScope<InA>.convert() = Import(import(InA::myValue))
     }
 }
 
 @JvmInline
 value class OutA(val myResult: Int) {
 
-    class Exports(val myResult: IntReference)
+    class Export(val myResult: IntReference)
 
-    companion object : ExportAdapter<Exports, OutA> {
+    companion object : ExportAdapter<Export, OutA> {
 
-        operator fun invoke(myResult: IntReference) = Exports(myResult)
+        operator fun invoke(myResult: IntReference) = Export(myResult)
 
-        override fun ExportAdapter.DescriptorScope<Exports>.describe(): Exports =
-            invoke(export(Exports::myResult))
+        override fun ExportAdapter.DescriptorScope<Export>.describe(): Export =
+            Export(export(Export::myResult))
 
-        override fun ExportAdapter.ConverterScope.convert(export: Exports) =
+        override fun ExportAdapter.ConverterScope.convert(export: Export) =
             OutA(export.myResult.value)
     }
 }

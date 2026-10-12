@@ -1,42 +1,44 @@
 package shuttle.client.compiler.block
 
-import shuttle.client.compiler.block.BlockScope.ConstantProperty
-import shuttle.client.compiler.block.BlockScope.MutableProperty
-import shuttle.client.compiler.controlflow.exception.Try
-import shuttle.client.compiler.controlflow.exception.TryImpl
-import shuttle.client.compiler.controlflow.iteration.Do
-import shuttle.client.compiler.controlflow.iteration.DoImpl
-import shuttle.client.compiler.controlflow.iteration.Loop
-import shuttle.client.compiler.controlflow.iteration.forLoop
-import shuttle.client.compiler.controlflow.iteration.whileLoop
-import shuttle.client.compiler.controlflow.selection.If
-import shuttle.client.compiler.controlflow.selection.IfImpl
-import shuttle.client.compiler.controlflow.selection.WhenScope
-import shuttle.client.compiler.controlflow.selection.WhenScopeImpl
-import shuttle.client.compiler.enumeration.Enumerable
-import shuttle.client.compiler.evaluation.BooleanReference
-import shuttle.client.compiler.expression.Expression
-import shuttle.client.compiler.expression.ExpressionInternal.Companion.impl
-import shuttle.client.compiler.literal.LiteralScope
+import shuttle.client.dsl.BlockScope.ConstantProperty
+import shuttle.client.dsl.BlockScope.MutableProperty
+import shuttle.client.dsl.flow.Try
+import shuttle.client.compiler.flow.TryImpl
+import shuttle.client.dsl.flow.DoWhile
+import shuttle.client.compiler.flow.DoWhileImpl
+import shuttle.client.dsl.flow.LoopControl
+import shuttle.client.dsl.flow.If
+import shuttle.client.compiler.flow.IfImpl
+import shuttle.client.dsl.flow.WhenScope
+import shuttle.client.compiler.flow.WhenScopeImpl
+import shuttle.client.dsl.range.Enumerable
+import shuttle.client.compiler.flow.forLoop
+import shuttle.client.compiler.flow.whileLoop
+import shuttle.client.dsl.reference.BooleanReference
+import shuttle.client.dsl.Expression
+import shuttle.client.dsl.ExpressionInternal.Companion.impl
+import shuttle.client.dsl.LiteralScope
 import shuttle.client.compiler.literal.LiteralScopeImpl
-import shuttle.client.compiler.primitive.PrimitiveMetadata
-import shuttle.client.compiler.primitive.array.ByteArrayReference
-import shuttle.client.compiler.primitive.char.CharReference
-import shuttle.client.compiler.primitive.number.ByteReference
-import shuttle.client.compiler.primitive.number.DoubleReference
-import shuttle.client.compiler.primitive.number.FloatReference
-import shuttle.client.compiler.primitive.number.IntReference
-import shuttle.client.compiler.primitive.number.LongReference
-import shuttle.client.compiler.primitive.number.ShortReference
-import shuttle.client.compiler.primitive.string.StringReference
-import shuttle.client.compiler.reference.PrimitiveInternal.Companion.impl
-import shuttle.client.compiler.reference.Primitive
+import shuttle.client.compiler.reference.PrimitiveType
+import shuttle.client.dsl.reference.ByteArrayReference
+import shuttle.client.dsl.reference.CharReference
+import shuttle.client.dsl.reference.ByteReference
+import shuttle.client.dsl.reference.DoubleReference
+import shuttle.client.dsl.reference.FloatReference
+import shuttle.client.dsl.reference.IntReference
+import shuttle.client.dsl.reference.LongReference
+import shuttle.client.dsl.reference.ShortReference
+import shuttle.client.dsl.reference.StringReference
+import shuttle.client.dsl.reference.PrimitiveReferenceInternal.Companion.impl
+import shuttle.client.dsl.reference.PrimitiveReference
 import shuttle.client.compiler.variable.ConstantVariable
 import shuttle.client.compiler.variable.LocalVariable
 import shuttle.client.compiler.variable.WritableVariable
-import shuttle.client.exports.ExportAdapterDescriptorScope
-import shuttle.client.exports.ExportEntry
-import shuttle.client.exports.ExportInterceptor
+import shuttle.client.dsl.BlockDsl
+import shuttle.client.dsl.BlockScope
+import shuttle.client.adapter.ExportAdapterDescriptorScope
+import shuttle.client.adapter.ExportEntry
+import shuttle.client.adapter.ExportInterceptor
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.InvocableImpl.Companion.impl
@@ -44,10 +46,13 @@ import shuttle.closeable.UnsafeCloseableScope
 import kotlin.reflect.KProperty
 import kotlin.reflect.KProperty1
 
+/**
+ * TODO reset variables in loop
+ */
 internal class BlockScopeImpl<R : Any>(
     private val block: Block<R>,
     private val interceptor: ReturnInterceptor<R>,
-    private val returnMarker: BlockMarker
+    private val returnMarker: Label
 ) : BlockScope<R>,
     LiteralScope by LiteralScopeImpl,
     UnsafeCloseableScope() {
@@ -56,12 +61,12 @@ internal class BlockScopeImpl<R : Any>(
     // Runtime
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun Abort(resultCode: IntReference): Nothing = notClosed {
-        throw AbortBlockException(resultCode.impl.source)
+    override fun Abort(exitCode: IntReference): Nothing = notClosed {
+        throw AbortBlockInterruption(exitCode.impl.operand)
     }
 
     override fun Return(value: R): Nothing = notClosed {
-        throw ValueReturnException(returnMarker, interceptor, value)
+        throw ReturnBlockInterruption(returnMarker, interceptor, value)
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -72,7 +77,7 @@ internal class BlockScopeImpl<R : Any>(
         invocable: InvocableImpl<In, Im, E, *>,
         import: Im
     ): E = notClosed {
-        val exports = linkedMapOf<KProperty1<E, Primitive<*, *>>, ExportEntry<E, *>>()
+        val exports = linkedMapOf<KProperty1<E, PrimitiveReference<*, *>>, ExportEntry<E, *>>()
         val childInterceptor = ExportInterceptor(exports)
 
         val export = ExportAdapterDescriptorScope(block.variables, exports).use { scope ->
@@ -80,10 +85,10 @@ internal class BlockScopeImpl<R : Any>(
         }
 
         val childReturnMarker = block.marker("${invocable.name}_return")
-        val childBlock = block.detached(invocable.name, childInterceptor, childReturnMarker)
+        val childBlock = block.child(invocable.name, childInterceptor, childReturnMarker)
 
-        invocable(childBlock, import, exports.values.map { it.variable })
-        childReturnMarker.mark()
+        invocable.expandInPlace(childBlock, import, exports.values.map { it.variable })
+        childReturnMarker.place()
 
         return export
     }
@@ -100,11 +105,11 @@ internal class BlockScopeImpl<R : Any>(
     // Constant references
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <T, R : Primitive<T, R>> createConstantProperty(
-        metadata: PrimitiveMetadata<T, R>,
+    private fun <T, R : PrimitiveReference<T, R>> createConstantProperty(
+        type: PrimitiveType<T, R>,
         value: T
     ): ConstantProperty<R> = notClosed {
-        ConstantVariable.Property(block.variables, metadata.type.toValue(value), metadata.factory)
+        ConstantVariable.Property(block.variables, type.valueType.toValue(value), type::invoke)
     }
 
     override fun Constant(value: Boolean): ConstantProperty<BooleanReference> =
@@ -141,12 +146,12 @@ internal class BlockScopeImpl<R : Any>(
     // Initialized references
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <T, R : Primitive<T, R>> createInitializedProperty(
-        metadata: PrimitiveMetadata<T, R>,
+    private fun <T, R : PrimitiveReference<T, R>> createInitializedProperty(
+        type: PrimitiveType<T, R>,
         initialValue: T
     ): MutableProperty<R> = notClosed {
-        LocalVariable.Property(block, metadata.factory) { name ->
-            block.variables.createInitialized(name, metadata.type.toValue(initialValue))
+        LocalVariable.Property(block, type::invoke) { name ->
+            block.variables.createInitialized(name, type.valueType.toValue(initialValue))
         }
     }
 
@@ -184,32 +189,32 @@ internal class BlockScopeImpl<R : Any>(
     // Uninitialized references
     ///////////////////////////////////////////////////////////////////////////
 
-    private inline fun <T, P : Primitive<T, P>> createUninitializedProperty(
-        metadata: PrimitiveMetadata<T, P>,
+    private inline fun <T, P : PrimitiveReference<T, P>> createUninitializedProperty(
+        type: PrimitiveType<T, P>,
         property: KProperty<*>,
         pushAndStore: (WritableVariable<T>) -> Unit
     ): MutableProperty<P> = notClosed {
-        val variable = block.variables.createUninitialized(property.name, metadata.type)
+        val variable = block.variables.createUninitialized(property.name, type.valueType)
         pushAndStore(variable)
-        LocalVariable.Property(block, metadata.factory) { variable }
+        LocalVariable.Property(block, type::invoke) { variable }
     }
 
-    override fun <T, P : Primitive<T, P>> P.provideDelegate(
+    override fun <T, P : PrimitiveReference<T, P>> P.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
     ): MutableProperty<P> = impl.run {
-        createUninitializedProperty(metadata, property) { variable ->
-            source.push(block)
+        createUninitializedProperty(type, property) { variable ->
+            operand.emit(block)
             variable.store(block)
         }
     }
 
-    private fun <T, P : Primitive<T, P>> Expression<P>.createUninitializedProperty(
-        metadata: PrimitiveMetadata<T, P>,
+    private fun <T, P : PrimitiveReference<T, P>> Expression<P>.createUninitializedProperty(
+        type: PrimitiveType<T, P>,
         property: KProperty<*>
-    ): MutableProperty<P> = createUninitializedProperty(metadata, property) { variable ->
+    ): MutableProperty<P> = createUninitializedProperty(type, property) { variable ->
         impl.handleBranches { contextBlock, value ->
-            value.impl.source.push(contextBlock)
+            value.impl.operand.emit(contextBlock)
             variable.store(contextBlock)
         }
     }
@@ -264,35 +269,35 @@ internal class BlockScopeImpl<R : Any>(
     ///////////////////////////////////////////////////////////////////////////
 
     override fun <T> Try(body: BlockScope<R>.() -> T): Try<R, T> = notClosed {
-        TryImpl(block.detached("try"), body)
+        TryImpl(block.child("try"), body)
     }
 
     override fun <T> If(
-        evaluation: BooleanReference,
+        condition: BooleanReference,
         body: @BlockDsl (BlockScope<R>.() -> T)
     ): If<R, T> = notClosed {
-        IfImpl(block.detached("if"), evaluation, body)
+        IfImpl(block.child("if"), condition, body)
     }
 
     override fun <T> When(body: @BlockDsl (WhenScope<R, T>.() -> Unit)) = notClosed {
-        WhenScopeImpl<R, T>(block.detached("when")).apply(body)
+        WhenScopeImpl<R, T>(block.child("when")).apply(body)
     }
 
-    override fun Do(body: BlockScope<R>.(Loop) -> Unit): Do = notClosed {
-        DoImpl(block.detached("do"), body)
+    override fun Do(body: BlockScope<R>.(LoopControl) -> Unit): DoWhile = notClosed {
+        DoWhileImpl(block.child("do"), body)
     }
 
     override fun While(
-        evaluation: BooleanReference,
-        body: @BlockDsl (BlockScope<R>.(Loop) -> Unit)
+        condition: BooleanReference,
+        body: @BlockDsl (BlockScope<R>.(LoopControl) -> Unit)
     ) = notClosed {
-        whileLoop(block.detached("while"), evaluation, body)
+        whileLoop(block.child("while"), condition, body)
     }
 
     override fun <T> For(
         enumerable: Enumerable<T>,
-        body: @BlockDsl (BlockScope<R>.(loop: Loop, value: T) -> Unit)
+        body: @BlockDsl (BlockScope<R>.(control: LoopControl, value: T) -> Unit)
     ) = notClosed {
-        forLoop(block.detached("for"), enumerable, body)
+        forLoop(block.child("for"), enumerable, body)
     }
 }

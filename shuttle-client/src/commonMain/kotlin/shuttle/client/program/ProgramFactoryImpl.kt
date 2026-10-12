@@ -1,9 +1,9 @@
 package shuttle.client.program
 
-import shuttle.client.exports.ExportAdapter
-import shuttle.client.exports.UnitExportAdapter
-import shuttle.client.imports.ImportAdapter
-import shuttle.client.imports.UnitImportAdapter
+import shuttle.client.adapter.ExportAdapter
+import shuttle.client.adapter.UnitExportAdapter
+import shuttle.client.adapter.ImportAdapter
+import shuttle.client.adapter.UnitImportAdapter
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.Invoker
 import shuttle.client.proxy.ProxyApi

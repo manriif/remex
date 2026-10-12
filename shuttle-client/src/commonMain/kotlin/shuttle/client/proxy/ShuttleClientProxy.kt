@@ -4,7 +4,7 @@ import shuttle.client.function.FunctionFactory
 
 public interface ShuttleClientProxy<Api : ProxyApi> {
 
-    public fun registerFunctions(factory: FunctionFactory): Api
+    public fun createApi(factory: FunctionFactory): Api
 
     public fun createExceptionHandler(): ExceptionHandler<*>? = null
 }

@@ -4,7 +4,7 @@ import shuttle.bytecode.BufferReader
 import shuttle.bytecode.BufferWriter
 
 public class CallInstruction(
-    public val scope: Short,
+    public val namespace: Short,
     public val identifier: Short
 ) : Instruction() {
 
@@ -14,12 +14,12 @@ public class CallInstruction(
     internal companion object Codec : InstructionCodec<CallInstruction> {
 
         override fun BufferWriter.write(value: CallInstruction) {
-            writeShort(value.scope)
+            writeShort(value.namespace)
             writeShort(value.identifier)
         }
 
         override fun BufferReader.read(): CallInstruction = CallInstruction(
-            scope = readShort(),
+            namespace = readShort(),
             identifier = readShort()
         )
     }

@@ -10,7 +10,7 @@ import shuttle.buffer.ShuttleSource
 import shuttle.client.function.FunctionFactoryImpl
 import shuttle.client.invocable.Invocation
 import shuttle.client.invocable.Invoker
-import shuttle.client.program.Program
+import shuttle.client.program.CompiledProgram
 import shuttle.client.program.ProgramFactoryImpl
 import shuttle.client.program.ProgramIdentifierGenerator
 import shuttle.client.proxy.ProxyApi
@@ -42,7 +42,7 @@ internal class ShuttleClientImpl<Api : ProxyApi>(
     }
 
     override val api by lazy {
-        FunctionFactoryImpl(programIdGenerator, this, 0).use(proxy::registerFunctions)
+        FunctionFactoryImpl(programIdGenerator, this, 0).use(proxy::createApi)
     }
 
     override val programs by lazy {
@@ -50,7 +50,7 @@ internal class ShuttleClientImpl<Api : ProxyApi>(
     }
 
     override fun <Input, Export, Output> invoke(
-        program: Lazy<Program<Input, Export, Output>>,
+        program: Lazy<CompiledProgram<Input, Export, Output>>,
         input: Input
     ): Invocation<Output> {
         TODO("Not yet implemented")

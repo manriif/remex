@@ -52,7 +52,7 @@ public class CatchLeaveExceptionInstruction(public val handleInstructionIndex: S
 ///////////////////////////////////////////////////////////////////////////
 
 public class CheckExceptionInstruction(
-    public val scope: Short,
+    public val namespace: Short,
     public val identifier: Short
 ) : HandleExceptionInstruction() {
 
@@ -62,12 +62,12 @@ public class CheckExceptionInstruction(
     internal companion object Codec : InstructionCodec<CheckExceptionInstruction> {
 
         override fun BufferWriter.write(value: CheckExceptionInstruction) {
-            writeShort(value.scope)
+            writeShort(value.namespace)
             writeShort(value.identifier)
         }
 
         override fun BufferReader.read() = CheckExceptionInstruction(
-            scope = readShort(),
+            namespace = readShort(),
             identifier = readShort()
         )
     }

@@ -1,11 +1,11 @@
 package shuttle.client.compiler.variable
 
 import shuttle.client.compiler.block.Block
-import shuttle.client.compiler.block.StackValueSource
-import shuttle.client.compiler.instruction.VariableInstructionResolver
-import shuttle.client.compiler.reference.PrimitiveInternal.Companion.impl
-import shuttle.client.compiler.reference.Primitive
-import shuttle.client.compiler.LazyPropertyInitializer
+import shuttle.client.compiler.block.Operand
+import shuttle.client.compiler.instruction.VariablePendingInstruction
+import shuttle.client.dsl.reference.PrimitiveReferenceInternal.Companion.impl
+import shuttle.client.dsl.reference.PrimitiveReference
+import shuttle.client.internal.LazyPropertyInitializer
 import shuttle.value.Value
 import shuttle.value.ValueType
 import kotlin.properties.ReadOnlyProperty
@@ -26,17 +26,17 @@ internal sealed interface Variable<T> {
     val type: ValueType<T>
 }
 
-internal sealed interface ReadableVariable<T> : Variable<T>, StackValueSource {
+internal sealed interface ReadableVariable<T> : Variable<T>, Operand {
 
-    override fun push(block: Block<*>) {
-        block.addInstruction(VariableInstructionResolver.Load(this))
+    override fun emit(block: Block<*>) {
+        block.addInstruction(VariablePendingInstruction.Load(this))
     }
 }
 
 internal sealed interface WritableVariable<T> : Variable<T> {
 
     fun store(block: Block<*>) {
-        block.addInstruction(VariableInstructionResolver.Store(this))
+        block.addInstruction(VariablePendingInstruction.Store(this))
     }
 }
 
@@ -54,7 +54,7 @@ internal class ConstantVariable<T>(
     override val type: ValueType<T>
         get() = value.type
 
-    class Property<T, R : Primitive<T, R>>(
+    class Property<T, R : PrimitiveReference<T, R>>(
         registry: VariableRegistry,
         value: Value<T>,
         factory: (ReadableVariable<T>) -> R
@@ -77,7 +77,7 @@ internal class ConstantVariable<T>(
 
 internal sealed interface LocalVariable<T> : ReadableVariable<T>, WritableVariable<T> {
 
-    open class Property<T, R : Primitive<T, R>>(
+    open class Property<T, R : PrimitiveReference<T, R>>(
         private val block: Block<*>,
         factory: (ReadableVariable<T>) -> R,
         holder: LazyPropertyInitializer.Holder<LocalVariable<T>>
@@ -99,7 +99,7 @@ internal sealed interface LocalVariable<T> : ReadableVariable<T>, WritableVariab
             property: KProperty<*>,
             value: R
         ) {
-            value.impl.source.push(block)
+            value.impl.operand.emit(block)
             instance.getOrCreate(property).first.store(block)
         }
     }
