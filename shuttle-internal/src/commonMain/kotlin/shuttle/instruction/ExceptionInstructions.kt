@@ -8,7 +8,7 @@ public sealed class ExceptionInstruction : Instruction()
 public sealed class HandleExceptionInstruction : ExceptionInstruction()
 
 ///////////////////////////////////////////////////////////////////////////
-// Catch / throw
+// Catch
 ///////////////////////////////////////////////////////////////////////////
 
 public class CatchEnterExceptionInstruction(public val finallyInstructionIndex: Short) :
@@ -47,6 +47,32 @@ public class CatchLeaveExceptionInstruction(public val handleInstructionIndex: S
     }
 }
 
+///////////////////////////////////////////////////////////////////////////
+// Check / Throw
+///////////////////////////////////////////////////////////////////////////
+
+public class CheckExceptionInstruction(
+    public val scope: Short,
+    public val identifier: Short
+) : HandleExceptionInstruction() {
+
+    override val instructionId: InstructionId
+        get() = InstructionId.ExceptionCheck
+
+    internal companion object Codec : InstructionCodec<CheckExceptionInstruction> {
+
+        override fun BufferWriter.write(value: CheckExceptionInstruction) {
+            writeShort(value.scope)
+            writeShort(value.identifier)
+        }
+
+        override fun BufferReader.read() = CheckExceptionInstruction(
+            scope = readShort(),
+            identifier = readShort()
+        )
+    }
+}
+
 public object ThrowExceptionInstruction : HandleExceptionInstruction() {
 
     override val instructionId: InstructionId
@@ -54,47 +80,4 @@ public object ThrowExceptionInstruction : HandleExceptionInstruction() {
 
     internal object Codec :
         SelfInstructionCodec<ThrowExceptionInstruction>(ThrowExceptionInstruction)
-}
-
-///////////////////////////////////////////////////////////////////////////
-// Check
-///////////////////////////////////////////////////////////////////////////
-
-public sealed class CheckExceptionInstruction(public val identifier: Short) :
-    HandleExceptionInstruction() {
-
-    internal abstract class Codec<I : CheckExceptionInstruction>(
-        private val instantiate: (Short) -> I
-    ) : InstructionCodec<I> {
-
-        override fun BufferWriter.write(value: I) {
-            writeShort(value.identifier)
-        }
-
-        override fun BufferReader.read(): I = instantiate(
-            readShort()
-        )
-    }
-}
-
-public class BuiltinCheckExceptionInstruction(identifier: Short) :
-    CheckExceptionInstruction(identifier) {
-
-    override val instructionId: InstructionId
-        get() = InstructionId.ExceptionCheckBuiltin
-
-    internal object Codec : CheckExceptionInstruction.Codec<BuiltinCheckExceptionInstruction>(
-        ::BuiltinCheckExceptionInstruction
-    )
-}
-
-public class ProxyCheckExceptionInstruction(identifier: Short) :
-    CheckExceptionInstruction(identifier) {
-
-    override val instructionId: InstructionId
-        get() = InstructionId.ExceptionCheckProxy
-
-    internal object Codec : CheckExceptionInstruction.Codec<ProxyCheckExceptionInstruction>(
-        ::ProxyCheckExceptionInstruction
-    )
 }

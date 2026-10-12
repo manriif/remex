@@ -12,8 +12,8 @@ import kotlin.reflect.KProperty
 internal class FunctionProperty<Input : Any, Import : Any, Export : Any, Output : Any>(
     idGenerator: ProgramIdentifierGenerator,
     invoker: Invoker,
+    scope: Short,
     identifier: Short,
-    builtin: Boolean,
     importAdapter: ImportAdapter<Input, Import>,
     exportAdapter: ExportAdapter<Export, Output>,
 ) : Invocable.Property<Input, Import, Export, Output> {
@@ -23,7 +23,7 @@ internal class FunctionProperty<Input : Any, Import : Any, Export : Any, Output 
             invoker = invoker,
             idGenerator = idGenerator,
             name = name,
-            builtin = builtin,
+            scope = scope,
             identifier = identifier,
             importAdapter = importAdapter,
             exportAdapter = exportAdapter

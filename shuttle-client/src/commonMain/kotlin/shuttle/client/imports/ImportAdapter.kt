@@ -10,13 +10,29 @@ import shuttle.client.compiler.primitive.number.IntReference
 import shuttle.client.compiler.primitive.number.LongReference
 import shuttle.client.compiler.primitive.number.ShortReference
 import shuttle.client.compiler.primitive.string.StringReference
+import shuttle.client.compiler.reference.Reference
 import kotlin.reflect.KProperty1
 
 public interface ImportAdapter<Input, Import> {
 
-    public fun Scope<Input>.convert(): Import
+    ///////////////////////////////////////////////////////////////////////////
+    // Description
+    ///////////////////////////////////////////////////////////////////////////
 
-    public interface Scope<Input> {
+    public fun DescriptorScope<Import>.describe()
+
+    public interface DescriptorScope<Import> {
+
+        public fun property(property: KProperty1<Import, Reference.Primitive<*, *>>)
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Conversion
+    ///////////////////////////////////////////////////////////////////////////
+
+    public fun ConverterScope<Input>.convert(): Import
+
+    public interface ConverterScope<Input> {
 
         public fun import(property: KProperty1<Input, Boolean>): BooleanReference
 

@@ -34,15 +34,20 @@ import shuttle.client.compiler.reference.Reference.Primitive
 import shuttle.client.compiler.variable.ConstantVariable
 import shuttle.client.compiler.variable.LocalVariable
 import shuttle.client.compiler.variable.WritableVariable
+import shuttle.client.exports.ExportAdapterDescriptorScope
+import shuttle.client.exports.ExportEntry
+import shuttle.client.exports.ExportInterceptor
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.InvocableImpl.Companion.impl
 import shuttle.closeable.UnsafeCloseableScope
 import kotlin.reflect.KProperty
+import kotlin.reflect.KProperty1
 
-internal class BlockScopeImpl<R: Any>(
+internal class BlockScopeImpl<R : Any>(
     private val block: Block<R>,
-    private val returnMarker: BlockMarker,
+    private val interceptor: ReturnInterceptor<R>,
+    private val returnMarker: BlockMarker
 ) : BlockScope<R>,
     LiteralScope by LiteralScopeImpl,
     UnsafeCloseableScope() {
@@ -56,23 +61,36 @@ internal class BlockScopeImpl<R: Any>(
     }
 
     override fun Return(value: R): Nothing = notClosed {
-        throw ValueReturnException(returnMarker, value)
+        throw ValueReturnException(returnMarker, interceptor, value)
     }
 
     ///////////////////////////////////////////////////////////////////////////
     // Invocation
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <I, E: Any> invoke(
-        invocable: InvocableImpl<*, I, E, *>,
-        import: I
+    private fun <In, Im, E : Any> invoke(
+        invocable: InvocableImpl<In, Im, E, *>,
+        import: Im
     ): E = notClosed {
-        block.detached<E>(invocable.name).invoke(invocable, import)
+        val exports = linkedMapOf<KProperty1<E, Primitive<*, *>>, ExportEntry<E, *>>()
+        val childInterceptor = ExportInterceptor(exports)
+
+        val export = ExportAdapterDescriptorScope(block.variables, exports).use { scope ->
+            invocable.exportAdapter.run { scope.describe() }
+        }
+
+        val childReturnMarker = block.marker("${invocable.name}_return")
+        val childBlock = block.detached(invocable.name, childInterceptor, childReturnMarker)
+
+        invocable(childBlock, import, exports.values.map { it.variable })
+        childReturnMarker.mark()
+
+        return export
     }
 
-    override fun <I, E: Any> Invocable<*, I, E, *>.invoke(import: I): E = invoke(impl, import)
+    override fun <I, E : Any> Invocable<*, I, E, *>.invoke(import: I): E = invoke(impl, import)
 
-    override fun <E: Any> Invocable<Unit, Unit, E, *>.invoke(): E = invoke(impl, Unit)
+    override fun <E : Any> Invocable<Unit, Unit, E, *>.invoke(): E = invoke(impl, Unit)
 
     override fun <I> Invocable<*, I, Unit, Unit>.invoke(import: I) = invoke(impl, import)
 

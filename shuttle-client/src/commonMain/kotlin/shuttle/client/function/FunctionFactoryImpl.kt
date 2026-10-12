@@ -13,7 +13,7 @@ import shuttle.function.FunctionConfiguration
 internal class FunctionFactoryImpl(
     private val idGenerator: ProgramIdentifierGenerator,
     private val invoker: Invoker,
-    private val builtin: Boolean
+    private val scope: Short
 ) : FunctionFactory,
     UnsafeCloseableScope() {
 
@@ -25,7 +25,7 @@ internal class FunctionFactoryImpl(
         FunctionProperty(
             idGenerator = idGenerator,
             invoker = invoker,
-            builtin = builtin,
+            scope = scope,
             identifier = configurator.identifier,
             importAdapter = importAdapter,
             exportAdapter = exportAdapter

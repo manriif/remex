@@ -9,6 +9,7 @@ import shuttle.client.compiler.block.BlockMarker
 import shuttle.client.compiler.block.BlockMarkerResolver
 import shuttle.client.compiler.block.BlockScope
 import shuttle.client.compiler.block.BlockScopeImpl
+import shuttle.client.compiler.block.ReturnInterceptor
 import shuttle.client.compiler.instruction.InstructionResolver
 import shuttle.client.compiler.variable.ConstantVariable
 import shuttle.client.compiler.variable.InitializedVariable
@@ -23,15 +24,13 @@ import shuttle.value.Value
 import shuttle.value.ValueType
 import kotlin.jvm.JvmInline
 
-internal class Compilation<R : Any> : UnsafeCloseableScope() {
+internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeCloseableScope() {
 
     private val state = State()
-
-    val rootReturnMarker: BlockMarker
-        field = BlockMarkerImpl(state, this, ROOT_BLOCK_NAME)
+    private val rootReturnMarker = BlockMarkerImpl(state, this, "${ROOT_BLOCK_NAME}_return")
 
     val rootBlock: Block<R>
-        field = BlockImpl(state, rootReturnMarker, ROOT_BLOCK_NAME)
+        field = BlockImpl(state, ROOT_BLOCK_NAME, interceptor, rootReturnMarker)
 
     ///////////////////////////////////////////////////////////////////////////
     // State
@@ -58,8 +57,9 @@ internal class Compilation<R : Any> : UnsafeCloseableScope() {
 
     private class BlockImpl<R : Any>(
         val state: State,
-        private val returnMarker: BlockMarker,
-        override val name: String
+        override val name: String,
+        private val interceptor: ReturnInterceptor<R>,
+        private val returnMarker: BlockMarker
     ) : Block<R>,
         UnsafeCloseableScope() {
 
@@ -78,18 +78,22 @@ internal class Compilation<R : Any> : UnsafeCloseableScope() {
             closeListeners.add(listener)
         }
 
-        override fun <E : Any> detached(name: String, returnMarker: BlockMarker?): Block<E> =
-            notClosed {
-                closeDetached()
+        override fun <E : Any> detached(
+            name: String,
+            interceptor: ReturnInterceptor<E>,
+            returnMarker: BlockMarker
+        ): Block<E> = notClosed {
+            closeDetached()
 
-                BlockImpl<E>(
-                    state = state,
-                    returnMarker = returnMarker ?: this.returnMarker,
-                    name = "${this.name}.${name}-${detachedBlockCount++}"
-                ).also { block ->
-                    detachedBlock = block
-                }
-            }
+            val childName = "${this.name}.${name}-${detachedBlockCount++}"
+            val childBlock = BlockImpl(state, childName, interceptor, returnMarker)
+            detachedBlock = childBlock
+
+            return childBlock
+        }
+
+        override fun detached(name: String): Block<R> =
+            detached(name, interceptor, returnMarker)
 
         override fun addInstruction(resolver: InstructionResolver): Unit = notClosed {
             getAndIncrementChecking(state::instructionCount) {
@@ -110,7 +114,7 @@ internal class Compilation<R : Any> : UnsafeCloseableScope() {
 
         override fun scoped(body: BlockScope<R>.() -> Unit): Unit = notClosed {
             try {
-                BlockScopeImpl(this, returnMarker).use(body)
+                BlockScopeImpl(this, interceptor, returnMarker).use(body)
             } catch (exception: BlockException) {
                 exception.intercept(this)
             }
@@ -118,7 +122,7 @@ internal class Compilation<R : Any> : UnsafeCloseableScope() {
 
         override fun <T> scoped(body: BlockScope<R>.() -> T): Result<T> = notClosed {
             try {
-                Result.success(BlockScopeImpl(this, returnMarker).use(body))
+                Result.success(BlockScopeImpl(this, interceptor, returnMarker).use(body))
             } catch (exception: BlockException) {
                 exception.intercept(this)
                 Result.failure(exception)
@@ -148,10 +152,8 @@ internal class Compilation<R : Any> : UnsafeCloseableScope() {
     private class BlockMarkerImpl(
         private val state: State,
         private val scope: CloseableScope,
-        blockName: String
+        val name: String
     ) : BlockMarker {
-
-        val name = "<end:$blockName>"
 
         override var isMarked: Boolean = false
             get() = scope.notClosed { field }

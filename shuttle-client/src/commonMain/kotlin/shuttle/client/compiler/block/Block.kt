@@ -12,7 +12,13 @@ internal interface Block<R> {
 
     fun addInstruction(resolver: InstructionResolver)
 
-    fun <E : Any> detached(name: String, returnMarker: BlockMarker? = null): Block<E>
+    fun <E : Any> detached(
+        name: String,
+        interceptor: ReturnInterceptor<E>,
+        returnMarker: BlockMarker
+    ): Block<E>
+
+    fun detached(name: String): Block<R>
 
     fun marker(name: String, mark: Boolean = false): BlockMarker
 

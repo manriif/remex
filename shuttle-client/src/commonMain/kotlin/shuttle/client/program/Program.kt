@@ -55,18 +55,6 @@ internal class Program<Input, Export, Output>(
             "type=${type}"
         }
 
-        appendLine("]\nImports: [")
-
-        binary.importeds.iterator().appendEach(Symbols::imported) { type ->
-            "type=${type}"
-        }
-
-        appendLine("]\nExports: [")
-
-        binary.exporteds.iterator().appendEach(Symbols::exported) { type ->
-            "type=${type}"
-        }
-
         appendLine("]\n\nInstructions\n")
 
         bytecode.instructions().forEachIndexed { index, instruction ->

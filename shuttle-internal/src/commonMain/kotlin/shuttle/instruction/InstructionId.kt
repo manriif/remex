@@ -2,8 +2,7 @@ package shuttle.instruction
 
 internal enum class InstructionId(val codec: InstructionCodec<*>) {
     Abort(AbortRuntimeInstruction.Codec),
-    CallBuiltin(BuiltinCallInstruction.Codec),
-    CallProxy(ProxyCallInstruction.Codec),
+    Call(CallInstruction.Codec),
     Drop(DropStackInstruction.Codec),
     JumpTo(ToJumpInstruction.Codec),
     JumpIfFalse(IfFalseJumpInstruction.Codec),
@@ -19,9 +18,8 @@ internal enum class InstructionId(val codec: InstructionCodec<*>) {
     UninitializedPush(UninitializedPushVariableInstruction.Codec),
     ExceptionCatchEnter(CatchEnterExceptionInstruction.Codec),
     ExceptionCatchLeave(CatchEnterExceptionInstruction.Codec),
+    ExceptionCheck(CheckExceptionInstruction.Codec),
     ExceptionThrow(ThrowExceptionInstruction.Codec),
-    ExceptionCheckBuiltin(BuiltinCheckExceptionInstruction.Codec),
-    ExceptionCheckProxy(ProxyCheckExceptionInstruction.Codec),
     Add(AddArithmeticOperationInstruction.Codec),
     Sub(SubArithmeticOperationInstruction.Codec),
     Mul(MulArithmeticOperationInstruction.Codec),

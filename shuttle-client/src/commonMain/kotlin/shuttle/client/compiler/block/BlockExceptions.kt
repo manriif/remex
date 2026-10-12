@@ -3,8 +3,6 @@ package shuttle.client.compiler.block
 import shuttle.client.compiler.instruction.ExceptionInstructionResolver
 import shuttle.client.compiler.instruction.JumpInstructionResolver
 import shuttle.client.compiler.instruction.RuntimeInstructionResolver
-import shuttle.client.exports.ExportAdapter
-import shuttle.client.exports.ExportInterceptor
 
 internal abstract class BlockException : Throwable() {
 
@@ -33,14 +31,34 @@ internal class ThrowBlockException : BlockException() {
     }
 }
 
-internal class ValueReturnException(
-    private val returnMarker: BlockMarker,
-    private val interceptor: ExportInterceptor<Any>
+internal class ValueReturnException private constructor(
+    private val marker: BlockMarker,
+    private val interception: Interception<*>,
 ): BlockException() {
 
-    @Suppress("UNCHECKED_CAST")
     override fun intercept(block: Block<*>) {
-        interceptor.intercept(block as Block<Any>)
-        block.addInstruction(JumpInstructionResolver.To(returnMarker))
+        interception.intercept(block)
+        block.addInstruction(JumpInstructionResolver.To(marker))
+    }
+
+    private class Interception<R>(
+        private val interceptor: ReturnInterceptor<R>,
+        private val value: R
+    ) {
+
+        @Suppress("UNCHECKED_CAST")
+        fun intercept(block: Block<*>) = interceptor.intercept(block as Block<R>, value)
+    }
+
+    companion object {
+
+        operator fun <R> invoke(
+            marker: BlockMarker,
+            interceptor: ReturnInterceptor<R>,
+            value: R
+        ) = ValueReturnException(
+            marker = marker,
+            interception = Interception(interceptor, value),
+        )
     }
 }

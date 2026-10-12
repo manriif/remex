@@ -11,29 +11,31 @@ import shuttle.client.compiler.primitive.number.IntReference
 import shuttle.client.compiler.primitive.number.LongReference
 import shuttle.client.compiler.primitive.number.ShortReference
 import shuttle.client.compiler.primitive.string.StringReference
+import shuttle.client.compiler.reference.PrimitiveReference.Companion.impl
 import shuttle.client.compiler.reference.Reference.Primitive
-import shuttle.client.compiler.variable.UninitializedVariable
 import shuttle.client.compiler.variable.VariableRegistry
 import shuttle.closeable.UnsafeCloseableScope
 import kotlin.reflect.KProperty1
 
 internal class ExportAdapterDescriptorScope<Export>(
     private val registry: VariableRegistry,
-    private val mapping: MutableMap<KProperty1<Export, *>, UninitializedVariable<*>>
+    private val exports: MutableMap<KProperty1<Export, Primitive<*, *>>, ExportEntry<Export, *>>
 ) : ExportAdapter.DescriptorScope<Export>,
     UnsafeCloseableScope() {
 
-    private fun <P : Primitive<*, P>> export(
-        metadata: PrimitiveMetadata<*, P>,
+    private fun <T, P : Primitive<T, P>> export(
+        metadata: PrimitiveMetadata<T, P>,
         property: KProperty1<Export, P>
     ): P = notClosed {
         val variable = registry.createUninitialized(property.name, metadata.type)
+        val reference = metadata.factory(variable)
+        val export = ExportEntry<Export, P>(variable, reference.impl)
 
-        check(mapping.put(property, variable) == null) {
+        check(exports.put(property, export) == null) {
             "Property $property was already exported"
         }
 
-        return metadata.factory(variable)
+        return reference
     }
 
     override fun export(property: KProperty1<Export, BooleanReference>): BooleanReference =

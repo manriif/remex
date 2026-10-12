@@ -24,7 +24,7 @@ value class InA(val myValue: Int) {
 
     companion object : ImportAdapter<InA, Imports> {
 
-        override fun ImportAdapter.Scope<InA>.convert() = Imports(import(InA::myValue))
+        override fun ImportAdapter.ConverterScope<InA>.convert() = Imports(import(InA::myValue))
     }
 }
 

@@ -14,4 +14,3 @@ internal class Puller<Input, T>(
         type.encode(scope, property.get(input))
     }
 }
-

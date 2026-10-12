@@ -11,17 +11,17 @@ import shuttle.client.compiler.primitive.number.IntReference
 import shuttle.client.compiler.primitive.number.LongReference
 import shuttle.client.compiler.primitive.number.ShortReference
 import shuttle.client.compiler.primitive.string.StringReference
+import shuttle.client.compiler.reference.PrimitiveReference.Companion.impl
 import shuttle.client.compiler.reference.Reference.Primitive
 import shuttle.client.compiler.variable.PullSource
-import shuttle.client.compiler.variable.UninitializedVariable
 import shuttle.client.compiler.variable.VariableRegistry
 import shuttle.closeable.UnsafeCloseableScope
 import kotlin.reflect.KProperty1
 
-internal class ImportAdapterScope<Input>(
+internal class ImportAdapterConverterScope<Input>(
     private val registry: VariableRegistry,
-    private val mapping: MutableMap<KProperty1<Input, *>, UninitializedVariable<*>>
-) : ImportAdapter.Scope<Input>,
+    private val imports: MutableMap<KProperty1<Input, *>, ImportEntry<Input, *>>
+) : ImportAdapter.ConverterScope<Input>,
     UnsafeCloseableScope() {
 
     private fun <T, P : Primitive<T, P>> import(
@@ -29,12 +29,14 @@ internal class ImportAdapterScope<Input>(
         property: KProperty1<Input, T>
     ): P = notClosed {
         val variable = registry.createUninitialized(property.name, metadata.type)
+        val reference = metadata.factory(PullSource(variable))
+        val import = ImportEntry(property, variable, reference.impl)
 
-        check(mapping.put(property, variable) == null) {
+        check(imports.put(property, import) == null) {
             "Property $property was already imported"
         }
 
-        return metadata.factory(PullSource(variable))
+        return reference
     }
 
     override fun import(property: KProperty1<Input, Boolean>): BooleanReference =

@@ -1,14 +1,10 @@
 package shuttle.client.exports
 
-import shuttle.client.compiler.reference.Reference
+import shuttle.client.compiler.reference.PrimitiveReference
 import shuttle.codec.Decoder
 import shuttle.value.Value
-import shuttle.value.ValueType
 
-internal class Pusher<T>(
-    val primitive: Reference.Primitive<T, *>,
-    val type: ValueType<T>
-) : Decoder<Value<T>> {
+internal class Pusher<T>(val primitive: PrimitiveReference<T, *>) : Decoder<Value<T>> {
 
-    override fun Decoder.Scope.decode(): Value<T> = type.decodeValue(this)
+    override fun Decoder.Scope.decode(): Value<T> = primitive.metadata.type.decodeValue(this)
 }
