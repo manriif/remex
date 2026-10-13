@@ -4,7 +4,6 @@ import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.Operand
 import shuttle.client.dsl.reference.PrimitiveReference
 import shuttle.client.dsl.reference.PrimitiveReferenceInternal.Companion.impl
-import shuttle.client.internal.LazyPropertyInitializer
 import shuttle.instruction.ConstantLoadVariableInstruction
 import shuttle.instruction.InitializedLoadVariableInstruction
 import shuttle.instruction.InitializedStoreVariableInstruction
@@ -12,7 +11,6 @@ import shuttle.instruction.UninitializedLoadVariableInstruction
 import shuttle.instruction.UninitializedStoreVariableInstruction
 import shuttle.value.Value
 import shuttle.value.ValueType
-import kotlin.properties.ReadOnlyProperty
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 
@@ -63,22 +61,6 @@ internal class ConstantVariable<T>(
     override fun emit(block: Block<*>) {
         block.addInstruction(ConstantLoadVariableInstruction(index))
     }
-
-    class Property<T, R : PrimitiveReference<T, R>>(
-        registry: VariableRegistry,
-        value: Value<T>,
-        factory: (ReadableVariable<T>) -> R
-    ) : ReadOnlyProperty<Any?, R> {
-
-        private val instance = LazyPropertyInitializer { name ->
-            factory(registry.createConstant(name, value))
-        }
-
-        override fun getValue(
-            thisRef: Any?,
-            property: KProperty<*>
-        ): R = instance.getOrCreate(property)
-    }
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -87,30 +69,24 @@ internal class ConstantVariable<T>(
 
 internal sealed interface LocalVariable<T> : ReadableVariable<T>, WritableVariable<T> {
 
-    open class Property<T, R : PrimitiveReference<T, R>>(
+    class Property<T, R : PrimitiveReference<T, R>>(
         private val block: Block<*>,
-        factory: (ReadableVariable<T>) -> R,
-        holder: LazyPropertyInitializer.Holder<LocalVariable<T>>
+        private val variable: LocalVariable<T>,
+        private val reference: R
     ) : ReadWriteProperty<Any?, R> {
 
-        private val instance = LazyPropertyInitializer { name ->
-            holder.create(name).let { variable ->
-                variable to factory(variable)
-            }
-        }
-
-        final override fun getValue(
+        override fun getValue(
             thisRef: Any?,
             property: KProperty<*>
-        ): R = instance.getOrCreate(property).second
+        ): R = reference
 
-        final override fun setValue(
+        override fun setValue(
             thisRef: Any?,
             property: KProperty<*>,
             value: R
         ) {
             value.impl.operand.emit(block)
-            instance.getOrCreate(property).first.store(block)
+            variable.store(block)
         }
     }
 }

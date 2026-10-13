@@ -15,19 +15,19 @@ public interface ProgramFactory<Api> {
         importAdapter: ImportAdapter<Input, Import>,
         exportAdapter: ExportAdapter<Export, Output>,
         build: ProgramBuilder<Export, Api>.(Import) -> Nothing
-    ): Invocable.Property<Input, Import, Export, Output>
+    ): Invocable.Provider<Input, Import, Export, Output>
 
     public fun <Export : Any, Output : Any> creating(
         exportAdapter: ExportAdapter<Export, Output>,
         build: ProgramBuilder<Export, Api>.() -> Nothing
-    ): Invocable.Property<Unit, Unit, Export, Output>
+    ): Invocable.Provider<Unit, Unit, Export, Output>
 
     public fun <Input : Any, Import : Any> creating(
         importAdapter: ImportAdapter<Input, Import>,
         build: ProgramBuilder<Unit, Api>.(Import) -> Unit
-    ): Invocable.Property<Input, Import, Unit, Unit>
+    ): Invocable.Provider<Input, Import, Unit, Unit>
 
     public fun creating(
         build: ProgramBuilder<Unit, Api>.() -> Unit
-    ): Invocable.Property<Unit, Unit, Unit, Unit>
+    ): Invocable.Provider<Unit, Unit, Unit, Unit>
 }

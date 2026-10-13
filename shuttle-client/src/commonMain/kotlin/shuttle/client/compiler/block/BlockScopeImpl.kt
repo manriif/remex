@@ -10,13 +10,13 @@ import shuttle.client.compiler.flow.WhenScopeImpl
 import shuttle.client.compiler.flow.forLoop
 import shuttle.client.compiler.flow.whileLoop
 import shuttle.client.compiler.reference.PrimitiveType
-import shuttle.client.compiler.variable.ConstantVariable
 import shuttle.client.compiler.variable.LocalVariable
 import shuttle.client.compiler.variable.UninitializedVariable
 import shuttle.client.dsl.BlockDsl
 import shuttle.client.dsl.BlockScope
-import shuttle.client.dsl.BlockScope.ConstantProperty
+import shuttle.client.dsl.BlockScope.ConstantProvider
 import shuttle.client.dsl.BlockScope.MutableProperty
+import shuttle.client.dsl.BlockScope.MutableProvider
 import shuttle.client.dsl.Expression
 import shuttle.client.dsl.ExpressionInternal.Companion.impl
 import shuttle.client.dsl.LiteralScope
@@ -42,6 +42,8 @@ import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.InvocableImpl.Companion.impl
 import shuttle.closeable.UnsafeCloseableScope
+import kotlin.properties.PropertyDelegateProvider
+import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KProperty
 import kotlin.reflect.KProperty1
 
@@ -107,38 +109,43 @@ internal class BlockScopeImpl<R : Any>(
     private fun <T, R : PrimitiveReference<T, R>> createConstantProperty(
         type: PrimitiveType<T, R>,
         value: T
-    ): ConstantProperty<R> = notClosed {
-        ConstantVariable.Property(block.variables, type.valueType.toValue(value), type::invoke)
+    ): ConstantProvider<R> = PropertyDelegateProvider { _, property ->
+        notClosed {
+            val constant = type.valueType.toValue(value)
+            val reference = type(block.variables.createConstant(property.name, constant))
+
+            ReadOnlyProperty { _, _ -> reference }
+        }
     }
 
-    override fun Constant(value: Boolean): ConstantProperty<BooleanReference> =
+    override fun Constant(value: Boolean): ConstantProvider<BooleanReference> =
         createConstantProperty(boolean, value)
 
-    override fun Constant(value: Byte): ConstantProperty<ByteReference> =
+    override fun Constant(value: Byte): ConstantProvider<ByteReference> =
         createConstantProperty(byte, value)
 
-    override fun Constant(value: Short): ConstantProperty<ShortReference> =
+    override fun Constant(value: Short): ConstantProvider<ShortReference> =
         createConstantProperty(short, value)
 
-    override fun Constant(value: Int): ConstantProperty<IntReference> =
+    override fun Constant(value: Int): ConstantProvider<IntReference> =
         createConstantProperty(int, value)
 
-    override fun Constant(value: Long): ConstantProperty<LongReference> =
+    override fun Constant(value: Long): ConstantProvider<LongReference> =
         createConstantProperty(long, value)
 
-    override fun Constant(value: Float): ConstantProperty<FloatReference> =
+    override fun Constant(value: Float): ConstantProvider<FloatReference> =
         createConstantProperty(float, value)
 
-    override fun Constant(value: Double): ConstantProperty<DoubleReference> =
+    override fun Constant(value: Double): ConstantProvider<DoubleReference> =
         createConstantProperty(double, value)
 
-    override fun Constant(value: Char): ConstantProperty<CharReference> =
+    override fun Constant(value: Char): ConstantProvider<CharReference> =
         createConstantProperty(char, value)
 
-    override fun Constant(value: String): ConstantProperty<StringReference> =
+    override fun Constant(value: String): ConstantProvider<StringReference> =
         createConstantProperty(string, value)
 
-    override fun Constant(value: ByteArray): ConstantProperty<ByteArrayReference> =
+    override fun Constant(value: ByteArray): ConstantProvider<ByteArrayReference> =
         createConstantProperty(byteArray, value)
 
     ///////////////////////////////////////////////////////////////////////////
@@ -148,40 +155,43 @@ internal class BlockScopeImpl<R : Any>(
     private fun <T, R : PrimitiveReference<T, R>> createInitializedProperty(
         type: PrimitiveType<T, R>,
         initialValue: T
-    ): MutableProperty<R> = notClosed {
-        LocalVariable.Property(block, type::invoke) { name ->
-            block.variables.createInitialized(name, type.valueType.toValue(initialValue))
+    ): MutableProvider<R> = PropertyDelegateProvider { _, property ->
+        notClosed {
+            val value = type.valueType.toValue(initialValue)
+            val variable = block.variables.createInitialized(property.name, value)
+
+            LocalVariable.Property(block, variable, type(variable))
         }
     }
 
-    override fun Mutable(initialValue: Boolean): MutableProperty<BooleanReference> =
+    override fun Mutable(initialValue: Boolean): MutableProvider<BooleanReference> =
         createInitializedProperty(boolean, initialValue)
 
-    override fun Mutable(initialValue: Byte): MutableProperty<ByteReference> =
+    override fun Mutable(initialValue: Byte): MutableProvider<ByteReference> =
         createInitializedProperty(byte, initialValue)
 
-    override fun Mutable(initialValue: Short): MutableProperty<ShortReference> =
+    override fun Mutable(initialValue: Short): MutableProvider<ShortReference> =
         createInitializedProperty(short, initialValue)
 
-    override fun Mutable(initialValue: Int): MutableProperty<IntReference> =
+    override fun Mutable(initialValue: Int): MutableProvider<IntReference> =
         createInitializedProperty(int, initialValue)
 
-    override fun Mutable(initialValue: Long): MutableProperty<LongReference> =
+    override fun Mutable(initialValue: Long): MutableProvider<LongReference> =
         createInitializedProperty(long, initialValue)
 
-    override fun Mutable(initialValue: Float): MutableProperty<FloatReference> =
+    override fun Mutable(initialValue: Float): MutableProvider<FloatReference> =
         createInitializedProperty(float, initialValue)
 
-    override fun Mutable(initialValue: Double): MutableProperty<DoubleReference> =
+    override fun Mutable(initialValue: Double): MutableProvider<DoubleReference> =
         createInitializedProperty(double, initialValue)
 
-    override fun Mutable(initialValue: Char): MutableProperty<CharReference> =
+    override fun Mutable(initialValue: Char): MutableProvider<CharReference> =
         createInitializedProperty(char, initialValue)
 
-    override fun Mutable(initialValue: String): MutableProperty<StringReference> =
+    override fun Mutable(initialValue: String): MutableProvider<StringReference> =
         createInitializedProperty(string, initialValue)
 
-    override fun Mutable(initialValue: ByteArray): MutableProperty<ByteArrayReference> =
+    override fun Mutable(initialValue: ByteArray): MutableProvider<ByteArrayReference> =
         createInitializedProperty(byteArray, initialValue)
 
     ///////////////////////////////////////////////////////////////////////////
@@ -198,7 +208,7 @@ internal class BlockScopeImpl<R : Any>(
         reference.operand.emit(block)
         variable.store(block)
 
-        LocalVariable.Property(block, reference.type::invoke) { variable }
+        LocalVariable.Property(block, variable, reference.type(variable))
     }
 
     override fun <T, R : PrimitiveReference<T, R>> Expression<R>.provideDelegate(
@@ -221,10 +231,10 @@ internal class BlockScopeImpl<R : Any>(
         }
 
         check(variable != null && type != null) {
-            "No branch was emitted from expression"
+            "Expression never yields a value. Every branch returns, aborts or throws."
         }
 
-        LocalVariable.Property(block, type::invoke) { variable }
+        LocalVariable.Property(block, variable, type(variable))
     }
 
     ///////////////////////////////////////////////////////////////////////////

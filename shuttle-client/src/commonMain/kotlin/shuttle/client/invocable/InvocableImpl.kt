@@ -17,6 +17,8 @@ import shuttle.client.dsl.reference.PrimitiveReference
 import shuttle.client.program.CompiledProgram
 import shuttle.client.program.ProgramIdentifierGenerator
 import shuttle.instruction.UninitializedPushVariableInstruction
+import kotlin.properties.PropertyDelegateProvider
+import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KProperty1
 
 internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
@@ -95,4 +97,19 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
                 is InvocableImpl -> this
             }
     }
+}
+
+///////////////////////////////////////////////////////////////////////////
+// Provider
+///////////////////////////////////////////////////////////////////////////
+
+/**
+ * Creates the [Invocable] when the property is declared.
+ * The property name becomes the invocable name.
+ */
+internal fun <Input, Import, Export, Output> invocableProvider(
+    create: (name: String) -> Invocable<Input, Import, Export, Output>
+): Invocable.Provider<Input, Import, Export, Output> = PropertyDelegateProvider { _, property ->
+    val invocable = create(property.name)
+    ReadOnlyProperty { _, _ -> invocable }
 }

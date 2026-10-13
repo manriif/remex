@@ -5,7 +5,9 @@ import shuttle.client.adapter.ImportAdapter
 import shuttle.client.adapter.UnitExportAdapter
 import shuttle.client.adapter.UnitImportAdapter
 import shuttle.client.invocable.Invocable
+import shuttle.client.invocable.InvocableFunction
 import shuttle.client.invocable.Invoker
+import shuttle.client.invocable.invocableProvider
 import shuttle.client.program.ProgramIdentifierGenerator
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.function.FunctionConfiguration
@@ -20,21 +22,24 @@ internal class FunctionFactoryImpl(
         configuration: FunctionConfiguration<Input, Output>,
         importAdapter: ImportAdapter<Input, Import>,
         exportAdapter: ExportAdapter<Export, Output>
-    ): Invocable.Property<Input, Import, Export, Output> = notClosed {
-        FunctionProperty(
-            idGenerator = idGenerator,
-            invoker = invoker,
-            namespace = configuration.namespace,
-            identifier = configuration.identifier,
-            importAdapter = importAdapter,
-            exportAdapter = exportAdapter
-        )
+    ): Invocable.Provider<Input, Import, Export, Output> = notClosed {
+        invocableProvider { name ->
+            InvocableFunction(
+                invoker = invoker,
+                idGenerator = idGenerator,
+                name = name,
+                namespace = configuration.namespace,
+                identifier = configuration.identifier,
+                importAdapter = importAdapter,
+                exportAdapter = exportAdapter
+            )
+        }
     }
 
     override fun <Export : Any, Output : Any> creating(
         configuration: FunctionConfiguration<Unit, Output>,
         exportAdapter: ExportAdapter<Export, Output>
-    ): Invocable.Property<Unit, Unit, Export, Output> = creating(
+    ): Invocable.Provider<Unit, Unit, Export, Output> = creating(
         configuration = configuration,
         importAdapter = UnitImportAdapter,
         exportAdapter = exportAdapter
@@ -43,7 +48,7 @@ internal class FunctionFactoryImpl(
     override fun <Input : Any, Import : Any> creating(
         configuration: FunctionConfiguration<Input, Unit>,
         importAdapter: ImportAdapter<Input, Import>
-    ): Invocable.Property<Input, Import, Unit, Unit> = creating(
+    ): Invocable.Provider<Input, Import, Unit, Unit> = creating(
         configuration = configuration,
         importAdapter = importAdapter,
         exportAdapter = UnitExportAdapter
@@ -51,7 +56,7 @@ internal class FunctionFactoryImpl(
 
     override fun creating(
         configuration: FunctionConfiguration<Unit, Unit>
-    ): Invocable.Property<Unit, Unit, Unit, Unit> = creating(
+    ): Invocable.Provider<Unit, Unit, Unit, Unit> = creating(
         configuration = configuration,
         importAdapter = UnitImportAdapter,
         exportAdapter = UnitExportAdapter

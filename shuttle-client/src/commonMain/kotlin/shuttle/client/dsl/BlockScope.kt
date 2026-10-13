@@ -21,6 +21,7 @@ import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.StringReference
 import shuttle.client.dsl.reference.PrimitiveReference
 import shuttle.client.invocable.Invocable
+import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadOnlyProperty
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
@@ -35,6 +36,10 @@ public interface BlockScope<Return> : LiteralScope {
     public typealias ConstantProperty<P> = ReadOnlyProperty<Any?, P>
 
     public typealias MutableProperty<P> = ReadWriteProperty<Any?, P>
+
+    public typealias ConstantProvider<P> = PropertyDelegateProvider<Any?, ConstantProperty<P>>
+
+    public typealias MutableProvider<P> = PropertyDelegateProvider<Any?, MutableProperty<P>>
 
     ///////////////////////////////////////////////////////////////////////////
     // Runtime
@@ -60,49 +65,49 @@ public interface BlockScope<Return> : LiteralScope {
     // Constant references
     ///////////////////////////////////////////////////////////////////////////
 
-    public fun Constant(value: Boolean): ConstantProperty<BooleanReference>
+    public fun Constant(value: Boolean): ConstantProvider<BooleanReference>
 
-    public fun Constant(value: Byte): ConstantProperty<ByteReference>
+    public fun Constant(value: Byte): ConstantProvider<ByteReference>
 
-    public fun Constant(value: Short): ConstantProperty<ShortReference>
+    public fun Constant(value: Short): ConstantProvider<ShortReference>
 
-    public fun Constant(value: Int): ConstantProperty<IntReference>
+    public fun Constant(value: Int): ConstantProvider<IntReference>
 
-    public fun Constant(value: Long): ConstantProperty<LongReference>
+    public fun Constant(value: Long): ConstantProvider<LongReference>
 
-    public fun Constant(value: Float): ConstantProperty<FloatReference>
+    public fun Constant(value: Float): ConstantProvider<FloatReference>
 
-    public fun Constant(value: Double): ConstantProperty<DoubleReference>
+    public fun Constant(value: Double): ConstantProvider<DoubleReference>
 
-    public fun Constant(value: Char): ConstantProperty<CharReference>
+    public fun Constant(value: Char): ConstantProvider<CharReference>
 
-    public fun Constant(value: String): ConstantProperty<StringReference>
+    public fun Constant(value: String): ConstantProvider<StringReference>
 
-    public fun Constant(value: ByteArray): ConstantProperty<ByteArrayReference>
+    public fun Constant(value: ByteArray): ConstantProvider<ByteArrayReference>
 
     ///////////////////////////////////////////////////////////////////////////
     // Initialized references
     ///////////////////////////////////////////////////////////////////////////
 
-    public fun Mutable(initialValue: Boolean): MutableProperty<BooleanReference>
+    public fun Mutable(initialValue: Boolean): MutableProvider<BooleanReference>
 
-    public fun Mutable(initialValue: Byte): MutableProperty<ByteReference>
+    public fun Mutable(initialValue: Byte): MutableProvider<ByteReference>
 
-    public fun Mutable(initialValue: Short): MutableProperty<ShortReference>
+    public fun Mutable(initialValue: Short): MutableProvider<ShortReference>
 
-    public fun Mutable(initialValue: Int): MutableProperty<IntReference>
+    public fun Mutable(initialValue: Int): MutableProvider<IntReference>
 
-    public fun Mutable(initialValue: Long): MutableProperty<LongReference>
+    public fun Mutable(initialValue: Long): MutableProvider<LongReference>
 
-    public fun Mutable(initialValue: Float): MutableProperty<FloatReference>
+    public fun Mutable(initialValue: Float): MutableProvider<FloatReference>
 
-    public fun Mutable(initialValue: Double): MutableProperty<DoubleReference>
+    public fun Mutable(initialValue: Double): MutableProvider<DoubleReference>
 
-    public fun Mutable(initialValue: Char): MutableProperty<CharReference>
+    public fun Mutable(initialValue: Char): MutableProvider<CharReference>
 
-    public fun Mutable(initialValue: String): MutableProperty<StringReference>
+    public fun Mutable(initialValue: String): MutableProvider<StringReference>
 
-    public fun Mutable(initialValue: ByteArray): MutableProperty<ByteArrayReference>
+    public fun Mutable(initialValue: ByteArray): MutableProvider<ByteArrayReference>
 
     ///////////////////////////////////////////////////////////////////////////
     // Uninitialized references

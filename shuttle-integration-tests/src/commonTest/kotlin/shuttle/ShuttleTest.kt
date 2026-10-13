@@ -66,7 +66,6 @@ class ShuttleTest {
         }
 
         val programB by client.programs.creating {
-
         }
     }
 }

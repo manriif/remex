@@ -8,5 +8,6 @@ import shuttle.client.dsl.Expression
 
 public interface Conditional<R, T> {
 
+    @IgnorableReturnValue
     public fun Else(body: @BlockDsl BlockScope<R>.() -> T): Expression<T>
 }
