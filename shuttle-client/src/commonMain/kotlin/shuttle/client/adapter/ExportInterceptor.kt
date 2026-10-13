@@ -7,7 +7,7 @@ import shuttle.client.dsl.reference.PrimitiveReferenceInternal.Companion.impl
 import kotlin.reflect.KProperty1
 
 internal class ExportInterceptor<R>(
-    private val exports: Map<KProperty1<R, PrimitiveReference<*, *>>, ExportEntry<R, *>>
+    private val exports: Map<KProperty1<R, PrimitiveReference<*, *>>, ExportEntry<*>>
 ) : ReturnInterceptor<R> {
 
     override fun intercept(block: Block<R>, value: R) {

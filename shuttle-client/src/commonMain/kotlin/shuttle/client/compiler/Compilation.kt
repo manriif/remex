@@ -29,7 +29,7 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
     private val state = State()
 
     val rootLabel: Label
-        field = LabelImpl(state, this, "${ROOT_BLOCK_NAME}_return", ::cleanupRoot)
+        field = LabelImpl(state, "${ROOT_BLOCK_NAME}_return", ::cleanupRoot)
 
     val rootBlock: Block<R>
         field = BlockImpl(state, ROOT_BLOCK_NAME, interceptor, rootLabel)
@@ -39,6 +39,7 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
     }
 
     override fun onClose() {
+        rootLabel.close()
         rootBlock.close()
     }
 
@@ -64,14 +65,18 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
         private val interceptor: ReturnInterceptor<R>,
         private val returnLabel: Label
     ) : Block<R>,
-        UnsafeCloseableScope() {
+        CloseableScope() {
 
+        private val labels = mutableListOf<LabelImpl>()
         private val closeListeners = mutableListOf<() -> Unit>()
         override val variables = VariableRegistryImpl(this)
 
         private var childBlock: BlockImpl<*>? = null
         private var childBlockCount = 0
         private var labelCount = 0
+
+        override var closed: Boolean = false
+            private set
 
         fun closeDetached() {
             childBlock?.close()?.also { childBlock = null }
@@ -117,11 +122,14 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
             addInstruction(InstructionNode.Resolvable(provider))
 
         override fun label(name: String, place: Boolean): Label = notClosed {
-            LabelImpl(state, this, "${this.name}@${name}-${labelCount++}", ::closeDetached).apply {
-                if (place) {
-                    place()
-                }
+            val label = LabelImpl(state, "${this.name}@${name}-${labelCount++}", ::closeDetached)
+
+            if (place) {
+                label.place()
             }
+
+            labels.add(label)
+            label
         }
 
         override fun scoped(body: BlockScope<R>.() -> Unit): Unit = notClosed {
@@ -141,9 +149,11 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
             }
         }
 
-        override fun onClose() {
-            closeListeners.forEach { it.invoke() }
+        override fun close() {
             closeDetached()
+            closeListeners.onEach { it.invoke() }.clear()
+            labels.onEach(AutoCloseable::close).clear()
+            closed = true
         }
     }
 
@@ -160,9 +170,8 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
             createVariable: (index: Short, symbol: String) -> V,
         ): V = block.notClosed {
             val list = getList(block.state)
-            val index = list.size.toShortChecking()
 
-            check(index <= Short.MAX_VALUE) {
+            val index = list.size.toShortChecking {
                 "Reached the maximum number of variables ($kind)"
             }
 
@@ -250,26 +259,23 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
 
     private class LabelImpl(
         private val state: State,
-        private val scope: CloseableScope,
         val name: String,
         private val beforePlace: () -> Unit
-    ) : Label {
+    ) : Label,
+        UnsafeCloseableScope() {
 
-        private var firstInstructionIndex: Short? = null
+        override var isPlaced: Boolean = false
+            get() = notClosed { field }
+            private set
 
-        override val isPlaced: Boolean
-            get() = scope.notClosed { firstInstructionIndex != null }
-
-        override fun place() = scope.notClosed {
+        override fun place() = notClosed {
             check(!isPlaced) {
                 "Label is already placed"
             }
 
-            val index = state.instructionNodes.size.toShortChecking()
-
             beforePlace()
-            firstInstructionIndex = index
-            state.labelIndexes[this] = index
+            state.labelIndexes[this] = state.instructionNodes.size.toShortChecking()
+            isPlaced = true
         }
 
         override fun toString(): String = name

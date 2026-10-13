@@ -2,16 +2,43 @@ package shuttle.client.compiler.flow
 
 import shuttle.client.compiler.block.Block
 import shuttle.client.dsl.BlockScope
+import shuttle.client.dsl.flow.DoWhileCondition
+import shuttle.client.dsl.flow.DoWhileConditionImpl
+import shuttle.client.dsl.flow.DoWhileScope
 import shuttle.client.dsl.flow.LoopControl
 import shuttle.client.dsl.range.Enumerable
 import shuttle.client.dsl.range.EnumerableInternal
-import shuttle.client.dsl.reference.BooleanReference
+import shuttle.client.dsl.reference.Condition
 import shuttle.instruction.IfFalseJumpInstruction
+import shuttle.instruction.IfTrueJumpInstruction
 import shuttle.instruction.ToJumpInstruction
+
+internal fun <R> doWhileLoop(
+    block: Block<R>,
+    body: DoWhileScope<R>.(LoopControl) -> DoWhileCondition
+) = IterationFlow(block).run {
+    var doWhileCondition: DoWhileCondition? = null
+
+    applyBody { control ->
+        doWhileCondition = DoWhileScopeImpl(this).use { scope ->
+            body(scope, control)
+        }
+    }
+
+    val condition = when (val condition = doWhileCondition) {
+        is DoWhileConditionImpl -> condition.condition
+        null -> error("DoWhile body never reaches its While condition")
+    }
+
+    applyCondition {
+        condition.operand.emit(block)
+        block.addInstruction { IfTrueJumpInstruction(bodyLabel.index) }
+    }
+}
 
 internal fun <R> whileLoop(
     block: Block<R>,
-    condition: BooleanReference,
+    condition: Condition,
     body: BlockScope<R>.(LoopControl) -> Unit
 ) = IterationFlow(block).run {
     applyCondition {

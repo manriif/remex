@@ -98,6 +98,9 @@ internal class InitializedVariable<T>(
     val initialValue: Value<T>,
 ) : LocalVariable<T> {
 
+    override val type: ValueType<T>
+        get() = initialValue.type
+
     override fun emit(block: Block<*>) {
         block.addInstruction(InitializedLoadVariableInstruction(index))
     }
@@ -105,9 +108,6 @@ internal class InitializedVariable<T>(
     override fun store(block: Block<*>) {
         block.addInstruction(InitializedStoreVariableInstruction(index))
     }
-
-    override val type: ValueType<T>
-        get() = initialValue.type
 }
 
 internal class UninitializedVariable<T>(

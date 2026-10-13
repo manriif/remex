@@ -2,24 +2,26 @@
 
 package shuttle.client.dsl
 
-import shuttle.client.dsl.flow.Try
-import shuttle.client.dsl.flow.DoWhile
-import shuttle.client.dsl.flow.LoopControl
 import shuttle.client.dsl.flow.Conditional
+import shuttle.client.dsl.flow.DoWhileCondition
+import shuttle.client.dsl.flow.DoWhileScope
 import shuttle.client.dsl.flow.If
+import shuttle.client.dsl.flow.LoopControl
+import shuttle.client.dsl.flow.Try
 import shuttle.client.dsl.flow.WhenScope
 import shuttle.client.dsl.range.Enumerable
-import shuttle.client.dsl.reference.ByteArrayReference
-import shuttle.client.dsl.reference.CharReference
 import shuttle.client.dsl.reference.BooleanReference
+import shuttle.client.dsl.reference.ByteArrayReference
 import shuttle.client.dsl.reference.ByteReference
+import shuttle.client.dsl.reference.CharReference
+import shuttle.client.dsl.reference.Condition
 import shuttle.client.dsl.reference.DoubleReference
 import shuttle.client.dsl.reference.FloatReference
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.LongReference
+import shuttle.client.dsl.reference.PrimitiveReference
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.StringReference
-import shuttle.client.dsl.reference.PrimitiveReference
 import shuttle.client.invocable.Invocable
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadOnlyProperty
@@ -131,17 +133,17 @@ public interface BlockScope<Return> : LiteralScope {
 
     @IgnorableReturnValue
     public fun <T> If(
-        condition: BooleanReference,
+        condition: Condition,
         body: @BlockDsl BlockScope<Return>.() -> T
     ): If<Return, T>
 
     @IgnorableReturnValue
     public fun <T> When(body: @BlockDsl WhenScope<Return, T>.() -> Unit): Conditional<Return, T>
 
-    public fun Do(body: @BlockDsl BlockScope<Return>.(LoopControl) -> Unit): DoWhile
+    public fun DoWhile(body: @BlockDsl DoWhileScope<Return>.(LoopControl) -> DoWhileCondition)
 
     public fun While(
-        condition: BooleanReference,
+        condition: Condition,
         body: @BlockDsl BlockScope<Return>.(LoopControl) -> Unit
     )
 

@@ -6,7 +6,7 @@ import shuttle.client.compiler.block.JumpBlockInterruption
 import shuttle.client.dsl.flow.LoopControl
 import shuttle.closeable.UnsafeCloseableScope
 
-internal open class IterationFlow<R>(protected val block: Block<R>) : UnsafeCloseableScope() {
+internal class IterationFlow<R>(private val block: Block<R>) : UnsafeCloseableScope() {
 
     val conditionLabel = block.label("loop_condition")
     val bodyLabel = block.label("loop_body")
@@ -42,6 +42,10 @@ internal open class IterationFlow<R>(protected val block: Block<R>) : UnsafeClos
     override fun onClose() {
         check(bodyLabel.isPlaced) {
             "Loop body was not set"
+        }
+
+        check(conditionLabel.isPlaced) {
+            "Loop condition was not set"
         }
 
         endLabel.place()

@@ -3,16 +3,15 @@ package shuttle.client.compiler.block
 import shuttle.client.adapter.ExportAdapterDescriptorScope
 import shuttle.client.adapter.ExportEntry
 import shuttle.client.adapter.ExportInterceptor
-import shuttle.client.compiler.flow.DoWhileImpl
 import shuttle.client.compiler.flow.IfImpl
 import shuttle.client.compiler.flow.TryImpl
 import shuttle.client.compiler.flow.WhenScopeImpl
+import shuttle.client.compiler.flow.doWhileLoop
 import shuttle.client.compiler.flow.forLoop
 import shuttle.client.compiler.flow.whileLoop
 import shuttle.client.compiler.reference.PrimitiveType
 import shuttle.client.compiler.variable.LocalVariable
 import shuttle.client.compiler.variable.UninitializedVariable
-import shuttle.client.dsl.BlockDsl
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.BlockScope.ConstantProvider
 import shuttle.client.dsl.BlockScope.MutableProperty
@@ -20,7 +19,8 @@ import shuttle.client.dsl.BlockScope.MutableProvider
 import shuttle.client.dsl.Expression
 import shuttle.client.dsl.ExpressionInternal.Companion.impl
 import shuttle.client.dsl.LiteralScope
-import shuttle.client.dsl.flow.DoWhile
+import shuttle.client.dsl.flow.DoWhileCondition
+import shuttle.client.dsl.flow.DoWhileScope
 import shuttle.client.dsl.flow.If
 import shuttle.client.dsl.flow.LoopControl
 import shuttle.client.dsl.flow.Try
@@ -30,6 +30,7 @@ import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.reference.ByteArrayReference
 import shuttle.client.dsl.reference.ByteReference
 import shuttle.client.dsl.reference.CharReference
+import shuttle.client.dsl.reference.Condition
 import shuttle.client.dsl.reference.DoubleReference
 import shuttle.client.dsl.reference.FloatReference
 import shuttle.client.dsl.reference.IntReference
@@ -246,30 +247,30 @@ internal class BlockScopeImpl<R : Any>(
     }
 
     override fun <T> If(
-        condition: BooleanReference,
-        body: @BlockDsl (BlockScope<R>.() -> T)
+        condition: Condition,
+        body: BlockScope<R>.() -> T
     ): If<R, T> = notClosed {
         IfImpl(block.child("if"), condition, body)
     }
 
-    override fun <T> When(body: @BlockDsl (WhenScope<R, T>.() -> Unit)) = notClosed {
+    override fun <T> When(body: WhenScope<R, T>.() -> Unit) = notClosed {
         WhenScopeImpl<R, T>(block.child("when")).apply(body)
     }
 
-    override fun Do(body: BlockScope<R>.(LoopControl) -> Unit): DoWhile = notClosed {
-        DoWhileImpl(block.child("do"), body)
+    override fun DoWhile(body: DoWhileScope<R>.(LoopControl) -> DoWhileCondition) = notClosed {
+        doWhileLoop(block.child("do_while"), body)
     }
 
     override fun While(
-        condition: BooleanReference,
-        body: @BlockDsl (BlockScope<R>.(LoopControl) -> Unit)
+        condition: Condition,
+        body: BlockScope<R>.(LoopControl) -> Unit
     ) = notClosed {
         whileLoop(block.child("while"), condition, body)
     }
 
     override fun <T> For(
         enumerable: Enumerable<T>,
-        body: @BlockDsl (BlockScope<R>.(control: LoopControl, value: T) -> Unit)
+        body: BlockScope<R>.(control: LoopControl, value: T) -> Unit
     ) = notClosed {
         forLoop(block.child("for"), enumerable, body)
     }

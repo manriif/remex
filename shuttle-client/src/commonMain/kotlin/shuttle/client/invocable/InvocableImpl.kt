@@ -51,14 +51,14 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
                 entry.run { variable.index to ImportEncoder(property, variable.type) }
             }
 
+            compilation.rootLabel.place()
+
             val pushers = exports.values.associate { entry ->
                 entry.run {
                     block.addInstruction(UninitializedPushVariableInstruction(variable.index))
                     variable.index to ExportDecoder(reference)
                 }
             }
-
-            compilation.rootLabel.place()
 
             val symbolsBuilder = if (!invoker.debug) null else Symbols.builder()
             val binary = compilation.toBinary(symbolsBuilder)

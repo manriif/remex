@@ -7,7 +7,7 @@ import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.Expression
 import shuttle.client.dsl.ExpressionInternal
 import shuttle.client.dsl.flow.Conditional
-import shuttle.client.dsl.reference.BooleanReference
+import shuttle.client.dsl.reference.Condition
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.instruction.IfFalseJumpInstruction
 import shuttle.instruction.ToJumpInstruction
@@ -64,7 +64,7 @@ internal abstract class ConditionalFlow<R, T>(protected val block: Block<R>) :
     }
 
     protected fun applyBranch(
-        condition: BooleanReference,
+        condition: Condition,
         body: @BlockDsl (BlockScope<R>.() -> T)
     ) {
         // Label for the next entry the current one will jump to if it evaluates to false
