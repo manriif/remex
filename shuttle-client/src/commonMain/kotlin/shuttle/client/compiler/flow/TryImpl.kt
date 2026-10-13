@@ -3,15 +3,20 @@ package shuttle.client.compiler.flow
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.Label
 import shuttle.client.compiler.block.ThrowBlockInterruption
-import shuttle.client.compiler.instruction.ExceptionPendingInstruction
-import shuttle.client.compiler.instruction.JumpPendingInstruction
-import shuttle.client.compiler.instruction.StackPendingInstruction
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.Expression
 import shuttle.client.dsl.flow.Catchable
 import shuttle.client.dsl.flow.Caught
 import shuttle.client.dsl.flow.Try
 import shuttle.closeable.UnsafeCloseableScope
+import shuttle.instruction.CatchEnterExceptionInstruction
+import shuttle.instruction.CatchLeaveExceptionInstruction
+import shuttle.instruction.CheckExceptionInstruction
+import shuttle.instruction.DropStackInstruction
+import shuttle.instruction.IfNullJumpInstruction
+import shuttle.instruction.IfTrueJumpInstruction
+import shuttle.instruction.ThrowExceptionInstruction
+import shuttle.instruction.ToJumpInstruction
 
 internal class TryImpl<R, T>(
     private val block: Block<R>,
@@ -37,15 +42,15 @@ internal class TryImpl<R, T>(
                 }
             }
 
-            addInstruction(ExceptionPendingInstruction.CatchEnter(finallyLabel))
+            addInstruction { CatchEnterExceptionInstruction(finallyLabel.index) }
             mainBodyResult = block.scoped(body)
 
             // Skip the catch bodies that may follow
-            addInstruction(JumpPendingInstruction.To(mainReturnLabel))
+            addInstruction { ToJumpInstruction(mainReturnLabel.index) }
         }
     }
 
-    private fun finalizeFlow(handle: ((Block<R>, T) -> Unit)?)  {
+    private fun finalizeFlow(handle: ((Block<R>, T) -> Unit)?) {
         check(!endLabel.isPlaced) {
             "Try has been finalized"
         }
@@ -54,22 +59,25 @@ internal class TryImpl<R, T>(
             finallyLabel.place()
         }
 
-        block.addInstruction(ExceptionPendingInstruction.CatchLeave(handleLabel))
+        block.addInstruction { CatchLeaveExceptionInstruction(handleLabel.index) }
         handleLabel.place()
 
         // CatchLeave pushes the caught exception, or null when nothing was thrown.
         // JumpIfNull and Check must leave it on the stack. It is dropped at the end label.
-        block.addInstruction(JumpPendingInstruction.IfNull(endLabel))
+        block.addInstruction { IfNullJumpInstruction(endLabel.index) }
 
         // Check each catchable and jump to the body of the first one that match
         catches.forEach { (bodyLabel, _, _, catchable) ->
-            block.addInstruction(ExceptionPendingInstruction.Check(catchable))
-            block.addInstruction(JumpPendingInstruction.IfTrue(bodyLabel))
+            catchable.run {
+                block.addInstruction(CheckExceptionInstruction(namespace, identifier))
+            }
+
+            block.addInstruction { IfTrueJumpInstruction(bodyLabel.index) }
         }
 
         // Will only get executed if no catch handler has matched in which case no jumping to the
         // endLabel is performed
-        block.addInstruction(ExceptionPendingInstruction.Throw)
+        block.addInstruction(ThrowExceptionInstruction)
 
         // Push catches result if requested and jump to the endLabel
         catches.forEach { (_, returnLabel, bodyResult, _) ->
@@ -79,7 +87,7 @@ internal class TryImpl<R, T>(
                 handle?.invoke(block, value)
             }
 
-            block.addInstruction(JumpPendingInstruction.To(endLabel))
+            block.addInstruction { ToJumpInstruction(endLabel.index) }
         }
 
         mainReturnLabel.place()
@@ -90,11 +98,11 @@ internal class TryImpl<R, T>(
             handle?.invoke(block, value)
         }
 
-        block.addInstruction(JumpPendingInstruction.To(finallyLabel))
+        block.addInstruction { ToJumpInstruction(finallyLabel.index) }
         endLabel.place()
 
         // Drop the exception from the stack
-        block.addInstruction(StackPendingInstruction.Drop)
+        block.addInstruction(DropStackInstruction)
     }
 
     override fun Catch(
@@ -123,7 +131,7 @@ internal class TryImpl<R, T>(
         )
 
         catches.add(catch)
-        block.addInstruction(JumpPendingInstruction.To(returnLabel))
+        block.addInstruction { ToJumpInstruction(returnLabel.index) }
 
         this
     }

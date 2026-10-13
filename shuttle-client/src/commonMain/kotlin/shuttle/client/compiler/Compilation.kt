@@ -5,20 +5,20 @@ import shuttle.bytecode.Bytecode
 import shuttle.bytecode.Symbols
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.BlockInterruption
-import shuttle.client.compiler.block.Label
-import shuttle.client.compiler.block.BlockLabelResolver
-import shuttle.client.dsl.BlockScope
 import shuttle.client.compiler.block.BlockScopeImpl
+import shuttle.client.compiler.block.HasInstruction
+import shuttle.client.compiler.block.InstructionResolver
+import shuttle.client.compiler.block.Label
 import shuttle.client.compiler.block.ReturnInterceptor
-import shuttle.client.compiler.instruction.PendingInstruction
 import shuttle.client.compiler.variable.ConstantVariable
 import shuttle.client.compiler.variable.InitializedVariable
 import shuttle.client.compiler.variable.UninitializedVariable
 import shuttle.client.compiler.variable.Variable
 import shuttle.client.compiler.variable.VariableRegistry
+import shuttle.client.dsl.BlockScope
 import shuttle.closeable.CloseableScope
 import shuttle.closeable.UnsafeCloseableScope
-import shuttle.getAndIncrementChecking
+import shuttle.instruction.Instruction
 import shuttle.toShortChecking
 import shuttle.value.Value
 import shuttle.value.ValueType
@@ -27,28 +27,31 @@ import kotlin.jvm.JvmInline
 internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeCloseableScope() {
 
     private val state = State()
-    private val rootLabel = LabelImpl(state, this, "${ROOT_BLOCK_NAME}_return")
+
+    val rootLabel: Label
+        field = LabelImpl(state, this, "${ROOT_BLOCK_NAME}_return", ::cleanupRoot)
 
     val rootBlock: Block<R>
         field = BlockImpl(state, ROOT_BLOCK_NAME, interceptor, rootLabel)
 
-    ///////////////////////////////////////////////////////////////////////////
-    // State
-    ///////////////////////////////////////////////////////////////////////////
+    private fun cleanupRoot() {
+        rootBlock.closeDetached()
+    }
 
     override fun onClose() {
         rootBlock.close()
     }
 
-    private class State {
-        val nodes = mutableListOf<Node>()
+    ///////////////////////////////////////////////////////////////////////////
+    // State
+    ///////////////////////////////////////////////////////////////////////////
 
+    private class State {
+        val instructionNodes = mutableListOf<InstructionNode>()
+        val labelIndexes = mutableMapOf<Label, Short>()
         val constants = mutableListOf<ConstantVariable<*>>()
         val initializeds = mutableListOf<InitializedVariable<*>>()
         val uninitializeds = mutableListOf<UninitializedVariable<*>>()
-
-        var instructionCount: Short = 0
-        var variableCount: Short = 0
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -95,14 +98,23 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
         override fun child(name: String): Block<R> =
             child(name, interceptor, returnLabel)
 
-        override fun addInstruction(resolver: PendingInstruction): Unit = notClosed {
-            getAndIncrementChecking(state::instructionCount) {
+        private fun addInstruction(instructionNode: InstructionNode): Unit = notClosed {
+            check(state.instructionNodes.size <= Short.MAX_VALUE) {
                 "Reached the maximum number of instructions"
             }
 
             closeDetached()
-            state.nodes.add(InstructionNode(resolver))
+            state.instructionNodes.add(instructionNode)
         }
+
+        override fun addInstruction(instruction: Instruction) =
+            addInstruction(InstructionNode.Resolved(instruction))
+
+        override fun addInstruction(delegate: HasInstruction) =
+            addInstruction(InstructionNode.Resolved(delegate.instruction))
+
+        override fun addInstruction(provider: InstructionResolver.() -> Instruction) =
+            addInstruction(InstructionNode.Resolvable(provider))
 
         override fun label(name: String, place: Boolean): Label = notClosed {
             LabelImpl(state, this, "${this.name}@${name}-${labelCount++}", ::closeDetached).apply {
@@ -135,41 +147,6 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
         }
     }
 
-    private class BlockLabelResolverImpl(private val labelIndexes: Map<Label, Short>) :
-        BlockLabelResolver,
-        UnsafeCloseableScope() {
-
-        override val Label.index: Short
-            get() = checkNotNull(labelIndexes[this]) {
-                "Unreferenced instruction label: $this"
-            }
-    }
-
-    private class LabelImpl(
-        private val state: State,
-        private val scope: CloseableScope,
-        val name: String,
-        private val beforePlace: () -> Unit = {}
-    ) : Label {
-
-        override var isPlaced: Boolean = false
-            get() = scope.notClosed { field }
-
-        override fun place() {
-            check(!isPlaced) {
-                "Label is already placed"
-            }
-
-            scope.notClosed {
-                beforePlace()
-                state.nodes.add(LabelNode(this))
-                isPlaced = true
-            }
-        }
-
-        override fun toString(): String = name
-    }
-
     ///////////////////////////////////////////////////////////////////////////
     // Variables
     ///////////////////////////////////////////////////////////////////////////
@@ -182,12 +159,13 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
             getList: State.() -> MutableList<in V>,
             createVariable: (index: Short, symbol: String) -> V,
         ): V = block.notClosed {
-            getAndIncrementChecking(block.state::variableCount) {
-                "Reached the maximum number of variables"
-            }
-
             val list = getList(block.state)
             val index = list.size.toShortChecking()
+
+            check(index <= Short.MAX_VALUE) {
+                "Reached the maximum number of variables ($kind)"
+            }
+
             val symbol = "$kind:${block.name}#${name}_$index"
             val variable = createVariable(index, symbol)
 
@@ -230,99 +208,111 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
     }
 
     ///////////////////////////////////////////////////////////////////////////
-    // Nodes
+    // Instructions
     ///////////////////////////////////////////////////////////////////////////
 
-    private sealed interface Node {
+    private sealed interface InstructionNode {
 
-        fun layout(compile: BinaryBuilder)
+        fun emit(resolver: InstructionResolver, builder: Bytecode.Builder)
 
-        fun emit(resolver: BlockLabelResolver, builder: Bytecode.Builder)
-    }
+        @JvmInline
+        value class Resolved(private val instruction: Instruction) :
+            InstructionNode {
 
-    @JvmInline
-    private value class InstructionNode(private val provider: PendingInstruction) : Node {
+            override fun emit(resolver: InstructionResolver, builder: Bytecode.Builder) {
+                builder.addInstruction(instruction)
+            }
+        }
 
-        override fun layout(compile: BinaryBuilder) = compile.incrementInstruction()
+        @JvmInline
+        value class Resolvable(private val provider: InstructionResolver.() -> Instruction) :
+            InstructionNode {
 
-        override fun emit(resolver: BlockLabelResolver, builder: Bytecode.Builder) {
-            builder.addInstruction(provider.run { resolver.resolve() })
+            override fun emit(resolver: InstructionResolver, builder: Bytecode.Builder) {
+                builder.addInstruction(provider(resolver))
+            }
         }
     }
 
-    @JvmInline
-    private value class LabelNode(private val label: LabelImpl) : Node {
+    ///////////////////////////////////////////////////////////////////////////
+    // Label
+    ///////////////////////////////////////////////////////////////////////////
 
-        override fun layout(compile: BinaryBuilder) = compile.resolveLabel(label)
+    private class InstructionResolverImpl(private val labelIndexes: Map<Label, Short>) :
+        InstructionResolver,
+        UnsafeCloseableScope() {
 
-        override fun emit(resolver: BlockLabelResolver, builder: Bytecode.Builder) = Unit
+        override val Label.index: Short
+            get() = checkNotNull(labelIndexes[this]) {
+                "Unreferenced instruction label: $this"
+            }
+    }
+
+    private class LabelImpl(
+        private val state: State,
+        private val scope: CloseableScope,
+        val name: String,
+        private val beforePlace: () -> Unit
+    ) : Label {
+
+        private var firstInstructionIndex: Short? = null
+
+        override val isPlaced: Boolean
+            get() = scope.notClosed { firstInstructionIndex != null }
+
+        override fun place() = scope.notClosed {
+            check(!isPlaced) {
+                "Label is already placed"
+            }
+
+            val index = state.instructionNodes.size.toShortChecking()
+
+            beforePlace()
+            firstInstructionIndex = index
+            state.labelIndexes[this] = index
+        }
+
+        override fun toString(): String = name
     }
 
     ///////////////////////////////////////////////////////////////////////////
     // Compile
     ///////////////////////////////////////////////////////////////////////////
 
-    private class BinaryBuilder(private val symbolBuilder: Symbols.Builder?) {
-
-        private var nextInstructionId: Short = 0
-        private val labelIndexes = mutableMapOf<Label, Short>()
-
-        inline fun <V : Variable<*>, reified T> transformVariables(
-            variables: List<V>,
-            setSymbol: Symbols.Builder.(String) -> Unit,
-            transform: (V) -> T
-        ): Array<T> = Array(variables.size) { index ->
-            val variable = variables[index]
-            symbolBuilder?.setSymbol(variable.symbol)
-            transform(variable)
-        }
-
-        fun incrementInstruction() {
-            nextInstructionId++
-        }
-
-        fun resolveLabel(label: LabelImpl) {
-            check(labelIndexes.put(label, nextInstructionId) == null) {
-                "Label ${label.name} was already processed"
-            }
-        }
-
-        fun labelResolver(): BlockLabelResolver = BlockLabelResolverImpl(labelIndexes.toMap())
+    private inline fun <V : Variable<*>, reified T> List<V>.transformVariables(
+        builder: Symbols.Builder?,
+        setSymbol: Symbols.Builder.(String) -> Unit,
+        transform: (V) -> T
+    ): Array<T> = Array(size) { index ->
+        val variable = get(index)
+        builder?.setSymbol(variable.symbol)
+        transform(variable)
     }
 
     fun toBinary(symbolBuilder: Symbols.Builder?): ShuttleBinary = notClosed {
-        rootBlock.closeDetached()
-        rootLabel.place()
-
-        val binaryBuilder = BinaryBuilder(symbolBuilder)
-
-        val constants = binaryBuilder.transformVariables(
-            variables = state.constants,
+        val constants = state.constants.transformVariables(
+            builder = symbolBuilder,
             setSymbol = Symbols.Builder::addConstant,
             transform = ConstantVariable<*>::value
         )
 
-        val initializeds = binaryBuilder.transformVariables(
-            variables = state.initializeds,
+        val initializeds = state.initializeds.transformVariables(
+            builder = symbolBuilder,
             setSymbol = Symbols.Builder::addInitialized,
             transform = InitializedVariable<*>::initialValue
         )
 
-        val uninitializeds = binaryBuilder.transformVariables(
-            variables = state.uninitializeds,
+        val uninitializeds = state.uninitializeds.transformVariables(
+            builder = symbolBuilder,
             setSymbol = Symbols.Builder::addUninitialized,
             transform = UninitializedVariable<*>::type
         )
 
-        state.nodes.forEach { node ->
-            node.layout(binaryBuilder)
-        }
-
-        val labelResolver = binaryBuilder.labelResolver()
-
         val code = Bytecode.build {
-            state.nodes.forEach { node ->
-                node.emit(labelResolver, this)
+            InstructionResolverImpl(state.labelIndexes).use { resolver ->
+                state.instructionNodes.forEach { node ->
+                    node.emit(resolver, this)
+                }
             }
         }
 

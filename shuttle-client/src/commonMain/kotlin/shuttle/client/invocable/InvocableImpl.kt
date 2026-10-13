@@ -1,22 +1,22 @@
 package shuttle.client.invocable
 
 import shuttle.bytecode.Symbols
-import shuttle.client.compiler.Compilation
-import shuttle.client.compiler.block.Block
-import shuttle.client.compiler.instruction.VariablePendingInstruction
-import shuttle.client.dsl.reference.PrimitiveReference
-import shuttle.client.compiler.variable.UninitializedVariable
 import shuttle.client.adapter.ExportAdapter
 import shuttle.client.adapter.ExportAdapterDescriptorScope
+import shuttle.client.adapter.ExportDecoder
 import shuttle.client.adapter.ExportEntry
 import shuttle.client.adapter.ExportInterceptor
-import shuttle.client.adapter.ExportDecoder
 import shuttle.client.adapter.ImportAdapter
 import shuttle.client.adapter.ImportAdapterConverterScope
-import shuttle.client.adapter.ImportEntry
 import shuttle.client.adapter.ImportEncoder
+import shuttle.client.adapter.ImportEntry
+import shuttle.client.compiler.Compilation
+import shuttle.client.compiler.block.Block
+import shuttle.client.compiler.variable.UninitializedVariable
+import shuttle.client.dsl.reference.PrimitiveReference
 import shuttle.client.program.CompiledProgram
 import shuttle.client.program.ProgramIdentifierGenerator
+import shuttle.instruction.UninitializedPushVariableInstruction
 import kotlin.reflect.KProperty1
 
 internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
@@ -28,7 +28,7 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
 ) : Invocable<Input, Import, Export, Output> {
 
     private val program = lazy {
-        val exports = linkedMapOf<KProperty1<Export, PrimitiveReference<*, *>>, ExportEntry<Export, *>>()
+        val exports = linkedMapOf<KProperty1<Export, PrimitiveReference<*, *>>, ExportEntry<*>>()
         val interceptor = ExportInterceptor(exports)
 
         Compilation(interceptor).use { compilation ->
@@ -50,9 +50,13 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
             }
 
             val pushers = exports.values.associate { entry ->
-                block.addInstruction(VariablePendingInstruction.Push(entry.variable))
-                entry.run { variable.index to ExportDecoder(reference) }
+                entry.run {
+                    block.addInstruction(UninitializedPushVariableInstruction(variable.index))
+                    variable.index to ExportDecoder(reference)
+                }
             }
+
+            compilation.rootLabel.place()
 
             val symbolsBuilder = if (!invoker.debug) null else Symbols.builder()
             val binary = compilation.toBinary(symbolsBuilder)

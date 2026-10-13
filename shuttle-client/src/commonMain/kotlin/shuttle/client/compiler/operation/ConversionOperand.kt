@@ -1,9 +1,8 @@
 package shuttle.client.compiler.operation
 
 import shuttle.client.compiler.block.Block
-import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.block.HasOperand
-import shuttle.client.compiler.instruction.ConversionPendingInstruction
+import shuttle.client.compiler.block.Operand
 
 internal class ConversionOperand(
     private val operand: Operand,
@@ -12,7 +11,7 @@ internal class ConversionOperand(
 
     override fun emit(block: Block<*>) {
         operand.emit(block)
-        block.addInstruction(ConversionPendingInstruction(conversion))
+        block.addInstruction(conversion)
     }
 }
 

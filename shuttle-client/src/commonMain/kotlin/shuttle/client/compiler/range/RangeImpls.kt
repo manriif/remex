@@ -1,6 +1,6 @@
 package shuttle.client.compiler.range
 
-import shuttle.client.compiler.literal.LiteralScopeImpl
+import shuttle.client.compiler.block.LiteralScopeImpl
 import shuttle.client.dsl.range.CharReferenceRange
 import shuttle.client.dsl.range.DoubleReferenceRange
 import shuttle.client.dsl.range.FloatReferenceRange

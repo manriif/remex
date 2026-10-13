@@ -113,50 +113,10 @@ public interface BlockScope<Return> : LiteralScope {
         property: KProperty<*>
     ): MutableProperty<R>
 
-    public operator fun Expression<BooleanReference>.provideDelegate(
+    public operator fun <T, R : PrimitiveReference<T, R>> Expression<R>.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
-    ): MutableProperty<BooleanReference>
-
-    public operator fun Expression<ByteReference>.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): MutableProperty<ByteReference>
-
-    public operator fun Expression<ShortReference>.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): MutableProperty<ShortReference>
-
-    public operator fun Expression<IntReference>.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): MutableProperty<IntReference>
-
-    public operator fun Expression<LongReference>.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): MutableProperty<LongReference>
-
-    public operator fun Expression<FloatReference>.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): MutableProperty<FloatReference>
-
-    public operator fun Expression<DoubleReference>.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): MutableProperty<DoubleReference>
-
-    public operator fun Expression<StringReference>.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): MutableProperty<StringReference>
-
-    public operator fun Expression<ByteArrayReference>.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): MutableProperty<ByteArrayReference>
+    ): MutableProperty<R>
 
     ///////////////////////////////////////////////////////////////////////////
     // Control flows

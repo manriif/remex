@@ -1,15 +1,16 @@
 package shuttle.client.compiler.flow
 
 import shuttle.client.compiler.block.Block
+import shuttle.client.compiler.block.Label
 import shuttle.client.dsl.BlockDsl
 import shuttle.client.dsl.BlockScope
-import shuttle.client.compiler.block.Label
 import shuttle.client.dsl.Expression
 import shuttle.client.dsl.ExpressionInternal
-import shuttle.client.compiler.instruction.JumpPendingInstruction
-import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.flow.Conditional
+import shuttle.client.dsl.reference.BooleanReference
 import shuttle.closeable.UnsafeCloseableScope
+import shuttle.instruction.IfFalseJumpInstruction
+import shuttle.instruction.ToJumpInstruction
 
 internal abstract class ConditionalFlow<R, T>(protected val block: Block<R>) :
     Conditional<R, T>,
@@ -38,7 +39,7 @@ internal abstract class ConditionalFlow<R, T>(protected val block: Block<R>) :
                 handle?.invoke(block, value)
             }
 
-            block.addInstruction(JumpPendingInstruction.To(endLabel))
+            block.addInstruction { ToJumpInstruction(endLabel.index) }
         }
 
         // Without an else block, the last condition jumps to the end when it is false.
@@ -59,7 +60,7 @@ internal abstract class ConditionalFlow<R, T>(protected val block: Block<R>) :
         val bodyResult = block.scoped(body)
 
         branches.add(returnLabel to bodyResult)
-        block.addInstruction(JumpPendingInstruction.To(returnLabel))
+        block.addInstruction { ToJumpInstruction(returnLabel.index) }
     }
 
     protected fun applyBranch(
@@ -75,7 +76,7 @@ internal abstract class ConditionalFlow<R, T>(protected val block: Block<R>) :
         currentBranchLabel = nextBranchLabel
 
         condition.operand.emit(block)
-        block.addInstruction(JumpPendingInstruction.IfFalse(nextBranchLabel))
+        block.addInstruction { IfFalseJumpInstruction(nextBranchLabel.index) }
         applyBranchBody(body)
     }
 

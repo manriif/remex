@@ -2,11 +2,12 @@ package shuttle.client.compiler.flow
 
 import shuttle.client.compiler.block.Block
 import shuttle.client.dsl.BlockScope
+import shuttle.client.dsl.flow.LoopControl
 import shuttle.client.dsl.range.Enumerable
 import shuttle.client.dsl.range.EnumerableInternal
 import shuttle.client.dsl.reference.BooleanReference
-import shuttle.client.compiler.instruction.JumpPendingInstruction
-import shuttle.client.dsl.flow.LoopControl
+import shuttle.instruction.IfFalseJumpInstruction
+import shuttle.instruction.ToJumpInstruction
 
 internal fun <R> whileLoop(
     block: Block<R>,
@@ -15,13 +16,12 @@ internal fun <R> whileLoop(
 ) = IterationFlow(block).run {
     applyCondition {
         condition.operand.emit(block)
-        block.addInstruction(JumpPendingInstruction.IfTrue(bodyLabel))
-        block.addInstruction(JumpPendingInstruction.To(endLabel))
+        block.addInstruction { IfFalseJumpInstruction(endLabel.index) }
     }
 
     applyBody { loop ->
         body(loop)
-        block.addInstruction(JumpPendingInstruction.To(conditionLabel))
+        block.addInstruction { ToJumpInstruction(conditionLabel.index) }
     }
 }
 

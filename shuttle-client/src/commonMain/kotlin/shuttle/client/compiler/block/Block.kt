@@ -1,8 +1,8 @@
 package shuttle.client.compiler.block
 
-import shuttle.client.compiler.instruction.PendingInstruction
 import shuttle.client.compiler.variable.VariableRegistry
 import shuttle.client.dsl.BlockScope
+import shuttle.instruction.Instruction
 
 internal interface Block<R> {
 
@@ -11,7 +11,11 @@ internal interface Block<R> {
 
     fun addOnCloseListener(listener: () -> Unit)
 
-    fun addInstruction(resolver: PendingInstruction)
+    fun addInstruction(instruction: Instruction)
+
+    fun addInstruction(delegate: HasInstruction)
+
+    fun addInstruction(provider: InstructionResolver.() -> Instruction)
 
     fun <E : Any> child(
         name: String,

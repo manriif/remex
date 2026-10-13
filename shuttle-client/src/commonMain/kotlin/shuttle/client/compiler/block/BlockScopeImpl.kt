@@ -1,44 +1,43 @@
 package shuttle.client.compiler.block
 
-import shuttle.client.dsl.BlockScope.ConstantProperty
-import shuttle.client.dsl.BlockScope.MutableProperty
-import shuttle.client.dsl.flow.Try
-import shuttle.client.compiler.flow.TryImpl
-import shuttle.client.dsl.flow.DoWhile
+import shuttle.client.adapter.ExportAdapterDescriptorScope
+import shuttle.client.adapter.ExportEntry
+import shuttle.client.adapter.ExportInterceptor
 import shuttle.client.compiler.flow.DoWhileImpl
-import shuttle.client.dsl.flow.LoopControl
-import shuttle.client.dsl.flow.If
 import shuttle.client.compiler.flow.IfImpl
-import shuttle.client.dsl.flow.WhenScope
+import shuttle.client.compiler.flow.TryImpl
 import shuttle.client.compiler.flow.WhenScopeImpl
-import shuttle.client.dsl.range.Enumerable
 import shuttle.client.compiler.flow.forLoop
 import shuttle.client.compiler.flow.whileLoop
-import shuttle.client.dsl.reference.BooleanReference
+import shuttle.client.compiler.reference.PrimitiveType
+import shuttle.client.compiler.variable.ConstantVariable
+import shuttle.client.compiler.variable.LocalVariable
+import shuttle.client.compiler.variable.UninitializedVariable
+import shuttle.client.dsl.BlockDsl
+import shuttle.client.dsl.BlockScope
+import shuttle.client.dsl.BlockScope.ConstantProperty
+import shuttle.client.dsl.BlockScope.MutableProperty
 import shuttle.client.dsl.Expression
 import shuttle.client.dsl.ExpressionInternal.Companion.impl
 import shuttle.client.dsl.LiteralScope
-import shuttle.client.compiler.literal.LiteralScopeImpl
-import shuttle.client.compiler.reference.PrimitiveType
+import shuttle.client.dsl.flow.DoWhile
+import shuttle.client.dsl.flow.If
+import shuttle.client.dsl.flow.LoopControl
+import shuttle.client.dsl.flow.Try
+import shuttle.client.dsl.flow.WhenScope
+import shuttle.client.dsl.range.Enumerable
+import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.reference.ByteArrayReference
-import shuttle.client.dsl.reference.CharReference
 import shuttle.client.dsl.reference.ByteReference
+import shuttle.client.dsl.reference.CharReference
 import shuttle.client.dsl.reference.DoubleReference
 import shuttle.client.dsl.reference.FloatReference
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.LongReference
+import shuttle.client.dsl.reference.PrimitiveReference
+import shuttle.client.dsl.reference.PrimitiveReferenceInternal.Companion.impl
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.StringReference
-import shuttle.client.dsl.reference.PrimitiveReferenceInternal.Companion.impl
-import shuttle.client.dsl.reference.PrimitiveReference
-import shuttle.client.compiler.variable.ConstantVariable
-import shuttle.client.compiler.variable.LocalVariable
-import shuttle.client.compiler.variable.WritableVariable
-import shuttle.client.dsl.BlockDsl
-import shuttle.client.dsl.BlockScope
-import shuttle.client.adapter.ExportAdapterDescriptorScope
-import shuttle.client.adapter.ExportEntry
-import shuttle.client.adapter.ExportInterceptor
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.InvocableImpl.Companion.impl
@@ -77,7 +76,7 @@ internal class BlockScopeImpl<R : Any>(
         invocable: InvocableImpl<In, Im, E, *>,
         import: Im
     ): E = notClosed {
-        val exports = linkedMapOf<KProperty1<E, PrimitiveReference<*, *>>, ExportEntry<E, *>>()
+        val exports = linkedMapOf<KProperty1<E, PrimitiveReference<*, *>>, ExportEntry<*>>()
         val childInterceptor = ExportInterceptor(exports)
 
         val export = ExportAdapterDescriptorScope(block.variables, exports).use { scope ->
@@ -189,80 +188,44 @@ internal class BlockScopeImpl<R : Any>(
     // Uninitialized references
     ///////////////////////////////////////////////////////////////////////////
 
-    private inline fun <T, P : PrimitiveReference<T, P>> createUninitializedProperty(
-        type: PrimitiveType<T, P>,
-        property: KProperty<*>,
-        pushAndStore: (WritableVariable<T>) -> Unit
-    ): MutableProperty<P> = notClosed {
-        val variable = block.variables.createUninitialized(property.name, type.valueType)
-        pushAndStore(variable)
-        LocalVariable.Property(block, type::invoke) { variable }
-    }
-
     override fun <T, P : PrimitiveReference<T, P>> P.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
-    ): MutableProperty<P> = impl.run {
-        createUninitializedProperty(type, property) { variable ->
-            operand.emit(block)
-            variable.store(block)
-        }
+    ): MutableProperty<P> = notClosed {
+        val reference = impl
+        val variable = block.variables.createUninitialized(property.name, reference.type.valueType)
+
+        reference.operand.emit(block)
+        variable.store(block)
+
+        LocalVariable.Property(block, reference.type::invoke) { variable }
     }
 
-    private fun <T, P : PrimitiveReference<T, P>> Expression<P>.createUninitializedProperty(
-        type: PrimitiveType<T, P>,
+    override fun <T, R : PrimitiveReference<T, R>> Expression<R>.provideDelegate(
+        thisRef: Any?,
         property: KProperty<*>
-    ): MutableProperty<P> = createUninitializedProperty(type, property) { variable ->
+    ): MutableProperty<R> = notClosed {
+        var variable: UninitializedVariable<T>? = null
+        var type: PrimitiveType<T, R>? = null
+
         impl.handleBranches { contextBlock, value ->
-            value.impl.operand.emit(contextBlock)
+            val reference = value.impl
+
+            if (variable == null) {
+                type = reference.type
+                variable = block.variables.createUninitialized(property.name, type.valueType)
+            }
+
+            reference.operand.emit(contextBlock)
             variable.store(contextBlock)
         }
+
+        check(variable != null && type != null) {
+            "No branch was emitted from expression"
+        }
+
+        LocalVariable.Property(block, type::invoke) { variable }
     }
-
-    override fun Expression<BooleanReference>.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ) = createUninitializedProperty(boolean, property)
-
-    override fun Expression<ByteReference>.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ) = createUninitializedProperty(byte, property)
-
-    override fun Expression<ShortReference>.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ) = createUninitializedProperty(short, property)
-
-    override fun Expression<IntReference>.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ) = createUninitializedProperty(int, property)
-
-    override fun Expression<LongReference>.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ) = createUninitializedProperty(long, property)
-
-    override fun Expression<FloatReference>.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ) = createUninitializedProperty(float, property)
-
-    override fun Expression<DoubleReference>.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ) = createUninitializedProperty(double, property)
-
-    override fun Expression<StringReference>.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ) = createUninitializedProperty(string, property)
-
-    override fun Expression<ByteArrayReference>.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ) = createUninitializedProperty(byteArray, property)
 
     ///////////////////////////////////////////////////////////////////////////
     // Control flow

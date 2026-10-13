@@ -1,14 +1,14 @@
 package shuttle.client.invocable
 
-import shuttle.client.compiler.block.Block
-import shuttle.client.compiler.instruction.CallPendingInstruction
-import shuttle.client.dsl.reference.PrimitiveReference
-import shuttle.client.dsl.reference.PrimitiveReferenceInternal.Companion.impl
-import shuttle.client.compiler.variable.UninitializedVariable
 import shuttle.client.adapter.ExportAdapter
 import shuttle.client.adapter.ImportAdapter
 import shuttle.client.adapter.ImportAdapterDescriptorScope
+import shuttle.client.compiler.block.Block
+import shuttle.client.compiler.variable.UninitializedVariable
+import shuttle.client.dsl.reference.PrimitiveReference
+import shuttle.client.dsl.reference.PrimitiveReferenceInternal.Companion.impl
 import shuttle.client.program.ProgramIdentifierGenerator
+import shuttle.instruction.CallInstruction
 import kotlin.reflect.KProperty1
 
 internal class InvocableFunction<Input, Import, Export : Any, Output>(
@@ -44,7 +44,7 @@ internal class InvocableFunction<Input, Import, Export : Any, Output>(
             reference.operand.emit(block)
         }
 
-        block.addInstruction(CallPendingInstruction(namespace, identifier))
+        block.addInstruction(CallInstruction(namespace, identifier))
 
         forEachReversed(exports) { variable ->
             variable.store(block)

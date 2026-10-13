@@ -1,9 +1,8 @@
 package shuttle.client.compiler.operation
 
 import shuttle.client.compiler.block.Block
-import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.block.HasOperand
-import shuttle.client.compiler.instruction.OperationPendingInstruction
+import shuttle.client.compiler.block.Operand
 
 internal class ContainsComparisonOperand(
     private val start: Operand,
@@ -17,13 +16,13 @@ internal class ContainsComparisonOperand(
         end.emit(block)
         value.emit(block)
 
-        val operation = if (endExclusive) {
-            Operation.Comparison.ContainsUntil
-        } else {
-            Operation.Comparison.Contains
-        }
-
-        block.addInstruction(OperationPendingInstruction(operation))
+        block.addInstruction(
+            if (endExclusive) {
+                Operation.Comparison.ContainsUntil
+            } else {
+                Operation.Comparison.Contains
+            }
+        )
     }
 }
 
@@ -34,7 +33,7 @@ private class UnaryOperationOperand(
 
     override fun emit(block: Block<*>) {
         self.emit(block)
-        block.addInstruction(OperationPendingInstruction(operation))
+        block.addInstruction(operation)
     }
 }
 
@@ -47,7 +46,7 @@ private class BinaryOperationOperand(
     override fun emit(block: Block<*>) {
         lhs.emit(block)
         rhs.emit(block)
-        block.addInstruction(OperationPendingInstruction(operation))
+        block.addInstruction(operation)
     }
 }
 
@@ -62,4 +61,4 @@ internal fun HasOperand.operate(
 
 internal fun HasOperand.operate(
     operation: Operation.Unary
-) : Operand = UnaryOperationOperand(operand, operation)
+): Operand = UnaryOperationOperand(operand, operation)

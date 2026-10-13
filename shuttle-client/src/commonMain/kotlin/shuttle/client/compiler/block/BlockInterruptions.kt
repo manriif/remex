@@ -1,8 +1,8 @@
 package shuttle.client.compiler.block
 
-import shuttle.client.compiler.instruction.ExceptionPendingInstruction
-import shuttle.client.compiler.instruction.JumpPendingInstruction
-import shuttle.client.compiler.instruction.RuntimePendingInstruction
+import shuttle.instruction.AbortRuntimeInstruction
+import shuttle.instruction.ThrowExceptionInstruction
+import shuttle.instruction.ToJumpInstruction
 
 internal abstract class BlockInterruption : Throwable() {
 
@@ -13,32 +13,32 @@ internal class AbortBlockInterruption(private val exitCode: Operand) : BlockInte
 
     override fun emit(block: Block<*>) {
         exitCode.emit(block)
-        block.addInstruction(RuntimePendingInstruction.Abort)
+        block.addInstruction(AbortRuntimeInstruction)
     }
 }
 
 internal class JumpBlockInterruption(private val label: Label) : BlockInterruption() {
 
     override fun emit(block: Block<*>) {
-        block.addInstruction(JumpPendingInstruction.To(label))
+        block.addInstruction { ToJumpInstruction(label.index) }
     }
 }
 
 internal class ThrowBlockInterruption : BlockInterruption() {
 
     override fun emit(block: Block<*>) {
-        block.addInstruction(ExceptionPendingInstruction.Throw)
+        block.addInstruction(ThrowExceptionInstruction)
     }
 }
 
 internal class ReturnBlockInterruption private constructor(
     private val label: Label,
     private val interception: Interception<*>,
-): BlockInterruption() {
+) : BlockInterruption() {
 
     override fun emit(block: Block<*>) {
         interception.intercept(block)
-        block.addInstruction(JumpPendingInstruction.To(label))
+        block.addInstruction { ToJumpInstruction(label.index) }
     }
 
     private class Interception<R>(

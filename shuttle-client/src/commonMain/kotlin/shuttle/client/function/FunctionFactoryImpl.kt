@@ -1,8 +1,8 @@
 package shuttle.client.function
 
 import shuttle.client.adapter.ExportAdapter
-import shuttle.client.adapter.UnitExportAdapter
 import shuttle.client.adapter.ImportAdapter
+import shuttle.client.adapter.UnitExportAdapter
 import shuttle.client.adapter.UnitImportAdapter
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.Invoker
@@ -31,7 +31,7 @@ internal class FunctionFactoryImpl(
         )
     }
 
-    override fun <Export : Any, Output : Any> FunctionFactory.creating(
+    override fun <Export : Any, Output : Any> creating(
         configuration: FunctionConfiguration<Unit, Output>,
         exportAdapter: ExportAdapter<Export, Output>
     ): Invocable.Property<Unit, Unit, Export, Output> = creating(
@@ -40,7 +40,7 @@ internal class FunctionFactoryImpl(
         exportAdapter = exportAdapter
     )
 
-    override fun <Input : Any, Import : Any> FunctionFactory.creating(
+    override fun <Input : Any, Import : Any> creating(
         configuration: FunctionConfiguration<Input, Unit>,
         importAdapter: ImportAdapter<Input, Import>
     ): Invocable.Property<Input, Import, Unit, Unit> = creating(
@@ -49,7 +49,7 @@ internal class FunctionFactoryImpl(
         exportAdapter = UnitExportAdapter
     )
 
-    override fun FunctionFactory.creating(
+    override fun creating(
         configuration: FunctionConfiguration<Unit, Unit>
     ): Invocable.Property<Unit, Unit, Unit, Unit> = creating(
         configuration = configuration,

@@ -19,7 +19,7 @@ import kotlin.reflect.KProperty1
 
 internal class ExportAdapterDescriptorScope<Export>(
     private val registry: VariableRegistry,
-    private val exports: MutableMap<KProperty1<Export, PrimitiveReference<*, *>>, ExportEntry<Export, *>>
+    private val exports: MutableMap<KProperty1<Export, PrimitiveReference<*, *>>, ExportEntry<*>>
 ) : ExportAdapter.DescriptorScope<Export>,
     UnsafeCloseableScope() {
 
@@ -29,7 +29,7 @@ internal class ExportAdapterDescriptorScope<Export>(
     ): P = notClosed {
         val variable = registry.createUninitialized(property.name, type.valueType)
         val reference = type(variable)
-        val export = ExportEntry<Export, P>(variable, reference.impl)
+        val export = ExportEntry(variable, reference.impl)
 
         check(exports.put(property, export) == null) {
             "Property $property was already exported"

@@ -13,17 +13,17 @@ public interface FunctionFactory {
         exportAdapter: ExportAdapter<Export, Output>,
     ): Invocable.Property<Input, Import, Export, Output>
 
-    public fun <Export : Any, Output : Any> FunctionFactory.creating(
+    public fun <Export : Any, Output : Any> creating(
         configuration: FunctionConfiguration<Unit, Output>,
         exportAdapter: ExportAdapter<Export, Output>,
     ): Invocable.Property<Unit, Unit, Export, Output>
 
-    public fun <Input : Any, Import : Any> FunctionFactory.creating(
+    public fun <Input : Any, Import : Any> creating(
         configuration: FunctionConfiguration<Input, Unit>,
         importAdapter: ImportAdapter<Input, Import>,
     ): Invocable.Property<Input, Import, Unit, Unit>
 
-    public fun FunctionFactory.creating(
+    public fun creating(
         configuration: FunctionConfiguration<Unit, Unit>
     ): Invocable.Property<Unit, Unit, Unit, Unit>
 }
