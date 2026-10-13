@@ -4,7 +4,9 @@ package shuttle.client.dsl.reference
 
 public sealed interface Reference<T> {
 
-    public fun Equals(other: Reference<*>): BooleanReference
+    public infix fun Equals(other: T): BooleanReference
+
+    public infix fun NotEquals(other: T): BooleanReference
 }
 
 public sealed interface PrimitiveReference<T, P> : Reference<P>

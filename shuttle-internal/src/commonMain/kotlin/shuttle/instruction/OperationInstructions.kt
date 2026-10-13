@@ -222,6 +222,19 @@ public data object ContainsComparisonOperationInstruction : ComparisonOperationI
     )
 }
 
+/**
+ * Same as [ContainsComparisonOperationInstruction] with an exclusive end.
+ */
+public data object ContainsUntilComparisonOperationInstruction : ComparisonOperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ContainsUntil
+
+    internal object Codec : SelfInstructionCodec<ContainsUntilComparisonOperationInstruction>(
+        ContainsUntilComparisonOperationInstruction
+    )
+}
+
 public data object IsNullComparisonOperationInstruction : ComparisonOperationInstruction() {
 
     override val instructionId: InstructionId
@@ -248,31 +261,31 @@ public data object IsNotNullComparisonOperationInstruction : ComparisonOperation
 
 public sealed class LogicalOperationInstruction : OperationInstruction()
 
-public data object LandLogicalOperationInstruction : LogicalOperationInstruction() {
+public data object AndLogicalOperationInstruction : LogicalOperationInstruction() {
 
     override val instructionId: InstructionId
-        get() = Land
+        get() = LogicalAnd
 
     internal object Codec :
-        SelfInstructionCodec<LandLogicalOperationInstruction>(LandLogicalOperationInstruction)
+        SelfInstructionCodec<AndLogicalOperationInstruction>(AndLogicalOperationInstruction)
 }
 
-public data object LorLogicalOperationInstruction : LogicalOperationInstruction() {
+public data object OrLogicalOperationInstruction : LogicalOperationInstruction() {
 
     override val instructionId: InstructionId
-        get() = Lor
+        get() = LogicalOr
 
     internal object Codec :
-        SelfInstructionCodec<LorLogicalOperationInstruction>(LorLogicalOperationInstruction)
+        SelfInstructionCodec<OrLogicalOperationInstruction>(OrLogicalOperationInstruction)
 }
 
-public data object LnotLogicalOperationInstruction : LogicalOperationInstruction() {
+public data object NotLogicalOperationInstruction : LogicalOperationInstruction() {
 
     override val instructionId: InstructionId
-        get() = Lnot
+        get() = LogicalNot
 
     internal object Codec :
-        SelfInstructionCodec<LnotLogicalOperationInstruction>(LnotLogicalOperationInstruction)
+        SelfInstructionCodec<NotLogicalOperationInstruction>(NotLogicalOperationInstruction)
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -286,4 +299,19 @@ public data object ProgressionOperationInstruction : OperationInstruction() {
 
     internal object Codec :
         SelfInstructionCodec<ProgressionOperationInstruction>(ProgressionOperationInstruction)
+}
+
+/**
+ * Same as [ProgressionOperationInstruction] with an exclusive end.
+ *
+ * The progression is empty when the start is not below the end.
+ */
+public data object ProgressionUntilOperationInstruction : OperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ProgressionUntil
+
+    internal object Codec : SelfInstructionCodec<ProgressionUntilOperationInstruction>(
+        ProgressionUntilOperationInstruction
+    )
 }

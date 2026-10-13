@@ -7,8 +7,8 @@ import shuttle.client.compiler.range.LongReferenceRangeImpl
 import shuttle.client.compiler.reference.PrimitiveType.Companion.double
 import shuttle.client.compiler.reference.PrimitiveType.Companion.float
 import shuttle.client.compiler.reference.PrimitiveType.Companion.long
-import shuttle.client.compiler.reference.number.IntegerNarrowableImpl
-import shuttle.client.compiler.reference.number.NumberOperationsImpl
+import shuttle.client.compiler.reference.capability.IntegerNarrowableImpl
+import shuttle.client.compiler.reference.capability.NumberOperationsImpl
 import shuttle.client.dsl.range.LongReferenceRange
 import shuttle.client.dsl.reference.ByteReference
 import shuttle.client.dsl.reference.DoubleReference
@@ -18,8 +18,8 @@ import shuttle.client.dsl.reference.LongReference
 import shuttle.client.dsl.reference.PrimitiveReferenceInternal
 import shuttle.client.dsl.reference.PrimitiveReferenceImpl
 import shuttle.client.dsl.reference.ShortReference
-import shuttle.client.dsl.reference.number.IntegerNarrowable
-import shuttle.client.dsl.reference.number.NumberOperations
+import shuttle.client.dsl.reference.capability.IntegerNarrowable
+import shuttle.client.dsl.reference.capability.NumberOperations
 
 internal class LongReferenceImpl(operand: Operand) :
     LongReference(),
@@ -119,14 +119,14 @@ internal class LongReferenceImpl(operand: Operand) :
     override fun Rem(other: DoubleReference): DoubleReference =
         double(operate(other, Operation.Arithmetic.Rem))
 
-    override fun And(): LongReference =
-        long(operate(Operation.Bitwise.And))
+    override fun And(other: LongReference): LongReference =
+        long(operate(other, Operation.Bitwise.And))
 
-    override fun Or(): LongReference =
-        long(operate(Operation.Bitwise.Or))
+    override fun Or(other: LongReference): LongReference =
+        long(operate(other, Operation.Bitwise.Or))
 
-    override fun Xor(): LongReference =
-        long(operate(Operation.Bitwise.Xor))
+    override fun Xor(other: LongReference): LongReference =
+        long(operate(other, Operation.Bitwise.Xor))
 
     override fun Inv(): LongReference =
         long(operate(Operation.Bitwise.Not))
@@ -144,5 +144,5 @@ internal class LongReferenceImpl(operand: Operand) :
         LongReferenceRangeImpl(this, other)
 
     override fun RangeUntil(other: LongReference): LongReferenceRange =
-        LongReferenceRangeImpl(this, other.Dec())
+        LongReferenceRangeImpl(this, other, endExclusive = true)
 }

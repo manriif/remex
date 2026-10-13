@@ -6,48 +6,50 @@ internal sealed interface Operation {
 
     sealed interface Binary : Operation
 
-    sealed interface Arithmetic : Operation {
+    object Arithmetic {
 
-        data object Neg : Arithmetic, Unary
-        data object Inc : Arithmetic, Unary
-        data object Dec : Arithmetic, Unary
-        data object Add : Arithmetic, Binary
-        data object Sub : Arithmetic, Binary
-        data object Mul : Arithmetic, Binary
-        data object Div : Arithmetic, Binary
-        data object Rem : Arithmetic, Binary
+        data object Neg : Unary
+        data object Inc : Unary
+        data object Dec : Unary
+        data object Add : Binary
+        data object Sub : Binary
+        data object Mul : Binary
+        data object Div : Binary
+        data object Rem : Binary
     }
 
-    sealed interface Comparison : Operation {
+    object Comparison {
 
-        data object Eq : Comparison, Binary
-        data object Neq : Comparison, Binary
-        data object Lt : Comparison, Binary
-        data object Lte : Comparison, Binary
-        data object Gt : Comparison, Binary
-        data object Gte : Comparison, Binary
-        data object Contains : Comparison
-        data object IsNull : Comparison, Unary
-        data object IsNotNull : Comparison, Unary
+        data object Eq : Binary
+        data object Neq : Binary
+        data object Lt : Binary
+        data object Lte : Binary
+        data object Gt : Binary
+        data object Gte : Binary
+        data object Contains : Operation
+        data object ContainsUntil : Operation
+        data object IsNull : Unary
+        data object IsNotNull : Unary
     }
 
-    sealed interface Bitwise : Operation {
+    object Bitwise {
 
-        data object And : Bitwise, Unary
-        data object Or : Bitwise, Unary
-        data object Xor : Bitwise, Unary
-        data object Not : Bitwise, Unary
-        data object Shl : Bitwise, Binary
-        data object Shr : Bitwise, Binary
-        data object Ushr : Bitwise, Binary
+        data object And : Binary
+        data object Or : Binary
+        data object Xor : Binary
+        data object Not : Unary
+        data object Shl : Binary
+        data object Shr : Binary
+        data object Ushr : Binary
     }
 
-    sealed interface Logical : Operation {
+    object Logical {
 
-        data object And : Logical, Binary
-        data object Or : Logical, Binary
-        data object Not : Logical, Unary
+        data object And : Binary
+        data object Or : Binary
+        data object Not : Unary
     }
 
     data object Progression : Operation
+    data object ProgressionUntil : Operation
 }

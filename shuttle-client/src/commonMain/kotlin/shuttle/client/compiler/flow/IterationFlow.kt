@@ -8,20 +8,20 @@ import shuttle.closeable.UnsafeCloseableScope
 
 internal open class IterationFlow<R>(protected val block: Block<R>) : UnsafeCloseableScope() {
 
-    val conditionMarker = block.marker("loop_condition")
-    val bodyMarker = block.marker("loop_body")
-    val endMarker = block.marker("loop_end")
+    val conditionLabel = block.label("loop_condition")
+    val bodyLabel = block.label("loop_body")
+    val endLabel = block.label("loop_end")
 
     init {
         block.addOnCloseListener(::close)
     }
 
     fun applyBody(body: BlockScope<R>.(LoopControl) -> Unit) = notClosed {
-        check(!bodyMarker.isPlaced) {
+        check(!bodyLabel.isPlaced) {
             "Loop body is already set"
         }
 
-        bodyMarker.place()
+        bodyLabel.place()
 
         block.scoped {
             LoopControlImpl().use { loop ->
@@ -31,20 +31,20 @@ internal open class IterationFlow<R>(protected val block: Block<R>) : UnsafeClos
     }
 
     fun applyCondition(block: () -> Unit) = notClosed {
-        check(!conditionMarker.isPlaced) {
-            "Evaluation can only be set once"
+        check(!conditionLabel.isPlaced) {
+            "Loop condition can only be set once"
         }
 
-        conditionMarker.place()
+        conditionLabel.place()
         block()
     }
 
     override fun onClose() {
-        check(bodyMarker.isPlaced) {
+        check(bodyLabel.isPlaced) {
             "Loop body was not set"
         }
 
-        endMarker.place()
+        endLabel.place()
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -54,11 +54,11 @@ internal open class IterationFlow<R>(protected val block: Block<R>) : UnsafeClos
     private inner class LoopControlImpl : LoopControl, UnsafeCloseableScope() {
 
         override fun Break(): Nothing = notClosed {
-            throw JumpBlockInterruption(endMarker)
+            throw JumpBlockInterruption(endLabel)
         }
 
         override fun Continue(): Nothing = notClosed {
-            throw JumpBlockInterruption(conditionMarker)
+            throw JumpBlockInterruption(conditionLabel)
         }
     }
 }

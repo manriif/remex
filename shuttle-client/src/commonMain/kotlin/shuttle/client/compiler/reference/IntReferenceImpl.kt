@@ -8,15 +8,15 @@ import shuttle.client.compiler.operation.operate
 import shuttle.client.compiler.range.IntReferenceRangeImpl
 import shuttle.client.compiler.reference.PrimitiveType.Companion.char
 import shuttle.client.compiler.reference.PrimitiveType.Companion.int
-import shuttle.client.compiler.reference.number.IntPromotingImpl
-import shuttle.client.compiler.reference.number.NumberOperationsImpl
+import shuttle.client.compiler.reference.capability.IntPromotingImpl
+import shuttle.client.compiler.reference.capability.NumberOperationsImpl
 import shuttle.client.dsl.range.IntReferenceRange
 import shuttle.client.dsl.reference.CharReference
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.PrimitiveReferenceImpl
 import shuttle.client.dsl.reference.PrimitiveReferenceInternal
-import shuttle.client.dsl.reference.number.IntPromoting
-import shuttle.client.dsl.reference.number.NumberOperations
+import shuttle.client.dsl.reference.capability.IntPromoting
+import shuttle.client.dsl.reference.capability.NumberOperations
 
 internal class IntReferenceImpl(operand: Operand) :
     IntReference(),
@@ -26,14 +26,14 @@ internal class IntReferenceImpl(operand: Operand) :
 
     override fun UnaryPlus(): IntReference = this
 
-    override fun And(): IntReference =
-        int(operate(Operation.Bitwise.And))
+    override fun And(other: IntReference): IntReference =
+        int(operate(other, Operation.Bitwise.And))
 
-    override fun Or(): IntReference =
-        int(operate(Operation.Bitwise.Or))
+    override fun Or(other: IntReference): IntReference =
+        int(operate(other, Operation.Bitwise.Or))
 
-    override fun Xor(): IntReference =
-        int(operate(Operation.Bitwise.Xor))
+    override fun Xor(other: IntReference): IntReference =
+        int(operate(other, Operation.Bitwise.Xor))
 
     override fun Inv(): IntReference =
         int(operate(Operation.Bitwise.Not))
@@ -54,5 +54,5 @@ internal class IntReferenceImpl(operand: Operand) :
         IntReferenceRangeImpl(this, other)
 
     override fun RangeUntil(other: IntReference): IntReferenceRange =
-        IntReferenceRangeImpl(this, other.Dec())
+        IntReferenceRangeImpl(this, other, endExclusive = true)
 }

@@ -16,38 +16,44 @@ import shuttle.client.dsl.reference.LongReference
 
 internal class CharReferenceRangeImpl(
     start: CharReference,
-    endInclusive: CharReference,
-    step: IntReference = LiteralScopeImpl.Literal(1)
+    end: CharReference,
+    step: IntReference = LiteralScopeImpl.Literal(1),
+    endExclusive: Boolean = false
 ) : CharReferenceRange(),
-    Range<CharReference> by RangeImpl(start, endInclusive),
-    ProgressionInternal<CharReference, IntReference> by ProgressionImpl(start, endInclusive, step)
+    Range<CharReference> by RangeImpl(start, end, endExclusive),
+    ProgressionInternal<CharReference, IntReference> by
+    ProgressionImpl(start, end, step, endExclusive)
 
 internal class IntReferenceRangeImpl(
     start: IntReference,
-    endInclusive: IntReference,
-    step: IntReference = LiteralScopeImpl.Literal(1)
+    end: IntReference,
+    step: IntReference = LiteralScopeImpl.Literal(1),
+    endExclusive: Boolean = false
 ) : IntReferenceRange(),
-    Range<IntReference> by RangeImpl(start, endInclusive),
+    Range<IntReference> by RangeImpl(start, end, endExclusive),
     ProgressionInternal<IntReference, IntReference> by
-    ProgressionImpl(start, endInclusive, step)
+    ProgressionImpl(start, end, step, endExclusive)
 
 internal class LongReferenceRangeImpl(
     start: LongReference,
-    endInclusive: LongReference,
-    step: LongReference = LiteralScopeImpl.Literal(1L)
+    end: LongReference,
+    step: LongReference = LiteralScopeImpl.Literal(1L),
+    endExclusive: Boolean = false
 ) : LongReferenceRange(),
-    Range<LongReference> by RangeImpl(start, endInclusive),
+    Range<LongReference> by RangeImpl(start, end, endExclusive),
     ProgressionInternal<LongReference, LongReference> by
-    ProgressionImpl(start, endInclusive, step)
+    ProgressionImpl(start, end, step, endExclusive)
 
 internal class FloatReferenceRangeImpl(
     start: FloatReference,
-    endInclusive: FloatReference
+    end: FloatReference,
+    endExclusive: Boolean = false
 ) : FloatReferenceRange(),
-    Range<FloatReference> by RangeImpl(start, endInclusive)
+    Range<FloatReference> by RangeImpl(start, end, endExclusive)
 
 internal class DoubleReferenceRangeImpl(
     start: DoubleReference,
-    endInclusive: DoubleReference
+    end: DoubleReference,
+    endExclusive: Boolean = false
 ) : DoubleReferenceRange(),
-    Range<DoubleReference> by RangeImpl(start, endInclusive)
+    Range<DoubleReference> by RangeImpl(start, end, endExclusive)

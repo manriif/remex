@@ -4,8 +4,8 @@ package shuttle.client.dsl.reference
 
 import shuttle.client.dsl.range.LongReferenceRange
 import shuttle.client.dsl.range.Rangeable
-import shuttle.client.dsl.reference.number.BitwiseOperable
-import shuttle.client.dsl.reference.number.IntegerNarrowable
+import shuttle.client.dsl.reference.capability.BitwiseOperable
+import shuttle.client.dsl.reference.capability.IntegerNarrowable
 
 public abstract class LongReference internal constructor():
     NumberReference<Long, LongReference>(),

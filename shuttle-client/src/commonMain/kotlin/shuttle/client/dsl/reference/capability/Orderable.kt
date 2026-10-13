@@ -1,14 +1,10 @@
 @file:Suppress("FunctionName")
 
-package shuttle.client.dsl.reference.number
+package shuttle.client.dsl.reference.capability
 
 import shuttle.client.dsl.reference.BooleanReference
 
 public interface Orderable<in T> {
-
-    public infix fun Equals(other: T): BooleanReference
-
-    public infix fun NotEquals(other: T): BooleanReference
 
     public infix fun LessThan(other: T): BooleanReference
 

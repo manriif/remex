@@ -19,6 +19,6 @@ internal class DoWhileImpl<R>(
 
     override fun While(condition: BooleanReference) = applyCondition {
         condition.operand.emit(block)
-        block.addInstruction(JumpPendingInstruction.IfTrue(bodyMarker))
+        block.addInstruction(JumpPendingInstruction.IfTrue(bodyLabel))
     }
 }

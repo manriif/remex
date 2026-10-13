@@ -1,6 +1,6 @@
 package shuttle.client.compiler.block
 
-internal interface BlockMarkerResolver {
+internal interface BlockLabelResolver {
 
     val Label.index: Short
 }

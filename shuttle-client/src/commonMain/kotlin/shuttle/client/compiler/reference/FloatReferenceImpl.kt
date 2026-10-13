@@ -6,7 +6,7 @@ import shuttle.client.compiler.operation.operate
 import shuttle.client.compiler.range.FloatReferenceRangeImpl
 import shuttle.client.compiler.reference.PrimitiveType.Companion.double
 import shuttle.client.compiler.reference.PrimitiveType.Companion.float
-import shuttle.client.compiler.reference.number.NumberOperationsImpl
+import shuttle.client.compiler.reference.capability.NumberOperationsImpl
 import shuttle.client.dsl.range.FloatReferenceRange
 import shuttle.client.dsl.reference.ByteReference
 import shuttle.client.dsl.reference.DoubleReference
@@ -16,7 +16,7 @@ import shuttle.client.dsl.reference.LongReference
 import shuttle.client.dsl.reference.PrimitiveReferenceImpl
 import shuttle.client.dsl.reference.PrimitiveReferenceInternal
 import shuttle.client.dsl.reference.ShortReference
-import shuttle.client.dsl.reference.number.NumberOperations
+import shuttle.client.dsl.reference.capability.NumberOperations
 
 internal class FloatReferenceImpl(operand: Operand) :
     FloatReference(),
@@ -119,5 +119,5 @@ internal class FloatReferenceImpl(operand: Operand) :
         FloatReferenceRangeImpl(this, other)
 
     override fun RangeUntil(other: FloatReference): FloatReferenceRange =
-        FloatReferenceRangeImpl(this, other.Dec())
+        FloatReferenceRangeImpl(this, other, endExclusive = true)
 }

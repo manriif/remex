@@ -1,6 +1,6 @@
 package shuttle.client.compiler.instruction
 
-import shuttle.client.compiler.block.BlockMarkerResolver
+import shuttle.client.compiler.block.BlockLabelResolver
 import shuttle.client.compiler.block.Label
 import shuttle.client.dsl.flow.Catchable
 import shuttle.instruction.CatchEnterExceptionInstruction
@@ -14,23 +14,23 @@ internal interface ExceptionPendingInstruction : PendingInstruction {
     @JvmInline
     value class CatchEnter(private val finally: Label) : ExceptionPendingInstruction {
 
-        override fun BlockMarkerResolver.resolve() = CatchEnterExceptionInstruction(finally.index)
+        override fun BlockLabelResolver.resolve() = CatchEnterExceptionInstruction(finally.index)
     }
 
     @JvmInline
     value class CatchLeave(private val handle: Label) : ExceptionPendingInstruction {
 
-        override fun BlockMarkerResolver.resolve() = CatchLeaveExceptionInstruction(handle.index)
+        override fun BlockLabelResolver.resolve() = CatchLeaveExceptionInstruction(handle.index)
     }
 
     data class Check(private val catchable: Catchable) : ExceptionPendingInstruction {
 
-        override fun BlockMarkerResolver.resolve() =
+        override fun BlockLabelResolver.resolve() =
             CheckExceptionInstruction(catchable.namespace, catchable.identifier)
     }
 
     data object Throw : ExceptionPendingInstruction {
 
-        override fun BlockMarkerResolver.resolve() = ThrowExceptionInstruction
+        override fun BlockLabelResolver.resolve() = ThrowExceptionInstruction
     }
 }

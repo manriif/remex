@@ -30,13 +30,7 @@ internal class CharReferenceImpl(operand: Operand) :
         PrimitiveType.int(operate(other, Operation.Arithmetic.Sub))
 
     override fun Minus(other: IntReference): CharReference =
-        PrimitiveType.char(operate(other, Operation.Arithmetic.Add))
-
-    override fun Equals(other: CharReference) =
-        PrimitiveType.boolean(operate(other, Operation.Comparison.Eq))
-
-    override fun NotEquals(other: CharReference) =
-        PrimitiveType.boolean(operate(other, Operation.Comparison.Neq))
+        PrimitiveType.char(operate(other, Operation.Arithmetic.Sub))
 
     override fun LessThan(other: CharReference) =
         PrimitiveType.boolean(operate(other, Operation.Comparison.Lt))
@@ -54,5 +48,5 @@ internal class CharReferenceImpl(operand: Operand) :
         CharReferenceRangeImpl(this, other)
 
     override fun RangeUntil(other: CharReference): CharReferenceRange =
-        CharReferenceRangeImpl(this, other.Dec())
+        CharReferenceRangeImpl(this, other, endExclusive = true)
 }

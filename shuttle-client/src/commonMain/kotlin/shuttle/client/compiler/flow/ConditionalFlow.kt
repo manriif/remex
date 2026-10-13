@@ -16,78 +16,80 @@ internal abstract class ConditionalFlow<R, T>(protected val block: Block<R>) :
     UnsafeCloseableScope() {
 
     private val branches = mutableListOf<Pair<Label, Result<T>>>()
-    private val endMarker = block.marker("selection_end")
-    private var currentBranchMarker: Label? = null
+    private val endLabel = block.label("conditional_end")
+    private var currentBranchLabel: Label? = null
 
     protected val isElseSet: Boolean
-        get() = currentBranchMarker == null
+        get() = currentBranchLabel == null
 
     init {
         block.addOnCloseListener(::close)
     }
 
     private fun finalizeFlow(handle: ((Block<R>, T) -> Unit)?) {
-        check(!endMarker.isPlaced) {
-            "Selection has been finalized"
+        check(!endLabel.isPlaced) {
+            "Flow has been finalized"
         }
 
-        branches.forEach { (marker, result) ->
-            marker.place()
+        branches.forEach { (label, result) ->
+            label.place()
 
             result.onSuccess { value ->
                 handle?.invoke(block, value)
             }
 
-            block.addInstruction(JumpPendingInstruction.To(endMarker))
+            block.addInstruction(JumpPendingInstruction.To(endLabel))
         }
 
-        endMarker.place()
+        // Without an else block, the last condition jumps to the end when it is false.
+        currentBranchLabel?.place()
+        endLabel.place()
     }
 
     override fun onClose() {
-        if (!endMarker.isPlaced) {
+        if (!endLabel.isPlaced) {
             finalizeFlow(null)
         }
     }
 
     private fun applyBranchBody(body: @BlockDsl (BlockScope<R>.() -> T)) {
-        // Marker for the return of the branch
+        // Label for the return of the branch
         val branchId = branches.size
-        val returnMarker = block.marker("selection_branch_return_$branchId")
+        val returnLabel = block.label("conditional_branch_return_$branchId")
         val bodyResult = block.scoped(body)
 
-        branches.add(returnMarker to bodyResult)
-        block.addInstruction(JumpPendingInstruction.To(returnMarker))
+        branches.add(returnLabel to bodyResult)
+        block.addInstruction(JumpPendingInstruction.To(returnLabel))
     }
 
     protected fun applyBranch(
         condition: BooleanReference,
         body: @BlockDsl (BlockScope<R>.() -> T)
     ) {
-        // Marker for the next entry the current one will jump to if it evaluates to false
+        // Label for the next entry the current one will jump to if it evaluates to false
         val nextBranchId = branches.size + 1
-        val nextBranchMarker = block.marker("selection_branch_$nextBranchId")
+        val nextBranchLabel = block.label("conditional_branch_$nextBranchId")
 
-        // Mark the previous branch starting from here
-        currentBranchMarker?.place()
-        currentBranchMarker = nextBranchMarker
+        // Place the previous branch starting from here
+        currentBranchLabel?.place()
+        currentBranchLabel = nextBranchLabel
 
         condition.operand.emit(block)
-        block.addInstruction(JumpPendingInstruction.IfFalse(nextBranchMarker))
+        block.addInstruction(JumpPendingInstruction.IfFalse(nextBranchLabel))
         applyBranchBody(body)
     }
 
     override fun Else(body: @BlockDsl (BlockScope<R>.() -> T)): Expression<T> {
-        val elseMarker = checkNotNull(currentBranchMarker) {
-            "Only one else block is allowed in a selection flow"
+        val elseLabel = checkNotNull(currentBranchLabel) {
+            "Only one else block is allowed in a conditional flow"
         }
 
         // Make the last branch jump to the else block if it evaluates to false
-        elseMarker.place()
+        elseLabel.place()
         applyBranchBody(body)
 
         // Prevent future branch
-        currentBranchMarker = null
+        currentBranchLabel = null
         return ExpressionImpl()
     }
 

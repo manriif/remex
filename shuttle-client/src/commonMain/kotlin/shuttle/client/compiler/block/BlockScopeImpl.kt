@@ -52,7 +52,7 @@ import kotlin.reflect.KProperty1
 internal class BlockScopeImpl<R : Any>(
     private val block: Block<R>,
     private val interceptor: ReturnInterceptor<R>,
-    private val returnMarker: Label
+    private val returnLabel: Label
 ) : BlockScope<R>,
     LiteralScope by LiteralScopeImpl,
     UnsafeCloseableScope() {
@@ -66,7 +66,7 @@ internal class BlockScopeImpl<R : Any>(
     }
 
     override fun Return(value: R): Nothing = notClosed {
-        throw ReturnBlockInterruption(returnMarker, interceptor, value)
+        throw ReturnBlockInterruption(returnLabel, interceptor, value)
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -84,11 +84,11 @@ internal class BlockScopeImpl<R : Any>(
             invocable.exportAdapter.run { scope.describe() }
         }
 
-        val childReturnMarker = block.marker("${invocable.name}_return")
-        val childBlock = block.child(invocable.name, childInterceptor, childReturnMarker)
+        val childReturnLabel = block.label("${invocable.name}_return")
+        val childBlock = block.child(invocable.name, childInterceptor, childReturnLabel)
 
         invocable.expandInPlace(childBlock, import, exports.values.map { it.variable })
-        childReturnMarker.place()
+        childReturnLabel.place()
 
         return export
     }

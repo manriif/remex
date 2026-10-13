@@ -1,4 +1,4 @@
-package shuttle.client.compiler.reference.number
+package shuttle.client.compiler.reference.capability
 
 import shuttle.client.compiler.block.HasOperand
 import shuttle.client.compiler.block.Operand
@@ -17,7 +17,7 @@ import shuttle.client.dsl.reference.FloatReference
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.LongReference
 import shuttle.client.dsl.reference.NumberReference
-import shuttle.client.dsl.reference.number.NumberOperations
+import shuttle.client.dsl.reference.capability.NumberOperations
 
 internal class NumberOperationsImpl<N: NumberReference<*, N>>(
     private val type: PrimitiveType<*, N>,
@@ -30,12 +30,6 @@ internal class NumberOperationsImpl<N: NumberReference<*, N>>(
     override fun Dec(): N = type(operate(Operation.Arithmetic.Dec))
 
     override fun UnaryMinus(): N = type(operate(Operation.Arithmetic.Neg))
-
-    override fun Equals(other: NumberReference<*, *>) =
-        boolean(operate(other, Operation.Comparison.Eq))
-
-    override fun NotEquals(other: NumberReference<*, *>) =
-        boolean(operate(other, Operation.Comparison.Neq))
 
     override fun LessThan(other: NumberReference<*, *>) =
         boolean(operate(other, Operation.Comparison.Lt))

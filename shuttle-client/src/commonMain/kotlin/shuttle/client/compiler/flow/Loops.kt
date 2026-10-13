@@ -15,13 +15,13 @@ internal fun <R> whileLoop(
 ) = IterationFlow(block).run {
     applyCondition {
         condition.operand.emit(block)
-        block.addInstruction(JumpPendingInstruction.IfTrue(bodyMarker))
-        block.addInstruction(JumpPendingInstruction.To(endMarker))
+        block.addInstruction(JumpPendingInstruction.IfTrue(bodyLabel))
+        block.addInstruction(JumpPendingInstruction.To(endLabel))
     }
 
     applyBody { loop ->
         body(loop)
-        block.addInstruction(JumpPendingInstruction.To(conditionMarker))
+        block.addInstruction(JumpPendingInstruction.To(conditionLabel))
     }
 }
 

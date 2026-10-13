@@ -1,6 +1,6 @@
 package shuttle.client.compiler.instruction
 
-import shuttle.client.compiler.block.BlockMarkerResolver
+import shuttle.client.compiler.block.BlockLabelResolver
 import shuttle.instruction.BooleanLiteralInstruction
 import shuttle.instruction.ByteLiteralInstruction
 import shuttle.instruction.CharLiteralInstruction
@@ -16,48 +16,48 @@ internal interface LiteralPendingInstruction : PendingInstruction {
     @JvmInline
     value class OfBoolean(private val value: Boolean) : LiteralPendingInstruction {
 
-        override fun BlockMarkerResolver.resolve() = BooleanLiteralInstruction(value)
+        override fun BlockLabelResolver.resolve() = BooleanLiteralInstruction(value)
     }
 
     @JvmInline
     value class OfByte(private val value: Byte) : LiteralPendingInstruction {
 
-        override fun BlockMarkerResolver.resolve() = ByteLiteralInstruction(value)
+        override fun BlockLabelResolver.resolve() = ByteLiteralInstruction(value)
     }
 
     @JvmInline
     value class OfShort(private val value: Short) : LiteralPendingInstruction {
 
-        override fun BlockMarkerResolver.resolve() = ShortLiteralInstruction(value)
+        override fun BlockLabelResolver.resolve() = ShortLiteralInstruction(value)
     }
 
     @JvmInline
     value class OfInt(private val value: Int) : LiteralPendingInstruction {
 
-        override fun BlockMarkerResolver.resolve() = IntLiteralInstruction(value)
+        override fun BlockLabelResolver.resolve() = IntLiteralInstruction(value)
     }
 
     @JvmInline
     value class OfLong(private val value: Long) : LiteralPendingInstruction {
 
-        override fun BlockMarkerResolver.resolve() = LongLiteralInstruction(value)
+        override fun BlockLabelResolver.resolve() = LongLiteralInstruction(value)
     }
 
     @JvmInline
     value class OfFloat(private val value: Float) : LiteralPendingInstruction {
 
-        override fun BlockMarkerResolver.resolve() = FloatLiteralInstruction(value)
+        override fun BlockLabelResolver.resolve() = FloatLiteralInstruction(value)
     }
 
     @JvmInline
     value class OfDouble(private val value: Double) : LiteralPendingInstruction {
 
-        override fun BlockMarkerResolver.resolve() = DoubleLiteralInstruction(value)
+        override fun BlockLabelResolver.resolve() = DoubleLiteralInstruction(value)
     }
 
     @JvmInline
     value class OfChar(private val value: Char) : LiteralPendingInstruction {
 
-        override fun BlockMarkerResolver.resolve() = CharLiteralInstruction(value)
+        override fun BlockLabelResolver.resolve() = CharLiteralInstruction(value)
     }
 }

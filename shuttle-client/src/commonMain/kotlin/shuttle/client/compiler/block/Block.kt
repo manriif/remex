@@ -16,12 +16,12 @@ internal interface Block<R> {
     fun <E : Any> child(
         name: String,
         interceptor: ReturnInterceptor<E>,
-        returnMarker: Label
+        returnLabel: Label
     ): Block<E>
 
     fun child(name: String): Block<R>
 
-    fun marker(name: String, mark: Boolean = false): Label
+    fun label(name: String, place: Boolean = false): Label
 
     fun scoped(body: BlockScope<R>.() -> Unit)
 

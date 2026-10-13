@@ -8,14 +8,16 @@ import shuttle.client.dsl.reference.BooleanReference
 
 internal class RangeImpl<T : HasOperand>(
     private val start: T,
-    private val endInclusive: T
+    private val end: T,
+    private val endExclusive: Boolean = false
 ) : Range<T> {
 
     override fun Contains(other: T): BooleanReference = PrimitiveType.boolean(
         ContainsComparisonOperand(
             start = start.operand,
-            endInclusive = endInclusive.operand,
-            value = other.operand
+            end = end.operand,
+            value = other.operand,
+            endExclusive = endExclusive
         )
     )
 }

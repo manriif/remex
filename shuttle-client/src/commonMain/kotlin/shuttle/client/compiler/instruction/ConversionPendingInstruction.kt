@@ -1,6 +1,6 @@
 package shuttle.client.compiler.instruction
 
-import shuttle.client.compiler.block.BlockMarkerResolver
+import shuttle.client.compiler.block.BlockLabelResolver
 import shuttle.client.compiler.operation.Conversion
 import shuttle.instruction.ByteConversionInstruction
 import shuttle.instruction.CharConversionInstruction
@@ -15,7 +15,7 @@ import kotlin.jvm.JvmInline
 internal value class ConversionPendingInstruction(private val conversion: Conversion) :
     PendingInstruction {
 
-    override fun BlockMarkerResolver.resolve() = when (conversion) {
+    override fun BlockLabelResolver.resolve() = when (conversion) {
         ToByte -> ByteConversionInstruction
         ToShort -> ShortConversionInstruction
         ToInt -> IntConversionInstruction

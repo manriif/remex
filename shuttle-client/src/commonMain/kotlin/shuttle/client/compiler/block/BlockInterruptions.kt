@@ -17,10 +17,10 @@ internal class AbortBlockInterruption(private val exitCode: Operand) : BlockInte
     }
 }
 
-internal class JumpBlockInterruption(private val marker: Label) : BlockInterruption() {
+internal class JumpBlockInterruption(private val label: Label) : BlockInterruption() {
 
     override fun emit(block: Block<*>) {
-        block.addInstruction(JumpPendingInstruction.To(marker))
+        block.addInstruction(JumpPendingInstruction.To(label))
     }
 }
 
@@ -32,13 +32,13 @@ internal class ThrowBlockInterruption : BlockInterruption() {
 }
 
 internal class ReturnBlockInterruption private constructor(
-    private val marker: Label,
+    private val label: Label,
     private val interception: Interception<*>,
 ): BlockInterruption() {
 
     override fun emit(block: Block<*>) {
         interception.intercept(block)
-        block.addInstruction(JumpPendingInstruction.To(marker))
+        block.addInstruction(JumpPendingInstruction.To(label))
     }
 
     private class Interception<R>(
@@ -53,11 +53,11 @@ internal class ReturnBlockInterruption private constructor(
     companion object {
 
         operator fun <R> invoke(
-            marker: Label,
+            label: Label,
             interceptor: ReturnInterceptor<R>,
             value: R
         ) = ReturnBlockInterruption(
-            marker = marker,
+            label = label,
             interception = Interception(interceptor, value),
         )
     }

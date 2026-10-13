@@ -1,6 +1,6 @@
 package shuttle.client.dsl.reference
 
-import shuttle.client.dsl.reference.number.Orderable
+import shuttle.client.dsl.reference.capability.Orderable
 import shuttle.client.dsl.range.Rangeable
 import shuttle.client.dsl.range.CharReferenceRange
 

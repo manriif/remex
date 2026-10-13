@@ -1,6 +1,6 @@
 @file:Suppress("FunctionName")
 
-package shuttle.client.dsl.reference.number
+package shuttle.client.dsl.reference.capability
 
 import shuttle.client.dsl.reference.ByteReference
 import shuttle.client.dsl.reference.ShortReference

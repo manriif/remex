@@ -21,7 +21,7 @@ internal sealed interface Variable<T> {
 
     val name: String
 
-    val label: String
+    val symbol: String
 
     val type: ValueType<T>
 }
@@ -47,7 +47,7 @@ internal sealed interface WritableVariable<T> : Variable<T> {
 internal class ConstantVariable<T>(
     override val index: Short,
     override val name: String,
-    override val label: String,
+    override val symbol: String,
     val value: Value<T>,
 ) : ReadableVariable<T> {
 
@@ -108,7 +108,7 @@ internal sealed interface LocalVariable<T> : ReadableVariable<T>, WritableVariab
 internal class InitializedVariable<T>(
     override val index: Short,
     override val name: String,
-    override val label: String,
+    override val symbol: String,
     val initialValue: Value<T>,
 ) : LocalVariable<T> {
 
@@ -119,6 +119,6 @@ internal class InitializedVariable<T>(
 internal class UninitializedVariable<T>(
     override val index: Short,
     override val name: String,
-    override val label: String,
+    override val symbol: String,
     override val type: ValueType<T>
 ) : LocalVariable<T>

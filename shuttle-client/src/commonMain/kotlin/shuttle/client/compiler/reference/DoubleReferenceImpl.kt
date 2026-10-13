@@ -5,7 +5,7 @@ import shuttle.client.compiler.operation.Operation
 import shuttle.client.compiler.operation.operate
 import shuttle.client.compiler.range.DoubleReferenceRangeImpl
 import shuttle.client.compiler.reference.PrimitiveType.Companion.double
-import shuttle.client.compiler.reference.number.NumberOperationsImpl
+import shuttle.client.compiler.reference.capability.NumberOperationsImpl
 import shuttle.client.dsl.range.DoubleReferenceRange
 import shuttle.client.dsl.reference.ByteReference
 import shuttle.client.dsl.reference.DoubleReference
@@ -15,7 +15,7 @@ import shuttle.client.dsl.reference.LongReference
 import shuttle.client.dsl.reference.PrimitiveReferenceImpl
 import shuttle.client.dsl.reference.PrimitiveReferenceInternal
 import shuttle.client.dsl.reference.ShortReference
-import shuttle.client.dsl.reference.number.NumberOperations
+import shuttle.client.dsl.reference.capability.NumberOperations
 
 internal class DoubleReferenceImpl(operand: Operand) :
     DoubleReference(),
@@ -118,5 +118,5 @@ internal class DoubleReferenceImpl(operand: Operand) :
         DoubleReferenceRangeImpl(this, other)
 
     override fun RangeUntil(other: DoubleReference): DoubleReferenceRange =
-        DoubleReferenceRangeImpl(this, other.Dec())
+        DoubleReferenceRangeImpl(this, other, endExclusive = true)
 }

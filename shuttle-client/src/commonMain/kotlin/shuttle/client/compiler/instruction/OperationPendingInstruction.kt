@@ -1,10 +1,11 @@
 package shuttle.client.compiler.instruction
 
-import shuttle.client.compiler.block.BlockMarkerResolver
+import shuttle.client.compiler.block.BlockLabelResolver
 import shuttle.client.compiler.operation.Operation
 import shuttle.instruction.AddArithmeticOperationInstruction
 import shuttle.instruction.AndBitwiseOperationInstruction
 import shuttle.instruction.ContainsComparisonOperationInstruction
+import shuttle.instruction.ContainsUntilComparisonOperationInstruction
 import shuttle.instruction.DivArithmeticOperationInstruction
 import shuttle.instruction.EqComparisonOperationInstruction
 import shuttle.instruction.DecArithmeticOperationInstruction
@@ -13,9 +14,9 @@ import shuttle.instruction.GteComparisonOperationInstruction
 import shuttle.instruction.IncArithmeticOperationInstruction
 import shuttle.instruction.IsNotNullComparisonOperationInstruction
 import shuttle.instruction.IsNullComparisonOperationInstruction
-import shuttle.instruction.LandLogicalOperationInstruction
-import shuttle.instruction.LnotLogicalOperationInstruction
-import shuttle.instruction.LorLogicalOperationInstruction
+import shuttle.instruction.AndLogicalOperationInstruction
+import shuttle.instruction.NotLogicalOperationInstruction
+import shuttle.instruction.OrLogicalOperationInstruction
 import shuttle.instruction.LtComparisonOperationInstruction
 import shuttle.instruction.LteComparisonOperationInstruction
 import shuttle.instruction.MulArithmeticOperationInstruction
@@ -24,6 +25,7 @@ import shuttle.instruction.NeqComparisonOperationInstruction
 import shuttle.instruction.NotBitwiseOperationInstruction
 import shuttle.instruction.OrBitwiseOperationInstruction
 import shuttle.instruction.ProgressionOperationInstruction
+import shuttle.instruction.ProgressionUntilOperationInstruction
 import shuttle.instruction.RemArithmeticOperationInstruction
 import shuttle.instruction.ShlShiftBitwiseOperationInstruction
 import shuttle.instruction.ShrShiftBitwiseOperationInstruction
@@ -36,7 +38,7 @@ import kotlin.jvm.JvmInline
 internal value class OperationPendingInstruction(private val operation: Operation) :
     PendingInstruction {
 
-    override fun BlockMarkerResolver.resolve() = when (operation) {
+    override fun BlockLabelResolver.resolve() = when (operation) {
         Operation.Arithmetic.Add -> AddArithmeticOperationInstruction
         Operation.Arithmetic.Sub -> SubArithmeticOperationInstruction
         Operation.Arithmetic.Mul -> MulArithmeticOperationInstruction
@@ -52,11 +54,12 @@ internal value class OperationPendingInstruction(private val operation: Operatio
         Operation.Comparison.Gt -> GtComparisonOperationInstruction
         Operation.Comparison.Gte -> GteComparisonOperationInstruction
         Operation.Comparison.Contains -> ContainsComparisonOperationInstruction
+        Operation.Comparison.ContainsUntil -> ContainsUntilComparisonOperationInstruction
         Operation.Comparison.IsNull -> IsNullComparisonOperationInstruction
         Operation.Comparison.IsNotNull -> IsNotNullComparisonOperationInstruction
-        Operation.Logical.And -> LandLogicalOperationInstruction
-        Operation.Logical.Or -> LorLogicalOperationInstruction
-        Operation.Logical.Not -> LnotLogicalOperationInstruction
+        Operation.Logical.And -> AndLogicalOperationInstruction
+        Operation.Logical.Or -> OrLogicalOperationInstruction
+        Operation.Logical.Not -> NotLogicalOperationInstruction
         Operation.Bitwise.And -> AndBitwiseOperationInstruction
         Operation.Bitwise.Not -> NotBitwiseOperationInstruction
         Operation.Bitwise.Xor -> XorBitwiseOperationInstruction
@@ -65,5 +68,6 @@ internal value class OperationPendingInstruction(private val operation: Operatio
         Operation.Bitwise.Shr -> ShrShiftBitwiseOperationInstruction
         Operation.Bitwise.Ushr -> UshrShiftBitwiseOperationInstruction
         Operation.Progression -> ProgressionOperationInstruction
+        Operation.ProgressionUntil -> ProgressionUntilOperationInstruction
     }
 }

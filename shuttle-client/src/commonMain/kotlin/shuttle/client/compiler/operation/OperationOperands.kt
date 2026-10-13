@@ -7,15 +7,23 @@ import shuttle.client.compiler.instruction.OperationPendingInstruction
 
 internal class ContainsComparisonOperand(
     private val start: Operand,
-    private val endInclusive: Operand,
-    private val value: Operand
+    private val end: Operand,
+    private val value: Operand,
+    private val endExclusive: Boolean
 ) : Operand {
 
     override fun emit(block: Block<*>) {
         start.emit(block)
-        endInclusive.emit(block)
+        end.emit(block)
         value.emit(block)
-        block.addInstruction(OperationPendingInstruction(Operation.Comparison.Contains))
+
+        val operation = if (endExclusive) {
+            Operation.Comparison.ContainsUntil
+        } else {
+            Operation.Comparison.Contains
+        }
+
+        block.addInstruction(OperationPendingInstruction(operation))
     }
 }
 

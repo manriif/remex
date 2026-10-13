@@ -1,6 +1,6 @@
 package shuttle.client.compiler.instruction
 
-import shuttle.client.compiler.block.BlockMarkerResolver
+import shuttle.client.compiler.block.BlockLabelResolver
 import shuttle.instruction.CallInstruction
 
 internal class CallPendingInstruction(
@@ -8,5 +8,5 @@ internal class CallPendingInstruction(
     private val identifier: Short
 ) : PendingInstruction {
 
-    override fun BlockMarkerResolver.resolve() = CallInstruction(namespace, identifier)
+    override fun BlockLabelResolver.resolve() = CallInstruction(namespace, identifier)
 }

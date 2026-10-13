@@ -21,10 +21,10 @@ internal class TryImpl<R, T>(
     private val scope = UnsafeCloseableScope()
 
     private val catches = mutableListOf<Catch<T>>()
-    private val endMarker = block.marker("try_end")
-    private val finallyMarker = block.marker("try_finally")
-    private val handleMarker = block.marker("try_handle")
-    private val mainReturnMarker = block.marker("try_return")
+    private val endLabel = block.label("try_end")
+    private val finallyLabel = block.label("try_finally")
+    private val handleLabel = block.label("try_handle")
+    private val mainReturnLabel = block.label("try_return")
     private val mainBodyResult: Result<T>
 
     init {
@@ -32,61 +32,66 @@ internal class TryImpl<R, T>(
             addOnCloseListener {
                 scope.close()
 
-                if (!endMarker.isPlaced) {
+                if (!endLabel.isPlaced) {
                     finalizeFlow(null)
                 }
             }
 
-            addInstruction(ExceptionPendingInstruction.CatchEnter(finallyMarker))
+            addInstruction(ExceptionPendingInstruction.CatchEnter(finallyLabel))
             mainBodyResult = block.scoped(body)
+
+            // Skip the catch bodies that may follow
+            addInstruction(JumpPendingInstruction.To(mainReturnLabel))
         }
     }
 
     private fun finalizeFlow(handle: ((Block<R>, T) -> Unit)?)  {
-        check(!endMarker.isPlaced) {
+        check(!endLabel.isPlaced) {
             "Try has been finalized"
         }
 
-        if (!finallyMarker.isPlaced) {
-            finallyMarker.place()
+        if (!finallyLabel.isPlaced) {
+            finallyLabel.place()
         }
 
-        block.addInstruction(ExceptionPendingInstruction.CatchLeave(handleMarker))
-        handleMarker.place()
+        block.addInstruction(ExceptionPendingInstruction.CatchLeave(handleLabel))
+        handleLabel.place()
 
-        // The interpreter adds the exception + a boolean indicating whether the exception is null
-        // into the stack
-        block.addInstruction(JumpPendingInstruction.IfNull(mainReturnMarker))
+        // CatchLeave pushes the caught exception, or null when nothing was thrown.
+        // JumpIfNull and Check must leave it on the stack. It is dropped at the end label.
+        block.addInstruction(JumpPendingInstruction.IfNull(endLabel))
 
         // Check each catchable and jump to the body of the first one that match
-        catches.forEach { (bodyMarker, _, _, catchable) ->
+        catches.forEach { (bodyLabel, _, _, catchable) ->
             block.addInstruction(ExceptionPendingInstruction.Check(catchable))
-            block.addInstruction(JumpPendingInstruction.IfTrue(bodyMarker))
+            block.addInstruction(JumpPendingInstruction.IfTrue(bodyLabel))
         }
 
         // Will only get executed if no catch handler has matched in which case no jumping to the
-        // endMarker is performed
+        // endLabel is performed
         block.addInstruction(ExceptionPendingInstruction.Throw)
 
-        // Push catches result if requested and jump to the endMarker
-        catches.forEach { (_, returnMarker, bodyResult, _) ->
-            returnMarker.place()
+        // Push catches result if requested and jump to the endLabel
+        catches.forEach { (_, returnLabel, bodyResult, _) ->
+            returnLabel.place()
 
             bodyResult.onSuccess { value ->
                 handle?.invoke(block, value)
             }
 
-            block.addInstruction(JumpPendingInstruction.To(endMarker))
+            block.addInstruction(JumpPendingInstruction.To(endLabel))
         }
 
-        mainReturnMarker.place()
+        mainReturnLabel.place()
 
-        // Push the value from the main branch if requested
+        // Push the value from the main branch if requested.
+        // This runs before CatchLeave, so an exception thrown by the value is still caught.
         mainBodyResult.onSuccess { value ->
             handle?.invoke(block, value)
         }
 
-        endMarker.place()
+        block.addInstruction(JumpPendingInstruction.To(finallyLabel))
+        endLabel.place()
 
         // Drop the exception from the stack
         block.addInstruction(StackPendingInstruction.Drop)
@@ -96,13 +101,13 @@ internal class TryImpl<R, T>(
         catchable: Catchable,
         body: (BlockScope<R>.(caught: Caught) -> T)
     ): Try<R, T> = scope.notClosed {
-        check(!finallyMarker.isPlaced) {
+        check(!finallyLabel.isPlaced) {
             "Catch block cannot be set after finally block"
         }
 
         val catchId = catches.size
-        val bodyMarker = block.marker("try_catch_body_${catchId}", true)
-        val returnMarker = block.marker("try_catch_return_${catchId}", true)
+        val bodyLabel = block.label("try_catch_body_${catchId}", true)
+        val returnLabel = block.label("try_catch_return_${catchId}")
 
         val bodyResult = block.scoped<T> {
             CaughtImpl().use { caught ->
@@ -111,24 +116,24 @@ internal class TryImpl<R, T>(
         }
 
         val catch = Catch(
-            bodyMarker = bodyMarker,
-            returnMarker = returnMarker,
+            bodyLabel = bodyLabel,
+            returnLabel = returnLabel,
             bodyResult = bodyResult,
             catchable = catchable
         )
 
         catches.add(catch)
-        block.addInstruction(JumpPendingInstruction.To(returnMarker))
+        block.addInstruction(JumpPendingInstruction.To(returnLabel))
 
         this
     }
 
     override fun Finally(body: (BlockScope<R>.() -> Unit)): Expression<T> = scope.notClosed {
-        check(!finallyMarker.isPlaced) {
+        check(!finallyLabel.isPlaced) {
             "Only one finally block is allowed per try"
         }
 
-        finallyMarker.place()
+        finallyLabel.place()
         block.scoped(body)
 
         this
@@ -142,8 +147,8 @@ internal class TryImpl<R, T>(
     ///////////////////////////////////////////////////////////////////////////
 
     private data class Catch<T>(
-        val bodyMarker: Label,
-        val returnMarker: Label,
+        val bodyLabel: Label,
+        val returnLabel: Label,
         val bodyResult: Result<T>,
         val catchable: Catchable
     )

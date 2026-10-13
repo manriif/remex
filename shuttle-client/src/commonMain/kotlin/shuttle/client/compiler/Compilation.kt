@@ -6,7 +6,7 @@ import shuttle.bytecode.Symbols
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.BlockInterruption
 import shuttle.client.compiler.block.Label
-import shuttle.client.compiler.block.BlockMarkerResolver
+import shuttle.client.compiler.block.BlockLabelResolver
 import shuttle.client.dsl.BlockScope
 import shuttle.client.compiler.block.BlockScopeImpl
 import shuttle.client.compiler.block.ReturnInterceptor
@@ -27,10 +27,10 @@ import kotlin.jvm.JvmInline
 internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeCloseableScope() {
 
     private val state = State()
-    private val rootReturnMarker = LabelImpl(state, this, "${ROOT_BLOCK_NAME}_return")
+    private val rootLabel = LabelImpl(state, this, "${ROOT_BLOCK_NAME}_return")
 
     val rootBlock: Block<R>
-        field = BlockImpl(state, ROOT_BLOCK_NAME, interceptor, rootReturnMarker)
+        field = BlockImpl(state, ROOT_BLOCK_NAME, interceptor, rootLabel)
 
     ///////////////////////////////////////////////////////////////////////////
     // State
@@ -59,19 +59,19 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
         val state: State,
         override val name: String,
         private val interceptor: ReturnInterceptor<R>,
-        private val returnMarker: Label
+        private val returnLabel: Label
     ) : Block<R>,
         UnsafeCloseableScope() {
 
         private val closeListeners = mutableListOf<() -> Unit>()
         override val variables = VariableRegistryImpl(this)
 
-        private var detachedBlock: BlockImpl<*>? = null
-        private var detachedBlockCount = 0
-        private var markerCount = 0
+        private var childBlock: BlockImpl<*>? = null
+        private var childBlockCount = 0
+        private var labelCount = 0
 
         fun closeDetached() {
-            detachedBlock?.close()?.also { detachedBlock = null }
+            childBlock?.close()?.also { childBlock = null }
         }
 
         override fun addOnCloseListener(listener: () -> Unit): Unit = notClosed {
@@ -81,19 +81,19 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
         override fun <E : Any> child(
             name: String,
             interceptor: ReturnInterceptor<E>,
-            returnMarker: Label
+            returnLabel: Label
         ): Block<E> = notClosed {
             closeDetached()
 
-            val childName = "${this.name}.${name}-${detachedBlockCount++}"
-            val childBlock = BlockImpl(state, childName, interceptor, returnMarker)
-            detachedBlock = childBlock
+            val childName = "${this.name}.${name}-${childBlockCount++}"
+            val childBlock = BlockImpl(state, childName, interceptor, returnLabel)
+            this@BlockImpl.childBlock = childBlock
 
             return childBlock
         }
 
         override fun child(name: String): Block<R> =
-            child(name, interceptor, returnMarker)
+            child(name, interceptor, returnLabel)
 
         override fun addInstruction(resolver: PendingInstruction): Unit = notClosed {
             getAndIncrementChecking(state::instructionCount) {
@@ -104,9 +104,9 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
             state.nodes.add(InstructionNode(resolver))
         }
 
-        override fun marker(name: String, mark: Boolean): Label = notClosed {
-            LabelImpl(state, this, "${this.name}@${name}-${markerCount++}").apply {
-                if (mark) {
+        override fun label(name: String, place: Boolean): Label = notClosed {
+            LabelImpl(state, this, "${this.name}@${name}-${labelCount++}", ::closeDetached).apply {
+                if (place) {
                     place()
                 }
             }
@@ -114,7 +114,7 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
 
         override fun scoped(body: BlockScope<R>.() -> Unit): Unit = notClosed {
             try {
-                BlockScopeImpl(this, interceptor, returnMarker).use(body)
+                BlockScopeImpl(this, interceptor, returnLabel).use(body)
             } catch (interruption: BlockInterruption) {
                 interruption.emit(this)
             }
@@ -122,7 +122,7 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
 
         override fun <T> scoped(body: BlockScope<R>.() -> T): Result<T> = notClosed {
             try {
-                Result.success(BlockScopeImpl(this, interceptor, returnMarker).use(body))
+                Result.success(BlockScopeImpl(this, interceptor, returnLabel).use(body))
             } catch (interruption: BlockInterruption) {
                 interruption.emit(this)
                 Result.failure(interruption)
@@ -135,24 +135,21 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
         }
     }
 
-    private class BlockMarkerResolverImpl(private val markerIndexes: Map<Label, Short>) :
-        BlockMarkerResolver,
+    private class BlockLabelResolverImpl(private val labelIndexes: Map<Label, Short>) :
+        BlockLabelResolver,
         UnsafeCloseableScope() {
 
         override val Label.index: Short
-            get() = checkNotNull(markerIndexes[this]) {
-                "Unreferenced instruction marker: $this"
+            get() = checkNotNull(labelIndexes[this]) {
+                "Unreferenced instruction label: $this"
             }
     }
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Markers
-    ///////////////////////////////////////////////////////////////////////////
 
     private class LabelImpl(
         private val state: State,
         private val scope: CloseableScope,
-        val name: String
+        val name: String,
+        private val beforePlace: () -> Unit = {}
     ) : Label {
 
         override var isPlaced: Boolean = false
@@ -160,11 +157,12 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
 
         override fun place() {
             check(!isPlaced) {
-                "Marker is already marked"
+                "Label is already placed"
             }
 
             scope.notClosed {
-                state.nodes.add(MarkerNode(this))
+                beforePlace()
+                state.nodes.add(LabelNode(this))
                 isPlaced = true
             }
         }
@@ -182,7 +180,7 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
             kind: Char,
             name: String,
             getList: State.() -> MutableList<in V>,
-            createVariable: (index: Short, label: String) -> V,
+            createVariable: (index: Short, symbol: String) -> V,
         ): V = block.notClosed {
             getAndIncrementChecking(block.state::variableCount) {
                 "Reached the maximum number of variables"
@@ -190,8 +188,8 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
 
             val list = getList(block.state)
             val index = list.size.toShortChecking()
-            val label = "$kind:${block.name}#${name}_$index"
-            val variable = createVariable(index, label)
+            val symbol = "$kind:${block.name}#${name}_$index"
+            val variable = createVariable(index, symbol)
 
             list.add(variable)
             return variable
@@ -204,8 +202,8 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
             kind = VARIABLE_KIND_CONSTANT,
             name = name,
             getList = State::constants
-        ) { index, label ->
-            ConstantVariable(index, name, label, value)
+        ) { index, symbol ->
+            ConstantVariable(index, name, symbol, value)
         }
 
         override fun <T> createInitialized(
@@ -215,8 +213,8 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
             kind = VARIABLE_KIND_INITIALIZED,
             name = name,
             getList = State::initializeds
-        ) { index, label ->
-            InitializedVariable(index, name, label, initialValue)
+        ) { index, symbol ->
+            InitializedVariable(index, name, symbol, initialValue)
         }
 
         override fun <T> createUninitialized(
@@ -226,8 +224,8 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
             kind = VARIABLE_KIND_UNINITIALIZED,
             name = name,
             getList = State::uninitializeds
-        ) { index, label ->
-            UninitializedVariable(index, name, label, type)
+        ) { index, symbol ->
+            UninitializedVariable(index, name, symbol, type)
         }
     }
 
@@ -239,7 +237,7 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
 
         fun layout(compile: BinaryBuilder)
 
-        fun emit(resolver: BlockMarkerResolver, builder: Bytecode.Builder)
+        fun emit(resolver: BlockLabelResolver, builder: Bytecode.Builder)
     }
 
     @JvmInline
@@ -247,17 +245,17 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
 
         override fun layout(compile: BinaryBuilder) = compile.incrementInstruction()
 
-        override fun emit(resolver: BlockMarkerResolver, builder: Bytecode.Builder) {
+        override fun emit(resolver: BlockLabelResolver, builder: Bytecode.Builder) {
             builder.addInstruction(provider.run { resolver.resolve() })
         }
     }
 
     @JvmInline
-    private value class MarkerNode(private val marker: LabelImpl) : Node {
+    private value class LabelNode(private val label: LabelImpl) : Node {
 
-        override fun layout(compile: BinaryBuilder) = compile.resolveMarker(marker)
+        override fun layout(compile: BinaryBuilder) = compile.resolveLabel(label)
 
-        override fun emit(resolver: BlockMarkerResolver, builder: Bytecode.Builder) = Unit
+        override fun emit(resolver: BlockLabelResolver, builder: Bytecode.Builder) = Unit
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -267,7 +265,7 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
     private class BinaryBuilder(private val symbolBuilder: Symbols.Builder?) {
 
         private var nextInstructionId: Short = 0
-        private val markerIndexes = mutableMapOf<Label, Short>()
+        private val labelIndexes = mutableMapOf<Label, Short>()
 
         inline fun <V : Variable<*>, reified T> transformVariables(
             variables: List<V>,
@@ -275,7 +273,7 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
             transform: (V) -> T
         ): Array<T> = Array(variables.size) { index ->
             val variable = variables[index]
-            symbolBuilder?.setSymbol(variable.label)
+            symbolBuilder?.setSymbol(variable.symbol)
             transform(variable)
         }
 
@@ -283,18 +281,18 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
             nextInstructionId++
         }
 
-        fun resolveMarker(marker: LabelImpl) {
-            check(markerIndexes.put(marker, nextInstructionId) == null) {
-                "Block marker ${marker.name} was already processed"
+        fun resolveLabel(label: LabelImpl) {
+            check(labelIndexes.put(label, nextInstructionId) == null) {
+                "Label ${label.name} was already processed"
             }
         }
 
-        fun markerResolver(): BlockMarkerResolver = BlockMarkerResolverImpl(markerIndexes.toMap())
+        fun labelResolver(): BlockLabelResolver = BlockLabelResolverImpl(labelIndexes.toMap())
     }
 
     fun toBinary(symbolBuilder: Symbols.Builder?): ShuttleBinary = notClosed {
         rootBlock.closeDetached()
-        rootReturnMarker.place()
+        rootLabel.place()
 
         val binaryBuilder = BinaryBuilder(symbolBuilder)
 
@@ -320,11 +318,11 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
             node.layout(binaryBuilder)
         }
 
-        val markerResolver = binaryBuilder.markerResolver()
+        val labelResolver = binaryBuilder.labelResolver()
 
         val code = Bytecode.build {
             state.nodes.forEach { node ->
-                node.emit(markerResolver, this)
+                node.emit(labelResolver, this)
             }
         }
 

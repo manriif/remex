@@ -2,7 +2,7 @@
 
 package shuttle.client.dsl.reference
 
-import shuttle.client.dsl.reference.number.NumberOperations
+import shuttle.client.dsl.reference.capability.NumberOperations
 
 public sealed class NumberReference<T, N : NumberReference<T, N>> :
     PrimitiveReferenceInternal<T, N>,
