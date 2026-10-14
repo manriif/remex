@@ -61,6 +61,7 @@ internal enum class InstructionId(val codec: InstructionCodec<*>) {
     Progression(ProgressionOperationInstruction.Codec),
     ProgressionUntil(ProgressionUntilOperationInstruction.Codec),
     ProgressionDownTo(ProgressionDownToOperationInstruction.Codec),
+    Size(SizeOperationInstruction.Codec),
     ToByte(ByteConversionInstruction.Codec),
     ToShort(ShortConversionInstruction.Codec),
     ToInt(IntConversionInstruction.Codec),

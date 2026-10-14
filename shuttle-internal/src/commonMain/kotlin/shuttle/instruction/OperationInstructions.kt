@@ -320,3 +320,16 @@ public data object ProgressionDownToOperationInstruction : OperationInstruction(
         ProgressionDownToOperationInstruction
     )
 }
+
+///////////////////////////////////////////////////////////////////////////
+// Size
+///////////////////////////////////////////////////////////////////////////
+
+public data object SizeOperationInstruction : OperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = Size
+
+    internal object Codec :
+        SelfInstructionCodec<SizeOperationInstruction>(SizeOperationInstruction)
+}

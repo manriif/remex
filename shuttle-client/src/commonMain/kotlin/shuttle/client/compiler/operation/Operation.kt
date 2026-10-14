@@ -30,6 +30,7 @@ import shuttle.instruction.ProgressionUntilOperationInstruction
 import shuttle.instruction.RemArithmeticOperationInstruction
 import shuttle.instruction.ShlShiftBitwiseOperationInstruction
 import shuttle.instruction.ShrShiftBitwiseOperationInstruction
+import shuttle.instruction.SizeOperationInstruction
 import shuttle.instruction.SubArithmeticOperationInstruction
 import shuttle.instruction.UshrShiftBitwiseOperationInstruction
 import shuttle.instruction.XorBitwiseOperationInstruction
@@ -87,4 +88,6 @@ internal sealed class Operation(override val instruction: OperationInstruction):
     data object Progression : Operation(ProgressionOperationInstruction)
     data object ProgressionUntil : Operation(ProgressionUntilOperationInstruction)
     data object ProgressionDownTo : Operation(ProgressionDownToOperationInstruction)
+
+    data object Size : Unary(SizeOperationInstruction)
 }
