@@ -23,8 +23,6 @@ internal class FloatReferenceImpl(operand: Operand) :
     PrimitiveReferenceInternal<Float, FloatReference> by PrimitiveReferenceImpl(float, operand),
     NumberOperations<FloatReference> by NumberOperationsImpl(float, operand) {
 
-    override fun UnaryPlus(): FloatReference = this
-
     override fun Plus(other: ByteReference): FloatReference =
         float(operate(other, Operation.Arithmetic.Add))
 

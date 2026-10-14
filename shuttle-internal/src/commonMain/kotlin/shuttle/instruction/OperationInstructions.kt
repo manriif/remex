@@ -315,3 +315,13 @@ public data object ProgressionUntilOperationInstruction : OperationInstruction()
         ProgressionUntilOperationInstruction
     )
 }
+
+public data object ProgressionDownToOperationInstruction : OperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ProgressionDownTo
+
+    internal object Codec : SelfInstructionCodec<ProgressionDownToOperationInstruction>(
+        ProgressionDownToOperationInstruction
+    )
+}

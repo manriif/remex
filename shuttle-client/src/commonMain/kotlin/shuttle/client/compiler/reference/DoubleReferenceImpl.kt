@@ -22,8 +22,6 @@ internal class DoubleReferenceImpl(operand: Operand) :
     PrimitiveReferenceInternal<Double, DoubleReference> by PrimitiveReferenceImpl(double, operand),
     NumberOperations<DoubleReference> by NumberOperationsImpl(double, operand) {
 
-    override fun UnaryPlus(): DoubleReference = this
-
     override fun Plus(other: ByteReference): DoubleReference =
         double(operate(other, Operation.Arithmetic.Add))
 

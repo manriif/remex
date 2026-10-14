@@ -1,6 +1,7 @@
 package shuttle.client.compiler.range
 
 import shuttle.client.compiler.block.LiteralScopeImpl
+import shuttle.client.compiler.operation.Operation
 import shuttle.client.dsl.range.CharReferenceRange
 import shuttle.client.dsl.range.DoubleReferenceRange
 import shuttle.client.dsl.range.FloatReferenceRange
@@ -22,7 +23,7 @@ internal class CharReferenceRangeImpl(
 ) : CharReferenceRange(),
     Range<CharReference> by RangeImpl(start, end, endExclusive),
     ProgressionInternal<CharReference, IntReference> by
-    ProgressionImpl(start, end, step, endExclusive)
+    ProgressionImpl(start, end, step, progressionOperation(endExclusive))
 
 internal class IntReferenceRangeImpl(
     start: IntReference,
@@ -32,7 +33,7 @@ internal class IntReferenceRangeImpl(
 ) : IntReferenceRange(),
     Range<IntReference> by RangeImpl(start, end, endExclusive),
     ProgressionInternal<IntReference, IntReference> by
-    ProgressionImpl(start, end, step, endExclusive)
+    ProgressionImpl(start, end, step, progressionOperation(endExclusive))
 
 internal class LongReferenceRangeImpl(
     start: LongReference,
@@ -42,7 +43,7 @@ internal class LongReferenceRangeImpl(
 ) : LongReferenceRange(),
     Range<LongReference> by RangeImpl(start, end, endExclusive),
     ProgressionInternal<LongReference, LongReference> by
-    ProgressionImpl(start, end, step, endExclusive)
+    ProgressionImpl(start, end, step, progressionOperation(endExclusive))
 
 internal class FloatReferenceRangeImpl(
     start: FloatReference,
@@ -57,3 +58,6 @@ internal class DoubleReferenceRangeImpl(
     endExclusive: Boolean = false
 ) : DoubleReferenceRange(),
     Range<DoubleReference> by RangeImpl(start, end, endExclusive)
+
+private fun progressionOperation(endExclusive: Boolean): Operation =
+    if (endExclusive) Operation.ProgressionUntil else Operation.Progression

@@ -3,13 +3,12 @@
 package shuttle.client.dsl.reference
 
 import shuttle.client.dsl.range.LongReferenceRange
-import shuttle.client.dsl.range.Rangeable
+import shuttle.client.dsl.range.Progression
 import shuttle.client.dsl.reference.capability.BitwiseOperable
 import shuttle.client.dsl.reference.capability.IntegerNarrowable
 
 public abstract class LongReference internal constructor():
     NumberReference<Long, LongReference>(),
-    Rangeable<LongReference, LongReferenceRange>,
     BitwiseOperable<LongReference>,
     IntegerNarrowable {
 
@@ -132,4 +131,44 @@ public abstract class LongReference internal constructor():
     public abstract fun Rem(other: DoubleReference): DoubleReference
 
     public operator fun rem(other: DoubleReference): DoubleReference = Rem(other)
+
+    public abstract fun RangeTo(other: LongReference): LongReferenceRange
+
+    public operator fun rangeTo(other: LongReference): LongReferenceRange = RangeTo(other)
+
+    public abstract fun RangeUntil(other: LongReference): LongReferenceRange
+
+    public operator fun rangeUntil(other: LongReference): LongReferenceRange = RangeUntil(other)
+
+    public abstract infix fun DownTo(other: LongReference): Progression<LongReference, LongReference>
+
+    public abstract fun RangeTo(other: ByteReference): LongReferenceRange
+
+    public operator fun rangeTo(other: ByteReference): LongReferenceRange = RangeTo(other)
+
+    public abstract fun RangeUntil(other: ByteReference): LongReferenceRange
+
+    public operator fun rangeUntil(other: ByteReference): LongReferenceRange = RangeUntil(other)
+
+    public abstract infix fun DownTo(other: ByteReference): Progression<LongReference, LongReference>
+
+    public abstract fun RangeTo(other: ShortReference): LongReferenceRange
+
+    public operator fun rangeTo(other: ShortReference): LongReferenceRange = RangeTo(other)
+
+    public abstract fun RangeUntil(other: ShortReference): LongReferenceRange
+
+    public operator fun rangeUntil(other: ShortReference): LongReferenceRange = RangeUntil(other)
+
+    public abstract infix fun DownTo(other: ShortReference): Progression<LongReference, LongReference>
+
+    public abstract fun RangeTo(other: IntReference): LongReferenceRange
+
+    public operator fun rangeTo(other: IntReference): LongReferenceRange = RangeTo(other)
+
+    public abstract fun RangeUntil(other: IntReference): LongReferenceRange
+
+    public operator fun rangeUntil(other: IntReference): LongReferenceRange = RangeUntil(other)
+
+    public abstract infix fun DownTo(other: IntReference): Progression<LongReference, LongReference>
 }

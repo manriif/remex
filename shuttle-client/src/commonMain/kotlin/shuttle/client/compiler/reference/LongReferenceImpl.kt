@@ -1,22 +1,25 @@
 package shuttle.client.compiler.reference
 
+import shuttle.client.compiler.block.LiteralScopeImpl
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.operation.Operation
 import shuttle.client.compiler.operation.operate
 import shuttle.client.compiler.range.LongReferenceRangeImpl
+import shuttle.client.compiler.range.ProgressionImpl
 import shuttle.client.compiler.reference.PrimitiveType.Companion.double
 import shuttle.client.compiler.reference.PrimitiveType.Companion.float
 import shuttle.client.compiler.reference.PrimitiveType.Companion.long
 import shuttle.client.compiler.reference.capability.IntegerNarrowableImpl
 import shuttle.client.compiler.reference.capability.NumberOperationsImpl
 import shuttle.client.dsl.range.LongReferenceRange
+import shuttle.client.dsl.range.Progression
 import shuttle.client.dsl.reference.ByteReference
 import shuttle.client.dsl.reference.DoubleReference
 import shuttle.client.dsl.reference.FloatReference
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.LongReference
-import shuttle.client.dsl.reference.PrimitiveReferenceInternal
 import shuttle.client.dsl.reference.PrimitiveReferenceImpl
+import shuttle.client.dsl.reference.PrimitiveReferenceInternal
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.capability.IntegerNarrowable
 import shuttle.client.dsl.reference.capability.NumberOperations
@@ -26,8 +29,6 @@ internal class LongReferenceImpl(operand: Operand) :
     PrimitiveReferenceInternal<Long, LongReference> by PrimitiveReferenceImpl(long, operand),
     NumberOperations<LongReference> by NumberOperationsImpl(long, operand),
     IntegerNarrowable by IntegerNarrowableImpl(operand) {
-
-    override fun UnaryPlus(): LongReference = this
 
     override fun Plus(other: ByteReference): LongReference =
         long(operate(other, Operation.Arithmetic.Add))
@@ -145,4 +146,34 @@ internal class LongReferenceImpl(operand: Operand) :
 
     override fun RangeUntil(other: LongReference): LongReferenceRange =
         LongReferenceRangeImpl(this, other, endExclusive = true)
+
+    override fun DownTo(other: LongReference): Progression<LongReference, LongReference> =
+        ProgressionImpl(this, other, LiteralScopeImpl.Literal(1L), Operation.ProgressionDownTo)
+
+    override fun RangeTo(other: ByteReference): LongReferenceRange =
+        RangeTo(other.ToLong())
+
+    override fun RangeUntil(other: ByteReference): LongReferenceRange =
+        RangeUntil(other.ToLong())
+
+    override fun DownTo(other: ByteReference): Progression<LongReference, LongReference> =
+        DownTo(other.ToLong())
+
+    override fun RangeTo(other: ShortReference): LongReferenceRange =
+        RangeTo(other.ToLong())
+
+    override fun RangeUntil(other: ShortReference): LongReferenceRange =
+        RangeUntil(other.ToLong())
+
+    override fun DownTo(other: ShortReference): Progression<LongReference, LongReference> =
+        DownTo(other.ToLong())
+
+    override fun RangeTo(other: IntReference): LongReferenceRange =
+        RangeTo(other.ToLong())
+
+    override fun RangeUntil(other: IntReference): LongReferenceRange =
+        RangeUntil(other.ToLong())
+
+    override fun DownTo(other: IntReference): Progression<LongReference, LongReference> =
+        DownTo(other.ToLong())
 }

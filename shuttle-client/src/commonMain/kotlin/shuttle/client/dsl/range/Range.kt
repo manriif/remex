@@ -6,5 +6,5 @@ import shuttle.client.dsl.reference.BooleanReference
 
 public interface Range<T> {
 
-    public fun Contains(other: T): BooleanReference
+    public infix fun Contains(other: T): BooleanReference
 }

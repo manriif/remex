@@ -153,9 +153,9 @@ internal class BlockScopeImpl<R : Any>(
     // Mutable references
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <T, R : PrimitiveReference<T, R>> createMutableProperty(
-        initialValue: (name: String) -> R
-    ): MutableProvider<R> = PropertyDelegateProvider { thisRef, property ->
+    private fun <T, P : PrimitiveReference<T, P>> createMutableProperty(
+        initialValue: (name: String) -> P
+    ): MutableProvider<P> = PropertyDelegateProvider { thisRef, property ->
         // The initial value is stored at the declaration, so a loop resets it on every iteration.
         initialValue(property.name).provideDelegate(thisRef, property)
     }

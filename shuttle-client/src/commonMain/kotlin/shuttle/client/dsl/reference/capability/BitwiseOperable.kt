@@ -6,17 +6,17 @@ import shuttle.client.dsl.reference.IntReference
 
 public interface BitwiseOperable<N : BitwiseOperable<N>> {
 
-    public fun And(other: N): N
+    public infix fun And(other: N): N
 
-    public fun Or(other: N): N
+    public infix fun Or(other: N): N
 
-    public fun Xor(other: N): N
+    public infix fun Xor(other: N): N
 
     public fun Inv(): N
 
-    public fun Shl(bitCount: IntReference): N
+    public infix fun Shl(bitCount: IntReference): N
 
-    public fun Shr(bitCount: IntReference): N
+    public infix fun Shr(bitCount: IntReference): N
 
-    public fun Ushr(bitCount: IntReference): N
+    public infix fun Ushr(bitCount: IntReference): N
 }

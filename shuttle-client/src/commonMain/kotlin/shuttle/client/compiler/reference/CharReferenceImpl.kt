@@ -1,5 +1,8 @@
 package shuttle.client.compiler.reference
 
+import shuttle.client.compiler.block.LiteralScopeImpl
+import shuttle.client.dsl.range.Progression
+import shuttle.client.compiler.range.ProgressionImpl
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.operation.convert
 import shuttle.client.compiler.operation.Operation
@@ -49,4 +52,7 @@ internal class CharReferenceImpl(operand: Operand) :
 
     override fun RangeUntil(other: CharReference): CharReferenceRange =
         CharReferenceRangeImpl(this, other, endExclusive = true)
+
+    override fun DownTo(other: CharReference): Progression<CharReference, IntReference> =
+        ProgressionImpl(this, other, LiteralScopeImpl.Literal(1), Operation.ProgressionDownTo)
 }

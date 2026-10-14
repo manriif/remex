@@ -72,21 +72,21 @@ internal class LocalVariable<T>(
         block.addInstruction(LocalStoreVariableInstruction(index))
     }
 
-    class Property<T, R : PrimitiveReference<T, R>>(
+    class Property<T, P : PrimitiveReference<T, P>>(
         private val block: Block<*>,
         private val variable: LocalVariable<T>,
-        private val reference: R
-    ) : ReadWriteProperty<Any?, R> {
+        private val reference: P
+    ) : ReadWriteProperty<Any?, P> {
 
         override fun getValue(
             thisRef: Any?,
             property: KProperty<*>
-        ): R = reference
+        ): P = reference
 
         override fun setValue(
             thisRef: Any?,
             property: KProperty<*>,
-            value: R
+            value: P
         ) {
             value.impl.operand.emit(block)
             variable.store(block)

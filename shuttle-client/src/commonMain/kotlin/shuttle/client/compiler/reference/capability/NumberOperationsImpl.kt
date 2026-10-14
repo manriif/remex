@@ -29,6 +29,8 @@ internal class NumberOperationsImpl<N: NumberReference<*, N>>(
 
     override fun Dec(): N = type(operate(Operation.Arithmetic.Dec))
 
+    override fun UnaryPlus(): N = type(operand)
+
     override fun UnaryMinus(): N = type(operate(Operation.Arithmetic.Neg))
 
     override fun LessThan(other: NumberReference<*, *>) =

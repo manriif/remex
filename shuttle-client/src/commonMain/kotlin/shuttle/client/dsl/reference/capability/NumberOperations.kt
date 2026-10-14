@@ -18,6 +18,10 @@ public interface NumberOperations<N : NumberReference<*, N>> : Orderable<NumberR
 
     public operator fun dec(): N = Dec()
 
+    public fun UnaryPlus(): N
+
+    public operator fun unaryPlus(): N = UnaryPlus()
+
     public fun UnaryMinus(): N
 
     public operator fun unaryMinus(): N = UnaryMinus()

@@ -3,11 +3,9 @@
 package shuttle.client.dsl.reference
 
 import shuttle.client.dsl.range.FloatReferenceRange
-import shuttle.client.dsl.range.Rangeable
 
 public abstract class FloatReference internal constructor() :
-    NumberReference<Float, FloatReference>(),
-    Rangeable<FloatReference, FloatReferenceRange> {
+    NumberReference<Float, FloatReference>() {
 
     public abstract fun Plus(other: ByteReference): FloatReference
 
@@ -128,4 +126,16 @@ public abstract class FloatReference internal constructor() :
     public abstract fun Rem(other: DoubleReference): DoubleReference
 
     public operator fun rem(other: DoubleReference): DoubleReference = Rem(other)
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Ranges
+    ///////////////////////////////////////////////////////////////////////////
+
+    public abstract fun RangeTo(other: FloatReference): FloatReferenceRange
+
+    public operator fun rangeTo(other: FloatReference): FloatReferenceRange = RangeTo(other)
+
+    public abstract fun RangeUntil(other: FloatReference): FloatReferenceRange
+
+    public operator fun rangeUntil(other: FloatReference): FloatReferenceRange = RangeUntil(other)
 }

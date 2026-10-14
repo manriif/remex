@@ -15,11 +15,11 @@ internal class ProgressionImpl<T : PrimitiveReferenceInternal<*, T>, S : Primiti
     private val start: T,
     private val end: T,
     private val step: S,
-    private val endExclusive: Boolean
+    private val operation: Operation
 ) : ProgressionInternal<T, S> {
 
     override fun Step(value: S): Progression<T, S> =
-        ProgressionImpl(start, end, value, endExclusive)
+        ProgressionImpl(start, end, value, operation)
 
     override fun <R> loop(
         block: Block<R>,
@@ -37,7 +37,7 @@ internal class ProgressionImpl<T : PrimitiveReferenceInternal<*, T>, S : Primiti
         stepVariable.store(block)
         stepVariable.emit(block)
 
-        block.addInstruction(if (endExclusive) Operation.ProgressionUntil else Operation.Progression)
+        block.addInstruction(operation)
         lastVariable.store(block)
 
         val counter = start.type(counterVariable)
@@ -59,7 +59,15 @@ internal class ProgressionImpl<T : PrimitiveReferenceInternal<*, T>, S : Primiti
 
             counter.operand.emit(block)
             step.operand.emit(block)
-            block.addInstruction(Operation.Arithmetic.Add)
+
+            // The step is positive, so a descending progression subtracts it.
+            block.addInstruction(
+                if (operation == Operation.ProgressionDownTo) {
+                    Operation.Arithmetic.Sub
+                } else {
+                    Operation.Arithmetic.Add
+                }
+            )
             counterVariable.store(block)
             block.addInstruction { ToJumpInstruction(flow.bodyLabel.index) }
         }

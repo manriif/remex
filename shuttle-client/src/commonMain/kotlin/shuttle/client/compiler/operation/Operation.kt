@@ -24,6 +24,7 @@ import shuttle.instruction.NotLogicalOperationInstruction
 import shuttle.instruction.OperationInstruction
 import shuttle.instruction.OrBitwiseOperationInstruction
 import shuttle.instruction.OrLogicalOperationInstruction
+import shuttle.instruction.ProgressionDownToOperationInstruction
 import shuttle.instruction.ProgressionOperationInstruction
 import shuttle.instruction.ProgressionUntilOperationInstruction
 import shuttle.instruction.RemArithmeticOperationInstruction
@@ -85,4 +86,5 @@ internal sealed class Operation(override val instruction: OperationInstruction):
 
     data object Progression : Operation(ProgressionOperationInstruction)
     data object ProgressionUntil : Operation(ProgressionUntilOperationInstruction)
+    data object ProgressionDownTo : Operation(ProgressionDownToOperationInstruction)
 }

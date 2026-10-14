@@ -1,12 +1,13 @@
+@file:Suppress("FunctionName")
+
 package shuttle.client.dsl.reference
 
 import shuttle.client.dsl.reference.capability.Orderable
-import shuttle.client.dsl.range.Rangeable
+import shuttle.client.dsl.range.Progression
 import shuttle.client.dsl.range.CharReferenceRange
 
 public abstract class CharReference internal constructor() :
     PrimitiveReferenceInternal<Char, CharReference>,
-    Rangeable<CharReference, CharReferenceRange>,
     Orderable<CharReference> {
 
     public abstract val code: IntReference
@@ -30,4 +31,18 @@ public abstract class CharReference internal constructor() :
     public abstract fun Minus(other: IntReference): CharReference
 
     public operator fun minus(other: IntReference): CharReference = Minus(other)
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Ranges
+    ///////////////////////////////////////////////////////////////////////////
+
+    public abstract fun RangeTo(other: CharReference): CharReferenceRange
+
+    public operator fun rangeTo(other: CharReference): CharReferenceRange = RangeTo(other)
+
+    public abstract fun RangeUntil(other: CharReference): CharReferenceRange
+
+    public operator fun rangeUntil(other: CharReference): CharReferenceRange = RangeUntil(other)
+
+    public abstract infix fun DownTo(other: CharReference): Progression<CharReference, IntReference>
 }
