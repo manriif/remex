@@ -164,6 +164,8 @@ internal class TryImpl<R, T>(
     @Suppress("CanSealedSubClassBeObject")
     private class CaughtImpl : Caught, UnsafeCloseableScope() {
 
-        override fun Rethrow(): Nothing = throw ThrowBlockInterruption()
+        override fun Rethrow(): Nothing = notClosed {
+            throw ThrowBlockInterruption()
+        }
     }
 }

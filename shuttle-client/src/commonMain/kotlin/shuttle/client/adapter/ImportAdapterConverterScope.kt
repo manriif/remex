@@ -27,7 +27,7 @@ internal class ImportAdapterConverterScope<Input>(
         type: PrimitiveType<T, P>,
         property: KProperty1<Input, T>
     ): P = notClosed {
-        val variable = registry.createUninitialized(property.name, type.valueType)
+        val variable = registry.createLocal(property.name, type.valueType)
         val reference = type(PullOperand(variable))
         val import = ImportEntry(property, variable)
 

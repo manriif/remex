@@ -3,25 +3,19 @@ package shuttle.bytecode
 internal class SymbolBuilder : Symbols.Builder {
 
     private val constants = mutableListOf<String>()
-    private val initializeds = mutableListOf<String>()
-    private val uninitializeds = mutableListOf<String>()
+    private val locals = mutableListOf<String>()
 
     override fun addConstant(name: String) {
         constants.add(name)
     }
 
-    override fun addInitialized(name: String) {
-        initializeds.add(name)
-    }
-
-    override fun addUninitialized(name: String) {
-        uninitializeds.add(name)
+    override fun addLocal(name: String) {
+        locals.add(name)
     }
 
     override fun build(): shuttle.bytecode.Symbols = Symbols(
         constants = constants.toList(),
-        initializeds = initializeds.toList(),
-        uninitializeds = uninitializeds.toList()
+        locals = locals.toList()
     )
 
     ///////////////////////////////////////////////////////////////////////////
@@ -30,14 +24,11 @@ internal class SymbolBuilder : Symbols.Builder {
 
     internal data class Symbols(
         private val constants: List<String>,
-        private val initializeds: List<String>,
-        private val uninitializeds: List<String>
+        private val locals: List<String>
     ) : shuttle.bytecode.Symbols {
 
         override fun constant(index: Int): String = constants[index]
 
-        override fun initialized(index: Int): String = initializeds[index]
-
-        override fun uninitialized(index: Int): String = uninitializeds[index]
+        override fun local(index: Int): String = locals[index]
     }
 }

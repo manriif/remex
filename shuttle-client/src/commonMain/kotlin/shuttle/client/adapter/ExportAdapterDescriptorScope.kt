@@ -27,7 +27,7 @@ internal class ExportAdapterDescriptorScope<Export>(
         type: PrimitiveType<T, P>,
         property: KProperty1<Export, P>
     ): P = notClosed {
-        val variable = registry.createUninitialized(property.name, type.valueType)
+        val variable = registry.createLocal(property.name, type.valueType)
         val reference = type(variable)
         val export = ExportEntry(variable, reference.impl)
 

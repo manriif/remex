@@ -11,7 +11,6 @@ import shuttle.client.compiler.flow.forLoop
 import shuttle.client.compiler.flow.whileLoop
 import shuttle.client.compiler.reference.PrimitiveType
 import shuttle.client.compiler.variable.LocalVariable
-import shuttle.client.compiler.variable.UninitializedVariable
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.BlockScope.ConstantProvider
 import shuttle.client.dsl.BlockScope.MutableProperty
@@ -48,9 +47,6 @@ import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KProperty
 import kotlin.reflect.KProperty1
 
-/**
- * TODO reset variables in loop
- */
 internal class BlockScopeImpl<R : Any>(
     private val block: Block<R>,
     private val interceptor: ReturnInterceptor<R>,
@@ -107,14 +103,18 @@ internal class BlockScopeImpl<R : Any>(
     // Constant references
     ///////////////////////////////////////////////////////////////////////////
 
+    private fun <T, R : PrimitiveReference<T, R>> createConstant(
+        type: PrimitiveType<T, R>,
+        name: String,
+        value: T
+    ): R = type(block.variables.createConstant(name, type.valueType.toValue(value)))
+
     private fun <T, R : PrimitiveReference<T, R>> createConstantProperty(
         type: PrimitiveType<T, R>,
         value: T
     ): ConstantProvider<R> = PropertyDelegateProvider { _, property ->
         notClosed {
-            val constant = type.valueType.toValue(value)
-            val reference = type(block.variables.createConstant(property.name, constant))
-
+            val reference = createConstant(type, property.name, value)
             ReadOnlyProperty { _, _ -> reference }
         }
     }
@@ -150,53 +150,48 @@ internal class BlockScopeImpl<R : Any>(
         createConstantProperty(byteArray, value)
 
     ///////////////////////////////////////////////////////////////////////////
-    // Initialized references
+    // Mutable references
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <T, R : PrimitiveReference<T, R>> createInitializedProperty(
-        type: PrimitiveType<T, R>,
-        initialValue: T
-    ): MutableProvider<R> = PropertyDelegateProvider { _, property ->
-        notClosed {
-            val value = type.valueType.toValue(initialValue)
-            val variable = block.variables.createInitialized(property.name, value)
-
-            LocalVariable.Property(block, variable, type(variable))
-        }
+    private fun <T, R : PrimitiveReference<T, R>> createMutableProperty(
+        initialValue: (name: String) -> R
+    ): MutableProvider<R> = PropertyDelegateProvider { thisRef, property ->
+        // The initial value is stored at the declaration, so a loop resets it on every iteration.
+        initialValue(property.name).provideDelegate(thisRef, property)
     }
 
     override fun Mutable(initialValue: Boolean): MutableProvider<BooleanReference> =
-        createInitializedProperty(boolean, initialValue)
+        createMutableProperty { Literal(initialValue) }
 
     override fun Mutable(initialValue: Byte): MutableProvider<ByteReference> =
-        createInitializedProperty(byte, initialValue)
+        createMutableProperty { Literal(initialValue) }
 
     override fun Mutable(initialValue: Short): MutableProvider<ShortReference> =
-        createInitializedProperty(short, initialValue)
+        createMutableProperty { Literal(initialValue) }
 
     override fun Mutable(initialValue: Int): MutableProvider<IntReference> =
-        createInitializedProperty(int, initialValue)
+        createMutableProperty { Literal(initialValue) }
 
     override fun Mutable(initialValue: Long): MutableProvider<LongReference> =
-        createInitializedProperty(long, initialValue)
+        createMutableProperty { Literal(initialValue) }
 
     override fun Mutable(initialValue: Float): MutableProvider<FloatReference> =
-        createInitializedProperty(float, initialValue)
+        createMutableProperty { Literal(initialValue) }
 
     override fun Mutable(initialValue: Double): MutableProvider<DoubleReference> =
-        createInitializedProperty(double, initialValue)
+        createMutableProperty { Literal(initialValue) }
 
     override fun Mutable(initialValue: Char): MutableProvider<CharReference> =
-        createInitializedProperty(char, initialValue)
+        createMutableProperty { Literal(initialValue) }
 
     override fun Mutable(initialValue: String): MutableProvider<StringReference> =
-        createInitializedProperty(string, initialValue)
+        createMutableProperty { name -> createConstant(string, name, initialValue) }
 
     override fun Mutable(initialValue: ByteArray): MutableProvider<ByteArrayReference> =
-        createInitializedProperty(byteArray, initialValue)
+        createMutableProperty { name -> createConstant(byteArray, name, initialValue) }
 
     ///////////////////////////////////////////////////////////////////////////
-    // Uninitialized references
+    // Variable references
     ///////////////////////////////////////////////////////////////////////////
 
     override fun <T, P : PrimitiveReference<T, P>> P.provideDelegate(
@@ -204,7 +199,7 @@ internal class BlockScopeImpl<R : Any>(
         property: KProperty<*>
     ): MutableProperty<P> = notClosed {
         val reference = impl
-        val variable = block.variables.createUninitialized(property.name, reference.type.valueType)
+        val variable = block.variables.createLocal(property.name, reference.type.valueType)
 
         reference.operand.emit(block)
         variable.store(block)
@@ -216,7 +211,7 @@ internal class BlockScopeImpl<R : Any>(
         thisRef: Any?,
         property: KProperty<*>
     ): MutableProperty<R> = notClosed {
-        var variable: UninitializedVariable<T>? = null
+        var variable: LocalVariable<T>? = null
         var type: PrimitiveType<T, R>? = null
 
         impl.handleBranches { contextBlock, value ->
@@ -224,7 +219,7 @@ internal class BlockScopeImpl<R : Any>(
 
             if (variable == null) {
                 type = reference.type
-                variable = block.variables.createUninitialized(property.name, type.valueType)
+                variable = block.variables.createLocal(property.name, type.valueType)
             }
 
             reference.operand.emit(contextBlock)

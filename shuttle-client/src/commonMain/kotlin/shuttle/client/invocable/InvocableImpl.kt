@@ -12,11 +12,11 @@ import shuttle.client.adapter.ImportEncoder
 import shuttle.client.adapter.ImportEntry
 import shuttle.client.compiler.Compilation
 import shuttle.client.compiler.block.Block
-import shuttle.client.compiler.variable.UninitializedVariable
+import shuttle.client.compiler.variable.LocalVariable
 import shuttle.client.dsl.reference.PrimitiveReference
 import shuttle.client.program.CompiledProgram
 import shuttle.client.program.ProgramIdentifierGenerator
-import shuttle.instruction.UninitializedPushVariableInstruction
+import shuttle.instruction.LocalPushVariableInstruction
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KProperty1
@@ -55,7 +55,7 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
 
             val pushers = exports.values.associate { entry ->
                 entry.run {
-                    block.addInstruction(UninitializedPushVariableInstruction(variable.index))
+                    block.addInstruction(LocalPushVariableInstruction(variable.index))
                     variable.index to ExportDecoder(reference)
                 }
             }
@@ -79,7 +79,7 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
     abstract fun expandInPlace(
         block: Block<Export>,
         import: Import,
-        exports: Collection<UninitializedVariable<*>>
+        exports: Collection<LocalVariable<*>>
     )
 
     final override fun invoke(input: Input): Invocation<Output> = invoker(program, input)

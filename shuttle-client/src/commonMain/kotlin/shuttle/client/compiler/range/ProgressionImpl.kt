@@ -25,9 +25,9 @@ internal class ProgressionImpl<T : PrimitiveReferenceInternal<*, T>, S : Primiti
         block: Block<R>,
         body: BlockScope<R>.(control: LoopControl, value: T) -> Unit
     ) {
-        val counterVariable = block.variables.createUninitialized("counter", start.type.valueType)
-        val lastVariable = block.variables.createUninitialized("last", end.type.valueType)
-        val stepVariable = block.variables.createUninitialized("step", step.type.valueType)
+        val counterVariable = block.variables.createLocal("counter", start.type.valueType)
+        val lastVariable = block.variables.createLocal("last", end.type.valueType)
+        val stepVariable = block.variables.createLocal("step", step.type.valueType)
 
         start.operand.emit(block)
         counterVariable.store(block)

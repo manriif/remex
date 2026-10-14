@@ -9,20 +9,18 @@ import shuttle.instruction.BuiltinCheckExceptionInstruction
 import shuttle.instruction.ProxyCheckExceptionInstruction
 import shuttle.instruction.HandleExceptionInstruction
 import shuttle.instruction.ThrowExceptionInstruction
-import shuttle.instruction.UninitializedPushVariableInstruction
+import shuttle.instruction.LocalPushVariableInstruction
 import shuttle.instruction.ExportStoreVariableInstruction
 import shuttle.instruction.ImportLoadVariableInstruction
-import shuttle.instruction.UninitializedPullVariableInstruction
-import shuttle.instruction.InitializedLoadVariableInstruction
-import shuttle.instruction.InitializedStoreVariableInstruction
+import shuttle.instruction.LocalPullVariableInstruction
 import shuttle.instruction.Instruction
 import shuttle.instruction.ToJumpInstruction
 import shuttle.instruction.IfFalseJumpInstruction
 import shuttle.instruction.IfNotNullJumpInstruction
 import shuttle.instruction.IfNullJumpInstruction
 import shuttle.instruction.IfTrueJumpInstruction
-import shuttle.instruction.UninitializedLoadVariableInstruction
-import shuttle.instruction.UninitializedStoreVariableInstruction
+import shuttle.instruction.LocalLoadVariableInstruction
+import shuttle.instruction.LocalStoreVariableInstruction
 import shuttle.server.exception.ThrowableIdentifier
 
 internal class Interpreter(
@@ -49,15 +47,13 @@ internal class Interpreter(
                 is IfTrueJumpInstruction -> TODO()
                 is IfNullJumpInstruction -> TODO()
                 is IfNotNullJumpInstruction -> TODO()
-                is UninitializedPushVariableInstruction -> TODO()
-                is UninitializedPullVariableInstruction -> TODO()
+                is LocalPushVariableInstruction -> TODO()
+                is LocalPullVariableInstruction -> TODO()
                 is ConstantLoadVariableInstruction -> TODO()
                 is ImportLoadVariableInstruction -> TODO()
-                is InitializedLoadVariableInstruction -> TODO()
-                is UninitializedLoadVariableInstruction -> TODO()
+                is LocalLoadVariableInstruction -> TODO()
                 is ExportStoreVariableInstruction -> TODO()
-                is InitializedStoreVariableInstruction -> TODO()
-                is UninitializedStoreVariableInstruction -> TODO()
+                is LocalStoreVariableInstruction -> TODO()
                 AbortRuntimeInstruction -> TODO()
                 is CatchEnterExceptionInstruction -> loopCatching(instruction)
                 is HandleExceptionInstruction -> handleException(instruction)

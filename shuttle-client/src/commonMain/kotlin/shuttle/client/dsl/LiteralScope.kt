@@ -1,3 +1,5 @@
+@file:Suppress("FunctionName")
+
 package shuttle.client.dsl
 
 import shuttle.client.dsl.reference.CharReference

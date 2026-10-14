@@ -10,13 +10,8 @@ internal interface VariableRegistry {
         value: Value<T>
     ): ConstantVariable<T>
 
-    fun <T> createInitialized(
-        name: String,
-        initialValue: Value<T>
-    ): InitializedVariable<T>
-
-    fun <T> createUninitialized(
+    fun <T> createLocal(
         name: String,
         type: ValueType<T>
-    ): UninitializedVariable<T>
+    ): LocalVariable<T>
 }

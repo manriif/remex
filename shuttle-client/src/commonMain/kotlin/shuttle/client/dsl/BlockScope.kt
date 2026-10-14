@@ -88,7 +88,7 @@ public interface BlockScope<Return> : LiteralScope {
     public fun Constant(value: ByteArray): ConstantProvider<ByteArrayReference>
 
     ///////////////////////////////////////////////////////////////////////////
-    // Initialized references
+    // Mutable references
     ///////////////////////////////////////////////////////////////////////////
 
     public fun Mutable(initialValue: Boolean): MutableProvider<BooleanReference>
@@ -112,7 +112,7 @@ public interface BlockScope<Return> : LiteralScope {
     public fun Mutable(initialValue: ByteArray): MutableProvider<ByteArrayReference>
 
     ///////////////////////////////////////////////////////////////////////////
-    // Uninitialized references
+    // Variable references
     ///////////////////////////////////////////////////////////////////////////
 
     public operator fun <T, R : PrimitiveReference<T, R>> R.provideDelegate(

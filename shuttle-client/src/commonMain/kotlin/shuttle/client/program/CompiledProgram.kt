@@ -43,15 +43,9 @@ internal class CompiledProgram<Input, Export, Output>(
             "type=${value.type}, value=$value"
         }
 
-        appendLine("]\nInitialized globals: [")
+        appendLine("]\nLocals: [")
 
-        binary.initializeds.iterator().appendEach(Symbols::initialized) { value ->
-            "type=${value.type}, initValue=$value"
-        }
-
-        appendLine("]\nUninitialized globals: [")
-
-        binary.uninitializeds.iterator().appendEach(Symbols::initialized) { type ->
+        binary.locals.iterator().appendEach(Symbols::local) { type ->
             "type=${type}"
         }
 

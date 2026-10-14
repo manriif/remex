@@ -1,11 +1,11 @@
 package shuttle.client.invocable
 
-import shuttle.client.compiler.block.Block
-import shuttle.client.dsl.BlockScope
-import shuttle.client.compiler.block.ReturnBlockInterruption
-import shuttle.client.compiler.variable.UninitializedVariable
 import shuttle.client.adapter.ExportAdapter
 import shuttle.client.adapter.ImportAdapter
+import shuttle.client.compiler.block.AbortBlockInterruption
+import shuttle.client.compiler.block.Block
+import shuttle.client.compiler.variable.LocalVariable
+import shuttle.client.dsl.BlockScope
 import shuttle.client.program.ProgramBuilder
 import shuttle.client.program.ProgramIdentifierGenerator
 
@@ -28,19 +28,17 @@ internal class InvocableProgram<Api, Input, Import, Export : Any, Output>(
     override fun expandInPlace(
         block: Block<Export>,
         import: Import,
-        exports: Collection<UninitializedVariable<*>>
+        exports: Collection<LocalVariable<*>>
     ) {
-        try {
-            block.scoped {
+        block.scoped {
+            try {
                 build(ProgramBuilderImpl(this), import)
+            } catch (abort: AbortBlockInterruption) {
+                throw IllegalStateException(
+                    message = "Program $name (from ${block.name}) must ends with a Return",
+                    cause = abort
+                )
             }
-        } catch (exception: ReturnBlockInterruption) {
-            exception.emit(block)
-        } catch (cause: Exception) {
-            throw IllegalStateException(
-                message = "Invocable $name (from ${block.name}) did not returned a value",
-                cause = cause
-            )
         }
     }
 

@@ -4,7 +4,7 @@ import shuttle.client.adapter.ExportAdapter
 import shuttle.client.adapter.ImportAdapter
 import shuttle.client.adapter.ImportAdapterDescriptorScope
 import shuttle.client.compiler.block.Block
-import shuttle.client.compiler.variable.UninitializedVariable
+import shuttle.client.compiler.variable.LocalVariable
 import shuttle.client.dsl.reference.PrimitiveReference
 import shuttle.client.dsl.reference.PrimitiveReferenceInternal.Companion.impl
 import shuttle.client.program.ProgramIdentifierGenerator
@@ -38,7 +38,7 @@ internal class InvocableFunction<Input, Import, Export : Any, Output>(
     override fun expandInPlace(
         block: Block<Export>,
         import: Import,
-        exports: Collection<UninitializedVariable<*>>
+        exports: Collection<LocalVariable<*>>
     ) {
         forEachReversed(importProperties.map { it.get(import).impl }) { reference ->
             reference.operand.emit(block)

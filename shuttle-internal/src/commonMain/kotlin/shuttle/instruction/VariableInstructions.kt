@@ -36,63 +36,41 @@ public class ConstantLoadVariableInstruction(index: Short) : LoadVariableInstruc
 }
 
 ///////////////////////////////////////////////////////////////////////////
-// Initialized
+// Local
 ///////////////////////////////////////////////////////////////////////////
 
-public class InitializedLoadVariableInstruction(index: Short) : LoadVariableInstruction(index) {
+public class LocalLoadVariableInstruction(index: Short) : LoadVariableInstruction(index) {
 
     override val instructionId: InstructionId
-        get() = InitializedLoad
+        get() = LocalLoad
 
     internal companion object Codec :
-        VariableInstruction.Codec<InitializedLoadVariableInstruction>(::InitializedLoadVariableInstruction)
+        VariableInstruction.Codec<LocalLoadVariableInstruction>(::LocalLoadVariableInstruction)
 }
 
-public class InitializedStoreVariableInstruction(index: Short) : StoreVariableInstruction(index) {
+public class LocalStoreVariableInstruction(index: Short) : StoreVariableInstruction(index) {
 
     override val instructionId: InstructionId
-        get() = InitializedStore
+        get() = LocalStore
 
     internal companion object Codec :
-        VariableInstruction.Codec<InitializedStoreVariableInstruction>(::InitializedStoreVariableInstruction)
+        VariableInstruction.Codec<LocalStoreVariableInstruction>(::LocalStoreVariableInstruction)
 }
 
-///////////////////////////////////////////////////////////////////////////
-// Uninitialized
-///////////////////////////////////////////////////////////////////////////
-
-public class UninitializedLoadVariableInstruction(index: Short) : LoadVariableInstruction(index) {
+public class LocalPullVariableInstruction(index: Short) : VariableInstruction(index) {
 
     override val instructionId: InstructionId
-        get() = UninitializedLoad
+        get() = LocalPull
 
     internal companion object Codec :
-        VariableInstruction.Codec<UninitializedLoadVariableInstruction>(::UninitializedLoadVariableInstruction)
+        VariableInstruction.Codec<LocalPullVariableInstruction>(::LocalPullVariableInstruction)
 }
 
-public class UninitializedStoreVariableInstruction(index: Short) : StoreVariableInstruction(index) {
+public class LocalPushVariableInstruction(index: Short) : VariableInstruction(index) {
 
     override val instructionId: InstructionId
-        get() = UninitializedStore
+        get() = LocalPush
 
     internal companion object Codec :
-        VariableInstruction.Codec<UninitializedStoreVariableInstruction>(::UninitializedStoreVariableInstruction)
-}
-
-public class UninitializedPullVariableInstruction(index: Short) : VariableInstruction(index) {
-
-    override val instructionId: InstructionId
-        get() = UninitializedPull
-
-    internal companion object Codec :
-        VariableInstruction.Codec<UninitializedPullVariableInstruction>(::UninitializedPullVariableInstruction)
-}
-
-public class UninitializedPushVariableInstruction(index: Short) : VariableInstruction(index) {
-
-    override val instructionId: InstructionId
-        get() = UninitializedPush
-
-    internal companion object Codec :
-        VariableInstruction.Codec<UninitializedPushVariableInstruction>(::UninitializedPushVariableInstruction)
+        VariableInstruction.Codec<LocalPushVariableInstruction>(::LocalPushVariableInstruction)
 }

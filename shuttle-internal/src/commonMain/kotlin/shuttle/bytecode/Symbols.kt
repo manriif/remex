@@ -4,9 +4,7 @@ public interface Symbols {
 
     public fun constant(index: Int): String
 
-    public fun initialized(index: Int): String
-
-    public fun uninitialized(index: Int): String
+    public fun local(index: Int): String
 
     ///////////////////////////////////////////////////////////////////////////
     // Builder
@@ -16,9 +14,7 @@ public interface Symbols {
 
         public fun addConstant(name: String)
 
-        public fun addInitialized(name: String)
-
-        public fun addUninitialized(name: String)
+        public fun addLocal(name: String)
 
         public fun build(): Symbols
     }

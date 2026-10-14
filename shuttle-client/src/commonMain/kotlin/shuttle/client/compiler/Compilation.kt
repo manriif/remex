@@ -11,8 +11,7 @@ import shuttle.client.compiler.block.InstructionResolver
 import shuttle.client.compiler.block.Label
 import shuttle.client.compiler.block.ReturnInterceptor
 import shuttle.client.compiler.variable.ConstantVariable
-import shuttle.client.compiler.variable.InitializedVariable
-import shuttle.client.compiler.variable.UninitializedVariable
+import shuttle.client.compiler.variable.LocalVariable
 import shuttle.client.compiler.variable.Variable
 import shuttle.client.compiler.variable.VariableRegistry
 import shuttle.client.dsl.BlockScope
@@ -51,8 +50,7 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
         val instructionNodes = mutableListOf<InstructionNode>()
         val labelIndexes = mutableMapOf<Label, Short>()
         val constants = mutableListOf<ConstantVariable<*>>()
-        val initializeds = mutableListOf<InitializedVariable<*>>()
-        val uninitializeds = mutableListOf<UninitializedVariable<*>>()
+        val locals = mutableListOf<LocalVariable<*>>()
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -193,26 +191,15 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
             ConstantVariable(index, name, symbol, value)
         }
 
-        override fun <T> createInitialized(
-            name: String,
-            initialValue: Value<T>
-        ): InitializedVariable<T> = createVariable(
-            kind = VARIABLE_KIND_INITIALIZED,
-            name = name,
-            getList = State::initializeds
-        ) { index, symbol ->
-            InitializedVariable(index, name, symbol, initialValue)
-        }
-
-        override fun <T> createUninitialized(
+        override fun <T> createLocal(
             name: String,
             type: ValueType<T>
-        ): UninitializedVariable<T> = createVariable(
-            kind = VARIABLE_KIND_UNINITIALIZED,
+        ): LocalVariable<T> = createVariable(
+            kind = VARIABLE_KIND_LOCAL,
             name = name,
-            getList = State::uninitializeds
+            getList = State::locals
         ) { index, symbol ->
-            UninitializedVariable(index, name, symbol, type)
+            LocalVariable(index, name, symbol, type)
         }
     }
 
@@ -302,16 +289,10 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
             transform = ConstantVariable<*>::value
         )
 
-        val initializeds = state.initializeds.transformVariables(
+        val locals = state.locals.transformVariables(
             builder = symbolBuilder,
-            setSymbol = Symbols.Builder::addInitialized,
-            transform = InitializedVariable<*>::initialValue
-        )
-
-        val uninitializeds = state.uninitializeds.transformVariables(
-            builder = symbolBuilder,
-            setSymbol = Symbols.Builder::addUninitialized,
-            transform = UninitializedVariable<*>::type
+            setSymbol = Symbols.Builder::addLocal,
+            transform = LocalVariable<*>::type
         )
 
         val code = Bytecode.build {
@@ -325,8 +306,7 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
         return ShuttleBinary(
             code = code,
             constants = constants,
-            initializeds = initializeds,
-            uninitializeds = uninitializeds
+            locals = locals
         )
     }
 
@@ -339,7 +319,6 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
         const val ROOT_BLOCK_NAME = "<root>"
 
         const val VARIABLE_KIND_CONSTANT = 'C'
-        const val VARIABLE_KIND_INITIALIZED = 'I'
-        const val VARIABLE_KIND_UNINITIALIZED = 'U'
+        const val VARIABLE_KIND_LOCAL = 'L'
     }
 }
