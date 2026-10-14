@@ -5,6 +5,14 @@ import shuttle.bytecode.BufferWriter
 
 public sealed class LiteralInstruction : Instruction()
 
+public data object NullLiteralInstruction : LiteralInstruction() {
+
+    override val instructionId: InstructionId
+        get() = PushNull
+
+    internal object Codec : SelfInstructionCodec<NullLiteralInstruction>(NullLiteralInstruction)
+}
+
 public class BooleanLiteralInstruction(public val value: Boolean) : LiteralInstruction() {
 
     override val instructionId: InstructionId

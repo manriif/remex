@@ -54,11 +54,11 @@ private class BinaryOperationOperand(
 // Factories
 ///////////////////////////////////////////////////////////////////////////
 
-internal fun HasOperand.operate(
+internal fun HasOperand.operation(
     other: HasOperand,
     operation: Operation.Binary
 ): Operand = BinaryOperationOperand(operand, other.operand, operation)
 
-internal fun HasOperand.operate(
+internal fun HasOperand.operation(
     operation: Operation.Unary
 ): Operand = UnaryOperationOperand(operand, operation)

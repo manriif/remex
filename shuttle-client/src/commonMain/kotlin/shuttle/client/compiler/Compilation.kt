@@ -182,7 +182,7 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
 
         override fun <T> createConstant(
             name: String,
-            value: Value<T>
+            value: Value.Primitive<T>
         ): ConstantVariable<T> = createVariable(
             kind = VARIABLE_KIND_CONSTANT,
             name = name,
@@ -272,7 +272,7 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
     // Compile
     ///////////////////////////////////////////////////////////////////////////
 
-    private inline fun <V : Variable<*>, reified T> List<V>.transformVariables(
+    private inline fun <V : Variable<*>, reified T> List<V>.toArray(
         builder: Symbols.Builder?,
         setSymbol: Symbols.Builder.(String) -> Unit,
         transform: (V) -> T
@@ -283,13 +283,13 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
     }
 
     fun toBinary(symbolBuilder: Symbols.Builder?): ShuttleBinary = notClosed {
-        val constants = state.constants.transformVariables(
+        val constants = state.constants.toArray(
             builder = symbolBuilder,
             setSymbol = Symbols.Builder::addConstant,
             transform = ConstantVariable<*>::value
         )
 
-        val locals = state.locals.transformVariables(
+        val locals = state.locals.toArray(
             builder = symbolBuilder,
             setSymbol = Symbols.Builder::addLocal,
             transform = LocalVariable<*>::type

@@ -5,8 +5,8 @@ import shuttle.client.adapter.ImportAdapter
 import shuttle.client.adapter.ImportAdapterDescriptorScope
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.variable.LocalVariable
-import shuttle.client.dsl.reference.PrimitiveReference
-import shuttle.client.dsl.reference.PrimitiveReferenceInternal.Companion.impl
+import shuttle.client.dsl.reference.Reference
+import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.client.program.ProgramIdentifierGenerator
 import shuttle.instruction.CallInstruction
 import kotlin.reflect.KProperty1
@@ -27,7 +27,7 @@ internal class InvocableFunction<Input, Import, Export : Any, Output>(
     exportAdapter = exportAdapter
 ) {
 
-    val importProperties: Set<KProperty1<Import, PrimitiveReference<*, *>>> by lazy {
+    val importProperties: Set<KProperty1<Import, Reference<*>>> by lazy {
         buildSet {
             ImportAdapterDescriptorScope(this).use { scope ->
                 importAdapter.run { scope.describe() }
@@ -40,7 +40,7 @@ internal class InvocableFunction<Input, Import, Export : Any, Output>(
         import: Import,
         exports: Collection<LocalVariable<*>>
     ) {
-        forEachReversed(importProperties.map { it.get(import).impl }) { reference ->
+        forEachReversed(importProperties.map { it.get(import).referenceImpl }) { reference ->
             reference.operand.emit(block)
         }
 

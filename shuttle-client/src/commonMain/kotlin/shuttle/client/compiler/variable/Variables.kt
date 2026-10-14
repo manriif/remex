@@ -2,8 +2,8 @@ package shuttle.client.compiler.variable
 
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.Operand
-import shuttle.client.dsl.reference.PrimitiveReference
-import shuttle.client.dsl.reference.PrimitiveReferenceInternal.Companion.impl
+import shuttle.client.dsl.reference.Reference
+import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.instruction.ConstantLoadVariableInstruction
 import shuttle.instruction.LocalLoadVariableInstruction
 import shuttle.instruction.LocalStoreVariableInstruction
@@ -39,7 +39,7 @@ internal class ConstantVariable<T>(
     override val index: Short,
     override val name: String,
     override val symbol: String,
-    val value: Value<T>,
+    val value: Value.Primitive<T>,
 ) : Variable<T> {
 
     override val type: ValueType<T>
@@ -72,23 +72,23 @@ internal class LocalVariable<T>(
         block.addInstruction(LocalStoreVariableInstruction(index))
     }
 
-    class Property<T, P : PrimitiveReference<T, P>>(
+    class Property<R : Reference<R>>(
         private val block: Block<*>,
-        private val variable: LocalVariable<T>,
-        private val reference: P
-    ) : ReadWriteProperty<Any?, P> {
+        private val variable: LocalVariable<*>,
+        private val reference: R
+    ) : ReadWriteProperty<Any?, R> {
 
         override fun getValue(
             thisRef: Any?,
             property: KProperty<*>
-        ): P = reference
+        ): R = reference
 
         override fun setValue(
             thisRef: Any?,
             property: KProperty<*>,
-            value: P
+            value: R
         ) {
-            value.impl.operand.emit(block)
+            value.referenceImpl.operand.emit(block)
             variable.store(block)
         }
     }

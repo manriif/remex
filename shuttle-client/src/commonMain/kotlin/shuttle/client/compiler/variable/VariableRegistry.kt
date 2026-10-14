@@ -7,7 +7,7 @@ internal interface VariableRegistry {
 
     fun <T> createConstant(
         name: String,
-        value: Value<T>
+        value: Value.Primitive<T>
     ): ConstantVariable<T>
 
     fun <T> createLocal(

@@ -2,6 +2,7 @@
 
 package shuttle.client.dsl
 
+import shuttle.client.dsl.reference.Reference
 import shuttle.client.dsl.flow.Conditional
 import shuttle.client.dsl.flow.DoWhileCondition
 import shuttle.client.dsl.flow.DoWhileScope
@@ -19,7 +20,6 @@ import shuttle.client.dsl.reference.DoubleReference
 import shuttle.client.dsl.reference.FloatReference
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.LongReference
-import shuttle.client.dsl.reference.PrimitiveReference
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.StringReference
 import shuttle.client.invocable.Invocable
@@ -115,12 +115,12 @@ public interface BlockScope<Return> : LiteralScope {
     // Variable references
     ///////////////////////////////////////////////////////////////////////////
 
-    public operator fun <T, R : PrimitiveReference<T, R>> R.provideDelegate(
+    public operator fun <R : Reference<R>> R.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
     ): MutableProperty<R>
 
-    public operator fun <T, R : PrimitiveReference<T, R>> Expression<R>.provideDelegate(
+    public operator fun <R : Reference<R>> Expression<R>.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
     ): MutableProperty<R>

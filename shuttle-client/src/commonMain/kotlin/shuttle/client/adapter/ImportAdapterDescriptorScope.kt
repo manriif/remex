@@ -1,15 +1,15 @@
 package shuttle.client.adapter
 
-import shuttle.client.dsl.reference.PrimitiveReference
+import shuttle.client.dsl.reference.Reference
 import shuttle.closeable.UnsafeCloseableScope
 import kotlin.reflect.KProperty1
 
 internal class ImportAdapterDescriptorScope<Import>(
-    private val properties: MutableSet<KProperty1<Import, PrimitiveReference<*, *>>>
+    private val properties: MutableSet<KProperty1<Import, Reference<*>>>
 ) : ImportAdapter.DescriptorScope<Import>,
     UnsafeCloseableScope() {
 
-    override fun property(property: KProperty1<Import, PrimitiveReference<*, *>>) {
+    override fun property(property: KProperty1<Import, Reference<*>>) {
         check(properties.add(property)) {
             "Property $property was already declared"
         }

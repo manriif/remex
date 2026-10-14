@@ -5,7 +5,7 @@ import shuttle.client.dsl.reference.PrimitiveReference
 import shuttle.value.ValueType
 
 internal class PrimitiveType<T, P : PrimitiveReference<T, P>>(
-    val valueType: ValueType<T>,
+    val valueType: ValueType.Primitive<T>,
     private val factory: (Operand) -> P
 ) {
 

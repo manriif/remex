@@ -2,15 +2,17 @@ package shuttle.client.adapter
 
 import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.reference.ByteArrayReference
-import shuttle.client.dsl.reference.CharReference
 import shuttle.client.dsl.reference.ByteReference
+import shuttle.client.dsl.reference.CharReference
 import shuttle.client.dsl.reference.DoubleReference
 import shuttle.client.dsl.reference.FloatReference
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.LongReference
+import shuttle.client.dsl.reference.OptionalReference
+import shuttle.client.dsl.reference.PrimitiveReference
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.StringReference
-import shuttle.client.dsl.reference.PrimitiveReference
+import kotlin.jvm.JvmName
 import kotlin.reflect.KProperty1
 
 public interface ExportAdapter<Export, Output> {
@@ -42,6 +44,66 @@ public interface ExportAdapter<Export, Output> {
         public fun export(property: KProperty1<Export, StringReference>): StringReference
 
         public fun export(property: KProperty1<Export, ByteArrayReference>): ByteArrayReference
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportOptionalBoolean")
+        public fun export(
+            property: KProperty1<Export, OptionalReference<BooleanReference>>
+        ): OptionalReference<BooleanReference>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportOptionalByte")
+        public fun export(
+            property: KProperty1<Export, OptionalReference<ByteReference>>
+        ): OptionalReference<ByteReference>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportOptionalShort")
+        public fun export(
+            property: KProperty1<Export, OptionalReference<ShortReference>>
+        ): OptionalReference<ShortReference>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportOptionalInt")
+        public fun export(
+            property: KProperty1<Export, OptionalReference<IntReference>>
+        ): OptionalReference<IntReference>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportOptionalLong")
+        public fun export(
+            property: KProperty1<Export, OptionalReference<LongReference>>
+        ): OptionalReference<LongReference>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportOptionalFloat")
+        public fun export(
+            property: KProperty1<Export, OptionalReference<FloatReference>>
+        ): OptionalReference<FloatReference>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportOptionalDouble")
+        public fun export(
+            property: KProperty1<Export, OptionalReference<DoubleReference>>
+        ): OptionalReference<DoubleReference>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportOptionalChar")
+        public fun export(
+            property: KProperty1<Export, OptionalReference<CharReference>>
+        ): OptionalReference<CharReference>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportOptionalString")
+        public fun export(
+            property: KProperty1<Export, OptionalReference<StringReference>>
+        ): OptionalReference<StringReference>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportOptionalByteArray")
+        public fun export(
+            property: KProperty1<Export, OptionalReference<ByteArrayReference>>
+        ): OptionalReference<ByteArrayReference>
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -52,6 +114,8 @@ public interface ExportAdapter<Export, Output> {
 
     public interface ConverterScope {
 
-        public val <T> PrimitiveReference<T, *>.value: T
+        public val <T : Any> PrimitiveReference<T, *>.value: T
+
+        public val <T : Any, R : PrimitiveReference<T, R>> OptionalReference<R>.value: T?
     }
 }

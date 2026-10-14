@@ -3,9 +3,10 @@ package shuttle.client.compiler.reference
 import shuttle.client.compiler.block.LiteralScopeImpl
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.operation.Operation
-import shuttle.client.compiler.operation.operate
+import shuttle.client.compiler.operation.operation
 import shuttle.client.compiler.range.LongReferenceRangeImpl
 import shuttle.client.compiler.range.ProgressionImpl
+import shuttle.client.compiler.range.ProgressionKind
 import shuttle.client.compiler.reference.PrimitiveType.Companion.double
 import shuttle.client.compiler.reference.PrimitiveType.Companion.float
 import shuttle.client.compiler.reference.PrimitiveType.Companion.long
@@ -31,115 +32,115 @@ internal class LongReferenceImpl(operand: Operand) :
     IntegerNarrowable by IntegerNarrowableImpl(operand) {
 
     override fun Plus(other: ByteReference): LongReference =
-        long(operate(other, Operation.Arithmetic.Add))
+        long(operation(other, Operation.Arithmetic.Add))
 
     override fun Plus(other: ShortReference): LongReference =
-        long(operate(other, Operation.Arithmetic.Add))
+        long(operation(other, Operation.Arithmetic.Add))
 
     override fun Plus(other: IntReference): LongReference =
-        long(operate(other, Operation.Arithmetic.Add))
+        long(operation(other, Operation.Arithmetic.Add))
 
     override fun Plus(other: LongReference): LongReference =
-        long(operate(other, Operation.Arithmetic.Add))
+        long(operation(other, Operation.Arithmetic.Add))
 
     override fun Plus(other: FloatReference): FloatReference =
-        float(operate(other, Operation.Arithmetic.Add))
+        float(operation(other, Operation.Arithmetic.Add))
 
     override fun Plus(other: DoubleReference): DoubleReference =
-        double(operate(other, Operation.Arithmetic.Add))
+        double(operation(other, Operation.Arithmetic.Add))
 
     override fun Minus(other: ByteReference): LongReference =
-        long(operate(other, Operation.Arithmetic.Sub))
+        long(operation(other, Operation.Arithmetic.Sub))
 
     override fun Minus(other: ShortReference): LongReference =
-        long(operate(other, Operation.Arithmetic.Sub))
+        long(operation(other, Operation.Arithmetic.Sub))
 
     override fun Minus(other: IntReference): LongReference =
-        long(operate(other, Operation.Arithmetic.Sub))
+        long(operation(other, Operation.Arithmetic.Sub))
 
     override fun Minus(other: LongReference): LongReference =
-        long(operate(other, Operation.Arithmetic.Sub))
+        long(operation(other, Operation.Arithmetic.Sub))
 
     override fun Minus(other: FloatReference): FloatReference =
-        float(operate(other, Operation.Arithmetic.Sub))
+        float(operation(other, Operation.Arithmetic.Sub))
 
     override fun Minus(other: DoubleReference): DoubleReference =
-        double(operate(other, Operation.Arithmetic.Sub))
+        double(operation(other, Operation.Arithmetic.Sub))
 
     override fun Times(other: ByteReference): LongReference =
-        long(operate(other, Operation.Arithmetic.Mul))
+        long(operation(other, Operation.Arithmetic.Mul))
 
     override fun Times(other: ShortReference): LongReference =
-        long(operate(other, Operation.Arithmetic.Mul))
+        long(operation(other, Operation.Arithmetic.Mul))
 
     override fun Times(other: IntReference): LongReference =
-        long(operate(other, Operation.Arithmetic.Mul))
+        long(operation(other, Operation.Arithmetic.Mul))
 
     override fun Times(other: LongReference): LongReference =
-        long(operate(other, Operation.Arithmetic.Mul))
+        long(operation(other, Operation.Arithmetic.Mul))
 
     override fun Times(other: FloatReference): FloatReference =
-        float(operate(other, Operation.Arithmetic.Mul))
+        float(operation(other, Operation.Arithmetic.Mul))
 
     override fun Times(other: DoubleReference): DoubleReference =
-        double(operate(other, Operation.Arithmetic.Mul))
+        double(operation(other, Operation.Arithmetic.Mul))
 
     override fun Div(other: ByteReference): LongReference =
-        long(operate(other, Operation.Arithmetic.Div))
+        long(operation(other, Operation.Arithmetic.Div))
 
     override fun Div(other: ShortReference): LongReference =
-        long(operate(other, Operation.Arithmetic.Div))
+        long(operation(other, Operation.Arithmetic.Div))
 
     override fun Div(other: IntReference): LongReference =
-        long(operate(other, Operation.Arithmetic.Div))
+        long(operation(other, Operation.Arithmetic.Div))
 
     override fun Div(other: LongReference): LongReference =
-        long(operate(other, Operation.Arithmetic.Div))
+        long(operation(other, Operation.Arithmetic.Div))
 
     override fun Div(other: FloatReference): FloatReference =
-        float(operate(other, Operation.Arithmetic.Div))
+        float(operation(other, Operation.Arithmetic.Div))
 
     override fun Div(other: DoubleReference): DoubleReference =
-        double(operate(other, Operation.Arithmetic.Div))
+        double(operation(other, Operation.Arithmetic.Div))
 
     override fun Rem(other: ByteReference): LongReference =
-        long(operate(other, Operation.Arithmetic.Rem))
+        long(operation(other, Operation.Arithmetic.Rem))
 
     override fun Rem(other: ShortReference): LongReference =
-        long(operate(other, Operation.Arithmetic.Rem))
+        long(operation(other, Operation.Arithmetic.Rem))
 
     override fun Rem(other: IntReference): LongReference =
-        long(operate(other, Operation.Arithmetic.Rem))
+        long(operation(other, Operation.Arithmetic.Rem))
 
     override fun Rem(other: LongReference): LongReference =
-        long(operate(other, Operation.Arithmetic.Rem))
+        long(operation(other, Operation.Arithmetic.Rem))
 
     override fun Rem(other: FloatReference): FloatReference =
-        float(operate(other, Operation.Arithmetic.Rem))
+        float(operation(other, Operation.Arithmetic.Rem))
 
     override fun Rem(other: DoubleReference): DoubleReference =
-        double(operate(other, Operation.Arithmetic.Rem))
+        double(operation(other, Operation.Arithmetic.Rem))
 
     override fun And(other: LongReference): LongReference =
-        long(operate(other, Operation.Bitwise.And))
+        long(operation(other, Operation.Bitwise.And))
 
     override fun Or(other: LongReference): LongReference =
-        long(operate(other, Operation.Bitwise.Or))
+        long(operation(other, Operation.Bitwise.Or))
 
     override fun Xor(other: LongReference): LongReference =
-        long(operate(other, Operation.Bitwise.Xor))
+        long(operation(other, Operation.Bitwise.Xor))
 
     override fun Inv(): LongReference =
-        long(operate(Operation.Bitwise.Not))
+        long(operation(Operation.Bitwise.Not))
 
     override fun Shl(bitCount: IntReference): LongReference =
-        long(operate(bitCount, Operation.Bitwise.Shl))
+        long(operation(bitCount, Operation.Bitwise.Shl))
 
     override fun Shr(bitCount: IntReference): LongReference =
-        long(operate(bitCount, Operation.Bitwise.Shr))
+        long(operation(bitCount, Operation.Bitwise.Shr))
 
     override fun Ushr(bitCount: IntReference): LongReference =
-        long(operate(bitCount, Operation.Bitwise.Ushr))
+        long(operation(bitCount, Operation.Bitwise.Ushr))
 
     override fun RangeTo(other: LongReference): LongReferenceRange =
         LongReferenceRangeImpl(this, other)
@@ -148,7 +149,7 @@ internal class LongReferenceImpl(operand: Operand) :
         LongReferenceRangeImpl(this, other, endExclusive = true)
 
     override fun DownTo(other: LongReference): Progression<LongReference, LongReference> =
-        ProgressionImpl(this, other, LiteralScopeImpl.Literal(1L), Operation.ProgressionDownTo)
+        ProgressionImpl(this, other, LiteralScopeImpl.Literal(1L), ProgressionKind.DownTo)
 
     override fun RangeTo(other: ByteReference): LongReferenceRange =
         RangeTo(other.ToLong())

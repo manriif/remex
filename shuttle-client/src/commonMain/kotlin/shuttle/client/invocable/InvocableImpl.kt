@@ -4,7 +4,6 @@ import shuttle.bytecode.Symbols
 import shuttle.client.adapter.ExportAdapter
 import shuttle.client.adapter.ExportAdapterDescriptorScope
 import shuttle.client.adapter.ExportDecoder
-import shuttle.client.adapter.ExportEntry
 import shuttle.client.adapter.ExportInterceptor
 import shuttle.client.adapter.ImportAdapter
 import shuttle.client.adapter.ImportAdapterConverterScope
@@ -13,7 +12,7 @@ import shuttle.client.adapter.ImportEntry
 import shuttle.client.compiler.Compilation
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.variable.LocalVariable
-import shuttle.client.dsl.reference.PrimitiveReference
+import shuttle.client.dsl.reference.Reference
 import shuttle.client.program.CompiledProgram
 import shuttle.client.program.ProgramIdentifierGenerator
 import shuttle.instruction.LocalPushVariableInstruction
@@ -30,12 +29,12 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
 ) : Invocable<Input, Import, Export, Output> {
 
     private val program = lazy {
-        val exports = linkedMapOf<KProperty1<Export, PrimitiveReference<*, *>>, ExportEntry<*>>()
+        val exports = linkedMapOf<KProperty1<Export, Reference<*>>, LocalVariable<*>>()
         val interceptor = ExportInterceptor(exports)
 
         Compilation(interceptor).use { compilation ->
             val block = compilation.rootBlock
-            val imports = linkedMapOf<KProperty1<Input, *>, ImportEntry<Input, *>>()
+            val imports = mutableListOf<ImportEntry<Input, *>>()
 
             val import = ImportAdapterConverterScope(block.variables, imports).use { scope ->
                 importAdapter.run { scope.convert() }
@@ -45,19 +44,17 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
                 exportAdapter.run { scope.describe() }
             }
 
-            expandInPlace(block, import, exports.values.map { it.variable })
+            expandInPlace(block, import, exports.values)
 
-            val pullers = imports.values.associate { entry ->
-                entry.run { variable.index to ImportEncoder(property, variable.type) }
+            val encoders = imports.associate { entry ->
+                entry.variable.index to ImportEncoder(entry.property, entry.variable.type)
             }
 
             compilation.rootLabel.place()
 
-            val pushers = exports.values.associate { entry ->
-                entry.run {
-                    block.addInstruction(LocalPushVariableInstruction(variable.index))
-                    variable.index to ExportDecoder(reference)
-                }
+            val decoders = exports.values.associate { variable ->
+                block.addInstruction(LocalPushVariableInstruction(variable.index))
+                variable.index to ExportDecoder(variable.type)
             }
 
             val symbolsBuilder = if (!invoker.debug) null else Symbols.builder()
@@ -68,8 +65,8 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
                 name = name,
                 export = export,
                 exportAdapter = exportAdapter,
-                encoders = pullers,
-                decoders = pushers,
+                encoders = encoders,
+                decoders = decoders,
                 symbols = symbolsBuilder?.build(),
                 binary = binary
             )

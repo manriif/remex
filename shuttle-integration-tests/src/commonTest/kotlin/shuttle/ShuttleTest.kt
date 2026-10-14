@@ -3,10 +3,10 @@ package shuttle
 import shuttle.buffer.ShuttleBuffer
 import shuttle.buffer.memory.memory
 import shuttle.client.ShuttleClient
-import shuttle.client.dsl.reference.IntReference
 import shuttle.client.adapter.ExportAdapter
-import shuttle.client.function.FunctionFactory
 import shuttle.client.adapter.ImportAdapter
+import shuttle.client.dsl.reference.IntReference
+import shuttle.client.function.FunctionFactory
 import shuttle.client.proxy.ProxyApi
 import shuttle.client.proxy.ShuttleClientProxy
 import kotlin.jvm.JvmInline
@@ -18,17 +18,17 @@ object MyClientProxy : ShuttleClientProxy<MyFunctions> {
 }
 
 @JvmInline
-value class InA(val myValue: Int) {
+value class InA(val myInt: Int) {
 
-    class Import(val myValue: IntReference)
+    class Import(val myInt: IntReference)
 
     companion object : ImportAdapter<InA, Import> {
 
         override fun ImportAdapter.DescriptorScope<Import>.describe() {
-            property(Import::myValue)
+            property(Import::myInt)
         }
 
-        override fun ImportAdapter.ConverterScope<InA>.convert() = Import(import(InA::myValue))
+        override fun ImportAdapter.ConverterScope<InA>.convert() = Import(import(InA::myInt))
     }
 }
 
@@ -57,12 +57,12 @@ class ShuttleTest {
 
         val programA by client.programs.creating(InA, OutA) builder@{ myInput ->
             val x by If<IntReference>(Literal(0).Equals(Literal(0))) {
-                Return(OutA(myInput.myValue))
+                Return(OutA(myInput.myInt))
             }.Else {
                 Literal(0)
             }
 
-            Return(OutA(myInput.myValue))
+            Return(OutA(myInput.myInt))
         }
 
         val programB by client.programs.creating {

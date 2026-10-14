@@ -4,7 +4,7 @@ import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.operation.Conversion
 import shuttle.client.compiler.operation.Operation
 import shuttle.client.compiler.operation.convert
-import shuttle.client.compiler.operation.operate
+import shuttle.client.compiler.operation.operation
 import shuttle.client.compiler.reference.PrimitiveType.Companion.char
 import shuttle.client.compiler.reference.PrimitiveType.Companion.int
 import shuttle.client.compiler.reference.capability.IntPromotingImpl
@@ -26,25 +26,25 @@ internal class IntReferenceImpl(operand: Operand) :
     IntRangeable by IntRangeableImpl(operand) {
 
     override fun And(other: IntReference): IntReference =
-        int(operate(other, Operation.Bitwise.And))
+        int(operation(other, Operation.Bitwise.And))
 
     override fun Or(other: IntReference): IntReference =
-        int(operate(other, Operation.Bitwise.Or))
+        int(operation(other, Operation.Bitwise.Or))
 
     override fun Xor(other: IntReference): IntReference =
-        int(operate(other, Operation.Bitwise.Xor))
+        int(operation(other, Operation.Bitwise.Xor))
 
     override fun Inv(): IntReference =
-        int(operate(Operation.Bitwise.Not))
+        int(operation(Operation.Bitwise.Not))
 
     override fun Shl(bitCount: IntReference): IntReference =
-        int(operate(bitCount, Operation.Bitwise.Shl))
+        int(operation(bitCount, Operation.Bitwise.Shl))
 
     override fun Shr(bitCount: IntReference): IntReference =
-        int(operate(bitCount, Operation.Bitwise.Shr))
+        int(operation(bitCount, Operation.Bitwise.Shr))
 
     override fun Ushr(bitCount: IntReference): IntReference =
-        int(operate(bitCount, Operation.Bitwise.Ushr))
+        int(operation(bitCount, Operation.Bitwise.Ushr))
 
     override fun ToChar(): CharReference =
         char(convert(Conversion.ToChar))

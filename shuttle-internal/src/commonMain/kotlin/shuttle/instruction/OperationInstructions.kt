@@ -301,11 +301,6 @@ public data object ProgressionOperationInstruction : OperationInstruction() {
         SelfInstructionCodec<ProgressionOperationInstruction>(ProgressionOperationInstruction)
 }
 
-/**
- * Same as [ProgressionOperationInstruction] with an exclusive end.
- *
- * The progression is empty when the start is not below the end.
- */
 public data object ProgressionUntilOperationInstruction : OperationInstruction() {
 
     override val instructionId: InstructionId

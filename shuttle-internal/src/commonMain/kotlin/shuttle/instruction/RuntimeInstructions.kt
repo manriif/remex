@@ -14,3 +14,12 @@ public data object AbortRuntimeInstruction : RuntimeInstruction() {
 
     internal object Codec : SelfInstructionCodec<AbortRuntimeInstruction>(AbortRuntimeInstruction)
 }
+
+public data object RequireNotNullRuntimeInstruction : RuntimeInstruction() {
+
+    override val instructionId: InstructionId
+        get() = RequireNotNull
+
+    internal object Codec :
+        SelfInstructionCodec<RequireNotNullRuntimeInstruction>(RequireNotNullRuntimeInstruction)
+}

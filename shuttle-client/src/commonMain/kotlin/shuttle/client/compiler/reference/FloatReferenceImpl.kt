@@ -2,7 +2,7 @@ package shuttle.client.compiler.reference
 
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.operation.Operation
-import shuttle.client.compiler.operation.operate
+import shuttle.client.compiler.operation.operation
 import shuttle.client.compiler.range.FloatReferenceRangeImpl
 import shuttle.client.compiler.reference.PrimitiveType.Companion.double
 import shuttle.client.compiler.reference.PrimitiveType.Companion.float
@@ -24,94 +24,94 @@ internal class FloatReferenceImpl(operand: Operand) :
     NumberOperations<FloatReference> by NumberOperationsImpl(float, operand) {
 
     override fun Plus(other: ByteReference): FloatReference =
-        float(operate(other, Operation.Arithmetic.Add))
+        float(operation(other, Operation.Arithmetic.Add))
 
     override fun Plus(other: ShortReference): FloatReference =
-        float(operate(other, Operation.Arithmetic.Add))
+        float(operation(other, Operation.Arithmetic.Add))
 
     override fun Plus(other: IntReference): FloatReference =
-        float(operate(other, Operation.Arithmetic.Add))
+        float(operation(other, Operation.Arithmetic.Add))
 
     override fun Plus(other: LongReference): FloatReference =
-        float(operate(other, Operation.Arithmetic.Add))
+        float(operation(other, Operation.Arithmetic.Add))
 
     override fun Plus(other: FloatReference): FloatReference =
-        float(operate(other, Operation.Arithmetic.Add))
+        float(operation(other, Operation.Arithmetic.Add))
 
     override fun Plus(other: DoubleReference): DoubleReference =
-        double(operate(other, Operation.Arithmetic.Add))
+        double(operation(other, Operation.Arithmetic.Add))
 
     override fun Minus(other: ByteReference): FloatReference =
-        float(operate(other, Operation.Arithmetic.Sub))
+        float(operation(other, Operation.Arithmetic.Sub))
 
     override fun Minus(other: ShortReference): FloatReference =
-        float(operate(other, Operation.Arithmetic.Sub))
+        float(operation(other, Operation.Arithmetic.Sub))
 
     override fun Minus(other: IntReference): FloatReference =
-        float(operate(other, Operation.Arithmetic.Sub))
+        float(operation(other, Operation.Arithmetic.Sub))
 
     override fun Minus(other: LongReference): FloatReference =
-        float(operate(other, Operation.Arithmetic.Sub))
+        float(operation(other, Operation.Arithmetic.Sub))
 
     override fun Minus(other: FloatReference): FloatReference =
-        float(operate(other, Operation.Arithmetic.Sub))
+        float(operation(other, Operation.Arithmetic.Sub))
 
     override fun Minus(other: DoubleReference): DoubleReference =
-        double(operate(other, Operation.Arithmetic.Sub))
+        double(operation(other, Operation.Arithmetic.Sub))
 
     override fun Times(other: ByteReference): FloatReference =
-        float(operate(other, Operation.Arithmetic.Mul))
+        float(operation(other, Operation.Arithmetic.Mul))
 
     override fun Times(other: ShortReference): FloatReference =
-        float(operate(other, Operation.Arithmetic.Mul))
+        float(operation(other, Operation.Arithmetic.Mul))
 
     override fun Times(other: IntReference): FloatReference =
-        float(operate(other, Operation.Arithmetic.Mul))
+        float(operation(other, Operation.Arithmetic.Mul))
 
     override fun Times(other: LongReference): FloatReference =
-        float(operate(other, Operation.Arithmetic.Mul))
+        float(operation(other, Operation.Arithmetic.Mul))
 
     override fun Times(other: FloatReference): FloatReference =
-        float(operate(other, Operation.Arithmetic.Mul))
+        float(operation(other, Operation.Arithmetic.Mul))
 
     override fun Times(other: DoubleReference): DoubleReference =
-        double(operate(other, Operation.Arithmetic.Mul))
+        double(operation(other, Operation.Arithmetic.Mul))
 
     override fun Div(other: ByteReference): FloatReference =
-        float(operate(other, Operation.Arithmetic.Div))
+        float(operation(other, Operation.Arithmetic.Div))
 
     override fun Div(other: ShortReference): FloatReference =
-        float(operate(other, Operation.Arithmetic.Div))
+        float(operation(other, Operation.Arithmetic.Div))
 
     override fun Div(other: IntReference): FloatReference =
-        float(operate(other, Operation.Arithmetic.Div))
+        float(operation(other, Operation.Arithmetic.Div))
 
     override fun Div(other: LongReference): FloatReference =
-        float(operate(other, Operation.Arithmetic.Div))
+        float(operation(other, Operation.Arithmetic.Div))
 
     override fun Div(other: FloatReference): FloatReference =
-        float(operate(other, Operation.Arithmetic.Div))
+        float(operation(other, Operation.Arithmetic.Div))
 
     override fun Div(other: DoubleReference): DoubleReference =
-        double(operate(other, Operation.Arithmetic.Div))
+        double(operation(other, Operation.Arithmetic.Div))
 
     override fun Rem(other: ByteReference): FloatReference =
-        float(operate(other, Operation.Arithmetic.Rem))
+        float(operation(other, Operation.Arithmetic.Rem))
 
     override fun Rem(other: ShortReference): FloatReference =
-        float(operate(other, Operation.Arithmetic.Rem))
+        float(operation(other, Operation.Arithmetic.Rem))
 
     override fun Rem(other: IntReference): FloatReference =
-        float(operate(other, Operation.Arithmetic.Rem))
+        float(operation(other, Operation.Arithmetic.Rem))
 
     override fun Rem(other: LongReference): FloatReference =
-        float(operate(other, Operation.Arithmetic.Rem))
+        float(operation(other, Operation.Arithmetic.Rem))
 
     override fun Rem(other: FloatReference): FloatReference =
-        float(operate(other, Operation.Arithmetic.Rem))
+        float(operation(other, Operation.Arithmetic.Rem))
 
     override fun Rem(other: DoubleReference): DoubleReference =
-        double(operate(other, Operation.Arithmetic.Rem))
+        double(operation(other, Operation.Arithmetic.Rem))
 
     override fun RangeTo(other: FloatReference): FloatReferenceRange =
         FloatReferenceRangeImpl(this, other)

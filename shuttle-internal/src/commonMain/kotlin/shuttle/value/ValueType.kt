@@ -11,12 +11,12 @@ import shuttle.codec.Encoder
 import shuttle.codec.FloatCodec
 import shuttle.codec.IntCodec
 import shuttle.codec.LongCodec
-import shuttle.codec.NullableStringCodec
 import shuttle.codec.ShortCodec
 import shuttle.codec.StringCodec
+import shuttle.codec.decode
 import shuttle.codec.encode
 
-public sealed class ValueType<T>(private val id: Byte) : Codec<T> {
+public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
 
     public fun encodeValue(scope: Encoder.Scope, value: Value<T>) {
         encode(scope, value.value)
@@ -27,131 +27,165 @@ public sealed class ValueType<T>(private val id: Byte) : Codec<T> {
     public abstract fun toValue(value: T): Value<T>
 
     ///////////////////////////////////////////////////////////////////////////
-    // Types
+    // Primitives
     ///////////////////////////////////////////////////////////////////////////
 
-    public object OfBoolean : ValueType<Boolean>(0), Codec<Boolean> by BooleanCodec {
+    public sealed class Primitive<T>(id: Byte) : ValueType<T>(id) {
 
-        override fun decodeValue(scope: Decoder.Scope): Value<Boolean> =
+        public abstract override fun decodeValue(scope: Decoder.Scope): Value.Primitive<T>
+
+        public abstract override fun toValue(value: T): Value.Primitive<T>
+    }
+
+    public object OfBoolean : Primitive<Boolean>(0), Codec<Boolean> by BooleanCodec {
+
+        override fun decodeValue(scope: Decoder.Scope): Value.OfBoolean =
             Value.OfBoolean(scope.decode())
 
-        override fun toValue(value: Boolean): Value<Boolean> = 
+        override fun toValue(value: Boolean): Value.OfBoolean =
             Value.OfBoolean(value)
 
         override fun toString(): String = "Boolean"
     }
 
-    public object OfByte : ValueType<Byte>(1), Codec<Byte> by ByteCodec {
+    public object OfByte : Primitive<Byte>(1), Codec<Byte> by ByteCodec {
 
-        override fun decodeValue(scope: Decoder.Scope): Value<Byte> =
+        override fun decodeValue(scope: Decoder.Scope): Value.OfByte =
             Value.OfByte(scope.decode())
 
-        override fun toValue(value: Byte): Value<Byte> = 
+        override fun toValue(value: Byte): Value.OfByte =
             Value.OfByte(value)
 
         override fun toString(): String = "Byte"
     }
 
-    public object OfShort : ValueType<Short>(2), Codec<Short> by ShortCodec {
+    public object OfShort : Primitive<Short>(2), Codec<Short> by ShortCodec {
 
-        override fun decodeValue(scope: Decoder.Scope): Value<Short> =
+        override fun decodeValue(scope: Decoder.Scope): Value.OfShort =
             Value.OfShort(scope.decode())
 
-        override fun toValue(value: Short): Value<Short> = 
+        override fun toValue(value: Short): Value.OfShort =
             Value.OfShort(value)
 
         override fun toString(): String = "Short"
     }
 
-    public object OfInt : ValueType<Int>(3), Codec<Int> by IntCodec {
+    public object OfInt : Primitive<Int>(3), Codec<Int> by IntCodec {
 
-        override fun decodeValue(scope: Decoder.Scope): Value<Int> =
+        override fun decodeValue(scope: Decoder.Scope): Value.OfInt =
             Value.OfInt(scope.decode())
 
-        override fun toValue(value: Int): Value<Int> =
+        override fun toValue(value: Int): Value.OfInt =
             Value.OfInt(value)
 
         override fun toString(): String = "Int"
     }
 
-    public object OfLong : ValueType<Long>(4), Codec<Long> by LongCodec {
+    public object OfLong : Primitive<Long>(4), Codec<Long> by LongCodec {
 
-        override fun decodeValue(scope: Decoder.Scope): Value<Long> =
+        override fun decodeValue(scope: Decoder.Scope): Value.OfLong =
             Value.OfLong(scope.decode())
 
-        override fun toValue(value: Long): Value<Long> =
+        override fun toValue(value: Long): Value.OfLong =
             Value.OfLong(value)
 
         override fun toString(): String = "Long"
     }
 
-    public object OfFloat : ValueType<Float>(5), Codec<Float> by FloatCodec {
+    public object OfFloat : Primitive<Float>(5), Codec<Float> by FloatCodec {
 
-        override fun decodeValue(scope: Decoder.Scope): Value<Float> =
+        override fun decodeValue(scope: Decoder.Scope): Value.OfFloat =
             Value.OfFloat(scope.decode())
 
-        override fun toValue(value: Float): Value<Float> =
+        override fun toValue(value: Float): Value.OfFloat =
             Value.OfFloat(value)
 
         override fun toString(): String = "Float"
     }
 
-    public object OfDouble : ValueType<Double>(6), Codec<Double> by DoubleCodec {
+    public object OfDouble : Primitive<Double>(6), Codec<Double> by DoubleCodec {
 
-        override fun decodeValue(scope: Decoder.Scope): Value<Double> =
+        override fun decodeValue(scope: Decoder.Scope): Value.OfDouble =
             Value.OfDouble(scope.decode())
 
-        override fun toValue(value: Double): Value<Double> =
+        override fun toValue(value: Double): Value.OfDouble =
             Value.OfDouble(value)
 
         override fun toString(): String = "Double"
     }
 
-    public object OfChar : ValueType<Char>(7), Codec<Char> by CharCodec {
+    public object OfChar : Primitive<Char>(7), Codec<Char> by CharCodec {
 
-        override fun decodeValue(scope: Decoder.Scope): Value<Char> =
+        override fun decodeValue(scope: Decoder.Scope): Value.OfChar =
             Value.OfChar(scope.decode())
 
-        override fun toValue(value: Char): Value<Char> =
+        override fun toValue(value: Char): Value.OfChar =
             Value.OfChar(value)
 
         override fun toString(): String = "Char"
     }
 
-    public object OfString : ValueType<String>(8), Codec<String> by StringCodec {
+    public object OfString : Primitive<String>(8), Codec<String> by StringCodec {
 
-        override fun decodeValue(scope: Decoder.Scope): Value<String> =
+        override fun decodeValue(scope: Decoder.Scope): Value.OfString =
             Value.OfString(scope.decode())
 
-        override fun toValue(value: String): Value<String> =
+        override fun toValue(value: String): Value.OfString =
             Value.OfString(value)
 
         override fun toString(): String = "String"
     }
 
-    public object OfNullableString : ValueType<String?>(9), Codec<String?> by NullableStringCodec {
+    public object OfByteArray : Primitive<ByteArray>(10), Codec<ByteArray> by ByteArrayCodec {
 
-        override fun decodeValue(scope: Decoder.Scope): Value<String?> =
-            Value.OfNullableString(scope.decode())
-
-        override fun toValue(value: String?): Value<String?> =
-            Value.OfNullableString(value)
-
-        override fun toString(): String = "String?"
-    }
-
-    public object OfByteArray : ValueType<ByteArray>(10), Codec<ByteArray> by ByteArrayCodec {
-
-        override fun decodeValue(scope: Decoder.Scope): Value<ByteArray> =
+        override fun decodeValue(scope: Decoder.Scope): Value.OfByteArray =
             Value.OfByteArray(scope.decode())
 
-        override fun toValue(value: ByteArray): Value<ByteArray> =
+        override fun toValue(value: ByteArray): Value.OfByteArray =
             Value.OfByteArray(value)
 
         override fun toString(): String = "ByteArray"
     }
 
-    public companion object : Codec<ValueType<*>> {
+    ///////////////////////////////////////////////////////////////////////////
+    // Nullable
+    ///////////////////////////////////////////////////////////////////////////
+
+    public class OfNullable<T : Any> internal constructor(public val inner: Primitive<T>) :
+        ValueType<T?>((inner.id.toInt() or NULLABLE_FLAG).toByte()) {
+
+        override fun Encoder.Scope.encode(value: T?) {
+            encodeBoolean(value != null)
+
+            if (value != null) {
+                inner.encode(this, value)
+            }
+        }
+
+        override fun Decoder.Scope.decode(): T? =
+            if (decodeBoolean()) inner.decode(this) else null
+
+        override fun decodeValue(scope: Decoder.Scope): Value.OfNullable<T> =
+            Value.OfNullable(if (scope.decodeBoolean()) inner.decodeValue(scope) else null, this)
+
+        override fun toValue(value: T?): Value.OfNullable<T> =
+            Value.OfNullable(value?.let(inner::toValue), this)
+
+        override fun equals(other: Any?): Boolean = other is OfNullable<*> && other.inner == inner
+
+        override fun hashCode(): Int = inner.hashCode() + 1
+
+        override fun toString(): String = "$inner?"
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Codec
+    ///////////////////////////////////////////////////////////////////////////
+
+    public companion object {
+
+        // The high bit of a type id marks a nullable type, so nullable types cannot be nested.
+        private const val NULLABLE_FLAG = 0x80
 
         private val ValueTypes = listOf(
             OfBoolean,
@@ -161,21 +195,40 @@ public sealed class ValueType<T>(private val id: Byte) : Codec<T> {
             OfLong,
             OfFloat,
             OfDouble,
-            OfByteArray,
+            OfChar,
             OfString,
-            OfNullableString
+            OfByteArray
         ).associateBy(ValueType<*>::id)
 
-        override fun Encoder.Scope.encode(value: ValueType<*>) {
-            encodeByte(value.id)
-        }
+        public val PrimitiveCodec: Codec<Primitive<*>> = Codec(
+            encoder = { value ->
+                encodeByte(value.id)
+            },
+            decoder = {
+                val id = decodeByte()
 
-        override fun Decoder.Scope.decode(): ValueType<*> {
-            val id = decodeByte()
-
-            return checkNotNull(ValueTypes[id]) {
-                "Unknown value type: $id"
+                checkNotNull(ValueTypes[id]) {
+                    "Unknown value type: $id"
+                }
             }
-        }
+        )
+
+        public val Codec: Codec<ValueType<*>> = Codec(
+            encoder = { value ->
+                encodeByte(value.id)
+            },
+            decoder = {
+                val id = decodeByte()
+                val innerId = (id.toInt() and NULLABLE_FLAG.inv()).toByte()
+
+                val inner = checkNotNull(ValueTypes[innerId]) {
+                    "Unknown value type: $id"
+                }
+
+                if (id == innerId) inner else OfNullable(inner)
+            }
+        )
+
+        public fun <T : Any> nullable(inner: Primitive<T>): ValueType<T?> = OfNullable(inner)
     }
 }

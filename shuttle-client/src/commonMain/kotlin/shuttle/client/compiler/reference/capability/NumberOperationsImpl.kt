@@ -5,7 +5,7 @@ import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.operation.Conversion
 import shuttle.client.compiler.operation.convert
 import shuttle.client.compiler.operation.Operation
-import shuttle.client.compiler.operation.operate
+import shuttle.client.compiler.operation.operation
 import shuttle.client.compiler.reference.PrimitiveType
 import shuttle.client.compiler.reference.PrimitiveType.Companion.boolean
 import shuttle.client.compiler.reference.PrimitiveType.Companion.double
@@ -25,25 +25,25 @@ internal class NumberOperationsImpl<N: NumberReference<*, N>>(
 ) : NumberOperations<N>,
     HasOperand {
 
-    override fun Inc(): N = type(operate(Operation.Arithmetic.Inc))
+    override fun Inc(): N = type(operation(Operation.Arithmetic.Inc))
 
-    override fun Dec(): N = type(operate(Operation.Arithmetic.Dec))
+    override fun Dec(): N = type(operation(Operation.Arithmetic.Dec))
 
     override fun UnaryPlus(): N = type(operand)
 
-    override fun UnaryMinus(): N = type(operate(Operation.Arithmetic.Neg))
+    override fun UnaryMinus(): N = type(operation(Operation.Arithmetic.Neg))
 
     override fun LessThan(other: NumberReference<*, *>) =
-        boolean(operate(other, Operation.Comparison.Lt))
+        boolean(operation(other, Operation.Comparison.Lt))
 
     override fun LessThanOrEqual(other: NumberReference<*, *>) =
-        boolean(operate(other, Operation.Comparison.Lte))
+        boolean(operation(other, Operation.Comparison.Lte))
 
     override fun GreaterThan(other: NumberReference<*, *>) =
-        boolean(operate(other, Operation.Comparison.Gt))
+        boolean(operation(other, Operation.Comparison.Gt))
 
     override fun GreaterThanOrEqual(other: NumberReference<*, *>) =
-        boolean(operate(other, Operation.Comparison.Gte))
+        boolean(operation(other, Operation.Comparison.Gte))
 
     override fun ToInt(): IntReference =
         int(convert(Conversion.ToInt))

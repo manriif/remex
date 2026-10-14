@@ -1,7 +1,6 @@
 package shuttle.client.compiler.block
 
 import shuttle.client.adapter.ExportAdapterDescriptorScope
-import shuttle.client.adapter.ExportEntry
 import shuttle.client.adapter.ExportInterceptor
 import shuttle.client.compiler.flow.IfImpl
 import shuttle.client.compiler.flow.TryImpl
@@ -35,7 +34,9 @@ import shuttle.client.dsl.reference.FloatReference
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.LongReference
 import shuttle.client.dsl.reference.PrimitiveReference
-import shuttle.client.dsl.reference.PrimitiveReferenceInternal.Companion.impl
+import shuttle.client.dsl.reference.Reference
+import shuttle.client.dsl.reference.ReferenceInternal
+import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.StringReference
 import shuttle.client.invocable.Invocable
@@ -60,7 +61,7 @@ internal class BlockScopeImpl<R : Any>(
     ///////////////////////////////////////////////////////////////////////////
 
     override fun Abort(exitCode: IntReference): Nothing = notClosed {
-        throw AbortBlockInterruption(exitCode.impl.operand)
+        throw AbortBlockInterruption(exitCode.referenceImpl.operand)
     }
 
     override fun Return(value: R): Nothing = notClosed {
@@ -75,7 +76,7 @@ internal class BlockScopeImpl<R : Any>(
         invocable: InvocableImpl<In, Im, E, *>,
         import: Im
     ): E = notClosed {
-        val exports = linkedMapOf<KProperty1<E, PrimitiveReference<*, *>>, ExportEntry<*>>()
+        val exports = linkedMapOf<KProperty1<E, Reference<*>>, LocalVariable<*>>()
         val childInterceptor = ExportInterceptor(exports)
 
         val export = ExportAdapterDescriptorScope(block.variables, exports).use { scope ->
@@ -85,7 +86,7 @@ internal class BlockScopeImpl<R : Any>(
         val childReturnLabel = block.label("${invocable.name}_return")
         val childBlock = block.child(invocable.name, childInterceptor, childReturnLabel)
 
-        invocable.expandInPlace(childBlock, import, exports.values.map { it.variable })
+        invocable.expandInPlace(childBlock, import, exports.values)
         childReturnLabel.place()
 
         return export
@@ -103,13 +104,13 @@ internal class BlockScopeImpl<R : Any>(
     // Constant references
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <T, R : PrimitiveReference<T, R>> createConstant(
+    private fun <T : Any, R : PrimitiveReference<T, R>> createConstant(
         type: PrimitiveType<T, R>,
         name: String,
         value: T
     ): R = type(block.variables.createConstant(name, type.valueType.toValue(value)))
 
-    private fun <T, R : PrimitiveReference<T, R>> createConstantProperty(
+    private fun <T : Any, R : PrimitiveReference<T, R>> createConstantProperty(
         type: PrimitiveType<T, R>,
         value: T
     ): ConstantProvider<R> = PropertyDelegateProvider { _, property ->
@@ -156,7 +157,6 @@ internal class BlockScopeImpl<R : Any>(
     private fun <T, P : PrimitiveReference<T, P>> createMutableProperty(
         initialValue: (name: String) -> P
     ): MutableProvider<P> = PropertyDelegateProvider { thisRef, property ->
-        // The initial value is stored at the declaration, so a loop resets it on every iteration.
         initialValue(property.name).provideDelegate(thisRef, property)
     }
 
@@ -194,43 +194,43 @@ internal class BlockScopeImpl<R : Any>(
     // Variable references
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun <T, P : PrimitiveReference<T, P>> P.provideDelegate(
+    override fun <R : Reference<R>> R.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
-    ): MutableProperty<P> = notClosed {
-        val reference = impl
-        val variable = block.variables.createLocal(property.name, reference.type.valueType)
+    ): MutableProperty<R> = notClosed {
+        val reference = referenceImpl
+        val variable = block.variables.createLocal(property.name, reference.valueType)
 
         reference.operand.emit(block)
         variable.store(block)
 
-        LocalVariable.Property(block, variable, reference.type(variable))
+        LocalVariable.Property(block, variable, reference.withOperand(variable))
     }
 
-    override fun <T, R : PrimitiveReference<T, R>> Expression<R>.provideDelegate(
+    override fun <R : Reference<R>> Expression<R>.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
     ): MutableProperty<R> = notClosed {
-        var variable: LocalVariable<T>? = null
-        var type: PrimitiveType<T, R>? = null
+        var variable: LocalVariable<*>? = null
+        var reference: ReferenceInternal<R>? = null
 
         impl.handleBranches { contextBlock, value ->
-            val reference = value.impl
+            val branch = value.referenceImpl
 
             if (variable == null) {
-                type = reference.type
-                variable = block.variables.createLocal(property.name, type.valueType)
+                reference = branch
+                variable = block.variables.createLocal(property.name, branch.valueType)
             }
 
-            reference.operand.emit(contextBlock)
+            branch.operand.emit(contextBlock)
             variable.store(contextBlock)
         }
 
-        check(variable != null && type != null) {
+        check(variable != null && reference != null) {
             "Expression never yields a value. Every branch returns, aborts or throws."
         }
 
-        LocalVariable.Property(block, variable, type(variable))
+        LocalVariable.Property(block, variable, reference.withOperand(variable))
     }
 
     ///////////////////////////////////////////////////////////////////////////

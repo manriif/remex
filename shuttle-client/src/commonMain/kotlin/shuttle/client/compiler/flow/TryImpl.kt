@@ -1,5 +1,6 @@
 package shuttle.client.compiler.flow
 
+import shuttle.instruction.DupStackInstruction
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.Label
 import shuttle.client.compiler.block.ThrowBlockInterruption
@@ -63,7 +64,9 @@ internal class TryImpl<R, T>(
         handleLabel.place()
 
         // CatchLeave pushes the caught exception, or null when nothing was thrown.
-        // JumpIfNull and Check must leave it on the stack. It is dropped at the end label.
+        // JumpIfNull pops its value, so the exception is duplicated first.
+        // Check leaves it on the stack. It is dropped at the end label.
+        block.addInstruction(DupStackInstruction)
         block.addInstruction { IfNullJumpInstruction(endLabel.index) }
 
         // Check each catchable and jump to the body of the first one that match

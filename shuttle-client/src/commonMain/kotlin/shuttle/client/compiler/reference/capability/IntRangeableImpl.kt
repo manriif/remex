@@ -2,9 +2,9 @@ package shuttle.client.compiler.reference.capability
 
 import shuttle.client.compiler.block.LiteralScopeImpl
 import shuttle.client.compiler.block.Operand
-import shuttle.client.compiler.operation.Operation
 import shuttle.client.compiler.range.IntReferenceRangeImpl
 import shuttle.client.compiler.range.ProgressionImpl
+import shuttle.client.compiler.range.ProgressionKind
 import shuttle.client.compiler.reference.PrimitiveType.Companion.int
 import shuttle.client.dsl.range.IntReferenceRange
 import shuttle.client.dsl.range.LongReferenceRange
@@ -45,7 +45,7 @@ internal class IntRangeableImpl(private val operand: Operand) : IntRangeable {
         IntReferenceRangeImpl(self, other, endExclusive = true)
 
     override fun DownTo(other: IntReference): Progression<IntReference, IntReference> =
-        ProgressionImpl(self, other, LiteralScopeImpl.Literal(1), Operation.ProgressionDownTo)
+        ProgressionImpl(self, other, LiteralScopeImpl.Literal(1), ProgressionKind.DownTo)
 
     override fun RangeTo(other: LongReference): LongReferenceRange =
         self.ToLong().RangeTo(other)

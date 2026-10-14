@@ -1,16 +1,16 @@
-@file:Suppress("FunctionName")
+@file:Suppress("FunctionName", "PropertyName")
 
 package shuttle.client.dsl.reference
 
-import shuttle.client.dsl.reference.capability.Orderable
-import shuttle.client.dsl.range.Progression
 import shuttle.client.dsl.range.CharReferenceRange
+import shuttle.client.dsl.range.Progression
+import shuttle.client.dsl.reference.capability.Orderable
 
 public abstract class CharReference internal constructor() :
     PrimitiveReferenceInternal<Char, CharReference>,
     Orderable<CharReference> {
 
-    public abstract val code: IntReference
+    public abstract val Code: IntReference
 
     public abstract fun Inc(): CharReference
 
