@@ -11,6 +11,7 @@ import shuttle.client.dsl.flow.LoopControl
 import shuttle.client.dsl.flow.Try
 import shuttle.client.dsl.flow.WhenScope
 import shuttle.client.dsl.enumerable.Enumerable
+import shuttle.client.dsl.literal.LiteralScope
 import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.reference.ByteArrayReference
 import shuttle.client.dsl.reference.ByteReference

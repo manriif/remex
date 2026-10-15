@@ -3,7 +3,7 @@
 package shuttle.client.dsl.reference
 
 import shuttle.client.dsl.BlockDsl
-import shuttle.client.dsl.LiteralScope
+import shuttle.client.dsl.literal.LiteralScope
 
 public sealed interface Reference<R> {
 

@@ -1,7 +1,7 @@
 package shuttle.client.dsl.reference
 
 import shuttle.client.compiler.block.HasOperand
-import shuttle.client.compiler.block.LiteralScopeImpl
+import shuttle.client.compiler.literal.LiteralScopeImpl
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.operation.Operation
 import shuttle.client.compiler.operation.operation
@@ -11,7 +11,7 @@ import shuttle.client.compiler.reference.operand.MapOperand
 import shuttle.client.compiler.reference.operand.OrElseOperand
 import shuttle.client.compiler.reference.operand.RequireNotNullOperand
 import shuttle.client.compiler.reference.operand.SlotOperand
-import shuttle.client.dsl.LiteralScope
+import shuttle.client.dsl.literal.LiteralScope
 import shuttle.client.dsl.reference.PrimitiveReferenceInternal.Companion.impl
 import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.value.ValueType

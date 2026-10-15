@@ -1,6 +1,6 @@
 package shuttle.client.compiler.reference
 
-import shuttle.client.compiler.block.LiteralScopeImpl
+import shuttle.client.compiler.literal.LiteralScopeImpl
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.operation.Operation
 import shuttle.client.compiler.operation.convert

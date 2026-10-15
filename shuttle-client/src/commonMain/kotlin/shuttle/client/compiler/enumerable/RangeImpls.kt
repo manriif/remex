@@ -1,6 +1,6 @@
 package shuttle.client.compiler.enumerable
 
-import shuttle.client.compiler.block.LiteralScopeImpl
+import shuttle.client.compiler.literal.LiteralScopeImpl
 import shuttle.client.dsl.enumerable.CharReferenceRange
 import shuttle.client.dsl.enumerable.DoubleReferenceRange
 import shuttle.client.dsl.enumerable.FloatReferenceRange

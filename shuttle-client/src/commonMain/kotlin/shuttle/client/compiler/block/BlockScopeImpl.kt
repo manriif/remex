@@ -10,6 +10,7 @@ import shuttle.client.compiler.flow.WhenScopeImpl
 import shuttle.client.compiler.flow.doWhileLoop
 import shuttle.client.compiler.flow.forLoop
 import shuttle.client.compiler.flow.whileLoop
+import shuttle.client.compiler.literal.LiteralScopeImpl
 import shuttle.client.compiler.reference.PrimitiveType
 import shuttle.client.compiler.variable.LocalVariable
 import shuttle.client.dsl.BlockScope
@@ -18,7 +19,7 @@ import shuttle.client.dsl.BlockScope.MutableProperty
 import shuttle.client.dsl.BlockScope.MutableProvider
 import shuttle.client.dsl.Expression
 import shuttle.client.dsl.ExpressionInternal.Companion.impl
-import shuttle.client.dsl.LiteralScope
+import shuttle.client.dsl.literal.LiteralScope
 import shuttle.client.dsl.flow.DoWhileCondition
 import shuttle.client.dsl.flow.DoWhileScope
 import shuttle.client.dsl.flow.If

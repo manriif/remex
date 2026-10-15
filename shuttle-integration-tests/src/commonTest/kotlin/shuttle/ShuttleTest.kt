@@ -139,7 +139,7 @@ class ShuttleTest {
         val memory = ShuttleBuffer.memory()
         val client = ShuttleClient(MyClientProxy, memory.source, memory.sink)
 
-        val programA by client.programs.creating(InA, OutA) builder@{ myInput ->
+        val programA by client.programs.creating(InA, OutA) { myInput ->
             val x by If<IntReference>(Literal(0).Equals(Literal(0))) {
                 Return(OutA(myInput.myInt))
             }.Else {
@@ -164,7 +164,7 @@ class ShuttleTest {
         val programB by client.programs.creating(InB, OutB) { input ->
             val limit by input.limit.OrElse(Literal(100))
             val nameLength by input.name.Map { it.Length }
-            var best by Literal(0).AsOptional()
+            var best by Null.Int
             var count by Mutable(0)
 
             For(input.scores) { control, score ->
