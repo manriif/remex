@@ -204,7 +204,7 @@ internal class ExportAdapterDescriptorScope<Root, Export>(
         describeElement: (ExportAdapterDescriptorScope<E, E>) -> E
     ): FlowReference<E> = exportUnique(property.name) { path ->
         createExport(path, ValueType.OfInt, getter.then(property)) { handle ->
-            FlowReferenceImpl(handle) { iteration, _ ->
+            FlowReferenceImpl(handle) { iteration ->
                 ExportAdapterDescriptorScope(
                     getter = FieldGetter.self<E>(),
                     target = ElementExportTarget(iteration),

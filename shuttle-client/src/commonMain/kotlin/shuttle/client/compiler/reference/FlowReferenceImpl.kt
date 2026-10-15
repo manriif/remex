@@ -4,7 +4,6 @@ import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.flow.IterationFlow
 import shuttle.client.compiler.reference.operand.StreamIteration
-import shuttle.client.compiler.variable.VariableRegistry
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.flow.LoopControl
 import shuttle.client.dsl.reference.FlowReference
@@ -17,7 +16,7 @@ import shuttle.value.ValueType
 
 internal class FlowReferenceImpl<E>(
     override val operand: Operand,
-    private val createElement: (iteration: StreamIteration, registry: VariableRegistry) -> E
+    private val createElement: (iteration: StreamIteration) -> E
 ) : FlowReference<E>() {
 
     override val valueType: ValueType<*>
@@ -36,7 +35,7 @@ internal class FlowReferenceImpl<E>(
         )
 
         // Each loop builds its own element, so nested loops over the same flow stay independent.
-        val element = createElement(iteration, block.variables)
+        val element = createElement(iteration)
 
         operand.emit(block)
         block.addInstruction(OpenStreamInstruction)

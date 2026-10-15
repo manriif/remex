@@ -4,14 +4,15 @@ import shuttle.bytecode.Symbols
 import shuttle.client.adapter.ExportAdapter
 import shuttle.client.adapter.ExportAdapterDescriptorScope
 import shuttle.client.compiler.reference.operand.RootExportTarget
+import shuttle.client.compiler.reference.operand.RootImportSource
 import shuttle.client.field.ExportField
 import shuttle.client.field.FieldDecoder
 import shuttle.client.compiler.block.ReturnInterceptor
 import shuttle.client.adapter.ImportAdapter
 import shuttle.client.adapter.ImportAdapterConverterScope
 import shuttle.client.field.FieldGetter
-import shuttle.client.field.Field
-import shuttle.client.stream.StreamField
+import shuttle.client.field.ImportField
+import shuttle.client.stream.Stream
 import shuttle.client.compiler.Compilation
 import shuttle.client.compiler.block.Block
 import shuttle.client.program.CompiledProgram
@@ -34,14 +35,12 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
 
         Compilation(interceptor).use { compilation ->
             val block = compilation.rootBlock
-            val fields = mutableListOf<Field<Input, *>>()
-            val streamFields = mutableListOf<StreamField<Input, *>>()
+            val imports = mutableListOf<ImportField<Input, *>>()
+            val streams = mutableListOf<Stream<Input, *>>()
 
             val import = ImportAdapterConverterScope(
-                registry = block.variables,
-                getter = FieldGetter.self(),
-                fields = fields,
-                streamFields = streamFields
+                source = RootImportSource(block.variables, imports, streams),
+                getter = FieldGetter.self()
             ).use { scope ->
                 importAdapter.run { scope.convert() }
             }
@@ -55,11 +54,9 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
 
             expandInPlace(block, import, exports)
 
-            val encoders = fields.associate { entry ->
+            val encoders = imports.associate { entry ->
                 entry.variable.index to entry.toEncoder()
             }
-
-            val streams = streamFields.map(StreamField<Input, *>::toStream)
 
             compilation.rootLabel.place()
 

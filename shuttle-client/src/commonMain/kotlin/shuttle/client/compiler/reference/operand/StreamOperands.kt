@@ -26,7 +26,7 @@ internal class StreamIteration(
 
 internal class StreamPullOperand(
     private val iteration: StreamIteration,
-    private val field: Short // Local index for imported flows, leaf position for exported flows.
+    private val field: Short // Position of the field in its element.
 ) : Operand {
 
     override fun emit(block: Block<*>) {

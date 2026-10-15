@@ -13,7 +13,7 @@ internal class SymbolBuilder : Symbols.Builder {
         locals.add(name)
     }
 
-    override fun build(): shuttle.bytecode.Symbols = Symbols(
+    override fun build(): Symbols = SymbolsImpl(
         constants = constants.toList(),
         locals = locals.toList()
     )
@@ -22,10 +22,10 @@ internal class SymbolBuilder : Symbols.Builder {
     // Impl
     ///////////////////////////////////////////////////////////////////////////
 
-    internal data class Symbols(
+    internal data class SymbolsImpl(
         private val constants: List<String>,
         private val locals: List<String>
-    ) : shuttle.bytecode.Symbols {
+    ) : Symbols {
 
         override fun constant(index: Int): String = constants[index]
 

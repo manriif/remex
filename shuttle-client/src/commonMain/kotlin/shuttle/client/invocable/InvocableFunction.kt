@@ -3,8 +3,8 @@ package shuttle.client.invocable
 import shuttle.client.adapter.ExportAdapter
 import shuttle.client.adapter.ImportAdapter
 import shuttle.client.adapter.ImportAdapterDescriptorScope
-import shuttle.client.adapter.ImportProperty
 import shuttle.client.compiler.block.Block
+import shuttle.client.dsl.reference.Reference
 import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.client.field.ExportField
 import shuttle.client.field.FieldGetter
@@ -27,7 +27,7 @@ internal class InvocableFunction<Input, Import, Export : Any, Output>(
     exportAdapter = exportAdapter
 ) {
 
-    val importProperties: List<ImportProperty<Import>> by lazy {
+    val importProperties: List<FieldGetter<Import, Reference>> by lazy {
         buildList {
             ImportAdapterDescriptorScope(FieldGetter.self(), this).use { scope ->
                 importAdapter.run { scope.describe() }
@@ -40,14 +40,8 @@ internal class InvocableFunction<Input, Import, Export : Any, Output>(
         import: Import,
         exports: List<ExportField<*>>
     ) {
-        forEachReversed(importProperties) { property ->
-            when (property) {
-                is ImportProperty.OfReference -> property.getter.get(import).referenceImpl.operand.emit(
-                    block
-                )
-
-                is ImportProperty.OfFlow -> error("Passing a flow to a function is not supported yet")
-            }
+        forEachReversed(importProperties) { getter ->
+            getter.get(import).referenceImpl.operand.emit(block)
         }
 
         block.addInstruction(CallInstruction(namespace, identifier))

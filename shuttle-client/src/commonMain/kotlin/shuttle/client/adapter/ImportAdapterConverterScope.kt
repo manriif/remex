@@ -6,8 +6,6 @@ import shuttle.client.compiler.reference.FlowReferenceImpl
 import shuttle.client.compiler.reference.operand.ElementImportSource
 import shuttle.client.compiler.reference.operand.ImportSource
 import shuttle.client.compiler.reference.PrimitiveType
-import shuttle.client.compiler.reference.operand.RootImportSource
-import shuttle.client.compiler.variable.VariableRegistry
 import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.reference.ByteArrayReference
 import shuttle.client.dsl.reference.ByteReference
@@ -21,24 +19,18 @@ import shuttle.client.dsl.reference.OptionalReferenceImpl
 import shuttle.client.dsl.reference.PrimitiveReference
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.StringReference
-import shuttle.client.field.Field
 import shuttle.client.field.FieldGetter
-import shuttle.client.stream.StreamField
 import shuttle.closeable.UnsafeCloseableScope
-import shuttle.toShortChecking
 import shuttle.value.ValueType
 import kotlin.jvm.JvmName
 import kotlin.reflect.KProperty1
 import shuttle.client.dsl.reference.OptionalReference as Optional
 
 internal class ImportAdapterConverterScope<Root, Input>(
-    private val registry: VariableRegistry,
+    private val source: ImportSource<Root>,
     private val getter: FieldGetter<Root, Input>,
-    private val fields: MutableList<Field<Root, *>>,
-    private val streamFields: MutableList<StreamField<Root, *>>,
     private val registeredPaths: MutableSet<String> = mutableSetOf(),
-    private val parentPath: String? = null,
-    private val source: ImportSource = RootImportSource
+    private val parentPath: String? = null
 ) : ImportAdapter.ConverterScope<Input>,
     UnsafeCloseableScope() {
 
@@ -60,11 +52,7 @@ internal class ImportAdapterConverterScope<Root, Input>(
         valueType: ValueType<T>,
         getter: FieldGetter<Root, T>,
         block: (Operand) -> R
-    ): R {
-        val variable = registry.createLocal(path, valueType)
-        fields.add(Field(variable, getter))
-        return block(source.pull(variable))
-    }
+    ): R = block(source.field(path, valueType, getter))
 
     ///////////////////////////////////////////////////////////////////////////
     // Regular
@@ -75,13 +63,10 @@ internal class ImportAdapterConverterScope<Root, Input>(
         adapter: ImportAdapter<T, I>
     ): I = importUnique(property.name) { path ->
         ImportAdapterConverterScope(
-            registry = registry,
+            source = source,
             getter = getter.then(property),
-            fields = fields,
-            streamFields = streamFields,
             registeredPaths = registeredPaths,
-            parentPath = path,
-            source = source
+            parentPath = path
         ).use { scope ->
             adapter.run { scope.convert() }
         }
@@ -195,22 +180,20 @@ internal class ImportAdapterConverterScope<Root, Input>(
         property: KProperty1<Input, Flow<T>>,
         convertElement: (ImportAdapterConverterScope<T, T>) -> E
     ): FlowReference<E> = importUnique(property.name) { path ->
-        val identifier = streamFields.size.toShortChecking {
-            "Reached the maximum number of streams"
+        val convert = { elementSource: ImportSource<T> ->
+            ImportAdapterConverterScope(
+                source = elementSource,
+                getter = FieldGetter.self(),
+                parentPath = path
+            ).use(convertElement)
         }
 
-        val field = StreamField(getter.then(property))
-        streamFields.add(field)
+        val handle = source.stream(getter.then(property)) { elementSource ->
+            convert(elementSource)
+        }
 
-        FlowReferenceImpl(source.handle(identifier)) { iteration, registry ->
-            ImportAdapterConverterScope(
-                registry = registry,
-                getter = FieldGetter.self(),
-                fields = field.fields,
-                streamFields = field.streamFields,
-                parentPath = path,
-                source = ElementImportSource(iteration)
-            ).use(convertElement)
+        FlowReferenceImpl(handle) { iteration ->
+            convert(ElementImportSource(iteration))
         }
     }
 

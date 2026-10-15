@@ -1,15 +1,13 @@
 package shuttle.client.adapter
 
-import shuttle.client.dsl.reference.FlowReference
 import shuttle.client.dsl.reference.Reference
 import shuttle.client.field.FieldGetter
 import shuttle.closeable.UnsafeCloseableScope
-import kotlin.jvm.JvmName
 import kotlin.reflect.KProperty1
 
 internal class ImportAdapterDescriptorScope<Root, Import>(
     private val getter: FieldGetter<Root, Import>,
-    private val properties: MutableList<ImportProperty<Root>>,
+    private val properties: MutableList<FieldGetter<Root, Reference>>,
     private val registeredPaths: MutableSet<String> = mutableSetOf(),
     private val parentPath: String? = null
 ) : ImportAdapter.DescriptorScope<Import>,
@@ -43,12 +41,6 @@ internal class ImportAdapterDescriptorScope<Root, Import>(
     }
 
     override fun property(property: KProperty1<Import, Reference>) = describeUnique(property) {
-        properties.add(ImportProperty.OfReference(getter.then(property)))
-    }
-
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("flowProperty")
-    override fun property(property: KProperty1<Import, FlowReference<*>>) = describeUnique(property) {
-        properties.add(ImportProperty.OfFlow(getter.then(property)))
+        properties.add(getter.then(property))
     }
 }
