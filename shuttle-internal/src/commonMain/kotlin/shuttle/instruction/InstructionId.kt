@@ -18,6 +18,7 @@ internal enum class InstructionId(val codec: InstructionCodec<*>) {
     LocalPull(LocalPullVariableInstruction.Codec),
     LocalPush(LocalPushVariableInstruction.Codec),
     StreamOpen(OpenStreamInstruction.Codec),
+    StreamOpenNested(OpenNestedStreamInstruction.Codec),
     StreamNext(NextStreamInstruction.Codec),
     StreamPull(PullStreamInstruction.Codec),
     StreamClose(CloseStreamInstruction.Codec),

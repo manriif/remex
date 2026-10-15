@@ -5,12 +5,12 @@ import shuttle.client.compiler.block.LiteralScopeImpl
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.operation.Operation
 import shuttle.client.compiler.operation.operation
-import shuttle.client.compiler.reference.MapOperand
-import shuttle.client.compiler.reference.OrElseOperand
+import shuttle.client.compiler.reference.operand.MapOperand
+import shuttle.client.compiler.reference.operand.OrElseOperand
 import shuttle.client.compiler.reference.PrimitiveType
 import shuttle.client.compiler.reference.PrimitiveType.Companion.boolean
-import shuttle.client.compiler.reference.RequireNotNullOperand
-import shuttle.client.compiler.reference.SlotOperand
+import shuttle.client.compiler.reference.operand.RequireNotNullOperand
+import shuttle.client.compiler.reference.operand.SlotOperand
 import shuttle.client.dsl.LiteralScope
 import shuttle.client.dsl.reference.PrimitiveReferenceInternal.Companion.impl
 import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl

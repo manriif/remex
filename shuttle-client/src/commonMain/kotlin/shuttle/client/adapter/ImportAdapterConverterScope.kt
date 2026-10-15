@@ -3,9 +3,9 @@ package shuttle.client.adapter
 import kotlinx.coroutines.flow.Flow
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.reference.FlowReferenceImpl
+import shuttle.client.compiler.reference.operand.ImportSource
 import shuttle.client.compiler.reference.PrimitiveType
-import shuttle.client.compiler.variable.LocalVariable
-import shuttle.client.compiler.variable.PullOperand
+import shuttle.client.compiler.reference.operand.RootImportSource
 import shuttle.client.compiler.variable.VariableRegistry
 import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.reference.ByteArrayReference
@@ -37,7 +37,7 @@ internal class ImportAdapterConverterScope<Root, Input>(
     private val streamFields: MutableList<StreamField<Root, *>>,
     private val registeredPaths: MutableSet<String> = mutableSetOf(),
     private val parentPath: String? = null,
-    private val pull: (LocalVariable<*>) -> Operand = ::PullOperand
+    private val source: ImportSource = RootImportSource
 ) : ImportAdapter.ConverterScope<Input>,
     UnsafeCloseableScope() {
 
@@ -62,7 +62,7 @@ internal class ImportAdapterConverterScope<Root, Input>(
     ): R {
         val variable = registry.createLocal(path, valueType)
         fields.add(Field(variable, getter))
-        return block(pull(variable))
+        return block(source.pull(variable))
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -80,7 +80,7 @@ internal class ImportAdapterConverterScope<Root, Input>(
             streamFields = streamFields,
             registeredPaths = registeredPaths,
             parentPath = path,
-            pull = pull
+            source = source
         ).use { scope ->
             adapter.run { scope.convert() }
         }
@@ -202,7 +202,7 @@ internal class ImportAdapterConverterScope<Root, Input>(
         streamFields.add(field)
 
         FlowReferenceImpl(
-            streamIdentifier = identifier,
+            open = source.open(identifier),
             fields = field.fields,
             streamFields = field.streamFields,
             parentPath = path,
@@ -210,6 +210,8 @@ internal class ImportAdapterConverterScope<Root, Input>(
         )
     }
 
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlow")
     override fun <T : Any, E> import(
         property: KProperty1<Input, Flow<T>>,
         adapter: ImportAdapter<T, E>

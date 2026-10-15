@@ -4,7 +4,10 @@ import shuttle.client.adapter.ImportAdapterConverterScope
 import shuttle.client.field.FieldGetter
 import shuttle.client.field.Field
 import shuttle.client.compiler.block.Block
+import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.flow.IterationFlow
+import shuttle.client.compiler.reference.operand.ElementImportSource
+import shuttle.client.compiler.reference.operand.StreamIteration
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.flow.LoopControl
 import shuttle.client.dsl.reference.FlowReference
@@ -12,11 +15,10 @@ import shuttle.client.stream.StreamField
 import shuttle.instruction.CloseStreamInstruction
 import shuttle.instruction.IfFalseJumpInstruction
 import shuttle.instruction.NextStreamInstruction
-import shuttle.instruction.OpenStreamInstruction
 import shuttle.instruction.ToJumpInstruction
 
 internal class FlowReferenceImpl<T, E>(
-    private val streamIdentifier: Short,
+    private val open: Operand,
     private val fields: MutableList<Field<T, *>>,
     private val streamFields: MutableList<StreamField<T, *>>,
     private val parentPath: String,
@@ -38,12 +40,11 @@ internal class FlowReferenceImpl<T, E>(
             getter = FieldGetter.self(),
             fields = fields,
             streamFields = streamFields,
-            parentPath = parentPath
-        ) { field ->
-            StreamPullOperand(iteration, field)
-        }.use(convertElement)
+            parentPath = parentPath,
+            source = ElementImportSource(iteration)
+        ).use(convertElement)
 
-        block.addInstruction(OpenStreamInstruction(streamIdentifier))
+        open.emit(block)
         iteration.collection.store(block)
 
         val flow = IterationFlow(block)

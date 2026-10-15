@@ -22,6 +22,23 @@ public class OpenStreamInstruction(public val stream: Short) : StreamInstruction
     }
 }
 
+public class OpenNestedStreamInstruction(public val stream: Short) : StreamInstruction() {
+
+    override val instructionId: InstructionId
+        get() = StreamOpenNested
+
+    internal companion object Codec : InstructionCodec<OpenNestedStreamInstruction> {
+
+        override fun BufferWriter.write(value: OpenNestedStreamInstruction) {
+            writeShort(value.stream)
+        }
+
+        override fun BufferReader.read(): OpenNestedStreamInstruction = OpenNestedStreamInstruction(
+            stream = readShort()
+        )
+    }
+}
+
 public data object NextStreamInstruction : StreamInstruction() {
 
     override val instructionId: InstructionId
