@@ -3,6 +3,7 @@ package shuttle.client.adapter
 import kotlinx.coroutines.flow.Flow
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.reference.FlowReferenceImpl
+import shuttle.client.compiler.reference.operand.ElementImportSource
 import shuttle.client.compiler.reference.operand.ImportSource
 import shuttle.client.compiler.reference.PrimitiveType
 import shuttle.client.compiler.reference.operand.RootImportSource
@@ -190,7 +191,7 @@ internal class ImportAdapterConverterScope<Root, Input>(
     // Flow
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <T, E> createFlowReference(
+    private fun <T, E> importFlowReference(
         property: KProperty1<Input, Flow<T>>,
         convertElement: (ImportAdapterConverterScope<T, T>) -> E
     ): FlowReference<E> = importUnique(property.name) { path ->
@@ -201,13 +202,16 @@ internal class ImportAdapterConverterScope<Root, Input>(
         val field = StreamField(getter.then(property))
         streamFields.add(field)
 
-        FlowReferenceImpl(
-            open = source.open(identifier),
-            fields = field.fields,
-            streamFields = field.streamFields,
-            parentPath = path,
-            convertElement = convertElement
-        )
+        FlowReferenceImpl(source.handle(identifier)) { iteration, registry ->
+            ImportAdapterConverterScope(
+                registry = registry,
+                getter = FieldGetter.self(),
+                fields = field.fields,
+                streamFields = field.streamFields,
+                parentPath = path,
+                source = ElementImportSource(iteration)
+            ).use(convertElement)
+        }
     }
 
     @Suppress("INAPPLICABLE_JVM_NAME")
@@ -215,14 +219,14 @@ internal class ImportAdapterConverterScope<Root, Input>(
     override fun <T : Any, E> import(
         property: KProperty1<Input, Flow<T>>,
         adapter: ImportAdapter<T, E>
-    ): FlowReference<E> = createFlowReference(property) { scope ->
+    ): FlowReference<E> = importFlowReference(property) { scope ->
         adapter.run { scope.convert() }
     }
 
     private fun <T, P : PrimitiveReference<T, P>> importFlow(
         property: KProperty1<Input, Flow<T>>,
         type: PrimitiveType<T, P>
-    ): FlowReference<P> = createFlowReference(property) { scope ->
+    ): FlowReference<P> = importFlowReference(property) { scope ->
         scope.createField("value", type.valueType, FieldGetter.self(), type::invoke)
     }
 

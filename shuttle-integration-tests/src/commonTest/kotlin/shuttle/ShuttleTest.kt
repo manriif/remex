@@ -5,7 +5,11 @@ import shuttle.buffer.memory.memory
 import shuttle.client.ShuttleClient
 import shuttle.client.adapter.ExportAdapter
 import shuttle.client.adapter.ImportAdapter
+import kotlinx.coroutines.flow.Flow
+import shuttle.client.dsl.reference.FlowReference
 import shuttle.client.dsl.reference.IntReference
+import shuttle.client.dsl.reference.OptionalReference
+import shuttle.client.dsl.reference.StringReference
 import shuttle.client.function.FunctionFactory
 import shuttle.client.proxy.ProxyApi
 import shuttle.client.proxy.ShuttleClientProxy
@@ -49,6 +53,86 @@ value class OutA(val myResult: Int) {
     }
 }
 
+///////////////////////////////////////////////////////////////////////////
+// Optional and flow
+///////////////////////////////////////////////////////////////////////////
+
+class User(val name: String, val age: Int, val tags: Flow<String>) {
+
+    class Import(
+        val name: StringReference,
+        val age: IntReference,
+        val tags: FlowReference<StringReference>
+    )
+
+    companion object : ImportAdapter<User, Import> {
+
+        override fun ImportAdapter.DescriptorScope<Import>.describe() {
+            property(Import::name)
+            property(Import::age)
+            property(Import::tags)
+        }
+
+        override fun ImportAdapter.ConverterScope<User>.convert() =
+            Import(import(User::name), import(User::age), import(User::tags))
+    }
+}
+
+class InB(val name: String?, val limit: Int?, val scores: Flow<Int>, val users: Flow<User>) {
+
+    class Import(
+        val name: OptionalReference<StringReference>,
+        val limit: OptionalReference<IntReference>,
+        val scores: FlowReference<IntReference>,
+        val users: FlowReference<User.Import>
+    )
+
+    companion object : ImportAdapter<InB, Import> {
+
+        override fun ImportAdapter.DescriptorScope<Import>.describe() {
+            property(Import::name)
+            property(Import::limit)
+            property(Import::scores)
+            property(Import::users)
+        }
+
+        override fun ImportAdapter.ConverterScope<InB>.convert() = Import(
+            name = import(InB::name),
+            limit = import(InB::limit),
+            scores = import(InB::scores),
+            users = import(InB::users, User)
+        )
+    }
+}
+
+class OutB(val best: Int?, val count: Int) {
+
+    class Export(val best: OptionalReference<IntReference>, val count: IntReference)
+
+    companion object : ExportAdapter<Export, OutB> {
+
+        override fun ExportAdapter.DescriptorScope<Export>.describe(): Export =
+            Export(export(Export::best), export(Export::count))
+
+        override fun ExportAdapter.ConverterScope.convert(export: Export) =
+            OutB(export.best.value, export.count.value)
+    }
+}
+
+class OutC(val scores: Flow<Int>) {
+
+    class Export(val scores: FlowReference<IntReference>)
+
+    companion object : ExportAdapter<Export, OutC> {
+
+        override fun ExportAdapter.DescriptorScope<Export>.describe(): Export =
+            Export(export(Export::scores))
+
+        override fun ExportAdapter.ConverterScope.convert(export: Export): OutC =
+            OutC(export.scores.value)
+    }
+}
+
 class ShuttleTest {
 
     fun basicTest() {
@@ -66,6 +150,43 @@ class ShuttleTest {
         }
 
         val programB by client.programs.creating {
+        }
+    }
+
+    fun optionalAndFlowTest() {
+        val memory = ShuttleBuffer.memory()
+        val client = ShuttleClient(MyClientProxy, memory.source, memory.sink)
+
+        val programC by client.programs.creating(InB, OutC) { input ->
+            Return(OutC.Export(input.scores))
+        }
+
+        val programB by client.programs.creating(InB, OutB) { input ->
+            val limit by input.limit.OrElse(Literal(100))
+            val nameLength by input.name.Map { it.Length }
+            var best by Literal(0).AsOptional()
+            var count by Mutable(0)
+
+            For(input.scores) { control, score ->
+                If(score.LessThan(limit).Not()) {
+                    control.Continue()
+                }
+
+                best = score.AsOptional()
+                count = count.Plus(Literal(1))
+            }
+
+            For(programC(input).scores) { _, score ->
+                count = count.Plus(score)
+            }
+
+            For(input.users) { _, user ->
+                For(user.tags) { _, tag ->
+                    count = count.Plus(tag.Length).Plus(user.age)
+                }
+            }
+
+            Return(OutB.Export(best.OrElse(nameLength), count))
         }
     }
 }

@@ -1,11 +1,13 @@
 package shuttle.client.adapter
 
+import kotlinx.coroutines.flow.Flow
 import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.reference.ByteArrayReference
 import shuttle.client.dsl.reference.ByteReference
 import shuttle.client.dsl.reference.CharReference
 import shuttle.client.dsl.reference.DoubleReference
 import shuttle.client.dsl.reference.FloatReference
+import shuttle.client.dsl.reference.FlowReference
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.LongReference
 import shuttle.client.dsl.reference.OptionalReference
@@ -24,6 +26,15 @@ public interface ExportAdapter<Export, Output> {
     public fun DescriptorScope<Export>.describe(): Export
 
     public interface DescriptorScope<Export> {
+
+        ///////////////////////////////////////////////////////////////////////////
+        // Regular
+        ///////////////////////////////////////////////////////////////////////////
+
+        public fun <T> export(
+            property: KProperty1<Export, T>,
+            adapter: ExportAdapter<T, *>
+        ): T
 
         public fun export(property: KProperty1<Export, BooleanReference>): BooleanReference
 
@@ -44,6 +55,10 @@ public interface ExportAdapter<Export, Output> {
         public fun export(property: KProperty1<Export, StringReference>): StringReference
 
         public fun export(property: KProperty1<Export, ByteArrayReference>): ByteArrayReference
+
+        ///////////////////////////////////////////////////////////////////////////
+        // Optional
+        ///////////////////////////////////////////////////////////////////////////
 
         @Suppress("INAPPLICABLE_JVM_NAME")
         @JvmName("exportOptionalBoolean")
@@ -104,6 +119,77 @@ public interface ExportAdapter<Export, Output> {
         public fun export(
             property: KProperty1<Export, OptionalReference<ByteArrayReference>>
         ): OptionalReference<ByteArrayReference>
+
+        ///////////////////////////////////////////////////////////////////////////
+        // Flow
+        ///////////////////////////////////////////////////////////////////////////
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportFlow")
+        public fun <E> export(
+            property: KProperty1<Export, FlowReference<E>>,
+            adapter: ExportAdapter<E, *>
+        ): FlowReference<E>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportFlowBoolean")
+        public fun export(
+            property: KProperty1<Export, FlowReference<BooleanReference>>
+        ): FlowReference<BooleanReference>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportFlowByte")
+        public fun export(
+            property: KProperty1<Export, FlowReference<ByteReference>>
+        ): FlowReference<ByteReference>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportFlowShort")
+        public fun export(
+            property: KProperty1<Export, FlowReference<ShortReference>>
+        ): FlowReference<ShortReference>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportFlowInt")
+        public fun export(
+            property: KProperty1<Export, FlowReference<IntReference>>
+        ): FlowReference<IntReference>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportFlowLong")
+        public fun export(
+            property: KProperty1<Export, FlowReference<LongReference>>
+        ): FlowReference<LongReference>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportFlowFloat")
+        public fun export(
+            property: KProperty1<Export, FlowReference<FloatReference>>
+        ): FlowReference<FloatReference>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportFlowDouble")
+        public fun export(
+            property: KProperty1<Export, FlowReference<DoubleReference>>
+        ): FlowReference<DoubleReference>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportFlowChar")
+        public fun export(
+            property: KProperty1<Export, FlowReference<CharReference>>
+        ): FlowReference<CharReference>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportFlowString")
+        public fun export(
+            property: KProperty1<Export, FlowReference<StringReference>>
+        ): FlowReference<StringReference>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportFlowByteArray")
+        public fun export(
+            property: KProperty1<Export, FlowReference<ByteArrayReference>>
+        ): FlowReference<ByteArrayReference>
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -117,5 +203,7 @@ public interface ExportAdapter<Export, Output> {
         public val <T : Any> PrimitiveReference<T, *>.value: T
 
         public val <T : Any, R : PrimitiveReference<T, R>> OptionalReference<R>.value: T?
+
+        public fun <T, O> T.value(adapter: ExportAdapter<T, O>): O
     }
 }

@@ -5,8 +5,8 @@ import shuttle.client.adapter.ImportAdapter
 import shuttle.client.adapter.ImportAdapterDescriptorScope
 import shuttle.client.adapter.ImportProperty
 import shuttle.client.compiler.block.Block
-import shuttle.client.compiler.variable.LocalVariable
 import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
+import shuttle.client.field.ExportField
 import shuttle.client.field.FieldGetter
 import shuttle.client.program.ProgramIdentifierGenerator
 import shuttle.instruction.CallInstruction
@@ -38,19 +38,22 @@ internal class InvocableFunction<Input, Import, Export : Any, Output>(
     override fun expandInPlace(
         block: Block<Export>,
         import: Import,
-        exports: Collection<LocalVariable<*>>
+        exports: List<ExportField<*>>
     ) {
         forEachReversed(importProperties) { property ->
             when (property) {
-                is ImportProperty.OfReference -> property.getter.get(import).referenceImpl.operand.emit(block)
+                is ImportProperty.OfReference -> property.getter.get(import).referenceImpl.operand.emit(
+                    block
+                )
+
                 is ImportProperty.OfFlow -> error("Passing a flow to a function is not supported yet")
             }
         }
 
         block.addInstruction(CallInstruction(namespace, identifier))
 
-        forEachReversed(exports) { variable ->
-            variable.store(block)
+        forEachReversed(exports) { field ->
+            field.variable.store(block)
         }
     }
 

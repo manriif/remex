@@ -3,7 +3,7 @@ package shuttle.client.compiler.reference.operand
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.variable.LocalVariable
-import shuttle.instruction.OpenNestedStreamInstruction
+import shuttle.instruction.ImportNestedStreamInstruction
 import shuttle.instruction.PullStreamInstruction
 
 internal class StreamIteration(
@@ -26,22 +26,22 @@ internal class StreamIteration(
 
 internal class StreamPullOperand(
     private val iteration: StreamIteration,
-    private val field: LocalVariable<*>
+    private val field: Short // Local index for imported flows, leaf position for exported flows.
 ) : Operand {
 
     override fun emit(block: Block<*>) {
         iteration.emitPosition(block)
-        block.addInstruction(PullStreamInstruction(field.index))
+        block.addInstruction(PullStreamInstruction(field))
     }
 }
 
-internal class OpenNestedStreamOperand(
+internal class ImportNestedStreamOperand(
     private val iteration: StreamIteration,
     private val stream: Short
 ) : Operand {
 
     override fun emit(block: Block<*>) {
         iteration.emitPosition(block)
-        block.addInstruction(OpenNestedStreamInstruction(stream))
+        block.addInstruction(ImportNestedStreamInstruction(stream))
     }
 }

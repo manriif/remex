@@ -3,6 +3,8 @@ package shuttle.client.invocable
 import shuttle.bytecode.Symbols
 import shuttle.client.adapter.ExportAdapter
 import shuttle.client.adapter.ExportAdapterDescriptorScope
+import shuttle.client.compiler.reference.operand.RootExportTarget
+import shuttle.client.field.ExportField
 import shuttle.client.field.FieldDecoder
 import shuttle.client.compiler.block.ReturnInterceptor
 import shuttle.client.adapter.ImportAdapter
@@ -12,14 +14,11 @@ import shuttle.client.field.Field
 import shuttle.client.stream.StreamField
 import shuttle.client.compiler.Compilation
 import shuttle.client.compiler.block.Block
-import shuttle.client.compiler.variable.LocalVariable
-import shuttle.client.dsl.reference.Reference
 import shuttle.client.program.CompiledProgram
 import shuttle.client.program.ProgramIdentifierGenerator
 import shuttle.instruction.LocalPushVariableInstruction
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadOnlyProperty
-import kotlin.reflect.KProperty1
 
 internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
     private val invoker: Invoker,
@@ -30,7 +29,7 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
 ) : Invocable<Input, Import, Export, Output> {
 
     private val program = lazy {
-        val exports = linkedMapOf<KProperty1<Export, Reference<*>>, LocalVariable<*>>()
+        val exports = mutableListOf<ExportField<Export>>()
         val interceptor = ReturnInterceptor(exports)
 
         Compilation(interceptor).use { compilation ->
@@ -47,11 +46,14 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
                 importAdapter.run { scope.convert() }
             }
 
-            val export = ExportAdapterDescriptorScope(block.variables, exports).use { scope ->
+            val export = ExportAdapterDescriptorScope(
+                getter = FieldGetter.self(),
+                target = RootExportTarget(block.variables, exports)
+            ).use { scope ->
                 exportAdapter.run { scope.describe() }
             }
 
-            expandInPlace(block, import, exports.values)
+            expandInPlace(block, import, exports)
 
             val encoders = fields.associate { entry ->
                 entry.variable.index to entry.toEncoder()
@@ -61,7 +63,7 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
 
             compilation.rootLabel.place()
 
-            val decoders = exports.values.associate { variable ->
+            val decoders = exports.associate { (_, variable) ->
                 block.addInstruction(LocalPushVariableInstruction(variable.index))
                 variable.index to FieldDecoder(variable.type)
             }
@@ -86,7 +88,7 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
     abstract fun expandInPlace(
         block: Block<Export>,
         import: Import,
-        exports: Collection<LocalVariable<*>>
+        exports: List<ExportField<*>>
     )
 
     final override fun invoke(input: Input): Invocation<Output> = invoker(program, input)

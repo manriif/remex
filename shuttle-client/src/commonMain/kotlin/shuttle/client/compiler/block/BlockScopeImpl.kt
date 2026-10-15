@@ -1,6 +1,9 @@
 package shuttle.client.compiler.block
 
 import shuttle.client.adapter.ExportAdapterDescriptorScope
+import shuttle.client.compiler.reference.operand.RootExportTarget
+import shuttle.client.field.ExportField
+import shuttle.client.field.FieldGetter
 import shuttle.client.compiler.flow.IfImpl
 import shuttle.client.compiler.flow.TryImpl
 import shuttle.client.compiler.flow.WhenScopeImpl
@@ -45,7 +48,6 @@ import shuttle.closeable.UnsafeCloseableScope
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KProperty
-import kotlin.reflect.KProperty1
 
 internal class BlockScopeImpl<R : Any>(
     private val block: Block<R>,
@@ -75,17 +77,20 @@ internal class BlockScopeImpl<R : Any>(
         invocable: InvocableImpl<In, Im, E, *>,
         import: Im
     ): E = notClosed {
-        val exports = linkedMapOf<KProperty1<E, Reference<*>>, LocalVariable<*>>()
+        val exports = mutableListOf<ExportField<E>>()
         val childInterceptor = ReturnInterceptor(exports)
 
-        val export = ExportAdapterDescriptorScope(block.variables, exports).use { scope ->
+        val export = ExportAdapterDescriptorScope(
+            getter = FieldGetter.self(),
+            target = RootExportTarget(block.variables, exports)
+        ).use { scope ->
             invocable.exportAdapter.run { scope.describe() }
         }
 
         val childReturnLabel = block.label("${invocable.name}_return")
         val childBlock = block.child(invocable.name, childInterceptor, childReturnLabel)
 
-        invocable.expandInPlace(childBlock, import, exports.values)
+        invocable.expandInPlace(childBlock, import, exports)
         childReturnLabel.place()
 
         return export

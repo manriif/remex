@@ -5,38 +5,46 @@ import shuttle.bytecode.BufferWriter
 
 public sealed class StreamInstruction : Instruction()
 
-public class OpenStreamInstruction(public val stream: Short) : StreamInstruction() {
+public class ImportStreamInstruction(public val stream: Short) : StreamInstruction() {
 
     override val instructionId: InstructionId
-        get() = StreamOpen
+        get() = StreamImport
 
-    internal companion object Codec : InstructionCodec<OpenStreamInstruction> {
+    internal companion object Codec : InstructionCodec<ImportStreamInstruction> {
 
-        override fun BufferWriter.write(value: OpenStreamInstruction) {
+        override fun BufferWriter.write(value: ImportStreamInstruction) {
             writeShort(value.stream)
         }
 
-        override fun BufferReader.read(): OpenStreamInstruction = OpenStreamInstruction(
+        override fun BufferReader.read(): ImportStreamInstruction = ImportStreamInstruction(
             stream = readShort()
         )
     }
 }
 
-public class OpenNestedStreamInstruction(public val stream: Short) : StreamInstruction() {
+public class ImportNestedStreamInstruction(public val stream: Short) : StreamInstruction() {
 
     override val instructionId: InstructionId
-        get() = StreamOpenNested
+        get() = StreamImportNested
 
-    internal companion object Codec : InstructionCodec<OpenNestedStreamInstruction> {
+    internal companion object Codec : InstructionCodec<ImportNestedStreamInstruction> {
 
-        override fun BufferWriter.write(value: OpenNestedStreamInstruction) {
+        override fun BufferWriter.write(value: ImportNestedStreamInstruction) {
             writeShort(value.stream)
         }
 
-        override fun BufferReader.read(): OpenNestedStreamInstruction = OpenNestedStreamInstruction(
+        override fun BufferReader.read(): ImportNestedStreamInstruction = ImportNestedStreamInstruction(
             stream = readShort()
         )
     }
+}
+
+public data object OpenStreamInstruction : StreamInstruction() {
+
+    override val instructionId: InstructionId
+        get() = StreamOpen
+
+    internal object Codec : SelfInstructionCodec<OpenStreamInstruction>(OpenStreamInstruction)
 }
 
 public data object NextStreamInstruction : StreamInstruction() {
