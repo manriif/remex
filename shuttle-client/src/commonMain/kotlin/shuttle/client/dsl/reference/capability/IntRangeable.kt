@@ -2,9 +2,9 @@
 
 package shuttle.client.dsl.reference.capability
 
-import shuttle.client.dsl.range.IntReferenceRange
-import shuttle.client.dsl.range.LongReferenceRange
-import shuttle.client.dsl.range.Progression
+import shuttle.client.dsl.enumerable.IntReferenceRange
+import shuttle.client.dsl.enumerable.LongReferenceRange
+import shuttle.client.dsl.enumerable.Progression
 import shuttle.client.dsl.reference.ByteReference
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.LongReference

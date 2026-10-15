@@ -3,12 +3,13 @@ package shuttle.client.invocable
 import shuttle.bytecode.Symbols
 import shuttle.client.adapter.ExportAdapter
 import shuttle.client.adapter.ExportAdapterDescriptorScope
-import shuttle.client.adapter.ExportDecoder
-import shuttle.client.adapter.ExportInterceptor
+import shuttle.client.field.FieldDecoder
+import shuttle.client.compiler.block.ReturnInterceptor
 import shuttle.client.adapter.ImportAdapter
 import shuttle.client.adapter.ImportAdapterConverterScope
-import shuttle.client.adapter.ImportEncoder
-import shuttle.client.adapter.ImportEntry
+import shuttle.client.field.FieldGetter
+import shuttle.client.field.Field
+import shuttle.client.stream.StreamField
 import shuttle.client.compiler.Compilation
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.variable.LocalVariable
@@ -30,13 +31,19 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
 
     private val program = lazy {
         val exports = linkedMapOf<KProperty1<Export, Reference<*>>, LocalVariable<*>>()
-        val interceptor = ExportInterceptor(exports)
+        val interceptor = ReturnInterceptor(exports)
 
         Compilation(interceptor).use { compilation ->
             val block = compilation.rootBlock
-            val imports = mutableListOf<ImportEntry<Input, *>>()
+            val fields = mutableListOf<Field<Input, *>>()
+            val streamFields = mutableListOf<StreamField<Input, *>>()
 
-            val import = ImportAdapterConverterScope(block.variables, imports).use { scope ->
+            val import = ImportAdapterConverterScope(
+                registry = block.variables,
+                rootMapper = FieldGetter.selfMapper(),
+                fields = fields,
+                streamFields = streamFields
+            ).use { scope ->
                 importAdapter.run { scope.convert() }
             }
 
@@ -46,15 +53,17 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
 
             expandInPlace(block, import, exports.values)
 
-            val encoders = imports.associate { entry ->
-                entry.variable.index to ImportEncoder(entry.property, entry.variable.type)
+            val encoders = fields.associate { entry ->
+                entry.variable.index to entry.toEncoder()
             }
+
+            val streams = streamFields.map(StreamField<Input, *>::toStream)
 
             compilation.rootLabel.place()
 
             val decoders = exports.values.associate { variable ->
                 block.addInstruction(LocalPushVariableInstruction(variable.index))
-                variable.index to ExportDecoder(variable.type)
+                variable.index to FieldDecoder(variable.type)
             }
 
             val symbolsBuilder = if (!invoker.debug) null else Symbols.builder()
@@ -67,6 +76,7 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
                 exportAdapter = exportAdapter,
                 encoders = encoders,
                 decoders = decoders,
+                streams = streams,
                 symbols = symbolsBuilder?.build(),
                 binary = binary
             )

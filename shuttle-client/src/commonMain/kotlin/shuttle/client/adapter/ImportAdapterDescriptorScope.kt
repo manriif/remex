@@ -9,6 +9,10 @@ internal class ImportAdapterDescriptorScope<Import>(
 ) : ImportAdapter.DescriptorScope<Import>,
     UnsafeCloseableScope() {
 
+    override fun <T> property(property: KProperty1<Import, T>, adapter: ImportAdapter<Import, T>) {
+        TODO("Not yet implemented")
+    }
+
     override fun property(property: KProperty1<Import, Reference<*>>) {
         check(properties.add(property)) {
             "Property $property was already declared"

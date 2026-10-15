@@ -1,6 +1,6 @@
 @file:Suppress("FunctionName")
 
-package shuttle.client.dsl.range
+package shuttle.client.dsl.enumerable
 
 import shuttle.client.dsl.reference.BooleanReference
 

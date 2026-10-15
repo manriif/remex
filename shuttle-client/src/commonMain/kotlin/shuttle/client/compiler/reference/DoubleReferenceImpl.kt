@@ -3,10 +3,10 @@ package shuttle.client.compiler.reference
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.operation.Operation
 import shuttle.client.compiler.operation.operation
-import shuttle.client.compiler.range.DoubleReferenceRangeImpl
+import shuttle.client.compiler.enumerable.DoubleReferenceRangeImpl
 import shuttle.client.compiler.reference.PrimitiveType.Companion.double
 import shuttle.client.compiler.reference.capability.NumberOperationsImpl
-import shuttle.client.dsl.range.DoubleReferenceRange
+import shuttle.client.dsl.enumerable.DoubleReferenceRange
 import shuttle.client.dsl.reference.ByteReference
 import shuttle.client.dsl.reference.DoubleReference
 import shuttle.client.dsl.reference.FloatReference

@@ -1,6 +1,8 @@
 package shuttle.client.adapter
 
 import kotlin.jvm.JvmName
+import kotlinx.coroutines.flow.Flow
+import shuttle.client.dsl.reference.FlowReference
 import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.reference.ByteArrayReference
 import shuttle.client.dsl.reference.CharReference
@@ -25,6 +27,11 @@ public interface ImportAdapter<Input, Import> {
 
     public interface DescriptorScope<Import> {
 
+        public fun <T> property(
+            property: KProperty1<Import, T>,
+            adapter: ImportAdapter<Import, T>
+        )
+
         public fun property(property: KProperty1<Import, Reference<*>>)
     }
 
@@ -35,6 +42,15 @@ public interface ImportAdapter<Input, Import> {
     public fun ConverterScope<Input>.convert(): Import
 
     public interface ConverterScope<Input> {
+
+        ///////////////////////////////////////////////////////////////////////////
+        // Regular
+        ///////////////////////////////////////////////////////////////////////////
+
+        public fun <T: Any, I> import(
+            property: KProperty1<Input, T>,
+            adapter: ImportAdapter<T, I>
+        ): I
 
         public fun import(property: KProperty1<Input, Boolean>): BooleanReference
 
@@ -55,6 +71,10 @@ public interface ImportAdapter<Input, Import> {
         public fun import(property: KProperty1<Input, String>): StringReference
 
         public fun import(property: KProperty1<Input, ByteArray>): ByteArrayReference
+
+        ///////////////////////////////////////////////////////////////////////////
+        // Optional
+        ///////////////////////////////////////////////////////////////////////////
 
         @Suppress("INAPPLICABLE_JVM_NAME")
         @JvmName("importOptionalBoolean")
@@ -95,5 +115,54 @@ public interface ImportAdapter<Input, Import> {
         @Suppress("INAPPLICABLE_JVM_NAME")
         @JvmName("importOptionalByteArray")
         public fun import(property: KProperty1<Input, ByteArray?>): OptionalReference<ByteArrayReference>
+
+        ///////////////////////////////////////////////////////////////////////////
+        // Flow
+        ///////////////////////////////////////////////////////////////////////////
+
+        public fun <T: Any, I> import(
+            property: KProperty1<Input, Flow<T>>,
+            adapter: ImportAdapter<T, I>
+        ): FlowReference<I>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("importFlowBoolean")
+        public fun import(property: KProperty1<Input, Flow<Boolean>>): FlowReference<BooleanReference>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("importFlowByte")
+        public fun import(property: KProperty1<Input, Flow<Byte>>): FlowReference<ByteReference>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("importFlowShort")
+        public fun import(property: KProperty1<Input, Flow<Short>>): FlowReference<ShortReference>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("importFlowInt")
+        public fun import(property: KProperty1<Input, Flow<Int>>): FlowReference<IntReference>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("importFlowLong")
+        public fun import(property: KProperty1<Input, Flow<Long>>): FlowReference<LongReference>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("importFlowFloat")
+        public fun import(property: KProperty1<Input, Flow<Float>>): FlowReference<FloatReference>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("importFlowDouble")
+        public fun import(property: KProperty1<Input, Flow<Double>>): FlowReference<DoubleReference>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("importFlowChar")
+        public fun import(property: KProperty1<Input, Flow<Char>>): FlowReference<CharReference>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("importFlowString")
+        public fun import(property: KProperty1<Input, Flow<String>>): FlowReference<StringReference>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("importFlowByteArray")
+        public fun import(property: KProperty1<Input, Flow<ByteArray>>): FlowReference<ByteArrayReference>
     }
 }

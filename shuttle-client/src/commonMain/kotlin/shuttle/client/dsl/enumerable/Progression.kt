@@ -1,6 +1,6 @@
 @file:Suppress("FunctionName")
 
-package shuttle.client.dsl.range
+package shuttle.client.dsl.enumerable
 
 public sealed interface Progression<T, S> : Enumerable<T> {
 

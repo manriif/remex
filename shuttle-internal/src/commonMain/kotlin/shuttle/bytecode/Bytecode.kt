@@ -7,6 +7,9 @@ import shuttle.instruction.readInstruction
 
 public value class Bytecode(private val code: ByteArray) {
 
+    public val size: Int
+        get() = code.size
+
     public fun header(): Header = Reader(code).run {
         Header(version = readShort())
     }

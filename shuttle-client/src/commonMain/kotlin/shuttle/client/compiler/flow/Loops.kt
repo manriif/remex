@@ -6,8 +6,8 @@ import shuttle.client.dsl.flow.DoWhileCondition
 import shuttle.client.dsl.flow.DoWhileConditionImpl
 import shuttle.client.dsl.flow.DoWhileScope
 import shuttle.client.dsl.flow.LoopControl
-import shuttle.client.dsl.range.Enumerable
-import shuttle.client.dsl.range.EnumerableInternal
+import shuttle.client.dsl.enumerable.Enumerable
+import shuttle.client.dsl.enumerable.EnumerableInternal
 import shuttle.client.dsl.reference.Condition
 import shuttle.instruction.IfFalseJumpInstruction
 import shuttle.instruction.IfTrueJumpInstruction

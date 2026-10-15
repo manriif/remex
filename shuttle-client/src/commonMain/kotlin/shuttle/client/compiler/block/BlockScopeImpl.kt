@@ -1,7 +1,6 @@
 package shuttle.client.compiler.block
 
 import shuttle.client.adapter.ExportAdapterDescriptorScope
-import shuttle.client.adapter.ExportInterceptor
 import shuttle.client.compiler.flow.IfImpl
 import shuttle.client.compiler.flow.TryImpl
 import shuttle.client.compiler.flow.WhenScopeImpl
@@ -23,7 +22,7 @@ import shuttle.client.dsl.flow.If
 import shuttle.client.dsl.flow.LoopControl
 import shuttle.client.dsl.flow.Try
 import shuttle.client.dsl.flow.WhenScope
-import shuttle.client.dsl.range.Enumerable
+import shuttle.client.dsl.enumerable.Enumerable
 import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.reference.ByteArrayReference
 import shuttle.client.dsl.reference.ByteReference
@@ -77,7 +76,7 @@ internal class BlockScopeImpl<R : Any>(
         import: Im
     ): E = notClosed {
         val exports = linkedMapOf<KProperty1<E, Reference<*>>, LocalVariable<*>>()
-        val childInterceptor = ExportInterceptor(exports)
+        val childInterceptor = ReturnInterceptor(exports)
 
         val export = ExportAdapterDescriptorScope(block.variables, exports).use { scope ->
             invocable.exportAdapter.run { scope.describe() }

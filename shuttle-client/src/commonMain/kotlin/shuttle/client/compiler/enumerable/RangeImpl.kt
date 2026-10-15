@@ -1,9 +1,9 @@
-package shuttle.client.compiler.range
+package shuttle.client.compiler.enumerable
 
 import shuttle.client.compiler.block.HasOperand
 import shuttle.client.compiler.operation.ContainsComparisonOperand
 import shuttle.client.compiler.reference.PrimitiveType
-import shuttle.client.dsl.range.Range
+import shuttle.client.dsl.enumerable.Range
 import shuttle.client.dsl.reference.BooleanReference
 
 internal class RangeImpl<T : HasOperand>(

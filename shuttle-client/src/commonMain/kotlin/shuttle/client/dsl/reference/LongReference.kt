@@ -2,8 +2,8 @@
 
 package shuttle.client.dsl.reference
 
-import shuttle.client.dsl.range.LongReferenceRange
-import shuttle.client.dsl.range.Progression
+import shuttle.client.dsl.enumerable.LongReferenceRange
+import shuttle.client.dsl.enumerable.Progression
 import shuttle.client.dsl.reference.capability.BitwiseOperable
 import shuttle.client.dsl.reference.capability.IntegerNarrowable
 

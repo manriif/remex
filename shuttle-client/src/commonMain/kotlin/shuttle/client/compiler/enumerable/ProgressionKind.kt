@@ -1,4 +1,4 @@
-package shuttle.client.compiler.range
+package shuttle.client.compiler.enumerable
 
 import shuttle.client.compiler.operation.Operation
 

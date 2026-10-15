@@ -2,7 +2,7 @@
 
 package shuttle.client.dsl.reference
 
-import shuttle.client.dsl.range.FloatReferenceRange
+import shuttle.client.dsl.enumerable.FloatReferenceRange
 
 public abstract class FloatReference internal constructor() :
     NumberReference<Float, FloatReference>() {

@@ -1,13 +1,13 @@
-package shuttle.client.compiler.range
+package shuttle.client.compiler.enumerable
 
 import shuttle.client.compiler.block.LiteralScopeImpl
-import shuttle.client.dsl.range.CharReferenceRange
-import shuttle.client.dsl.range.DoubleReferenceRange
-import shuttle.client.dsl.range.FloatReferenceRange
-import shuttle.client.dsl.range.IntReferenceRange
-import shuttle.client.dsl.range.LongReferenceRange
-import shuttle.client.dsl.range.ProgressionInternal
-import shuttle.client.dsl.range.Range
+import shuttle.client.dsl.enumerable.CharReferenceRange
+import shuttle.client.dsl.enumerable.DoubleReferenceRange
+import shuttle.client.dsl.enumerable.FloatReferenceRange
+import shuttle.client.dsl.enumerable.IntReferenceRange
+import shuttle.client.dsl.enumerable.LongReferenceRange
+import shuttle.client.dsl.enumerable.ProgressionInternal
+import shuttle.client.dsl.enumerable.Range
 import shuttle.client.dsl.reference.CharReference
 import shuttle.client.dsl.reference.DoubleReference
 import shuttle.client.dsl.reference.FloatReference

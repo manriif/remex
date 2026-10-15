@@ -2,7 +2,7 @@
 
 package shuttle.client.dsl.reference
 
-import shuttle.client.dsl.range.DoubleReferenceRange
+import shuttle.client.dsl.enumerable.DoubleReferenceRange
 
 public abstract class DoubleReference internal constructor() :
     NumberReference<Double, DoubleReference>() {

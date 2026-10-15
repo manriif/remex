@@ -1,12 +1,12 @@
-package shuttle.client.compiler.range
+package shuttle.client.compiler.enumerable
 
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.flow.IterationFlow
 import shuttle.client.compiler.operation.Operation
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.flow.LoopControl
-import shuttle.client.dsl.range.Progression
-import shuttle.client.dsl.range.ProgressionInternal
+import shuttle.client.dsl.enumerable.Progression
+import shuttle.client.dsl.enumerable.ProgressionInternal
 import shuttle.client.dsl.reference.PrimitiveReferenceInternal
 import shuttle.instruction.IfTrueJumpInstruction
 import shuttle.instruction.ToJumpInstruction

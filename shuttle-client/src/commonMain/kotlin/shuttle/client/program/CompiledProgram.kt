@@ -2,17 +2,19 @@ package shuttle.client.program
 
 import shuttle.ShuttleBinary
 import shuttle.bytecode.Symbols
-import shuttle.client.adapter.ExportDecoder
+import shuttle.client.field.FieldDecoder
 import shuttle.client.adapter.ExportAdapter
-import shuttle.client.adapter.ImportEncoder
+import shuttle.client.field.FieldEncoder
+  import shuttle.client.stream.Stream
 
 internal class CompiledProgram<Input, Export, Output>(
     val identifier: Short,
     val name: String,
     val export: Export,
     val exportAdapter: ExportAdapter<Export, Output>,
-    val encoders: Map<Short, ImportEncoder<Input, *>>,
-    val decoders: Map<Short, ExportDecoder<*>>,
+    val encoders: Map<Short, FieldEncoder<Input, *>>,
+    val decoders: Map<Short, FieldDecoder<*>>,
+    val streams: List<Stream<Input, *>>,
     val symbols: Symbols?,
     val binary: ShuttleBinary
 ) {
@@ -23,6 +25,7 @@ internal class CompiledProgram<Input, Export, Output>(
 
         appendLine("Shuttle program\n")
         appendLine("Bytecode version: ${header.version}")
+        appendLine("Size: ${bytecode.size}")
         appendLine("Identifier: $identifier")
         appendLine("Name: $name\n")
         appendLine("Constants: [")

@@ -1,4 +1,4 @@
-package shuttle.client.dsl.range
+package shuttle.client.dsl.enumerable
 
 import shuttle.client.compiler.block.Block
 import shuttle.client.dsl.BlockScope

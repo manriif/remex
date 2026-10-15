@@ -1,13 +1,13 @@
 package shuttle.client.compiler.block
 
-import shuttle.client.compiler.variable.VariableRegistry
+import shuttle.client.compiler.CompilationRegistry
 import shuttle.client.dsl.BlockScope
 import shuttle.instruction.Instruction
 
 internal interface Block<R> {
 
     val name: String
-    val variables: VariableRegistry
+    val variables: CompilationRegistry
 
     fun addOnCloseListener(listener: () -> Unit)
 
