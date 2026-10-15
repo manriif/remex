@@ -279,4 +279,73 @@ internal class ImportAdapterConverterScope<Root, Input>(
     @JvmName("importFlowByteArray")
     override fun import(property: KProperty1<Input, Flow<ByteArray>>): FlowReference<ByteArrayReference> =
         importFlow(property, byteArray)
+
+    private fun <T : Any, P : PrimitiveReference<P>> importOptionalFlow(
+        property: KProperty1<Input, Flow<T?>>,
+        type: PrimitiveType<T, P>
+    ): FlowReference<Optional<P>> = importFlowReference(property) { scope ->
+        scope.createField("value", ValueType.nullable(type.valueType), FieldGetter.self()) { operand ->
+            OptionalReferenceImpl(type, operand)
+        }
+    }
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowOptionalBoolean")
+    override fun import(
+        property: KProperty1<Input, Flow<Boolean?>>
+    ): FlowReference<Optional<BooleanReference>> = importOptionalFlow(property, boolean)
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowOptionalByte")
+    override fun import(
+        property: KProperty1<Input, Flow<Byte?>>
+    ): FlowReference<Optional<ByteReference>> = importOptionalFlow(property, byte)
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowOptionalShort")
+    override fun import(
+        property: KProperty1<Input, Flow<Short?>>
+    ): FlowReference<Optional<ShortReference>> = importOptionalFlow(property, short)
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowOptionalInt")
+    override fun import(
+        property: KProperty1<Input, Flow<Int?>>
+    ): FlowReference<Optional<IntReference>> = importOptionalFlow(property, int)
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowOptionalLong")
+    override fun import(
+        property: KProperty1<Input, Flow<Long?>>
+    ): FlowReference<Optional<LongReference>> = importOptionalFlow(property, long)
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowOptionalFloat")
+    override fun import(
+        property: KProperty1<Input, Flow<Float?>>
+    ): FlowReference<Optional<FloatReference>> = importOptionalFlow(property, float)
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowOptionalDouble")
+    override fun import(
+        property: KProperty1<Input, Flow<Double?>>
+    ): FlowReference<Optional<DoubleReference>> = importOptionalFlow(property, double)
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowOptionalChar")
+    override fun import(
+        property: KProperty1<Input, Flow<Char?>>
+    ): FlowReference<Optional<CharReference>> = importOptionalFlow(property, char)
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowOptionalString")
+    override fun import(
+        property: KProperty1<Input, Flow<String?>>
+    ): FlowReference<Optional<StringReference>> = importOptionalFlow(property, string)
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowOptionalByteArray")
+    override fun import(
+        property: KProperty1<Input, Flow<ByteArray?>>
+    ): FlowReference<Optional<ByteArrayReference>> = importOptionalFlow(property, byteArray)
 }

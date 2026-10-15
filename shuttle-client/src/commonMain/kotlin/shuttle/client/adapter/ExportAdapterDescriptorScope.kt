@@ -291,4 +291,75 @@ internal class ExportAdapterDescriptorScope<Root, Export>(
     override fun export(
         property: KProperty1<Export, FlowReference<ByteArrayReference>>
     ): FlowReference<ByteArrayReference> = exportFlow(property, byteArray)
+
+    private fun <P : PrimitiveReference<P>> exportOptionalFlow(
+        property: KProperty1<Export, Reference>,
+        type: PrimitiveType<*, P>
+    ): FlowReference<OptionalReference<P>> = exportFlowReference(property) { scope ->
+        scope.exportUnique("value") { path ->
+            scope.createExport(path, ValueType.nullable(type.valueType), { it }) { operand ->
+                OptionalReferenceImpl(type, operand)
+            }
+        }
+    }
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("exportFlowOptionalBoolean")
+    override fun export(
+        property: KProperty1<Export, FlowReference<OptionalReference<BooleanReference>>>
+    ): FlowReference<OptionalReference<BooleanReference>> = exportOptionalFlow(property, boolean)
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("exportFlowOptionalByte")
+    override fun export(
+        property: KProperty1<Export, FlowReference<OptionalReference<ByteReference>>>
+    ): FlowReference<OptionalReference<ByteReference>> = exportOptionalFlow(property, byte)
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("exportFlowOptionalShort")
+    override fun export(
+        property: KProperty1<Export, FlowReference<OptionalReference<ShortReference>>>
+    ): FlowReference<OptionalReference<ShortReference>> = exportOptionalFlow(property, short)
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("exportFlowOptionalInt")
+    override fun export(
+        property: KProperty1<Export, FlowReference<OptionalReference<IntReference>>>
+    ): FlowReference<OptionalReference<IntReference>> = exportOptionalFlow(property, int)
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("exportFlowOptionalLong")
+    override fun export(
+        property: KProperty1<Export, FlowReference<OptionalReference<LongReference>>>
+    ): FlowReference<OptionalReference<LongReference>> = exportOptionalFlow(property, long)
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("exportFlowOptionalFloat")
+    override fun export(
+        property: KProperty1<Export, FlowReference<OptionalReference<FloatReference>>>
+    ): FlowReference<OptionalReference<FloatReference>> = exportOptionalFlow(property, float)
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("exportFlowOptionalDouble")
+    override fun export(
+        property: KProperty1<Export, FlowReference<OptionalReference<DoubleReference>>>
+    ): FlowReference<OptionalReference<DoubleReference>> = exportOptionalFlow(property, double)
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("exportFlowOptionalChar")
+    override fun export(
+        property: KProperty1<Export, FlowReference<OptionalReference<CharReference>>>
+    ): FlowReference<OptionalReference<CharReference>> = exportOptionalFlow(property, char)
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("exportFlowOptionalString")
+    override fun export(
+        property: KProperty1<Export, FlowReference<OptionalReference<StringReference>>>
+    ): FlowReference<OptionalReference<StringReference>> = exportOptionalFlow(property, string)
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("exportFlowOptionalByteArray")
+    override fun export(
+        property: KProperty1<Export, FlowReference<OptionalReference<ByteArrayReference>>>
+    ): FlowReference<OptionalReference<ByteArrayReference>> = exportOptionalFlow(property, byteArray)
 }

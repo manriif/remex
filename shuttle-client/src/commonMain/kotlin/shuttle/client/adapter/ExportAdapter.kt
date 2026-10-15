@@ -189,6 +189,66 @@ public interface ExportAdapter<Export, Output> {
         public fun export(
             property: KProperty1<Export, FlowReference<ByteArrayReference>>
         ): FlowReference<ByteArrayReference>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportFlowOptionalBoolean")
+        public fun export(
+            property: KProperty1<Export, FlowReference<OptionalReference<BooleanReference>>>
+        ): FlowReference<OptionalReference<BooleanReference>>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportFlowOptionalByte")
+        public fun export(
+            property: KProperty1<Export, FlowReference<OptionalReference<ByteReference>>>
+        ): FlowReference<OptionalReference<ByteReference>>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportFlowOptionalShort")
+        public fun export(
+            property: KProperty1<Export, FlowReference<OptionalReference<ShortReference>>>
+        ): FlowReference<OptionalReference<ShortReference>>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportFlowOptionalInt")
+        public fun export(
+            property: KProperty1<Export, FlowReference<OptionalReference<IntReference>>>
+        ): FlowReference<OptionalReference<IntReference>>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportFlowOptionalLong")
+        public fun export(
+            property: KProperty1<Export, FlowReference<OptionalReference<LongReference>>>
+        ): FlowReference<OptionalReference<LongReference>>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportFlowOptionalFloat")
+        public fun export(
+            property: KProperty1<Export, FlowReference<OptionalReference<FloatReference>>>
+        ): FlowReference<OptionalReference<FloatReference>>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportFlowOptionalDouble")
+        public fun export(
+            property: KProperty1<Export, FlowReference<OptionalReference<DoubleReference>>>
+        ): FlowReference<OptionalReference<DoubleReference>>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportFlowOptionalChar")
+        public fun export(
+            property: KProperty1<Export, FlowReference<OptionalReference<CharReference>>>
+        ): FlowReference<OptionalReference<CharReference>>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportFlowOptionalString")
+        public fun export(
+            property: KProperty1<Export, FlowReference<OptionalReference<StringReference>>>
+        ): FlowReference<OptionalReference<StringReference>>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("exportFlowOptionalByteArray")
+        public fun export(
+            property: KProperty1<Export, FlowReference<OptionalReference<ByteArrayReference>>>
+        ): FlowReference<OptionalReference<ByteArrayReference>>
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -273,7 +333,7 @@ public interface ExportAdapter<Export, Output> {
         // Flow
         ///////////////////////////////////////////////////////////////////////////
 
-        public fun <T, O> FlowReference<T>.value(adapter: ExportAdapter<T, O>): Flow<O>
+        public fun <T: Any, O> FlowReference<T>.value(adapter: ExportAdapter<T, O>): Flow<O>
 
         @Suppress("INAPPLICABLE_JVM_NAME")
         @get:JvmName("flowBooleanValue")
@@ -314,5 +374,49 @@ public interface ExportAdapter<Export, Output> {
         @Suppress("INAPPLICABLE_JVM_NAME")
         @get:JvmName("flowByteArrayValue")
         public val FlowReference<ByteArrayReference>.value: Flow<ByteArray>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @JvmName("flowOptionalValue")
+        public fun <T: Any, O> FlowReference<T?>.value(adapter: ExportAdapter<T, O>): Flow<O?>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @get:JvmName("flowOptionalBooleanValue")
+        public val FlowReference<OptionalReference<BooleanReference>>.value: Flow<Boolean?>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @get:JvmName("flowOptionalByteValue")
+        public val FlowReference<OptionalReference<ByteReference>>.value: Flow<Byte?>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @get:JvmName("flowOptionalShortValue")
+        public val FlowReference<OptionalReference<ShortReference>>.value: Flow<Short?>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @get:JvmName("flowOptionalIntValue")
+        public val FlowReference<OptionalReference<IntReference>>.value: Flow<Int?>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @get:JvmName("flowOptionalLongValue")
+        public val FlowReference<OptionalReference<LongReference>>.value: Flow<Long?>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @get:JvmName("flowOptionalFloatValue")
+        public val FlowReference<OptionalReference<FloatReference>>.value: Flow<Float?>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @get:JvmName("flowOptionalDoubleValue")
+        public val FlowReference<OptionalReference<DoubleReference>>.value: Flow<Double?>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @get:JvmName("flowOptionalCharValue")
+        public val FlowReference<OptionalReference<CharReference>>.value: Flow<Char?>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @get:JvmName("flowOptionalStringValue")
+        public val FlowReference<OptionalReference<StringReference>>.value: Flow<String?>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @get:JvmName("flowOptionalByteArrayValue")
+        public val FlowReference<OptionalReference<ByteArrayReference>>.value: Flow<ByteArray?>
     }
 }

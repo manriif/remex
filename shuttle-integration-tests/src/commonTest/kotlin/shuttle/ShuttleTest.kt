@@ -78,12 +78,19 @@ class User(val name: String, val age: Int, val tags: Flow<String>) {
     }
 }
 
-class InB(val name: String?, val limit: Int?, val scores: Flow<Int>, val users: Flow<User>) {
+class InB(
+    val name: String?,
+    val limit: Int?,
+    val scores: Flow<Int>,
+    val bonuses: Flow<Int?>,
+    val users: Flow<User>
+) {
 
     class Import(
         val name: OptionalReference<StringReference>,
         val limit: OptionalReference<IntReference>,
         val scores: FlowReference<IntReference>,
+        val bonuses: FlowReference<OptionalReference<IntReference>>,
         val users: FlowReference<User.Import>
     )
 
@@ -93,6 +100,7 @@ class InB(val name: String?, val limit: Int?, val scores: Flow<Int>, val users: 
             property(Import::name)
             property(Import::limit)
             property(Import::scores)
+            property(Import::bonuses)
             property(Import::users)
         }
 
@@ -100,6 +108,7 @@ class InB(val name: String?, val limit: Int?, val scores: Flow<Int>, val users: 
             name = import(InB::name),
             limit = import(InB::limit),
             scores = import(InB::scores),
+            bonuses = import(InB::bonuses),
             users = import(InB::users, User)
         )
     }
@@ -119,17 +128,20 @@ class OutB(val best: Int?, val count: Int) {
     }
 }
 
-class OutC(val scores: Flow<Int>) {
+class OutC(val scores: Flow<Int>, val bonuses: Flow<Int?>) {
 
-    class Export(val scores: FlowReference<IntReference>)
+    class Export(
+        val scores: FlowReference<IntReference>,
+        val bonuses: FlowReference<OptionalReference<IntReference>>
+    )
 
     companion object : ExportAdapter<Export, OutC> {
 
         override fun ExportAdapter.DescriptorScope<Export>.describe(): Export =
-            Export(export(Export::scores))
+            Export(export(Export::scores), export(Export::bonuses))
 
         override fun ExportAdapter.ConverterScope.convert(export: Export): OutC =
-            OutC(export.scores.value)
+            OutC(export.scores.value, export.bonuses.value)
     }
 }
 
@@ -158,7 +170,7 @@ class ShuttleTest {
         val client = ShuttleClient(MyClientProxy, memory.source, memory.sink)
 
         val programC by client.programs.creating(InB, OutC) { input ->
-            Return(OutC.Export(input.scores))
+            Return(OutC.Export(input.scores, input.bonuses))
         }
 
         val programB by client.programs.creating(InB, OutB) { input ->
@@ -176,8 +188,22 @@ class ShuttleTest {
                 count = count.Plus(Literal(1))
             }
 
-            For(programC(input).scores) { _, score ->
+            val outC = programC(input)
+
+            For(outC.scores) { _, score ->
                 count = count.Plus(score)
+            }
+
+            For(outC.bonuses) { control, bonus ->
+                If(bonus.IsNull()) {
+                    control.Continue()
+                }
+
+                count = count.Plus(bonus.OrThrow())
+            }
+
+            For(input.bonuses) { _, bonus ->
+                count = count.Plus(bonus.OrElse(Literal(0)))
             }
 
             For(input.users) { _, user ->
