@@ -13,6 +13,7 @@ import shuttle.client.compiler.block.ReturnInterceptor
 import shuttle.client.compiler.variable.ConstantVariable
 import shuttle.client.compiler.variable.LocalVariable
 import shuttle.client.compiler.variable.Variable
+import shuttle.client.compiler.variable.VariableRegistry
 import shuttle.client.dsl.BlockScope
 import shuttle.closeable.CloseableScope
 import shuttle.closeable.UnsafeCloseableScope
@@ -21,7 +22,6 @@ import shuttle.toShortChecking
 import shuttle.value.Value
 import shuttle.value.ValueType
 import kotlin.jvm.JvmInline
-import kotlin.reflect.KClass
 
 internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeCloseableScope() {
 
@@ -49,7 +49,6 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
     private class State {
         val instructionNodes = mutableListOf<InstructionNode>()
         val labelIndexes = mutableMapOf<Label, Short>()
-        val counters = mutableMapOf<KClass<*>, Int>()
         val constants = mutableListOf<ConstantVariable<*>>()
         val locals = mutableListOf<LocalVariable<*>>()
     }
@@ -68,7 +67,7 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
 
         private val labels = mutableListOf<LabelImpl>()
         private val closeListeners = mutableListOf<() -> Unit>()
-        override val variables = Registry(this)
+        override val variables = VariableRegistryImpl(this)
 
         private var childBlock: BlockImpl<*>? = null
         private var childBlockCount = 0
@@ -160,14 +159,7 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
     // Variables
     ///////////////////////////////////////////////////////////////////////////
 
-    private class Registry(private val block: BlockImpl<*>) : CompilationRegistry {
-
-        override fun getAndIncrementLimit(type: KClass<*>, limitMessage: () -> String): Short {
-            val actualValue = block.state.counters.getOrPut(type) { 0 }
-            val shortValue = actualValue.toShortChecking(lazyMessage = limitMessage)
-            block.state.counters[type] = actualValue + 1
-            return shortValue
-        }
+    private class VariableRegistryImpl(private val block: BlockImpl<*>) : VariableRegistry {
 
         private inline fun <V : Variable<*>> createVariable(
             kind: Char,

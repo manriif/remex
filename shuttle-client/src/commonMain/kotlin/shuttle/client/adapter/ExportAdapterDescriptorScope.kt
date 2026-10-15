@@ -3,7 +3,7 @@ package shuttle.client.adapter
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.reference.PrimitiveType
 import shuttle.client.compiler.variable.LocalVariable
-import shuttle.client.compiler.CompilationRegistry
+import shuttle.client.compiler.variable.VariableRegistry
 import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.reference.ByteArrayReference
 import shuttle.client.dsl.reference.ByteReference
@@ -24,7 +24,7 @@ import kotlin.reflect.KProperty1
 import shuttle.client.dsl.reference.OptionalReference as Optional
 
 internal class ExportAdapterDescriptorScope<Export>(
-    private val registry: CompilationRegistry,
+    private val registry: VariableRegistry,
     private val exports: MutableMap<KProperty1<Export, Reference<*>>, LocalVariable<*>>
 ) : ExportAdapter.DescriptorScope<Export>,
     UnsafeCloseableScope() {

@@ -40,7 +40,7 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
 
             val import = ImportAdapterConverterScope(
                 registry = block.variables,
-                rootMapper = FieldGetter.selfMapper(),
+                getter = FieldGetter.self(),
                 fields = fields,
                 streamFields = streamFields
             ).use { scope ->

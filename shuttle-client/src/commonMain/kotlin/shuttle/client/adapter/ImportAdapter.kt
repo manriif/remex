@@ -29,7 +29,7 @@ public interface ImportAdapter<Input, Import> {
 
         public fun <T> property(
             property: KProperty1<Import, T>,
-            adapter: ImportAdapter<Import, T>
+            adapter: ImportAdapter<*, T>
         )
 
         public fun property(property: KProperty1<Import, Reference<*>>)

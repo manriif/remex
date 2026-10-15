@@ -35,7 +35,7 @@ internal class FlowReferenceImpl<T, E>(
         // Each loop builds its own element, so nested loops over the same flow stay independent.
         val element = ImportAdapterConverterScope(
             registry = block.variables,
-            rootMapper = FieldGetter.selfMapper(),
+            getter = FieldGetter.self(),
             fields = fields,
             streamFields = streamFields,
             parentPath = parentPath

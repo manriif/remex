@@ -1,12 +1,12 @@
 package shuttle.client.adapter
 
 import kotlinx.coroutines.flow.Flow
-import shuttle.client.compiler.CompilationRegistry
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.reference.FlowReferenceImpl
 import shuttle.client.compiler.reference.PrimitiveType
 import shuttle.client.compiler.variable.LocalVariable
 import shuttle.client.compiler.variable.PullOperand
+import shuttle.client.compiler.variable.VariableRegistry
 import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.reference.ByteArrayReference
 import shuttle.client.dsl.reference.ByteReference
@@ -24,14 +24,15 @@ import shuttle.client.field.Field
 import shuttle.client.field.FieldGetter
 import shuttle.client.stream.StreamField
 import shuttle.closeable.UnsafeCloseableScope
+import shuttle.toShortChecking
 import shuttle.value.ValueType
 import kotlin.jvm.JvmName
 import kotlin.reflect.KProperty1
 import shuttle.client.dsl.reference.OptionalReference as Optional
 
 internal class ImportAdapterConverterScope<Root, Input>(
-    private val registry: CompilationRegistry,
-    private val rootMapper: FieldGetter.Mapper<Root, Input>,
+    private val registry: VariableRegistry,
+    private val getter: FieldGetter<Root, Input>,
     private val fields: MutableList<Field<Root, *>>,
     private val streamFields: MutableList<StreamField<Root, *>>,
     private val registeredPaths: MutableSet<String> = mutableSetOf(),
@@ -54,14 +55,14 @@ internal class ImportAdapterConverterScope<Root, Input>(
     }
 
     private inline fun <T, R> createField(
-        name: String,
+        path: String,
         valueType: ValueType<T>,
         getter: FieldGetter<Root, T>,
         block: (Operand) -> R
-    ): R = importUnique(name) { path ->
+    ): R {
         val variable = registry.createLocal(path, valueType)
         fields.add(Field(variable, getter))
-        block(pull(variable))
+        return block(pull(variable))
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -74,11 +75,12 @@ internal class ImportAdapterConverterScope<Root, Input>(
     ): I = importUnique(property.name) { path ->
         ImportAdapterConverterScope(
             registry = registry,
-            rootMapper = FieldGetter.nestedMapper(rootMapper, property),
+            getter = getter.then(property),
             fields = fields,
             streamFields = streamFields,
             registeredPaths = registeredPaths,
-            parentPath = path
+            parentPath = path,
+            pull = pull
         ).use { scope ->
             adapter.run { scope.convert() }
         }
@@ -88,7 +90,7 @@ internal class ImportAdapterConverterScope<Root, Input>(
         property: KProperty1<Input, T>,
         type: PrimitiveType<T, P>
     ): P = importUnique(property.name) { path ->
-        createField(path, type.valueType, rootMapper.map(property), type::invoke)
+        createField(path, type.valueType, getter.then(property), type::invoke)
     }
 
     override fun import(property: KProperty1<Input, Boolean>): BooleanReference =
@@ -129,7 +131,7 @@ internal class ImportAdapterConverterScope<Root, Input>(
         property: KProperty1<Input, T?>,
         type: PrimitiveType<T, P>
     ): Optional<P> = importUnique(property.name) { path ->
-        createField(path, ValueType.nullable(type.valueType), rootMapper.map(property)) { operand ->
+        createField(path, ValueType.nullable(type.valueType), getter.then(property)) { operand ->
             OptionalReferenceImpl(type, operand)
         }
     }
@@ -192,11 +194,12 @@ internal class ImportAdapterConverterScope<Root, Input>(
         property: KProperty1<Input, Flow<T>>,
         convertElement: (ImportAdapterConverterScope<T, T>) -> E
     ): FlowReference<E> = importUnique(property.name) { path ->
-        val identifier = registry.getAndIncrementLimit(StreamField::class) {
+        val identifier = streamFields.size.toShortChecking {
             "Reached the maximum number of streams"
         }
 
-        val field = StreamField(rootMapper.map(property))
+        val field = StreamField(getter.then(property))
+        streamFields.add(field)
 
         FlowReferenceImpl(
             streamIdentifier = identifier,
