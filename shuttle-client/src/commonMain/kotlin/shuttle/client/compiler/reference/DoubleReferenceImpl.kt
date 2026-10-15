@@ -19,7 +19,7 @@ import shuttle.client.dsl.reference.capability.NumberOperations
 
 internal class DoubleReferenceImpl(operand: Operand) :
     DoubleReference(),
-    PrimitiveReferenceInternal<Double, DoubleReference> by PrimitiveReferenceImpl(double, operand),
+    PrimitiveReferenceInternal<DoubleReference> by PrimitiveReferenceImpl(double, operand),
     NumberOperations<DoubleReference> by NumberOperationsImpl(double, operand) {
 
     override fun Plus(other: ByteReference): DoubleReference =

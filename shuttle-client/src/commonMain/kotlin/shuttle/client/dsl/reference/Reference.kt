@@ -12,12 +12,12 @@ public sealed interface Reference<R> {
     public infix fun NotEquals(other: R): BooleanReference
 }
 
-public sealed interface PrimitiveReference<T, P : PrimitiveReference<T, P>> : Reference<P> {
+public sealed interface PrimitiveReference<P : PrimitiveReference<P>> : Reference<P> {
 
     public fun AsOptional(): OptionalReference<P>
 }
 
-public sealed interface OptionalReference<R : PrimitiveReference<*, R>> :
+public sealed interface OptionalReference<R : PrimitiveReference<R>> :
     Reference<OptionalReference<R>> {
 
     public fun IsNull(): BooleanReference
@@ -34,7 +34,7 @@ public sealed interface OptionalReference<R : PrimitiveReference<*, R>> :
 
     public fun OrThrow(): R
 
-    public fun <U: Any, M : PrimitiveReference<U, M>> Map(
+    public fun <M : PrimitiveReference<M>> Map(
         transform: @BlockDsl LiteralScope.(R) -> M
     ): OptionalReference<M>
 }

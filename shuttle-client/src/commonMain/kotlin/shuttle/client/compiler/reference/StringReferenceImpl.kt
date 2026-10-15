@@ -11,7 +11,7 @@ import shuttle.client.dsl.reference.StringReference
 
 internal class StringReferenceImpl(operand: Operand) :
     StringReference(),
-    PrimitiveReferenceInternal<String, StringReference> by PrimitiveReferenceImpl(string, operand) {
+    PrimitiveReferenceInternal<StringReference> by PrimitiveReferenceImpl(string, operand) {
 
     override val Length: IntReference
         get() = int(operation(Operation.Size))

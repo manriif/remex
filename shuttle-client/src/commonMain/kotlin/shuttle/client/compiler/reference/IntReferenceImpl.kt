@@ -20,7 +20,7 @@ import shuttle.client.dsl.reference.capability.NumberOperations
 
 internal class IntReferenceImpl(operand: Operand) :
     IntReference(),
-    PrimitiveReferenceInternal<Int, IntReference> by PrimitiveReferenceImpl(int, operand),
+    PrimitiveReferenceInternal<IntReference> by PrimitiveReferenceImpl(int, operand),
     NumberOperations<IntReference> by NumberOperationsImpl(int, operand),
     IntPromoting by IntPromotingImpl(operand),
     IntRangeable by IntRangeableImpl(operand) {

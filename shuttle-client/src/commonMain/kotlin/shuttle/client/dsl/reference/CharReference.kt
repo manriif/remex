@@ -7,7 +7,7 @@ import shuttle.client.dsl.enumerable.Progression
 import shuttle.client.dsl.reference.capability.Orderable
 
 public abstract class CharReference internal constructor() :
-    PrimitiveReferenceInternal<Char, CharReference>,
+    PrimitiveReferenceInternal<CharReference>,
     Orderable<CharReference> {
 
     public abstract val Code: IntReference

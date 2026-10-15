@@ -11,7 +11,7 @@ import shuttle.client.dsl.reference.PrimitiveReferenceInternal
 import shuttle.instruction.IfTrueJumpInstruction
 import shuttle.instruction.ToJumpInstruction
 
-internal class ProgressionImpl<T : PrimitiveReferenceInternal<*, T>, S : PrimitiveReferenceInternal<*, S>>(
+internal class ProgressionImpl<T : PrimitiveReferenceInternal<T>, S : PrimitiveReferenceInternal<S>>(
     private val start: T,
     private val end: T,
     private val step: S,

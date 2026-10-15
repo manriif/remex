@@ -20,7 +20,7 @@ import shuttle.client.dsl.reference.capability.NumberOperations
 
 internal class FloatReferenceImpl(operand: Operand) :
     FloatReference(),
-    PrimitiveReferenceInternal<Float, FloatReference> by PrimitiveReferenceImpl(float, operand),
+    PrimitiveReferenceInternal<FloatReference> by PrimitiveReferenceImpl(float, operand),
     NumberOperations<FloatReference> by NumberOperationsImpl(float, operand) {
 
     override fun Plus(other: ByteReference): FloatReference =

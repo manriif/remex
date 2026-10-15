@@ -8,7 +8,7 @@ import shuttle.client.dsl.reference.capability.BitwiseOperable
 import shuttle.client.dsl.reference.capability.IntegerNarrowable
 
 public abstract class LongReference internal constructor() :
-    NumberReference<Long, LongReference>(),
+    NumberReference<LongReference>(),
     BitwiseOperable<LongReference>,
     IntegerNarrowable {
 

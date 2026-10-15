@@ -4,8 +4,7 @@ package shuttle.client.dsl.reference
 
 import shuttle.client.dsl.enumerable.DoubleReferenceRange
 
-public abstract class DoubleReference internal constructor() :
-    NumberReference<Double, DoubleReference>() {
+public abstract class DoubleReference internal constructor() : NumberReference<DoubleReference>() {
 
     public abstract fun Plus(other: ByteReference): DoubleReference
 

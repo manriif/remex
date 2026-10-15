@@ -16,7 +16,7 @@ import shuttle.client.dsl.reference.capability.NumberOperations
 
 internal class ByteReferenceImpl(operand: Operand) :
     ByteReference(),
-    PrimitiveReferenceInternal<Byte, ByteReference> by PrimitiveReferenceImpl(byte, operand),
+    PrimitiveReferenceInternal<ByteReference> by PrimitiveReferenceImpl(byte, operand),
     NumberOperations<ByteReference> by NumberOperationsImpl(byte, operand),
     IntPromoting by IntPromotingImpl(operand),
     IntRangeable by IntRangeableImpl(ConversionOperand(operand, Conversion.ToInt))

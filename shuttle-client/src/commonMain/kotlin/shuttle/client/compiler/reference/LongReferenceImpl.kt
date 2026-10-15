@@ -27,7 +27,7 @@ import shuttle.client.dsl.reference.capability.NumberOperations
 
 internal class LongReferenceImpl(operand: Operand) :
     LongReference(),
-    PrimitiveReferenceInternal<Long, LongReference> by PrimitiveReferenceImpl(long, operand),
+    PrimitiveReferenceInternal<LongReference> by PrimitiveReferenceImpl(long, operand),
     NumberOperations<LongReference> by NumberOperationsImpl(long, operand),
     IntegerNarrowable by IntegerNarrowableImpl(operand) {
 

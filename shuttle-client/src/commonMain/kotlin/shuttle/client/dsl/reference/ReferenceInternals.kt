@@ -5,10 +5,10 @@ import shuttle.client.compiler.block.LiteralScopeImpl
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.operation.Operation
 import shuttle.client.compiler.operation.operation
-import shuttle.client.compiler.reference.operand.MapOperand
-import shuttle.client.compiler.reference.operand.OrElseOperand
 import shuttle.client.compiler.reference.PrimitiveType
 import shuttle.client.compiler.reference.PrimitiveType.Companion.boolean
+import shuttle.client.compiler.reference.operand.MapOperand
+import shuttle.client.compiler.reference.operand.OrElseOperand
 import shuttle.client.compiler.reference.operand.RequireNotNullOperand
 import shuttle.client.compiler.reference.operand.SlotOperand
 import shuttle.client.dsl.LiteralScope
@@ -40,13 +40,13 @@ internal sealed interface ReferenceInternal<R : Reference<R>> : Reference<R>, Ha
 // Primitives
 ///////////////////////////////////////////////////////////////////////////
 
-internal interface PrimitiveReferenceInternal<T : Any, P : PrimitiveReference<T, P>> :
+internal interface PrimitiveReferenceInternal<P : PrimitiveReference<P>> :
     ReferenceInternal<P>,
-    PrimitiveReference<T, P> {
+    PrimitiveReference<P> {
 
-    val type: PrimitiveType<T, P>
+    val type: PrimitiveType<*, P>
 
-    override val valueType: ValueType<T>
+    override val valueType: ValueType<*>
         get() = type.valueType
 
     override fun withOperand(operand: Operand): P = type(operand)
@@ -62,29 +62,29 @@ internal interface PrimitiveReferenceInternal<T : Any, P : PrimitiveReference<T,
 
     companion object {
 
-        val <T : Any, R : PrimitiveReference<T, R>> PrimitiveReference<T, R>.impl: PrimitiveReferenceInternal<T, R>
+        val <R : PrimitiveReference<R>> PrimitiveReference<R>.impl: PrimitiveReferenceInternal<R>
             get() = when (this) {
                 is PrimitiveReferenceInternal -> this
             }
     }
 }
 
-internal class PrimitiveReferenceImpl<T : Any, P : PrimitiveReference<T, P>>(
-    override val type: PrimitiveType<T, P>,
+internal class PrimitiveReferenceImpl<P : PrimitiveReference<P>>(
+    override val type: PrimitiveType<*, P>,
     override val operand: Operand
-) : PrimitiveReferenceInternal<T, P>
+) : PrimitiveReferenceInternal<P>
 
 ///////////////////////////////////////////////////////////////////////////
 // Optional
 ///////////////////////////////////////////////////////////////////////////
 
-internal class OptionalReferenceImpl<T : Any, R : PrimitiveReference<T, R>>(
-    private val type: PrimitiveType<T, R>,
+internal class OptionalReferenceImpl<R : PrimitiveReference<R>>(
+    private val type: PrimitiveType<*, R>,
     override val operand: Operand
 ) : ReferenceInternal<OptionalReference<R>>,
     OptionalReference<R> {
 
-    override val valueType: ValueType<T?>
+    override val valueType: ValueType<*>
         get() = ValueType.nullable(type.valueType)
 
     override fun withOperand(operand: Operand): OptionalReference<R> =
@@ -117,7 +117,7 @@ internal class OptionalReferenceImpl<T : Any, R : PrimitiveReference<T, R>>(
     override fun OrThrow(): R =
         type(RequireNotNullOperand(operand))
 
-    override fun <U : Any, M : PrimitiveReference<U, M>> Map(
+    override fun <M : PrimitiveReference<M>> Map(
         transform: LiteralScope.(R) -> M
     ): OptionalReference<M> {
         val slot = SlotOperand()

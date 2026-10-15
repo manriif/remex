@@ -7,7 +7,7 @@ import shuttle.client.dsl.reference.capability.IntPromoting
 import shuttle.client.dsl.reference.capability.IntRangeable
 
 public abstract class IntReference internal constructor() :
-    NumberReference<Int, IntReference>(),
+    NumberReference<IntReference>(),
     BitwiseOperable<IntReference>,
     IntRangeable,
     IntPromoting {

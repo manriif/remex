@@ -5,7 +5,7 @@ import shuttle.value.ValueType
 
 internal interface VariableRegistry {
 
-    fun <T> createConstant(
+    fun <T : Any> createConstant(
         name: String,
         value: Value.Primitive<T>
     ): ConstantVariable<T>

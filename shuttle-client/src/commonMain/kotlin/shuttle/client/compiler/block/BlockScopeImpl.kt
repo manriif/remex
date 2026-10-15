@@ -108,13 +108,13 @@ internal class BlockScopeImpl<R : Any>(
     // Constant references
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <T : Any, R : PrimitiveReference<T, R>> createConstant(
+    private fun <T : Any, R : PrimitiveReference<R>> createConstant(
         type: PrimitiveType<T, R>,
         name: String,
         value: T
     ): R = type(block.variables.createConstant(name, type.valueType.toValue(value)))
 
-    private fun <T : Any, R : PrimitiveReference<T, R>> createConstantProperty(
+    private fun <T : Any, R : PrimitiveReference<R>> createConstantProperty(
         type: PrimitiveType<T, R>,
         value: T
     ): ConstantProvider<R> = PropertyDelegateProvider { _, property ->
@@ -158,7 +158,7 @@ internal class BlockScopeImpl<R : Any>(
     // Mutable references
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <T, P : PrimitiveReference<T, P>> createMutableProperty(
+    private fun <P : PrimitiveReference<P>> createMutableProperty(
         initialValue: (name: String) -> P
     ): MutableProvider<P> = PropertyDelegateProvider { thisRef, property ->
         initialValue(property.name).provideDelegate(thisRef, property)

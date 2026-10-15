@@ -11,8 +11,7 @@ import shuttle.client.dsl.reference.PrimitiveReferenceInternal
 
 internal class ByteArrayReferenceImpl(operand: Operand) :
     ByteArrayReference(),
-    PrimitiveReferenceInternal<ByteArray, ByteArrayReference> by
-    PrimitiveReferenceImpl(byteArray, operand) {
+    PrimitiveReferenceInternal<ByteArrayReference> by PrimitiveReferenceImpl(byteArray, operand) {
 
     override val Size: IntReference
         get() = int(operation(Operation.Size))

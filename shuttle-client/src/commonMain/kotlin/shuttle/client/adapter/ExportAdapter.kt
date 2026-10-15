@@ -11,7 +11,6 @@ import shuttle.client.dsl.reference.FlowReference
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.LongReference
 import shuttle.client.dsl.reference.OptionalReference
-import shuttle.client.dsl.reference.PrimitiveReference
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.StringReference
 import kotlin.jvm.JvmName
@@ -200,10 +199,120 @@ public interface ExportAdapter<Export, Output> {
 
     public interface ConverterScope {
 
-        public val <T : Any> PrimitiveReference<T, *>.value: T
-
-        public val <T : Any, R : PrimitiveReference<T, R>> OptionalReference<R>.value: T?
+        ///////////////////////////////////////////////////////////////////////////
+        // Regular
+        ///////////////////////////////////////////////////////////////////////////
 
         public fun <T, O> T.value(adapter: ExportAdapter<T, O>): O
+
+        public val BooleanReference.value: Boolean
+
+        public val ByteReference.value: Byte
+
+        public val ShortReference.value: Short
+
+        public val IntReference.value: Int
+
+        public val LongReference.value: Long
+
+        public val FloatReference.value: Float
+
+        public val DoubleReference.value: Double
+
+        public val CharReference.value: Char
+
+        public val StringReference.value: String
+
+        public val ByteArrayReference.value: ByteArray
+
+        ///////////////////////////////////////////////////////////////////////////
+        // Optional
+        ///////////////////////////////////////////////////////////////////////////
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @get:JvmName("optionalBooleanValue")
+        public val OptionalReference<BooleanReference>.value: Boolean?
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @get:JvmName("optionalByteValue")
+        public val OptionalReference<ByteReference>.value: Byte?
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @get:JvmName("optionalShortValue")
+        public val OptionalReference<ShortReference>.value: Short?
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @get:JvmName("optionalIntValue")
+        public val OptionalReference<IntReference>.value: Int?
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @get:JvmName("optionalLongValue")
+        public val OptionalReference<LongReference>.value: Long?
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @get:JvmName("optionalFloatValue")
+        public val OptionalReference<FloatReference>.value: Float?
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @get:JvmName("optionalDoubleValue")
+        public val OptionalReference<DoubleReference>.value: Double?
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @get:JvmName("optionalCharValue")
+        public val OptionalReference<CharReference>.value: Char?
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @get:JvmName("optionalStringValue")
+        public val OptionalReference<StringReference>.value: String?
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @get:JvmName("optionalByteArrayValue")
+        public val OptionalReference<ByteArrayReference>.value: ByteArray?
+
+        ///////////////////////////////////////////////////////////////////////////
+        // Flow
+        ///////////////////////////////////////////////////////////////////////////
+
+        public fun <T, O> FlowReference<T>.value(adapter: ExportAdapter<T, O>): Flow<O>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @get:JvmName("flowBooleanValue")
+        public val FlowReference<BooleanReference>.value: Flow<Boolean>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @get:JvmName("flowByteValue")
+        public val FlowReference<ByteReference>.value: Flow<Byte>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @get:JvmName("flowShortValue")
+        public val FlowReference<ShortReference>.value: Flow<Short>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @get:JvmName("flowIntValue")
+        public val FlowReference<IntReference>.value: Flow<Int>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @get:JvmName("flowLongValue")
+        public val FlowReference<LongReference>.value: Flow<Long>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @get:JvmName("flowFloatValue")
+        public val FlowReference<FloatReference>.value: Flow<Float>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @get:JvmName("flowDoubleValue")
+        public val FlowReference<DoubleReference>.value: Flow<Double>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @get:JvmName("flowCharValue")
+        public val FlowReference<CharReference>.value: Flow<Char>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @get:JvmName("flowStringValue")
+        public val FlowReference<StringReference>.value: Flow<String>
+
+        @Suppress("INAPPLICABLE_JVM_NAME")
+        @get:JvmName("flowByteArrayValue")
+        public val FlowReference<ByteArrayReference>.value: Flow<ByteArray>
     }
 }

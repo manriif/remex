@@ -30,7 +30,7 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     // Primitives
     ///////////////////////////////////////////////////////////////////////////
 
-    public sealed class Primitive<T>(id: Byte) : ValueType<T>(id) {
+    public sealed class Primitive<T: Any>(id: Byte) : ValueType<T>(id) {
 
         public abstract override fun decodeValue(scope: Decoder.Scope): Value.Primitive<T>
 

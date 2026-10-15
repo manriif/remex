@@ -35,7 +35,7 @@ internal sealed interface Variable<T> : Operand {
 // Constant
 ///////////////////////////////////////////////////////////////////////////
 
-internal class ConstantVariable<T>(
+internal class ConstantVariable<T : Any>(
     override val index: Short,
     override val name: String,
     override val symbol: String,

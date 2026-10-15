@@ -21,7 +21,7 @@ public sealed interface Value<V> {
     // Primitives
     ///////////////////////////////////////////////////////////////////////////
 
-    public sealed interface Primitive<V> : Value<V> {
+    public sealed interface Primitive<V : Any> : Value<V> {
 
         override val type: ValueType.Primitive<V>
     }

@@ -180,7 +180,7 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
             return variable
         }
 
-        override fun <T> createConstant(
+        override fun <T: Any> createConstant(
             name: String,
             value: Value.Primitive<T>
         ): ConstantVariable<T> = createVariable(

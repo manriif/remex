@@ -16,7 +16,7 @@ import shuttle.client.dsl.reference.capability.NumberOperations
 
 internal class ShortReferenceImpl(operand: Operand) :
     ShortReference(),
-    PrimitiveReferenceInternal<Short, ShortReference> by PrimitiveReferenceImpl(short, operand),
+    PrimitiveReferenceInternal<ShortReference> by PrimitiveReferenceImpl(short, operand),
     NumberOperations<ShortReference> by NumberOperationsImpl(short, operand),
     IntPromoting by IntPromotingImpl(operand),
     IntRangeable by IntRangeableImpl(ConversionOperand(operand, Conversion.ToInt))

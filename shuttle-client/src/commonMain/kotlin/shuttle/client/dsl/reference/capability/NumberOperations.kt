@@ -8,7 +8,7 @@ import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.LongReference
 import shuttle.client.dsl.reference.NumberReference
 
-public interface NumberOperations<N : NumberReference<*, N>> : Orderable<NumberReference<*, *>> {
+public interface NumberOperations<N : NumberReference<N>> : Orderable<NumberReference<*>> {
 
     public fun Inc(): N
 

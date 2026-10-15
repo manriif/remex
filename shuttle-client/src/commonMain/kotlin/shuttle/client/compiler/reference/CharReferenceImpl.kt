@@ -20,7 +20,7 @@ import shuttle.client.dsl.reference.PrimitiveReferenceInternal
 
 internal class CharReferenceImpl(operand: Operand) :
     CharReference(),
-    PrimitiveReferenceInternal<Char, CharReference> by PrimitiveReferenceImpl(char, operand) {
+    PrimitiveReferenceInternal<CharReference> by PrimitiveReferenceImpl(char, operand) {
 
     override val Code: IntReference
         get() = int(convert(ToInt))

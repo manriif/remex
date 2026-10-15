@@ -3,7 +3,7 @@
 package shuttle.client.dsl.reference
 
 public abstract class BooleanReference internal constructor() :
-    PrimitiveReferenceInternal<Boolean, BooleanReference> {
+    PrimitiveReferenceInternal<BooleanReference> {
 
     public abstract infix fun And(other: BooleanReference): BooleanReference
 
