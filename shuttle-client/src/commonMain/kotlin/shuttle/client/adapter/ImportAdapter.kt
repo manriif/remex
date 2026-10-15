@@ -32,7 +32,7 @@ public interface ImportAdapter<Input, Import> {
             adapter: ImportAdapter<*, T>
         )
 
-        public fun property(property: KProperty1<Import, Reference<*>>)
+        public fun property(property: KProperty1<Import, Reference>)
 
         @Suppress("INAPPLICABLE_JVM_NAME")
         @JvmName("flowProperty")

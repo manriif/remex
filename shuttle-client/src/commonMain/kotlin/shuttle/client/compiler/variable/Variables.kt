@@ -72,7 +72,7 @@ internal class LocalVariable<T>(
         block.addInstruction(LocalStoreVariableInstruction(index))
     }
 
-    class Property<R : Reference<R>>(
+    class Property<R : Reference>(
         private val block: Block<*>,
         private val variable: LocalVariable<*>,
         private val reference: R

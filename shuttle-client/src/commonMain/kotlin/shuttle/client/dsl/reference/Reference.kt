@@ -5,28 +5,17 @@ package shuttle.client.dsl.reference
 import shuttle.client.dsl.BlockDsl
 import shuttle.client.dsl.literal.LiteralScope
 
-public sealed interface Reference<R> {
+public sealed interface Reference
 
-    public infix fun Equals(other: R): BooleanReference
-
-    public infix fun NotEquals(other: R): BooleanReference
-}
-
-public sealed interface PrimitiveReference<P : PrimitiveReference<P>> : Reference<P> {
-
-    public fun AsOptional(): OptionalReference<P>
-}
-
-public sealed interface OptionalReference<R : PrimitiveReference<R>> :
-    Reference<OptionalReference<R>> {
+public sealed interface OptionalReference<R : PrimitiveReference<R>> : Reference {
 
     public fun IsNull(): BooleanReference
 
     public fun IsNotNull(): BooleanReference
 
-    public infix fun Equals(other: R): BooleanReference
+    public infix fun Equals(other: OptionalReference<R>): BooleanReference
 
-    public infix fun NotEquals(other: R): BooleanReference
+    public infix fun NotEquals(other: OptionalReference<R>): BooleanReference
 
     public infix fun OrElse(fallback: R): R
 
@@ -37,4 +26,27 @@ public sealed interface OptionalReference<R : PrimitiveReference<R>> :
     public fun <M : PrimitiveReference<M>> Map(
         transform: @BlockDsl LiteralScope.(R) -> M
     ): OptionalReference<M>
+}
+
+public sealed interface PrimitiveReference<P : PrimitiveReference<P>> : OptionalReference<P> {
+
+    @Deprecated(NON_NULL_MESSAGE, level = DeprecationLevel.HIDDEN)
+    override fun IsNull(): BooleanReference
+
+    @Deprecated(NON_NULL_MESSAGE, level = DeprecationLevel.HIDDEN)
+    override fun IsNotNull(): BooleanReference
+
+    @Deprecated(NON_NULL_MESSAGE, level = DeprecationLevel.HIDDEN)
+    override fun OrElse(fallback: P): P
+
+    @Deprecated(NON_NULL_MESSAGE, level = DeprecationLevel.HIDDEN)
+    override fun OrElse(fallback: OptionalReference<P>): P
+
+    @Deprecated(NON_NULL_MESSAGE, level = DeprecationLevel.HIDDEN)
+    override fun OrThrow(): P
+
+    @Deprecated(NON_NULL_MESSAGE, level = DeprecationLevel.HIDDEN)
+    override fun <M : PrimitiveReference<M>> Map(
+        transform: @BlockDsl LiteralScope.(P) -> M
+    ): M
 }

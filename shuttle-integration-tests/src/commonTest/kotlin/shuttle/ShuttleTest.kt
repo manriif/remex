@@ -1,11 +1,11 @@
 package shuttle
 
+import kotlinx.coroutines.flow.Flow
 import shuttle.buffer.ShuttleBuffer
 import shuttle.buffer.memory.memory
 import shuttle.client.ShuttleClient
 import shuttle.client.adapter.ExportAdapter
 import shuttle.client.adapter.ImportAdapter
-import kotlinx.coroutines.flow.Flow
 import shuttle.client.dsl.reference.FlowReference
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.OptionalReference
@@ -172,7 +172,7 @@ class ShuttleTest {
                     control.Continue()
                 }
 
-                best = score.AsOptional()
+                best = score
                 count = count.Plus(Literal(1))
             }
 

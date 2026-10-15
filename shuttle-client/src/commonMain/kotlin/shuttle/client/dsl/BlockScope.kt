@@ -116,12 +116,12 @@ public interface BlockScope<Return> : LiteralScope {
     // Variable references
     ///////////////////////////////////////////////////////////////////////////
 
-    public operator fun <R : Reference<R>> R.provideDelegate(
+    public operator fun <R : Reference> R.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
     ): MutableProperty<R>
 
-    public operator fun <R : Reference<R>> Expression<R>.provideDelegate(
+    public operator fun <R : Reference> Expression<R>.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
     ): MutableProperty<R>

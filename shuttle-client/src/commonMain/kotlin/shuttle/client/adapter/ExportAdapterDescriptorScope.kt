@@ -57,10 +57,10 @@ internal class ExportAdapterDescriptorScope<Root, Export>(
         block(path)
     }
 
-    private inline fun <T, R> createExport(
+    private inline fun <R> createExport(
         path: String,
-        valueType: ValueType<T>,
-        getter: FieldGetter<Root, Reference<*>>,
+        valueType: ValueType<*>,
+        getter: FieldGetter<Root, Reference>,
         block: (Operand) -> R
     ): R = block(target.leaf(path, valueType, getter))
 
@@ -82,9 +82,9 @@ internal class ExportAdapterDescriptorScope<Root, Export>(
         }
     }
 
-    private fun <T, P : PrimitiveReference<T, P>> exportRegular(
-        property: KProperty1<Export, Reference<*>>,
-        type: PrimitiveType<T, P>
+    private fun <P : PrimitiveReference<P>> exportRegular(
+        property: KProperty1<Export, Reference>,
+        type: PrimitiveType<*, P>
     ): P = exportUnique(property.name) { path ->
         createExport(path, type.valueType, getter.then(property), type::invoke)
     }
@@ -123,9 +123,9 @@ internal class ExportAdapterDescriptorScope<Root, Export>(
     // Optional
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <T : Any, P : PrimitiveReference<T, P>> exportOptional(
-        property: KProperty1<Export, Reference<*>>,
-        type: PrimitiveType<T, P>
+    private fun <P : PrimitiveReference<P>> exportOptional(
+        property: KProperty1<Export, Reference>,
+        type: PrimitiveType<*, P>
     ): OptionalReference<P> = exportUnique(property.name) { path ->
         createExport(path, ValueType.nullable(type.valueType), getter.then(property)) { operand ->
             OptionalReferenceImpl(type, operand)
@@ -200,7 +200,7 @@ internal class ExportAdapterDescriptorScope<Root, Export>(
     ///////////////////////////////////////////////////////////////////////////
 
     private fun <E> exportFlowReference(
-        property: KProperty1<Export, Reference<*>>,
+        property: KProperty1<Export, Reference>,
         describeElement: (ExportAdapterDescriptorScope<E, E>) -> E
     ): FlowReference<E> = exportUnique(property.name) { path ->
         createExport(path, ValueType.OfInt, getter.then(property)) { handle ->
@@ -223,8 +223,8 @@ internal class ExportAdapterDescriptorScope<Root, Export>(
         adapter.run { scope.describe() }
     }
 
-    private fun <T, P : PrimitiveReference<T, P>> exportFlow(
-        property: KProperty1<Export, Reference<*>>,
+    private fun <T : Any, P : PrimitiveReference<P>> exportFlow(
+        property: KProperty1<Export, Reference>,
         type: PrimitiveType<T, P>
     ): FlowReference<P> = exportFlowReference(property) { scope ->
         scope.exportUnique("value") { path ->

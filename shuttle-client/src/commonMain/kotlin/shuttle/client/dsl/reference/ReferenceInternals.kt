@@ -16,7 +16,7 @@ import shuttle.client.dsl.reference.PrimitiveReferenceInternal.Companion.impl
 import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.value.ValueType
 
-internal sealed interface ReferenceInternal<R : Reference<R>> : Reference<R>, HasOperand {
+internal sealed interface ReferenceInternal<out R : Reference> : Reference, HasOperand {
 
     val valueType: ValueType<*>
 
@@ -24,14 +24,10 @@ internal sealed interface ReferenceInternal<R : Reference<R>> : Reference<R>, Ha
 
     companion object {
 
-        val <R : Reference<R>> Reference<R>.referenceImpl: ReferenceInternal<R>
-            get() = when (this) {
-                is ReferenceInternal -> this
-            }
-
-        val Reference<*>.referenceImpl: ReferenceInternal<*>
-            get() = when (this) {
-                is ReferenceInternal -> this
+        @Suppress("UNCHECKED_CAST")
+        val <R : Reference> R.referenceImpl: ReferenceInternal<R>
+            get() = when (val reference: Reference = this) {
+                is ReferenceInternal<*> -> reference as ReferenceInternal<R>
             }
     }
 }
@@ -51,14 +47,36 @@ internal interface PrimitiveReferenceInternal<P : PrimitiveReference<P>> :
 
     override fun withOperand(operand: Operand): P = type(operand)
 
-    override fun Equals(other: P): BooleanReference =
+    override fun Equals(other: OptionalReference<P>): BooleanReference =
         boolean(operation(other.referenceImpl, Operation.Comparison.Eq))
 
-    override fun NotEquals(other: P): BooleanReference =
+    override fun NotEquals(other: OptionalReference<P>): BooleanReference =
         boolean(operation(other.referenceImpl, Operation.Comparison.Neq))
 
-    override fun AsOptional(): OptionalReference<P> =
-        OptionalReferenceImpl(type, operand)
+    @Deprecated(NON_NULL_MESSAGE, level = DeprecationLevel.HIDDEN)
+    override fun IsNull(): BooleanReference =
+        boolean(operation(Operation.Comparison.IsNull))
+
+    @Deprecated(NON_NULL_MESSAGE, level = DeprecationLevel.HIDDEN)
+    override fun IsNotNull(): BooleanReference =
+        boolean(operation(Operation.Comparison.IsNotNull))
+
+    @Deprecated(NON_NULL_MESSAGE, level = DeprecationLevel.HIDDEN)
+    override fun OrElse(fallback: P): P =
+        type(OrElseOperand(operand, fallback.referenceImpl.operand))
+
+    @Deprecated(NON_NULL_MESSAGE, level = DeprecationLevel.HIDDEN)
+    override fun OrElse(fallback: OptionalReference<P>): P =
+        type(OrElseOperand(operand, fallback.referenceImpl.operand))
+
+    @Deprecated(NON_NULL_MESSAGE, level = DeprecationLevel.HIDDEN)
+    override fun OrThrow(): P =
+        type(RequireNotNullOperand(operand))
+
+    @Deprecated(NON_NULL_MESSAGE, level = DeprecationLevel.HIDDEN)
+    override fun <M : PrimitiveReference<M>> Map(
+        transform: LiteralScope.(P) -> M
+    ): M = map(type, operand, transform)
 
     companion object {
 
@@ -102,12 +120,6 @@ internal class OptionalReferenceImpl<R : PrimitiveReference<R>>(
     override fun NotEquals(other: OptionalReference<R>): BooleanReference =
         boolean(operation(other.referenceImpl, Operation.Comparison.Neq))
 
-    override fun Equals(other: R): BooleanReference =
-        boolean(operation(other.referenceImpl, Operation.Comparison.Eq))
-
-    override fun NotEquals(other: R): BooleanReference =
-        boolean(operation(other.referenceImpl, Operation.Comparison.Neq))
-
     override fun OrElse(fallback: R): R =
         type(OrElseOperand(operand, fallback.referenceImpl.operand))
 
@@ -120,10 +132,17 @@ internal class OptionalReferenceImpl<R : PrimitiveReference<R>>(
     override fun <M : PrimitiveReference<M>> Map(
         transform: LiteralScope.(R) -> M
     ): OptionalReference<M> {
-        val slot = SlotOperand()
-        val result = transform(LiteralScopeImpl, type(slot)).impl
-        val operand = MapOperand(operand, type.valueType, slot, result.operand)
-
-        return OptionalReferenceImpl(result.type, operand)
+        val result = map(type, operand, transform).impl
+        return OptionalReferenceImpl(result.type, result.operand)
     }
+}
+
+private fun <R : PrimitiveReference<R>, M : PrimitiveReference<M>> map(
+    type: PrimitiveType<*, R>,
+    operand: Operand,
+    transform: LiteralScope.(R) -> M
+): M {
+    val slot = SlotOperand()
+    val result = transform(LiteralScopeImpl, type(slot)).impl
+    return result.type(MapOperand(operand, type.valueType, slot, result.operand))
 }

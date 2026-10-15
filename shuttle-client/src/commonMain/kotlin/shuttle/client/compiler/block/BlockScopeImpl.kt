@@ -199,7 +199,7 @@ internal class BlockScopeImpl<R : Any>(
     // Variable references
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun <R : Reference<R>> R.provideDelegate(
+    override fun <R : Reference> R.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
     ): MutableProperty<R> = notClosed {
@@ -212,7 +212,7 @@ internal class BlockScopeImpl<R : Any>(
         LocalVariable.Property(block, variable, reference.withOperand(variable))
     }
 
-    override fun <R : Reference<R>> Expression<R>.provideDelegate(
+    override fun <R : Reference> Expression<R>.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
     ): MutableProperty<R> = notClosed {
@@ -232,7 +232,7 @@ internal class BlockScopeImpl<R : Any>(
         }
 
         check(variable != null && reference != null) {
-            "Expression never yields a value. Every branch returns, aborts or throws."
+            "Expression never yields a value: every branch returns, aborts or throws"
         }
 
         LocalVariable.Property(block, variable, reference.withOperand(variable))

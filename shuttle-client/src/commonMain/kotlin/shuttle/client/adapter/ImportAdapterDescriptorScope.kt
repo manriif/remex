@@ -42,7 +42,7 @@ internal class ImportAdapterDescriptorScope<Root, Import>(
         }
     }
 
-    override fun property(property: KProperty1<Import, Reference<*>>) = describeUnique(property) {
+    override fun property(property: KProperty1<Import, Reference>) = describeUnique(property) {
         properties.add(ImportProperty.OfReference(getter.then(property)))
     }
 

@@ -13,7 +13,7 @@ internal sealed interface ExportTarget<Root> {
     fun leaf(
         path: String,
         valueType: ValueType<*>,
-        getter: FieldGetter<Root, Reference<*>>
+        getter: FieldGetter<Root, Reference>
     ): Operand
 }
 
@@ -25,7 +25,7 @@ internal class RootExportTarget<Root>(
     override fun leaf(
         path: String,
         valueType: ValueType<*>,
-        getter: FieldGetter<Root, Reference<*>>
+        getter: FieldGetter<Root, Reference>
     ): Operand {
         val variable = registry.createLocal(path, valueType)
         exports.add(ExportField(getter, variable))
@@ -41,7 +41,7 @@ internal class ElementExportTarget<Root>(private val iteration: StreamIteration)
     override fun leaf(
         path: String,
         valueType: ValueType<*>,
-        getter: FieldGetter<Root, Reference<*>>
+        getter: FieldGetter<Root, Reference>
     ): Operand {
         val field = position++.toShortChecking {
             "Reached the maximum number of flow element fields"

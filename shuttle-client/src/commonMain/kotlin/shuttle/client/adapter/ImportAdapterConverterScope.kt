@@ -87,7 +87,7 @@ internal class ImportAdapterConverterScope<Root, Input>(
         }
     }
 
-    private fun <T, P : PrimitiveReference<T, P>> importRegular(
+    private fun <T : Any, P : PrimitiveReference<P>> importRegular(
         property: KProperty1<Input, T>,
         type: PrimitiveType<T, P>
     ): P = importUnique(property.name) { path ->
@@ -128,7 +128,7 @@ internal class ImportAdapterConverterScope<Root, Input>(
     // Optional
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <T : Any, P : PrimitiveReference<T, P>> importOptional(
+    private fun <T : Any, P : PrimitiveReference<P>> importOptional(
         property: KProperty1<Input, T?>,
         type: PrimitiveType<T, P>
     ): Optional<P> = importUnique(property.name) { path ->
@@ -223,7 +223,7 @@ internal class ImportAdapterConverterScope<Root, Input>(
         adapter.run { scope.convert() }
     }
 
-    private fun <T, P : PrimitiveReference<T, P>> importFlow(
+    private fun <T : Any, P : PrimitiveReference<P>> importFlow(
         property: KProperty1<Input, Flow<T>>,
         type: PrimitiveType<T, P>
     ): FlowReference<P> = importFlowReference(property) { scope ->

@@ -52,26 +52,26 @@ internal object LiteralScopeImpl : LiteralScope {
         PrimitiveType.char(CharLiteralInstruction(value).toOperand())
 
     override fun Literal(value: Boolean?): OptionalReference<BooleanReference> =
-        if (value == null) Null.Boolean else Literal(value).AsOptional()
+        if (value == null) Null.Boolean else Literal(value)
 
     override fun Literal(value: Byte?): OptionalReference<ByteReference> =
-        if (value == null) Null.Byte else Literal(value).AsOptional()
+        if (value == null) Null.Byte else Literal(value)
 
     override fun Literal(value: Short?): OptionalReference<ShortReference> =
-        if (value == null) Null.Short else Literal(value).AsOptional()
+        if (value == null) Null.Short else Literal(value)
 
     override fun Literal(value: Int?): OptionalReference<IntReference> =
-        if (value == null) Null.Int else Literal(value).AsOptional()
+        if (value == null) Null.Int else Literal(value)
 
     override fun Literal(value: Long?): OptionalReference<LongReference> =
-        if (value == null) Null.Long else Literal(value).AsOptional()
+        if (value == null) Null.Long else Literal(value)
 
     override fun Literal(value: Float?): OptionalReference<FloatReference> =
-        if (value == null) Null.Float else Literal(value).AsOptional()
+        if (value == null) Null.Float else Literal(value)
 
     override fun Literal(value: Double?): OptionalReference<DoubleReference> =
-        if (value == null) Null.Double else Literal(value).AsOptional()
+        if (value == null) Null.Double else Literal(value)
 
     override fun Literal(value: Char?): OptionalReference<CharReference> =
-        if (value == null) Null.Char else Literal(value).AsOptional()
+        if (value == null) Null.Char else Literal(value)
 }
