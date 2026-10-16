@@ -30,14 +30,16 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     // Primitives
     ///////////////////////////////////////////////////////////////////////////
 
-    public sealed class Primitive<T: Any>(id: Byte) : ValueType<T>(id) {
+    public sealed class Primitive<T : Any>(id: Byte) : NonNullable<T>(id) {
 
         public abstract override fun decodeValue(scope: Decoder.Scope): Value.Primitive<T>
 
         public abstract override fun toValue(value: T): Value.Primitive<T>
     }
 
-    public object OfBoolean : Primitive<Boolean>(0), Codec<Boolean> by BooleanCodec {
+    public object OfBoolean :
+        Primitive<Boolean>(BOOLEAN_ID),
+        Codec<Boolean> by BooleanCodec {
 
         override fun decodeValue(scope: Decoder.Scope): Value.OfBoolean =
             Value.OfBoolean(scope.decode())
@@ -48,7 +50,9 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "Boolean"
     }
 
-    public object OfByte : Primitive<Byte>(1), Codec<Byte> by ByteCodec {
+    public object OfByte :
+        Primitive<Byte>(BYTE_ID),
+        Codec<Byte> by ByteCodec {
 
         override fun decodeValue(scope: Decoder.Scope): Value.OfByte =
             Value.OfByte(scope.decode())
@@ -59,7 +63,9 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "Byte"
     }
 
-    public object OfShort : Primitive<Short>(2), Codec<Short> by ShortCodec {
+    public object OfShort :
+        Primitive<Short>(SHORT_ID),
+        Codec<Short> by ShortCodec {
 
         override fun decodeValue(scope: Decoder.Scope): Value.OfShort =
             Value.OfShort(scope.decode())
@@ -70,7 +76,9 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "Short"
     }
 
-    public object OfInt : Primitive<Int>(3), Codec<Int> by IntCodec {
+    public object OfInt :
+        Primitive<Int>(INT_ID),
+        Codec<Int> by IntCodec {
 
         override fun decodeValue(scope: Decoder.Scope): Value.OfInt =
             Value.OfInt(scope.decode())
@@ -81,7 +89,9 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "Int"
     }
 
-    public object OfLong : Primitive<Long>(4), Codec<Long> by LongCodec {
+    public object OfLong :
+        Primitive<Long>(LONG_ID),
+        Codec<Long> by LongCodec {
 
         override fun decodeValue(scope: Decoder.Scope): Value.OfLong =
             Value.OfLong(scope.decode())
@@ -92,7 +102,9 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "Long"
     }
 
-    public object OfFloat : Primitive<Float>(5), Codec<Float> by FloatCodec {
+    public object OfFloat :
+        Primitive<Float>(FLOAT_ID),
+        Codec<Float> by FloatCodec {
 
         override fun decodeValue(scope: Decoder.Scope): Value.OfFloat =
             Value.OfFloat(scope.decode())
@@ -103,7 +115,9 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "Float"
     }
 
-    public object OfDouble : Primitive<Double>(6), Codec<Double> by DoubleCodec {
+    public object OfDouble :
+        Primitive<Double>(DOUBLE_ID),
+        Codec<Double> by DoubleCodec {
 
         override fun decodeValue(scope: Decoder.Scope): Value.OfDouble =
             Value.OfDouble(scope.decode())
@@ -114,7 +128,9 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "Double"
     }
 
-    public object OfChar : Primitive<Char>(7), Codec<Char> by CharCodec {
+    public object OfChar :
+        Primitive<Char>(CHAR_ID),
+        Codec<Char> by CharCodec {
 
         override fun decodeValue(scope: Decoder.Scope): Value.OfChar =
             Value.OfChar(scope.decode())
@@ -125,7 +141,9 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "Char"
     }
 
-    public object OfString : Primitive<String>(8), Codec<String> by StringCodec {
+    public object OfString :
+        Primitive<String>(STRING_ID),
+        Codec<String> by StringCodec {
 
         override fun decodeValue(scope: Decoder.Scope): Value.OfString =
             Value.OfString(scope.decode())
@@ -136,7 +154,9 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "String"
     }
 
-    public object OfByteArray : Primitive<ByteArray>(10), Codec<ByteArray> by ByteArrayCodec {
+    public object OfByteArray :
+        Primitive<ByteArray>(BYTEARRAY_ID),
+        Codec<ByteArray> by ByteArrayCodec {
 
         override fun decodeValue(scope: Decoder.Scope): Value.OfByteArray =
             Value.OfByteArray(scope.decode())
@@ -148,10 +168,47 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     }
 
     ///////////////////////////////////////////////////////////////////////////
+    // Handles
+    ///////////////////////////////////////////////////////////////////////////
+
+    public sealed class Handle(id: Byte) :
+        NonNullable<Int>(id),
+        Codec<Int> by IntCodec {
+
+        override fun decodeValue(scope: Decoder.Scope): Value.OfInt =
+            Value.OfInt(scope.decode())
+
+        override fun toValue(value: Int): Value.OfInt =
+            Value.OfInt(value)
+    }
+
+    public object OfFlow : Handle(FLOW_ID) {
+
+        override fun toString(): String = "Flow"
+    }
+
+    public object OfMutex : Handle(MUTEX_ID) {
+
+        override fun toString(): String = "Mutex"
+    }
+
+    public object OfJob : Handle(JOB_ID) {
+
+        override fun toString(): String = "Job"
+    }
+
+    public object OfDeferred : Handle(DEFERRED_ID) {
+
+        override fun toString(): String = "Deferred"
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
     // Nullable
     ///////////////////////////////////////////////////////////////////////////
 
-    public class OfNullable<T : Any> internal constructor(public val inner: Primitive<T>) :
+    public sealed class NonNullable<T: Any>(id: Byte): ValueType<T>(id)
+
+    public class OfNullable<T : Any> internal constructor(public val inner: NonNullable<T>) :
         ValueType<T?>((inner.id.toInt() or NULLABLE_FLAG).toByte()) {
 
         override fun Encoder.Scope.encode(value: T?) {
@@ -187,7 +244,22 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         // The high bit of a type id marks a nullable type, so nullable types cannot be nested.
         private const val NULLABLE_FLAG = 0x80
 
-        private val ValueTypes = listOf(
+        private const val BOOLEAN_ID: Byte = 0
+        private const val BYTE_ID: Byte = 1
+        private const val SHORT_ID: Byte = 2
+        private const val INT_ID: Byte = 3
+        private const val LONG_ID: Byte = 4
+        private const val FLOAT_ID: Byte = 5
+        private const val DOUBLE_ID: Byte = 6
+        private const val CHAR_ID: Byte = 7
+        private const val STRING_ID: Byte = 8
+        private const val BYTEARRAY_ID: Byte = 9
+        private const val FLOW_ID: Byte = 10
+        private const val MUTEX_ID: Byte = 11
+        private const val JOB_ID: Byte = 12
+        private const val DEFERRED_ID: Byte = 13
+
+        private val PrimitiveTypes: Map<Byte, Primitive<*>> = listOf(
             OfBoolean,
             OfByte,
             OfShort,
@@ -197,7 +269,14 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
             OfDouble,
             OfChar,
             OfString,
-            OfByteArray
+            OfByteArray,
+        ).associateBy(ValueType<*>::id)
+
+        private val ValueTypes : Map<Byte, NonNullable<*>> = PrimitiveTypes + listOf(
+            OfFlow,
+            OfMutex,
+            OfJob,
+            OfDeferred
         ).associateBy(ValueType<*>::id)
 
         public val PrimitiveCodec: Codec<Primitive<*>> = Codec(
@@ -207,7 +286,7 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
             decoder = {
                 val id = decodeByte()
 
-                checkNotNull(ValueTypes[id]) {
+                checkNotNull(PrimitiveTypes[id]) {
                     "Unknown value type: $id"
                 }
             }

@@ -20,7 +20,7 @@ internal class FlowReferenceImpl<E>(
 ) : FlowReference<E>() {
 
     override val valueType: ValueType<*>
-        get() = ValueType.OfInt
+        get() = ValueType.OfFlow
 
     override fun withOperand(operand: Operand): FlowReference<E> =
         FlowReferenceImpl(operand, createElement)

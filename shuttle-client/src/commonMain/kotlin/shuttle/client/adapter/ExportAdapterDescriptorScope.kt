@@ -203,7 +203,7 @@ internal class ExportAdapterDescriptorScope<Root, Export>(
         property: KProperty1<Export, Reference>,
         describeElement: (ExportAdapterDescriptorScope<E, E>) -> E
     ): FlowReference<E> = exportUnique(property.name) { path ->
-        createExport(path, ValueType.OfInt, getter.then(property)) { handle ->
+        createExport(path, ValueType.OfFlow, getter.then(property)) { handle ->
             FlowReferenceImpl(handle) { iteration ->
                 ExportAdapterDescriptorScope(
                     getter = FieldGetter.self<E>(),

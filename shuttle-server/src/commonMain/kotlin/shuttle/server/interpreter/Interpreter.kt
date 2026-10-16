@@ -6,6 +6,9 @@ import shuttle.instruction.ProxyCallInstruction
 import shuttle.instruction.ConstantLoadVariableInstruction
 import shuttle.instruction.CatchEnterExceptionInstruction
 import shuttle.instruction.BuiltinCheckExceptionInstruction
+import shuttle.instruction.CatchLeaveExceptionInstruction
+import shuttle.instruction.CheckExceptionInstruction
+import shuttle.instruction.ExceptionInstruction
 import shuttle.instruction.ProxyCheckExceptionInstruction
 import shuttle.instruction.HandleExceptionInstruction
 import shuttle.instruction.ThrowExceptionInstruction
@@ -55,8 +58,12 @@ internal class Interpreter(
                 is ExportStoreVariableInstruction -> TODO()
                 is LocalStoreVariableInstruction -> TODO()
                 AbortRuntimeInstruction -> TODO()
-                is CatchEnterExceptionInstruction -> loopCatching(instruction)
-                is HandleExceptionInstruction -> handleException(instruction)
+                is ExceptionInstruction -> when(instruction) {
+                    is CatchLeaveExceptionInstruction -> TODO()
+                    is CatchEnterExceptionInstruction -> TODO()
+                    is CheckExceptionInstruction -> TODO()
+                    ThrowExceptionInstruction -> TODO()
+                }
             }
         }
     } catch (other: Throwable) {

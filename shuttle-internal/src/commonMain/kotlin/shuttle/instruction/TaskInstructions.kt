@@ -66,6 +66,14 @@ public data object AwaitTaskInstruction : TaskInstruction() {
     internal object Codec : SelfInstructionCodec<AwaitTaskInstruction>(AwaitTaskInstruction)
 }
 
+public data object CancelTaskInstruction : TaskInstruction() {
+
+    override val instructionId: InstructionId
+        get() = TaskCancel
+
+    internal object Codec : SelfInstructionCodec<CancelTaskInstruction>(CancelTaskInstruction)
+}
+
 public data object IsActiveTaskInstruction : TaskInstruction() {
 
     override val instructionId: InstructionId
@@ -82,7 +90,6 @@ public data object IsCompletedTaskInstruction : TaskInstruction() {
     internal object Codec : SelfInstructionCodec<IsCompletedTaskInstruction>(IsCompletedTaskInstruction)
 }
 
-// A failed task counts as cancelled, like in Kotlin.
 public data object IsCancelledTaskInstruction : TaskInstruction() {
 
     override val instructionId: InstructionId

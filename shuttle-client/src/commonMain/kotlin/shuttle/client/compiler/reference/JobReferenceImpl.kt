@@ -17,7 +17,7 @@ import shuttle.value.ValueType
 internal class JobReferenceImpl(override val operand: Operand) : JobReference() {
 
     override val valueType: ValueType<*>
-        get() = ValueType.OfInt
+        get() = ValueType.OfJob
 
     override fun withOperand(operand: Operand): JobReference = JobReferenceImpl(operand)
 
@@ -37,7 +37,7 @@ internal class DeferredReferenceImpl<T : OptionalReference<*>>(
 ) : DeferredReference<T>() {
 
     override val valueType: ValueType<*>
-        get() = ValueType.OfInt
+        get() = ValueType.OfDeferred
 
     override fun withOperand(operand: Operand): DeferredReference<T> =
         DeferredReferenceImpl(operand, result)

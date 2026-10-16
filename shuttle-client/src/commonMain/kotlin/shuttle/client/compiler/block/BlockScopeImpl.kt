@@ -47,11 +47,17 @@ import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.InvocableImpl.Companion.impl
 import shuttle.client.compiler.reference.DeferredReferenceImpl
 import shuttle.client.compiler.reference.JobReferenceImpl
+import shuttle.client.compiler.reference.MutexReferenceImpl
 import shuttle.client.dsl.reference.DeferredReference
 import shuttle.client.dsl.reference.JobReference
+import shuttle.client.dsl.reference.MutexReference
 import shuttle.client.dsl.reference.OptionalReference
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.instruction.AwaitTaskInstruction
+import shuttle.instruction.CancelTaskInstruction
+import shuttle.instruction.CreateMutexInstruction
+import shuttle.instruction.LockMutexInstruction
+import shuttle.instruction.UnlockMutexInstruction
 import shuttle.instruction.EndTaskInstruction
 import shuttle.instruction.JoinTaskInstruction
 import shuttle.instruction.LaunchTaskInstruction
@@ -264,6 +270,7 @@ internal class BlockScopeImpl<R : Any>(
     // The task code is inline. The current task jumps over it and stores the task handle.
     private inline fun <T> launchTask(
         name: String,
+        type: ValueType.Handle,
         supervised: Boolean,
         body: (taskBlock: Block<R>) -> T
     ): Pair<LocalVariable<Int>, T> {
@@ -273,7 +280,7 @@ internal class BlockScopeImpl<R : Any>(
         val result = body(block.task(name))
         endLabel.place()
 
-        val handle = block.variables.createLocal(name, ValueType.OfInt)
+        val handle = block.variables.createLocal(name, type)
         handle.store(block)
 
         return handle to result
@@ -283,7 +290,7 @@ internal class BlockScopeImpl<R : Any>(
         supervised: Boolean,
         body: BlockScope<R>.() -> Unit
     ): JobReference = notClosed {
-        val (handle, _) = launchTask("launch", supervised) { taskBlock ->
+        val (handle, _) = launchTask("launch", ValueType.OfJob, supervised) { taskBlock ->
             taskBlock.scoped(body)
             taskBlock.addInstruction(EndTaskInstruction)
         }
@@ -295,7 +302,7 @@ internal class BlockScopeImpl<R : Any>(
         supervised: Boolean,
         body: BlockScope<R>.() -> T
     ): DeferredReference<T> = notClosed {
-        val (handle, result) = launchTask("async", supervised) { taskBlock ->
+        val (handle, result) = launchTask("async", ValueType.OfDeferred, supervised) { taskBlock ->
             taskBlock.scoped(body).getOrNull()?.referenceImpl?.also { result ->
                 result.operand.emit(taskBlock)
                 taskBlock.addInstruction(ReturnTaskInstruction)
@@ -314,6 +321,16 @@ internal class BlockScopeImpl<R : Any>(
         block.addInstruction(JoinTaskInstruction)
     }
 
+    override fun JobReference.Cancel() = notClosed {
+        referenceImpl.operand.emit(block)
+        block.addInstruction(CancelTaskInstruction)
+    }
+
+    override fun JobReference.CancelAndJoin() = notClosed {
+        Cancel()
+        Join()
+    }
+
     override fun <T : OptionalReference<*>> DeferredReference<T>.Await(): T = notClosed {
         val variable = block.variables.createLocal("await", result.valueType)
 
@@ -322,6 +339,33 @@ internal class BlockScopeImpl<R : Any>(
         variable.store(block)
 
         result.withOperand(variable)
+    }
+
+    override fun Mutex(): MutexReference = notClosed {
+        val handle = block.variables.createLocal("mutex", ValueType.OfMutex)
+
+        block.addInstruction(CreateMutexInstruction)
+        handle.store(block)
+
+        MutexReferenceImpl(handle)
+    }
+
+    override fun MutexReference.Lock() = notClosed {
+        referenceImpl.operand.emit(block)
+        block.addInstruction(LockMutexInstruction)
+    }
+
+    override fun MutexReference.Unlock() = notClosed {
+        referenceImpl.operand.emit(block)
+        block.addInstruction(UnlockMutexInstruction)
+    }
+
+    // Like Kotlin withLock, the lock is taken before the try and released in its finally.
+    override fun <T> MutexReference.WithLock(body: BlockScope<R>.() -> T): Expression<T> = notClosed {
+        val mutex = this
+
+        mutex.Lock()
+        TryImpl(block.child("with_lock"), body).Finally { mutex.Unlock() }
     }
 
     ///////////////////////////////////////////////////////////////////////////

@@ -23,6 +23,7 @@ import shuttle.client.dsl.reference.FloatReference
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.JobReference
 import shuttle.client.dsl.reference.LongReference
+import shuttle.client.dsl.reference.MutexReference
 import shuttle.client.dsl.reference.OptionalReference
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.StringReference
@@ -149,7 +150,20 @@ public interface BlockScope<Return> : LiteralScope {
 
     public fun JobReference.Join()
 
+    public fun JobReference.Cancel()
+
+    public fun JobReference.CancelAndJoin()
+
     public fun <T : OptionalReference<*>> DeferredReference<T>.Await(): T
+
+    public fun Mutex(): MutexReference
+
+    public fun MutexReference.Lock()
+
+    public fun MutexReference.Unlock()
+
+    @IgnorableReturnValue
+    public fun <T> MutexReference.WithLock(body: @BlockDsl BlockScope<Return>.() -> T): Expression<T>
 
     ///////////////////////////////////////////////////////////////////////////
     // Control flows
