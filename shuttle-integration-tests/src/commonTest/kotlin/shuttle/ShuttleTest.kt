@@ -184,7 +184,6 @@ class ShuttleTest {
                     control.Continue()
                 }
 
-                Echo(Literal("Score ") + score.ToString() + "eeafe effe")
                 best = score
                 count = count.Plus(Literal(1))
             }

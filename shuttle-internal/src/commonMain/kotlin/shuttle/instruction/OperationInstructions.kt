@@ -1,5 +1,8 @@
 package shuttle.instruction
 
+import shuttle.bytecode.BufferReader
+import shuttle.bytecode.BufferWriter
+
 public sealed class OperationInstruction : Instruction()
 
 ///////////////////////////////////////////////////////////////////////////
@@ -332,4 +335,56 @@ public data object SizeOperationInstruction : OperationInstruction() {
 
     internal object Codec :
         SelfInstructionCodec<SizeOperationInstruction>(SizeOperationInstruction)
+}
+
+///////////////////////////////////////////////////////////////////////////
+// String
+///////////////////////////////////////////////////////////////////////////
+
+public data class ContainsStringOperationInstruction(public val ignoreCase: Boolean) : OperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = StringContains
+
+    internal object Codec : InstructionCodec<ContainsStringOperationInstruction> {
+
+        override fun BufferWriter.write(value: ContainsStringOperationInstruction) {
+            writeByte(if (value.ignoreCase) 1 else 0)
+        }
+
+        override fun BufferReader.read(): ContainsStringOperationInstruction =
+            ContainsStringOperationInstruction(readByte() != 0.toByte())
+    }
+}
+
+public data class StartsWithStringOperationInstruction(public val ignoreCase: Boolean) : OperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = StringStartsWith
+
+    internal object Codec : InstructionCodec<StartsWithStringOperationInstruction> {
+
+        override fun BufferWriter.write(value: StartsWithStringOperationInstruction) {
+            writeByte(if (value.ignoreCase) 1 else 0)
+        }
+
+        override fun BufferReader.read(): StartsWithStringOperationInstruction =
+            StartsWithStringOperationInstruction(readByte() != 0.toByte())
+    }
+}
+
+public data class EndsWithStringOperationInstruction(public val ignoreCase: Boolean) : OperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = StringEndsWith
+
+    internal object Codec : InstructionCodec<EndsWithStringOperationInstruction> {
+
+        override fun BufferWriter.write(value: EndsWithStringOperationInstruction) {
+            writeByte(if (value.ignoreCase) 1 else 0)
+        }
+
+        override fun BufferReader.read(): EndsWithStringOperationInstruction =
+            EndsWithStringOperationInstruction(readByte() != 0.toByte())
+    }
 }

@@ -2,14 +2,42 @@
 
 package shuttle.client.dsl.reference
 
+import shuttle.client.dsl.reference.capability.Orderable
+
 public abstract class StringReference internal constructor() :
-    PrimitiveReferenceInternal<StringReference> {
+    PrimitiveReferenceInternal<StringReference>,
+    Orderable<StringReference> {
 
     public abstract val Length: IntReference
 
-    public abstract fun Plus(other: StringReference): StringReference
+    public abstract fun IsEmpty(): BooleanReference
 
-    public operator fun plus(other: StringReference): StringReference = Plus(other)
+    public abstract fun IsNotEmpty(): BooleanReference
+
+    public abstract fun Contains(
+        other: StringReference,
+        ignoreCase: Boolean = false
+    ): BooleanReference
+
+    public abstract fun Contains(other: String, ignoreCase: Boolean = false): BooleanReference
+
+    public abstract fun StartsWith(
+        other: StringReference,
+        ignoreCase: Boolean = false
+    ): BooleanReference
+
+    public abstract fun StartsWith(other: String, ignoreCase: Boolean = false): BooleanReference
+
+    public abstract fun EndsWith(
+        other: StringReference,
+        ignoreCase: Boolean = false
+    ): BooleanReference
+
+    public abstract fun EndsWith(other: String, ignoreCase: Boolean = false): BooleanReference
+
+    public abstract fun Plus(other: OptionalReference<*>): StringReference
+
+    public operator fun plus(other: OptionalReference<*>): StringReference = Plus(other)
 
     public abstract fun Plus(other: String): StringReference
 

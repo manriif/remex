@@ -5,9 +5,11 @@ import shuttle.instruction.AddArithmeticOperationInstruction
 import shuttle.instruction.AndBitwiseOperationInstruction
 import shuttle.instruction.AndLogicalOperationInstruction
 import shuttle.instruction.ContainsComparisonOperationInstruction
+import shuttle.instruction.ContainsStringOperationInstruction
 import shuttle.instruction.ContainsUntilComparisonOperationInstruction
 import shuttle.instruction.DecArithmeticOperationInstruction
 import shuttle.instruction.DivArithmeticOperationInstruction
+import shuttle.instruction.EndsWithStringOperationInstruction
 import shuttle.instruction.EqComparisonOperationInstruction
 import shuttle.instruction.GtComparisonOperationInstruction
 import shuttle.instruction.GteComparisonOperationInstruction
@@ -31,11 +33,12 @@ import shuttle.instruction.RemArithmeticOperationInstruction
 import shuttle.instruction.ShlShiftBitwiseOperationInstruction
 import shuttle.instruction.ShrShiftBitwiseOperationInstruction
 import shuttle.instruction.SizeOperationInstruction
+import shuttle.instruction.StartsWithStringOperationInstruction
 import shuttle.instruction.SubArithmeticOperationInstruction
 import shuttle.instruction.UshrShiftBitwiseOperationInstruction
 import shuttle.instruction.XorBitwiseOperationInstruction
 
-internal sealed class Operation(override val instruction: OperationInstruction): HasInstruction {
+internal sealed class Operation(override val instruction: OperationInstruction) : HasInstruction {
 
     sealed class Unary(instruction: OperationInstruction) : Operation(instruction)
 
@@ -90,4 +93,15 @@ internal sealed class Operation(override val instruction: OperationInstruction):
     data object ProgressionDownTo : Operation(ProgressionDownToOperationInstruction)
 
     data object Size : Unary(SizeOperationInstruction)
+
+    object Text {
+
+        class Contains(ignoreCase: Boolean) :
+            Binary(ContainsStringOperationInstruction(ignoreCase))
+
+        class StartsWith(ignoreCase: Boolean) :
+            Binary(StartsWithStringOperationInstruction(ignoreCase))
+
+        class EndsWith(ignoreCase: Boolean) : Binary(EndsWithStringOperationInstruction(ignoreCase))
+    }
 }
