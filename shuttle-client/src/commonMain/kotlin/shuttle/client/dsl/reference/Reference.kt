@@ -13,6 +13,8 @@ public sealed interface OptionalReference<R : PrimitiveReference<R>> : Reference
 
     public fun IsNotNull(): BooleanReference
 
+    public fun ToString(): StringReference
+
     public infix fun Equals(other: OptionalReference<R>): BooleanReference
 
     public infix fun NotEquals(other: OptionalReference<R>): BooleanReference

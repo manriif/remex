@@ -12,6 +12,7 @@ import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.LongReference
 import shuttle.client.dsl.reference.OptionalReference
 import shuttle.client.dsl.reference.ShortReference
+import shuttle.client.dsl.reference.StringReference
 
 @BlockDsl
 public interface LiteralScope {
@@ -38,6 +39,8 @@ public interface LiteralScope {
 
     public fun Literal(value: Char): CharReference
 
+    public fun Literal(value: String): StringReference
+
     ///////////////////////////////////////////////////////////////////////////
     // Optional
     ///////////////////////////////////////////////////////////////////////////
@@ -57,4 +60,6 @@ public interface LiteralScope {
     public fun Literal(value: Double?): OptionalReference<DoubleReference>
 
     public fun Literal(value: Char?): OptionalReference<CharReference>
+
+    public fun Literal(value: String?): OptionalReference<StringReference>
 }

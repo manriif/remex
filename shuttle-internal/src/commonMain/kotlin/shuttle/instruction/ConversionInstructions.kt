@@ -65,3 +65,12 @@ public data object CharConversionInstruction : ConversionInstruction() {
     internal object Codec :
         SelfInstructionCodec<CharConversionInstruction>(CharConversionInstruction)
 }
+
+public data object StringConversionInstruction : ConversionInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ToString
+
+    internal object Codec :
+        SelfInstructionCodec<StringConversionInstruction>(StringConversionInstruction)
+}

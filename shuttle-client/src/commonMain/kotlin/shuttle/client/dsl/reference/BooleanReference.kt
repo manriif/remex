@@ -12,6 +12,8 @@ public abstract class BooleanReference internal constructor() :
     public abstract fun Not(): BooleanReference
 
     public operator fun not(): BooleanReference = Not()
+
+    final override fun toString(): String = referenceToString()
 }
 
 ///////////////////////////////////////////////////////////////////////////

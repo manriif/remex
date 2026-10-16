@@ -46,6 +46,7 @@ import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.InvocableImpl.Companion.impl
 import shuttle.closeable.UnsafeCloseableScope
+import shuttle.instruction.EchoRuntimeInstruction
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KProperty
@@ -69,6 +70,13 @@ internal class BlockScopeImpl<R : Any>(
     override fun Return(value: R): Nothing = notClosed {
         throw ReturnBlockInterruption(returnLabel, interceptor, value)
     }
+
+    override fun Echo(message: StringReference) = notClosed {
+        message.referenceImpl.operand.emit(block)
+        block.addInstruction(EchoRuntimeInstruction)
+    }
+
+    override fun Echo(message: String) = Echo(Literal(message))
 
     ///////////////////////////////////////////////////////////////////////////
     // Invocation

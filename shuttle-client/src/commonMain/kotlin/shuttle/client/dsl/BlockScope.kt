@@ -52,6 +52,10 @@ public interface BlockScope<Return> : LiteralScope {
 
     public fun Return(value: Return): Nothing
 
+    public fun Echo(message: StringReference)
+
+    public fun Echo(message: String)
+
     ///////////////////////////////////////////////////////////////////////////
     // Invocation
     ///////////////////////////////////////////////////////////////////////////

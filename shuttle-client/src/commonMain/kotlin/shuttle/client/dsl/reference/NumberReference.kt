@@ -6,4 +6,7 @@ import shuttle.client.dsl.reference.capability.NumberOperations
 
 public sealed class NumberReference<N : NumberReference<N>> :
     PrimitiveReferenceInternal<N>,
-    NumberOperations<N>
+    NumberOperations<N> {
+
+    final override fun toString(): String = referenceToString()
+}

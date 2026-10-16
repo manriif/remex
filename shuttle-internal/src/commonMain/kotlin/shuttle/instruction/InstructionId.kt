@@ -4,6 +4,7 @@ internal enum class InstructionId(val codec: InstructionCodec<*>) {
     // V0
     Abort(AbortRuntimeInstruction.Codec),
     RequireNotNull(RequireNotNullRuntimeInstruction.Codec),
+    Echo(EchoRuntimeInstruction.Codec),
     Call(CallInstruction.Codec),
     Drop(DropStackInstruction.Codec),
     Dup(DupStackInstruction.Codec),
@@ -75,4 +76,5 @@ internal enum class InstructionId(val codec: InstructionCodec<*>) {
     ToFloat(FloatConversionInstruction.Codec),
     ToDouble(DoubleConversionInstruction.Codec),
     ToChar(CharConversionInstruction.Codec),
+    ToString(StringConversionInstruction.Codec),
 }

@@ -23,3 +23,11 @@ public data object RequireNotNullRuntimeInstruction : RuntimeInstruction() {
     internal object Codec :
         SelfInstructionCodec<RequireNotNullRuntimeInstruction>(RequireNotNullRuntimeInstruction)
 }
+
+public data object EchoRuntimeInstruction : RuntimeInstruction() {
+
+    override val instructionId: InstructionId
+        get() = Echo
+
+    internal object Codec : SelfInstructionCodec<EchoRuntimeInstruction>(EchoRuntimeInstruction)
+}

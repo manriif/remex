@@ -14,4 +14,6 @@ internal interface VariableRegistry {
         name: String,
         type: ValueType<T>
     ): LocalVariable<T>
+
+    fun stringLiteral(value: String): ConstantVariable<String>
 }

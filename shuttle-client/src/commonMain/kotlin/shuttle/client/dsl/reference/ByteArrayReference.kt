@@ -6,4 +6,6 @@ public abstract class ByteArrayReference internal constructor() :
     PrimitiveReferenceInternal<ByteArrayReference> {
 
     public abstract val Size: IntReference
+
+    final override fun toString(): String = referenceToString()
 }

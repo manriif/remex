@@ -9,6 +9,7 @@ import shuttle.instruction.Instruction
 import shuttle.instruction.IntConversionInstruction
 import shuttle.instruction.LongConversionInstruction
 import shuttle.instruction.ShortConversionInstruction
+import shuttle.instruction.StringConversionInstruction
 
 internal enum class Conversion(override val instruction: Instruction) : HasInstruction {
     ToByte(ByteConversionInstruction),
@@ -17,5 +18,6 @@ internal enum class Conversion(override val instruction: Instruction) : HasInstr
     ToLong(LongConversionInstruction),
     ToFloat(FloatConversionInstruction),
     ToDouble(DoubleConversionInstruction),
-    ToChar(CharConversionInstruction)
+    ToChar(CharConversionInstruction),
+    ToString(StringConversionInstruction)
 }

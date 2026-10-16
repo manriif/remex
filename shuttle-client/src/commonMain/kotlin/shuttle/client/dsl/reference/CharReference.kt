@@ -45,4 +45,6 @@ public abstract class CharReference internal constructor() :
     public operator fun rangeUntil(other: CharReference): CharReferenceRange = RangeUntil(other)
 
     public abstract infix fun DownTo(other: CharReference): Progression<CharReference, IntReference>
+
+    final override fun toString(): String = referenceToString()
 }

@@ -50,6 +50,7 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
         val instructionNodes = mutableListOf<InstructionNode>()
         val labelIndexes = mutableMapOf<Label, Short>()
         val constants = mutableListOf<ConstantVariable<*>>()
+        val stringLiterals = mutableMapOf<String, ConstantVariable<String>>()
         val locals = mutableListOf<LocalVariable<*>>()
     }
 
@@ -190,6 +191,11 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
         ) { index, symbol ->
             ConstantVariable(index, name, symbol, value)
         }
+
+        override fun stringLiteral(value: String): ConstantVariable<String> =
+            block.state.stringLiterals.getOrPut(value) {
+                createConstant("literal", ValueType.OfString.toValue(value))
+            }
 
         override fun <T> createLocal(
             name: String,

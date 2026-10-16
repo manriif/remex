@@ -13,6 +13,7 @@ import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.LongReference
 import shuttle.client.dsl.reference.OptionalReference
 import shuttle.client.dsl.reference.ShortReference
+import shuttle.client.dsl.reference.StringReference
 import shuttle.instruction.BooleanLiteralInstruction
 import shuttle.instruction.ByteLiteralInstruction
 import shuttle.instruction.CharLiteralInstruction
@@ -51,6 +52,9 @@ internal object LiteralScopeImpl : LiteralScope {
     override fun Literal(value: Char): CharReference =
         PrimitiveType.char(CharLiteralInstruction(value).toOperand())
 
+    override fun Literal(value: String): StringReference =
+        PrimitiveType.string(StringLiteralOperand(value))
+
     override fun Literal(value: Boolean?): OptionalReference<BooleanReference> =
         if (value == null) Null.Boolean else Literal(value)
 
@@ -74,4 +78,7 @@ internal object LiteralScopeImpl : LiteralScope {
 
     override fun Literal(value: Char?): OptionalReference<CharReference> =
         if (value == null) Null.Char else Literal(value)
+
+    override fun Literal(value: String?): OptionalReference<StringReference> =
+        if (value == null) Null.String else Literal(value)
 }
