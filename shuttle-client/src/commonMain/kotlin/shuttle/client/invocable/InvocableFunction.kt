@@ -4,7 +4,7 @@ import shuttle.client.adapter.ExportAdapter
 import shuttle.client.adapter.ImportAdapter
 import shuttle.client.adapter.ImportAdapterDescriptorScope
 import shuttle.client.compiler.block.Block
-import shuttle.client.dsl.reference.Reference
+import shuttle.client.dsl.reference.TransferableReference
 import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.client.field.ExportField
 import shuttle.client.field.FieldGetter
@@ -27,7 +27,7 @@ internal class InvocableFunction<Input, Import, Export : Any, Output>(
     exportAdapter = exportAdapter
 ) {
 
-    val importProperties: List<FieldGetter<Import, Reference>> by lazy {
+    val importProperties: List<FieldGetter<Import, TransferableReference>> by lazy {
         buildList {
             ImportAdapterDescriptorScope(FieldGetter.self(), this).use { scope ->
                 importAdapter.run { scope.describe() }

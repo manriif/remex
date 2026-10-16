@@ -267,10 +267,9 @@ internal class BlockScopeImpl<R : Any>(
     // Concurrency
     ///////////////////////////////////////////////////////////////////////////
 
-    // The task code is inline. The current task jumps over it and stores the task handle.
     private inline fun <T> launchTask(
         name: String,
-        type: ValueType.Handle,
+        type: ValueType.JobHandle,
         supervised: Boolean,
         body: (taskBlock: Block<R>) -> T
     ): Pair<LocalVariable<Int>, T> {
@@ -360,7 +359,6 @@ internal class BlockScopeImpl<R : Any>(
         block.addInstruction(UnlockMutexInstruction)
     }
 
-    // Like Kotlin withLock, the lock is taken before the try and released in its finally.
     override fun <T> MutexReference.WithLock(body: BlockScope<R>.() -> T): Expression<T> = notClosed {
         val mutex = this
 

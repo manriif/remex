@@ -365,7 +365,7 @@ class ShuttleTest {
             }
 
             For(Literal(0)..Literal(3)) { _, index ->
-                Launch {
+                val _ = Launch {
                     mutex.WithLock {
                         total = total.Plus(index)
                     }

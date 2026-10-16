@@ -7,7 +7,9 @@ import shuttle.client.dsl.literal.LiteralScope
 
 public sealed interface Reference
 
-public sealed interface OptionalReference<R : PrimitiveReference<R>> : Reference {
+public sealed interface TransferableReference : Reference
+
+public sealed interface OptionalReference<R : PrimitiveReference<R>> : TransferableReference {
 
     public fun IsNull(): BooleanReference
 

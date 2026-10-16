@@ -14,7 +14,7 @@ import shuttle.client.dsl.reference.LongReference
 import shuttle.client.dsl.reference.OptionalReference
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.StringReference
-import shuttle.client.dsl.reference.Reference
+import shuttle.client.dsl.reference.TransferableReference
 import kotlin.reflect.KProperty1
 
 public interface ImportAdapter<Input, Import> {
@@ -32,7 +32,7 @@ public interface ImportAdapter<Input, Import> {
             adapter: ImportAdapter<*, T>
         )
 
-        public fun property(property: KProperty1<Import, Reference>)
+        public fun property(property: KProperty1<Import, TransferableReference>)
     }
 
     ///////////////////////////////////////////////////////////////////////////

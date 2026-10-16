@@ -192,12 +192,14 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "Mutex"
     }
 
-    public object OfJob : Handle(JOB_ID) {
+    public sealed class JobHandle(id: Byte): Handle(id)
+
+    public object OfJob : JobHandle(JOB_ID) {
 
         override fun toString(): String = "Job"
     }
 
-    public object OfDeferred : Handle(DEFERRED_ID) {
+    public object OfDeferred : JobHandle(DEFERRED_ID) {
 
         override fun toString(): String = "Deferred"
     }
