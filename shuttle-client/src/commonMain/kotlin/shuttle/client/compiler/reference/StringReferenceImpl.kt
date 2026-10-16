@@ -10,7 +10,6 @@ import shuttle.client.compiler.reference.PrimitiveType.Companion.string
 import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.OptionalReference
-import shuttle.client.dsl.reference.PrimitiveReferenceImpl
 import shuttle.client.dsl.reference.PrimitiveReferenceInternal
 import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.client.dsl.reference.StringReference

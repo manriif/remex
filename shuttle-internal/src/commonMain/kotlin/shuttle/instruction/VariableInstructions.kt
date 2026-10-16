@@ -57,6 +57,17 @@ public class LocalStoreVariableInstruction(index: Short) : StoreVariableInstruct
         VariableInstruction.Codec<LocalStoreVariableInstruction>(::LocalStoreVariableInstruction)
 }
 
+// Puts a new cell holding the popped value into the variable. Used for mutable variables.
+// Loads and stores on that variable then go through the cell, which tasks launched later share.
+public class LocalDeclareVariableInstruction(index: Short) : StoreVariableInstruction(index) {
+
+    override val instructionId: InstructionId
+        get() = LocalDeclare
+
+    internal companion object Codec :
+        VariableInstruction.Codec<LocalDeclareVariableInstruction>(::LocalDeclareVariableInstruction)
+}
+
 public class LocalPullVariableInstruction(index: Short) : VariableInstruction(index) {
 
     override val instructionId: InstructionId

@@ -7,6 +7,7 @@ import shuttle.instruction.Instruction
 internal interface Block<R> {
 
     val name: String
+    val task: Task
     val variables: VariableRegistry
 
     fun addOnCloseListener(listener: () -> Unit)
@@ -24,6 +25,9 @@ internal interface Block<R> {
     ): Block<E>
 
     fun child(name: String): Block<R>
+
+    // Creates a child block that runs in a new task.
+    fun task(name: String): Block<R>
 
     fun label(name: String, place: Boolean = false): Label
 

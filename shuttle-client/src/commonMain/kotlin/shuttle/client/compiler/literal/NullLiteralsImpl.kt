@@ -12,7 +12,7 @@ import shuttle.client.dsl.reference.FloatReference
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.LongReference
 import shuttle.client.dsl.reference.OptionalReference
-import shuttle.client.dsl.reference.OptionalReferenceImpl
+import shuttle.client.compiler.reference.OptionalReferenceImpl
 import shuttle.client.dsl.reference.PrimitiveReference
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.StringReference

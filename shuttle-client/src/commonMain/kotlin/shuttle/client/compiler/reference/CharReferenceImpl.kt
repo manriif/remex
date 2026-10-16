@@ -15,7 +15,6 @@ import shuttle.client.dsl.enumerable.CharReferenceRange
 import shuttle.client.dsl.enumerable.Progression
 import shuttle.client.dsl.reference.CharReference
 import shuttle.client.dsl.reference.IntReference
-import shuttle.client.dsl.reference.PrimitiveReferenceImpl
 import shuttle.client.dsl.reference.PrimitiveReferenceInternal
 
 internal class CharReferenceImpl(operand: Operand) :

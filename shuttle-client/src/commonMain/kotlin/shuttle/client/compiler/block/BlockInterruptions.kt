@@ -20,6 +20,10 @@ internal class AbortBlockInterruption(private val exitCode: Operand) : BlockInte
 internal class JumpBlockInterruption(private val label: Label) : BlockInterruption() {
 
     override fun emit(block: Block<*>) {
+        check(label.task === block.task) {
+            "Break and Continue cannot target a loop outside the current Launch or Async body"
+        }
+
         block.addInstruction { ToJumpInstruction(label.index) }
     }
 }
@@ -37,6 +41,10 @@ internal class ReturnBlockInterruption private constructor(
 ) : BlockInterruption() {
 
     override fun emit(block: Block<*>) {
+        check(label.task === block.task) {
+            "Return cannot be used inside a Launch or Async body"
+        }
+
         interception.intercept(block)
         block.addInstruction { ToJumpInstruction(label.index) }
     }

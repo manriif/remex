@@ -30,6 +30,7 @@ internal class FlowReferenceImpl<E>(
         body: BlockScope<R>.(control: LoopControl, value: E) -> Unit
     ) {
         val iteration = StreamIteration(
+            task = block.task,
             collection = block.variables.createLocal("collection", ValueType.OfInt),
             element = block.variables.createLocal("element", ValueType.OfInt)
         )

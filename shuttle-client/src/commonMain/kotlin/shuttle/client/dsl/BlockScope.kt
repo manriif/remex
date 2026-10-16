@@ -17,10 +17,13 @@ import shuttle.client.dsl.reference.ByteArrayReference
 import shuttle.client.dsl.reference.ByteReference
 import shuttle.client.dsl.reference.CharReference
 import shuttle.client.dsl.reference.Condition
+import shuttle.client.dsl.reference.DeferredReference
 import shuttle.client.dsl.reference.DoubleReference
 import shuttle.client.dsl.reference.FloatReference
 import shuttle.client.dsl.reference.IntReference
+import shuttle.client.dsl.reference.JobReference
 import shuttle.client.dsl.reference.LongReference
+import shuttle.client.dsl.reference.OptionalReference
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.StringReference
 import shuttle.client.invocable.Invocable
@@ -129,6 +132,24 @@ public interface BlockScope<Return> : LiteralScope {
         thisRef: Any?,
         property: KProperty<*>
     ): MutableProperty<R>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Concurrency
+    ///////////////////////////////////////////////////////////////////////////
+
+    public fun Launch(
+        supervised: Boolean = false,
+        body: @BlockDsl BlockScope<Return>.() -> Unit
+    ): JobReference
+
+    public fun <T : OptionalReference<*>> Async(
+        supervised: Boolean = false,
+        body: @BlockDsl BlockScope<Return>.() -> T
+    ): DeferredReference<T>
+
+    public fun JobReference.Join()
+
+    public fun <T : OptionalReference<*>> DeferredReference<T>.Await(): T
 
     ///////////////////////////////////////////////////////////////////////////
     // Control flows

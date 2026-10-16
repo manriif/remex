@@ -8,7 +8,6 @@ import shuttle.client.compiler.reference.PrimitiveType.Companion.int
 import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.reference.ByteArrayReference
 import shuttle.client.dsl.reference.IntReference
-import shuttle.client.dsl.reference.PrimitiveReferenceImpl
 import shuttle.client.dsl.reference.PrimitiveReferenceInternal
 
 internal class ByteArrayReferenceImpl(operand: Operand) :

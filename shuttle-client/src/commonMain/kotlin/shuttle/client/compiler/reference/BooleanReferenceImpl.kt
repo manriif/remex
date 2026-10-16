@@ -4,7 +4,6 @@ import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.operation.Operation
 import shuttle.client.compiler.operation.operation
 import shuttle.client.dsl.reference.BooleanReference
-import shuttle.client.dsl.reference.PrimitiveReferenceImpl
 import shuttle.client.dsl.reference.PrimitiveReferenceInternal
 
 internal class BooleanReferenceImpl(operand: Operand) :

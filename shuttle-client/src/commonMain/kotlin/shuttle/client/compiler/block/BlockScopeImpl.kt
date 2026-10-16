@@ -45,7 +45,18 @@ import shuttle.client.dsl.reference.StringReference
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.InvocableImpl.Companion.impl
+import shuttle.client.compiler.reference.DeferredReferenceImpl
+import shuttle.client.compiler.reference.JobReferenceImpl
+import shuttle.client.dsl.reference.DeferredReference
+import shuttle.client.dsl.reference.JobReference
+import shuttle.client.dsl.reference.OptionalReference
 import shuttle.closeable.UnsafeCloseableScope
+import shuttle.instruction.AwaitTaskInstruction
+import shuttle.instruction.EndTaskInstruction
+import shuttle.instruction.JoinTaskInstruction
+import shuttle.instruction.LaunchTaskInstruction
+import shuttle.instruction.ReturnTaskInstruction
+import shuttle.value.ValueType
 import shuttle.instruction.EchoRuntimeInstruction
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadOnlyProperty
@@ -215,7 +226,7 @@ internal class BlockScopeImpl<R : Any>(
         val variable = block.variables.createLocal(property.name, reference.valueType)
 
         reference.operand.emit(block)
-        variable.store(block)
+        variable.initialize(block, property)
 
         LocalVariable.Property(block, variable, reference.withOperand(variable))
     }
@@ -236,7 +247,7 @@ internal class BlockScopeImpl<R : Any>(
             }
 
             branch.operand.emit(contextBlock)
-            variable.store(contextBlock)
+            variable.initialize(contextBlock, property)
         }
 
         check(variable != null && reference != null) {
@@ -244,6 +255,73 @@ internal class BlockScopeImpl<R : Any>(
         }
 
         LocalVariable.Property(block, variable, reference.withOperand(variable))
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Concurrency
+    ///////////////////////////////////////////////////////////////////////////
+
+    // The task code is inline. The current task jumps over it and stores the task handle.
+    private inline fun <T> launchTask(
+        name: String,
+        supervised: Boolean,
+        body: (taskBlock: Block<R>) -> T
+    ): Pair<LocalVariable<Int>, T> {
+        val endLabel = block.label("${name}_end")
+        block.addInstruction { LaunchTaskInstruction(endLabel.index, supervised) }
+
+        val result = body(block.task(name))
+        endLabel.place()
+
+        val handle = block.variables.createLocal(name, ValueType.OfInt)
+        handle.store(block)
+
+        return handle to result
+    }
+
+    override fun Launch(
+        supervised: Boolean,
+        body: BlockScope<R>.() -> Unit
+    ): JobReference = notClosed {
+        val (handle, _) = launchTask("launch", supervised) { taskBlock ->
+            taskBlock.scoped(body)
+            taskBlock.addInstruction(EndTaskInstruction)
+        }
+
+        JobReferenceImpl(handle)
+    }
+
+    override fun <T : OptionalReference<*>> Async(
+        supervised: Boolean,
+        body: BlockScope<R>.() -> T
+    ): DeferredReference<T> = notClosed {
+        val (handle, result) = launchTask("async", supervised) { taskBlock ->
+            taskBlock.scoped(body).getOrNull()?.referenceImpl?.also { result ->
+                result.operand.emit(taskBlock)
+                taskBlock.addInstruction(ReturnTaskInstruction)
+            }
+        }
+
+        checkNotNull(result) {
+            "Async body never yields a value. It always aborts or throws."
+        }
+
+        DeferredReferenceImpl(handle, result)
+    }
+
+    override fun JobReference.Join() = notClosed {
+        referenceImpl.operand.emit(block)
+        block.addInstruction(JoinTaskInstruction)
+    }
+
+    override fun <T : OptionalReference<*>> DeferredReference<T>.Await(): T = notClosed {
+        val variable = block.variables.createLocal("await", result.valueType)
+
+        operand.emit(block)
+        block.addInstruction(AwaitTaskInstruction)
+        variable.store(block)
+
+        result.withOperand(variable)
     }
 
     ///////////////////////////////////////////////////////////////////////////

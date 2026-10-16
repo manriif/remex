@@ -217,4 +217,33 @@ class ShuttleTest {
             Return(OutB.Export(best.OrElse(nameLength), count))
         }
     }
+
+    fun concurrencyTest() {
+        val memory = ShuttleBuffer.memory()
+        val client = ShuttleClient(MyClientProxy, memory.source, memory.sink)
+
+        val programD by client.programs.creating(InA, OutA) { input ->
+            var total by Mutable(0)
+
+            val doubled = Async { input.myInt.Plus(input.myInt) }
+
+            val job = Launch(supervised = true) {
+                total = total.Plus(input.myInt)
+            }
+
+            For(Literal(0)..Literal(3)) { _, index ->
+                Launch {
+                    total = total.Plus(index)
+                }
+            }
+
+            job.Join()
+
+            If(job.IsCancelled()) {
+                Echo("The supervised job failed")
+            }
+
+            Return(OutA(doubled.Await().Plus(total)))
+        }
+    }
 }

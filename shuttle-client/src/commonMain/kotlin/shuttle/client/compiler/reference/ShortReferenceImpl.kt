@@ -7,7 +7,6 @@ import shuttle.client.compiler.reference.PrimitiveType.Companion.short
 import shuttle.client.compiler.reference.capability.IntPromotingImpl
 import shuttle.client.compiler.reference.capability.IntRangeableImpl
 import shuttle.client.compiler.reference.capability.NumberOperationsImpl
-import shuttle.client.dsl.reference.PrimitiveReferenceImpl
 import shuttle.client.dsl.reference.PrimitiveReferenceInternal
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.capability.IntPromoting

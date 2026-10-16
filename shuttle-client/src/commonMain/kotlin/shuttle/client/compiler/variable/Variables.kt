@@ -5,11 +5,13 @@ import shuttle.client.compiler.block.Operand
 import shuttle.client.dsl.reference.Reference
 import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.instruction.ConstantLoadVariableInstruction
+import shuttle.instruction.LocalDeclareVariableInstruction
 import shuttle.instruction.LocalLoadVariableInstruction
 import shuttle.instruction.LocalStoreVariableInstruction
 import shuttle.value.Value
 import shuttle.value.ValueType
 import kotlin.properties.ReadWriteProperty
+import kotlin.reflect.KMutableProperty
 import kotlin.reflect.KProperty
 
 /**
@@ -70,6 +72,16 @@ internal class LocalVariable<T>(
      */
     fun store(block: Block<*>) {
         block.addInstruction(LocalStoreVariableInstruction(index))
+    }
+
+    // A var is shared with the tasks launched after its declaration, like a captured Kotlin var.
+    fun initialize(block: Block<*>, property: KProperty<*>) {
+        if (property is KMutableProperty<*>) {
+            // Pops the value and puts it in a new cell, so tasks launched later share the variable.
+            block.addInstruction(LocalDeclareVariableInstruction(index))
+        } else {
+            store(block)
+        }
     }
 
     class Property<R : Reference>(

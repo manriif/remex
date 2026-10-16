@@ -12,7 +12,6 @@ import shuttle.client.compiler.reference.capability.IntRangeableImpl
 import shuttle.client.compiler.reference.capability.NumberOperationsImpl
 import shuttle.client.dsl.reference.CharReference
 import shuttle.client.dsl.reference.IntReference
-import shuttle.client.dsl.reference.PrimitiveReferenceImpl
 import shuttle.client.dsl.reference.PrimitiveReferenceInternal
 import shuttle.client.dsl.reference.capability.IntPromoting
 import shuttle.client.dsl.reference.capability.IntRangeable

@@ -10,6 +10,7 @@ import shuttle.client.compiler.block.HasInstruction
 import shuttle.client.compiler.block.InstructionResolver
 import shuttle.client.compiler.block.Label
 import shuttle.client.compiler.block.ReturnInterceptor
+import shuttle.client.compiler.block.Task
 import shuttle.client.compiler.variable.ConstantVariable
 import shuttle.client.compiler.variable.LocalVariable
 import shuttle.client.compiler.variable.Variable
@@ -26,12 +27,13 @@ import kotlin.jvm.JvmInline
 internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeCloseableScope() {
 
     private val state = State()
+    private val rootTask = Task(ROOT_BLOCK_NAME)
 
     val rootLabel: Label
-        field = LabelImpl(state, "${ROOT_BLOCK_NAME}_return", ::cleanupRoot)
+        field = LabelImpl("${ROOT_BLOCK_NAME}_return", state, rootTask, ::cleanupRoot)
 
     val rootBlock: Block<R>
-        field = BlockImpl(state, ROOT_BLOCK_NAME, interceptor, rootLabel)
+        field = BlockImpl(ROOT_BLOCK_NAME, state, rootTask, interceptor, rootLabel)
 
     private fun cleanupRoot() {
         rootBlock.closeDetached()
@@ -59,8 +61,9 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
     ///////////////////////////////////////////////////////////////////////////
 
     private class BlockImpl<R : Any>(
-        val state: State,
         override val name: String,
+        val state: State,
+        override val task: Task,
         private val interceptor: ReturnInterceptor<R>,
         private val returnLabel: Label
     ) : Block<R>,
@@ -85,6 +88,9 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
             closeListeners.add(listener)
         }
 
+        private fun childName(name: String): String =
+            "${this.name}.${name}-${childBlockCount++}"
+
         override fun <E : Any> child(
             name: String,
             interceptor: ReturnInterceptor<E>,
@@ -92,15 +98,37 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
         ): Block<E> = notClosed {
             closeDetached()
 
-            val childName = "${this.name}.${name}-${childBlockCount++}"
-            val childBlock = BlockImpl(state, childName, interceptor, returnLabel)
-            this@BlockImpl.childBlock = childBlock
+            val childBlock = BlockImpl(
+                name = childName(name),
+                state = state,
+                task = task,
+                interceptor = interceptor,
+                returnLabel = returnLabel
+            )
 
+            this@BlockImpl.childBlock = childBlock
             return childBlock
         }
 
         override fun child(name: String): Block<R> =
             child(name, interceptor, returnLabel)
+
+        override fun task(name: String): Block<R> = notClosed {
+            closeDetached()
+
+            val childName = childName(name)
+
+            val childBlock = BlockImpl(
+                name = childName,
+                state = state,
+                task = Task(childName),
+                interceptor = interceptor,
+                returnLabel = returnLabel
+            )
+
+            this@BlockImpl.childBlock = childBlock
+            return childBlock
+        }
 
         private fun addInstruction(instructionNode: InstructionNode): Unit = notClosed {
             check(state.instructionNodes.size <= Short.MAX_VALUE) {
@@ -121,7 +149,12 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
             addInstruction(InstructionNode.Resolvable(provider))
 
         override fun label(name: String, place: Boolean): Label = notClosed {
-            val label = LabelImpl(state, "${this.name}@${name}-${labelCount++}", ::closeDetached)
+            val label = LabelImpl(
+                name = "${this.name}@${name}-${labelCount++}",
+                state = state,
+                task = task,
+                beforePlace = ::closeDetached
+            )
 
             if (place) {
                 label.place()
@@ -181,7 +214,7 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
             return variable
         }
 
-        override fun <T: Any> createConstant(
+        override fun <T : Any> createConstant(
             name: String,
             value: Value.Primitive<T>
         ): ConstantVariable<T> = createVariable(
@@ -251,8 +284,9 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
     }
 
     private class LabelImpl(
-        private val state: State,
         val name: String,
+        private val state: State,
+        override val task: Task,
         private val beforePlace: () -> Unit
     ) : Label,
         UnsafeCloseableScope() {
