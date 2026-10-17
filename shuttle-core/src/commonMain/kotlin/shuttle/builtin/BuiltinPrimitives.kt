@@ -7,10 +7,12 @@ import kotlin.jvm.JvmInline
 
 @Importable
 @Exportable
+@Receiver
 @JvmInline
-public value class IntPrimitive(@Receiver public val value: Int)
+public value class IntPrimitive(public val value: Int)
 
 @Importable
 @Exportable
+@Receiver
 @JvmInline
-public value class StringPrimitive(@Receiver public val value: String)
+public value class StringPrimitive(public val value: String)
