@@ -23,6 +23,7 @@ vanniktech-mavenPublish = "0.37.0"
 
 conventions-common = { id = "conventions-common", version.ref = "shuttle" }
 conventions-kmp = { id = "conventions-kmp", version.ref = "shuttle" }
+shuttle = { id = "io.github.manriif.shuttle", version.ref = "shuttle" }
 
 android-library = { id = "com.android.library", version.ref = "android-gradlePlugin" }
 android-multiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "android-gradlePlugin" }
@@ -31,6 +32,9 @@ kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref 
 vanniktech-mavenPublish = { id = "com.vanniktech.maven.publish", version.ref = "vanniktech-mavenPublish" }
 
 [libraries]
+
+shuttle-compilerPlugin = { module = "io.github.manriif.shuttle:shuttle-compiler-plugin", version.ref = "shuttle" }
+shuttle-gradlePlugin = { module = "io.github.manriif.shuttle:shuttle-gradle-plugin", version.ref = "shuttle" }
 
 android-gradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "android-gradlePlugin" }
 androidx-testRunner = { module = "androidx.test:runner", version.ref = "androidx-testRunner" }

@@ -25,7 +25,6 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
     includeBuild("build-logic")
-    includeBuild("shuttle-plugins")
 
     repositories {
         mavenCentral()
@@ -37,6 +36,8 @@ pluginManagement {
 plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
+
+includeBuild("shuttle-plugins")
 
 @Suppress("UnstableApiUsage")
 dependencyResolutionManagement {
