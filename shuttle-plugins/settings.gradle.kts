@@ -42,7 +42,6 @@ dependencyResolutionManagement {
     repositories {
         mavenCentral()
         gradlePluginPortal()
-        google()
     }
 
     versionCatalogs {
@@ -51,6 +50,8 @@ dependencyResolutionManagement {
         }
     }
 }
+
+includeBuild("../shuttle-annotations")
 
 fun includePrefixed(path: String) {
     val projectPath = ":$path"

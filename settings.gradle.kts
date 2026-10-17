@@ -37,6 +37,7 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
+includeBuild("shuttle-annotations")
 includeBuild("shuttle-plugins")
 
 @Suppress("UnstableApiUsage")
@@ -69,7 +70,6 @@ fun includeNested(vararg paths: String) {
     project(projectPath).name = paths.joinToString("-")
 }
 
-include(":shuttle-annotations")
 include(":shuttle-client")
 include(":shuttle-core")
 include(":shuttle-integration-tests")

@@ -22,6 +22,7 @@
 plugins {
     alias(libs.plugins.android.multiplatformLibrary)
     alias(libs.plugins.conventions.kmp)
+    alias(libs.plugins.shuttle)
 }
 
 kotlin {
@@ -29,7 +30,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            api(projects.shuttleAnnotations)
+            api(libs.shuttle.annotations)
         }
     }
 }
