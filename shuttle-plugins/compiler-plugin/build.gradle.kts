@@ -20,5 +20,23 @@
  * SOFTWARE.
  */
 plugins {
+    alias(libs.plugins.conventions.jvm)
+    alias(libs.plugins.gmazzo.buildConfig)
+}
 
+kotlin {
+    compilerOptions {
+        optIn.add("org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi")
+    }
+}
+
+dependencies {
+    compileOnly(libs.kotlin.compilerEmbeddable)
+}
+
+buildConfig {
+    packageName(localNamespace)
+    className("ShuttleBuildConfig")
+
+    buildConfigField("COMPILER_PLUGIN_ID", libs.plugins.shuttle.get().pluginId)
 }

@@ -20,5 +20,30 @@
  * SOFTWARE.
  */
 plugins {
+    alias(libs.plugins.conventions.jvm)
+    alias(libs.plugins.gmazzo.buildConfig)
+    `java-gradle-plugin`
+}
 
+dependencies {
+    compileOnly(libs.kotlin.gradlePluginApi)
+}
+
+gradlePlugin {
+    plugins.register("shuttle") {
+        id = libs.plugins.shuttle.get().pluginId
+        implementationClass = "$localNamespace.ShuttleGradlePlugin"
+    }
+}
+
+buildConfig {
+    val compilerPlugin = libs.shuttle.compilerPlugin.get()
+
+    packageName(localNamespace)
+    className("ShuttleBuildConfig")
+
+    buildConfigField("COMPILER_PLUGIN_ID", libs.plugins.shuttle.get().pluginId)
+    buildConfigField("COMPILER_PLUGIN_GROUP", compilerPlugin.module.group)
+    buildConfigField("COMPILER_PLUGIN_NAME", compilerPlugin.module.name)
+    buildConfigField("COMPILER_PLUGIN_VERSION", checkNotNull(compilerPlugin.version))
 }

@@ -19,8 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
-
 plugins {
     org.jetbrains.kotlin.multiplatform
     id("conventions-common")
@@ -28,23 +26,7 @@ plugins {
 
 kotlin {
     applyDefaultHierarchyTemplate()
-    explicitApi()
-
-    compilerOptions {
-        languageVersion = KotlinVersion.KOTLIN_2_4
-        apiVersion = KotlinVersion.KOTLIN_2_4
-        allWarningsAsErrors = true
-        progressiveMode = true
-
-        freeCompilerArgs.run {
-            add("-Xreturn-value-checker=full")
-            add("-Xcontext-sensitive-resolution")
-        }
-    }
-
-    jvmToolchain {
-        languageVersion = JavaLanguageVersion.of(project.libs.versions.jvm.toolchain.get())
-    }
+    applyKotlinConventions()
 
     sourceSets.configureEach {
         languageSettings {
