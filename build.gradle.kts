@@ -33,9 +33,9 @@ allprojects {
 }
 
 dependencies {
-    dokka(projects.shuttleBuffer)
-    dokka(projects.shuttleBufferArrayBuffer)
-    dokka(projects.shuttleBufferMemory)
+    dokka(projects.shuttleBuffer.shuttleBufferCore)
+    dokka(projects.shuttleBuffer.shuttleBufferArrayBuffer)
+    dokka(projects.shuttleBuffer.shuttleBufferMemory)
     dokka(projects.shuttleClient)
     dokka(projects.shuttleIntegrationTests)
     dokka(projects.shuttleInternal)

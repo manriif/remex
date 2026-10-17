@@ -20,16 +20,16 @@
  * SOFTWARE.
  */
 plugins {
+    alias(libs.plugins.android.multiplatformLibrary)
     alias(libs.plugins.conventions.kmp)
 }
 
 kotlin {
-    webTargets()
+    allTargets()
 
     sourceSets {
         commonMain.dependencies {
-            implementation(libs.kotlin.wrappers.js)
-            api(projects.shuttleBuffer)
+            api(projects.shuttleBuffer.shuttleBufferCore)
         }
     }
 }

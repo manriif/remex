@@ -6,7 +6,9 @@ import shuttle.client.compiler.flow.IterationFlow
 import shuttle.client.compiler.reference.operand.StreamIteration
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.flow.LoopControl
+import shuttle.client.dsl.reference.FlowCollectorReference
 import shuttle.client.dsl.reference.FlowReference
+import shuttle.client.stream.StreamCollector
 import shuttle.instruction.CloseStreamInstruction
 import shuttle.instruction.IfFalseJumpInstruction
 import shuttle.instruction.NextStreamInstruction
@@ -65,3 +67,6 @@ internal class FlowReferenceImpl<E>(
         iteration.active = false
     }
 }
+
+internal class FlowCollectorReferenceImpl<E, O>(override val collector: StreamCollector<E, O>) :
+    FlowCollectorReference<E, O>()

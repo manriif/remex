@@ -9,14 +9,14 @@ import shuttle.client.field.ExportField
 import shuttle.client.program.ProgramBuilder
 import shuttle.client.program.ProgramIdentifierGenerator
 
-internal class InvocableProgram<Api, Input, Import, Export : Any, Output>(
+internal class InvocableProgram<Environment, Input, Import, Export : Any, Output>(
     invoker: Invoker,
     idGenerator: ProgramIdentifierGenerator,
     name: String,
-    private val api: Api,
+    private val environment: Environment,
     importAdapter: ImportAdapter<Input, Import>,
     exportAdapter: ExportAdapter<Export, Output>,
-    private val build: ProgramBuilder<Export, Api>.(Import) -> Nothing
+    private val build: ProgramBuilder<Export, Environment>.(Import) -> Nothing
 ) : InvocableImpl<Input, Import, Export, Output>(
     invoker = invoker,
     idGenerator = idGenerator,
@@ -43,10 +43,10 @@ internal class InvocableProgram<Api, Input, Import, Export : Any, Output>(
     }
 
     internal inner class ProgramBuilderImpl(scope: BlockScope<Export>) :
-        ProgramBuilder<Export, Api>,
+        ProgramBuilder<Export, Environment>,
         BlockScope<Export> by scope {
 
-        override val api: Api
-            get() = this@InvocableProgram.api
+        override val environment: Environment
+            get() = this@InvocableProgram.environment
     }
 }

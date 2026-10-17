@@ -1,6 +1,6 @@
-package shuttle.client.proxy
+package shuttle.client.environment
 
-public interface ExceptionHandler<Exports : Any> {
+public interface ClientExceptionHandler<Exports : Any> {
 
     public fun createException(
         exports: Exports,

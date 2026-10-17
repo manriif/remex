@@ -7,32 +7,31 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import shuttle.buffer.ShuttleSink
 import shuttle.buffer.ShuttleSource
+import shuttle.client.environment.ClientEnvironment
 import shuttle.client.function.FunctionFactoryImpl
 import shuttle.client.invocable.Invocation
 import shuttle.client.invocable.Invoker
 import shuttle.client.program.CompiledProgram
 import shuttle.client.program.ProgramFactoryImpl
 import shuttle.client.program.ProgramIdentifierGenerator
-import shuttle.client.proxy.ProxyApi
-import shuttle.client.proxy.ShuttleClientProxy
 import shuttle.closeable.AtomicCloseableScope
 import shuttle.getAndIncrementChecking
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.coroutines.CoroutineContext
 
-internal class ShuttleClientImpl<Api : ProxyApi>(
-    proxy: ShuttleClientProxy<Api>,
+internal class ShuttleClientImpl<Environment : ClientEnvironment>(
+    factory: ClientEnvironment.Factory<Environment>,
     private val source: ShuttleSource,
     private val sink: ShuttleSink,
     coroutineContext: CoroutineContext,
     override val debug: Boolean,
-) : ShuttleClient<Api>,
+) : ShuttleClient<Environment>,
     Invoker,
     AtomicCloseableScope() {
 
     private val coroutineScope = CoroutineScope(coroutineContext + SupervisorJob())
-    private val exceptionHandler = proxy.createExceptionHandler()
+    private val exceptionHandler = factory.createExceptionHandler()
     private val nextProgramId = AtomicInt(Short.MIN_VALUE.toInt())
 
     private val programIdGenerator = ProgramIdentifierGenerator {
@@ -41,12 +40,12 @@ internal class ShuttleClientImpl<Api : ProxyApi>(
         }
     }
 
-    override val api by lazy {
-        FunctionFactoryImpl(programIdGenerator, this, 0).use(proxy::createApi)
+    override val environment by lazy {
+        FunctionFactoryImpl(programIdGenerator, this).use(factory::create)
     }
 
     override val programs by lazy {
-        ProgramFactoryImpl(programIdGenerator, this, api)
+        ProgramFactoryImpl(programIdGenerator, this, environment)
     }
 
     override fun <Input, Export, Output> invoke(

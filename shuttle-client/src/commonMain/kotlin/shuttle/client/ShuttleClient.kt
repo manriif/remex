@@ -3,31 +3,30 @@ package shuttle.client
 import kotlinx.coroutines.Dispatchers
 import shuttle.buffer.ShuttleSink
 import shuttle.buffer.ShuttleSource
+import shuttle.client.environment.ClientEnvironment
+import shuttle.client.environment.HasEnvironment
 import shuttle.client.program.ProgramFactory
-import shuttle.client.proxy.HasProxyApi
-import shuttle.client.proxy.ProxyApi
-import shuttle.client.proxy.ShuttleClientProxy
 import kotlin.coroutines.CoroutineContext
 
-public interface ShuttleClient<Api> :
-    HasProxyApi<Api>,
+public interface ShuttleClient<Environment> :
+    HasEnvironment<Environment>,
     AutoCloseable {
 
-    public val programs: ProgramFactory<Api>
+    public val programs: ProgramFactory<Environment>
 }
 
 ///////////////////////////////////////////////////////////////////////////
 // Factory
 ///////////////////////////////////////////////////////////////////////////
 
-public fun <Api : ProxyApi> ShuttleClient(
-    proxy: ShuttleClientProxy<Api>,
+public fun <Environment : ClientEnvironment> ShuttleClient(
+    factory: ClientEnvironment.Factory<Environment>,
     source: ShuttleSource,
     sink: ShuttleSink,
     coroutineContext: CoroutineContext = Dispatchers.Default,
     debug: Boolean = false
-): ShuttleClient<Api> = ShuttleClientImpl(
-    proxy = proxy,
+): ShuttleClient<Environment> = ShuttleClientImpl(
+    factory = factory,
     source = source,
     sink = sink,
     coroutineContext = coroutineContext,

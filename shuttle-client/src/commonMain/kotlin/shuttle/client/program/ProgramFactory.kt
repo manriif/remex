@@ -4,7 +4,7 @@ import shuttle.client.adapter.ExportAdapter
 import shuttle.client.adapter.ImportAdapter
 import shuttle.client.invocable.Invocable
 
-public interface ProgramFactory<Api> {
+public interface ProgramFactory<Environment> {
 
     public fun <
             Input : Any,
@@ -14,20 +14,20 @@ public interface ProgramFactory<Api> {
             > creating(
         importAdapter: ImportAdapter<Input, Import>,
         exportAdapter: ExportAdapter<Export, Output>,
-        build: ProgramBuilder<Export, Api>.(Import) -> Nothing
+        build: ProgramBuilder<Export, Environment>.(Import) -> Nothing
     ): Invocable.Provider<Input, Import, Export, Output>
 
     public fun <Export : Any, Output : Any> creating(
         exportAdapter: ExportAdapter<Export, Output>,
-        build: ProgramBuilder<Export, Api>.() -> Nothing
+        build: ProgramBuilder<Export, Environment>.() -> Nothing
     ): Invocable.Provider<Unit, Unit, Export, Output>
 
     public fun <Input : Any, Import : Any> creating(
         importAdapter: ImportAdapter<Input, Import>,
-        build: ProgramBuilder<Unit, Api>.(Import) -> Unit
+        build: ProgramBuilder<Unit, Environment>.(Import) -> Unit
     ): Invocable.Provider<Input, Import, Unit, Unit>
 
     public fun creating(
-        build: ProgramBuilder<Unit, Api>.() -> Unit
+        build: ProgramBuilder<Unit, Environment>.() -> Unit
     ): Invocable.Provider<Unit, Unit, Unit, Unit>
 }

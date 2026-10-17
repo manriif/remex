@@ -29,7 +29,7 @@ kotlin {
 
     sourceSets {
         commonTest.dependencies {
-            implementation(projects.shuttleBufferMemory)
+            implementation(projects.shuttleBuffer.shuttleBufferMemory)
             implementation(projects.shuttleClient)
             implementation(projects.shuttleServer)
             implementation(libs.kotlin.test)

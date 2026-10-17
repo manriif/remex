@@ -1,6 +1,7 @@
 package shuttle.client.stream
 
 import kotlinx.coroutines.flow.Flow
+import shuttle.client.field.FieldEncoder
 import shuttle.client.field.FieldGetter
 
 internal class Stream<Input, T>(
@@ -8,12 +9,13 @@ internal class Stream<Input, T>(
     layout: () -> StreamLayout<T>
 ) {
 
-    // Built on first use, so a recursive element type only expands as deep as the data.
     private val layout by lazy(layout)
 
-    val encoders get() = layout.encoders
+    val encoders: List<FieldEncoder<T, *>>
+        get() = layout.encoders
 
-    val streams get() = layout.streams
+    val streams: List<Stream<T, *>>
+        get() = layout.streams
 
     fun flow(input: Input): Flow<T> = getter.get(input)
 }

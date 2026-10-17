@@ -9,3 +9,6 @@ public abstract class FlowReference<out E> internal constructor() :
 
     final override fun toString(): String = referenceToString()
 }
+
+public abstract class FlowCollectorReference<E, O> internal constructor() :
+    FlowCollectorReferenceInternal<E, O>

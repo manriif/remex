@@ -3,8 +3,8 @@
 package shuttle.client.program
 
 import shuttle.client.dsl.BlockScope
-import shuttle.client.proxy.HasProxyApi
+import shuttle.client.environment.HasEnvironment
 
-public interface ProgramBuilder<Export, Api> :
+public interface ProgramBuilder<Export, Environment> :
     BlockScope<Export>,
-    HasProxyApi<Api>
+    HasEnvironment<Environment>

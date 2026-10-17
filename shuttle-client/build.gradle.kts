@@ -34,8 +34,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.shuttleInternal)
+            api(projects.shuttleBuffer.shuttleBufferCore)
             api(projects.shuttleCore)
-            api(projects.shuttleBuffer)
         }
     }
 }

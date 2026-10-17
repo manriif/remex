@@ -25,6 +25,7 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
     includeBuild("build-logic")
+    includeBuild("shuttle-plugins")
 
     repositories {
         mavenCentral()
@@ -61,11 +62,19 @@ dependencyResolutionManagement {
     }
 }
 
-include(":shuttle-buffer")
-include(":shuttle-buffer-array-buffer")
-include(":shuttle-buffer-memory")
+fun includeNested(vararg paths: String) {
+    val projectPath = ":${paths.joinToString(":")}"
+    include(projectPath)
+    project(projectPath).name = paths.joinToString("-")
+}
+
+include(":shuttle-annotations")
 include(":shuttle-client")
 include(":shuttle-core")
 include(":shuttle-integration-tests")
 include(":shuttle-internal")
 include(":shuttle-server")
+
+includeNested("shuttle-buffer", "core")
+includeNested("shuttle-buffer", "array-buffer")
+includeNested("shuttle-buffer", "memory")

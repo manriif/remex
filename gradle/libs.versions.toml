@@ -14,9 +14,9 @@ android-gradlePlugin = "9.4.1"
 
 androidx-testRunner = "1.7.0"
 dokka = "2.2.0"
-kotlin = "2.4.21-RC"
+kotlin = "2.4.21"
 kotlinx-coroutines = "1.11.0"
-kotlin-wrappers = "2026.9.3"
+kotlin-wrappers = "2026.10.0"
 vanniktech-mavenPublish = "0.37.0"
 
 [plugins]
