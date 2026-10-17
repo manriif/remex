@@ -187,6 +187,11 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "Flow"
     }
 
+    public object OfFlowCollector : Handle(FLOW_COLLECTOR_ID) {
+
+        override fun toString(): String = "FlowCollector"
+    }
+
     public object OfMutex : Handle(MUTEX_ID) {
 
         override fun toString(): String = "Mutex"
@@ -260,6 +265,7 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         private const val MUTEX_ID: Byte = 11
         private const val JOB_ID: Byte = 12
         private const val DEFERRED_ID: Byte = 13
+        private const val FLOW_COLLECTOR_ID: Byte = 14
 
         private val PrimitiveTypes: Map<Byte, Primitive<*>> = listOf(
             OfBoolean,
@@ -276,6 +282,7 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
 
         private val ValueTypes : Map<Byte, NonNullable<*>> = PrimitiveTypes + listOf(
             OfFlow,
+            OfFlowCollector,
             OfMutex,
             OfJob,
             OfDeferred

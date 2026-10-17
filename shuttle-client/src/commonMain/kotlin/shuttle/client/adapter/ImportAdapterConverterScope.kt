@@ -189,7 +189,7 @@ internal class ImportAdapterConverterScope<Root, Input>(
         }
 
         val handle = source.stream(getter.then(property)) { elementSource ->
-            convert(elementSource)
+            val _ = convert(elementSource)
         }
 
         FlowReferenceImpl(handle) { iteration ->

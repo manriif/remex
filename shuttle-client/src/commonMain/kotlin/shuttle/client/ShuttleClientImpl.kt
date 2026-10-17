@@ -31,7 +31,6 @@ internal class ShuttleClientImpl<Environment : ClientEnvironment>(
     AtomicCloseableScope() {
 
     private val coroutineScope = CoroutineScope(coroutineContext + SupervisorJob())
-    private val exceptionHandler = factory.createExceptionHandler()
     private val nextProgramId = AtomicInt(Short.MIN_VALUE.toInt())
 
     private val programIdGenerator = ProgramIdentifierGenerator {

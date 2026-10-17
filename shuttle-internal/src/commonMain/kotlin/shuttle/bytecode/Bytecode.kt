@@ -4,7 +4,9 @@ import shuttle.codec.Decoder
 import shuttle.codec.Encoder
 import shuttle.instruction.Instruction
 import shuttle.instruction.readInstruction
+import kotlin.jvm.JvmInline
 
+@JvmInline
 public value class Bytecode(private val code: ByteArray) {
 
     public val size: Int

@@ -3,7 +3,6 @@ package shuttle.client.dsl.reference
 import shuttle.client.compiler.block.HasOperand
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.reference.PrimitiveType
-import shuttle.client.stream.StreamCollector
 import shuttle.value.ValueType
 
 internal sealed interface ReferenceInternal<out R : Reference> : Reference, HasOperand {
@@ -39,11 +38,6 @@ internal interface PrimitiveReferenceInternal<P : PrimitiveReference<P>> :
                 is PrimitiveReferenceInternal -> this
             }
     }
-}
-
-internal interface FlowCollectorReferenceInternal<E, O> {
-
-    val collector: StreamCollector<E, O>
 }
 
 internal interface DeferredReferenceInternal<out T : OptionalReference<*>> {

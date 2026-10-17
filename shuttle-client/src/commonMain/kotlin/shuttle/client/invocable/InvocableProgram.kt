@@ -35,8 +35,8 @@ internal class InvocableProgram<Environment, Input, Import, Export : Any, Output
                 build(ProgramBuilderImpl(this), import)
             } catch (abort: AbortBlockInterruption) {
                 throw IllegalStateException(
-                    message = "Program $name (from ${block.name}) must ends with a Return",
-                    cause = abort
+                    "Program $name (from ${block.name}) must ends with a Return",
+                    abort
                 )
             }
         }

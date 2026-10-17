@@ -1,33 +1,14 @@
 package shuttle.client.stream
 
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.FlowCollector
 import shuttle.client.adapter.ExportAdapter
 
-internal abstract class StreamCollector<E, O>(private val adapter: ExportAdapter<E, O>) {
-
-    protected abstract suspend fun emit(value: O)
+internal class StreamCollector<E, O>(
+    private val adapter: ExportAdapter<E, O>,
+    private val collector: FlowCollector<O>
+) {
 
     suspend fun emit(export: E) {
-        TODO("convert from E to O")
-    }
-}
-
-internal class CollectionStreamCollector<E, O>(
-    adapter: ExportAdapter<E, O>,
-    private val collection: MutableCollection<O>
-): StreamCollector<E, O>(adapter) {
-
-    override suspend fun emit(value: O) {
-        collection.add(value)
-    }
-}
-
-internal class FlowStreamCollector<E, O>(
-    adapter: ExportAdapter<E, O>,
-    private val flow: MutableSharedFlow<O>
-): StreamCollector<E, O>(adapter) {
-
-    override suspend fun emit(value: O) {
-        flow.emit(value)
+        TODO("convert from E to O, then emit to the collector")
     }
 }

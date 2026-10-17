@@ -8,7 +8,6 @@ import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.flow.LoopControl
 import shuttle.client.dsl.reference.FlowCollectorReference
 import shuttle.client.dsl.reference.FlowReference
-import shuttle.client.stream.StreamCollector
 import shuttle.instruction.CloseStreamInstruction
 import shuttle.instruction.IfFalseJumpInstruction
 import shuttle.instruction.NextStreamInstruction
@@ -68,5 +67,10 @@ internal class FlowReferenceImpl<E>(
     }
 }
 
-internal class FlowCollectorReferenceImpl<E, O>(override val collector: StreamCollector<E, O>) :
-    FlowCollectorReference<E, O>()
+internal class FlowCollectorReferenceImpl<E>(override val operand: Operand) : FlowCollectorReference<E>() {
+
+    override val valueType: ValueType<*>
+        get() = ValueType.OfFlowCollector
+
+    override fun withOperand(operand: Operand): FlowCollectorReference<E> = FlowCollectorReferenceImpl(operand)
+}
