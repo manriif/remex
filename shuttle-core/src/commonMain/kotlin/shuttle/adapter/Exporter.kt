@@ -1,4 +1,4 @@
-package shuttle.adapters
+package shuttle.adapter
 
 import shuttle.primitive.BooleanPrimitive
 import shuttle.primitive.ByteArrayPrimitive

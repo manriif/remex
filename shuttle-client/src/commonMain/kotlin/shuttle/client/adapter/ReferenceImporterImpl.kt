@@ -2,8 +2,8 @@ package shuttle.client.adapter
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
-import shuttle.adapters.ExportAdapter
-import shuttle.adapters.ImportAdapter
+import shuttle.adapter.ExportAdapter
+import shuttle.adapter.ImportAdapter
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.reference.BuiltinType
 import shuttle.client.compiler.reference.FlowCollectorReferenceImpl

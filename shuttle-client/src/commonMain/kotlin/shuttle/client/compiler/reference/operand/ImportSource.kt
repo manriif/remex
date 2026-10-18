@@ -2,7 +2,7 @@ package shuttle.client.compiler.reference.operand
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
-import shuttle.adapters.ExportAdapter
+import shuttle.adapter.ExportAdapter
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.InstructionOperand.Companion.toOperand
 import shuttle.client.compiler.block.Operand

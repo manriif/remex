@@ -24,9 +24,19 @@ package shuttle.plugins.compiler.ir
 import org.jetbrains.kotlin.backend.common.extensions.IrGenerationExtension
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
+import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
+import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
+import shuttle.plugins.compiler.ir.sample.SimpleIrBodyGenerator
 
 internal class ShuttleIrGenerationExtension : IrGenerationExtension {
 
     override fun generate(moduleFragment: IrModuleFragment, pluginContext: IrPluginContext) {
+        val transformers = listOf<IrVisitorVoid>(
+            //SimpleIrBodyGenerator(pluginContext)
+        )
+
+        for (transformer in transformers) {
+            moduleFragment.acceptChildrenVoid(transformer)
+        }
     }
 }

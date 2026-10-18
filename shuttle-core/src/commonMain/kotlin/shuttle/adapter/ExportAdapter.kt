@@ -1,4 +1,4 @@
-package shuttle.adapters
+package shuttle.adapter
 
 public interface ExportAdapter<Export, Output> {
 

@@ -1,4 +1,4 @@
-package shuttle.adapters
+package shuttle.adapter
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector

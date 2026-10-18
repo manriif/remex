@@ -1,4 +1,4 @@
-package shuttle.adapters
+package shuttle.adapter
 
 public fun interface Descriptor<Model> {
 

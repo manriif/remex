@@ -1,8 +1,8 @@
 package shuttle.client.function
 
-import shuttle.adapters.Descriptor
-import shuttle.adapters.ExportAdapter
-import shuttle.adapters.ImportAdapter
+import shuttle.adapter.Descriptor
+import shuttle.adapter.ExportAdapter
+import shuttle.adapter.ImportAdapter
 import shuttle.client.invocable.Invocable
 
 public interface FunctionFactory {

@@ -1,3 +1,8 @@
+package shuttle.plugins.compiler
+
+import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
+import shuttle.plugins.compiler.fir.adapter.ImportAdapterGenerationExtension
+
 /**
  * Copyright (C) 2026 Maanrifa Bacar Ali
  *
@@ -19,12 +24,9 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-package shuttle.plugins.compiler.fir
-
-import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
-
 internal class ShuttleFirExtensionRegistrar : FirExtensionRegistrar() {
 
     override fun ExtensionRegistrarContext.configurePlugin() {
+        +::ImportAdapterGenerationExtension
     }
 }

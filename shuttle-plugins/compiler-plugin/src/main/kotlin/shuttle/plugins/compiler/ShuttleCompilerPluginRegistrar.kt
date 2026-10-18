@@ -25,7 +25,6 @@ import org.jetbrains.kotlin.backend.common.extensions.IrGenerationExtension
 import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrarAdapter
-import shuttle.plugins.compiler.fir.ShuttleFirExtensionRegistrar
 import shuttle.plugins.compiler.ir.ShuttleIrGenerationExtension
 
 internal class ShuttleCompilerPluginRegistrar : CompilerPluginRegistrar() {

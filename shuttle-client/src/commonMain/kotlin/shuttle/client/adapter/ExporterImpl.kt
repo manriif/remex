@@ -1,8 +1,8 @@
 package shuttle.client.adapter
 
-import shuttle.adapters.Descriptor
-import shuttle.adapters.ExportAdapter
-import shuttle.adapters.Exporter
+import shuttle.adapter.Descriptor
+import shuttle.adapter.ExportAdapter
+import shuttle.adapter.Exporter
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.reference.BuiltinType
 import shuttle.client.compiler.reference.BuiltinType.Companion.boolean

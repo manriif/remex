@@ -1,7 +1,7 @@
 package shuttle.client.adapter
 
-import shuttle.adapters.Descriptor
-import shuttle.adapters.DescriptorScope
+import shuttle.adapter.Descriptor
+import shuttle.adapter.DescriptorScope
 import shuttle.client.field.FieldGetter
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.primitive.Primitive

@@ -1,6 +1,6 @@
 package shuttle.client.program
 
-import shuttle.adapters.ExportAdapter
+import shuttle.adapter.ExportAdapter
 import shuttle.client.adapter.ReferenceImportAdapter
 import shuttle.client.invocable.Invocable
 

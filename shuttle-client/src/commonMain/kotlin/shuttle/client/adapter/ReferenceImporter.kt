@@ -2,8 +2,8 @@ package shuttle.client.adapter
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
-import shuttle.adapters.ExportAdapter
-import shuttle.adapters.Importer
+import shuttle.adapter.ExportAdapter
+import shuttle.adapter.Importer
 import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.reference.ByteArrayReference
 import shuttle.client.dsl.reference.ByteReference

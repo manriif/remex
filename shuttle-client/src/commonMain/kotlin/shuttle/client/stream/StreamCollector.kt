@@ -1,7 +1,7 @@
 package shuttle.client.stream
 
 import kotlinx.coroutines.flow.FlowCollector
-import shuttle.adapters.ExportAdapter
+import shuttle.adapter.ExportAdapter
 import shuttle.client.field.FieldGetter
 
 // A null adapter means builtin elements, which are emitted as decoded.

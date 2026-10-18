@@ -1,6 +1,6 @@
 package shuttle.client.invocable
 
-import shuttle.adapters.ExportAdapter
+import shuttle.adapter.ExportAdapter
 import shuttle.bytecode.Symbols
 import shuttle.client.adapter.ExporterImpl
 import shuttle.client.adapter.ReferenceImportAdapter

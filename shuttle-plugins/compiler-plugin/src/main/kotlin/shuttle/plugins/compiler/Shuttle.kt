@@ -1,0 +1,194 @@
+package shuttle.plugins.compiler
+
+import org.jetbrains.kotlin.name.CallableId
+import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.name.Name
+
+internal object Shuttle {
+
+    val fqn = FqName("shuttle")
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Annotation
+    ///////////////////////////////////////////////////////////////////////////
+
+    object Annotation {
+
+        val fqn = Shuttle.fqn.child(Name.identifier("annotation"))
+
+        object Service {
+
+            val classId = ClassId(fqn, Name.identifier("Service"))
+            val id = Name.identifier("id")
+            val functions = Name.identifier("functions")
+            val faults = Name.identifier("faults")
+        }
+
+        object Function {
+
+            val classId = ClassId(fqn, Name.identifier("Function"))
+            val name = Name.identifier("name")
+            val input = Name.identifier("input")
+            val output = Name.identifier("output")
+            val suspend = Name.identifier("suspend")
+        }
+
+        object Fault {
+
+            val classId = ClassId(fqn, Name.identifier("Fault"))
+            val id = Name.identifier("id")
+            val model = Name.identifier("model")
+        }
+
+        object Client {
+
+            val classId = ClassId(fqn, Name.identifier("Client"))
+            val services = Name.identifier("services")
+        }
+
+        object Server {
+
+            val classId = ClassId(fqn, Name.identifier("Server"))
+            val services = Name.identifier("services")
+        }
+
+        val input = ClassId(fqn, Name.identifier("Input"))
+        val output = ClassId(fqn, Name.identifier("Output"))
+        val receiver = ClassId(fqn, Name.identifier("Receiver"))
+        val ignore = ClassId(fqn, Name.identifier("Ignore"))
+        val importable = ClassId(fqn, Name.identifier("Importable"))
+        val exportable = ClassId(fqn, Name.identifier("Exportable"))
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Adapter
+    ///////////////////////////////////////////////////////////////////////////
+
+    object Adapter {
+
+        val fqn = Shuttle.fqn.child(Name.identifier("adapter"))
+
+        object ImportAdapter {
+
+            val classId = ClassId(fqn, Name.identifier("ImportAdapter"))
+            val create = CallableId(classId, Name.identifier("create"))
+        }
+
+        object Importer {
+
+            val classId = ClassId(fqn, Name.identifier("Importer"))
+            val import = CallableId(classId, Name.identifier("import"))
+        }
+
+        object ExportAdapter {
+
+            val classId = ClassId(fqn, Name.identifier("ExportAdapter"))
+            val describe = CallableId(classId, Name.identifier("describe"))
+            val convert = CallableId(classId, Name.identifier("convert"))
+        }
+
+        object Exporter {
+
+            val classId = ClassId(fqn, Name.identifier("Exporter"))
+            val export = CallableId(classId, Name.identifier("export"))
+        }
+
+        object Converter {
+
+            val classId = ClassId(fqn, Name.identifier("Converter"))
+            val value = CallableId(classId, Name.identifier("value"))
+        }
+
+        object Descriptor {
+
+            val classId = ClassId(fqn, Name.identifier("Descriptor"))
+            val describe = CallableId(classId, Name.identifier("describe"))
+        }
+
+        object DescriptorScope {
+
+            val classId = ClassId(fqn, Name.identifier("DescriptorScope"))
+            val property = CallableId(classId, Name.identifier("property"))
+        }
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Primitive
+    ///////////////////////////////////////////////////////////////////////////
+
+    object Primitive {
+
+        val fqn = Shuttle.fqn.child(Name.identifier("primitive"))
+
+        val primitive = ClassId(fqn, Name.identifier("Primitive"))
+        val builtin = ClassId(fqn, Name.identifier("BuiltinPrimitive"))
+        val optional = ClassId(fqn, Name.identifier("OptionalPrimitive"))
+        val flow = ClassId(fqn, Name.identifier("FlowPrimitive"))
+        val flowCollector = ClassId(fqn, Name.identifier("FlowCollectorPrimitive"))
+
+        val boolean = ClassId(fqn, Name.identifier("BooleanPrimitive"))
+        val byte = ClassId(fqn, Name.identifier("BytePrimitive"))
+        val short = ClassId(fqn, Name.identifier("ShortPrimitive"))
+        val int = ClassId(fqn, Name.identifier("IntPrimitive"))
+        val long = ClassId(fqn, Name.identifier("LongPrimitive"))
+        val float = ClassId(fqn, Name.identifier("FloatPrimitive"))
+        val double = ClassId(fqn, Name.identifier("DoublePrimitive"))
+        val char = ClassId(fqn, Name.identifier("CharPrimitive"))
+        val string = ClassId(fqn, Name.identifier("StringPrimitive"))
+        val byteArray = ClassId(fqn, Name.identifier("ByteArrayPrimitive"))
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Client
+    ///////////////////////////////////////////////////////////////////////////
+
+    object Client {
+
+        val fqn = Shuttle.fqn.child(Name.identifier("client"))
+
+        object Adapter {
+
+            val fqn = Client.fqn.child(Name.identifier("adapter"))
+
+            object ReferenceImportAdapter {
+
+                val classId = ClassId(fqn, Name.identifier("ReferenceImportAdapter"))
+                val create = CallableId(classId, Name.identifier("create"))
+            }
+
+            object ReferenceImporter {
+
+                val classId = ClassId(fqn, Name.identifier("ReferenceImporter"))
+                val import = CallableId(classId, Name.identifier("import"))
+            }
+        }
+
+        object Function {
+
+            val fqn = Client.fqn.child(Name.identifier("function"))
+
+            object FunctionFactory {
+
+                val classId = ClassId(fqn, Name.identifier("FunctionFactory"))
+                val creating = CallableId(classId, Name.identifier("creating"))
+            }
+        }
+
+        object Environment {
+
+            val fqn = Client.fqn.child(Name.identifier("environment"))
+
+            object ClientEnvironment {
+
+                val classId = ClassId(fqn, Name.identifier("ClientEnvironment"))
+
+                object Factory {
+
+                    val classId = ClientEnvironment.classId.createNestedClassId(Name.identifier("Factory"))
+                    val create = CallableId(classId, Name.identifier("create"))
+                }
+            }
+        }
+    }
+}

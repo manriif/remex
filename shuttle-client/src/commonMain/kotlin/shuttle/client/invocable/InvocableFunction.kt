@@ -1,7 +1,7 @@
 package shuttle.client.invocable
 
-import shuttle.adapters.Descriptor
-import shuttle.adapters.ExportAdapter
+import shuttle.adapter.Descriptor
+import shuttle.adapter.ExportAdapter
 import shuttle.client.adapter.DescriptorScopeImpl
 import shuttle.client.adapter.ReferenceImportAdapter
 import shuttle.client.compiler.block.Block

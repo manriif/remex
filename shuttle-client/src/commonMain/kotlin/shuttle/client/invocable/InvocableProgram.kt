@@ -1,6 +1,6 @@
 package shuttle.client.invocable
 
-import shuttle.adapters.ExportAdapter
+import shuttle.adapter.ExportAdapter
 import shuttle.client.adapter.ReferenceImportAdapter
 import shuttle.client.compiler.block.AbortBlockInterruption
 import shuttle.client.compiler.block.Block

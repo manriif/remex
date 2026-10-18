@@ -1,10 +1,10 @@
 package shuttle.client.adapter
 
-import shuttle.adapters.Converter
-import shuttle.adapters.Descriptor
-import shuttle.adapters.DescriptorScope
-import shuttle.adapters.ExportAdapter
-import shuttle.adapters.Exporter
+import shuttle.adapter.Converter
+import shuttle.adapter.Descriptor
+import shuttle.adapter.DescriptorScope
+import shuttle.adapter.ExportAdapter
+import shuttle.adapter.Exporter
 
 internal object UnitExportAdapter : ExportAdapter<Unit, Unit> {
 

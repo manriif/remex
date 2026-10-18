@@ -1,7 +1,7 @@
 package shuttle.client.program
 
 import shuttle.ShuttleBinary
-import shuttle.adapters.ExportAdapter
+import shuttle.adapter.ExportAdapter
 import shuttle.bytecode.Symbols
 import shuttle.client.field.FieldDecoder
 import shuttle.client.field.FieldEncoder

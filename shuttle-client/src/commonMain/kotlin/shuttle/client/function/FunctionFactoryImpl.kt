@@ -1,8 +1,8 @@
 package shuttle.client.function
 
-import shuttle.adapters.Descriptor
-import shuttle.adapters.ExportAdapter
-import shuttle.adapters.ImportAdapter
+import shuttle.adapter.Descriptor
+import shuttle.adapter.ExportAdapter
+import shuttle.adapter.ImportAdapter
 import shuttle.client.adapter.ReferenceImportAdapter
 import shuttle.client.adapter.ReferenceImporter
 import shuttle.client.adapter.UnitDescriptor
