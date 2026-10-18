@@ -1,14 +1,14 @@
 package shuttle.client.stream
 
 import kotlinx.coroutines.flow.FlowCollector
-import shuttle.client.adapter.ReferenceExportAdapter
+import shuttle.adapters.ExportAdapter
+import shuttle.client.field.FieldGetter
 
-internal class StreamCollector<E, O>(
-    private val adapter: ReferenceExportAdapter<E, O>,
-    private val collector: FlowCollector<O>
+// A null adapter means builtin elements, which are emitted as decoded.
+internal class StreamCollector<Input, T>(
+    private val getter: FieldGetter<Input, FlowCollector<T>>,
+    val adapter: ExportAdapter<*, T>?
 ) {
 
-    suspend fun emit(export: E) {
-        TODO("convert from E to O, then emit to the collector")
-    }
+    fun collector(input: Input): FlowCollector<T> = getter.get(input)
 }

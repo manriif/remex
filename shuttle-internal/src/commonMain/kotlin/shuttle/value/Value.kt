@@ -18,19 +18,19 @@ public sealed interface Value<V> {
     public val type: ValueType<V>
 
     ///////////////////////////////////////////////////////////////////////////
-    // Primitives
+    // Builtins
     ///////////////////////////////////////////////////////////////////////////
 
-    public sealed interface Primitive<V : Any> : Value<V> {
+    public sealed interface Builtin<V : Any> : Value<V> {
 
-        override val type: ValueType.Primitive<V>
+        override val type: ValueType.Builtin<V>
     }
 
     /**
      * Holds a [Boolean].
      */
     @JvmInline
-    public value class OfBoolean(override val value: Boolean) : Primitive<Boolean> {
+    public value class OfBoolean(override val value: Boolean) : Builtin<Boolean> {
 
         override val type: ValueType.OfBoolean
             get() = ValueType.OfBoolean
@@ -42,7 +42,7 @@ public sealed interface Value<V> {
      * Holds a [Byte].
      */
     @JvmInline
-    public value class OfByte(override val value: Byte) : Primitive<Byte> {
+    public value class OfByte(override val value: Byte) : Builtin<Byte> {
 
         override val type: ValueType.OfByte
             get() = ValueType.OfByte
@@ -54,7 +54,7 @@ public sealed interface Value<V> {
      * Holds a [Short].
      */
     @JvmInline
-    public value class OfShort(override val value: Short) : Primitive<Short> {
+    public value class OfShort(override val value: Short) : Builtin<Short> {
 
         override val type: ValueType.OfShort
             get() = ValueType.OfShort
@@ -66,7 +66,7 @@ public sealed interface Value<V> {
      * Holds an [Int].
      */
     @JvmInline
-    public value class OfInt(override val value: Int) : Primitive<Int> {
+    public value class OfInt(override val value: Int) : Builtin<Int> {
 
         override val type: ValueType.OfInt
             get() = ValueType.OfInt
@@ -78,7 +78,7 @@ public sealed interface Value<V> {
      * Holds a [Long].
      */
     @JvmInline
-    public value class OfLong(override val value: Long) : Primitive<Long> {
+    public value class OfLong(override val value: Long) : Builtin<Long> {
 
         override val type: ValueType.OfLong
             get() = ValueType.OfLong
@@ -90,7 +90,7 @@ public sealed interface Value<V> {
      * Holds a [Float].
      */
     @JvmInline
-    public value class OfFloat(override val value: Float) : Primitive<Float> {
+    public value class OfFloat(override val value: Float) : Builtin<Float> {
 
         override val type: ValueType.OfFloat
             get() = ValueType.OfFloat
@@ -102,7 +102,7 @@ public sealed interface Value<V> {
      * Holds a [Double].
      */
     @JvmInline
-    public value class OfDouble(override val value: Double) : Primitive<Double> {
+    public value class OfDouble(override val value: Double) : Builtin<Double> {
 
         override val type: ValueType.OfDouble
             get() = ValueType.OfDouble
@@ -114,7 +114,7 @@ public sealed interface Value<V> {
      * Holds a [Char].
      */
     @JvmInline
-    public value class OfChar(override val value: Char) : Primitive<Char> {
+    public value class OfChar(override val value: Char) : Builtin<Char> {
 
         override val type: ValueType.OfChar
             get() = ValueType.OfChar
@@ -126,7 +126,7 @@ public sealed interface Value<V> {
      * Holds a [String].
      */
     @JvmInline
-    public value class OfString(override val value: String) : Primitive<String> {
+    public value class OfString(override val value: String) : Builtin<String> {
 
         override val type: ValueType.OfString
             get() = ValueType.OfString
@@ -138,7 +138,7 @@ public sealed interface Value<V> {
      * Holds a [ByteArray].
      */
     @JvmInline
-    public value class OfByteArray(override val value: ByteArray) : Primitive<ByteArray> {
+    public value class OfByteArray(override val value: ByteArray) : Builtin<ByteArray> {
 
         override val type: ValueType.OfByteArray
             get() = ValueType.OfByteArray

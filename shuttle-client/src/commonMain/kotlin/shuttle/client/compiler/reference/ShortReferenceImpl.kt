@@ -3,7 +3,7 @@ package shuttle.client.compiler.reference
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.operation.Conversion
 import shuttle.client.compiler.operation.ConversionOperand
-import shuttle.client.compiler.reference.PrimitiveType.Companion.short
+import shuttle.client.compiler.reference.BuiltinType.Companion.short
 import shuttle.client.compiler.reference.capability.IntPromotingImpl
 import shuttle.client.compiler.reference.capability.IntRangeableImpl
 import shuttle.client.compiler.reference.capability.NumberOperationsImpl

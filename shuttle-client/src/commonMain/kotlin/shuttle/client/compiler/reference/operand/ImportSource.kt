@@ -1,6 +1,8 @@
 package shuttle.client.compiler.reference.operand
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.FlowCollector
+import shuttle.adapters.ExportAdapter
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.InstructionOperand.Companion.toOperand
 import shuttle.client.compiler.block.Operand
@@ -10,7 +12,9 @@ import shuttle.client.field.ImportField
 import shuttle.client.field.FieldEncoder
 import shuttle.client.field.FieldGetter
 import shuttle.client.stream.Stream
+import shuttle.client.stream.StreamCollector
 import shuttle.client.stream.StreamLayout
+import shuttle.instruction.ImportCollectorStreamInstruction
 import shuttle.instruction.ImportStreamInstruction
 import shuttle.toShortChecking
 import shuttle.value.ValueType
@@ -27,12 +31,18 @@ internal sealed interface ImportSource<Root> {
         getter: FieldGetter<Root, Flow<T>>,
         convertElement: (ImportSource<T>) -> Unit
     ): Operand
+
+    fun <T> collector(
+        getter: FieldGetter<Root, FlowCollector<T>>,
+        adapter: ExportAdapter<*, T>?
+    ): Operand
 }
 
 internal class RootImportSource<Root>(
     private val registry: VariableRegistry,
     private val imports: MutableList<ImportField<Root, *>>,
-    private val streams: MutableList<Stream<Root, *>>
+    private val streams: MutableList<Stream<Root, *>>,
+    private val collectors: MutableList<StreamCollector<Root, *>>
 ) : ImportSource<Root> {
 
     override fun <T> field(
@@ -55,6 +65,18 @@ internal class RootImportSource<Root>(
 
         streams.add(createStream(getter, convertElement))
         return ImportStreamInstruction(identifier).toOperand()
+    }
+
+    override fun <T> collector(
+        getter: FieldGetter<Root, FlowCollector<T>>,
+        adapter: ExportAdapter<*, T>?
+    ): Operand {
+        val identifier = collectors.size.toShortChecking {
+            "Reached the maximum number of flow collectors"
+        }
+
+        collectors.add(StreamCollector(getter, adapter))
+        return ImportCollectorStreamInstruction(identifier).toOperand()
     }
 }
 
@@ -79,6 +101,11 @@ internal class ElementImportSource<Root>(private val iteration: StreamIteration)
         getter: FieldGetter<Root, Flow<T>>,
         convertElement: (ImportSource<T>) -> Unit
     ): Operand = ImportNestedStreamOperand(iteration, nextPosition(streamPosition++))
+
+    override fun <T> collector(
+        getter: FieldGetter<Root, FlowCollector<T>>,
+        adapter: ExportAdapter<*, T>?
+    ): Operand = error("A flow element cannot hold a flow collector")
 }
 
 // Collects what the client needs to serve an element, in the same order as ElementImportSource.
@@ -103,6 +130,11 @@ private class RegistrationImportSource<Root> : ImportSource<Root> {
         streams.add(createStream(getter, convertElement))
         return UnboundOperand
     }
+
+    override fun <T> collector(
+        getter: FieldGetter<Root, FlowCollector<T>>,
+        adapter: ExportAdapter<*, T>?
+    ): Operand = error("A flow element cannot hold a flow collector")
 }
 
 private object UnboundOperand : Operand {

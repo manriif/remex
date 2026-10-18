@@ -1,22 +1,23 @@
 package shuttle.client.invocable
 
+import shuttle.adapters.ExportAdapter
 import shuttle.bytecode.Symbols
-import shuttle.client.adapter.ReferenceExportAdapter
-import shuttle.client.adapter.ExportAdapterDescriptorScope
+import shuttle.client.adapter.ExporterImpl
+import shuttle.client.adapter.ReferenceImportAdapter
+import shuttle.client.adapter.ReferenceImporterImpl
+import shuttle.client.compiler.Compilation
+import shuttle.client.compiler.block.Block
+import shuttle.client.compiler.block.ReturnInterceptor
 import shuttle.client.compiler.reference.operand.RootExportTarget
 import shuttle.client.compiler.reference.operand.RootImportSource
 import shuttle.client.field.ExportField
 import shuttle.client.field.FieldDecoder
-import shuttle.client.compiler.block.ReturnInterceptor
-import shuttle.client.adapter.ReferenceImportAdapter
-import shuttle.client.adapter.ReferenceImporterImpl
 import shuttle.client.field.FieldGetter
 import shuttle.client.field.ImportField
-import shuttle.client.stream.Stream
-import shuttle.client.compiler.Compilation
-import shuttle.client.compiler.block.Block
 import shuttle.client.program.CompiledProgram
 import shuttle.client.program.ProgramIdentifierGenerator
+import shuttle.client.stream.Stream
+import shuttle.client.stream.StreamCollector
 import shuttle.instruction.LocalPushVariableInstruction
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadOnlyProperty
@@ -26,7 +27,7 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
     idGenerator: ProgramIdentifierGenerator,
     val name: String,
     importAdapter: ReferenceImportAdapter<Input, Import>,
-    val exportAdapter: ReferenceExportAdapter<Export, Output>
+    val exportAdapter: ExportAdapter<Export, Output>
 ) : Invocable<Input, Import, Export, Output> {
 
     private val program = lazy {
@@ -37,15 +38,16 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
             val block = compilation.rootBlock
             val imports = mutableListOf<ImportField<Input, *>>()
             val streams = mutableListOf<Stream<Input, *>>()
+            val collectors = mutableListOf<StreamCollector<Input, *>>()
 
             val import = ReferenceImporterImpl(
-                source = RootImportSource(block.variables, imports, streams),
+                source = RootImportSource(block.variables, imports, streams, collectors),
                 getter = FieldGetter.self()
             ).use { scope ->
-                importAdapter.run { scope.convert() }
+                importAdapter.run { scope.create() }
             }
 
-            val export = ExportAdapterDescriptorScope(
+            val export = ExporterImpl(
                 getter = FieldGetter.self(),
                 target = RootExportTarget(block.variables, exports)
             ).use { scope ->
@@ -76,6 +78,7 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
                 encoders = encoders,
                 decoders = decoders,
                 streams = streams,
+                collectors = collectors,
                 symbols = symbolsBuilder?.build(),
                 binary = binary
             )

@@ -1,16 +1,18 @@
 package shuttle.client.adapter
 
-import shuttle.client.dsl.reference.TransferableReference
+import shuttle.adapters.Descriptor
+import shuttle.adapters.DescriptorScope
 import shuttle.client.field.FieldGetter
 import shuttle.closeable.UnsafeCloseableScope
+import shuttle.primitive.Primitive
 import kotlin.reflect.KProperty1
 
-internal class ImportAdapterDescriptorScope<Root, Import>(
+internal class DescriptorScopeImpl<Root, Import>(
     private val getter: FieldGetter<Root, Import>,
-    private val properties: MutableList<FieldGetter<Root, TransferableReference>>,
+    private val properties: MutableList<FieldGetter<Root, Primitive>>,
     private val registeredPaths: MutableSet<String> = mutableSetOf(),
     private val parentPath: String? = null
-) : ReferenceImportAdapter.DescriptorScope<Import>,
+) : DescriptorScope<Import>,
     UnsafeCloseableScope() {
 
     private inline fun describeUnique(
@@ -28,20 +30,20 @@ internal class ImportAdapterDescriptorScope<Root, Import>(
 
     override fun <T> property(
         property: KProperty1<Import, T>,
-        adapter: ReferenceImportAdapter<*, T>
+        descriptor: Descriptor<T>
     ) = describeUnique(property) { path ->
-        ImportAdapterDescriptorScope(
+        DescriptorScopeImpl(
             getter = getter.then(property),
             properties = properties,
             registeredPaths = registeredPaths,
             parentPath = path
         ).use { scope ->
-            adapter.run { scope.describe() }
+            descriptor.run { scope.describe() }
         }
     }
 
     override fun property(
-        property: KProperty1<Import, TransferableReference>
+        property: KProperty1<Import, Primitive>
     ) = describeUnique(property) {
         properties.add(getter.then(property))
     }

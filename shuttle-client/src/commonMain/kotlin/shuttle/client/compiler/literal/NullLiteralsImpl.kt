@@ -1,7 +1,7 @@
 package shuttle.client.compiler.literal
 
 import shuttle.client.compiler.block.InstructionOperand.Companion.toOperand
-import shuttle.client.compiler.reference.PrimitiveType
+import shuttle.client.compiler.reference.BuiltinType
 import shuttle.client.dsl.literal.NullLiterals
 import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.reference.ByteArrayReference
@@ -20,36 +20,36 @@ import shuttle.instruction.NullLiteralInstruction
 
 internal object NullLiteralsImpl : NullLiterals {
 
-    fun <P : BuiltinReference<P>> of(type: PrimitiveType<*, P>): OptionalReference<P> =
+    fun <P : BuiltinReference<P>> of(type: BuiltinType<*, P>): OptionalReference<P> =
         OptionalReferenceImpl(type, NullLiteralInstruction.toOperand())
 
     override val Boolean: OptionalReference<BooleanReference>
-        get() = of(PrimitiveType.boolean)
+        get() = of(BuiltinType.boolean)
 
     override val Byte: OptionalReference<ByteReference>
-        get() = of(PrimitiveType.byte)
+        get() = of(BuiltinType.byte)
 
     override val Short: OptionalReference<ShortReference>
-        get() = of(PrimitiveType.short)
+        get() = of(BuiltinType.short)
 
     override val Int: OptionalReference<IntReference>
-        get() = of(PrimitiveType.int)
+        get() = of(BuiltinType.int)
 
     override val Long: OptionalReference<LongReference>
-        get() = of(PrimitiveType.long)
+        get() = of(BuiltinType.long)
 
     override val Float: OptionalReference<FloatReference>
-        get() = of(PrimitiveType.float)
+        get() = of(BuiltinType.float)
 
     override val Double: OptionalReference<DoubleReference>
-        get() = of(PrimitiveType.double)
+        get() = of(BuiltinType.double)
 
     override val Char: OptionalReference<CharReference>
-        get() = of(PrimitiveType.char)
+        get() = of(BuiltinType.char)
 
     override val String: OptionalReference<StringReference>
-        get() = of(PrimitiveType.string)
+        get() = of(BuiltinType.string)
 
     override val ByteArray: OptionalReference<ByteArrayReference>
-        get() = of(PrimitiveType.byteArray)
+        get() = of(BuiltinType.byteArray)
 }

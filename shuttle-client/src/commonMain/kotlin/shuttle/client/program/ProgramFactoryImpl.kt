@@ -1,8 +1,8 @@
 package shuttle.client.program
 
-import shuttle.client.adapter.ReferenceExportAdapter
+import shuttle.adapters.ExportAdapter
 import shuttle.client.adapter.ReferenceImportAdapter
-import shuttle.client.adapter.UnitReferenceExportAdapter
+import shuttle.client.adapter.UnitExportAdapter
 import shuttle.client.adapter.UnitReferenceImportAdapter
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableProgram
@@ -23,7 +23,7 @@ internal class ProgramFactoryImpl<Environment>(
             Export : Any,
             Output : Any> creating(
         importAdapter: ReferenceImportAdapter<Input, Import>,
-        exportAdapter: ReferenceExportAdapter<Export, Output>,
+        exportAdapter: ExportAdapter<Export, Output>,
         build: ProgramBuilder<Export, Environment>.(Import) -> Nothing
     ): Invocable.Provider<Input, Import, Export, Output> = notClosed({ "Factory is closed" }) {
         invocableProvider { name ->
@@ -40,7 +40,7 @@ internal class ProgramFactoryImpl<Environment>(
     }
 
     override fun <Export : Any, Output : Any> creating(
-        exportAdapter: ReferenceExportAdapter<Export, Output>,
+        exportAdapter: ExportAdapter<Export, Output>,
         build: ProgramBuilder<Export, Environment>.() -> Nothing
     ): Invocable.Provider<Unit, Unit, Export, Output> = creating(
         importAdapter = UnitReferenceImportAdapter,
@@ -53,7 +53,7 @@ internal class ProgramFactoryImpl<Environment>(
         build: ProgramBuilder<Unit, Environment>.(Import) -> Unit
     ): Invocable.Provider<Input, Import, Unit, Unit> = creating(
         importAdapter = importAdapter,
-        exportAdapter = UnitReferenceExportAdapter,
+        exportAdapter = UnitExportAdapter,
         build = { import ->
             build(import)
             Return(Unit)
@@ -64,7 +64,7 @@ internal class ProgramFactoryImpl<Environment>(
         build: ProgramBuilder<Unit, Environment>.() -> Unit
     ): Invocable.Provider<Unit, Unit, Unit, Unit> = creating(
         importAdapter = UnitReferenceImportAdapter,
-        exportAdapter = UnitReferenceExportAdapter,
+        exportAdapter = UnitExportAdapter,
         build = {
             build()
             Return(Unit)

@@ -6,12 +6,12 @@ import shuttle.client.compiler.operation.Conversion
 import shuttle.client.compiler.operation.convert
 import shuttle.client.compiler.operation.Operation
 import shuttle.client.compiler.operation.operation
-import shuttle.client.compiler.reference.PrimitiveType
-import shuttle.client.compiler.reference.PrimitiveType.Companion.boolean
-import shuttle.client.compiler.reference.PrimitiveType.Companion.double
-import shuttle.client.compiler.reference.PrimitiveType.Companion.float
-import shuttle.client.compiler.reference.PrimitiveType.Companion.int
-import shuttle.client.compiler.reference.PrimitiveType.Companion.long
+import shuttle.client.compiler.reference.BuiltinType
+import shuttle.client.compiler.reference.BuiltinType.Companion.boolean
+import shuttle.client.compiler.reference.BuiltinType.Companion.double
+import shuttle.client.compiler.reference.BuiltinType.Companion.float
+import shuttle.client.compiler.reference.BuiltinType.Companion.int
+import shuttle.client.compiler.reference.BuiltinType.Companion.long
 import shuttle.client.dsl.reference.DoubleReference
 import shuttle.client.dsl.reference.FloatReference
 import shuttle.client.dsl.reference.IntReference
@@ -20,7 +20,7 @@ import shuttle.client.dsl.reference.NumberReference
 import shuttle.client.dsl.reference.capability.NumberOperations
 
 internal class NumberOperationsImpl<N: NumberReference<N>>(
-    private val type: PrimitiveType<*, N>,
+    private val type: BuiltinType<*, N>,
     override val operand: Operand
 ) : NumberOperations<N>,
     HasOperand {

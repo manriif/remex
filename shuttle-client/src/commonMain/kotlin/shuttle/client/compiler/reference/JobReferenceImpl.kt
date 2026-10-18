@@ -2,7 +2,7 @@ package shuttle.client.compiler.reference
 
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.Operand
-import shuttle.client.compiler.reference.PrimitiveType.Companion.boolean
+import shuttle.client.compiler.reference.BuiltinType.Companion.boolean
 import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.reference.DeferredReference
 import shuttle.client.dsl.reference.JobReference

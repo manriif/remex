@@ -1,12 +1,14 @@
 package shuttle.adapters
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.FlowCollector
 import shuttle.primitive.BooleanPrimitive
 import shuttle.primitive.ByteArrayPrimitive
 import shuttle.primitive.BytePrimitive
 import shuttle.primitive.CharPrimitive
 import shuttle.primitive.DoublePrimitive
 import shuttle.primitive.FloatPrimitive
+import shuttle.primitive.FlowCollectorPrimitive
 import shuttle.primitive.FlowPrimitive
 import shuttle.primitive.IntPrimitive
 import shuttle.primitive.LongPrimitive
@@ -201,4 +203,135 @@ public interface Importer<Input> {
     public fun import(
         property: KProperty1<Input, Flow<ByteArray?>>
     ): FlowPrimitive<OptionalPrimitive<ByteArrayPrimitive>>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Flow collector
+    ///////////////////////////////////////////////////////////////////////////
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowCollector")
+    public fun <T, E> import(
+        property: KProperty1<Input, FlowCollector<T>>,
+        adapter: ExportAdapter<E, T>
+    ): FlowCollectorPrimitive<E>
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowCollectorBoolean")
+    public fun import(
+        property: KProperty1<Input, FlowCollector<Boolean>>
+    ): FlowCollectorPrimitive<BooleanPrimitive>
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowCollectorByte")
+    public fun import(
+        property: KProperty1<Input, FlowCollector<Byte>>
+    ): FlowCollectorPrimitive<BytePrimitive>
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowCollectorShort")
+    public fun import(
+        property: KProperty1<Input, FlowCollector<Short>>
+    ): FlowCollectorPrimitive<ShortPrimitive>
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowCollectorInt")
+    public fun import(
+        property: KProperty1<Input, FlowCollector<Int>>
+    ): FlowCollectorPrimitive<IntPrimitive>
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowCollectorLong")
+    public fun import(
+        property: KProperty1<Input, FlowCollector<Long>>
+    ): FlowCollectorPrimitive<LongPrimitive>
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowCollectorFloat")
+    public fun import(
+        property: KProperty1<Input, FlowCollector<Float>>
+    ): FlowCollectorPrimitive<FloatPrimitive>
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowCollectorDouble")
+    public fun import(
+        property: KProperty1<Input, FlowCollector<Double>>
+    ): FlowCollectorPrimitive<DoublePrimitive>
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowCollectorChar")
+    public fun import(
+        property: KProperty1<Input, FlowCollector<Char>>
+    ): FlowCollectorPrimitive<CharPrimitive>
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowCollectorString")
+    public fun import(
+        property: KProperty1<Input, FlowCollector<String>>
+    ): FlowCollectorPrimitive<StringPrimitive>
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowCollectorByteArray")
+    public fun import(
+        property: KProperty1<Input, FlowCollector<ByteArray>>
+    ): FlowCollectorPrimitive<ByteArrayPrimitive>
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowCollectorOptionalBoolean")
+    public fun import(
+        property: KProperty1<Input, FlowCollector<Boolean?>>
+    ): FlowCollectorPrimitive<OptionalPrimitive<BooleanPrimitive>>
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowCollectorOptionalByte")
+    public fun import(
+        property: KProperty1<Input, FlowCollector<Byte?>>
+    ): FlowCollectorPrimitive<OptionalPrimitive<BytePrimitive>>
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowCollectorOptionalShort")
+    public fun import(
+        property: KProperty1<Input, FlowCollector<Short?>>
+    ): FlowCollectorPrimitive<OptionalPrimitive<ShortPrimitive>>
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowCollectorOptionalInt")
+    public fun import(
+        property: KProperty1<Input, FlowCollector<Int?>>
+    ): FlowCollectorPrimitive<OptionalPrimitive<IntPrimitive>>
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowCollectorOptionalLong")
+    public fun import(
+        property: KProperty1<Input, FlowCollector<Long?>>
+    ): FlowCollectorPrimitive<OptionalPrimitive<LongPrimitive>>
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowCollectorOptionalFloat")
+    public fun import(
+        property: KProperty1<Input, FlowCollector<Float?>>
+    ): FlowCollectorPrimitive<OptionalPrimitive<FloatPrimitive>>
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowCollectorOptionalDouble")
+    public fun import(
+        property: KProperty1<Input, FlowCollector<Double?>>
+    ): FlowCollectorPrimitive<OptionalPrimitive<DoublePrimitive>>
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowCollectorOptionalChar")
+    public fun import(
+        property: KProperty1<Input, FlowCollector<Char?>>
+    ): FlowCollectorPrimitive<OptionalPrimitive<CharPrimitive>>
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowCollectorOptionalString")
+    public fun import(
+        property: KProperty1<Input, FlowCollector<String?>>
+    ): FlowCollectorPrimitive<OptionalPrimitive<StringPrimitive>>
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlowCollectorOptionalByteArray")
+    public fun import(
+        property: KProperty1<Input, FlowCollector<ByteArray?>>
+    ): FlowCollectorPrimitive<OptionalPrimitive<ByteArrayPrimitive>>
 }

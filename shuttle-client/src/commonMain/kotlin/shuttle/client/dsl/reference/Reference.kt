@@ -9,10 +9,8 @@ import shuttle.primitive.OptionalPrimitive
 
 public sealed interface Reference
 
-public sealed interface TransferableReference : Reference
-
 public sealed interface OptionalReference<R : BuiltinReference<R>> :
-    TransferableReference,
+    Reference,
     OptionalPrimitive<R> {
 
     public fun IsNull(): BooleanReference

@@ -1,10 +1,12 @@
 package shuttle.client.function
 
+import shuttle.adapters.Descriptor
+import shuttle.adapters.ExportAdapter
 import shuttle.adapters.ImportAdapter
-import shuttle.client.adapter.ReferenceExportAdapter
 import shuttle.client.adapter.ReferenceImportAdapter
 import shuttle.client.adapter.ReferenceImporter
-import shuttle.client.adapter.UnitReferenceExportAdapter
+import shuttle.client.adapter.UnitDescriptor
+import shuttle.client.adapter.UnitExportAdapter
 import shuttle.client.adapter.UnitReferenceImportAdapter
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableFunction
@@ -23,7 +25,8 @@ internal class FunctionFactoryImpl(
         namespace: Short,
         identifier: Short,
         importAdapter: ReferenceImportAdapter<Input, Import>,
-        exportAdapter: ReferenceExportAdapter<Export, Output>
+        descriptor: Descriptor<Import>,
+        exportAdapter: ExportAdapter<Export, Output>
     ): Invocable.Provider<Input, Import, Export, Output> = notClosed {
         invocableProvider { name ->
             InvocableFunction(
@@ -33,6 +36,7 @@ internal class FunctionFactoryImpl(
                 namespace = namespace,
                 identifier = identifier,
                 importAdapter = importAdapter,
+                descriptor = descriptor,
                 exportAdapter = exportAdapter
             )
         }
@@ -42,34 +46,39 @@ internal class FunctionFactoryImpl(
         namespace: Short,
         identifier: Short,
         importAdapter: ImportAdapter<Input, Import>,
-        exportAdapter: ReferenceExportAdapter<Export, Output>
+        descriptor: Descriptor<Import>,
+        exportAdapter: ExportAdapter<Export, Output>
     ): Invocable.Provider<Input, Import, Export, Output> = createProvider(
         namespace = namespace,
         identifier = identifier,
         importAdapter = FunctionReferenceImportAdapter(importAdapter),
+        descriptor = descriptor,
         exportAdapter = exportAdapter
     )
 
     override fun <Export : Any, Output : Any> creating(
         namespace: Short,
         identifier: Short,
-        exportAdapter: ReferenceExportAdapter<Export, Output>
+        exportAdapter: ExportAdapter<Export, Output>
     ): Invocable.Provider<Unit, Unit, Export, Output> = createProvider(
         namespace = namespace,
         identifier = identifier,
         importAdapter = UnitReferenceImportAdapter,
+        descriptor = UnitDescriptor,
         exportAdapter = exportAdapter
     )
 
     override fun <Input : Any, Import : Any> creating(
         namespace: Short,
         identifier: Short,
-        importAdapter: ImportAdapter<Input, Import>
+        importAdapter: ImportAdapter<Input, Import>,
+        descriptor: Descriptor<Import>
     ): Invocable.Provider<Input, Import, Unit, Unit> = createProvider(
         namespace = namespace,
         identifier = identifier,
         importAdapter = FunctionReferenceImportAdapter(importAdapter),
-        exportAdapter = UnitReferenceExportAdapter
+        descriptor = descriptor,
+        exportAdapter = UnitExportAdapter
     )
 
     override fun creating(
@@ -79,7 +88,8 @@ internal class FunctionFactoryImpl(
         namespace = namespace,
         identifier = identifier,
         importAdapter = UnitReferenceImportAdapter,
-        exportAdapter = UnitReferenceExportAdapter
+        descriptor = UnitDescriptor,
+        exportAdapter = UnitExportAdapter
     )
 
     ///////////////////////////////////////////////////////////////////////////

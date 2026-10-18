@@ -8,9 +8,9 @@ import shuttle.client.compiler.operation.operation
 import shuttle.client.compiler.enumerable.CharReferenceRangeImpl
 import shuttle.client.compiler.enumerable.ProgressionImpl
 import shuttle.client.compiler.enumerable.ProgressionKind
-import shuttle.client.compiler.reference.PrimitiveType.Companion.boolean
-import shuttle.client.compiler.reference.PrimitiveType.Companion.char
-import shuttle.client.compiler.reference.PrimitiveType.Companion.int
+import shuttle.client.compiler.reference.BuiltinType.Companion.boolean
+import shuttle.client.compiler.reference.BuiltinType.Companion.char
+import shuttle.client.compiler.reference.BuiltinType.Companion.int
 import shuttle.client.dsl.enumerable.CharReferenceRange
 import shuttle.client.dsl.enumerable.Progression
 import shuttle.client.dsl.reference.CharReference

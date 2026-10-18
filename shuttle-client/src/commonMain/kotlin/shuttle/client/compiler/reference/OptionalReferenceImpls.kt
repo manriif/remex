@@ -6,8 +6,8 @@ import shuttle.client.compiler.operation.Conversion
 import shuttle.client.compiler.operation.Operation
 import shuttle.client.compiler.operation.convert
 import shuttle.client.compiler.operation.operation
-import shuttle.client.compiler.reference.PrimitiveType.Companion.boolean
-import shuttle.client.compiler.reference.PrimitiveType.Companion.string
+import shuttle.client.compiler.reference.BuiltinType.Companion.boolean
+import shuttle.client.compiler.reference.BuiltinType.Companion.string
 import shuttle.client.compiler.reference.operand.MapOperand
 import shuttle.client.compiler.reference.operand.OrElseOperand
 import shuttle.client.compiler.reference.operand.RequireNotNullOperand
@@ -31,7 +31,7 @@ import shuttle.value.ValueType
 ///////////////////////////////////////////////////////////////////////////
 
 internal abstract class OptionalReferenceBase<R : BuiltinReference<R>, out S : Reference>(
-    val type: PrimitiveType<*, R>,
+    val type: BuiltinType<*, R>,
     final override val operand: Operand
 ) : OptionalReferenceInternal<R, S> {
 
@@ -60,7 +60,7 @@ internal abstract class OptionalReferenceBase<R : BuiltinReference<R>, out S : R
 }
 
 private fun <R : BuiltinReference<R>, M : BuiltinReference<M>> map(
-    type: PrimitiveType<*, R>,
+    type: BuiltinType<*, R>,
     operand: Operand,
     transform: LiteralScope.(R) -> M
 ): M {
@@ -74,7 +74,7 @@ private fun <R : BuiltinReference<R>, M : BuiltinReference<M>> map(
 ///////////////////////////////////////////////////////////////////////////
 
 internal class OptionalReferenceImpl<R : BuiltinReference<R>>(
-    type: PrimitiveType<*, R>,
+    type: BuiltinType<*, R>,
     operand: Operand
 ) : OptionalReferenceBase<R, OptionalReference<R>>(type, operand){
 
@@ -100,7 +100,7 @@ internal class OptionalReferenceImpl<R : BuiltinReference<R>>(
 ///////////////////////////////////////////////////////////////////////////
 
 internal class BuiltinReferenceImpl<P : BuiltinReference<P>>(
-    type: PrimitiveType<*, P>,
+    type: BuiltinType<*, P>,
     operand: Operand
 ) : OptionalReferenceBase<P, P>(type, operand),
     BuiltinReferenceInternal<P> {

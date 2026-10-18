@@ -7,9 +7,9 @@ import shuttle.client.compiler.operation.operation
 import shuttle.client.compiler.enumerable.LongReferenceRangeImpl
 import shuttle.client.compiler.enumerable.ProgressionImpl
 import shuttle.client.compiler.enumerable.ProgressionKind
-import shuttle.client.compiler.reference.PrimitiveType.Companion.double
-import shuttle.client.compiler.reference.PrimitiveType.Companion.float
-import shuttle.client.compiler.reference.PrimitiveType.Companion.long
+import shuttle.client.compiler.reference.BuiltinType.Companion.double
+import shuttle.client.compiler.reference.BuiltinType.Companion.float
+import shuttle.client.compiler.reference.BuiltinType.Companion.long
 import shuttle.client.compiler.reference.capability.IntegerNarrowableImpl
 import shuttle.client.compiler.reference.capability.NumberOperationsImpl
 import shuttle.client.dsl.enumerable.LongReferenceRange

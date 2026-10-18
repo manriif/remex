@@ -1,6 +1,6 @@
 package shuttle.client.compiler.block
 
-import shuttle.client.adapter.ExportAdapterDescriptorScope
+import shuttle.client.adapter.ExporterImpl
 import shuttle.client.compiler.reference.operand.RootExportTarget
 import shuttle.client.field.ExportField
 import shuttle.client.field.FieldGetter
@@ -11,7 +11,7 @@ import shuttle.client.compiler.flow.doWhileLoop
 import shuttle.client.compiler.flow.forLoop
 import shuttle.client.compiler.flow.whileLoop
 import shuttle.client.compiler.literal.LiteralScopeImpl
-import shuttle.client.compiler.reference.PrimitiveType
+import shuttle.client.compiler.reference.BuiltinType
 import shuttle.client.compiler.variable.LocalVariable
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.BlockScope.ConstantProvider
@@ -106,7 +106,7 @@ internal class BlockScopeImpl<R : Any>(
         val exports = mutableListOf<ExportField<E>>()
         val childInterceptor = ReturnInterceptor(exports)
 
-        val export = ExportAdapterDescriptorScope(
+        val export = ExporterImpl(
             getter = FieldGetter.self(),
             target = RootExportTarget(block.variables, exports)
         ).use { scope ->
@@ -135,13 +135,13 @@ internal class BlockScopeImpl<R : Any>(
     ///////////////////////////////////////////////////////////////////////////
 
     private fun <T : Any, R : BuiltinReference<R>> createConstant(
-        type: PrimitiveType<T, R>,
+        type: BuiltinType<T, R>,
         name: String,
         value: T
     ): R = type(block.variables.createConstant(name, type.valueType.toValue(value)))
 
     private fun <T : Any, R : BuiltinReference<R>> createConstantProperty(
-        type: PrimitiveType<T, R>,
+        type: BuiltinType<T, R>,
         value: T
     ): ConstantProvider<R> = PropertyDelegateProvider { _, property ->
         notClosed {

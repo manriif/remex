@@ -1,20 +1,22 @@
 package shuttle.client.program
 
 import shuttle.ShuttleBinary
+import shuttle.adapters.ExportAdapter
 import shuttle.bytecode.Symbols
 import shuttle.client.field.FieldDecoder
-import shuttle.client.adapter.ReferenceExportAdapter
 import shuttle.client.field.FieldEncoder
   import shuttle.client.stream.Stream
+import shuttle.client.stream.StreamCollector
 
 internal class CompiledProgram<Input, Export, Output>(
     val identifier: Short,
     val name: String,
     val export: Export,
-    val exportAdapter: ReferenceExportAdapter<Export, Output>,
+    val exportAdapter: ExportAdapter<Export, Output>,
     val encoders: Map<Short, FieldEncoder<Input, *>>,
     val decoders: Map<Short, FieldDecoder<*>>,
     val streams: List<Stream<Input, *>>,
+    val collectors: List<StreamCollector<Input, *>>,
     val symbols: Symbols?,
     val binary: ShuttleBinary
 ) {

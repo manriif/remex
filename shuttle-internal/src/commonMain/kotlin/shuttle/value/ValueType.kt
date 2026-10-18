@@ -27,18 +27,18 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     public abstract fun toValue(value: T): Value<T>
 
     ///////////////////////////////////////////////////////////////////////////
-    // Primitives
+    // Builtins
     ///////////////////////////////////////////////////////////////////////////
 
-    public sealed class Primitive<T : Any>(id: Byte) : NonNullable<T>(id) {
+    public sealed class Builtin<T : Any>(id: Byte) : NonNullable<T>(id) {
 
-        public abstract override fun decodeValue(scope: Decoder.Scope): Value.Primitive<T>
+        public abstract override fun decodeValue(scope: Decoder.Scope): Value.Builtin<T>
 
-        public abstract override fun toValue(value: T): Value.Primitive<T>
+        public abstract override fun toValue(value: T): Value.Builtin<T>
     }
 
     public object OfBoolean :
-        Primitive<Boolean>(BOOLEAN_ID),
+        Builtin<Boolean>(BOOLEAN_ID),
         Codec<Boolean> by BooleanCodec {
 
         override fun decodeValue(scope: Decoder.Scope): Value.OfBoolean =
@@ -51,7 +51,7 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     }
 
     public object OfByte :
-        Primitive<Byte>(BYTE_ID),
+        Builtin<Byte>(BYTE_ID),
         Codec<Byte> by ByteCodec {
 
         override fun decodeValue(scope: Decoder.Scope): Value.OfByte =
@@ -64,7 +64,7 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     }
 
     public object OfShort :
-        Primitive<Short>(SHORT_ID),
+        Builtin<Short>(SHORT_ID),
         Codec<Short> by ShortCodec {
 
         override fun decodeValue(scope: Decoder.Scope): Value.OfShort =
@@ -77,7 +77,7 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     }
 
     public object OfInt :
-        Primitive<Int>(INT_ID),
+        Builtin<Int>(INT_ID),
         Codec<Int> by IntCodec {
 
         override fun decodeValue(scope: Decoder.Scope): Value.OfInt =
@@ -90,7 +90,7 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     }
 
     public object OfLong :
-        Primitive<Long>(LONG_ID),
+        Builtin<Long>(LONG_ID),
         Codec<Long> by LongCodec {
 
         override fun decodeValue(scope: Decoder.Scope): Value.OfLong =
@@ -103,7 +103,7 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     }
 
     public object OfFloat :
-        Primitive<Float>(FLOAT_ID),
+        Builtin<Float>(FLOAT_ID),
         Codec<Float> by FloatCodec {
 
         override fun decodeValue(scope: Decoder.Scope): Value.OfFloat =
@@ -116,7 +116,7 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     }
 
     public object OfDouble :
-        Primitive<Double>(DOUBLE_ID),
+        Builtin<Double>(DOUBLE_ID),
         Codec<Double> by DoubleCodec {
 
         override fun decodeValue(scope: Decoder.Scope): Value.OfDouble =
@@ -129,7 +129,7 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     }
 
     public object OfChar :
-        Primitive<Char>(CHAR_ID),
+        Builtin<Char>(CHAR_ID),
         Codec<Char> by CharCodec {
 
         override fun decodeValue(scope: Decoder.Scope): Value.OfChar =
@@ -142,7 +142,7 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     }
 
     public object OfString :
-        Primitive<String>(STRING_ID),
+        Builtin<String>(STRING_ID),
         Codec<String> by StringCodec {
 
         override fun decodeValue(scope: Decoder.Scope): Value.OfString =
@@ -155,7 +155,7 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     }
 
     public object OfByteArray :
-        Primitive<ByteArray>(BYTEARRAY_ID),
+        Builtin<ByteArray>(BYTEARRAY_ID),
         Codec<ByteArray> by ByteArrayCodec {
 
         override fun decodeValue(scope: Decoder.Scope): Value.OfByteArray =
@@ -267,7 +267,7 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         private const val DEFERRED_ID: Byte = 13
         private const val FLOW_COLLECTOR_ID: Byte = 14
 
-        private val PrimitiveTypes: Map<Byte, Primitive<*>> = listOf(
+        private val BuiltinTypes: Map<Byte, Builtin<*>> = listOf(
             OfBoolean,
             OfByte,
             OfShort,
@@ -280,7 +280,7 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
             OfByteArray,
         ).associateBy(ValueType<*>::id)
 
-        private val ValueTypes : Map<Byte, NonNullable<*>> = PrimitiveTypes + listOf(
+        private val ValueTypes : Map<Byte, NonNullable<*>> = BuiltinTypes + listOf(
             OfFlow,
             OfFlowCollector,
             OfMutex,
@@ -288,14 +288,14 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
             OfDeferred
         ).associateBy(ValueType<*>::id)
 
-        public val PrimitiveCodec: Codec<Primitive<*>> = Codec(
+        public val BuiltinCodec: Codec<Builtin<*>> = Codec(
             encoder = { value ->
                 encodeByte(value.id)
             },
             decoder = {
                 val id = decodeByte()
 
-                checkNotNull(PrimitiveTypes[id]) {
+                checkNotNull(BuiltinTypes[id]) {
                     "Unknown value type: $id"
                 }
             }
@@ -317,6 +317,6 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
             }
         )
 
-        public fun <T : Any> nullable(inner: Primitive<T>): ValueType<T?> = OfNullable(inner)
+        public fun <T : Any> nullable(inner: Builtin<T>): ValueType<T?> = OfNullable(inner)
     }
 }

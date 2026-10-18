@@ -216,7 +216,7 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
 
         override fun <T : Any> createConstant(
             name: String,
-            value: Value.Primitive<T>
+            value: Value.Builtin<T>
         ): ConstantVariable<T> = createVariable(
             kind = VARIABLE_KIND_CONSTANT,
             name = name,

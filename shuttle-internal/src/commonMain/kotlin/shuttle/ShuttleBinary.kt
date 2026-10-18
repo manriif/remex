@@ -12,7 +12,7 @@ import shuttle.value.ValueType
 
 public class ShuttleBinary(
     public val code: Bytecode,
-    public val constants: Array<Value.Primitive<*>>,
+    public val constants: Array<Value.Builtin<*>>,
     public val locals: Array<ValueType<*>>
 ) {
 
@@ -26,7 +26,7 @@ public class ShuttleBinary(
             Bytecode.encode(value.code)
 
             encodeArray(value.constants) { value ->
-                ValueType.PrimitiveCodec.encode(value.type)
+                ValueType.BuiltinCodec.encode(value.type)
                 value.type.encode(value.value)
             }
 
@@ -38,7 +38,7 @@ public class ShuttleBinary(
         override fun Decoder.Scope.decode(): ShuttleBinary = ShuttleBinary(
             code = Bytecode.decode(),
             constants = decodeArray {
-                ValueType.PrimitiveCodec.decode().decodeValue(this)
+                ValueType.BuiltinCodec.decode().decodeValue(this)
             },
             locals = decodeArray {
                 ValueType.Codec.decode()

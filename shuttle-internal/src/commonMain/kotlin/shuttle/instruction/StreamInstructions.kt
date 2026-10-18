@@ -39,6 +39,23 @@ public class ImportNestedStreamInstruction(public val stream: Short) : StreamIns
     }
 }
 
+public class ImportCollectorStreamInstruction(public val collector: Short) : StreamInstruction() {
+
+    override val instructionId: InstructionId
+        get() = StreamImportCollector
+
+    internal companion object Codec : InstructionCodec<ImportCollectorStreamInstruction> {
+
+        override fun BufferWriter.write(value: ImportCollectorStreamInstruction) {
+            writeShort(value.collector)
+        }
+
+        override fun BufferReader.read(): ImportCollectorStreamInstruction = ImportCollectorStreamInstruction(
+            collector = readShort()
+        )
+    }
+}
+
 public data object OpenStreamInstruction : StreamInstruction() {
 
     override val instructionId: InstructionId

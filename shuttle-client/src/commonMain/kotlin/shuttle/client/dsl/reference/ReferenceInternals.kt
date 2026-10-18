@@ -2,7 +2,7 @@ package shuttle.client.dsl.reference
 
 import shuttle.client.compiler.block.HasOperand
 import shuttle.client.compiler.block.Operand
-import shuttle.client.compiler.reference.PrimitiveType
+import shuttle.client.compiler.reference.BuiltinType
 import shuttle.value.ValueType
 
 internal sealed interface ReferenceInternal<out R : Reference> : Reference, HasOperand {
@@ -29,7 +29,7 @@ internal interface BuiltinReferenceInternal<P : BuiltinReference<P>> :
     OptionalReferenceInternal<P, P>,
     BuiltinReference<P> {
 
-    val type: PrimitiveType<*, P>
+    val type: BuiltinType<*, P>
 
     companion object {
 

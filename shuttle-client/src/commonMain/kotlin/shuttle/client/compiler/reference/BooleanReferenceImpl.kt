@@ -11,10 +11,10 @@ internal class BooleanReferenceImpl(operand: Operand) :
     BuiltinReferenceInternal<BooleanReference> by BuiltinReferenceImpl(boolean, operand) {
 
     override fun And(other: BooleanReference) =
-        PrimitiveType.boolean(operation(other, Operation.Logical.And))
+        BuiltinType.boolean(operation(other, Operation.Logical.And))
 
     override fun Or(other: BooleanReference) =
-        PrimitiveType.boolean(operation(other, Operation.Logical.Or))
+        BuiltinType.boolean(operation(other, Operation.Logical.Or))
 
-    override fun Not(): BooleanReference = PrimitiveType.boolean(operation(Operation.Logical.Not))
+    override fun Not(): BooleanReference = BuiltinType.boolean(operation(Operation.Logical.Not))
 }

@@ -1,15 +1,17 @@
 package shuttle.client.invocable
 
-import shuttle.client.adapter.ReferenceExportAdapter
+import shuttle.adapters.Descriptor
+import shuttle.adapters.ExportAdapter
+import shuttle.client.adapter.DescriptorScopeImpl
 import shuttle.client.adapter.ReferenceImportAdapter
-import shuttle.client.adapter.ImportAdapterDescriptorScope
 import shuttle.client.compiler.block.Block
-import shuttle.client.dsl.reference.TransferableReference
+import shuttle.client.dsl.reference.Reference
 import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.client.field.ExportField
 import shuttle.client.field.FieldGetter
 import shuttle.client.program.ProgramIdentifierGenerator
 import shuttle.instruction.CallInstruction
+import shuttle.primitive.Primitive
 
 internal class InvocableFunction<Input, Import, Export : Any, Output>(
     invoker: Invoker,
@@ -18,7 +20,8 @@ internal class InvocableFunction<Input, Import, Export : Any, Output>(
     private val namespace: Short,
     private val identifier: Short,
     importAdapter: ReferenceImportAdapter<Input, Import>,
-    exportAdapter: ReferenceExportAdapter<Export, Output>,
+    descriptor: Descriptor<Import>,
+    exportAdapter: ExportAdapter<Export, Output>,
 ) : InvocableImpl<Input, Import, Export, Output>(
     invoker = invoker,
     idGenerator = idGenerator,
@@ -27,10 +30,10 @@ internal class InvocableFunction<Input, Import, Export : Any, Output>(
     exportAdapter = exportAdapter
 ) {
 
-    val importProperties: List<FieldGetter<Import, TransferableReference>> by lazy {
+    val importProperties: List<FieldGetter<Import, Primitive>> by lazy {
         buildList {
-            ImportAdapterDescriptorScope(FieldGetter.self(), this).use { scope ->
-                importAdapter.run { scope.create() }
+            DescriptorScopeImpl(FieldGetter.self(), this).use { scope ->
+                descriptor.run { scope.describe() }
             }
         }
     }
@@ -41,7 +44,7 @@ internal class InvocableFunction<Input, Import, Export : Any, Output>(
         exports: List<ExportField<*>>
     ) {
         forEachReversed(importProperties) { getter ->
-            getter.get(import).referenceImpl.operand.emit(block)
+            (getter.get(import) as Reference).referenceImpl.operand.emit(block)
         }
 
         block.addInstruction(CallInstruction(namespace, identifier))

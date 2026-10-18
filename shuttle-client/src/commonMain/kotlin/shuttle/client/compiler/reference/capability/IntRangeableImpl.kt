@@ -5,7 +5,7 @@ import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.enumerable.IntReferenceRangeImpl
 import shuttle.client.compiler.enumerable.ProgressionImpl
 import shuttle.client.compiler.enumerable.ProgressionKind
-import shuttle.client.compiler.reference.PrimitiveType.Companion.int
+import shuttle.client.compiler.reference.BuiltinType.Companion.int
 import shuttle.client.dsl.enumerable.IntReferenceRange
 import shuttle.client.dsl.enumerable.LongReferenceRange
 import shuttle.client.dsl.enumerable.Progression

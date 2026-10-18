@@ -21,6 +21,7 @@ internal enum class InstructionId(val codec: InstructionCodec<*>) {
     LocalPush(LocalPushVariableInstruction.Codec),
     StreamImport(ImportStreamInstruction.Codec),
     StreamImportNested(ImportNestedStreamInstruction.Codec),
+    StreamImportCollector(ImportCollectorStreamInstruction.Codec),
     StreamOpen(OpenStreamInstruction.Codec),
     StreamNext(NextStreamInstruction.Codec),
     StreamPull(PullStreamInstruction.Codec),

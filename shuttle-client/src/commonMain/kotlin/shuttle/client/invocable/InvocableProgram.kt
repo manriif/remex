@@ -1,6 +1,6 @@
 package shuttle.client.invocable
 
-import shuttle.client.adapter.ReferenceExportAdapter
+import shuttle.adapters.ExportAdapter
 import shuttle.client.adapter.ReferenceImportAdapter
 import shuttle.client.compiler.block.AbortBlockInterruption
 import shuttle.client.compiler.block.Block
@@ -15,7 +15,7 @@ internal class InvocableProgram<Environment, Input, Import, Export : Any, Output
     name: String,
     private val environment: Environment,
     importAdapter: ReferenceImportAdapter<Input, Import>,
-    exportAdapter: ReferenceExportAdapter<Export, Output>,
+    exportAdapter: ExportAdapter<Export, Output>,
     private val build: ProgramBuilder<Export, Environment>.(Import) -> Nothing
 ) : InvocableImpl<Input, Import, Export, Output>(
     invoker = invoker,

@@ -5,8 +5,8 @@ import shuttle.client.compiler.operation.Conversion
 import shuttle.client.compiler.operation.Operation
 import shuttle.client.compiler.operation.convert
 import shuttle.client.compiler.operation.operation
-import shuttle.client.compiler.reference.PrimitiveType.Companion.char
-import shuttle.client.compiler.reference.PrimitiveType.Companion.int
+import shuttle.client.compiler.reference.BuiltinType.Companion.char
+import shuttle.client.compiler.reference.BuiltinType.Companion.int
 import shuttle.client.compiler.reference.capability.IntPromotingImpl
 import shuttle.client.compiler.reference.capability.IntRangeableImpl
 import shuttle.client.compiler.reference.capability.NumberOperationsImpl

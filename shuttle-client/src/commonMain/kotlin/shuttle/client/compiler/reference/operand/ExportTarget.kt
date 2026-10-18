@@ -2,9 +2,9 @@ package shuttle.client.compiler.reference.operand
 
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.variable.VariableRegistry
-import shuttle.client.dsl.reference.Reference
 import shuttle.client.field.ExportField
 import shuttle.client.field.FieldGetter
+import shuttle.primitive.Primitive
 import shuttle.toShortChecking
 import shuttle.value.ValueType
 
@@ -13,7 +13,7 @@ internal sealed interface ExportTarget<Root> {
     fun leaf(
         path: String,
         valueType: ValueType<*>,
-        getter: FieldGetter<Root, Reference>
+        getter: FieldGetter<Root, Primitive>
     ): Operand
 }
 
@@ -25,7 +25,7 @@ internal class RootExportTarget<Root>(
     override fun leaf(
         path: String,
         valueType: ValueType<*>,
-        getter: FieldGetter<Root, Reference>
+        getter: FieldGetter<Root, Primitive>
     ): Operand {
         val variable = registry.createLocal(path, valueType)
         exports.add(ExportField(getter, variable))
@@ -41,7 +41,7 @@ internal class ElementExportTarget<Root>(private val iteration: StreamIteration)
     override fun leaf(
         path: String,
         valueType: ValueType<*>,
-        getter: FieldGetter<Root, Reference>
+        getter: FieldGetter<Root, Primitive>
     ): Operand {
         val field = position++.toShortChecking {
             "Reached the maximum number of flow element fields"

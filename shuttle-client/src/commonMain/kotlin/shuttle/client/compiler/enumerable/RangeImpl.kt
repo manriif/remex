@@ -2,7 +2,7 @@ package shuttle.client.compiler.enumerable
 
 import shuttle.client.compiler.block.HasOperand
 import shuttle.client.compiler.operation.ContainsComparisonOperand
-import shuttle.client.compiler.reference.PrimitiveType
+import shuttle.client.compiler.reference.BuiltinType
 import shuttle.client.dsl.enumerable.Range
 import shuttle.client.dsl.reference.BooleanReference
 
@@ -12,7 +12,7 @@ internal class RangeImpl<T : HasOperand>(
     private val endExclusive: Boolean = false
 ) : Range<T> {
 
-    override fun Contains(other: T): BooleanReference = PrimitiveType.boolean(
+    override fun Contains(other: T): BooleanReference = BuiltinType.boolean(
         ContainsComparisonOperand(
             start = start.operand,
             end = end.operand,
