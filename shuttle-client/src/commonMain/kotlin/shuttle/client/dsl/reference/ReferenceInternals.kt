@@ -21,21 +21,21 @@ internal sealed interface ReferenceInternal<out R : Reference> : Reference, HasO
     }
 }
 
-internal interface OptionalReferenceInternal<R : PrimitiveReference<R>, out S : Reference> :
+internal interface OptionalReferenceInternal<R : BuiltinReference<R>, out S : Reference> :
     OptionalReference<R>,
     ReferenceInternal<S>
 
-internal interface PrimitiveReferenceInternal<P : PrimitiveReference<P>> :
+internal interface BuiltinReferenceInternal<P : BuiltinReference<P>> :
     OptionalReferenceInternal<P, P>,
-    PrimitiveReference<P> {
+    BuiltinReference<P> {
 
     val type: PrimitiveType<*, P>
 
     companion object {
 
-        val <R : PrimitiveReference<R>> PrimitiveReference<R>.impl: PrimitiveReferenceInternal<R>
+        val <R : BuiltinReference<R>> BuiltinReference<R>.impl: BuiltinReferenceInternal<R>
             get() = when (this) {
-                is PrimitiveReferenceInternal -> this
+                is BuiltinReferenceInternal -> this
             }
     }
 }

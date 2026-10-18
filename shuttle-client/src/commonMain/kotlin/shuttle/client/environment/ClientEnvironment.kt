@@ -1,9 +1,13 @@
 package shuttle.client.environment
 
-import shuttle.builtin.BuiltinEnvironment
+import shuttle.annotation.Client
+import shuttle.service.CoreService
+import shuttle.service.IntService
+import shuttle.service.StringService
 import shuttle.client.function.FunctionFactory
 
-public interface ClientEnvironment : BuiltinEnvironment {
+@Client(CoreService::class, IntService::class, StringService::class)
+public interface ClientEnvironment {
 
     ///////////////////////////////////////////////////////////////////////////
     // Factory

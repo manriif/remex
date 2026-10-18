@@ -10,7 +10,7 @@ internal class ImportAdapterDescriptorScope<Root, Import>(
     private val properties: MutableList<FieldGetter<Root, TransferableReference>>,
     private val registeredPaths: MutableSet<String> = mutableSetOf(),
     private val parentPath: String? = null
-) : ImportAdapter.DescriptorScope<Import>,
+) : ReferenceImportAdapter.DescriptorScope<Import>,
     UnsafeCloseableScope() {
 
     private inline fun describeUnique(
@@ -28,7 +28,7 @@ internal class ImportAdapterDescriptorScope<Root, Import>(
 
     override fun <T> property(
         property: KProperty1<Import, T>,
-        adapter: ImportAdapter<*, T>
+        adapter: ReferenceImportAdapter<*, T>
     ) = describeUnique(property) { path ->
         ImportAdapterDescriptorScope(
             getter = getter.then(property),

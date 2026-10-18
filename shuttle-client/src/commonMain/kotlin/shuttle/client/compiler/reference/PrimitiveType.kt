@@ -9,12 +9,12 @@ import shuttle.client.dsl.reference.DoubleReference
 import shuttle.client.dsl.reference.FloatReference
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.LongReference
-import shuttle.client.dsl.reference.PrimitiveReference
+import shuttle.client.dsl.reference.BuiltinReference
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.StringReference
 import shuttle.value.ValueType
 
-internal class PrimitiveType<T: Any, P : PrimitiveReference<P>>(
+internal class PrimitiveType<T: Any, P : BuiltinReference<P>>(
     val valueType: ValueType.Primitive<T>,
     private val factory: (Operand) -> P
 ) {

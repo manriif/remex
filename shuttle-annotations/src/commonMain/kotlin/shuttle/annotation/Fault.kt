@@ -6,5 +6,5 @@ import kotlin.reflect.KClass
 @Retention(AnnotationRetention.BINARY)
 public annotation class Fault(
     val id: String,
-    val data: KClass<*>
+    val model: KClass<*>
 )

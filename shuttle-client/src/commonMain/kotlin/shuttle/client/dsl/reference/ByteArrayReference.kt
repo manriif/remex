@@ -2,8 +2,11 @@
 
 package shuttle.client.dsl.reference
 
+import shuttle.primitive.ByteArrayPrimitive
+
 public abstract class ByteArrayReference internal constructor() :
-    PrimitiveReferenceInternal<ByteArrayReference> {
+    BuiltinReferenceInternal<ByteArrayReference>,
+    ByteArrayPrimitive {
 
     public abstract val Size: IntReference
 

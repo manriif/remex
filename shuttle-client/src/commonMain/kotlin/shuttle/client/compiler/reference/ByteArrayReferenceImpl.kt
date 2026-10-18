@@ -8,11 +8,11 @@ import shuttle.client.compiler.reference.PrimitiveType.Companion.int
 import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.reference.ByteArrayReference
 import shuttle.client.dsl.reference.IntReference
-import shuttle.client.dsl.reference.PrimitiveReferenceInternal
+import shuttle.client.dsl.reference.BuiltinReferenceInternal
 
 internal class ByteArrayReferenceImpl(operand: Operand) :
     ByteArrayReference(),
-    PrimitiveReferenceInternal<ByteArrayReference> by PrimitiveReferenceImpl(byteArray, operand) {
+    BuiltinReferenceInternal<ByteArrayReference> by BuiltinReferenceImpl(byteArray, operand) {
 
     override val Size: IntReference
         get() = int(operation(Operation.Size))

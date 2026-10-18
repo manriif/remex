@@ -7,11 +7,11 @@ import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.flow.LoopControl
 import shuttle.client.dsl.enumerable.Progression
 import shuttle.client.dsl.enumerable.ProgressionInternal
-import shuttle.client.dsl.reference.PrimitiveReferenceInternal
+import shuttle.client.dsl.reference.BuiltinReferenceInternal
 import shuttle.instruction.IfTrueJumpInstruction
 import shuttle.instruction.ToJumpInstruction
 
-internal class ProgressionImpl<T : PrimitiveReferenceInternal<T>, S : PrimitiveReferenceInternal<S>>(
+internal class ProgressionImpl<T : BuiltinReferenceInternal<T>, S : BuiltinReferenceInternal<S>>(
     private val start: T,
     private val end: T,
     private val step: S,

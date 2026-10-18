@@ -3,8 +3,11 @@
 package shuttle.client.dsl.reference
 
 import shuttle.client.dsl.enumerable.DoubleReferenceRange
+import shuttle.primitive.DoublePrimitive
 
-public abstract class DoubleReference internal constructor() : NumberReference<DoubleReference>() {
+public abstract class DoubleReference internal constructor() :
+    NumberReference<DoubleReference>(),
+    DoublePrimitive {
 
     public abstract fun Plus(other: ByteReference): DoubleReference
 

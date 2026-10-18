@@ -5,9 +5,11 @@ package shuttle.client.dsl.reference
 import shuttle.client.dsl.enumerable.CharReferenceRange
 import shuttle.client.dsl.enumerable.Progression
 import shuttle.client.dsl.reference.capability.Orderable
+import shuttle.primitive.CharPrimitive
 
 public abstract class CharReference internal constructor() :
-    PrimitiveReferenceInternal<CharReference>,
+    BuiltinReferenceInternal<CharReference>,
+    CharPrimitive,
     Orderable<CharReference> {
 
     public abstract val Code: IntReference

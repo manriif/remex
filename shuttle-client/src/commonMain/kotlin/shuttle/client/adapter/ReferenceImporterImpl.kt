@@ -1,6 +1,7 @@
 package shuttle.client.adapter
 
 import kotlinx.coroutines.flow.Flow
+import shuttle.adapters.ImportAdapter
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.reference.FlowReferenceImpl
 import shuttle.client.compiler.reference.operand.ElementImportSource
@@ -16,7 +17,7 @@ import shuttle.client.dsl.reference.FlowReference
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.LongReference
 import shuttle.client.compiler.reference.OptionalReferenceImpl
-import shuttle.client.dsl.reference.PrimitiveReference
+import shuttle.client.dsl.reference.BuiltinReference
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.StringReference
 import shuttle.client.field.FieldGetter
@@ -26,12 +27,12 @@ import kotlin.jvm.JvmName
 import kotlin.reflect.KProperty1
 import shuttle.client.dsl.reference.OptionalReference as Optional
 
-internal class ImportAdapterConverterScope<Root, Input>(
+internal class ReferenceImporterImpl<Root, Input>(
     private val source: ImportSource<Root>,
     private val getter: FieldGetter<Root, Input>,
     private val registeredPaths: MutableSet<String> = mutableSetOf(),
     private val parentPath: String? = null
-) : ImportAdapter.ConverterScope<Input>,
+) : ReferenceImporter<Input>,
     UnsafeCloseableScope() {
 
     private inline fun <R> importUnique(
@@ -58,21 +59,29 @@ internal class ImportAdapterConverterScope<Root, Input>(
     // Regular
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun <T : Any, I> import(
+    private inline fun <T : Any, I> importNested(
         property: KProperty1<Input, T>,
-        adapter: ImportAdapter<T, I>
+        create: (ReferenceImporterImpl<Root, T>) -> I
     ): I = importUnique(property.name) { path ->
-        ImportAdapterConverterScope(
+        ReferenceImporterImpl(
             source = source,
             getter = getter.then(property),
             registeredPaths = registeredPaths,
             parentPath = path
-        ).use { scope ->
-            adapter.run { scope.convert() }
-        }
+        ).use(create)
     }
 
-    private fun <T : Any, P : PrimitiveReference<P>> importRegular(
+    override fun <T : Any, I> import(
+        property: KProperty1<Input, T>,
+        adapter: ImportAdapter<T, I>
+    ): I = importNested(property) { scope -> adapter.run { scope.create() } }
+
+    override fun <T : Any, I> import(
+        property: KProperty1<Input, T>,
+        adapter: ReferenceImportAdapter<T, I>
+    ): I = importNested(property) { scope -> adapter.run { scope.create() } }
+
+    private fun <T : Any, P : BuiltinReference<P>> importRegular(
         property: KProperty1<Input, T>,
         type: PrimitiveType<T, P>
     ): P = importUnique(property.name) { path ->
@@ -113,7 +122,7 @@ internal class ImportAdapterConverterScope<Root, Input>(
     // Optional
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <T : Any, P : PrimitiveReference<P>> importOptional(
+    private fun <T : Any, P : BuiltinReference<P>> importOptional(
         property: KProperty1<Input, T?>,
         type: PrimitiveType<T, P>
     ): Optional<P> = importUnique(property.name) { path ->
@@ -178,10 +187,10 @@ internal class ImportAdapterConverterScope<Root, Input>(
 
     private fun <T, E> importFlowReference(
         property: KProperty1<Input, Flow<T>>,
-        convertElement: (ImportAdapterConverterScope<T, T>) -> E
+        convertElement: (ReferenceImporterImpl<T, T>) -> E
     ): FlowReference<E> = importUnique(property.name) { path ->
         val convert = { elementSource: ImportSource<T> ->
-            ImportAdapterConverterScope(
+            ReferenceImporterImpl(
                 source = elementSource,
                 getter = FieldGetter.self(),
                 parentPath = path
@@ -203,10 +212,19 @@ internal class ImportAdapterConverterScope<Root, Input>(
         property: KProperty1<Input, Flow<T>>,
         adapter: ImportAdapter<T, E>
     ): FlowReference<E> = importFlowReference(property) { scope ->
-        adapter.run { scope.convert() }
+        adapter.run { scope.create() }
     }
 
-    private fun <T : Any, P : PrimitiveReference<P>> importFlow(
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("importFlow")
+    override fun <T : Any, E> import(
+        property: KProperty1<Input, Flow<T>>,
+        adapter: ReferenceImportAdapter<T, E>
+    ): FlowReference<E> = importFlowReference(property) { scope ->
+        adapter.run { scope.create() }
+    }
+
+    private fun <T : Any, P : BuiltinReference<P>> importFlow(
         property: KProperty1<Input, Flow<T>>,
         type: PrimitiveType<T, P>
     ): FlowReference<P> = importFlowReference(property) { scope ->
@@ -263,7 +281,7 @@ internal class ImportAdapterConverterScope<Root, Input>(
     override fun import(property: KProperty1<Input, Flow<ByteArray>>): FlowReference<ByteArrayReference> =
         importFlow(property, byteArray)
 
-    private fun <T : Any, P : PrimitiveReference<P>> importOptionalFlow(
+    private fun <T : Any, P : BuiltinReference<P>> importOptionalFlow(
         property: KProperty1<Input, Flow<T?>>,
         type: PrimitiveType<T, P>
     ): FlowReference<Optional<P>> = importFlowReference(property) { scope ->

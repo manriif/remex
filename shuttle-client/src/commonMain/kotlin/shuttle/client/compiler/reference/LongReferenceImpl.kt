@@ -19,14 +19,14 @@ import shuttle.client.dsl.reference.DoubleReference
 import shuttle.client.dsl.reference.FloatReference
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.LongReference
-import shuttle.client.dsl.reference.PrimitiveReferenceInternal
+import shuttle.client.dsl.reference.BuiltinReferenceInternal
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.capability.IntegerNarrowable
 import shuttle.client.dsl.reference.capability.NumberOperations
 
 internal class LongReferenceImpl(operand: Operand) :
     LongReference(),
-    PrimitiveReferenceInternal<LongReference> by PrimitiveReferenceImpl(long, operand),
+    BuiltinReferenceInternal<LongReference> by BuiltinReferenceImpl(long, operand),
     NumberOperations<LongReference> by NumberOperationsImpl(long, operand),
     IntegerNarrowable by IntegerNarrowableImpl(operand) {
 

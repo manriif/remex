@@ -26,7 +26,7 @@ import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.LongReference
 import shuttle.client.dsl.reference.OptionalReference
 import shuttle.client.compiler.reference.OptionalReferenceImpl
-import shuttle.client.dsl.reference.PrimitiveReference
+import shuttle.client.dsl.reference.BuiltinReference
 import shuttle.client.dsl.reference.Reference
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.StringReference
@@ -41,7 +41,7 @@ internal class ExportAdapterDescriptorScope<Root, Export>(
     private val target: ExportTarget<Root>,
     private val registeredPaths: MutableSet<String> = mutableSetOf(),
     private val parentPath: String? = null
-) : ExportAdapter.DescriptorScope<Export>,
+) : ReferenceExportAdapter.DescriptorScope<Export>,
     UnsafeCloseableScope() {
 
     private inline fun <R> exportUnique(
@@ -70,7 +70,7 @@ internal class ExportAdapterDescriptorScope<Root, Export>(
 
     override fun <T> export(
         property: KProperty1<Export, T>,
-        adapter: ExportAdapter<T, *>
+        adapter: ReferenceExportAdapter<T, *>
     ): T = exportUnique(property.name) { path ->
         ExportAdapterDescriptorScope(
             getter = getter.then(property),
@@ -82,7 +82,7 @@ internal class ExportAdapterDescriptorScope<Root, Export>(
         }
     }
 
-    private fun <P : PrimitiveReference<P>> exportRegular(
+    private fun <P : BuiltinReference<P>> exportRegular(
         property: KProperty1<Export, Reference>,
         type: PrimitiveType<*, P>
     ): P = exportUnique(property.name) { path ->
@@ -123,7 +123,7 @@ internal class ExportAdapterDescriptorScope<Root, Export>(
     // Optional
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <P : PrimitiveReference<P>> exportOptional(
+    private fun <P : BuiltinReference<P>> exportOptional(
         property: KProperty1<Export, Reference>,
         type: PrimitiveType<*, P>
     ): OptionalReference<P> = exportUnique(property.name) { path ->
@@ -218,12 +218,12 @@ internal class ExportAdapterDescriptorScope<Root, Export>(
     @JvmName("exportFlow")
     override fun <E> export(
         property: KProperty1<Export, FlowReference<E>>,
-        adapter: ExportAdapter<E, *>
+        adapter: ReferenceExportAdapter<E, *>
     ): FlowReference<E> = exportFlowReference(property) { scope ->
         adapter.run { scope.describe() }
     }
 
-    private fun <T : Any, P : PrimitiveReference<P>> exportFlow(
+    private fun <T : Any, P : BuiltinReference<P>> exportFlow(
         property: KProperty1<Export, Reference>,
         type: PrimitiveType<T, P>
     ): FlowReference<P> = exportFlowReference(property) { scope ->
@@ -292,7 +292,7 @@ internal class ExportAdapterDescriptorScope<Root, Export>(
         property: KProperty1<Export, FlowReference<ByteArrayReference>>
     ): FlowReference<ByteArrayReference> = exportFlow(property, byteArray)
 
-    private fun <P : PrimitiveReference<P>> exportOptionalFlow(
+    private fun <P : BuiltinReference<P>> exportOptionalFlow(
         property: KProperty1<Export, Reference>,
         type: PrimitiveType<*, P>
     ): FlowReference<OptionalReference<P>> = exportFlowReference(property) { scope ->

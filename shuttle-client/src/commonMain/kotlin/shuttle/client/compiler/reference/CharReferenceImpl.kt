@@ -15,11 +15,11 @@ import shuttle.client.dsl.enumerable.CharReferenceRange
 import shuttle.client.dsl.enumerable.Progression
 import shuttle.client.dsl.reference.CharReference
 import shuttle.client.dsl.reference.IntReference
-import shuttle.client.dsl.reference.PrimitiveReferenceInternal
+import shuttle.client.dsl.reference.BuiltinReferenceInternal
 
 internal class CharReferenceImpl(operand: Operand) :
     CharReference(),
-    PrimitiveReferenceInternal<CharReference> by PrimitiveReferenceImpl(char, operand) {
+    BuiltinReferenceInternal<CharReference> by BuiltinReferenceImpl(char, operand) {
 
     override val Code: IntReference
         get() = int(convert(ToInt))

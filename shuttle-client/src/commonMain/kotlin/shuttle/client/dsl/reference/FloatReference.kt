@@ -3,8 +3,11 @@
 package shuttle.client.dsl.reference
 
 import shuttle.client.dsl.enumerable.FloatReferenceRange
+import shuttle.primitive.FloatPrimitive
 
-public abstract class FloatReference internal constructor() : NumberReference<FloatReference>() {
+public abstract class FloatReference internal constructor() :
+    NumberReference<FloatReference>(),
+    FloatPrimitive {
 
     public abstract fun Plus(other: ByteReference): FloatReference
 

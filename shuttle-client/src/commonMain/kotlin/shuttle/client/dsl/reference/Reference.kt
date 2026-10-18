@@ -4,12 +4,16 @@ package shuttle.client.dsl.reference
 
 import shuttle.client.dsl.BlockDsl
 import shuttle.client.dsl.literal.LiteralScope
+import shuttle.primitive.BuiltinPrimitive
+import shuttle.primitive.OptionalPrimitive
 
 public sealed interface Reference
 
 public sealed interface TransferableReference : Reference
 
-public sealed interface OptionalReference<R : PrimitiveReference<R>> : TransferableReference {
+public sealed interface OptionalReference<R : BuiltinReference<R>> :
+    TransferableReference,
+    OptionalPrimitive<R> {
 
     public fun IsNull(): BooleanReference
 
@@ -27,12 +31,14 @@ public sealed interface OptionalReference<R : PrimitiveReference<R>> : Transfera
 
     public fun OrThrow(): R
 
-    public fun <M : PrimitiveReference<M>> Map(
+    public fun <M : BuiltinReference<M>> Map(
         transform: @BlockDsl LiteralScope.(R) -> M
     ): OptionalReference<M>
 }
 
-public sealed interface PrimitiveReference<P : PrimitiveReference<P>> : OptionalReference<P> {
+public sealed interface BuiltinReference<P : BuiltinReference<P>> :
+    OptionalReference<P>,
+    BuiltinPrimitive {
 
     @Deprecated(NON_NULL_MESSAGE, level = DeprecationLevel.HIDDEN)
     override fun IsNull(): BooleanReference
@@ -50,7 +56,7 @@ public sealed interface PrimitiveReference<P : PrimitiveReference<P>> : Optional
     override fun OrThrow(): P
 
     @Deprecated(NON_NULL_MESSAGE, level = DeprecationLevel.HIDDEN)
-    override fun <M : PrimitiveReference<M>> Map(
+    override fun <M : BuiltinReference<M>> Map(
         transform: @BlockDsl LiteralScope.(P) -> M
     ): M
 }

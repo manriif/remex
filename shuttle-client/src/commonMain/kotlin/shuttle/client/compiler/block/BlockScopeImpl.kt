@@ -36,7 +36,7 @@ import shuttle.client.dsl.reference.DoubleReference
 import shuttle.client.dsl.reference.FloatReference
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.LongReference
-import shuttle.client.dsl.reference.PrimitiveReference
+import shuttle.client.dsl.reference.BuiltinReference
 import shuttle.client.dsl.reference.Reference
 import shuttle.client.dsl.reference.ReferenceInternal
 import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
@@ -134,13 +134,13 @@ internal class BlockScopeImpl<R : Any>(
     // Constant references
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <T : Any, R : PrimitiveReference<R>> createConstant(
+    private fun <T : Any, R : BuiltinReference<R>> createConstant(
         type: PrimitiveType<T, R>,
         name: String,
         value: T
     ): R = type(block.variables.createConstant(name, type.valueType.toValue(value)))
 
-    private fun <T : Any, R : PrimitiveReference<R>> createConstantProperty(
+    private fun <T : Any, R : BuiltinReference<R>> createConstantProperty(
         type: PrimitiveType<T, R>,
         value: T
     ): ConstantProvider<R> = PropertyDelegateProvider { _, property ->
@@ -184,7 +184,7 @@ internal class BlockScopeImpl<R : Any>(
     // Mutable references
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <P : PrimitiveReference<P>> createMutableProperty(
+    private fun <P : BuiltinReference<P>> createMutableProperty(
         initialValue: (name: String) -> P
     ): MutableProvider<P> = PropertyDelegateProvider { thisRef, property ->
         initialValue(property.name).provideDelegate(thisRef, property)

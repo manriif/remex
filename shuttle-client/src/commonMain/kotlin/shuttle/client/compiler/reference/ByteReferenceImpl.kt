@@ -8,14 +8,14 @@ import shuttle.client.compiler.reference.capability.IntPromotingImpl
 import shuttle.client.compiler.reference.capability.IntRangeableImpl
 import shuttle.client.compiler.reference.capability.NumberOperationsImpl
 import shuttle.client.dsl.reference.ByteReference
-import shuttle.client.dsl.reference.PrimitiveReferenceInternal
+import shuttle.client.dsl.reference.BuiltinReferenceInternal
 import shuttle.client.dsl.reference.capability.IntPromoting
 import shuttle.client.dsl.reference.capability.IntRangeable
 import shuttle.client.dsl.reference.capability.NumberOperations
 
 internal class ByteReferenceImpl(operand: Operand) :
     ByteReference(),
-    PrimitiveReferenceInternal<ByteReference> by PrimitiveReferenceImpl(byte, operand),
+    BuiltinReferenceInternal<ByteReference> by BuiltinReferenceImpl(byte, operand),
     NumberOperations<ByteReference> by NumberOperationsImpl(byte, operand),
     IntPromoting by IntPromotingImpl(operand),
     IntRangeable by IntRangeableImpl(ConversionOperand(operand, Conversion.ToInt))

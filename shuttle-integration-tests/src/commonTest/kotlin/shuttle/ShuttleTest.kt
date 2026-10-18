@@ -1,17 +1,13 @@
 package shuttle
 
 import shuttle.annotation.Client
-import shuttle.annotation.Environment
 import shuttle.annotation.Server
 import kotlin.test.Test
 
-@Environment
-interface MyEnvironment
-
-@Client(MyEnvironment::class)
+@Client
 interface MyClient
 
-@Server(MyEnvironment::class)
+@Server
 interface MyServer
 
 class ShuttleTest {

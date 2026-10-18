@@ -6,9 +6,11 @@ import shuttle.client.dsl.enumerable.LongReferenceRange
 import shuttle.client.dsl.enumerable.Progression
 import shuttle.client.dsl.reference.capability.BitwiseOperable
 import shuttle.client.dsl.reference.capability.IntegerNarrowable
+import shuttle.primitive.LongPrimitive
 
 public abstract class LongReference internal constructor() :
     NumberReference<LongReference>(),
+    LongPrimitive,
     BitwiseOperable<LongReference>,
     IntegerNarrowable {
 

@@ -1,7 +1,7 @@
 package shuttle.client.program
 
-import shuttle.client.adapter.ExportAdapter
-import shuttle.client.adapter.ImportAdapter
+import shuttle.client.adapter.ReferenceExportAdapter
+import shuttle.client.adapter.ReferenceImportAdapter
 import shuttle.client.invocable.Invocable
 
 public interface ProgramFactory<Environment> {
@@ -12,18 +12,18 @@ public interface ProgramFactory<Environment> {
             Export : Any,
             Output : Any
             > creating(
-        importAdapter: ImportAdapter<Input, Import>,
-        exportAdapter: ExportAdapter<Export, Output>,
+        importAdapter: ReferenceImportAdapter<Input, Import>,
+        exportAdapter: ReferenceExportAdapter<Export, Output>,
         build: ProgramBuilder<Export, Environment>.(Import) -> Nothing
     ): Invocable.Provider<Input, Import, Export, Output>
 
     public fun <Export : Any, Output : Any> creating(
-        exportAdapter: ExportAdapter<Export, Output>,
+        exportAdapter: ReferenceExportAdapter<Export, Output>,
         build: ProgramBuilder<Export, Environment>.() -> Nothing
     ): Invocable.Provider<Unit, Unit, Export, Output>
 
     public fun <Input : Any, Import : Any> creating(
-        importAdapter: ImportAdapter<Input, Import>,
+        importAdapter: ReferenceImportAdapter<Input, Import>,
         build: ProgramBuilder<Unit, Environment>.(Import) -> Unit
     ): Invocable.Provider<Input, Import, Unit, Unit>
 

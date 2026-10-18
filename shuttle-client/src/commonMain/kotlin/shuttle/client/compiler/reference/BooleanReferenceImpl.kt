@@ -4,11 +4,11 @@ import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.operation.Operation
 import shuttle.client.compiler.operation.operation
 import shuttle.client.dsl.reference.BooleanReference
-import shuttle.client.dsl.reference.PrimitiveReferenceInternal
+import shuttle.client.dsl.reference.BuiltinReferenceInternal
 
 internal class BooleanReferenceImpl(operand: Operand) :
     BooleanReference(),
-    PrimitiveReferenceInternal<BooleanReference> by PrimitiveReferenceImpl(boolean, operand) {
+    BuiltinReferenceInternal<BooleanReference> by BuiltinReferenceImpl(boolean, operand) {
 
     override fun And(other: BooleanReference) =
         PrimitiveType.boolean(operation(other, Operation.Logical.And))

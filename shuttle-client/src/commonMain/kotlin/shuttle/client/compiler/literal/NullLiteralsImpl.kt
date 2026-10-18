@@ -13,14 +13,14 @@ import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.LongReference
 import shuttle.client.dsl.reference.OptionalReference
 import shuttle.client.compiler.reference.OptionalReferenceImpl
-import shuttle.client.dsl.reference.PrimitiveReference
+import shuttle.client.dsl.reference.BuiltinReference
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.StringReference
 import shuttle.instruction.NullLiteralInstruction
 
 internal object NullLiteralsImpl : NullLiterals {
 
-    fun <P : PrimitiveReference<P>> of(type: PrimitiveType<*, P>): OptionalReference<P> =
+    fun <P : BuiltinReference<P>> of(type: PrimitiveType<*, P>): OptionalReference<P> =
         OptionalReferenceImpl(type, NullLiteralInstruction.toOperand())
 
     override val Boolean: OptionalReference<BooleanReference>

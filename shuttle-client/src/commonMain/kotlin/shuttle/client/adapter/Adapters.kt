@@ -1,15 +1,13 @@
 package shuttle.client.adapter
 
-internal object UnitExportAdapter : ExportAdapter<Unit, Unit> {
+internal object UnitReferenceExportAdapter : ReferenceExportAdapter<Unit, Unit> {
 
-    override fun ExportAdapter.DescriptorScope<Unit>.describe() = Unit
+    override fun ReferenceExportAdapter.DescriptorScope<Unit>.describe() = Unit
 
-    override fun ExportAdapter.ConverterScope.convert(export: Unit) = Unit
+    override fun ReferenceExportAdapter.ConverterScope.convert(export: Unit) = Unit
 }
 
-internal object UnitImportAdapter : ImportAdapter<Unit, Unit> {
+internal object UnitReferenceImportAdapter : ReferenceImportAdapter<Unit, Unit> {
 
-    override fun ImportAdapter.DescriptorScope<Unit>.describe() = Unit
-
-    override fun ImportAdapter.ConverterScope<Unit>.convert() = Unit
+    override fun ReferenceImporter<Unit>.create() = Unit
 }

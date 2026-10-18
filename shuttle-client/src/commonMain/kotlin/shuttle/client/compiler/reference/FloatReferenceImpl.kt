@@ -13,13 +13,13 @@ import shuttle.client.dsl.reference.DoubleReference
 import shuttle.client.dsl.reference.FloatReference
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.LongReference
-import shuttle.client.dsl.reference.PrimitiveReferenceInternal
+import shuttle.client.dsl.reference.BuiltinReferenceInternal
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.capability.NumberOperations
 
 internal class FloatReferenceImpl(operand: Operand) :
     FloatReference(),
-    PrimitiveReferenceInternal<FloatReference> by PrimitiveReferenceImpl(float, operand),
+    BuiltinReferenceInternal<FloatReference> by BuiltinReferenceImpl(float, operand),
     NumberOperations<FloatReference> by NumberOperationsImpl(float, operand) {
 
     override fun Plus(other: ByteReference): FloatReference =

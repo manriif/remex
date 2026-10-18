@@ -17,9 +17,9 @@ import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.reference.NON_NULL_MESSAGE
 import shuttle.client.dsl.reference.OptionalReference
 import shuttle.client.dsl.reference.OptionalReferenceInternal
-import shuttle.client.dsl.reference.PrimitiveReference
-import shuttle.client.dsl.reference.PrimitiveReferenceInternal
-import shuttle.client.dsl.reference.PrimitiveReferenceInternal.Companion.impl
+import shuttle.client.dsl.reference.BuiltinReference
+import shuttle.client.dsl.reference.BuiltinReferenceInternal
+import shuttle.client.dsl.reference.BuiltinReferenceInternal.Companion.impl
 import shuttle.client.dsl.reference.Reference
 import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.client.dsl.reference.StringReference
@@ -30,7 +30,7 @@ import shuttle.value.ValueType
 // Base
 ///////////////////////////////////////////////////////////////////////////
 
-internal abstract class OptionalReferenceBase<R : PrimitiveReference<R>, out S : Reference>(
+internal abstract class OptionalReferenceBase<R : BuiltinReference<R>, out S : Reference>(
     val type: PrimitiveType<*, R>,
     final override val operand: Operand
 ) : OptionalReferenceInternal<R, S> {
@@ -59,7 +59,7 @@ internal abstract class OptionalReferenceBase<R : PrimitiveReference<R>, out S :
     final override fun toString(): String = referenceToString()
 }
 
-private fun <R : PrimitiveReference<R>, M : PrimitiveReference<M>> map(
+private fun <R : BuiltinReference<R>, M : BuiltinReference<M>> map(
     type: PrimitiveType<*, R>,
     operand: Operand,
     transform: LiteralScope.(R) -> M
@@ -73,7 +73,7 @@ private fun <R : PrimitiveReference<R>, M : PrimitiveReference<M>> map(
 // Optional
 ///////////////////////////////////////////////////////////////////////////
 
-internal class OptionalReferenceImpl<R : PrimitiveReference<R>>(
+internal class OptionalReferenceImpl<R : BuiltinReference<R>>(
     type: PrimitiveType<*, R>,
     operand: Operand
 ) : OptionalReferenceBase<R, OptionalReference<R>>(type, operand){
@@ -87,7 +87,7 @@ internal class OptionalReferenceImpl<R : PrimitiveReference<R>>(
     override fun OrElse(fallback: OptionalReference<R>): OptionalReference<R> =
         OptionalReferenceImpl(type, OrElseOperand(operand, fallback.referenceImpl.operand))
 
-    override fun <M : PrimitiveReference<M>> Map(
+    override fun <M : BuiltinReference<M>> Map(
         transform: LiteralScope.(R) -> M
     ): OptionalReference<M> {
         val result = map(type, operand, transform).impl
@@ -99,11 +99,11 @@ internal class OptionalReferenceImpl<R : PrimitiveReference<R>>(
 // Primitives
 ///////////////////////////////////////////////////////////////////////////
 
-internal class PrimitiveReferenceImpl<P : PrimitiveReference<P>>(
+internal class BuiltinReferenceImpl<P : BuiltinReference<P>>(
     type: PrimitiveType<*, P>,
     operand: Operand
 ) : OptionalReferenceBase<P, P>(type, operand),
-    PrimitiveReferenceInternal<P> {
+    BuiltinReferenceInternal<P> {
 
     override val valueType: ValueType<*>
         get() = type.valueType
@@ -115,7 +115,7 @@ internal class PrimitiveReferenceImpl<P : PrimitiveReference<P>>(
         type(OrElseOperand(operand, fallback.referenceImpl.operand))
 
     @Deprecated(NON_NULL_MESSAGE, level = DeprecationLevel.HIDDEN)
-    override fun <M : PrimitiveReference<M>> Map(
+    override fun <M : BuiltinReference<M>> Map(
         transform: LiteralScope.(P) -> M
     ): M = map(type, operand, transform)
 }

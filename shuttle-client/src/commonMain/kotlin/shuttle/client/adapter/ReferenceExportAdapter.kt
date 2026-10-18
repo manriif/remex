@@ -16,7 +16,7 @@ import shuttle.client.dsl.reference.StringReference
 import kotlin.jvm.JvmName
 import kotlin.reflect.KProperty1
 
-public interface ExportAdapter<Export, Output> {
+public interface ReferenceExportAdapter<Export, Output> {
 
     ///////////////////////////////////////////////////////////////////////////
     // Description
@@ -32,7 +32,7 @@ public interface ExportAdapter<Export, Output> {
 
         public fun <T> export(
             property: KProperty1<Export, T>,
-            adapter: ExportAdapter<T, *>
+            adapter: ReferenceExportAdapter<T, *>
         ): T
 
         public fun export(property: KProperty1<Export, BooleanReference>): BooleanReference
@@ -127,7 +127,7 @@ public interface ExportAdapter<Export, Output> {
         @JvmName("exportFlow")
         public fun <E> export(
             property: KProperty1<Export, FlowReference<E>>,
-            adapter: ExportAdapter<E, *>
+            adapter: ReferenceExportAdapter<E, *>
         ): FlowReference<E>
 
         @Suppress("INAPPLICABLE_JVM_NAME")
@@ -263,7 +263,7 @@ public interface ExportAdapter<Export, Output> {
         // Regular
         ///////////////////////////////////////////////////////////////////////////
 
-        public fun <T, O> T.value(adapter: ExportAdapter<T, O>): O
+        public fun <T, O> T.value(adapter: ReferenceExportAdapter<T, O>): O
 
         public val BooleanReference.value: Boolean
 
@@ -333,7 +333,7 @@ public interface ExportAdapter<Export, Output> {
         // Flow
         ///////////////////////////////////////////////////////////////////////////
 
-        public fun <T: Any, O> FlowReference<T>.value(adapter: ExportAdapter<T, O>): Flow<O>
+        public fun <T: Any, O> FlowReference<T>.value(adapter: ReferenceExportAdapter<T, O>): Flow<O>
 
         @Suppress("INAPPLICABLE_JVM_NAME")
         @get:JvmName("flowBooleanValue")
@@ -377,7 +377,7 @@ public interface ExportAdapter<Export, Output> {
 
         @Suppress("INAPPLICABLE_JVM_NAME")
         @JvmName("flowOptionalValue")
-        public fun <T: Any, O> FlowReference<T?>.value(adapter: ExportAdapter<T, O>): Flow<O?>
+        public fun <T: Any, O> FlowReference<T?>.value(adapter: ReferenceExportAdapter<T, O>): Flow<O?>
 
         @Suppress("INAPPLICABLE_JVM_NAME")
         @get:JvmName("flowOptionalBooleanValue")

@@ -3,9 +3,11 @@
 package shuttle.client.dsl.reference
 
 import shuttle.client.dsl.reference.capability.Orderable
+import shuttle.primitive.StringPrimitive
 
 public abstract class StringReference internal constructor() :
-    PrimitiveReferenceInternal<StringReference>,
+    BuiltinReferenceInternal<StringReference>,
+    StringPrimitive,
     Orderable<StringReference> {
 
     public abstract val Length: IntReference

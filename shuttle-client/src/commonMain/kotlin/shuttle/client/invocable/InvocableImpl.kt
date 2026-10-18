@@ -1,15 +1,15 @@
 package shuttle.client.invocable
 
 import shuttle.bytecode.Symbols
-import shuttle.client.adapter.ExportAdapter
+import shuttle.client.adapter.ReferenceExportAdapter
 import shuttle.client.adapter.ExportAdapterDescriptorScope
 import shuttle.client.compiler.reference.operand.RootExportTarget
 import shuttle.client.compiler.reference.operand.RootImportSource
 import shuttle.client.field.ExportField
 import shuttle.client.field.FieldDecoder
 import shuttle.client.compiler.block.ReturnInterceptor
-import shuttle.client.adapter.ImportAdapter
-import shuttle.client.adapter.ImportAdapterConverterScope
+import shuttle.client.adapter.ReferenceImportAdapter
+import shuttle.client.adapter.ReferenceImporterImpl
 import shuttle.client.field.FieldGetter
 import shuttle.client.field.ImportField
 import shuttle.client.stream.Stream
@@ -25,8 +25,8 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
     private val invoker: Invoker,
     idGenerator: ProgramIdentifierGenerator,
     val name: String,
-    importAdapter: ImportAdapter<Input, Import>,
-    val exportAdapter: ExportAdapter<Export, Output>
+    importAdapter: ReferenceImportAdapter<Input, Import>,
+    val exportAdapter: ReferenceExportAdapter<Export, Output>
 ) : Invocable<Input, Import, Export, Output> {
 
     private val program = lazy {
@@ -38,7 +38,7 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
             val imports = mutableListOf<ImportField<Input, *>>()
             val streams = mutableListOf<Stream<Input, *>>()
 
-            val import = ImportAdapterConverterScope(
+            val import = ReferenceImporterImpl(
                 source = RootImportSource(block.variables, imports, streams),
                 getter = FieldGetter.self()
             ).use { scope ->

@@ -1,7 +1,7 @@
 package shuttle.client.invocable
 
-import shuttle.client.adapter.ExportAdapter
-import shuttle.client.adapter.ImportAdapter
+import shuttle.client.adapter.ReferenceExportAdapter
+import shuttle.client.adapter.ReferenceImportAdapter
 import shuttle.client.adapter.ImportAdapterDescriptorScope
 import shuttle.client.compiler.block.Block
 import shuttle.client.dsl.reference.TransferableReference
@@ -17,8 +17,8 @@ internal class InvocableFunction<Input, Import, Export : Any, Output>(
     name: String,
     private val namespace: Short,
     private val identifier: Short,
-    importAdapter: ImportAdapter<Input, Import>,
-    exportAdapter: ExportAdapter<Export, Output>,
+    importAdapter: ReferenceImportAdapter<Input, Import>,
+    exportAdapter: ReferenceExportAdapter<Export, Output>,
 ) : InvocableImpl<Input, Import, Export, Output>(
     invoker = invoker,
     idGenerator = idGenerator,
@@ -30,7 +30,7 @@ internal class InvocableFunction<Input, Import, Export : Any, Output>(
     val importProperties: List<FieldGetter<Import, TransferableReference>> by lazy {
         buildList {
             ImportAdapterDescriptorScope(FieldGetter.self(), this).use { scope ->
-                importAdapter.run { scope.describe() }
+                importAdapter.run { scope.create() }
             }
         }
     }

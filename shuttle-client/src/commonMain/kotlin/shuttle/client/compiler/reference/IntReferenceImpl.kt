@@ -12,14 +12,14 @@ import shuttle.client.compiler.reference.capability.IntRangeableImpl
 import shuttle.client.compiler.reference.capability.NumberOperationsImpl
 import shuttle.client.dsl.reference.CharReference
 import shuttle.client.dsl.reference.IntReference
-import shuttle.client.dsl.reference.PrimitiveReferenceInternal
+import shuttle.client.dsl.reference.BuiltinReferenceInternal
 import shuttle.client.dsl.reference.capability.IntPromoting
 import shuttle.client.dsl.reference.capability.IntRangeable
 import shuttle.client.dsl.reference.capability.NumberOperations
 
 internal class IntReferenceImpl(operand: Operand) :
     IntReference(),
-    PrimitiveReferenceInternal<IntReference> by PrimitiveReferenceImpl(int, operand),
+    BuiltinReferenceInternal<IntReference> by BuiltinReferenceImpl(int, operand),
     NumberOperations<IntReference> by NumberOperationsImpl(int, operand),
     IntPromoting by IntPromotingImpl(operand),
     IntRangeable by IntRangeableImpl(operand) {

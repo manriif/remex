@@ -10,13 +10,13 @@ import shuttle.client.compiler.reference.PrimitiveType.Companion.string
 import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.OptionalReference
-import shuttle.client.dsl.reference.PrimitiveReferenceInternal
+import shuttle.client.dsl.reference.BuiltinReferenceInternal
 import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.client.dsl.reference.StringReference
 
 internal class StringReferenceImpl(operand: Operand) :
     StringReference(),
-    PrimitiveReferenceInternal<StringReference> by PrimitiveReferenceImpl(string, operand) {
+    BuiltinReferenceInternal<StringReference> by BuiltinReferenceImpl(string, operand) {
 
     override val Length: IntReference
         get() = int(operation(Operation.Size))
