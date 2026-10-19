@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.fir.plugin.createMemberFunction
 import org.jetbrains.kotlin.fir.plugin.createMemberProperty
 import org.jetbrains.kotlin.fir.plugin.createNestedClass
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
+import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
@@ -35,6 +36,8 @@ internal class AdapterDeclarationExtension(session: FirSession) :
         Twin.all.forEach { twin -> register(twin.predicate) }
     }
 
+    // Reads the declared companion directly. Resolving it would re-enter the companion generation phase.
+    @OptIn(SymbolInternals::class)
     override fun getNestedClassifiersNames(
         classSymbol: FirClassSymbol<*>,
         context: NestedClassGenerationContext
@@ -45,7 +48,7 @@ internal class AdapterDeclarationExtension(session: FirSession) :
 
         val names = classSymbol.twins.mapTo(mutableSetOf()) { it.name }
 
-        if (names.isNotEmpty() && classSymbol.resolvedCompanionObjectSymbol == null) {
+        if (names.isNotEmpty() && classSymbol.companionObjectSymbol == null) {
             names += DEFAULT_NAME_FOR_COMPANION_OBJECT
         }
 

@@ -14,6 +14,5 @@ class ShuttleTest {
 
     @Test
     fun test() {
-
     }
 }
