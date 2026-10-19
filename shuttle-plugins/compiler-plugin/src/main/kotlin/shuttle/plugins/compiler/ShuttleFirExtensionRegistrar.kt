@@ -1,8 +1,8 @@
 package shuttle.plugins.compiler
 
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
-import shuttle.plugins.compiler.fir.adapter.ImportAdapterDeclarationExtension
-import shuttle.plugins.compiler.fir.adapter.ImportAdapterSupertypeExtension
+import shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension
+import shuttle.plugins.compiler.fir.adapter.AdapterSupertypeExtension
 
 /**
  * Copyright (C) 2026 Maanrifa Bacar Ali
@@ -28,7 +28,7 @@ import shuttle.plugins.compiler.fir.adapter.ImportAdapterSupertypeExtension
 internal class ShuttleFirExtensionRegistrar : FirExtensionRegistrar() {
 
     override fun ExtensionRegistrarContext.configurePlugin() {
-        +::ImportAdapterDeclarationExtension
-        +::ImportAdapterSupertypeExtension
+        +::AdapterDeclarationExtension
+        +::AdapterSupertypeExtension
     }
 }

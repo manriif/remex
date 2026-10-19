@@ -1,0 +1,254 @@
+package shuttle.plugins.compiler.fir.adapter
+
+import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.declarations.hasAnnotation
+import org.jetbrains.kotlin.fir.declarations.primaryConstructorIfAny
+import org.jetbrains.kotlin.fir.extensions.predicate.DeclarationPredicate
+import org.jetbrains.kotlin.fir.extensions.predicate.LookupPredicate
+import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
+import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
+import org.jetbrains.kotlin.fir.types.ConeClassLikeType
+import org.jetbrains.kotlin.fir.types.ConeKotlinType
+import org.jetbrains.kotlin.fir.types.ConeTypeProjection
+import org.jetbrains.kotlin.fir.types.classId
+import org.jetbrains.kotlin.fir.types.constructClassLikeType
+import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.StandardClassIds
+import shuttle.plugins.compiler.Kotlinx
+import shuttle.plugins.compiler.Shuttle
+
+///////////////////////////////////////////////////////////////////////////
+// Types
+///////////////////////////////////////////////////////////////////////////
+
+private val kotlinBuiltins = listOf(
+    StandardClassIds.Boolean,
+    StandardClassIds.Byte,
+    StandardClassIds.Short,
+    StandardClassIds.Int,
+    StandardClassIds.Long,
+    StandardClassIds.Float,
+    StandardClassIds.Double,
+    StandardClassIds.Char,
+    StandardClassIds.String,
+    StandardClassIds.primitiveArrayTypeByElementType.getValue(StandardClassIds.Byte),
+)
+
+internal class TwinTypes(
+    builtins: List<ClassId>,
+    val optional: ClassId,
+    val flow: ClassId,
+    val flowCollector: ClassId,
+) {
+
+    val builtins = kotlinBuiltins.zip(builtins).toMap()
+
+    companion object {
+
+        val primitives = TwinTypes(
+            builtins = Shuttle.Primitive.builtins,
+            optional = Shuttle.Primitive.optional,
+            flow = Shuttle.Primitive.flow,
+            flowCollector = Shuttle.Primitive.flowCollector,
+        )
+
+        val references = TwinTypes(
+            builtins = Shuttle.Client.Dsl.Reference.builtins,
+            optional = Shuttle.Client.Dsl.Reference.optional,
+            flow = Shuttle.Client.Dsl.Reference.flow,
+            flowCollector = Shuttle.Client.Dsl.Reference.flowCollector,
+        )
+    }
+}
+
+internal class TwinFunction(
+    val name: Name,
+    val receiver: ConeKotlinType,
+    val returnType: ConeKotlinType,
+    val parameters: Map<Name, ConeKotlinType> = emptyMap(),
+)
+
+///////////////////////////////////////////////////////////////////////////
+// Twin
+///////////////////////////////////////////////////////////////////////////
+
+internal sealed class Twin(
+    val name: Name,
+    val annotation: ClassId,
+    val predicate: LookupPredicate,
+    val parentPredicate: DeclarationPredicate,
+    private val types: TwinTypes,
+) {
+
+    // Twins whose models may be nested in this twin's model.
+    protected abstract val nested: List<Twin>
+
+    // Twin mapping the elements of a flow collector, which flow in the opposite direction.
+    protected abstract val collected: Twin
+
+    protected abstract fun supertypes(model: ConeClassLikeType, twin: ConeClassLikeType): List<ConeClassLikeType>
+
+    protected abstract fun functions(model: ConeClassLikeType, twin: ConeClassLikeType): List<TwinFunction>
+
+    fun supertypes(model: ClassId): List<ConeClassLikeType> =
+        supertypes(model.constructClassLikeType(), model.createNestedClassId(name).constructClassLikeType())
+
+    fun functions(model: ClassId): List<TwinFunction> =
+        functions(model.constructClassLikeType(), model.createNestedClassId(name).constructClassLikeType())
+
+    fun fields(model: FirClassSymbol<*>, session: FirSession): Map<Name, ConeClassLikeType> =
+        model.primaryConstructorIfAny(session)?.valueParameterSymbols.orEmpty()
+            .mapNotNull { parameter -> field(parameter.resolvedReturnType, session)?.let { parameter.name to it } }
+            .toMap()
+
+    private fun field(type: ConeKotlinType, session: FirSession): ConeClassLikeType? {
+        if (type !is ConeClassLikeType) {
+            return null
+        }
+
+        val argument = type.typeArguments.singleOrNull()
+
+        if (type.isMarkedNullable || argument == null) {
+            return element(type, session)
+        }
+
+        val (wrapper, element) = when (type.classId) {
+            Kotlinx.Coroutines.Flow.flow -> types.flow to element(argument, session)
+            Kotlinx.Coroutines.Flow.flowCollector -> types.flowCollector to collected.element(argument, session)
+            else -> return null
+        }
+
+        return wrapper.constructClassLikeType(arrayOf(element ?: return null))
+    }
+
+    private fun element(type: ConeTypeProjection, session: FirSession): ConeClassLikeType? {
+        if (type !is ConeClassLikeType || type.typeArguments.isNotEmpty()) {
+            return null
+        }
+
+        val builtin = types.builtins[type.classId]?.constructClassLikeType()
+
+        if (builtin != null) {
+            return if (type.isMarkedNullable) types.optional.constructClassLikeType(arrayOf(builtin)) else builtin
+        }
+
+        if (type.isMarkedNullable) {
+            return null
+        }
+
+        val symbol = session.symbolProvider.getClassLikeSymbolByClassId(type.classId) ?: return null
+        val twin = nested.firstOrNull { symbol.hasAnnotation(it.annotation, session) } ?: return null
+
+        return type.classId.createNestedClassId(twin.name).constructClassLikeType()
+    }
+
+    companion object {
+
+        val all: List<Twin> get() = listOf(InputTwin, ImportableTwin, OutputTwin, ExportableTwin)
+    }
+}
+
+///////////////////////////////////////////////////////////////////////////
+// Import
+///////////////////////////////////////////////////////////////////////////
+
+internal sealed class ImportTwin(
+    annotation: ClassId,
+    predicate: LookupPredicate,
+    parentPredicate: DeclarationPredicate,
+    types: TwinTypes,
+    private val adapter: ClassId,
+    private val importer: ClassId,
+) : Twin(Shuttle.Adapter.importName, annotation, predicate, parentPredicate, types) {
+
+    override val nested: List<Twin> get() = listOf(this)
+
+    override val collected: Twin get() = OutputTwin
+
+    override fun supertypes(model: ConeClassLikeType, twin: ConeClassLikeType): List<ConeClassLikeType> = listOf(
+        adapter.constructClassLikeType(arrayOf(model, twin))
+    )
+
+    override fun functions(model: ConeClassLikeType, twin: ConeClassLikeType): List<TwinFunction> = listOf(
+        TwinFunction(
+            name = Shuttle.Adapter.ImportAdapter.create.callableName,
+            receiver = importer.constructClassLikeType(arrayOf(model)),
+            returnType = twin
+        )
+    )
+}
+
+internal data object InputTwin : ImportTwin(
+    annotation = Shuttle.Annotation.Input.classId,
+    predicate = Shuttle.Annotation.Input.predicate,
+    parentPredicate = Shuttle.Annotation.Input.parentPredicate,
+    types = TwinTypes.primitives,
+    adapter = Shuttle.Adapter.ImportAdapter.classId,
+    importer = Shuttle.Adapter.Importer.classId,
+) {
+
+    override fun supertypes(model: ConeClassLikeType, twin: ConeClassLikeType): List<ConeClassLikeType> =
+        super.supertypes(model, twin) + Shuttle.Adapter.Descriptor.classId.constructClassLikeType(arrayOf(twin))
+
+    override fun functions(model: ConeClassLikeType, twin: ConeClassLikeType): List<TwinFunction> =
+        super.functions(model, twin) + TwinFunction(
+            name = Shuttle.Adapter.Descriptor.describe.callableName,
+            receiver = Shuttle.Adapter.DescriptorScope.classId.constructClassLikeType(arrayOf(twin)),
+            returnType = StandardClassIds.Unit.constructClassLikeType()
+        )
+}
+
+internal data object ImportableTwin : ImportTwin(
+    annotation = Shuttle.Annotation.Importable.classId,
+    predicate = Shuttle.Annotation.Importable.predicate,
+    parentPredicate = Shuttle.Annotation.Importable.parentPredicate,
+    types = TwinTypes.references,
+    adapter = Shuttle.Client.Adapter.ReferenceImportAdapter.classId,
+    importer = Shuttle.Client.Adapter.ReferenceImporter.classId,
+)
+
+///////////////////////////////////////////////////////////////////////////
+// Export
+///////////////////////////////////////////////////////////////////////////
+
+internal sealed class ExportTwin(
+    annotation: ClassId,
+    predicate: LookupPredicate,
+    parentPredicate: DeclarationPredicate,
+) : Twin(Shuttle.Adapter.exportName, annotation, predicate, parentPredicate, TwinTypes.primitives) {
+
+    override val nested: List<Twin> get() = listOf(OutputTwin, ExportableTwin)
+
+    override val collected: Twin get() = InputTwin
+
+    override fun supertypes(model: ConeClassLikeType, twin: ConeClassLikeType): List<ConeClassLikeType> = listOf(
+        Shuttle.Adapter.ExportAdapter.classId.constructClassLikeType(arrayOf(twin, model))
+    )
+
+    override fun functions(model: ConeClassLikeType, twin: ConeClassLikeType): List<TwinFunction> = listOf(
+        TwinFunction(
+            name = Shuttle.Adapter.ExportAdapter.describe.callableName,
+            receiver = Shuttle.Adapter.Exporter.classId.constructClassLikeType(arrayOf(twin)),
+            returnType = twin
+        ),
+        TwinFunction(
+            name = Shuttle.Adapter.ExportAdapter.convert.callableName,
+            receiver = Shuttle.Adapter.Converter.classId.constructClassLikeType(),
+            returnType = model,
+            parameters = mapOf(Shuttle.Adapter.ExportAdapter.export to twin)
+        )
+    )
+}
+
+internal data object OutputTwin : ExportTwin(
+    annotation = Shuttle.Annotation.Output.classId,
+    predicate = Shuttle.Annotation.Output.predicate,
+    parentPredicate = Shuttle.Annotation.Output.parentPredicate,
+)
+
+internal data object ExportableTwin : ExportTwin(
+    annotation = Shuttle.Annotation.Exportable.classId,
+    predicate = Shuttle.Annotation.Exportable.predicate,
+    parentPredicate = Shuttle.Annotation.Exportable.parentPredicate,
+)

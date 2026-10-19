@@ -1,0 +1,167 @@
+package shuttle.plugins.compiler.fir.adapter
+
+import org.jetbrains.kotlin.GeneratedDeclarationKey
+import org.jetbrains.kotlin.descriptors.Visibilities
+import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
+import org.jetbrains.kotlin.fir.extensions.FirDeclarationGenerationExtension
+import org.jetbrains.kotlin.fir.extensions.FirDeclarationPredicateRegistrar
+import org.jetbrains.kotlin.fir.extensions.MemberGenerationContext
+import org.jetbrains.kotlin.fir.extensions.NestedClassGenerationContext
+import org.jetbrains.kotlin.fir.extensions.predicateBasedProvider
+import org.jetbrains.kotlin.fir.plugin.createCompanionObject
+import org.jetbrains.kotlin.fir.plugin.createConstructor
+import org.jetbrains.kotlin.fir.plugin.createDefaultPrivateConstructor
+import org.jetbrains.kotlin.fir.plugin.createMemberFunction
+import org.jetbrains.kotlin.fir.plugin.createMemberProperty
+import org.jetbrains.kotlin.fir.plugin.createNestedClass
+import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
+import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.fir.types.ConeClassLikeType
+import org.jetbrains.kotlin.name.CallableId
+import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.SpecialNames.DEFAULT_NAME_FOR_COMPANION_OBJECT
+import org.jetbrains.kotlin.name.SpecialNames.INIT
+
+internal class AdapterDeclarationExtension(session: FirSession) : FirDeclarationGenerationExtension(session) {
+
+    override fun FirDeclarationPredicateRegistrar.registerPredicates() {
+        Twin.all.forEach { twin -> register(twin.predicate) }
+    }
+
+    override fun getNestedClassifiersNames(
+        classSymbol: FirClassSymbol<*>,
+        context: NestedClassGenerationContext
+    ): Set<Name> {
+        if (classSymbol !is FirRegularClassSymbol) {
+            return emptySet()
+        }
+
+        val names = classSymbol.twins.mapTo(mutableSetOf()) { twin -> twin.name }
+
+        if (names.isNotEmpty() && classSymbol.resolvedCompanionObjectSymbol == null) {
+            names += DEFAULT_NAME_FOR_COMPANION_OBJECT
+        }
+
+        return names
+    }
+
+    override fun getCallableNamesForClass(
+        classSymbol: FirClassSymbol<*>,
+        context: MemberGenerationContext
+    ): Set<Name> {
+        val model = classSymbol.companionModel
+
+        return when {
+            model != null -> buildSet {
+                model.twins.flatMap { twin -> twin.functions(model.classId) }.mapTo(this) { it.name }
+
+                if (classSymbol.isGenerated) {
+                    add(INIT)
+                }
+            }
+
+            classSymbol.isGenerated -> setOf(INIT) + classSymbol.fields.keys
+            else -> emptySet()
+        }
+    }
+
+    override fun generateNestedClassLikeDeclaration(
+        owner: FirClassSymbol<*>,
+        name: Name,
+        context: NestedClassGenerationContext,
+    ): FirClassLikeSymbol<*>? {
+        val classLike = when (name) {
+            DEFAULT_NAME_FOR_COMPANION_OBJECT -> createCompanionObject(owner, Key) {
+                owner.twins.flatMap { twin -> twin.supertypes(owner.classId) }.forEach(::superType)
+            }
+
+            in owner.twins.map { twin -> twin.name } -> createNestedClass(owner, name, Key)
+            else -> return null
+        }
+
+        return classLike.symbol
+    }
+
+    override fun generateConstructors(context: MemberGenerationContext): List<FirConstructorSymbol> {
+        val owner = context.owner.takeIf { it.isGenerated } ?: return emptyList()
+
+        if (owner.companionModel != null) {
+            return listOf(createDefaultPrivateConstructor(owner, Key).symbol)
+        }
+
+        val constructor = createConstructor(
+            owner = owner,
+            key = Key,
+            isPrimary = true,
+            generateDelegatedNoArgConstructorCall = true
+        ) {
+            visibility = Visibilities.Internal
+            owner.fields.forEach { (name, type) -> valueParameter(name, type) }
+        }
+
+        return listOf(constructor.symbol)
+    }
+
+    override fun generateFunctions(
+        callableId: CallableId,
+        context: MemberGenerationContext?
+    ): List<FirNamedFunctionSymbol> {
+        val owner = context?.owner ?: return emptyList()
+        val model = owner.companionModel ?: return emptyList()
+
+        return model.twins
+            .flatMap { twin -> twin.functions(model.classId) }
+            .filter { function -> function.name == callableId.callableName }
+            .map { function ->
+                createMemberFunction(owner, Key, function.name, function.returnType) {
+                    status { isOverride = true }
+                    extensionReceiverType(function.receiver)
+                    function.parameters.forEach { (name, type) -> valueParameter(name, type) }
+                }.symbol
+            }
+    }
+
+    override fun generateProperties(
+        callableId: CallableId,
+        context: MemberGenerationContext?
+    ): List<FirPropertySymbol> {
+        val owner = context?.owner?.takeIf { it.isGenerated } ?: return emptyList()
+        val returnType = owner.fields[callableId.callableName] ?: return emptyList()
+
+        return listOf(createMemberProperty(owner, Key, callableId.callableName, returnType).symbol)
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Utilities
+    ///////////////////////////////////////////////////////////////////////////
+
+    private val FirClassSymbol<*>.isGenerated: Boolean
+        get() = (origin as? FirDeclarationOrigin.Plugin)?.key == Key
+
+    private val FirClassSymbol<*>.twins: List<Twin>
+        get() = Twin.all.filter { twin -> session.predicateBasedProvider.matches(twin.predicate, this) }
+
+    private val FirClassSymbol<*>.outerClass: FirRegularClassSymbol?
+        get() = classId.outerClassId?.let { session.symbolProvider.getClassLikeSymbolByClassId(it) as? FirRegularClassSymbol }
+
+    // The model of a companion object, generated or written by the user.
+    private val FirClassSymbol<*>.companionModel: FirRegularClassSymbol?
+        get() = if (this is FirRegularClassSymbol && rawStatus.isCompanion) outerClass else null
+
+    // The fields of a generated twin, read from its model.
+    private val FirClassSymbol<*>.fields: Map<Name, ConeClassLikeType>
+        get() {
+            val model = outerClass ?: return emptyMap()
+            val twin = model.twins.firstOrNull { twin -> twin.name == classId.shortClassName }
+
+            return twin?.fields(model, session).orEmpty()
+        }
+
+    companion object Key : GeneratedDeclarationKey()
+}

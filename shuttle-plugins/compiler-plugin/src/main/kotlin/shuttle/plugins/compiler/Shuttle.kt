@@ -126,6 +126,7 @@ internal object Shuttle {
             val classId = ClassId(fqn, Name.identifier("ExportAdapter"))
             val describe = CallableId(classId, Name.identifier("describe"))
             val convert = CallableId(classId, Name.identifier("convert"))
+            val export = Name.identifier("export")
         }
 
         object Exporter {
@@ -164,8 +165,6 @@ internal object Shuttle {
         val primitive = ClassId(fqn, Name.identifier("Primitive"))
         val builtin = ClassId(fqn, Name.identifier("BuiltinPrimitive"))
         val optional = ClassId(fqn, Name.identifier("OptionalPrimitive"))
-        val flow = ClassId(fqn, Name.identifier("FlowPrimitive"))
-        val flowCollector = ClassId(fqn, Name.identifier("FlowCollectorPrimitive"))
 
         val boolean = ClassId(fqn, Name.identifier("BooleanPrimitive"))
         val byte = ClassId(fqn, Name.identifier("BytePrimitive"))
@@ -177,6 +176,11 @@ internal object Shuttle {
         val char = ClassId(fqn, Name.identifier("CharPrimitive"))
         val string = ClassId(fqn, Name.identifier("StringPrimitive"))
         val byteArray = ClassId(fqn, Name.identifier("ByteArrayPrimitive"))
+
+        val builtins = listOf(boolean, byte, short, int, long, float, double, char, string, byteArray)
+
+        val flow = ClassId(fqn, Name.identifier("FlowPrimitive"))
+        val flowCollector = ClassId(fqn, Name.identifier("FlowCollectorPrimitive"))
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -204,6 +208,34 @@ internal object Shuttle {
             }
         }
 
+        object Dsl {
+
+            val fqn = Client.fqn.child(Name.identifier("dsl"))
+
+            object Reference {
+
+                val fqn = Dsl.fqn.child(Name.identifier("reference"))
+
+                val optional = ClassId(fqn, Name.identifier("OptionalReference"))
+
+                val boolean = ClassId(fqn, Name.identifier("BooleanReference"))
+                val byte = ClassId(fqn, Name.identifier("ByteReference"))
+                val short = ClassId(fqn, Name.identifier("ShortReference"))
+                val int = ClassId(fqn, Name.identifier("IntReference"))
+                val long = ClassId(fqn, Name.identifier("LongReference"))
+                val float = ClassId(fqn, Name.identifier("FloatReference"))
+                val double = ClassId(fqn, Name.identifier("DoubleReference"))
+                val char = ClassId(fqn, Name.identifier("CharReference"))
+                val string = ClassId(fqn, Name.identifier("StringReference"))
+                val byteArray = ClassId(fqn, Name.identifier("ByteArrayReference"))
+
+                val builtins = listOf(boolean, byte, short, int, long, float, double, char, string, byteArray)
+
+                val flow = ClassId(fqn, Name.identifier("FlowReference"))
+                val flowCollector = ClassId(fqn, Name.identifier("FlowCollectorReference"))
+            }
+        }
+
         object Function {
 
             val fqn = Client.fqn.child(Name.identifier("function"))
@@ -225,7 +257,8 @@ internal object Shuttle {
 
                 object Factory {
 
-                    val classId = ClientEnvironment.classId.createNestedClassId(Name.identifier("Factory"))
+                    val classId =
+                        ClientEnvironment.classId.createNestedClassId(Name.identifier("Factory"))
                     val create = CallableId(classId, Name.identifier("create"))
                 }
             }
