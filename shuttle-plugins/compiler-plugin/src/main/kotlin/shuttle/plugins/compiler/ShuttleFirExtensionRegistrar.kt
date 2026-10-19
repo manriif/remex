@@ -1,7 +1,9 @@
 package shuttle.plugins.compiler
 
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
+import shuttle.plugins.compiler.fir.adapter.AdapterCheckersExtension
 import shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension
+import shuttle.plugins.compiler.fir.adapter.AdapterErrors
 import shuttle.plugins.compiler.fir.adapter.AdapterSupertypeExtension
 
 /**
@@ -30,5 +32,8 @@ internal class ShuttleFirExtensionRegistrar : FirExtensionRegistrar() {
     override fun ExtensionRegistrarContext.configurePlugin() {
         +::AdapterDeclarationExtension
         +::AdapterSupertypeExtension
+        +::AdapterCheckersExtension
+
+        registerDiagnosticContainers(AdapterErrors)
     }
 }

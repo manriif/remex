@@ -5,6 +5,7 @@ import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.fir.declarations.primaryConstructorIfAny
 import org.jetbrains.kotlin.fir.extensions.predicate.DeclarationPredicate
 import org.jetbrains.kotlin.fir.extensions.predicate.LookupPredicate
+import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
@@ -62,12 +63,28 @@ internal class TwinTypes(
     }
 }
 
+private val streams = setOf(Kotlinx.Coroutines.Flow.flow, Kotlinx.Coroutines.Flow.flowCollector)
+
 internal class TwinFunction(
     val name: Name,
     val receiver: ConeKotlinType,
     val returnType: ConeKotlinType,
     val parameters: Map<Name, ConeKotlinType> = emptyMap(),
 )
+
+// How a model field maps to a twin field. Anything but Mapped is reported by AdapterChecker.
+internal sealed interface TwinField {
+
+    data class Mapped(val type: ConeClassLikeType) : TwinField
+
+    data object Unsupported : TwinField
+
+    // A stream in a twin that cannot hold one.
+    data object Stream : TwinField
+
+    // A model without one of the annotations its position allows.
+    data class Unannotated(val model: ClassId, val allowed: List<Twin>) : TwinField
+}
 
 ///////////////////////////////////////////////////////////////////////////
 // Twin
@@ -109,25 +126,25 @@ internal sealed class Twin(
     fun fields(model: FirClassSymbol<*>, session: FirSession): Map<Name, ConeClassLikeType> =
         model.primaryConstructorIfAny(session)?.valueParameterSymbols.orEmpty()
             .mapNotNull { parameter ->
-                field(
-                    parameter.resolvedReturnType,
-                    session
-                )?.let { parameter.name to it }
+                (field(parameter.resolvedReturnType, session) as? TwinField.Mapped)
+                    ?.let { parameter.name to it.type }
             }
             .toMap()
 
-    private fun field(type: ConeKotlinType, session: FirSession): ConeClassLikeType? {
+    fun field(type: ConeKotlinType, session: FirSession): TwinField {
         if (type !is ConeClassLikeType) {
-            return null
+            return TwinField.Unsupported
         }
 
-        val argument = type.typeArguments.singleOrNull()
+        // Aliases map like the types they stand for.
+        val expanded = type.fullyExpandedType(session)
+        val argument = expanded.typeArguments.singleOrNull()
 
-        if (type.isMarkedNullable || argument == null) {
-            return element(type, session)
+        if (expanded.isMarkedNullable || argument == null) {
+            return element(expanded, session)
         }
 
-        return stream(type, argument, session)
+        return stream(expanded, argument, session)
     }
 
     // Flows and flow collectors. Only inputs may hold them.
@@ -135,28 +152,44 @@ internal sealed class Twin(
         type: ConeClassLikeType,
         argument: ConeTypeProjection,
         session: FirSession
-    ): ConeClassLikeType? = null
+    ): TwinField = if (type.classId in streams) TwinField.Stream else TwinField.Unsupported
 
-    internal fun element(type: ConeTypeProjection, session: FirSession): ConeClassLikeType? {
-        if (type !is ConeClassLikeType || type.typeArguments.isNotEmpty()) {
-            return null
+    internal fun element(type: ConeTypeProjection, session: FirSession): TwinField {
+        if (type !is ConeClassLikeType) {
+            return TwinField.Unsupported
         }
 
-        val builtin = types.builtins[type.classId]?.constructClassLikeType()
+        val expanded = type.fullyExpandedType(session)
+
+        if (expanded.typeArguments.isNotEmpty()) {
+            return TwinField.Unsupported
+        }
+
+        val builtin = types.builtins[expanded.classId]?.constructClassLikeType()
 
         if (builtin != null) {
-            return if (type.isMarkedNullable) types.optional.constructClassLikeType(arrayOf(builtin)) else builtin
+            val mapped = if (expanded.isMarkedNullable) {
+                types.optional.constructClassLikeType(arrayOf(builtin))
+            } else {
+                builtin
+            }
+
+            return TwinField.Mapped(mapped)
         }
 
-        if (type.isMarkedNullable) {
-            return null
+        if (expanded.isMarkedNullable) {
+            return TwinField.Unsupported
         }
 
-        val symbol = session.symbolProvider.getClassLikeSymbolByClassId(type.classId) ?: return null
-        val twin =
-            nested.firstOrNull { symbol.hasAnnotation(it.annotation, session) } ?: return null
+        val symbol = session.symbolProvider.getClassLikeSymbolByClassId(expanded.classId)
+            ?: return TwinField.Unsupported
 
-        return type.classId.createNestedClassId(twin.name).constructClassLikeType()
+        val twin = nested.firstOrNull { symbol.hasAnnotation(it.annotation, session) }
+            ?: return TwinField.Unannotated(expanded.classId, nested)
+
+        return TwinField.Mapped(
+            expanded.classId.createNestedClassId(twin.name).constructClassLikeType()
+        )
     }
 
     companion object {
@@ -185,7 +218,7 @@ internal sealed class ImportTwin(
         type: ConeClassLikeType,
         argument: ConeTypeProjection,
         session: FirSession
-    ): ConeClassLikeType? {
+    ): TwinField {
         val (wrapper, element) = when (type.classId) {
             Kotlinx.Coroutines.Flow.flow -> types.flow to element(argument, session)
             Kotlinx.Coroutines.Flow.flowCollector -> types.flowCollector to OutputTwin.element(
@@ -193,10 +226,14 @@ internal sealed class ImportTwin(
                 session
             )
 
-            else -> return null
+            else -> return TwinField.Unsupported
         }
 
-        return wrapper.constructClassLikeType(arrayOf(element ?: return null))
+        if (element !is TwinField.Mapped) {
+            return element
+        }
+
+        return TwinField.Mapped(wrapper.constructClassLikeType(arrayOf(element.type)))
     }
 
     override fun supertypes(

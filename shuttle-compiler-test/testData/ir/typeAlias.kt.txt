@@ -1,0 +1,217 @@
+package test
+
+@Input
+class Model {
+  val id: Int
+    field = id
+    get
+
+  val optionalId: Int?
+    field = optionalId
+    get
+
+  val ids: Flow<Int>
+    field = ids
+    get
+
+  val nested: Nested
+    field = nested
+    get
+
+  class Import {
+    val id: IntPrimitive
+      field = id
+      get
+
+    val optionalId: OptionalPrimitive<IntPrimitive>
+      field = optionalId
+      get
+
+    val ids: FlowPrimitive<IntPrimitive>
+      field = ids
+      get
+
+    val nested: Import
+      field = nested
+      get
+
+    internal constructor(id: IntPrimitive, optionalId: OptionalPrimitive<IntPrimitive>, ids: FlowPrimitive<IntPrimitive>, nested: Import) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : Descriptor<Import>, ImportAdapter<Model, Import> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Importer<Model>.create(): Import {
+      return Import(id = <this>.import(property = Model::id), optionalId = <this>.import(property = Model::optionalId), ids = <this>.import(property = Model::ids), nested = <this>.import<Nested, Import>(property = Model::nested, adapter = Companion))
+    }
+
+    override fun DescriptorScope<Import>.describe() {
+      <this>.property(property = Import::id)
+      <this>.property(property = Import::optionalId)
+      <this>.property(property = Import::ids)
+      <this>.property<Import>(property = Import::nested, descriptor = Companion)
+    }
+
+  }
+
+  constructor(id: Int, optionalId: Int?, ids: Flow<Int>, nested: Nested) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@Input
+class Nested {
+  val value: Int
+    field = value
+    get
+
+  class Import {
+    val value: IntPrimitive
+      field = value
+      get
+
+    internal constructor(value: IntPrimitive) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : Descriptor<Import>, ImportAdapter<Nested, Import> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Importer<Nested>.create(): Import {
+      return Import(value = <this>.import(property = Nested::value))
+    }
+
+    override fun DescriptorScope<Import>.describe() {
+      <this>.property(property = Import::value)
+    }
+
+  }
+
+  constructor(value: Int) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@Output
+class Result {
+  val id: Int
+    field = id
+    get
+
+  val nested: ResultNested
+    field = nested
+    get
+
+  class Export {
+    val id: IntPrimitive
+      field = id
+      get
+
+    val nested: Export
+      field = nested
+      get
+
+    internal constructor(id: IntPrimitive, nested: Export) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : ExportAdapter<Export, Result> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Converter.convert(export: Export): Result {
+      return Result(id = <this>.<get-value>(/* <this> = export.<get-id>() */), nested = <this>.value<Export, ResultNested>(/* <this> = export.<get-nested>(), */ adapter = Companion))
+    }
+
+    override fun Exporter<Export>.describe(): Export {
+      return Export(id = <this>.export(property = Export::id), nested = <this>.export<Export>(property = Export::nested, adapter = Companion))
+    }
+
+  }
+
+  constructor(id: Int, nested: ResultNested) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@Output
+class ResultNested {
+  val value: Int
+    field = value
+    get
+
+  class Export {
+    val value: IntPrimitive
+      field = value
+      get
+
+    internal constructor(value: IntPrimitive) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : ExportAdapter<Export, ResultNested> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Converter.convert(export: Export): ResultNested {
+      return ResultNested(value = <this>.<get-value>(/* <this> = export.<get-value>() */))
+    }
+
+    override fun Exporter<Export>.describe(): Export {
+      return Export(value = <this>.export(property = Export::value))
+    }
+
+  }
+
+  constructor(value: Int) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+typealias Id = Int
+typealias Ids = Flow<Int>
+typealias NestedAlias = Nested
+typealias OptionalId = Int?

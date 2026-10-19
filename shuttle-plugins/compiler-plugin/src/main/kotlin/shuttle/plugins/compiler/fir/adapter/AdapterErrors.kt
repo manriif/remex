@@ -1,0 +1,84 @@
+package shuttle.plugins.compiler.fir.adapter
+
+import org.jetbrains.kotlin.diagnostics.KtDiagnosticFactoryToRendererMap
+import org.jetbrains.kotlin.diagnostics.KtDiagnosticsContainer
+import org.jetbrains.kotlin.diagnostics.error1
+import org.jetbrains.kotlin.diagnostics.error2
+import org.jetbrains.kotlin.diagnostics.rendering.BaseDiagnosticRendererFactory
+import org.jetbrains.kotlin.diagnostics.rendering.CommonRenderers
+import org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer
+import org.jetbrains.kotlin.fir.analysis.diagnostics.FirDiagnosticRenderers
+import org.jetbrains.kotlin.fir.types.ConeKotlinType
+import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.psi.KtElement
+
+internal object AdapterErrors : KtDiagnosticsContainer() {
+
+    val INVALID_MODEL by error1<KtElement, ClassId>()
+    val CONFLICTING_MODEL_ANNOTATIONS by error2<KtElement, ClassId, ClassId>()
+    val NON_PROPERTY_PARAMETER by error2<KtElement, Name, ClassId>()
+    val UNSUPPORTED_TYPE by error1<KtElement, ConeKotlinType>()
+    val MISSING_MODEL_ANNOTATION by error2<KtElement, ClassId, List<ClassId>>()
+    val STREAM_IN_OUTPUT by error1<KtElement, ClassId>()
+
+    override fun getRendererFactory(): BaseDiagnosticRendererFactory = AdapterErrorMessages
+}
+
+private object AdapterErrorMessages : BaseDiagnosticRendererFactory() {
+
+    private val ANNOTATION = object : ContextIndependentParameterRenderer<ClassId> {
+        override fun render(obj: ClassId): String = "@${obj.shortClassName}"
+    }
+
+    private val ANNOTATIONS = object : ContextIndependentParameterRenderer<List<ClassId>> {
+        override fun render(obj: List<ClassId>): String =
+            obj.joinToString(" or ", transform = ANNOTATION::render)
+    }
+
+    private val CLASS = object : ContextIndependentParameterRenderer<ClassId> {
+        override fun render(obj: ClassId): String = obj.relativeClassName.asString()
+    }
+
+    override val MAP by KtDiagnosticFactoryToRendererMap("Shuttle") { map ->
+        map.put(
+            AdapterErrors.INVALID_MODEL,
+            "{0} can only annotate a concrete, non-inner class with a primary constructor and no " +
+                    "type parameters.",
+            ANNOTATION
+        )
+
+        map.put(
+            AdapterErrors.CONFLICTING_MODEL_ANNOTATIONS,
+            "{0} and {1} cannot annotate the same class.",
+            ANNOTATION,
+            ANNOTATION
+        )
+
+        map.put(
+            AdapterErrors.NON_PROPERTY_PARAMETER,
+            "Constructor parameter ''{0}'' of a {1} model must be a property.",
+            CommonRenderers.NAME,
+            ANNOTATION
+        )
+
+        map.put(
+            AdapterErrors.UNSUPPORTED_TYPE,
+            "Type ''{0}'' cannot be transferred.",
+            FirDiagnosticRenderers.RENDER_TYPE
+        )
+
+        map.put(
+            AdapterErrors.MISSING_MODEL_ANNOTATION,
+            "''{0}'' must be annotated with {1}.",
+            CLASS,
+            ANNOTATIONS
+        )
+
+        map.put(
+            AdapterErrors.STREAM_IN_OUTPUT,
+            "{0} models cannot hold streams. Emit into a FlowCollector input instead.",
+            ANNOTATION
+        )
+    }
+}
