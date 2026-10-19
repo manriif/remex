@@ -1,5 +1,7 @@
 package shuttle.plugins.compiler
 
+import org.jetbrains.kotlin.fir.extensions.predicate.DeclarationPredicate
+import org.jetbrains.kotlin.fir.extensions.predicate.LookupPredicate
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
@@ -17,9 +19,16 @@ internal object Shuttle {
 
         val fqn = Shuttle.fqn.child(Name.identifier("annotation"))
 
+        private fun predicateFor(classId: ClassId) =
+            LookupPredicate.create { annotated(classId.asSingleFqName()) }
+
+        private fun parentPredicateFor(classId: ClassId) =
+            DeclarationPredicate.create { parentAnnotated(classId.asSingleFqName()) }
+
         object Service {
 
             val classId = ClassId(fqn, Name.identifier("Service"))
+            val predicate = predicateFor(classId)
             val id = Name.identifier("id")
             val functions = Name.identifier("functions")
             val faults = Name.identifier("faults")
@@ -44,21 +53,50 @@ internal object Shuttle {
         object Client {
 
             val classId = ClassId(fqn, Name.identifier("Client"))
+            val predicate = predicateFor(classId)
             val services = Name.identifier("services")
         }
 
         object Server {
 
             val classId = ClassId(fqn, Name.identifier("Server"))
+            val predicate = predicateFor(classId)
             val services = Name.identifier("services")
         }
 
-        val input = ClassId(fqn, Name.identifier("Input"))
-        val output = ClassId(fqn, Name.identifier("Output"))
-        val receiver = ClassId(fqn, Name.identifier("Receiver"))
-        val ignore = ClassId(fqn, Name.identifier("Ignore"))
-        val importable = ClassId(fqn, Name.identifier("Importable"))
-        val exportable = ClassId(fqn, Name.identifier("Exportable"))
+        object Input {
+
+            val classId = ClassId(fqn, Name.identifier("Input"))
+            val predicate = predicateFor(classId)
+            val parentPredicate = parentPredicateFor(classId)
+        }
+
+        object Output {
+
+            val classId = ClassId(fqn, Name.identifier("Output"))
+            val predicate = predicateFor(classId)
+            val parentPredicate = parentPredicateFor(classId)
+        }
+
+        object Receiver {
+
+            val classId = ClassId(fqn, Name.identifier("Receiver"))
+            val predicate = predicateFor(classId)
+        }
+
+        object Importable {
+
+            val classId = ClassId(fqn, Name.identifier("Importable"))
+            val predicate = predicateFor(classId)
+            val parentPredicate = parentPredicateFor(classId)
+        }
+
+        object Exportable {
+
+            val classId = ClassId(fqn, Name.identifier("Exportable"))
+            val predicate = predicateFor(classId)
+            val parentPredicate = parentPredicateFor(classId)
+        }
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -68,6 +106,8 @@ internal object Shuttle {
     object Adapter {
 
         val fqn = Shuttle.fqn.child(Name.identifier("adapter"))
+        val importName = Name.identifier("Import")
+        val exportName = Name.identifier("Export")
 
         object ImportAdapter {
 

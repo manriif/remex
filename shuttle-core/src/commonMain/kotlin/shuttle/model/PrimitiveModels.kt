@@ -9,10 +9,7 @@ import kotlin.jvm.JvmInline
 @Output
 @Receiver
 @JvmInline
-public value class IntModel(public val value: Int) {
-
-    public companion object
-}
+public value class IntModel(public val value: Int)
 
 @Input
 @Output

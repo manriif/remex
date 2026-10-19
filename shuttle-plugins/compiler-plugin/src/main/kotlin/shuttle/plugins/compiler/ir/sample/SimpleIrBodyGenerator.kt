@@ -10,11 +10,11 @@ import org.jetbrains.kotlin.ir.expressions.IrConstKind
 import org.jetbrains.kotlin.ir.expressions.impl.IrConstImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrReturnImpl
 import org.jetbrains.kotlin.ir.util.dumpKotlinLike
-import shuttle.plugins.compiler.fir.adapter.ImportAdapterGenerationExtension
+import shuttle.plugins.compiler.fir.adapter.ImportAdapterDeclarationExtension
 
 internal class SimpleIrBodyGenerator(pluginContext: IrPluginContext) : AbstractTransformerForGenerator(pluginContext) {
     override fun interestedIn(key: GeneratedDeclarationKey?): Boolean {
-        return key == ImportAdapterGenerationExtension
+        return key == ImportAdapterDeclarationExtension
     }
 
     override fun generateBodyForFunction(function: IrSimpleFunction, key: GeneratedDeclarationKey?): IrBody {
