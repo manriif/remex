@@ -1,7 +1,6 @@
 package shuttle.client.compiler.block
 
 import shuttle.client.adapter.ExporterImpl
-import shuttle.client.compiler.reference.operand.RootExportTarget
 import shuttle.client.field.ExportField
 import shuttle.client.field.FieldGetter
 import shuttle.client.compiler.flow.IfImpl
@@ -108,7 +107,8 @@ internal class BlockScopeImpl<R : Any>(
 
         val export = ExporterImpl(
             getter = FieldGetter.self(),
-            target = RootExportTarget(block.variables, exports)
+            registry = block.variables,
+            exports = exports
         ).use { scope ->
             invocable.exportAdapter.run { scope.describe() }
         }

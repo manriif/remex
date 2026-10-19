@@ -1,6 +1,319 @@
 package shuttle.plugins.compiler.ir
 
+import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
+import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
+import org.jetbrains.kotlin.ir.IrElement
+import org.jetbrains.kotlin.ir.builders.IrBuilderWithScope
+import org.jetbrains.kotlin.ir.builders.irBlockBody
+import org.jetbrains.kotlin.ir.builders.irCall
+import org.jetbrains.kotlin.ir.builders.irCallConstructor
+import org.jetbrains.kotlin.ir.builders.irDelegatingConstructorCall
+import org.jetbrains.kotlin.ir.builders.irExprBody
+import org.jetbrains.kotlin.ir.builders.irGet
+import org.jetbrains.kotlin.ir.builders.irGetObjectValue
+import org.jetbrains.kotlin.ir.builders.irReturn
+import org.jetbrains.kotlin.ir.declarations.IrClass
+import org.jetbrains.kotlin.ir.declarations.IrConstructor
+import org.jetbrains.kotlin.ir.declarations.IrDeclaration
+import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
+import org.jetbrains.kotlin.ir.declarations.IrFile
+import org.jetbrains.kotlin.ir.declarations.IrParameterKind
+import org.jetbrains.kotlin.ir.declarations.IrProperty
+import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
+import org.jetbrains.kotlin.ir.declarations.IrValueParameter
+import org.jetbrains.kotlin.ir.expressions.IrCall
+import org.jetbrains.kotlin.ir.expressions.IrExpression
+import org.jetbrains.kotlin.ir.expressions.impl.IrInstanceInitializerCallImpl
+import org.jetbrains.kotlin.ir.expressions.impl.IrPropertyReferenceImpl
+import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
+import org.jetbrains.kotlin.ir.types.IrSimpleType
+import org.jetbrains.kotlin.ir.types.IrType
+import org.jetbrains.kotlin.ir.types.classOrFail
+import org.jetbrains.kotlin.ir.types.classOrNull
+import org.jetbrains.kotlin.ir.types.typeOrFail
+import org.jetbrains.kotlin.ir.types.typeOrNull
+import org.jetbrains.kotlin.ir.types.typeWith
+import org.jetbrains.kotlin.ir.util.classId
+import org.jetbrains.kotlin.ir.util.companionObject
+import org.jetbrains.kotlin.ir.util.defaultType
+import org.jetbrains.kotlin.ir.util.functions
+import org.jetbrains.kotlin.ir.util.parentAsClass
+import org.jetbrains.kotlin.ir.util.primaryConstructor
+import org.jetbrains.kotlin.ir.util.properties
+import org.jetbrains.kotlin.ir.util.render
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
+import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
+import org.jetbrains.kotlin.name.Name
+import shuttle.plugins.compiler.Shuttle
+import shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension
 
-internal class AdapterIrGenerator : IrVisitorVoid() {
+internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : IrVisitorVoid() {
+
+    private val irBuiltIns = pluginContext.irBuiltIns
+
+    override fun visitElement(element: IrElement) {
+        if (element is IrDeclaration || element is IrFile) {
+            element.acceptChildrenVoid(this)
+        }
+    }
+
+    // Twins and generated companions. Fields are initialized from the primary constructor parameters.
+    override fun visitConstructor(declaration: IrConstructor) {
+        if (!declaration.isGenerated) {
+            return
+        }
+
+        val owner = declaration.parentAsClass
+
+        declaration.body = DeclarationIrBuilder(pluginContext, declaration.symbol).irBlockBody {
+            +irDelegatingConstructorCall(irBuiltIns.anyClass.owner.primaryConstructor!!)
+
+            +IrInstanceInitializerCallImpl(
+                startOffset = startOffset,
+                endOffset = endOffset,
+                classSymbol = owner.symbol,
+                type = irBuiltIns.unitType
+            )
+        }
+
+        declaration.parameters.forEach { parameter ->
+            val field = owner.properties.single { it.name == parameter.name }.backingField!!
+
+            field.initializer = DeclarationIrBuilder(pluginContext, field.symbol).irExprBody(
+                DeclarationIrBuilder(pluginContext, field.symbol).irGet(parameter)
+            )
+        }
+    }
+
+    // Adapter functions of companion objects.
+    override fun visitSimpleFunction(declaration: IrSimpleFunction) {
+        if (!declaration.isGenerated || declaration.body != null) {
+            return
+        }
+
+        val model = declaration.parentAsClass.parentAsClass
+        val receiver =
+            declaration.parameters.single { it.kind == IrParameterKind.ExtensionReceiver }
+
+        declaration.body = DeclarationIrBuilder(pluginContext, declaration.symbol).irBlockBody {
+            when (receiver.type.classOrFail.owner.classId) {
+                Shuttle.Adapter.Importer.classId,
+                Shuttle.Client.Adapter.ReferenceImporter.classId -> +irReturn(
+                    create(
+                        model,
+                        receiver,
+                        declaration.returnType
+                    )
+                )
+
+                Shuttle.Adapter.DescriptorScope.classId -> describe(receiver).forEach { +it }
+                Shuttle.Adapter.Exporter.classId -> +irReturn(
+                    export(
+                        receiver,
+                        declaration.returnType
+                    )
+                )
+
+                Shuttle.Adapter.Converter.classId -> +irReturn(
+                    convert(
+                        model,
+                        receiver,
+                        declaration.parameters.last()
+                    )
+                )
+
+                else -> error("Unexpected adapter function ${declaration.name}")
+            }
+        }
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Bodies
+    ///////////////////////////////////////////////////////////////////////////
+
+    // Twin(import(Model::field), import(Model::nested, Nested), ...)
+    private fun IrBuilderWithScope.create(
+        model: IrClass,
+        importer: IrValueParameter,
+        twin: IrType
+    ): IrExpression =
+        irConstruct(twin.classOrFail.owner) { parameter ->
+            val property = model.properties.single { it.name == parameter.name }
+
+            irResolvedCall(
+                receiver = importer,
+                name = Shuttle.Adapter.Importer.import.callableName,
+                type = parameter.type,
+                arguments = listOfNotNull(
+                    irPropertyReference(model, property),
+                    parameter.type.adapter(deep = true)
+                )
+            )
+        }
+
+    // property(Twin::field), property(Twin::nested, Nested), ...
+    private fun IrBuilderWithScope.describe(scope: IrValueParameter): List<IrExpression> {
+        val twin = scope.type.typeArgument.classOrFail.owner
+
+        return twin.fields.map { property ->
+            irResolvedCall(
+                receiver = scope,
+                name = Shuttle.Adapter.DescriptorScope.property.callableName,
+                type = irBuiltIns.unitType,
+                arguments = listOfNotNull(
+                    irPropertyReference(twin, property),
+                    property.type.adapter(deep = false)
+                )
+            )
+        }
+    }
+
+    // Twin(export(Twin::field), export(Twin::nested, Nested), ...)
+    private fun IrBuilderWithScope.export(exporter: IrValueParameter, twin: IrType): IrExpression {
+        val twinClass = twin.classOrFail.owner
+
+        return irConstruct(twinClass) { parameter ->
+            val property = twinClass.properties.single { it.name == parameter.name }
+
+            irResolvedCall(
+                receiver = exporter,
+                name = Shuttle.Adapter.Exporter.export.callableName,
+                type = parameter.type,
+                arguments = listOfNotNull(
+                    irPropertyReference(twinClass, property),
+                    parameter.type.adapter(deep = false)
+                )
+            )
+        }
+    }
+
+    // Model(export.field.value, export.nested.value(Nested), ...)
+    private fun IrBuilderWithScope.convert(
+        model: IrClass,
+        converter: IrValueParameter,
+        export: IrValueParameter
+    ): IrExpression {
+        val twin = export.type.classOrFail.owner
+
+        return irConstruct(model) { parameter ->
+            val property = twin.properties.singleOrNull { it.name == parameter.name }
+                ?: error("${model.name}.${parameter.name} has no transferable type")
+
+            irResolvedCall(
+                receiver = converter,
+                name = Shuttle.Adapter.Converter.value.callableName,
+                type = parameter.type,
+                extension = irCall(property.getter!!.symbol).apply { arguments[0] = irGet(export) },
+                arguments = listOfNotNull(property.type.adapter(deep = false))
+            )
+        }
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Utilities
+    ///////////////////////////////////////////////////////////////////////////
+
+    private val IrDeclaration.isGenerated: Boolean
+        get() = (origin as? IrDeclarationOrigin.GeneratedByPlugin)?.pluginKey == AdapterDeclarationExtension.Key
+
+    private val IrClass.fields: List<IrProperty>
+        get() = primaryConstructor!!.parameters.map { parameter -> properties.single { it.name == parameter.name } }
+
+    private val IrProperty.type: IrType
+        get() = getter!!.returnType
+
+    private val IrType.typeArgument: IrType
+        get() = (this as IrSimpleType).arguments.single().typeOrFail
+
+    // The companion of the model whose twin this type holds, if any.
+    // A deep lookup also searches the elements of flows and flow collectors.
+    private fun IrType.adapter(deep: Boolean): IrExpression? {
+        val element = if (deep) generateSequence(this) { it.innerType }.last() else this
+        val twin = element.classOrNull?.owner ?: return null
+
+        if (twin.name != Shuttle.Adapter.importName && twin.name != Shuttle.Adapter.exportName) {
+            return null
+        }
+
+        val companion = (twin.parent as? IrClass)?.companionObject() ?: return null
+
+        return DeclarationIrBuilder(
+            pluginContext,
+            companion.symbol
+        ).irGetObjectValue(companion.defaultType, companion.symbol)
+    }
+
+    private val IrType.innerType: IrType?
+        get() = (this as? IrSimpleType)?.arguments?.singleOrNull()?.typeOrNull
+
+    private fun IrBuilderWithScope.irConstruct(
+        irClass: IrClass,
+        argument: (IrValueParameter) -> IrExpression
+    ): IrExpression {
+        val constructor = irClass.primaryConstructor!!
+
+        return irCallConstructor(constructor.symbol, emptyList()).apply {
+            constructor.parameters.forEachIndexed { index, parameter ->
+                arguments[index] = argument(parameter)
+            }
+        }
+    }
+
+    private fun IrBuilderWithScope.irPropertyReference(
+        owner: IrClass,
+        property: IrProperty
+    ): IrExpression =
+        IrPropertyReferenceImpl(
+            startOffset = startOffset,
+            endOffset = endOffset,
+            type = irBuiltIns.kProperty1Class.typeWith(owner.defaultType, property.type),
+            symbol = property.symbol,
+            typeArgumentsCount = 0,
+            field = null,
+            getter = property.getter!!.symbol,
+            setter = null
+        )
+
+    // Calls the member of the receiver named name whose signature accepts the arguments and returns type.
+    private fun IrBuilderWithScope.irResolvedCall(
+        receiver: IrValueParameter,
+        name: Name,
+        type: IrType,
+        extension: IrExpression? = null,
+        arguments: List<IrExpression>,
+    ): IrCall {
+        val owner = receiver.type.classOrFail.owner
+        val expressions = listOfNotNull(irGet(receiver), extension) + arguments
+
+        val candidates = owner.functions.filter { it.name == name } +
+                owner.properties.filter { it.name == name }.mapNotNull { it.getter }
+
+        for (candidate in candidates) {
+            val parameters = candidate.parameters
+            val substitution = mutableMapOf<IrTypeParameterSymbol, IrType>()
+
+            val matches = parameters.size == expressions.size &&
+                    (extension != null) == parameters.any { it.kind == IrParameterKind.ExtensionReceiver } &&
+                    parameters.zip(expressions).all { (parameter, expression) ->
+                        unify(parameter.type, expression.type, substitution)
+                    } &&
+                    unify(candidate.returnType, type, substitution)
+
+            if (!matches) {
+                continue
+            }
+
+            return irCall(candidate.symbol, type, candidate.typeParameters.size).apply {
+                candidate.typeParameters.forEachIndexed { index, parameter ->
+                    typeArguments[index] = substitution.getValue(parameter.symbol)
+                }
+
+                expressions.forEachIndexed { index, expression ->
+                    this.arguments[index] = expression
+                }
+            }
+        }
+
+        error("${owner.name} has no $name accepting ${expressions.map { it.type.render() }} and returning ${type.render()}")
+    }
 }

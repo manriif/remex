@@ -28,7 +28,8 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames.DEFAULT_NAME_FOR_COMPANION_OBJECT
 import org.jetbrains.kotlin.name.SpecialNames.INIT
 
-internal class AdapterDeclarationExtension(session: FirSession) : FirDeclarationGenerationExtension(session) {
+internal class AdapterDeclarationExtension(session: FirSession) :
+    FirDeclarationGenerationExtension(session) {
 
     override fun FirDeclarationPredicateRegistrar.registerPredicates() {
         Twin.all.forEach { twin -> register(twin.predicate) }
@@ -42,7 +43,7 @@ internal class AdapterDeclarationExtension(session: FirSession) : FirDeclaration
             return emptySet()
         }
 
-        val names = classSymbol.twins.mapTo(mutableSetOf()) { twin -> twin.name }
+        val names = classSymbol.twins.mapTo(mutableSetOf()) { it.name }
 
         if (names.isNotEmpty() && classSymbol.resolvedCompanionObjectSymbol == null) {
             names += DEFAULT_NAME_FOR_COMPANION_OBJECT
@@ -59,7 +60,8 @@ internal class AdapterDeclarationExtension(session: FirSession) : FirDeclaration
 
         return when {
             model != null -> buildSet {
-                model.twins.flatMap { twin -> twin.functions(model.classId) }.mapTo(this) { it.name }
+                model.twins.flatMap { it.functions(model.classId) }
+                    .mapTo(this) { it.name }
 
                 if (classSymbol.isGenerated) {
                     add(INIT)
@@ -78,10 +80,10 @@ internal class AdapterDeclarationExtension(session: FirSession) : FirDeclaration
     ): FirClassLikeSymbol<*>? {
         val classLike = when (name) {
             DEFAULT_NAME_FOR_COMPANION_OBJECT -> createCompanionObject(owner, Key) {
-                owner.twins.flatMap { twin -> twin.supertypes(owner.classId) }.forEach(::superType)
+                owner.twins.flatMap { it.supertypes(owner.classId) }.forEach(::superType)
             }
 
-            in owner.twins.map { twin -> twin.name } -> createNestedClass(owner, name, Key)
+            in owner.twins.map { it.name } -> createNestedClass(owner, name, Key)
             else -> return null
         }
 
@@ -145,20 +147,23 @@ internal class AdapterDeclarationExtension(session: FirSession) : FirDeclaration
         get() = (origin as? FirDeclarationOrigin.Plugin)?.key == Key
 
     private val FirClassSymbol<*>.twins: List<Twin>
-        get() = Twin.all.filter { twin -> session.predicateBasedProvider.matches(twin.predicate, this) }
+        get() = Twin.all.filter { twin ->
+            session.predicateBasedProvider.matches(
+                twin.predicate,
+                this
+            )
+        }
 
     private val FirClassSymbol<*>.outerClass: FirRegularClassSymbol?
         get() = classId.outerClassId?.let { session.symbolProvider.getClassLikeSymbolByClassId(it) as? FirRegularClassSymbol }
 
-    // The model of a companion object, generated or written by the user.
     private val FirClassSymbol<*>.companionModel: FirRegularClassSymbol?
         get() = if (this is FirRegularClassSymbol && rawStatus.isCompanion) outerClass else null
 
-    // The fields of a generated twin, read from its model.
     private val FirClassSymbol<*>.fields: Map<Name, ConeClassLikeType>
         get() {
             val model = outerClass ?: return emptyMap()
-            val twin = model.twins.firstOrNull { twin -> twin.name == classId.shortClassName }
+            val twin = model.twins.firstOrNull { it.name == classId.shortClassName }
 
             return twin?.fields(model, session).orEmpty()
         }

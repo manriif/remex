@@ -78,28 +78,42 @@ internal sealed class Twin(
     val annotation: ClassId,
     val predicate: LookupPredicate,
     val parentPredicate: DeclarationPredicate,
-    private val types: TwinTypes,
+    protected val types: TwinTypes,
 ) {
 
     // Twins whose models may be nested in this twin's model.
     protected abstract val nested: List<Twin>
 
-    // Twin mapping the elements of a flow collector, which flow in the opposite direction.
-    protected abstract val collected: Twin
+    protected abstract fun supertypes(
+        model: ConeClassLikeType,
+        twin: ConeClassLikeType
+    ): List<ConeClassLikeType>
 
-    protected abstract fun supertypes(model: ConeClassLikeType, twin: ConeClassLikeType): List<ConeClassLikeType>
-
-    protected abstract fun functions(model: ConeClassLikeType, twin: ConeClassLikeType): List<TwinFunction>
+    protected abstract fun functions(
+        model: ConeClassLikeType,
+        twin: ConeClassLikeType
+    ): List<TwinFunction>
 
     fun supertypes(model: ClassId): List<ConeClassLikeType> =
-        supertypes(model.constructClassLikeType(), model.createNestedClassId(name).constructClassLikeType())
+        supertypes(
+            model.constructClassLikeType(),
+            model.createNestedClassId(name).constructClassLikeType()
+        )
 
     fun functions(model: ClassId): List<TwinFunction> =
-        functions(model.constructClassLikeType(), model.createNestedClassId(name).constructClassLikeType())
+        functions(
+            model.constructClassLikeType(),
+            model.createNestedClassId(name).constructClassLikeType()
+        )
 
     fun fields(model: FirClassSymbol<*>, session: FirSession): Map<Name, ConeClassLikeType> =
         model.primaryConstructorIfAny(session)?.valueParameterSymbols.orEmpty()
-            .mapNotNull { parameter -> field(parameter.resolvedReturnType, session)?.let { parameter.name to it } }
+            .mapNotNull { parameter ->
+                field(
+                    parameter.resolvedReturnType,
+                    session
+                )?.let { parameter.name to it }
+            }
             .toMap()
 
     private fun field(type: ConeKotlinType, session: FirSession): ConeClassLikeType? {
@@ -113,16 +127,17 @@ internal sealed class Twin(
             return element(type, session)
         }
 
-        val (wrapper, element) = when (type.classId) {
-            Kotlinx.Coroutines.Flow.flow -> types.flow to element(argument, session)
-            Kotlinx.Coroutines.Flow.flowCollector -> types.flowCollector to collected.element(argument, session)
-            else -> return null
-        }
-
-        return wrapper.constructClassLikeType(arrayOf(element ?: return null))
+        return stream(type, argument, session)
     }
 
-    private fun element(type: ConeTypeProjection, session: FirSession): ConeClassLikeType? {
+    // Flows and flow collectors. Only inputs may hold them.
+    protected open fun stream(
+        type: ConeClassLikeType,
+        argument: ConeTypeProjection,
+        session: FirSession
+    ): ConeClassLikeType? = null
+
+    internal fun element(type: ConeTypeProjection, session: FirSession): ConeClassLikeType? {
         if (type !is ConeClassLikeType || type.typeArguments.isNotEmpty()) {
             return null
         }
@@ -138,7 +153,8 @@ internal sealed class Twin(
         }
 
         val symbol = session.symbolProvider.getClassLikeSymbolByClassId(type.classId) ?: return null
-        val twin = nested.firstOrNull { symbol.hasAnnotation(it.annotation, session) } ?: return null
+        val twin =
+            nested.firstOrNull { symbol.hasAnnotation(it.annotation, session) } ?: return null
 
         return type.classId.createNestedClassId(twin.name).constructClassLikeType()
     }
@@ -164,19 +180,40 @@ internal sealed class ImportTwin(
 
     override val nested: List<Twin> get() = listOf(this)
 
-    override val collected: Twin get() = OutputTwin
+    // Collected elements flow out of the invocation.
+    override fun stream(
+        type: ConeClassLikeType,
+        argument: ConeTypeProjection,
+        session: FirSession
+    ): ConeClassLikeType? {
+        val (wrapper, element) = when (type.classId) {
+            Kotlinx.Coroutines.Flow.flow -> types.flow to element(argument, session)
+            Kotlinx.Coroutines.Flow.flowCollector -> types.flowCollector to OutputTwin.element(
+                argument,
+                session
+            )
 
-    override fun supertypes(model: ConeClassLikeType, twin: ConeClassLikeType): List<ConeClassLikeType> = listOf(
+            else -> return null
+        }
+
+        return wrapper.constructClassLikeType(arrayOf(element ?: return null))
+    }
+
+    override fun supertypes(
+        model: ConeClassLikeType,
+        twin: ConeClassLikeType
+    ): List<ConeClassLikeType> = listOf(
         adapter.constructClassLikeType(arrayOf(model, twin))
     )
 
-    override fun functions(model: ConeClassLikeType, twin: ConeClassLikeType): List<TwinFunction> = listOf(
-        TwinFunction(
-            name = Shuttle.Adapter.ImportAdapter.create.callableName,
-            receiver = importer.constructClassLikeType(arrayOf(model)),
-            returnType = twin
+    override fun functions(model: ConeClassLikeType, twin: ConeClassLikeType): List<TwinFunction> =
+        listOf(
+            TwinFunction(
+                name = Shuttle.Adapter.ImportAdapter.create.callableName,
+                receiver = importer.constructClassLikeType(arrayOf(model)),
+                returnType = twin
+            )
         )
-    )
 }
 
 internal data object InputTwin : ImportTwin(
@@ -188,8 +225,13 @@ internal data object InputTwin : ImportTwin(
     importer = Shuttle.Adapter.Importer.classId,
 ) {
 
-    override fun supertypes(model: ConeClassLikeType, twin: ConeClassLikeType): List<ConeClassLikeType> =
-        super.supertypes(model, twin) + Shuttle.Adapter.Descriptor.classId.constructClassLikeType(arrayOf(twin))
+    override fun supertypes(
+        model: ConeClassLikeType,
+        twin: ConeClassLikeType
+    ): List<ConeClassLikeType> =
+        super.supertypes(model, twin) + Shuttle.Adapter.Descriptor.classId.constructClassLikeType(
+            arrayOf(twin)
+        )
 
     override fun functions(model: ConeClassLikeType, twin: ConeClassLikeType): List<TwinFunction> =
         super.functions(model, twin) + TwinFunction(
@@ -220,25 +262,27 @@ internal sealed class ExportTwin(
 
     override val nested: List<Twin> get() = listOf(OutputTwin, ExportableTwin)
 
-    override val collected: Twin get() = InputTwin
-
-    override fun supertypes(model: ConeClassLikeType, twin: ConeClassLikeType): List<ConeClassLikeType> = listOf(
+    override fun supertypes(
+        model: ConeClassLikeType,
+        twin: ConeClassLikeType
+    ): List<ConeClassLikeType> = listOf(
         Shuttle.Adapter.ExportAdapter.classId.constructClassLikeType(arrayOf(twin, model))
     )
 
-    override fun functions(model: ConeClassLikeType, twin: ConeClassLikeType): List<TwinFunction> = listOf(
-        TwinFunction(
-            name = Shuttle.Adapter.ExportAdapter.describe.callableName,
-            receiver = Shuttle.Adapter.Exporter.classId.constructClassLikeType(arrayOf(twin)),
-            returnType = twin
-        ),
-        TwinFunction(
-            name = Shuttle.Adapter.ExportAdapter.convert.callableName,
-            receiver = Shuttle.Adapter.Converter.classId.constructClassLikeType(),
-            returnType = model,
-            parameters = mapOf(Shuttle.Adapter.ExportAdapter.export to twin)
+    override fun functions(model: ConeClassLikeType, twin: ConeClassLikeType): List<TwinFunction> =
+        listOf(
+            TwinFunction(
+                name = Shuttle.Adapter.ExportAdapter.describe.callableName,
+                receiver = Shuttle.Adapter.Exporter.classId.constructClassLikeType(arrayOf(twin)),
+                returnType = twin
+            ),
+            TwinFunction(
+                name = Shuttle.Adapter.ExportAdapter.convert.callableName,
+                receiver = Shuttle.Adapter.Converter.classId.constructClassLikeType(),
+                returnType = model,
+                parameters = mapOf(Shuttle.Adapter.ExportAdapter.export to twin)
+            )
         )
-    )
 }
 
 internal data object OutputTwin : ExportTwin(

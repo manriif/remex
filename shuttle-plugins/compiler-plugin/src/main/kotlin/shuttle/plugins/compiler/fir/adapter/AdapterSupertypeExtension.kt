@@ -10,8 +10,8 @@ import org.jetbrains.kotlin.fir.extensions.predicateBasedProvider
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.FirResolvedTypeRef
 
-// Adds the adapter supertypes to companion objects written by the user.
-internal class AdapterSupertypeExtension(session: FirSession) : FirSupertypeGenerationExtension(session) {
+internal class AdapterSupertypeExtension(session: FirSession) :
+    FirSupertypeGenerationExtension(session) {
 
     override fun FirDeclarationPredicateRegistrar.registerPredicates() {
         Twin.all.forEach { twin -> register(twin.parentPredicate) }
@@ -26,10 +26,11 @@ internal class AdapterSupertypeExtension(session: FirSession) : FirSupertypeGene
         typeResolver: TypeResolveService
     ): List<ConeKotlinType> {
         val model = classLikeDeclaration.symbol.classId.outerClassId ?: return emptyList()
-
         return classLikeDeclaration.twins.flatMap { twin -> twin.supertypes(model) }
     }
 
     private val FirClassLikeDeclaration.twins: List<Twin>
-        get() = Twin.all.filter { twin -> session.predicateBasedProvider.matches(twin.parentPredicate, this) }
+        get() = Twin.all.filter { twin ->
+            session.predicateBasedProvider.matches(twin.parentPredicate, this)
+        }
 }

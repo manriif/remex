@@ -1,13 +1,11 @@
 package shuttle.adapter
 
-import kotlinx.coroutines.flow.Flow
 import shuttle.primitive.BooleanPrimitive
 import shuttle.primitive.ByteArrayPrimitive
 import shuttle.primitive.BytePrimitive
 import shuttle.primitive.CharPrimitive
 import shuttle.primitive.DoublePrimitive
 import shuttle.primitive.FloatPrimitive
-import shuttle.primitive.FlowPrimitive
 import shuttle.primitive.IntPrimitive
 import shuttle.primitive.LongPrimitive
 import shuttle.primitive.OptionalPrimitive
@@ -86,94 +84,4 @@ public interface Converter {
     @Suppress("INAPPLICABLE_JVM_NAME")
     @get:JvmName("optionalByteArrayValue")
     public val OptionalPrimitive<ByteArrayPrimitive>.value: ByteArray?
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Flow
-    ///////////////////////////////////////////////////////////////////////////
-
-    public fun <T : Any, O> FlowPrimitive<T>.value(adapter: ExportAdapter<T, O>): Flow<O>
-
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("flowBooleanValue")
-    public val FlowPrimitive<BooleanPrimitive>.value: Flow<Boolean>
-
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("flowByteValue")
-    public val FlowPrimitive<BytePrimitive>.value: Flow<Byte>
-
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("flowShortValue")
-    public val FlowPrimitive<ShortPrimitive>.value: Flow<Short>
-
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("flowIntValue")
-    public val FlowPrimitive<IntPrimitive>.value: Flow<Int>
-
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("flowLongValue")
-    public val FlowPrimitive<LongPrimitive>.value: Flow<Long>
-
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("flowFloatValue")
-    public val FlowPrimitive<FloatPrimitive>.value: Flow<Float>
-
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("flowDoubleValue")
-    public val FlowPrimitive<DoublePrimitive>.value: Flow<Double>
-
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("flowCharValue")
-    public val FlowPrimitive<CharPrimitive>.value: Flow<Char>
-
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("flowStringValue")
-    public val FlowPrimitive<StringPrimitive>.value: Flow<String>
-
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("flowByteArrayValue")
-    public val FlowPrimitive<ByteArrayPrimitive>.value: Flow<ByteArray>
-
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("flowOptionalValue")
-    public fun <T : Any, O> FlowPrimitive<T?>.value(adapter: ExportAdapter<T, O>): Flow<O?>
-
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("flowOptionalBooleanValue")
-    public val FlowPrimitive<OptionalPrimitive<BooleanPrimitive>>.value: Flow<Boolean?>
-
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("flowOptionalByteValue")
-    public val FlowPrimitive<OptionalPrimitive<BytePrimitive>>.value: Flow<Byte?>
-
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("flowOptionalShortValue")
-    public val FlowPrimitive<OptionalPrimitive<ShortPrimitive>>.value: Flow<Short?>
-
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("flowOptionalIntValue")
-    public val FlowPrimitive<OptionalPrimitive<IntPrimitive>>.value: Flow<Int?>
-
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("flowOptionalLongValue")
-    public val FlowPrimitive<OptionalPrimitive<LongPrimitive>>.value: Flow<Long?>
-
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("flowOptionalFloatValue")
-    public val FlowPrimitive<OptionalPrimitive<FloatPrimitive>>.value: Flow<Float?>
-
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("flowOptionalDoubleValue")
-    public val FlowPrimitive<OptionalPrimitive<DoublePrimitive>>.value: Flow<Double?>
-
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("flowOptionalCharValue")
-    public val FlowPrimitive<OptionalPrimitive<CharPrimitive>>.value: Flow<Char?>
-
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("flowOptionalStringValue")
-    public val FlowPrimitive<OptionalPrimitive<StringPrimitive>>.value: Flow<String?>
-
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("flowOptionalByteArrayValue")
-    public val FlowPrimitive<OptionalPrimitive<ByteArrayPrimitive>>.value: Flow<ByteArray?>
 }

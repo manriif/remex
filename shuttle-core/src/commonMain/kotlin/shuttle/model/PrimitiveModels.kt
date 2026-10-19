@@ -20,7 +20,6 @@ public value class IntModel(public val value: Int)
 public value class StringModel(public val value: String)
 
 @Input
-@Output
 @Receiver
 public data class Test(
     public val boolean: Boolean,

@@ -8,7 +8,6 @@ import shuttle.client.adapter.ReferenceImporterImpl
 import shuttle.client.compiler.Compilation
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.ReturnInterceptor
-import shuttle.client.compiler.reference.operand.RootExportTarget
 import shuttle.client.compiler.reference.operand.RootImportSource
 import shuttle.client.field.ExportField
 import shuttle.client.field.FieldDecoder
@@ -49,7 +48,8 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
 
             val export = ExporterImpl(
                 getter = FieldGetter.self(),
-                target = RootExportTarget(block.variables, exports)
+                registry = block.variables,
+                exports = exports
             ).use { scope ->
                 exportAdapter.run { scope.describe() }
             }
