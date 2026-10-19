@@ -30,7 +30,6 @@ import shuttle.plugins.compiler.ir.ShuttleIrGenerationExtension
 internal class ShuttleCompilerPluginRegistrar : CompilerPluginRegistrar() {
 
     override val pluginId: String = ShuttleBuildConfig.COMPILER_PLUGIN_ID
-
     override val supportsK2: Boolean = true
 
     override fun ExtensionStorage.registerExtensions(configuration: CompilerConfiguration) {

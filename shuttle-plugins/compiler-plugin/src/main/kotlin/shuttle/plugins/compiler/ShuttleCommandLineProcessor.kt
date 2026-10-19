@@ -27,6 +27,5 @@ import org.jetbrains.kotlin.compiler.plugin.CommandLineProcessor
 internal class ShuttleCommandLineProcessor : CommandLineProcessor {
 
     override val pluginId: String = ShuttleBuildConfig.COMPILER_PLUGIN_ID
-
     override val pluginOptions: Collection<AbstractCliOption> = emptyList()
 }

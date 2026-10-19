@@ -71,6 +71,7 @@ fun includeNested(vararg paths: String) {
 }
 
 include(":shuttle-client")
+include(":shuttle-compiler-test")
 include(":shuttle-core")
 include(":shuttle-integration-tests")
 include(":shuttle-internal")

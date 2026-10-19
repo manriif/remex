@@ -23,12 +23,17 @@ package shuttle.plugins.compiler
 
 import org.jetbrains.kotlin.generators.dsl.junit5.generateTestGroupSuiteWithJUnit5
 import shuttle.plugins.compiler.runners.AbstractJvmDiagnosticTest
+import shuttle.plugins.compiler.runners.AbstractJvmIrTextTest
 
 fun main(args: Array<String>) {
     generateTestGroupSuiteWithJUnit5 {
         testGroup(testsRoot = args[0], testDataRoot = args[1]) {
             testClass<AbstractJvmDiagnosticTest> {
                 model("diagnostics")
+            }
+
+            testClass<AbstractJvmIrTextTest> {
+                model("ir")
             }
         }
     }

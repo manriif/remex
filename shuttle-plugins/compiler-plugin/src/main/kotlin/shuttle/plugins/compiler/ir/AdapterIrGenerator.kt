@@ -292,12 +292,12 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
             val parameters = candidate.parameters
             val substitution = mutableMapOf<IrTypeParameterSymbol, IrType>()
 
-            val matches = parameters.size == expressions.size &&
-                    (extension != null) == parameters.any { it.kind == IrParameterKind.ExtensionReceiver } &&
-                    parameters.zip(expressions).all { (parameter, expression) ->
-                        unify(parameter.type, expression.type, substitution)
-                    } &&
-                    unify(candidate.returnType, type, substitution)
+            val matches = parameters.size == expressions.size
+                    && (extension != null) == parameters.any {
+                it.kind == IrParameterKind.ExtensionReceiver
+            } && parameters.zip(expressions).all { (parameter, expression) ->
+                unify(parameter.type, expression.type, substitution)
+            } && unify(candidate.returnType, type, substitution)
 
             if (!matches) {
                 continue
@@ -314,6 +314,9 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
             }
         }
 
-        error("${owner.name} has no $name accepting ${expressions.map { it.type.render() }} and returning ${type.render()}")
+        error(
+            "${owner.name} has no $name accepting ${expressions.map { it.type.render() }} and " +
+                    "returning ${type.render()}"
+        )
     }
 }
