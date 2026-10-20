@@ -1,6 +1,7 @@
 package shuttle.client.service
 
-import shuttle.client.function.FunctionFactoryImpl
+import shuttle.client.fault.FaultRegistrarImpl
+import shuttle.client.function.FunctionRegistrarImpl
 import shuttle.client.invocable.Invoker
 import shuttle.client.program.ProgramIdentifierGenerator
 import shuttle.closeable.UnsafeCloseableScope
@@ -30,13 +31,15 @@ internal class ClientServiceRegistrarImpl(
 
         val signatures = mutableListOf<Long>()
 
-        val service = FunctionFactoryImpl(
+        val service = FunctionRegistrarImpl(
             idGenerator = idGenerator,
             invoker = invoker,
             signatures = signatures,
             namespace = namespace
-        ).use { scope ->
-            factory.create(scope)
+        ).use { functions ->
+            FaultRegistrarImpl(namespace).use { faults ->
+                factory.create(functions, faults)
+            }
         }
 
         services.add(RegisteredService(id, signatures.toList()))

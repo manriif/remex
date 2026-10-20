@@ -47,6 +47,7 @@ import shuttle.client.invocable.InvocableImpl.Companion.impl
 import shuttle.client.compiler.reference.DeferredReferenceImpl
 import shuttle.client.compiler.reference.JobReferenceImpl
 import shuttle.client.compiler.reference.MutexReferenceImpl
+import shuttle.client.dsl.flow.Catchable
 import shuttle.client.dsl.reference.DeferredReference
 import shuttle.client.dsl.reference.JobReference
 import shuttle.client.dsl.reference.MutexReference
@@ -78,6 +79,10 @@ internal class BlockScopeImpl<R : Any>(
     ///////////////////////////////////////////////////////////////////////////
     // Runtime
     ///////////////////////////////////////////////////////////////////////////
+
+    override fun <T> Throw(catchable: Catchable<*, T>, data: T): Nothing {
+        TODO("Not yet implemented")
+    }
 
     override fun Abort(exitCode: IntReference): Nothing = notClosed {
         throw AbortBlockInterruption(exitCode.referenceImpl.operand)

@@ -5,7 +5,7 @@ import shuttle.adapter.ExportAdapter
 import shuttle.adapter.ImportAdapter
 import shuttle.client.invocable.Invocable
 
-public interface FunctionFactory {
+public interface FunctionRegistrar {
 
     public fun <Input : Any, Import : Any, Export : Any, Output : Any> creating(
         signature: Long,

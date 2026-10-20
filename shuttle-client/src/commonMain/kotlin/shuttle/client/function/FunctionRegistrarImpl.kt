@@ -16,12 +16,12 @@ import shuttle.client.program.ProgramIdentifierGenerator
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.toShortChecking
 
-internal class FunctionFactoryImpl(
+internal class FunctionRegistrarImpl(
     private val idGenerator: ProgramIdentifierGenerator,
     private val invoker: Invoker,
     private val signatures: MutableList<Long>,
     private val namespace: Short
-) : FunctionFactory,
+) : FunctionRegistrar,
     UnsafeCloseableScope() {
 
     private fun <Input : Any, Import : Any, Export : Any, Output : Any> createProvider(
