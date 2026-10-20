@@ -3,7 +3,7 @@ package shuttle.client
 import kotlinx.coroutines.Dispatchers
 import shuttle.buffer.ShuttleSink
 import shuttle.buffer.ShuttleSource
-import shuttle.client.environment.ClientEnvironment
+import shuttle.client.environment.ClientEnvironmentFactory
 import shuttle.client.environment.HasEnvironment
 import shuttle.client.program.ProgramFactory
 import kotlin.coroutines.CoroutineContext
@@ -19,8 +19,8 @@ public interface ShuttleClient<Environment> :
 // Factory
 ///////////////////////////////////////////////////////////////////////////
 
-public fun <Environment : ClientEnvironment> ShuttleClient(
-    factory: ClientEnvironment.Factory<Environment>,
+public fun <Environment> ShuttleClient(
+    factory: ClientEnvironmentFactory<Environment>,
     source: ShuttleSource,
     sink: ShuttleSink,
     coroutineContext: CoroutineContext = Dispatchers.Default,

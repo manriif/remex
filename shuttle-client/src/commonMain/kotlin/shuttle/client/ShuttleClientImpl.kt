@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalAtomicApi::class)
-
 package shuttle.client
 
 import kotlinx.coroutines.CoroutineScope
@@ -7,21 +5,20 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import shuttle.buffer.ShuttleSink
 import shuttle.buffer.ShuttleSource
-import shuttle.client.environment.ClientEnvironment
-import shuttle.client.function.FunctionFactoryImpl
+import shuttle.client.environment.ClientEnvironmentFactory
 import shuttle.client.invocable.Invocation
 import shuttle.client.invocable.Invoker
 import shuttle.client.program.CompiledProgram
+import shuttle.client.program.ProgramFactory
 import shuttle.client.program.ProgramFactoryImpl
 import shuttle.client.program.ProgramIdentifierGenerator
+import shuttle.client.service.ClientServiceRegistrarImpl
+import shuttle.client.service.RegisteredService
 import shuttle.closeable.AtomicCloseableScope
-import shuttle.getAndIncrementChecking
-import kotlin.concurrent.atomics.AtomicInt
-import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.coroutines.CoroutineContext
 
-internal class ShuttleClientImpl<Environment : ClientEnvironment>(
-    factory: ClientEnvironment.Factory<Environment>,
+internal class ShuttleClientImpl<Environment>(
+    factory: ClientEnvironmentFactory<Environment>,
     private val source: ShuttleSource,
     private val sink: ShuttleSink,
     coroutineContext: CoroutineContext,
@@ -31,20 +28,20 @@ internal class ShuttleClientImpl<Environment : ClientEnvironment>(
     AtomicCloseableScope() {
 
     private val coroutineScope = CoroutineScope(coroutineContext + SupervisorJob())
-    private val nextProgramId = AtomicInt(Short.MIN_VALUE.toInt())
+    private val services: List<RegisteredService>
 
-    private val programIdGenerator = ProgramIdentifierGenerator {
-        nextProgramId.getAndIncrementChecking(Short.MAX_VALUE) {
-            "Reached the maximum number of programs that can be created"
+    override val environment: Environment
+    override val programs: ProgramFactory<Environment>
+
+    init {
+        val idGenerator = ProgramIdentifierGenerator(this)
+
+        services = buildList {
+            environment = ClientServiceRegistrarImpl(idGenerator, this, this@ShuttleClientImpl)
+                .use { factory.run { it.create() } }
         }
-    }
 
-    override val environment by lazy {
-        FunctionFactoryImpl(programIdGenerator, this).use(factory::create)
-    }
-
-    override val programs by lazy {
-        ProgramFactoryImpl(programIdGenerator, this, environment)
+        programs = ProgramFactoryImpl(idGenerator, this, environment, this)
     }
 
     override fun <Input, Export, Output> invoke(
@@ -56,6 +53,5 @@ internal class ShuttleClientImpl<Environment : ClientEnvironment>(
 
     override fun onClose() {
         coroutineScope.cancel("Client is closed")
-        programs.close()
     }
 }

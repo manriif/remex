@@ -3,11 +3,11 @@
 package test
 
 import kotlinx.coroutines.flow.Flow
-import shuttle.annotation.Input
+import shuttle.annotation.FunctionInput
 
 typealias Numbers = List<Int>
 
-@Input
+@FunctionInput
 class Model(
     val list: <!UNSUPPORTED_TYPE!>List<Int><!>,
     val nullableNested: <!UNSUPPORTED_TYPE!>Nested?<!>,
@@ -17,5 +17,5 @@ class Model(
     val alias: <!UNSUPPORTED_TYPE!>Numbers<!>,
 )
 
-@Input
+@FunctionInput
 class Nested(val value: Int)

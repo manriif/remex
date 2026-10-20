@@ -1,7 +1,7 @@
 FILE fqName:test fileName:/typeAlias.kt
   CLASS CLASS name:Model modality:FINAL visibility:public superTypes:[kotlin.Any]
     annotations:
-      Input
+      FunctionInput
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Model
     PROPERTY name:id visibility:public modality:FINAL [val]
       FIELD PROPERTY_BACKING_FIELD name:id type:kotlin.Int visibility:private [final]
@@ -202,7 +202,7 @@ FILE fqName:test fileName:/typeAlias.kt
         public open fun toString (): kotlin.String declared in kotlin.Any
   CLASS CLASS name:Nested modality:FINAL visibility:public superTypes:[kotlin.Any]
     annotations:
-      Input
+      FunctionInput
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Nested
     PROPERTY name:value visibility:public modality:FINAL [val]
       FIELD PROPERTY_BACKING_FIELD name:value type:kotlin.Int visibility:private [final]
@@ -308,7 +308,7 @@ FILE fqName:test fileName:/typeAlias.kt
         public open fun toString (): kotlin.String declared in kotlin.Any
   CLASS CLASS name:Result modality:FINAL visibility:public superTypes:[kotlin.Any]
     annotations:
-      Output
+      FunctionOutput
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Result
     PROPERTY name:id visibility:public modality:FINAL [val]
       FIELD PROPERTY_BACKING_FIELD name:id type:kotlin.Int visibility:private [final]
@@ -451,7 +451,7 @@ FILE fqName:test fileName:/typeAlias.kt
         public open fun toString (): kotlin.String declared in kotlin.Any
   CLASS CLASS name:ResultNested modality:FINAL visibility:public superTypes:[kotlin.Any]
     annotations:
-      Output
+      FunctionOutput
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.ResultNested
     PROPERTY name:value visibility:public modality:FINAL [val]
       FIELD PROPERTY_BACKING_FIELD name:value type:kotlin.Int visibility:private [final]

@@ -50,30 +50,44 @@ internal object Shuttle {
             val model = Name.identifier("model")
         }
 
-        object Client {
+        object ClientService {
 
-            val classId = ClassId(fqn, Name.identifier("Client"))
+            val classId = ClassId(fqn, Name.identifier("ClientService"))
+            val predicate = predicateFor(classId)
+            val service = Name.identifier("service")
+        }
+
+        object ServerService {
+
+            val classId = ClassId(fqn, Name.identifier("ServerService"))
+            val predicate = predicateFor(classId)
+            val service = Name.identifier("service")
+        }
+
+        object ClientEnvironment {
+
+            val classId = ClassId(fqn, Name.identifier("ClientEnvironment"))
             val predicate = predicateFor(classId)
             val services = Name.identifier("services")
         }
 
-        object Server {
+        object ServerEnvironment {
 
-            val classId = ClassId(fqn, Name.identifier("Server"))
+            val classId = ClassId(fqn, Name.identifier("ServerEnvironment"))
             val predicate = predicateFor(classId)
             val services = Name.identifier("services")
         }
 
-        object Input {
+        object FunctionInput {
 
-            val classId = ClassId(fqn, Name.identifier("Input"))
+            val classId = ClassId(fqn, Name.identifier("FunctionInput"))
             val predicate = predicateFor(classId)
             val parentPredicate = parentPredicateFor(classId)
         }
 
-        object Output {
+        object FunctionOutput {
 
-            val classId = ClassId(fqn, Name.identifier("Output"))
+            val classId = ClassId(fqn, Name.identifier("FunctionOutput"))
             val predicate = predicateFor(classId)
             val parentPredicate = parentPredicateFor(classId)
         }
@@ -84,16 +98,16 @@ internal object Shuttle {
             val predicate = predicateFor(classId)
         }
 
-        object Importable {
+        object ProgramInput {
 
-            val classId = ClassId(fqn, Name.identifier("Importable"))
+            val classId = ClassId(fqn, Name.identifier("ProgramInput"))
             val predicate = predicateFor(classId)
             val parentPredicate = parentPredicateFor(classId)
         }
 
-        object Exportable {
+        object ProgramOutput {
 
-            val classId = ClassId(fqn, Name.identifier("Exportable"))
+            val classId = ClassId(fqn, Name.identifier("ProgramOutput"))
             val predicate = predicateFor(classId)
             val parentPredicate = parentPredicateFor(classId)
         }

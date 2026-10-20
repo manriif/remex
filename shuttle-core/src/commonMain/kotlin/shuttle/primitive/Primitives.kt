@@ -7,7 +7,6 @@ public interface Primitive
 ///////////////////////////////////////////////////////////////////////////
 
 public interface BuiltinPrimitive : Primitive
-
 public interface OptionalPrimitive<out T : BuiltinPrimitive> : Primitive
 
 public interface BooleanPrimitive : BuiltinPrimitive
@@ -26,5 +25,4 @@ public interface ByteArrayPrimitive : BuiltinPrimitive
 ///////////////////////////////////////////////////////////////////////////
 
 public interface FlowPrimitive<out P> : Primitive
-
 public interface FlowCollectorPrimitive<in P> : Primitive

@@ -8,14 +8,14 @@ import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableProgram
 import shuttle.client.invocable.Invoker
 import shuttle.client.invocable.invocableProvider
-import shuttle.closeable.AtomicCloseableScope
+import shuttle.closeable.CloseableScope
 
 internal class ProgramFactoryImpl<Environment>(
     private val idGenerator: ProgramIdentifierGenerator,
     private val invoker: Invoker,
-    private val environment: Environment
-) : ProgramFactory<Environment>,
-    AtomicCloseableScope() {
+    private val environment: Environment,
+    private val scope: CloseableScope
+) : ProgramFactory<Environment> {
 
     override fun <
             Input : Any,
@@ -25,19 +25,20 @@ internal class ProgramFactoryImpl<Environment>(
         importAdapter: ReferenceImportAdapter<Input, Import>,
         exportAdapter: ExportAdapter<Export, Output>,
         build: ProgramBuilder<Export, Environment>.(Import) -> Nothing
-    ): Invocable.Provider<Input, Import, Export, Output> = notClosed({ "Factory is closed" }) {
-        invocableProvider { name ->
-            InvocableProgram(
-                invoker = invoker,
-                idGenerator = idGenerator,
-                name = name,
-                environment = environment,
-                importAdapter = importAdapter,
-                exportAdapter = exportAdapter,
-                build = build
-            )
+    ): Invocable.Provider<Input, Import, Export, Output> =
+        scope.notClosed({ "Factory is closed" }) {
+            invocableProvider { name ->
+                InvocableProgram(
+                    invoker = invoker,
+                    idGenerator = idGenerator,
+                    name = name,
+                    environment = environment,
+                    importAdapter = importAdapter,
+                    exportAdapter = exportAdapter,
+                    build = build
+                )
+            }
         }
-    }
 
     override fun <Export : Any, Output : Any> creating(
         exportAdapter: ExportAdapter<Export, Output>,

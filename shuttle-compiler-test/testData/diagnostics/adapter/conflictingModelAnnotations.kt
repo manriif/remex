@@ -2,15 +2,15 @@
 
 package test
 
-import shuttle.annotation.Exportable
-import shuttle.annotation.Importable
-import shuttle.annotation.Input
-import shuttle.annotation.Output
+import shuttle.annotation.FunctionInput
+import shuttle.annotation.FunctionOutput
+import shuttle.annotation.ProgramInput
+import shuttle.annotation.ProgramOutput
 
-@Input
-<!CONFLICTING_MODEL_ANNOTATIONS!>@Importable<!>
+@FunctionInput
+<!CONFLICTING_MODEL_ANNOTATIONS!>@ProgramInput<!>
 class Import(val value: Int)
 
-@Output
-<!CONFLICTING_MODEL_ANNOTATIONS!>@Exportable<!>
+@FunctionOutput
+<!CONFLICTING_MODEL_ANNOTATIONS!>@ProgramOutput<!>
 class Export(val value: Int)

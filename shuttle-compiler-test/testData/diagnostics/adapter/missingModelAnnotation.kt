@@ -4,10 +4,10 @@ package test
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
-import shuttle.annotation.Input
-import shuttle.annotation.Output
+import shuttle.annotation.FunctionInput
+import shuttle.annotation.FunctionOutput
 
-@Input
+@FunctionInput
 class Model(
     val plain: <!MISSING_MODEL_ANNOTATION!>Plain<!>,
     val output: <!MISSING_MODEL_ANNOTATION!>Exported<!>,
@@ -15,13 +15,13 @@ class Model(
     val collector: <!MISSING_MODEL_ANNOTATION!>FlowCollector<Nested><!>,
 )
 
-@Output
+@FunctionOutput
 class Result(val nested: <!MISSING_MODEL_ANNOTATION!>Nested<!>)
 
 class Plain(val value: Int)
 
-@Input
+@FunctionInput
 class Nested(val value: Int)
 
-@Output
+@FunctionOutput
 class Exported(val value: Int)

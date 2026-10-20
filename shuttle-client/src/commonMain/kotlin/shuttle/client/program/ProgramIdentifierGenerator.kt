@@ -1,6 +1,16 @@
 package shuttle.client.program
 
-internal fun interface ProgramIdentifierGenerator {
+import shuttle.closeable.CloseableScope
+import shuttle.getAndIncrementChecking
+import kotlin.concurrent.atomics.AtomicInt
 
-    fun generate(): Short
+internal class ProgramIdentifierGenerator(private val scope: CloseableScope) {
+
+    val nextProgramId = AtomicInt(Short.MIN_VALUE.toInt())
+
+    fun generate(): Short = scope.notClosed {
+        nextProgramId.getAndIncrementChecking(Short.MAX_VALUE) {
+            "Reached the maximum number of programs that can be created"
+        }
+    }
 }

@@ -2,7 +2,7 @@
 
 package test
 
-import shuttle.annotation.Input
+import shuttle.annotation.FunctionInput
 
-@Input
+@FunctionInput
 class Model(val value: Int, <!NON_PROPERTY_PARAMETER!>parameter: Int<!>)

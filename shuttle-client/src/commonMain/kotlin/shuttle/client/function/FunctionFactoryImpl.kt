@@ -14,20 +14,25 @@ import shuttle.client.invocable.Invoker
 import shuttle.client.invocable.invocableProvider
 import shuttle.client.program.ProgramIdentifierGenerator
 import shuttle.closeable.UnsafeCloseableScope
+import shuttle.toShortChecking
 
 internal class FunctionFactoryImpl(
     private val idGenerator: ProgramIdentifierGenerator,
-    private val invoker: Invoker
+    private val invoker: Invoker,
+    private val signatures: MutableList<Long>,
+    private val namespace: Short
 ) : FunctionFactory,
     UnsafeCloseableScope() {
 
     private fun <Input : Any, Import : Any, Export : Any, Output : Any> createProvider(
-        namespace: Short,
-        identifier: Short,
+        signature: Long,
         importAdapter: ReferenceImportAdapter<Input, Import>,
         descriptor: Descriptor<Import>,
         exportAdapter: ExportAdapter<Export, Output>
     ): Invocable.Provider<Input, Import, Export, Output> = notClosed {
+        val identifier = signatures.size.toShortChecking()
+        signatures.add(signature)
+
         invocableProvider { name ->
             InvocableFunction(
                 invoker = invoker,
@@ -43,50 +48,42 @@ internal class FunctionFactoryImpl(
     }
 
     override fun <Input : Any, Import : Any, Export : Any, Output : Any> creating(
-        namespace: Short,
-        identifier: Short,
+        signature: Long,
         importAdapter: ImportAdapter<Input, Import>,
         descriptor: Descriptor<Import>,
         exportAdapter: ExportAdapter<Export, Output>
     ): Invocable.Provider<Input, Import, Export, Output> = createProvider(
-        namespace = namespace,
-        identifier = identifier,
+        signature = signature,
         importAdapter = FunctionReferenceImportAdapter(importAdapter),
         descriptor = descriptor,
         exportAdapter = exportAdapter
     )
 
     override fun <Export : Any, Output : Any> creating(
-        namespace: Short,
-        identifier: Short,
+        signature: Long,
         exportAdapter: ExportAdapter<Export, Output>
     ): Invocable.Provider<Unit, Unit, Export, Output> = createProvider(
-        namespace = namespace,
-        identifier = identifier,
+        signature = signature,
         importAdapter = UnitReferenceImportAdapter,
         descriptor = UnitDescriptor,
         exportAdapter = exportAdapter
     )
 
     override fun <Input : Any, Import : Any> creating(
-        namespace: Short,
-        identifier: Short,
+        signature: Long,
         importAdapter: ImportAdapter<Input, Import>,
         descriptor: Descriptor<Import>
     ): Invocable.Provider<Input, Import, Unit, Unit> = createProvider(
-        namespace = namespace,
-        identifier = identifier,
+        signature = signature,
         importAdapter = FunctionReferenceImportAdapter(importAdapter),
         descriptor = descriptor,
         exportAdapter = UnitExportAdapter
     )
 
     override fun creating(
-        namespace: Short,
-        identifier: Short
+        signature: Long
     ): Invocable.Provider<Unit, Unit, Unit, Unit> = createProvider(
-        namespace = namespace,
-        identifier = identifier,
+        signature = signature,
         importAdapter = UnitReferenceImportAdapter,
         descriptor = UnitDescriptor,
         exportAdapter = UnitExportAdapter
@@ -98,7 +95,7 @@ internal class FunctionFactoryImpl(
 
     private class FunctionReferenceImportAdapter<Input, Import>(
         private val adapter: ImportAdapter<Input, Import>
-    ): ReferenceImportAdapter<Input, Import> {
+    ) : ReferenceImportAdapter<Input, Import> {
 
         override fun ReferenceImporter<Input>.create(): Import = adapter.run { create() }
     }

@@ -194,7 +194,7 @@ internal sealed class Twin(
 
     companion object {
 
-        val all: List<Twin> get() = listOf(InputTwin, ImportableTwin, OutputTwin, ExportableTwin)
+        val all: List<Twin> get() = listOf(FunctionInputTwin, ProgramInputTwin, FunctionOutputTwin, ProgramOutputTwin)
     }
 }
 
@@ -221,7 +221,7 @@ internal sealed class ImportTwin(
     ): TwinField {
         val (wrapper, element) = when (type.classId) {
             Kotlinx.Coroutines.Flow.flow -> types.flow to element(argument, session)
-            Kotlinx.Coroutines.Flow.flowCollector -> types.flowCollector to OutputTwin.element(
+            Kotlinx.Coroutines.Flow.flowCollector -> types.flowCollector to FunctionOutputTwin.element(
                 argument,
                 session
             )
@@ -253,10 +253,10 @@ internal sealed class ImportTwin(
         )
 }
 
-internal data object InputTwin : ImportTwin(
-    annotation = Shuttle.Annotation.Input.classId,
-    predicate = Shuttle.Annotation.Input.predicate,
-    parentPredicate = Shuttle.Annotation.Input.parentPredicate,
+internal data object FunctionInputTwin : ImportTwin(
+    annotation = Shuttle.Annotation.FunctionInput.classId,
+    predicate = Shuttle.Annotation.FunctionInput.predicate,
+    parentPredicate = Shuttle.Annotation.FunctionInput.parentPredicate,
     types = TwinTypes.primitives,
     adapter = Shuttle.Adapter.ImportAdapter.classId,
     importer = Shuttle.Adapter.Importer.classId,
@@ -278,10 +278,10 @@ internal data object InputTwin : ImportTwin(
         )
 }
 
-internal data object ImportableTwin : ImportTwin(
-    annotation = Shuttle.Annotation.Importable.classId,
-    predicate = Shuttle.Annotation.Importable.predicate,
-    parentPredicate = Shuttle.Annotation.Importable.parentPredicate,
+internal data object ProgramInputTwin : ImportTwin(
+    annotation = Shuttle.Annotation.ProgramInput.classId,
+    predicate = Shuttle.Annotation.ProgramInput.predicate,
+    parentPredicate = Shuttle.Annotation.ProgramInput.parentPredicate,
     types = TwinTypes.references,
     adapter = Shuttle.Client.Adapter.ReferenceImportAdapter.classId,
     importer = Shuttle.Client.Adapter.ReferenceImporter.classId,
@@ -297,7 +297,7 @@ internal sealed class ExportTwin(
     parentPredicate: DeclarationPredicate,
 ) : Twin(Shuttle.Adapter.exportName, annotation, predicate, parentPredicate, TwinTypes.primitives) {
 
-    override val nested: List<Twin> get() = listOf(OutputTwin, ExportableTwin)
+    override val nested: List<Twin> get() = listOf(FunctionOutputTwin, ProgramOutputTwin)
 
     override fun supertypes(
         model: ConeClassLikeType,
@@ -322,14 +322,14 @@ internal sealed class ExportTwin(
         )
 }
 
-internal data object OutputTwin : ExportTwin(
-    annotation = Shuttle.Annotation.Output.classId,
-    predicate = Shuttle.Annotation.Output.predicate,
-    parentPredicate = Shuttle.Annotation.Output.parentPredicate,
+internal data object FunctionOutputTwin : ExportTwin(
+    annotation = Shuttle.Annotation.FunctionOutput.classId,
+    predicate = Shuttle.Annotation.FunctionOutput.predicate,
+    parentPredicate = Shuttle.Annotation.FunctionOutput.parentPredicate,
 )
 
-internal data object ExportableTwin : ExportTwin(
-    annotation = Shuttle.Annotation.Exportable.classId,
-    predicate = Shuttle.Annotation.Exportable.predicate,
-    parentPredicate = Shuttle.Annotation.Exportable.parentPredicate,
+internal data object ProgramOutputTwin : ExportTwin(
+    annotation = Shuttle.Annotation.ProgramOutput.classId,
+    predicate = Shuttle.Annotation.ProgramOutput.predicate,
+    parentPredicate = Shuttle.Annotation.ProgramOutput.parentPredicate,
 )

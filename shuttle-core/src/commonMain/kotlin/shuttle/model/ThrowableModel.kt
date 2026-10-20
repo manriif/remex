@@ -1,10 +1,10 @@
 package shuttle.model
 
-import shuttle.annotation.Input
-import shuttle.annotation.Output
+import shuttle.annotation.FunctionInput
+import shuttle.annotation.FunctionOutput
 import kotlin.jvm.JvmInline
 
-@Input
-@Output
+@FunctionInput
+@FunctionOutput
 @JvmInline
 public value class ThrowableModel(public val message: String?)

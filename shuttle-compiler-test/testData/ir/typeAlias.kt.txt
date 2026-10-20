@@ -1,6 +1,6 @@
 package test
 
-@Input
+@FunctionInput
 class Model {
   val id: Int
     field = id
@@ -71,7 +71,7 @@ class Model {
 
 }
 
-@Input
+@FunctionInput
 class Nested {
   val value: Int
     field = value
@@ -115,7 +115,7 @@ class Nested {
 
 }
 
-@Output
+@FunctionOutput
 class Result {
   val id: Int
     field = id
@@ -167,7 +167,7 @@ class Result {
 
 }
 
-@Output
+@FunctionOutput
 class ResultNested {
   val value: Int
     field = value
