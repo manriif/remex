@@ -1,8 +1,6 @@
 package shuttle.client.compiler.block
 
 import shuttle.client.adapter.ExporterImpl
-import shuttle.client.field.ExportField
-import shuttle.client.field.FieldGetter
 import shuttle.client.compiler.flow.IfImpl
 import shuttle.client.compiler.flow.TryImpl
 import shuttle.client.compiler.flow.WhenScopeImpl
@@ -11,6 +9,9 @@ import shuttle.client.compiler.flow.forLoop
 import shuttle.client.compiler.flow.whileLoop
 import shuttle.client.compiler.literal.LiteralScopeImpl
 import shuttle.client.compiler.reference.BuiltinType
+import shuttle.client.compiler.reference.DeferredReferenceImpl
+import shuttle.client.compiler.reference.JobReferenceImpl
+import shuttle.client.compiler.reference.MutexReferenceImpl
 import shuttle.client.compiler.variable.LocalVariable
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.BlockScope.ConstantProvider
@@ -18,52 +19,51 @@ import shuttle.client.dsl.BlockScope.MutableProperty
 import shuttle.client.dsl.BlockScope.MutableProvider
 import shuttle.client.dsl.Expression
 import shuttle.client.dsl.ExpressionInternal.Companion.impl
-import shuttle.client.dsl.literal.LiteralScope
+import shuttle.client.dsl.enumerable.Enumerable
+import shuttle.client.dsl.flow.Catchable
 import shuttle.client.dsl.flow.DoWhileCondition
 import shuttle.client.dsl.flow.DoWhileScope
 import shuttle.client.dsl.flow.If
 import shuttle.client.dsl.flow.LoopControl
 import shuttle.client.dsl.flow.Try
 import shuttle.client.dsl.flow.WhenScope
-import shuttle.client.dsl.enumerable.Enumerable
+import shuttle.client.dsl.literal.LiteralScope
 import shuttle.client.dsl.reference.BooleanReference
+import shuttle.client.dsl.reference.BuiltinReference
 import shuttle.client.dsl.reference.ByteArrayReference
 import shuttle.client.dsl.reference.ByteReference
 import shuttle.client.dsl.reference.CharReference
 import shuttle.client.dsl.reference.Condition
+import shuttle.client.dsl.reference.DeferredReference
 import shuttle.client.dsl.reference.DoubleReference
 import shuttle.client.dsl.reference.FloatReference
 import shuttle.client.dsl.reference.IntReference
+import shuttle.client.dsl.reference.JobReference
 import shuttle.client.dsl.reference.LongReference
-import shuttle.client.dsl.reference.BuiltinReference
+import shuttle.client.dsl.reference.MutexReference
+import shuttle.client.dsl.reference.OptionalReference
 import shuttle.client.dsl.reference.Reference
 import shuttle.client.dsl.reference.ReferenceInternal
 import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.StringReference
+import shuttle.client.field.ExportField
+import shuttle.client.field.FieldGetter
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.InvocableImpl.Companion.impl
-import shuttle.client.compiler.reference.DeferredReferenceImpl
-import shuttle.client.compiler.reference.JobReferenceImpl
-import shuttle.client.compiler.reference.MutexReferenceImpl
-import shuttle.client.dsl.flow.Catchable
-import shuttle.client.dsl.reference.DeferredReference
-import shuttle.client.dsl.reference.JobReference
-import shuttle.client.dsl.reference.MutexReference
-import shuttle.client.dsl.reference.OptionalReference
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.instruction.AwaitTaskInstruction
 import shuttle.instruction.CancelTaskInstruction
 import shuttle.instruction.CreateMutexInstruction
-import shuttle.instruction.LockMutexInstruction
-import shuttle.instruction.UnlockMutexInstruction
+import shuttle.instruction.EchoRuntimeInstruction
 import shuttle.instruction.EndTaskInstruction
 import shuttle.instruction.JoinTaskInstruction
 import shuttle.instruction.LaunchTaskInstruction
+import shuttle.instruction.LockMutexInstruction
 import shuttle.instruction.ReturnTaskInstruction
+import shuttle.instruction.UnlockMutexInstruction
 import shuttle.value.ValueType
-import shuttle.instruction.EchoRuntimeInstruction
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KProperty
@@ -80,8 +80,8 @@ internal class BlockScopeImpl<R : Any>(
     // Runtime
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun <T> Throw(catchable: Catchable<*, T>, data: T): Nothing {
-        TODO("Not yet implemented")
+    override fun <T> Throw(catchable: Catchable<*, T>, data: T): Nothing = notClosed {
+        TryImpl.raise(block, catchable, data)
     }
 
     override fun Abort(exitCode: IntReference): Nothing = notClosed {
@@ -364,9 +364,10 @@ internal class BlockScopeImpl<R : Any>(
         block.addInstruction(UnlockMutexInstruction)
     }
 
-    override fun <T> MutexReference.WithLock(body: BlockScope<R>.() -> T): Expression<T> = notClosed {
+    override fun <T> MutexReference.WithLock(
+        body: BlockScope<R>.() -> T
+    ): Expression<T> = notClosed {
         val mutex = this
-
         mutex.Lock()
         TryImpl(block.child("with_lock"), body).Finally { mutex.Unlock() }
     }

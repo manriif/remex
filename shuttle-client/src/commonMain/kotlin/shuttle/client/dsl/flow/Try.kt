@@ -11,7 +11,7 @@ public abstract class Try<R, T> internal constructor() : ExpressionInternal<R, T
 
     @IgnorableReturnValue
     public abstract fun Catch(
-        catchable: Catchable,
+        catchable: Catchable<*, *>,
         body: @BlockDsl BlockScope<R>.(exception: Caught) -> T
     ): Try<R, T>
 

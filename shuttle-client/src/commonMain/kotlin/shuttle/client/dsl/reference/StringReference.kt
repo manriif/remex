@@ -12,6 +12,14 @@ public abstract class StringReference internal constructor() :
 
     public abstract val Length: IntReference
 
+    public abstract fun Get(index: IntReference): CharReference
+
+    public operator fun get(index: IntReference): CharReference = Get(index)
+
+    public abstract fun Get(index: Int): CharReference
+
+    public operator fun get(index: Int): CharReference = Get(index)
+
     public abstract fun IsEmpty(): BooleanReference
 
     public abstract fun IsNotEmpty(): BooleanReference

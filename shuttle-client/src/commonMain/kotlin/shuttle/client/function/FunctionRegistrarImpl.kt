@@ -11,7 +11,6 @@ import shuttle.client.adapter.UnitReferenceImportAdapter
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableFunction
 import shuttle.client.invocable.Invoker
-import shuttle.client.invocable.invocableProvider
 import shuttle.client.program.ProgramIdentifierGenerator
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.toShortChecking
@@ -24,65 +23,72 @@ internal class FunctionRegistrarImpl(
 ) : FunctionRegistrar,
     UnsafeCloseableScope() {
 
-    private fun <Input : Any, Import : Any, Export : Any, Output : Any> createProvider(
+    private fun <Input : Any, Import : Any, Export : Any, Output : Any> createInvocable(
+        name: String,
         signature: Long,
         importAdapter: ReferenceImportAdapter<Input, Import>,
         descriptor: Descriptor<Import>,
         exportAdapter: ExportAdapter<Export, Output>
-    ): Invocable.Provider<Input, Import, Export, Output> = notClosed {
+    ): Invocable<Input, Import, Export, Output> = notClosed {
         val identifier = signatures.size.toShortChecking()
         signatures.add(signature)
 
-        invocableProvider { name ->
-            InvocableFunction(
-                invoker = invoker,
-                idGenerator = idGenerator,
-                name = name,
-                namespace = namespace,
-                identifier = identifier,
-                importAdapter = importAdapter,
-                descriptor = descriptor,
-                exportAdapter = exportAdapter
-            )
-        }
+        InvocableFunction(
+            invoker = invoker,
+            idGenerator = idGenerator,
+            name = name,
+            namespace = namespace,
+            identifier = identifier,
+            importAdapter = importAdapter,
+            descriptor = descriptor,
+            exportAdapter = exportAdapter
+        )
     }
 
-    override fun <Input : Any, Import : Any, Export : Any, Output : Any> creating(
+    override fun <Input : Any, Import : Any, Export : Any, Output : Any> create(
+        name: String,
         signature: Long,
         importAdapter: ImportAdapter<Input, Import>,
         descriptor: Descriptor<Import>,
         exportAdapter: ExportAdapter<Export, Output>
-    ): Invocable.Provider<Input, Import, Export, Output> = createProvider(
+    ): Invocable<Input, Import, Export, Output> = createInvocable(
+        name = name,
         signature = signature,
         importAdapter = FunctionReferenceImportAdapter(importAdapter),
         descriptor = descriptor,
         exportAdapter = exportAdapter
     )
 
-    override fun <Export : Any, Output : Any> creating(
+    override fun <Export : Any, Output : Any> create(
+        name: String,
         signature: Long,
         exportAdapter: ExportAdapter<Export, Output>
-    ): Invocable.Provider<Unit, Unit, Export, Output> = createProvider(
+    ): Invocable<Unit, Unit, Export, Output> = createInvocable(
+        name = name,
         signature = signature,
         importAdapter = UnitReferenceImportAdapter,
         descriptor = UnitDescriptor,
         exportAdapter = exportAdapter
     )
 
-    override fun <Input : Any, Import : Any> creating(
+    override fun <Input : Any, Import : Any> create(
+        name: String,
         signature: Long,
         importAdapter: ImportAdapter<Input, Import>,
         descriptor: Descriptor<Import>
-    ): Invocable.Provider<Input, Import, Unit, Unit> = createProvider(
+    ): Invocable<Input, Import, Unit, Unit> = createInvocable(
+        name = name,
         signature = signature,
         importAdapter = FunctionReferenceImportAdapter(importAdapter),
         descriptor = descriptor,
         exportAdapter = UnitExportAdapter
     )
 
-    override fun creating(
+    override fun create(
+        name: String,
         signature: Long
-    ): Invocable.Provider<Unit, Unit, Unit, Unit> = createProvider(
+    ): Invocable<Unit, Unit, Unit, Unit> = createInvocable(
+        name = name,
         signature = signature,
         importAdapter = UnitReferenceImportAdapter,
         descriptor = UnitDescriptor,

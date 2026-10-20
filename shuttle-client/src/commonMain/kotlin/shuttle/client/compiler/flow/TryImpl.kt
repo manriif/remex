@@ -109,7 +109,7 @@ internal class TryImpl<R, T>(
     }
 
     override fun Catch(
-        catchable: Catchable,
+        catchable: Catchable<*, *>,
         body: (BlockScope<R>.(caught: Caught) -> T)
     ): Try<R, T> = scope.notClosed {
         check(!finallyLabel.isPlaced) {
@@ -161,14 +161,25 @@ internal class TryImpl<R, T>(
         val bodyLabel: Label,
         val returnLabel: Label,
         val bodyResult: Result<T>,
-        val catchable: Catchable
+        val catchable: Catchable<*, *>
     )
 
+    // TODO: Rethrow throws the exception on top of the stack. From an inner catch body it rethrows
+    //  the inner exception, and in a Launch or Async body the stack is empty. Storing the caught
+    //  exception in a local would fix both, once the interpreter design is settled.
     @Suppress("CanSealedSubClassBeObject")
     private class CaughtImpl : Caught, UnsafeCloseableScope() {
 
         override fun Rethrow(): Nothing = notClosed {
             throw ThrowBlockInterruption()
         }
+    }
+
+    companion object {
+
+        // TODO: Throwing a new fault needs an instruction that builds it from the leaves of its
+        //  data. Postponed until the interpreter shows how exceptions are best handled.
+        fun <T> raise(block: Block<*>, catchable: Catchable<*, T>, data: T): Nothing =
+            TODO("Throw is not supported yet")
     }
 }

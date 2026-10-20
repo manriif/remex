@@ -11,6 +11,7 @@ import shuttle.instruction.DecArithmeticOperationInstruction
 import shuttle.instruction.DivArithmeticOperationInstruction
 import shuttle.instruction.EndsWithStringOperationInstruction
 import shuttle.instruction.EqComparisonOperationInstruction
+import shuttle.instruction.GetOperationInstruction
 import shuttle.instruction.GtComparisonOperationInstruction
 import shuttle.instruction.GteComparisonOperationInstruction
 import shuttle.instruction.IncArithmeticOperationInstruction
@@ -93,6 +94,7 @@ internal sealed class Operation(override val instruction: OperationInstruction) 
     data object ProgressionDownTo : Operation(ProgressionDownToOperationInstruction)
 
     data object Size : Unary(SizeOperationInstruction)
+    data object Get : Binary(GetOperationInstruction)
 
     object Text {
 

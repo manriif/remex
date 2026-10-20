@@ -162,13 +162,6 @@ public class ByteArrayPairModel(
 
 @FunctionInput
 @Receiver
-public class ByteArrayIntModel(
-    public val value: ByteArray,
-    public val other: Int
-)
-
-@FunctionInput
-@Receiver
 public class ByteArrayRangeModel(
     public val value: ByteArray,
     public val fromIndex: Int,

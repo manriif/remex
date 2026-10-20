@@ -5,9 +5,11 @@ import shuttle.client.compiler.literal.LiteralScopeImpl
 import shuttle.client.compiler.operation.Operation
 import shuttle.client.compiler.operation.operation
 import shuttle.client.compiler.reference.BuiltinType.Companion.boolean
+import shuttle.client.compiler.reference.BuiltinType.Companion.char
 import shuttle.client.compiler.reference.BuiltinType.Companion.int
 import shuttle.client.compiler.reference.BuiltinType.Companion.string
 import shuttle.client.dsl.reference.BooleanReference
+import shuttle.client.dsl.reference.CharReference
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.OptionalReference
 import shuttle.client.dsl.reference.BuiltinReferenceInternal
@@ -20,6 +22,11 @@ internal class StringReferenceImpl(operand: Operand) :
 
     override val Length: IntReference
         get() = int(operation(Operation.Size))
+
+    override fun Get(index: IntReference): CharReference =
+        char(operation(index.referenceImpl, Operation.Get))
+
+    override fun Get(index: Int): CharReference = Get(LiteralScopeImpl.Literal(index))
 
     override fun IsEmpty(): BooleanReference =
         Length.Equals(LiteralScopeImpl.Literal(0))

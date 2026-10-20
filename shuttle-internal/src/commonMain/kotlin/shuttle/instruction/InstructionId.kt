@@ -94,4 +94,5 @@ internal enum class InstructionId(val codec: InstructionCodec<*>) {
     ToDouble(DoubleConversionInstruction.Codec),
     ToChar(CharConversionInstruction.Codec),
     ToString(StringConversionInstruction.Codec),
+    Get(GetOperationInstruction.Codec),
 }

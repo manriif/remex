@@ -6,7 +6,9 @@ import shuttle.client.dsl.flow.Catchable
 public interface FaultRegistrar {
 
     public fun <Model : Any, Transfer : Any> create(
+        name: String,
+        signature: Long,
         adapter: ExportAdapter<Transfer, Model>,
         handler: FaultHandler<Model>
-    ): Catchable.Provider<Model, Transfer>
+    ): Catchable<Model, Transfer>
 }

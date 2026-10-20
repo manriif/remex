@@ -33,7 +33,6 @@ import shuttle.model.StringReplaceModel
         Function("last", StringModel::class, CharModel::class),
         Function("firstOrNull", StringModel::class, NullableCharModel::class),
         Function("lastOrNull", StringModel::class, NullableCharModel::class),
-        Function("get", StringIntModel::class, CharModel::class),
         Function("substring", StringIntModel::class, StringModel::class),
         Function("substring", StringRangeModel::class, StringModel::class),
         Function("take", StringIntModel::class, StringModel::class),

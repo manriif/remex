@@ -7,8 +7,9 @@ import shuttle.client.adapter.UnitReferenceImportAdapter
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableProgram
 import shuttle.client.invocable.Invoker
-import shuttle.client.invocable.invocableProvider
 import shuttle.closeable.CloseableScope
+import kotlin.properties.PropertyDelegateProvider
+import kotlin.properties.ReadOnlyProperty
 
 internal class ProgramFactoryImpl<Environment>(
     private val idGenerator: ProgramIdentifierGenerator,
@@ -27,16 +28,18 @@ internal class ProgramFactoryImpl<Environment>(
         build: ProgramBuilder<Export, Environment>.(Import) -> Nothing
     ): Invocable.Provider<Input, Import, Export, Output> =
         scope.notClosed({ "Factory is closed" }) {
-            invocableProvider { name ->
-                InvocableProgram(
+            PropertyDelegateProvider { _, property ->
+                val program = InvocableProgram(
                     invoker = invoker,
                     idGenerator = idGenerator,
-                    name = name,
+                    name = property.name,
                     environment = environment,
                     importAdapter = importAdapter,
                     exportAdapter = exportAdapter,
                     build = build
                 )
+
+                ReadOnlyProperty { _, _ -> program }
             }
         }
 

@@ -1,5 +1,6 @@
 package shuttle.client.service
 
+import shuttle.client.dsl.flow.Catchable
 import shuttle.client.fault.FaultRegistrarImpl
 import shuttle.client.function.FunctionRegistrarImpl
 import shuttle.client.invocable.Invoker
@@ -29,20 +30,28 @@ internal class ClientServiceRegistrarImpl(
             "Reached the maximum number of services"
         }
 
-        val signatures = mutableListOf<Long>()
+        val functionSignatures = mutableListOf<Long>()
+        val faultSignatures = mutableListOf<Long>()
 
         val service = FunctionRegistrarImpl(
             idGenerator = idGenerator,
             invoker = invoker,
-            signatures = signatures,
+            signatures = functionSignatures,
             namespace = namespace
         ).use { functions ->
-            FaultRegistrarImpl(namespace).use { faults ->
+            FaultRegistrarImpl(catchables, namespace).use { faults ->
                 factory.create(functions, faults)
             }
         }
 
-        services.add(RegisteredService(id, signatures.toList()))
+        services.add(
+            RegisteredService(
+                id = id,
+                functionSignatures = functionSignatures.toList(),
+                faultSignatures = faultSignatures.toList()
+            )
+        )
+
         return service
     }
 }
