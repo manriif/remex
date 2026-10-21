@@ -5,6 +5,11 @@ import shuttle.plugins.compiler.fir.adapter.AdapterCheckersExtension
 import shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension
 import shuttle.plugins.compiler.fir.adapter.AdapterErrors
 import shuttle.plugins.compiler.fir.adapter.AdapterSupertypeExtension
+import shuttle.plugins.compiler.fir.environment.ClientEnvironmentDeclarationExtension
+import shuttle.plugins.compiler.fir.environment.ClientEnvironmentSupertypeExtension
+import shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension
+import shuttle.plugins.compiler.fir.service.ClientServiceErrors
+import shuttle.plugins.compiler.fir.service.ClientServiceSupertypeExtension
 
 /**
  * Copyright (C) 2026 Maanrifa Bacar Ali
@@ -33,7 +38,11 @@ internal class ShuttleFirExtensionRegistrar : FirExtensionRegistrar() {
         +::AdapterDeclarationExtension
         +::AdapterSupertypeExtension
         +::AdapterCheckersExtension
+        +::ClientServiceDeclarationExtension
+        +::ClientServiceSupertypeExtension
+        +::ClientEnvironmentDeclarationExtension
+        +::ClientEnvironmentSupertypeExtension
 
-        registerDiagnosticContainers(AdapterErrors)
+        registerDiagnosticContainers(AdapterErrors, ClientServiceErrors)
     }
 }

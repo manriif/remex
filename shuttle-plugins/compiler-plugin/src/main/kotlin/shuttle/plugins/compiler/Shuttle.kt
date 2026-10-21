@@ -54,6 +54,7 @@ internal object Shuttle {
 
             val classId = ClassId(fqn, Name.identifier("ClientService"))
             val predicate = predicateFor(classId)
+            val parentPredicate = parentPredicateFor(classId)
             val service = Name.identifier("service")
         }
 
@@ -68,6 +69,7 @@ internal object Shuttle {
 
             val classId = ClassId(fqn, Name.identifier("ClientEnvironment"))
             val predicate = predicateFor(classId)
+            val parentPredicate = parentPredicateFor(classId)
             val services = Name.identifier("services")
         }
 
@@ -195,6 +197,11 @@ internal object Shuttle {
 
         val flow = ClassId(fqn, Name.identifier("FlowPrimitive"))
         val flowCollector = ClassId(fqn, Name.identifier("FlowCollectorPrimitive"))
+
+        object BuiltinAdapters {
+
+            val classId = ClassId(fqn, Name.identifier("BuiltinAdapters"))
+        }
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -250,32 +257,77 @@ internal object Shuttle {
             }
         }
 
-        object Function {
+        object ClientEnvironmentFactory {
 
-            val fqn = Client.fqn.child(Name.identifier("function"))
+            val classId = ClassId(fqn, Name.identifier("ClientEnvironmentFactory"))
+            val create = Name.identifier("create")
+        }
 
-            object FunctionFactory {
+        object BlockScope {
 
-                val classId = ClassId(fqn, Name.identifier("FunctionFactory"))
-                val creating = CallableId(classId, Name.identifier("creating"))
+            val classId = ClassId(Dsl.fqn, Name.identifier("BlockScope"))
+        }
+
+        object Invocable {
+
+            val fqn = Client.fqn.child(Name.identifier("invocable"))
+
+            val classId = ClassId(fqn, Name.identifier("Invocable"))
+            val invocation = ClassId(fqn, Name.identifier("Invocation"))
+            val invoke = Name.identifier("invoke")
+        }
+
+        object Service {
+
+            val fqn = Client.fqn.child(Name.identifier("service"))
+
+            object ServiceContainer {
+
+                val classId = ClassId(fqn, Name.identifier("ServiceContainer"))
+                val services = Name.identifier("services")
+            }
+
+            object ClientServiceFactory {
+
+                val classId = ClassId(fqn, Name.identifier("ClientServiceFactory"))
+                val create = Name.identifier("create")
+            }
+
+            object ClientServiceRegistrar {
+
+                val classId = ClassId(fqn, Name.identifier("ClientServiceRegistrar"))
+                val register = Name.identifier("register")
+            }
+
+            // Injected into every environment.
+            val coreClientService = ClassId(fqn, Name.identifier("CoreClientService"))
+
+            object ClientServiceRegistrars {
+
+                val classId = ClassId(fqn, Name.identifier("ClientServiceRegistrars"))
+                val functions = Name.identifier("functions")
+                val faults = Name.identifier("faults")
             }
         }
 
-        object Environment {
+        object FunctionRegistrar {
 
-            val fqn = Client.fqn.child(Name.identifier("environment"))
+            val classId = ClassId(fqn.child(Name.identifier("function")), Name.identifier("FunctionRegistrar"))
+            val create = Name.identifier("create")
+        }
 
-            object ClientEnvironment {
+        object Fault {
 
-                val classId = ClassId(fqn, Name.identifier("ClientEnvironment"))
+            val fqn = Client.fqn.child(Name.identifier("fault"))
 
-                object Factory {
+            object FaultRegistrar {
 
-                    val classId =
-                        ClientEnvironment.classId.createNestedClassId(Name.identifier("Factory"))
-                    val create = CallableId(classId, Name.identifier("create"))
-                }
+                val classId = ClassId(fqn, Name.identifier("FaultRegistrar"))
+                val create = Name.identifier("create")
             }
+
+            val handler = ClassId(fqn, Name.identifier("FaultHandler"))
+            val catchable = ClassId(Client.fqn.child(Name.identifier("dsl")).child(Name.identifier("flow")), Name.identifier("Catchable"))
         }
     }
 }

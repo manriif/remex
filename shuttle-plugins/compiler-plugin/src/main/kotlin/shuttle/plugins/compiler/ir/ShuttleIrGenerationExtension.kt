@@ -16,5 +16,8 @@ internal class ShuttleIrGenerationExtension : IrGenerationExtension {
         for (transformer in transformers) {
             moduleFragment.acceptChildrenVoid(transformer)
         }
+
+        ClientServiceIrGenerator(pluginContext).generate(moduleFragment)
+        ClientEnvironmentIrGenerator(pluginContext).generate(moduleFragment)
     }
 }

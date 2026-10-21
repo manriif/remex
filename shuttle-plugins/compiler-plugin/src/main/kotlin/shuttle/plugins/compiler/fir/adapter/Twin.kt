@@ -23,7 +23,7 @@ import shuttle.plugins.compiler.Shuttle
 // Types
 ///////////////////////////////////////////////////////////////////////////
 
-private val kotlinBuiltins = listOf(
+internal val kotlinBuiltins = listOf(
     StandardClassIds.Boolean,
     StandardClassIds.Byte,
     StandardClassIds.Short,
