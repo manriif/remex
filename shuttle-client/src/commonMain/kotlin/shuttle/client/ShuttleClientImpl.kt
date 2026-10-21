@@ -5,7 +5,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import shuttle.buffer.ShuttleSink
 import shuttle.buffer.ShuttleSource
-import shuttle.client.environment.ClientEnvironmentFactory
 import shuttle.client.invocable.Invocation
 import shuttle.client.invocable.Invoker
 import shuttle.client.program.CompiledProgram
@@ -17,31 +16,31 @@ import shuttle.client.service.RegisteredService
 import shuttle.closeable.AtomicCloseableScope
 import kotlin.coroutines.CoroutineContext
 
-internal class ShuttleClientImpl<Environment>(
-    factory: ClientEnvironmentFactory<Environment>,
+internal class ShuttleClientImpl<Services>(
+    factory: ClientEnvironmentFactory<Services>,
     private val source: ShuttleSource,
     private val sink: ShuttleSink,
     coroutineContext: CoroutineContext,
     override val debug: Boolean,
-) : ShuttleClient<Environment>,
+) : ShuttleClient<Services>,
     Invoker,
     AtomicCloseableScope() {
 
     private val coroutineScope = CoroutineScope(coroutineContext + SupervisorJob())
-    private val services: List<RegisteredService>
+    private val registeredServices: List<RegisteredService>
 
-    override val environment: Environment
-    override val programs: ProgramFactory<Environment>
+    override val services: Services
+    override val programs: ProgramFactory<Services>
 
     init {
         val idGenerator = ProgramIdentifierGenerator(this)
 
-        services = buildList {
-            environment = ClientServiceRegistrarImpl(idGenerator, this, this@ShuttleClientImpl)
+        registeredServices = buildList {
+            services = ClientServiceRegistrarImpl(idGenerator, this, this@ShuttleClientImpl)
                 .use { factory.run { it.create() } }
         }
 
-        programs = ProgramFactoryImpl(idGenerator, this, environment, this)
+        programs = ProgramFactoryImpl(idGenerator, this, services, this)
     }
 
     override fun <Input, Export, Output> invoke(

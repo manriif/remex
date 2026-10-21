@@ -6,7 +6,6 @@ import shuttle.client.compiler.block.AbortBlockInterruption
 import shuttle.client.compiler.block.Block
 import shuttle.client.dsl.BlockScope
 import shuttle.client.field.ExportField
-import shuttle.client.program.ProgramBuilder
 import shuttle.client.program.ProgramIdentifierGenerator
 
 internal class InvocableProgram<Environment, Input, Import, Export : Any, Output>(
@@ -16,7 +15,7 @@ internal class InvocableProgram<Environment, Input, Import, Export : Any, Output
     private val environment: Environment,
     importAdapter: ReferenceImportAdapter<Input, Import>,
     exportAdapter: ExportAdapter<Export, Output>,
-    private val build: context(Environment) ProgramBuilder<Export, Environment>.(Import) -> Nothing
+    private val build: context(Environment) BlockScope<Export>.(Import) -> Nothing
 ) : InvocableImpl<Input, Import, Export, Output>(
     invoker = invoker,
     idGenerator = idGenerator,
@@ -32,7 +31,7 @@ internal class InvocableProgram<Environment, Input, Import, Export : Any, Output
     ) {
         block.scoped {
             try {
-                build(environment, ProgramBuilderImpl(this), import)
+                build(environment, this, import)
             } catch (abort: AbortBlockInterruption) {
                 throw IllegalStateException(
                     "Program $name (from ${block.name}) must ends with a Return",
@@ -40,13 +39,5 @@ internal class InvocableProgram<Environment, Input, Import, Export : Any, Output
                 )
             }
         }
-    }
-
-    internal inner class ProgramBuilderImpl(scope: BlockScope<Export>) :
-        ProgramBuilder<Export, Environment>,
-        BlockScope<Export> by scope {
-
-        override val environment: Environment
-            get() = this@InvocableProgram.environment
     }
 }
