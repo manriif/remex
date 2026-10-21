@@ -7,7 +7,7 @@ import shuttle.client.invocable.Invocable
 
 public interface FunctionRegistrar {
 
-    public fun <Input : Any, Import : Any, Export : Any, Output : Any> create(
+    public fun <Input, Import : Any, Export : Any, Output> create(
         name: String,
         signature: Long,
         importAdapter: ImportAdapter<Input, Import>,
@@ -15,13 +15,13 @@ public interface FunctionRegistrar {
         exportAdapter: ExportAdapter<Export, Output>,
     ): Invocable<Input, Import, Export, Output>
 
-    public fun <Export : Any, Output : Any> create(
+    public fun <Export : Any, Output> create(
         name: String,
         signature: Long,
         exportAdapter: ExportAdapter<Export, Output>,
     ): Invocable<Unit, Unit, Export, Output>
 
-    public fun <Input : Any, Import : Any> create(
+    public fun <Input, Import : Any> create(
         name: String,
         signature: Long,
         importAdapter: ImportAdapter<Input, Import>,

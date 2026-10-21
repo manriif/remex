@@ -6,23 +6,18 @@ import shuttle.client.invocable.Invocable
 
 public interface ProgramFactory<Environment> {
 
-    public fun <
-            Input : Any,
-            Import : Any,
-            Export : Any,
-            Output : Any
-            > creating(
+    public fun <Input, Import : Any, Export : Any, Output> creating(
         importAdapter: ReferenceImportAdapter<Input, Import>,
         exportAdapter: ExportAdapter<Export, Output>,
         build: ProgramBuilder<Export, Environment>.(Import) -> Nothing
     ): Invocable.Provider<Input, Import, Export, Output>
 
-    public fun <Export : Any, Output : Any> creating(
+    public fun <Export : Any, Output> creating(
         exportAdapter: ExportAdapter<Export, Output>,
         build: ProgramBuilder<Export, Environment>.() -> Nothing
     ): Invocable.Provider<Unit, Unit, Export, Output>
 
-    public fun <Input : Any, Import : Any> creating(
+    public fun <Input, Import : Any> creating(
         importAdapter: ReferenceImportAdapter<Input, Import>,
         build: ProgramBuilder<Unit, Environment>.(Import) -> Unit
     ): Invocable.Provider<Input, Import, Unit, Unit>

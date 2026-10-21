@@ -5,12 +5,10 @@ import shuttle.adapter.ExportAdapter
 import shuttle.adapter.ImportAdapter
 import shuttle.client.adapter.ReferenceImportAdapter
 import shuttle.client.adapter.ReferenceImporter
-import shuttle.client.adapter.UnitDescriptor
-import shuttle.client.adapter.UnitExportAdapter
-import shuttle.client.adapter.UnitReferenceImportAdapter
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableFunction
 import shuttle.client.invocable.Invoker
+import shuttle.client.primitive.UnitReferenceAdapter
 import shuttle.client.program.ProgramIdentifierGenerator
 import shuttle.client.service.NamedSignature
 import shuttle.closeable.CloseableScope
@@ -24,7 +22,7 @@ internal class FunctionRegistrarImpl(
     private val scope: CloseableScope
 ) : FunctionRegistrar {
 
-    private fun <Input : Any, Import : Any, Export : Any, Output : Any> createInvocable(
+    private fun <Input, Import : Any, Export : Any, Output> createInvocable(
         name: String,
         signature: Long,
         importAdapter: ReferenceImportAdapter<Input, Import>,
@@ -46,7 +44,7 @@ internal class FunctionRegistrarImpl(
         )
     }
 
-    override fun <Input : Any, Import : Any, Export : Any, Output : Any> create(
+    override fun <Input, Import : Any, Export : Any, Output> create(
         name: String,
         signature: Long,
         importAdapter: ImportAdapter<Input, Import>,
@@ -60,19 +58,19 @@ internal class FunctionRegistrarImpl(
         exportAdapter = exportAdapter
     )
 
-    override fun <Export : Any, Output : Any> create(
+    override fun <Export : Any, Output> create(
         name: String,
         signature: Long,
         exportAdapter: ExportAdapter<Export, Output>
     ): Invocable<Unit, Unit, Export, Output> = createInvocable(
         name = name,
         signature = signature,
-        importAdapter = UnitReferenceImportAdapter,
-        descriptor = UnitDescriptor,
+        importAdapter = UnitReferenceAdapter,
+        descriptor = UnitReferenceAdapter,
         exportAdapter = exportAdapter
     )
 
-    override fun <Input : Any, Import : Any> create(
+    override fun <Input, Import : Any> create(
         name: String,
         signature: Long,
         importAdapter: ImportAdapter<Input, Import>,
@@ -82,7 +80,7 @@ internal class FunctionRegistrarImpl(
         signature = signature,
         importAdapter = FunctionReferenceImportAdapter(importAdapter),
         descriptor = descriptor,
-        exportAdapter = UnitExportAdapter
+        exportAdapter = UnitReferenceAdapter
     )
 
     override fun create(
@@ -91,9 +89,9 @@ internal class FunctionRegistrarImpl(
     ): Invocable<Unit, Unit, Unit, Unit> = createInvocable(
         name = name,
         signature = signature,
-        importAdapter = UnitReferenceImportAdapter,
-        descriptor = UnitDescriptor,
-        exportAdapter = UnitExportAdapter
+        importAdapter = UnitReferenceAdapter,
+        descriptor = UnitReferenceAdapter,
+        exportAdapter = UnitReferenceAdapter
     )
 
     ///////////////////////////////////////////////////////////////////////////

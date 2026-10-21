@@ -30,7 +30,7 @@ internal class InvocableFunction<Input, Import, Export : Any, Output>(
     exportAdapter = exportAdapter
 ) {
 
-    val importProperties: List<FieldGetter<Import, Primitive>> by lazy {
+    private val getters: List<FieldGetter<Import, Primitive>> by lazy {
         buildList {
             DescriptorScopeImpl(FieldGetter.self(), this).use { scope ->
                 descriptor.run { scope.describe() }
@@ -43,7 +43,7 @@ internal class InvocableFunction<Input, Import, Export : Any, Output>(
         import: Import,
         exports: List<ExportField<*>>
     ) {
-        forEachReversed(importProperties) { getter ->
+        forEachReversed(getters) { getter ->
             (getter.get(import) as Reference).referenceImpl.operand.emit(block)
         }
 
