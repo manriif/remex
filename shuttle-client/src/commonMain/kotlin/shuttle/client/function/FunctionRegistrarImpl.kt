@@ -12,16 +12,17 @@ import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableFunction
 import shuttle.client.invocable.Invoker
 import shuttle.client.program.ProgramIdentifierGenerator
-import shuttle.closeable.UnsafeCloseableScope
+import shuttle.client.service.NamedSignature
+import shuttle.closeable.CloseableScope
 import shuttle.toShortChecking
 
 internal class FunctionRegistrarImpl(
     private val idGenerator: ProgramIdentifierGenerator,
     private val invoker: Invoker,
-    private val signatures: MutableList<Long>,
-    private val namespace: Short
-) : FunctionRegistrar,
-    UnsafeCloseableScope() {
+    private val signatures: MutableList<NamedSignature>,
+    private val namespace: Short,
+    private val scope: CloseableScope
+) : FunctionRegistrar {
 
     private fun <Input : Any, Import : Any, Export : Any, Output : Any> createInvocable(
         name: String,
@@ -29,9 +30,9 @@ internal class FunctionRegistrarImpl(
         importAdapter: ReferenceImportAdapter<Input, Import>,
         descriptor: Descriptor<Import>,
         exportAdapter: ExportAdapter<Export, Output>
-    ): Invocable<Input, Import, Export, Output> = notClosed {
+    ): Invocable<Input, Import, Export, Output> = scope.notClosed({ "Registrar is closed" }) {
         val identifier = signatures.size.toShortChecking()
-        signatures.add(signature)
+        signatures.add(NamedSignature(name, signature))
 
         InvocableFunction(
             invoker = invoker,

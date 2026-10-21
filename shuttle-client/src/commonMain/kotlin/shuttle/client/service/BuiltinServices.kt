@@ -2,10 +2,7 @@ package shuttle.client.service
 
 import shuttle.annotation.ClientService
 import shuttle.service.CoreService
-import shuttle.service.IntService
 
+// All the body is generated
 @ClientService(CoreService::class)
 public interface CoreClientService
-
-@ClientService(IntService::class)
-public interface IntClientService

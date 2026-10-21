@@ -7,6 +7,7 @@ import shuttle.client.compiler.block.ThrowBlockInterruption
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.Expression
 import shuttle.client.dsl.flow.Catchable
+import shuttle.client.dsl.flow.CatchableImpl.Companion.impl
 import shuttle.client.dsl.flow.Caught
 import shuttle.client.dsl.flow.Try
 import shuttle.closeable.UnsafeCloseableScope
@@ -71,7 +72,7 @@ internal class TryImpl<R, T>(
 
         // Check each catchable and jump to the body of the first one that match
         catches.forEach { (bodyLabel, _, _, catchable) ->
-            catchable.run {
+            catchable.impl.run {
                 block.addInstruction(CheckExceptionInstruction(namespace, identifier))
             }
 

@@ -2,25 +2,27 @@ package shuttle.client.fault
 
 import shuttle.adapter.ExportAdapter
 import shuttle.client.dsl.flow.Catchable
-import shuttle.closeable.UnsafeCloseableScope
+import shuttle.client.dsl.flow.CatchableImpl
+import shuttle.client.service.NamedSignature
+import shuttle.closeable.CloseableScope
 import shuttle.toShortChecking
 
 internal class FaultRegistrarImpl(
-    private val signatures: MutableList<Long>,
-    private val namespace: Short
-) : FaultRegistrar,
-    UnsafeCloseableScope() {
+    private val signatures: MutableList<NamedSignature>,
+    private val namespace: Short,
+    private val scope: CloseableScope
+) : FaultRegistrar {
 
     override fun <Model : Any, Transfer : Any> create(
         name: String,
         signature: Long,
         adapter: ExportAdapter<Transfer, Model>,
         handler: FaultHandler<Model>
-    ): Catchable<Model, Transfer> = notClosed {
+    ): Catchable<Model, Transfer> = scope.notClosed({ "Registrar is closed" }) {
         val identifier = signatures.size.toShortChecking()
-        signatures.add(signature)
+        signatures.add(NamedSignature(name, signature))
 
-        Catchable(
+        CatchableImpl(
             name = name,
             namespace = namespace,
             identifier = identifier,

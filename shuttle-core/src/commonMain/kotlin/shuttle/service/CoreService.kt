@@ -1,7 +1,9 @@
 package shuttle.service
 
 import shuttle.annotation.Fault
+import shuttle.annotation.Function
 import shuttle.annotation.Service
+import shuttle.model.IntModel
 import shuttle.model.ThrowableModel
 
 @Service(
