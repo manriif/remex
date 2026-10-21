@@ -9,20 +9,20 @@ public interface ProgramFactory<Environment> {
     public fun <Input, Import : Any, Export : Any, Output> creating(
         importAdapter: ReferenceImportAdapter<Input, Import>,
         exportAdapter: ExportAdapter<Export, Output>,
-        build: ProgramBuilder<Export, Environment>.(Import) -> Nothing
+        build: context(Environment) ProgramBuilder<Export, Environment>.(Import) -> Nothing
     ): Invocable.Provider<Input, Import, Export, Output>
 
     public fun <Export : Any, Output> creating(
         exportAdapter: ExportAdapter<Export, Output>,
-        build: ProgramBuilder<Export, Environment>.() -> Nothing
+        build: context(Environment) ProgramBuilder<Export, Environment>.() -> Nothing
     ): Invocable.Provider<Unit, Unit, Export, Output>
 
     public fun <Input, Import : Any> creating(
         importAdapter: ReferenceImportAdapter<Input, Import>,
-        build: ProgramBuilder<Unit, Environment>.(Import) -> Unit
+        build: context(Environment) ProgramBuilder<Unit, Environment>.(Import) -> Unit
     ): Invocable.Provider<Input, Import, Unit, Unit>
 
     public fun creating(
-        build: ProgramBuilder<Unit, Environment>.() -> Unit
+        build: context(Environment) ProgramBuilder<Unit, Environment>.() -> Unit
     ): Invocable.Provider<Unit, Unit, Unit, Unit>
 }

@@ -63,6 +63,7 @@ import shuttle.instruction.LaunchTaskInstruction
 import shuttle.instruction.LockMutexInstruction
 import shuttle.instruction.ReturnTaskInstruction
 import shuttle.instruction.UnlockMutexInstruction
+import shuttle.primitive.IntPrimitive
 import shuttle.value.ValueType
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadOnlyProperty
@@ -267,6 +268,12 @@ internal class BlockScopeImpl<R : Any>(
 
         LocalVariable.Property(block, variable, reference.withOperand(variable))
     }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Casting
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun IntPrimitive.asReference(): IntReference = this as IntReference
 
     ///////////////////////////////////////////////////////////////////////////
     // Concurrency

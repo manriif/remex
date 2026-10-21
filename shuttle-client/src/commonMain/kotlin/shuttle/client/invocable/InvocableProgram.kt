@@ -16,7 +16,7 @@ internal class InvocableProgram<Environment, Input, Import, Export : Any, Output
     private val environment: Environment,
     importAdapter: ReferenceImportAdapter<Input, Import>,
     exportAdapter: ExportAdapter<Export, Output>,
-    private val build: ProgramBuilder<Export, Environment>.(Import) -> Nothing
+    private val build: context(Environment) ProgramBuilder<Export, Environment>.(Import) -> Nothing
 ) : InvocableImpl<Input, Import, Export, Output>(
     invoker = invoker,
     idGenerator = idGenerator,
@@ -32,7 +32,7 @@ internal class InvocableProgram<Environment, Input, Import, Export : Any, Output
     ) {
         block.scoped {
             try {
-                build(ProgramBuilderImpl(this), import)
+                build(environment, ProgramBuilderImpl(this), import)
             } catch (abort: AbortBlockInterruption) {
                 throw IllegalStateException(
                     "Program $name (from ${block.name}) must ends with a Return",

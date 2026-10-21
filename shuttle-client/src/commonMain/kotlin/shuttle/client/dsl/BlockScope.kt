@@ -29,6 +29,7 @@ import shuttle.client.dsl.reference.OptionalReference
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.StringReference
 import shuttle.client.invocable.Invocable
+import shuttle.primitive.IntPrimitive
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadOnlyProperty
 import kotlin.properties.ReadWriteProperty
@@ -136,6 +137,12 @@ public interface BlockScope<Return> : LiteralScope {
         thisRef: Any?,
         property: KProperty<*>
     ): MutableProperty<R>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Casting
+    ///////////////////////////////////////////////////////////////////////////
+
+    public fun IntPrimitive.asReference(): IntReference
 
     ///////////////////////////////////////////////////////////////////////////
     // Concurrency

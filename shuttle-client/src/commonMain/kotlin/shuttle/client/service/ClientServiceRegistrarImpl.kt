@@ -34,17 +34,19 @@ internal class ClientServiceRegistrarImpl(
 
         val service = UnsafeCloseableScope().use { scope ->
             factory.create(
-                functions = FunctionRegistrarImpl(
-                    idGenerator = idGenerator,
-                    invoker = invoker,
-                    signatures = functionSignatures,
-                    namespace = namespace,
-                    scope = scope,
-                ),
-                faults = FaultRegistrarImpl(
-                    signatures = faultSignatures,
-                    namespace = namespace,
-                    scope = scope
+                ClientServiceRegistrarsImpl(
+                    functions = FunctionRegistrarImpl(
+                        idGenerator = idGenerator,
+                        invoker = invoker,
+                        signatures = functionSignatures,
+                        namespace = namespace,
+                        scope = scope,
+                    ),
+                    faults = FaultRegistrarImpl(
+                        signatures = faultSignatures,
+                        namespace = namespace,
+                        scope = scope
+                    )
                 )
             )
         }

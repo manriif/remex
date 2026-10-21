@@ -2,31 +2,27 @@ package shuttle.service
 
 import shuttle.annotation.Function
 import shuttle.annotation.Service
-import shuttle.model.BooleanModel
 import shuttle.model.FloatBoundsModel
 import shuttle.model.FloatIntModel
-import shuttle.model.FloatModel
 import shuttle.model.FloatPairModel
-import shuttle.model.IntModel
-import shuttle.model.LongModel
 
 @Service(
     id = "shuttle.builtin.FloatService",
     functions = [
-        Function("absoluteValue", FloatModel::class, FloatModel::class),
-        Function("sign", FloatModel::class, FloatModel::class),
-        Function("isNaN", FloatModel::class, BooleanModel::class),
-        Function("isInfinite", FloatModel::class, BooleanModel::class),
-        Function("isFinite", FloatModel::class, BooleanModel::class),
-        Function("roundToInt", FloatModel::class, IntModel::class),
-        Function("roundToLong", FloatModel::class, LongModel::class),
-        Function("pow", FloatPairModel::class, FloatModel::class),
-        Function("pow", FloatIntModel::class, FloatModel::class),
-        Function("withSign", FloatPairModel::class, FloatModel::class),
-        Function("withSign", FloatIntModel::class, FloatModel::class),
-        Function("coerceAtLeast", FloatPairModel::class, FloatModel::class),
-        Function("coerceAtMost", FloatPairModel::class, FloatModel::class),
-        Function("coerceIn", FloatBoundsModel::class, FloatModel::class),
+        Function("absoluteValue", Float::class, Float::class),
+        Function("sign", Float::class, Float::class),
+        Function("isNaN", Float::class, Boolean::class),
+        Function("isInfinite", Float::class, Boolean::class),
+        Function("isFinite", Float::class, Boolean::class),
+        Function("roundToInt", Float::class, Int::class),
+        Function("roundToLong", Float::class, Long::class),
+        Function("pow", FloatPairModel::class, Float::class),
+        Function("pow", FloatIntModel::class, Float::class),
+        Function("withSign", FloatPairModel::class, Float::class),
+        Function("withSign", FloatIntModel::class, Float::class),
+        Function("coerceAtLeast", FloatPairModel::class, Float::class),
+        Function("coerceAtMost", FloatPairModel::class, Float::class),
+        Function("coerceIn", FloatBoundsModel::class, Float::class),
     ]
 )
 public interface FloatService

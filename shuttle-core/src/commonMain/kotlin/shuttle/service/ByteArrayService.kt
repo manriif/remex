@@ -2,19 +2,16 @@ package shuttle.service
 
 import shuttle.annotation.Function
 import shuttle.annotation.Service
-import shuttle.model.BooleanModel
-import shuttle.model.ByteArrayModel
 import shuttle.model.ByteArrayPairModel
 import shuttle.model.ByteArrayRangeModel
-import shuttle.model.StringModel
 
 @Service(
     id = "shuttle.builtin.ByteArrayService",
     functions = [
-        Function("copyOfRange", ByteArrayRangeModel::class, ByteArrayModel::class),
-        Function("contentEquals", ByteArrayPairModel::class, BooleanModel::class),
-        Function("plus", ByteArrayPairModel::class, ByteArrayModel::class),
-        Function("decodeToString", ByteArrayModel::class, StringModel::class),
+        Function("copyOfRange", ByteArrayRangeModel::class, ByteArray::class),
+        Function("contentEquals", ByteArrayPairModel::class, Boolean::class),
+        Function("plus", ByteArrayPairModel::class, ByteArray::class),
+        Function("decodeToString", ByteArray::class, String::class),
     ]
 )
 public interface ByteArrayService
