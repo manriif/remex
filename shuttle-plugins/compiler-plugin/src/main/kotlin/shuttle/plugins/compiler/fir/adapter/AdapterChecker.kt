@@ -22,6 +22,11 @@ import org.jetbrains.kotlin.fir.types.ConeErrorType
 // Reports the model fields that Twin cannot map, so generation never sees them.
 internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(MppCheckerKind.Common) {
 
+    private val transfers = mapOf(
+        FunctionTransferTwin to listOf(FunctionInputTwin, FunctionOutputTwin),
+        ProgramTransferTwin to listOf(ProgramInputTwin, ProgramOutputTwin)
+    )
+
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirRegularClass) {
         val session = context.session
@@ -42,6 +47,30 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(MppCheck
                 first.annotation,
                 second.annotation
             )
+        }
+
+        // A transfer replaces the input and output of its kind.
+        transfers.forEach { (transfer, replaced) ->
+            val present = replaced.filter { it in twins }
+
+            if (transfer in twins) {
+                present.forEach { twin ->
+                    reporter.reportOn(
+                        annotationSource(twin),
+                        AdapterErrors.CONFLICTING_MODEL_ANNOTATIONS,
+                        transfer.annotation,
+                        twin.annotation
+                    )
+                }
+            } else if (present.size == replaced.size) {
+                reporter.reportOn(
+                    annotationSource(present.last()),
+                    AdapterErrors.TRANSFER_MODEL_EXPECTED,
+                    present.first().annotation,
+                    present.last().annotation,
+                    transfer.annotation
+                )
+            }
         }
 
         val constructor = declaration.symbol.primaryConstructorIfAny(session)

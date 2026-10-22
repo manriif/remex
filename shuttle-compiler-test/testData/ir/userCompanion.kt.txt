@@ -1,13 +1,12 @@
 package test
 
-@FunctionInput
-@FunctionOutput
+@FunctionTransfer
 class Model {
   val value: Int
     field = value
     get
 
-  class Export {
+  class Transfer {
     val value: IntPrimitive
       field = value
       get
@@ -20,40 +19,27 @@ class Model {
 
   }
 
-  class Import {
-    val value: IntPrimitive
-      field = value
-      get
-
-    constructor(value: IntPrimitive) /* primary */ {
-      super/*Any*/()
-      /* <init>() */
-
-    }
-
-  }
-
-  companion object Companion : Descriptor<Import>, ExportAdapter<Export, Model>, ImportAdapter<Model, Import> {
+  companion object Companion : TransferAdapter<Model, Transfer> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun Converter.convert(export: Export): Model {
+    override fun Converter.convert(export: Transfer): Model {
       return Model(value = <this>.<get-value>(/* <this> = export.<get-value>() */))
     }
 
-    override fun Importer<Model>.create(): Import {
-      return Import(value = <this>.import(property = Model::value))
+    override fun Importer<Model>.create(): Transfer {
+      return Transfer(value = <this>.import(property = Model::value))
     }
 
-    override fun DescriptorScope<Import>.describe() {
-      <this>.property(property = Import::value)
+    override fun DescriptorScope<Transfer>.describe() {
+      <this>.property(property = Transfer::value)
     }
 
-    override fun Exporter<Export>.describe(): Export {
-      return Export(value = <this>.export(property = Export::value))
+    override fun Exporter<Transfer>.describe(): Transfer {
+      return Transfer(value = <this>.export(property = Transfer::value))
     }
 
     const val DEFAULT: Int

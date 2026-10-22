@@ -1,14 +1,10 @@
 package shuttle.primitive
 
-import shuttle.adapter.Descriptor
-import shuttle.adapter.ExportAdapter
-import shuttle.adapter.ImportAdapter
+import shuttle.adapter.TransferAdapter
 
 // Adapts a builtin value to function inputs and outputs, on both the client and the server.
 public interface BuiltinAdapter<Value : Any, Primitive : BuiltinPrimitive> :
-    ImportAdapter<Value, Primitive>,
-    Descriptor<Primitive>,
-    ExportAdapter<Primitive, Value>
+    TransferAdapter<Value, Primitive>
 
 public object BuiltinAdapters {
 

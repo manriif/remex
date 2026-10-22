@@ -273,27 +273,32 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         private const val DEFERRED_ID: Byte = 14
         private const val FLOW_COLLECTOR_ID: Byte = 15
 
-        private val BuiltinTypes: Map<Byte, Builtin<*>> = listOf(
-            OfBoolean,
-            OfByte,
-            OfShort,
-            OfInt,
-            OfLong,
-            OfFloat,
-            OfDouble,
-            OfChar,
-            OfString,
-            OfByteArray,
-        ).associateBy(ValueType<*>::id)
+        // Lazy, because the type objects are still being initialized while this companion is.
+        private val BuiltinTypes: Map<Byte, Builtin<*>> by lazy {
+            listOf(
+                OfBoolean,
+                OfByte,
+                OfShort,
+                OfInt,
+                OfLong,
+                OfFloat,
+                OfDouble,
+                OfChar,
+                OfString,
+                OfByteArray,
+            ).associateBy(ValueType<*>::id)
+        }
 
-        private val ValueTypes : Map<Byte, NonNullable<*>> = BuiltinTypes + listOf(
-            OfThrowable,
-            OfFlow,
-            OfFlowCollector,
-            OfMutex,
-            OfJob,
-            OfDeferred
-        ).associateBy(ValueType<*>::id)
+        private val ValueTypes: Map<Byte, NonNullable<*>> by lazy {
+            BuiltinTypes + listOf(
+                OfThrowable,
+                OfFlow,
+                OfFlowCollector,
+                OfMutex,
+                OfJob,
+                OfDeferred
+            ).associateBy(ValueType<*>::id)
+        }
 
         public val BuiltinCodec: Codec<Builtin<*>> = Codec(
             encoder = { value ->

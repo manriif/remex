@@ -2,6 +2,8 @@
 
 package shuttle.client.dsl
 
+import shuttle.adapter.TransferAdapter
+import shuttle.client.adapter.ReferenceTransferAdapter
 import shuttle.client.dsl.enumerable.Enumerable
 import shuttle.client.dsl.flow.Conditional
 import shuttle.client.dsl.flow.DoWhileCondition
@@ -19,6 +21,8 @@ import shuttle.client.dsl.reference.Condition
 import shuttle.client.dsl.reference.DeferredReference
 import shuttle.client.dsl.reference.DoubleReference
 import shuttle.client.dsl.reference.FloatReference
+import shuttle.client.dsl.reference.FlowCollectorReference
+import shuttle.client.dsl.reference.FlowReference
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.JobReference
 import shuttle.client.dsl.reference.LongReference
@@ -208,6 +212,22 @@ public interface BlockScope<Return> : LiteralScope {
 
     @IgnorableReturnValue
     public fun <T> MutexReference.WithLock(body: @BlockDsl BlockScope<Return>.() -> T): Expression<T>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Streams
+    ///////////////////////////////////////////////////////////////////////////
+
+    public fun <M, T> Produce(
+        adapter: TransferAdapter<M, T>,
+        body: @BlockDsl BlockScope<Return>.(collector: FlowCollectorReference<T>) -> Unit
+    ): FlowReference<T>
+
+    public fun <M, T> Produce(
+        adapter: ReferenceTransferAdapter<M, T>,
+        body: @BlockDsl BlockScope<Return>.(collector: FlowCollectorReference<T>) -> Unit
+    ): FlowReference<T>
+
+    public fun <E> FlowCollectorReference<E>.Emit(value: E)
 
     ///////////////////////////////////////////////////////////////////////////
     // Control flows

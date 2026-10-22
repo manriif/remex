@@ -218,7 +218,7 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
         val faults = service.faults.filterIndexed { index, fault ->
             ClientServiceNames.property(fault.name, index) == callableId.callableName
         }.map { fault ->
-            val model = ServiceType.Model(fault.model)
+            val model = ServiceType.model(fault.model, session)
             Shuttle.Client.Fault.catchable.type(model.model.type(), model.export.type())
         }
 

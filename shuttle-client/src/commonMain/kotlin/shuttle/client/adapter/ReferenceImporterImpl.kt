@@ -371,9 +371,9 @@ internal class ReferenceImporterImpl<Root, Input>(
 
     private fun <T, E> importCollector(
         property: KProperty1<Input, FlowCollector<T>>,
-        adapter: ExportAdapter<*, T>?
+        adapter: ExportAdapter<E, T>?
     ): FlowCollectorReference<E> = importUnique(property.name) {
-        FlowCollectorReferenceImpl(source.collector(getter.then(property), adapter))
+        FlowCollectorReferenceImpl(source.collector(getter.then(property), adapter), adapter)
     }
 
     @Suppress("INAPPLICABLE_JVM_NAME")

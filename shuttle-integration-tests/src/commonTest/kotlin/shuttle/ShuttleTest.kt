@@ -1,5 +1,7 @@
 package shuttle
 
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.channels.produce
 import shuttle.annotation.ClientEnvironment
 import shuttle.annotation.ServerEnvironment
 import shuttle.buffer.ShuttleBuffer
@@ -8,7 +10,9 @@ import shuttle.client.ShuttleClient
 import shuttle.client.service.IntClientService
 import shuttle.client.service.NoSuchElementException
 import shuttle.client.service.NullPointerException
+import shuttle.client.service.Replace
 import shuttle.client.service.StringClientService
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 
 @ClientEnvironment(
@@ -32,16 +36,6 @@ class ShuttleTest {
                 debug = true
             ).use { client ->
                 val test by client.programs.creating {
-                    Try {
-                    }.Catch(NullPointerException) { throwable ->
-                        var updatedThrowable by throwable
-                        val x by NoSuchElementException(Literal("frfr"))
-
-                        updatedThrowable = x
-
-                        updatedThrowable
-                        Throw(updatedThrowable)
-                    }
                 }
             }
         }

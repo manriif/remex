@@ -1,8 +1,7 @@
 FILE fqName:test fileName:/userCompanion.kt
   CLASS CLASS name:Model modality:FINAL visibility:public superTypes:[kotlin.Any]
     annotations:
-      FunctionInput
-      FunctionOutput
+      FunctionTransfer
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Model
     PROPERTY name:value visibility:public modality:FINAL [val]
       FIELD PROPERTY_BACKING_FIELD name:value type:kotlin.Int visibility:private [final]
@@ -15,24 +14,24 @@ FILE fqName:test fileName:/userCompanion.kt
           RETURN type=kotlin.Nothing from='public final fun <get-value> (): kotlin.Int declared in test.Model'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:value type:kotlin.Int visibility:private [final]' type=kotlin.Int origin=null
               receiver: GET_VAR '<this>: test.Model declared in test.Model.<get-value>' type=test.Model origin=null
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[kotlin.Any]
-      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Model.Export
+    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Transfer modality:FINAL visibility:public superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Model.Transfer
       PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:value visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:value type:shuttle.primitive.IntPrimitive visibility:private [final]
           EXPRESSION_BODY
-            GET_VAR 'value: shuttle.primitive.IntPrimitive declared in test.Model.Export.<init>' type=shuttle.primitive.IntPrimitive origin=null
+            GET_VAR 'value: shuttle.primitive.IntPrimitive declared in test.Model.Transfer.<init>' type=shuttle.primitive.IntPrimitive origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-value> visibility:public modality:FINAL returnType:shuttle.primitive.IntPrimitive
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Export
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Transfer
           correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:value visibility:public modality:FINAL [val]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='public final fun <get-value> (): shuttle.primitive.IntPrimitive declared in test.Model.Export'
+            RETURN type=kotlin.Nothing from='public final fun <get-value> (): shuttle.primitive.IntPrimitive declared in test.Model.Transfer'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:value type:shuttle.primitive.IntPrimitive visibility:private [final]' type=shuttle.primitive.IntPrimitive origin=null
-                receiver: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.<get-value>' type=test.Model.Export origin=null
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Model.Export [primary]
+                receiver: GET_VAR '<this>: test.Model.Transfer declared in test.Model.Transfer.<get-value>' type=test.Model.Transfer origin=null
+      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Model.Transfer [primary]
         VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:0 type:shuttle.primitive.IntPrimitive
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Transfer modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -46,109 +45,72 @@ FILE fqName:test fileName:/userCompanion.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in kotlin.Any
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[kotlin.Any]
-      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Model.Import
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:value visibility:public modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:value type:shuttle.primitive.IntPrimitive visibility:private [final]
-          EXPRESSION_BODY
-            GET_VAR 'value: shuttle.primitive.IntPrimitive declared in test.Model.Import.<init>' type=shuttle.primitive.IntPrimitive origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-value> visibility:public modality:FINAL returnType:shuttle.primitive.IntPrimitive
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:value visibility:public modality:FINAL [val]
-          BLOCK_BODY
-            RETURN type=kotlin.Nothing from='public final fun <get-value> (): shuttle.primitive.IntPrimitive declared in test.Model.Import'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:value type:shuttle.primitive.IntPrimitive visibility:private [final]' type=shuttle.primitive.IntPrimitive origin=null
-                receiver: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.<get-value>' type=test.Model.Import origin=null
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Model.Import [primary]
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:0 type:shuttle.primitive.IntPrimitive
-        BLOCK_BODY
-          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
-      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
-        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
-        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
-        overridden:
-          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
-      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
-        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
-        overridden:
-          public open fun hashCode (): kotlin.Int declared in kotlin.Any
-      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
-        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
-        overridden:
-          public open fun toString (): kotlin.String declared in kotlin.Any
-    CLASS OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any; shuttle.adapter.ImportAdapter<test.Model, test.Model.Import>; shuttle.adapter.Descriptor<test.Model.Import>; shuttle.adapter.ExportAdapter<test.Model.Export, test.Model>]
+    CLASS OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any; shuttle.adapter.TransferAdapter<test.Model, test.Model.Transfer>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Model.Companion
       CONSTRUCTOR visibility:private returnType:test.Model.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any; shuttle.adapter.ImportAdapter<test.Model, test.Model.Import>; shuttle.adapter.Descriptor<test.Model.Import>; shuttle.adapter.ExportAdapter<test.Model.Export, test.Model>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any; shuttle.adapter.TransferAdapter<test.Model, test.Model.Transfer>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
           public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
-          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in shuttle.adapter.ImportAdapter
-          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in shuttle.adapter.Descriptor
-          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in shuttle.adapter.ExportAdapter
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in shuttle.adapter.TransferAdapter
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun hashCode (): kotlin.Int declared in kotlin.Any
-          public open fun hashCode (): kotlin.Int declared in shuttle.adapter.ImportAdapter
-          public open fun hashCode (): kotlin.Int declared in shuttle.adapter.Descriptor
-          public open fun hashCode (): kotlin.Int declared in shuttle.adapter.ExportAdapter
+          public open fun hashCode (): kotlin.Int declared in shuttle.adapter.TransferAdapter
       FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in kotlin.Any
-          public open fun toString (): kotlin.String declared in shuttle.adapter.ImportAdapter
-          public open fun toString (): kotlin.String declared in shuttle.adapter.Descriptor
-          public open fun toString (): kotlin.String declared in shuttle.adapter.ExportAdapter
+          public open fun toString (): kotlin.String declared in shuttle.adapter.TransferAdapter
       FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:convert visibility:public modality:FINAL returnType:test.Model
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Converter
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:export index:2 type:test.Model.Export
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:export index:2 type:test.Model.Transfer
         overridden:
-          public abstract fun convert (<this>: shuttle.adapter.Converter, export: Export of shuttle.adapter.ExportAdapter): Output of shuttle.adapter.ExportAdapter declared in shuttle.adapter.ExportAdapter
+          public abstract fun convert (<this>: shuttle.adapter.Converter, export: Transfer of shuttle.adapter.TransferAdapter): Model of shuttle.adapter.TransferAdapter declared in shuttle.adapter.TransferAdapter
         BLOCK_BODY
-          RETURN type=kotlin.Nothing from='public final fun convert (<this>: shuttle.adapter.Converter, export: test.Model.Export): test.Model declared in test.Model.Companion'
+          RETURN type=kotlin.Nothing from='public final fun convert (<this>: shuttle.adapter.Converter, export: test.Model.Transfer): test.Model declared in test.Model.Companion'
             CONSTRUCTOR_CALL 'public constructor <init> (value: kotlin.Int) declared in test.Model' type=test.Model origin=null
               ARG value: CALL 'public abstract fun <get-value> (<this>: shuttle.primitive.IntPrimitive): kotlin.Int declared in shuttle.adapter.Converter' type=kotlin.Int origin=null
                 ARG <this>(index:0): GET_VAR '<this>(index:1): shuttle.adapter.Converter declared in test.Model.Companion.convert' type=shuttle.adapter.Converter origin=null
-                ARG <this>(index:1): CALL 'public final fun <get-value> (): shuttle.primitive.IntPrimitive declared in test.Model.Export' type=shuttle.primitive.IntPrimitive origin=null
-                  ARG <this>: GET_VAR 'export: test.Model.Export declared in test.Model.Companion.convert' type=test.Model.Export origin=null
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.Model.Import
+                ARG <this>(index:1): CALL 'public final fun <get-value> (): shuttle.primitive.IntPrimitive declared in test.Model.Transfer' type=shuttle.primitive.IntPrimitive origin=null
+                  ARG <this>: GET_VAR 'export: test.Model.Transfer declared in test.Model.Companion.convert' type=test.Model.Transfer origin=null
+      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.Model.Transfer
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Importer<test.Model>
         overridden:
-          public abstract fun create (<this>: shuttle.adapter.Importer<Input of shuttle.adapter.ImportAdapter>): Import of shuttle.adapter.ImportAdapter declared in shuttle.adapter.ImportAdapter
+          public abstract fun create (<this>: shuttle.adapter.Importer<Model of shuttle.adapter.TransferAdapter>): Transfer of shuttle.adapter.TransferAdapter declared in shuttle.adapter.TransferAdapter
         BLOCK_BODY
-          RETURN type=kotlin.Nothing from='public final fun create (<this>: shuttle.adapter.Importer<test.Model>): test.Model.Import declared in test.Model.Companion'
-            CONSTRUCTOR_CALL 'public constructor <init> (value: shuttle.primitive.IntPrimitive) declared in test.Model.Import' type=test.Model.Import origin=null
+          RETURN type=kotlin.Nothing from='public final fun create (<this>: shuttle.adapter.Importer<test.Model>): test.Model.Transfer declared in test.Model.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (value: shuttle.primitive.IntPrimitive) declared in test.Model.Transfer' type=test.Model.Transfer origin=null
               ARG value: CALL 'public abstract fun import (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, kotlin.Int>): shuttle.primitive.IntPrimitive declared in shuttle.adapter.Importer' type=shuttle.primitive.IntPrimitive origin=null
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Importer<test.Model> declared in test.Model.Companion.create' type=shuttle.adapter.Importer<test.Model> origin=null
                 ARG property: PROPERTY_REFERENCE 'public final value: kotlin.Int declared in test.Model' field=null getter='public final fun <get-value> (): kotlin.Int declared in test.Model' setter=null type=kotlin.reflect.KProperty1<test.Model, kotlin.Int> origin=null
       FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Companion
-        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.DescriptorScope<test.Model.Import>
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.DescriptorScope<test.Model.Transfer>
         overridden:
-          public abstract fun describe (<this>: shuttle.adapter.DescriptorScope<Model of shuttle.adapter.Descriptor>): kotlin.Unit declared in shuttle.adapter.Descriptor
+          public abstract fun describe (<this>: shuttle.adapter.DescriptorScope<Transfer of shuttle.adapter.TransferAdapter>): kotlin.Unit declared in shuttle.adapter.TransferAdapter
         BLOCK_BODY
           CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, shuttle.primitive.Primitive>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
-            ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.DescriptorScope<test.Model.Import> declared in test.Model.Companion.describe' type=shuttle.adapter.DescriptorScope<test.Model.Import> origin=null
-            ARG property: PROPERTY_REFERENCE 'public final value: shuttle.primitive.IntPrimitive declared in test.Model.Import' field=null getter='public final fun <get-value> (): shuttle.primitive.IntPrimitive declared in test.Model.Import' setter=null type=kotlin.reflect.KProperty1<test.Model.Import, shuttle.primitive.IntPrimitive> origin=null
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.Model.Export
+            ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.DescriptorScope<test.Model.Transfer> declared in test.Model.Companion.describe' type=shuttle.adapter.DescriptorScope<test.Model.Transfer> origin=null
+            ARG property: PROPERTY_REFERENCE 'public final value: shuttle.primitive.IntPrimitive declared in test.Model.Transfer' field=null getter='public final fun <get-value> (): shuttle.primitive.IntPrimitive declared in test.Model.Transfer' setter=null type=kotlin.reflect.KProperty1<test.Model.Transfer, shuttle.primitive.IntPrimitive> origin=null
+      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.Model.Transfer
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Companion
-        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Exporter<test.Model.Export>
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Exporter<test.Model.Transfer>
         overridden:
-          public abstract fun describe (<this>: shuttle.adapter.Exporter<Export of shuttle.adapter.ExportAdapter>): Export of shuttle.adapter.ExportAdapter declared in shuttle.adapter.ExportAdapter
+          public abstract fun describe (<this>: shuttle.adapter.Exporter<Transfer of shuttle.adapter.TransferAdapter>): Transfer of shuttle.adapter.TransferAdapter declared in shuttle.adapter.TransferAdapter
         BLOCK_BODY
-          RETURN type=kotlin.Nothing from='public final fun describe (<this>: shuttle.adapter.Exporter<test.Model.Export>): test.Model.Export declared in test.Model.Companion'
-            CONSTRUCTOR_CALL 'public constructor <init> (value: shuttle.primitive.IntPrimitive) declared in test.Model.Export' type=test.Model.Export origin=null
+          RETURN type=kotlin.Nothing from='public final fun describe (<this>: shuttle.adapter.Exporter<test.Model.Transfer>): test.Model.Transfer declared in test.Model.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (value: shuttle.primitive.IntPrimitive) declared in test.Model.Transfer' type=test.Model.Transfer origin=null
               ARG value: CALL 'public abstract fun export (property: kotlin.reflect.KProperty1<Export of shuttle.adapter.Exporter, shuttle.primitive.IntPrimitive>): shuttle.primitive.IntPrimitive declared in shuttle.adapter.Exporter' type=shuttle.primitive.IntPrimitive origin=null
-                ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Exporter<test.Model.Export> declared in test.Model.Companion.describe' type=shuttle.adapter.Exporter<test.Model.Export> origin=null
-                ARG property: PROPERTY_REFERENCE 'public final value: shuttle.primitive.IntPrimitive declared in test.Model.Export' field=null getter='public final fun <get-value> (): shuttle.primitive.IntPrimitive declared in test.Model.Export' setter=null type=kotlin.reflect.KProperty1<test.Model.Export, shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Exporter<test.Model.Transfer> declared in test.Model.Companion.describe' type=shuttle.adapter.Exporter<test.Model.Transfer> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final value: shuttle.primitive.IntPrimitive declared in test.Model.Transfer' field=null getter='public final fun <get-value> (): shuttle.primitive.IntPrimitive declared in test.Model.Transfer' setter=null type=kotlin.reflect.KProperty1<test.Model.Transfer, shuttle.primitive.IntPrimitive> origin=null
       PROPERTY name:DEFAULT visibility:public modality:FINAL [const,val]
         FIELD PROPERTY_BACKING_FIELD name:DEFAULT type:kotlin.Int visibility:public [final]
           EXPRESSION_BODY

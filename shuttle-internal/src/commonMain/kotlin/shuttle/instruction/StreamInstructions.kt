@@ -56,6 +56,45 @@ public class ImportCollectorStreamInstruction(public val collector: Short) : Str
     }
 }
 
+// Starts a producer task at the next instruction with a copy of the current frame.
+// Its operand stack holds the collector handle of a new channel.
+// The current task pushes the flow handle of the channel and continues at the end index.
+public class ProduceStreamInstruction(public val endIndex: Short) : StreamInstruction() {
+
+    override val instructionId: InstructionId
+        get() = StreamProduce
+
+    internal companion object Codec : InstructionCodec<ProduceStreamInstruction> {
+
+        override fun BufferWriter.write(value: ProduceStreamInstruction) {
+            writeShort(value.endIndex)
+        }
+
+        override fun BufferReader.read(): ProduceStreamInstruction = ProduceStreamInstruction(
+            endIndex = readShort()
+        )
+    }
+}
+
+// Pops the element fields, the first one on top like call arguments, then a collector handle.
+// Emits the element and suspends until it is queued for the collector.
+public class EmitStreamInstruction(public val fields: Short) : StreamInstruction() {
+
+    override val instructionId: InstructionId
+        get() = StreamEmit
+
+    internal companion object Codec : InstructionCodec<EmitStreamInstruction> {
+
+        override fun BufferWriter.write(value: EmitStreamInstruction) {
+            writeShort(value.fields)
+        }
+
+        override fun BufferReader.read(): EmitStreamInstruction = EmitStreamInstruction(
+            fields = readShort()
+        )
+    }
+}
+
 public data object OpenStreamInstruction : StreamInstruction() {
 
     override val instructionId: InstructionId

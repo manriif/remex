@@ -333,11 +333,14 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         return irGetObjectValue(companion.defaultType, companion.symbol)
     }
 
-    private fun IrClass.import(finder: DeclarationFinder): IrClass =
-        finder.findClass(classId!!.createNestedClassId(Shuttle.Adapter.importName))!!.owner
+    private fun IrClass.import(finder: DeclarationFinder): IrClass = twin(finder, Shuttle.Adapter.importName)
 
-    private fun IrClass.export(finder: DeclarationFinder): IrClass =
-        finder.findClass(classId!!.createNestedClassId(Shuttle.Adapter.exportName))!!.owner
+    private fun IrClass.export(finder: DeclarationFinder): IrClass = twin(finder, Shuttle.Adapter.exportName)
+
+    // A transfer model has a single twin for both directions.
+    private fun IrClass.twin(finder: DeclarationFinder, name: Name): IrClass =
+        (finder.findClass(classId!!.createNestedClassId(name))
+            ?: finder.findClass(classId!!.createNestedClassId(Shuttle.Adapter.transferName)))!!.owner
 
     ///////////////////////////////////////////////////////////////////////////
     // Utilities

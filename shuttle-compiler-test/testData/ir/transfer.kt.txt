@@ -1,0 +1,353 @@
+package test
+
+@FunctionTransfer
+class Nested {
+  val value: Long
+    field = value
+    get
+
+  class Transfer {
+    val value: LongPrimitive
+      field = value
+      get
+
+    constructor(value: LongPrimitive) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : TransferAdapter<Nested, Transfer> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Converter.convert(export: Transfer): Nested {
+      return Nested(value = <this>.<get-value>(/* <this> = export.<get-value>() */))
+    }
+
+    override fun Importer<Nested>.create(): Transfer {
+      return Transfer(value = <this>.import(property = Nested::value))
+    }
+
+    override fun DescriptorScope<Transfer>.describe() {
+      <this>.property(property = Transfer::value)
+    }
+
+    override fun Exporter<Transfer>.describe(): Transfer {
+      return Transfer(value = <this>.export(property = Transfer::value))
+    }
+
+  }
+
+  constructor(value: Long) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@ProgramTransfer
+class ProgramNested {
+  val value: Long
+    field = value
+    get
+
+  class Transfer {
+    val value: LongReference
+      field = value
+      get
+
+    constructor(value: LongReference) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : ReferenceTransferAdapter<ProgramNested, Transfer> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Converter.convert(export: Transfer): ProgramNested {
+      return ProgramNested(value = <this>.<get-value>(/* <this> = export.<get-value>() */))
+    }
+
+    override fun ReferenceImporter<ProgramNested>.create(): Transfer {
+      return Transfer(value = <this>.import(property = ProgramNested::value))
+    }
+
+    override fun Exporter<Transfer>.describe(): Transfer {
+      return Transfer(value = <this>.export(property = Transfer::value) as LongReference)
+    }
+
+  }
+
+  constructor(value: Long) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@ProgramTransfer
+class ProgramRow {
+  val id: Int
+    field = id
+    get
+
+  val name: String?
+    field = name
+    get
+
+  val nested: ProgramNested
+    field = nested
+    get
+
+  class Transfer {
+    val id: IntReference
+      field = id
+      get
+
+    val name: OptionalReference<StringReference>
+      field = name
+      get
+
+    val nested: Transfer
+      field = nested
+      get
+
+    constructor(id: IntReference, name: OptionalReference<StringReference>, nested: Transfer) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : ReferenceTransferAdapter<ProgramRow, Transfer> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Converter.convert(export: Transfer): ProgramRow {
+      return ProgramRow(id = <this>.<get-value>(/* <this> = export.<get-id>() */), name = <this>.<get-value>(/* <this> = export.<get-name>() */), nested = <this>.value<Transfer, ProgramNested>(/* <this> = export.<get-nested>(), */ adapter = Companion))
+    }
+
+    override fun ReferenceImporter<ProgramRow>.create(): Transfer {
+      return Transfer(id = <this>.import(property = ProgramRow::id), name = <this>.import(property = ProgramRow::name), nested = <this>.import<ProgramNested, Transfer>(property = ProgramRow::nested, adapter = Companion))
+    }
+
+    override fun Exporter<Transfer>.describe(): Transfer {
+      return Transfer(id = <this>.export(property = Transfer::id) as IntReference, name = <this>.export(property = Transfer::name) as OptionalReference<StringReference>, nested = <this>.export<Transfer>(property = Transfer::nested, adapter = Companion))
+    }
+
+  }
+
+  constructor(id: Int, name: String?, nested: ProgramNested) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@ProgramInput
+class ProgramRows {
+  val rows: Flow<ProgramRow>
+    field = rows
+    get
+
+  val sink: FlowCollector<ProgramRow>
+    field = sink
+    get
+
+  val first: ProgramRow
+    field = first
+    get
+
+  class Import {
+    val rows: FlowReference<Transfer>
+      field = rows
+      get
+
+    val sink: FlowCollectorReference<Transfer>
+      field = sink
+      get
+
+    val first: Transfer
+      field = first
+      get
+
+    constructor(rows: FlowReference<Transfer>, sink: FlowCollectorReference<Transfer>, first: Transfer) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : ReferenceImportAdapter<ProgramRows, Import> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun ReferenceImporter<ProgramRows>.create(): Import {
+      return Import(rows = <this>.import<ProgramRow, Transfer>(property = ProgramRows::rows, adapter = Companion), sink = <this>.import<ProgramRow, Transfer>(property = ProgramRows::sink, adapter = Companion), first = <this>.import<ProgramRow, Transfer>(property = ProgramRows::first, adapter = Companion))
+    }
+
+  }
+
+  constructor(rows: Flow<ProgramRow>, sink: FlowCollector<ProgramRow>, first: ProgramRow) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@FunctionTransfer
+class Row {
+  val id: Int
+    field = id
+    get
+
+  val name: String?
+    field = name
+    get
+
+  val nested: Nested
+    field = nested
+    get
+
+  class Transfer {
+    val id: IntPrimitive
+      field = id
+      get
+
+    val name: OptionalPrimitive<StringPrimitive>
+      field = name
+      get
+
+    val nested: Transfer
+      field = nested
+      get
+
+    constructor(id: IntPrimitive, name: OptionalPrimitive<StringPrimitive>, nested: Transfer) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : TransferAdapter<Row, Transfer> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Converter.convert(export: Transfer): Row {
+      return Row(id = <this>.<get-value>(/* <this> = export.<get-id>() */), name = <this>.<get-value>(/* <this> = export.<get-name>() */), nested = <this>.value<Transfer, Nested>(/* <this> = export.<get-nested>(), */ adapter = Companion))
+    }
+
+    override fun Importer<Row>.create(): Transfer {
+      return Transfer(id = <this>.import(property = Row::id), name = <this>.import(property = Row::name), nested = <this>.import<Nested, Transfer>(property = Row::nested, adapter = Companion))
+    }
+
+    override fun DescriptorScope<Transfer>.describe() {
+      <this>.property(property = Transfer::id)
+      <this>.property(property = Transfer::name)
+      <this>.property<Transfer>(property = Transfer::nested, descriptor = Companion)
+    }
+
+    override fun Exporter<Transfer>.describe(): Transfer {
+      return Transfer(id = <this>.export(property = Transfer::id), name = <this>.export(property = Transfer::name), nested = <this>.export<Transfer>(property = Transfer::nested, adapter = Companion))
+    }
+
+  }
+
+  constructor(id: Int, name: String?, nested: Nested) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@FunctionInput
+class Rows {
+  val rows: Flow<Row>
+    field = rows
+    get
+
+  val sink: FlowCollector<Row>
+    field = sink
+    get
+
+  val first: Row
+    field = first
+    get
+
+  class Import {
+    val rows: FlowPrimitive<Transfer>
+      field = rows
+      get
+
+    val sink: FlowCollectorPrimitive<Transfer>
+      field = sink
+      get
+
+    val first: Transfer
+      field = first
+      get
+
+    constructor(rows: FlowPrimitive<Transfer>, sink: FlowCollectorPrimitive<Transfer>, first: Transfer) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : Descriptor<Import>, ImportAdapter<Rows, Import> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Importer<Rows>.create(): Import {
+      return Import(rows = <this>.import<Row, Transfer>(property = Rows::rows, adapter = Companion), sink = <this>.import<Row, Transfer>(property = Rows::sink, adapter = Companion), first = <this>.import<Row, Transfer>(property = Rows::first, adapter = Companion))
+    }
+
+    override fun DescriptorScope<Import>.describe() {
+      <this>.property(property = Import::rows)
+      <this>.property(property = Import::sink)
+      <this>.property<Transfer>(property = Import::first, descriptor = Companion)
+    }
+
+  }
+
+  constructor(rows: Flow<Row>, sink: FlowCollector<Row>, first: Row) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}

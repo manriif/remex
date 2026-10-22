@@ -37,10 +37,11 @@ internal sealed interface ServiceType {
 
     data class Builtin(val value: ClassId, val primitive: ClassId, val reference: ClassId) : ServiceType
 
-    data class Model(val model: ClassId) : ServiceType {
+    // A transfer model has a single twin for both directions.
+    data class Model(val model: ClassId, val transfer: Boolean) : ServiceType {
 
-        val import: ClassId get() = model.createNestedClassId(Shuttle.Adapter.importName)
-        val export: ClassId get() = model.createNestedClassId(Shuttle.Adapter.exportName)
+        val import: ClassId get() = model.createNestedClassId(if (transfer) Shuttle.Adapter.transferName else Shuttle.Adapter.importName)
+        val export: ClassId get() = model.createNestedClassId(if (transfer) Shuttle.Adapter.transferName else Shuttle.Adapter.exportName)
     }
 
     companion object {
@@ -53,9 +54,14 @@ internal sealed interface ServiceType {
             )
         }
 
-        fun of(classId: ClassId): ServiceType = when (classId) {
+        fun of(classId: ClassId, session: FirSession): ServiceType = when (classId) {
             StandardClassIds.Unit -> None
-            else -> builtins[classId] ?: Model(classId)
+            else -> builtins[classId] ?: model(classId, session)
+        }
+
+        fun model(classId: ClassId, session: FirSession): Model {
+            val symbol = session.symbolProvider.getClassLikeSymbolByClassId(classId)
+            return Model(classId, symbol?.hasAnnotation(Shuttle.Annotation.FunctionTransfer.classId, session) == true)
         }
     }
 }
@@ -110,9 +116,9 @@ internal fun FirClassLikeSymbol<*>.serviceDescription(session: FirSession): Serv
     val functions = service.elements(Shuttle.Annotation.Service.functions, position = 1).mapNotNull { function ->
         ServiceFunction(
             name = Name.identifier(function.string(Shuttle.Annotation.Function.name, position = 0) ?: return@mapNotNull null),
-            input = function.classLiteral(Shuttle.Annotation.Function.input, position = 1)?.let(ServiceType::of)
+            input = function.classLiteral(Shuttle.Annotation.Function.input, position = 1)?.let { ServiceType.of(it, session) }
                 ?: return@mapNotNull null,
-            output = function.classLiteral(Shuttle.Annotation.Function.output, position = 2)?.let(ServiceType::of)
+            output = function.classLiteral(Shuttle.Annotation.Function.output, position = 2)?.let { ServiceType.of(it, session) }
                 ?: return@mapNotNull null
         )
     }

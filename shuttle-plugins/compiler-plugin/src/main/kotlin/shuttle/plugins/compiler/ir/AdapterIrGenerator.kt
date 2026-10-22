@@ -4,6 +4,7 @@ import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.builders.IrBuilderWithScope
+import org.jetbrains.kotlin.ir.builders.irAs
 import org.jetbrains.kotlin.ir.builders.irBlockBody
 import org.jetbrains.kotlin.ir.builders.irCall
 import org.jetbrains.kotlin.ir.builders.irCallConstructor
@@ -30,6 +31,7 @@ import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.classOrFail
 import org.jetbrains.kotlin.ir.types.classOrNull
+import org.jetbrains.kotlin.ir.types.classifierOrNull
 import org.jetbrains.kotlin.ir.types.typeOrFail
 import org.jetbrains.kotlin.ir.types.typeOrNull
 import org.jetbrains.kotlin.ir.types.typeWith
@@ -175,7 +177,7 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
         return irConstruct(twinClass) { parameter ->
             val property = twinClass.properties.single { it.name == parameter.name }
 
-            irResolvedCall(
+            val call = irResolvedCall(
                 receiver = exporter,
                 name = Shuttle.Adapter.Exporter.export.callableName,
                 type = parameter.type,
@@ -184,6 +186,15 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
                     parameter.type.adapter(deep = false)
                 )
             )
+
+            // A program transfer holds references, which the exporter returns as primitives.
+            val declared = call.symbol.owner.returnType.classifierOrNull
+
+            if (declared is IrTypeParameterSymbol || declared == parameter.type.classifierOrNull) {
+                call
+            } else {
+                irAs(call, parameter.type)
+            }
         }
     }
 
@@ -231,7 +242,7 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
         val element = if (deep) generateSequence(this) { it.innerType }.last() else this
         val twin = element.classOrNull?.owner ?: return null
 
-        if (twin.name != Shuttle.Adapter.importName && twin.name != Shuttle.Adapter.exportName) {
+        if (twin.name !in twinNames) {
             return null
         }
 
@@ -242,6 +253,12 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
             companion.symbol
         ).irGetObjectValue(companion.defaultType, companion.symbol)
     }
+
+    private val twinNames = setOf(
+        Shuttle.Adapter.importName,
+        Shuttle.Adapter.exportName,
+        Shuttle.Adapter.transferName
+    )
 
     private val IrType.innerType: IrType?
         get() = (this as? IrSimpleType)?.arguments?.singleOrNull()?.typeOrNull

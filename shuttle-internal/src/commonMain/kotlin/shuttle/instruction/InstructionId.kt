@@ -96,4 +96,6 @@ internal enum class InstructionId(val codec: InstructionCodec<*>) {
     ToString(StringConversionInstruction.Codec),
     Get(GetOperationInstruction.Codec),
     ExceptionCreate(CreateExceptionInstruction.Codec),
+    StreamProduce(ProduceStreamInstruction.Codec),
+    StreamEmit(EmitStreamInstruction.Codec),
 }

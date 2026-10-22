@@ -231,7 +231,7 @@ private class ClientServiceApi(
 
     // context(provider: Provider) val Fault: Catchable<Model, Model.Export>
     private fun fault(fault: ServiceFault, index: Int): PropertySpec {
-        val model = ServiceType.Model(fault.model)
+        val model = ServiceType.model(fault.model, session)
         val type = Shuttle.Client.Fault.catchable.className().parameterizedBy(model.model.className(), model.export.className())
 
         val getter = FunSpec.getterBuilder()
@@ -250,7 +250,7 @@ private class ClientServiceApi(
 
     // context(provider: Provider, scope: BlockScope<*>) fun Fault(fields): ThrowableReference<Model.Export>
     private fun throwable(fault: ServiceFault, index: Int): FunSpec? {
-        val export = ServiceType.Model(fault.model).export
+        val export = ServiceType.model(fault.model, session).export
         val fields = fields(export) ?: return null
 
         val call = CodeBlock.of(

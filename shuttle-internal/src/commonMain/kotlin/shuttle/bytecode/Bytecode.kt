@@ -6,6 +6,7 @@ import shuttle.instruction.Instruction
 import shuttle.instruction.readInstruction
 import kotlin.jvm.JvmInline
 
+@Suppress("ArrayInDataClass")
 @JvmInline
 public value class Bytecode(private val code: ByteArray) {
 

@@ -1,7 +1,6 @@
 package shuttle.model
 
-import shuttle.annotation.FunctionInput
-import shuttle.annotation.FunctionOutput
+import shuttle.annotation.FunctionTransfer
 import shuttle.annotation.Receiver
 import kotlin.jvm.JvmInline
 
@@ -9,62 +8,52 @@ import kotlin.jvm.JvmInline
 // Nullable
 ///////////////////////////////////////////////////////////////////////////
 
-@FunctionInput
-@FunctionOutput
+@FunctionTransfer
 @Receiver
 @JvmInline
 public value class NullableBooleanModel(public val value: Boolean?)
 
-@FunctionInput
-@FunctionOutput
+@FunctionTransfer
 @Receiver
 @JvmInline
 public value class NullableByteModel(public val value: Byte?)
 
-@FunctionInput
-@FunctionOutput
+@FunctionTransfer
 @Receiver
 @JvmInline
 public value class NullableShortModel(public val value: Short?)
 
-@FunctionInput
-@FunctionOutput
+@FunctionTransfer
 @Receiver
 @JvmInline
 public value class NullableIntModel(public val value: Int?)
 
-@FunctionInput
-@FunctionOutput
+@FunctionTransfer
 @Receiver
 @JvmInline
 public value class NullableLongModel(public val value: Long?)
 
-@FunctionInput
-@FunctionOutput
+@FunctionTransfer
 @Receiver
 @JvmInline
 public value class NullableFloatModel(public val value: Float?)
 
-@FunctionInput
-@FunctionOutput
+@FunctionTransfer
 @Receiver
 @JvmInline
 public value class NullableDoubleModel(public val value: Double?)
 
-@FunctionInput
-@FunctionOutput
+@FunctionTransfer
 @Receiver
 @JvmInline
 public value class NullableCharModel(public val value: Char?)
 
-@FunctionInput
-@FunctionOutput
+@FunctionTransfer
 @Receiver
 @JvmInline
 public value class NullableStringModel(public val value: String?)
 
-@FunctionInput
-@FunctionOutput
+@FunctionTransfer
 @Receiver
 @JvmInline
 @Suppress("ArrayInDataClass")

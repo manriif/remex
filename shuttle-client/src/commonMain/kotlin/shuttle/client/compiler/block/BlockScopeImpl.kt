@@ -1,6 +1,10 @@
 package shuttle.client.compiler.block
 
+import shuttle.adapter.ExportAdapter
+import shuttle.adapter.TransferAdapter
 import shuttle.client.adapter.ExporterImpl
+import shuttle.client.adapter.ReferenceImporterImpl
+import shuttle.client.adapter.ReferenceTransferAdapter
 import shuttle.client.compiler.flow.IfImpl
 import shuttle.client.compiler.flow.TryImpl
 import shuttle.client.compiler.flow.WhenScopeImpl
@@ -10,10 +14,13 @@ import shuttle.client.compiler.flow.whileLoop
 import shuttle.client.compiler.literal.LiteralScopeImpl
 import shuttle.client.compiler.reference.BuiltinType
 import shuttle.client.compiler.reference.DeferredReferenceImpl
+import shuttle.client.compiler.reference.FlowCollectorReferenceImpl
+import shuttle.client.compiler.reference.FlowReferenceImpl
 import shuttle.client.compiler.reference.JobReferenceImpl
 import shuttle.client.compiler.reference.MutexReferenceImpl
 import shuttle.client.compiler.reference.ThrowableReferenceImpl
 import shuttle.client.compiler.reference.operand.CreateThrowableOperand
+import shuttle.client.compiler.reference.operand.ElementImportSource
 import shuttle.client.compiler.variable.LocalVariable
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.BlockScope.ConstantProvider
@@ -38,6 +45,8 @@ import shuttle.client.dsl.reference.Condition
 import shuttle.client.dsl.reference.DeferredReference
 import shuttle.client.dsl.reference.DoubleReference
 import shuttle.client.dsl.reference.FloatReference
+import shuttle.client.dsl.reference.FlowCollectorReference
+import shuttle.client.dsl.reference.FlowReference
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.JobReference
 import shuttle.client.dsl.reference.LongReference
@@ -65,6 +74,7 @@ import shuttle.instruction.EndTaskInstruction
 import shuttle.instruction.JoinTaskInstruction
 import shuttle.instruction.LaunchTaskInstruction
 import shuttle.instruction.LockMutexInstruction
+import shuttle.instruction.ProduceStreamInstruction
 import shuttle.instruction.ReturnTaskInstruction
 import shuttle.instruction.UnlockMutexInstruction
 import shuttle.primitive.BooleanPrimitive
@@ -418,6 +428,49 @@ internal class BlockScopeImpl<R : Any>(
         val mutex = this
         mutex.Lock()
         TryImpl(block.child("with_lock"), body).Finally { mutex.Unlock() }
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Streams
+    ///////////////////////////////////////////////////////////////////////////
+
+    // The body runs in a producer task. The channel closes when that task ends.
+    private fun <M, T> produce(
+        adapter: ExportAdapter<T, M>,
+        createElement: (importer: ReferenceImporterImpl<M, M>) -> T,
+        body: BlockScope<R>.(collector: FlowCollectorReference<T>) -> Unit
+    ): FlowReference<T> = notClosed {
+        val collector = block.variables.createLocal("collector", ValueType.OfFlowCollector)
+        val endLabel = block.label("produce_end")
+        block.addInstruction { ProduceStreamInstruction(endLabel.index) }
+
+        val taskBlock = block.task("produce")
+        collector.store(taskBlock)
+        taskBlock.scoped { body(FlowCollectorReferenceImpl(collector, adapter)) }
+        taskBlock.addInstruction(EndTaskInstruction)
+        endLabel.place()
+
+        val flow = block.variables.createLocal("produce", ValueType.OfFlow)
+        flow.store(block)
+
+        FlowReferenceImpl(flow) { iteration ->
+            ReferenceImporterImpl<M, M>(ElementImportSource(iteration), FieldGetter.self())
+                .use(createElement)
+        }
+    }
+
+    override fun <M, T> Produce(
+        adapter: TransferAdapter<M, T>,
+        body: BlockScope<R>.(collector: FlowCollectorReference<T>) -> Unit
+    ): FlowReference<T> = produce(adapter, { importer -> adapter.run { importer.create() } }, body)
+
+    override fun <M, T> Produce(
+        adapter: ReferenceTransferAdapter<M, T>,
+        body: BlockScope<R>.(collector: FlowCollectorReference<T>) -> Unit
+    ): FlowReference<T> = produce(adapter, { importer -> adapter.run { importer.create() } }, body)
+
+    override fun <E> FlowCollectorReference<E>.Emit(value: E) = notClosed {
+        (this as FlowCollectorReferenceImpl<E>).emit(block, value)
     }
 
     ///////////////////////////////////////////////////////////////////////////

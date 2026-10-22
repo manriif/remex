@@ -94,6 +94,13 @@ internal object Shuttle {
             val parentPredicate = parentPredicateFor(classId)
         }
 
+        object FunctionTransfer {
+
+            val classId = ClassId(fqn, Name.identifier("FunctionTransfer"))
+            val predicate = predicateFor(classId)
+            val parentPredicate = parentPredicateFor(classId)
+        }
+
         object Receiver {
 
             val classId = ClassId(fqn, Name.identifier("Receiver"))
@@ -113,6 +120,13 @@ internal object Shuttle {
             val predicate = predicateFor(classId)
             val parentPredicate = parentPredicateFor(classId)
         }
+
+        object ProgramTransfer {
+
+            val classId = ClassId(fqn, Name.identifier("ProgramTransfer"))
+            val predicate = predicateFor(classId)
+            val parentPredicate = parentPredicateFor(classId)
+        }
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -124,6 +138,7 @@ internal object Shuttle {
         val fqn = Shuttle.fqn.child(Name.identifier("adapter"))
         val importName = Name.identifier("Import")
         val exportName = Name.identifier("Export")
+        val transferName = Name.identifier("Transfer")
 
         object ImportAdapter {
 
@@ -143,6 +158,11 @@ internal object Shuttle {
             val describe = CallableId(classId, Name.identifier("describe"))
             val convert = CallableId(classId, Name.identifier("convert"))
             val export = Name.identifier("export")
+        }
+
+        object TransferAdapter {
+
+            val classId = ClassId(fqn, Name.identifier("TransferAdapter"))
         }
 
         object Exporter {
@@ -220,6 +240,11 @@ internal object Shuttle {
 
                 val classId = ClassId(fqn, Name.identifier("ReferenceImportAdapter"))
                 val create = CallableId(classId, Name.identifier("create"))
+            }
+
+            object ReferenceTransferAdapter {
+
+                val classId = ClassId(fqn, Name.identifier("ReferenceTransferAdapter"))
             }
 
             object ReferenceImporter {

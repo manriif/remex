@@ -1,10 +1,8 @@
 package test
 
-import shuttle.annotation.FunctionInput
-import shuttle.annotation.FunctionOutput
+import shuttle.annotation.FunctionTransfer
 
-@FunctionInput
-@FunctionOutput
+@FunctionTransfer
 class Model(val value: Int) {
 
     companion object {

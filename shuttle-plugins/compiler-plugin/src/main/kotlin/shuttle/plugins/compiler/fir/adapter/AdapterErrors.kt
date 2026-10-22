@@ -4,6 +4,7 @@ import org.jetbrains.kotlin.diagnostics.KtDiagnosticFactoryToRendererMap
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticsContainer
 import org.jetbrains.kotlin.diagnostics.error1
 import org.jetbrains.kotlin.diagnostics.error2
+import org.jetbrains.kotlin.diagnostics.error3
 import org.jetbrains.kotlin.diagnostics.rendering.BaseDiagnosticRendererFactory
 import org.jetbrains.kotlin.diagnostics.rendering.CommonRenderers
 import org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer
@@ -17,6 +18,7 @@ internal object AdapterErrors : KtDiagnosticsContainer() {
 
     val INVALID_MODEL by error1<KtElement, ClassId>()
     val CONFLICTING_MODEL_ANNOTATIONS by error2<KtElement, ClassId, ClassId>()
+    val TRANSFER_MODEL_EXPECTED by error3<KtElement, ClassId, ClassId, ClassId>()
     val NON_PROPERTY_PARAMETER by error2<KtElement, Name, ClassId>()
     val UNSUPPORTED_TYPE by error1<KtElement, ConeKotlinType>()
     val MISSING_MODEL_ANNOTATION by error2<KtElement, ClassId, List<ClassId>>()
@@ -51,6 +53,14 @@ private object AdapterErrorMessages : BaseDiagnosticRendererFactory() {
         map.put(
             AdapterErrors.CONFLICTING_MODEL_ANNOTATIONS,
             "{0} and {1} cannot annotate the same class.",
+            ANNOTATION,
+            ANNOTATION
+        )
+
+        map.put(
+            AdapterErrors.TRANSFER_MODEL_EXPECTED,
+            "{0} and {1} cannot annotate the same class. Use {2} instead.",
+            ANNOTATION,
             ANNOTATION,
             ANNOTATION
         )

@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.ir.types.classOrNull
 import org.jetbrains.kotlin.ir.types.isMarkedNullable
 import org.jetbrains.kotlin.ir.types.makeNotNull
 import org.jetbrains.kotlin.ir.types.typeOrNull
+import org.jetbrains.kotlin.ir.util.substitute
 
 // Matches an actual type against a declared type, binding the type parameters of the declared type.
 // The actual type may be a subtype of the declared one.
@@ -44,11 +45,17 @@ internal fun unify(
     }
 }
 
-// Supertypes are not substituted. Adapters and primitives only extend non-generic or fully typed supertypes.
+// Supertypes are substituted with the arguments of this type, like TransferAdapter<M, T> to ImportAdapter<M, T>.
 private fun IrSimpleType.supertype(classifier: IrClassifierSymbol): IrSimpleType? {
     if (this.classifier == classifier) {
         return this
     }
 
-    return classOrNull?.owner?.superTypes?.firstNotNullOfOrNull { (it as? IrSimpleType)?.supertype(classifier) }
+    val owner = classOrNull?.owner ?: return null
+
+    val substitution = owner.typeParameters.zip(arguments).mapNotNull { (parameter, argument) ->
+        argument.typeOrNull?.let { parameter.symbol to it }
+    }.toMap()
+
+    return owner.superTypes.firstNotNullOfOrNull { (it.substitute(substitution) as? IrSimpleType)?.supertype(classifier) }
 }

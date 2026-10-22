@@ -4,8 +4,8 @@ package test
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
-import shuttle.annotation.FunctionInput
 import shuttle.annotation.FunctionOutput
+import shuttle.annotation.FunctionTransfer
 import shuttle.annotation.ProgramOutput
 
 @FunctionOutput
@@ -14,6 +14,5 @@ class Result(val flow: <!STREAM_IN_OUTPUT!>Flow<Int><!>)
 @ProgramOutput
 class Program(val collector: <!STREAM_IN_OUTPUT!>FlowCollector<Int><!>)
 
-@FunctionInput
-@FunctionOutput
+@FunctionTransfer
 class Both(val flow: <!STREAM_IN_OUTPUT!>Flow<Int><!>)
