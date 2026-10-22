@@ -24,12 +24,15 @@ internal interface Block<R> {
         returnLabel: Label
     ): Block<E>
 
-    fun child(name: String): Block<R>
+    fun child(name: String, exitHandler: ExitHandler? = null): Block<R>
 
     // Creates a child block that runs in a new task.
     fun task(name: String): Block<R>
 
     fun label(name: String, place: Boolean = false): Label
+
+    // Jumps to the label, running the exit handlers of the blocks left on the way.
+    fun jump(label: Label)
 
     fun scoped(body: BlockScope<R>.() -> Unit)
 

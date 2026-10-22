@@ -11,7 +11,10 @@ public sealed class HandleExceptionInstruction : ExceptionInstruction()
 // Catch
 ///////////////////////////////////////////////////////////////////////////
 
-public class CatchEnterExceptionInstruction(public val finallyInstructionIndex: Short) :
+// Pushes a handler on the current task. An exception thrown before the matching CatchLeave
+// truncates the operand stack to its depth at CatchEnter, pushes the throwable and jumps to the
+// handler.
+public class CatchEnterExceptionInstruction(public val handlerInstructionIndex: Short) :
     ExceptionInstruction() {
 
     override val instructionId: InstructionId
@@ -20,31 +23,23 @@ public class CatchEnterExceptionInstruction(public val finallyInstructionIndex: 
     internal companion object Codec : InstructionCodec<CatchEnterExceptionInstruction> {
 
         override fun BufferWriter.write(value: CatchEnterExceptionInstruction) {
-            writeShort(value.finallyInstructionIndex)
+            writeShort(value.handlerInstructionIndex)
         }
 
         override fun BufferReader.read() = CatchEnterExceptionInstruction(
-            finallyInstructionIndex = readShort()
+            handlerInstructionIndex = readShort()
         )
     }
 }
 
-public class CatchLeaveExceptionInstruction(public val handleInstructionIndex: Short) :
-    ExceptionInstruction() {
+// Pops the innermost handler of the current task.
+public object CatchLeaveExceptionInstruction : ExceptionInstruction() {
 
     override val instructionId: InstructionId
         get() = InstructionId.ExceptionCatchLeave
 
-    internal companion object Codec : InstructionCodec<CatchLeaveExceptionInstruction> {
-
-        override fun BufferWriter.write(value: CatchLeaveExceptionInstruction) {
-            writeShort(value.handleInstructionIndex)
-        }
-
-        override fun BufferReader.read() = CatchLeaveExceptionInstruction(
-            handleInstructionIndex = readShort(),
-        )
-    }
+    internal object Codec :
+        SelfInstructionCodec<CatchLeaveExceptionInstruction>(CatchLeaveExceptionInstruction)
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -79,6 +74,7 @@ public class CreateExceptionInstruction(
 // Check / Throw
 ///////////////////////////////////////////////////////////////////////////
 
+// Pops a throwable handle and pushes whether it is the given fault.
 public class CheckExceptionInstruction(
     public val namespace: Short,
     public val identifier: Short

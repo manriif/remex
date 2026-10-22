@@ -1,6 +1,7 @@
 package shuttle.client.compiler.flow
 
 import shuttle.client.compiler.block.Block
+import shuttle.client.compiler.block.ExitHandler
 import shuttle.client.compiler.block.Label
 import shuttle.client.compiler.reference.ThrowableReferenceImpl
 import shuttle.client.dsl.BlockDsl
@@ -14,9 +15,6 @@ import shuttle.closeable.UnsafeCloseableScope
 import shuttle.instruction.CatchEnterExceptionInstruction
 import shuttle.instruction.CatchLeaveExceptionInstruction
 import shuttle.instruction.CheckExceptionInstruction
-import shuttle.instruction.DropStackInstruction
-import shuttle.instruction.DupStackInstruction
-import shuttle.instruction.IfNullJumpInstruction
 import shuttle.instruction.IfTrueJumpInstruction
 import shuttle.instruction.ThrowExceptionInstruction
 import shuttle.instruction.ToJumpInstruction
@@ -24,34 +22,56 @@ import shuttle.value.ValueType
 
 internal class TryImpl<R, T>(
     private val block: Block<R>,
-    body: BlockScope<R>.() -> T
+    body: (Block<R>) -> Result<T>
 ) : Try<R, T>() {
 
     private val scope = UnsafeCloseableScope()
 
-    private val catches = mutableListOf<Catch<T>>()
+    private val throwable = block.variables.createLocal("throwable", ValueType.OfThrowable)
+    private val handlerLabel = block.label("try_handler")
+    private val catchHandlerLabel = block.label("try_catch_handler")
+    private val rethrowLabel = block.label("try_rethrow")
     private val endLabel = block.label("try_end")
-    private val finallyLabel = block.label("try_finally")
-    private val handleLabel = block.label("try_handle")
-    private val mainReturnLabel = block.label("try_return")
-    private val mainBodyResult: Result<T>
+
+    private val catches = mutableListOf<Pair<Label, Catchable<*, *>>>()
+    private val completions = mutableListOf<Pair<Label, T>>()
+    private val exits = mutableListOf<Pair<Label, (Block<*>) -> Unit>>()
+    private var finallyBody: ((Block<R>) -> Unit)? = null
+
+    private val exitHandler = ExitHandler { exitBlock, next ->
+        val label = block.label("try_exit")
+        exitBlock.addInstruction { ToJumpInstruction(label.index) }
+        exits.add(label to next)
+    }
 
     init {
-        block.run {
-            addOnCloseListener {
-                scope.close()
+        block.addOnCloseListener {
+            scope.close()
 
-                if (!endLabel.isPlaced) {
-                    finalizeFlow(null)
-                }
+            if (!endLabel.isPlaced) {
+                finalizeFlow(null)
             }
-
-            addInstruction { CatchEnterExceptionInstruction(finallyLabel.index) }
-            mainBodyResult = block.scoped(body)
-
-            // Skip the catch bodies that may follow
-            addInstruction { ToJumpInstruction(mainReturnLabel.index) }
         }
+
+        block.addInstruction { CatchEnterExceptionInstruction(handlerLabel.index) }
+        applyBody("try_body", body)
+    }
+
+    private fun applyBody(name: String, body: (Block<R>) -> Result<T>) {
+        body(block.child(name, exitHandler)).onSuccess { value ->
+            val label = block.label("${name}_completion")
+            block.addInstruction { ToJumpInstruction(label.index) }
+            completions.add(label to value)
+        }
+    }
+
+    private fun runFinally() {
+        finallyBody?.invoke(block.child("try_finally"))
+    }
+
+    private fun leave() {
+        block.addInstruction(CatchLeaveExceptionInstruction)
+        runFinally()
     }
 
     private fun finalizeFlow(handle: ((Block<R>, T) -> Unit)?) {
@@ -59,114 +79,82 @@ internal class TryImpl<R, T>(
             "Try has been finalized"
         }
 
-        if (!finallyLabel.isPlaced) {
-            finallyLabel.place()
-        }
+        // Placing the handler closes the bodies, so every exit is known after it.
+        // The handler jumps to the first catch that matches, or rethrows.
+        handlerLabel.place()
+        throwable.store(block)
 
-        block.addInstruction { CatchLeaveExceptionInstruction(handleLabel.index) }
-        handleLabel.place()
+        if (catches.isNotEmpty()) {
+            catches.forEach { (label, catchable) ->
+                throwable.emit(block)
 
-        // CatchLeave pushes the caught exception, or null when nothing was thrown.
-        // JumpIfNull pops its value, so the exception is duplicated first.
-        // Check leaves it on the stack. It is dropped at the end label.
-        block.addInstruction(DupStackInstruction)
-        block.addInstruction { IfNullJumpInstruction(endLabel.index) }
+                catchable.impl.run {
+                    block.addInstruction(CheckExceptionInstruction(namespace, identifier))
+                }
 
-        // Check each catchable and jump to the body of the first one that match
-        catches.forEach { (bodyLabel, _, _, catchable) ->
-            catchable.impl.run {
-                block.addInstruction(CheckExceptionInstruction(namespace, identifier))
+                block.addInstruction { IfTrueJumpInstruction(label.index) }
             }
 
-            block.addInstruction { IfTrueJumpInstruction(bodyLabel.index) }
+            block.addInstruction { ToJumpInstruction(rethrowLabel.index) }
+
+            // An exception thrown by a catch body also runs the finally body.
+            catchHandlerLabel.place()
+            throwable.store(block)
         }
 
-        // Will only get executed if no catch handler has matched in which case no jumping to the
-        // endLabel is performed
+        rethrowLabel.place()
+        runFinally()
+        throwable.emit(block)
         block.addInstruction(ThrowExceptionInstruction)
 
-        // Push catches result if requested and jump to the endLabel
-        catches.forEach { (_, returnLabel, bodyResult, _) ->
-            returnLabel.place()
-
-            bodyResult.onSuccess { value ->
-                handle?.invoke(block, value)
-            }
-
+        // The value is pushed before leaving, so an exception thrown by it is still caught.
+        completions.forEach { (label, value) ->
+            label.place()
+            handle?.invoke(block, value)
+            leave()
             block.addInstruction { ToJumpInstruction(endLabel.index) }
         }
 
-        mainReturnLabel.place()
-
-        // Push the value from the main branch if requested.
-        // This runs before CatchLeave, so an exception thrown by the value is still caught.
-        mainBodyResult.onSuccess { value ->
-            handle?.invoke(block, value)
+        exits.forEach { (label, next) ->
+            label.place()
+            leave()
+            next(block)
         }
 
-        block.addInstruction { ToJumpInstruction(finallyLabel.index) }
         endLabel.place()
-
-        // Drop the exception from the stack
-        block.addInstruction(DropStackInstruction)
     }
 
     override fun <U> Catch(
         catchable: Catchable<*, U>,
         body: @BlockDsl (BlockScope<R>.(throwable: ThrowableReference<U>) -> T)
     ): Try<R, T> = scope.notClosed {
-        check(!finallyLabel.isPlaced) {
+        check(finallyBody == null) {
             "Catch block cannot be set after finally block"
         }
 
-        val catchId = catches.size
-        val bodyLabel = block.label("try_catch_body_${catchId}", true)
-        val returnLabel = block.label("try_catch_return_${catchId}")
+        catches.add(block.label("try_catch", true) to catchable)
+        block.addInstruction { CatchEnterExceptionInstruction(catchHandlerLabel.index) }
 
-        // The caught exception stays on the stack for the end label. The body reads a copy.
-        val throwable = block.variables.createLocal("throwable", ValueType.OfThrowable)
-        block.addInstruction(DupStackInstruction)
-        throwable.store(block)
-
-        val bodyResult = block.scoped<T> {
-            body(this, ThrowableReferenceImpl(throwable))
+        applyBody("try_catch") { catchBlock ->
+            catchBlock.scoped<T> { body(this, ThrowableReferenceImpl(throwable)) }
         }
-
-        val catch = Catch(
-            bodyLabel = bodyLabel,
-            returnLabel = returnLabel,
-            bodyResult = bodyResult,
-            catchable = catchable
-        )
-
-        catches.add(catch)
-        block.addInstruction { ToJumpInstruction(returnLabel.index) }
 
         this
     }
 
-    override fun Finally(body: (BlockScope<R>.() -> Unit)): Expression<T> = scope.notClosed {
-        check(!finallyLabel.isPlaced) {
+    override fun Finally(body: (BlockScope<R>.() -> Unit)): Expression<T> =
+        finally { finallyBlock -> finallyBlock.scoped(body) }
+
+    @IgnorableReturnValue
+    fun finally(body: (Block<R>) -> Unit): Expression<T> = scope.notClosed {
+        check(finallyBody == null) {
             "Only one finally block is allowed per try"
         }
 
-        finallyLabel.place()
-        block.scoped(body)
-
+        finallyBody = body
         this
     }
 
     override fun handleBranches(handle: (Block<R>, T) -> Unit) =
         scope.notClosed { finalizeFlow(handle) }
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Catch
-    ///////////////////////////////////////////////////////////////////////////
-
-    private data class Catch<T>(
-        val bodyLabel: Label,
-        val returnLabel: Label,
-        val bodyResult: Result<T>,
-        val catchable: Catchable<*, *>
-    )
 }

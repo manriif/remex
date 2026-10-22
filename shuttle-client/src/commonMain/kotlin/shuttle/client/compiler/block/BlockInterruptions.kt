@@ -2,7 +2,6 @@ package shuttle.client.compiler.block
 
 import shuttle.instruction.AbortRuntimeInstruction
 import shuttle.instruction.ThrowExceptionInstruction
-import shuttle.instruction.ToJumpInstruction
 
 internal abstract class BlockInterruption : Throwable() {
 
@@ -24,7 +23,7 @@ internal class JumpBlockInterruption(private val label: Label) : BlockInterrupti
             "Break and Continue cannot target a loop outside the current Launch or Async body"
         }
 
-        block.addInstruction { ToJumpInstruction(label.index) }
+        block.jump(label)
     }
 }
 
@@ -47,7 +46,7 @@ internal class ReturnBlockInterruption private constructor(
         }
 
         interception.intercept(block)
-        block.addInstruction { ToJumpInstruction(label.index) }
+        block.jump(label)
     }
 
     private class Interception<R>(

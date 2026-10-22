@@ -34,6 +34,7 @@ kotlin {
             implementation(projects.shuttleClient)
             implementation(projects.shuttleServer)
             implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutinesTest)
         }
     }
 }

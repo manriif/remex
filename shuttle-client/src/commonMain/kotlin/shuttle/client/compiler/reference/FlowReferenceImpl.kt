@@ -3,6 +3,7 @@ package shuttle.client.compiler.reference
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.flow.IterationFlow
+import shuttle.client.compiler.flow.TryImpl
 import shuttle.client.compiler.reference.operand.StreamIteration
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.flow.LoopControl
@@ -42,24 +43,26 @@ internal class FlowReferenceImpl<E>(
         block.addInstruction(OpenStreamInstruction)
         iteration.collection.store(block)
 
-        val flow = IterationFlow(block)
+        // The collection closes on every way out of the loop, jumps and exceptions included.
+        TryImpl(block) { tryBlock ->
+            val flow = IterationFlow(tryBlock)
 
-        // Registered after the iteration flow, so it runs once the end label is placed.
-        block.addOnCloseListener {
-            iteration.collection.emit(block)
-            block.addInstruction(CloseStreamInstruction)
-        }
+            flow.applyCondition {
+                iteration.collection.emit(tryBlock)
+                tryBlock.addInstruction(NextStreamInstruction)
+                iteration.element.store(tryBlock)
+                tryBlock.addInstruction { IfFalseJumpInstruction(flow.endLabel.index) }
+            }
 
-        flow.applyCondition {
-            iteration.collection.emit(block)
-            block.addInstruction(NextStreamInstruction)
-            iteration.element.store(block)
-            block.addInstruction { IfFalseJumpInstruction(flow.endLabel.index) }
-        }
+            flow.applyBody { loop ->
+                body(loop, element)
+                tryBlock.addInstruction { ToJumpInstruction(flow.conditionLabel.index) }
+            }
 
-        flow.applyBody { loop ->
-            body(loop, element)
-            block.addInstruction { ToJumpInstruction(flow.conditionLabel.index) }
+            Result.success(Unit)
+        }.finally { finallyBlock ->
+            iteration.collection.emit(finallyBlock)
+            finallyBlock.addInstruction(CloseStreamInstruction)
         }
 
         iteration.active = false

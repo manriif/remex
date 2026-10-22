@@ -427,7 +427,7 @@ internal class BlockScopeImpl<R : Any>(
     ): Expression<T> = notClosed {
         val mutex = this
         mutex.Lock()
-        TryImpl(block.child("with_lock"), body).Finally { mutex.Unlock() }
+        TryImpl(block.child("with_lock")) { it.scoped(body) }.Finally { mutex.Unlock() }
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -478,7 +478,7 @@ internal class BlockScopeImpl<R : Any>(
     ///////////////////////////////////////////////////////////////////////////
 
     override fun <T> Try(body: BlockScope<R>.() -> T): Try<R, T> = notClosed {
-        TryImpl(block.child("try"), body)
+        TryImpl(block.child("try")) { it.scoped(body) }
     }
 
     override fun <T> If(
