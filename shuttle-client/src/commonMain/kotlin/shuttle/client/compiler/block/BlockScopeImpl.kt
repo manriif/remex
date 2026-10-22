@@ -90,12 +90,14 @@ import shuttle.primitive.StringPrimitive
 import shuttle.value.ValueType
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadOnlyProperty
+import kotlin.reflect.KMutableProperty
 import kotlin.reflect.KProperty
 
 internal class BlockScopeImpl<R : Any>(
     private val block: Block<R>,
     private val interceptor: ReturnInterceptor<R>,
-    private val returnLabel: Label
+    private val returnLabel: Label,
+    private val currentBlock: CurrentBlock
 ) : BlockScope<R>,
     LiteralScope by LiteralScopeImpl,
     UnsafeCloseableScope() {
@@ -224,9 +226,7 @@ internal class BlockScopeImpl<R : Any>(
     private fun <P : BuiltinReference<P>> createMutableProperty(
         initialValue: (name: String) -> P
     ): MutableProvider<P> = PropertyDelegateProvider { thisRef, property ->
-        notClosed {
-            initialValue(property.name).provideDelegate(thisRef, property)
-        }
+        initialValue(property.name).provideDelegate(thisRef, property)
     }
 
     override fun Mutable(initialValue: Boolean): MutableProvider<BooleanReference> =
@@ -268,12 +268,23 @@ internal class BlockScopeImpl<R : Any>(
         property: KProperty<*>
     ): MutableProperty<R> = notClosed {
         val reference = referenceImpl
+        val temporary = reference.operand as? LocalVariable<*>
+
+        // Names the result in place instead of copying it. A var still needs its own cell.
+        if (temporary != null && temporary.temporary && property !is KMutableProperty<*>) {
+            temporary.name = property.name
+            temporary.scope = block.name
+            temporary.temporary = false
+
+            return LocalVariable.Property(currentBlock, temporary, this)
+        }
+
         val variable = block.variables.createLocal(property.name, reference.valueType)
 
         reference.operand.emit(block)
         variable.initialize(block, property)
 
-        LocalVariable.Property(block, variable, reference.withOperand(variable))
+        LocalVariable.Property(currentBlock, variable, reference.withOperand(variable))
     }
 
     override fun <R : Reference> Expression<R>.provideDelegate(
@@ -299,7 +310,7 @@ internal class BlockScopeImpl<R : Any>(
             "Expression never yields a value: every branch returns, aborts or throws"
         }
 
-        LocalVariable.Property(block, variable, reference.withOperand(variable))
+        LocalVariable.Property(currentBlock, variable, reference.withOperand(variable))
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -342,7 +353,7 @@ internal class BlockScopeImpl<R : Any>(
         val result = body(block.task(name))
         endLabel.place()
 
-        val handle = block.variables.createLocal(name, type)
+        val handle = block.variables.createLocal(name, type, temporary = true)
         handle.store(block)
 
         return handle to result
@@ -394,7 +405,7 @@ internal class BlockScopeImpl<R : Any>(
     }
 
     override fun <T : OptionalReference<*>> DeferredReference<T>.Await(): T = notClosed {
-        val variable = block.variables.createLocal("await", result.valueType)
+        val variable = block.variables.createLocal("await", result.valueType, temporary = true)
 
         operand.emit(block)
         block.addInstruction(AwaitTaskInstruction)
@@ -404,7 +415,7 @@ internal class BlockScopeImpl<R : Any>(
     }
 
     override fun Mutex(): MutexReference = notClosed {
-        val handle = block.variables.createLocal("mutex", ValueType.OfMutex)
+        val handle = block.variables.createLocal("mutex", ValueType.OfMutex, temporary = true)
 
         block.addInstruction(CreateMutexInstruction)
         handle.store(block)
@@ -450,7 +461,7 @@ internal class BlockScopeImpl<R : Any>(
         taskBlock.addInstruction(EndTaskInstruction)
         endLabel.place()
 
-        val flow = block.variables.createLocal("produce", ValueType.OfFlow)
+        val flow = block.variables.createLocal("produce", ValueType.OfFlow, temporary = true)
         flow.store(block)
 
         FlowReferenceImpl(flow) { iteration ->

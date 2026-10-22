@@ -65,7 +65,7 @@ internal class ExporterImpl<Root, Export>(
         getter: FieldGetter<Root, Primitive>,
         block: (Operand) -> R
     ): R {
-        val variable = registry.createLocal(path, valueType)
+        val variable = registry.createLocal(path, valueType, temporary = true)
         exports.add(ExportField(getter, variable))
         return block(variable)
     }

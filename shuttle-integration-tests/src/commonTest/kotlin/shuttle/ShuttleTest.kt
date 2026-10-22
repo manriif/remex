@@ -7,7 +7,6 @@ import shuttle.buffer.ShuttleBuffer
 import shuttle.buffer.memory.memory
 import shuttle.client.ShuttleClient
 import shuttle.client.primitive.adapter
-import shuttle.client.dsl.reference.StringReference
 import shuttle.client.service.CoerceIn
 import shuttle.client.service.IllegalStateException
 import shuttle.client.service.Lowercase
@@ -42,17 +41,17 @@ class ShuttleTest {
             val text by Constant("  Shuttle Bytecode  ")
             var total by Mutable(0)
             var attempts by Mutable(0)
-            val mutex = Mutex()
+            val mutex by Mutex()
 
             // Emits the squares of 1 to 10 from a producer task.
-            val squares = Produce(Int.adapter) { collector ->
+            val squares by Produce(Int.adapter) { collector ->
                 For(Literal(1)..Literal(10)) { _, index ->
                     collector.Emit(index * index)
                 }
             }
 
             // Sums the even squares below 50, from a task, under the mutex.
-            val summer = Launch {
+            val summer by Launch {
                 For(squares) { loop, square ->
                     val value by square.asReference()
 
@@ -68,7 +67,7 @@ class ShuttleTest {
                 }
             }
 
-            val normalized = Async {
+            val normalized by Async {
                 text.Trim().Lowercase()
             }
 
@@ -95,8 +94,9 @@ class ShuttleTest {
                     total = total.CoerceIn(Literal(0), Literal(40))
                     loop.Continue()
                 }.Catch(IllegalStateException) { throwable ->
+                    val error by throwable
                     Echo("giving up")
-                    Throw(throwable)
+                    Throw(error)
                 }.Finally {
                     Echo(Literal("attempt ") + attempts.ToString())
                 }

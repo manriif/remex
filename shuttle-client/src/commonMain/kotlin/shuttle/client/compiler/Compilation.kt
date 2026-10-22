@@ -2,6 +2,7 @@ package shuttle.client.compiler
 
 import shuttle.ShuttleBinary
 import shuttle.bytecode.Bytecode
+import shuttle.bytecode.Symbol
 import shuttle.bytecode.Symbols
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.BlockInterruption
@@ -12,6 +13,7 @@ import shuttle.client.compiler.block.InstructionResolver
 import shuttle.client.compiler.block.Label
 import shuttle.client.compiler.block.ReturnInterceptor
 import shuttle.client.compiler.block.Task
+import shuttle.client.compiler.literal.quoted
 import shuttle.client.compiler.variable.ConstantVariable
 import shuttle.client.compiler.variable.LocalVariable
 import shuttle.client.compiler.variable.Variable
@@ -32,7 +34,7 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
     private val rootTask = Task(ROOT_BLOCK_NAME)
 
     val rootLabel: Label
-        field = LabelImpl("${ROOT_BLOCK_NAME}_return", state, rootTask, null, ::cleanupRoot)
+        field = LabelImpl("return", state, rootTask, null, ::cleanupRoot)
 
     val rootBlock: Block<R>
         field = BlockImpl(ROOT_BLOCK_NAME, state, rootTask, interceptor, rootLabel, null, null)
@@ -52,10 +54,12 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
 
     private class State {
         val instructionNodes = mutableListOf<InstructionNode>()
-        val labelIndexes = mutableMapOf<Label, Short>()
+        val placedLabels = mutableListOf<LabelImpl>()
         val constants = mutableListOf<ConstantVariable<*>>()
         val stringLiterals = mutableMapOf<String, ConstantVariable<String>>()
         val locals = mutableListOf<LocalVariable<*>>()
+        val writing = mutableListOf<BlockImpl<*>>()
+        var labelCount = 0
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -79,7 +83,6 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
 
         private var childBlock: BlockImpl<*>? = null
         private var childBlockCount = 0
-        private var labelCount = 0
 
         override var closed: Boolean = false
             private set
@@ -152,7 +155,7 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
 
         override fun label(name: String, place: Boolean): Label = notClosed {
             val label = LabelImpl(
-                name = "${this.name}@${name}-${labelCount++}",
+                name = "${name}_${state.labelCount++}",
                 state = state,
                 task = task,
                 owner = this,
@@ -185,20 +188,21 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
             exit(0, this)
         }
 
-        override fun scoped(body: BlockScope<R>.() -> Unit): Unit = notClosed {
-            try {
-                BlockScopeImpl(this, interceptor, returnLabel).use(body)
-            } catch (interruption: BlockInterruption) {
-                interruption.emit(this)
-            }
+        override fun scoped(body: BlockScope<R>.() -> Unit) {
+            val _ = scoped<Unit>(body)
         }
 
         override fun <T> scoped(body: BlockScope<R>.() -> T): Result<T> = notClosed {
+            state.writing += this
+
             try {
-                Result.success(BlockScopeImpl(this, interceptor, returnLabel).use(body))
+                val scope = BlockScopeImpl(this, interceptor, returnLabel) { state.writing.last() }
+                Result.success(scope.use(body))
             } catch (interruption: BlockInterruption) {
                 interruption.emit(this)
                 Result.failure(interruption)
+            } finally {
+                state.writing.removeLast()
             }
         }
 
@@ -217,19 +221,14 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
     private class VariableRegistryImpl(private val block: BlockImpl<*>) : VariableRegistry {
 
         private inline fun <V : Variable<*>> createVariable(
-            kind: Char,
-            name: String,
+            limitMessage: String,
             getList: State.() -> MutableList<in V>,
-            createVariable: (index: Short, symbol: String) -> V,
+            createVariable: (index: Short) -> V,
         ): V = block.notClosed {
             val list = getList(block.state)
+            val index = list.size.toShortChecking { limitMessage }
 
-            val index = list.size.toShortChecking {
-                "Reached the maximum number of variables ($kind)"
-            }
-
-            val symbol = "$kind:${block.name}#${name}_$index"
-            val variable = createVariable(index, symbol)
+            val variable = createVariable(index)
 
             list.add(variable)
             return variable
@@ -239,27 +238,26 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
             name: String,
             value: Value.Builtin<T>
         ): ConstantVariable<T> = createVariable(
-            kind = VARIABLE_KIND_CONSTANT,
-            name = name,
+            limitMessage = "Reached the maximum number of constants",
             getList = State::constants
-        ) { index, symbol ->
-            ConstantVariable(index, name, symbol, value)
+        ) { index ->
+            ConstantVariable(index, name, block.name, value)
         }
 
         override fun stringLiteral(value: String): ConstantVariable<String> =
             block.state.stringLiterals.getOrPut(value) {
-                createConstant("literal", ValueType.OfString.toValue(value))
+                createConstant(value.quoted(), ValueType.OfString.toValue(value))
             }
 
         override fun <T> createLocal(
             name: String,
-            type: ValueType<T>
+            type: ValueType<T>,
+            temporary: Boolean
         ): LocalVariable<T> = createVariable(
-            kind = VARIABLE_KIND_LOCAL,
-            name = name,
+            limitMessage = "Reached the maximum number of locals",
             getList = State::locals
-        ) { index, symbol ->
-            LocalVariable(index, name, symbol, type)
+        ) { index ->
+            LocalVariable(index, name, block.name, type, temporary)
         }
     }
 
@@ -294,13 +292,11 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
     // Label
     ///////////////////////////////////////////////////////////////////////////
 
-    private class InstructionResolverImpl(private val labelIndexes: Map<Label, Short>) :
-        InstructionResolver,
-        UnsafeCloseableScope() {
+    private class InstructionResolverImpl : InstructionResolver, UnsafeCloseableScope() {
 
         override val Label.index: Short
-            get() = checkNotNull(labelIndexes[this]) {
-                "Unreferenced instruction label: $this"
+            get() = checkNotNull((this as LabelImpl).instructionIndex) {
+                "Unplaced instruction label: $this"
             }
     }
 
@@ -313,9 +309,11 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
     ) : Label,
         UnsafeCloseableScope() {
 
-        override var isPlaced: Boolean = false
-            get() = notClosed { field }
+        var instructionIndex: Short? = null
             private set
+
+        override val isPlaced: Boolean
+            get() = notClosed { instructionIndex != null }
 
         override fun place() = notClosed {
             check(!isPlaced) {
@@ -323,8 +321,8 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
             }
 
             beforePlace()
-            state.labelIndexes[this] = state.instructionNodes.size.toShortChecking()
-            isPlaced = true
+            instructionIndex = state.instructionNodes.size.toShortChecking()
+            state.placedLabels += this
         }
 
         override fun toString(): String = name
@@ -336,11 +334,11 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
 
     private inline fun <V : Variable<*>, reified T> List<V>.toArray(
         builder: Symbols.Builder?,
-        setSymbol: Symbols.Builder.(String) -> Unit,
+        setSymbol: Symbols.Builder.(Symbol) -> Unit,
         transform: (V) -> T
     ): Array<T> = Array(size) { index ->
         val variable = get(index)
-        builder?.setSymbol(variable.symbol)
+        builder?.setSymbol(Symbol(variable.name, variable.scope))
         transform(variable)
     }
 
@@ -357,8 +355,17 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
             transform = LocalVariable<*>::type
         )
 
+        symbolBuilder?.run {
+            state.placedLabels.forEach { label ->
+                addInstruction(
+                    label.instructionIndex!!.toInt(),
+                    Symbol(label.name, label.owner?.name.orEmpty())
+                )
+            }
+        }
+
         val code = Bytecode.build {
-            InstructionResolverImpl(state.labelIndexes).use { resolver ->
+            InstructionResolverImpl().use { resolver ->
                 state.instructionNodes.forEach { node ->
                     node.emit(resolver, this)
                 }
@@ -379,8 +386,5 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
     private companion object {
 
         const val ROOT_BLOCK_NAME = "<root>"
-
-        const val VARIABLE_KIND_CONSTANT = 'C'
-        const val VARIABLE_KIND_LOCAL = 'L'
     }
 }

@@ -1,6 +1,7 @@
 package shuttle.client.compiler.variable
 
 import shuttle.client.compiler.block.Block
+import shuttle.client.compiler.block.CurrentBlock
 import shuttle.client.compiler.block.Operand
 import shuttle.client.dsl.reference.Reference
 import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
@@ -23,7 +24,7 @@ internal sealed interface Variable<T> : Operand {
 
     val name: String
 
-    val symbol: String
+    val scope: String
 
     val type: ValueType<T>
 
@@ -40,7 +41,7 @@ internal sealed interface Variable<T> : Operand {
 internal class ConstantVariable<T : Any>(
     override val index: Short,
     override val name: String,
-    override val symbol: String,
+    override val scope: String,
     val value: Value.Builtin<T>,
 ) : Variable<T> {
 
@@ -58,9 +59,10 @@ internal class ConstantVariable<T : Any>(
 
 internal class LocalVariable<T>(
     override val index: Short,
-    override val name: String,
-    override val symbol: String,
-    override val type: ValueType<T>
+    override var name: String,
+    override var scope: String,
+    override val type: ValueType<T>,
+    var temporary: Boolean
 ) : Variable<T> {
 
     override fun emit(block: Block<*>) {
@@ -85,7 +87,7 @@ internal class LocalVariable<T>(
     }
 
     class Property<R : Reference>(
-        private val block: Block<*>,
+        private val currentBlock: CurrentBlock,
         private val variable: LocalVariable<*>,
         private val reference: R
     ) : ReadWriteProperty<Any?, R> {
@@ -100,8 +102,9 @@ internal class LocalVariable<T>(
             property: KProperty<*>,
             value: R
         ) {
-            value.referenceImpl.operand.emit(block)
-            variable.store(block)
+            val current = currentBlock()
+            value.referenceImpl.operand.emit(current)
+            variable.store(current)
         }
     }
 }

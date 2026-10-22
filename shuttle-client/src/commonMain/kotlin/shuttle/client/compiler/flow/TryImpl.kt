@@ -27,7 +27,7 @@ internal class TryImpl<R, T>(
 
     private val scope = UnsafeCloseableScope()
 
-    private val throwable = block.variables.createLocal("throwable", ValueType.OfThrowable)
+    private val throwable = block.variables.createLocal("throwable", ValueType.OfThrowable, temporary = true)
     private val handlerLabel = block.label("try_handler")
     private val catchHandlerLabel = block.label("try_catch_handler")
     private val rethrowLabel = block.label("try_rethrow")

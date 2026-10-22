@@ -12,7 +12,8 @@ internal interface VariableRegistry {
 
     fun <T> createLocal(
         name: String,
-        type: ValueType<T>
+        type: ValueType<T>,
+        temporary: Boolean = false
     ): LocalVariable<T>
 
     fun stringLiteral(value: String): ConstantVariable<String>
