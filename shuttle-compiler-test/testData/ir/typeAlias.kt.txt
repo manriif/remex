@@ -35,7 +35,7 @@ class Model {
       field = nested
       get
 
-    internal constructor(id: IntPrimitive, optionalId: OptionalPrimitive<IntPrimitive>, ids: FlowPrimitive<IntPrimitive>, nested: Import) /* primary */ {
+    constructor(id: IntPrimitive, optionalId: OptionalPrimitive<IntPrimitive>, ids: FlowPrimitive<IntPrimitive>, nested: Import) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -82,7 +82,7 @@ class Nested {
       field = value
       get
 
-    internal constructor(value: IntPrimitive) /* primary */ {
+    constructor(value: IntPrimitive) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -134,7 +134,7 @@ class Result {
       field = nested
       get
 
-    internal constructor(id: IntPrimitive, nested: Export) /* primary */ {
+    constructor(id: IntPrimitive, nested: Export) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -178,7 +178,7 @@ class ResultNested {
       field = value
       get
 
-    internal constructor(value: IntPrimitive) /* primary */ {
+    constructor(value: IntPrimitive) /* primary */ {
       super/*Any*/()
       /* <init>() */
 

@@ -1,0 +1,61 @@
+package test
+
+@ClientService(service = LocalService::class)
+abstract class LocalClientService : LocalService {
+  internal class Impl : LocalClientService {
+    internal val twice$0: Invocable<Int, IntPrimitive, IntPrimitive, Int>
+      field = registrars.<get-functions>().create<Int, IntPrimitive, IntPrimitive, Int>(name = "twice", signature = 3554105100775532955L, importAdapter = BuiltinAdapters.<get-Int>(), descriptor = BuiltinAdapters.<get-Int>(), exportAdapter = BuiltinAdapters.<get-Int>())
+      internal get
+
+    internal val failure$0: Catchable<ThrowableModel, Export>
+      field = registrars.<get-faults>().create<ThrowableModel, Export>(name = "failure", signature = -958133212022953586L, exportAdapter = Companion, reconstructor = local fun <anonymous>(model: ThrowableModel, cause: Throwable?): Throwable {
+        return <this>.failure(model = model, cause = cause)
+      }
+ /*-> FaultReconstructor<ThrowableModel> */)
+      internal get
+
+    constructor(registrars: ClientServiceRegistrars) /* primary */ {
+      super/*LocalClientService*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  interface Provider {
+    abstract operator fun get(key: Companion): LocalClientService
+
+  }
+
+  companion object Companion : ClientServiceFactory<LocalClientService> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun create(registrars: ClientServiceRegistrars): LocalClientService {
+      return Impl(registrars = registrars)
+    }
+
+  }
+
+  constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  fun failure(model: ThrowableModel, cause: Throwable?): Throwable {
+    return IllegalStateException(p0 = model.<get-message>())
+  }
+
+}
+
+@Service(id = "test.LocalService", functions = [Function(name = "twice", input = Int::class, output = Int::class)], faults = [Fault(id = "failure", model = ThrowableModel::class)])
+interface LocalService {
+}
+
+fun direct(client: ServiceContainer<out Provider>): Invocation<Int> {
+  return client.<get-services>().get(key = Companion) as Impl.<get-twice$0>().invoke(input = 2)
+}

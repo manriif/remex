@@ -22,10 +22,44 @@
 package shuttle.plugins.compiler
 
 import org.jetbrains.kotlin.compiler.plugin.AbstractCliOption
+import org.jetbrains.kotlin.compiler.plugin.CliOption
 import org.jetbrains.kotlin.compiler.plugin.CommandLineProcessor
+import org.jetbrains.kotlin.config.CompilerConfiguration
+import org.jetbrains.kotlin.config.CompilerConfigurationKey
 
 internal class ShuttleCommandLineProcessor : CommandLineProcessor {
 
     override val pluginId: String = ShuttleBuildConfig.COMPILER_PLUGIN_ID
-    override val pluginOptions: Collection<AbstractCliOption> = emptyList()
+
+    override val pluginOptions: Collection<AbstractCliOption> = listOf(
+        CliOption(
+            optionName = ShuttleOptions.API_OUTPUT,
+            valueDescription = "<path>",
+            description = "Writes the generated API sources to this directory instead of compiling.",
+            required = false
+        ),
+        CliOption(
+            optionName = ShuttleOptions.API_SOURCE,
+            valueDescription = "<path>",
+            description = "A source root whose declarations get a generated API.",
+            required = false,
+            allowMultipleOccurrences = true
+        )
+    )
+
+    override fun processOption(option: AbstractCliOption, value: String, configuration: CompilerConfiguration) {
+        when (option.optionName) {
+            ShuttleOptions.API_OUTPUT -> configuration.put(ShuttleOptions.apiOutput, value)
+            ShuttleOptions.API_SOURCE -> configuration.appendList(ShuttleOptions.apiSources, value)
+        }
+    }
+}
+
+internal object ShuttleOptions {
+
+    const val API_OUTPUT = "apiOutput"
+    const val API_SOURCE = "apiSource"
+
+    val apiOutput = CompilerConfigurationKey.create<String>(API_OUTPUT)
+    val apiSources = CompilerConfigurationKey.create<List<String>>(API_SOURCE)
 }

@@ -2,7 +2,7 @@
 
 package shuttle.client.dsl
 
-import shuttle.client.dsl.reference.Reference
+import shuttle.client.dsl.enumerable.Enumerable
 import shuttle.client.dsl.flow.Conditional
 import shuttle.client.dsl.flow.DoWhileCondition
 import shuttle.client.dsl.flow.DoWhileScope
@@ -10,8 +10,6 @@ import shuttle.client.dsl.flow.If
 import shuttle.client.dsl.flow.LoopControl
 import shuttle.client.dsl.flow.Try
 import shuttle.client.dsl.flow.WhenScope
-import shuttle.client.dsl.enumerable.Enumerable
-import shuttle.client.dsl.flow.Catchable
 import shuttle.client.dsl.literal.LiteralScope
 import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.reference.ByteArrayReference
@@ -26,10 +24,22 @@ import shuttle.client.dsl.reference.JobReference
 import shuttle.client.dsl.reference.LongReference
 import shuttle.client.dsl.reference.MutexReference
 import shuttle.client.dsl.reference.OptionalReference
+import shuttle.client.dsl.reference.Reference
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.StringReference
+import shuttle.client.dsl.reference.ThrowableReference
+import shuttle.client.fault.Catchable
 import shuttle.client.invocable.Invocable
+import shuttle.primitive.BooleanPrimitive
+import shuttle.primitive.ByteArrayPrimitive
+import shuttle.primitive.BytePrimitive
+import shuttle.primitive.CharPrimitive
+import shuttle.primitive.DoublePrimitive
+import shuttle.primitive.FloatPrimitive
 import shuttle.primitive.IntPrimitive
+import shuttle.primitive.LongPrimitive
+import shuttle.primitive.ShortPrimitive
+import shuttle.primitive.StringPrimitive
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadOnlyProperty
 import kotlin.properties.ReadWriteProperty
@@ -54,9 +64,9 @@ public interface BlockScope<Return> : LiteralScope {
     // Runtime
     ///////////////////////////////////////////////////////////////////////////
 
-    public fun <T> Throw(catchable: Catchable<*, T>, data: T): Nothing
-
     public fun Abort(exitCode: IntReference): Nothing
+
+    public fun Throw(throwable: ThrowableReference<*>): Nothing
 
     public fun Return(value: Return): Nothing
 
@@ -75,6 +85,12 @@ public interface BlockScope<Return> : LiteralScope {
     public operator fun <I> Invocable<*, I, Unit, Unit>.invoke(import: I)
 
     public operator fun Invocable<Unit, Unit, Unit, Unit>.invoke()
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Throwable reference
+    ///////////////////////////////////////////////////////////////////////////
+
+    public operator fun <T> Catchable<*, T>.invoke(data: T): ThrowableReference<T>
 
     ///////////////////////////////////////////////////////////////////////////
     // Constant references
@@ -125,7 +141,7 @@ public interface BlockScope<Return> : LiteralScope {
     public fun Mutable(initialValue: ByteArray): MutableProvider<ByteArrayReference>
 
     ///////////////////////////////////////////////////////////////////////////
-    // Variable references
+    // Reference references
     ///////////////////////////////////////////////////////////////////////////
 
     public operator fun <R : Reference> R.provideDelegate(
@@ -142,7 +158,25 @@ public interface BlockScope<Return> : LiteralScope {
     // Casting
     ///////////////////////////////////////////////////////////////////////////
 
+    public fun BooleanPrimitive.asReference(): BooleanReference
+
+    public fun BytePrimitive.asReference(): ByteReference
+
+    public fun ShortPrimitive.asReference(): ShortReference
+
     public fun IntPrimitive.asReference(): IntReference
+
+    public fun LongPrimitive.asReference(): LongReference
+
+    public fun FloatPrimitive.asReference(): FloatReference
+
+    public fun DoublePrimitive.asReference(): DoubleReference
+
+    public fun CharPrimitive.asReference(): CharReference
+
+    public fun StringPrimitive.asReference(): StringReference
+
+    public fun ByteArrayPrimitive.asReference(): ByteArrayReference
 
     ///////////////////////////////////////////////////////////////////////////
     // Concurrency

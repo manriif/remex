@@ -95,4 +95,5 @@ internal enum class InstructionId(val codec: InstructionCodec<*>) {
     ToChar(CharConversionInstruction.Codec),
     ToString(StringConversionInstruction.Codec),
     Get(GetOperationInstruction.Codec),
+    ExceptionCreate(CreateExceptionInstruction.Codec),
 }

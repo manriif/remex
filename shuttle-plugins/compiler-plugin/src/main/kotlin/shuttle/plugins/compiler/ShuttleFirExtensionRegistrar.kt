@@ -1,5 +1,6 @@
 package shuttle.plugins.compiler
 
+import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
 import shuttle.plugins.compiler.fir.adapter.AdapterCheckersExtension
 import shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension
@@ -7,6 +8,8 @@ import shuttle.plugins.compiler.fir.adapter.AdapterErrors
 import shuttle.plugins.compiler.fir.adapter.AdapterSupertypeExtension
 import shuttle.plugins.compiler.fir.environment.ClientEnvironmentDeclarationExtension
 import shuttle.plugins.compiler.fir.environment.ClientEnvironmentSupertypeExtension
+import shuttle.plugins.compiler.fir.service.ApiGeneration
+import shuttle.plugins.compiler.fir.service.ClientServiceApiExtension
 import shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension
 import shuttle.plugins.compiler.fir.service.ClientServiceErrors
 import shuttle.plugins.compiler.fir.service.ClientServiceSupertypeExtension
@@ -32,7 +35,7 @@ import shuttle.plugins.compiler.fir.service.ClientServiceSupertypeExtension
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-internal class ShuttleFirExtensionRegistrar : FirExtensionRegistrar() {
+internal class ShuttleFirExtensionRegistrar(private val generation: ApiGeneration?) : FirExtensionRegistrar() {
 
     override fun ExtensionRegistrarContext.configurePlugin() {
         +::AdapterDeclarationExtension
@@ -42,6 +45,8 @@ internal class ShuttleFirExtensionRegistrar : FirExtensionRegistrar() {
         +::ClientServiceSupertypeExtension
         +::ClientEnvironmentDeclarationExtension
         +::ClientEnvironmentSupertypeExtension
+
+        generation?.let { generation -> +{ session: FirSession -> ClientServiceApiExtension(session, generation) } }
 
         registerDiagnosticContainers(AdapterErrors, ClientServiceErrors)
     }

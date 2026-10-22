@@ -1,0 +1,240 @@
+package test
+
+@ClientService(service = CoreService::class)
+abstract class TestCoreClientService : CoreService {
+  internal class Impl : TestCoreClientService {
+    internal val self$0: Invocable<Int, IntPrimitive, IntPrimitive, Int>
+      field = registrars.<get-functions>().create<Int, IntPrimitive, IntPrimitive, Int>(name = "self", signature = 9123076197715657718L, importAdapter = BuiltinAdapters.<get-Int>(), descriptor = BuiltinAdapters.<get-Int>(), exportAdapter = BuiltinAdapters.<get-Int>())
+      internal get
+
+    internal val throwable$0: Catchable<ThrowableModel, Export>
+      field = registrars.<get-faults>().create<ThrowableModel, Export>(name = "throwable", signature = 3609505872780903756L, exportAdapter = Companion, reconstructor = local fun <anonymous>(model: ThrowableModel, cause: Throwable?): Throwable {
+        return <this>.throwable(model = model, cause = cause)
+      }
+ /*-> FaultReconstructor<ThrowableModel> */)
+      internal get
+
+    internal val error$1: Catchable<ThrowableModel, Export>
+      field = registrars.<get-faults>().create<ThrowableModel, Export>(name = "error", signature = 8793220022653614608L, exportAdapter = Companion, reconstructor = local fun <anonymous>(model: ThrowableModel, cause: Throwable?): Throwable {
+        return <this>.error(model = model, cause = cause)
+      }
+ /*-> FaultReconstructor<ThrowableModel> */)
+      internal get
+
+    internal val assertionError$2: Catchable<ThrowableModel, Export>
+      field = registrars.<get-faults>().create<ThrowableModel, Export>(name = "assertionError", signature = 5244205909125917162L, exportAdapter = Companion, reconstructor = local fun <anonymous>(model: ThrowableModel, cause: Throwable?): Throwable {
+        return <this>.assertionError(model = model, cause = cause)
+      }
+ /*-> FaultReconstructor<ThrowableModel> */)
+      internal get
+
+    internal val notImplementedError$3: Catchable<ThrowableModel, Export>
+      field = registrars.<get-faults>().create<ThrowableModel, Export>(name = "notImplementedError", signature = 3710304680649078149L, exportAdapter = Companion, reconstructor = local fun <anonymous>(model: ThrowableModel, cause: Throwable?): Throwable {
+        return <this>.notImplementedError(model = model, cause = cause)
+      }
+ /*-> FaultReconstructor<ThrowableModel> */)
+      internal get
+
+    internal val exception$4: Catchable<ThrowableModel, Export>
+      field = registrars.<get-faults>().create<ThrowableModel, Export>(name = "exception", signature = -2529343224431271115L, exportAdapter = Companion, reconstructor = local fun <anonymous>(model: ThrowableModel, cause: Throwable?): Throwable {
+        return <this>.exception(model = model, cause = cause)
+      }
+ /*-> FaultReconstructor<ThrowableModel> */)
+      internal get
+
+    internal val runtimeException$5: Catchable<ThrowableModel, Export>
+      field = registrars.<get-faults>().create<ThrowableModel, Export>(name = "runtimeException", signature = -5293461896243671136L, exportAdapter = Companion, reconstructor = local fun <anonymous>(model: ThrowableModel, cause: Throwable?): Throwable {
+        return <this>.runtimeException(model = model, cause = cause)
+      }
+ /*-> FaultReconstructor<ThrowableModel> */)
+      internal get
+
+    internal val arithmeticException$6: Catchable<ThrowableModel, Export>
+      field = registrars.<get-faults>().create<ThrowableModel, Export>(name = "arithmeticException", signature = 1386565599752612455L, exportAdapter = Companion, reconstructor = local fun <anonymous>(model: ThrowableModel, cause: Throwable?): Throwable {
+        return <this>.arithmeticException(model = model, cause = cause)
+      }
+ /*-> FaultReconstructor<ThrowableModel> */)
+      internal get
+
+    internal val classCastException$7: Catchable<ThrowableModel, Export>
+      field = registrars.<get-faults>().create<ThrowableModel, Export>(name = "classCastException", signature = -6921543077959877944L, exportAdapter = Companion, reconstructor = local fun <anonymous>(model: ThrowableModel, cause: Throwable?): Throwable {
+        return <this>.classCastException(model = model, cause = cause)
+      }
+ /*-> FaultReconstructor<ThrowableModel> */)
+      internal get
+
+    internal val concurrentModificationException$8: Catchable<ThrowableModel, Export>
+      field = registrars.<get-faults>().create<ThrowableModel, Export>(name = "concurrentModificationException", signature = -3894746337783928796L, exportAdapter = Companion, reconstructor = local fun <anonymous>(model: ThrowableModel, cause: Throwable?): Throwable {
+        return <this>.concurrentModificationException(model = model, cause = cause)
+      }
+ /*-> FaultReconstructor<ThrowableModel> */)
+      internal get
+
+    internal val illegalArgumentException$9: Catchable<ThrowableModel, Export>
+      field = registrars.<get-faults>().create<ThrowableModel, Export>(name = "illegalArgumentException", signature = -1820001858908633209L, exportAdapter = Companion, reconstructor = local fun <anonymous>(model: ThrowableModel, cause: Throwable?): Throwable {
+        return <this>.illegalArgumentException(model = model, cause = cause)
+      }
+ /*-> FaultReconstructor<ThrowableModel> */)
+      internal get
+
+    internal val numberFormatException$10: Catchable<ThrowableModel, Export>
+      field = registrars.<get-faults>().create<ThrowableModel, Export>(name = "numberFormatException", signature = 8427189945738311713L, exportAdapter = Companion, reconstructor = local fun <anonymous>(model: ThrowableModel, cause: Throwable?): Throwable {
+        return <this>.numberFormatException(model = model, cause = cause)
+      }
+ /*-> FaultReconstructor<ThrowableModel> */)
+      internal get
+
+    internal val illegalStateException$11: Catchable<ThrowableModel, Export>
+      field = registrars.<get-faults>().create<ThrowableModel, Export>(name = "illegalStateException", signature = 7791533414334372211L, exportAdapter = Companion, reconstructor = local fun <anonymous>(model: ThrowableModel, cause: Throwable?): Throwable {
+        return <this>.illegalStateException(model = model, cause = cause)
+      }
+ /*-> FaultReconstructor<ThrowableModel> */)
+      internal get
+
+    internal val indexOutOfBoundsException$12: Catchable<ThrowableModel, Export>
+      field = registrars.<get-faults>().create<ThrowableModel, Export>(name = "indexOutOfBoundsException", signature = -5187172928805759504L, exportAdapter = Companion, reconstructor = local fun <anonymous>(model: ThrowableModel, cause: Throwable?): Throwable {
+        return <this>.indexOutOfBoundsException(model = model, cause = cause)
+      }
+ /*-> FaultReconstructor<ThrowableModel> */)
+      internal get
+
+    internal val noSuchElementException$13: Catchable<ThrowableModel, Export>
+      field = registrars.<get-faults>().create<ThrowableModel, Export>(name = "noSuchElementException", signature = -1090210229221844817L, exportAdapter = Companion, reconstructor = local fun <anonymous>(model: ThrowableModel, cause: Throwable?): Throwable {
+        return <this>.noSuchElementException(model = model, cause = cause)
+      }
+ /*-> FaultReconstructor<ThrowableModel> */)
+      internal get
+
+    internal val nullPointerException$14: Catchable<ThrowableModel, Export>
+      field = registrars.<get-faults>().create<ThrowableModel, Export>(name = "nullPointerException", signature = -8787415841581748916L, exportAdapter = Companion, reconstructor = local fun <anonymous>(model: ThrowableModel, cause: Throwable?): Throwable {
+        return <this>.nullPointerException(model = model, cause = cause)
+      }
+ /*-> FaultReconstructor<ThrowableModel> */)
+      internal get
+
+    internal val unsupportedOperationException$15: Catchable<ThrowableModel, Export>
+      field = registrars.<get-faults>().create<ThrowableModel, Export>(name = "unsupportedOperationException", signature = -8511556457304988699L, exportAdapter = Companion, reconstructor = local fun <anonymous>(model: ThrowableModel, cause: Throwable?): Throwable {
+        return <this>.unsupportedOperationException(model = model, cause = cause)
+      }
+ /*-> FaultReconstructor<ThrowableModel> */)
+      internal get
+
+    internal val characterCodingException$16: Catchable<ThrowableModel, Export>
+      field = registrars.<get-faults>().create<ThrowableModel, Export>(name = "characterCodingException", signature = -2453331682593467667L, exportAdapter = Companion, reconstructor = local fun <anonymous>(model: ThrowableModel, cause: Throwable?): Throwable {
+        return <this>.characterCodingException(model = model, cause = cause)
+      }
+ /*-> FaultReconstructor<ThrowableModel> */)
+      internal get
+
+    constructor(registrars: ClientServiceRegistrars) /* primary */ {
+      super/*TestCoreClientService*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  interface Provider {
+    abstract operator fun get(key: Companion): TestCoreClientService
+
+  }
+
+  companion object Companion : ClientServiceFactory<TestCoreClientService> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun create(registrars: ClientServiceRegistrars): TestCoreClientService {
+      return Impl(registrars = registrars)
+    }
+
+  }
+
+  constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  fun arithmeticException(model: ThrowableModel, cause: Throwable?): Throwable {
+    return ArithmeticException(p0 = model.<get-message>())
+  }
+
+  fun assertionError(model: ThrowableModel, cause: Throwable?): Throwable {
+    return AssertionError(p0 = model.<get-message>(), p1 = cause)
+  }
+
+  fun characterCodingException(model: ThrowableModel, cause: Throwable?): Throwable {
+    return CharacterCodingException()
+  }
+
+  fun classCastException(model: ThrowableModel, cause: Throwable?): Throwable {
+    return ClassCastException(p0 = model.<get-message>())
+  }
+
+  fun concurrentModificationException(model: ThrowableModel, cause: Throwable?): Throwable {
+    return ConcurrentModificationException(p0 = model.<get-message>(), p1 = cause)
+  }
+
+  fun error(model: ThrowableModel, cause: Throwable?): Throwable {
+    return Error(p0 = model.<get-message>(), p1 = cause)
+  }
+
+  fun exception(model: ThrowableModel, cause: Throwable?): Throwable {
+    return Exception(p0 = model.<get-message>(), p1 = cause)
+  }
+
+  fun illegalArgumentException(model: ThrowableModel, cause: Throwable?): Throwable {
+    return IllegalArgumentException(p0 = model.<get-message>(), p1 = cause)
+  }
+
+  fun illegalStateException(model: ThrowableModel, cause: Throwable?): Throwable {
+    return IllegalStateException(p0 = model.<get-message>(), p1 = cause)
+  }
+
+  fun indexOutOfBoundsException(model: ThrowableModel, cause: Throwable?): Throwable {
+    return IndexOutOfBoundsException(p0 = model.<get-message>())
+  }
+
+  fun noSuchElementException(model: ThrowableModel, cause: Throwable?): Throwable {
+    return NoSuchElementException(p0 = model.<get-message>())
+  }
+
+  fun notImplementedError(model: ThrowableModel, cause: Throwable?): Throwable {
+    return NotImplementedError(message = { // BLOCK
+      val tmp_0: String? = model.<get-message>()
+      when {
+        EQEQ(arg0 = tmp_0, arg1 = null) -> ""
+        else -> tmp_0
+      }
+    })
+  }
+
+  fun nullPointerException(model: ThrowableModel, cause: Throwable?): Throwable {
+    return NullPointerException(p0 = model.<get-message>())
+  }
+
+  fun numberFormatException(model: ThrowableModel, cause: Throwable?): Throwable {
+    return NumberFormatException(p0 = model.<get-message>())
+  }
+
+  fun runtimeException(model: ThrowableModel, cause: Throwable?): Throwable {
+    return RuntimeException(p0 = model.<get-message>(), p1 = cause)
+  }
+
+  fun throwable(model: ThrowableModel, cause: Throwable?): Throwable {
+    return Throwable(message = model.<get-message>(), cause = cause)
+  }
+
+  fun unsupportedOperationException(model: ThrowableModel, cause: Throwable?): Throwable {
+    return UnsupportedOperationException(p0 = model.<get-message>(), p1 = cause)
+  }
+
+}
+
+context(provider: Provider)
+fun catchable(): Catchable<ThrowableModel, Export> {
+  return provider.get(key = Companion) as Impl.<get-nullPointerException$14>()
+}

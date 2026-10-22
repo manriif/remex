@@ -1,0 +1,21 @@
+package test
+
+import shuttle.annotation.ClientEnvironment
+import shuttle.client.ClientEnvironmentFactory
+import shuttle.client.ShuttleClient
+import shuttle.client.dsl.BlockScope
+import shuttle.client.dsl.reference.IntReference
+import shuttle.client.invocable.Invocation
+import shuttle.client.service.CountOneBits
+import shuttle.client.service.IntClientService
+import shuttle.client.service.countOneBits
+
+@ClientEnvironment(IntClientService::class)
+interface TestEnvironment
+
+fun factory(): ClientEnvironmentFactory<TestEnvironment> = TestEnvironment
+
+fun direct(client: ShuttleClient<TestEnvironment>): Invocation<Int> = client.countOneBits(5)
+
+context(environment: TestEnvironment, scope: BlockScope<*>)
+fun program(value: IntReference): IntReference = value.CountOneBits()

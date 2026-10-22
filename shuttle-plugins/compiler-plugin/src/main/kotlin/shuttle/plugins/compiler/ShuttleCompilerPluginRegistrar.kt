@@ -25,7 +25,9 @@ import org.jetbrains.kotlin.backend.common.extensions.IrGenerationExtension
 import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrarAdapter
+import shuttle.plugins.compiler.fir.service.ApiGeneration
 import shuttle.plugins.compiler.ir.ShuttleIrGenerationExtension
+import java.io.File
 
 internal class ShuttleCompilerPluginRegistrar : CompilerPluginRegistrar() {
 
@@ -33,7 +35,13 @@ internal class ShuttleCompilerPluginRegistrar : CompilerPluginRegistrar() {
     override val supportsK2: Boolean = true
 
     override fun ExtensionStorage.registerExtensions(configuration: CompilerConfiguration) {
-        FirExtensionRegistrarAdapter.registerExtension(ShuttleFirExtensionRegistrar())
+        val apiOutput = configuration.get(ShuttleOptions.apiOutput)
+
+        val generation = apiOutput?.let {
+            ApiGeneration(output = File(it), sources = configuration.getList(ShuttleOptions.apiSources).map(::File))
+        }
+
+        FirExtensionRegistrarAdapter.registerExtension(ShuttleFirExtensionRegistrar(generation))
         IrGenerationExtension.registerExtension(ShuttleIrGenerationExtension())
     }
 }

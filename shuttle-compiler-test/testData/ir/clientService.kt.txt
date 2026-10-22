@@ -1,0 +1,110 @@
+package test
+
+@ClientService(service = IntService::class)
+abstract class TestIntClientService : IntService {
+  internal class Impl : TestIntClientService {
+    internal val countOneBits$0: Invocable<Int, IntPrimitive, IntPrimitive, Int>
+      field = registrars.<get-functions>().create<Int, IntPrimitive, IntPrimitive, Int>(name = "countOneBits", signature = -6239699281887931083L, importAdapter = BuiltinAdapters.<get-Int>(), descriptor = BuiltinAdapters.<get-Int>(), exportAdapter = BuiltinAdapters.<get-Int>())
+      internal get
+
+    internal val countLeadingZeroBits$1: Invocable<Int, IntPrimitive, IntPrimitive, Int>
+      field = registrars.<get-functions>().create<Int, IntPrimitive, IntPrimitive, Int>(name = "countLeadingZeroBits", signature = 8557573715504421915L, importAdapter = BuiltinAdapters.<get-Int>(), descriptor = BuiltinAdapters.<get-Int>(), exportAdapter = BuiltinAdapters.<get-Int>())
+      internal get
+
+    internal val countTrailingZeroBits$2: Invocable<Int, IntPrimitive, IntPrimitive, Int>
+      field = registrars.<get-functions>().create<Int, IntPrimitive, IntPrimitive, Int>(name = "countTrailingZeroBits", signature = 8526033788499876005L, importAdapter = BuiltinAdapters.<get-Int>(), descriptor = BuiltinAdapters.<get-Int>(), exportAdapter = BuiltinAdapters.<get-Int>())
+      internal get
+
+    internal val takeHighestOneBit$3: Invocable<Int, IntPrimitive, IntPrimitive, Int>
+      field = registrars.<get-functions>().create<Int, IntPrimitive, IntPrimitive, Int>(name = "takeHighestOneBit", signature = -8045293582749746408L, importAdapter = BuiltinAdapters.<get-Int>(), descriptor = BuiltinAdapters.<get-Int>(), exportAdapter = BuiltinAdapters.<get-Int>())
+      internal get
+
+    internal val takeLowestOneBit$4: Invocable<Int, IntPrimitive, IntPrimitive, Int>
+      field = registrars.<get-functions>().create<Int, IntPrimitive, IntPrimitive, Int>(name = "takeLowestOneBit", signature = -7798119332606175359L, importAdapter = BuiltinAdapters.<get-Int>(), descriptor = BuiltinAdapters.<get-Int>(), exportAdapter = BuiltinAdapters.<get-Int>())
+      internal get
+
+    internal val absoluteValue$5: Invocable<Int, IntPrimitive, IntPrimitive, Int>
+      field = registrars.<get-functions>().create<Int, IntPrimitive, IntPrimitive, Int>(name = "absoluteValue", signature = 2636678656471969172L, importAdapter = BuiltinAdapters.<get-Int>(), descriptor = BuiltinAdapters.<get-Int>(), exportAdapter = BuiltinAdapters.<get-Int>())
+      internal get
+
+    internal val sign$6: Invocable<Int, IntPrimitive, IntPrimitive, Int>
+      field = registrars.<get-functions>().create<Int, IntPrimitive, IntPrimitive, Int>(name = "sign", signature = 3780884443301003375L, importAdapter = BuiltinAdapters.<get-Int>(), descriptor = BuiltinAdapters.<get-Int>(), exportAdapter = BuiltinAdapters.<get-Int>())
+      internal get
+
+    internal val coerceAtLeast$7: Invocable<IntPairModel, Import, IntPrimitive, Int>
+      field = registrars.<get-functions>().create<IntPairModel, Import, IntPrimitive, Int>(name = "coerceAtLeast", signature = -2557107141712151867L, importAdapter = Companion, descriptor = Companion, exportAdapter = BuiltinAdapters.<get-Int>())
+      internal get
+
+    internal val coerceAtMost$8: Invocable<IntPairModel, Import, IntPrimitive, Int>
+      field = registrars.<get-functions>().create<IntPairModel, Import, IntPrimitive, Int>(name = "coerceAtMost", signature = 859221830310820790L, importAdapter = Companion, descriptor = Companion, exportAdapter = BuiltinAdapters.<get-Int>())
+      internal get
+
+    internal val coerceIn$9: Invocable<IntBoundsModel, Import, IntPrimitive, Int>
+      field = registrars.<get-functions>().create<IntBoundsModel, Import, IntPrimitive, Int>(name = "coerceIn", signature = 6311498318545758188L, importAdapter = Companion, descriptor = Companion, exportAdapter = BuiltinAdapters.<get-Int>())
+      internal get
+
+    internal val mod$10: Invocable<IntPairModel, Import, IntPrimitive, Int>
+      field = registrars.<get-functions>().create<IntPairModel, Import, IntPrimitive, Int>(name = "mod", signature = -1873321575157814431L, importAdapter = Companion, descriptor = Companion, exportAdapter = BuiltinAdapters.<get-Int>())
+      internal get
+
+    internal val floorDiv$11: Invocable<IntPairModel, Import, IntPrimitive, Int>
+      field = registrars.<get-functions>().create<IntPairModel, Import, IntPrimitive, Int>(name = "floorDiv", signature = -7849391450761641037L, importAdapter = Companion, descriptor = Companion, exportAdapter = BuiltinAdapters.<get-Int>())
+      internal get
+
+    internal val rotateLeft$12: Invocable<IntPairModel, Import, IntPrimitive, Int>
+      field = registrars.<get-functions>().create<IntPairModel, Import, IntPrimitive, Int>(name = "rotateLeft", signature = 7443578695705840358L, importAdapter = Companion, descriptor = Companion, exportAdapter = BuiltinAdapters.<get-Int>())
+      internal get
+
+    internal val rotateRight$13: Invocable<IntPairModel, Import, IntPrimitive, Int>
+      field = registrars.<get-functions>().create<IntPairModel, Import, IntPrimitive, Int>(name = "rotateRight", signature = 7611058124575275317L, importAdapter = Companion, descriptor = Companion, exportAdapter = BuiltinAdapters.<get-Int>())
+      internal get
+
+    internal val toString$14: Invocable<IntPairModel, Import, StringPrimitive, String>
+      field = registrars.<get-functions>().create<IntPairModel, Import, StringPrimitive, String>(name = "toString", signature = -5104787290914197911L, importAdapter = Companion, descriptor = Companion, exportAdapter = BuiltinAdapters.<get-String>())
+      internal get
+
+    constructor(registrars: ClientServiceRegistrars) /* primary */ {
+      super/*TestIntClientService*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  interface Provider {
+    abstract operator fun get(key: Companion): TestIntClientService
+
+  }
+
+  companion object Companion : ClientServiceFactory<TestIntClientService> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun create(registrars: ClientServiceRegistrars): TestIntClientService {
+      return Impl(registrars = registrars)
+    }
+
+  }
+
+  constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+fun direct(client: ServiceContainer<out Provider>): Invocation<Int> {
+  return client.<get-services>().get(key = Companion) as Impl.<get-countOneBits$0>().invoke(input = 5)
+}
+
+fun factory(): ClientServiceFactory<TestIntClientService> {
+  return Companion
+}
+
+fun service(provider: Provider): TestIntClientService {
+  return provider.get(key = Companion)
+}

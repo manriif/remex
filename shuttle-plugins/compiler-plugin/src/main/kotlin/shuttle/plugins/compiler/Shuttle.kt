@@ -254,6 +254,7 @@ internal object Shuttle {
 
                 val flow = ClassId(fqn, Name.identifier("FlowReference"))
                 val flowCollector = ClassId(fqn, Name.identifier("FlowCollectorReference"))
+                val throwable = ClassId(fqn, Name.identifier("ThrowableReference"))
             }
         }
 
@@ -326,8 +327,8 @@ internal object Shuttle {
                 val create = Name.identifier("create")
             }
 
-            val handler = ClassId(fqn, Name.identifier("FaultHandler"))
-            val catchable = ClassId(Client.fqn.child(Name.identifier("dsl")).child(Name.identifier("flow")), Name.identifier("Catchable"))
+            val reconstructor = ClassId(fqn, Name.identifier("FaultReconstructor"))
+            val catchable = ClassId(fqn, Name.identifier("Catchable"))
         }
     }
 }

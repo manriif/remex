@@ -1,15 +1,14 @@
-package shuttle.client.dsl.flow
+package shuttle.client.fault
 
 import shuttle.adapter.ExportAdapter
-import shuttle.client.fault.FaultHandler
 
-internal class CatchableImpl<Model, Transfer>(
+internal class CatchableImpl<Model, Export>(
     val name: String,
     val namespace: Short,
     val identifier: Short,
-    val adapter: ExportAdapter<Transfer, Model>,
-    val handler: FaultHandler<Model>
-) : Catchable<Model, Transfer> {
+    val exportAdapter: ExportAdapter<Export, Model>,
+    val reconstructor: FaultReconstructor<Model>
+) : Catchable<Model, Export> {
 
     companion object {
 

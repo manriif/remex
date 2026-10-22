@@ -1,0 +1,249 @@
+package test
+
+@ProgramOutput
+class Model {
+  val boolean: Boolean
+    field = boolean
+    get
+
+  val byte: Byte
+    field = byte
+    get
+
+  val short: Short
+    field = short
+    get
+
+  val int: Int
+    field = int
+    get
+
+  val long: Long
+    field = long
+    get
+
+  val float: Float
+    field = float
+    get
+
+  val double: Double
+    field = double
+    get
+
+  val char: Char
+    field = char
+    get
+
+  val string: String
+    field = string
+    get
+
+  val byteArray: ByteArray
+    field = byteArray
+    get
+
+  val nullableBoolean: Boolean?
+    field = nullableBoolean
+    get
+
+  val nullableByte: Byte?
+    field = nullableByte
+    get
+
+  val nullableShort: Short?
+    field = nullableShort
+    get
+
+  val nullableInt: Int?
+    field = nullableInt
+    get
+
+  val nullableLong: Long?
+    field = nullableLong
+    get
+
+  val nullableFloat: Float?
+    field = nullableFloat
+    get
+
+  val nullableDouble: Double?
+    field = nullableDouble
+    get
+
+  val nullableChar: Char?
+    field = nullableChar
+    get
+
+  val nullableString: String?
+    field = nullableString
+    get
+
+  val nullableByteArray: ByteArray?
+    field = nullableByteArray
+    get
+
+  val nested: Nested
+    field = nested
+    get
+
+  class Export {
+    val boolean: BooleanPrimitive
+      field = boolean
+      get
+
+    val byte: BytePrimitive
+      field = byte
+      get
+
+    val short: ShortPrimitive
+      field = short
+      get
+
+    val int: IntPrimitive
+      field = int
+      get
+
+    val long: LongPrimitive
+      field = long
+      get
+
+    val float: FloatPrimitive
+      field = float
+      get
+
+    val double: DoublePrimitive
+      field = double
+      get
+
+    val char: CharPrimitive
+      field = char
+      get
+
+    val string: StringPrimitive
+      field = string
+      get
+
+    val byteArray: ByteArrayPrimitive
+      field = byteArray
+      get
+
+    val nullableBoolean: OptionalPrimitive<BooleanPrimitive>
+      field = nullableBoolean
+      get
+
+    val nullableByte: OptionalPrimitive<BytePrimitive>
+      field = nullableByte
+      get
+
+    val nullableShort: OptionalPrimitive<ShortPrimitive>
+      field = nullableShort
+      get
+
+    val nullableInt: OptionalPrimitive<IntPrimitive>
+      field = nullableInt
+      get
+
+    val nullableLong: OptionalPrimitive<LongPrimitive>
+      field = nullableLong
+      get
+
+    val nullableFloat: OptionalPrimitive<FloatPrimitive>
+      field = nullableFloat
+      get
+
+    val nullableDouble: OptionalPrimitive<DoublePrimitive>
+      field = nullableDouble
+      get
+
+    val nullableChar: OptionalPrimitive<CharPrimitive>
+      field = nullableChar
+      get
+
+    val nullableString: OptionalPrimitive<StringPrimitive>
+      field = nullableString
+      get
+
+    val nullableByteArray: OptionalPrimitive<ByteArrayPrimitive>
+      field = nullableByteArray
+      get
+
+    val nested: Export
+      field = nested
+      get
+
+    constructor(boolean: BooleanPrimitive, byte: BytePrimitive, short: ShortPrimitive, int: IntPrimitive, long: LongPrimitive, float: FloatPrimitive, double: DoublePrimitive, char: CharPrimitive, string: StringPrimitive, byteArray: ByteArrayPrimitive, nullableBoolean: OptionalPrimitive<BooleanPrimitive>, nullableByte: OptionalPrimitive<BytePrimitive>, nullableShort: OptionalPrimitive<ShortPrimitive>, nullableInt: OptionalPrimitive<IntPrimitive>, nullableLong: OptionalPrimitive<LongPrimitive>, nullableFloat: OptionalPrimitive<FloatPrimitive>, nullableDouble: OptionalPrimitive<DoublePrimitive>, nullableChar: OptionalPrimitive<CharPrimitive>, nullableString: OptionalPrimitive<StringPrimitive>, nullableByteArray: OptionalPrimitive<ByteArrayPrimitive>, nested: Export) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : ExportAdapter<Export, Model> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Converter.convert(export: Export): Model {
+      return Model(boolean = <this>.<get-value>(/* <this> = export.<get-boolean>() */), byte = <this>.<get-value>(/* <this> = export.<get-byte>() */), short = <this>.<get-value>(/* <this> = export.<get-short>() */), int = <this>.<get-value>(/* <this> = export.<get-int>() */), long = <this>.<get-value>(/* <this> = export.<get-long>() */), float = <this>.<get-value>(/* <this> = export.<get-float>() */), double = <this>.<get-value>(/* <this> = export.<get-double>() */), char = <this>.<get-value>(/* <this> = export.<get-char>() */), string = <this>.<get-value>(/* <this> = export.<get-string>() */), byteArray = <this>.<get-value>(/* <this> = export.<get-byteArray>() */), nullableBoolean = <this>.<get-value>(/* <this> = export.<get-nullableBoolean>() */), nullableByte = <this>.<get-value>(/* <this> = export.<get-nullableByte>() */), nullableShort = <this>.<get-value>(/* <this> = export.<get-nullableShort>() */), nullableInt = <this>.<get-value>(/* <this> = export.<get-nullableInt>() */), nullableLong = <this>.<get-value>(/* <this> = export.<get-nullableLong>() */), nullableFloat = <this>.<get-value>(/* <this> = export.<get-nullableFloat>() */), nullableDouble = <this>.<get-value>(/* <this> = export.<get-nullableDouble>() */), nullableChar = <this>.<get-value>(/* <this> = export.<get-nullableChar>() */), nullableString = <this>.<get-value>(/* <this> = export.<get-nullableString>() */), nullableByteArray = <this>.<get-value>(/* <this> = export.<get-nullableByteArray>() */), nested = <this>.value<Export, Nested>(/* <this> = export.<get-nested>(), */ adapter = Companion))
+    }
+
+    override fun Exporter<Export>.describe(): Export {
+      return Export(boolean = <this>.export(property = Export::boolean), byte = <this>.export(property = Export::byte), short = <this>.export(property = Export::short), int = <this>.export(property = Export::int), long = <this>.export(property = Export::long), float = <this>.export(property = Export::float), double = <this>.export(property = Export::double), char = <this>.export(property = Export::char), string = <this>.export(property = Export::string), byteArray = <this>.export(property = Export::byteArray), nullableBoolean = <this>.export(property = Export::nullableBoolean), nullableByte = <this>.export(property = Export::nullableByte), nullableShort = <this>.export(property = Export::nullableShort), nullableInt = <this>.export(property = Export::nullableInt), nullableLong = <this>.export(property = Export::nullableLong), nullableFloat = <this>.export(property = Export::nullableFloat), nullableDouble = <this>.export(property = Export::nullableDouble), nullableChar = <this>.export(property = Export::nullableChar), nullableString = <this>.export(property = Export::nullableString), nullableByteArray = <this>.export(property = Export::nullableByteArray), nested = <this>.export<Export>(property = Export::nested, adapter = Companion))
+    }
+
+  }
+
+  constructor(boolean: Boolean, byte: Byte, short: Short, int: Int, long: Long, float: Float, double: Double, char: Char, string: String, byteArray: ByteArray, nullableBoolean: Boolean?, nullableByte: Byte?, nullableShort: Short?, nullableInt: Int?, nullableLong: Long?, nullableFloat: Float?, nullableDouble: Double?, nullableChar: Char?, nullableString: String?, nullableByteArray: ByteArray?, nested: Nested) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@ProgramOutput
+class Nested {
+  val value: Int
+    field = value
+    get
+
+  class Export {
+    val value: IntPrimitive
+      field = value
+      get
+
+    constructor(value: IntPrimitive) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : ExportAdapter<Export, Nested> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Converter.convert(export: Export): Nested {
+      return Nested(value = <this>.<get-value>(/* <this> = export.<get-value>() */))
+    }
+
+    override fun Exporter<Export>.describe(): Export {
+      return Export(value = <this>.export(property = Export::value))
+    }
+
+  }
+
+  constructor(value: Int) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}

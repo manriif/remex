@@ -93,7 +93,7 @@ FILE fqName:test fileName:/typeAlias.kt
             RETURN type=kotlin.Nothing from='public final fun <get-nested> (): test.Nested.Import declared in test.Model.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nested type:test.Nested.Import visibility:private [final]' type=test.Nested.Import origin=null
                 receiver: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.<get-nested>' type=test.Model.Import origin=null
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:internal returnType:test.Model.Import [primary]
+      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Model.Import [primary]
         VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:id index:0 type:shuttle.primitive.IntPrimitive
         VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:optionalId index:1 type:shuttle.primitive.OptionalPrimitive<shuttle.primitive.IntPrimitive>
         VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:ids index:2 type:shuttle.primitive.FlowPrimitive<shuttle.primitive.IntPrimitive>
@@ -143,7 +143,7 @@ FILE fqName:test fileName:/typeAlias.kt
           public abstract fun create (<this>: shuttle.adapter.Importer<Input of shuttle.adapter.ImportAdapter>): Import of shuttle.adapter.ImportAdapter declared in shuttle.adapter.ImportAdapter
         BLOCK_BODY
           RETURN type=kotlin.Nothing from='public final fun create (<this>: shuttle.adapter.Importer<test.Model>): test.Model.Import declared in test.Model.Companion'
-            CONSTRUCTOR_CALL 'internal constructor <init> (id: shuttle.primitive.IntPrimitive, optionalId: shuttle.primitive.OptionalPrimitive<shuttle.primitive.IntPrimitive>, ids: shuttle.primitive.FlowPrimitive<shuttle.primitive.IntPrimitive>, nested: test.Nested.Import) declared in test.Model.Import' type=test.Model.Import origin=null
+            CONSTRUCTOR_CALL 'public constructor <init> (id: shuttle.primitive.IntPrimitive, optionalId: shuttle.primitive.OptionalPrimitive<shuttle.primitive.IntPrimitive>, ids: shuttle.primitive.FlowPrimitive<shuttle.primitive.IntPrimitive>, nested: test.Nested.Import) declared in test.Model.Import' type=test.Model.Import origin=null
               ARG id: CALL 'public abstract fun import (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, kotlin.Int>): shuttle.primitive.IntPrimitive declared in shuttle.adapter.Importer' type=shuttle.primitive.IntPrimitive origin=null
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Importer<test.Model> declared in test.Model.Companion.create' type=shuttle.adapter.Importer<test.Model> origin=null
                 ARG property: PROPERTY_REFERENCE 'public final id: kotlin.Int declared in test.Model' field=null getter='public final fun <get-id> (): kotlin.Int declared in test.Model' setter=null type=kotlin.reflect.KProperty1<test.Model, kotlin.Int> origin=null
@@ -228,7 +228,7 @@ FILE fqName:test fileName:/typeAlias.kt
             RETURN type=kotlin.Nothing from='public final fun <get-value> (): shuttle.primitive.IntPrimitive declared in test.Nested.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:value type:shuttle.primitive.IntPrimitive visibility:private [final]' type=shuttle.primitive.IntPrimitive origin=null
                 receiver: GET_VAR '<this>: test.Nested.Import declared in test.Nested.Import.<get-value>' type=test.Nested.Import origin=null
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:internal returnType:test.Nested.Import [primary]
+      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Nested.Import [primary]
         VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:0 type:shuttle.primitive.IntPrimitive
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
@@ -275,7 +275,7 @@ FILE fqName:test fileName:/typeAlias.kt
           public abstract fun create (<this>: shuttle.adapter.Importer<Input of shuttle.adapter.ImportAdapter>): Import of shuttle.adapter.ImportAdapter declared in shuttle.adapter.ImportAdapter
         BLOCK_BODY
           RETURN type=kotlin.Nothing from='public final fun create (<this>: shuttle.adapter.Importer<test.Nested>): test.Nested.Import declared in test.Nested.Companion'
-            CONSTRUCTOR_CALL 'internal constructor <init> (value: shuttle.primitive.IntPrimitive) declared in test.Nested.Import' type=test.Nested.Import origin=null
+            CONSTRUCTOR_CALL 'public constructor <init> (value: shuttle.primitive.IntPrimitive) declared in test.Nested.Import' type=test.Nested.Import origin=null
               ARG value: CALL 'public abstract fun import (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, kotlin.Int>): shuttle.primitive.IntPrimitive declared in shuttle.adapter.Importer' type=shuttle.primitive.IntPrimitive origin=null
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Importer<test.Nested> declared in test.Nested.Companion.create' type=shuttle.adapter.Importer<test.Nested> origin=null
                 ARG property: PROPERTY_REFERENCE 'public final value: kotlin.Int declared in test.Nested' field=null getter='public final fun <get-value> (): kotlin.Int declared in test.Nested' setter=null type=kotlin.reflect.KProperty1<test.Nested, kotlin.Int> origin=null
@@ -356,7 +356,7 @@ FILE fqName:test fileName:/typeAlias.kt
             RETURN type=kotlin.Nothing from='public final fun <get-nested> (): test.ResultNested.Export declared in test.Result.Export'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nested type:test.ResultNested.Export visibility:private [final]' type=test.ResultNested.Export origin=null
                 receiver: GET_VAR '<this>: test.Result.Export declared in test.Result.Export.<get-nested>' type=test.Result.Export origin=null
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:internal returnType:test.Result.Export [primary]
+      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Result.Export [primary]
         VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:id index:0 type:shuttle.primitive.IntPrimitive
         VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nested index:1 type:test.ResultNested.Export
         BLOCK_BODY
@@ -421,7 +421,7 @@ FILE fqName:test fileName:/typeAlias.kt
           public abstract fun describe (<this>: shuttle.adapter.Exporter<Export of shuttle.adapter.ExportAdapter>): Export of shuttle.adapter.ExportAdapter declared in shuttle.adapter.ExportAdapter
         BLOCK_BODY
           RETURN type=kotlin.Nothing from='public final fun describe (<this>: shuttle.adapter.Exporter<test.Result.Export>): test.Result.Export declared in test.Result.Companion'
-            CONSTRUCTOR_CALL 'internal constructor <init> (id: shuttle.primitive.IntPrimitive, nested: test.ResultNested.Export) declared in test.Result.Export' type=test.Result.Export origin=null
+            CONSTRUCTOR_CALL 'public constructor <init> (id: shuttle.primitive.IntPrimitive, nested: test.ResultNested.Export) declared in test.Result.Export' type=test.Result.Export origin=null
               ARG id: CALL 'public abstract fun export (property: kotlin.reflect.KProperty1<Export of shuttle.adapter.Exporter, shuttle.primitive.IntPrimitive>): shuttle.primitive.IntPrimitive declared in shuttle.adapter.Exporter' type=shuttle.primitive.IntPrimitive origin=null
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Exporter<test.Result.Export> declared in test.Result.Companion.describe' type=shuttle.adapter.Exporter<test.Result.Export> origin=null
                 ARG property: PROPERTY_REFERENCE 'public final id: shuttle.primitive.IntPrimitive declared in test.Result.Export' field=null getter='public final fun <get-id> (): shuttle.primitive.IntPrimitive declared in test.Result.Export' setter=null type=kotlin.reflect.KProperty1<test.Result.Export, shuttle.primitive.IntPrimitive> origin=null
@@ -477,7 +477,7 @@ FILE fqName:test fileName:/typeAlias.kt
             RETURN type=kotlin.Nothing from='public final fun <get-value> (): shuttle.primitive.IntPrimitive declared in test.ResultNested.Export'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:value type:shuttle.primitive.IntPrimitive visibility:private [final]' type=shuttle.primitive.IntPrimitive origin=null
                 receiver: GET_VAR '<this>: test.ResultNested.Export declared in test.ResultNested.Export.<get-value>' type=test.ResultNested.Export origin=null
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:internal returnType:test.ResultNested.Export [primary]
+      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.ResultNested.Export [primary]
         VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:0 type:shuttle.primitive.IntPrimitive
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
@@ -534,7 +534,7 @@ FILE fqName:test fileName:/typeAlias.kt
           public abstract fun describe (<this>: shuttle.adapter.Exporter<Export of shuttle.adapter.ExportAdapter>): Export of shuttle.adapter.ExportAdapter declared in shuttle.adapter.ExportAdapter
         BLOCK_BODY
           RETURN type=kotlin.Nothing from='public final fun describe (<this>: shuttle.adapter.Exporter<test.ResultNested.Export>): test.ResultNested.Export declared in test.ResultNested.Companion'
-            CONSTRUCTOR_CALL 'internal constructor <init> (value: shuttle.primitive.IntPrimitive) declared in test.ResultNested.Export' type=test.ResultNested.Export origin=null
+            CONSTRUCTOR_CALL 'public constructor <init> (value: shuttle.primitive.IntPrimitive) declared in test.ResultNested.Export' type=test.ResultNested.Export origin=null
               ARG value: CALL 'public abstract fun export (property: kotlin.reflect.KProperty1<Export of shuttle.adapter.Exporter, shuttle.primitive.IntPrimitive>): shuttle.primitive.IntPrimitive declared in shuttle.adapter.Exporter' type=shuttle.primitive.IntPrimitive origin=null
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Exporter<test.ResultNested.Export> declared in test.ResultNested.Companion.describe' type=shuttle.adapter.Exporter<test.ResultNested.Export> origin=null
                 ARG property: PROPERTY_REFERENCE 'public final value: shuttle.primitive.IntPrimitive declared in test.ResultNested.Export' field=null getter='public final fun <get-value> (): shuttle.primitive.IntPrimitive declared in test.ResultNested.Export' setter=null type=kotlin.reflect.KProperty1<test.ResultNested.Export, shuttle.primitive.IntPrimitive> origin=null

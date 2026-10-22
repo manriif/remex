@@ -26,6 +26,7 @@ plugins {
 
 kotlin {
     compilerOptions {
+        optIn.add("com.squareup.kotlinpoet.ExperimentalKotlinPoetApi")
         optIn.add("org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi")
         optIn.add("org.jetbrains.kotlin.ir.symbols.UnsafeDuringIrConstructionAPI")
     }
@@ -40,4 +41,6 @@ buildConfig {
 
 dependencies {
     compileOnly(libs.kotlin.compiler)
+
+    implementation(libs.squareup.kotlinpoet)
 }

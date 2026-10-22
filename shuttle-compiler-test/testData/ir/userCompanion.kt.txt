@@ -1,0 +1,71 @@
+package test
+
+@FunctionInput
+@FunctionOutput
+class Model {
+  val value: Int
+    field = value
+    get
+
+  class Export {
+    val value: IntPrimitive
+      field = value
+      get
+
+    constructor(value: IntPrimitive) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  class Import {
+    val value: IntPrimitive
+      field = value
+      get
+
+    constructor(value: IntPrimitive) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : Descriptor<Import>, ExportAdapter<Export, Model>, ImportAdapter<Model, Import> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Converter.convert(export: Export): Model {
+      return Model(value = <this>.<get-value>(/* <this> = export.<get-value>() */))
+    }
+
+    override fun Importer<Model>.create(): Import {
+      return Import(value = <this>.import(property = Model::value))
+    }
+
+    override fun DescriptorScope<Import>.describe() {
+      <this>.property(property = Import::value)
+    }
+
+    override fun Exporter<Export>.describe(): Export {
+      return Export(value = <this>.export(property = Export::value))
+    }
+
+    const val DEFAULT: Int
+      field = 0
+      get
+
+  }
+
+  constructor(value: Int) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}

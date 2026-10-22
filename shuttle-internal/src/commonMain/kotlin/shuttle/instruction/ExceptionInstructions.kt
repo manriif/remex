@@ -48,6 +48,34 @@ public class CatchLeaveExceptionInstruction(public val handleInstructionIndex: S
 }
 
 ///////////////////////////////////////////////////////////////////////////
+// Create
+///////////////////////////////////////////////////////////////////////////
+
+// Pops the data leaves of a fault, the first one on top like call arguments, and pushes a new
+// throwable handle.
+public class CreateExceptionInstruction(
+    public val namespace: Short,
+    public val identifier: Short
+) : ExceptionInstruction() {
+
+    override val instructionId: InstructionId
+        get() = InstructionId.ExceptionCreate
+
+    internal companion object Codec : InstructionCodec<CreateExceptionInstruction> {
+
+        override fun BufferWriter.write(value: CreateExceptionInstruction) {
+            writeShort(value.namespace)
+            writeShort(value.identifier)
+        }
+
+        override fun BufferReader.read() = CreateExceptionInstruction(
+            namespace = readShort(),
+            identifier = readShort()
+        )
+    }
+}
+
+///////////////////////////////////////////////////////////////////////////
 // Check / Throw
 ///////////////////////////////////////////////////////////////////////////
 

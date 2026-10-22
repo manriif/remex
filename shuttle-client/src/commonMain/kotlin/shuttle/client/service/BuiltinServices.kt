@@ -1,7 +1,7 @@
 package shuttle.client.service
 
 import shuttle.annotation.ClientService
-import shuttle.model.NullableStringModel
+import shuttle.model.ThrowableModel
 import shuttle.service.ByteArrayService
 import shuttle.service.CharService
 import shuttle.service.CoreService
@@ -16,55 +16,55 @@ import kotlin.text.CharacterCodingException
 @ClientService(CoreService::class)
 public abstract class CoreClientService {
 
-    public fun throwable(model: NullableStringModel, cause: Throwable?): Throwable =
-        Throwable(model.value, cause)
+    override fun throwable(model: ThrowableModel, cause: Throwable?): Throwable =
+        Throwable(model.message, cause)
 
-    public fun error(model: NullableStringModel, cause: Throwable?): Throwable =
-        Error(model.value, cause)
+    override fun error(model: ThrowableModel, cause: Throwable?): Throwable =
+        Error(model.message, cause)
 
-    public fun assertionError(model: NullableStringModel, cause: Throwable?): Throwable =
-        AssertionError(model.value, cause)
+    override fun assertionError(model: ThrowableModel, cause: Throwable?): Throwable =
+        AssertionError(model.message, cause)
 
-    public fun notImplementedError(model: NullableStringModel, cause: Throwable?): Throwable =
-        NotImplementedError(model.value ?: "An operation is not implemented.")
+    override fun notImplementedError(model: ThrowableModel, cause: Throwable?): Throwable =
+        NotImplementedError(model.message ?: "An operation is not implemented.")
 
-    public fun exception(model: NullableStringModel, cause: Throwable?): Throwable =
-        Exception(model.value, cause)
+    override fun exception(model: ThrowableModel, cause: Throwable?): Throwable =
+        Exception(model.message, cause)
 
-    public fun runtimeException(model: NullableStringModel, cause: Throwable?): Throwable =
-        RuntimeException(model.value, cause)
+    override fun runtimeException(model: ThrowableModel, cause: Throwable?): Throwable =
+        RuntimeException(model.message, cause)
 
-    public fun arithmeticException(model: NullableStringModel, cause: Throwable?): Throwable =
-        ArithmeticException(model.value)
+    override fun arithmeticException(model: ThrowableModel, cause: Throwable?): Throwable =
+        ArithmeticException(model.message)
 
-    public fun classCastException(model: NullableStringModel, cause: Throwable?): Throwable =
-        ClassCastException(model.value)
+    override fun classCastException(model: ThrowableModel, cause: Throwable?): Throwable =
+        ClassCastException(model.message)
 
-    public fun concurrentModificationException(model: NullableStringModel, cause: Throwable?): Throwable =
-        ConcurrentModificationException(model.value, cause)
+    override fun concurrentModificationException(model: ThrowableModel, cause: Throwable?): Throwable =
+        ConcurrentModificationException(model.message, cause)
 
-    public fun illegalArgumentException(model: NullableStringModel, cause: Throwable?): Throwable =
-        IllegalArgumentException(model.value, cause)
+    override fun illegalArgumentException(model: ThrowableModel, cause: Throwable?): Throwable =
+        IllegalArgumentException(model.message, cause)
 
-    public fun numberFormatException(model: NullableStringModel, cause: Throwable?): Throwable =
-        NumberFormatException(model.value)
+    override fun numberFormatException(model: ThrowableModel, cause: Throwable?): Throwable =
+        NumberFormatException(model.message)
 
-    public fun illegalStateException(model: NullableStringModel, cause: Throwable?): Throwable =
-        IllegalStateException(model.value, cause)
+    override fun illegalStateException(model: ThrowableModel, cause: Throwable?): Throwable =
+        IllegalStateException(model.message, cause)
 
-    public fun indexOutOfBoundsException(model: NullableStringModel, cause: Throwable?): Throwable =
-        IndexOutOfBoundsException(model.value)
+    override fun indexOutOfBoundsException(model: ThrowableModel, cause: Throwable?): Throwable =
+        IndexOutOfBoundsException(model.message)
 
-    public fun noSuchElementException(model: NullableStringModel, cause: Throwable?): Throwable =
-        NoSuchElementException(model.value)
+    override fun noSuchElementException(model: ThrowableModel, cause: Throwable?): Throwable =
+        NoSuchElementException(model.message)
 
-    public fun nullPointerException(model: NullableStringModel, cause: Throwable?): Throwable =
-        NullPointerException(model.value)
+    override fun nullPointerException(model: ThrowableModel, cause: Throwable?): Throwable =
+        NullPointerException(model.message)
 
-    public fun unsupportedOperationException(model: NullableStringModel, cause: Throwable?): Throwable =
-        UnsupportedOperationException(model.value, cause)
+    override fun unsupportedOperationException(model: ThrowableModel, cause: Throwable?): Throwable =
+        UnsupportedOperationException(model.message, cause)
 
-    public fun characterCodingException(model: NullableStringModel, cause: Throwable?): Throwable =
+    override fun characterCodingException(model: ThrowableModel, cause: Throwable?): Throwable =
         CharacterCodingException()
 }
 

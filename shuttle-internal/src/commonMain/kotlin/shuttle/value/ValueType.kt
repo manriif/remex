@@ -182,6 +182,11 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
             Value.OfInt(value)
     }
 
+    public object OfThrowable : Handle(THROWABLE_ID) {
+
+        override fun toString(): String = "Throwable"
+    }
+
     public object OfFlow : Handle(FLOW_ID) {
 
         override fun toString(): String = "Flow"
@@ -261,11 +266,12 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         private const val CHAR_ID: Byte = 7
         private const val STRING_ID: Byte = 8
         private const val BYTEARRAY_ID: Byte = 9
-        private const val FLOW_ID: Byte = 10
-        private const val MUTEX_ID: Byte = 11
-        private const val JOB_ID: Byte = 12
-        private const val DEFERRED_ID: Byte = 13
-        private const val FLOW_COLLECTOR_ID: Byte = 14
+        private const val THROWABLE_ID: Byte = 10
+        private const val FLOW_ID: Byte = 11
+        private const val MUTEX_ID: Byte = 12
+        private const val JOB_ID: Byte = 13
+        private const val DEFERRED_ID: Byte = 14
+        private const val FLOW_COLLECTOR_ID: Byte = 15
 
         private val BuiltinTypes: Map<Byte, Builtin<*>> = listOf(
             OfBoolean,
@@ -281,6 +287,7 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         ).associateBy(ValueType<*>::id)
 
         private val ValueTypes : Map<Byte, NonNullable<*>> = BuiltinTypes + listOf(
+            OfThrowable,
             OfFlow,
             OfFlowCollector,
             OfMutex,

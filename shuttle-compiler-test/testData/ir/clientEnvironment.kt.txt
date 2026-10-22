@@ -1,0 +1,56 @@
+package test
+
+@ClientEnvironment(services = [IntClientService::class])
+interface TestEnvironment : Provider, Provider {
+  internal class Impl : TestEnvironment {
+    internal val service0: CoreClientService
+      field = service0
+      get
+
+    internal val service1: IntClientService
+      field = service1
+      get
+
+    constructor(service0: CoreClientService, service1: IntClientService) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override operator fun get(key: Companion): CoreClientService {
+      return <this>.<get-service0>()
+    }
+
+    override operator fun get(key: Companion): IntClientService {
+      return <this>.<get-service1>()
+    }
+
+  }
+
+  companion object Companion : ClientEnvironmentFactory<TestEnvironment> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun ClientServiceRegistrar.create(): TestEnvironment {
+      return Impl(service0 = <this>.register<CoreClientService>(id = "shuttle.builtin.CoreService", factory = Companion), service1 = <this>.register<IntClientService>(id = "shuttle.builtin.IntService", factory = Companion))
+    }
+
+  }
+
+}
+
+fun direct(client: ShuttleClient<TestEnvironment>): Invocation<Int> {
+  return countOneBits(/* <this> = client, */ input = 5)
+}
+
+fun factory(): ClientEnvironmentFactory<TestEnvironment> {
+  return Companion
+}
+
+context(environment: TestEnvironment, scope: BlockScope<*>)
+fun program(value: IntReference): IntReference {
+  return CountOneBits(/* provider = environment, scope = scope, <this> = value */)
+}

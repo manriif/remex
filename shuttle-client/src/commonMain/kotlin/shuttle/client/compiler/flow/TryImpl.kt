@@ -1,24 +1,26 @@
 package shuttle.client.compiler.flow
 
-import shuttle.instruction.DupStackInstruction
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.Label
-import shuttle.client.compiler.block.ThrowBlockInterruption
+import shuttle.client.compiler.reference.ThrowableReferenceImpl
+import shuttle.client.dsl.BlockDsl
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.Expression
-import shuttle.client.dsl.flow.Catchable
-import shuttle.client.dsl.flow.CatchableImpl.Companion.impl
-import shuttle.client.dsl.flow.Caught
 import shuttle.client.dsl.flow.Try
+import shuttle.client.dsl.reference.ThrowableReference
+import shuttle.client.fault.Catchable
+import shuttle.client.fault.CatchableImpl.Companion.impl
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.instruction.CatchEnterExceptionInstruction
 import shuttle.instruction.CatchLeaveExceptionInstruction
 import shuttle.instruction.CheckExceptionInstruction
 import shuttle.instruction.DropStackInstruction
+import shuttle.instruction.DupStackInstruction
 import shuttle.instruction.IfNullJumpInstruction
 import shuttle.instruction.IfTrueJumpInstruction
 import shuttle.instruction.ThrowExceptionInstruction
 import shuttle.instruction.ToJumpInstruction
+import shuttle.value.ValueType
 
 internal class TryImpl<R, T>(
     private val block: Block<R>,
@@ -109,9 +111,9 @@ internal class TryImpl<R, T>(
         block.addInstruction(DropStackInstruction)
     }
 
-    override fun Catch(
-        catchable: Catchable<*, *>,
-        body: (BlockScope<R>.(caught: Caught) -> T)
+    override fun <U> Catch(
+        catchable: Catchable<*, U>,
+        body: @BlockDsl (BlockScope<R>.(throwable: ThrowableReference<U>) -> T)
     ): Try<R, T> = scope.notClosed {
         check(!finallyLabel.isPlaced) {
             "Catch block cannot be set after finally block"
@@ -121,10 +123,13 @@ internal class TryImpl<R, T>(
         val bodyLabel = block.label("try_catch_body_${catchId}", true)
         val returnLabel = block.label("try_catch_return_${catchId}")
 
+        // The caught exception stays on the stack for the end label. The body reads a copy.
+        val throwable = block.variables.createLocal("throwable", ValueType.OfThrowable)
+        block.addInstruction(DupStackInstruction)
+        throwable.store(block)
+
         val bodyResult = block.scoped<T> {
-            CaughtImpl().use { caught ->
-                body(this, caught)
-            }
+            body(this, ThrowableReferenceImpl(throwable))
         }
 
         val catch = Catch(
@@ -164,23 +169,4 @@ internal class TryImpl<R, T>(
         val bodyResult: Result<T>,
         val catchable: Catchable<*, *>
     )
-
-    // TODO: Rethrow throws the exception on top of the stack. From an inner catch body it rethrows
-    //  the inner exception, and in a Launch or Async body the stack is empty. Storing the caught
-    //  exception in a local would fix both, once the interpreter design is settled.
-    @Suppress("CanSealedSubClassBeObject")
-    private class CaughtImpl : Caught, UnsafeCloseableScope() {
-
-        override fun Rethrow(): Nothing = notClosed {
-            throw ThrowBlockInterruption()
-        }
-    }
-
-    companion object {
-
-        // TODO: Throwing a new fault needs an instruction that builds it from the leaves of its
-        //  data. Postponed until the interpreter shows how exceptions are best handled.
-        fun <T> raise(block: Block<*>, catchable: Catchable<*, T>, data: T): Nothing =
-            TODO("Throw is not supported yet")
-    }
 }

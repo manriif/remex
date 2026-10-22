@@ -12,6 +12,8 @@ import shuttle.client.compiler.reference.BuiltinType
 import shuttle.client.compiler.reference.DeferredReferenceImpl
 import shuttle.client.compiler.reference.JobReferenceImpl
 import shuttle.client.compiler.reference.MutexReferenceImpl
+import shuttle.client.compiler.reference.ThrowableReferenceImpl
+import shuttle.client.compiler.reference.operand.CreateThrowableOperand
 import shuttle.client.compiler.variable.LocalVariable
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.BlockScope.ConstantProvider
@@ -20,7 +22,6 @@ import shuttle.client.dsl.BlockScope.MutableProvider
 import shuttle.client.dsl.Expression
 import shuttle.client.dsl.ExpressionInternal.Companion.impl
 import shuttle.client.dsl.enumerable.Enumerable
-import shuttle.client.dsl.flow.Catchable
 import shuttle.client.dsl.flow.DoWhileCondition
 import shuttle.client.dsl.flow.DoWhileScope
 import shuttle.client.dsl.flow.If
@@ -47,6 +48,9 @@ import shuttle.client.dsl.reference.ReferenceInternal
 import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.StringReference
+import shuttle.client.dsl.reference.ThrowableReference
+import shuttle.client.fault.Catchable
+import shuttle.client.fault.CatchableImpl.Companion.impl
 import shuttle.client.field.ExportField
 import shuttle.client.field.FieldGetter
 import shuttle.client.invocable.Invocable
@@ -63,7 +67,16 @@ import shuttle.instruction.LaunchTaskInstruction
 import shuttle.instruction.LockMutexInstruction
 import shuttle.instruction.ReturnTaskInstruction
 import shuttle.instruction.UnlockMutexInstruction
+import shuttle.primitive.BooleanPrimitive
+import shuttle.primitive.ByteArrayPrimitive
+import shuttle.primitive.BytePrimitive
+import shuttle.primitive.CharPrimitive
+import shuttle.primitive.DoublePrimitive
+import shuttle.primitive.FloatPrimitive
 import shuttle.primitive.IntPrimitive
+import shuttle.primitive.LongPrimitive
+import shuttle.primitive.ShortPrimitive
+import shuttle.primitive.StringPrimitive
 import shuttle.value.ValueType
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadOnlyProperty
@@ -81,12 +94,12 @@ internal class BlockScopeImpl<R : Any>(
     // Runtime
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun <T> Throw(catchable: Catchable<*, T>, data: T): Nothing = notClosed {
-        TryImpl.raise(block, catchable, data)
-    }
-
     override fun Abort(exitCode: IntReference): Nothing = notClosed {
         throw AbortBlockInterruption(exitCode.referenceImpl.operand)
+    }
+
+    override fun Throw(throwable: ThrowableReference<*>): Nothing = notClosed {
+        throw ThrowBlockInterruption(throwable.referenceImpl.operand)
     }
 
     override fun Return(value: R): Nothing = notClosed {
@@ -135,6 +148,14 @@ internal class BlockScopeImpl<R : Any>(
     override fun <I> Invocable<*, I, Unit, Unit>.invoke(import: I) = invoke(impl, import)
 
     override fun Invocable<Unit, Unit, Unit, Unit>.invoke() = invoke(impl, Unit)
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Throwable references
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun <T> Catchable<*, T>.invoke(data: T): ThrowableReference<T> = notClosed {
+        ThrowableReferenceImpl(CreateThrowableOperand(impl, data))
+    }
 
     ///////////////////////////////////////////////////////////////////////////
     // Constant references
@@ -193,7 +214,9 @@ internal class BlockScopeImpl<R : Any>(
     private fun <P : BuiltinReference<P>> createMutableProperty(
         initialValue: (name: String) -> P
     ): MutableProvider<P> = PropertyDelegateProvider { thisRef, property ->
-        initialValue(property.name).provideDelegate(thisRef, property)
+        notClosed {
+            initialValue(property.name).provideDelegate(thisRef, property)
+        }
     }
 
     override fun Mutable(initialValue: Boolean): MutableProvider<BooleanReference> =
@@ -227,7 +250,7 @@ internal class BlockScopeImpl<R : Any>(
         createMutableProperty { name -> createConstant(byteArray, name, initialValue) }
 
     ///////////////////////////////////////////////////////////////////////////
-    // Variable references
+    // Reference references
     ///////////////////////////////////////////////////////////////////////////
 
     override fun <R : Reference> R.provideDelegate(
@@ -273,7 +296,25 @@ internal class BlockScopeImpl<R : Any>(
     // Casting
     ///////////////////////////////////////////////////////////////////////////
 
+    override fun BooleanPrimitive.asReference(): BooleanReference = this as BooleanReference
+
+    override fun BytePrimitive.asReference(): ByteReference = this as ByteReference
+
+    override fun ShortPrimitive.asReference(): ShortReference = this as ShortReference
+
     override fun IntPrimitive.asReference(): IntReference = this as IntReference
+
+    override fun LongPrimitive.asReference(): LongReference = this as LongReference
+
+    override fun FloatPrimitive.asReference(): FloatReference = this as FloatReference
+
+    override fun DoublePrimitive.asReference(): DoubleReference = this as DoubleReference
+
+    override fun CharPrimitive.asReference(): CharReference = this as CharReference
+
+    override fun StringPrimitive.asReference(): StringReference = this as StringReference
+
+    override fun ByteArrayPrimitive.asReference(): ByteArrayReference = this as ByteArrayReference
 
     ///////////////////////////////////////////////////////////////////////////
     // Concurrency

@@ -28,9 +28,10 @@ internal class JumpBlockInterruption(private val label: Label) : BlockInterrupti
     }
 }
 
-internal class ThrowBlockInterruption : BlockInterruption() {
+internal class ThrowBlockInterruption(private val throwable: Operand) : BlockInterruption() {
 
     override fun emit(block: Block<*>) {
+        throwable.emit(block)
         block.addInstruction(ThrowExceptionInstruction)
     }
 }

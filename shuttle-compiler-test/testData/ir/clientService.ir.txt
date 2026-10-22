@@ -1,0 +1,473 @@
+FILE fqName:test fileName:/clientService.kt
+  CLASS CLASS name:TestIntClientService modality:ABSTRACT visibility:public superTypes:[kotlin.Any; shuttle.service.IntService]
+    annotations:
+      ClientService(service = IntService::class)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestIntClientService
+    CLASS GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] CLASS name:Impl modality:FINAL visibility:internal superTypes:[test.TestIntClientService]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestIntClientService.Impl
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:countOneBits$0 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:countOneBits$0 type:shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun create <Input, Import, Export, Output> (name: kotlin.String, signature: kotlin.Long, importAdapter: shuttle.adapter.ImportAdapter<Input of shuttle.client.function.FunctionRegistrar.create, Import of shuttle.client.function.FunctionRegistrar.create>, descriptor: shuttle.adapter.Descriptor<Import of shuttle.client.function.FunctionRegistrar.create>, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.function.FunctionRegistrar.create, Output of shuttle.client.function.FunctionRegistrar.create>): shuttle.client.invocable.Invocable<Input of shuttle.client.function.FunctionRegistrar.create, Import of shuttle.client.function.FunctionRegistrar.create, Export of shuttle.client.function.FunctionRegistrar.create, Output of shuttle.client.function.FunctionRegistrar.create> declared in shuttle.client.function.FunctionRegistrar' type=shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+              TYPE_ARG Input: kotlin.Int
+              TYPE_ARG Import: shuttle.primitive.IntPrimitive
+              TYPE_ARG Export: shuttle.primitive.IntPrimitive
+              TYPE_ARG Output: kotlin.Int
+              ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.client.function.FunctionRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.function.FunctionRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestIntClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
+              ARG name: CONST String type=kotlin.String value="countOneBits"
+              ARG signature: CONST Long type=kotlin.Long value=-6239699281887931083
+              ARG importAdapter: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG descriptor: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG exportAdapter: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-countOneBits$0> visibility:internal modality:FINAL returnType:shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestIntClientService.Impl
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:countOneBits$0 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-countOneBits$0> (): shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> declared in test.TestIntClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:countOneBits$0 type:shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]' type=shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+                receiver: GET_VAR '<this>: test.TestIntClientService.Impl declared in test.TestIntClientService.Impl.<get-countOneBits$0>' type=test.TestIntClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:countLeadingZeroBits$1 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:countLeadingZeroBits$1 type:shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun create <Input, Import, Export, Output> (name: kotlin.String, signature: kotlin.Long, importAdapter: shuttle.adapter.ImportAdapter<Input of shuttle.client.function.FunctionRegistrar.create, Import of shuttle.client.function.FunctionRegistrar.create>, descriptor: shuttle.adapter.Descriptor<Import of shuttle.client.function.FunctionRegistrar.create>, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.function.FunctionRegistrar.create, Output of shuttle.client.function.FunctionRegistrar.create>): shuttle.client.invocable.Invocable<Input of shuttle.client.function.FunctionRegistrar.create, Import of shuttle.client.function.FunctionRegistrar.create, Export of shuttle.client.function.FunctionRegistrar.create, Output of shuttle.client.function.FunctionRegistrar.create> declared in shuttle.client.function.FunctionRegistrar' type=shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+              TYPE_ARG Input: kotlin.Int
+              TYPE_ARG Import: shuttle.primitive.IntPrimitive
+              TYPE_ARG Export: shuttle.primitive.IntPrimitive
+              TYPE_ARG Output: kotlin.Int
+              ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.client.function.FunctionRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.function.FunctionRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestIntClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
+              ARG name: CONST String type=kotlin.String value="countLeadingZeroBits"
+              ARG signature: CONST Long type=kotlin.Long value=8557573715504421915
+              ARG importAdapter: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG descriptor: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG exportAdapter: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-countLeadingZeroBits$1> visibility:internal modality:FINAL returnType:shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestIntClientService.Impl
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:countLeadingZeroBits$1 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-countLeadingZeroBits$1> (): shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> declared in test.TestIntClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:countLeadingZeroBits$1 type:shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]' type=shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+                receiver: GET_VAR '<this>: test.TestIntClientService.Impl declared in test.TestIntClientService.Impl.<get-countLeadingZeroBits$1>' type=test.TestIntClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:countTrailingZeroBits$2 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:countTrailingZeroBits$2 type:shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun create <Input, Import, Export, Output> (name: kotlin.String, signature: kotlin.Long, importAdapter: shuttle.adapter.ImportAdapter<Input of shuttle.client.function.FunctionRegistrar.create, Import of shuttle.client.function.FunctionRegistrar.create>, descriptor: shuttle.adapter.Descriptor<Import of shuttle.client.function.FunctionRegistrar.create>, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.function.FunctionRegistrar.create, Output of shuttle.client.function.FunctionRegistrar.create>): shuttle.client.invocable.Invocable<Input of shuttle.client.function.FunctionRegistrar.create, Import of shuttle.client.function.FunctionRegistrar.create, Export of shuttle.client.function.FunctionRegistrar.create, Output of shuttle.client.function.FunctionRegistrar.create> declared in shuttle.client.function.FunctionRegistrar' type=shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+              TYPE_ARG Input: kotlin.Int
+              TYPE_ARG Import: shuttle.primitive.IntPrimitive
+              TYPE_ARG Export: shuttle.primitive.IntPrimitive
+              TYPE_ARG Output: kotlin.Int
+              ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.client.function.FunctionRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.function.FunctionRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestIntClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
+              ARG name: CONST String type=kotlin.String value="countTrailingZeroBits"
+              ARG signature: CONST Long type=kotlin.Long value=8526033788499876005
+              ARG importAdapter: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG descriptor: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG exportAdapter: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-countTrailingZeroBits$2> visibility:internal modality:FINAL returnType:shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestIntClientService.Impl
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:countTrailingZeroBits$2 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-countTrailingZeroBits$2> (): shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> declared in test.TestIntClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:countTrailingZeroBits$2 type:shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]' type=shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+                receiver: GET_VAR '<this>: test.TestIntClientService.Impl declared in test.TestIntClientService.Impl.<get-countTrailingZeroBits$2>' type=test.TestIntClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:takeHighestOneBit$3 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:takeHighestOneBit$3 type:shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun create <Input, Import, Export, Output> (name: kotlin.String, signature: kotlin.Long, importAdapter: shuttle.adapter.ImportAdapter<Input of shuttle.client.function.FunctionRegistrar.create, Import of shuttle.client.function.FunctionRegistrar.create>, descriptor: shuttle.adapter.Descriptor<Import of shuttle.client.function.FunctionRegistrar.create>, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.function.FunctionRegistrar.create, Output of shuttle.client.function.FunctionRegistrar.create>): shuttle.client.invocable.Invocable<Input of shuttle.client.function.FunctionRegistrar.create, Import of shuttle.client.function.FunctionRegistrar.create, Export of shuttle.client.function.FunctionRegistrar.create, Output of shuttle.client.function.FunctionRegistrar.create> declared in shuttle.client.function.FunctionRegistrar' type=shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+              TYPE_ARG Input: kotlin.Int
+              TYPE_ARG Import: shuttle.primitive.IntPrimitive
+              TYPE_ARG Export: shuttle.primitive.IntPrimitive
+              TYPE_ARG Output: kotlin.Int
+              ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.client.function.FunctionRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.function.FunctionRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestIntClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
+              ARG name: CONST String type=kotlin.String value="takeHighestOneBit"
+              ARG signature: CONST Long type=kotlin.Long value=-8045293582749746408
+              ARG importAdapter: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG descriptor: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG exportAdapter: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-takeHighestOneBit$3> visibility:internal modality:FINAL returnType:shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestIntClientService.Impl
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:takeHighestOneBit$3 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-takeHighestOneBit$3> (): shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> declared in test.TestIntClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:takeHighestOneBit$3 type:shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]' type=shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+                receiver: GET_VAR '<this>: test.TestIntClientService.Impl declared in test.TestIntClientService.Impl.<get-takeHighestOneBit$3>' type=test.TestIntClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:takeLowestOneBit$4 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:takeLowestOneBit$4 type:shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun create <Input, Import, Export, Output> (name: kotlin.String, signature: kotlin.Long, importAdapter: shuttle.adapter.ImportAdapter<Input of shuttle.client.function.FunctionRegistrar.create, Import of shuttle.client.function.FunctionRegistrar.create>, descriptor: shuttle.adapter.Descriptor<Import of shuttle.client.function.FunctionRegistrar.create>, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.function.FunctionRegistrar.create, Output of shuttle.client.function.FunctionRegistrar.create>): shuttle.client.invocable.Invocable<Input of shuttle.client.function.FunctionRegistrar.create, Import of shuttle.client.function.FunctionRegistrar.create, Export of shuttle.client.function.FunctionRegistrar.create, Output of shuttle.client.function.FunctionRegistrar.create> declared in shuttle.client.function.FunctionRegistrar' type=shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+              TYPE_ARG Input: kotlin.Int
+              TYPE_ARG Import: shuttle.primitive.IntPrimitive
+              TYPE_ARG Export: shuttle.primitive.IntPrimitive
+              TYPE_ARG Output: kotlin.Int
+              ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.client.function.FunctionRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.function.FunctionRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestIntClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
+              ARG name: CONST String type=kotlin.String value="takeLowestOneBit"
+              ARG signature: CONST Long type=kotlin.Long value=-7798119332606175359
+              ARG importAdapter: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG descriptor: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG exportAdapter: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-takeLowestOneBit$4> visibility:internal modality:FINAL returnType:shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestIntClientService.Impl
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:takeLowestOneBit$4 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-takeLowestOneBit$4> (): shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> declared in test.TestIntClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:takeLowestOneBit$4 type:shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]' type=shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+                receiver: GET_VAR '<this>: test.TestIntClientService.Impl declared in test.TestIntClientService.Impl.<get-takeLowestOneBit$4>' type=test.TestIntClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:absoluteValue$5 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:absoluteValue$5 type:shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun create <Input, Import, Export, Output> (name: kotlin.String, signature: kotlin.Long, importAdapter: shuttle.adapter.ImportAdapter<Input of shuttle.client.function.FunctionRegistrar.create, Import of shuttle.client.function.FunctionRegistrar.create>, descriptor: shuttle.adapter.Descriptor<Import of shuttle.client.function.FunctionRegistrar.create>, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.function.FunctionRegistrar.create, Output of shuttle.client.function.FunctionRegistrar.create>): shuttle.client.invocable.Invocable<Input of shuttle.client.function.FunctionRegistrar.create, Import of shuttle.client.function.FunctionRegistrar.create, Export of shuttle.client.function.FunctionRegistrar.create, Output of shuttle.client.function.FunctionRegistrar.create> declared in shuttle.client.function.FunctionRegistrar' type=shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+              TYPE_ARG Input: kotlin.Int
+              TYPE_ARG Import: shuttle.primitive.IntPrimitive
+              TYPE_ARG Export: shuttle.primitive.IntPrimitive
+              TYPE_ARG Output: kotlin.Int
+              ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.client.function.FunctionRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.function.FunctionRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestIntClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
+              ARG name: CONST String type=kotlin.String value="absoluteValue"
+              ARG signature: CONST Long type=kotlin.Long value=2636678656471969172
+              ARG importAdapter: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG descriptor: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG exportAdapter: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-absoluteValue$5> visibility:internal modality:FINAL returnType:shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestIntClientService.Impl
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:absoluteValue$5 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-absoluteValue$5> (): shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> declared in test.TestIntClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:absoluteValue$5 type:shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]' type=shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+                receiver: GET_VAR '<this>: test.TestIntClientService.Impl declared in test.TestIntClientService.Impl.<get-absoluteValue$5>' type=test.TestIntClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:sign$6 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:sign$6 type:shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun create <Input, Import, Export, Output> (name: kotlin.String, signature: kotlin.Long, importAdapter: shuttle.adapter.ImportAdapter<Input of shuttle.client.function.FunctionRegistrar.create, Import of shuttle.client.function.FunctionRegistrar.create>, descriptor: shuttle.adapter.Descriptor<Import of shuttle.client.function.FunctionRegistrar.create>, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.function.FunctionRegistrar.create, Output of shuttle.client.function.FunctionRegistrar.create>): shuttle.client.invocable.Invocable<Input of shuttle.client.function.FunctionRegistrar.create, Import of shuttle.client.function.FunctionRegistrar.create, Export of shuttle.client.function.FunctionRegistrar.create, Output of shuttle.client.function.FunctionRegistrar.create> declared in shuttle.client.function.FunctionRegistrar' type=shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+              TYPE_ARG Input: kotlin.Int
+              TYPE_ARG Import: shuttle.primitive.IntPrimitive
+              TYPE_ARG Export: shuttle.primitive.IntPrimitive
+              TYPE_ARG Output: kotlin.Int
+              ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.client.function.FunctionRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.function.FunctionRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestIntClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
+              ARG name: CONST String type=kotlin.String value="sign"
+              ARG signature: CONST Long type=kotlin.Long value=3780884443301003375
+              ARG importAdapter: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG descriptor: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG exportAdapter: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-sign$6> visibility:internal modality:FINAL returnType:shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestIntClientService.Impl
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:sign$6 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-sign$6> (): shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> declared in test.TestIntClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:sign$6 type:shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]' type=shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+                receiver: GET_VAR '<this>: test.TestIntClientService.Impl declared in test.TestIntClientService.Impl.<get-sign$6>' type=test.TestIntClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:coerceAtLeast$7 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:coerceAtLeast$7 type:shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun create <Input, Import, Export, Output> (name: kotlin.String, signature: kotlin.Long, importAdapter: shuttle.adapter.ImportAdapter<Input of shuttle.client.function.FunctionRegistrar.create, Import of shuttle.client.function.FunctionRegistrar.create>, descriptor: shuttle.adapter.Descriptor<Import of shuttle.client.function.FunctionRegistrar.create>, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.function.FunctionRegistrar.create, Output of shuttle.client.function.FunctionRegistrar.create>): shuttle.client.invocable.Invocable<Input of shuttle.client.function.FunctionRegistrar.create, Import of shuttle.client.function.FunctionRegistrar.create, Export of shuttle.client.function.FunctionRegistrar.create, Output of shuttle.client.function.FunctionRegistrar.create> declared in shuttle.client.function.FunctionRegistrar' type=shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+              TYPE_ARG Input: shuttle.model.IntPairModel
+              TYPE_ARG Import: shuttle.model.IntPairModel.Import
+              TYPE_ARG Export: shuttle.primitive.IntPrimitive
+              TYPE_ARG Output: kotlin.Int
+              ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.client.function.FunctionRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.function.FunctionRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestIntClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
+              ARG name: CONST String type=kotlin.String value="coerceAtLeast"
+              ARG signature: CONST Long type=kotlin.Long value=-2557107141712151867
+              ARG importAdapter: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import>; shuttle.adapter.Descriptor<shuttle.model.IntPairModel.Import>]' type=shuttle.model.IntPairModel.Companion
+              ARG descriptor: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import>; shuttle.adapter.Descriptor<shuttle.model.IntPairModel.Import>]' type=shuttle.model.IntPairModel.Companion
+              ARG exportAdapter: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-coerceAtLeast$7> visibility:internal modality:FINAL returnType:shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestIntClientService.Impl
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:coerceAtLeast$7 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-coerceAtLeast$7> (): shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> declared in test.TestIntClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:coerceAtLeast$7 type:shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]' type=shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+                receiver: GET_VAR '<this>: test.TestIntClientService.Impl declared in test.TestIntClientService.Impl.<get-coerceAtLeast$7>' type=test.TestIntClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:coerceAtMost$8 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:coerceAtMost$8 type:shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun create <Input, Import, Export, Output> (name: kotlin.String, signature: kotlin.Long, importAdapter: shuttle.adapter.ImportAdapter<Input of shuttle.client.function.FunctionRegistrar.create, Import of shuttle.client.function.FunctionRegistrar.create>, descriptor: shuttle.adapter.Descriptor<Import of shuttle.client.function.FunctionRegistrar.create>, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.function.FunctionRegistrar.create, Output of shuttle.client.function.FunctionRegistrar.create>): shuttle.client.invocable.Invocable<Input of shuttle.client.function.FunctionRegistrar.create, Import of shuttle.client.function.FunctionRegistrar.create, Export of shuttle.client.function.FunctionRegistrar.create, Output of shuttle.client.function.FunctionRegistrar.create> declared in shuttle.client.function.FunctionRegistrar' type=shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+              TYPE_ARG Input: shuttle.model.IntPairModel
+              TYPE_ARG Import: shuttle.model.IntPairModel.Import
+              TYPE_ARG Export: shuttle.primitive.IntPrimitive
+              TYPE_ARG Output: kotlin.Int
+              ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.client.function.FunctionRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.function.FunctionRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestIntClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
+              ARG name: CONST String type=kotlin.String value="coerceAtMost"
+              ARG signature: CONST Long type=kotlin.Long value=859221830310820790
+              ARG importAdapter: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import>; shuttle.adapter.Descriptor<shuttle.model.IntPairModel.Import>]' type=shuttle.model.IntPairModel.Companion
+              ARG descriptor: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import>; shuttle.adapter.Descriptor<shuttle.model.IntPairModel.Import>]' type=shuttle.model.IntPairModel.Companion
+              ARG exportAdapter: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-coerceAtMost$8> visibility:internal modality:FINAL returnType:shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestIntClientService.Impl
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:coerceAtMost$8 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-coerceAtMost$8> (): shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> declared in test.TestIntClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:coerceAtMost$8 type:shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]' type=shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+                receiver: GET_VAR '<this>: test.TestIntClientService.Impl declared in test.TestIntClientService.Impl.<get-coerceAtMost$8>' type=test.TestIntClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:coerceIn$9 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:coerceIn$9 type:shuttle.client.invocable.Invocable<shuttle.model.IntBoundsModel, shuttle.model.IntBoundsModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun create <Input, Import, Export, Output> (name: kotlin.String, signature: kotlin.Long, importAdapter: shuttle.adapter.ImportAdapter<Input of shuttle.client.function.FunctionRegistrar.create, Import of shuttle.client.function.FunctionRegistrar.create>, descriptor: shuttle.adapter.Descriptor<Import of shuttle.client.function.FunctionRegistrar.create>, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.function.FunctionRegistrar.create, Output of shuttle.client.function.FunctionRegistrar.create>): shuttle.client.invocable.Invocable<Input of shuttle.client.function.FunctionRegistrar.create, Import of shuttle.client.function.FunctionRegistrar.create, Export of shuttle.client.function.FunctionRegistrar.create, Output of shuttle.client.function.FunctionRegistrar.create> declared in shuttle.client.function.FunctionRegistrar' type=shuttle.client.invocable.Invocable<shuttle.model.IntBoundsModel, shuttle.model.IntBoundsModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+              TYPE_ARG Input: shuttle.model.IntBoundsModel
+              TYPE_ARG Import: shuttle.model.IntBoundsModel.Import
+              TYPE_ARG Export: shuttle.primitive.IntPrimitive
+              TYPE_ARG Output: kotlin.Int
+              ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.client.function.FunctionRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.function.FunctionRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestIntClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
+              ARG name: CONST String type=kotlin.String value="coerceIn"
+              ARG signature: CONST Long type=kotlin.Long value=6311498318545758188
+              ARG importAdapter: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<shuttle.model.IntBoundsModel, shuttle.model.IntBoundsModel.Import>; shuttle.adapter.Descriptor<shuttle.model.IntBoundsModel.Import>]' type=shuttle.model.IntBoundsModel.Companion
+              ARG descriptor: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<shuttle.model.IntBoundsModel, shuttle.model.IntBoundsModel.Import>; shuttle.adapter.Descriptor<shuttle.model.IntBoundsModel.Import>]' type=shuttle.model.IntBoundsModel.Companion
+              ARG exportAdapter: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-coerceIn$9> visibility:internal modality:FINAL returnType:shuttle.client.invocable.Invocable<shuttle.model.IntBoundsModel, shuttle.model.IntBoundsModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestIntClientService.Impl
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:coerceIn$9 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-coerceIn$9> (): shuttle.client.invocable.Invocable<shuttle.model.IntBoundsModel, shuttle.model.IntBoundsModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> declared in test.TestIntClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:coerceIn$9 type:shuttle.client.invocable.Invocable<shuttle.model.IntBoundsModel, shuttle.model.IntBoundsModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]' type=shuttle.client.invocable.Invocable<shuttle.model.IntBoundsModel, shuttle.model.IntBoundsModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+                receiver: GET_VAR '<this>: test.TestIntClientService.Impl declared in test.TestIntClientService.Impl.<get-coerceIn$9>' type=test.TestIntClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:mod$10 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:mod$10 type:shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun create <Input, Import, Export, Output> (name: kotlin.String, signature: kotlin.Long, importAdapter: shuttle.adapter.ImportAdapter<Input of shuttle.client.function.FunctionRegistrar.create, Import of shuttle.client.function.FunctionRegistrar.create>, descriptor: shuttle.adapter.Descriptor<Import of shuttle.client.function.FunctionRegistrar.create>, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.function.FunctionRegistrar.create, Output of shuttle.client.function.FunctionRegistrar.create>): shuttle.client.invocable.Invocable<Input of shuttle.client.function.FunctionRegistrar.create, Import of shuttle.client.function.FunctionRegistrar.create, Export of shuttle.client.function.FunctionRegistrar.create, Output of shuttle.client.function.FunctionRegistrar.create> declared in shuttle.client.function.FunctionRegistrar' type=shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+              TYPE_ARG Input: shuttle.model.IntPairModel
+              TYPE_ARG Import: shuttle.model.IntPairModel.Import
+              TYPE_ARG Export: shuttle.primitive.IntPrimitive
+              TYPE_ARG Output: kotlin.Int
+              ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.client.function.FunctionRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.function.FunctionRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestIntClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
+              ARG name: CONST String type=kotlin.String value="mod"
+              ARG signature: CONST Long type=kotlin.Long value=-1873321575157814431
+              ARG importAdapter: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import>; shuttle.adapter.Descriptor<shuttle.model.IntPairModel.Import>]' type=shuttle.model.IntPairModel.Companion
+              ARG descriptor: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import>; shuttle.adapter.Descriptor<shuttle.model.IntPairModel.Import>]' type=shuttle.model.IntPairModel.Companion
+              ARG exportAdapter: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-mod$10> visibility:internal modality:FINAL returnType:shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestIntClientService.Impl
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:mod$10 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-mod$10> (): shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> declared in test.TestIntClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:mod$10 type:shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]' type=shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+                receiver: GET_VAR '<this>: test.TestIntClientService.Impl declared in test.TestIntClientService.Impl.<get-mod$10>' type=test.TestIntClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:floorDiv$11 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:floorDiv$11 type:shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun create <Input, Import, Export, Output> (name: kotlin.String, signature: kotlin.Long, importAdapter: shuttle.adapter.ImportAdapter<Input of shuttle.client.function.FunctionRegistrar.create, Import of shuttle.client.function.FunctionRegistrar.create>, descriptor: shuttle.adapter.Descriptor<Import of shuttle.client.function.FunctionRegistrar.create>, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.function.FunctionRegistrar.create, Output of shuttle.client.function.FunctionRegistrar.create>): shuttle.client.invocable.Invocable<Input of shuttle.client.function.FunctionRegistrar.create, Import of shuttle.client.function.FunctionRegistrar.create, Export of shuttle.client.function.FunctionRegistrar.create, Output of shuttle.client.function.FunctionRegistrar.create> declared in shuttle.client.function.FunctionRegistrar' type=shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+              TYPE_ARG Input: shuttle.model.IntPairModel
+              TYPE_ARG Import: shuttle.model.IntPairModel.Import
+              TYPE_ARG Export: shuttle.primitive.IntPrimitive
+              TYPE_ARG Output: kotlin.Int
+              ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.client.function.FunctionRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.function.FunctionRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestIntClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
+              ARG name: CONST String type=kotlin.String value="floorDiv"
+              ARG signature: CONST Long type=kotlin.Long value=-7849391450761641037
+              ARG importAdapter: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import>; shuttle.adapter.Descriptor<shuttle.model.IntPairModel.Import>]' type=shuttle.model.IntPairModel.Companion
+              ARG descriptor: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import>; shuttle.adapter.Descriptor<shuttle.model.IntPairModel.Import>]' type=shuttle.model.IntPairModel.Companion
+              ARG exportAdapter: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-floorDiv$11> visibility:internal modality:FINAL returnType:shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestIntClientService.Impl
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:floorDiv$11 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-floorDiv$11> (): shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> declared in test.TestIntClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:floorDiv$11 type:shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]' type=shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+                receiver: GET_VAR '<this>: test.TestIntClientService.Impl declared in test.TestIntClientService.Impl.<get-floorDiv$11>' type=test.TestIntClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:rotateLeft$12 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:rotateLeft$12 type:shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun create <Input, Import, Export, Output> (name: kotlin.String, signature: kotlin.Long, importAdapter: shuttle.adapter.ImportAdapter<Input of shuttle.client.function.FunctionRegistrar.create, Import of shuttle.client.function.FunctionRegistrar.create>, descriptor: shuttle.adapter.Descriptor<Import of shuttle.client.function.FunctionRegistrar.create>, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.function.FunctionRegistrar.create, Output of shuttle.client.function.FunctionRegistrar.create>): shuttle.client.invocable.Invocable<Input of shuttle.client.function.FunctionRegistrar.create, Import of shuttle.client.function.FunctionRegistrar.create, Export of shuttle.client.function.FunctionRegistrar.create, Output of shuttle.client.function.FunctionRegistrar.create> declared in shuttle.client.function.FunctionRegistrar' type=shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+              TYPE_ARG Input: shuttle.model.IntPairModel
+              TYPE_ARG Import: shuttle.model.IntPairModel.Import
+              TYPE_ARG Export: shuttle.primitive.IntPrimitive
+              TYPE_ARG Output: kotlin.Int
+              ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.client.function.FunctionRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.function.FunctionRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestIntClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
+              ARG name: CONST String type=kotlin.String value="rotateLeft"
+              ARG signature: CONST Long type=kotlin.Long value=7443578695705840358
+              ARG importAdapter: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import>; shuttle.adapter.Descriptor<shuttle.model.IntPairModel.Import>]' type=shuttle.model.IntPairModel.Companion
+              ARG descriptor: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import>; shuttle.adapter.Descriptor<shuttle.model.IntPairModel.Import>]' type=shuttle.model.IntPairModel.Companion
+              ARG exportAdapter: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-rotateLeft$12> visibility:internal modality:FINAL returnType:shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestIntClientService.Impl
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:rotateLeft$12 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-rotateLeft$12> (): shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> declared in test.TestIntClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:rotateLeft$12 type:shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]' type=shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+                receiver: GET_VAR '<this>: test.TestIntClientService.Impl declared in test.TestIntClientService.Impl.<get-rotateLeft$12>' type=test.TestIntClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:rotateRight$13 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:rotateRight$13 type:shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun create <Input, Import, Export, Output> (name: kotlin.String, signature: kotlin.Long, importAdapter: shuttle.adapter.ImportAdapter<Input of shuttle.client.function.FunctionRegistrar.create, Import of shuttle.client.function.FunctionRegistrar.create>, descriptor: shuttle.adapter.Descriptor<Import of shuttle.client.function.FunctionRegistrar.create>, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.function.FunctionRegistrar.create, Output of shuttle.client.function.FunctionRegistrar.create>): shuttle.client.invocable.Invocable<Input of shuttle.client.function.FunctionRegistrar.create, Import of shuttle.client.function.FunctionRegistrar.create, Export of shuttle.client.function.FunctionRegistrar.create, Output of shuttle.client.function.FunctionRegistrar.create> declared in shuttle.client.function.FunctionRegistrar' type=shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+              TYPE_ARG Input: shuttle.model.IntPairModel
+              TYPE_ARG Import: shuttle.model.IntPairModel.Import
+              TYPE_ARG Export: shuttle.primitive.IntPrimitive
+              TYPE_ARG Output: kotlin.Int
+              ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.client.function.FunctionRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.function.FunctionRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestIntClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
+              ARG name: CONST String type=kotlin.String value="rotateRight"
+              ARG signature: CONST Long type=kotlin.Long value=7611058124575275317
+              ARG importAdapter: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import>; shuttle.adapter.Descriptor<shuttle.model.IntPairModel.Import>]' type=shuttle.model.IntPairModel.Companion
+              ARG descriptor: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import>; shuttle.adapter.Descriptor<shuttle.model.IntPairModel.Import>]' type=shuttle.model.IntPairModel.Companion
+              ARG exportAdapter: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-rotateRight$13> visibility:internal modality:FINAL returnType:shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestIntClientService.Impl
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:rotateRight$13 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-rotateRight$13> (): shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> declared in test.TestIntClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:rotateRight$13 type:shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]' type=shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+                receiver: GET_VAR '<this>: test.TestIntClientService.Impl declared in test.TestIntClientService.Impl.<get-rotateRight$13>' type=test.TestIntClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:toString$14 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:toString$14 type:shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.StringPrimitive, kotlin.String> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun create <Input, Import, Export, Output> (name: kotlin.String, signature: kotlin.Long, importAdapter: shuttle.adapter.ImportAdapter<Input of shuttle.client.function.FunctionRegistrar.create, Import of shuttle.client.function.FunctionRegistrar.create>, descriptor: shuttle.adapter.Descriptor<Import of shuttle.client.function.FunctionRegistrar.create>, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.function.FunctionRegistrar.create, Output of shuttle.client.function.FunctionRegistrar.create>): shuttle.client.invocable.Invocable<Input of shuttle.client.function.FunctionRegistrar.create, Import of shuttle.client.function.FunctionRegistrar.create, Export of shuttle.client.function.FunctionRegistrar.create, Output of shuttle.client.function.FunctionRegistrar.create> declared in shuttle.client.function.FunctionRegistrar' type=shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.StringPrimitive, kotlin.String> origin=null
+              TYPE_ARG Input: shuttle.model.IntPairModel
+              TYPE_ARG Import: shuttle.model.IntPairModel.Import
+              TYPE_ARG Export: shuttle.primitive.StringPrimitive
+              TYPE_ARG Output: kotlin.String
+              ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.client.function.FunctionRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.function.FunctionRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestIntClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
+              ARG name: CONST String type=kotlin.String value="toString"
+              ARG signature: CONST Long type=kotlin.Long value=-5104787290914197911
+              ARG importAdapter: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import>; shuttle.adapter.Descriptor<shuttle.model.IntPairModel.Import>]' type=shuttle.model.IntPairModel.Companion
+              ARG descriptor: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import>; shuttle.adapter.Descriptor<shuttle.model.IntPairModel.Import>]' type=shuttle.model.IntPairModel.Companion
+              ARG exportAdapter: CALL 'public final fun <get-String> (): shuttle.primitive.BuiltinAdapter<kotlin.String, shuttle.primitive.StringPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.String, shuttle.primitive.StringPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-toString$14> visibility:internal modality:FINAL returnType:shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.StringPrimitive, kotlin.String>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestIntClientService.Impl
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:toString$14 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-toString$14> (): shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.StringPrimitive, kotlin.String> declared in test.TestIntClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:toString$14 type:shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.StringPrimitive, kotlin.String> visibility:private [final]' type=shuttle.client.invocable.Invocable<shuttle.model.IntPairModel, shuttle.model.IntPairModel.Import, shuttle.primitive.StringPrimitive, kotlin.String> origin=null
+                receiver: GET_VAR '<this>: test.TestIntClientService.Impl declared in test.TestIntClientService.Impl.<get-toString$14>' type=test.TestIntClientService.Impl origin=null
+      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] visibility:public returnType:test.TestIntClientService.Impl [primary]
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:registrars index:0 type:shuttle.client.service.ClientServiceRegistrars
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in test.TestIntClientService'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] CLASS name:Impl modality:FINAL visibility:internal superTypes:[test.TestIntClientService]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.TestIntClientService
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in test.TestIntClientService
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in test.TestIntClientService
+    CLASS GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] INTERFACE name:Provider modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestIntClientService.Provider
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+      FUN GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:get visibility:public modality:ABSTRACT returnType:test.TestIntClientService [operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestIntClientService.Provider
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:key index:1 type:test.TestIntClientService.Companion
+    CLASS GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.service.ClientServiceFactory<test.TestIntClientService>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestIntClientService.Companion
+      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] visibility:private returnType:test.TestIntClientService.Companion [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.service.ClientServiceFactory<test.TestIntClientService>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in shuttle.client.service.ClientServiceFactory
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in shuttle.client.service.ClientServiceFactory
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in shuttle.client.service.ClientServiceFactory
+      FUN GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.TestIntClientService
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestIntClientService.Companion
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:registrars index:1 type:shuttle.client.service.ClientServiceRegistrars
+        overridden:
+          public abstract fun create (registrars: shuttle.client.service.ClientServiceRegistrars): Service of shuttle.client.service.ClientServiceFactory declared in shuttle.client.service.ClientServiceFactory
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun create (registrars: shuttle.client.service.ClientServiceRegistrars): test.TestIntClientService declared in test.TestIntClientService.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (registrars: shuttle.client.service.ClientServiceRegistrars) declared in test.TestIntClientService.Impl' type=test.TestIntClientService.Impl origin=null
+              ARG registrars: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestIntClientService.Companion.create' type=shuttle.client.service.ClientServiceRegistrars origin=null
+    CONSTRUCTOR visibility:public returnType:test.TestIntClientService [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:TestIntClientService modality:ABSTRACT visibility:public superTypes:[kotlin.Any; shuttle.service.IntService]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in shuttle.service.IntService
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+        public open fun hashCode (): kotlin.Int declared in shuttle.service.IntService
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+        public open fun toString (): kotlin.String declared in shuttle.service.IntService
+  FUN name:direct visibility:public modality:FINAL returnType:shuttle.client.invocable.Invocation<kotlin.Int>
+    VALUE_PARAMETER kind:Regular name:client index:0 type:shuttle.client.service.ServiceContainer<out test.TestIntClientService.Provider>
+    BLOCK_BODY
+      RETURN type=kotlin.Nothing from='public final fun direct (client: shuttle.client.service.ServiceContainer<out test.TestIntClientService.Provider>): shuttle.client.invocable.Invocation<kotlin.Int> declared in test'
+        CALL 'public abstract fun invoke (input: Input of shuttle.client.invocable.Invocable): shuttle.client.invocable.Invocation<Output of shuttle.client.invocable.Invocable> declared in shuttle.client.invocable.Invocable' type=shuttle.client.invocable.Invocation<kotlin.Int> origin=null
+          ARG <this>: CALL 'internal final fun <get-countOneBits$0> (): shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> declared in test.TestIntClientService.Impl' type=shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> origin=GET_PROPERTY
+            ARG <this>: TYPE_OP type=test.TestIntClientService.Impl origin=CAST typeOperand=test.TestIntClientService.Impl
+              CALL 'public abstract fun get (key: test.TestIntClientService.Companion): test.TestIntClientService declared in test.TestIntClientService.Provider' type=test.TestIntClientService origin=GET_ARRAY_ELEMENT
+                ARG <this>: CALL 'public abstract fun <get-services> (): Services of shuttle.client.service.ServiceContainer declared in shuttle.client.service.ServiceContainer' type=test.TestIntClientService.Provider origin=GET_PROPERTY
+                  ARG <this>: GET_VAR 'client: shuttle.client.service.ServiceContainer<out test.TestIntClientService.Provider> declared in test.direct' type=shuttle.client.service.ServiceContainer<out test.TestIntClientService.Provider> origin=null
+                ARG key: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.service.ClientServiceFactory<test.TestIntClientService>]' type=test.TestIntClientService.Companion
+          ARG input: CONST Int type=kotlin.Int value=5
+  FUN name:factory visibility:public modality:FINAL returnType:shuttle.client.service.ClientServiceFactory<test.TestIntClientService>
+    BLOCK_BODY
+      RETURN type=kotlin.Nothing from='public final fun factory (): shuttle.client.service.ClientServiceFactory<test.TestIntClientService> declared in test'
+        GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.service.ClientServiceFactory<test.TestIntClientService>]' type=test.TestIntClientService.Companion
+  FUN name:service visibility:public modality:FINAL returnType:test.TestIntClientService
+    VALUE_PARAMETER kind:Regular name:provider index:0 type:test.TestIntClientService.Provider
+    BLOCK_BODY
+      RETURN type=kotlin.Nothing from='public final fun service (provider: test.TestIntClientService.Provider): test.TestIntClientService declared in test'
+        CALL 'public abstract fun get (key: test.TestIntClientService.Companion): test.TestIntClientService declared in test.TestIntClientService.Provider' type=test.TestIntClientService origin=GET_ARRAY_ELEMENT
+          ARG <this>: GET_VAR 'provider: test.TestIntClientService.Provider declared in test.service' type=test.TestIntClientService.Provider origin=null
+          ARG key: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.service.ClientServiceFactory<test.TestIntClientService>]' type=test.TestIntClientService.Companion

@@ -1,0 +1,353 @@
+package shuttle.plugins.compiler.ir
+
+import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
+import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
+import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
+import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
+import org.jetbrains.kotlin.ir.builders.IrBuilderWithScope
+import org.jetbrains.kotlin.ir.builders.declarations.addValueParameter
+import org.jetbrains.kotlin.ir.builders.declarations.buildFun
+import org.jetbrains.kotlin.ir.builders.irBlockBody
+import org.jetbrains.kotlin.ir.builders.irCall
+import org.jetbrains.kotlin.ir.builders.irCallConstructor
+import org.jetbrains.kotlin.ir.builders.irDelegatingConstructorCall
+import org.jetbrains.kotlin.ir.builders.irExprBody
+import org.jetbrains.kotlin.ir.builders.irGet
+import org.jetbrains.kotlin.ir.builders.irGetField
+import org.jetbrains.kotlin.ir.builders.irGetObjectValue
+import org.jetbrains.kotlin.ir.builders.irLong
+import org.jetbrains.kotlin.ir.builders.irReturn
+import org.jetbrains.kotlin.ir.builders.irString
+import org.jetbrains.kotlin.ir.declarations.IrClass
+import org.jetbrains.kotlin.ir.declarations.IrConstructor
+import org.jetbrains.kotlin.ir.declarations.IrDeclaration
+import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
+import org.jetbrains.kotlin.ir.declarations.IrField
+import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
+import org.jetbrains.kotlin.ir.declarations.IrParameterKind
+import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
+import org.jetbrains.kotlin.ir.declarations.IrValueParameter
+import org.jetbrains.kotlin.ir.expressions.IrExpression
+import org.jetbrains.kotlin.ir.expressions.IrStatementOrigin
+import org.jetbrains.kotlin.ir.expressions.IrTypeOperator
+import org.jetbrains.kotlin.ir.expressions.impl.IrFunctionExpressionImpl
+import org.jetbrains.kotlin.ir.expressions.impl.IrInstanceInitializerCallImpl
+import org.jetbrains.kotlin.ir.expressions.impl.IrTypeOperatorCallImpl
+import org.jetbrains.kotlin.ir.types.IrType
+import org.jetbrains.kotlin.ir.types.classOrNull
+import org.jetbrains.kotlin.ir.types.classOrFail
+import org.jetbrains.kotlin.ir.types.makeNullable
+import org.jetbrains.kotlin.ir.types.typeWith
+import org.jetbrains.kotlin.ir.util.classId
+import org.jetbrains.kotlin.ir.util.companionObject
+import org.jetbrains.kotlin.ir.util.defaultType
+import org.jetbrains.kotlin.ir.util.file
+import org.jetbrains.kotlin.ir.util.functions
+import org.jetbrains.kotlin.ir.util.getPropertyGetter
+import org.jetbrains.kotlin.ir.util.parentAsClass
+import org.jetbrains.kotlin.ir.util.primaryConstructor
+import org.jetbrains.kotlin.ir.util.properties
+import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
+import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
+import org.jetbrains.kotlin.ir.visitors.acceptVoid
+import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.SpecialNames
+import shuttle.plugins.compiler.Shuttle
+import shuttle.plugins.compiler.fir.adapter.kotlinBuiltins
+import shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension
+import shuttle.plugins.compiler.fir.service.ClientServiceNames
+
+// Implements what ClientServiceDeclarationExtension declares.
+// The generated API sources read the Invocable and Catchable properties of each Impl.
+internal class ClientServiceIrGenerator(private val pluginContext: IrPluginContext) {
+
+    private val irBuiltIns = pluginContext.irBuiltIns
+
+    private val implementations = mutableListOf<IrClass>()
+
+    fun generate(moduleFragment: IrModuleFragment) {
+        val declarations = mutableListOf<IrDeclaration>()
+
+        moduleFragment.acceptVoid(object : IrVisitorVoid() {
+
+            override fun visitElement(element: org.jetbrains.kotlin.ir.IrElement) {
+                if (element is IrDeclaration && element.isGenerated) {
+                    declarations += element
+                }
+
+                element.acceptChildrenVoid(this)
+            }
+        })
+
+        declarations.filterIsInstance<IrClass>()
+            .filter { it.name == ClientServiceNames.impl }
+            .forEach { impl ->
+                implementations += impl
+                properties(impl)
+            }
+
+        declarations.forEach { declaration ->
+            when (declaration) {
+                is IrConstructor -> constructor(declaration)
+                is IrSimpleFunction -> function(declaration)
+                else -> Unit
+            }
+        }
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Impl
+    ///////////////////////////////////////////////////////////////////////////
+
+    private fun properties(impl: IrClass) {
+        val clientService = impl.parentAsClass
+        val service = clientService.implementedService() ?: return
+        val registrars = impl.primaryConstructor!!.parameters.single { it.kind == IrParameterKind.Regular }
+        val finder = pluginContext.finderForSource(impl.file)
+
+        service.functions.forEachIndexed { index, function ->
+            val types = FunctionTypes(function, finder)
+
+            impl.initializeProperty(ClientServiceNames.property(function.name, index)) { field ->
+                builder(field.symbol).registerFunction(registrars, function, types, finder)
+            }
+        }
+
+        service.faults.forEachIndexed { index, fault ->
+            impl.initializeProperty(ClientServiceNames.property(fault.name, index)) { field ->
+                builder(field.symbol).registerFault(field, impl, registrars, fault, finder)
+            }
+        }
+    }
+
+    // registrars.functions.create(name, signature, adapters...)
+    private fun IrBuilderWithScope.registerFunction(
+        registrars: IrValueParameter,
+        function: IrServiceFunction,
+        types: FunctionTypes,
+        finder: DeclarationFinder
+    ): IrExpression {
+        val registrarsClass = registrars.type.classOrFail.owner
+        val functionsRegistrar = irCall(registrarsClass.getPropertyGetter(Shuttle.Client.Service.ClientServiceRegistrars.functions.asString())!!).apply {
+            arguments[0] = irGet(registrars)
+        }
+
+        val adapters = listOfNotNull(
+            function.input?.let { adapter(it, finder) },
+            function.input?.let { adapter(it, finder) },
+            function.output?.let { adapter(it, finder) }
+        )
+
+        val registrar = functionsRegistrar.type.classOrFail.owner
+        val create = registrar.functions.single { candidate ->
+            candidate.name == Shuttle.Client.FunctionRegistrar.create &&
+                    candidate.parameters.count { it.kind == IrParameterKind.Regular } == 2 + adapters.size &&
+                    candidate.parameters.any { it.name.asString() == "importAdapter" } == (function.input != null)
+        }
+
+        val typeArguments = listOfNotNull(
+            types.input.takeIf { function.input != null },
+            types.import.takeIf { function.input != null },
+            types.export.takeIf { function.output != null },
+            types.output.takeIf { function.output != null }
+        )
+
+        return irCall(create.symbol, types.invocable(finder), typeArguments.size).apply {
+            typeArguments.forEachIndexed { index, type -> this.typeArguments[index] = type }
+            arguments[0] = functionsRegistrar
+            arguments[1] = irString(function.name.asString())
+            arguments[2] = irLong(Signature.function(function.name.asString(), function.input, function.output))
+            adapters.forEachIndexed { index, adapter -> arguments[3 + index] = adapter }
+        }
+    }
+
+    // registrars.faults.create(name, signature, Model, { model, cause -> fault(model, cause) })
+    private fun IrBuilderWithScope.registerFault(
+        field: IrField,
+        impl: IrClass,
+        registrars: IrValueParameter,
+        fault: IrServiceFault,
+        finder: DeclarationFinder
+    ): IrExpression {
+        val model = fault.model
+        val export = model.export(finder)
+
+        val faultsRegistrar = irCall(
+            registrars.type.classOrFail.owner.getPropertyGetter(Shuttle.Client.Service.ClientServiceRegistrars.faults.asString())!!
+        ).apply {
+            arguments[0] = irGet(registrars)
+        }
+
+        val create = faultsRegistrar.type.classOrFail.owner.functions.single { it.name == Shuttle.Client.Fault.FaultRegistrar.create }
+        val reconstruction = impl.parentAsClass.allFunctions().first { it.name == fault.name && it.parameters.size == 3 }
+
+        return irCall(create.symbol, field.type, 2).apply {
+            typeArguments[0] = model.defaultType
+            typeArguments[1] = export.defaultType
+            arguments[0] = faultsRegistrar
+            arguments[1] = irString(fault.name.asString())
+            arguments[2] = irLong(Signature.fault(fault.name.asString(), model))
+            arguments[3] = irGetObjectValue(model.companionObject()!!.defaultType, model.companionObject()!!.symbol)
+            arguments[4] = reconstructor(field, impl, model, reconstruction, finder)
+        }
+    }
+
+    // FaultReconstructor { model, cause -> this@Impl.fault(model, cause) }
+    private fun IrBuilderWithScope.reconstructor(
+        field: IrField,
+        impl: IrClass,
+        model: IrClass,
+        reconstruction: IrSimpleFunction,
+        finder: DeclarationFinder
+    ): IrExpression {
+        val reconstructor = finder.findClass(Shuttle.Client.Fault.reconstructor)!!
+        val throwable = irBuiltIns.throwableType
+        val cause = throwable.makeNullable()
+
+        val lambda = pluginContext.irFactory.buildFun {
+            name = SpecialNames.ANONYMOUS
+            origin = IrDeclarationOrigin.LOCAL_FUNCTION_FOR_LAMBDA
+            visibility = DescriptorVisibilities.LOCAL
+            returnType = throwable
+        }.apply {
+            parent = field
+
+            val modelParameter = addValueParameter(ClientServiceNames.model, model.defaultType)
+            val causeParameter = addValueParameter(ClientServiceNames.cause, cause)
+
+            body = DeclarationIrBuilder(pluginContext, symbol).irBlockBody {
+                val rebuilt = irCall(reconstruction.symbol).apply {
+                    arguments[0] = irGet(impl.thisReceiver!!)
+                    arguments[1] = irGet(modelParameter)
+                    arguments[2] = irGet(causeParameter)
+                }
+
+                +irReturn(rebuilt)
+            }
+        }
+
+        val functionType = irBuiltIns.functionN(2).typeWith(model.defaultType, cause, throwable)
+        val reconstructorType = reconstructor.typeWith(model.defaultType)
+
+        return IrTypeOperatorCallImpl(
+            startOffset = startOffset,
+            endOffset = endOffset,
+            type = reconstructorType,
+            operator = IrTypeOperator.SAM_CONVERSION,
+            typeOperand = reconstructorType,
+            argument = IrFunctionExpressionImpl(startOffset, endOffset, functionType, lambda, IrStatementOrigin.LAMBDA)
+        )
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Constructors
+    ///////////////////////////////////////////////////////////////////////////
+
+    // Impl delegates to the client service, the generated companion to Any.
+    private fun constructor(constructor: IrConstructor) {
+        val owner = constructor.parentAsClass
+        val superClass = owner.superTypes.mapNotNull { it.classOrNull?.owner }.firstOrNull { it.kind == org.jetbrains.kotlin.descriptors.ClassKind.CLASS }
+        val delegate = superClass?.primaryConstructor ?: irBuiltIns.anyClass.owner.primaryConstructor!!
+
+        constructor.body = builder(constructor.symbol).irBlockBody {
+            +irDelegatingConstructorCall(delegate)
+            +IrInstanceInitializerCallImpl(startOffset, endOffset, owner.symbol, irBuiltIns.unitType)
+        }
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Functions
+    ///////////////////////////////////////////////////////////////////////////
+
+    private fun function(function: IrSimpleFunction) {
+        if (function.body != null || function.modality == org.jetbrains.kotlin.descriptors.Modality.ABSTRACT) {
+            return
+        }
+
+        val parent = function.parent
+
+        if (parent is IrClass && function.name == Shuttle.Client.Service.ClientServiceFactory.create) {
+            create(function, parent)
+        }
+    }
+
+    // override fun create(registrars) = Impl(registrars)
+    private fun create(function: IrSimpleFunction, companion: IrClass) {
+        val impl = implementations.single { it.parentAsClass == companion.parentAsClass }
+        val registrars = function.parameters.single { it.kind == IrParameterKind.Regular }
+
+        function.body = builder(function.symbol).irBlockBody {
+            +irReturn(irCallConstructor(impl.primaryConstructor!!.symbol, emptyList()).apply { arguments[0] = irGet(registrars) })
+        }
+    }
+
+    // The FIR-declared Impl property, initialized here and read through a default getter.
+    private fun IrClass.initializeProperty(name: Name, initializer: (IrField) -> IrExpression) {
+        val property = properties.single { it.name == name }
+        val field = property.backingField!!
+        val getter = property.getter!!
+
+        field.initializer = builder(field.symbol).irExprBody(initializer(field))
+
+        getter.body = builder(getter.symbol).irBlockBody {
+            +irReturn(irGetField(irGet(getter.dispatchReceiverParameter!!), field))
+        }
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Types
+    ///////////////////////////////////////////////////////////////////////////
+
+    private inner class FunctionTypes(function: IrServiceFunction, finder: DeclarationFinder) {
+
+        val input: IrType = function.input?.defaultType ?: irBuiltIns.unitType
+        val output: IrType = function.output?.defaultType ?: irBuiltIns.unitType
+        val import: IrType = function.input?.let { twin(it, finder, export = false) } ?: irBuiltIns.unitType
+        val export: IrType = function.output?.let { twin(it, finder, export = true) } ?: irBuiltIns.unitType
+
+        fun invocable(finder: DeclarationFinder): IrType =
+            finder.findClass(Shuttle.Client.Invocable.classId)!!.typeWith(input, import, export, output)
+
+        // The twin a builtin or model is transferred as: its primitive, or Import and Export.
+        private fun twin(type: IrClass, finder: DeclarationFinder, export: Boolean): IrType {
+            val builtin = kotlinBuiltins.indexOf(type.classId)
+
+            if (builtin >= 0) {
+                return finder.findClass(Shuttle.Primitive.builtins[builtin])!!.owner.defaultType
+            }
+
+            return if (export) type.export(finder).defaultType else type.import(finder).defaultType
+        }
+    }
+
+    // BuiltinAdapters.Int for a builtin, the companion of a model otherwise.
+    private fun IrBuilderWithScope.adapter(type: IrClass, finder: DeclarationFinder): IrExpression {
+        if (type.classId in kotlinBuiltins) {
+            val adapters = finder.findClass(Shuttle.Primitive.BuiltinAdapters.classId)!!.owner
+            val getter = adapters.getPropertyGetter(type.name.asString())!!
+
+            return irCall(getter).apply { arguments[0] = irGetObjectValue(adapters.defaultType, adapters.symbol) }
+        }
+
+        val companion = type.companionObject()!!
+        return irGetObjectValue(companion.defaultType, companion.symbol)
+    }
+
+    private fun IrClass.import(finder: DeclarationFinder): IrClass =
+        finder.findClass(classId!!.createNestedClassId(Shuttle.Adapter.importName))!!.owner
+
+    private fun IrClass.export(finder: DeclarationFinder): IrClass =
+        finder.findClass(classId!!.createNestedClassId(Shuttle.Adapter.exportName))!!.owner
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Utilities
+    ///////////////////////////////////////////////////////////////////////////
+
+    private val IrDeclaration.isGenerated: Boolean
+        get() = (origin as? IrDeclarationOrigin.GeneratedByPlugin)?.pluginKey == ClientServiceDeclarationExtension.Key
+
+    private fun IrClass.allFunctions(): Sequence<IrSimpleFunction> =
+        sequenceOf(this).plus(superTypes.asSequence().mapNotNull { it.classOrNull?.owner }).flatMap { it.functions }
+
+    private fun builder(symbol: org.jetbrains.kotlin.ir.symbols.IrSymbol) = DeclarationIrBuilder(pluginContext, symbol)
+}

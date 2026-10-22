@@ -1,7 +1,6 @@
 package shuttle.plugins.compiler.fir.adapter
 
 import org.jetbrains.kotlin.GeneratedDeclarationKey
-import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationGenerationExtension
@@ -106,7 +105,6 @@ internal class AdapterDeclarationExtension(session: FirSession) :
             isPrimary = true,
             generateDelegatedNoArgConstructorCall = true
         ) {
-            visibility = Visibilities.Internal
             owner.fields.forEach { (name, type) -> valueParameter(name, type) }
         }
 
