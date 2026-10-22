@@ -2,7 +2,11 @@ package shuttle.instruction
 
 import shuttle.bytecode.BufferReader
 import shuttle.bytecode.BufferWriter
+import shuttle.bytecode.Symbols
 
+/**
+ * Pops the arguments, the first one on top, calls the function and pushes its result.
+ */
 public class CallInstruction(
     public val namespace: Short,
     public val identifier: Short
@@ -10,6 +14,9 @@ public class CallInstruction(
 
     override val instructionId: InstructionId
         get() = Call
+
+    override fun toString(symbols: Symbols?): String =
+        format("Call function $identifier of service $namespace", namespace, identifier)
 
     internal companion object Codec : InstructionCodec<CallInstruction> {
 

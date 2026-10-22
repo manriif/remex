@@ -2,18 +2,24 @@ package shuttle.bytecode
 
 internal class SymbolBuilder : Symbols.Builder {
 
-    private val constants = mutableListOf<String>()
-    private val locals = mutableListOf<String>()
+    private val instructions = mutableMapOf<Int, MutableList<Symbol>>()
+    private val constants = mutableListOf<Symbol>()
+    private val locals = mutableListOf<Symbol>()
 
-    override fun addConstant(name: String) {
-        constants.add(name)
+    override fun addInstruction(index: Int, symbol: Symbol) {
+        instructions.getOrPut(index, ::mutableListOf) += symbol
     }
 
-    override fun addLocal(name: String) {
-        locals.add(name)
+    override fun addConstant(symbol: Symbol) {
+        constants += symbol
+    }
+
+    override fun addLocal(symbol: Symbol) {
+        locals += symbol
     }
 
     override fun build(): Symbols = SymbolsImpl(
+        instructions = instructions.toMap(),
         constants = constants.toList(),
         locals = locals.toList()
     )
@@ -23,12 +29,15 @@ internal class SymbolBuilder : Symbols.Builder {
     ///////////////////////////////////////////////////////////////////////////
 
     internal data class SymbolsImpl(
-        private val constants: List<String>,
-        private val locals: List<String>
+        private val instructions: Map<Int, List<Symbol>>,
+        private val constants: List<Symbol>,
+        private val locals: List<Symbol>
     ) : Symbols {
 
-        override fun constant(index: Int): String = constants[index]
+        override fun instruction(index: Int): List<Symbol> = instructions[index].orEmpty()
 
-        override fun local(index: Int): String = locals[index]
+        override fun constant(index: Int): Symbol? = constants.getOrNull(index)
+
+        override fun local(index: Int): Symbol? = locals.getOrNull(index)
     }
 }

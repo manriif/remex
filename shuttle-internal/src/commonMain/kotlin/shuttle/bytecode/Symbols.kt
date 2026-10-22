@@ -2,9 +2,12 @@ package shuttle.bytecode
 
 public interface Symbols {
 
-    public fun constant(index: Int): String
+    // The labels placed at the instruction index, empty when there is none.
+    public fun instruction(index: Int): List<Symbol>
 
-    public fun local(index: Int): String
+    public fun constant(index: Int): Symbol?
+
+    public fun local(index: Int): Symbol?
 
     ///////////////////////////////////////////////////////////////////////////
     // Builder
@@ -12,9 +15,11 @@ public interface Symbols {
 
     public interface Builder {
 
-        public fun addConstant(name: String)
+        public fun addInstruction(index: Int, symbol: Symbol)
 
-        public fun addLocal(name: String)
+        public fun addConstant(symbol: Symbol)
+
+        public fun addLocal(symbol: Symbol)
 
         public fun build(): Symbols
     }

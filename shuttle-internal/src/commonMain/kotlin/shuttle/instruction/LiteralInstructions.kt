@@ -2,21 +2,34 @@ package shuttle.instruction
 
 import shuttle.bytecode.BufferReader
 import shuttle.bytecode.BufferWriter
+import shuttle.bytecode.Symbols
 
 public sealed class LiteralInstruction : Instruction()
 
+/**
+ * Pushes null.
+ */
 public data object NullLiteralInstruction : LiteralInstruction() {
 
     override val instructionId: InstructionId
         get() = PushNull
 
+    override fun toString(symbols: Symbols?): String =
+        format("Push null")
+
     internal object Codec : SelfInstructionCodec<NullLiteralInstruction>(NullLiteralInstruction)
 }
 
+/**
+ * Pushes the Boolean.
+ */
 public class BooleanLiteralInstruction(public val value: Boolean) : LiteralInstruction() {
 
     override val instructionId: InstructionId
         get() = PushBoolean
+
+    override fun toString(symbols: Symbols?): String =
+        format("Push $value", value)
 
     internal object Codec : InstructionCodec<BooleanLiteralInstruction> {
 
@@ -29,10 +42,16 @@ public class BooleanLiteralInstruction(public val value: Boolean) : LiteralInstr
     }
 }
 
+/**
+ * Pushes the Byte.
+ */
 public class ByteLiteralInstruction(public val value: Byte) : LiteralInstruction() {
 
     override val instructionId: InstructionId
         get() = PushByte
+
+    override fun toString(symbols: Symbols?): String =
+        format("Push the Byte $value", value)
 
     internal object Codec : InstructionCodec<ByteLiteralInstruction> {
 
@@ -45,10 +64,16 @@ public class ByteLiteralInstruction(public val value: Byte) : LiteralInstruction
     }
 }
 
+/**
+ * Pushes the Short.
+ */
 public class ShortLiteralInstruction(public val value: Short) : LiteralInstruction() {
 
     override val instructionId: InstructionId
         get() = PushShort
+
+    override fun toString(symbols: Symbols?): String =
+        format("Push the Short $value", value)
 
     internal object Codec : InstructionCodec<ShortLiteralInstruction> {
 
@@ -61,10 +86,16 @@ public class ShortLiteralInstruction(public val value: Short) : LiteralInstructi
     }
 }
 
+/**
+ * Pushes the Int.
+ */
 public class IntLiteralInstruction(public val value: Int) : LiteralInstruction() {
 
     override val instructionId: InstructionId
         get() = PushInt
+
+    override fun toString(symbols: Symbols?): String =
+        format("Push $value", value)
 
     internal object Codec : InstructionCodec<IntLiteralInstruction> {
 
@@ -77,10 +108,16 @@ public class IntLiteralInstruction(public val value: Int) : LiteralInstruction()
     }
 }
 
+/**
+ * Pushes the Long.
+ */
 public class LongLiteralInstruction(public val value: Long) : LiteralInstruction() {
 
     override val instructionId: InstructionId
         get() = PushLong
+
+    override fun toString(symbols: Symbols?): String =
+        format("Push ${value}L", value)
 
     internal object Codec : InstructionCodec<LongLiteralInstruction> {
 
@@ -93,10 +130,16 @@ public class LongLiteralInstruction(public val value: Long) : LiteralInstruction
     }
 }
 
+/**
+ * Pushes the Float.
+ */
 public class FloatLiteralInstruction(public val value: Float) : LiteralInstruction() {
 
     override val instructionId: InstructionId
         get() = PushFloat
+
+    override fun toString(symbols: Symbols?): String =
+        format("Push ${value}f", value)
 
     internal object Codec : InstructionCodec<FloatLiteralInstruction> {
 
@@ -109,10 +152,16 @@ public class FloatLiteralInstruction(public val value: Float) : LiteralInstructi
     }
 }
 
+/**
+ * Pushes the Double.
+ */
 public class DoubleLiteralInstruction(public val value: Double) : LiteralInstruction() {
 
     override val instructionId: InstructionId
         get() = PushDouble
+
+    override fun toString(symbols: Symbols?): String =
+        format("Push $value", value)
 
     internal object Codec : InstructionCodec<DoubleLiteralInstruction> {
 
@@ -125,10 +174,16 @@ public class DoubleLiteralInstruction(public val value: Double) : LiteralInstruc
     }
 }
 
+/**
+ * Pushes the Char.
+ */
 public class CharLiteralInstruction(public val value: Char) : LiteralInstruction() {
 
     override val instructionId: InstructionId
         get() = PushChar
+
+    override fun toString(symbols: Symbols?): String =
+        format("Push '$value'", value.code)
 
     internal object Codec : InstructionCodec<CharLiteralInstruction> {
 

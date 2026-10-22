@@ -15,13 +15,32 @@ public sealed class Instruction {
     /**
      * Returns a string representation of this instruction.
      */
-    public /*abstract*/ fun toString(resolver: Symbols?): String = TODO()
+    public abstract fun toString(symbols: Symbols?): String
 
     /**
      * Returns a string representation of this instruction.
      */
-    override fun toString(): String = toString(null)
+    final override fun toString(): String = toString(null)
 }
+
+///////////////////////////////////////////////////////////////////////////
+// Description
+///////////////////////////////////////////////////////////////////////////
+
+// The mnemonic and the raw operands, then what the instruction does on a new line.
+internal fun Instruction.format(description: String, vararg operands: Any): String = buildString {
+    append(instructionId.name)
+    operands.forEach { operand -> append(' ').append(operand) }
+    append('\n').append(description)
+}
+
+internal fun Symbols?.labelName(index: Short): String =
+    this?.instruction(index.toInt())?.takeIf { it.isNotEmpty() }?.joinToString(" / ") { it.name }
+        ?: "instruction $index"
+
+internal fun Symbols?.constantName(index: Short): String = this?.constant(index.toInt())?.name ?: "C$index"
+
+internal fun Symbols?.localName(index: Short): String = this?.local(index.toInt())?.name ?: "L$index"
 
 ///////////////////////////////////////////////////////////////////////////
 // Codecs

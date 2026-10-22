@@ -2,6 +2,7 @@ package shuttle.instruction
 
 import shuttle.bytecode.BufferReader
 import shuttle.bytecode.BufferWriter
+import shuttle.bytecode.Symbols
 
 public sealed class ExceptionInstruction : Instruction()
 
@@ -11,14 +12,19 @@ public sealed class HandleExceptionInstruction : ExceptionInstruction()
 // Catch
 ///////////////////////////////////////////////////////////////////////////
 
-// Pushes a handler on the current task. An exception thrown before the matching CatchLeave
-// truncates the operand stack to its depth at CatchEnter, pushes the throwable and jumps to the
-// handler.
+/**
+ * Pushes a handler on the current task.
+ * An exception thrown before the matching CatchLeave truncates the operand stack to its depth at CatchEnter,
+ * pushes the throwable and jumps to the handler.
+ */
 public class CatchEnterExceptionInstruction(public val handlerInstructionIndex: Short) :
     ExceptionInstruction() {
 
     override val instructionId: InstructionId
         get() = ExceptionCatchEnter
+
+    override fun toString(symbols: Symbols?): String =
+        format("Catch the exceptions at ${symbols.labelName(handlerInstructionIndex)}", handlerInstructionIndex)
 
     internal companion object Codec : InstructionCodec<CatchEnterExceptionInstruction> {
 
@@ -32,11 +38,16 @@ public class CatchEnterExceptionInstruction(public val handlerInstructionIndex: 
     }
 }
 
-// Pops the innermost handler of the current task.
+/**
+ * Pops the innermost handler of the current task.
+ */
 public object CatchLeaveExceptionInstruction : ExceptionInstruction() {
 
     override val instructionId: InstructionId
         get() = InstructionId.ExceptionCatchLeave
+
+    override fun toString(symbols: Symbols?): String =
+        format("Stop catching the exceptions")
 
     internal object Codec :
         SelfInstructionCodec<CatchLeaveExceptionInstruction>(CatchLeaveExceptionInstruction)
@@ -46,8 +57,10 @@ public object CatchLeaveExceptionInstruction : ExceptionInstruction() {
 // Create
 ///////////////////////////////////////////////////////////////////////////
 
-// Pops the data leaves of a fault, the first one on top like call arguments, and pushes a new
-// throwable handle.
+/**
+ * Pops the data leaves of a fault, the first one on top like call arguments, and pushes a new
+ * throwable handle.
+ */
 public class CreateExceptionInstruction(
     public val namespace: Short,
     public val identifier: Short
@@ -55,6 +68,9 @@ public class CreateExceptionInstruction(
 
     override val instructionId: InstructionId
         get() = InstructionId.ExceptionCreate
+
+    override fun toString(symbols: Symbols?): String =
+        format("Create fault $identifier of service $namespace", namespace, identifier)
 
     internal companion object Codec : InstructionCodec<CreateExceptionInstruction> {
 
@@ -74,7 +90,9 @@ public class CreateExceptionInstruction(
 // Check / Throw
 ///////////////////////////////////////////////////////////////////////////
 
-// Pops a throwable handle and pushes whether it is the given fault.
+/**
+ * Pops a throwable handle and pushes whether it is the given fault.
+ */
 public class CheckExceptionInstruction(
     public val namespace: Short,
     public val identifier: Short
@@ -82,6 +100,9 @@ public class CheckExceptionInstruction(
 
     override val instructionId: InstructionId
         get() = InstructionId.ExceptionCheck
+
+    override fun toString(symbols: Symbols?): String =
+        format("Check whether the exception is fault $identifier of service $namespace", namespace, identifier)
 
     internal companion object Codec : InstructionCodec<CheckExceptionInstruction> {
 
@@ -97,10 +118,16 @@ public class CheckExceptionInstruction(
     }
 }
 
+/**
+ * Pops a throwable handle and throws it.
+ */
 public object ThrowExceptionInstruction : HandleExceptionInstruction() {
 
     override val instructionId: InstructionId
         get() = ExceptionThrow
+
+    override fun toString(symbols: Symbols?): String =
+        format("Throw the exception")
 
     internal object Codec :
         SelfInstructionCodec<ThrowExceptionInstruction>(ThrowExceptionInstruction)

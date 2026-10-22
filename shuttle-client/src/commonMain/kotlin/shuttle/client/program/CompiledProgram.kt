@@ -3,10 +3,13 @@ package shuttle.client.program
 import shuttle.ShuttleBinary
 import shuttle.adapter.ExportAdapter
 import shuttle.bytecode.Symbols
+import shuttle.bytecode.Symbol
 import shuttle.client.field.FieldDecoder
+import shuttle.client.compiler.literal.quoted
 import shuttle.client.field.FieldEncoder
   import shuttle.client.stream.Stream
 import shuttle.client.stream.StreamCollector
+import shuttle.value.ValueType
 
 internal class CompiledProgram<Input, Export, Output>(
     val identifier: Short,
@@ -23,41 +26,54 @@ internal class CompiledProgram<Input, Export, Output>(
 
     override fun toString(): String = buildString {
         val bytecode = binary.code
-        val header = bytecode.header()
+        val instructions = bytecode.instructions().toList()
 
-        appendLine("Shuttle program\n")
-        appendLine("Bytecode version: ${header.version}")
-        appendLine("Size: ${bytecode.size}")
-        appendLine("Identifier: $identifier")
-        appendLine("Name: $name\n")
-        appendLine("Constants: [")
+        append("Program $name, identifier $identifier")
+        appendLine(", bytecode version ${bytecode.header().version}, ${bytecode.size} bytes")
 
-        fun <T : Any> Iterator<T>.appendEach(
-            getSymbol: Symbols.(Int) -> String,
-            block: (value: T) -> String
-        ) {
-            var index = 0
+        appendTable("Constants", binary.constants.mapIndexed { index, value ->
+            val literal = if (value.type == ValueType.OfString) value.toString().quoted() else value.toString()
+            val symbol = symbols?.constant(index)?.takeIf { it.name != literal }
 
-            forEach { value ->
-                val symbol = symbols?.getSymbol(index)?.let { "@$it" } ?: "<>"
-                appendLine("\tindex=${index++}, ${block(value)}, symbol=$symbol")
+            listOf("C$index", value.type.toString(), literal, symbol?.name.orEmpty(), symbol.scopeText())
+        })
+
+        appendTable("Locals", binary.locals.mapIndexed { index, type ->
+            val symbol = symbols?.local(index)
+            listOf("L$index", type.toString(), symbol?.name.orEmpty(), symbol.scopeText())
+        })
+
+        appendLine()
+        appendLine("Instructions")
+
+        val width = instructions.size.toString().length
+
+        // Labels may also be placed after the last instruction.
+        for (index in 0..instructions.size) {
+            symbols?.instruction(index)?.forEach { label ->
+                appendLine("${label.name}:  ${label.scopeText()}".trimEnd())
             }
+
+            val (code, description) = instructions.getOrNull(index)?.toString(symbols)?.split('\n')
+                ?: continue
+
+            appendLine("  ${index.toString().padStart(width)}  $code")
+            appendLine("  ${" ".repeat(width)}  $description")
         }
+    }
 
-        binary.constants.iterator().appendEach(Symbols::constant) { value ->
-            "type=${value.type}, value=$value"
-        }
+    private fun Symbol?.scopeText(): String =
+        if (this == null || scope.isEmpty()) "" else "($scope)"
 
-        appendLine("]\nLocals: [")
+    private fun StringBuilder.appendTable(title: String, rows: List<List<String>>) {
+        appendLine()
+        appendLine(title)
 
-        binary.locals.iterator().appendEach(Symbols::local) { type ->
-            "type=${type}"
-        }
+        val widths = rows.firstOrNull()?.indices?.map { column -> rows.maxOf { it[column].length } }
 
-        appendLine("]\n\nInstructions\n")
-
-        bytecode.instructions().forEachIndexed { index, instruction ->
-            appendLine("[$index]: $instruction")
+        rows.forEach { row ->
+            val cells = row.mapIndexed { column, cell -> cell.padEnd(widths!![column]) }
+            appendLine(cells.joinToString("  ", prefix = "  ").trimEnd())
         }
     }
 }
