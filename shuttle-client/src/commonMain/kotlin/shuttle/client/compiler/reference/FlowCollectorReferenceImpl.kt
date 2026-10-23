@@ -8,14 +8,12 @@ import shuttle.client.dsl.reference.FlowCollectorReference
 import shuttle.client.dsl.reference.Reference
 import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.instruction.EmitStreamInstruction
-import shuttle.primitive.Primitive
 import shuttle.toShortChecking
 import shuttle.value.ValueType
 
-// A null adapter means builtin elements, which are a single field.
 internal class FlowCollectorReferenceImpl<E>(
     override val operand: Operand,
-    private val adapter: ExportAdapter<E, *>?
+    private val adapter: ExportAdapter<E, *>
 ) : FlowCollectorReference<E>() {
 
     override val valueType: ValueType<*>
@@ -25,8 +23,7 @@ internal class FlowCollectorReferenceImpl<E>(
         FlowCollectorReferenceImpl(operand, adapter)
 
     fun emit(block: Block<*>, element: E) {
-        val fields = adapter?.fieldGetters()?.map { getter -> getter.get(element) }
-            ?: listOf(element as Primitive)
+        val fields = adapter.fieldGetters().map { getter -> getter.get(element) }
 
         operand.emit(block)
 

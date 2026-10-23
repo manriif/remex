@@ -136,7 +136,7 @@ internal class TryImpl<R, T>(
         block.addInstruction { CatchEnterExceptionInstruction(catchHandlerLabel.index) }
 
         applyBody("try_catch") { catchBlock ->
-            catchBlock.scoped<T> { body(this, ThrowableReferenceImpl(throwable)) }
+            catchBlock.scoped<T> { body(this, ThrowableReferenceImpl(throwable, catchable.impl)) }
         }
 
         this

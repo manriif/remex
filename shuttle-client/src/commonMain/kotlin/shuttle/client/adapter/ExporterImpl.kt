@@ -21,6 +21,7 @@ import shuttle.client.dsl.reference.OptionalReference
 import shuttle.client.field.ExportField
 import shuttle.client.field.FieldGetter
 import shuttle.closeable.UnsafeCloseableScope
+import shuttle.instruction.PullExceptionInstruction
 import shuttle.primitive.BooleanPrimitive
 import shuttle.primitive.ByteArrayPrimitive
 import shuttle.primitive.BytePrimitive
@@ -33,6 +34,7 @@ import shuttle.primitive.OptionalPrimitive
 import shuttle.primitive.Primitive
 import shuttle.primitive.ShortPrimitive
 import shuttle.primitive.StringPrimitive
+import shuttle.toShortChecking
 import shuttle.value.ValueType
 import kotlin.jvm.JvmName
 import kotlin.reflect.KProperty1
@@ -210,6 +212,24 @@ internal fun interface ExportFields<Root> {
                 exports += ExportField(getter, variable)
             }
         }
+    }
+}
+
+// Each field reads its leaf from the throwable when used.
+internal fun <T> ExportAdapter<T, *>.pulledFrom(throwable: Operand): T {
+    var field = 0
+
+    val fields = ExportFields<T> { _, _, _ ->
+        val index = field++.toShortChecking { "Reached the maximum number of fault fields" }
+
+        Operand { block ->
+            throwable.emit(block)
+            block.addInstruction(PullExceptionInstruction(index))
+        }
+    }
+
+    return ExporterImpl(FieldGetter.self(), fields).use { scope ->
+        scope.describe()
     }
 }
 

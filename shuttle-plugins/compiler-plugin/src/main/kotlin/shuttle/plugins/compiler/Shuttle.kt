@@ -254,6 +254,16 @@ internal object Shuttle {
             }
         }
 
+        object Primitive {
+
+            val fqn = Client.fqn.child(Name.identifier("primitive"))
+
+            object ReferenceBuiltinAdapter {
+
+                val classId = ClassId(fqn, Name.identifier("ReferenceBuiltinAdapter"))
+            }
+        }
+
         object Dsl {
 
             val fqn = Client.fqn.child(Name.identifier("dsl"))

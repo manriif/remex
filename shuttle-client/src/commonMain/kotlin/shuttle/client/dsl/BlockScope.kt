@@ -42,8 +42,10 @@ import shuttle.primitive.DoublePrimitive
 import shuttle.primitive.FloatPrimitive
 import shuttle.primitive.IntPrimitive
 import shuttle.primitive.LongPrimitive
+import shuttle.primitive.OptionalPrimitive
 import shuttle.primitive.ShortPrimitive
 import shuttle.primitive.StringPrimitive
+import kotlin.jvm.JvmName
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadOnlyProperty
 import kotlin.properties.ReadWriteProperty
@@ -182,6 +184,73 @@ public interface BlockScope<Return> : LiteralScope {
 
     public fun ByteArrayPrimitive.asReference(): ByteArrayReference
 
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("optionalBooleanAsReference")
+    public fun OptionalPrimitive<BooleanPrimitive>.asReference(): OptionalReference<BooleanReference>
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("optionalByteAsReference")
+    public fun OptionalPrimitive<BytePrimitive>.asReference(): OptionalReference<ByteReference>
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("optionalShortAsReference")
+    public fun OptionalPrimitive<ShortPrimitive>.asReference(): OptionalReference<ShortReference>
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("optionalIntAsReference")
+    public fun OptionalPrimitive<IntPrimitive>.asReference(): OptionalReference<IntReference>
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("optionalLongAsReference")
+    public fun OptionalPrimitive<LongPrimitive>.asReference(): OptionalReference<LongReference>
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("optionalFloatAsReference")
+    public fun OptionalPrimitive<FloatPrimitive>.asReference(): OptionalReference<FloatReference>
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("optionalDoubleAsReference")
+    public fun OptionalPrimitive<DoublePrimitive>.asReference(): OptionalReference<DoubleReference>
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("optionalCharAsReference")
+    public fun OptionalPrimitive<CharPrimitive>.asReference(): OptionalReference<CharReference>
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("optionalStringAsReference")
+    public fun OptionalPrimitive<StringPrimitive>.asReference(): OptionalReference<StringReference>
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("optionalByteArrayAsReference")
+    public fun OptionalPrimitive<ByteArrayPrimitive>.asReference(): OptionalReference<ByteArrayReference>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Control flows
+    ///////////////////////////////////////////////////////////////////////////
+
+    public fun <T> Try(body: @BlockDsl BlockScope<Return>.() -> T): Try<Return, T>
+
+    @IgnorableReturnValue
+    public fun <T> If(
+        condition: Condition,
+        body: @BlockDsl BlockScope<Return>.() -> T
+    ): If<Return, T>
+
+    @IgnorableReturnValue
+    public fun <T> When(body: @BlockDsl WhenScope<Return, T>.() -> Unit): Conditional<Return, T>
+
+    public fun DoWhile(body: @BlockDsl DoWhileScope<Return>.(LoopControl) -> DoWhileCondition)
+
+    public fun While(
+        condition: Condition,
+        body: @BlockDsl BlockScope<Return>.(LoopControl) -> Unit
+    )
+
+    public fun <T> For(
+        enumerable: Enumerable<T>,
+        body: @BlockDsl BlockScope<Return>.(control: LoopControl, value: T) -> Unit
+    )
+
     ///////////////////////////////////////////////////////////////////////////
     // Concurrency
     ///////////////////////////////////////////////////////////////////////////
@@ -229,30 +298,37 @@ public interface BlockScope<Return> : LiteralScope {
 
     public fun <E> FlowCollectorReference<E>.Emit(value: E)
 
-    ///////////////////////////////////////////////////////////////////////////
-    // Control flows
-    ///////////////////////////////////////////////////////////////////////////
+    public fun <E> FlowCollectorReference<E>.EmitAll(flow: FlowReference<E>)
 
-    public fun <T> Try(body: @BlockDsl BlockScope<Return>.() -> T): Try<Return, T>
+    public fun FlowReference<*>.Count(): IntReference
 
-    @IgnorableReturnValue
-    public fun <T> If(
-        condition: Condition,
-        body: @BlockDsl BlockScope<Return>.() -> T
-    ): If<Return, T>
+    // Operators run in a producer task, so their result is a flow like any other.
+    // The adapter describes the elements of the resulting flow.
 
-    @IgnorableReturnValue
-    public fun <T> When(body: @BlockDsl WhenScope<Return, T>.() -> Unit): Conditional<Return, T>
+    public fun <T, M, U> FlowReference<T>.Map(
+        adapter: TransferAdapter<M, U>,
+        transform: @BlockDsl BlockScope<Return>.(value: T) -> U
+    ): FlowReference<U>
 
-    public fun DoWhile(body: @BlockDsl DoWhileScope<Return>.(LoopControl) -> DoWhileCondition)
+    public fun <T, M, U> FlowReference<T>.Map(
+        adapter: ReferenceTransferAdapter<M, U>,
+        transform: @BlockDsl BlockScope<Return>.(value: T) -> U
+    ): FlowReference<U>
 
-    public fun While(
-        condition: Condition,
-        body: @BlockDsl BlockScope<Return>.(LoopControl) -> Unit
-    )
+    public fun <M, T> FlowReference<T>.Filter(
+        adapter: TransferAdapter<M, T>,
+        predicate: @BlockDsl BlockScope<Return>.(value: T) -> BooleanReference
+    ): FlowReference<T>
 
-    public fun <T> For(
-        enumerable: Enumerable<T>,
-        body: @BlockDsl BlockScope<Return>.(control: LoopControl, value: T) -> Unit
-    )
+    public fun <M, T> FlowReference<T>.Filter(
+        adapter: ReferenceTransferAdapter<M, T>,
+        predicate: @BlockDsl BlockScope<Return>.(value: T) -> BooleanReference
+    ): FlowReference<T>
+
+    public fun <M, T> FlowReference<T>.Take(adapter: TransferAdapter<M, T>, count: IntReference): FlowReference<T>
+
+    public fun <M, T> FlowReference<T>.Take(
+        adapter: ReferenceTransferAdapter<M, T>,
+        count: IntReference
+    ): FlowReference<T>
 }

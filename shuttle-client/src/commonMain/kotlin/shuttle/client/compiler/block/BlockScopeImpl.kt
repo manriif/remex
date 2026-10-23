@@ -86,9 +86,11 @@ import shuttle.primitive.DoublePrimitive
 import shuttle.primitive.FloatPrimitive
 import shuttle.primitive.IntPrimitive
 import shuttle.primitive.LongPrimitive
+import shuttle.primitive.OptionalPrimitive
 import shuttle.primitive.ShortPrimitive
 import shuttle.primitive.StringPrimitive
 import shuttle.value.ValueType
+import kotlin.jvm.JvmName
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KMutableProperty
@@ -166,7 +168,7 @@ internal class BlockScopeImpl<R : Any>(
     ///////////////////////////////////////////////////////////////////////////
 
     override fun <T> Catchable<*, T>.invoke(data: T): ThrowableReference<T> = notClosed {
-        ThrowableReferenceImpl(CreateThrowableOperand(impl, data))
+        ThrowableReferenceImpl(CreateThrowableOperand(impl, data), impl, data)
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -337,6 +339,93 @@ internal class BlockScopeImpl<R : Any>(
 
     override fun ByteArrayPrimitive.asReference(): ByteArrayReference = this as ByteArrayReference
 
+    @Suppress("INAPPLICABLE_JVM_NAME", "UNCHECKED_CAST")
+    @JvmName("optionalBooleanAsReference")
+    override fun OptionalPrimitive<BooleanPrimitive>.asReference(): OptionalReference<BooleanReference> =
+        this as OptionalReference<BooleanReference>
+
+    @Suppress("INAPPLICABLE_JVM_NAME", "UNCHECKED_CAST")
+    @JvmName("optionalByteAsReference")
+    override fun OptionalPrimitive<BytePrimitive>.asReference(): OptionalReference<ByteReference> =
+        this as OptionalReference<ByteReference>
+
+    @Suppress("INAPPLICABLE_JVM_NAME", "UNCHECKED_CAST")
+    @JvmName("optionalShortAsReference")
+    override fun OptionalPrimitive<ShortPrimitive>.asReference(): OptionalReference<ShortReference> =
+        this as OptionalReference<ShortReference>
+
+    @Suppress("INAPPLICABLE_JVM_NAME", "UNCHECKED_CAST")
+    @JvmName("optionalIntAsReference")
+    override fun OptionalPrimitive<IntPrimitive>.asReference(): OptionalReference<IntReference> =
+        this as OptionalReference<IntReference>
+
+    @Suppress("INAPPLICABLE_JVM_NAME", "UNCHECKED_CAST")
+    @JvmName("optionalLongAsReference")
+    override fun OptionalPrimitive<LongPrimitive>.asReference(): OptionalReference<LongReference> =
+        this as OptionalReference<LongReference>
+
+    @Suppress("INAPPLICABLE_JVM_NAME", "UNCHECKED_CAST")
+    @JvmName("optionalFloatAsReference")
+    override fun OptionalPrimitive<FloatPrimitive>.asReference(): OptionalReference<FloatReference> =
+        this as OptionalReference<FloatReference>
+
+    @Suppress("INAPPLICABLE_JVM_NAME", "UNCHECKED_CAST")
+    @JvmName("optionalDoubleAsReference")
+    override fun OptionalPrimitive<DoublePrimitive>.asReference(): OptionalReference<DoubleReference> =
+        this as OptionalReference<DoubleReference>
+
+    @Suppress("INAPPLICABLE_JVM_NAME", "UNCHECKED_CAST")
+    @JvmName("optionalCharAsReference")
+    override fun OptionalPrimitive<CharPrimitive>.asReference(): OptionalReference<CharReference> =
+        this as OptionalReference<CharReference>
+
+    @Suppress("INAPPLICABLE_JVM_NAME", "UNCHECKED_CAST")
+    @JvmName("optionalStringAsReference")
+    override fun OptionalPrimitive<StringPrimitive>.asReference(): OptionalReference<StringReference> =
+        this as OptionalReference<StringReference>
+
+    @Suppress("INAPPLICABLE_JVM_NAME", "UNCHECKED_CAST")
+    @JvmName("optionalByteArrayAsReference")
+    override fun OptionalPrimitive<ByteArrayPrimitive>.asReference(): OptionalReference<ByteArrayReference> =
+        this as OptionalReference<ByteArrayReference>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Control flow
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun <T> Try(body: BlockScope<R>.() -> T): Try<R, T> = notClosed {
+        TryImpl(block.child("try")) { it.scoped(body) }
+    }
+
+    override fun <T> If(
+        condition: Condition,
+        body: BlockScope<R>.() -> T
+    ): If<R, T> = notClosed {
+        IfImpl(block.child("if"), condition, body)
+    }
+
+    override fun <T> When(body: WhenScope<R, T>.() -> Unit) = notClosed {
+        WhenScopeImpl<R, T>(block.child("when")).apply(body)
+    }
+
+    override fun DoWhile(body: DoWhileScope<R>.(LoopControl) -> DoWhileCondition) = notClosed {
+        doWhileLoop(block.child("do_while"), body)
+    }
+
+    override fun While(
+        condition: Condition,
+        body: BlockScope<R>.(LoopControl) -> Unit
+    ) = notClosed {
+        whileLoop(block.child("while"), condition, body)
+    }
+
+    override fun <T> For(
+        enumerable: Enumerable<T>,
+        body: BlockScope<R>.(control: LoopControl, value: T) -> Unit
+    ) = notClosed {
+        forLoop(block.child("for"), enumerable, body)
+    }
+
     ///////////////////////////////////////////////////////////////////////////
     // Concurrency
     ///////////////////////////////////////////////////////////////////////////
@@ -483,40 +572,103 @@ internal class BlockScopeImpl<R : Any>(
         (this as FlowCollectorReferenceImpl<E>).emit(block, value)
     }
 
+    override fun <E> FlowCollectorReference<E>.EmitAll(flow: FlowReference<E>) {
+        val collector = this
+
+        For(flow) { _, value ->
+            collector.Emit(value)
+        }
+    }
+
+    // The counter is a temporary, so delegating the result names it instead of copying it.
+    override fun FlowReference<*>.Count(): IntReference = notClosed {
+        val variable = block.variables.createLocal("count", ValueType.OfInt, temporary = true)
+        val reference = BuiltinType.int(variable)
+        var count by LocalVariable.Property(currentBlock, variable, reference)
+
+        Literal(0).referenceImpl.operand.emit(block)
+        variable.store(block)
+
+        For(this) { _, _ ->
+            count += Literal(1)
+        }
+
+        reference
+    }
+
     ///////////////////////////////////////////////////////////////////////////
-    // Control flow
+    // Streams operators
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun <T> Try(body: BlockScope<R>.() -> T): Try<R, T> = notClosed {
-        TryImpl(block.child("try")) { it.scoped(body) }
+    private fun <T, U> FlowReference<T>.map(
+        produce: (BlockScope<R>.(collector: FlowCollectorReference<U>) -> Unit) -> FlowReference<U>,
+        transform: BlockScope<R>.(value: T) -> U
+    ): FlowReference<U> = produce { collector ->
+        For(this@map) { _, value ->
+            collector.Emit(transform(value))
+        }
     }
 
-    override fun <T> If(
-        condition: Condition,
-        body: BlockScope<R>.() -> T
-    ): If<R, T> = notClosed {
-        IfImpl(block.child("if"), condition, body)
+    override fun <T, M, U> FlowReference<T>.Map(
+        adapter: TransferAdapter<M, U>,
+        transform: BlockScope<R>.(value: T) -> U
+    ): FlowReference<U> = map({ body -> Produce(adapter, body) }, transform)
+
+    override fun <T, M, U> FlowReference<T>.Map(
+        adapter: ReferenceTransferAdapter<M, U>,
+        transform: BlockScope<R>.(value: T) -> U
+    ): FlowReference<U> = map({ body -> Produce(adapter, body) }, transform)
+
+    private fun <T> FlowReference<T>.filter(
+        produce: (BlockScope<R>.(collector: FlowCollectorReference<T>) -> Unit) -> FlowReference<T>,
+        predicate: BlockScope<R>.(value: T) -> BooleanReference
+    ): FlowReference<T> = produce { collector ->
+        For(this@filter) { _, value ->
+            If(predicate(value)) {
+                collector.Emit(value)
+            }
+        }
     }
 
-    override fun <T> When(body: WhenScope<R, T>.() -> Unit) = notClosed {
-        WhenScopeImpl<R, T>(block.child("when")).apply(body)
+    override fun <M, T> FlowReference<T>.Filter(
+        adapter: TransferAdapter<M, T>,
+        predicate: BlockScope<R>.(value: T) -> BooleanReference
+    ): FlowReference<T> = filter({ body -> Produce(adapter, body) }, predicate)
+
+    override fun <M, T> FlowReference<T>.Filter(
+        adapter: ReferenceTransferAdapter<M, T>,
+        predicate: BlockScope<R>.(value: T) -> BooleanReference
+    ): FlowReference<T> = filter({ body -> Produce(adapter, body) }, predicate)
+
+    // Like Kotlin take, the count is read once and a count of zero never collects the flow.
+    // Leaving the loop closes the collection, which cancels an upstream producer.
+    private fun <T> FlowReference<T>.take(
+        produce: (BlockScope<R>.(collector: FlowCollectorReference<T>) -> Unit) -> FlowReference<T>,
+        count: IntReference
+    ): FlowReference<T> = produce { collector ->
+        val limit by count
+
+        If(limit GreaterThan Literal(0)) {
+            var taken by Mutable(0)
+
+            For(this@take) { loop, value ->
+                collector.Emit(value)
+                taken += Literal(1)
+
+                If(taken GreaterThanOrEqual limit) {
+                    loop.Break()
+                }
+            }
+        }
     }
 
-    override fun DoWhile(body: DoWhileScope<R>.(LoopControl) -> DoWhileCondition) = notClosed {
-        doWhileLoop(block.child("do_while"), body)
-    }
+    override fun <M, T> FlowReference<T>.Take(
+        adapter: TransferAdapter<M, T>,
+        count: IntReference
+    ): FlowReference<T> = take({ body -> Produce(adapter, body) }, count)
 
-    override fun While(
-        condition: Condition,
-        body: BlockScope<R>.(LoopControl) -> Unit
-    ) = notClosed {
-        whileLoop(block.child("while"), condition, body)
-    }
-
-    override fun <T> For(
-        enumerable: Enumerable<T>,
-        body: BlockScope<R>.(control: LoopControl, value: T) -> Unit
-    ) = notClosed {
-        forLoop(block.child("for"), enumerable, body)
-    }
+    override fun <M, T> FlowReference<T>.Take(
+        adapter: ReferenceTransferAdapter<M, T>,
+        count: IntReference
+    ): FlowReference<T> = take({ body -> Produce(adapter, body) }, count)
 }

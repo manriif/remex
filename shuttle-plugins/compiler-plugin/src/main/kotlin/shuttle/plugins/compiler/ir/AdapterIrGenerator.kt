@@ -1,5 +1,6 @@
 package shuttle.plugins.compiler.ir
 
+import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
 import org.jetbrains.kotlin.ir.IrElement
@@ -32,21 +33,27 @@ import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.classOrFail
 import org.jetbrains.kotlin.ir.types.classOrNull
 import org.jetbrains.kotlin.ir.types.classifierOrNull
+import org.jetbrains.kotlin.ir.types.isMarkedNullable
 import org.jetbrains.kotlin.ir.types.typeOrFail
 import org.jetbrains.kotlin.ir.types.typeOrNull
 import org.jetbrains.kotlin.ir.types.typeWith
 import org.jetbrains.kotlin.ir.util.classId
 import org.jetbrains.kotlin.ir.util.companionObject
 import org.jetbrains.kotlin.ir.util.defaultType
+import org.jetbrains.kotlin.ir.util.file
 import org.jetbrains.kotlin.ir.util.functions
+import org.jetbrains.kotlin.ir.util.getPropertyGetter
 import org.jetbrains.kotlin.ir.util.parentAsClass
 import org.jetbrains.kotlin.ir.util.primaryConstructor
 import org.jetbrains.kotlin.ir.util.properties
 import org.jetbrains.kotlin.ir.util.render
+import org.jetbrains.kotlin.ir.util.substitute
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
+import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.util.OperatorNameConventions
+import shuttle.plugins.compiler.Kotlinx
 import shuttle.plugins.compiler.Shuttle
 import shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension
 
@@ -114,7 +121,8 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
                     create(
                         model,
                         receiver,
-                        declaration.returnType
+                        declaration.returnType,
+                        pluginContext.finderForSource(declaration.file)
                     )
                 )
 
@@ -143,13 +151,16 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
     // Bodies
     ///////////////////////////////////////////////////////////////////////////
 
-    // Twin(import(Model::field), import(Model::nested, Nested), ...)
+    // Twin(import(Model::field), import(Model::nested, Nested), import(Model::flow, BuiltinAdapters.Int), ...)
     private fun IrBuilderWithScope.create(
         model: IrClass,
         importer: IrValueParameter,
-        twin: IrType
-    ): IrExpression =
-        irConstruct(twin.classOrFail.owner) { parameter ->
+        twin: IrType,
+        finder: DeclarationFinder
+    ): IrExpression {
+        val reference = importer.type.classOrFail.owner.classId == Shuttle.Client.Adapter.ReferenceImporter.classId
+
+        return irConstruct(twin.classOrFail.owner) { parameter ->
             val property = model.properties.single { it.name == parameter.name }
 
             irResolvedCall(
@@ -159,9 +170,11 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
                 arguments = listOfNotNull(
                     irPropertyReference(model, property),
                     parameter.type.adapter(deep = true)
+                        ?: streamAdapter(property.getter!!.returnType, reference, finder)
                 )
             )
         }
+    }
 
     // Twin(field, nested, ...) from the parameters of the companion invoke.
     private fun IrBuilderWithScope.construct(invoke: IrSimpleFunction): IrExpression =
@@ -269,6 +282,69 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
             companion.symbol
         ).irGetObjectValue(companion.defaultType, companion.symbol)
     }
+
+    // The adapter of builtin stream elements.
+    // BuiltinAdapters.Int or BuiltinAdapters.NullableInt for functions, Int.adapter or Int.adapter.nullable for programs.
+    private fun IrBuilderWithScope.streamAdapter(
+        type: IrType,
+        reference: Boolean,
+        finder: DeclarationFinder
+    ): IrExpression? {
+        if (type.classOrNull?.owner?.classId !in streams) {
+            return null
+        }
+
+        val element = type.innerType!!
+        val builtin = element.classOrFail.owner
+        val nullable = element.isMarkedNullable()
+
+        if (!reference) {
+            val adapters = finder.findClass(Shuttle.Primitive.BuiltinAdapters.classId)!!.owner
+            val name = if (nullable) "Nullable${builtin.name}" else builtin.name.asString()
+
+            return irCall(adapters.getPropertyGetter(name)!!).apply {
+                arguments[0] = irGetObjectValue(adapters.defaultType, adapters.symbol)
+            }
+        }
+
+        val adapter = referenceAdapter(builtin, finder)
+
+        if (!nullable) {
+            return adapter
+        }
+
+        val referenceAdapter = finder.findClass(Shuttle.Client.Primitive.ReferenceBuiltinAdapter.classId)!!.owner
+        val getter = referenceAdapter.getPropertyGetter("nullable")!!
+
+        // The getter returns the nullable adapter of the class type parameters, substituted with the builtin ones.
+        val substitution = referenceAdapter.typeParameters.map { it.symbol }
+            .zip((adapter.type as IrSimpleType).arguments.map { it.typeOrFail })
+            .toMap()
+
+        return irCall(getter, getter.owner.returnType.substitute(substitution)).apply { arguments[0] = adapter }
+    }
+
+    // Int.adapter, or ByteArrayAdapter since ByteArray has no companion object.
+    private fun IrBuilderWithScope.referenceAdapter(builtin: IrClass, finder: DeclarationFinder): IrExpression {
+        val companion = builtin.companionObject()
+        val name = if (companion == null) "${builtin.name}Adapter" else "adapter"
+
+        val getter = finder.findProperties(CallableId(Shuttle.Client.Primitive.fqn, Name.identifier(name)))
+            .map { it.owner.getter!! }
+            .single { getter ->
+                companion == null || getter.parameters.single {
+                    it.kind == IrParameterKind.ExtensionReceiver
+                }.type.classOrNull == companion.symbol
+            }
+
+        return irCall(getter.symbol).apply {
+            if (companion != null) {
+                arguments[0] = irGetObjectValue(companion.defaultType, companion.symbol)
+            }
+        }
+    }
+
+    private val streams = setOf(Kotlinx.Coroutines.Flow.flow, Kotlinx.Coroutines.Flow.flowCollector)
 
     private val twinNames = setOf(
         Shuttle.Adapter.importName,

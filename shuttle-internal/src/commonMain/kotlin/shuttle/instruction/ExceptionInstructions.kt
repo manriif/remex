@@ -87,6 +87,33 @@ public class CreateExceptionInstruction(
 }
 
 ///////////////////////////////////////////////////////////////////////////
+// Pull
+///////////////////////////////////////////////////////////////////////////
+
+/**
+ * Pops a throwable handle and pushes the data leaf at the index, in the fault's Export adapter order.
+ */
+public class PullExceptionInstruction(public val field: Short) : HandleExceptionInstruction() {
+
+    override val instructionId: InstructionId
+        get() = InstructionId.ExceptionPull
+
+    override fun toString(symbols: Symbols?): String =
+        format("Read field $field of the exception data", field)
+
+    internal companion object Codec : InstructionCodec<PullExceptionInstruction> {
+
+        override fun BufferWriter.write(value: PullExceptionInstruction) {
+            writeShort(value.field)
+        }
+
+        override fun BufferReader.read() = PullExceptionInstruction(
+            field = readShort()
+        )
+    }
+}
+
+///////////////////////////////////////////////////////////////////////////
 // Check / Throw
 ///////////////////////////////////////////////////////////////////////////
 

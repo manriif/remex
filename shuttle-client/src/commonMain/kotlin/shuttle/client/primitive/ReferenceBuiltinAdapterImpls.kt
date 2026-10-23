@@ -34,6 +34,10 @@ import shuttle.primitive.ShortPrimitive
 import shuttle.primitive.StringPrimitive
 import shuttle.primitive.OptionalPrimitive
 
+// Builtin adapters are also ImportAdapters, so the reference overload is picked through the parameter type.
+private fun <T, R> ReferenceImporter<Flow<T>>.importFlow(adapter: ReferenceImportAdapter<T, R>): FlowReference<R> =
+    import(Flow<T>::self, adapter)
+
 ///////////////////////////////////////////////////////////////////////////
 // Boolean
 ///////////////////////////////////////////////////////////////////////////
@@ -46,10 +50,10 @@ internal object BooleanReferenceAdapter :
         get() = NullableBooleanReferenceAdapter
 
     override val flow: ReferenceImportAdapter<Flow<Boolean>, FlowReference<BooleanReference>> =
-        ReferenceImportAdapter { import(Flow<Boolean>::self) }
+        ReferenceImportAdapter { importFlow(BooleanReferenceAdapter) }
 
     override val collector: ReferenceImportAdapter<FlowCollector<Boolean>, FlowCollectorReference<BooleanPrimitive>> =
-        ReferenceImportAdapter { import(FlowCollector<Boolean>::self) }
+        ReferenceImportAdapter { import(FlowCollector<Boolean>::self, BooleanReferenceAdapter) }
 
     override fun ReferenceImporter<Boolean>.create(): BooleanReference = import(Boolean::self)
 }
@@ -57,10 +61,10 @@ internal object BooleanReferenceAdapter :
 internal object NullableBooleanReferenceAdapter : ReferenceValueAdapter<Boolean?, OptionalReference<BooleanReference>, OptionalPrimitive<BooleanPrimitive>> {
 
     override val flow: ReferenceImportAdapter<Flow<Boolean?>, FlowReference<OptionalReference<BooleanReference>>> =
-        ReferenceImportAdapter { import(Flow<Boolean?>::self) }
+        ReferenceImportAdapter { import(Flow<Boolean?>::self, NullableBooleanReferenceAdapter) }
 
     override val collector: ReferenceImportAdapter<FlowCollector<Boolean?>, FlowCollectorReference<OptionalPrimitive<BooleanPrimitive>>> =
-        ReferenceImportAdapter { import(FlowCollector<Boolean?>::self) }
+        ReferenceImportAdapter { import(FlowCollector<Boolean?>::self, NullableBooleanReferenceAdapter) }
 
     override fun ReferenceImporter<Boolean?>.create(): OptionalReference<BooleanReference> = import(Boolean?::self)
 
@@ -81,10 +85,10 @@ internal object ByteReferenceAdapter :
         get() = NullableByteReferenceAdapter
 
     override val flow: ReferenceImportAdapter<Flow<Byte>, FlowReference<ByteReference>> =
-        ReferenceImportAdapter { import(Flow<Byte>::self) }
+        ReferenceImportAdapter { importFlow(ByteReferenceAdapter) }
 
     override val collector: ReferenceImportAdapter<FlowCollector<Byte>, FlowCollectorReference<BytePrimitive>> =
-        ReferenceImportAdapter { import(FlowCollector<Byte>::self) }
+        ReferenceImportAdapter { import(FlowCollector<Byte>::self, ByteReferenceAdapter) }
 
     override fun ReferenceImporter<Byte>.create(): ByteReference = import(Byte::self)
 }
@@ -92,10 +96,10 @@ internal object ByteReferenceAdapter :
 internal object NullableByteReferenceAdapter : ReferenceValueAdapter<Byte?, OptionalReference<ByteReference>, OptionalPrimitive<BytePrimitive>> {
 
     override val flow: ReferenceImportAdapter<Flow<Byte?>, FlowReference<OptionalReference<ByteReference>>> =
-        ReferenceImportAdapter { import(Flow<Byte?>::self) }
+        ReferenceImportAdapter { import(Flow<Byte?>::self, NullableByteReferenceAdapter) }
 
     override val collector: ReferenceImportAdapter<FlowCollector<Byte?>, FlowCollectorReference<OptionalPrimitive<BytePrimitive>>> =
-        ReferenceImportAdapter { import(FlowCollector<Byte?>::self) }
+        ReferenceImportAdapter { import(FlowCollector<Byte?>::self, NullableByteReferenceAdapter) }
 
     override fun ReferenceImporter<Byte?>.create(): OptionalReference<ByteReference> = import(Byte?::self)
 
@@ -116,10 +120,10 @@ internal object ShortReferenceAdapter :
         get() = NullableShortReferenceAdapter
 
     override val flow: ReferenceImportAdapter<Flow<Short>, FlowReference<ShortReference>> =
-        ReferenceImportAdapter { import(Flow<Short>::self) }
+        ReferenceImportAdapter { importFlow(ShortReferenceAdapter) }
 
     override val collector: ReferenceImportAdapter<FlowCollector<Short>, FlowCollectorReference<ShortPrimitive>> =
-        ReferenceImportAdapter { import(FlowCollector<Short>::self) }
+        ReferenceImportAdapter { import(FlowCollector<Short>::self, ShortReferenceAdapter) }
 
     override fun ReferenceImporter<Short>.create(): ShortReference = import(Short::self)
 }
@@ -127,10 +131,10 @@ internal object ShortReferenceAdapter :
 internal object NullableShortReferenceAdapter : ReferenceValueAdapter<Short?, OptionalReference<ShortReference>, OptionalPrimitive<ShortPrimitive>> {
 
     override val flow: ReferenceImportAdapter<Flow<Short?>, FlowReference<OptionalReference<ShortReference>>> =
-        ReferenceImportAdapter { import(Flow<Short?>::self) }
+        ReferenceImportAdapter { import(Flow<Short?>::self, NullableShortReferenceAdapter) }
 
     override val collector: ReferenceImportAdapter<FlowCollector<Short?>, FlowCollectorReference<OptionalPrimitive<ShortPrimitive>>> =
-        ReferenceImportAdapter { import(FlowCollector<Short?>::self) }
+        ReferenceImportAdapter { import(FlowCollector<Short?>::self, NullableShortReferenceAdapter) }
 
     override fun ReferenceImporter<Short?>.create(): OptionalReference<ShortReference> = import(Short?::self)
 
@@ -151,10 +155,10 @@ internal object IntReferenceAdapter :
         get() = NullableIntReferenceAdapter
 
     override val flow: ReferenceImportAdapter<Flow<Int>, FlowReference<IntReference>> =
-        ReferenceImportAdapter { import(Flow<Int>::self) }
+        ReferenceImportAdapter { importFlow(IntReferenceAdapter) }
 
     override val collector: ReferenceImportAdapter<FlowCollector<Int>, FlowCollectorReference<IntPrimitive>> =
-        ReferenceImportAdapter { import(FlowCollector<Int>::self) }
+        ReferenceImportAdapter { import(FlowCollector<Int>::self, IntReferenceAdapter) }
 
     override fun ReferenceImporter<Int>.create(): IntReference = import(Int::self)
 }
@@ -162,10 +166,10 @@ internal object IntReferenceAdapter :
 internal object NullableIntReferenceAdapter : ReferenceValueAdapter<Int?, OptionalReference<IntReference>, OptionalPrimitive<IntPrimitive>> {
 
     override val flow: ReferenceImportAdapter<Flow<Int?>, FlowReference<OptionalReference<IntReference>>> =
-        ReferenceImportAdapter { import(Flow<Int?>::self) }
+        ReferenceImportAdapter { import(Flow<Int?>::self, NullableIntReferenceAdapter) }
 
     override val collector: ReferenceImportAdapter<FlowCollector<Int?>, FlowCollectorReference<OptionalPrimitive<IntPrimitive>>> =
-        ReferenceImportAdapter { import(FlowCollector<Int?>::self) }
+        ReferenceImportAdapter { import(FlowCollector<Int?>::self, NullableIntReferenceAdapter) }
 
     override fun ReferenceImporter<Int?>.create(): OptionalReference<IntReference> = import(Int?::self)
 
@@ -186,10 +190,10 @@ internal object LongReferenceAdapter :
         get() = NullableLongReferenceAdapter
 
     override val flow: ReferenceImportAdapter<Flow<Long>, FlowReference<LongReference>> =
-        ReferenceImportAdapter { import(Flow<Long>::self) }
+        ReferenceImportAdapter { importFlow(LongReferenceAdapter) }
 
     override val collector: ReferenceImportAdapter<FlowCollector<Long>, FlowCollectorReference<LongPrimitive>> =
-        ReferenceImportAdapter { import(FlowCollector<Long>::self) }
+        ReferenceImportAdapter { import(FlowCollector<Long>::self, LongReferenceAdapter) }
 
     override fun ReferenceImporter<Long>.create(): LongReference = import(Long::self)
 }
@@ -197,10 +201,10 @@ internal object LongReferenceAdapter :
 internal object NullableLongReferenceAdapter : ReferenceValueAdapter<Long?, OptionalReference<LongReference>, OptionalPrimitive<LongPrimitive>> {
 
     override val flow: ReferenceImportAdapter<Flow<Long?>, FlowReference<OptionalReference<LongReference>>> =
-        ReferenceImportAdapter { import(Flow<Long?>::self) }
+        ReferenceImportAdapter { import(Flow<Long?>::self, NullableLongReferenceAdapter) }
 
     override val collector: ReferenceImportAdapter<FlowCollector<Long?>, FlowCollectorReference<OptionalPrimitive<LongPrimitive>>> =
-        ReferenceImportAdapter { import(FlowCollector<Long?>::self) }
+        ReferenceImportAdapter { import(FlowCollector<Long?>::self, NullableLongReferenceAdapter) }
 
     override fun ReferenceImporter<Long?>.create(): OptionalReference<LongReference> = import(Long?::self)
 
@@ -221,10 +225,10 @@ internal object FloatReferenceAdapter :
         get() = NullableFloatReferenceAdapter
 
     override val flow: ReferenceImportAdapter<Flow<Float>, FlowReference<FloatReference>> =
-        ReferenceImportAdapter { import(Flow<Float>::self) }
+        ReferenceImportAdapter { importFlow(FloatReferenceAdapter) }
 
     override val collector: ReferenceImportAdapter<FlowCollector<Float>, FlowCollectorReference<FloatPrimitive>> =
-        ReferenceImportAdapter { import(FlowCollector<Float>::self) }
+        ReferenceImportAdapter { import(FlowCollector<Float>::self, FloatReferenceAdapter) }
 
     override fun ReferenceImporter<Float>.create(): FloatReference = import(Float::self)
 }
@@ -232,10 +236,10 @@ internal object FloatReferenceAdapter :
 internal object NullableFloatReferenceAdapter : ReferenceValueAdapter<Float?, OptionalReference<FloatReference>, OptionalPrimitive<FloatPrimitive>> {
 
     override val flow: ReferenceImportAdapter<Flow<Float?>, FlowReference<OptionalReference<FloatReference>>> =
-        ReferenceImportAdapter { import(Flow<Float?>::self) }
+        ReferenceImportAdapter { import(Flow<Float?>::self, NullableFloatReferenceAdapter) }
 
     override val collector: ReferenceImportAdapter<FlowCollector<Float?>, FlowCollectorReference<OptionalPrimitive<FloatPrimitive>>> =
-        ReferenceImportAdapter { import(FlowCollector<Float?>::self) }
+        ReferenceImportAdapter { import(FlowCollector<Float?>::self, NullableFloatReferenceAdapter) }
 
     override fun ReferenceImporter<Float?>.create(): OptionalReference<FloatReference> = import(Float?::self)
 
@@ -256,10 +260,10 @@ internal object DoubleReferenceAdapter :
         get() = NullableDoubleReferenceAdapter
 
     override val flow: ReferenceImportAdapter<Flow<Double>, FlowReference<DoubleReference>> =
-        ReferenceImportAdapter { import(Flow<Double>::self) }
+        ReferenceImportAdapter { importFlow(DoubleReferenceAdapter) }
 
     override val collector: ReferenceImportAdapter<FlowCollector<Double>, FlowCollectorReference<DoublePrimitive>> =
-        ReferenceImportAdapter { import(FlowCollector<Double>::self) }
+        ReferenceImportAdapter { import(FlowCollector<Double>::self, DoubleReferenceAdapter) }
 
     override fun ReferenceImporter<Double>.create(): DoubleReference = import(Double::self)
 }
@@ -267,10 +271,10 @@ internal object DoubleReferenceAdapter :
 internal object NullableDoubleReferenceAdapter : ReferenceValueAdapter<Double?, OptionalReference<DoubleReference>, OptionalPrimitive<DoublePrimitive>> {
 
     override val flow: ReferenceImportAdapter<Flow<Double?>, FlowReference<OptionalReference<DoubleReference>>> =
-        ReferenceImportAdapter { import(Flow<Double?>::self) }
+        ReferenceImportAdapter { import(Flow<Double?>::self, NullableDoubleReferenceAdapter) }
 
     override val collector: ReferenceImportAdapter<FlowCollector<Double?>, FlowCollectorReference<OptionalPrimitive<DoublePrimitive>>> =
-        ReferenceImportAdapter { import(FlowCollector<Double?>::self) }
+        ReferenceImportAdapter { import(FlowCollector<Double?>::self, NullableDoubleReferenceAdapter) }
 
     override fun ReferenceImporter<Double?>.create(): OptionalReference<DoubleReference> = import(Double?::self)
 
@@ -291,10 +295,10 @@ internal object CharReferenceAdapter :
         get() = NullableCharReferenceAdapter
 
     override val flow: ReferenceImportAdapter<Flow<Char>, FlowReference<CharReference>> =
-        ReferenceImportAdapter { import(Flow<Char>::self) }
+        ReferenceImportAdapter { importFlow(CharReferenceAdapter) }
 
     override val collector: ReferenceImportAdapter<FlowCollector<Char>, FlowCollectorReference<CharPrimitive>> =
-        ReferenceImportAdapter { import(FlowCollector<Char>::self) }
+        ReferenceImportAdapter { import(FlowCollector<Char>::self, CharReferenceAdapter) }
 
     override fun ReferenceImporter<Char>.create(): CharReference = import(Char::self)
 }
@@ -302,10 +306,10 @@ internal object CharReferenceAdapter :
 internal object NullableCharReferenceAdapter : ReferenceValueAdapter<Char?, OptionalReference<CharReference>, OptionalPrimitive<CharPrimitive>> {
 
     override val flow: ReferenceImportAdapter<Flow<Char?>, FlowReference<OptionalReference<CharReference>>> =
-        ReferenceImportAdapter { import(Flow<Char?>::self) }
+        ReferenceImportAdapter { import(Flow<Char?>::self, NullableCharReferenceAdapter) }
 
     override val collector: ReferenceImportAdapter<FlowCollector<Char?>, FlowCollectorReference<OptionalPrimitive<CharPrimitive>>> =
-        ReferenceImportAdapter { import(FlowCollector<Char?>::self) }
+        ReferenceImportAdapter { import(FlowCollector<Char?>::self, NullableCharReferenceAdapter) }
 
     override fun ReferenceImporter<Char?>.create(): OptionalReference<CharReference> = import(Char?::self)
 
@@ -326,10 +330,10 @@ internal object StringReferenceAdapter :
         get() = NullableStringReferenceAdapter
 
     override val flow: ReferenceImportAdapter<Flow<String>, FlowReference<StringReference>> =
-        ReferenceImportAdapter { import(Flow<String>::self) }
+        ReferenceImportAdapter { importFlow(StringReferenceAdapter) }
 
     override val collector: ReferenceImportAdapter<FlowCollector<String>, FlowCollectorReference<StringPrimitive>> =
-        ReferenceImportAdapter { import(FlowCollector<String>::self) }
+        ReferenceImportAdapter { import(FlowCollector<String>::self, StringReferenceAdapter) }
 
     override fun ReferenceImporter<String>.create(): StringReference = import(String::self)
 }
@@ -337,10 +341,10 @@ internal object StringReferenceAdapter :
 internal object NullableStringReferenceAdapter : ReferenceValueAdapter<String?, OptionalReference<StringReference>, OptionalPrimitive<StringPrimitive>> {
 
     override val flow: ReferenceImportAdapter<Flow<String?>, FlowReference<OptionalReference<StringReference>>> =
-        ReferenceImportAdapter { import(Flow<String?>::self) }
+        ReferenceImportAdapter { import(Flow<String?>::self, NullableStringReferenceAdapter) }
 
     override val collector: ReferenceImportAdapter<FlowCollector<String?>, FlowCollectorReference<OptionalPrimitive<StringPrimitive>>> =
-        ReferenceImportAdapter { import(FlowCollector<String?>::self) }
+        ReferenceImportAdapter { import(FlowCollector<String?>::self, NullableStringReferenceAdapter) }
 
     override fun ReferenceImporter<String?>.create(): OptionalReference<StringReference> = import(String?::self)
 
@@ -361,10 +365,10 @@ internal object ByteArrayReferenceAdapter :
         get() = NullableByteArrayReferenceAdapter
 
     override val flow: ReferenceImportAdapter<Flow<ByteArray>, FlowReference<ByteArrayReference>> =
-        ReferenceImportAdapter { import(Flow<ByteArray>::self) }
+        ReferenceImportAdapter { importFlow(ByteArrayReferenceAdapter) }
 
     override val collector: ReferenceImportAdapter<FlowCollector<ByteArray>, FlowCollectorReference<ByteArrayPrimitive>> =
-        ReferenceImportAdapter { import(FlowCollector<ByteArray>::self) }
+        ReferenceImportAdapter { import(FlowCollector<ByteArray>::self, ByteArrayReferenceAdapter) }
 
     override fun ReferenceImporter<ByteArray>.create(): ByteArrayReference = import(ByteArray::self)
 }
@@ -372,10 +376,10 @@ internal object ByteArrayReferenceAdapter :
 internal object NullableByteArrayReferenceAdapter : ReferenceValueAdapter<ByteArray?, OptionalReference<ByteArrayReference>, OptionalPrimitive<ByteArrayPrimitive>> {
 
     override val flow: ReferenceImportAdapter<Flow<ByteArray?>, FlowReference<OptionalReference<ByteArrayReference>>> =
-        ReferenceImportAdapter { import(Flow<ByteArray?>::self) }
+        ReferenceImportAdapter { import(Flow<ByteArray?>::self, NullableByteArrayReferenceAdapter) }
 
     override val collector: ReferenceImportAdapter<FlowCollector<ByteArray?>, FlowCollectorReference<OptionalPrimitive<ByteArrayPrimitive>>> =
-        ReferenceImportAdapter { import(FlowCollector<ByteArray?>::self) }
+        ReferenceImportAdapter { import(FlowCollector<ByteArray?>::self, NullableByteArrayReferenceAdapter) }
 
     override fun ReferenceImporter<ByteArray?>.create(): OptionalReference<ByteArrayReference> = import(ByteArray?::self)
 

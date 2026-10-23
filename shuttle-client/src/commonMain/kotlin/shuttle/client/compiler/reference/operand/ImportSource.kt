@@ -34,7 +34,7 @@ internal sealed interface ImportSource<Root> {
 
     fun <T> collector(
         getter: FieldGetter<Root, FlowCollector<T>>,
-        adapter: ExportAdapter<*, T>?
+        adapter: ExportAdapter<*, T>
     ): Operand
 }
 
@@ -69,7 +69,7 @@ internal class RootImportSource<Root>(
 
     override fun <T> collector(
         getter: FieldGetter<Root, FlowCollector<T>>,
-        adapter: ExportAdapter<*, T>?
+        adapter: ExportAdapter<*, T>
     ): Operand {
         val identifier = collectors.size.toShortChecking {
             "Reached the maximum number of flow collectors"
@@ -104,7 +104,7 @@ internal class ElementImportSource<Root>(private val iteration: StreamIteration)
 
     override fun <T> collector(
         getter: FieldGetter<Root, FlowCollector<T>>,
-        adapter: ExportAdapter<*, T>?
+        adapter: ExportAdapter<*, T>
     ): Operand = error("A flow element cannot hold a flow collector")
 }
 
@@ -133,7 +133,7 @@ private class RegistrationImportSource<Root> : ImportSource<Root> {
 
     override fun <T> collector(
         getter: FieldGetter<Root, FlowCollector<T>>,
-        adapter: ExportAdapter<*, T>?
+        adapter: ExportAdapter<*, T>
     ): Operand = error("A flow element cannot hold a flow collector")
 }
 

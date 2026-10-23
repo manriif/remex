@@ -51,7 +51,7 @@ class Model {
     }
 
     override fun Importer<Model>.create(): Import {
-      return Import(id = <this>.import(property = Model::id), optionalId = <this>.import(property = Model::optionalId), ids = <this>.import(property = Model::ids), nested = <this>.import<Nested, Import>(property = Model::nested, adapter = Companion))
+      return Import(id = <this>.import(property = Model::id), optionalId = <this>.import(property = Model::optionalId), ids = <this>.import<Int, IntPrimitive>(property = Model::ids, adapter = BuiltinAdapters.<get-Int>()), nested = <this>.import<Nested, Import>(property = Model::nested, adapter = Companion))
     }
 
     override fun DescriptorScope<Import>.describe() {
