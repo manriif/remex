@@ -333,16 +333,16 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
     ///////////////////////////////////////////////////////////////////////////
 
     private inline fun <V : Variable<*>, reified T> List<V>.toArray(
-        builder: Symbols.Builder?,
+        builder: Symbols.Builder,
         setSymbol: Symbols.Builder.(Symbol) -> Unit,
         transform: (V) -> T
     ): Array<T> = Array(size) { index ->
         val variable = get(index)
-        builder?.setSymbol(Symbol(variable.name, variable.scope))
+        builder.setSymbol(Symbol(variable.name, variable.scope))
         transform(variable)
     }
 
-    fun toBinary(symbolBuilder: Symbols.Builder?): ShuttleBinary = notClosed {
+    fun toBinary(symbolBuilder: Symbols.Builder): ShuttleBinary = notClosed {
         val constants = state.constants.toArray(
             builder = symbolBuilder,
             setSymbol = Symbols.Builder::addConstant,
@@ -355,13 +355,11 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
             transform = LocalVariable<*>::type
         )
 
-        symbolBuilder?.run {
-            state.placedLabels.forEach { label ->
-                addInstruction(
-                    label.instructionIndex!!.toInt(),
-                    Symbol(label.name, label.owner?.name.orEmpty())
-                )
-            }
+        state.placedLabels.forEach { label ->
+            symbolBuilder.addInstruction(
+                label.instructionIndex!!.toInt(),
+                Symbol(label.name, label.owner?.name.orEmpty())
+            )
         }
 
         val code = Bytecode.build {

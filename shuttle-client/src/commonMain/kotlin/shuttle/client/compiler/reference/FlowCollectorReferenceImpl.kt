@@ -1,14 +1,12 @@
 package shuttle.client.compiler.reference
 
 import shuttle.adapter.ExportAdapter
-import shuttle.client.adapter.ExporterImpl
+import shuttle.client.adapter.fieldGetters
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.Operand
 import shuttle.client.dsl.reference.FlowCollectorReference
 import shuttle.client.dsl.reference.Reference
 import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
-import shuttle.client.field.ExportField
-import shuttle.client.field.FieldGetter
 import shuttle.instruction.EmitStreamInstruction
 import shuttle.primitive.Primitive
 import shuttle.toShortChecking
@@ -27,17 +25,8 @@ internal class FlowCollectorReferenceImpl<E>(
         FlowCollectorReferenceImpl(operand, adapter)
 
     fun emit(block: Block<*>, element: E) {
-        val fields = if (adapter == null) {
-            listOf(element as Primitive)
-        } else {
-            val exports = mutableListOf<ExportField<E>>()
-
-            ExporterImpl(FieldGetter.self(), block.variables, exports).use { scope ->
-                adapter.run { scope.describe() }
-            }
-
-            exports.map { (getter, _) -> getter.get(element) }
-        }
+        val fields = adapter?.fieldGetters()?.map { getter -> getter.get(element) }
+            ?: listOf(element as Primitive)
 
         operand.emit(block)
 

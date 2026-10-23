@@ -2,6 +2,7 @@ package shuttle.client.invocable
 
 import shuttle.adapter.ExportAdapter
 import shuttle.bytecode.Symbols
+import shuttle.client.adapter.ExportFields
 import shuttle.client.adapter.ExporterImpl
 import shuttle.client.adapter.ReferenceImportAdapter
 import shuttle.client.adapter.ReferenceImporterImpl
@@ -48,8 +49,7 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
 
             val export = ExporterImpl(
                 getter = FieldGetter.self(),
-                registry = block.variables,
-                exports = exports
+                fields = ExportFields.locals(block.variables, exports)
             ).use { scope ->
                 exportAdapter.run { scope.describe() }
             }
@@ -67,7 +67,7 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
                 variable.index to FieldDecoder(variable.type)
             }
 
-            val symbolsBuilder = if (!invoker.debug) null else Symbols.builder()
+            val symbolsBuilder = Symbols.builder()
             val binary = compilation.toBinary(symbolsBuilder)
 
             CompiledProgram(
@@ -79,7 +79,7 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
                 decoders = decoders,
                 streams = streams,
                 collectors = collectors,
-                symbols = symbolsBuilder?.build(),
+                symbols = symbolsBuilder.build(),
                 binary = binary
             )
         }

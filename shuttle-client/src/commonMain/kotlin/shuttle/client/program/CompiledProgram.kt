@@ -20,7 +20,7 @@ internal class CompiledProgram<Input, Export, Output>(
     val decoders: Map<Short, FieldDecoder<*>>,
     val streams: List<Stream<Input, *>>,
     val collectors: List<StreamCollector<Input, *>>,
-    val symbols: Symbols?,
+    val symbols: Symbols,
     val binary: ShuttleBinary
 ) {
 
@@ -33,13 +33,13 @@ internal class CompiledProgram<Input, Export, Output>(
 
         appendTable("Constants", binary.constants.mapIndexed { index, value ->
             val literal = if (value.type == ValueType.OfString) value.toString().quoted() else value.toString()
-            val symbol = symbols?.constant(index)?.takeIf { it.name != literal }
+            val symbol = symbols.constant(index)?.takeIf { it.name != literal }
 
             listOf("C$index", value.type.toString(), literal, symbol?.name.orEmpty(), symbol.scopeText())
         })
 
         appendTable("Locals", binary.locals.mapIndexed { index, type ->
-            val symbol = symbols?.local(index)
+            val symbol = symbols.local(index)
             listOf("L$index", type.toString(), symbol?.name.orEmpty(), symbol.scopeText())
         })
 
@@ -50,7 +50,7 @@ internal class CompiledProgram<Input, Export, Output>(
 
         // Labels may also be placed after the last instruction.
         for (index in 0..instructions.size) {
-            symbols?.instruction(index)?.forEach { label ->
+            symbols.instruction(index).forEach { label ->
                 appendLine("${label.name}:  ${label.scopeText()}".trimEnd())
             }
 

@@ -227,6 +227,13 @@ FILE fqName:test fileName:/transfer.kt
                 CALL 'public abstract fun export (property: kotlin.reflect.KProperty1<Export of shuttle.adapter.Exporter, shuttle.primitive.LongPrimitive>): shuttle.primitive.LongPrimitive declared in shuttle.adapter.Exporter' type=shuttle.client.dsl.reference.LongReference origin=null
                   ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Exporter<test.ProgramNested.Transfer> declared in test.ProgramNested.Companion.describe' type=shuttle.adapter.Exporter<test.ProgramNested.Transfer> origin=null
                   ARG property: PROPERTY_REFERENCE 'public final value: shuttle.client.dsl.reference.LongReference declared in test.ProgramNested.Transfer' field=null getter='public final fun <get-value> (): shuttle.client.dsl.reference.LongReference declared in test.ProgramNested.Transfer' setter=null type=kotlin.reflect.KProperty1<test.ProgramNested.Transfer, shuttle.client.dsl.reference.LongReference> origin=null
+      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.ProgramNested.Transfer [operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramNested.Companion
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:1 type:shuttle.client.dsl.reference.LongReference
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun invoke (value: shuttle.client.dsl.reference.LongReference): test.ProgramNested.Transfer declared in test.ProgramNested.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (value: shuttle.client.dsl.reference.LongReference) declared in test.ProgramNested.Transfer' type=test.ProgramNested.Transfer origin=null
+              ARG value: GET_VAR 'value: shuttle.client.dsl.reference.LongReference declared in test.ProgramNested.Companion.invoke' type=shuttle.client.dsl.reference.LongReference origin=null
     CONSTRUCTOR visibility:public returnType:test.ProgramNested [primary]
       VALUE_PARAMETER kind:Regular name:value index:0 type:kotlin.Long
       BLOCK_BODY
@@ -421,6 +428,17 @@ FILE fqName:test fileName:/transfer.kt
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Exporter<test.ProgramRow.Transfer> declared in test.ProgramRow.Companion.describe' type=shuttle.adapter.Exporter<test.ProgramRow.Transfer> origin=null
                 ARG property: PROPERTY_REFERENCE 'public final nested: test.ProgramNested.Transfer declared in test.ProgramRow.Transfer' field=null getter='public final fun <get-nested> (): test.ProgramNested.Transfer declared in test.ProgramRow.Transfer' setter=null type=kotlin.reflect.KProperty1<test.ProgramRow.Transfer, test.ProgramNested.Transfer> origin=null
                 ARG adapter: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.adapter.ReferenceTransferAdapter<test.ProgramNested, test.ProgramNested.Transfer>]' type=test.ProgramNested.Companion
+      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.ProgramRow.Transfer [operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramRow.Companion
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:id index:1 type:shuttle.client.dsl.reference.IntReference
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:name index:2 type:shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.StringReference>
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nested index:3 type:test.ProgramNested.Transfer
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun invoke (id: shuttle.client.dsl.reference.IntReference, name: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.StringReference>, nested: test.ProgramNested.Transfer): test.ProgramRow.Transfer declared in test.ProgramRow.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (id: shuttle.client.dsl.reference.IntReference, name: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.StringReference>, nested: test.ProgramNested.Transfer) declared in test.ProgramRow.Transfer' type=test.ProgramRow.Transfer origin=null
+              ARG id: GET_VAR 'id: shuttle.client.dsl.reference.IntReference declared in test.ProgramRow.Companion.invoke' type=shuttle.client.dsl.reference.IntReference origin=null
+              ARG name: GET_VAR 'name: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.StringReference> declared in test.ProgramRow.Companion.invoke' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.StringReference> origin=null
+              ARG nested: GET_VAR 'nested: test.ProgramNested.Transfer declared in test.ProgramRow.Companion.invoke' type=test.ProgramNested.Transfer origin=null
     CONSTRUCTOR visibility:public returnType:test.ProgramRow [primary]
       VALUE_PARAMETER kind:Regular name:id index:0 type:kotlin.Int
       VALUE_PARAMETER kind:Regular name:name index:1 type:kotlin.String?
@@ -578,6 +596,17 @@ FILE fqName:test fileName:/transfer.kt
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.client.adapter.ReferenceImporter<test.ProgramRows> declared in test.ProgramRows.Companion.create' type=shuttle.client.adapter.ReferenceImporter<test.ProgramRows> origin=null
                 ARG property: PROPERTY_REFERENCE 'public final first: test.ProgramRow declared in test.ProgramRows' field=null getter='public final fun <get-first> (): test.ProgramRow declared in test.ProgramRows' setter=null type=kotlin.reflect.KProperty1<test.ProgramRows, test.ProgramRow> origin=null
                 ARG adapter: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.adapter.ReferenceTransferAdapter<test.ProgramRow, test.ProgramRow.Transfer>]' type=test.ProgramRow.Companion
+      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.ProgramRows.Import [operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramRows.Companion
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:rows index:1 type:shuttle.client.dsl.reference.FlowReference<test.ProgramRow.Transfer>
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:sink index:2 type:shuttle.client.dsl.reference.FlowCollectorReference<test.ProgramRow.Transfer>
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:first index:3 type:test.ProgramRow.Transfer
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun invoke (rows: shuttle.client.dsl.reference.FlowReference<test.ProgramRow.Transfer>, sink: shuttle.client.dsl.reference.FlowCollectorReference<test.ProgramRow.Transfer>, first: test.ProgramRow.Transfer): test.ProgramRows.Import declared in test.ProgramRows.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (rows: shuttle.client.dsl.reference.FlowReference<test.ProgramRow.Transfer>, sink: shuttle.client.dsl.reference.FlowCollectorReference<test.ProgramRow.Transfer>, first: test.ProgramRow.Transfer) declared in test.ProgramRows.Import' type=test.ProgramRows.Import origin=null
+              ARG rows: GET_VAR 'rows: shuttle.client.dsl.reference.FlowReference<test.ProgramRow.Transfer> declared in test.ProgramRows.Companion.invoke' type=shuttle.client.dsl.reference.FlowReference<test.ProgramRow.Transfer> origin=null
+              ARG sink: GET_VAR 'sink: shuttle.client.dsl.reference.FlowCollectorReference<test.ProgramRow.Transfer> declared in test.ProgramRows.Companion.invoke' type=shuttle.client.dsl.reference.FlowCollectorReference<test.ProgramRow.Transfer> origin=null
+              ARG first: GET_VAR 'first: test.ProgramRow.Transfer declared in test.ProgramRows.Companion.invoke' type=test.ProgramRow.Transfer origin=null
     CONSTRUCTOR visibility:public returnType:test.ProgramRows [primary]
       VALUE_PARAMETER kind:Regular name:rows index:0 type:kotlinx.coroutines.flow.Flow<test.ProgramRow>
       VALUE_PARAMETER kind:Regular name:sink index:1 type:kotlinx.coroutines.flow.FlowCollector<test.ProgramRow>

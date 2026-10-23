@@ -22,12 +22,10 @@ public fun <Services> ShuttleClient(
     factory: ClientEnvironmentFactory<Services>,
     source: ShuttleSource,
     sink: ShuttleSink,
-    coroutineContext: CoroutineContext = Dispatchers.Default,
-    debug: Boolean = false
+    coroutineContext: CoroutineContext = Dispatchers.Default
 ): ShuttleClient<Services> = ShuttleClientImpl(
     factory = factory,
     source = source,
     sink = sink,
-    coroutineContext = coroutineContext,
-    debug = debug
+    coroutineContext = coroutineContext
 )

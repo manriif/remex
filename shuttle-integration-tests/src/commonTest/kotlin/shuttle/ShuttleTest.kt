@@ -1,7 +1,12 @@
 package shuttle
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.test.runTest
 import shuttle.annotation.ClientEnvironment
+import shuttle.annotation.FunctionOutput
+import shuttle.annotation.ProgramInput
+import shuttle.annotation.ProgramOutput
 import shuttle.annotation.ServerEnvironment
 import shuttle.buffer.ShuttleBuffer
 import shuttle.buffer.memory.memory
@@ -24,12 +29,39 @@ interface MyClientEnvironment
 @ServerEnvironment
 interface MyServerEnvironment
 
+@ProgramInput
+class Order(
+    val id: Int,
+    val customer: String,
+    val note: String?,
+    val quantities: Flow<Int>,
+    val lines: Flow<OrderLine>,
+    val events: FlowCollector<String>,
+    val receipts: FlowCollector<Receipt>
+)
+
+@ProgramInput
+class OrderLine(val product: String, val price: Int, val quantity: Int)
+
+@ProgramOutput
+class Receipt(val product: String, val amount: Int)
+
+@ProgramOutput
+class Summary(
+    val id: Int,
+    val customer: String,
+    val total: Int,
+    val size: String,
+    val note: String?,
+    val flagged: Boolean
+)
+
 class ShuttleTest {
 
     @Test
     fun test() = runTest {
         val memory = ShuttleBuffer.memory()
-        val client = ShuttleClient(MyClientEnvironment, memory.source, memory.sink, debug = true)
+        val client = ShuttleClient(MyClientEnvironment, memory.source, memory.sink)
 
         // Inlined into the main program, so its variables show the call site in their scope.
         val report by client.programs.creating {
@@ -37,47 +69,51 @@ class ShuttleTest {
             Echo(prefix + "done")
         }
 
-        val myProgram by client.programs.creating {
-            val text by Constant("  Shuttle Bytecode  ")
+        val processOrder by client.programs.creating(Order, Summary) { order ->
             var total by Mutable(0)
+            var count by Mutable(0)
             var attempts by Mutable(0)
             val mutex by Mutex()
 
-            // Emits the squares of 1 to 10 from a producer task.
-            val squares by Produce(Int.adapter) { collector ->
-                For(Literal(1)..Literal(10)) { _, index ->
-                    collector.Emit(index * index)
-                }
-            }
+            // Prices the lines from a task, under the mutex, and sends a receipt for each one.
+            val pricing by Launch {
+                For(order.lines) { loop, line ->
+                    val amount by line.price * line.quantity
 
-            // Sums the even squares below 50, from a task, under the mutex.
-            val summer by Launch {
-                For(squares) { loop, square ->
-                    val value by square.asReference()
-
-                    If(value GreaterThan Literal(50)) {
+                    If(amount GreaterThan Literal(500)) {
                         loop.Break()
                     }
 
-                    If((value % Literal(2)) Equals Literal(0)) {
-                        mutex.WithLock {
-                            total += value
-                        }
+                    mutex.WithLock {
+                        total += amount
                     }
+
+                    order.receipts.Emit(Receipt.Export(line.product, amount))
                 }
             }
 
-            val normalized by Async {
-                text.Trim().Lowercase()
+            // Doubles the imported quantities from a producer task.
+            val doubled by Produce(Int.adapter) { collector ->
+                For(order.quantities) { _, quantity ->
+                    collector.Emit(quantity.asReference() * Literal(2))
+                }
             }
 
-            summer.Join()
+            For(doubled) { _, quantity ->
+                count += quantity.asReference()
+            }
 
-            val name by normalized.Await()
+            val customer by Async {
+                order.customer.Trim().Lowercase()
+            }
+
+            pricing.Join()
+
+            val name by customer.Await()
 
             val size by When {
-                (total GreaterThan Literal(100)) { Literal("large") }
-                (total GreaterThan Literal(10)) { Literal("medium") }
+                (total GreaterThan Literal(1000)) { Literal("large") }
+                (total GreaterThan Literal(100)) { Literal("medium") }
             }.Else {
                 Literal("small")
             }
@@ -91,31 +127,42 @@ class ShuttleTest {
                         Throw(IllegalStateException(Literal("too many attempts")))
                     }
 
-                    total = total.CoerceIn(Literal(0), Literal(40))
+                    total = total.CoerceIn(Literal(0), Literal(400))
                     loop.Continue()
                 }.Catch(IllegalStateException) { throwable ->
                     val error by throwable
-                    Echo("giving up")
+                    order.events.Emit(Literal("giving up"))
                     Throw(error)
                 }.Finally {
-                    Echo(Literal("attempt ") + attempts.ToString())
+                    order.events.Emit(Literal("attempt ") + attempts.ToString())
                 }
 
-                While(total LessThan Literal(40))
+                While(total LessThan Literal(400))
             }
 
             For(Literal(3) DownTo Literal(1)) { _, countdown ->
-                Echo(name + " " + size + " " + countdown.ToString())
+                order.events.Emit(name + " " + size + " " + countdown.ToString())
             }
 
             report()
 
-            If(name.StartsWith("shuttle")) {
+            If(name.StartsWith("test")) {
                 Abort(total)
             }
+
+            Return(
+                Summary(
+                    id = order.id,
+                    customer = name,
+                    total = total,
+                    size = size,
+                    note = order.note,
+                    flagged = count GreaterThan Literal(10)
+                )
+            )
         }
 
-        println(myProgram)
+        println(processOrder)
         client.close()
         memory.close()
     }

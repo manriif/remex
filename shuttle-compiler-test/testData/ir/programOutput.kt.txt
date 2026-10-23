@@ -194,6 +194,10 @@ class Model {
       return Export(boolean = <this>.export(property = Export::boolean), byte = <this>.export(property = Export::byte), short = <this>.export(property = Export::short), int = <this>.export(property = Export::int), long = <this>.export(property = Export::long), float = <this>.export(property = Export::float), double = <this>.export(property = Export::double), char = <this>.export(property = Export::char), string = <this>.export(property = Export::string), byteArray = <this>.export(property = Export::byteArray), nullableBoolean = <this>.export(property = Export::nullableBoolean), nullableByte = <this>.export(property = Export::nullableByte), nullableShort = <this>.export(property = Export::nullableShort), nullableInt = <this>.export(property = Export::nullableInt), nullableLong = <this>.export(property = Export::nullableLong), nullableFloat = <this>.export(property = Export::nullableFloat), nullableDouble = <this>.export(property = Export::nullableDouble), nullableChar = <this>.export(property = Export::nullableChar), nullableString = <this>.export(property = Export::nullableString), nullableByteArray = <this>.export(property = Export::nullableByteArray), nested = <this>.export<Export>(property = Export::nested, adapter = Companion))
     }
 
+    operator fun invoke(boolean: BooleanPrimitive, byte: BytePrimitive, short: ShortPrimitive, int: IntPrimitive, long: LongPrimitive, float: FloatPrimitive, double: DoublePrimitive, char: CharPrimitive, string: StringPrimitive, byteArray: ByteArrayPrimitive, nullableBoolean: OptionalPrimitive<BooleanPrimitive>, nullableByte: OptionalPrimitive<BytePrimitive>, nullableShort: OptionalPrimitive<ShortPrimitive>, nullableInt: OptionalPrimitive<IntPrimitive>, nullableLong: OptionalPrimitive<LongPrimitive>, nullableFloat: OptionalPrimitive<FloatPrimitive>, nullableDouble: OptionalPrimitive<DoublePrimitive>, nullableChar: OptionalPrimitive<CharPrimitive>, nullableString: OptionalPrimitive<StringPrimitive>, nullableByteArray: OptionalPrimitive<ByteArrayPrimitive>, nested: Export): Export {
+      return Export(boolean = boolean, byte = byte, short = short, int = int, long = long, float = float, double = double, char = char, string = string, byteArray = byteArray, nullableBoolean = nullableBoolean, nullableByte = nullableByte, nullableShort = nullableShort, nullableInt = nullableInt, nullableLong = nullableLong, nullableFloat = nullableFloat, nullableDouble = nullableDouble, nullableChar = nullableChar, nullableString = nullableString, nullableByteArray = nullableByteArray, nested = nested)
+    }
+
   }
 
   constructor(boolean: Boolean, byte: Byte, short: Short, int: Int, long: Long, float: Float, double: Double, char: Char, string: String, byteArray: ByteArray, nullableBoolean: Boolean?, nullableByte: Byte?, nullableShort: Short?, nullableInt: Int?, nullableLong: Long?, nullableFloat: Float?, nullableDouble: Double?, nullableChar: Char?, nullableString: String?, nullableByteArray: ByteArray?, nested: Nested) /* primary */ {
@@ -236,6 +240,10 @@ class Nested {
 
     override fun Exporter<Export>.describe(): Export {
       return Export(value = <this>.export(property = Export::value))
+    }
+
+    operator fun invoke(value: IntPrimitive): Export {
+      return Export(value = value)
     }
 
   }

@@ -39,8 +39,7 @@ import kotlin.reflect.KProperty1
 
 internal class ExporterImpl<Root, Export>(
     private val getter: FieldGetter<Root, Export>,
-    private val registry: VariableRegistry,
-    private val exports: MutableList<ExportField<Root>>,
+    private val fields: ExportFields<Root>,
     private val registeredPaths: MutableSet<String> = mutableSetOf(),
     private val parentPath: String? = null
 ) : Exporter<Export>,
@@ -64,11 +63,7 @@ internal class ExporterImpl<Root, Export>(
         valueType: ValueType<*>,
         getter: FieldGetter<Root, Primitive>,
         block: (Operand) -> R
-    ): R {
-        val variable = registry.createLocal(path, valueType, temporary = true)
-        exports.add(ExportField(getter, variable))
-        return block(variable)
-    }
+    ): R = block(fields.add(path, valueType, getter))
 
     ///////////////////////////////////////////////////////////////////////////
     // Regular
@@ -80,8 +75,7 @@ internal class ExporterImpl<Root, Export>(
     ): T = exportUnique(property.name) { path ->
         ExporterImpl(
             getter = getter.then(property),
-            registry = registry,
-            exports = exports,
+            fields = fields,
             registeredPaths = registeredPaths,
             parentPath = path
         ).use { scope ->
@@ -198,4 +192,35 @@ internal class ExporterImpl<Root, Export>(
     override fun export(
         property: KProperty1<Export, OptionalPrimitive<ByteArrayPrimitive>>
     ): OptionalPrimitive<ByteArrayPrimitive> = exportOptional(property, byteArray)
+}
+
+// Receives each exported field and gives the operand that reads it.
+internal fun interface ExportFields<Root> {
+
+    fun add(path: String, valueType: ValueType<*>, getter: FieldGetter<Root, Primitive>): Operand
+
+    companion object {
+
+        // Into new locals, which the invocable writes before returning.
+        fun <Root> locals(
+            registry: VariableRegistry,
+            exports: MutableList<ExportField<Root>>
+        ) = ExportFields { path, valueType, getter ->
+            registry.createLocal(path, valueType, temporary = true).also { variable ->
+                exports += ExportField(getter, variable)
+            }
+        }
+    }
+}
+
+// The getters of the exported fields, in export order, without creating locals.
+internal fun <T> ExportAdapter<T, *>.fieldGetters(): List<FieldGetter<T, Primitive>> = buildList {
+    val fields = ExportFields { _, _, getter ->
+        add(getter)
+        Operand { error("Listed fields have no value") }
+    }
+
+    ExporterImpl(FieldGetter.self(), fields).use { scope ->
+        val _ = scope.describe()
+    }
 }

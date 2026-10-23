@@ -2,6 +2,7 @@ package shuttle.client.compiler.block
 
 import shuttle.adapter.ExportAdapter
 import shuttle.adapter.TransferAdapter
+import shuttle.client.adapter.ExportFields
 import shuttle.client.adapter.ExporterImpl
 import shuttle.client.adapter.ReferenceImporterImpl
 import shuttle.client.adapter.ReferenceTransferAdapter
@@ -138,8 +139,7 @@ internal class BlockScopeImpl<R : Any>(
 
         val export = ExporterImpl(
             getter = FieldGetter.self(),
-            registry = block.variables,
-            exports = exports
+            fields = ExportFields.locals(block.variables, exports)
         ).use { scope ->
             invocable.exportAdapter.run { scope.describe() }
         }
@@ -445,7 +445,6 @@ internal class BlockScopeImpl<R : Any>(
     // Streams
     ///////////////////////////////////////////////////////////////////////////
 
-    // The body runs in a producer task. The channel closes when that task ends.
     private fun <M, T> produce(
         adapter: ExportAdapter<T, M>,
         createElement: (importer: ReferenceImporterImpl<M, M>) -> T,

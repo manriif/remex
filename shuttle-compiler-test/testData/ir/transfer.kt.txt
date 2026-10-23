@@ -90,6 +90,10 @@ class ProgramNested {
       return Transfer(value = <this>.export(property = Transfer::value) as LongReference)
     }
 
+    operator fun invoke(value: LongReference): Transfer {
+      return Transfer(value = value)
+    }
+
   }
 
   constructor(value: Long) /* primary */ {
@@ -154,6 +158,10 @@ class ProgramRow {
       return Transfer(id = <this>.export(property = Transfer::id) as IntReference, name = <this>.export(property = Transfer::name) as OptionalReference<StringReference>, nested = <this>.export<Transfer>(property = Transfer::nested, adapter = Companion))
     }
 
+    operator fun invoke(id: IntReference, name: OptionalReference<StringReference>, nested: Transfer): Transfer {
+      return Transfer(id = id, name = name, nested = nested)
+    }
+
   }
 
   constructor(id: Int, name: String?, nested: ProgramNested) /* primary */ {
@@ -208,6 +216,10 @@ class ProgramRows {
 
     override fun ReferenceImporter<ProgramRows>.create(): Import {
       return Import(rows = <this>.import<ProgramRow, Transfer>(property = ProgramRows::rows, adapter = Companion), sink = <this>.import<ProgramRow, Transfer>(property = ProgramRows::sink, adapter = Companion), first = <this>.import<ProgramRow, Transfer>(property = ProgramRows::first, adapter = Companion))
+    }
+
+    operator fun invoke(rows: FlowReference<Transfer>, sink: FlowCollectorReference<Transfer>, first: Transfer): Import {
+      return Import(rows = rows, sink = sink, first = first)
     }
 
   }

@@ -46,6 +46,7 @@ import org.jetbrains.kotlin.ir.util.render
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.util.OperatorNameConventions
 import shuttle.plugins.compiler.Shuttle
 import shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension
 
@@ -94,6 +95,15 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
         }
 
         val model = declaration.parentAsClass.parentAsClass
+
+        if (declaration.name == OperatorNameConventions.INVOKE) {
+            declaration.body = DeclarationIrBuilder(pluginContext, declaration.symbol).irBlockBody {
+                +irReturn(construct(declaration))
+            }
+
+            return
+        }
+
         val receiver =
             declaration.parameters.single { it.kind == IrParameterKind.ExtensionReceiver }
 
@@ -151,6 +161,12 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
                     parameter.type.adapter(deep = true)
                 )
             )
+        }
+
+    // Twin(field, nested, ...) from the parameters of the companion invoke.
+    private fun IrBuilderWithScope.construct(invoke: IrSimpleFunction): IrExpression =
+        irConstruct(invoke.returnType.classOrFail.owner) { parameter ->
+            irGet(invoke.parameters.single { it.kind == IrParameterKind.Regular && it.name == parameter.name })
         }
 
     // property(Twin::field), property(Twin::nested, Nested), ...

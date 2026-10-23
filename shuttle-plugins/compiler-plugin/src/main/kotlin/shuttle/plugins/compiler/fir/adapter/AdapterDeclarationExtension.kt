@@ -23,10 +23,12 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
+import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames.DEFAULT_NAME_FOR_COMPANION_OBJECT
 import org.jetbrains.kotlin.name.SpecialNames.INIT
+import org.jetbrains.kotlin.util.OperatorNameConventions
 
 internal class AdapterDeclarationExtension(session: FirSession) :
     FirDeclarationGenerationExtension(session) {
@@ -64,6 +66,10 @@ internal class AdapterDeclarationExtension(session: FirSession) :
             model != null -> buildSet {
                 model.twins.flatMap { it.functions(model.classId) }
                     .mapTo(this) { it.name }
+
+                if (model.constructibleTwin != null) {
+                    add(OperatorNameConventions.INVOKE)
+                }
 
                 if (classSymbol.isGenerated) {
                     add(INIT)
@@ -118,6 +124,10 @@ internal class AdapterDeclarationExtension(session: FirSession) :
         val owner = context?.owner ?: return emptyList()
         val model = owner.companionModel ?: return emptyList()
 
+        if (callableId.callableName == OperatorNameConventions.INVOKE) {
+            return listOfNotNull(createInvoke(owner, model))
+        }
+
         return model.twins
             .flatMap { twin -> twin.functions(model.classId) }
             .filter { function -> function.name == callableId.callableName }
@@ -140,9 +150,23 @@ internal class AdapterDeclarationExtension(session: FirSession) :
         return listOf(createMemberProperty(owner, Key, callableId.callableName, returnType).symbol)
     }
 
+    // Model(fields) on the companion builds the twin, so the DSL never names it.
+    private fun createInvoke(owner: FirClassSymbol<*>, model: FirRegularClassSymbol): FirNamedFunctionSymbol? {
+        val twin = model.constructibleTwin ?: return null
+        val type = model.classId.createNestedClassId(twin.name).constructClassLikeType()
+
+        return createMemberFunction(owner, Key, OperatorNameConventions.INVOKE, type) {
+            status { isOperator = true }
+            twin.fields(model, session).forEach { (name, type) -> valueParameter(name, type) }
+        }.symbol
+    }
+
     ///////////////////////////////////////////////////////////////////////////
     // Utilities
     ///////////////////////////////////////////////////////////////////////////
+
+    private val FirClassSymbol<*>.constructibleTwin: Twin?
+        get() = twins.singleOrNull { it.isConstructible }
 
     private val FirClassSymbol<*>.isGenerated: Boolean
         get() = (origin as? FirDeclarationOrigin.Plugin)?.key == Key

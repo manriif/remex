@@ -1,6 +1,6 @@
 package shuttle.client.compiler.block
 
-internal interface Operand {
+internal fun interface Operand {
 
     fun emit(block: Block<*>)
 

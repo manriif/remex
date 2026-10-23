@@ -20,8 +20,7 @@ internal class ShuttleClientImpl<Services>(
     factory: ClientEnvironmentFactory<Services>,
     private val source: ShuttleSource,
     private val sink: ShuttleSink,
-    coroutineContext: CoroutineContext,
-    override val debug: Boolean,
+    coroutineContext: CoroutineContext
 ) : ShuttleClient<Services>,
     Invoker,
     AtomicCloseableScope() {

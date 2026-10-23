@@ -101,6 +101,9 @@ internal sealed class Twin(
     // Twins whose models may be nested in this twin's model.
     protected abstract val nested: List<Twin>
 
+    // Program twins are built in the DSL, through an invoke operator on the model companion.
+    open val isConstructible: Boolean get() = false
+
     protected abstract fun supertypes(
         model: ConeClassLikeType,
         twin: ConeClassLikeType
@@ -322,6 +325,8 @@ internal data object ProgramInputTwin : ImportTwin(
     override val nested: List<Twin> get() = listOf(ProgramInputTwin, ProgramTransferTwin)
 
     override val collected: Twin get() = ProgramOutputTwin
+
+    override val isConstructible: Boolean get() = true
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -360,6 +365,8 @@ internal data object ProgramOutputTwin : ExportTwin(
 ) {
 
     override val nested: List<Twin> get() = super.nested + ProgramTransferTwin
+
+    override val isConstructible: Boolean get() = true
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -405,6 +412,8 @@ internal data object ProgramTransferTwin : TransferTwin(
     types = TwinTypes.references,
     adapter = Shuttle.Client.Adapter.ReferenceTransferAdapter.classId,
 ) {
+
+    override val isConstructible: Boolean get() = true
 
     override fun functions(model: ConeClassLikeType, twin: ConeClassLikeType): List<TwinFunction> =
         listOf(createFunction(Shuttle.Client.Adapter.ReferenceImporter.classId, model, twin)) +
