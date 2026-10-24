@@ -1,0 +1,69 @@
+// FILE: test/ApiClientServiceApi.kt
+
+@file:Suppress("FunctionName")
+
+package test
+
+import kotlin.Int
+import kotlin.Suppress
+import kotlin.Throwable
+import kotlin.Unit
+import shuttle.client.dsl.BlockScope
+import shuttle.client.dsl.reference.IntReference
+import shuttle.client.dsl.reference.ThrowableReference
+import shuttle.client.fault.Catchable
+import shuttle.client.invocable.Invocation
+import shuttle.client.service.ServiceContainer
+import shuttle.model.ThrowableModel
+import shuttle.primitive.IntPrimitive
+import shuttle.primitive.OptionalPrimitive
+import shuttle.primitive.StringPrimitive
+
+public fun ServiceContainer<out ApiClientService.Provider>.ping(): Invocation<Unit> = (services[ApiClientService] as ApiClientService.Impl).`ping$0`(Unit)
+
+public fun ServiceContainer<out ApiClientService.Provider>.twice(input: Int): Invocation<Int> = (services[ApiClientService] as ApiClientService.Impl).`twice$1`(input)
+
+public fun ServiceContainer<out ApiClientService.Provider>.size(input: Range): Invocation<Int> = (services[ApiClientService] as ApiClientService.Impl).`size$2`(input)
+
+public fun ServiceContainer<out ApiClientService.Provider>.search(input: Query): Invocation<Page> = (services[ApiClientService] as ApiClientService.Impl).`search$3`(input)
+
+context(provider: ApiClientService.Provider, scope: BlockScope<*>)
+public fun Ping() {
+  with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`ping$0`() }
+}
+
+context(provider: ApiClientService.Provider, scope: BlockScope<*>)
+public fun IntPrimitive.Twice(): IntReference {
+  return with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`twice$1`(this@Twice).asReference() }
+}
+
+context(provider: ApiClientService.Provider, scope: BlockScope<*>)
+public fun IntPrimitive.Size(end: IntPrimitive): IntReference {
+  return with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`size$2`(Range.Import(this@Size, end)).asReference() }
+}
+
+context(provider: ApiClientService.Provider, scope: BlockScope<*>)
+public fun Size(input: Range.Import): IntReference {
+  return with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`size$2`(input).asReference() }
+}
+
+context(provider: ApiClientService.Provider, scope: BlockScope<*>)
+public fun Search(text: StringPrimitive, limit: OptionalPrimitive<IntPrimitive>): Page.Export {
+  return with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`search$3`(Query.Import(text, limit)) }
+}
+
+context(provider: ApiClientService.Provider, scope: BlockScope<*>)
+public fun Search(input: Query.Import): Page.Export {
+  return with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`search$3`(input) }
+}
+
+context(provider: ApiClientService.Provider)
+public val Failure: Catchable<ThrowableModel, ThrowableModel.Export>
+  get() = (provider[ApiClientService] as ApiClientService.Impl).`failure$0`
+
+context(provider: ApiClientService.Provider, scope: BlockScope<*>)
+public fun Failure(message: OptionalPrimitive<StringPrimitive>, cause: ThrowableReference<*>? = null): ThrowableReference<ThrowableModel.Export> = with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`failure$0`(ThrowableModel.Export(message), cause) }
+
+public interface ApiClientServiceFaults {
+  public fun failure(model: ThrowableModel, cause: Throwable?): Throwable
+}

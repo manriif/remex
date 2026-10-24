@@ -2,94 +2,28 @@ package shuttle.plugins.compiler.fir.service
 
 import com.squareup.kotlinpoet.AnnotationSpec
 import com.squareup.kotlinpoet.AnnotationSpec.UseSiteTarget
-import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.CodeBlock
 import com.squareup.kotlinpoet.ContextParameter
 import com.squareup.kotlinpoet.FileSpec
 import com.squareup.kotlinpoet.FunSpec
 import com.squareup.kotlinpoet.KModifier
 import com.squareup.kotlinpoet.ParameterSpec
-import com.squareup.kotlinpoet.ParameterizedTypeName
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.PropertySpec
 import com.squareup.kotlinpoet.STAR
 import com.squareup.kotlinpoet.THROWABLE
-import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.TypeSpec
-import com.squareup.kotlinpoet.UNIT
-import com.squareup.kotlinpoet.WildcardTypeName.Companion.consumerOf
 import com.squareup.kotlinpoet.WildcardTypeName.Companion.producerOf
 import com.squareup.kotlinpoet.joinToCode
-import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.fir.FirSession
-import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
-import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
-import org.jetbrains.kotlin.fir.analysis.checkers.declaration.DeclarationCheckers
-import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirDeclarationChecker
-import org.jetbrains.kotlin.fir.analysis.extensions.FirAdditionalCheckersExtension
-import org.jetbrains.kotlin.fir.declarations.FirRegularClass
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.fir.declarations.primaryConstructorIfAny
-import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
-import org.jetbrains.kotlin.fir.types.ConeClassLikeType
-import org.jetbrains.kotlin.fir.types.ConeKotlinType
-import org.jetbrains.kotlin.fir.types.ConeKotlinTypeProjectionIn
-import org.jetbrains.kotlin.fir.types.ConeKotlinTypeProjectionOut
-import org.jetbrains.kotlin.fir.types.ConeStarProjection
-import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.name.ClassId
-import org.jetbrains.kotlin.name.Name
 import shuttle.plugins.compiler.Shuttle
-import java.io.File
 
-// Where the generated API is written, and the source roots whose client services get one.
-internal class ApiGeneration(val output: File, val sources: List<File>)
-
-// Runs once declarations are resolved.
-// So it also works while user code calls an API not generated yet.
-internal class ClientServiceApiExtension(session: FirSession, generation: ApiGeneration) :
-    FirAdditionalCheckersExtension(session) {
-
-    private val writer = ClientServiceApiWriter(generation)
-
-    override val declarationCheckers: DeclarationCheckers = object : DeclarationCheckers() {
-
-        override val regularClassCheckers: Set<FirDeclarationChecker<FirRegularClass>> =
-            setOf(writer)
-    }
-}
-
-private class ClientServiceApiWriter(private val generation: ApiGeneration) :
-    FirDeclarationChecker<FirRegularClass>(MppCheckerKind.Common) {
-
-    context(context: CheckerContext, reporter: DiagnosticReporter)
-    override fun check(declaration: FirRegularClass) {
-        val session = context.session
-
-        if (!declaration.hasAnnotation(Shuttle.Annotation.ClientService.classId, session)) {
-            return
-        }
-
-        val path = context.containingFile?.path?.let(::File) ?: return
-
-        if (generation.sources.none { path.startsWith(it) }) {
-            return
-        }
-
-        val service = declaration.symbol.implementedService(session) ?: return
-
-        ClientServiceApi(session, declaration.symbol.classId, service).file()
-            .writeTo(generation.output)
-    }
-}
-
-///////////////////////////////////////////////////////////////////////////
-// API
-///////////////////////////////////////////////////////////////////////////
-
-private class ClientServiceApi(
+internal class ClientServiceApi(
     private val session: FirSession,
     private val clientService: ClassId,
     private val service: ServiceDescription
@@ -116,26 +50,21 @@ private class ClientServiceApi(
             programs(function, index)
         }
 
-        val programJvmNames = jvmNames(programs)
+        val jvmNames = programs.jvmNames()
+        val contexts = contexts(scoped = true)
 
         service.functions.forEachIndexed { index, function ->
-            file.addFunction(
-                direct(
-                    function,
-                    index
-                )
-            )
+            file.addFunction(direct(function, index))
         }
 
-        programs.forEach { file.addFunction(it.spec(programJvmNames[it])) }
+        programs.forEach { file.addFunction(it.spec(contexts, jvmNames[it])) }
 
         service.faults.forEachIndexed { index, fault ->
             file.addProperty(fault(fault, index))
         }
 
         service.faults.forEachIndexed { index, fault ->
-            throwable(fault, index)
-                ?.let(file::addFunction)
+            throwable(fault, index)?.let(file::addFunction)
         }
 
         if (service.faults.isNotEmpty()) {
@@ -154,10 +83,10 @@ private class ClientServiceApi(
         val container = Shuttle.Client.Service.ServiceContainer.classId.className()
             .parameterizedBy(producerOf(provider))
 
-        val output =
-            Shuttle.Client.Invocable.invocation.className().parameterizedBy(function.output.value())
+        val output = Shuttle.Client.Invocable.invocation.className()
+            .parameterizedBy(function.output.valueTypeName())
 
-        val input = function.input.valueOrNull()
+        val input = function.input.valueTypeNameOrNull()
 
         return FunSpec.builder(function.name.asString())
             .receiver(container)
@@ -176,41 +105,9 @@ private class ClientServiceApi(
     // Programs
     ///////////////////////////////////////////////////////////////////////////
 
-    // A program function before its JVM name is known, which overloads with the same erasure need.
-    private inner class Program(
-        val name: String,
-        val receiver: ParameterSpec?,
-        val parameters: List<ParameterSpec>,
-        val returns: TypeName,
-        val body: CodeBlock
-    ) {
-
-        val erasure: String
-            get() = (listOfNotNull(receiver) + parameters).joinToString(
-                prefix = "$name(",
-                postfix = ")"
-            ) { it.type.erased() }
-
-        fun spec(jvmName: String?): FunSpec = FunSpec.builder(name)
-            .contextParameters(contexts(scoped = true))
-            .apply {
-                jvmName?.let {
-                    addAnnotation(
-                        AnnotationSpec.builder(JvmName::class).addMember("%S", it).build()
-                    )
-                }
-
-                receiver?.let { receiver(it.type) }
-            }
-            .addParameters(parameters)
-            .returns(returns)
-            .addCode(body)
-            .build()
-    }
-
     // The program functions of a service function.
     // One takes the flattened inputs, the other the whole Import of a model.
-    private fun programs(function: ServiceFunction, index: Int): List<Program> {
+    private fun programs(function: ServiceFunction, index: Int): List<ApiProgram> {
         val name = ClientServiceNames.program(function.name).asString()
         val property = ClientServiceNames.property(function.name, index).asString()
         val returns = function.output.programOutput()
@@ -219,7 +116,7 @@ private class ClientServiceApi(
             receiver: ParameterSpec?,
             parameters: List<ParameterSpec>,
             argument: CodeBlock?
-        ) = Program(
+        ) = ApiProgram(
             name = name,
             receiver = receiver,
             parameters = parameters,
@@ -296,17 +193,6 @@ private class ClientServiceApi(
             converted
         )
     }
-
-    // A JVM name for each program function that shares its erasure with another one.
-    private fun jvmNames(programs: List<Program>): Map<Program, String> =
-        programs.groupBy { it.erasure }.values
-            .filter { it.size > 1 }
-            .flatMap { clashing ->
-                clashing.mapIndexed { index, program ->
-                    program to "${program.name}$$index"
-                }
-            }
-            .toMap()
 
     ///////////////////////////////////////////////////////////////////////////
     // Faults
@@ -404,56 +290,11 @@ private class ClientServiceApi(
         val constructor = symbol.primaryConstructorIfAny(session) ?: return null
 
         return constructor.valueParameterSymbols.map { parameter ->
-            ParameterSpec(parameter.name.asString(), parameter.resolvedReturnType.typeName())
+            ParameterSpec(parameter.name.asString(), parameter.resolvedReturnType.typeName(session))
         }
     }
 
     private fun ServiceType.Model.hasReceiver(): Boolean =
         session.symbolProvider.getClassLikeSymbolByClassId(model)
             ?.hasAnnotation(Shuttle.Annotation.Receiver.classId, session) == true
-
-    private fun ConeKotlinType.typeName(): TypeName {
-        val type = fullyExpandedType(session) as ConeClassLikeType
-        val className = type.lookupTag.classId.className()
-
-        val arguments = type.typeArguments.map { argument ->
-            when (argument) {
-                is ConeStarProjection -> STAR
-                is ConeKotlinTypeProjectionOut -> producerOf(argument.type.typeName())
-                is ConeKotlinTypeProjectionIn -> consumerOf(argument.type.typeName())
-                else -> argument.type!!.typeName()
-            }
-        }
-
-        val name = if (arguments.isEmpty()) className else className.parameterizedBy(arguments)
-        return name.copy(nullable = type.isMarkedNullable)
-    }
-}
-
-///////////////////////////////////////////////////////////////////////////
-// Types
-///////////////////////////////////////////////////////////////////////////
-
-private fun ClassId.className(): ClassName =
-    ClassName(packageFqName.asString(), relativeClassName.pathSegments().map(Name::asString))
-
-private fun ServiceType.valueOrNull(): TypeName? = when (this) {
-    ServiceType.None -> null
-    is ServiceType.Builtin -> value.className()
-    is ServiceType.Model -> model.className()
-}
-
-private fun ServiceType.value(): TypeName = valueOrNull() ?: UNIT
-
-// A builtin output is returned as its reference, a model output as its Export.
-private fun ServiceType.programOutput(): TypeName = when (this) {
-    ServiceType.None -> UNIT
-    is ServiceType.Builtin -> reference.className()
-    is ServiceType.Model -> export.className()
-}
-
-private fun TypeName.erased(): String = when (this) {
-    is ClassName -> canonicalName
-    is ParameterizedTypeName -> rawType.canonicalName
-    else -> toString()
 }

@@ -22,6 +22,7 @@
 package shuttle.plugins.compiler
 
 import org.jetbrains.kotlin.generators.dsl.junit5.generateTestGroupSuiteWithJUnit5
+import shuttle.plugins.compiler.runners.AbstractJvmApiTest
 import shuttle.plugins.compiler.runners.AbstractJvmDiagnosticTest
 import shuttle.plugins.compiler.runners.AbstractJvmIrTextTest
 
@@ -34,6 +35,10 @@ fun main(args: Array<String>) {
 
             testClass<AbstractJvmIrTextTest> {
                 model("ir")
+            }
+
+            testClass<AbstractJvmApiTest> {
+                model("api")
             }
         }
     }
