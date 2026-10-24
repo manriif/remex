@@ -66,6 +66,7 @@ import shuttle.client.field.FieldGetter
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.InvocableImpl.Companion.impl
+import shuttle.client.primitive.adapter
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.instruction.AwaitTaskInstruction
 import shuttle.instruction.CancelTaskInstruction
@@ -640,8 +641,6 @@ internal class BlockScopeImpl<R : Any>(
         predicate: BlockScope<R>.(value: T) -> BooleanReference
     ): FlowReference<T> = filter({ body -> Produce(adapter, body) }, predicate)
 
-    // Like Kotlin take, the count is read once and a count of zero never collects the flow.
-    // Leaving the loop closes the collection, which cancels an upstream producer.
     private fun <T> FlowReference<T>.take(
         produce: (BlockScope<R>.(collector: FlowCollectorReference<T>) -> Unit) -> FlowReference<T>,
         count: IntReference

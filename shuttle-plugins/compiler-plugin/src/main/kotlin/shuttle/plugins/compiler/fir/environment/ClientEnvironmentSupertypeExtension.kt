@@ -16,7 +16,7 @@ import shuttle.plugins.compiler.Shuttle
 import shuttle.plugins.compiler.fir.classLiterals
 import shuttle.plugins.compiler.fir.service.ClientServiceNames
 
-// Gives an environment the Provider of each client service it lists, CoreClientService included,
+// Gives an environment the Provider of each client service it lists, the builtin ones included,
 // and its companion the factory supertype.
 internal class ClientEnvironmentSupertypeExtension(session: FirSession) :
     FirSupertypeGenerationExtension(session) {
@@ -41,7 +41,7 @@ internal class ClientEnvironmentSupertypeExtension(session: FirSession) :
             val listed = typeResolver.classLiterals(classLikeDeclaration, Shuttle.Annotation.ClientEnvironment.classId, session)
                 .mapNotNull { it.classId }
 
-            (listOf(Shuttle.Client.Service.coreClientService) + listed).distinct().map { clientService ->
+            (Shuttle.Client.Service.builtinClientServices + listed).distinct().map { clientService ->
                 clientService.createNestedClassId(ClientServiceNames.provider).constructClassLikeType()
             }
         } else {

@@ -1,7 +1,7 @@
 package test
 
 @ClientEnvironment(services = [IntClientService::class])
-interface TestEnvironment : Provider, Provider {
+interface TestEnvironment : Provider, Provider, Provider, Provider, Provider, Provider, Provider, Provider {
   internal class Impl : TestEnvironment {
     internal val service0: CoreClientService
       field = service0
@@ -11,18 +11,66 @@ interface TestEnvironment : Provider, Provider {
       field = service1
       get
 
-    constructor(service0: CoreClientService, service1: IntClientService) /* primary */ {
+    internal val service2: LongClientService
+      field = service2
+      get
+
+    internal val service3: FloatClientService
+      field = service3
+      get
+
+    internal val service4: DoubleClientService
+      field = service4
+      get
+
+    internal val service5: CharClientService
+      field = service5
+      get
+
+    internal val service6: StringClientService
+      field = service6
+      get
+
+    internal val service7: ByteArrayClientService
+      field = service7
+      get
+
+    constructor(service0: CoreClientService, service1: IntClientService, service2: LongClientService, service3: FloatClientService, service4: DoubleClientService, service5: CharClientService, service6: StringClientService, service7: ByteArrayClientService) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
+    }
+
+    override operator fun get(key: Companion): ByteArrayClientService {
+      return <this>.<get-service7>()
+    }
+
+    override operator fun get(key: Companion): CharClientService {
+      return <this>.<get-service5>()
     }
 
     override operator fun get(key: Companion): CoreClientService {
       return <this>.<get-service0>()
     }
 
+    override operator fun get(key: Companion): DoubleClientService {
+      return <this>.<get-service4>()
+    }
+
+    override operator fun get(key: Companion): FloatClientService {
+      return <this>.<get-service3>()
+    }
+
     override operator fun get(key: Companion): IntClientService {
       return <this>.<get-service1>()
+    }
+
+    override operator fun get(key: Companion): LongClientService {
+      return <this>.<get-service2>()
+    }
+
+    override operator fun get(key: Companion): StringClientService {
+      return <this>.<get-service6>()
     }
 
   }
@@ -35,15 +83,15 @@ interface TestEnvironment : Provider, Provider {
     }
 
     override fun ClientServiceRegistrar.create(): TestEnvironment {
-      return Impl(service0 = <this>.register<CoreClientService>(id = "shuttle.builtin.CoreService", factory = Companion), service1 = <this>.register<IntClientService>(id = "shuttle.builtin.IntService", factory = Companion))
+      return Impl(service0 = <this>.register<CoreClientService>(id = "shuttle.builtin.CoreService", factory = Companion), service1 = <this>.register<IntClientService>(id = "shuttle.builtin.IntService", factory = Companion), service2 = <this>.register<LongClientService>(id = "shuttle.builtin.LongService", factory = Companion), service3 = <this>.register<FloatClientService>(id = "shuttle.builtin.FloatService", factory = Companion), service4 = <this>.register<DoubleClientService>(id = "shuttle.builtin.DoubleService", factory = Companion), service5 = <this>.register<CharClientService>(id = "shuttle.builtin.CharService", factory = Companion), service6 = <this>.register<StringClientService>(id = "shuttle.builtin.StringService", factory = Companion), service7 = <this>.register<ByteArrayClientService>(id = "shuttle.builtin.ByteArrayService", factory = Companion))
     }
 
   }
 
 }
 
-fun direct(client: ShuttleClient<TestEnvironment>): Invocation<Int> {
-  return countOneBits(/* <this> = client, */ input = 5)
+fun direct(client: ShuttleClient<TestEnvironment>, value: Int): Invocation<Int> {
+  return countOneBits(/* <this> = client, */ input = value)
 }
 
 fun factory(): ClientEnvironmentFactory<TestEnvironment> {

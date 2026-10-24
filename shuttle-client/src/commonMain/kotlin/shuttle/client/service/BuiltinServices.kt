@@ -12,7 +12,8 @@ import shuttle.service.LongService
 import shuttle.service.StringService
 import kotlin.text.CharacterCodingException
 
-// Injected into every environment.
+// Every builtin client service is injected into every environment.
+
 @ClientService(CoreService::class)
 public abstract class CoreClientService {
 

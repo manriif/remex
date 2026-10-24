@@ -336,7 +336,16 @@ internal object Shuttle {
             }
 
             // Injected into every environment.
-            val coreClientService = ClassId(fqn, Name.identifier("CoreClientService"))
+            val builtinClientServices = listOf(
+                "CoreClientService",
+                "IntClientService",
+                "LongClientService",
+                "FloatClientService",
+                "DoubleClientService",
+                "CharClientService",
+                "StringClientService",
+                "ByteArrayClientService"
+            ).map { ClassId(fqn, Name.identifier(it)) }
 
             object ClientServiceRegistrars {
 

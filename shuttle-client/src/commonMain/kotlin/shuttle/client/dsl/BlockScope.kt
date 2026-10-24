@@ -302,9 +302,6 @@ public interface BlockScope<Return> : LiteralScope {
 
     public fun FlowReference<*>.Count(): IntReference
 
-    // Operators run in a producer task, so their result is a flow like any other.
-    // The adapter describes the elements of the resulting flow.
-
     public fun <T, M, U> FlowReference<T>.Map(
         adapter: TransferAdapter<M, U>,
         transform: @BlockDsl BlockScope<Return>.(value: T) -> U
@@ -325,7 +322,10 @@ public interface BlockScope<Return> : LiteralScope {
         predicate: @BlockDsl BlockScope<Return>.(value: T) -> BooleanReference
     ): FlowReference<T>
 
-    public fun <M, T> FlowReference<T>.Take(adapter: TransferAdapter<M, T>, count: IntReference): FlowReference<T>
+    public fun <M, T> FlowReference<T>.Take(
+        adapter: TransferAdapter<M, T>,
+        count: IntReference
+    ): FlowReference<T>
 
     public fun <M, T> FlowReference<T>.Take(
         adapter: ReferenceTransferAdapter<M, T>,

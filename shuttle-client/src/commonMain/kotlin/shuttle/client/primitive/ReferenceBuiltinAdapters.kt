@@ -82,6 +82,5 @@ public val Char.Companion.adapter: ReferenceBuiltinAdapter<Char, CharReference, 
 public val String.Companion.adapter: ReferenceBuiltinAdapter<String, StringReference, StringPrimitive>
     get() = StringReferenceAdapter
 
-// ByteArray has no companion object.
 public val ByteArrayAdapter: ReferenceBuiltinAdapter<ByteArray, ByteArrayReference, ByteArrayPrimitive>
     get() = ByteArrayReferenceAdapter

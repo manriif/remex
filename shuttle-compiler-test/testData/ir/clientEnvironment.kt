@@ -15,7 +15,7 @@ interface TestEnvironment
 
 fun factory(): ClientEnvironmentFactory<TestEnvironment> = TestEnvironment
 
-fun direct(client: ShuttleClient<TestEnvironment>): Invocation<Int> = client.countOneBits(5)
+fun direct(client: ShuttleClient<TestEnvironment>, value: Int): Invocation<Int> = client.countOneBits(value)
 
 context(environment: TestEnvironment, scope: BlockScope<*>)
 fun program(value: IntReference): IntReference = value.CountOneBits()

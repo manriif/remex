@@ -16,14 +16,9 @@ import shuttle.client.service.CoerceIn
 import shuttle.client.service.IllegalStateException
 import shuttle.client.service.Lowercase
 import shuttle.client.service.Trim
-import shuttle.client.service.IntClientService
-import shuttle.client.service.StringClientService
 import kotlin.test.Test
 
-@ClientEnvironment(
-    IntClientService::class,
-    StringClientService::class
-)
+@ClientEnvironment
 interface MyClientEnvironment
 
 @ServerEnvironment
