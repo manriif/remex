@@ -22,7 +22,8 @@ import java.io.PrintStream
 import javax.inject.Inject
 
 // Writes the API of the client services declared in one source set.
-// The compiler only analyzes here. Calls to an API not generated yet fail to resolve and are ignored.
+// The compiler only analyzes here.
+// Calls to an API not generated yet fail to resolve and are ignored.
 @CacheableTask
 public abstract class ShuttleApiTask : DefaultTask() {
 
@@ -60,7 +61,11 @@ public abstract class ShuttleApiTask : DefaultTask() {
     @get:Inject
     internal abstract val workerExecutor: WorkerExecutor
 
-    public data class Fragment(val name: String, val directories: List<String>, val refines: List<String>) : java.io.Serializable
+    public data class Fragment(
+        val name: String,
+        val directories: List<String>,
+        val refines: List<String>
+    ) : java.io.Serializable
 
     @TaskAction
     internal fun generate() {
@@ -68,21 +73,43 @@ public abstract class ShuttleApiTask : DefaultTask() {
         output.deleteRecursively()
         output.mkdirs()
 
-        val fragments = fragments.get().map { fragment ->
-            fragment to fragment.directories.map(::File).filter(File::isDirectory).flatMap { directory ->
-                directory.walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
-            }
-        }
-
+        val fragments = fragmentFiles()
         val files = fragments.flatMap { (_, files) -> files }
 
         if (files.isEmpty()) {
             return
         }
 
+        val arguments = compilerArguments(output, fragments, files)
+
+        val queue = workerExecutor.classLoaderIsolation { spec ->
+            spec.classpath.from(compilerClasspath)
+        }
+
+        queue.submit(Generate::class.java) { parameters ->
+            parameters.compiler.set(compiler)
+            parameters.arguments.set(arguments)
+        }
+    }
+
+    // The Kotlin files of each fragment.
+    private fun fragmentFiles(): List<Pair<Fragment, List<File>>> =
+        fragments.get().map { fragment ->
+            val directories = fragment.directories.map(::File).filter(File::isDirectory)
+
+            fragment to directories.flatMap { directory ->
+                directory.walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
+            }
+        }
+
+    private fun compilerArguments(
+        output: File,
+        fragments: List<Pair<Fragment, List<File>>>,
+        files: List<File>
+    ): List<String> {
         val pluginId = ShuttleBuildConfig.COMPILER_PLUGIN_ID
 
-        val arguments = buildList {
+        return buildList {
             addAll(this@ShuttleApiTask.arguments.get())
             add("-classpath")
             add(libraries.files.filter(File::exists).joinToString(File.pathSeparator))
@@ -108,11 +135,6 @@ public abstract class ShuttleApiTask : DefaultTask() {
 
             files.forEach { add(it.absolutePath) }
         }
-
-        workerExecutor.classLoaderIsolation { spec -> spec.classpath.from(compilerClasspath) }.submit(Generate::class.java) { parameters ->
-            parameters.compiler.set(compiler)
-            parameters.arguments.set(arguments)
-        }
     }
 
     internal interface GenerateParameters : WorkParameters {
@@ -126,8 +148,15 @@ public abstract class ShuttleApiTask : DefaultTask() {
     internal abstract class Generate : WorkAction<GenerateParameters> {
 
         override fun execute() {
-            val compiler = Class.forName(parameters.compiler.get()).getDeclaredConstructor().newInstance()
-            val exec = compiler.javaClass.getMethod("exec", PrintStream::class.java, Array<String>::class.java)
+            val compilerClass = Class.forName(parameters.compiler.get())
+            val compiler = compilerClass.getDeclaredConstructor().newInstance()
+
+            val exec = compilerClass.getMethod(
+                "exec",
+                PrintStream::class.java,
+                Array<String>::class.java
+            )
+
             val messages = ByteArrayOutputStream()
 
             val exitCode = PrintStream(messages).use { stream ->

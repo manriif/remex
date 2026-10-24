@@ -34,10 +34,11 @@ internal class AdapterDeclarationExtension(session: FirSession) :
     FirDeclarationGenerationExtension(session) {
 
     override fun FirDeclarationPredicateRegistrar.registerPredicates() {
-        Twin.all.forEach { twin -> register(twin.predicate) }
+        Twin.All.forEach { twin -> register(twin.predicate) }
     }
 
-    // Reads the declared companion directly. Resolving it would re-enter the companion generation phase.
+    // Reads the declared companion directly.
+    // Resolving it would re-enter the companion generation phase.
     @OptIn(SymbolInternals::class)
     override fun getNestedClassifiersNames(
         classSymbol: FirClassSymbol<*>,
@@ -98,7 +99,9 @@ internal class AdapterDeclarationExtension(session: FirSession) :
         return classLike.symbol
     }
 
-    override fun generateConstructors(context: MemberGenerationContext): List<FirConstructorSymbol> {
+    override fun generateConstructors(
+        context: MemberGenerationContext
+    ): List<FirConstructorSymbol> {
         val owner = context.owner.takeIf { it.isGenerated } ?: return emptyList()
 
         if (owner.companionModel != null) {
@@ -151,7 +154,10 @@ internal class AdapterDeclarationExtension(session: FirSession) :
     }
 
     // Model(fields) on the companion builds the twin, so the DSL never names it.
-    private fun createInvoke(owner: FirClassSymbol<*>, model: FirRegularClassSymbol): FirNamedFunctionSymbol? {
+    private fun createInvoke(
+        owner: FirClassSymbol<*>,
+        model: FirRegularClassSymbol
+    ): FirNamedFunctionSymbol? {
         val twin = model.constructibleTwin ?: return null
         val type = model.classId.createNestedClassId(twin.name).constructClassLikeType()
 
@@ -172,7 +178,7 @@ internal class AdapterDeclarationExtension(session: FirSession) :
         get() = (origin as? FirDeclarationOrigin.Plugin)?.key == Key
 
     private val FirClassSymbol<*>.twins: List<Twin>
-        get() = Twin.all.filter { twin ->
+        get() = Twin.All.filter { twin ->
             session.predicateBasedProvider.matches(
                 twin.predicate,
                 this
@@ -180,7 +186,11 @@ internal class AdapterDeclarationExtension(session: FirSession) :
         }
 
     private val FirClassSymbol<*>.outerClass: FirRegularClassSymbol?
-        get() = classId.outerClassId?.let { session.symbolProvider.getClassLikeSymbolByClassId(it) as? FirRegularClassSymbol }
+        get() {
+            val outer = classId.outerClassId ?: return null
+            val symbol = session.symbolProvider.getClassLikeSymbolByClassId(outer)
+            return symbol as? FirRegularClassSymbol
+        }
 
     private val FirClassSymbol<*>.companionModel: FirRegularClassSymbol?
         get() = if (this is FirRegularClassSymbol && rawStatus.isCompanion) outerClass else null

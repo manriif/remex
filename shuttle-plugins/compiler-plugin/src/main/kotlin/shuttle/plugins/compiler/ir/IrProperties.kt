@@ -14,7 +14,8 @@ import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.name.Name
 
-// An IR-only property. Generated code reads it through its getter, since fields cannot be read from another file.
+// An IR-only property. Generated code reads it through its getter.
+// Fields cannot be read from another file.
 internal fun IrClass.addInternalProperty(
     pluginContext: IrPluginContext,
     name: Name,
@@ -26,7 +27,8 @@ internal fun IrClass.addInternalProperty(
         visibility = DescriptorVisibilities.INTERNAL
     }.apply {
         addBackingField { this.type = type }.also { field ->
-            field.initializer = DeclarationIrBuilder(pluginContext, field.symbol).irExprBody(initializer(field))
+            val builder = DeclarationIrBuilder(pluginContext, field.symbol)
+            field.initializer = builder.irExprBody(initializer(field))
         }
 
         addDefaultGetter(this@addInternalProperty, pluginContext.irBuiltIns)

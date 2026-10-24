@@ -67,7 +67,8 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
         }
     }
 
-    // Twins and generated companions. Fields are initialized from the primary constructor parameters.
+    // Twins and generated companions.
+    // Fields are initialized from the primary constructor parameters.
     override fun visitConstructor(declaration: IrConstructor) {
         if (!declaration.isGenerated) {
             return
@@ -151,14 +152,15 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
     // Bodies
     ///////////////////////////////////////////////////////////////////////////
 
-    // Twin(import(Model::field), import(Model::nested, Nested), import(Model::flow, BuiltinAdapters.Int), ...)
+    // Twin(import(Model::field), import(Model::nested, Nested), import(Model::flow, Int.adapter))
     private fun IrBuilderWithScope.create(
         model: IrClass,
         importer: IrValueParameter,
         twin: IrType,
         finder: DeclarationFinder
     ): IrExpression {
-        val reference = importer.type.classOrFail.owner.classId == Shuttle.Client.Adapter.ReferenceImporter.classId
+        val importerClass = importer.type.classOrFail.owner.classId
+        val reference = importerClass == Shuttle.Client.Adapter.ReferenceImporter.classId
 
         return irConstruct(twin.classOrFail.owner) { parameter ->
             val property = model.properties.single { it.name == parameter.name }
@@ -179,7 +181,11 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
     // Twin(field, nested, ...) from the parameters of the companion invoke.
     private fun IrBuilderWithScope.construct(invoke: IrSimpleFunction): IrExpression =
         irConstruct(invoke.returnType.classOrFail.owner) { parameter ->
-            irGet(invoke.parameters.single { it.kind == IrParameterKind.Regular && it.name == parameter.name })
+            val argument = invoke.parameters.single {
+                it.kind == IrParameterKind.Regular && it.name == parameter.name
+            }
+
+            irGet(argument)
         }
 
     // property(Twin::field), property(Twin::nested, Nested), ...
@@ -254,10 +260,15 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
     ///////////////////////////////////////////////////////////////////////////
 
     private val IrDeclaration.isGenerated: Boolean
-        get() = (origin as? IrDeclarationOrigin.GeneratedByPlugin)?.pluginKey == AdapterDeclarationExtension.Key
+        get() {
+            val origin = origin as? IrDeclarationOrigin.GeneratedByPlugin
+            return origin?.pluginKey == AdapterDeclarationExtension.Key
+        }
 
     private val IrClass.fields: List<IrProperty>
-        get() = primaryConstructor!!.parameters.map { parameter -> properties.single { it.name == parameter.name } }
+        get() = primaryConstructor!!.parameters.map { parameter ->
+            properties.single { it.name == parameter.name }
+        }
 
     private val IrProperty.type: IrType
         get() = getter!!.returnType
@@ -284,7 +295,8 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
     }
 
     // The adapter of builtin stream elements.
-    // BuiltinAdapters.Int or BuiltinAdapters.NullableInt for functions, Int.adapter or Int.adapter.nullable for programs.
+    // BuiltinAdapters.Int or BuiltinAdapters.NullableInt for functions.
+    // Int.adapter or Int.adapter.nullable for programs.
     private fun IrBuilderWithScope.streamAdapter(
         type: IrType,
         reference: Boolean,
@@ -313,23 +325,30 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
             return adapter
         }
 
-        val referenceAdapter = finder.findClass(Shuttle.Client.Primitive.ReferenceBuiltinAdapter.classId)!!.owner
+        val referenceAdapterId = Shuttle.Client.Primitive.ReferenceBuiltinAdapter.classId
+        val referenceAdapter = finder.findClass(referenceAdapterId)!!.owner
         val getter = referenceAdapter.getPropertyGetter("nullable")!!
 
-        // The getter returns the nullable adapter of the class type parameters, substituted with the builtin ones.
+        // The getter returns the nullable adapter of the class type parameters.
+        // They are substituted with the builtin ones.
         val substitution = referenceAdapter.typeParameters.map { it.symbol }
             .zip((adapter.type as IrSimpleType).arguments.map { it.typeOrFail })
             .toMap()
 
-        return irCall(getter, getter.owner.returnType.substitute(substitution)).apply { arguments[0] = adapter }
+        val type = getter.owner.returnType.substitute(substitution)
+        return irCall(getter, type).apply { arguments[0] = adapter }
     }
 
     // Int.adapter, or ByteArrayAdapter since ByteArray has no companion object.
-    private fun IrBuilderWithScope.referenceAdapter(builtin: IrClass, finder: DeclarationFinder): IrExpression {
+    private fun IrBuilderWithScope.referenceAdapter(
+        builtin: IrClass,
+        finder: DeclarationFinder
+    ): IrExpression {
         val companion = builtin.companionObject()
         val name = if (companion == null) "${builtin.name}Adapter" else "adapter"
+        val property = CallableId(Shuttle.Client.Primitive.fqn, Name.identifier(name))
 
-        val getter = finder.findProperties(CallableId(Shuttle.Client.Primitive.fqn, Name.identifier(name)))
+        val getter = finder.findProperties(property)
             .map { it.owner.getter!! }
             .single { getter ->
                 companion == null || getter.parameters.single {
@@ -383,7 +402,8 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
             setter = null
         )
 
-    // Calls the member of the receiver named name whose signature accepts the arguments and returns type.
+    // Calls the member of the receiver named name.
+    // Its signature must accept the arguments and return the type.
     private fun IrBuilderWithScope.irResolvedCall(
         receiver: IrValueParameter,
         name: Name,

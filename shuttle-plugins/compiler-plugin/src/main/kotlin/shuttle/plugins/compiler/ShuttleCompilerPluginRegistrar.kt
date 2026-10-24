@@ -36,9 +36,10 @@ internal class ShuttleCompilerPluginRegistrar : CompilerPluginRegistrar() {
 
     override fun ExtensionStorage.registerExtensions(configuration: CompilerConfiguration) {
         val apiOutput = configuration.get(ShuttleOptions.apiOutput)
+        val apiSources = configuration.getList(ShuttleOptions.apiSources)
 
         val generation = apiOutput?.let {
-            ApiGeneration(output = File(it), sources = configuration.getList(ShuttleOptions.apiSources).map(::File))
+            ApiGeneration(output = File(it), sources = apiSources.map(::File))
         }
 
         FirExtensionRegistrarAdapter.registerExtension(ShuttleFirExtensionRegistrar(generation))

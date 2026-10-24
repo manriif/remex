@@ -25,18 +25,21 @@ internal object BooleanAdapter : BuiltinAdapter<Boolean, BooleanPrimitive> {
     override fun Converter.convert(export: BooleanPrimitive): Boolean = export.value
 }
 
-internal object NullableBooleanAdapter : TransferAdapter<Boolean?, OptionalPrimitive<BooleanPrimitive>> {
+internal object NullableBooleanAdapter :
+    TransferAdapter<Boolean?, OptionalPrimitive<BooleanPrimitive>> {
 
-    override fun Importer<Boolean?>.create(): OptionalPrimitive<BooleanPrimitive> = import(Boolean?::self)
+    override fun Importer<Boolean?>.create(): OptionalPrimitive<BooleanPrimitive> =
+        import(Boolean?::self)
 
     override fun DescriptorScope<OptionalPrimitive<BooleanPrimitive>>.describe() {
         property(OptionalPrimitive<BooleanPrimitive>::self)
     }
 
-    override fun Exporter<OptionalPrimitive<BooleanPrimitive>>.describe(): OptionalPrimitive<BooleanPrimitive> =
-        export(OptionalPrimitive<BooleanPrimitive>::self)
+    override fun Exporter<OptionalPrimitive<BooleanPrimitive>>.describe():
+        OptionalPrimitive<BooleanPrimitive> = export(OptionalPrimitive<BooleanPrimitive>::self)
 
-    override fun Converter.convert(export: OptionalPrimitive<BooleanPrimitive>): Boolean? = export.value
+    override fun Converter.convert(export: OptionalPrimitive<BooleanPrimitive>): Boolean? =
+        export.value
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -64,8 +67,8 @@ internal object NullableByteAdapter : TransferAdapter<Byte?, OptionalPrimitive<B
         property(OptionalPrimitive<BytePrimitive>::self)
     }
 
-    override fun Exporter<OptionalPrimitive<BytePrimitive>>.describe(): OptionalPrimitive<BytePrimitive> =
-        export(OptionalPrimitive<BytePrimitive>::self)
+    override fun Exporter<OptionalPrimitive<BytePrimitive>>.describe():
+        OptionalPrimitive<BytePrimitive> = export(OptionalPrimitive<BytePrimitive>::self)
 
     override fun Converter.convert(export: OptionalPrimitive<BytePrimitive>): Byte? = export.value
 }
@@ -95,8 +98,8 @@ internal object NullableShortAdapter : TransferAdapter<Short?, OptionalPrimitive
         property(OptionalPrimitive<ShortPrimitive>::self)
     }
 
-    override fun Exporter<OptionalPrimitive<ShortPrimitive>>.describe(): OptionalPrimitive<ShortPrimitive> =
-        export(OptionalPrimitive<ShortPrimitive>::self)
+    override fun Exporter<OptionalPrimitive<ShortPrimitive>>.describe():
+        OptionalPrimitive<ShortPrimitive> = export(OptionalPrimitive<ShortPrimitive>::self)
 
     override fun Converter.convert(export: OptionalPrimitive<ShortPrimitive>): Short? = export.value
 }
@@ -126,8 +129,8 @@ internal object NullableIntAdapter : TransferAdapter<Int?, OptionalPrimitive<Int
         property(OptionalPrimitive<IntPrimitive>::self)
     }
 
-    override fun Exporter<OptionalPrimitive<IntPrimitive>>.describe(): OptionalPrimitive<IntPrimitive> =
-        export(OptionalPrimitive<IntPrimitive>::self)
+    override fun Exporter<OptionalPrimitive<IntPrimitive>>.describe():
+        OptionalPrimitive<IntPrimitive> = export(OptionalPrimitive<IntPrimitive>::self)
 
     override fun Converter.convert(export: OptionalPrimitive<IntPrimitive>): Int? = export.value
 }
@@ -157,8 +160,8 @@ internal object NullableLongAdapter : TransferAdapter<Long?, OptionalPrimitive<L
         property(OptionalPrimitive<LongPrimitive>::self)
     }
 
-    override fun Exporter<OptionalPrimitive<LongPrimitive>>.describe(): OptionalPrimitive<LongPrimitive> =
-        export(OptionalPrimitive<LongPrimitive>::self)
+    override fun Exporter<OptionalPrimitive<LongPrimitive>>.describe():
+        OptionalPrimitive<LongPrimitive> = export(OptionalPrimitive<LongPrimitive>::self)
 
     override fun Converter.convert(export: OptionalPrimitive<LongPrimitive>): Long? = export.value
 }
@@ -188,8 +191,8 @@ internal object NullableFloatAdapter : TransferAdapter<Float?, OptionalPrimitive
         property(OptionalPrimitive<FloatPrimitive>::self)
     }
 
-    override fun Exporter<OptionalPrimitive<FloatPrimitive>>.describe(): OptionalPrimitive<FloatPrimitive> =
-        export(OptionalPrimitive<FloatPrimitive>::self)
+    override fun Exporter<OptionalPrimitive<FloatPrimitive>>.describe():
+        OptionalPrimitive<FloatPrimitive> = export(OptionalPrimitive<FloatPrimitive>::self)
 
     override fun Converter.convert(export: OptionalPrimitive<FloatPrimitive>): Float? = export.value
 }
@@ -212,18 +215,21 @@ internal object DoubleAdapter : BuiltinAdapter<Double, DoublePrimitive> {
     override fun Converter.convert(export: DoublePrimitive): Double = export.value
 }
 
-internal object NullableDoubleAdapter : TransferAdapter<Double?, OptionalPrimitive<DoublePrimitive>> {
+internal object NullableDoubleAdapter :
+    TransferAdapter<Double?, OptionalPrimitive<DoublePrimitive>> {
 
-    override fun Importer<Double?>.create(): OptionalPrimitive<DoublePrimitive> = import(Double?::self)
+    override fun Importer<Double?>.create(): OptionalPrimitive<DoublePrimitive> =
+        import(Double?::self)
 
     override fun DescriptorScope<OptionalPrimitive<DoublePrimitive>>.describe() {
         property(OptionalPrimitive<DoublePrimitive>::self)
     }
 
-    override fun Exporter<OptionalPrimitive<DoublePrimitive>>.describe(): OptionalPrimitive<DoublePrimitive> =
-        export(OptionalPrimitive<DoublePrimitive>::self)
+    override fun Exporter<OptionalPrimitive<DoublePrimitive>>.describe():
+        OptionalPrimitive<DoublePrimitive> = export(OptionalPrimitive<DoublePrimitive>::self)
 
-    override fun Converter.convert(export: OptionalPrimitive<DoublePrimitive>): Double? = export.value
+    override fun Converter.convert(export: OptionalPrimitive<DoublePrimitive>): Double? =
+        export.value
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -251,8 +257,8 @@ internal object NullableCharAdapter : TransferAdapter<Char?, OptionalPrimitive<C
         property(OptionalPrimitive<CharPrimitive>::self)
     }
 
-    override fun Exporter<OptionalPrimitive<CharPrimitive>>.describe(): OptionalPrimitive<CharPrimitive> =
-        export(OptionalPrimitive<CharPrimitive>::self)
+    override fun Exporter<OptionalPrimitive<CharPrimitive>>.describe():
+        OptionalPrimitive<CharPrimitive> = export(OptionalPrimitive<CharPrimitive>::self)
 
     override fun Converter.convert(export: OptionalPrimitive<CharPrimitive>): Char? = export.value
 }
@@ -275,18 +281,21 @@ internal object StringAdapter : BuiltinAdapter<String, StringPrimitive> {
     override fun Converter.convert(export: StringPrimitive): String = export.value
 }
 
-internal object NullableStringAdapter : TransferAdapter<String?, OptionalPrimitive<StringPrimitive>> {
+internal object NullableStringAdapter :
+    TransferAdapter<String?, OptionalPrimitive<StringPrimitive>> {
 
-    override fun Importer<String?>.create(): OptionalPrimitive<StringPrimitive> = import(String?::self)
+    override fun Importer<String?>.create(): OptionalPrimitive<StringPrimitive> =
+        import(String?::self)
 
     override fun DescriptorScope<OptionalPrimitive<StringPrimitive>>.describe() {
         property(OptionalPrimitive<StringPrimitive>::self)
     }
 
-    override fun Exporter<OptionalPrimitive<StringPrimitive>>.describe(): OptionalPrimitive<StringPrimitive> =
-        export(OptionalPrimitive<StringPrimitive>::self)
+    override fun Exporter<OptionalPrimitive<StringPrimitive>>.describe():
+        OptionalPrimitive<StringPrimitive> = export(OptionalPrimitive<StringPrimitive>::self)
 
-    override fun Converter.convert(export: OptionalPrimitive<StringPrimitive>): String? = export.value
+    override fun Converter.convert(export: OptionalPrimitive<StringPrimitive>): String? =
+        export.value
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -307,16 +316,19 @@ internal object ByteArrayAdapter : BuiltinAdapter<ByteArray, ByteArrayPrimitive>
     override fun Converter.convert(export: ByteArrayPrimitive): ByteArray = export.value
 }
 
-internal object NullableByteArrayAdapter : TransferAdapter<ByteArray?, OptionalPrimitive<ByteArrayPrimitive>> {
+internal object NullableByteArrayAdapter :
+    TransferAdapter<ByteArray?, OptionalPrimitive<ByteArrayPrimitive>> {
 
-    override fun Importer<ByteArray?>.create(): OptionalPrimitive<ByteArrayPrimitive> = import(ByteArray?::self)
+    override fun Importer<ByteArray?>.create(): OptionalPrimitive<ByteArrayPrimitive> =
+        import(ByteArray?::self)
 
     override fun DescriptorScope<OptionalPrimitive<ByteArrayPrimitive>>.describe() {
         property(OptionalPrimitive<ByteArrayPrimitive>::self)
     }
 
-    override fun Exporter<OptionalPrimitive<ByteArrayPrimitive>>.describe(): OptionalPrimitive<ByteArrayPrimitive> =
-        export(OptionalPrimitive<ByteArrayPrimitive>::self)
+    override fun Exporter<OptionalPrimitive<ByteArrayPrimitive>>.describe():
+        OptionalPrimitive<ByteArrayPrimitive> = export(OptionalPrimitive<ByteArrayPrimitive>::self)
 
-    override fun Converter.convert(export: OptionalPrimitive<ByteArrayPrimitive>): ByteArray? = export.value
+    override fun Converter.convert(export: OptionalPrimitive<ByteArrayPrimitive>): ByteArray? =
+        export.value
 }

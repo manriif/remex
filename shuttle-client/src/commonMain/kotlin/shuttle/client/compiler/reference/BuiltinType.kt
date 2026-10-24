@@ -23,34 +23,34 @@ internal class BuiltinType<T: Any, P : BuiltinReference<P>>(
 
     companion object {
 
-        val boolean: BuiltinType<Boolean, BooleanReference> =
+        val Boolean: BuiltinType<Boolean, BooleanReference> =
             BuiltinType(OfBoolean, ::BooleanReferenceImpl)
 
-        val byte: BuiltinType<Byte, ByteReference> =
+        val Byte: BuiltinType<Byte, ByteReference> =
             BuiltinType(OfByte, ::ByteReferenceImpl)
 
-        val short: BuiltinType<Short, ShortReference> =
+        val Short: BuiltinType<Short, ShortReference> =
             BuiltinType(OfShort, ::ShortReferenceImpl)
 
-        val int: BuiltinType<Int, IntReference> =
+        val Int: BuiltinType<Int, IntReference> =
             BuiltinType(OfInt, ::IntReferenceImpl)
 
-        val long: BuiltinType<Long, LongReference> =
+        val Long: BuiltinType<Long, LongReference> =
             BuiltinType(OfLong, ::LongReferenceImpl)
 
-        val float: BuiltinType<Float, FloatReference> =
+        val Float: BuiltinType<Float, FloatReference> =
             BuiltinType(OfFloat, ::FloatReferenceImpl)
 
-        val double: BuiltinType<Double, DoubleReference> =
+        val Double: BuiltinType<Double, DoubleReference> =
             BuiltinType(OfDouble, ::DoubleReferenceImpl)
 
-        val char: BuiltinType<Char, CharReference> =
+        val Char: BuiltinType<Char, CharReference> =
             BuiltinType(OfChar, ::CharReferenceImpl)
 
-        val string: BuiltinType<String, StringReference> =
+        val String: BuiltinType<String, StringReference> =
             BuiltinType(OfString, ::StringReferenceImpl)
 
-        val byteArray: BuiltinType<ByteArray, ByteArrayReference> =
+        val ByteArray: BuiltinType<ByteArray, ByteArrayReference> =
             BuiltinType(OfByteArray, ::ByteArrayReferenceImpl)
     }
 }

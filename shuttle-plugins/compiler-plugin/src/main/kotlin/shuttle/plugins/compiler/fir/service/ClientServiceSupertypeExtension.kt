@@ -14,20 +14,23 @@ import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import shuttle.plugins.compiler.Shuttle
+import shuttle.plugins.compiler.Shuttle.Annotation.ClientService
 import shuttle.plugins.compiler.fir.classLiterals
 
 // Gives a client service its service supertype, and its companion the factory supertype.
-// The generated reconstructions interface is added once it exists, so the API generation does not need it.
+// The generated reconstructions interface is added once it exists.
+// So the API generation does not need it.
 internal class ClientServiceSupertypeExtension(session: FirSession) :
     FirSupertypeGenerationExtension(session) {
 
     override fun FirDeclarationPredicateRegistrar.registerPredicates() {
-        register(Shuttle.Annotation.ClientService.predicate)
-        register(Shuttle.Annotation.ClientService.parentPredicate)
+        register(ClientService.predicate)
+        register(ClientService.parentPredicate)
     }
 
     override fun needTransformSupertypes(declaration: FirClassLikeDeclaration): Boolean =
-        declaration is FirRegularClass && (declaration.isClientService || declaration.isClientServiceCompanion)
+        declaration is FirRegularClass &&
+                (declaration.isClientService || declaration.isClientServiceCompanion)
 
     override fun computeAdditionalSupertypes(
         classLikeDeclaration: FirClassLikeDeclaration,
@@ -42,8 +45,13 @@ internal class ClientServiceSupertypeExtension(session: FirSession) :
                 .takeIf { session.symbolProvider.getClassLikeSymbolByClassId(it) != null }
                 ?.constructClassLikeType()
 
-            typeResolver.classLiterals(classLikeDeclaration, Shuttle.Annotation.ClientService.classId, session) +
-                    listOfNotNull(faults)
+            val services = typeResolver.classLiterals(
+                declaration = classLikeDeclaration,
+                annotation = ClientService.classId,
+                session = session
+            )
+
+            services + listOfNotNull(faults)
         } else {
             val service = classId.outerClassId ?: return emptyList()
 
@@ -58,9 +66,9 @@ internal class ClientServiceSupertypeExtension(session: FirSession) :
     }
 
     private val FirClassLikeDeclaration.isClientService: Boolean
-        get() = session.predicateBasedProvider.matches(Shuttle.Annotation.ClientService.predicate, this)
+        get() = session.predicateBasedProvider.matches(ClientService.predicate, this)
 
     private val FirClassLikeDeclaration.isClientServiceCompanion: Boolean
         get() = this is FirRegularClass && isCompanion &&
-                session.predicateBasedProvider.matches(Shuttle.Annotation.ClientService.parentPredicate, this)
+                session.predicateBasedProvider.matches(ClientService.parentPredicate, this)
 }

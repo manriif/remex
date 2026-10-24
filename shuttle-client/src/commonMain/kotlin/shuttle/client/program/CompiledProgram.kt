@@ -32,10 +32,17 @@ internal class CompiledProgram<Input, Export, Output>(
         appendLine(", bytecode version ${bytecode.header().version}, ${bytecode.size} bytes")
 
         appendTable("Constants", binary.constants.mapIndexed { index, value ->
-            val literal = if (value.type == ValueType.OfString) value.toString().quoted() else value.toString()
+            val text = value.toString()
+            val literal = if (value.type == ValueType.OfString) text.quoted() else text
             val symbol = symbols.constant(index)?.takeIf { it.name != literal }
 
-            listOf("C$index", value.type.toString(), literal, symbol?.name.orEmpty(), symbol.scopeText())
+            listOf(
+                "C$index",
+                value.type.toString(),
+                literal,
+                symbol?.name.orEmpty(),
+                symbol.scopeText()
+            )
         })
 
         appendTable("Locals", binary.locals.mapIndexed { index, type ->

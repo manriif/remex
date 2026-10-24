@@ -216,7 +216,8 @@ public data object ShlShiftBitwiseOperationInstruction : BitwiseOperationInstruc
 }
 
 /**
- * Pops the bit count, then the value, and pushes the value shifted right with its sign, like Kotlin shr.
+ * Pops the bit count, then the value, and pushes the value shifted right with its sign.
+ * Like Kotlin shr.
  */
 public data object ShrShiftBitwiseOperationInstruction : BitwiseOperationInstruction() {
 
@@ -232,7 +233,8 @@ public data object ShrShiftBitwiseOperationInstruction : BitwiseOperationInstruc
 }
 
 /**
- * Pops the bit count, then the value, and pushes the value shifted right with zeros, like Kotlin ushr.
+ * Pops the bit count, then the value, and pushes the value shifted right with zeros.
+ * Like Kotlin ushr.
  */
 public data object UshrShiftBitwiseOperationInstruction : BitwiseOperationInstruction() {
 
@@ -563,13 +565,18 @@ public data object GetOperationInstruction : OperationInstruction() {
 /**
  * Pops the other String, then the receiver, and pushes whether the receiver contains it.
  */
-public data class ContainsStringOperationInstruction(public val ignoreCase: Boolean) : OperationInstruction() {
+public data class ContainsStringOperationInstruction(public val ignoreCase: Boolean) :
+    OperationInstruction() {
 
     override val instructionId: InstructionId
         get() = StringContains
 
-    override fun toString(symbols: Symbols?): String =
-        format("Check whether the string contains the other${if (ignoreCase) ", ignoring case" else ""}", "ignoreCase=$ignoreCase")
+    override fun toString(symbols: Symbols?): String {
+        val case = ignoringCase(ignoreCase)
+        val description = "Check whether the string contains the other$case"
+
+        return format(description, "ignoreCase=$ignoreCase")
+    }
 
     internal object Codec : InstructionCodec<ContainsStringOperationInstruction> {
 
@@ -585,13 +592,18 @@ public data class ContainsStringOperationInstruction(public val ignoreCase: Bool
 /**
  * Pops the prefix, then the receiver, and pushes whether the receiver starts with it.
  */
-public data class StartsWithStringOperationInstruction(public val ignoreCase: Boolean) : OperationInstruction() {
+public data class StartsWithStringOperationInstruction(public val ignoreCase: Boolean) :
+    OperationInstruction() {
 
     override val instructionId: InstructionId
         get() = StringStartsWith
 
-    override fun toString(symbols: Symbols?): String =
-        format("Check whether the string starts with the prefix${if (ignoreCase) ", ignoring case" else ""}", "ignoreCase=$ignoreCase")
+    override fun toString(symbols: Symbols?): String {
+        val case = ignoringCase(ignoreCase)
+        val description = "Check whether the string starts with the prefix$case"
+
+        return format(description, "ignoreCase=$ignoreCase")
+    }
 
     internal object Codec : InstructionCodec<StartsWithStringOperationInstruction> {
 
@@ -607,13 +619,18 @@ public data class StartsWithStringOperationInstruction(public val ignoreCase: Bo
 /**
  * Pops the suffix, then the receiver, and pushes whether the receiver ends with it.
  */
-public data class EndsWithStringOperationInstruction(public val ignoreCase: Boolean) : OperationInstruction() {
+public data class EndsWithStringOperationInstruction(public val ignoreCase: Boolean) :
+    OperationInstruction() {
 
     override val instructionId: InstructionId
         get() = StringEndsWith
 
-    override fun toString(symbols: Symbols?): String =
-        format("Check whether the string ends with the suffix${if (ignoreCase) ", ignoring case" else ""}", "ignoreCase=$ignoreCase")
+    override fun toString(symbols: Symbols?): String {
+        val case = ignoringCase(ignoreCase)
+        val description = "Check whether the string ends with the suffix$case"
+
+        return format(description, "ignoreCase=$ignoreCase")
+    }
 
     internal object Codec : InstructionCodec<EndsWithStringOperationInstruction> {
 
@@ -625,3 +642,9 @@ public data class EndsWithStringOperationInstruction(public val ignoreCase: Bool
             EndsWithStringOperationInstruction(readByte() != 0.toByte())
     }
 }
+
+///////////////////////////////////////////////////////////////////////////
+// Utilities
+///////////////////////////////////////////////////////////////////////////
+
+private fun ignoringCase(ignoreCase: Boolean): String = if (ignoreCase) ", ignoring case" else ""

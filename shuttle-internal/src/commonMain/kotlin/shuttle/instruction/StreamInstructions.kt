@@ -46,9 +46,8 @@ public class ImportNestedStreamInstruction(public val stream: Short) : StreamIns
             writeShort(value.stream)
         }
 
-        override fun BufferReader.read(): ImportNestedStreamInstruction = ImportNestedStreamInstruction(
-            stream = readShort()
-        )
+        override fun BufferReader.read(): ImportNestedStreamInstruction =
+            ImportNestedStreamInstruction(stream = readShort())
     }
 }
 
@@ -69,9 +68,8 @@ public class ImportCollectorStreamInstruction(public val collector: Short) : Str
             writeShort(value.collector)
         }
 
-        override fun BufferReader.read(): ImportCollectorStreamInstruction = ImportCollectorStreamInstruction(
-            collector = readShort()
-        )
+        override fun BufferReader.read(): ImportCollectorStreamInstruction =
+            ImportCollectorStreamInstruction(collector = readShort())
     }
 }
 
@@ -85,8 +83,10 @@ public class ProduceStreamInstruction(public val endIndex: Short) : StreamInstru
     override val instructionId: InstructionId
         get() = StreamProduce
 
-    override fun toString(symbols: Symbols?): String =
-        format("Produce a flow in a new task, then continue at ${symbols.labelName(endIndex)}", endIndex)
+    override fun toString(symbols: Symbols?): String {
+        val end = symbols.labelName(endIndex)
+        return format("Produce a flow in a new task, then continue at $end", endIndex)
+    }
 
     internal companion object Codec : InstructionCodec<ProduceStreamInstruction> {
 
@@ -139,7 +139,8 @@ public data object OpenStreamInstruction : StreamInstruction() {
 }
 
 /**
- * Pops a collection, suspends until its next element, and pushes whether it has one, then the element.
+ * Pops a collection, suspends until its next element, and pushes whether it has one.
+ * Then pushes the element.
  */
 public data object NextStreamInstruction : StreamInstruction() {
 

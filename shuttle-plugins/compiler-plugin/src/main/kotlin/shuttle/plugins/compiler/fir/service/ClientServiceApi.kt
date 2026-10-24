@@ -14,10 +14,11 @@ import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.PropertySpec
 import com.squareup.kotlinpoet.STAR
 import com.squareup.kotlinpoet.THROWABLE
-import com.squareup.kotlinpoet.TypeSpec
 import com.squareup.kotlinpoet.TypeName
+import com.squareup.kotlinpoet.TypeSpec
 import com.squareup.kotlinpoet.UNIT
-import com.squareup.kotlinpoet.WildcardTypeName
+import com.squareup.kotlinpoet.WildcardTypeName.Companion.consumerOf
+import com.squareup.kotlinpoet.WildcardTypeName.Companion.producerOf
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
@@ -28,6 +29,7 @@ import org.jetbrains.kotlin.fir.analysis.extensions.FirAdditionalCheckersExtensi
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.fir.declarations.primaryConstructorIfAny
+import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
@@ -35,8 +37,6 @@ import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.ConeKotlinTypeProjectionIn
 import org.jetbrains.kotlin.fir.types.ConeKotlinTypeProjectionOut
 import org.jetbrains.kotlin.fir.types.ConeStarProjection
-import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
-import org.jetbrains.kotlin.fir.types.isMarkedNullable
 import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
@@ -46,14 +46,16 @@ import java.io.File
 // Where the generated API is written, and the source roots whose client services get one.
 internal class ApiGeneration(val output: File, val sources: List<File>)
 
-// Runs once declarations are resolved, so it also works while user code calls an API not generated yet.
+// Runs once declarations are resolved.
+// So it also works while user code calls an API not generated yet.
 internal class ClientServiceApiExtension(session: FirSession, generation: ApiGeneration) :
     FirAdditionalCheckersExtension(session) {
 
     private val writer = ClientServiceApiWriter(generation)
 
     override val declarationCheckers: DeclarationCheckers = object : DeclarationCheckers() {
-        override val regularClassCheckers: Set<FirDeclarationChecker<FirRegularClass>> = setOf(writer)
+        override val regularClassCheckers: Set<FirDeclarationChecker<FirRegularClass>> =
+            setOf(writer)
     }
 }
 
@@ -75,7 +77,8 @@ private class ClientServiceApiWriter(private val generation: ApiGeneration) :
         }
 
         val service = declaration.symbol.implementedService(session) ?: return
-        ClientServiceApi(session, declaration.symbol.classId, service).file().writeTo(generation.output)
+        ClientServiceApi(session, declaration.symbol.classId, service).file()
+            .writeTo(generation.output)
     }
 }
 
@@ -90,21 +93,41 @@ private class ClientServiceApi(
 ) {
 
     private val serviceName = clientService.className()
-    private val provider = clientService.createNestedClassId(ClientServiceNames.provider).className()
+    private val provider =
+        clientService.createNestedClassId(ClientServiceNames.provider).className()
     private val impl = clientService.createNestedClassId(ClientServiceNames.impl).className()
     private val scope = Shuttle.Client.BlockScope.classId.className().parameterizedBy(STAR)
 
     fun file(): FileSpec {
-        val file = FileSpec.builder(clientService.packageFqName.asString(), "${clientService.shortClassName}Api")
-            .addAnnotation(AnnotationSpec.builder(Suppress::class).useSiteTarget(UseSiteTarget.FILE).addMember("%S", "FunctionName").build())
+        val file = FileSpec.builder(
+            clientService.packageFqName.asString(),
+            "${clientService.shortClassName}Api"
+        )
+            .addAnnotation(
+                AnnotationSpec.builder(Suppress::class).useSiteTarget(UseSiteTarget.FILE)
+                    .addMember("%S", "FunctionName").build()
+            )
 
-        val programs = service.functions.flatMapIndexed { index, function -> programs(function, index) }
+        val programs =
+            service.functions.flatMapIndexed { index, function -> programs(function, index) }
         val programJvmNames = jvmNames(programs)
 
-        service.functions.forEachIndexed { index, function -> file.addFunction(direct(function, index)) }
+        service.functions.forEachIndexed { index, function ->
+            file.addFunction(
+                direct(
+                    function,
+                    index
+                )
+            )
+        }
         programs.forEach { program -> file.addFunction(program.spec(programJvmNames[program])) }
         service.faults.forEachIndexed { index, fault -> file.addProperty(fault(fault, index)) }
-        service.faults.forEachIndexed { index, fault -> throwable(fault, index)?.let(file::addFunction) }
+        service.faults.forEachIndexed { index, fault ->
+            throwable(
+                fault,
+                index
+            )?.let(file::addFunction)
+        }
 
         if (service.faults.isNotEmpty()) {
             file.addType(reconstructions())
@@ -120,9 +143,10 @@ private class ClientServiceApi(
     // fun ServiceContainer<out Provider>.name(input: Input): Invocation<Output>
     private fun direct(function: ServiceFunction, index: Int): FunSpec {
         val container = Shuttle.Client.Service.ServiceContainer.classId.className()
-            .parameterizedBy(WildcardTypeName.producerOf(provider))
+            .parameterizedBy(producerOf(provider))
 
-        val output = Shuttle.Client.Invocable.invocation.className().parameterizedBy(function.output.value())
+        val output =
+            Shuttle.Client.Invocable.invocation.className().parameterizedBy(function.output.value())
         val input = function.input.valueOrNull()
 
         return FunSpec.builder(function.name.asString())
@@ -152,12 +176,19 @@ private class ClientServiceApi(
     ) {
 
         val erasure: String
-            get() = (listOfNotNull(receiver) + parameters).joinToString(prefix = "$name(", postfix = ")") { it.type.erased() }
+            get() = (listOfNotNull(receiver) + parameters).joinToString(
+                prefix = "$name(",
+                postfix = ")"
+            ) { it.type.erased() }
 
         fun spec(jvmName: String?): FunSpec = FunSpec.builder(name)
             .contextParameters(contexts(scoped = true))
             .apply {
-                jvmName?.let { addAnnotation(AnnotationSpec.builder(JvmName::class).addMember("%S", it).build()) }
+                jvmName?.let {
+                    addAnnotation(
+                        AnnotationSpec.builder(JvmName::class).addMember("%S", it).build()
+                    )
+                }
                 receiver?.let { receiver(it.type) }
             }
             .addParameters(parameters)
@@ -166,26 +197,45 @@ private class ClientServiceApi(
             .build()
     }
 
-    // The program functions of a service function: flattened inputs, and the whole Import of a model.
+    // The program functions of a service function.
+    // One takes the flattened inputs, the other the whole Import of a model.
     private fun programs(function: ServiceFunction, index: Int): List<Program> {
         val name = ClientServiceNames.program(function.name).asString()
         val property = ClientServiceNames.property(function.name, index).asString()
         val returns = function.output.programOutput()
 
-        fun program(receiver: ParameterSpec?, parameters: List<ParameterSpec>, argument: CodeBlock?) =
-            Program(name, receiver, parameters, returns, programBody(property, argument, function.output, receiverLabel = name))
+        fun program(
+            receiver: ParameterSpec?,
+            parameters: List<ParameterSpec>,
+            argument: CodeBlock?
+        ) =
+            Program(
+                name,
+                receiver,
+                parameters,
+                returns,
+                programBody(property, argument, function.output, receiverLabel = name)
+            )
 
         return when (val input = function.input) {
             ServiceType.None -> listOf(program(null, emptyList(), null))
 
             is ServiceType.Builtin -> listOf(
-                program(ParameterSpec.unnamed(input.primitive.className()), emptyList(), CodeBlock.of("this@%N", name))
+                program(
+                    ParameterSpec.unnamed(input.primitive.className()),
+                    emptyList(),
+                    CodeBlock.of("this@%N", name)
+                )
             )
 
             is ServiceType.Model -> {
                 val fields = fields(input.import)
                 val import = input.import.className()
-                val whole = program(null, listOf(ParameterSpec(ClientServiceNames.input.asString(), import)), CodeBlock.of("%N", ClientServiceNames.input.asString()))
+                val whole = program(
+                    null,
+                    listOf(ParameterSpec(ClientServiceNames.input.asString(), import)),
+                    CodeBlock.of("%N", ClientServiceNames.input.asString())
+                )
 
                 if (fields == null) {
                     return listOf(whole)
@@ -210,19 +260,37 @@ private class ClientServiceApi(
     }
 
     // with(scope) { service.name$index(argument).asReference() }
-    private fun programBody(property: String, argument: CodeBlock?, output: ServiceType, receiverLabel: String): CodeBlock {
-        val call = CodeBlock.of("%L.%N(%L)", implementation(ClientServiceNames.providerContext.asString()), property, argument ?: "")
-        val converted = if (output is ServiceType.Builtin) CodeBlock.of("%L.asReference()", call) else call
+    private fun programBody(
+        property: String,
+        argument: CodeBlock?,
+        output: ServiceType,
+        receiverLabel: String
+    ): CodeBlock {
+        val call = CodeBlock.of(
+            "%L.%N(%L)",
+            implementation(ClientServiceNames.providerContext.asString()),
+            property,
+            argument ?: ""
+        )
+        val converted =
+            if (output is ServiceType.Builtin) CodeBlock.of("%L.asReference()", call) else call
         val returns = if (output == ServiceType.None) "" else "return "
 
-        return CodeBlock.of("%Lwith(%N) { %L }\n", returns, ClientServiceNames.scopeContext.asString(), converted)
+        return CodeBlock.of(
+            "%Lwith(%N) { %L }\n",
+            returns,
+            ClientServiceNames.scopeContext.asString(),
+            converted
+        )
     }
 
     // A JVM name for each program function that shares its erasure with another one.
     private fun jvmNames(programs: List<Program>): Map<Program, String> =
         programs.groupBy { it.erasure }.values
             .filter { it.size > 1 }
-            .flatMap { clashing -> clashing.mapIndexed { index, program -> program to "${program.name}$$index" } }
+            .flatMap { clashing ->
+                clashing.mapIndexed { index, program -> program to "${program.name}$$index" }
+            }
             .toMap()
 
     ///////////////////////////////////////////////////////////////////////////
@@ -232,7 +300,8 @@ private class ClientServiceApi(
     // context(provider: Provider) val Fault: Catchable<Model, Model.Export>
     private fun fault(fault: ServiceFault, index: Int): PropertySpec {
         val model = ServiceType.model(fault.model, session)
-        val type = Shuttle.Client.Fault.catchable.className().parameterizedBy(model.model.className(), model.export.className())
+        val type = Shuttle.Client.Fault.catchable.className()
+            .parameterizedBy(model.model.className(), model.export.className())
 
         val getter = FunSpec.getterBuilder()
             .addStatement(
@@ -248,23 +317,34 @@ private class ClientServiceApi(
             .build()
     }
 
-    // context(provider: Provider, scope: BlockScope<*>) fun Fault(fields): ThrowableReference<Model.Export>
+    // context(provider: Provider, scope: BlockScope<*>)
+    // fun Fault(fields, cause = null): ThrowableReference<Model.Export>
     private fun throwable(fault: ServiceFault, index: Int): FunSpec? {
         val export = ServiceType.model(fault.model, session).export
         val fields = fields(export) ?: return null
 
+        val throwable = Shuttle.Client.Dsl.Reference.throwable.className()
+
+        val cause = ParameterSpec.builder(
+            ClientServiceNames.cause.asString(),
+            throwable.parameterizedBy(STAR).copy(nullable = true)
+        ).defaultValue("null")
+            .build()
+
         val call = CodeBlock.of(
-            "%L.%N(%T(%L))",
+            "%L.%N(%T(%L), %N)",
             implementation(ClientServiceNames.providerContext.asString()),
             ClientServiceNames.property(fault.name, index).asString(),
             export.className(),
-            fields.map { CodeBlock.of("%N", it) }.joinToCode()
+            fields.map { CodeBlock.of("%N", it) }.joinToCode(),
+            cause
         )
 
         return FunSpec.builder(ClientServiceNames.program(fault.name).asString())
             .contextParameters(contexts(scoped = true))
             .addParameters(fields)
-            .returns(Shuttle.Client.Dsl.Reference.throwable.className().parameterizedBy(export.className()))
+            .addParameter(cause)
+            .returns(throwable.parameterizedBy(export.className()))
             .addCode("return with(%N) { %L }\n", ClientServiceNames.scopeContext.asString(), call)
             .build()
     }
@@ -280,7 +360,9 @@ private class ClientServiceApi(
                 .build()
         }
 
-        return TypeSpec.interfaceBuilder(ClientServiceNames.faults(clientService).shortClassName.asString())
+        val name = ClientServiceNames.faults(clientService).shortClassName.asString()
+
+        return TypeSpec.interfaceBuilder(name)
             .addFunctions(reconstructions)
             .build()
     }
@@ -295,11 +377,13 @@ private class ClientServiceApi(
     )
 
     // (provider[Service] as Service.Impl)
-    private fun implementation(source: String): CodeBlock = CodeBlock.of("(%N[%T] as %T)", source, serviceName, impl)
+    private fun implementation(source: String): CodeBlock =
+        CodeBlock.of("(%N[%T] as %T)", source, serviceName, impl)
 
     // The constructor parameters of a twin, or null when they cannot be read.
     private fun fields(twin: ClassId): List<ParameterSpec>? {
-        val symbol = session.symbolProvider.getClassLikeSymbolByClassId(twin) as? FirClassSymbol<*> ?: return null
+        val symbol = session.symbolProvider.getClassLikeSymbolByClassId(twin) as? FirClassSymbol<*>
+            ?: return null
         val constructor = symbol.primaryConstructorIfAny(session) ?: return null
 
         return constructor.valueParameterSymbols.map { parameter ->
@@ -318,8 +402,8 @@ private class ClientServiceApi(
         val arguments = type.typeArguments.map { argument ->
             when (argument) {
                 is ConeStarProjection -> STAR
-                is ConeKotlinTypeProjectionOut -> WildcardTypeName.producerOf(argument.type.typeName())
-                is ConeKotlinTypeProjectionIn -> WildcardTypeName.consumerOf(argument.type.typeName())
+                is ConeKotlinTypeProjectionOut -> producerOf(argument.type.typeName())
+                is ConeKotlinTypeProjectionIn -> consumerOf(argument.type.typeName())
                 else -> argument.type!!.typeName()
             }
         }

@@ -35,7 +35,8 @@ import shuttle.plugins.compiler.fir.service.ClientServiceSupertypeExtension
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-internal class ShuttleFirExtensionRegistrar(private val generation: ApiGeneration?) : FirExtensionRegistrar() {
+internal class ShuttleFirExtensionRegistrar(private val generation: ApiGeneration?) :
+    FirExtensionRegistrar() {
 
     override fun ExtensionRegistrarContext.configurePlugin() {
         +::AdapterDeclarationExtension
@@ -46,7 +47,9 @@ internal class ShuttleFirExtensionRegistrar(private val generation: ApiGeneratio
         +::ClientEnvironmentDeclarationExtension
         +::ClientEnvironmentSupertypeExtension
 
-        generation?.let { generation -> +{ session: FirSession -> ClientServiceApiExtension(session, generation) } }
+        if (generation != null) {
+            +{ session: FirSession -> ClientServiceApiExtension(session, generation) }
+        }
 
         registerDiagnosticContainers(AdapterErrors, ClientServiceErrors)
     }

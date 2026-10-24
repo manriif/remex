@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import shuttle.plugins.compiler.Shuttle
+import shuttle.plugins.compiler.Shuttle.Annotation.ClientEnvironment
 import shuttle.plugins.compiler.fir.classLiterals
 import shuttle.plugins.compiler.fir.service.ClientServiceNames
 
@@ -22,12 +23,13 @@ internal class ClientEnvironmentSupertypeExtension(session: FirSession) :
     FirSupertypeGenerationExtension(session) {
 
     override fun FirDeclarationPredicateRegistrar.registerPredicates() {
-        register(Shuttle.Annotation.ClientEnvironment.predicate)
-        register(Shuttle.Annotation.ClientEnvironment.parentPredicate)
+        register(ClientEnvironment.predicate)
+        register(ClientEnvironment.parentPredicate)
     }
 
     override fun needTransformSupertypes(declaration: FirClassLikeDeclaration): Boolean =
-        declaration is FirRegularClass && (declaration.isEnvironment || declaration.isEnvironmentCompanion)
+        declaration is FirRegularClass &&
+                (declaration.isEnvironment || declaration.isEnvironmentCompanion)
 
     override fun computeAdditionalSupertypes(
         classLikeDeclaration: FirClassLikeDeclaration,
@@ -38,11 +40,17 @@ internal class ClientEnvironmentSupertypeExtension(session: FirSession) :
         val existing = resolvedSupertypes.mapNotNull { it.coneType.classId }
 
         val supertypes = if (classLikeDeclaration.isEnvironment) {
-            val listed = typeResolver.classLiterals(classLikeDeclaration, Shuttle.Annotation.ClientEnvironment.classId, session)
-                .mapNotNull { it.classId }
+            val listed = typeResolver.classLiterals(
+                declaration = classLikeDeclaration,
+                annotation = ClientEnvironment.classId,
+                session = session
+            ).mapNotNull { it.classId }
 
-            (Shuttle.Client.Service.builtinClientServices + listed).distinct().map { clientService ->
-                clientService.createNestedClassId(ClientServiceNames.provider).constructClassLikeType()
+            val clientServices = Shuttle.Client.Service.builtinClientServices + listed
+
+            clientServices.distinct().map { clientService ->
+                val provider = clientService.createNestedClassId(ClientServiceNames.provider)
+                provider.constructClassLikeType()
             }
         } else {
             val environment = classId.outerClassId ?: return emptyList()
@@ -58,9 +66,9 @@ internal class ClientEnvironmentSupertypeExtension(session: FirSession) :
     }
 
     private val FirClassLikeDeclaration.isEnvironment: Boolean
-        get() = session.predicateBasedProvider.matches(Shuttle.Annotation.ClientEnvironment.predicate, this)
+        get() = session.predicateBasedProvider.matches(ClientEnvironment.predicate, this)
 
     private val FirClassLikeDeclaration.isEnvironmentCompanion: Boolean
         get() = this is FirRegularClass && isCompanion &&
-                session.predicateBasedProvider.matches(Shuttle.Annotation.ClientEnvironment.parentPredicate, this)
+                session.predicateBasedProvider.matches(ClientEnvironment.parentPredicate, this)
 }

@@ -142,7 +142,9 @@ public abstract class LongReference internal constructor() :
 
     public operator fun rangeUntil(other: LongReference): LongReferenceRange = RangeUntil(other)
 
-    public abstract infix fun DownTo(other: LongReference): Progression<LongReference, LongReference>
+    public abstract infix fun DownTo(
+        other: LongReference
+    ): Progression<LongReference, LongReference>
 
     public abstract fun RangeTo(other: ByteReference): LongReferenceRange
 
@@ -152,7 +154,9 @@ public abstract class LongReference internal constructor() :
 
     public operator fun rangeUntil(other: ByteReference): LongReferenceRange = RangeUntil(other)
 
-    public abstract infix fun DownTo(other: ByteReference): Progression<LongReference, LongReference>
+    public abstract infix fun DownTo(
+        other: ByteReference
+    ): Progression<LongReference, LongReference>
 
     public abstract fun RangeTo(other: ShortReference): LongReferenceRange
 
@@ -162,7 +166,9 @@ public abstract class LongReference internal constructor() :
 
     public operator fun rangeUntil(other: ShortReference): LongReferenceRange = RangeUntil(other)
 
-    public abstract infix fun DownTo(other: ShortReference): Progression<LongReference, LongReference>
+    public abstract infix fun DownTo(
+        other: ShortReference
+    ): Progression<LongReference, LongReference>
 
     public abstract fun RangeTo(other: IntReference): LongReferenceRange
 
@@ -172,5 +178,7 @@ public abstract class LongReference internal constructor() :
 
     public operator fun rangeUntil(other: IntReference): LongReferenceRange = RangeUntil(other)
 
-    public abstract infix fun DownTo(other: IntReference): Progression<LongReference, LongReference>
+    public abstract infix fun DownTo(
+        other: IntReference
+    ): Progression<LongReference, LongReference>
 }

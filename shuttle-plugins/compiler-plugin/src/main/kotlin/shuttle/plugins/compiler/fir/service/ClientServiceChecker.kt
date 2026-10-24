@@ -18,7 +18,8 @@ import shuttle.plugins.compiler.Shuttle
 
 // A service is resolved by the time checkers run, even from source, so the reconstruction of each
 // fault is checked here rather than through a generated interface.
-internal object ClientServiceChecker : FirDeclarationChecker<FirRegularClass>(MppCheckerKind.Common) {
+internal object ClientServiceChecker :
+    FirDeclarationChecker<FirRegularClass>(MppCheckerKind.Common) {
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirRegularClass) {
@@ -50,7 +51,12 @@ internal object ClientServiceChecker : FirDeclarationChecker<FirRegularClass>(Mp
             }
 
             if (!reconstructed) {
-                reporter.reportOn(declaration.source, ClientServiceErrors.MISSING_FAULT_RECONSTRUCTION, fault.name, fault.model)
+                reporter.reportOn(
+                    declaration.source,
+                    ClientServiceErrors.MISSING_FAULT_RECONSTRUCTION,
+                    fault.name,
+                    fault.model
+                )
             }
         }
     }

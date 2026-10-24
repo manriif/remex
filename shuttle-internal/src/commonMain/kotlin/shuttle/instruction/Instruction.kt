@@ -38,9 +38,11 @@ internal fun Symbols?.labelName(index: Short): String =
     this?.instruction(index.toInt())?.takeIf { it.isNotEmpty() }?.joinToString(" / ") { it.name }
         ?: "instruction $index"
 
-internal fun Symbols?.constantName(index: Short): String = this?.constant(index.toInt())?.name ?: "C$index"
+internal fun Symbols?.constantName(index: Short): String =
+    this?.constant(index.toInt())?.name ?: "C$index"
 
-internal fun Symbols?.localName(index: Short): String = this?.local(index.toInt())?.name ?: "L$index"
+internal fun Symbols?.localName(index: Short): String =
+    this?.local(index.toInt())?.name ?: "L$index"
 
 ///////////////////////////////////////////////////////////////////////////
 // Codecs

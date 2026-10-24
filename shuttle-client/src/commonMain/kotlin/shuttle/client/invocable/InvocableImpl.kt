@@ -19,8 +19,6 @@ import shuttle.client.program.ProgramIdentifierGenerator
 import shuttle.client.stream.Stream
 import shuttle.client.stream.StreamCollector
 import shuttle.instruction.LocalPushVariableInstruction
-import kotlin.properties.PropertyDelegateProvider
-import kotlin.properties.ReadOnlyProperty
 
 internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
     private val invoker: Invoker,
@@ -106,19 +104,4 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
                 is InvocableImpl -> this
             }
     }
-}
-
-///////////////////////////////////////////////////////////////////////////
-// Provider
-///////////////////////////////////////////////////////////////////////////
-
-/**
- * Creates the [Invocable] when the property is declared.
- * The property name becomes the invocable name.
- */
-internal fun <Input, Import, Export, Output> invocableProvider(
-    create: (name: String) -> Invocable<Input, Import, Export, Output>
-): Invocable.Provider<Input, Import, Export, Output> = PropertyDelegateProvider { _, property ->
-    val invocable = create(property.name)
-    ReadOnlyProperty { _, _ -> invocable }
 }

@@ -91,7 +91,9 @@ public interface Importer<Input> {
 
     @Suppress("INAPPLICABLE_JVM_NAME")
     @JvmName("importOptionalByteArray")
-    public fun import(property: KProperty1<Input, ByteArray?>): OptionalPrimitive<ByteArrayPrimitive>
+    public fun import(
+        property: KProperty1<Input, ByteArray?>
+    ): OptionalPrimitive<ByteArrayPrimitive>
 
     ///////////////////////////////////////////////////////////////////////////
     // Flow

@@ -31,13 +31,13 @@ import kotlin.jvm.JvmInline
 internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeCloseableScope() {
 
     private val state = State()
-    private val rootTask = Task(ROOT_BLOCK_NAME)
+    private val rootTask = Task(RootBlockName)
 
     val rootLabel: Label
         field = LabelImpl("return", state, rootTask, null, ::cleanupRoot)
 
     val rootBlock: Block<R>
-        field = BlockImpl(ROOT_BLOCK_NAME, state, rootTask, interceptor, rootLabel, null, null)
+        field = BlockImpl(RootBlockName, state, rootTask, interceptor, rootLabel, null, null)
 
     private fun cleanupRoot() {
         rootBlock.closeDetached()
@@ -267,24 +267,20 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
 
     private sealed interface InstructionNode {
 
-        fun emit(resolver: InstructionResolver, builder: Bytecode.Builder)
+        fun resolve(resolver: InstructionResolver): Instruction
 
         @JvmInline
         value class Resolved(private val instruction: Instruction) :
             InstructionNode {
 
-            override fun emit(resolver: InstructionResolver, builder: Bytecode.Builder) {
-                builder.addInstruction(instruction)
-            }
+            override fun resolve(resolver: InstructionResolver): Instruction = instruction
         }
 
         @JvmInline
         value class Resolvable(private val provider: InstructionResolver.() -> Instruction) :
             InstructionNode {
 
-            override fun emit(resolver: InstructionResolver, builder: Bytecode.Builder) {
-                builder.addInstruction(provider(resolver))
-            }
+            override fun resolve(resolver: InstructionResolver): Instruction = provider(resolver)
         }
     }
 
@@ -310,7 +306,6 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
         UnsafeCloseableScope() {
 
         var instructionIndex: Short? = null
-            private set
 
         override val isPlaced: Boolean
             get() = notClosed { instructionIndex != null }
@@ -342,7 +337,29 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
         transform(variable)
     }
 
+    private fun optimize() = InstructionResolverImpl().use { resolver ->
+        for (index in state.instructionNodes.indices.reversed()) {
+            val instruction = state.instructionNodes[index].resolve(resolver)
+
+            if (instruction !is ToJumpInstruction
+                || instruction.instructionIndex.toInt() != index + 1
+            ) {
+                continue
+            }
+
+            state.instructionNodes.removeAt(index)
+
+            state.placedLabels.forEach { label ->
+                if (label.instructionIndex!! > index) {
+                    label.instructionIndex = (label.instructionIndex!! - 1).toShort()
+                }
+            }
+        }
+    }
+
     fun toBinary(symbolBuilder: Symbols.Builder): ShuttleBinary = notClosed {
+        optimize()
+
         val constants = state.constants.toArray(
             builder = symbolBuilder,
             setSymbol = Symbols.Builder::addConstant,
@@ -365,7 +382,7 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
         val code = Bytecode.build {
             InstructionResolverImpl().use { resolver ->
                 state.instructionNodes.forEach { node ->
-                    node.emit(resolver, this)
+                    addInstruction(node.resolve(resolver))
                 }
             }
         }
@@ -383,6 +400,6 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
 
     private companion object {
 
-        const val ROOT_BLOCK_NAME = "<root>"
+        const val RootBlockName = "<root>"
     }
 }

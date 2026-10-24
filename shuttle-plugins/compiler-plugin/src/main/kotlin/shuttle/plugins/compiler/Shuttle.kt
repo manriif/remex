@@ -213,7 +213,9 @@ internal object Shuttle {
         val string = ClassId(fqn, Name.identifier("StringPrimitive"))
         val byteArray = ClassId(fqn, Name.identifier("ByteArrayPrimitive"))
 
-        val builtins = listOf(boolean, byte, short, int, long, float, double, char, string, byteArray)
+        val builtins = listOf(
+            boolean, byte, short, int, long, float, double, char, string, byteArray
+        )
 
         val flow = ClassId(fqn, Name.identifier("FlowPrimitive"))
         val flowCollector = ClassId(fqn, Name.identifier("FlowCollectorPrimitive"))
@@ -285,7 +287,9 @@ internal object Shuttle {
                 val string = ClassId(fqn, Name.identifier("StringReference"))
                 val byteArray = ClassId(fqn, Name.identifier("ByteArrayReference"))
 
-                val builtins = listOf(boolean, byte, short, int, long, float, double, char, string, byteArray)
+                val builtins = listOf(
+                    boolean, byte, short, int, long, float, double, char, string, byteArray
+                )
 
                 val flow = ClassId(fqn, Name.identifier("FlowReference"))
                 val flowCollector = ClassId(fqn, Name.identifier("FlowCollectorReference"))
@@ -357,7 +361,10 @@ internal object Shuttle {
 
         object FunctionRegistrar {
 
-            val classId = ClassId(fqn.child(Name.identifier("function")), Name.identifier("FunctionRegistrar"))
+            val classId = ClassId(
+                fqn.child(Name.identifier("function")),
+                Name.identifier("FunctionRegistrar")
+            )
             val create = Name.identifier("create")
         }
 

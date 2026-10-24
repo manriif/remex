@@ -17,14 +17,17 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.fir.types.classId
-import org.jetbrains.kotlin.fir.types.coneTypeOrNull
 import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import shuttle.plugins.compiler.Shuttle
-import shuttle.plugins.compiler.fir.adapter.kotlinBuiltins
+import shuttle.plugins.compiler.Shuttle.Annotation.Fault as FaultAnnotation
+import shuttle.plugins.compiler.Shuttle.Annotation.Function as FunctionAnnotation
+import shuttle.plugins.compiler.Shuttle.Annotation.FunctionTransfer as FunctionTransferAnnotation
+import shuttle.plugins.compiler.Shuttle.Annotation.Service as ServiceAnnotation
+import shuttle.plugins.compiler.fir.adapter.KotlinBuiltins
 
 ///////////////////////////////////////////////////////////////////////////
 // Types
@@ -35,20 +38,30 @@ internal sealed interface ServiceType {
 
     data object None : ServiceType
 
-    data class Builtin(val value: ClassId, val primitive: ClassId, val reference: ClassId) : ServiceType
+    data class Builtin(
+        val value: ClassId,
+        val primitive: ClassId,
+        val reference: ClassId
+    ) : ServiceType
 
     // A transfer model has a single twin for both directions.
     data class Model(val model: ClassId, val transfer: Boolean) : ServiceType {
 
-        val import: ClassId get() = model.createNestedClassId(if (transfer) Shuttle.Adapter.transferName else Shuttle.Adapter.importName)
-        val export: ClassId get() = model.createNestedClassId(if (transfer) Shuttle.Adapter.transferName else Shuttle.Adapter.exportName)
+        val import: ClassId
+            get() = twin(Shuttle.Adapter.importName)
+
+        val export: ClassId
+            get() = twin(Shuttle.Adapter.exportName)
+
+        private fun twin(name: Name): ClassId =
+            model.createNestedClassId(if (transfer) Shuttle.Adapter.transferName else name)
     }
 
     companion object {
 
-        private val builtins = kotlinBuiltins.indices.associate { index ->
-            kotlinBuiltins[index] to Builtin(
-                value = kotlinBuiltins[index],
+        private val Builtins = KotlinBuiltins.indices.associate { index ->
+            KotlinBuiltins[index] to Builtin(
+                value = KotlinBuiltins[index],
                 primitive = Shuttle.Primitive.builtins[index],
                 reference = Shuttle.Client.Dsl.Reference.builtins[index]
             )
@@ -56,12 +69,14 @@ internal sealed interface ServiceType {
 
         fun of(classId: ClassId, session: FirSession): ServiceType = when (classId) {
             StandardClassIds.Unit -> None
-            else -> builtins[classId] ?: model(classId, session)
+            else -> Builtins[classId] ?: model(classId, session)
         }
 
         fun model(classId: ClassId, session: FirSession): Model {
             val symbol = session.symbolProvider.getClassLikeSymbolByClassId(classId)
-            return Model(classId, symbol?.hasAnnotation(Shuttle.Annotation.FunctionTransfer.classId, session) == true)
+            val transfer = symbol?.hasAnnotation(FunctionTransferAnnotation.classId, session)
+
+            return Model(classId, transfer == true)
         }
     }
 }
@@ -70,7 +85,11 @@ internal sealed interface ServiceType {
 // Description
 ///////////////////////////////////////////////////////////////////////////
 
-internal class ServiceFunction(val name: Name, val input: ServiceType, val output: ServiceType)
+internal class ServiceFunction(
+    val name: Name,
+    val input: ServiceType,
+    val output: ServiceType
+)
 
 internal class ServiceFault(val name: Name, val model: ClassId)
 
@@ -80,65 +99,79 @@ internal class ServiceDescription(
     val faults: List<ServiceFault>
 )
 
-// The names of a service's functions and faults, readable before annotation arguments are resolved.
+// The names of a service's functions and faults.
+// They are readable before annotation arguments are resolved.
 internal class ServiceNames(val functions: List<Name>, val faults: List<Name>)
 
 // The service a client service implements, found through its resolved supertypes.
 private fun FirClassSymbol<*>.serviceSymbol(session: FirSession): FirClassLikeSymbol<*>? =
     resolvedSuperTypes.firstNotNullOfOrNull { supertype ->
         val classId = (supertype as? ConeClassLikeType)?.classId ?: return@firstNotNullOfOrNull null
+
         session.symbolProvider.getClassLikeSymbolByClassId(classId)
-            ?.takeIf { it.hasAnnotation(Shuttle.Annotation.Service.classId, session) }
+            ?.takeIf { it.hasAnnotation(ServiceAnnotation.classId, session) }
     }
 
 internal fun FirClassSymbol<*>.implementedService(session: FirSession): ServiceDescription? =
     serviceSymbol(session)?.serviceDescription(session)
 
 // Names are string literals, readable even when the class literals are not resolved yet.
-// The IDE builds annotation arguments lazily, so the annotation is requested resolved even here.
+// The IDE builds annotation arguments lazily.
+// So the annotation is requested resolved even here.
 internal fun FirClassSymbol<*>.implementedServiceNames(session: FirSession): ServiceNames? {
     val service = serviceSymbol(session)?.serviceAnnotation(session) ?: return null
 
-    return ServiceNames(
-        functions = service.elements(Shuttle.Annotation.Service.functions, position = 1).mapNotNull { function ->
-            function.string(Shuttle.Annotation.Function.name, position = 0)?.let(Name::identifier)
-        },
-        faults = service.elements(Shuttle.Annotation.Service.faults, position = 2).mapNotNull { fault ->
-            fault.string(Shuttle.Annotation.Fault.id, position = 0)?.let(Name::identifier)
-        }
-    )
+    val functions = service.elements(ServiceAnnotation.functions, position = 1)
+        .mapNotNull { function -> function.string(FunctionAnnotation.name, position = 0) }
+        .map(Name::identifier)
+
+    val faults = service.elements(ServiceAnnotation.faults, position = 2)
+        .mapNotNull { fault -> fault.string(FaultAnnotation.id, position = 0) }
+        .map(Name::identifier)
+
+    return ServiceNames(functions, faults)
 }
 
 // Types need resolved class literals. A service from source is resolved lazily here.
 internal fun FirClassLikeSymbol<*>.serviceDescription(session: FirSession): ServiceDescription? {
     val service = serviceAnnotation(session) ?: return null
 
-    val functions = service.elements(Shuttle.Annotation.Service.functions, position = 1).mapNotNull { function ->
-        ServiceFunction(
-            name = Name.identifier(function.string(Shuttle.Annotation.Function.name, position = 0) ?: return@mapNotNull null),
-            input = function.classLiteral(Shuttle.Annotation.Function.input, position = 1)?.let { ServiceType.of(it, session) }
-                ?: return@mapNotNull null,
-            output = function.classLiteral(Shuttle.Annotation.Function.output, position = 2)?.let { ServiceType.of(it, session) }
-                ?: return@mapNotNull null
-        )
-    }
+    val functions = service.elements(ServiceAnnotation.functions, position = 1)
+        .mapNotNull { function -> function.serviceFunction(session) }
 
-    val faults = service.elements(Shuttle.Annotation.Service.faults, position = 2).mapNotNull { fault ->
-        ServiceFault(
-            name = Name.identifier(fault.string(Shuttle.Annotation.Fault.id, position = 0) ?: return@mapNotNull null),
-            model = fault.classLiteral(Shuttle.Annotation.Fault.model, position = 1) ?: return@mapNotNull null
-        )
-    }
+    val faults = service.elements(ServiceAnnotation.faults, position = 2)
+        .mapNotNull { fault -> fault.serviceFault() }
 
     return ServiceDescription(
-        id = service.string(Shuttle.Annotation.Service.id, position = 0) ?: return null,
+        id = service.string(ServiceAnnotation.id, position = 0) ?: return null,
         functions = functions,
         faults = faults
     )
 }
 
+private fun FirExpression.serviceFunction(session: FirSession): ServiceFunction? {
+    val name = string(FunctionAnnotation.name, position = 0) ?: return null
+    val input = classLiteral(FunctionAnnotation.input, position = 1) ?: return null
+    val output = classLiteral(FunctionAnnotation.output, position = 2) ?: return null
+
+    return ServiceFunction(
+        name = Name.identifier(name),
+        input = ServiceType.of(input, session),
+        output = ServiceType.of(output, session)
+    )
+}
+
+private fun FirExpression.serviceFault(): ServiceFault? {
+    val name = string(FaultAnnotation.id, position = 0) ?: return null
+    val model = classLiteral(FaultAnnotation.model, position = 1) ?: return null
+
+    return ServiceFault(Name.identifier(name), model)
+}
+
 private fun FirClassLikeSymbol<*>.serviceAnnotation(session: FirSession): FirAnnotation? =
-    resolvedAnnotationsWithArguments.firstOrNull { it.toAnnotationClassId(session) == Shuttle.Annotation.Service.classId }
+    resolvedAnnotationsWithArguments.firstOrNull { annotation ->
+        annotation.toAnnotationClassId(session) == ServiceAnnotation.classId
+    }
 
 // An argument by name, or by position while a source annotation is not resolved yet.
 private fun FirExpression.rawArgument(name: Name, position: Int): FirExpression? {

@@ -38,22 +38,22 @@ public sealed interface BuiltinReference<P : BuiltinReference<P>> :
     OptionalReference<P>,
     BuiltinPrimitive {
 
-    @Deprecated(NON_NULL_MESSAGE, level = DeprecationLevel.HIDDEN)
+    @Deprecated(NonNullMessage, level = DeprecationLevel.HIDDEN)
     override fun IsNull(): BooleanReference
 
-    @Deprecated(NON_NULL_MESSAGE, level = DeprecationLevel.HIDDEN)
+    @Deprecated(NonNullMessage, level = DeprecationLevel.HIDDEN)
     override fun IsNotNull(): BooleanReference
 
-    @Deprecated(NON_NULL_MESSAGE, level = DeprecationLevel.HIDDEN)
+    @Deprecated(NonNullMessage, level = DeprecationLevel.HIDDEN)
     override fun OrElse(fallback: P): P
 
-    @Deprecated(NON_NULL_MESSAGE, level = DeprecationLevel.HIDDEN)
+    @Deprecated(NonNullMessage, level = DeprecationLevel.HIDDEN)
     override fun OrElse(fallback: OptionalReference<P>): P
 
-    @Deprecated(NON_NULL_MESSAGE, level = DeprecationLevel.HIDDEN)
+    @Deprecated(NonNullMessage, level = DeprecationLevel.HIDDEN)
     override fun OrThrow(): P
 
-    @Deprecated(NON_NULL_MESSAGE, level = DeprecationLevel.HIDDEN)
+    @Deprecated(NonNullMessage, level = DeprecationLevel.HIDDEN)
     override fun <M : BuiltinReference<M>> Map(
         transform: @BlockDsl LiteralScope.(P) -> M
     ): M

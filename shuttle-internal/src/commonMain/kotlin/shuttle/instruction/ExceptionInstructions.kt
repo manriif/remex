@@ -14,8 +14,8 @@ public sealed class HandleExceptionInstruction : ExceptionInstruction()
 
 /**
  * Pushes a handler on the current task.
- * An exception thrown before the matching CatchLeave truncates the operand stack to its depth at CatchEnter,
- * pushes the throwable and jumps to the handler.
+ * An exception thrown before the matching CatchLeave truncates the operand stack to its depth at
+ * CatchEnter, pushes the throwable and jumps to the handler.
  */
 public class CatchEnterExceptionInstruction(public val handlerInstructionIndex: Short) :
     ExceptionInstruction() {
@@ -23,8 +23,10 @@ public class CatchEnterExceptionInstruction(public val handlerInstructionIndex: 
     override val instructionId: InstructionId
         get() = ExceptionCatchEnter
 
-    override fun toString(symbols: Symbols?): String =
-        format("Catch the exceptions at ${symbols.labelName(handlerInstructionIndex)}", handlerInstructionIndex)
+    override fun toString(symbols: Symbols?): String {
+        val description = "Catch the exceptions at ${symbols.labelName(handlerInstructionIndex)}"
+        return format(description, handlerInstructionIndex)
+    }
 
     internal companion object Codec : InstructionCodec<CatchEnterExceptionInstruction> {
 
@@ -58,8 +60,8 @@ public object CatchLeaveExceptionInstruction : ExceptionInstruction() {
 ///////////////////////////////////////////////////////////////////////////
 
 /**
- * Pops the data leaves of a fault, the first one on top like call arguments, and pushes a new
- * throwable handle.
+ * Pops the data leaves of a fault, the first one on top like call arguments, then the cause, a
+ * throwable handle or null. Pushes a new throwable handle.
  */
 public class CreateExceptionInstruction(
     public val namespace: Short,
@@ -91,7 +93,8 @@ public class CreateExceptionInstruction(
 ///////////////////////////////////////////////////////////////////////////
 
 /**
- * Pops a throwable handle and pushes the data leaf at the index, in the fault's Export adapter order.
+ * Pops a throwable handle and pushes the data leaf at the index.
+ * The index follows the fault's Export adapter order.
  */
 public class PullExceptionInstruction(public val field: Short) : HandleExceptionInstruction() {
 
@@ -128,8 +131,10 @@ public class CheckExceptionInstruction(
     override val instructionId: InstructionId
         get() = InstructionId.ExceptionCheck
 
-    override fun toString(symbols: Symbols?): String =
-        format("Check whether the exception is fault $identifier of service $namespace", namespace, identifier)
+    override fun toString(symbols: Symbols?): String {
+        val description = "Check whether the exception is fault $identifier of service $namespace"
+        return format(description, namespace, identifier)
+    }
 
     internal companion object Codec : InstructionCodec<CheckExceptionInstruction> {
 

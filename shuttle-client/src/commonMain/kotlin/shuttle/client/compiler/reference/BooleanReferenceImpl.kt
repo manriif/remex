@@ -8,13 +8,16 @@ import shuttle.client.dsl.reference.BuiltinReferenceInternal
 
 internal class BooleanReferenceImpl(operand: Operand) :
     BooleanReference(),
-    BuiltinReferenceInternal<BooleanReference> by BuiltinReferenceImpl(boolean, operand) {
+    BuiltinReferenceInternal<BooleanReference> by BuiltinReferenceImpl(
+        BuiltinType.Boolean,
+        operand
+    ) {
 
     override fun And(other: BooleanReference) =
-        BuiltinType.boolean(operation(other, Operation.Logical.And))
+        BuiltinType.Boolean(operation(other, Operation.Logical.And))
 
     override fun Or(other: BooleanReference) =
-        BuiltinType.boolean(operation(other, Operation.Logical.Or))
+        BuiltinType.Boolean(operation(other, Operation.Logical.Or))
 
-    override fun Not(): BooleanReference = BuiltinType.boolean(operation(Operation.Logical.Not))
+    override fun Not(): BooleanReference = BuiltinType.Boolean(operation(Operation.Logical.Not))
 }

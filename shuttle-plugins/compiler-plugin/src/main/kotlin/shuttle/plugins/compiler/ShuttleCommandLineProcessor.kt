@@ -35,7 +35,7 @@ internal class ShuttleCommandLineProcessor : CommandLineProcessor {
         CliOption(
             optionName = ShuttleOptions.API_OUTPUT,
             valueDescription = "<path>",
-            description = "Writes the generated API sources to this directory instead of compiling.",
+            description = "Writes the generated API sources to this directory, without compiling.",
             required = false
         ),
         CliOption(
@@ -47,7 +47,11 @@ internal class ShuttleCommandLineProcessor : CommandLineProcessor {
         )
     )
 
-    override fun processOption(option: AbstractCliOption, value: String, configuration: CompilerConfiguration) {
+    override fun processOption(
+        option: AbstractCliOption,
+        value: String,
+        configuration: CompilerConfiguration
+    ) {
         when (option.optionName) {
             ShuttleOptions.API_OUTPUT -> configuration.put(ShuttleOptions.apiOutput, value)
             ShuttleOptions.API_SOURCE -> configuration.appendList(ShuttleOptions.apiSources, value)

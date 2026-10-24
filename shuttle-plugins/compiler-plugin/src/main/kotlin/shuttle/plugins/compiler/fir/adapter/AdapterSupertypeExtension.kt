@@ -14,7 +14,7 @@ internal class AdapterSupertypeExtension(session: FirSession) :
     FirSupertypeGenerationExtension(session) {
 
     override fun FirDeclarationPredicateRegistrar.registerPredicates() {
-        Twin.all.forEach { twin -> register(twin.parentPredicate) }
+        Twin.All.forEach { twin -> register(twin.parentPredicate) }
     }
 
     override fun needTransformSupertypes(declaration: FirClassLikeDeclaration): Boolean =
@@ -30,7 +30,7 @@ internal class AdapterSupertypeExtension(session: FirSession) :
     }
 
     private val FirClassLikeDeclaration.twins: List<Twin>
-        get() = Twin.all.filter { twin ->
+        get() = Twin.All.filter { twin ->
             session.predicateBasedProvider.matches(twin.parentPredicate, this)
         }
 }

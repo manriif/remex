@@ -3,7 +3,6 @@ package shuttle.client.compiler.reference
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.operation.Conversion
 import shuttle.client.compiler.operation.ConversionOperand
-import shuttle.client.compiler.reference.BuiltinType.Companion.byte
 import shuttle.client.compiler.reference.capability.IntPromotingImpl
 import shuttle.client.compiler.reference.capability.IntRangeableImpl
 import shuttle.client.compiler.reference.capability.NumberOperationsImpl
@@ -15,7 +14,7 @@ import shuttle.client.dsl.reference.capability.NumberOperations
 
 internal class ByteReferenceImpl(operand: Operand) :
     ByteReference(),
-    BuiltinReferenceInternal<ByteReference> by BuiltinReferenceImpl(byte, operand),
-    NumberOperations<ByteReference> by NumberOperationsImpl(byte, operand),
+    BuiltinReferenceInternal<ByteReference> by BuiltinReferenceImpl(BuiltinType.Byte, operand),
+    NumberOperations<ByteReference> by NumberOperationsImpl(BuiltinType.Byte, operand),
     IntPromoting by IntPromotingImpl(operand),
     IntRangeable by IntRangeableImpl(ConversionOperand(operand, Conversion.ToInt))

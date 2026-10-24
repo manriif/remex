@@ -19,13 +19,18 @@ internal class IrServiceFunction(val name: Name, val input: IrClass?, val output
 
 internal class IrServiceFault(val name: Name, val model: IrClass)
 
-internal class IrService(val id: String, val functions: List<IrServiceFunction>, val faults: List<IrServiceFault>)
+internal class IrService(
+    val id: String,
+    val functions: List<IrServiceFunction>,
+    val faults: List<IrServiceFault>
+)
 
 internal fun IrClass.implementedService(): IrService? =
     superTypes.firstNotNullOfOrNull { it.classOrNull?.owner?.service() }
 
 private fun IrClass.service(): IrService? {
-    val annotation = getAnnotation(Shuttle.Annotation.Service.classId.asSingleFqName()) ?: return null
+    val annotation = getAnnotation(Shuttle.Annotation.Service.classId.asSingleFqName())
+        ?: return null
 
     val functions = annotation.annotations(Shuttle.Annotation.Service.functions).map { function ->
         IrServiceFunction(
@@ -53,7 +58,8 @@ private fun IrConstructorCall.argument(name: Name): IrExpression? {
 private fun IrConstructorCall.annotations(name: Name): List<IrConstructorCall> =
     (argument(name) as? IrVararg)?.elements?.filterIsInstance<IrConstructorCall>().orEmpty()
 
-private fun IrConstructorCall.string(name: Name): String = (argument(name) as IrConst).value as String
+private fun IrConstructorCall.string(name: Name): String =
+    (argument(name) as IrConst).value as String
 
 // The class of a class literal argument, or null for Unit.
 private fun IrConstructorCall.type(name: Name): IrClass? {

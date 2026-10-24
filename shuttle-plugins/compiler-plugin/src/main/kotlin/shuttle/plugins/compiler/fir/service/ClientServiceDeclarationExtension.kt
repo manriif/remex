@@ -35,43 +35,23 @@ import org.jetbrains.kotlin.name.SpecialNames.DEFAULT_NAME_FOR_COMPANION_OBJECT
 import org.jetbrains.kotlin.name.SpecialNames.INIT
 import org.jetbrains.kotlin.name.StandardClassIds
 import shuttle.plugins.compiler.Shuttle
-
-internal object ClientServiceNames {
-
-    val provider = Name.identifier("Provider")
-    val impl = Name.identifier("Impl")
-    val get = Name.identifier("get")
-    val key = Name.identifier("key")
-    val registrars = Name.identifier("registrars")
-    val input = Name.identifier("input")
-    val model = Name.identifier("model")
-    val cause = Name.identifier("cause")
-    val providerContext = Name.identifier("provider")
-    val scopeContext = Name.identifier("scope")
-
-    // The program-side name of a function or fault, like `Self` for `self`.
-    fun program(name: Name): Name = Name.identifier(name.asString().replaceFirstChar(Char::uppercaseChar))
-
-    // The generated interface declaring the fault reconstructions of a client service.
-    fun faults(clientService: ClassId): ClassId =
-        ClassId(clientService.packageFqName, Name.identifier("${clientService.shortClassName}Faults"))
-
-    // The Impl property of a function or fault, by its position in the service.
-    fun property(name: Name, index: Int): Name = Name.identifier("$name$$index")
-}
+import shuttle.plugins.compiler.Shuttle.Annotation.ClientService
+import shuttle.plugins.compiler.Shuttle.Client.Service.ClientServiceFactory
+import shuttle.plugins.compiler.Shuttle.Client.Service.ClientServiceRegistrars
 
 internal class ClientServiceDeclarationExtension(session: FirSession) :
     FirDeclarationGenerationExtension(session) {
 
     override fun FirDeclarationPredicateRegistrar.registerPredicates() {
-        register(Shuttle.Annotation.ClientService.predicate)
+        register(ClientService.predicate)
     }
 
     ///////////////////////////////////////////////////////////////////////////
     // Nested declarations
     ///////////////////////////////////////////////////////////////////////////
 
-    // Reads the declared companion directly. Resolving it would re-enter the companion generation phase.
+    // Reads the declared companion directly.
+    // Resolving it would re-enter the companion generation phase.
     @OptIn(SymbolInternals::class)
     override fun getNestedClassifiersNames(
         classSymbol: FirClassSymbol<*>,
@@ -102,8 +82,10 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
         val service = owner.classId.constructClassLikeType()
 
         val classLike = when (name) {
-            ClientServiceNames.provider -> createNestedClass(owner, name, Key, ClassKind.INTERFACE) {
-                modality = Modality.ABSTRACT
+            ClientServiceNames.provider -> {
+                createNestedClass(owner, name, Key, ClassKind.INTERFACE) {
+                    modality = Modality.ABSTRACT
+                }
             }
 
             ClientServiceNames.impl -> createNestedClass(owner, name, Key) {
@@ -112,7 +94,7 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
             }
 
             DEFAULT_NAME_FOR_COMPANION_OBJECT -> createCompanionObject(owner, Key) {
-                superType(Shuttle.Client.Service.ClientServiceFactory.classId.constructClassLikeType(arrayOf(service)))
+                superType(ClientServiceFactory.classId.constructClassLikeType(arrayOf(service)))
             }
 
             else -> return null
@@ -128,17 +110,24 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
         val service = classSymbol.clientService ?: return emptySet()
 
         return when {
-            classSymbol.isCompanion -> setOfNotNull(INIT.takeIf { classSymbol.isGenerated }, Shuttle.Client.Service.ClientServiceFactory.create)
+            classSymbol.isCompanion -> {
+                setOfNotNull(INIT.takeIf { classSymbol.isGenerated }, ClientServiceFactory.create)
+            }
 
             !classSymbol.isGenerated -> emptySet()
             classSymbol.name == ClientServiceNames.provider -> setOf(ClientServiceNames.get)
-            classSymbol.name == ClientServiceNames.impl -> setOf(INIT) + service.implementationNames()
+            classSymbol.name == ClientServiceNames.impl -> {
+                setOf(INIT) + service.implementationNames()
+            }
             else -> emptySet()
         }
     }
 
-    override fun generateConstructors(context: MemberGenerationContext): List<FirConstructorSymbol> {
-        val owner = context.owner.takeIf { it.isGenerated && it.clientService != null } ?: return emptyList()
+    override fun generateConstructors(
+        context: MemberGenerationContext
+    ): List<FirConstructorSymbol> {
+        val owner = context.owner.takeIf { it.isGenerated && it.clientService != null }
+            ?: return emptyList()
 
         val constructor = when {
             owner.isCompanion -> createDefaultPrivateConstructor(owner, Key)
@@ -148,7 +137,10 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
                 isPrimary = true,
                 generateDelegatedNoArgConstructorCall = true
             ) {
-                valueParameter(ClientServiceNames.registrars, Shuttle.Client.Service.ClientServiceRegistrars.classId.type())
+                valueParameter(
+                    ClientServiceNames.registrars,
+                    ClientServiceRegistrars.classId.type()
+                )
             }
 
             else -> return emptyList()
@@ -170,19 +162,27 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
         val service = owner.clientService ?: return emptyList()
         val serviceType = service.classId.constructClassLikeType()
 
+        val isCreate = callableId.callableName == ClientServiceFactory.create
+
         val function = when {
-            owner.isCompanion && callableId.callableName == Shuttle.Client.Service.ClientServiceFactory.create ->
+            owner.isCompanion && isCreate -> {
                 createMemberFunction(owner, Key, callableId.callableName, serviceType) {
                     status { isOverride = true }
-                    valueParameter(ClientServiceNames.registrars, Shuttle.Client.Service.ClientServiceRegistrars.classId.type())
+                    valueParameter(
+                        ClientServiceNames.registrars,
+                        ClientServiceRegistrars.classId.type()
+                    )
                 }
+            }
 
             !owner.isGenerated -> return emptyList()
 
-            owner.name == ClientServiceNames.provider -> createMemberFunction(owner, Key, ClientServiceNames.get, serviceType) {
-                modality = Modality.ABSTRACT
-                status { isOperator = true }
-                valueParameter(ClientServiceNames.key, service.companion.type())
+            owner.name == ClientServiceNames.provider -> {
+                createMemberFunction(owner, Key, ClientServiceNames.get, serviceType) {
+                    modality = Modality.ABSTRACT
+                    status { isOperator = true }
+                    valueParameter(ClientServiceNames.key, service.companion.type())
+                }
             }
 
             else -> return emptyList()
@@ -201,7 +201,9 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
         callableId: CallableId,
         context: MemberGenerationContext?
     ): List<FirPropertySymbol> {
-        val owner = context?.owner?.takeIf { it.isGenerated && it.name == ClientServiceNames.impl } ?: return emptyList()
+        val owner = context?.owner?.takeIf { it.isGenerated && it.name == ClientServiceNames.impl }
+            ?: return emptyList()
+
         val service = owner.clientService?.implementedService(session) ?: return emptyList()
 
         val functions = service.functions.filterIndexed { index, function ->
@@ -237,12 +239,14 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
     private fun FirRegularClassSymbol.implementationNames(): List<Name> {
         val names = implementedServiceNames(session) ?: return emptyList()
 
-        return names.functions.mapIndexed { index, name -> ClientServiceNames.property(name, index) } +
-                names.faults.mapIndexed { index, name -> ClientServiceNames.property(name, index) }
+        fun List<Name>.properties() =
+            mapIndexed { index, name -> ClientServiceNames.property(name, index) }
+
+        return names.functions.properties() + names.faults.properties()
     }
 
     private val FirClassSymbol<*>.isClientService: Boolean
-        get() = session.predicateBasedProvider.matches(Shuttle.Annotation.ClientService.predicate, this)
+        get() = session.predicateBasedProvider.matches(ClientService.predicate, this)
 
     private val FirClassSymbol<*>.isGenerated: Boolean
         get() = (origin as? FirDeclarationOrigin.Plugin)?.key == Key
@@ -254,8 +258,8 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
     private val FirClassSymbol<*>.clientService: FirRegularClassSymbol?
         get() {
             val outer = classId.outerClassId ?: return null
-            val symbol = session.symbolProvider.getClassLikeSymbolByClassId(outer) as? FirRegularClassSymbol
-            return symbol?.takeIf { it.isClientService }
+            val symbol = session.symbolProvider.getClassLikeSymbolByClassId(outer)
+            return (symbol as? FirRegularClassSymbol)?.takeIf { it.isClientService }
         }
 
     private val FirClassSymbol<*>.companion: ClassId

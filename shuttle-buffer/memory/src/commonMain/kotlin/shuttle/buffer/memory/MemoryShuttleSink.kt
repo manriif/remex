@@ -27,7 +27,8 @@ internal class MemoryShuttleSink(private val buffer: MemoryShuttleBuffer) :
 
     override suspend fun writeString(value: String) = buffer.write(MemoryElement.OfString(value))
 
-    override suspend fun writeByteArray(value: ByteArray) = buffer.write(MemoryElement.OfByteArray(value))
+    override suspend fun writeByteArray(value: ByteArray) =
+        buffer.write(MemoryElement.OfByteArray(value))
 
     override suspend fun flush() = Unit
 }

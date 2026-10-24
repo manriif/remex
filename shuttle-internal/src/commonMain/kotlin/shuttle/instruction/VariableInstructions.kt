@@ -85,8 +85,10 @@ public class LocalDeclareVariableInstruction(index: Short) : StoreVariableInstru
     override val instructionId: InstructionId
         get() = LocalDeclare
 
-    override fun toString(symbols: Symbols?): String =
-        format("Declare ${symbols.localName(index)}, shared with the tasks launched later", "L$index")
+    override fun toString(symbols: Symbols?): String {
+        val local = symbols.localName(index)
+        return format("Declare $local, shared with the tasks launched later", "L$index")
+    }
 
     internal companion object Codec :
         VariableInstruction.Codec<LocalDeclareVariableInstruction>(::LocalDeclareVariableInstruction)

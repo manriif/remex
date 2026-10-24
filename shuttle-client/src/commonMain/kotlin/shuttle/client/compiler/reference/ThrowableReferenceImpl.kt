@@ -15,5 +15,6 @@ internal class ThrowableReferenceImpl<T>(
     override val valueType: ValueType<*>
         get() = ValueType.OfThrowable
 
-    override fun withOperand(operand: Operand): ThrowableReference<T> = ThrowableReferenceImpl(operand, catchable)
+    override fun withOperand(operand: Operand): ThrowableReference<T> =
+        ThrowableReferenceImpl(operand, catchable)
 }

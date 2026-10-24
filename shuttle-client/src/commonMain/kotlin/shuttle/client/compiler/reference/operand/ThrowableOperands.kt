@@ -7,14 +7,21 @@ import shuttle.client.dsl.reference.Reference
 import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.client.fault.CatchableImpl
 import shuttle.instruction.CreateExceptionInstruction
+import shuttle.instruction.NullLiteralInstruction
 
 // Creates a new throwable each time it is emitted, like a constructor call.
 internal class CreateThrowableOperand<T>(
     private val catchable: CatchableImpl<*, T>,
-    private val data: T
+    private val data: T,
+    private val cause: Operand?
 ) : Operand {
 
     override fun emit(block: Block<*>) {
+        when (cause) {
+            null -> block.addInstruction(NullLiteralInstruction)
+            else -> cause.emit(block)
+        }
+
         catchable.exportAdapter.fieldGetters().asReversed().forEach { getter ->
             (getter.get(data) as Reference).referenceImpl.operand.emit(block)
         }

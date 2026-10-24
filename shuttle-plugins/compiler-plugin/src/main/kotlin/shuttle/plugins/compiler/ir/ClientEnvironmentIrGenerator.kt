@@ -84,7 +84,13 @@ internal class ClientEnvironmentIrGenerator(private val pluginContext: IrPluginC
 
         constructor.body = DeclarationIrBuilder(pluginContext, constructor.symbol).irBlockBody {
             +irDelegatingConstructorCall(irBuiltIns.anyClass.owner.primaryConstructor!!)
-            +IrInstanceInitializerCallImpl(startOffset, endOffset, owner.symbol, irBuiltIns.unitType)
+
+            +IrInstanceInitializerCallImpl(
+                startOffset = startOffset,
+                endOffset = endOffset,
+                classSymbol = owner.symbol,
+                type = irBuiltIns.unitType
+            )
         }
     }
 
@@ -99,7 +105,9 @@ internal class ClientEnvironmentIrGenerator(private val pluginContext: IrPluginC
     private fun get(function: IrSimpleFunction) {
         val impl = function.parentAsClass
         val dispatch = function.parameters.single { it.kind == IrParameterKind.DispatchReceiver }
-        val property = services.getValue(impl).single { it.getter!!.returnType == function.returnType }
+        val property = services.getValue(impl).single { property ->
+            property.getter!!.returnType == function.returnType
+        }
 
         function.body = DeclarationIrBuilder(pluginContext, function.symbol).irBlockBody {
             +irReturn(irCall(property.getter!!).apply { arguments[0] = irGet(dispatch) })
@@ -113,11 +121,16 @@ internal class ClientEnvironmentIrGenerator(private val pluginContext: IrPluginC
             .single { it.name == ClientEnvironmentNames.impl }
 
         val registrar = function.parameters.single { it.kind == IrParameterKind.ExtensionReceiver }
-        val register = registrar.type.classOrFail.owner.functions.single { it.name == Shuttle.Client.Service.ClientServiceRegistrar.register }
+        val register = registrar.type.classOrFail.owner.functions.single {
+            it.name == Shuttle.Client.Service.ClientServiceRegistrar.register
+        }
+
         val constructor = impl.primaryConstructor!!
 
         function.body = DeclarationIrBuilder(pluginContext, function.symbol).irBlockBody {
-            val registered = constructor.parameters.filter { it.kind == IrParameterKind.Regular }.map { parameter ->
+            val parameters = constructor.parameters.filter { it.kind == IrParameterKind.Regular }
+
+            val registered = parameters.map { parameter ->
                 val clientService = parameter.type.classOrFail.owner
                 val companion = clientService.companionObject()!!
 
@@ -136,5 +149,8 @@ internal class ClientEnvironmentIrGenerator(private val pluginContext: IrPluginC
     }
 
     private val IrDeclaration.isGenerated: Boolean
-        get() = (origin as? IrDeclarationOrigin.GeneratedByPlugin)?.pluginKey == ClientEnvironmentDeclarationExtension.Key
+        get() {
+            val origin = origin as? IrDeclarationOrigin.GeneratedByPlugin
+            return origin?.pluginKey == ClientEnvironmentDeclarationExtension.Key
+        }
 }

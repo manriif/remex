@@ -3,7 +3,6 @@ package shuttle.client.compiler.reference
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.operation.Conversion
 import shuttle.client.compiler.operation.ConversionOperand
-import shuttle.client.compiler.reference.BuiltinType.Companion.short
 import shuttle.client.compiler.reference.capability.IntPromotingImpl
 import shuttle.client.compiler.reference.capability.IntRangeableImpl
 import shuttle.client.compiler.reference.capability.NumberOperationsImpl
@@ -15,7 +14,7 @@ import shuttle.client.dsl.reference.capability.NumberOperations
 
 internal class ShortReferenceImpl(operand: Operand) :
     ShortReference(),
-    BuiltinReferenceInternal<ShortReference> by BuiltinReferenceImpl(short, operand),
-    NumberOperations<ShortReference> by NumberOperationsImpl(short, operand),
+    BuiltinReferenceInternal<ShortReference> by BuiltinReferenceImpl(BuiltinType.Short, operand),
+    NumberOperations<ShortReference> by NumberOperationsImpl(BuiltinType.Short, operand),
     IntPromoting by IntPromotingImpl(operand),
     IntRangeable by IntRangeableImpl(ConversionOperand(operand, Conversion.ToInt))

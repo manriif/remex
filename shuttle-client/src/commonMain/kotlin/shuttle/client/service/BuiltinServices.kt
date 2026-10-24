@@ -41,8 +41,10 @@ public abstract class CoreClientService {
     override fun classCastException(model: ThrowableModel, cause: Throwable?): Throwable =
         ClassCastException(model.message)
 
-    override fun concurrentModificationException(model: ThrowableModel, cause: Throwable?): Throwable =
-        ConcurrentModificationException(model.message, cause)
+    override fun concurrentModificationException(
+        model: ThrowableModel,
+        cause: Throwable?
+    ): Throwable = ConcurrentModificationException(model.message, cause)
 
     override fun illegalArgumentException(model: ThrowableModel, cause: Throwable?): Throwable =
         IllegalArgumentException(model.message, cause)
@@ -62,8 +64,10 @@ public abstract class CoreClientService {
     override fun nullPointerException(model: ThrowableModel, cause: Throwable?): Throwable =
         NullPointerException(model.message)
 
-    override fun unsupportedOperationException(model: ThrowableModel, cause: Throwable?): Throwable =
-        UnsupportedOperationException(model.message, cause)
+    override fun unsupportedOperationException(
+        model: ThrowableModel,
+        cause: Throwable?
+    ): Throwable = UnsupportedOperationException(model.message, cause)
 
     override fun characterCodingException(model: ThrowableModel, cause: Throwable?): Throwable =
         CharacterCodingException()

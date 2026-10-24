@@ -36,12 +36,16 @@ internal fun TestConfigurationBuilder.configurePlugin() {
 }
 
 // Registers the Shuttle extensions and adds the test data classpath to every test compilation.
-private class PluginConfigurator(testServices: TestServices) : EnvironmentConfigurator(testServices) {
+private class PluginConfigurator(testServices: TestServices) :
+    EnvironmentConfigurator(testServices) {
 
     // Loaded like the compiler does, so the registrar can stay internal.
     private val registrar = ServiceLoader.load(CompilerPluginRegistrar::class.java).single()
 
-    override fun configureCompilerConfiguration(configuration: CompilerConfiguration, module: TestModule) {
+    override fun configureCompilerConfiguration(
+        configuration: CompilerConfiguration,
+        module: TestModule
+    ) {
         val classpath = checkNotNull(System.getProperty("shuttle.testData.classpath")) {
             "Missing the 'shuttle.testData.classpath' system property"
         }

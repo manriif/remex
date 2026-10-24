@@ -23,7 +23,7 @@ import shuttle.plugins.compiler.Shuttle
 // Types
 ///////////////////////////////////////////////////////////////////////////
 
-internal val kotlinBuiltins = listOf(
+internal val KotlinBuiltins = listOf(
     StandardClassIds.Boolean,
     StandardClassIds.Byte,
     StandardClassIds.Short,
@@ -43,18 +43,18 @@ internal class TwinTypes(
     val flowCollector: ClassId,
 ) {
 
-    val builtins = kotlinBuiltins.zip(builtins).toMap()
+    val builtins = KotlinBuiltins.zip(builtins).toMap()
 
     companion object {
 
-        val primitives = TwinTypes(
+        val Primitives = TwinTypes(
             builtins = Shuttle.Primitive.builtins,
             optional = Shuttle.Primitive.optional,
             flow = Shuttle.Primitive.flow,
             flowCollector = Shuttle.Primitive.flowCollector,
         )
 
-        val references = TwinTypes(
+        val References = TwinTypes(
             builtins = Shuttle.Client.Dsl.Reference.builtins,
             optional = Shuttle.Client.Dsl.Reference.optional,
             flow = Shuttle.Client.Dsl.Reference.flow,
@@ -63,7 +63,7 @@ internal class TwinTypes(
     }
 }
 
-private val streams = setOf(Kotlinx.Coroutines.Flow.flow, Kotlinx.Coroutines.Flow.flowCollector)
+private val Streams = setOf(Kotlinx.Coroutines.Flow.flow, Kotlinx.Coroutines.Flow.flowCollector)
 
 internal class TwinFunction(
     val name: Name,
@@ -155,7 +155,7 @@ internal sealed class Twin(
         type: ConeClassLikeType,
         argument: ConeTypeProjection,
         session: FirSession
-    ): TwinField = if (type.classId in streams) TwinField.Stream else TwinField.Unsupported
+    ): TwinField = if (type.classId in Streams) TwinField.Stream else TwinField.Unsupported
 
     internal fun element(type: ConeTypeProjection, session: FirSession): TwinField {
         if (type !is ConeClassLikeType) {
@@ -197,7 +197,7 @@ internal sealed class Twin(
 
     companion object {
 
-        val all: List<Twin>
+        val All: List<Twin>
             get() = listOf(
                 FunctionInputTwin,
                 ProgramInputTwin,
@@ -214,7 +214,11 @@ internal sealed class Twin(
 ///////////////////////////////////////////////////////////////////////////
 
 // Importer<Model>.create(): Twin
-private fun createFunction(importer: ClassId, model: ConeClassLikeType, twin: ConeClassLikeType) = TwinFunction(
+private fun createFunction(
+    importer: ClassId,
+    model: ConeClassLikeType,
+    twin: ConeClassLikeType
+) = TwinFunction(
     name = Shuttle.Adapter.ImportAdapter.create.callableName,
     receiver = importer.constructClassLikeType(arrayOf(model)),
     returnType = twin
@@ -265,8 +269,14 @@ internal sealed class ImportTwin(
         session: FirSession
     ): TwinField {
         val (wrapper, element) = when (type.classId) {
-            Kotlinx.Coroutines.Flow.flow -> types.flow to element(argument, session)
-            Kotlinx.Coroutines.Flow.flowCollector -> types.flowCollector to collected.element(argument, session)
+            Kotlinx.Coroutines.Flow.flow -> {
+                types.flow to element(argument, session)
+            }
+
+            Kotlinx.Coroutines.Flow.flowCollector -> {
+                types.flowCollector to collected.element(argument, session)
+            }
+
             else -> return TwinField.Unsupported
         }
 
@@ -292,7 +302,7 @@ internal data object FunctionInputTwin : ImportTwin(
     annotation = Shuttle.Annotation.FunctionInput.classId,
     predicate = Shuttle.Annotation.FunctionInput.predicate,
     parentPredicate = Shuttle.Annotation.FunctionInput.parentPredicate,
-    types = TwinTypes.primitives,
+    types = TwinTypes.Primitives,
     adapter = Shuttle.Adapter.ImportAdapter.classId,
     importer = Shuttle.Adapter.Importer.classId,
 ) {
@@ -317,7 +327,7 @@ internal data object ProgramInputTwin : ImportTwin(
     annotation = Shuttle.Annotation.ProgramInput.classId,
     predicate = Shuttle.Annotation.ProgramInput.predicate,
     parentPredicate = Shuttle.Annotation.ProgramInput.parentPredicate,
-    types = TwinTypes.references,
+    types = TwinTypes.References,
     adapter = Shuttle.Client.Adapter.ReferenceImportAdapter.classId,
     importer = Shuttle.Client.Adapter.ReferenceImporter.classId,
 ) {
@@ -337,9 +347,10 @@ internal sealed class ExportTwin(
     annotation: ClassId,
     predicate: LookupPredicate,
     parentPredicate: DeclarationPredicate,
-) : Twin(Shuttle.Adapter.exportName, annotation, predicate, parentPredicate, TwinTypes.primitives) {
+) : Twin(Shuttle.Adapter.exportName, annotation, predicate, parentPredicate, TwinTypes.Primitives) {
 
-    override val nested: List<Twin> get() = listOf(FunctionOutputTwin, ProgramOutputTwin, FunctionTransferTwin)
+    override val nested: List<Twin>
+        get() = listOf(FunctionOutputTwin, ProgramOutputTwin, FunctionTransferTwin)
 
     override fun supertypes(
         model: ConeClassLikeType,
@@ -396,20 +407,21 @@ internal data object FunctionTransferTwin : TransferTwin(
     annotation = Shuttle.Annotation.FunctionTransfer.classId,
     predicate = Shuttle.Annotation.FunctionTransfer.predicate,
     parentPredicate = Shuttle.Annotation.FunctionTransfer.parentPredicate,
-    types = TwinTypes.primitives,
+    types = TwinTypes.Primitives,
     adapter = Shuttle.Adapter.TransferAdapter.classId,
 ) {
 
-    override fun functions(model: ConeClassLikeType, twin: ConeClassLikeType): List<TwinFunction> =
-        listOf(createFunction(Shuttle.Adapter.Importer.classId, model, twin), descriptorFunction(twin)) +
-                exportFunctions(model, twin)
+    override fun functions(model: ConeClassLikeType, twin: ConeClassLikeType): List<TwinFunction> {
+        val create = createFunction(Shuttle.Adapter.Importer.classId, model, twin)
+        return listOf(create, descriptorFunction(twin)) + exportFunctions(model, twin)
+    }
 }
 
 internal data object ProgramTransferTwin : TransferTwin(
     annotation = Shuttle.Annotation.ProgramTransfer.classId,
     predicate = Shuttle.Annotation.ProgramTransfer.predicate,
     parentPredicate = Shuttle.Annotation.ProgramTransfer.parentPredicate,
-    types = TwinTypes.references,
+    types = TwinTypes.References,
     adapter = Shuttle.Client.Adapter.ReferenceTransferAdapter.classId,
 ) {
 

@@ -24,32 +24,32 @@ internal object NullLiteralsImpl : NullLiterals {
         OptionalReferenceImpl(type, NullLiteralInstruction.toOperand())
 
     override val Boolean: OptionalReference<BooleanReference>
-        get() = of(BuiltinType.boolean)
+        get() = of(BuiltinType.Boolean)
 
     override val Byte: OptionalReference<ByteReference>
-        get() = of(BuiltinType.byte)
+        get() = of(BuiltinType.Byte)
 
     override val Short: OptionalReference<ShortReference>
-        get() = of(BuiltinType.short)
+        get() = of(BuiltinType.Short)
 
     override val Int: OptionalReference<IntReference>
-        get() = of(BuiltinType.int)
+        get() = of(BuiltinType.Int)
 
     override val Long: OptionalReference<LongReference>
-        get() = of(BuiltinType.long)
+        get() = of(BuiltinType.Long)
 
     override val Float: OptionalReference<FloatReference>
-        get() = of(BuiltinType.float)
+        get() = of(BuiltinType.Float)
 
     override val Double: OptionalReference<DoubleReference>
-        get() = of(BuiltinType.double)
+        get() = of(BuiltinType.Double)
 
     override val Char: OptionalReference<CharReference>
-        get() = of(BuiltinType.char)
+        get() = of(BuiltinType.Char)
 
     override val String: OptionalReference<StringReference>
-        get() = of(BuiltinType.string)
+        get() = of(BuiltinType.String)
 
     override val ByteArray: OptionalReference<ByteArrayReference>
-        get() = of(BuiltinType.byteArray)
+        get() = of(BuiltinType.ByteArray)
 }

@@ -7,11 +7,6 @@ import shuttle.client.compiler.operation.convert
 import shuttle.client.compiler.operation.Operation
 import shuttle.client.compiler.operation.operation
 import shuttle.client.compiler.reference.BuiltinType
-import shuttle.client.compiler.reference.BuiltinType.Companion.boolean
-import shuttle.client.compiler.reference.BuiltinType.Companion.double
-import shuttle.client.compiler.reference.BuiltinType.Companion.float
-import shuttle.client.compiler.reference.BuiltinType.Companion.int
-import shuttle.client.compiler.reference.BuiltinType.Companion.long
 import shuttle.client.dsl.reference.DoubleReference
 import shuttle.client.dsl.reference.FloatReference
 import shuttle.client.dsl.reference.IntReference
@@ -34,26 +29,26 @@ internal class NumberOperationsImpl<N: NumberReference<N>>(
     override fun UnaryMinus(): N = type(operation(Operation.Arithmetic.Neg))
 
     override fun LessThan(other: NumberReference<*>) =
-        boolean(operation(other, Operation.Comparison.Lt))
+        BuiltinType.Boolean(operation(other, Operation.Comparison.Lt))
 
     override fun LessThanOrEqual(other: NumberReference<*>) =
-        boolean(operation(other, Operation.Comparison.Lte))
+        BuiltinType.Boolean(operation(other, Operation.Comparison.Lte))
 
     override fun GreaterThan(other: NumberReference<*>) =
-        boolean(operation(other, Operation.Comparison.Gt))
+        BuiltinType.Boolean(operation(other, Operation.Comparison.Gt))
 
     override fun GreaterThanOrEqual(other: NumberReference<*>) =
-        boolean(operation(other, Operation.Comparison.Gte))
+        BuiltinType.Boolean(operation(other, Operation.Comparison.Gte))
 
     override fun ToInt(): IntReference =
-        int(convert(Conversion.ToInt))
+        BuiltinType.Int(convert(Conversion.ToInt))
 
     override fun ToLong(): LongReference =
-        long(convert(Conversion.ToLong))
+        BuiltinType.Long(convert(Conversion.ToLong))
 
     override fun ToFloat(): FloatReference =
-        float(convert(Conversion.ToFloat))
+        BuiltinType.Float(convert(Conversion.ToFloat))
 
     override fun ToDouble(): DoubleReference =
-        double(convert(Conversion.ToDouble))
+        BuiltinType.Double(convert(Conversion.ToDouble))
 }

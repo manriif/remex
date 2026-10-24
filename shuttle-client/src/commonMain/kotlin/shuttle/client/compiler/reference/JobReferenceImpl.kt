@@ -2,7 +2,6 @@ package shuttle.client.compiler.reference
 
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.Operand
-import shuttle.client.compiler.reference.BuiltinType.Companion.boolean
 import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.reference.DeferredReference
 import shuttle.client.dsl.reference.JobReference
@@ -22,13 +21,13 @@ internal class JobReferenceImpl(override val operand: Operand) : JobReference() 
     override fun withOperand(operand: Operand): JobReference = JobReferenceImpl(operand)
 
     override fun IsActive(): BooleanReference =
-        boolean(TaskQueryOperand(operand, IsActiveTaskInstruction))
+        BuiltinType.Boolean(TaskQueryOperand(operand, IsActiveTaskInstruction))
 
     override fun IsCompleted(): BooleanReference =
-        boolean(TaskQueryOperand(operand, IsCompletedTaskInstruction))
+        BuiltinType.Boolean(TaskQueryOperand(operand, IsCompletedTaskInstruction))
 
     override fun IsCancelled(): BooleanReference =
-        boolean(TaskQueryOperand(operand, IsCancelledTaskInstruction))
+        BuiltinType.Boolean(TaskQueryOperand(operand, IsCancelledTaskInstruction))
 }
 
 internal class DeferredReferenceImpl<T : OptionalReference<*>>(
@@ -43,13 +42,13 @@ internal class DeferredReferenceImpl<T : OptionalReference<*>>(
         DeferredReferenceImpl(operand, result)
 
     override fun IsActive(): BooleanReference =
-        boolean(TaskQueryOperand(operand, IsActiveTaskInstruction))
+        BuiltinType.Boolean(TaskQueryOperand(operand, IsActiveTaskInstruction))
 
     override fun IsCompleted(): BooleanReference =
-        boolean(TaskQueryOperand(operand, IsCompletedTaskInstruction))
+        BuiltinType.Boolean(TaskQueryOperand(operand, IsCompletedTaskInstruction))
 
     override fun IsCancelled(): BooleanReference =
-        boolean(TaskQueryOperand(operand, IsCancelledTaskInstruction))
+        BuiltinType.Boolean(TaskQueryOperand(operand, IsCancelledTaskInstruction))
 }
 
 private class TaskQueryOperand(

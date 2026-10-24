@@ -82,7 +82,8 @@ internal class RootImportSource<Root>(
 
 // Element fields and nested streams are identified by their position in convert order.
 // Two flows converted by the same adapter share the same positions.
-internal class ElementImportSource<Root>(private val iteration: StreamIteration) : ImportSource<Root> {
+internal class ElementImportSource<Root>(private val iteration: StreamIteration) :
+    ImportSource<Root> {
 
     private var fieldPosition = 0
     private var streamPosition = 0

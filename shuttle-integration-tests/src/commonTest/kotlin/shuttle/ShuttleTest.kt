@@ -4,7 +4,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.test.runTest
 import shuttle.annotation.ClientEnvironment
-import shuttle.annotation.FunctionOutput
 import shuttle.annotation.ProgramInput
 import shuttle.annotation.ProgramOutput
 import shuttle.annotation.ServerEnvironment
@@ -89,7 +88,9 @@ class ShuttleTest {
 
             // Sums the first three doubled quantities above 4.
             val doubled by order.quantities.Map(Int.adapter) { quantity -> quantity * Literal(2) }
-            val large by doubled.Filter(Int.adapter) { quantity -> quantity.asReference() GreaterThan Literal(4) }
+            val large by doubled.Filter(Int.adapter) { quantity ->
+                quantity.asReference() GreaterThan Literal(4)
+            }
             val firstThree by large.Take(Int.adapter, Literal(3))
 
             For(firstThree) { _, quantity ->
@@ -98,7 +99,8 @@ class ShuttleTest {
 
             // Reports how many lines and quantities were sent.
             val lineCount by order.lines.Count()
-            order.events.EmitAll(order.quantities.Map(String.adapter) { quantity -> quantity.ToString() })
+            val texts by order.quantities.Map(String.adapter) { quantity -> quantity.ToString() }
+            order.events.EmitAll(texts)
             order.events.Emit(Literal("lines: ") + lineCount.ToString())
 
             val customer by Async {
@@ -131,7 +133,7 @@ class ShuttleTest {
                     val error by throwable
                     val message by error.data.message.asReference()
                     order.events.Emit(Literal("giving up: ") + message)
-                    Throw(error)
+                    Throw(IllegalStateException(Literal("order failed"), cause = error))
                 }.Finally {
                     order.events.Emit(Literal("attempt ") + attempts.ToString())
                 }

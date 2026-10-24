@@ -18,8 +18,12 @@ public class LaunchTaskInstruction(
     override val instructionId: InstructionId
         get() = TaskLaunch
 
-    override fun toString(symbols: Symbols?): String =
-        format("Launch a ${if (supervised) "supervised " else ""}task, then continue at ${symbols.labelName(endIndex)}", endIndex, "supervised=$supervised")
+    override fun toString(symbols: Symbols?): String {
+        val task = if (supervised) "supervised task" else "task"
+        val end = symbols.labelName(endIndex)
+
+        return format("Launch a $task, then continue at $end", endIndex, "supervised=$supervised")
+    }
 
     internal companion object Codec : InstructionCodec<LaunchTaskInstruction> {
 
@@ -131,7 +135,8 @@ public data object IsCompletedTaskInstruction : TaskInstruction() {
     override fun toString(symbols: Symbols?): String =
         format("Check whether the task is completed")
 
-    internal object Codec : SelfInstructionCodec<IsCompletedTaskInstruction>(IsCompletedTaskInstruction)
+    internal object Codec :
+        SelfInstructionCodec<IsCompletedTaskInstruction>(IsCompletedTaskInstruction)
 }
 
 /**
@@ -145,5 +150,6 @@ public data object IsCancelledTaskInstruction : TaskInstruction() {
     override fun toString(symbols: Symbols?): String =
         format("Check whether the task is cancelled")
 
-    internal object Codec : SelfInstructionCodec<IsCancelledTaskInstruction>(IsCancelledTaskInstruction)
+    internal object Codec :
+        SelfInstructionCodec<IsCancelledTaskInstruction>(IsCancelledTaskInstruction)
 }

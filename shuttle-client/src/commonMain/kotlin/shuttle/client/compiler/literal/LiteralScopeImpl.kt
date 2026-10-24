@@ -29,31 +29,31 @@ internal object LiteralScopeImpl : LiteralScope {
         get() = NullLiteralsImpl
 
     override fun Literal(value: Boolean): BooleanReference =
-        BuiltinType.boolean(BooleanLiteralInstruction(value).toOperand())
+        BuiltinType.Boolean(BooleanLiteralInstruction(value).toOperand())
 
     override fun Literal(value: Byte): ByteReference =
-        BuiltinType.byte(ByteLiteralInstruction(value).toOperand())
+        BuiltinType.Byte(ByteLiteralInstruction(value).toOperand())
 
     override fun Literal(value: Short): ShortReference =
-        BuiltinType.short(ShortLiteralInstruction(value).toOperand())
+        BuiltinType.Short(ShortLiteralInstruction(value).toOperand())
 
     override fun Literal(value: Int): IntReference =
-        BuiltinType.int(IntLiteralInstruction(value).toOperand())
+        BuiltinType.Int(IntLiteralInstruction(value).toOperand())
 
     override fun Literal(value: Long): LongReference =
-        BuiltinType.long(LongLiteralInstruction(value).toOperand())
+        BuiltinType.Long(LongLiteralInstruction(value).toOperand())
 
     override fun Literal(value: Float): FloatReference =
-        BuiltinType.float(FloatLiteralInstruction(value).toOperand())
+        BuiltinType.Float(FloatLiteralInstruction(value).toOperand())
 
     override fun Literal(value: Double): DoubleReference =
-        BuiltinType.double(DoubleLiteralInstruction(value).toOperand())
+        BuiltinType.Double(DoubleLiteralInstruction(value).toOperand())
 
     override fun Literal(value: Char): CharReference =
-        BuiltinType.char(CharLiteralInstruction(value).toOperand())
+        BuiltinType.Char(CharLiteralInstruction(value).toOperand())
 
     override fun Literal(value: String): StringReference =
-        BuiltinType.string(StringLiteralOperand(value))
+        BuiltinType.String(StringLiteralOperand(value))
 
     override fun Literal(value: Boolean?): OptionalReference<BooleanReference> =
         if (value == null) Null.Boolean else Literal(value)

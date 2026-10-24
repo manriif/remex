@@ -10,7 +10,7 @@ import org.jetbrains.kotlin.ir.util.classId
 import org.jetbrains.kotlin.ir.util.primaryConstructor
 import org.jetbrains.kotlin.name.StandardClassIds
 import shuttle.plugins.compiler.Kotlinx
-import shuttle.plugins.compiler.fir.adapter.kotlinBuiltins
+import shuttle.plugins.compiler.fir.adapter.KotlinBuiltins
 import java.security.MessageDigest
 
 // The wire layout of a function or fault, hashed so that client and server compare one number.
@@ -25,7 +25,7 @@ internal object Signature {
 
     private fun root(type: IrClass?): String = when {
         type == null -> "Unit"
-        type.classId in kotlinBuiltins -> "{self:${type.name}}"
+        type.classId in KotlinBuiltins -> "{self:${type.name}}"
         else -> model(type)
     }
 
@@ -39,7 +39,7 @@ internal object Signature {
         val nullable = if (type.isMarkedNullable()) "?" else ""
 
         return when (owner.classId) {
-            in kotlinBuiltins -> "${owner.name}$nullable"
+            in KotlinBuiltins -> "${owner.name}$nullable"
             Kotlinx.Coroutines.Flow.flow -> "Flow<${field(type.argument)}>"
             Kotlinx.Coroutines.Flow.flowCollector -> "FlowCollector<${field(type.argument)}>"
             StandardClassIds.Unit -> "Unit"

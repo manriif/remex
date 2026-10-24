@@ -13,7 +13,9 @@ import org.jetbrains.kotlin.psi.KtElement
 
 internal object ClientServiceErrors : KtDiagnosticsContainer() {
 
-    val MISSING_FAULT_RECONSTRUCTION by error2<KtElement, Name, ClassId>(SourceElementPositioningStrategies.DECLARATION_NAME)
+    val MISSING_FAULT_RECONSTRUCTION by error2<KtElement, Name, ClassId>(
+        SourceElementPositioningStrategies.DECLARATION_NAME
+    )
 
     override fun getRendererFactory(): BaseDiagnosticRendererFactory = ClientServiceErrorMessages
 }
@@ -27,7 +29,8 @@ private object ClientServiceErrorMessages : BaseDiagnosticRendererFactory() {
     override val MAP by KtDiagnosticFactoryToRendererMap("ShuttleClientService") { map ->
         map.put(
             ClientServiceErrors.MISSING_FAULT_RECONSTRUCTION,
-            "Missing reconstruction of fault ''{0}''. Declare fun {0}(model: {1}, cause: Throwable?): Throwable.",
+            "Missing reconstruction of fault ''{0}''. " +
+                    "Declare fun {0}(model: {1}, cause: Throwable?): Throwable.",
             CommonRenderers.NAME,
             CLASS
         )

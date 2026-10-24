@@ -8,9 +8,6 @@ import shuttle.client.compiler.operation.operation
 import shuttle.client.compiler.enumerable.CharReferenceRangeImpl
 import shuttle.client.compiler.enumerable.ProgressionImpl
 import shuttle.client.compiler.enumerable.ProgressionKind
-import shuttle.client.compiler.reference.BuiltinType.Companion.boolean
-import shuttle.client.compiler.reference.BuiltinType.Companion.char
-import shuttle.client.compiler.reference.BuiltinType.Companion.int
 import shuttle.client.dsl.enumerable.CharReferenceRange
 import shuttle.client.dsl.enumerable.Progression
 import shuttle.client.dsl.reference.CharReference
@@ -19,37 +16,37 @@ import shuttle.client.dsl.reference.BuiltinReferenceInternal
 
 internal class CharReferenceImpl(operand: Operand) :
     CharReference(),
-    BuiltinReferenceInternal<CharReference> by BuiltinReferenceImpl(char, operand) {
+    BuiltinReferenceInternal<CharReference> by BuiltinReferenceImpl(BuiltinType.Char, operand) {
 
     override val Code: IntReference
-        get() = int(convert(ToInt))
+        get() = BuiltinType.Int(convert(ToInt))
 
     override fun Inc(): CharReference =
-        char(operation(Operation.Arithmetic.Inc))
+        BuiltinType.Char(operation(Operation.Arithmetic.Inc))
 
     override fun Dec(): CharReference =
-        char(operation(Operation.Arithmetic.Dec))
+        BuiltinType.Char(operation(Operation.Arithmetic.Dec))
 
     override fun Plus(other: IntReference): IntReference =
-        int(operation(other, Operation.Arithmetic.Add))
+        BuiltinType.Int(operation(other, Operation.Arithmetic.Add))
 
     override fun Minus(other: CharReference): IntReference =
-        int(operation(other, Operation.Arithmetic.Sub))
+        BuiltinType.Int(operation(other, Operation.Arithmetic.Sub))
 
     override fun Minus(other: IntReference): CharReference =
-        char(operation(other, Operation.Arithmetic.Sub))
+        BuiltinType.Char(operation(other, Operation.Arithmetic.Sub))
 
     override fun LessThan(other: CharReference) =
-        boolean(operation(other, Operation.Comparison.Lt))
+        BuiltinType.Boolean(operation(other, Operation.Comparison.Lt))
 
     override fun LessThanOrEqual(other: CharReference) =
-        boolean(operation(other, Operation.Comparison.Lte))
+        BuiltinType.Boolean(operation(other, Operation.Comparison.Lte))
 
     override fun GreaterThan(other: CharReference) =
-        boolean(operation(other, Operation.Comparison.Gt))
+        BuiltinType.Boolean(operation(other, Operation.Comparison.Gt))
 
     override fun GreaterThanOrEqual(other: CharReference) =
-        boolean(operation(other, Operation.Comparison.Gte))
+        BuiltinType.Boolean(operation(other, Operation.Comparison.Gte))
 
     override fun RangeTo(other: CharReference): CharReferenceRange =
         CharReferenceRangeImpl(this, other)

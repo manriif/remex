@@ -4,8 +4,7 @@ import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.block.HasOperand
 import shuttle.client.compiler.operation.Conversion
 import shuttle.client.compiler.operation.convert
-import shuttle.client.compiler.reference.BuiltinType.Companion.byte
-import shuttle.client.compiler.reference.BuiltinType.Companion.short
+import shuttle.client.compiler.reference.BuiltinType
 import shuttle.client.dsl.reference.ByteReference
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.capability.IntegerNarrowable
@@ -15,8 +14,8 @@ internal class IntegerNarrowableImpl(override val operand: Operand) :
     IntegerNarrowable {
 
     override fun ToByte(): ByteReference =
-        byte(convert(Conversion.ToByte))
+        BuiltinType.Byte(convert(Conversion.ToByte))
 
     override fun ToShort(): ShortReference =
-        short(convert(Conversion.ToShort))
+        BuiltinType.Short(convert(Conversion.ToShort))
 }

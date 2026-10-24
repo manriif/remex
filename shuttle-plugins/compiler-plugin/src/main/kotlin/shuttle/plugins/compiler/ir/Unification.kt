@@ -41,11 +41,13 @@ internal fun unify(
     val supertype = actual.supertype(pattern.classifier) ?: return false
 
     return pattern.arguments.zip(supertype.arguments).all { (expected, argument) ->
-        expected is IrStarProjection || unify(expected.typeOrNull!!, argument.typeOrNull ?: return false, substitution)
+        val type = argument.typeOrNull ?: return false
+        expected is IrStarProjection || unify(expected.typeOrNull!!, type, substitution)
     }
 }
 
-// Supertypes are substituted with the arguments of this type, like TransferAdapter<M, T> to ImportAdapter<M, T>.
+// Supertypes are substituted with the arguments of this type.
+// For example TransferAdapter<M, T> gives ImportAdapter<M, T>.
 private fun IrSimpleType.supertype(classifier: IrClassifierSymbol): IrSimpleType? {
     if (this.classifier == classifier) {
         return this
@@ -57,5 +59,7 @@ private fun IrSimpleType.supertype(classifier: IrClassifierSymbol): IrSimpleType
         argument.typeOrNull?.let { parameter.symbol to it }
     }.toMap()
 
-    return owner.superTypes.firstNotNullOfOrNull { (it.substitute(substitution) as? IrSimpleType)?.supertype(classifier) }
+    return owner.superTypes.firstNotNullOfOrNull { supertype ->
+        (supertype.substitute(substitution) as? IrSimpleType)?.supertype(classifier)
+    }
 }

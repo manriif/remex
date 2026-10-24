@@ -30,7 +30,7 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(MppCheck
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirRegularClass) {
         val session = context.session
-        val twins = Twin.all.filter { declaration.hasAnnotation(it.annotation, session) }
+        val twins = Twin.All.filter { declaration.hasAnnotation(it.annotation, session) }
 
         if (twins.isEmpty()) {
             return

@@ -6,15 +6,13 @@ import shuttle.client.compiler.operation.Conversion
 import shuttle.client.compiler.operation.Operation
 import shuttle.client.compiler.operation.convert
 import shuttle.client.compiler.operation.operation
-import shuttle.client.compiler.reference.BuiltinType.Companion.boolean
-import shuttle.client.compiler.reference.BuiltinType.Companion.string
 import shuttle.client.compiler.reference.operand.MapOperand
 import shuttle.client.compiler.reference.operand.OrElseOperand
 import shuttle.client.compiler.reference.operand.RequireNotNullOperand
 import shuttle.client.compiler.reference.operand.SlotOperand
 import shuttle.client.dsl.literal.LiteralScope
 import shuttle.client.dsl.reference.BooleanReference
-import shuttle.client.dsl.reference.NON_NULL_MESSAGE
+import shuttle.client.dsl.reference.NonNullMessage
 import shuttle.client.dsl.reference.OptionalReference
 import shuttle.client.dsl.reference.OptionalReferenceInternal
 import shuttle.client.dsl.reference.BuiltinReference
@@ -36,19 +34,19 @@ internal abstract class OptionalReferenceBase<R : BuiltinReference<R>, out S : R
 ) : OptionalReferenceInternal<R, S> {
 
     override fun ToString(): StringReference =
-        string(convert(Conversion.ToString))
+        BuiltinType.String(convert(Conversion.ToString))
 
     override fun IsNull(): BooleanReference =
-        boolean(operation(Operation.Comparison.IsNull))
+        BuiltinType.Boolean(operation(Operation.Comparison.IsNull))
 
     override fun IsNotNull(): BooleanReference =
-        boolean(operation(Operation.Comparison.IsNotNull))
+        BuiltinType.Boolean(operation(Operation.Comparison.IsNotNull))
 
     override fun Equals(other: OptionalReference<R>): BooleanReference =
-        boolean(operation(other.referenceImpl, Operation.Comparison.Eq))
+        BuiltinType.Boolean(operation(other.referenceImpl, Operation.Comparison.Eq))
 
     override fun NotEquals(other: OptionalReference<R>): BooleanReference =
-        boolean(operation(other.referenceImpl, Operation.Comparison.Neq))
+        BuiltinType.Boolean(operation(other.referenceImpl, Operation.Comparison.Neq))
 
     override fun OrElse(fallback: R): R =
         type(OrElseOperand(operand, fallback.referenceImpl.operand))
@@ -110,11 +108,11 @@ internal class BuiltinReferenceImpl<P : BuiltinReference<P>>(
 
     override fun withOperand(operand: Operand): P = type(operand)
 
-    @Deprecated(NON_NULL_MESSAGE, level = DeprecationLevel.HIDDEN)
+    @Deprecated(NonNullMessage, level = DeprecationLevel.HIDDEN)
     override fun OrElse(fallback: OptionalReference<P>): P =
         type(OrElseOperand(operand, fallback.referenceImpl.operand))
 
-    @Deprecated(NON_NULL_MESSAGE, level = DeprecationLevel.HIDDEN)
+    @Deprecated(NonNullMessage, level = DeprecationLevel.HIDDEN)
     override fun <M : BuiltinReference<M>> Map(
         transform: LiteralScope.(P) -> M
     ): M = map(type, operand, transform)

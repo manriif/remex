@@ -53,7 +53,9 @@ private fun TypeResolveService.classLiteral(expression: FirExpression): ConeKotl
     val typeRef = buildUserTypeRef {
         this.source = source
         isMarkedNullable = false
-        names.forEach { name -> qualifier += FirQualifierPartImpl(null, name, FirTypeArgumentListImpl(null)) }
+        names.forEach { name ->
+            qualifier += FirQualifierPartImpl(null, name, FirTypeArgumentListImpl(null))
+        }
     }
 
     return resolveUserType(typeRef).coneType

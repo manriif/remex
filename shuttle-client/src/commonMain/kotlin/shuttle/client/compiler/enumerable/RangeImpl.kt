@@ -12,7 +12,7 @@ internal class RangeImpl<T : HasOperand>(
     private val endExclusive: Boolean = false
 ) : Range<T> {
 
-    override fun Contains(other: T): BooleanReference = BuiltinType.boolean(
+    override fun Contains(other: T): BooleanReference = BuiltinType.Boolean(
         ContainsComparisonOperand(
             start = start.operand,
             end = end.operand,

@@ -66,7 +66,6 @@ import shuttle.client.field.FieldGetter
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.InvocableImpl.Companion.impl
-import shuttle.client.primitive.adapter
 import shuttle.closeable.UnsafeCloseableScope
 import shuttle.instruction.AwaitTaskInstruction
 import shuttle.instruction.CancelTaskInstruction
@@ -168,8 +167,12 @@ internal class BlockScopeImpl<R : Any>(
     // Throwable references
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun <T> Catchable<*, T>.invoke(data: T): ThrowableReference<T> = notClosed {
-        ThrowableReferenceImpl(CreateThrowableOperand(impl, data), impl, data)
+    override fun <T> Catchable<*, T>.invoke(
+        data: T,
+        cause: ThrowableReference<*>?
+    ): ThrowableReference<T> = notClosed {
+        val operand = CreateThrowableOperand(impl, data, cause?.referenceImpl?.operand)
+        ThrowableReferenceImpl(operand, impl, data)
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -193,34 +196,34 @@ internal class BlockScopeImpl<R : Any>(
     }
 
     override fun Constant(value: Boolean): ConstantProvider<BooleanReference> =
-        createConstantProperty(boolean, value)
+        createConstantProperty(BuiltinType.Boolean, value)
 
     override fun Constant(value: Byte): ConstantProvider<ByteReference> =
-        createConstantProperty(byte, value)
+        createConstantProperty(BuiltinType.Byte, value)
 
     override fun Constant(value: Short): ConstantProvider<ShortReference> =
-        createConstantProperty(short, value)
+        createConstantProperty(BuiltinType.Short, value)
 
     override fun Constant(value: Int): ConstantProvider<IntReference> =
-        createConstantProperty(int, value)
+        createConstantProperty(BuiltinType.Int, value)
 
     override fun Constant(value: Long): ConstantProvider<LongReference> =
-        createConstantProperty(long, value)
+        createConstantProperty(BuiltinType.Long, value)
 
     override fun Constant(value: Float): ConstantProvider<FloatReference> =
-        createConstantProperty(float, value)
+        createConstantProperty(BuiltinType.Float, value)
 
     override fun Constant(value: Double): ConstantProvider<DoubleReference> =
-        createConstantProperty(double, value)
+        createConstantProperty(BuiltinType.Double, value)
 
     override fun Constant(value: Char): ConstantProvider<CharReference> =
-        createConstantProperty(char, value)
+        createConstantProperty(BuiltinType.Char, value)
 
     override fun Constant(value: String): ConstantProvider<StringReference> =
-        createConstantProperty(string, value)
+        createConstantProperty(BuiltinType.String, value)
 
     override fun Constant(value: ByteArray): ConstantProvider<ByteArrayReference> =
-        createConstantProperty(byteArray, value)
+        createConstantProperty(BuiltinType.ByteArray, value)
 
     ///////////////////////////////////////////////////////////////////////////
     // Mutable references
@@ -257,10 +260,10 @@ internal class BlockScopeImpl<R : Any>(
         createMutableProperty { Literal(initialValue) }
 
     override fun Mutable(initialValue: String): MutableProvider<StringReference> =
-        createMutableProperty { name -> createConstant(string, name, initialValue) }
+        createMutableProperty { name -> createConstant(BuiltinType.String, name, initialValue) }
 
     override fun Mutable(initialValue: ByteArray): MutableProvider<ByteArrayReference> =
-        createMutableProperty { name -> createConstant(byteArray, name, initialValue) }
+        createMutableProperty { name -> createConstant(BuiltinType.ByteArray, name, initialValue) }
 
     ///////////////////////////////////////////////////////////////////////////
     // Reference references
@@ -342,53 +345,53 @@ internal class BlockScopeImpl<R : Any>(
 
     @Suppress("INAPPLICABLE_JVM_NAME", "UNCHECKED_CAST")
     @JvmName("optionalBooleanAsReference")
-    override fun OptionalPrimitive<BooleanPrimitive>.asReference(): OptionalReference<BooleanReference> =
-        this as OptionalReference<BooleanReference>
+    override fun OptionalPrimitive<BooleanPrimitive>.asReference():
+        OptionalReference<BooleanReference> = this as OptionalReference<BooleanReference>
 
     @Suppress("INAPPLICABLE_JVM_NAME", "UNCHECKED_CAST")
     @JvmName("optionalByteAsReference")
-    override fun OptionalPrimitive<BytePrimitive>.asReference(): OptionalReference<ByteReference> =
-        this as OptionalReference<ByteReference>
+    override fun OptionalPrimitive<BytePrimitive>.asReference():
+        OptionalReference<ByteReference> = this as OptionalReference<ByteReference>
 
     @Suppress("INAPPLICABLE_JVM_NAME", "UNCHECKED_CAST")
     @JvmName("optionalShortAsReference")
-    override fun OptionalPrimitive<ShortPrimitive>.asReference(): OptionalReference<ShortReference> =
-        this as OptionalReference<ShortReference>
+    override fun OptionalPrimitive<ShortPrimitive>.asReference():
+        OptionalReference<ShortReference> = this as OptionalReference<ShortReference>
 
     @Suppress("INAPPLICABLE_JVM_NAME", "UNCHECKED_CAST")
     @JvmName("optionalIntAsReference")
-    override fun OptionalPrimitive<IntPrimitive>.asReference(): OptionalReference<IntReference> =
-        this as OptionalReference<IntReference>
+    override fun OptionalPrimitive<IntPrimitive>.asReference():
+        OptionalReference<IntReference> = this as OptionalReference<IntReference>
 
     @Suppress("INAPPLICABLE_JVM_NAME", "UNCHECKED_CAST")
     @JvmName("optionalLongAsReference")
-    override fun OptionalPrimitive<LongPrimitive>.asReference(): OptionalReference<LongReference> =
-        this as OptionalReference<LongReference>
+    override fun OptionalPrimitive<LongPrimitive>.asReference():
+        OptionalReference<LongReference> = this as OptionalReference<LongReference>
 
     @Suppress("INAPPLICABLE_JVM_NAME", "UNCHECKED_CAST")
     @JvmName("optionalFloatAsReference")
-    override fun OptionalPrimitive<FloatPrimitive>.asReference(): OptionalReference<FloatReference> =
-        this as OptionalReference<FloatReference>
+    override fun OptionalPrimitive<FloatPrimitive>.asReference():
+        OptionalReference<FloatReference> = this as OptionalReference<FloatReference>
 
     @Suppress("INAPPLICABLE_JVM_NAME", "UNCHECKED_CAST")
     @JvmName("optionalDoubleAsReference")
-    override fun OptionalPrimitive<DoublePrimitive>.asReference(): OptionalReference<DoubleReference> =
-        this as OptionalReference<DoubleReference>
+    override fun OptionalPrimitive<DoublePrimitive>.asReference():
+        OptionalReference<DoubleReference> = this as OptionalReference<DoubleReference>
 
     @Suppress("INAPPLICABLE_JVM_NAME", "UNCHECKED_CAST")
     @JvmName("optionalCharAsReference")
-    override fun OptionalPrimitive<CharPrimitive>.asReference(): OptionalReference<CharReference> =
-        this as OptionalReference<CharReference>
+    override fun OptionalPrimitive<CharPrimitive>.asReference():
+        OptionalReference<CharReference> = this as OptionalReference<CharReference>
 
     @Suppress("INAPPLICABLE_JVM_NAME", "UNCHECKED_CAST")
     @JvmName("optionalStringAsReference")
-    override fun OptionalPrimitive<StringPrimitive>.asReference(): OptionalReference<StringReference> =
-        this as OptionalReference<StringReference>
+    override fun OptionalPrimitive<StringPrimitive>.asReference():
+        OptionalReference<StringReference> = this as OptionalReference<StringReference>
 
     @Suppress("INAPPLICABLE_JVM_NAME", "UNCHECKED_CAST")
     @JvmName("optionalByteArrayAsReference")
-    override fun OptionalPrimitive<ByteArrayPrimitive>.asReference(): OptionalReference<ByteArrayReference> =
-        this as OptionalReference<ByteArrayReference>
+    override fun OptionalPrimitive<ByteArrayPrimitive>.asReference():
+        OptionalReference<ByteArrayReference> = this as OptionalReference<ByteArrayReference>
 
     ///////////////////////////////////////////////////////////////////////////
     // Control flow
@@ -584,7 +587,7 @@ internal class BlockScopeImpl<R : Any>(
     // The counter is a temporary, so delegating the result names it instead of copying it.
     override fun FlowReference<*>.Count(): IntReference = notClosed {
         val variable = block.variables.createLocal("count", ValueType.OfInt, temporary = true)
-        val reference = BuiltinType.int(variable)
+        val reference = BuiltinType.Int(variable)
         var count by LocalVariable.Property(currentBlock, variable, reference)
 
         Literal(0).referenceImpl.operand.emit(block)
