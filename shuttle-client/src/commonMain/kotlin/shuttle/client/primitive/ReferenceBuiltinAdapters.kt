@@ -3,6 +3,7 @@ package shuttle.client.primitive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import shuttle.adapter.ExportAdapter
+import shuttle.adapter.self
 import shuttle.client.adapter.ReferenceImportAdapter
 import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.reference.BuiltinReference
@@ -37,9 +38,14 @@ public sealed interface ReferenceValueAdapter<Value, Reference, Primitive> :
     ReferenceImportAdapter<Value, Reference>,
     ExportAdapter<Primitive, Value> {
 
+    // Seen as a reference adapter only, so the reference import is picked.
     public val flow: ReferenceImportAdapter<Flow<Value>, FlowReference<Reference>>
+        get() = ReferenceImportAdapter { import(Flow<Value>::self, this@ReferenceValueAdapter) }
 
     public val collector: ReferenceImportAdapter<FlowCollector<Value>, FlowCollectorReference<Primitive>>
+        get() = ReferenceImportAdapter {
+            import(FlowCollector<Value>::self, this@ReferenceValueAdapter)
+        }
 }
 
 public sealed interface ReferenceBuiltinAdapter<

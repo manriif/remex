@@ -124,7 +124,11 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(MppCheck
             val source = parameter.resolvedReturnTypeRef.source
             val fields = twins.map { it to it.field(type, session) }
 
-            if (fields.any { (_, field) -> field == TwinField.Unsupported }) {
+            val unsupported = fields.any { (_, field) ->
+                field == TwinField.Unsupported
+            }
+
+            if (unsupported) {
                 reporter.reportOn(source, AdapterErrors.UNSUPPORTED_TYPE, type)
             }
 

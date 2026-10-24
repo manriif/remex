@@ -122,11 +122,11 @@ internal fun FirClassSymbol<*>.implementedServiceNames(session: FirSession): Ser
     val service = serviceSymbol(session)?.serviceAnnotation(session) ?: return null
 
     val functions = service.elements(ServiceAnnotation.functions, position = 1)
-        .mapNotNull { function -> function.string(FunctionAnnotation.name, position = 0) }
+        .mapNotNull { it.string(FunctionAnnotation.name, position = 0) }
         .map(Name::identifier)
 
     val faults = service.elements(ServiceAnnotation.faults, position = 2)
-        .mapNotNull { fault -> fault.string(FaultAnnotation.id, position = 0) }
+        .mapNotNull { it.string(FaultAnnotation.id, position = 0) }
         .map(Name::identifier)
 
     return ServiceNames(functions, faults)
@@ -137,10 +137,10 @@ internal fun FirClassLikeSymbol<*>.serviceDescription(session: FirSession): Serv
     val service = serviceAnnotation(session) ?: return null
 
     val functions = service.elements(ServiceAnnotation.functions, position = 1)
-        .mapNotNull { function -> function.serviceFunction(session) }
+        .mapNotNull { it.serviceFunction(session) }
 
     val faults = service.elements(ServiceAnnotation.faults, position = 2)
-        .mapNotNull { fault -> fault.serviceFault() }
+        .mapNotNull { it.serviceFault() }
 
     return ServiceDescription(
         id = service.string(ServiceAnnotation.id, position = 0) ?: return null,

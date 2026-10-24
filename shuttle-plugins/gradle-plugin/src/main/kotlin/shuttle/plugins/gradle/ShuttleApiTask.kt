@@ -74,7 +74,10 @@ public abstract class ShuttleApiTask : DefaultTask() {
         output.mkdirs()
 
         val fragments = fragmentFiles()
-        val files = fragments.flatMap { (_, files) -> files }
+
+        val files = fragments.flatMap { (_, files) ->
+            files
+        }
 
         if (files.isEmpty()) {
             return
@@ -125,7 +128,11 @@ public abstract class ShuttleApiTask : DefaultTask() {
             }
 
             if (fragments.size > 1) {
-                add("-Xfragments=${fragments.joinToString(",") { (fragment, _) -> fragment.name }}")
+                val names = fragments.joinToString(",") { (fragment, _) ->
+                    fragment.name
+                }
+
+                add("-Xfragments=$names")
 
                 fragments.forEach { (fragment, files) ->
                     files.forEach { add("-Xfragment-sources=${fragment.name}:${it.absolutePath}") }
@@ -140,7 +147,6 @@ public abstract class ShuttleApiTask : DefaultTask() {
     internal interface GenerateParameters : WorkParameters {
 
         val compiler: Property<String>
-
         val arguments: ListProperty<String>
     }
 

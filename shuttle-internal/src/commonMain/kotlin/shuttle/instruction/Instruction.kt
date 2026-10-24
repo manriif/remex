@@ -30,7 +30,7 @@ public sealed class Instruction {
 // The mnemonic and the raw operands, then what the instruction does on a new line.
 internal fun Instruction.format(description: String, vararg operands: Any): String = buildString {
     append(instructionId.name)
-    operands.forEach { operand -> append(' ').append(operand) }
+    operands.forEach { append(' ').append(it) }
     append('\n').append(description)
 }
 

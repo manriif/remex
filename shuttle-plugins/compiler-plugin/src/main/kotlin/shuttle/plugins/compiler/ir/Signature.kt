@@ -53,5 +53,7 @@ internal object Signature {
     private fun hash(canonical: String): Long =
         MessageDigest.getInstance("SHA-256").digest(canonical.toByteArray())
             .take(Long.SIZE_BYTES)
-            .fold(0L) { value, byte -> (value shl Byte.SIZE_BITS) or (byte.toLong() and 0xFF) }
+            .fold(0L) { value, byte ->
+                (value shl Byte.SIZE_BITS) or (byte.toLong() and 0xFF)
+            }
 }

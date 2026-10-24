@@ -17,7 +17,6 @@ import org.jetbrains.kotlin.ir.builders.irReturn
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrConstructor
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
-import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
 import org.jetbrains.kotlin.ir.declarations.IrFile
 import org.jetbrains.kotlin.ir.declarations.IrParameterKind
 import org.jetbrains.kotlin.ir.declarations.IrProperty
@@ -25,7 +24,6 @@ import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.declarations.IrValueParameter
 import org.jetbrains.kotlin.ir.expressions.IrCall
 import org.jetbrains.kotlin.ir.expressions.IrExpression
-import org.jetbrains.kotlin.ir.expressions.impl.IrInstanceInitializerCallImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrPropertyReferenceImpl
 import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
 import org.jetbrains.kotlin.ir.types.IrSimpleType
@@ -78,13 +76,7 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
 
         declaration.body = DeclarationIrBuilder(pluginContext, declaration.symbol).irBlockBody {
             +irDelegatingConstructorCall(irBuiltIns.anyClass.owner.primaryConstructor!!)
-
-            +IrInstanceInitializerCallImpl(
-                startOffset = startOffset,
-                endOffset = endOffset,
-                classSymbol = owner.symbol,
-                type = irBuiltIns.unitType
-            )
+            +irInstanceInitializerCall(owner)
         }
 
         declaration.parameters.forEach { parameter ->
@@ -260,10 +252,7 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
     ///////////////////////////////////////////////////////////////////////////
 
     private val IrDeclaration.isGenerated: Boolean
-        get() {
-            val origin = origin as? IrDeclarationOrigin.GeneratedByPlugin
-            return origin?.pluginKey == AdapterDeclarationExtension.Key
-        }
+        get() = isGeneratedBy(AdapterDeclarationExtension.Key)
 
     private val IrClass.fields: List<IrProperty>
         get() = primaryConstructor!!.parameters.map { parameter ->
@@ -288,10 +277,8 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
 
         val companion = (twin.parent as? IrClass)?.companionObject() ?: return null
 
-        return DeclarationIrBuilder(
-            pluginContext,
-            companion.symbol
-        ).irGetObjectValue(companion.defaultType, companion.symbol)
+        return DeclarationIrBuilder(pluginContext, companion.symbol)
+            .irGetObjectValue(companion.defaultType, companion.symbol)
     }
 
     // The adapter of builtin stream elements.
@@ -390,17 +377,16 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
     private fun IrBuilderWithScope.irPropertyReference(
         owner: IrClass,
         property: IrProperty
-    ): IrExpression =
-        IrPropertyReferenceImpl(
-            startOffset = startOffset,
-            endOffset = endOffset,
-            type = irBuiltIns.kProperty1Class.typeWith(owner.defaultType, property.type),
-            symbol = property.symbol,
-            typeArgumentsCount = 0,
-            field = null,
-            getter = property.getter!!.symbol,
-            setter = null
-        )
+    ): IrExpression = IrPropertyReferenceImpl(
+        startOffset = startOffset,
+        endOffset = endOffset,
+        type = irBuiltIns.kProperty1Class.typeWith(owner.defaultType, property.type),
+        symbol = property.symbol,
+        typeArgumentsCount = 0,
+        field = null,
+        getter = property.getter!!.symbol,
+        setter = null
+    )
 
     // Calls the member of the receiver named name.
     // Its signature must accept the arguments and return the type.

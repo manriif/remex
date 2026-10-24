@@ -5,8 +5,6 @@ import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.FirSession
-import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
-import org.jetbrains.kotlin.fir.declarations.origin
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationGenerationExtension
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationPredicateRegistrar
 import org.jetbrains.kotlin.fir.extensions.MemberGenerationContext
@@ -38,6 +36,8 @@ import shuttle.plugins.compiler.Shuttle
 import shuttle.plugins.compiler.Shuttle.Annotation.ClientService
 import shuttle.plugins.compiler.Shuttle.Client.Service.ClientServiceFactory
 import shuttle.plugins.compiler.Shuttle.Client.Service.ClientServiceRegistrars
+import shuttle.plugins.compiler.fir.isCompanion
+import shuttle.plugins.compiler.fir.isGeneratedBy
 
 internal class ClientServiceDeclarationExtension(session: FirSession) :
     FirDeclarationGenerationExtension(session) {
@@ -239,8 +239,9 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
     private fun FirRegularClassSymbol.implementationNames(): List<Name> {
         val names = implementedServiceNames(session) ?: return emptyList()
 
-        fun List<Name>.properties() =
-            mapIndexed { index, name -> ClientServiceNames.property(name, index) }
+        fun List<Name>.properties() = mapIndexed { index, name ->
+            ClientServiceNames.property(name, index)
+        }
 
         return names.functions.properties() + names.faults.properties()
     }
@@ -249,10 +250,7 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
         get() = session.predicateBasedProvider.matches(ClientService.predicate, this)
 
     private val FirClassSymbol<*>.isGenerated: Boolean
-        get() = (origin as? FirDeclarationOrigin.Plugin)?.key == Key
-
-    private val FirClassSymbol<*>.isCompanion: Boolean
-        get() = this is FirRegularClassSymbol && rawStatus.isCompanion
+        get() = isGeneratedBy(Key)
 
     // The client service owning this generated declaration or companion.
     private val FirClassSymbol<*>.clientService: FirRegularClassSymbol?

@@ -14,7 +14,7 @@ internal class AdapterSupertypeExtension(session: FirSession) :
     FirSupertypeGenerationExtension(session) {
 
     override fun FirDeclarationPredicateRegistrar.registerPredicates() {
-        Twin.All.forEach { twin -> register(twin.parentPredicate) }
+        Twin.All.forEach { register(it.parentPredicate) }
     }
 
     override fun needTransformSupertypes(declaration: FirClassLikeDeclaration): Boolean =
@@ -26,7 +26,7 @@ internal class AdapterSupertypeExtension(session: FirSession) :
         typeResolver: TypeResolveService
     ): List<ConeKotlinType> {
         val model = classLikeDeclaration.symbol.classId.outerClassId ?: return emptyList()
-        return classLikeDeclaration.twins.flatMap { twin -> twin.supertypes(model) }
+        return classLikeDeclaration.twins.flatMap { it.supertypes(model) }
     }
 
     private val FirClassLikeDeclaration.twins: List<Twin>

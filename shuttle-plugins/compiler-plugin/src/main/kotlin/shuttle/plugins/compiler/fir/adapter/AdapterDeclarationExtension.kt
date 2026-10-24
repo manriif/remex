@@ -2,7 +2,6 @@ package shuttle.plugins.compiler.fir.adapter
 
 import org.jetbrains.kotlin.GeneratedDeclarationKey
 import org.jetbrains.kotlin.fir.FirSession
-import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationGenerationExtension
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationPredicateRegistrar
 import org.jetbrains.kotlin.fir.extensions.MemberGenerationContext
@@ -29,12 +28,14 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames.DEFAULT_NAME_FOR_COMPANION_OBJECT
 import org.jetbrains.kotlin.name.SpecialNames.INIT
 import org.jetbrains.kotlin.util.OperatorNameConventions
+import shuttle.plugins.compiler.fir.isCompanion
+import shuttle.plugins.compiler.fir.isGeneratedBy
 
 internal class AdapterDeclarationExtension(session: FirSession) :
     FirDeclarationGenerationExtension(session) {
 
     override fun FirDeclarationPredicateRegistrar.registerPredicates() {
-        Twin.All.forEach { twin -> register(twin.predicate) }
+        Twin.All.forEach { register(it.predicate) }
     }
 
     // Reads the declared companion directly.
@@ -65,7 +66,8 @@ internal class AdapterDeclarationExtension(session: FirSession) :
 
         return when {
             model != null -> buildSet {
-                model.twins.flatMap { it.functions(model.classId) }
+                model.twins
+                    .flatMap { it.functions(model.classId) }
                     .mapTo(this) { it.name }
 
                 if (model.constructibleTwin != null) {
@@ -114,7 +116,9 @@ internal class AdapterDeclarationExtension(session: FirSession) :
             isPrimary = true,
             generateDelegatedNoArgConstructorCall = true
         ) {
-            owner.fields.forEach { (name, type) -> valueParameter(name, type) }
+            owner.fields.forEach { (name, type) ->
+                valueParameter(name, type)
+            }
         }
 
         return listOf(constructor.symbol)
@@ -132,13 +136,16 @@ internal class AdapterDeclarationExtension(session: FirSession) :
         }
 
         return model.twins
-            .flatMap { twin -> twin.functions(model.classId) }
-            .filter { function -> function.name == callableId.callableName }
+            .flatMap { it.functions(model.classId) }
+            .filter { it.name == callableId.callableName }
             .map { function ->
                 createMemberFunction(owner, Key, function.name, function.returnType) {
                     status { isOverride = true }
                     extensionReceiverType(function.receiver)
-                    function.parameters.forEach { (name, type) -> valueParameter(name, type) }
+
+                    function.parameters.forEach { (name, type) ->
+                        valueParameter(name, type)
+                    }
                 }.symbol
             }
     }
@@ -163,7 +170,10 @@ internal class AdapterDeclarationExtension(session: FirSession) :
 
         return createMemberFunction(owner, Key, OperatorNameConventions.INVOKE, type) {
             status { isOperator = true }
-            twin.fields(model, session).forEach { (name, type) -> valueParameter(name, type) }
+
+            twin.fields(model, session).forEach { (name, type) ->
+                valueParameter(name, type)
+            }
         }.symbol
     }
 
@@ -175,14 +185,11 @@ internal class AdapterDeclarationExtension(session: FirSession) :
         get() = twins.singleOrNull { it.isConstructible }
 
     private val FirClassSymbol<*>.isGenerated: Boolean
-        get() = (origin as? FirDeclarationOrigin.Plugin)?.key == Key
+        get() = isGeneratedBy(Key)
 
     private val FirClassSymbol<*>.twins: List<Twin>
         get() = Twin.All.filter { twin ->
-            session.predicateBasedProvider.matches(
-                twin.predicate,
-                this
-            )
+            session.predicateBasedProvider.matches(twin.predicate, this)
         }
 
     private val FirClassSymbol<*>.outerClass: FirRegularClassSymbol?

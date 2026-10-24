@@ -7,7 +7,7 @@ internal fun interface FieldGetter<Input, T> {
     fun get(input: Input): T
 
     fun <V> then(property: KProperty1<T, V>): FieldGetter<Input, V> =
-        FieldGetter { input -> property.get(get(input)) }
+        FieldGetter { property.get(get(it)) }
 
     companion object {
 

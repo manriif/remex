@@ -23,7 +23,7 @@ internal class FlowCollectorReferenceImpl<E>(
         FlowCollectorReferenceImpl(operand, adapter)
 
     fun emit(block: Block<*>, element: E) {
-        val fields = adapter.fieldGetters().map { getter -> getter.get(element) }
+        val fields = adapter.fieldGetters().map { it.get(element) }
 
         operand.emit(block)
 

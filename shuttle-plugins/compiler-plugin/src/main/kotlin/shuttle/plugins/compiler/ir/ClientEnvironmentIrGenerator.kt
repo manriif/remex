@@ -14,12 +14,10 @@ import org.jetbrains.kotlin.ir.builders.irString
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrConstructor
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
-import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.IrParameterKind
 import org.jetbrains.kotlin.ir.declarations.IrProperty
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
-import org.jetbrains.kotlin.ir.expressions.impl.IrInstanceInitializerCallImpl
 import org.jetbrains.kotlin.ir.types.classOrFail
 import org.jetbrains.kotlin.ir.util.companionObject
 import org.jetbrains.kotlin.ir.util.defaultType
@@ -58,7 +56,7 @@ internal class ClientEnvironmentIrGenerator(private val pluginContext: IrPluginC
 
         declarations.filterIsInstance<IrClass>()
             .filter { it.name == ClientEnvironmentNames.impl }
-            .forEach { impl -> services[impl] = properties(impl) }
+            .forEach { services[it] = properties(it) }
 
         declarations.forEach { declaration ->
             when (declaration) {
@@ -85,12 +83,7 @@ internal class ClientEnvironmentIrGenerator(private val pluginContext: IrPluginC
         constructor.body = DeclarationIrBuilder(pluginContext, constructor.symbol).irBlockBody {
             +irDelegatingConstructorCall(irBuiltIns.anyClass.owner.primaryConstructor!!)
 
-            +IrInstanceInitializerCallImpl(
-                startOffset = startOffset,
-                endOffset = endOffset,
-                classSymbol = owner.symbol,
-                type = irBuiltIns.unitType
-            )
+            +irInstanceInitializerCall(owner)
         }
     }
 
@@ -143,14 +136,13 @@ internal class ClientEnvironmentIrGenerator(private val pluginContext: IrPluginC
             }
 
             +irReturn(irCallConstructor(constructor.symbol, emptyList()).apply {
-                registered.forEachIndexed { index, service -> arguments[index] = service }
+                registered.forEachIndexed { index, service ->
+                    arguments[index] = service
+                }
             })
         }
     }
 
     private val IrDeclaration.isGenerated: Boolean
-        get() {
-            val origin = origin as? IrDeclarationOrigin.GeneratedByPlugin
-            return origin?.pluginKey == ClientEnvironmentDeclarationExtension.Key
-        }
+        get() = isGeneratedBy(ClientEnvironmentDeclarationExtension.Key)
 }

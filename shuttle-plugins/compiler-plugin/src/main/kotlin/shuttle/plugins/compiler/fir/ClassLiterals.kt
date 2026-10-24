@@ -26,13 +26,14 @@ internal fun TypeResolveService.classLiterals(
     declaration: FirClassLikeDeclaration,
     annotation: ClassId,
     session: FirSession
-): List<ConeKotlinType> =
-    declaration.annotations
-        .filterIsInstance<FirAnnotationCall>()
-        .filter { it.toAnnotationClassId(session) == annotation }
-        .flatMap { it.argumentList.arguments }
-        .flatMap { argument -> argument.unwrapped() }
-        .mapNotNull { argument -> classLiteral(argument) }
+): List<ConeKotlinType> = declaration.annotations
+    .asSequence()
+    .filterIsInstance<FirAnnotationCall>()
+    .filter { it.toAnnotationClassId(session) == annotation }
+    .flatMap { it.argumentList.arguments }
+    .flatMap { it.unwrapped() }
+    .mapNotNull { classLiteral(it) }
+    .toList()
 
 private fun FirExpression.unwrapped(): List<FirExpression> = when (this) {
     is FirNamedArgumentExpression -> expression.unwrapped()

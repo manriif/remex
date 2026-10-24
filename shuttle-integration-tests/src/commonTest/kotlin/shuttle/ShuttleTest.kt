@@ -87,10 +87,8 @@ class ShuttleTest {
             }
 
             // Sums the first three doubled quantities above 4.
-            val doubled by order.quantities.Map(Int.adapter) { quantity -> quantity * Literal(2) }
-            val large by doubled.Filter(Int.adapter) { quantity ->
-                quantity.asReference() GreaterThan Literal(4)
-            }
+            val doubled by order.quantities.Map(Int.adapter) { it * Literal(2) }
+            val large by doubled.Filter(Int.adapter) { it.asReference() GreaterThan Literal(4) }
             val firstThree by large.Take(Int.adapter, Literal(3))
 
             For(firstThree) { _, quantity ->
@@ -99,7 +97,7 @@ class ShuttleTest {
 
             // Reports how many lines and quantities were sent.
             val lineCount by order.lines.Count()
-            val texts by order.quantities.Map(String.adapter) { quantity -> quantity.ToString() }
+            val texts by order.quantities.Map(String.adapter) { it.ToString() }
             order.events.EmitAll(texts)
             order.events.Emit(Literal("lines: ") + lineCount.ToString())
 

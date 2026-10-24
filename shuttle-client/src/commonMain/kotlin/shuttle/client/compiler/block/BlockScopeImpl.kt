@@ -260,10 +260,10 @@ internal class BlockScopeImpl<R : Any>(
         createMutableProperty { Literal(initialValue) }
 
     override fun Mutable(initialValue: String): MutableProvider<StringReference> =
-        createMutableProperty { name -> createConstant(BuiltinType.String, name, initialValue) }
+        createMutableProperty { createConstant(BuiltinType.String, it, initialValue) }
 
     override fun Mutable(initialValue: ByteArray): MutableProvider<ByteArrayReference> =
-        createMutableProperty { name -> createConstant(BuiltinType.ByteArray, name, initialValue) }
+        createMutableProperty { createConstant(BuiltinType.ByteArray, it, initialValue) }
 
     ///////////////////////////////////////////////////////////////////////////
     // Reference references
@@ -616,12 +616,12 @@ internal class BlockScopeImpl<R : Any>(
     override fun <T, M, U> FlowReference<T>.Map(
         adapter: TransferAdapter<M, U>,
         transform: BlockScope<R>.(value: T) -> U
-    ): FlowReference<U> = map({ body -> Produce(adapter, body) }, transform)
+    ): FlowReference<U> = map({ Produce(adapter, it) }, transform)
 
     override fun <T, M, U> FlowReference<T>.Map(
         adapter: ReferenceTransferAdapter<M, U>,
         transform: BlockScope<R>.(value: T) -> U
-    ): FlowReference<U> = map({ body -> Produce(adapter, body) }, transform)
+    ): FlowReference<U> = map({ Produce(adapter, it) }, transform)
 
     private fun <T> FlowReference<T>.filter(
         produce: (BlockScope<R>.(collector: FlowCollectorReference<T>) -> Unit) -> FlowReference<T>,
@@ -637,12 +637,12 @@ internal class BlockScopeImpl<R : Any>(
     override fun <M, T> FlowReference<T>.Filter(
         adapter: TransferAdapter<M, T>,
         predicate: BlockScope<R>.(value: T) -> BooleanReference
-    ): FlowReference<T> = filter({ body -> Produce(adapter, body) }, predicate)
+    ): FlowReference<T> = filter({ Produce(adapter, it) }, predicate)
 
     override fun <M, T> FlowReference<T>.Filter(
         adapter: ReferenceTransferAdapter<M, T>,
         predicate: BlockScope<R>.(value: T) -> BooleanReference
-    ): FlowReference<T> = filter({ body -> Produce(adapter, body) }, predicate)
+    ): FlowReference<T> = filter({ Produce(adapter, it) }, predicate)
 
     private fun <T> FlowReference<T>.take(
         produce: (BlockScope<R>.(collector: FlowCollectorReference<T>) -> Unit) -> FlowReference<T>,
@@ -667,10 +667,10 @@ internal class BlockScopeImpl<R : Any>(
     override fun <M, T> FlowReference<T>.Take(
         adapter: TransferAdapter<M, T>,
         count: IntReference
-    ): FlowReference<T> = take({ body -> Produce(adapter, body) }, count)
+    ): FlowReference<T> = take({ Produce(adapter, it) }, count)
 
     override fun <M, T> FlowReference<T>.Take(
         adapter: ReferenceTransferAdapter<M, T>,
         count: IntReference
-    ): FlowReference<T> = take({ body -> Produce(adapter, body) }, count)
+    ): FlowReference<T> = take({ Produce(adapter, it) }, count)
 }

@@ -19,6 +19,7 @@ import com.squareup.kotlinpoet.TypeSpec
 import com.squareup.kotlinpoet.UNIT
 import com.squareup.kotlinpoet.WildcardTypeName.Companion.consumerOf
 import com.squareup.kotlinpoet.WildcardTypeName.Companion.producerOf
+import com.squareup.kotlinpoet.joinToCode
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
@@ -54,6 +55,7 @@ internal class ClientServiceApiExtension(session: FirSession, generation: ApiGen
     private val writer = ClientServiceApiWriter(generation)
 
     override val declarationCheckers: DeclarationCheckers = object : DeclarationCheckers() {
+
         override val regularClassCheckers: Set<FirDeclarationChecker<FirRegularClass>> =
             setOf(writer)
     }
@@ -77,6 +79,7 @@ private class ClientServiceApiWriter(private val generation: ApiGeneration) :
         }
 
         val service = declaration.symbol.implementedService(session) ?: return
+
         ClientServiceApi(session, declaration.symbol.classId, service).file()
             .writeTo(generation.output)
     }
@@ -93,8 +96,10 @@ private class ClientServiceApi(
 ) {
 
     private val serviceName = clientService.className()
+
     private val provider =
         clientService.createNestedClassId(ClientServiceNames.provider).className()
+
     private val impl = clientService.createNestedClassId(ClientServiceNames.impl).className()
     private val scope = Shuttle.Client.BlockScope.classId.className().parameterizedBy(STAR)
 
@@ -102,14 +107,15 @@ private class ClientServiceApi(
         val file = FileSpec.builder(
             clientService.packageFqName.asString(),
             "${clientService.shortClassName}Api"
+        ).addAnnotation(
+            AnnotationSpec.builder(Suppress::class).useSiteTarget(UseSiteTarget.FILE)
+                .addMember("%S", "FunctionName").build()
         )
-            .addAnnotation(
-                AnnotationSpec.builder(Suppress::class).useSiteTarget(UseSiteTarget.FILE)
-                    .addMember("%S", "FunctionName").build()
-            )
 
-        val programs =
-            service.functions.flatMapIndexed { index, function -> programs(function, index) }
+        val programs = service.functions.flatMapIndexed { index, function ->
+            programs(function, index)
+        }
+
         val programJvmNames = jvmNames(programs)
 
         service.functions.forEachIndexed { index, function ->
@@ -120,13 +126,16 @@ private class ClientServiceApi(
                 )
             )
         }
-        programs.forEach { program -> file.addFunction(program.spec(programJvmNames[program])) }
-        service.faults.forEachIndexed { index, fault -> file.addProperty(fault(fault, index)) }
+
+        programs.forEach { file.addFunction(it.spec(programJvmNames[it])) }
+
         service.faults.forEachIndexed { index, fault ->
-            throwable(
-                fault,
-                index
-            )?.let(file::addFunction)
+            file.addProperty(fault(fault, index))
+        }
+
+        service.faults.forEachIndexed { index, fault ->
+            throwable(fault, index)
+                ?.let(file::addFunction)
         }
 
         if (service.faults.isNotEmpty()) {
@@ -147,6 +156,7 @@ private class ClientServiceApi(
 
         val output =
             Shuttle.Client.Invocable.invocation.className().parameterizedBy(function.output.value())
+
         val input = function.input.valueOrNull()
 
         return FunSpec.builder(function.name.asString())
@@ -189,6 +199,7 @@ private class ClientServiceApi(
                         AnnotationSpec.builder(JvmName::class).addMember("%S", it).build()
                     )
                 }
+
                 receiver?.let { receiver(it.type) }
             }
             .addParameters(parameters)
@@ -208,14 +219,13 @@ private class ClientServiceApi(
             receiver: ParameterSpec?,
             parameters: List<ParameterSpec>,
             argument: CodeBlock?
-        ) =
-            Program(
-                name,
-                receiver,
-                parameters,
-                returns,
-                programBody(property, argument, function.output, receiverLabel = name)
-            )
+        ) = Program(
+            name = name,
+            receiver = receiver,
+            parameters = parameters,
+            returns = returns,
+            body = programBody(property, argument, function.output, receiverLabel = name)
+        )
 
         return when (val input = function.input) {
             ServiceType.None -> listOf(program(null, emptyList(), null))
@@ -231,6 +241,7 @@ private class ClientServiceApi(
             is ServiceType.Model -> {
                 val fields = fields(input.import)
                 val import = input.import.className()
+
                 val whole = program(
                     null,
                     listOf(ParameterSpec(ClientServiceNames.input.asString(), import)),
@@ -272,8 +283,10 @@ private class ClientServiceApi(
             property,
             argument ?: ""
         )
+
         val converted =
             if (output is ServiceType.Builtin) CodeBlock.of("%L.asReference()", call) else call
+
         val returns = if (output == ServiceType.None) "" else "return "
 
         return CodeBlock.of(
@@ -289,7 +302,9 @@ private class ClientServiceApi(
         programs.groupBy { it.erasure }.values
             .filter { it.size > 1 }
             .flatMap { clashing ->
-                clashing.mapIndexed { index, program -> program to "${program.name}$$index" }
+                clashing.mapIndexed { index, program ->
+                    program to "${program.name}$$index"
+                }
             }
             .toMap()
 
@@ -300,6 +315,7 @@ private class ClientServiceApi(
     // context(provider: Provider) val Fault: Catchable<Model, Model.Export>
     private fun fault(fault: ServiceFault, index: Int): PropertySpec {
         val model = ServiceType.model(fault.model, session)
+
         val type = Shuttle.Client.Fault.catchable.className()
             .parameterizedBy(model.model.className(), model.export.className())
 
@@ -384,6 +400,7 @@ private class ClientServiceApi(
     private fun fields(twin: ClassId): List<ParameterSpec>? {
         val symbol = session.symbolProvider.getClassLikeSymbolByClassId(twin) as? FirClassSymbol<*>
             ?: return null
+
         val constructor = symbol.primaryConstructorIfAny(session) ?: return null
 
         return constructor.valueParameterSymbols.map { parameter ->
@@ -440,10 +457,3 @@ private fun TypeName.erased(): String = when (this) {
     is ParameterizedTypeName -> rawType.canonicalName
     else -> toString()
 }
-
-private fun List<CodeBlock>.joinToCode(): CodeBlock = CodeBlock.builder().apply {
-    forEachIndexed { index, block ->
-        if (index > 0) add(", ")
-        add(block)
-    }
-}.build()

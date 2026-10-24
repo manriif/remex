@@ -3,7 +3,6 @@ package shuttle.plugins.compiler.fir.environment
 import org.jetbrains.kotlin.GeneratedDeclarationKey
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.FirSession
-import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationGenerationExtension
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationPredicateRegistrar
@@ -34,6 +33,8 @@ import shuttle.plugins.compiler.Shuttle
 import shuttle.plugins.compiler.Shuttle.Annotation.ClientEnvironment
 import shuttle.plugins.compiler.Shuttle.Client.ClientEnvironmentFactory
 import shuttle.plugins.compiler.Shuttle.Client.Service.ClientServiceRegistrar
+import shuttle.plugins.compiler.fir.isCompanion
+import shuttle.plugins.compiler.fir.isGeneratedBy
 import shuttle.plugins.compiler.fir.service.ClientServiceNames
 
 // Declares the Impl of an environment, with one get per client service, and its factory companion.
@@ -203,10 +204,7 @@ internal class ClientEnvironmentDeclarationExtension(session: FirSession) :
         get() = session.predicateBasedProvider.matches(ClientEnvironment.predicate, this)
 
     private val FirClassSymbol<*>.isGenerated: Boolean
-        get() = (origin as? FirDeclarationOrigin.Plugin)?.key == Key
-
-    private val FirClassSymbol<*>.isCompanion: Boolean
-        get() = this is FirRegularClassSymbol && rawStatus.isCompanion
+        get() = isGeneratedBy(Key)
 
     // The environment owning this generated declaration or companion.
     private val FirClassSymbol<*>.environment: FirRegularClassSymbol?

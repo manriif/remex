@@ -79,7 +79,10 @@ internal class CompiledProgram<Input, Export, Output>(
         val widths = rows.firstOrNull()?.indices?.map { column -> rows.maxOf { it[column].length } }
 
         rows.forEach { row ->
-            val cells = row.mapIndexed { column, cell -> cell.padEnd(widths!![column]) }
+            val cells = row.mapIndexed { column, cell ->
+                cell.padEnd(widths!![column])
+            }
+
             appendLine(cells.joinToString("  ", prefix = "  ").trimEnd())
         }
     }

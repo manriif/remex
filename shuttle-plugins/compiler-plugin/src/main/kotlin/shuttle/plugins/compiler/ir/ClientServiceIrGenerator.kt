@@ -35,7 +35,6 @@ import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.IrStatementOrigin
 import org.jetbrains.kotlin.ir.expressions.IrTypeOperator
 import org.jetbrains.kotlin.ir.expressions.impl.IrFunctionExpressionImpl
-import org.jetbrains.kotlin.ir.expressions.impl.IrInstanceInitializerCallImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrTypeOperatorCallImpl
 import org.jetbrains.kotlin.ir.symbols.IrSymbol
 import org.jetbrains.kotlin.ir.types.IrType
@@ -163,11 +162,17 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         val signature = Signature.function(name, function.input, function.output)
 
         return irCall(create.symbol, types.invocable(finder), typeArguments.size).apply {
-            typeArguments.forEachIndexed { index, type -> this.typeArguments[index] = type }
+            typeArguments.forEachIndexed { index, type ->
+                this.typeArguments[index] = type
+            }
+
             arguments[0] = functionsRegistrar
             arguments[1] = irString(name)
             arguments[2] = irLong(signature)
-            adapters.forEachIndexed { index, adapter -> arguments[3 + index] = adapter }
+
+            adapters.forEachIndexed { index, adapter ->
+                arguments[3 + index] = adapter
+            }
         }
     }
 
@@ -274,13 +279,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
 
         constructor.body = builder(constructor.symbol).irBlockBody {
             +irDelegatingConstructorCall(delegate)
-
-            +IrInstanceInitializerCallImpl(
-                startOffset = startOffset,
-                endOffset = endOffset,
-                classSymbol = owner.symbol,
-                type = irBuiltIns.unitType
-            )
+            +irInstanceInitializerCall(owner)
         }
     }
 
@@ -336,6 +335,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
 
         val input: IrType = function.input?.defaultType ?: irBuiltIns.unitType
         val output: IrType = function.output?.defaultType ?: irBuiltIns.unitType
+
         val import: IrType =
             function.input?.let { twin(it, finder, export = false) } ?: irBuiltIns.unitType
 
@@ -395,10 +395,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
     ///////////////////////////////////////////////////////////////////////////
 
     private val IrDeclaration.isGenerated: Boolean
-        get() {
-            val origin = origin as? IrDeclarationOrigin.GeneratedByPlugin
-            return origin?.pluginKey == ClientServiceDeclarationExtension.Key
-        }
+        get() = isGeneratedBy(ClientServiceDeclarationExtension.Key)
 
     private val IrFunction.regularParameter: IrValueParameter
         get() = parameters.single { it.kind == IrParameterKind.Regular }

@@ -144,7 +144,7 @@ internal class TryImpl<R, T>(
     }
 
     override fun Finally(body: (BlockScope<R>.() -> Unit)): Expression<T> =
-        finally { finallyBlock -> finallyBlock.scoped(body) }
+        finally { it.scoped(body) }
 
     @IgnorableReturnValue
     fun finally(body: (Block<R>) -> Unit): Expression<T> = scope.notClosed {

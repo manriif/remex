@@ -21,11 +21,10 @@ internal object ClientServiceNames {
         Name.identifier(name.asString().replaceFirstChar(Char::uppercaseChar))
 
     // The generated interface declaring the fault reconstructions of a client service.
-    fun faults(clientService: ClassId): ClassId =
-        ClassId(
-            clientService.packageFqName,
-            Name.identifier("${clientService.shortClassName}Faults")
-        )
+    fun faults(clientService: ClassId): ClassId = ClassId(
+        packageFqName = clientService.packageFqName,
+        topLevelName = Name.identifier("${clientService.shortClassName}Faults")
+    )
 
     // The Impl property of a function or fault, by its position in the service.
     fun property(name: Name, index: Int): Name = Name.identifier("$name$$index")
