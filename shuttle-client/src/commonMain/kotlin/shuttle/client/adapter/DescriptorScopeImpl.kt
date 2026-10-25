@@ -3,7 +3,7 @@ package shuttle.client.adapter
 import shuttle.adapter.Descriptor
 import shuttle.adapter.DescriptorScope
 import shuttle.client.field.FieldGetter
-import shuttle.closeable.UnsafeCloseableScope
+import shuttle.utils.closeable.UnsafeCloseableScope
 import shuttle.primitive.Primitive
 import kotlin.reflect.KProperty1
 

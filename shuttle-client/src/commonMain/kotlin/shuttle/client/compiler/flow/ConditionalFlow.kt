@@ -8,7 +8,7 @@ import shuttle.client.dsl.Expression
 import shuttle.client.dsl.ExpressionInternal
 import shuttle.client.dsl.flow.Conditional
 import shuttle.client.dsl.reference.Condition
-import shuttle.closeable.UnsafeCloseableScope
+import shuttle.utils.closeable.UnsafeCloseableScope
 import shuttle.instruction.IfFalseJumpInstruction
 import shuttle.instruction.ToJumpInstruction
 

@@ -28,6 +28,8 @@ kotlin {
     allTargets()
 
     sourceSets.commonMain.dependencies {
-        api(projects.shuttleCore)
+        implementation(projects.shuttleUtils)
+        implementation(projects.shuttleTransport.shuttleTransportCore)
+        implementation(projects.shuttleCore)
     }
 }

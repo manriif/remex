@@ -42,11 +42,6 @@ public val CharCodec: Codec<Char> = Codec(
 
 public val StringCodec: Codec<String> = Codec(
     encoder = Encoder(Encoder.Scope::encodeString),
-    decoder = { decodeString()!! }
-)
-
-public val NullableStringCodec: Codec<String?> = Codec(
-    encoder = Encoder(Encoder.Scope::encodeString),
     decoder = Decoder(Decoder.Scope::decodeString)
 )
 

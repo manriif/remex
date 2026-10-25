@@ -1,10 +1,9 @@
 package shuttle.client
 
 import kotlinx.coroutines.Dispatchers
-import shuttle.buffer.ShuttleSink
-import shuttle.buffer.ShuttleSource
-import shuttle.client.service.ServiceContainer
 import shuttle.client.program.ProgramFactory
+import shuttle.client.service.ServiceContainer
+import shuttle.transport.ClientTransport
 import kotlin.coroutines.CoroutineContext
 
 public interface ShuttleClient<Services> :
@@ -20,12 +19,10 @@ public interface ShuttleClient<Services> :
 
 public fun <Services> ShuttleClient(
     factory: ClientEnvironmentFactory<Services>,
-    source: ShuttleSource,
-    sink: ShuttleSink,
+    transport: ClientTransport,
     coroutineContext: CoroutineContext = Dispatchers.Default
 ): ShuttleClient<Services> = ShuttleClientImpl(
     factory = factory,
-    source = source,
-    sink = sink,
+    transport = transport,
     coroutineContext = coroutineContext
 )

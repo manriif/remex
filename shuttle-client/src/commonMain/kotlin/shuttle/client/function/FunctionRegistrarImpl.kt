@@ -11,7 +11,7 @@ import shuttle.client.invocable.Invoker
 import shuttle.client.primitive.UnitReferenceAdapter
 import shuttle.client.program.ProgramIdentifierGenerator
 import shuttle.client.service.NamedSignature
-import shuttle.closeable.CloseableScope
+import shuttle.utils.closeable.CloseableScope
 import shuttle.toShortChecking
 
 internal class FunctionRegistrarImpl(

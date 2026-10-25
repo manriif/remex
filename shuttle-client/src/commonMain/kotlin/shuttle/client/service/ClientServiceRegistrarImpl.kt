@@ -1,10 +1,11 @@
 package shuttle.client.service
 
+import shuttle.client.fault.CatchableImpl
 import shuttle.client.fault.FaultRegistrarImpl
 import shuttle.client.function.FunctionRegistrarImpl
 import shuttle.client.invocable.Invoker
 import shuttle.client.program.ProgramIdentifierGenerator
-import shuttle.closeable.UnsafeCloseableScope
+import shuttle.utils.closeable.UnsafeCloseableScope
 import shuttle.getAndIncrementChecking
 
 internal class ClientServiceRegistrarImpl(
@@ -30,7 +31,7 @@ internal class ClientServiceRegistrarImpl(
         }
 
         val functionSignatures = mutableListOf<NamedSignature>()
-        val faultSignatures = mutableListOf<NamedSignature>()
+        val faults = mutableListOf<CatchableImpl<*, *>>()
 
         val service = UnsafeCloseableScope().use { scope ->
             factory.create(
@@ -43,7 +44,7 @@ internal class ClientServiceRegistrarImpl(
                         scope = scope,
                     ),
                     faults = FaultRegistrarImpl(
-                        signatures = faultSignatures,
+                        faults = faults,
                         namespace = namespace,
                         scope = scope
                     )
@@ -55,7 +56,7 @@ internal class ClientServiceRegistrarImpl(
             RegisteredService(
                 id = id,
                 functionSignatures = functionSignatures.toList(),
-                faultSignatures = faultSignatures.toList()
+                faults = faults.toList()
             )
         )
 

@@ -58,7 +58,7 @@ public fun interface Encoder<T> {
         /**
          * Encodes the given [String].
          */
-        public fun encodeString(value: String?)
+        public fun encodeString(value: String)
 
         /**
          * Encodes the given [ByteArray].

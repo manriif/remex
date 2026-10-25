@@ -10,7 +10,7 @@ import shuttle.client.dsl.reference.BuiltinReference
 import shuttle.client.dsl.reference.OptionalReference
 import shuttle.client.field.ExportField
 import shuttle.client.field.FieldGetter
-import shuttle.closeable.UnsafeCloseableScope
+import shuttle.utils.closeable.UnsafeCloseableScope
 import shuttle.instruction.PullExceptionInstruction
 import shuttle.primitive.BooleanPrimitive
 import shuttle.primitive.ByteArrayPrimitive

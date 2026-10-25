@@ -1,6 +1,6 @@
 package shuttle.bytecode
 
-import shuttle.closeable.UnsafeCloseableScope
+import shuttle.utils.closeable.UnsafeCloseableScope
 import shuttle.instruction.Instruction
 import shuttle.instruction.writeInstruction
 

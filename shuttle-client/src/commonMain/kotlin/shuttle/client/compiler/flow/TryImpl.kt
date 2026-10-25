@@ -11,7 +11,7 @@ import shuttle.client.dsl.flow.Try
 import shuttle.client.dsl.reference.ThrowableReference
 import shuttle.client.fault.Catchable
 import shuttle.client.fault.CatchableImpl.Companion.impl
-import shuttle.closeable.UnsafeCloseableScope
+import shuttle.utils.closeable.UnsafeCloseableScope
 import shuttle.instruction.CatchEnterExceptionInstruction
 import shuttle.instruction.CatchLeaveExceptionInstruction
 import shuttle.instruction.CheckExceptionInstruction

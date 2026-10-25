@@ -66,7 +66,7 @@ import shuttle.client.field.FieldGetter
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.InvocableImpl.Companion.impl
-import shuttle.closeable.UnsafeCloseableScope
+import shuttle.utils.closeable.UnsafeCloseableScope
 import shuttle.instruction.AwaitTaskInstruction
 import shuttle.instruction.CancelTaskInstruction
 import shuttle.instruction.CreateMutexInstruction

@@ -58,7 +58,7 @@ public fun interface Decoder<T> {
         /**
          * Reads a [String] from the remote.
          */
-        public fun decodeString(): String?
+        public fun decodeString(): String
 
         /**
          * Reads a [ByteArray] from the remote.

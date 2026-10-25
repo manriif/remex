@@ -102,9 +102,6 @@ public class ShuttleGradlePlugin : KotlinCompilerPluginSupportPlugin {
 
         // Built by the task without configuring it.
         sourceSet.kotlin.srcDir(files(output).builtBy(task))
-
-        // The IDE runs this on sync, the API exists before the first build.
-        tasks.matching { it.name == IDE_IMPORT_TASK }.configureEach { it.dependsOn(task) }
     }
 
     // The compilation a source set is the default source set of.
@@ -191,7 +188,6 @@ public class ShuttleGradlePlugin : KotlinCompilerPluginSupportPlugin {
         const val API_PLUGIN_CLASSPATH = "shuttleApiPluginClasspath"
         const val COMPILER_CLASSPATH = "kotlinCompilerClasspath"
         const val GENERATED_DIRECTORY = "generated/shuttle"
-        const val IDE_IMPORT_TASK = "prepareKotlinIdeaImport"
         const val LEGACY_METADATA_COMPILATION = "main"
         const val WASI_TARGET = "wasi"
         const val WASM_TARGET_ATTRIBUTE = "org.jetbrains.kotlin.wasm.target"

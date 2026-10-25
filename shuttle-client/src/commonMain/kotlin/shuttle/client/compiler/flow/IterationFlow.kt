@@ -4,7 +4,7 @@ import shuttle.client.compiler.block.Block
 import shuttle.client.dsl.BlockScope
 import shuttle.client.compiler.block.JumpBlockInterruption
 import shuttle.client.dsl.flow.LoopControl
-import shuttle.closeable.UnsafeCloseableScope
+import shuttle.utils.closeable.UnsafeCloseableScope
 
 internal class IterationFlow<R>(private val block: Block<R>) : UnsafeCloseableScope() {
 

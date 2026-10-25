@@ -1,6 +1,6 @@
 package shuttle.client.program
 
-import shuttle.closeable.CloseableScope
+import shuttle.utils.closeable.CloseableScope
 import shuttle.getAndIncrementChecking
 import kotlin.concurrent.atomics.AtomicInt
 

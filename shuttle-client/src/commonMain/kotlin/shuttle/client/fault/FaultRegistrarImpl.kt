@@ -1,12 +1,11 @@
 package shuttle.client.fault
 
 import shuttle.adapter.ExportAdapter
-import shuttle.client.service.NamedSignature
-import shuttle.closeable.CloseableScope
+import shuttle.utils.closeable.CloseableScope
 import shuttle.toShortChecking
 
 internal class FaultRegistrarImpl(
-    private val signatures: MutableList<NamedSignature>,
+    private val faults: MutableList<CatchableImpl<*, *>>,
     private val namespace: Short,
     private val scope: CloseableScope
 ) : FaultRegistrar {
@@ -17,15 +16,16 @@ internal class FaultRegistrarImpl(
         exportAdapter: ExportAdapter<Export, Model>,
         reconstructor: FaultReconstructor<Model>
     ): Catchable<Model, Export> = scope.notClosed({ "Registrar is closed" }) {
-        val identifier = signatures.size.toShortChecking()
-        signatures.add(NamedSignature(name, signature))
-
-        CatchableImpl(
+        val fault = CatchableImpl(
             name = name,
+            signature = signature,
             namespace = namespace,
-            identifier = identifier,
+            identifier = faults.size.toShortChecking(),
             exportAdapter = exportAdapter,
             reconstructor = reconstructor
         )
+
+        faults.add(fault)
+        fault
     }
 }

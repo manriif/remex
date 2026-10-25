@@ -7,14 +7,13 @@ import shuttle.annotation.ClientEnvironment
 import shuttle.annotation.ProgramInput
 import shuttle.annotation.ProgramOutput
 import shuttle.annotation.ServerEnvironment
-import shuttle.buffer.ShuttleBuffer
-import shuttle.buffer.memory.memory
 import shuttle.client.ShuttleClient
 import shuttle.client.primitive.adapter
 import shuttle.client.service.CoerceIn
 import shuttle.client.service.IllegalStateException
 import shuttle.client.service.Lowercase
 import shuttle.client.service.Trim
+import shuttle.transport.memory.MemoryTransport
 import kotlin.test.Test
 
 @ClientEnvironment
@@ -54,8 +53,8 @@ class ShuttleTest {
 
     @Test
     fun test() = runTest {
-        val memory = ShuttleBuffer.memory()
-        val client = ShuttleClient(MyClientEnvironment, memory.source, memory.sink)
+        val transport = MemoryTransport()
+        val client = ShuttleClient(MyClientEnvironment, transport)
 
         // Inlined into the main program, so its variables show the call site in their scope.
         val report by client.programs.creating {
@@ -163,6 +162,6 @@ class ShuttleTest {
 
         println(processOrder)
         client.close()
-        memory.close()
+        transport.close()
     }
 }

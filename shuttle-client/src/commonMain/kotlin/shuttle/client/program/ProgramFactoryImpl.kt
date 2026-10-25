@@ -7,7 +7,7 @@ import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableProgram
 import shuttle.client.invocable.Invoker
 import shuttle.client.primitive.UnitReferenceAdapter
-import shuttle.closeable.CloseableScope
+import shuttle.utils.closeable.CloseableScope
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadOnlyProperty
 

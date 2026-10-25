@@ -25,7 +25,7 @@ import shuttle.client.dsl.reference.LongReference
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.StringReference
 import shuttle.client.field.FieldGetter
-import shuttle.closeable.UnsafeCloseableScope
+import shuttle.utils.closeable.UnsafeCloseableScope
 import shuttle.value.ValueType
 import kotlin.jvm.JvmName
 import kotlin.reflect.KProperty1

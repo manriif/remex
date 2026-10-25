@@ -30,8 +30,9 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.shuttleInternal)
-            api(projects.shuttleBuffer.shuttleBufferCore)
+            implementation(projects.shuttleUtils)
             api(projects.shuttleCore)
+            api(projects.shuttleTransport.shuttleTransportCore)
         }
     }
 }

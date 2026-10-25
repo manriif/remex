@@ -19,8 +19,8 @@ import shuttle.client.compiler.variable.LocalVariable
 import shuttle.client.compiler.variable.Variable
 import shuttle.client.compiler.variable.VariableRegistry
 import shuttle.client.dsl.BlockScope
-import shuttle.closeable.CloseableScope
-import shuttle.closeable.UnsafeCloseableScope
+import shuttle.utils.closeable.CloseableScope
+import shuttle.utils.closeable.UnsafeCloseableScope
 import shuttle.instruction.Instruction
 import shuttle.instruction.ToJumpInstruction
 import shuttle.toShortChecking
