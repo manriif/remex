@@ -12,7 +12,7 @@ import shuttle.client.compiler.reference.operand.RequireNotNullOperand
 import shuttle.client.compiler.reference.operand.SlotOperand
 import shuttle.client.dsl.literal.LiteralScope
 import shuttle.client.dsl.reference.BooleanReference
-import shuttle.client.dsl.reference.NonNullMessage
+import shuttle.client.dsl.reference.NON_NULL_MESSAGE
 import shuttle.client.dsl.reference.OptionalReference
 import shuttle.client.dsl.reference.OptionalReferenceInternal
 import shuttle.client.dsl.reference.BuiltinReference
@@ -108,11 +108,11 @@ internal class BuiltinReferenceImpl<P : BuiltinReference<P>>(
 
     override fun withOperand(operand: Operand): P = type(operand)
 
-    @Deprecated(NonNullMessage, level = DeprecationLevel.HIDDEN)
+    @Deprecated(NON_NULL_MESSAGE, level = DeprecationLevel.HIDDEN)
     override fun OrElse(fallback: OptionalReference<P>): P =
         type(OrElseOperand(operand, fallback.referenceImpl.operand))
 
-    @Deprecated(NonNullMessage, level = DeprecationLevel.HIDDEN)
+    @Deprecated(NON_NULL_MESSAGE, level = DeprecationLevel.HIDDEN)
     override fun <M : BuiltinReference<M>> Map(
         transform: LiteralScope.(P) -> M
     ): M = map(type, operand, transform)

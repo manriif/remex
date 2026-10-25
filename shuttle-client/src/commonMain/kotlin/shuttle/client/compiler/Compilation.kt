@@ -31,13 +31,13 @@ import kotlin.jvm.JvmInline
 internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeCloseableScope() {
 
     private val state = State()
-    private val rootTask = Task(RootBlockName)
+    private val rootTask = Task(ROOT_BLOCK_NAME)
 
     val rootLabel: Label
         field = LabelImpl("return", state, rootTask, null, ::cleanupRoot)
 
     val rootBlock: Block<R>
-        field = BlockImpl(RootBlockName, state, rootTask, interceptor, rootLabel, null, null)
+        field = BlockImpl(ROOT_BLOCK_NAME, state, rootTask, interceptor, rootLabel, null, null)
 
     private fun cleanupRoot() {
         rootBlock.closeDetached()
@@ -400,6 +400,6 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
 
     private companion object {
 
-        const val RootBlockName = "<root>"
+        const val ROOT_BLOCK_NAME = "<root>"
     }
 }

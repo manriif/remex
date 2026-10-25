@@ -50,10 +50,10 @@ public abstract class ShuttleApiTask : DefaultTask() {
     public abstract val pluginClasspath: ConfigurableFileCollection
 
     @get:Input
-    public abstract val compiler: Property<String>
+    public abstract val platform: Property<ApiPlatform>
 
     @get:Input
-    public abstract val arguments: ListProperty<String>
+    public abstract val moduleName: Property<String>
 
     @get:OutputDirectory
     public abstract val output: DirectoryProperty
@@ -90,7 +90,7 @@ public abstract class ShuttleApiTask : DefaultTask() {
         }
 
         queue.submit(Generate::class.java) { parameters ->
-            parameters.compiler.set(compiler)
+            parameters.compiler.set(platform.get().compiler)
             parameters.arguments.set(arguments)
         }
     }
@@ -111,13 +111,13 @@ public abstract class ShuttleApiTask : DefaultTask() {
         files: List<File>
     ): List<String> {
         val pluginId = ShuttleBuildConfig.COMPILER_PLUGIN_ID
+        val platform = platform.get()
 
         return buildList {
-            addAll(this@ShuttleApiTask.arguments.get())
-            add("-classpath")
+            addAll(platform.arguments(moduleName.get(), temporaryDir.resolve("output")))
+            add("-Xmulti-platform")
+            add(platform.librariesOption)
             add(libraries.files.filter(File::exists).joinToString(File.pathSeparator))
-            add("-d")
-            add(temporaryDir.resolve("classes").absolutePath)
             add("-Xplugin=${pluginClasspath.files.joinToString(",")}")
             add("-P")
             add("plugin:$pluginId:apiOutput=${output.absolutePath}")
@@ -169,8 +169,12 @@ public abstract class ShuttleApiTask : DefaultTask() {
                 exec.invoke(compiler, stream, parameters.arguments.get().toTypedArray()).toString()
             }
 
-            // Compilation errors are expected. A crash is not.
-            if (exitCode != "OK" && exitCode != "COMPILATION_ERROR") {
+            // Errors in sources are expected, user code may call an API not generated yet.
+            // An error without a location comes from the arguments, like a crash.
+            val crashed = exitCode != "OK" && exitCode != "COMPILATION_ERROR"
+            val misconfigured = messages.toString().lineSequence().any { it.startsWith("error: ") }
+
+            if (crashed || misconfigured) {
                 error("Shuttle API generation failed with $exitCode:\n$messages")
             }
         }

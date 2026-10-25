@@ -221,7 +221,7 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     public sealed class NonNullable<T: Any>(id: Byte): ValueType<T>(id)
 
     public class OfNullable<T : Any> internal constructor(public val inner: NonNullable<T>) :
-        ValueType<T?>((inner.id.toInt() or NullableFlag).toByte()) {
+        ValueType<T?>((inner.id.toInt() or NULLABLE_FLAG).toByte()) {
 
         override fun Encoder.Scope.encode(value: T?) {
             encodeBoolean(value != null)
@@ -254,7 +254,7 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     public companion object {
 
         // The high bit of a type id marks a nullable type, so nullable types cannot be nested.
-        private const val NullableFlag = 0x80
+        private const val NULLABLE_FLAG = 0x80
 
         private const val BOOLEAN_ID: Byte = 0
         private const val BYTE_ID: Byte = 1
@@ -319,7 +319,7 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
             },
             decoder = {
                 val id = decodeByte()
-                val innerId = (id.toInt() and NullableFlag.inv()).toByte()
+                val innerId = (id.toInt() and NULLABLE_FLAG.inv()).toByte()
 
                 val inner = checkNotNull(ValueTypes[innerId]) {
                     "Unknown value type: $id"

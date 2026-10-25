@@ -21,6 +21,9 @@
  */
 package shuttle.plugins.gradle
 
+import org.gradle.api.Named
+import org.gradle.api.Project
+import org.gradle.api.attributes.Usage
 import org.gradle.api.provider.Provider
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilerPluginSupportPlugin
@@ -28,10 +31,31 @@ import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSet
 import org.jetbrains.kotlin.gradle.plugin.SubpluginArtifact
 import org.jetbrains.kotlin.gradle.plugin.SubpluginOption
-import org.jetbrains.kotlin.gradle.tasks.BaseKotlinCompile
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompileTool
+import shuttle.plugins.gradle.ShuttleApiTask.Fragment
 import java.io.File
 
 public class ShuttleGradlePlugin : KotlinCompilerPluginSupportPlugin {
+
+    // The compilations of the project, a plugin instance is applied to a single project.
+    private val compilations = mutableListOf<KotlinCompilation<*>>()
+
+    override fun apply(target: Project) {
+        val artifact = getPluginArtifact()
+        val coordinates = "${artifact.groupId}:${artifact.artifactId}:${artifact.version}"
+
+        // The API writer needs the plugin dependencies.
+        // Native plugin classpaths are not transitive.
+        target.configurations.register(API_PLUGIN_CLASSPATH) { configuration ->
+            configuration.isCanBeConsumed = false
+            configuration.dependencies.add(target.dependencies.create(coordinates))
+
+            configuration.attributes.attribute(
+                Usage.USAGE_ATTRIBUTE,
+                target.objects.named(Usage::class.java, Usage.JAVA_RUNTIME)
+            )
+        }
+    }
 
     override fun isApplicable(kotlinCompilation: KotlinCompilation<*>): Boolean = true
 
@@ -46,49 +70,79 @@ public class ShuttleGradlePlugin : KotlinCompilerPluginSupportPlugin {
     override fun applyToCompilation(
         kotlinCompilation: KotlinCompilation<*>
     ): Provider<List<SubpluginOption>> {
-        registerApiTask(kotlinCompilation)
-        return kotlinCompilation.project.provider { emptyList() }
+        val project = kotlinCompilation.project
+
+        if (kotlinCompilation.apiPlatform() != null) {
+            compilations += kotlinCompilation
+            kotlinCompilation.allKotlinSourceSets.forEach { project.registerApiTask(it) }
+        }
+
+        return project.provider { emptyList() }
     }
 
     ///////////////////////////////////////////////////////////////////////////
     // API generation
     ///////////////////////////////////////////////////////////////////////////
 
-    // One task per source set, run by the compilation it is the default source set of.
-    private fun registerApiTask(compilation: KotlinCompilation<*>) {
-        val project = compilation.project
-        val sourceSet = compilation.defaultSourceSet
-        val taskName = "generate${sourceSet.name.replaceFirstChar(Char::uppercaseChar)}ShuttleApi"
-        val compiler = compilation.apiCompiler() ?: return
+    // One task per source set.
+    // Its compilation is chosen when the task is configured, once every compilation is known.
+    private fun Project.registerApiTask(sourceSet: KotlinSourceSet) {
+        val taskName = "generate${sourceSet.name.capitalized()}ShuttleApi"
 
-        if (taskName in project.tasks.names) {
+        if (taskName in tasks.names) {
             return
         }
 
-        val task = project.tasks.register(taskName, ShuttleApiTask::class.java) { task ->
-            task.configure(compilation, compiler)
+        val output = layout.buildDirectory.dir("$GENERATED_DIRECTORY/${sourceSet.name}/kotlin")
+
+        val task = tasks.register(taskName, ShuttleApiTask::class.java) { task ->
+            task.output.set(output)
+            task.configure(sourceSet, host(sourceSet))
         }
 
-        sourceSet.kotlin.srcDir(task.flatMap { it.output })
+        // Built by the task without configuring it.
+        sourceSet.kotlin.srcDir(files(output).builtBy(task))
 
         // The IDE runs this on sync, the API exists before the first build.
-        project.tasks.matching { it.name == IdeImportTask }.configureEach { it.dependsOn(task) }
+        tasks.matching { it.name == IDE_IMPORT_TASK }.configureEach { it.dependsOn(task) }
     }
 
-    // The compiler analyzing a compilation, or null when the compilation gets no API.
-    private fun KotlinCompilation<*>.apiCompiler(): String? = when (platformType) {
+    // The compilation a source set is the default source set of.
+    // A shared source set without one, like commonTest, is analyzed by a compilation including it.
+    private fun host(sourceSet: KotlinSourceSet): KotlinCompilation<*> {
+        val hosts = compilations.filter { sourceSet in it.allKotlinSourceSets }
+
+        return hosts.firstOrNull { it.defaultSourceSet == sourceSet }
+            ?: hosts.minBy { checkNotNull(it.apiPlatform()).ordinal }
+    }
+
+    // The platform analyzing a compilation, or null when the compilation gets no API.
+    private fun KotlinCompilation<*>.apiPlatform(): ApiPlatform? = when (platformType) {
         // The legacy metadata compilation shares commonMain with its own compilation.
-        KotlinPlatformType.common if name == LegacyMetadataCompilation -> null
-        KotlinPlatformType.common -> "org.jetbrains.kotlin.cli.metadata.KotlinMetadataCompiler"
-        KotlinPlatformType.jvm -> "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler"
-        else -> null
+        KotlinPlatformType.common if name == LEGACY_METADATA_COMPILATION -> null
+        KotlinPlatformType.common, KotlinPlatformType.native -> ApiPlatform.Metadata
+        KotlinPlatformType.jvm, KotlinPlatformType.androidJvm -> ApiPlatform.Jvm
+        KotlinPlatformType.js -> ApiPlatform.Js
+        KotlinPlatformType.wasm if wasmTarget() == WASI_TARGET -> ApiPlatform.WasmWasi
+        KotlinPlatformType.wasm -> ApiPlatform.WasmJs
     }
 
-    private fun ShuttleApiTask.configure(compilation: KotlinCompilation<*>, compiler: String) {
+    // Read by name, the attribute type is not part of the Kotlin Gradle plugin API.
+    private fun KotlinCompilation<*>.wasmTarget(): String? {
+        val attributes = project.configurations.getByName(compileDependencyConfigurationName)
+            .attributes
+
+        val attribute = attributes.keySet().firstOrNull { it.name == WASM_TARGET_ATTRIBUTE }
+        return attribute?.let { (attributes.getAttribute(it) as? Named)?.name }
+    }
+
+    private fun ShuttleApiTask.configure(
+        sourceSet: KotlinSourceSet,
+        compilation: KotlinCompilation<*>
+    ) {
         val project = compilation.project
-        val sourceSet = compilation.defaultSourceSet
-        val sourceSets = compilation.allKotlinSourceSets
-        val generated = project.layout.buildDirectory.dir("generated/shuttle")
+        val platform = checkNotNull(compilation.apiPlatform())
+        val generated = project.layout.buildDirectory.dir(GENERATED_DIRECTORY)
 
         // Source directories without the generated API.
         // They are read lazily to not depend on the task itself.
@@ -96,57 +150,62 @@ public class ShuttleGradlePlugin : KotlinCompilerPluginSupportPlugin {
             set.kotlin.srcDirs.filterNot { it.startsWith(generated.get().asFile) }
         }
 
-        output.set(generated.map { it.dir("${sourceSet.name}/kotlin") })
-
-        // Same libraries and compiler plugins as the compilation. Read from the task itself.
+        // Same libraries as the compilation. Read from the task itself.
         // A mapped task provider would depend on the compilation, which reads this task's output.
-        // Shared native source sets compile with the native compiler, not supported yet.
-        val compile = compilation.compileTaskProvider.get() as? BaseKotlinCompile
+        val compile = compilation.compileTaskProvider.get() as KotlinCompileTool
 
-        if (compile == null) {
-            enabled = false
-            return
+        // The metadata compiler takes no module structure.
+        // A metadata compilation reads its refined source sets from its libraries.
+        // A native compilation is analyzed as a single module.
+        val sourceSets = when (compilation.platformType) {
+            KotlinPlatformType.common -> setOf(sourceSet)
+            else -> compilation.allKotlinSourceSets
         }
 
         sources.from(sourceSets.map(::directories))
         apiSources.set(directories(sourceSet).map { it.map(File::getAbsolutePath) })
         libraries.from(compile.libraries)
-        compilerClasspath.from(project.configurations.named(CompilerClasspath))
-        pluginClasspath.from(compile.pluginClasspath)
-        this.compiler.set(compiler)
+        compilerClasspath.from(project.configurations.named(COMPILER_CLASSPATH))
+        pluginClasspath.from(project.configurations.named(API_PLUGIN_CLASSPATH))
+        this.platform.set(platform)
+        moduleName.set("${project.name}_${sourceSet.name}")
 
         fragments.set(project.provider {
-            sourceSets.map { set ->
-                ShuttleApiTask.Fragment(
+            val fragments = sourceSets.map { set ->
+                Fragment(
                     name = set.name,
                     directories = directories(set).get().map(File::getAbsolutePath),
                     refines = set.dependsOn.filter { it in sourceSets }.map { it.name }
                 )
             }
-        })
 
-        arguments.set(compilation.apiArguments())
-    }
-
-    private fun KotlinCompilation<*>.apiArguments(): List<String> = buildList {
-        add("-module-name")
-        add("${project.name}_${defaultSourceSet.name}")
-        add("-Xmulti-platform")
-
-        when (platformType) {
-            KotlinPlatformType.common -> add("-Xmetadata-klib")
-
-            else -> {
-                add("-no-stdlib")
-                add("-no-reflect")
+            when (platform) {
+                ApiPlatform.Metadata -> listOf(fragments.merged(sourceSet.name))
+                else -> fragments
             }
-        }
+        })
     }
 
     private companion object {
 
-        const val CompilerClasspath = "kotlinCompilerClasspath"
-        const val IdeImportTask = "prepareKotlinIdeaImport"
-        const val LegacyMetadataCompilation = "main"
+        const val API_PLUGIN_CLASSPATH = "shuttleApiPluginClasspath"
+        const val COMPILER_CLASSPATH = "kotlinCompilerClasspath"
+        const val GENERATED_DIRECTORY = "generated/shuttle"
+        const val IDE_IMPORT_TASK = "prepareKotlinIdeaImport"
+        const val LEGACY_METADATA_COMPILATION = "main"
+        const val WASI_TARGET = "wasi"
+        const val WASM_TARGET_ATTRIBUTE = "org.jetbrains.kotlin.wasm.target"
     }
 }
+
+///////////////////////////////////////////////////////////////////////////
+// Utilities
+///////////////////////////////////////////////////////////////////////////
+
+private fun String.capitalized(): String = replaceFirstChar(Char::uppercaseChar)
+
+private fun List<Fragment>.merged(name: String): Fragment = Fragment(
+    name = name,
+    directories = flatMap { it.directories },
+    refines = emptyList()
+)
