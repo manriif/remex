@@ -19,5 +19,7 @@ internal class ShuttleIrGenerationExtension : IrGenerationExtension {
 
         ClientServiceIrGenerator(pluginContext).generate(moduleFragment)
         ClientEnvironmentIrGenerator(pluginContext).generate(moduleFragment)
+        ServerServiceIrGenerator(pluginContext).generate(moduleFragment)
+        ServerEnvironmentIrGenerator(pluginContext).generate(moduleFragment)
     }
 }

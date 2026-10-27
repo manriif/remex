@@ -1,0 +1,659 @@
+FILE fqName:test fileName:/serverService.kt
+  CLASS CLASS name:Page modality:FINAL visibility:public superTypes:[kotlin.Any]
+    annotations:
+      FunctionOutput
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Page
+    PROPERTY name:items visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:items type:kotlin.Int visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'items: kotlin.Int declared in test.Page.<init>' type=kotlin.Int origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-items> visibility:public modality:FINAL returnType:kotlin.Int
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Page
+        correspondingProperty: PROPERTY name:items visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-items> (): kotlin.Int declared in test.Page'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:items type:kotlin.Int visibility:private [final]' type=kotlin.Int origin=null
+              receiver: GET_VAR '<this>: test.Page declared in test.Page.<get-items>' type=test.Page origin=null
+    PROPERTY name:last visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:last type:kotlin.Boolean visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'last: kotlin.Boolean declared in test.Page.<init>' type=kotlin.Boolean origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-last> visibility:public modality:FINAL returnType:kotlin.Boolean
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Page
+        correspondingProperty: PROPERTY name:last visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-last> (): kotlin.Boolean declared in test.Page'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:last type:kotlin.Boolean visibility:private [final]' type=kotlin.Boolean origin=null
+              receiver: GET_VAR '<this>: test.Page declared in test.Page.<get-last>' type=test.Page origin=null
+    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Page.Export
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:items visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:items type:shuttle.primitive.IntPrimitive visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'items: shuttle.primitive.IntPrimitive declared in test.Page.Export.<init>' type=shuttle.primitive.IntPrimitive origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-items> visibility:public modality:FINAL returnType:shuttle.primitive.IntPrimitive
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Page.Export
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:items visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-items> (): shuttle.primitive.IntPrimitive declared in test.Page.Export'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:items type:shuttle.primitive.IntPrimitive visibility:private [final]' type=shuttle.primitive.IntPrimitive origin=null
+                receiver: GET_VAR '<this>: test.Page.Export declared in test.Page.Export.<get-items>' type=test.Page.Export origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:last visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:last type:shuttle.primitive.BooleanPrimitive visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'last: shuttle.primitive.BooleanPrimitive declared in test.Page.Export.<init>' type=shuttle.primitive.BooleanPrimitive origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-last> visibility:public modality:FINAL returnType:shuttle.primitive.BooleanPrimitive
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Page.Export
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:last visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-last> (): shuttle.primitive.BooleanPrimitive declared in test.Page.Export'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:last type:shuttle.primitive.BooleanPrimitive visibility:private [final]' type=shuttle.primitive.BooleanPrimitive origin=null
+                receiver: GET_VAR '<this>: test.Page.Export declared in test.Page.Export.<get-last>' type=test.Page.Export origin=null
+      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Page.Export [primary]
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:items index:0 type:shuttle.primitive.IntPrimitive
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:last index:1 type:shuttle.primitive.BooleanPrimitive
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<test.Page.Export, test.Page>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Page.Companion
+      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Page.Companion [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<test.Page.Export, test.Page>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in shuttle.adapter.ExportAdapter
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in shuttle.adapter.ExportAdapter
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in shuttle.adapter.ExportAdapter
+      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:convert visibility:public modality:FINAL returnType:test.Page
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Page.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Converter
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:export index:2 type:test.Page.Export
+        overridden:
+          public abstract fun convert (<this>: shuttle.adapter.Converter, export: Export of shuttle.adapter.ExportAdapter): Output of shuttle.adapter.ExportAdapter declared in shuttle.adapter.ExportAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun convert (<this>: shuttle.adapter.Converter, export: test.Page.Export): test.Page declared in test.Page.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (items: kotlin.Int, last: kotlin.Boolean) declared in test.Page' type=test.Page origin=null
+              ARG items: CALL 'public abstract fun <get-value> (<this>: shuttle.primitive.IntPrimitive): kotlin.Int declared in shuttle.adapter.Converter' type=kotlin.Int origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): shuttle.adapter.Converter declared in test.Page.Companion.convert' type=shuttle.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-items> (): shuttle.primitive.IntPrimitive declared in test.Page.Export' type=shuttle.primitive.IntPrimitive origin=null
+                  ARG <this>: GET_VAR 'export: test.Page.Export declared in test.Page.Companion.convert' type=test.Page.Export origin=null
+              ARG last: CALL 'public abstract fun <get-value> (<this>: shuttle.primitive.BooleanPrimitive): kotlin.Boolean declared in shuttle.adapter.Converter' type=kotlin.Boolean origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): shuttle.adapter.Converter declared in test.Page.Companion.convert' type=shuttle.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-last> (): shuttle.primitive.BooleanPrimitive declared in test.Page.Export' type=shuttle.primitive.BooleanPrimitive origin=null
+                  ARG <this>: GET_VAR 'export: test.Page.Export declared in test.Page.Companion.convert' type=test.Page.Export origin=null
+      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.Page.Export
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Page.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Exporter<test.Page.Export>
+        overridden:
+          public abstract fun describe (<this>: shuttle.adapter.Exporter<Export of shuttle.adapter.ExportAdapter>): Export of shuttle.adapter.ExportAdapter declared in shuttle.adapter.ExportAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun describe (<this>: shuttle.adapter.Exporter<test.Page.Export>): test.Page.Export declared in test.Page.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (items: shuttle.primitive.IntPrimitive, last: shuttle.primitive.BooleanPrimitive) declared in test.Page.Export' type=test.Page.Export origin=null
+              ARG items: CALL 'public abstract fun export (property: kotlin.reflect.KProperty1<Export of shuttle.adapter.Exporter, shuttle.primitive.IntPrimitive>): shuttle.primitive.IntPrimitive declared in shuttle.adapter.Exporter' type=shuttle.primitive.IntPrimitive origin=null
+                ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Exporter<test.Page.Export> declared in test.Page.Companion.describe' type=shuttle.adapter.Exporter<test.Page.Export> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final items: shuttle.primitive.IntPrimitive declared in test.Page.Export' field=null getter='public final fun <get-items> (): shuttle.primitive.IntPrimitive declared in test.Page.Export' setter=null type=kotlin.reflect.KProperty1<test.Page.Export, shuttle.primitive.IntPrimitive> origin=null
+              ARG last: CALL 'public abstract fun export (property: kotlin.reflect.KProperty1<Export of shuttle.adapter.Exporter, shuttle.primitive.BooleanPrimitive>): shuttle.primitive.BooleanPrimitive declared in shuttle.adapter.Exporter' type=shuttle.primitive.BooleanPrimitive origin=null
+                ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Exporter<test.Page.Export> declared in test.Page.Companion.describe' type=shuttle.adapter.Exporter<test.Page.Export> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final last: shuttle.primitive.BooleanPrimitive declared in test.Page.Export' field=null getter='public final fun <get-last> (): shuttle.primitive.BooleanPrimitive declared in test.Page.Export' setter=null type=kotlin.reflect.KProperty1<test.Page.Export, shuttle.primitive.BooleanPrimitive> origin=null
+    CONSTRUCTOR visibility:public returnType:test.Page [primary]
+      VALUE_PARAMETER kind:Regular name:items index:0 type:kotlin.Int
+      VALUE_PARAMETER kind:Regular name:last index:1 type:kotlin.Boolean
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Page modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+  CLASS CLASS name:Query modality:FINAL visibility:public superTypes:[kotlin.Any]
+    annotations:
+      FunctionInput
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Query
+    PROPERTY name:text visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:text type:kotlin.String visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'text: kotlin.String declared in test.Query.<init>' type=kotlin.String origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-text> visibility:public modality:FINAL returnType:kotlin.String
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Query
+        correspondingProperty: PROPERTY name:text visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-text> (): kotlin.String declared in test.Query'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:text type:kotlin.String visibility:private [final]' type=kotlin.String origin=null
+              receiver: GET_VAR '<this>: test.Query declared in test.Query.<get-text>' type=test.Query origin=null
+    PROPERTY name:range visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:range type:test.Range visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'range: test.Range declared in test.Query.<init>' type=test.Range origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-range> visibility:public modality:FINAL returnType:test.Range
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Query
+        correspondingProperty: PROPERTY name:range visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-range> (): test.Range declared in test.Query'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:range type:test.Range visibility:private [final]' type=test.Range origin=null
+              receiver: GET_VAR '<this>: test.Query declared in test.Query.<get-range>' type=test.Query origin=null
+    PROPERTY name:limit visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:limit type:kotlin.Int? visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'limit: kotlin.Int? declared in test.Query.<init>' type=kotlin.Int? origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-limit> visibility:public modality:FINAL returnType:kotlin.Int?
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Query
+        correspondingProperty: PROPERTY name:limit visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-limit> (): kotlin.Int? declared in test.Query'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:limit type:kotlin.Int? visibility:private [final]' type=kotlin.Int? origin=null
+              receiver: GET_VAR '<this>: test.Query declared in test.Query.<get-limit>' type=test.Query origin=null
+    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Query.Import
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:text visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:text type:shuttle.primitive.StringPrimitive visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'text: shuttle.primitive.StringPrimitive declared in test.Query.Import.<init>' type=shuttle.primitive.StringPrimitive origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-text> visibility:public modality:FINAL returnType:shuttle.primitive.StringPrimitive
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Query.Import
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:text visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-text> (): shuttle.primitive.StringPrimitive declared in test.Query.Import'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:text type:shuttle.primitive.StringPrimitive visibility:private [final]' type=shuttle.primitive.StringPrimitive origin=null
+                receiver: GET_VAR '<this>: test.Query.Import declared in test.Query.Import.<get-text>' type=test.Query.Import origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:range visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:range type:test.Range.Import visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'range: test.Range.Import declared in test.Query.Import.<init>' type=test.Range.Import origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-range> visibility:public modality:FINAL returnType:test.Range.Import
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Query.Import
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:range visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-range> (): test.Range.Import declared in test.Query.Import'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:range type:test.Range.Import visibility:private [final]' type=test.Range.Import origin=null
+                receiver: GET_VAR '<this>: test.Query.Import declared in test.Query.Import.<get-range>' type=test.Query.Import origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:limit visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:limit type:shuttle.primitive.OptionalPrimitive<shuttle.primitive.IntPrimitive> visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'limit: shuttle.primitive.OptionalPrimitive<shuttle.primitive.IntPrimitive> declared in test.Query.Import.<init>' type=shuttle.primitive.OptionalPrimitive<shuttle.primitive.IntPrimitive> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-limit> visibility:public modality:FINAL returnType:shuttle.primitive.OptionalPrimitive<shuttle.primitive.IntPrimitive>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Query.Import
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:limit visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-limit> (): shuttle.primitive.OptionalPrimitive<shuttle.primitive.IntPrimitive> declared in test.Query.Import'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:limit type:shuttle.primitive.OptionalPrimitive<shuttle.primitive.IntPrimitive> visibility:private [final]' type=shuttle.primitive.OptionalPrimitive<shuttle.primitive.IntPrimitive> origin=null
+                receiver: GET_VAR '<this>: test.Query.Import declared in test.Query.Import.<get-limit>' type=test.Query.Import origin=null
+      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Query.Import [primary]
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:text index:0 type:shuttle.primitive.StringPrimitive
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:range index:1 type:test.Range.Import
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:limit index:2 type:shuttle.primitive.OptionalPrimitive<shuttle.primitive.IntPrimitive>
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Query, test.Query.Import>; shuttle.adapter.Descriptor<test.Query.Import>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Query.Companion
+      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Query.Companion [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Query, test.Query.Import>; shuttle.adapter.Descriptor<test.Query.Import>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in shuttle.adapter.ImportAdapter
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in shuttle.adapter.Descriptor
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in shuttle.adapter.ImportAdapter
+          public open fun hashCode (): kotlin.Int declared in shuttle.adapter.Descriptor
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in shuttle.adapter.ImportAdapter
+          public open fun toString (): kotlin.String declared in shuttle.adapter.Descriptor
+      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.Query.Import
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Query.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Importer<test.Query>
+        overridden:
+          public abstract fun create (<this>: shuttle.adapter.Importer<Input of shuttle.adapter.ImportAdapter>): Import of shuttle.adapter.ImportAdapter declared in shuttle.adapter.ImportAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun create (<this>: shuttle.adapter.Importer<test.Query>): test.Query.Import declared in test.Query.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (text: shuttle.primitive.StringPrimitive, range: test.Range.Import, limit: shuttle.primitive.OptionalPrimitive<shuttle.primitive.IntPrimitive>) declared in test.Query.Import' type=test.Query.Import origin=null
+              ARG text: CALL 'public abstract fun import (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, kotlin.String>): shuttle.primitive.StringPrimitive declared in shuttle.adapter.Importer' type=shuttle.primitive.StringPrimitive origin=null
+                ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Importer<test.Query> declared in test.Query.Companion.create' type=shuttle.adapter.Importer<test.Query> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final text: kotlin.String declared in test.Query' field=null getter='public final fun <get-text> (): kotlin.String declared in test.Query' setter=null type=kotlin.reflect.KProperty1<test.Query, kotlin.String> origin=null
+              ARG range: CALL 'public abstract fun import <T, I> (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, T of shuttle.adapter.Importer.import>, adapter: shuttle.adapter.ImportAdapter<T of shuttle.adapter.Importer.import, I of shuttle.adapter.Importer.import>): I of shuttle.adapter.Importer.import declared in shuttle.adapter.Importer' type=test.Range.Import origin=null
+                TYPE_ARG T: test.Range
+                TYPE_ARG I: test.Range.Import
+                ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Importer<test.Query> declared in test.Query.Companion.create' type=shuttle.adapter.Importer<test.Query> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final range: test.Range declared in test.Query' field=null getter='public final fun <get-range> (): test.Range declared in test.Query' setter=null type=kotlin.reflect.KProperty1<test.Query, test.Range> origin=null
+                ARG adapter: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Range, test.Range.Import>; shuttle.adapter.Descriptor<test.Range.Import>]' type=test.Range.Companion
+              ARG limit: CALL 'public abstract fun import (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, kotlin.Int?>): shuttle.primitive.OptionalPrimitive<shuttle.primitive.IntPrimitive> declared in shuttle.adapter.Importer' type=shuttle.primitive.OptionalPrimitive<shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Importer<test.Query> declared in test.Query.Companion.create' type=shuttle.adapter.Importer<test.Query> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final limit: kotlin.Int? declared in test.Query' field=null getter='public final fun <get-limit> (): kotlin.Int? declared in test.Query' setter=null type=kotlin.reflect.KProperty1<test.Query, kotlin.Int?> origin=null
+      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Query.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.DescriptorScope<test.Query.Import>
+        overridden:
+          public abstract fun describe (<this>: shuttle.adapter.DescriptorScope<Model of shuttle.adapter.Descriptor>): kotlin.Unit declared in shuttle.adapter.Descriptor
+        BLOCK_BODY
+          CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, shuttle.primitive.Primitive>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.DescriptorScope<test.Query.Import> declared in test.Query.Companion.describe' type=shuttle.adapter.DescriptorScope<test.Query.Import> origin=null
+            ARG property: PROPERTY_REFERENCE 'public final text: shuttle.primitive.StringPrimitive declared in test.Query.Import' field=null getter='public final fun <get-text> (): shuttle.primitive.StringPrimitive declared in test.Query.Import' setter=null type=kotlin.reflect.KProperty1<test.Query.Import, shuttle.primitive.StringPrimitive> origin=null
+          CALL 'public abstract fun property <T> (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, T of shuttle.adapter.DescriptorScope.property>, descriptor: shuttle.adapter.Descriptor<T of shuttle.adapter.DescriptorScope.property>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
+            TYPE_ARG T: test.Range.Import
+            ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.DescriptorScope<test.Query.Import> declared in test.Query.Companion.describe' type=shuttle.adapter.DescriptorScope<test.Query.Import> origin=null
+            ARG property: PROPERTY_REFERENCE 'public final range: test.Range.Import declared in test.Query.Import' field=null getter='public final fun <get-range> (): test.Range.Import declared in test.Query.Import' setter=null type=kotlin.reflect.KProperty1<test.Query.Import, test.Range.Import> origin=null
+            ARG descriptor: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Range, test.Range.Import>; shuttle.adapter.Descriptor<test.Range.Import>]' type=test.Range.Companion
+          CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, shuttle.primitive.Primitive>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.DescriptorScope<test.Query.Import> declared in test.Query.Companion.describe' type=shuttle.adapter.DescriptorScope<test.Query.Import> origin=null
+            ARG property: PROPERTY_REFERENCE 'public final limit: shuttle.primitive.OptionalPrimitive<shuttle.primitive.IntPrimitive> declared in test.Query.Import' field=null getter='public final fun <get-limit> (): shuttle.primitive.OptionalPrimitive<shuttle.primitive.IntPrimitive> declared in test.Query.Import' setter=null type=kotlin.reflect.KProperty1<test.Query.Import, shuttle.primitive.OptionalPrimitive<shuttle.primitive.IntPrimitive>> origin=null
+    CONSTRUCTOR visibility:public returnType:test.Query [primary]
+      VALUE_PARAMETER kind:Regular name:text index:0 type:kotlin.String
+      VALUE_PARAMETER kind:Regular name:range index:1 type:test.Range
+      VALUE_PARAMETER kind:Regular name:limit index:2 type:kotlin.Int?
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Query modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+  CLASS CLASS name:Range modality:FINAL visibility:public superTypes:[kotlin.Any]
+    annotations:
+      FunctionInput
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Range
+    PROPERTY name:start visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:start type:kotlin.Int visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'start: kotlin.Int declared in test.Range.<init>' type=kotlin.Int origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-start> visibility:public modality:FINAL returnType:kotlin.Int
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Range
+        correspondingProperty: PROPERTY name:start visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-start> (): kotlin.Int declared in test.Range'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:start type:kotlin.Int visibility:private [final]' type=kotlin.Int origin=null
+              receiver: GET_VAR '<this>: test.Range declared in test.Range.<get-start>' type=test.Range origin=null
+    PROPERTY name:end visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:end type:kotlin.Int visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'end: kotlin.Int declared in test.Range.<init>' type=kotlin.Int origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-end> visibility:public modality:FINAL returnType:kotlin.Int
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Range
+        correspondingProperty: PROPERTY name:end visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-end> (): kotlin.Int declared in test.Range'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:end type:kotlin.Int visibility:private [final]' type=kotlin.Int origin=null
+              receiver: GET_VAR '<this>: test.Range declared in test.Range.<get-end>' type=test.Range origin=null
+    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Range.Import
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:start visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:start type:shuttle.primitive.IntPrimitive visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'start: shuttle.primitive.IntPrimitive declared in test.Range.Import.<init>' type=shuttle.primitive.IntPrimitive origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-start> visibility:public modality:FINAL returnType:shuttle.primitive.IntPrimitive
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Range.Import
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:start visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-start> (): shuttle.primitive.IntPrimitive declared in test.Range.Import'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:start type:shuttle.primitive.IntPrimitive visibility:private [final]' type=shuttle.primitive.IntPrimitive origin=null
+                receiver: GET_VAR '<this>: test.Range.Import declared in test.Range.Import.<get-start>' type=test.Range.Import origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:end visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:end type:shuttle.primitive.IntPrimitive visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'end: shuttle.primitive.IntPrimitive declared in test.Range.Import.<init>' type=shuttle.primitive.IntPrimitive origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-end> visibility:public modality:FINAL returnType:shuttle.primitive.IntPrimitive
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Range.Import
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:end visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-end> (): shuttle.primitive.IntPrimitive declared in test.Range.Import'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:end type:shuttle.primitive.IntPrimitive visibility:private [final]' type=shuttle.primitive.IntPrimitive origin=null
+                receiver: GET_VAR '<this>: test.Range.Import declared in test.Range.Import.<get-end>' type=test.Range.Import origin=null
+      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Range.Import [primary]
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:start index:0 type:shuttle.primitive.IntPrimitive
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:end index:1 type:shuttle.primitive.IntPrimitive
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Range, test.Range.Import>; shuttle.adapter.Descriptor<test.Range.Import>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Range.Companion
+      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Range.Companion [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Range, test.Range.Import>; shuttle.adapter.Descriptor<test.Range.Import>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in shuttle.adapter.ImportAdapter
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in shuttle.adapter.Descriptor
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in shuttle.adapter.ImportAdapter
+          public open fun hashCode (): kotlin.Int declared in shuttle.adapter.Descriptor
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in shuttle.adapter.ImportAdapter
+          public open fun toString (): kotlin.String declared in shuttle.adapter.Descriptor
+      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.Range.Import
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Range.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Importer<test.Range>
+        overridden:
+          public abstract fun create (<this>: shuttle.adapter.Importer<Input of shuttle.adapter.ImportAdapter>): Import of shuttle.adapter.ImportAdapter declared in shuttle.adapter.ImportAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun create (<this>: shuttle.adapter.Importer<test.Range>): test.Range.Import declared in test.Range.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (start: shuttle.primitive.IntPrimitive, end: shuttle.primitive.IntPrimitive) declared in test.Range.Import' type=test.Range.Import origin=null
+              ARG start: CALL 'public abstract fun import (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, kotlin.Int>): shuttle.primitive.IntPrimitive declared in shuttle.adapter.Importer' type=shuttle.primitive.IntPrimitive origin=null
+                ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Importer<test.Range> declared in test.Range.Companion.create' type=shuttle.adapter.Importer<test.Range> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final start: kotlin.Int declared in test.Range' field=null getter='public final fun <get-start> (): kotlin.Int declared in test.Range' setter=null type=kotlin.reflect.KProperty1<test.Range, kotlin.Int> origin=null
+              ARG end: CALL 'public abstract fun import (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, kotlin.Int>): shuttle.primitive.IntPrimitive declared in shuttle.adapter.Importer' type=shuttle.primitive.IntPrimitive origin=null
+                ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Importer<test.Range> declared in test.Range.Companion.create' type=shuttle.adapter.Importer<test.Range> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final end: kotlin.Int declared in test.Range' field=null getter='public final fun <get-end> (): kotlin.Int declared in test.Range' setter=null type=kotlin.reflect.KProperty1<test.Range, kotlin.Int> origin=null
+      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Range.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.DescriptorScope<test.Range.Import>
+        overridden:
+          public abstract fun describe (<this>: shuttle.adapter.DescriptorScope<Model of shuttle.adapter.Descriptor>): kotlin.Unit declared in shuttle.adapter.Descriptor
+        BLOCK_BODY
+          CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, shuttle.primitive.Primitive>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.DescriptorScope<test.Range.Import> declared in test.Range.Companion.describe' type=shuttle.adapter.DescriptorScope<test.Range.Import> origin=null
+            ARG property: PROPERTY_REFERENCE 'public final start: shuttle.primitive.IntPrimitive declared in test.Range.Import' field=null getter='public final fun <get-start> (): shuttle.primitive.IntPrimitive declared in test.Range.Import' setter=null type=kotlin.reflect.KProperty1<test.Range.Import, shuttle.primitive.IntPrimitive> origin=null
+          CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, shuttle.primitive.Primitive>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.DescriptorScope<test.Range.Import> declared in test.Range.Companion.describe' type=shuttle.adapter.DescriptorScope<test.Range.Import> origin=null
+            ARG property: PROPERTY_REFERENCE 'public final end: shuttle.primitive.IntPrimitive declared in test.Range.Import' field=null getter='public final fun <get-end> (): shuttle.primitive.IntPrimitive declared in test.Range.Import' setter=null type=kotlin.reflect.KProperty1<test.Range.Import, shuttle.primitive.IntPrimitive> origin=null
+    CONSTRUCTOR visibility:public returnType:test.Range [primary]
+      VALUE_PARAMETER kind:Regular name:start index:0 type:kotlin.Int
+      VALUE_PARAMETER kind:Regular name:end index:1 type:kotlin.Int
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Range modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+  CLASS CLASS name:TestServerService modality:FINAL visibility:public superTypes:[kotlin.Any; test.TestService]
+    annotations:
+      ServerService(service = TestService::class)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestServerService
+    CLASS GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.server.service.ServerServiceFactory<test.TestServerService>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestServerService.Companion
+      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] visibility:private returnType:test.TestServerService.Companion [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.server.service.ServerServiceFactory<test.TestServerService>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in shuttle.server.service.ServerServiceFactory
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in shuttle.server.service.ServerServiceFactory
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in shuttle.server.service.ServerServiceFactory
+      FUN GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:shuttle.server.service.ServerService
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerService.Companion
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:service index:1 type:test.TestServerService
+        overridden:
+          public abstract fun create (service: Service of shuttle.server.service.ServerServiceFactory): shuttle.server.service.ServerService declared in shuttle.server.service.ServerServiceFactory
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun create (service: test.TestServerService): shuttle.server.service.ServerService declared in test.TestServerService.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (id: kotlin.String, functions: kotlin.collections.List<shuttle.server.function.ServerFunction>, faults: kotlin.collections.List<shuttle.server.fault.ServerFault<*>>) declared in shuttle.server.service.ServerService' type=shuttle.server.service.ServerService origin=null
+              ARG id: CONST String type=kotlin.String value="test.TestService"
+              ARG functions: CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<shuttle.server.function.ServerFunction> origin=null
+                TYPE_ARG T: shuttle.server.function.ServerFunction
+                ARG elements: VARARG type=kotlin.Array<shuttle.server.function.ServerFunction> varargElementType=shuttle.server.function.ServerFunction
+                  CALL 'public final fun ServerFunction (name: kotlin.String, signature: kotlin.Long, call: kotlin.coroutines.SuspendFunction2<@[ParameterName(name = "arguments")] shuttle.server.adapter.ArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.ResultWriter, kotlin.Unit>): shuttle.server.function.ServerFunction declared in shuttle.server.function' type=shuttle.server.function.ServerFunction origin=null
+                    ARG name: CONST String type=kotlin.String value="ping"
+                    ARG signature: CONST Long type=kotlin.Long value=-8738666879713302827
+                    ARG call: FUN_EXPR type=kotlin.coroutines.SuspendFunction2<shuttle.server.adapter.ArgumentReader, shuttle.server.adapter.ResultWriter, kotlin.Unit> origin=LAMBDA
+                      FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit [suspend]
+                        VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.ArgumentReader
+                        VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.ResultWriter
+                        BLOCK_BODY
+                          CALL 'public final fun ping (): kotlin.Unit declared in test.TestServerService' type=kotlin.Unit origin=null
+                            ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.create' type=test.TestServerService origin=null
+                  CALL 'public final fun ServerFunction (name: kotlin.String, signature: kotlin.Long, call: kotlin.coroutines.SuspendFunction2<@[ParameterName(name = "arguments")] shuttle.server.adapter.ArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.ResultWriter, kotlin.Unit>): shuttle.server.function.ServerFunction declared in shuttle.server.function' type=shuttle.server.function.ServerFunction origin=null
+                    ARG name: CONST String type=kotlin.String value="twice"
+                    ARG signature: CONST Long type=kotlin.Long value=3554105100775532955
+                    ARG call: FUN_EXPR type=kotlin.coroutines.SuspendFunction2<shuttle.server.adapter.ArgumentReader, shuttle.server.adapter.ResultWriter, kotlin.Unit> origin=LAMBDA
+                      FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit [suspend]
+                        VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.ArgumentReader
+                        VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.ResultWriter
+                        BLOCK_BODY
+                          CALL 'public abstract fun writeInt (value: kotlin.Int): kotlin.Unit declared in shuttle.server.adapter.ResultWriter' type=kotlin.Unit origin=null
+                            ARG <this>: GET_VAR 'writer: shuttle.server.adapter.ResultWriter declared in test.TestServerService.Companion.create.<anonymous>' type=shuttle.server.adapter.ResultWriter origin=null
+                            ARG value: CALL 'public final fun twice (value: kotlin.Int): kotlin.Int declared in test.TestServerService' type=kotlin.Int origin=null
+                              ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.create' type=test.TestServerService origin=null
+                              ARG value: CALL 'public abstract fun readInt (): kotlin.Int declared in shuttle.server.adapter.ArgumentReader' type=kotlin.Int origin=null
+                                ARG <this>: GET_VAR 'reader: shuttle.server.adapter.ArgumentReader declared in test.TestServerService.Companion.create.<anonymous>' type=shuttle.server.adapter.ArgumentReader origin=null
+                  CALL 'public final fun ServerFunction (name: kotlin.String, signature: kotlin.Long, call: kotlin.coroutines.SuspendFunction2<@[ParameterName(name = "arguments")] shuttle.server.adapter.ArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.ResultWriter, kotlin.Unit>): shuttle.server.function.ServerFunction declared in shuttle.server.function' type=shuttle.server.function.ServerFunction origin=null
+                    ARG name: CONST String type=kotlin.String value="search"
+                    ARG signature: CONST Long type=kotlin.Long value=4853173922835181193
+                    ARG call: FUN_EXPR type=kotlin.coroutines.SuspendFunction2<shuttle.server.adapter.ArgumentReader, shuttle.server.adapter.ResultWriter, kotlin.Unit> origin=LAMBDA
+                      FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit [suspend]
+                        VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.ArgumentReader
+                        VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.ResultWriter
+                        BLOCK_BODY
+                          BLOCK type=kotlin.Unit origin=null
+                            VAR IR_TEMPORARY_VARIABLE name:tmp_0 type:test.Page [val]
+                              CALL 'public final fun search (text: kotlin.String, range: test.Range, limit: kotlin.Int?): test.Page declared in test.TestServerService' type=test.Page origin=null
+                                ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.create' type=test.TestServerService origin=null
+                                ARG text: CALL 'public abstract fun readString (): kotlin.String declared in shuttle.server.adapter.ArgumentReader' type=kotlin.String origin=null
+                                  ARG <this>: GET_VAR 'reader: shuttle.server.adapter.ArgumentReader declared in test.TestServerService.Companion.create.<anonymous>' type=shuttle.server.adapter.ArgumentReader origin=null
+                                ARG range: CONSTRUCTOR_CALL 'public constructor <init> (start: kotlin.Int, end: kotlin.Int) declared in test.Range' type=test.Range origin=null
+                                  ARG start: CALL 'public abstract fun readInt (): kotlin.Int declared in shuttle.server.adapter.ArgumentReader' type=kotlin.Int origin=null
+                                    ARG <this>: GET_VAR 'reader: shuttle.server.adapter.ArgumentReader declared in test.TestServerService.Companion.create.<anonymous>' type=shuttle.server.adapter.ArgumentReader origin=null
+                                  ARG end: CALL 'public abstract fun readInt (): kotlin.Int declared in shuttle.server.adapter.ArgumentReader' type=kotlin.Int origin=null
+                                    ARG <this>: GET_VAR 'reader: shuttle.server.adapter.ArgumentReader declared in test.TestServerService.Companion.create.<anonymous>' type=shuttle.server.adapter.ArgumentReader origin=null
+                                ARG limit: CALL 'public abstract fun readNullableInt (): kotlin.Int? declared in shuttle.server.adapter.ArgumentReader' type=kotlin.Int? origin=null
+                                  ARG <this>: GET_VAR 'reader: shuttle.server.adapter.ArgumentReader declared in test.TestServerService.Companion.create.<anonymous>' type=shuttle.server.adapter.ArgumentReader origin=null
+                            CALL 'public abstract fun writeInt (value: kotlin.Int): kotlin.Unit declared in shuttle.server.adapter.ResultWriter' type=kotlin.Unit origin=null
+                              ARG <this>: GET_VAR 'writer: shuttle.server.adapter.ResultWriter declared in test.TestServerService.Companion.create.<anonymous>' type=shuttle.server.adapter.ResultWriter origin=null
+                              ARG value: CALL 'public final fun <get-items> (): kotlin.Int declared in test.Page' type=kotlin.Int origin=null
+                                ARG <this>: GET_VAR 'val tmp_0: test.Page declared in test.TestServerService.Companion.create.<anonymous>' type=test.Page origin=null
+                            CALL 'public abstract fun writeBoolean (value: kotlin.Boolean): kotlin.Unit declared in shuttle.server.adapter.ResultWriter' type=kotlin.Unit origin=null
+                              ARG <this>: GET_VAR 'writer: shuttle.server.adapter.ResultWriter declared in test.TestServerService.Companion.create.<anonymous>' type=shuttle.server.adapter.ResultWriter origin=null
+                              ARG value: CALL 'public final fun <get-last> (): kotlin.Boolean declared in test.Page' type=kotlin.Boolean origin=null
+                                ARG <this>: GET_VAR 'val tmp_0: test.Page declared in test.TestServerService.Companion.create.<anonymous>' type=test.Page origin=null
+              ARG faults: CALL 'public final fun listOf <T> (vararg elements: T of kotlin.collections.listOf): kotlin.collections.List<T of kotlin.collections.listOf> declared in kotlin.collections' type=kotlin.collections.List<shuttle.server.fault.ServerFault<*>> origin=null
+                TYPE_ARG T: shuttle.server.fault.ServerFault<*>
+                ARG elements: VARARG type=kotlin.Array<shuttle.server.fault.ServerFault<*>> varargElementType=shuttle.server.fault.ServerFault<*>
+                  CALL 'public final fun ServerFault <Model> (name: kotlin.String, signature: kotlin.Long, deconstruct: kotlin.Function1<@[ParameterName(name = "throwable")] kotlin.Throwable, Model of shuttle.server.fault.ServerFault?>, write: kotlin.Function2<@[ParameterName(name = "model")] Model of shuttle.server.fault.ServerFault, @[ParameterName(name = "results")] shuttle.server.adapter.ResultWriter, kotlin.Unit>): shuttle.server.fault.ServerFault<Model of shuttle.server.fault.ServerFault> declared in shuttle.server.fault' type=shuttle.server.fault.ServerFault<shuttle.model.ThrowableModel> origin=null
+                    TYPE_ARG Model: shuttle.model.ThrowableModel
+                    ARG name: CONST String type=kotlin.String value="failure"
+                    ARG signature: CONST Long type=kotlin.Long value=-958133212022953586
+                    ARG deconstruct: FUN_EXPR type=kotlin.Function1<kotlin.Throwable, shuttle.model.ThrowableModel?> origin=LAMBDA
+                      FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:shuttle.model.ThrowableModel?
+                        VALUE_PARAMETER kind:Regular name:throwable index:0 type:kotlin.Throwable
+                        BLOCK_BODY
+                          RETURN type=kotlin.Nothing from='local final fun <anonymous> (throwable: kotlin.Throwable): shuttle.model.ThrowableModel? declared in test.TestServerService.Companion.create'
+                            CALL 'public final fun failure (throwable: kotlin.Throwable): shuttle.model.ThrowableModel? declared in test.TestServerService' type=shuttle.model.ThrowableModel? origin=null
+                              ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.create' type=test.TestServerService origin=null
+                              ARG throwable: GET_VAR 'throwable: kotlin.Throwable declared in test.TestServerService.Companion.create.<anonymous>' type=kotlin.Throwable origin=null
+                    ARG write: FUN_EXPR type=kotlin.Function2<shuttle.model.ThrowableModel, shuttle.server.adapter.ResultWriter, kotlin.Unit> origin=LAMBDA
+                      FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+                        VALUE_PARAMETER kind:Regular name:model index:0 type:shuttle.model.ThrowableModel
+                        VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.ResultWriter
+                        BLOCK_BODY
+                          BLOCK type=kotlin.Unit origin=null
+                            VAR IR_TEMPORARY_VARIABLE name:tmp_1 type:shuttle.model.ThrowableModel [val]
+                              GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestServerService.Companion.create.<anonymous>' type=shuttle.model.ThrowableModel origin=null
+                            CALL 'public abstract fun writeNullableString (value: kotlin.String?): kotlin.Unit declared in shuttle.server.adapter.ResultWriter' type=kotlin.Unit origin=null
+                              ARG <this>: GET_VAR 'writer: shuttle.server.adapter.ResultWriter declared in test.TestServerService.Companion.create.<anonymous>' type=shuttle.server.adapter.ResultWriter origin=null
+                              ARG value: CALL 'public final fun <get-message> (): kotlin.String? declared in shuttle.model.ThrowableModel' type=kotlin.String? origin=null
+                                ARG <this>: GET_VAR 'val tmp_1: shuttle.model.ThrowableModel declared in test.TestServerService.Companion.create.<anonymous>' type=shuttle.model.ThrowableModel origin=null
+    CONSTRUCTOR visibility:public returnType:test.TestServerService [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:TestServerService modality:FINAL visibility:public superTypes:[kotlin.Any; test.TestService]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.TestService
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+        public open fun hashCode (): kotlin.Int declared in test.TestService
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+        public open fun toString (): kotlin.String declared in test.TestService
+    FUN name:failure visibility:public modality:FINAL returnType:shuttle.model.ThrowableModel?
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerService
+      VALUE_PARAMETER kind:Regular name:throwable index:1 type:kotlin.Throwable
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun failure (throwable: kotlin.Throwable): shuttle.model.ThrowableModel? declared in test.TestServerService'
+          BLOCK type=shuttle.model.ThrowableModel? origin=SAFE_CALL
+            VAR IR_TEMPORARY_VARIABLE name:tmp_2 type:java.lang.IllegalStateException? [val]
+              TYPE_OP type=java.lang.IllegalStateException? origin=SAFE_CAST typeOperand=java.lang.IllegalStateException
+                GET_VAR 'throwable: kotlin.Throwable declared in test.TestServerService.failure' type=kotlin.Throwable origin=null
+            WHEN type=shuttle.model.ThrowableModel? origin=null
+              BRANCH
+                if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                  ARG arg0: GET_VAR 'val tmp_2: java.lang.IllegalStateException? declared in test.TestServerService.failure' type=java.lang.IllegalStateException? origin=null
+                  ARG arg1: CONST Null type=kotlin.Nothing? value=null
+                then: CONST Null type=kotlin.Nothing? value=null
+              BRANCH
+                if: CONST Boolean type=kotlin.Boolean value=true
+                then: CALL 'public final fun let <T, R> (<this>: T of kotlin.let, block: kotlin.Function1<T of kotlin.let, R of kotlin.let>): R of kotlin.let declared in kotlin' type=shuttle.model.ThrowableModel origin=null
+                  TYPE_ARG T: java.lang.IllegalStateException
+                  TYPE_ARG R: shuttle.model.ThrowableModel
+                  ARG <this>: TYPE_OP type=java.lang.IllegalStateException origin=IMPLICIT_CAST typeOperand=java.lang.IllegalStateException
+                    GET_VAR 'val tmp_2: java.lang.IllegalStateException? declared in test.TestServerService.failure' type=java.lang.IllegalStateException? origin=null
+                  ARG block: FUN_EXPR type=kotlin.Function1<java.lang.IllegalStateException, shuttle.model.ThrowableModel> origin=LAMBDA
+                    FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:shuttle.model.ThrowableModel
+                      VALUE_PARAMETER kind:Regular name:it index:0 type:java.lang.IllegalStateException
+                      BLOCK_BODY
+                        RETURN type=kotlin.Nothing from='local final fun <anonymous> (it: java.lang.IllegalStateException): shuttle.model.ThrowableModel declared in test.TestServerService.failure'
+                          CONSTRUCTOR_CALL 'public constructor <init> (message: kotlin.String?) declared in shuttle.model.ThrowableModel' type=shuttle.model.ThrowableModel origin=null
+                            ARG message: CALL 'public open fun <get-message> (): kotlin.String? declared in java.lang.IllegalStateException' type=kotlin.String? origin=GET_PROPERTY
+                              ARG <this>: GET_VAR 'it: java.lang.IllegalStateException declared in test.TestServerService.failure.<anonymous>' type=java.lang.IllegalStateException origin=null
+    FUN name:ping visibility:public modality:FINAL returnType:kotlin.Unit
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerService
+      BLOCK_BODY
+    FUN name:search visibility:public modality:FINAL returnType:test.Page [suspend]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerService
+      VALUE_PARAMETER kind:Regular name:text index:1 type:kotlin.String
+      VALUE_PARAMETER kind:Regular name:range index:2 type:test.Range
+      VALUE_PARAMETER kind:Regular name:limit index:3 type:kotlin.Int?
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun search (text: kotlin.String, range: test.Range, limit: kotlin.Int?): test.Page declared in test.TestServerService'
+          CONSTRUCTOR_CALL 'public constructor <init> (items: kotlin.Int, last: kotlin.Boolean) declared in test.Page' type=test.Page origin=null
+            ARG items: CALL 'public final fun minus (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=MINUS
+              ARG <this>: CALL 'public final fun <get-end> (): kotlin.Int declared in test.Range' type=kotlin.Int origin=GET_PROPERTY
+                ARG <this>: GET_VAR 'range: test.Range declared in test.TestServerService.search' type=test.Range origin=null
+              ARG other: CALL 'public final fun <get-start> (): kotlin.Int declared in test.Range' type=kotlin.Int origin=GET_PROPERTY
+                ARG <this>: GET_VAR 'range: test.Range declared in test.TestServerService.search' type=test.Range origin=null
+            ARG last: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+              ARG arg0: GET_VAR 'limit: kotlin.Int? declared in test.TestServerService.search' type=kotlin.Int? origin=null
+              ARG arg1: CONST Null type=kotlin.Nothing? value=null
+    FUN name:twice visibility:public modality:FINAL returnType:kotlin.Int
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerService
+      VALUE_PARAMETER kind:Regular name:value index:1 type:kotlin.Int
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public final fun twice (value: kotlin.Int): kotlin.Int declared in test.TestServerService'
+          CALL 'public final fun times (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=MUL
+            ARG <this>: GET_VAR 'value: kotlin.Int declared in test.TestServerService.twice' type=kotlin.Int origin=null
+            ARG other: CONST Int type=kotlin.Int value=2
+  CLASS INTERFACE name:TestService modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    annotations:
+      Service(id = "test.TestService", functions = [Function(name = "ping", input = Unit::class, output = Unit::class, suspend = <null>), Function(name = "twice", input = Int::class, output = Int::class, suspend = <null>), Function(name = "search", input = Query::class, output = Page::class, suspend = true)] type=kotlin.Array<shuttle.annotation.Function> varargElementType=shuttle.annotation.Function, faults = [Fault(id = "failure", model = ThrowableModel::class)] type=kotlin.Array<shuttle.annotation.Fault> varargElementType=shuttle.annotation.Fault)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestService
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+  FUN name:factory visibility:public modality:FINAL returnType:shuttle.server.service.ServerServiceFactory<test.TestServerService>
+    BLOCK_BODY
+      RETURN type=kotlin.Nothing from='public final fun factory (): shuttle.server.service.ServerServiceFactory<test.TestServerService> declared in test'
+        GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.server.service.ServerServiceFactory<test.TestServerService>]' type=test.TestServerService.Companion

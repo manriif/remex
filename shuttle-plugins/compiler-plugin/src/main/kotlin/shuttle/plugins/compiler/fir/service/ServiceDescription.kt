@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.fir.expressions.FirGetClassCall
 import org.jetbrains.kotlin.fir.expressions.FirLiteralExpression
 import org.jetbrains.kotlin.fir.expressions.FirNamedArgumentExpression
 import org.jetbrains.kotlin.fir.expressions.FirResolvedQualifier
+import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
 import org.jetbrains.kotlin.fir.expressions.UnresolvedExpressionTypeAccess
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
@@ -88,7 +89,8 @@ internal sealed interface ServiceType {
 internal class ServiceFunction(
     val name: Name,
     val input: ServiceType,
-    val output: ServiceType
+    val output: ServiceType,
+    val suspend: Boolean
 )
 
 internal class ServiceFault(val name: Name, val model: ClassId)
@@ -157,7 +159,8 @@ private fun FirExpression.serviceFunction(session: FirSession): ServiceFunction?
     return ServiceFunction(
         name = Name.identifier(name),
         input = ServiceType.of(input, session),
-        output = ServiceType.of(output, session)
+        output = ServiceType.of(output, session),
+        suspend = boolean(FunctionAnnotation.suspend, position = 3) ?: false
     )
 }
 
@@ -194,11 +197,38 @@ private fun FirExpression.elements(name: Name, position: Int): List<FirExpressio
 private fun FirExpression.string(name: Name, position: Int): String? =
     (rawArgument(name, position) as? FirLiteralExpression)?.value as? String
 
+private fun FirExpression.boolean(name: Name, position: Int): Boolean? =
+    (rawArgument(name, position) as? FirLiteralExpression)?.value as? Boolean
+
 // A class literal argument, from a compiled annotation or from source once resolved.
 // An unresolved literal gives null instead of failing, its declarations are generated later.
+private fun FirExpression.classLiteral(name: Name, position: Int): ClassId? =
+    rawArgument(name, position)?.classLiteral()
+
+// The class literals of an annotation argument, once its arguments are resolved.
+internal fun FirClassLikeSymbol<*>.classLiterals(
+    annotation: ClassId,
+    name: Name,
+    session: FirSession
+): List<ClassId> {
+    val resolved = resolvedAnnotationsWithArguments.firstOrNull {
+        it.toAnnotationClassId(session) == annotation
+    } ?: return emptyList()
+
+    val argument = resolved.argumentMapping.mapping[name] ?: return emptyList()
+
+    val literals = when (argument) {
+        is FirVarargArgumentsExpression -> argument.arguments
+        is FirCollectionLiteral -> argument.argumentList.arguments
+        else -> listOf(argument)
+    }
+
+    return literals.mapNotNull { it.classLiteral() }
+}
+
 @OptIn(UnresolvedExpressionTypeAccess::class)
-private fun FirExpression.classLiteral(name: Name, position: Int): ClassId? {
-    val call = rawArgument(name, position) as? FirGetClassCall ?: return null
+private fun FirExpression.classLiteral(): ClassId? {
+    val call = this as? FirGetClassCall ?: return null
 
     (call.argument as? FirResolvedQualifier)?.qualifierSymbol?.classId?.let { return it }
 

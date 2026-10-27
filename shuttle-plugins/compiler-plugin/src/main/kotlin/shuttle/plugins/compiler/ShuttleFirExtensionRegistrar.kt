@@ -8,11 +8,15 @@ import shuttle.plugins.compiler.fir.adapter.AdapterErrors
 import shuttle.plugins.compiler.fir.adapter.AdapterSupertypeExtension
 import shuttle.plugins.compiler.fir.environment.ClientEnvironmentDeclarationExtension
 import shuttle.plugins.compiler.fir.environment.ClientEnvironmentSupertypeExtension
+import shuttle.plugins.compiler.fir.environment.ServerEnvironmentDeclarationExtension
 import shuttle.plugins.compiler.fir.service.ApiGeneration
 import shuttle.plugins.compiler.fir.service.ClientServiceApiExtension
 import shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension
 import shuttle.plugins.compiler.fir.service.ClientServiceErrors
 import shuttle.plugins.compiler.fir.service.ClientServiceSupertypeExtension
+import shuttle.plugins.compiler.fir.service.ServerServiceApiExtension
+import shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension
+import shuttle.plugins.compiler.fir.service.ServerServiceSupertypeExtension
 
 /**
  * Copyright (C) 2026 Maanrifa Bacar Ali
@@ -46,9 +50,13 @@ internal class ShuttleFirExtensionRegistrar(private val generation: ApiGeneratio
         +::ClientServiceSupertypeExtension
         +::ClientEnvironmentDeclarationExtension
         +::ClientEnvironmentSupertypeExtension
+        +::ServerServiceDeclarationExtension
+        +::ServerServiceSupertypeExtension
+        +::ServerEnvironmentDeclarationExtension
 
         if (generation != null) {
             +{ session: FirSession -> ClientServiceApiExtension(session, generation) }
+            +{ session: FirSession -> ServerServiceApiExtension(session, generation) }
         }
 
         registerDiagnosticContainers(AdapterErrors, ClientServiceErrors)

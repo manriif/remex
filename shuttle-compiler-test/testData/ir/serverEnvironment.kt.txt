@@ -1,0 +1,56 @@
+package test
+
+@ServerService(service = TestService::class)
+class TestServerService : TestService {
+  companion object Companion : ServerServiceFactory<TestServerService> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun create(service: TestServerService): ServerService {
+      return ServerService(id = "test.TestService", functions = listOf<ServerFunction>(elements = [ServerFunction(name = "twice", signature = 3554105100775532955L, call = local suspend fun <anonymous>(reader: ArgumentReader, writer: ResultWriter) {
+        writer.writeInt(value = service.twice(value = reader.readInt()))
+      }
+)]), faults = listOf<ServerFault<*>>(elements = []))
+    }
+
+  }
+
+  constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  fun twice(value: Int): Int {
+    return value.times(other = 2)
+  }
+
+}
+
+@ServerEnvironment(services = [TestServerService::class])
+interface TestEnvironment {
+  companion object Companion {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    operator fun invoke(testServerService: TestServerService): ServerEnvironment {
+      return ServerEnvironment(services = listOf<ServerService>(elements = [Companion.create(service = testServerService)]))
+    }
+
+  }
+
+}
+
+@Service(id = "test.TestService", functions = [Function(name = "twice", input = Int::class, output = Int::class)])
+interface TestService {
+}
+
+fun environment(): ServerEnvironment {
+  return Companion.invoke(testServerService = TestServerService())
+}

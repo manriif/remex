@@ -1,0 +1,20 @@
+// FILE: test/ApiServerServiceFunctions.kt
+
+package test
+
+import kotlin.Int
+import kotlin.String
+import kotlin.Throwable
+import shuttle.model.ThrowableModel
+
+internal interface ApiServerServiceFunctions {
+  public fun ping()
+
+  public fun twice(`value`: Int): Int
+
+  public fun size(start: Int, end: Int): Int
+
+  public suspend fun search(text: String, limit: Int?): Page
+
+  public fun failure(throwable: Throwable): ThrowableModel?
+}

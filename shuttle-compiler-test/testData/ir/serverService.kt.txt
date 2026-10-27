@@ -1,0 +1,245 @@
+package test
+
+@FunctionOutput
+class Page {
+  val items: Int
+    field = items
+    get
+
+  val last: Boolean
+    field = last
+    get
+
+  class Export {
+    val items: IntPrimitive
+      field = items
+      get
+
+    val last: BooleanPrimitive
+      field = last
+      get
+
+    constructor(items: IntPrimitive, last: BooleanPrimitive) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : ExportAdapter<Export, Page> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Converter.convert(export: Export): Page {
+      return Page(items = <this>.<get-value>(/* <this> = export.<get-items>() */), last = <this>.<get-value>(/* <this> = export.<get-last>() */))
+    }
+
+    override fun Exporter<Export>.describe(): Export {
+      return Export(items = <this>.export(property = Export::items), last = <this>.export(property = Export::last))
+    }
+
+  }
+
+  constructor(items: Int, last: Boolean) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@FunctionInput
+class Query {
+  val text: String
+    field = text
+    get
+
+  val range: Range
+    field = range
+    get
+
+  val limit: Int?
+    field = limit
+    get
+
+  class Import {
+    val text: StringPrimitive
+      field = text
+      get
+
+    val range: Import
+      field = range
+      get
+
+    val limit: OptionalPrimitive<IntPrimitive>
+      field = limit
+      get
+
+    constructor(text: StringPrimitive, range: Import, limit: OptionalPrimitive<IntPrimitive>) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : Descriptor<Import>, ImportAdapter<Query, Import> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Importer<Query>.create(): Import {
+      return Import(text = <this>.import(property = Query::text), range = <this>.import<Range, Import>(property = Query::range, adapter = Companion), limit = <this>.import(property = Query::limit))
+    }
+
+    override fun DescriptorScope<Import>.describe() {
+      <this>.property(property = Import::text)
+      <this>.property<Import>(property = Import::range, descriptor = Companion)
+      <this>.property(property = Import::limit)
+    }
+
+  }
+
+  constructor(text: String, range: Range, limit: Int?) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@FunctionInput
+class Range {
+  val start: Int
+    field = start
+    get
+
+  val end: Int
+    field = end
+    get
+
+  class Import {
+    val start: IntPrimitive
+      field = start
+      get
+
+    val end: IntPrimitive
+      field = end
+      get
+
+    constructor(start: IntPrimitive, end: IntPrimitive) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : Descriptor<Import>, ImportAdapter<Range, Import> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Importer<Range>.create(): Import {
+      return Import(start = <this>.import(property = Range::start), end = <this>.import(property = Range::end))
+    }
+
+    override fun DescriptorScope<Import>.describe() {
+      <this>.property(property = Import::start)
+      <this>.property(property = Import::end)
+    }
+
+  }
+
+  constructor(start: Int, end: Int) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@ServerService(service = TestService::class)
+class TestServerService : TestService {
+  companion object Companion : ServerServiceFactory<TestServerService> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun create(service: TestServerService): ServerService {
+      return ServerService(id = "test.TestService", functions = listOf<ServerFunction>(elements = [ServerFunction(name = "ping", signature = -8738666879713302827L, call = local suspend fun <anonymous>(reader: ArgumentReader, writer: ResultWriter) {
+        service.ping()
+      }
+), ServerFunction(name = "twice", signature = 3554105100775532955L, call = local suspend fun <anonymous>(reader: ArgumentReader, writer: ResultWriter) {
+        writer.writeInt(value = service.twice(value = reader.readInt()))
+      }
+), ServerFunction(name = "search", signature = 4853173922835181193L, call = local suspend fun <anonymous>(reader: ArgumentReader, writer: ResultWriter) {
+        { // BLOCK
+          val tmp_0: Page = service.search(text = reader.readString(), range = Range(start = reader.readInt(), end = reader.readInt()), limit = reader.readNullableInt())
+          writer.writeInt(value = tmp_0.<get-items>())
+          writer.writeBoolean(value = tmp_0.<get-last>())
+        }
+      }
+)]), faults = listOf<ServerFault<*>>(elements = [ServerFault<ThrowableModel>(name = "failure", signature = -958133212022953586L, deconstruct = local fun <anonymous>(throwable: Throwable): ThrowableModel? {
+        return service.failure(throwable = throwable)
+      }
+, write = local fun <anonymous>(model: ThrowableModel, writer: ResultWriter) {
+        { // BLOCK
+          val tmp_1: ThrowableModel = model
+          writer.writeNullableString(value = tmp_1.<get-message>())
+        }
+      }
+)]))
+    }
+
+  }
+
+  constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  fun failure(throwable: Throwable): ThrowableModel? {
+    return { // BLOCK
+      val tmp_2: IllegalStateException? = throwable as? IllegalStateException
+      when {
+        EQEQ(arg0 = tmp_2, arg1 = null) -> null
+        else -> let<IllegalStateException, ThrowableModel>(/* <this> = tmp_2 /*as IllegalStateException */, */ block = local fun <anonymous>(it: IllegalStateException): ThrowableModel {
+          return ThrowableModel(message = it.<get-message>())
+        }
+)
+      }
+    }
+  }
+
+  fun ping() {
+  }
+
+  suspend fun search(text: String, range: Range, limit: Int?): Page {
+    return Page(items = range.<get-end>().minus(other = range.<get-start>()), last = EQEQ(arg0 = limit, arg1 = null))
+  }
+
+  fun twice(value: Int): Int {
+    return value.times(other = 2)
+  }
+
+}
+
+@Service(id = "test.TestService", functions = [Function(name = "ping", input = Unit::class, output = Unit::class), Function(name = "twice", input = Int::class, output = Int::class), Function(name = "search", input = Query::class, output = Page::class, suspend = true)], faults = [Fault(id = "failure", model = ThrowableModel::class)])
+interface TestService {
+}
+
+fun factory(): ServerServiceFactory<TestServerService> {
+  return Companion
+}

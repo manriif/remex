@@ -49,8 +49,9 @@ dependencies {
     testDataClasspath(libs.kotlin.test)
 
     testDataClasspath(libs.shuttle.annotations)
-    testDataClasspath(projects.shuttleClient)
     testDataClasspath(projects.shuttleCore)
+    testDataClasspath(projects.shuttleClient)
+    testDataClasspath(projects.shuttleServer)
 }
 
 @Suppress("TaskMissingDescription")

@@ -22,6 +22,7 @@
 plugins {
     alias(libs.plugins.android.multiplatformLibrary)
     alias(libs.plugins.conventions.kmp)
+    alias(libs.plugins.shuttle)
 }
 
 kotlin {

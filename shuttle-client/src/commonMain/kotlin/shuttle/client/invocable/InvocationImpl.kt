@@ -3,6 +3,7 @@ package shuttle.client.invocable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,6 +33,8 @@ internal class InvocationImpl<Input, Export, Output>(
     override val state = MutableStateFlow<InvocationState<Output>>(Queued)
     override val echoes = MutableSharedFlow<String>()
 
+    @Suppress("UnnecessaryOptInAnnotation")
+    @OptIn(DelicateCoroutinesApi::class)
     private val job = coroutineScope.launch(start = CoroutineStart.ATOMIC) {
         state.value = try {
             Executed(sessions.use(::execute))

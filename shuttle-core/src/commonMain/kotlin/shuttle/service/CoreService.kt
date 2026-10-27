@@ -7,9 +7,6 @@ import shuttle.model.ThrowableModel
 
 @Service(
     id = "shuttle.builtin.CoreService",
-    functions = [
-        Function("self", Int::class, Int::class),
-    ],
     faults = [
         Fault("throwable", ThrowableModel::class),
         Fault("error", ThrowableModel::class),

@@ -62,6 +62,7 @@ internal object Shuttle {
 
             val classId = ClassId(fqn, Name.identifier("ServerService"))
             val predicate = predicateFor(classId)
+            val parentPredicate = parentPredicateFor(classId)
             val service = Name.identifier("service")
         }
 
@@ -381,5 +382,47 @@ internal object Shuttle {
             val reconstructor = ClassId(fqn, Name.identifier("FaultReconstructor"))
             val catchable = ClassId(fqn, Name.identifier("Catchable"))
         }
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Server
+    ///////////////////////////////////////////////////////////////////////////
+
+    object Server {
+
+        val fqn = Shuttle.fqn.child(Name.identifier("server"))
+
+        object Adapter {
+
+            val fqn = Server.fqn.child(Name.identifier("adapter"))
+
+            val argumentReader = ClassId(fqn, Name.identifier("ArgumentReader"))
+            val resultWriter = ClassId(fqn, Name.identifier("ResultWriter"))
+        }
+
+        object Service {
+
+            val fqn = Server.fqn.child(Name.identifier("service"))
+
+            val serverService = ClassId(fqn, Name.identifier("ServerService"))
+
+            object ServerServiceFactory {
+
+                val classId = ClassId(fqn, Name.identifier("ServerServiceFactory"))
+                val create = Name.identifier("create")
+            }
+        }
+
+        val serverEnvironment = ClassId(fqn, Name.identifier("ServerEnvironment"))
+
+        val serverFunction = CallableId(
+            fqn.child(Name.identifier("function")),
+            Name.identifier("ServerFunction")
+        )
+
+        val serverFault = CallableId(
+            fqn.child(Name.identifier("fault")),
+            Name.identifier("ServerFault")
+        )
     }
 }

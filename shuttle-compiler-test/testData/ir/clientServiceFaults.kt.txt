@@ -3,10 +3,6 @@ package test
 @ClientService(service = CoreService::class)
 abstract class TestCoreClientService : CoreService {
   internal class Impl : TestCoreClientService {
-    internal val self$0: Invocable<Int, IntPrimitive, IntPrimitive, Int>
-      field = registrars.<get-functions>().create<Int, IntPrimitive, IntPrimitive, Int>(name = "self", signature = 9123076197715657718L, importAdapter = BuiltinAdapters.<get-Int>(), descriptor = BuiltinAdapters.<get-Int>(), exportAdapter = BuiltinAdapters.<get-Int>())
-      internal get
-
     internal val throwable$0: Catchable<ThrowableModel, Export>
       field = registrars.<get-faults>().create<ThrowableModel, Export>(name = "throwable", signature = 3609505872780903756L, exportAdapter = Companion, reconstructor = local fun <anonymous>(model: ThrowableModel, cause: Throwable?): Throwable {
         return <this>.throwable(model = model, cause = cause)
