@@ -1,7 +1,7 @@
 package shuttle.transport.memory
 
 import kotlinx.coroutines.channels.Channel
-import shuttle.transport.Connection
+import shuttle.transport.ClientConnection
 import shuttle.transport.Sink
 import shuttle.transport.Source
 
@@ -9,7 +9,7 @@ import shuttle.transport.Source
 internal class MemoryConnection(
     private val incoming: Channel<List<Any>>,
     private val outgoing: Channel<List<Any>>
-) : Connection {
+) : ClientConnection {
 
     override suspend fun send(message: Sink.() -> Unit) {
         outgoing.send(MemorySink().use { it.apply(message).values })

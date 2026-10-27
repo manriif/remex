@@ -20,14 +20,14 @@ import shuttle.codec.encodeCollection
 import shuttle.message.MessageKind
 import shuttle.message.asDecoderScope
 import shuttle.message.asEncoderScope
+import shuttle.transport.ClientConnection
 import shuttle.transport.ClientTransport
-import shuttle.transport.Connection
 import shuttle.utils.closeable.AtomicCloseableScope
 import kotlin.coroutines.cancellation.CancellationException
 
 // One connection after its handshake, with the programs installed through it.
 internal class ClientSession private constructor(
-    private val connection: Connection,
+    private val connection: ClientConnection,
     private val services: List<RegisteredService>
 ) : AtomicCloseableScope() {
 
@@ -43,6 +43,10 @@ internal class ClientSession private constructor(
     class Incoming(val kind: MessageKind, val message: Decoder.Scope)
 
     override fun onClose() = connection.close()
+
+    fun onActive() = connection.onActive()
+
+    fun onIdle() = connection.onIdle()
 
     suspend fun send(message: Encoder.Scope.() -> Unit) = connection.send {
         asEncoderScope().message()
@@ -118,11 +122,10 @@ internal class ClientSession private constructor(
 
     // Every server message starts with its kind and its invocation id.
     // A message for an invocation that already ended is dropped.
+    @Suppress("SuppressedCancellationException")
     private suspend fun read() {
         val cause = try {
-            while (true) {
-                dispatch(connection.receive().asDecoderScope())
-            }
+            dispatchAll()
         } catch (cause: Throwable) {
             cause
         }
@@ -135,6 +138,12 @@ internal class ClientSession private constructor(
                 inboxes.values.forEach { it.close(cause) }
                 inboxes.clear()
             }
+        }
+    }
+
+    private suspend fun dispatchAll(): Nothing {
+        while (true) {
+            dispatch(connection.receive().asDecoderScope())
         }
     }
 

@@ -1,5 +1,6 @@
 package shuttle.client.invocable
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.channels.ReceiveChannel
@@ -20,7 +21,6 @@ import shuttle.codec.decode
 import shuttle.codec.encode
 import shuttle.codec.encodeCollection
 import shuttle.message.MessageKind
-import kotlin.coroutines.cancellation.CancellationException
 
 internal class InvocationImpl<Input, Export, Output>(
     private val program: Lazy<CompiledProgram<Input, Export, Output>>,
