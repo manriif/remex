@@ -39,7 +39,8 @@ internal object BooleanReferenceAdapter :
     override val nullable: NullableBooleanReferenceAdapter
         get() = NullableBooleanReferenceAdapter
 
-    override fun ReferenceImporter<Boolean>.create(): BooleanReference = import(Boolean::self)
+    override fun ReferenceImporter<Boolean>.create(): BooleanReference =
+        importBoolean(Boolean::self)
 }
 
 internal object NullableBooleanReferenceAdapter :
@@ -52,7 +53,7 @@ internal object NullableBooleanReferenceAdapter :
     BuiltinAdapters.NullableBoolean {
 
     override fun ReferenceImporter<Boolean?>.create(): OptionalReference<BooleanReference> =
-        import(Boolean?::self)
+        importOptionalBoolean(Boolean?::self)
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -66,7 +67,7 @@ internal object ByteReferenceAdapter :
     override val nullable: NullableByteReferenceAdapter
         get() = NullableByteReferenceAdapter
 
-    override fun ReferenceImporter<Byte>.create(): ByteReference = import(Byte::self)
+    override fun ReferenceImporter<Byte>.create(): ByteReference = importByte(Byte::self)
 }
 
 internal object NullableByteReferenceAdapter :
@@ -78,7 +79,7 @@ internal object NullableByteReferenceAdapter :
     ExportAdapter<OptionalPrimitive<BytePrimitive>, Byte?> by BuiltinAdapters.NullableByte {
 
     override fun ReferenceImporter<Byte?>.create(): OptionalReference<ByteReference> =
-        import(Byte?::self)
+        importOptionalByte(Byte?::self)
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -92,7 +93,7 @@ internal object ShortReferenceAdapter :
     override val nullable: NullableShortReferenceAdapter
         get() = NullableShortReferenceAdapter
 
-    override fun ReferenceImporter<Short>.create(): ShortReference = import(Short::self)
+    override fun ReferenceImporter<Short>.create(): ShortReference = importShort(Short::self)
 }
 
 internal object NullableShortReferenceAdapter :
@@ -104,7 +105,7 @@ internal object NullableShortReferenceAdapter :
     ExportAdapter<OptionalPrimitive<ShortPrimitive>, Short?> by BuiltinAdapters.NullableShort {
 
     override fun ReferenceImporter<Short?>.create(): OptionalReference<ShortReference> =
-        import(Short?::self)
+        importOptionalShort(Short?::self)
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -118,7 +119,7 @@ internal object IntReferenceAdapter :
     override val nullable: NullableIntReferenceAdapter
         get() = NullableIntReferenceAdapter
 
-    override fun ReferenceImporter<Int>.create(): IntReference = import(Int::self)
+    override fun ReferenceImporter<Int>.create(): IntReference = importInt(Int::self)
 }
 
 internal object NullableIntReferenceAdapter :
@@ -130,7 +131,7 @@ internal object NullableIntReferenceAdapter :
     ExportAdapter<OptionalPrimitive<IntPrimitive>, Int?> by BuiltinAdapters.NullableInt {
 
     override fun ReferenceImporter<Int?>.create(): OptionalReference<IntReference> =
-        import(Int?::self)
+        importOptionalInt(Int?::self)
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -144,7 +145,7 @@ internal object LongReferenceAdapter :
     override val nullable: NullableLongReferenceAdapter
         get() = NullableLongReferenceAdapter
 
-    override fun ReferenceImporter<Long>.create(): LongReference = import(Long::self)
+    override fun ReferenceImporter<Long>.create(): LongReference = importLong(Long::self)
 }
 
 internal object NullableLongReferenceAdapter :
@@ -156,7 +157,7 @@ internal object NullableLongReferenceAdapter :
     ExportAdapter<OptionalPrimitive<LongPrimitive>, Long?> by BuiltinAdapters.NullableLong {
 
     override fun ReferenceImporter<Long?>.create(): OptionalReference<LongReference> =
-        import(Long?::self)
+        importOptionalLong(Long?::self)
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -170,7 +171,7 @@ internal object FloatReferenceAdapter :
     override val nullable: NullableFloatReferenceAdapter
         get() = NullableFloatReferenceAdapter
 
-    override fun ReferenceImporter<Float>.create(): FloatReference = import(Float::self)
+    override fun ReferenceImporter<Float>.create(): FloatReference = importFloat(Float::self)
 }
 
 internal object NullableFloatReferenceAdapter :
@@ -182,7 +183,7 @@ internal object NullableFloatReferenceAdapter :
     ExportAdapter<OptionalPrimitive<FloatPrimitive>, Float?> by BuiltinAdapters.NullableFloat {
 
     override fun ReferenceImporter<Float?>.create(): OptionalReference<FloatReference> =
-        import(Float?::self)
+        importOptionalFloat(Float?::self)
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -196,7 +197,7 @@ internal object DoubleReferenceAdapter :
     override val nullable: NullableDoubleReferenceAdapter
         get() = NullableDoubleReferenceAdapter
 
-    override fun ReferenceImporter<Double>.create(): DoubleReference = import(Double::self)
+    override fun ReferenceImporter<Double>.create(): DoubleReference = importDouble(Double::self)
 }
 
 internal object NullableDoubleReferenceAdapter :
@@ -208,7 +209,7 @@ internal object NullableDoubleReferenceAdapter :
     ExportAdapter<OptionalPrimitive<DoublePrimitive>, Double?> by BuiltinAdapters.NullableDouble {
 
     override fun ReferenceImporter<Double?>.create(): OptionalReference<DoubleReference> =
-        import(Double?::self)
+        importOptionalDouble(Double?::self)
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -222,7 +223,7 @@ internal object CharReferenceAdapter :
     override val nullable: NullableCharReferenceAdapter
         get() = NullableCharReferenceAdapter
 
-    override fun ReferenceImporter<Char>.create(): CharReference = import(Char::self)
+    override fun ReferenceImporter<Char>.create(): CharReference = importChar(Char::self)
 }
 
 internal object NullableCharReferenceAdapter :
@@ -234,7 +235,7 @@ internal object NullableCharReferenceAdapter :
     ExportAdapter<OptionalPrimitive<CharPrimitive>, Char?> by BuiltinAdapters.NullableChar {
 
     override fun ReferenceImporter<Char?>.create(): OptionalReference<CharReference> =
-        import(Char?::self)
+        importOptionalChar(Char?::self)
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -248,7 +249,7 @@ internal object StringReferenceAdapter :
     override val nullable: NullableStringReferenceAdapter
         get() = NullableStringReferenceAdapter
 
-    override fun ReferenceImporter<String>.create(): StringReference = import(String::self)
+    override fun ReferenceImporter<String>.create(): StringReference = importString(String::self)
 }
 
 internal object NullableStringReferenceAdapter :
@@ -260,7 +261,7 @@ internal object NullableStringReferenceAdapter :
     ExportAdapter<OptionalPrimitive<StringPrimitive>, String?> by BuiltinAdapters.NullableString {
 
     override fun ReferenceImporter<String?>.create(): OptionalReference<StringReference> =
-        import(String?::self)
+        importOptionalString(String?::self)
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -274,7 +275,8 @@ internal object ByteArrayReferenceAdapter :
     override val nullable: NullableByteArrayReferenceAdapter
         get() = NullableByteArrayReferenceAdapter
 
-    override fun ReferenceImporter<ByteArray>.create(): ByteArrayReference = import(ByteArray::self)
+    override fun ReferenceImporter<ByteArray>.create(): ByteArrayReference =
+        importByteArray(ByteArray::self)
 }
 
 internal object NullableByteArrayReferenceAdapter :
@@ -287,5 +289,5 @@ internal object NullableByteArrayReferenceAdapter :
     BuiltinAdapters.NullableByteArray {
 
     override fun ReferenceImporter<ByteArray?>.create(): OptionalReference<ByteArrayReference> =
-        import(ByteArray?::self)
+        importOptionalByteArray(ByteArray?::self)
 }

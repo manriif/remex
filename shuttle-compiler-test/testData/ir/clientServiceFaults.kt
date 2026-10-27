@@ -46,4 +46,4 @@ abstract class TestCoreClientService {
 
 context(provider: TestCoreClientService.Provider)
 fun catchable(): Catchable<ThrowableModel, ThrowableModel.Export> =
-    (provider[TestCoreClientService] as TestCoreClientService.Impl).`nullPointerException$14`
+    (provider[TestCoreClientService] as TestCoreClientService.Impl).`nullPointerException$7`

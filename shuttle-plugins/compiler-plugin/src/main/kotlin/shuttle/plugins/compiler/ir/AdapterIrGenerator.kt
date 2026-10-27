@@ -54,6 +54,7 @@ import org.jetbrains.kotlin.util.OperatorNameConventions
 import shuttle.plugins.compiler.Kotlinx
 import shuttle.plugins.compiler.Shuttle
 import shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension
+import shuttle.plugins.compiler.fir.adapter.KotlinBuiltins
 
 internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : IrVisitorVoid() {
 
@@ -159,7 +160,7 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
 
             irResolvedCall(
                 receiver = importer,
-                name = Shuttle.Adapter.Importer.import.callableName,
+                name = importName(property.getter!!.returnType),
                 type = parameter.type,
                 arguments = listOfNotNull(
                     irPropertyReference(model, property),
@@ -206,7 +207,7 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
 
             val call = irResolvedCall(
                 receiver = exporter,
-                name = Shuttle.Adapter.Exporter.export.callableName,
+                name = Name.identifier("export${parameter.type.leaf() ?: MODEL}"),
                 type = parameter.type,
                 arguments = listOfNotNull(
                     irPropertyReference(twinClass, property),
@@ -239,7 +240,7 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
 
             irResolvedCall(
                 receiver = converter,
-                name = Shuttle.Adapter.Converter.value.callableName,
+                name = convertName(property.type),
                 type = parameter.type,
                 extension = irCall(property.getter!!.symbol).apply { arguments[0] = irGet(export) },
                 arguments = listOfNotNull(property.type.adapter(deep = false))
@@ -253,6 +254,47 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
 
     private val IrDeclaration.isGenerated: Boolean
         get() = isGeneratedBy(AdapterDeclarationExtension.Key)
+
+    // Each leaf kind has its own adapter function, since Wasm confuses overloads whose
+    // signatures differ only by type arguments.
+
+    // importInt, importOptionalInt, importFlow, importFlowCollector or importModel.
+    private fun importName(type: IrType): Name {
+        val classId = type.classOrNull?.owner?.classId
+        val optional = if (type.isMarkedNullable()) "Optional" else ""
+
+        val leaf = when (classId) {
+            in KotlinBuiltins -> optional + classId!!.shortClassName
+            Kotlinx.Coroutines.Flow.flow -> "Flow"
+            Kotlinx.Coroutines.Flow.flowCollector -> "FlowCollector"
+            else -> MODEL
+        }
+
+        return Name.identifier("import$leaf")
+    }
+
+    // intValue, optionalIntValue or modelValue.
+    private fun convertName(type: IrType): Name {
+        val leaf = type.leaf() ?: MODEL
+        return Name.identifier("${leaf.replaceFirstChar(Char::lowercaseChar)}Value")
+    }
+
+    // Int for IntPrimitive or IntReference, OptionalInt for their optionals, null for a model.
+    private fun IrType.leaf(): String? {
+        val classId = classOrNull?.owner?.classId ?: return null
+        val optionals = setOf(Shuttle.Primitive.optional, Shuttle.Client.Dsl.Reference.optional)
+
+        if (classId in optionals) {
+            return innerType?.leaf()?.let { "Optional$it" }
+        }
+
+        val index = Shuttle.Primitive.builtins.indexOf(classId)
+            .takeIf { it >= 0 }
+            ?: Shuttle.Client.Dsl.Reference.builtins.indexOf(classId).takeIf { it >= 0 }
+            ?: return null
+
+        return KotlinBuiltins[index].shortClassName.asString()
+    }
 
     private val IrClass.fields: List<IrProperty>
         get() = primaryConstructor!!.parameters.map { parameter ->
@@ -351,6 +393,11 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
     }
 
     private val streams = setOf(Kotlinx.Coroutines.Flow.flow, Kotlinx.Coroutines.Flow.flowCollector)
+
+    private companion object {
+
+        const val MODEL = "Model"
+    }
 
     private val twinNames = setOf(
         Shuttle.Adapter.importName,

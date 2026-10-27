@@ -40,11 +40,11 @@ public sealed interface ReferenceValueAdapter<Value, Reference, Primitive> :
 
     // Seen as a reference adapter only, so the reference import is picked.
     public val flow: ReferenceImportAdapter<Flow<Value>, FlowReference<Reference>>
-        get() = ReferenceImportAdapter { import(Flow<Value>::self, this@ReferenceValueAdapter) }
+        get() = ReferenceImportAdapter { importFlow(Flow<Value>::self, this@ReferenceValueAdapter) }
 
     public val collector: ReferenceImportAdapter<FlowCollector<Value>, FlowCollectorReference<Primitive>>
         get() = ReferenceImportAdapter {
-            import(FlowCollector<Value>::self, this@ReferenceValueAdapter)
+            importFlowCollector(FlowCollector<Value>::self, this@ReferenceValueAdapter)
         }
 }
 

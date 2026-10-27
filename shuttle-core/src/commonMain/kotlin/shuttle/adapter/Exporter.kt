@@ -11,7 +11,6 @@ import shuttle.primitive.LongPrimitive
 import shuttle.primitive.OptionalPrimitive
 import shuttle.primitive.ShortPrimitive
 import shuttle.primitive.StringPrimitive
-import kotlin.jvm.JvmName
 import kotlin.reflect.KProperty1
 
 public interface Exporter<Export> {
@@ -20,92 +19,72 @@ public interface Exporter<Export> {
     // Regular
     ///////////////////////////////////////////////////////////////////////////
 
-    public fun <T> export(
+    public fun <T> exportModel(
         property: KProperty1<Export, T>,
         adapter: ExportAdapter<T, *>
     ): T
 
-    public fun export(property: KProperty1<Export, BooleanPrimitive>): BooleanPrimitive
+    public fun exportBoolean(property: KProperty1<Export, BooleanPrimitive>): BooleanPrimitive
 
-    public fun export(property: KProperty1<Export, BytePrimitive>): BytePrimitive
+    public fun exportByte(property: KProperty1<Export, BytePrimitive>): BytePrimitive
 
-    public fun export(property: KProperty1<Export, ShortPrimitive>): ShortPrimitive
+    public fun exportShort(property: KProperty1<Export, ShortPrimitive>): ShortPrimitive
 
-    public fun export(property: KProperty1<Export, IntPrimitive>): IntPrimitive
+    public fun exportInt(property: KProperty1<Export, IntPrimitive>): IntPrimitive
 
-    public fun export(property: KProperty1<Export, LongPrimitive>): LongPrimitive
+    public fun exportLong(property: KProperty1<Export, LongPrimitive>): LongPrimitive
 
-    public fun export(property: KProperty1<Export, FloatPrimitive>): FloatPrimitive
+    public fun exportFloat(property: KProperty1<Export, FloatPrimitive>): FloatPrimitive
 
-    public fun export(property: KProperty1<Export, DoublePrimitive>): DoublePrimitive
+    public fun exportDouble(property: KProperty1<Export, DoublePrimitive>): DoublePrimitive
 
-    public fun export(property: KProperty1<Export, CharPrimitive>): CharPrimitive
+    public fun exportChar(property: KProperty1<Export, CharPrimitive>): CharPrimitive
 
-    public fun export(property: KProperty1<Export, StringPrimitive>): StringPrimitive
+    public fun exportString(property: KProperty1<Export, StringPrimitive>): StringPrimitive
 
-    public fun export(property: KProperty1<Export, ByteArrayPrimitive>): ByteArrayPrimitive
+    public fun exportByteArray(property: KProperty1<Export, ByteArrayPrimitive>): ByteArrayPrimitive
 
     ///////////////////////////////////////////////////////////////////////////
     // Optional
     ///////////////////////////////////////////////////////////////////////////
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("exportOptionalBoolean")
-    public fun export(
+    public fun exportOptionalBoolean(
         property: KProperty1<Export, OptionalPrimitive<BooleanPrimitive>>
     ): OptionalPrimitive<BooleanPrimitive>
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("exportOptionalByte")
-    public fun export(
+    public fun exportOptionalByte(
         property: KProperty1<Export, OptionalPrimitive<BytePrimitive>>
     ): OptionalPrimitive<BytePrimitive>
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("exportOptionalShort")
-    public fun export(
+    public fun exportOptionalShort(
         property: KProperty1<Export, OptionalPrimitive<ShortPrimitive>>
     ): OptionalPrimitive<ShortPrimitive>
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("exportOptionalInt")
-    public fun export(
+    public fun exportOptionalInt(
         property: KProperty1<Export, OptionalPrimitive<IntPrimitive>>
     ): OptionalPrimitive<IntPrimitive>
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("exportOptionalLong")
-    public fun export(
+    public fun exportOptionalLong(
         property: KProperty1<Export, OptionalPrimitive<LongPrimitive>>
     ): OptionalPrimitive<LongPrimitive>
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("exportOptionalFloat")
-    public fun export(
+    public fun exportOptionalFloat(
         property: KProperty1<Export, OptionalPrimitive<FloatPrimitive>>
     ): OptionalPrimitive<FloatPrimitive>
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("exportOptionalDouble")
-    public fun export(
+    public fun exportOptionalDouble(
         property: KProperty1<Export, OptionalPrimitive<DoublePrimitive>>
     ): OptionalPrimitive<DoublePrimitive>
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("exportOptionalChar")
-    public fun export(
+    public fun exportOptionalChar(
         property: KProperty1<Export, OptionalPrimitive<CharPrimitive>>
     ): OptionalPrimitive<CharPrimitive>
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("exportOptionalString")
-    public fun export(
+    public fun exportOptionalString(
         property: KProperty1<Export, OptionalPrimitive<StringPrimitive>>
     ): OptionalPrimitive<StringPrimitive>
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("exportOptionalByteArray")
-    public fun export(
+    public fun exportOptionalByteArray(
         property: KProperty1<Export, OptionalPrimitive<ByteArrayPrimitive>>
     ): OptionalPrimitive<ByteArrayPrimitive>
 }

@@ -15,7 +15,6 @@ import shuttle.primitive.LongPrimitive
 import shuttle.primitive.OptionalPrimitive
 import shuttle.primitive.ShortPrimitive
 import shuttle.primitive.StringPrimitive
-import kotlin.jvm.JvmName
 import kotlin.reflect.KProperty1
 
 public interface Importer<Input> {
@@ -24,74 +23,70 @@ public interface Importer<Input> {
     // Regular
     ///////////////////////////////////////////////////////////////////////////
 
-    public fun <T: Any, I> import(
+    public fun <T : Any, I> importModel(
         property: KProperty1<Input, T>,
         adapter: ImportAdapter<T, I>
     ): I
 
-    public fun import(property: KProperty1<Input, Boolean>): BooleanPrimitive
+    public fun importBoolean(property: KProperty1<Input, Boolean>): BooleanPrimitive
 
-    public fun import(property: KProperty1<Input, Byte>): BytePrimitive
+    public fun importByte(property: KProperty1<Input, Byte>): BytePrimitive
 
-    public fun import(property: KProperty1<Input, Short>): ShortPrimitive
+    public fun importShort(property: KProperty1<Input, Short>): ShortPrimitive
 
-    public fun import(property: KProperty1<Input, Int>): IntPrimitive
+    public fun importInt(property: KProperty1<Input, Int>): IntPrimitive
 
-    public fun import(property: KProperty1<Input, Long>): LongPrimitive
+    public fun importLong(property: KProperty1<Input, Long>): LongPrimitive
 
-    public fun import(property: KProperty1<Input, Float>): FloatPrimitive
+    public fun importFloat(property: KProperty1<Input, Float>): FloatPrimitive
 
-    public fun import(property: KProperty1<Input, Double>): DoublePrimitive
+    public fun importDouble(property: KProperty1<Input, Double>): DoublePrimitive
 
-    public fun import(property: KProperty1<Input, Char>): CharPrimitive
+    public fun importChar(property: KProperty1<Input, Char>): CharPrimitive
 
-    public fun import(property: KProperty1<Input, String>): StringPrimitive
+    public fun importString(property: KProperty1<Input, String>): StringPrimitive
 
-    public fun import(property: KProperty1<Input, ByteArray>): ByteArrayPrimitive
+    public fun importByteArray(property: KProperty1<Input, ByteArray>): ByteArrayPrimitive
 
     ///////////////////////////////////////////////////////////////////////////
     // Optional
     ///////////////////////////////////////////////////////////////////////////
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("importOptionalBoolean")
-    public fun import(property: KProperty1<Input, Boolean?>): OptionalPrimitive<BooleanPrimitive>
+    public fun importOptionalBoolean(
+        property: KProperty1<Input, Boolean?>
+    ): OptionalPrimitive<BooleanPrimitive>
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("importOptionalByte")
-    public fun import(property: KProperty1<Input, Byte?>): OptionalPrimitive<BytePrimitive>
+    public fun importOptionalByte(
+        property: KProperty1<Input, Byte?>
+    ): OptionalPrimitive<BytePrimitive>
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("importOptionalShort")
-    public fun import(property: KProperty1<Input, Short?>): OptionalPrimitive<ShortPrimitive>
+    public fun importOptionalShort(
+        property: KProperty1<Input, Short?>
+    ): OptionalPrimitive<ShortPrimitive>
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("importOptionalInt")
-    public fun import(property: KProperty1<Input, Int?>): OptionalPrimitive<IntPrimitive>
+    public fun importOptionalInt(property: KProperty1<Input, Int?>): OptionalPrimitive<IntPrimitive>
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("importOptionalLong")
-    public fun import(property: KProperty1<Input, Long?>): OptionalPrimitive<LongPrimitive>
+    public fun importOptionalLong(
+        property: KProperty1<Input, Long?>
+    ): OptionalPrimitive<LongPrimitive>
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("importOptionalFloat")
-    public fun import(property: KProperty1<Input, Float?>): OptionalPrimitive<FloatPrimitive>
+    public fun importOptionalFloat(
+        property: KProperty1<Input, Float?>
+    ): OptionalPrimitive<FloatPrimitive>
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("importOptionalDouble")
-    public fun import(property: KProperty1<Input, Double?>): OptionalPrimitive<DoublePrimitive>
+    public fun importOptionalDouble(
+        property: KProperty1<Input, Double?>
+    ): OptionalPrimitive<DoublePrimitive>
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("importOptionalChar")
-    public fun import(property: KProperty1<Input, Char?>): OptionalPrimitive<CharPrimitive>
+    public fun importOptionalChar(
+        property: KProperty1<Input, Char?>
+    ): OptionalPrimitive<CharPrimitive>
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("importOptionalString")
-    public fun import(property: KProperty1<Input, String?>): OptionalPrimitive<StringPrimitive>
+    public fun importOptionalString(
+        property: KProperty1<Input, String?>
+    ): OptionalPrimitive<StringPrimitive>
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("importOptionalByteArray")
-    public fun import(
+    public fun importOptionalByteArray(
         property: KProperty1<Input, ByteArray?>
     ): OptionalPrimitive<ByteArrayPrimitive>
 
@@ -99,9 +94,7 @@ public interface Importer<Input> {
     // Flow
     ///////////////////////////////////////////////////////////////////////////
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("importFlow")
-    public fun <T, I> import(
+    public fun <T, I> importFlow(
         property: KProperty1<Input, Flow<T>>,
         adapter: ImportAdapter<T, I>
     ): FlowPrimitive<I>
@@ -110,9 +103,7 @@ public interface Importer<Input> {
     // Flow collector
     ///////////////////////////////////////////////////////////////////////////
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("importFlowCollector")
-    public fun <T, E> import(
+    public fun <T, E> importFlowCollector(
         property: KProperty1<Input, FlowCollector<T>>,
         adapter: ExportAdapter<E, T>
     ): FlowCollectorPrimitive<E>

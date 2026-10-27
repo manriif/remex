@@ -35,11 +35,11 @@ class Page {
     }
 
     override fun Converter.convert(export: Export): Page {
-      return Page(items = <this>.<get-value>(/* <this> = export.<get-items>() */), last = <this>.<get-value>(/* <this> = export.<get-last>() */))
+      return Page(items = <this>.<get-intValue>(/* <this> = export.<get-items>() */), last = <this>.<get-booleanValue>(/* <this> = export.<get-last>() */))
     }
 
     override fun Exporter<Export>.describe(): Export {
-      return Export(items = <this>.export(property = Export::items), last = <this>.export(property = Export::last))
+      return Export(items = <this>.exportInt(property = Export::items), last = <this>.exportBoolean(property = Export::last))
     }
 
   }
@@ -95,7 +95,7 @@ class Query {
     }
 
     override fun Importer<Query>.create(): Import {
-      return Import(text = <this>.import(property = Query::text), range = <this>.import<Range, Import>(property = Query::range, adapter = Companion), limit = <this>.import(property = Query::limit))
+      return Import(text = <this>.importString(property = Query::text), range = <this>.importModel<Range, Import>(property = Query::range, adapter = Companion), limit = <this>.importOptionalInt(property = Query::limit))
     }
 
     override fun DescriptorScope<Import>.describe() {
@@ -149,7 +149,7 @@ class Range {
     }
 
     override fun Importer<Range>.create(): Import {
-      return Import(start = <this>.import(property = Range::start), end = <this>.import(property = Range::end))
+      return Import(start = <this>.importInt(property = Range::start), end = <this>.importInt(property = Range::end))
     }
 
     override fun DescriptorScope<Import>.describe() {

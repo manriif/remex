@@ -27,11 +27,11 @@ class Collected {
     }
 
     override fun Converter.convert(export: Export): Collected {
-      return Collected(value = <this>.<get-value>(/* <this> = export.<get-value>() */))
+      return Collected(value = <this>.<get-intValue>(/* <this> = export.<get-value>() */))
     }
 
     override fun Exporter<Export>.describe(): Export {
-      return Export(value = <this>.export(property = Export::value))
+      return Export(value = <this>.exportInt(property = Export::value))
     }
 
   }
@@ -279,7 +279,7 @@ class Model {
     }
 
     override fun Importer<Model>.create(): Import {
-      return Import(boolean = <this>.import(property = Model::boolean), byte = <this>.import(property = Model::byte), short = <this>.import(property = Model::short), int = <this>.import(property = Model::int), long = <this>.import(property = Model::long), float = <this>.import(property = Model::float), double = <this>.import(property = Model::double), char = <this>.import(property = Model::char), string = <this>.import(property = Model::string), byteArray = <this>.import(property = Model::byteArray), nullableBoolean = <this>.import(property = Model::nullableBoolean), nullableByte = <this>.import(property = Model::nullableByte), nullableShort = <this>.import(property = Model::nullableShort), nullableInt = <this>.import(property = Model::nullableInt), nullableLong = <this>.import(property = Model::nullableLong), nullableFloat = <this>.import(property = Model::nullableFloat), nullableDouble = <this>.import(property = Model::nullableDouble), nullableChar = <this>.import(property = Model::nullableChar), nullableString = <this>.import(property = Model::nullableString), nullableByteArray = <this>.import(property = Model::nullableByteArray), nested = <this>.import<Nested, Import>(property = Model::nested, adapter = Companion), flow = <this>.import<Boolean, BooleanPrimitive>(property = Model::flow, adapter = BuiltinAdapters.<get-Boolean>()), nullableFlow = <this>.import<Boolean?, OptionalPrimitive<BooleanPrimitive>>(property = Model::nullableFlow, adapter = BuiltinAdapters.<get-NullableBoolean>()), nestedFlow = <this>.import<Nested, Import>(property = Model::nestedFlow, adapter = Companion), flowCollector = <this>.import<Boolean, BooleanPrimitive>(property = Model::flowCollector, adapter = BuiltinAdapters.<get-Boolean>()), nullableFlowCollector = <this>.import<Boolean?, OptionalPrimitive<BooleanPrimitive>>(property = Model::nullableFlowCollector, adapter = BuiltinAdapters.<get-NullableBoolean>()), nestedFlowCollector = <this>.import<Collected, Export>(property = Model::nestedFlowCollector, adapter = Companion))
+      return Import(boolean = <this>.importBoolean(property = Model::boolean), byte = <this>.importByte(property = Model::byte), short = <this>.importShort(property = Model::short), int = <this>.importInt(property = Model::int), long = <this>.importLong(property = Model::long), float = <this>.importFloat(property = Model::float), double = <this>.importDouble(property = Model::double), char = <this>.importChar(property = Model::char), string = <this>.importString(property = Model::string), byteArray = <this>.importByteArray(property = Model::byteArray), nullableBoolean = <this>.importOptionalBoolean(property = Model::nullableBoolean), nullableByte = <this>.importOptionalByte(property = Model::nullableByte), nullableShort = <this>.importOptionalShort(property = Model::nullableShort), nullableInt = <this>.importOptionalInt(property = Model::nullableInt), nullableLong = <this>.importOptionalLong(property = Model::nullableLong), nullableFloat = <this>.importOptionalFloat(property = Model::nullableFloat), nullableDouble = <this>.importOptionalDouble(property = Model::nullableDouble), nullableChar = <this>.importOptionalChar(property = Model::nullableChar), nullableString = <this>.importOptionalString(property = Model::nullableString), nullableByteArray = <this>.importOptionalByteArray(property = Model::nullableByteArray), nested = <this>.importModel<Nested, Import>(property = Model::nested, adapter = Companion), flow = <this>.importFlow<Boolean, BooleanPrimitive>(property = Model::flow, adapter = BuiltinAdapters.<get-Boolean>()), nullableFlow = <this>.importFlow<Boolean?, OptionalPrimitive<BooleanPrimitive>>(property = Model::nullableFlow, adapter = BuiltinAdapters.<get-NullableBoolean>()), nestedFlow = <this>.importFlow<Nested, Import>(property = Model::nestedFlow, adapter = Companion), flowCollector = <this>.importFlowCollector<Boolean, BooleanPrimitive>(property = Model::flowCollector, adapter = BuiltinAdapters.<get-Boolean>()), nullableFlowCollector = <this>.importFlowCollector<Boolean?, OptionalPrimitive<BooleanPrimitive>>(property = Model::nullableFlowCollector, adapter = BuiltinAdapters.<get-NullableBoolean>()), nestedFlowCollector = <this>.importFlowCollector<Collected, Export>(property = Model::nestedFlowCollector, adapter = Companion))
     }
 
     override fun DescriptorScope<Import>.describe() {
@@ -349,7 +349,7 @@ class Nested {
     }
 
     override fun Importer<Nested>.create(): Import {
-      return Import(value = <this>.import(property = Nested::value))
+      return Import(value = <this>.importInt(property = Nested::value))
     }
 
     override fun DescriptorScope<Import>.describe() {

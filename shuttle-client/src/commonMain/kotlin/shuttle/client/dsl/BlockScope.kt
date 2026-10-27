@@ -189,53 +189,43 @@ public interface BlockScope<Return> : LiteralScope {
 
     @Suppress("INAPPLICABLE_JVM_NAME")
     @JvmName("optionalBooleanAsReference")
-    public fun OptionalPrimitive<BooleanPrimitive>.asReference():
-        OptionalReference<BooleanReference>
+    public fun OptionalPrimitive<BooleanPrimitive>.asReference(): OptionalReference<BooleanReference>
 
     @Suppress("INAPPLICABLE_JVM_NAME")
     @JvmName("optionalByteAsReference")
-    public fun OptionalPrimitive<BytePrimitive>.asReference():
-        OptionalReference<ByteReference>
+    public fun OptionalPrimitive<BytePrimitive>.asReference(): OptionalReference<ByteReference>
 
     @Suppress("INAPPLICABLE_JVM_NAME")
     @JvmName("optionalShortAsReference")
-    public fun OptionalPrimitive<ShortPrimitive>.asReference():
-        OptionalReference<ShortReference>
+    public fun OptionalPrimitive<ShortPrimitive>.asReference(): OptionalReference<ShortReference>
 
     @Suppress("INAPPLICABLE_JVM_NAME")
     @JvmName("optionalIntAsReference")
-    public fun OptionalPrimitive<IntPrimitive>.asReference():
-        OptionalReference<IntReference>
+    public fun OptionalPrimitive<IntPrimitive>.asReference(): OptionalReference<IntReference>
 
     @Suppress("INAPPLICABLE_JVM_NAME")
     @JvmName("optionalLongAsReference")
-    public fun OptionalPrimitive<LongPrimitive>.asReference():
-        OptionalReference<LongReference>
+    public fun OptionalPrimitive<LongPrimitive>.asReference(): OptionalReference<LongReference>
 
     @Suppress("INAPPLICABLE_JVM_NAME")
     @JvmName("optionalFloatAsReference")
-    public fun OptionalPrimitive<FloatPrimitive>.asReference():
-        OptionalReference<FloatReference>
+    public fun OptionalPrimitive<FloatPrimitive>.asReference(): OptionalReference<FloatReference>
 
     @Suppress("INAPPLICABLE_JVM_NAME")
     @JvmName("optionalDoubleAsReference")
-    public fun OptionalPrimitive<DoublePrimitive>.asReference():
-        OptionalReference<DoubleReference>
+    public fun OptionalPrimitive<DoublePrimitive>.asReference(): OptionalReference<DoubleReference>
 
     @Suppress("INAPPLICABLE_JVM_NAME")
     @JvmName("optionalCharAsReference")
-    public fun OptionalPrimitive<CharPrimitive>.asReference():
-        OptionalReference<CharReference>
+    public fun OptionalPrimitive<CharPrimitive>.asReference(): OptionalReference<CharReference>
 
     @Suppress("INAPPLICABLE_JVM_NAME")
     @JvmName("optionalStringAsReference")
-    public fun OptionalPrimitive<StringPrimitive>.asReference():
-        OptionalReference<StringReference>
+    public fun OptionalPrimitive<StringPrimitive>.asReference(): OptionalReference<StringReference>
 
     @Suppress("INAPPLICABLE_JVM_NAME")
     @JvmName("optionalByteArrayAsReference")
-    public fun OptionalPrimitive<ByteArrayPrimitive>.asReference():
-        OptionalReference<ByteArrayReference>
+    public fun OptionalPrimitive<ByteArrayPrimitive>.asReference(): OptionalReference<ByteArrayReference>
 
     ///////////////////////////////////////////////////////////////////////////
     // Control flows

@@ -22,9 +22,12 @@ import kotlin.math.sign
 import kotlin.math.withSign
 import kotlin.text.CharacterCodingException
 
+// The fault fallback of every session.
+internal val BuiltinCoreService = CoreServerService.create(CoreServerService())
+
 // Every builtin server service is injected into every environment.
 internal val BuiltinServerServices = listOf(
-    CoreServerService.create(CoreServerService()),
+    BuiltinCoreService,
     IntServerService.create(IntServerService()),
     LongServerService.create(LongServerService()),
     FloatServerService.create(FloatServerService()),

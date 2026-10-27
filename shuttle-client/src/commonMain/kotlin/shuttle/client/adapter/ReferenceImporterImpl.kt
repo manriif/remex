@@ -27,7 +27,6 @@ import shuttle.client.dsl.reference.StringReference
 import shuttle.client.field.FieldGetter
 import shuttle.utils.closeable.UnsafeCloseableScope
 import shuttle.value.ValueType
-import kotlin.jvm.JvmName
 import kotlin.reflect.KProperty1
 import shuttle.client.dsl.reference.OptionalReference as Optional
 
@@ -75,12 +74,12 @@ internal class ReferenceImporterImpl<Root, Input>(
         ).use(create)
     }
 
-    override fun <T : Any, I> import(
+    override fun <T : Any, I> importModel(
         property: KProperty1<Input, T>,
         adapter: ImportAdapter<T, I>
     ): I = importNested(property) { scope -> adapter.run { scope.create() } }
 
-    override fun <T : Any, I> import(
+    override fun <T : Any, I> importModel(
         property: KProperty1<Input, T>,
         adapter: ReferenceImportAdapter<T, I>
     ): I = importNested(property) { scope -> adapter.run { scope.create() } }
@@ -92,34 +91,34 @@ internal class ReferenceImporterImpl<Root, Input>(
         createField(path, type.valueType, getter.then(property), type::invoke)
     }
 
-    override fun import(property: KProperty1<Input, Boolean>): BooleanReference =
+    override fun importBoolean(property: KProperty1<Input, Boolean>): BooleanReference =
         importRegular(property, BuiltinType.Boolean)
 
-    override fun import(property: KProperty1<Input, Byte>): ByteReference =
+    override fun importByte(property: KProperty1<Input, Byte>): ByteReference =
         importRegular(property, BuiltinType.Byte)
 
-    override fun import(property: KProperty1<Input, Short>): ShortReference =
+    override fun importShort(property: KProperty1<Input, Short>): ShortReference =
         importRegular(property, BuiltinType.Short)
 
-    override fun import(property: KProperty1<Input, Int>): IntReference =
+    override fun importInt(property: KProperty1<Input, Int>): IntReference =
         importRegular(property, BuiltinType.Int)
 
-    override fun import(property: KProperty1<Input, Long>): LongReference =
+    override fun importLong(property: KProperty1<Input, Long>): LongReference =
         importRegular(property, BuiltinType.Long)
 
-    override fun import(property: KProperty1<Input, Float>): FloatReference =
+    override fun importFloat(property: KProperty1<Input, Float>): FloatReference =
         importRegular(property, BuiltinType.Float)
 
-    override fun import(property: KProperty1<Input, Double>): DoubleReference =
+    override fun importDouble(property: KProperty1<Input, Double>): DoubleReference =
         importRegular(property, BuiltinType.Double)
 
-    override fun import(property: KProperty1<Input, Char>): CharReference =
+    override fun importChar(property: KProperty1<Input, Char>): CharReference =
         importRegular(property, BuiltinType.Char)
 
-    override fun import(property: KProperty1<Input, String>): StringReference =
+    override fun importString(property: KProperty1<Input, String>): StringReference =
         importRegular(property, BuiltinType.String)
 
-    override fun import(property: KProperty1<Input, ByteArray>): ByteArrayReference =
+    override fun importByteArray(property: KProperty1<Input, ByteArray>): ByteArrayReference =
         importRegular(property, BuiltinType.ByteArray)
 
     ///////////////////////////////////////////////////////////////////////////
@@ -135,54 +134,46 @@ internal class ReferenceImporterImpl<Root, Input>(
         }
     }
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("importOptionalBoolean")
-    override fun import(property: KProperty1<Input, Boolean?>): Optional<BooleanReference> =
+    override fun importOptionalBoolean(
+        property: KProperty1<Input, Boolean?>
+    ): Optional<BooleanReference> =
         importOptional(property, BuiltinType.Boolean)
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("importOptionalByte")
-    override fun import(property: KProperty1<Input, Byte?>): Optional<ByteReference> =
+    override fun importOptionalByte(property: KProperty1<Input, Byte?>): Optional<ByteReference> =
         importOptional(property, BuiltinType.Byte)
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("importOptionalShort")
-    override fun import(property: KProperty1<Input, Short?>): Optional<ShortReference> =
+    override fun importOptionalShort(
+        property: KProperty1<Input, Short?>
+    ): Optional<ShortReference> =
         importOptional(property, BuiltinType.Short)
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("importOptionalInt")
-    override fun import(property: KProperty1<Input, Int?>): Optional<IntReference> =
+    override fun importOptionalInt(property: KProperty1<Input, Int?>): Optional<IntReference> =
         importOptional(property, BuiltinType.Int)
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("importOptionalLong")
-    override fun import(property: KProperty1<Input, Long?>): Optional<LongReference> =
+    override fun importOptionalLong(property: KProperty1<Input, Long?>): Optional<LongReference> =
         importOptional(property, BuiltinType.Long)
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("importOptionalFloat")
-    override fun import(property: KProperty1<Input, Float?>): Optional<FloatReference> =
+    override fun importOptionalFloat(
+        property: KProperty1<Input, Float?>
+    ): Optional<FloatReference> =
         importOptional(property, BuiltinType.Float)
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("importOptionalDouble")
-    override fun import(property: KProperty1<Input, Double?>): Optional<DoubleReference> =
+    override fun importOptionalDouble(
+        property: KProperty1<Input, Double?>
+    ): Optional<DoubleReference> =
         importOptional(property, BuiltinType.Double)
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("importOptionalChar")
-    override fun import(property: KProperty1<Input, Char?>): Optional<CharReference> =
+    override fun importOptionalChar(property: KProperty1<Input, Char?>): Optional<CharReference> =
         importOptional(property, BuiltinType.Char)
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("importOptionalString")
-    override fun import(property: KProperty1<Input, String?>): Optional<StringReference> =
+    override fun importOptionalString(
+        property: KProperty1<Input, String?>
+    ): Optional<StringReference> =
         importOptional(property, BuiltinType.String)
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("importOptionalByteArray")
-    override fun import(property: KProperty1<Input, ByteArray?>): Optional<ByteArrayReference> =
+    override fun importOptionalByteArray(
+        property: KProperty1<Input, ByteArray?>
+    ): Optional<ByteArrayReference> =
         importOptional(property, BuiltinType.ByteArray)
 
     ///////////////////////////////////////////////////////////////////////////
@@ -210,18 +201,14 @@ internal class ReferenceImporterImpl<Root, Input>(
         }
     }
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("importFlow")
-    override fun <T, E> import(
+    override fun <T, E> importFlow(
         property: KProperty1<Input, Flow<T>>,
         adapter: ImportAdapter<T, E>
     ): FlowReference<E> = importFlowReference(property) { scope ->
         adapter.run { scope.create() }
     }
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("importFlow")
-    override fun <T, E> import(
+    override fun <T, E> importFlow(
         property: KProperty1<Input, Flow<T>>,
         adapter: ReferenceImportAdapter<T, E>
     ): FlowReference<E> = importFlowReference(property) { scope ->
@@ -232,9 +219,7 @@ internal class ReferenceImporterImpl<Root, Input>(
     // Flow collector
     ///////////////////////////////////////////////////////////////////////////
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("importFlowCollector")
-    override fun <T, E> import(
+    override fun <T, E> importFlowCollector(
         property: KProperty1<Input, FlowCollector<T>>,
         adapter: ExportAdapter<E, T>
     ): FlowCollectorReference<E> = importUnique(property.name) {

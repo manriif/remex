@@ -5,298 +5,8 @@ FILE fqName:test fileName:/clientServiceFaults.kt
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestCoreClientService
     CLASS GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] CLASS name:Impl modality:FINAL visibility:internal superTypes:[test.TestCoreClientService]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestCoreClientService.Impl
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:throwable$0 visibility:internal modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:throwable$0 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
-          EXPRESSION_BODY
-            CALL 'public abstract fun create <Model, Export> (name: kotlin.String, signature: kotlin.Long, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.fault.FaultRegistrar.create, Model of shuttle.client.fault.FaultRegistrar.create>, reconstructor: shuttle.client.fault.FaultReconstructor<Model of shuttle.client.fault.FaultRegistrar.create>): shuttle.client.fault.Catchable<Model of shuttle.client.fault.FaultRegistrar.create, Export of shuttle.client.fault.FaultRegistrar.create> declared in shuttle.client.fault.FaultRegistrar' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
-              TYPE_ARG Model: shuttle.model.ThrowableModel
-              TYPE_ARG Export: shuttle.model.ThrowableModel.Export
-              ARG <this>: CALL 'public abstract fun <get-faults> (): shuttle.client.fault.FaultRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.fault.FaultRegistrar origin=null
-                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestCoreClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
-              ARG name: CONST String type=kotlin.String value="throwable"
-              ARG signature: CONST Long type=kotlin.Long value=3609505872780903756
-              ARG exportAdapter: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<shuttle.model.ThrowableModel.Export, shuttle.model.ThrowableModel>]' type=shuttle.model.ThrowableModel.Companion
-              ARG reconstructor: TYPE_OP type=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel> origin=SAM_CONVERSION typeOperand=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel>
-                FUN_EXPR type=kotlin.Function2<shuttle.model.ThrowableModel, kotlin.Throwable?, kotlin.Throwable> origin=LAMBDA
-                  FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Throwable
-                    VALUE_PARAMETER kind:Regular name:model index:0 type:shuttle.model.ThrowableModel
-                    VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
-                    BLOCK_BODY
-                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.throwable$0'
-                        CALL 'public final fun throwable (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService' type=kotlin.Throwable origin=null
-                          ARG <this>: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl' type=test.TestCoreClientService.Impl origin=null
-                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.throwable$0.<anonymous>' type=shuttle.model.ThrowableModel origin=null
-                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.throwable$0.<anonymous>' type=kotlin.Throwable? origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-throwable$0> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestCoreClientService.Impl
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:throwable$0 visibility:internal modality:FINAL [val]
-          BLOCK_BODY
-            RETURN type=kotlin.Nothing from='internal final fun <get-throwable$0> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:throwable$0 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
-                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-throwable$0>' type=test.TestCoreClientService.Impl origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:error$1 visibility:internal modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:error$1 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
-          EXPRESSION_BODY
-            CALL 'public abstract fun create <Model, Export> (name: kotlin.String, signature: kotlin.Long, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.fault.FaultRegistrar.create, Model of shuttle.client.fault.FaultRegistrar.create>, reconstructor: shuttle.client.fault.FaultReconstructor<Model of shuttle.client.fault.FaultRegistrar.create>): shuttle.client.fault.Catchable<Model of shuttle.client.fault.FaultRegistrar.create, Export of shuttle.client.fault.FaultRegistrar.create> declared in shuttle.client.fault.FaultRegistrar' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
-              TYPE_ARG Model: shuttle.model.ThrowableModel
-              TYPE_ARG Export: shuttle.model.ThrowableModel.Export
-              ARG <this>: CALL 'public abstract fun <get-faults> (): shuttle.client.fault.FaultRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.fault.FaultRegistrar origin=null
-                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestCoreClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
-              ARG name: CONST String type=kotlin.String value="error"
-              ARG signature: CONST Long type=kotlin.Long value=8793220022653614608
-              ARG exportAdapter: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<shuttle.model.ThrowableModel.Export, shuttle.model.ThrowableModel>]' type=shuttle.model.ThrowableModel.Companion
-              ARG reconstructor: TYPE_OP type=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel> origin=SAM_CONVERSION typeOperand=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel>
-                FUN_EXPR type=kotlin.Function2<shuttle.model.ThrowableModel, kotlin.Throwable?, kotlin.Throwable> origin=LAMBDA
-                  FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Throwable
-                    VALUE_PARAMETER kind:Regular name:model index:0 type:shuttle.model.ThrowableModel
-                    VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
-                    BLOCK_BODY
-                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.error$1'
-                        CALL 'public final fun error (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService' type=kotlin.Throwable origin=null
-                          ARG <this>: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl' type=test.TestCoreClientService.Impl origin=null
-                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.error$1.<anonymous>' type=shuttle.model.ThrowableModel origin=null
-                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.error$1.<anonymous>' type=kotlin.Throwable? origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-error$1> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestCoreClientService.Impl
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:error$1 visibility:internal modality:FINAL [val]
-          BLOCK_BODY
-            RETURN type=kotlin.Nothing from='internal final fun <get-error$1> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:error$1 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
-                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-error$1>' type=test.TestCoreClientService.Impl origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:assertionError$2 visibility:internal modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:assertionError$2 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
-          EXPRESSION_BODY
-            CALL 'public abstract fun create <Model, Export> (name: kotlin.String, signature: kotlin.Long, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.fault.FaultRegistrar.create, Model of shuttle.client.fault.FaultRegistrar.create>, reconstructor: shuttle.client.fault.FaultReconstructor<Model of shuttle.client.fault.FaultRegistrar.create>): shuttle.client.fault.Catchable<Model of shuttle.client.fault.FaultRegistrar.create, Export of shuttle.client.fault.FaultRegistrar.create> declared in shuttle.client.fault.FaultRegistrar' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
-              TYPE_ARG Model: shuttle.model.ThrowableModel
-              TYPE_ARG Export: shuttle.model.ThrowableModel.Export
-              ARG <this>: CALL 'public abstract fun <get-faults> (): shuttle.client.fault.FaultRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.fault.FaultRegistrar origin=null
-                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestCoreClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
-              ARG name: CONST String type=kotlin.String value="assertionError"
-              ARG signature: CONST Long type=kotlin.Long value=5244205909125917162
-              ARG exportAdapter: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<shuttle.model.ThrowableModel.Export, shuttle.model.ThrowableModel>]' type=shuttle.model.ThrowableModel.Companion
-              ARG reconstructor: TYPE_OP type=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel> origin=SAM_CONVERSION typeOperand=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel>
-                FUN_EXPR type=kotlin.Function2<shuttle.model.ThrowableModel, kotlin.Throwable?, kotlin.Throwable> origin=LAMBDA
-                  FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Throwable
-                    VALUE_PARAMETER kind:Regular name:model index:0 type:shuttle.model.ThrowableModel
-                    VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
-                    BLOCK_BODY
-                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.assertionError$2'
-                        CALL 'public final fun assertionError (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService' type=kotlin.Throwable origin=null
-                          ARG <this>: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl' type=test.TestCoreClientService.Impl origin=null
-                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.assertionError$2.<anonymous>' type=shuttle.model.ThrowableModel origin=null
-                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.assertionError$2.<anonymous>' type=kotlin.Throwable? origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-assertionError$2> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestCoreClientService.Impl
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:assertionError$2 visibility:internal modality:FINAL [val]
-          BLOCK_BODY
-            RETURN type=kotlin.Nothing from='internal final fun <get-assertionError$2> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:assertionError$2 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
-                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-assertionError$2>' type=test.TestCoreClientService.Impl origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:notImplementedError$3 visibility:internal modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:notImplementedError$3 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
-          EXPRESSION_BODY
-            CALL 'public abstract fun create <Model, Export> (name: kotlin.String, signature: kotlin.Long, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.fault.FaultRegistrar.create, Model of shuttle.client.fault.FaultRegistrar.create>, reconstructor: shuttle.client.fault.FaultReconstructor<Model of shuttle.client.fault.FaultRegistrar.create>): shuttle.client.fault.Catchable<Model of shuttle.client.fault.FaultRegistrar.create, Export of shuttle.client.fault.FaultRegistrar.create> declared in shuttle.client.fault.FaultRegistrar' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
-              TYPE_ARG Model: shuttle.model.ThrowableModel
-              TYPE_ARG Export: shuttle.model.ThrowableModel.Export
-              ARG <this>: CALL 'public abstract fun <get-faults> (): shuttle.client.fault.FaultRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.fault.FaultRegistrar origin=null
-                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestCoreClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
-              ARG name: CONST String type=kotlin.String value="notImplementedError"
-              ARG signature: CONST Long type=kotlin.Long value=3710304680649078149
-              ARG exportAdapter: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<shuttle.model.ThrowableModel.Export, shuttle.model.ThrowableModel>]' type=shuttle.model.ThrowableModel.Companion
-              ARG reconstructor: TYPE_OP type=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel> origin=SAM_CONVERSION typeOperand=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel>
-                FUN_EXPR type=kotlin.Function2<shuttle.model.ThrowableModel, kotlin.Throwable?, kotlin.Throwable> origin=LAMBDA
-                  FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Throwable
-                    VALUE_PARAMETER kind:Regular name:model index:0 type:shuttle.model.ThrowableModel
-                    VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
-                    BLOCK_BODY
-                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.notImplementedError$3'
-                        CALL 'public final fun notImplementedError (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService' type=kotlin.Throwable origin=null
-                          ARG <this>: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl' type=test.TestCoreClientService.Impl origin=null
-                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.notImplementedError$3.<anonymous>' type=shuttle.model.ThrowableModel origin=null
-                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.notImplementedError$3.<anonymous>' type=kotlin.Throwable? origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-notImplementedError$3> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestCoreClientService.Impl
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:notImplementedError$3 visibility:internal modality:FINAL [val]
-          BLOCK_BODY
-            RETURN type=kotlin.Nothing from='internal final fun <get-notImplementedError$3> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:notImplementedError$3 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
-                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-notImplementedError$3>' type=test.TestCoreClientService.Impl origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:exception$4 visibility:internal modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:exception$4 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
-          EXPRESSION_BODY
-            CALL 'public abstract fun create <Model, Export> (name: kotlin.String, signature: kotlin.Long, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.fault.FaultRegistrar.create, Model of shuttle.client.fault.FaultRegistrar.create>, reconstructor: shuttle.client.fault.FaultReconstructor<Model of shuttle.client.fault.FaultRegistrar.create>): shuttle.client.fault.Catchable<Model of shuttle.client.fault.FaultRegistrar.create, Export of shuttle.client.fault.FaultRegistrar.create> declared in shuttle.client.fault.FaultRegistrar' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
-              TYPE_ARG Model: shuttle.model.ThrowableModel
-              TYPE_ARG Export: shuttle.model.ThrowableModel.Export
-              ARG <this>: CALL 'public abstract fun <get-faults> (): shuttle.client.fault.FaultRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.fault.FaultRegistrar origin=null
-                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestCoreClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
-              ARG name: CONST String type=kotlin.String value="exception"
-              ARG signature: CONST Long type=kotlin.Long value=-2529343224431271115
-              ARG exportAdapter: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<shuttle.model.ThrowableModel.Export, shuttle.model.ThrowableModel>]' type=shuttle.model.ThrowableModel.Companion
-              ARG reconstructor: TYPE_OP type=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel> origin=SAM_CONVERSION typeOperand=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel>
-                FUN_EXPR type=kotlin.Function2<shuttle.model.ThrowableModel, kotlin.Throwable?, kotlin.Throwable> origin=LAMBDA
-                  FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Throwable
-                    VALUE_PARAMETER kind:Regular name:model index:0 type:shuttle.model.ThrowableModel
-                    VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
-                    BLOCK_BODY
-                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.exception$4'
-                        CALL 'public final fun exception (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService' type=kotlin.Throwable origin=null
-                          ARG <this>: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl' type=test.TestCoreClientService.Impl origin=null
-                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.exception$4.<anonymous>' type=shuttle.model.ThrowableModel origin=null
-                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.exception$4.<anonymous>' type=kotlin.Throwable? origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-exception$4> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestCoreClientService.Impl
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:exception$4 visibility:internal modality:FINAL [val]
-          BLOCK_BODY
-            RETURN type=kotlin.Nothing from='internal final fun <get-exception$4> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:exception$4 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
-                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-exception$4>' type=test.TestCoreClientService.Impl origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:runtimeException$5 visibility:internal modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:runtimeException$5 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
-          EXPRESSION_BODY
-            CALL 'public abstract fun create <Model, Export> (name: kotlin.String, signature: kotlin.Long, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.fault.FaultRegistrar.create, Model of shuttle.client.fault.FaultRegistrar.create>, reconstructor: shuttle.client.fault.FaultReconstructor<Model of shuttle.client.fault.FaultRegistrar.create>): shuttle.client.fault.Catchable<Model of shuttle.client.fault.FaultRegistrar.create, Export of shuttle.client.fault.FaultRegistrar.create> declared in shuttle.client.fault.FaultRegistrar' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
-              TYPE_ARG Model: shuttle.model.ThrowableModel
-              TYPE_ARG Export: shuttle.model.ThrowableModel.Export
-              ARG <this>: CALL 'public abstract fun <get-faults> (): shuttle.client.fault.FaultRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.fault.FaultRegistrar origin=null
-                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestCoreClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
-              ARG name: CONST String type=kotlin.String value="runtimeException"
-              ARG signature: CONST Long type=kotlin.Long value=-5293461896243671136
-              ARG exportAdapter: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<shuttle.model.ThrowableModel.Export, shuttle.model.ThrowableModel>]' type=shuttle.model.ThrowableModel.Companion
-              ARG reconstructor: TYPE_OP type=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel> origin=SAM_CONVERSION typeOperand=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel>
-                FUN_EXPR type=kotlin.Function2<shuttle.model.ThrowableModel, kotlin.Throwable?, kotlin.Throwable> origin=LAMBDA
-                  FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Throwable
-                    VALUE_PARAMETER kind:Regular name:model index:0 type:shuttle.model.ThrowableModel
-                    VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
-                    BLOCK_BODY
-                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.runtimeException$5'
-                        CALL 'public final fun runtimeException (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService' type=kotlin.Throwable origin=null
-                          ARG <this>: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl' type=test.TestCoreClientService.Impl origin=null
-                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.runtimeException$5.<anonymous>' type=shuttle.model.ThrowableModel origin=null
-                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.runtimeException$5.<anonymous>' type=kotlin.Throwable? origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-runtimeException$5> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestCoreClientService.Impl
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:runtimeException$5 visibility:internal modality:FINAL [val]
-          BLOCK_BODY
-            RETURN type=kotlin.Nothing from='internal final fun <get-runtimeException$5> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:runtimeException$5 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
-                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-runtimeException$5>' type=test.TestCoreClientService.Impl origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:arithmeticException$6 visibility:internal modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:arithmeticException$6 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
-          EXPRESSION_BODY
-            CALL 'public abstract fun create <Model, Export> (name: kotlin.String, signature: kotlin.Long, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.fault.FaultRegistrar.create, Model of shuttle.client.fault.FaultRegistrar.create>, reconstructor: shuttle.client.fault.FaultReconstructor<Model of shuttle.client.fault.FaultRegistrar.create>): shuttle.client.fault.Catchable<Model of shuttle.client.fault.FaultRegistrar.create, Export of shuttle.client.fault.FaultRegistrar.create> declared in shuttle.client.fault.FaultRegistrar' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
-              TYPE_ARG Model: shuttle.model.ThrowableModel
-              TYPE_ARG Export: shuttle.model.ThrowableModel.Export
-              ARG <this>: CALL 'public abstract fun <get-faults> (): shuttle.client.fault.FaultRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.fault.FaultRegistrar origin=null
-                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestCoreClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
-              ARG name: CONST String type=kotlin.String value="arithmeticException"
-              ARG signature: CONST Long type=kotlin.Long value=1386565599752612455
-              ARG exportAdapter: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<shuttle.model.ThrowableModel.Export, shuttle.model.ThrowableModel>]' type=shuttle.model.ThrowableModel.Companion
-              ARG reconstructor: TYPE_OP type=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel> origin=SAM_CONVERSION typeOperand=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel>
-                FUN_EXPR type=kotlin.Function2<shuttle.model.ThrowableModel, kotlin.Throwable?, kotlin.Throwable> origin=LAMBDA
-                  FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Throwable
-                    VALUE_PARAMETER kind:Regular name:model index:0 type:shuttle.model.ThrowableModel
-                    VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
-                    BLOCK_BODY
-                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.arithmeticException$6'
-                        CALL 'public final fun arithmeticException (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService' type=kotlin.Throwable origin=null
-                          ARG <this>: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl' type=test.TestCoreClientService.Impl origin=null
-                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.arithmeticException$6.<anonymous>' type=shuttle.model.ThrowableModel origin=null
-                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.arithmeticException$6.<anonymous>' type=kotlin.Throwable? origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-arithmeticException$6> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestCoreClientService.Impl
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:arithmeticException$6 visibility:internal modality:FINAL [val]
-          BLOCK_BODY
-            RETURN type=kotlin.Nothing from='internal final fun <get-arithmeticException$6> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:arithmeticException$6 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
-                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-arithmeticException$6>' type=test.TestCoreClientService.Impl origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:classCastException$7 visibility:internal modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:classCastException$7 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
-          EXPRESSION_BODY
-            CALL 'public abstract fun create <Model, Export> (name: kotlin.String, signature: kotlin.Long, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.fault.FaultRegistrar.create, Model of shuttle.client.fault.FaultRegistrar.create>, reconstructor: shuttle.client.fault.FaultReconstructor<Model of shuttle.client.fault.FaultRegistrar.create>): shuttle.client.fault.Catchable<Model of shuttle.client.fault.FaultRegistrar.create, Export of shuttle.client.fault.FaultRegistrar.create> declared in shuttle.client.fault.FaultRegistrar' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
-              TYPE_ARG Model: shuttle.model.ThrowableModel
-              TYPE_ARG Export: shuttle.model.ThrowableModel.Export
-              ARG <this>: CALL 'public abstract fun <get-faults> (): shuttle.client.fault.FaultRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.fault.FaultRegistrar origin=null
-                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestCoreClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
-              ARG name: CONST String type=kotlin.String value="classCastException"
-              ARG signature: CONST Long type=kotlin.Long value=-6921543077959877944
-              ARG exportAdapter: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<shuttle.model.ThrowableModel.Export, shuttle.model.ThrowableModel>]' type=shuttle.model.ThrowableModel.Companion
-              ARG reconstructor: TYPE_OP type=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel> origin=SAM_CONVERSION typeOperand=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel>
-                FUN_EXPR type=kotlin.Function2<shuttle.model.ThrowableModel, kotlin.Throwable?, kotlin.Throwable> origin=LAMBDA
-                  FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Throwable
-                    VALUE_PARAMETER kind:Regular name:model index:0 type:shuttle.model.ThrowableModel
-                    VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
-                    BLOCK_BODY
-                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.classCastException$7'
-                        CALL 'public final fun classCastException (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService' type=kotlin.Throwable origin=null
-                          ARG <this>: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl' type=test.TestCoreClientService.Impl origin=null
-                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.classCastException$7.<anonymous>' type=shuttle.model.ThrowableModel origin=null
-                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.classCastException$7.<anonymous>' type=kotlin.Throwable? origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-classCastException$7> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestCoreClientService.Impl
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:classCastException$7 visibility:internal modality:FINAL [val]
-          BLOCK_BODY
-            RETURN type=kotlin.Nothing from='internal final fun <get-classCastException$7> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:classCastException$7 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
-                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-classCastException$7>' type=test.TestCoreClientService.Impl origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:concurrentModificationException$8 visibility:internal modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:concurrentModificationException$8 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
-          EXPRESSION_BODY
-            CALL 'public abstract fun create <Model, Export> (name: kotlin.String, signature: kotlin.Long, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.fault.FaultRegistrar.create, Model of shuttle.client.fault.FaultRegistrar.create>, reconstructor: shuttle.client.fault.FaultReconstructor<Model of shuttle.client.fault.FaultRegistrar.create>): shuttle.client.fault.Catchable<Model of shuttle.client.fault.FaultRegistrar.create, Export of shuttle.client.fault.FaultRegistrar.create> declared in shuttle.client.fault.FaultRegistrar' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
-              TYPE_ARG Model: shuttle.model.ThrowableModel
-              TYPE_ARG Export: shuttle.model.ThrowableModel.Export
-              ARG <this>: CALL 'public abstract fun <get-faults> (): shuttle.client.fault.FaultRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.fault.FaultRegistrar origin=null
-                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestCoreClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
-              ARG name: CONST String type=kotlin.String value="concurrentModificationException"
-              ARG signature: CONST Long type=kotlin.Long value=-3894746337783928796
-              ARG exportAdapter: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<shuttle.model.ThrowableModel.Export, shuttle.model.ThrowableModel>]' type=shuttle.model.ThrowableModel.Companion
-              ARG reconstructor: TYPE_OP type=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel> origin=SAM_CONVERSION typeOperand=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel>
-                FUN_EXPR type=kotlin.Function2<shuttle.model.ThrowableModel, kotlin.Throwable?, kotlin.Throwable> origin=LAMBDA
-                  FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Throwable
-                    VALUE_PARAMETER kind:Regular name:model index:0 type:shuttle.model.ThrowableModel
-                    VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
-                    BLOCK_BODY
-                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.concurrentModificationException$8'
-                        CALL 'public final fun concurrentModificationException (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService' type=kotlin.Throwable origin=null
-                          ARG <this>: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl' type=test.TestCoreClientService.Impl origin=null
-                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.concurrentModificationException$8.<anonymous>' type=shuttle.model.ThrowableModel origin=null
-                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.concurrentModificationException$8.<anonymous>' type=kotlin.Throwable? origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-concurrentModificationException$8> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestCoreClientService.Impl
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:concurrentModificationException$8 visibility:internal modality:FINAL [val]
-          BLOCK_BODY
-            RETURN type=kotlin.Nothing from='internal final fun <get-concurrentModificationException$8> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:concurrentModificationException$8 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
-                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-concurrentModificationException$8>' type=test.TestCoreClientService.Impl origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:illegalArgumentException$9 visibility:internal modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:illegalArgumentException$9 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
-          EXPRESSION_BODY
-            CALL 'public abstract fun create <Model, Export> (name: kotlin.String, signature: kotlin.Long, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.fault.FaultRegistrar.create, Model of shuttle.client.fault.FaultRegistrar.create>, reconstructor: shuttle.client.fault.FaultReconstructor<Model of shuttle.client.fault.FaultRegistrar.create>): shuttle.client.fault.Catchable<Model of shuttle.client.fault.FaultRegistrar.create, Export of shuttle.client.fault.FaultRegistrar.create> declared in shuttle.client.fault.FaultRegistrar' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
-              TYPE_ARG Model: shuttle.model.ThrowableModel
-              TYPE_ARG Export: shuttle.model.ThrowableModel.Export
-              ARG <this>: CALL 'public abstract fun <get-faults> (): shuttle.client.fault.FaultRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.fault.FaultRegistrar origin=null
-                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestCoreClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
-              ARG name: CONST String type=kotlin.String value="illegalArgumentException"
-              ARG signature: CONST Long type=kotlin.Long value=-1820001858908633209
-              ARG exportAdapter: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<shuttle.model.ThrowableModel.Export, shuttle.model.ThrowableModel>]' type=shuttle.model.ThrowableModel.Companion
-              ARG reconstructor: TYPE_OP type=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel> origin=SAM_CONVERSION typeOperand=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel>
-                FUN_EXPR type=kotlin.Function2<shuttle.model.ThrowableModel, kotlin.Throwable?, kotlin.Throwable> origin=LAMBDA
-                  FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Throwable
-                    VALUE_PARAMETER kind:Regular name:model index:0 type:shuttle.model.ThrowableModel
-                    VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
-                    BLOCK_BODY
-                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.illegalArgumentException$9'
-                        CALL 'public final fun illegalArgumentException (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService' type=kotlin.Throwable origin=null
-                          ARG <this>: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl' type=test.TestCoreClientService.Impl origin=null
-                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.illegalArgumentException$9.<anonymous>' type=shuttle.model.ThrowableModel origin=null
-                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.illegalArgumentException$9.<anonymous>' type=kotlin.Throwable? origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-illegalArgumentException$9> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
-          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestCoreClientService.Impl
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:illegalArgumentException$9 visibility:internal modality:FINAL [val]
-          BLOCK_BODY
-            RETURN type=kotlin.Nothing from='internal final fun <get-illegalArgumentException$9> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:illegalArgumentException$9 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
-                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-illegalArgumentException$9>' type=test.TestCoreClientService.Impl origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:numberFormatException$10 visibility:internal modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:numberFormatException$10 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:numberFormatException$0 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:numberFormatException$0 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
           EXPRESSION_BODY
             CALL 'public abstract fun create <Model, Export> (name: kotlin.String, signature: kotlin.Long, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.fault.FaultRegistrar.create, Model of shuttle.client.fault.FaultRegistrar.create>, reconstructor: shuttle.client.fault.FaultReconstructor<Model of shuttle.client.fault.FaultRegistrar.create>): shuttle.client.fault.Catchable<Model of shuttle.client.fault.FaultRegistrar.create, Export of shuttle.client.fault.FaultRegistrar.create> declared in shuttle.client.fault.FaultRegistrar' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
               TYPE_ARG Model: shuttle.model.ThrowableModel
@@ -312,28 +22,28 @@ FILE fqName:test fileName:/clientServiceFaults.kt
                     VALUE_PARAMETER kind:Regular name:model index:0 type:shuttle.model.ThrowableModel
                     VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
                     BLOCK_BODY
-                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.numberFormatException$10'
+                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.numberFormatException$0'
                         CALL 'public final fun numberFormatException (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService' type=kotlin.Throwable origin=null
                           ARG <this>: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl' type=test.TestCoreClientService.Impl origin=null
-                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.numberFormatException$10.<anonymous>' type=shuttle.model.ThrowableModel origin=null
-                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.numberFormatException$10.<anonymous>' type=kotlin.Throwable? origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-numberFormatException$10> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
+                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.numberFormatException$0.<anonymous>' type=shuttle.model.ThrowableModel origin=null
+                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.numberFormatException$0.<anonymous>' type=kotlin.Throwable? origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-numberFormatException$0> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestCoreClientService.Impl
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:numberFormatException$10 visibility:internal modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:numberFormatException$0 visibility:internal modality:FINAL [val]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='internal final fun <get-numberFormatException$10> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:numberFormatException$10 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
-                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-numberFormatException$10>' type=test.TestCoreClientService.Impl origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:illegalStateException$11 visibility:internal modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:illegalStateException$11 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
+            RETURN type=kotlin.Nothing from='internal final fun <get-numberFormatException$0> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:numberFormatException$0 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
+                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-numberFormatException$0>' type=test.TestCoreClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:illegalArgumentException$1 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:illegalArgumentException$1 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
           EXPRESSION_BODY
             CALL 'public abstract fun create <Model, Export> (name: kotlin.String, signature: kotlin.Long, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.fault.FaultRegistrar.create, Model of shuttle.client.fault.FaultRegistrar.create>, reconstructor: shuttle.client.fault.FaultReconstructor<Model of shuttle.client.fault.FaultRegistrar.create>): shuttle.client.fault.Catchable<Model of shuttle.client.fault.FaultRegistrar.create, Export of shuttle.client.fault.FaultRegistrar.create> declared in shuttle.client.fault.FaultRegistrar' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
               TYPE_ARG Model: shuttle.model.ThrowableModel
               TYPE_ARG Export: shuttle.model.ThrowableModel.Export
               ARG <this>: CALL 'public abstract fun <get-faults> (): shuttle.client.fault.FaultRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.fault.FaultRegistrar origin=null
                 ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestCoreClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
-              ARG name: CONST String type=kotlin.String value="illegalStateException"
-              ARG signature: CONST Long type=kotlin.Long value=7791533414334372211
+              ARG name: CONST String type=kotlin.String value="illegalArgumentException"
+              ARG signature: CONST Long type=kotlin.Long value=-1820001858908633209
               ARG exportAdapter: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<shuttle.model.ThrowableModel.Export, shuttle.model.ThrowableModel>]' type=shuttle.model.ThrowableModel.Companion
               ARG reconstructor: TYPE_OP type=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel> origin=SAM_CONVERSION typeOperand=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel>
                 FUN_EXPR type=kotlin.Function2<shuttle.model.ThrowableModel, kotlin.Throwable?, kotlin.Throwable> origin=LAMBDA
@@ -341,20 +51,107 @@ FILE fqName:test fileName:/clientServiceFaults.kt
                     VALUE_PARAMETER kind:Regular name:model index:0 type:shuttle.model.ThrowableModel
                     VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
                     BLOCK_BODY
-                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.illegalStateException$11'
-                        CALL 'public final fun illegalStateException (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService' type=kotlin.Throwable origin=null
+                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.illegalArgumentException$1'
+                        CALL 'public final fun illegalArgumentException (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService' type=kotlin.Throwable origin=null
                           ARG <this>: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl' type=test.TestCoreClientService.Impl origin=null
-                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.illegalStateException$11.<anonymous>' type=shuttle.model.ThrowableModel origin=null
-                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.illegalStateException$11.<anonymous>' type=kotlin.Throwable? origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-illegalStateException$11> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
+                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.illegalArgumentException$1.<anonymous>' type=shuttle.model.ThrowableModel origin=null
+                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.illegalArgumentException$1.<anonymous>' type=kotlin.Throwable? origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-illegalArgumentException$1> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestCoreClientService.Impl
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:illegalStateException$11 visibility:internal modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:illegalArgumentException$1 visibility:internal modality:FINAL [val]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='internal final fun <get-illegalStateException$11> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:illegalStateException$11 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
-                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-illegalStateException$11>' type=test.TestCoreClientService.Impl origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:indexOutOfBoundsException$12 visibility:internal modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:indexOutOfBoundsException$12 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
+            RETURN type=kotlin.Nothing from='internal final fun <get-illegalArgumentException$1> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:illegalArgumentException$1 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
+                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-illegalArgumentException$1>' type=test.TestCoreClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:arithmeticException$2 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:arithmeticException$2 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun create <Model, Export> (name: kotlin.String, signature: kotlin.Long, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.fault.FaultRegistrar.create, Model of shuttle.client.fault.FaultRegistrar.create>, reconstructor: shuttle.client.fault.FaultReconstructor<Model of shuttle.client.fault.FaultRegistrar.create>): shuttle.client.fault.Catchable<Model of shuttle.client.fault.FaultRegistrar.create, Export of shuttle.client.fault.FaultRegistrar.create> declared in shuttle.client.fault.FaultRegistrar' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
+              TYPE_ARG Model: shuttle.model.ThrowableModel
+              TYPE_ARG Export: shuttle.model.ThrowableModel.Export
+              ARG <this>: CALL 'public abstract fun <get-faults> (): shuttle.client.fault.FaultRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.fault.FaultRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestCoreClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
+              ARG name: CONST String type=kotlin.String value="arithmeticException"
+              ARG signature: CONST Long type=kotlin.Long value=1386565599752612455
+              ARG exportAdapter: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<shuttle.model.ThrowableModel.Export, shuttle.model.ThrowableModel>]' type=shuttle.model.ThrowableModel.Companion
+              ARG reconstructor: TYPE_OP type=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel> origin=SAM_CONVERSION typeOperand=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel>
+                FUN_EXPR type=kotlin.Function2<shuttle.model.ThrowableModel, kotlin.Throwable?, kotlin.Throwable> origin=LAMBDA
+                  FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Throwable
+                    VALUE_PARAMETER kind:Regular name:model index:0 type:shuttle.model.ThrowableModel
+                    VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
+                    BLOCK_BODY
+                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.arithmeticException$2'
+                        CALL 'public final fun arithmeticException (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService' type=kotlin.Throwable origin=null
+                          ARG <this>: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl' type=test.TestCoreClientService.Impl origin=null
+                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.arithmeticException$2.<anonymous>' type=shuttle.model.ThrowableModel origin=null
+                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.arithmeticException$2.<anonymous>' type=kotlin.Throwable? origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-arithmeticException$2> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestCoreClientService.Impl
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:arithmeticException$2 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-arithmeticException$2> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:arithmeticException$2 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
+                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-arithmeticException$2>' type=test.TestCoreClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:classCastException$3 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:classCastException$3 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun create <Model, Export> (name: kotlin.String, signature: kotlin.Long, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.fault.FaultRegistrar.create, Model of shuttle.client.fault.FaultRegistrar.create>, reconstructor: shuttle.client.fault.FaultReconstructor<Model of shuttle.client.fault.FaultRegistrar.create>): shuttle.client.fault.Catchable<Model of shuttle.client.fault.FaultRegistrar.create, Export of shuttle.client.fault.FaultRegistrar.create> declared in shuttle.client.fault.FaultRegistrar' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
+              TYPE_ARG Model: shuttle.model.ThrowableModel
+              TYPE_ARG Export: shuttle.model.ThrowableModel.Export
+              ARG <this>: CALL 'public abstract fun <get-faults> (): shuttle.client.fault.FaultRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.fault.FaultRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestCoreClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
+              ARG name: CONST String type=kotlin.String value="classCastException"
+              ARG signature: CONST Long type=kotlin.Long value=-6921543077959877944
+              ARG exportAdapter: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<shuttle.model.ThrowableModel.Export, shuttle.model.ThrowableModel>]' type=shuttle.model.ThrowableModel.Companion
+              ARG reconstructor: TYPE_OP type=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel> origin=SAM_CONVERSION typeOperand=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel>
+                FUN_EXPR type=kotlin.Function2<shuttle.model.ThrowableModel, kotlin.Throwable?, kotlin.Throwable> origin=LAMBDA
+                  FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Throwable
+                    VALUE_PARAMETER kind:Regular name:model index:0 type:shuttle.model.ThrowableModel
+                    VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
+                    BLOCK_BODY
+                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.classCastException$3'
+                        CALL 'public final fun classCastException (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService' type=kotlin.Throwable origin=null
+                          ARG <this>: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl' type=test.TestCoreClientService.Impl origin=null
+                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.classCastException$3.<anonymous>' type=shuttle.model.ThrowableModel origin=null
+                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.classCastException$3.<anonymous>' type=kotlin.Throwable? origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-classCastException$3> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestCoreClientService.Impl
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:classCastException$3 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-classCastException$3> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:classCastException$3 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
+                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-classCastException$3>' type=test.TestCoreClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:concurrentModificationException$4 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:concurrentModificationException$4 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun create <Model, Export> (name: kotlin.String, signature: kotlin.Long, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.fault.FaultRegistrar.create, Model of shuttle.client.fault.FaultRegistrar.create>, reconstructor: shuttle.client.fault.FaultReconstructor<Model of shuttle.client.fault.FaultRegistrar.create>): shuttle.client.fault.Catchable<Model of shuttle.client.fault.FaultRegistrar.create, Export of shuttle.client.fault.FaultRegistrar.create> declared in shuttle.client.fault.FaultRegistrar' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
+              TYPE_ARG Model: shuttle.model.ThrowableModel
+              TYPE_ARG Export: shuttle.model.ThrowableModel.Export
+              ARG <this>: CALL 'public abstract fun <get-faults> (): shuttle.client.fault.FaultRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.fault.FaultRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestCoreClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
+              ARG name: CONST String type=kotlin.String value="concurrentModificationException"
+              ARG signature: CONST Long type=kotlin.Long value=-3894746337783928796
+              ARG exportAdapter: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<shuttle.model.ThrowableModel.Export, shuttle.model.ThrowableModel>]' type=shuttle.model.ThrowableModel.Companion
+              ARG reconstructor: TYPE_OP type=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel> origin=SAM_CONVERSION typeOperand=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel>
+                FUN_EXPR type=kotlin.Function2<shuttle.model.ThrowableModel, kotlin.Throwable?, kotlin.Throwable> origin=LAMBDA
+                  FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Throwable
+                    VALUE_PARAMETER kind:Regular name:model index:0 type:shuttle.model.ThrowableModel
+                    VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
+                    BLOCK_BODY
+                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.concurrentModificationException$4'
+                        CALL 'public final fun concurrentModificationException (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService' type=kotlin.Throwable origin=null
+                          ARG <this>: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl' type=test.TestCoreClientService.Impl origin=null
+                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.concurrentModificationException$4.<anonymous>' type=shuttle.model.ThrowableModel origin=null
+                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.concurrentModificationException$4.<anonymous>' type=kotlin.Throwable? origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-concurrentModificationException$4> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestCoreClientService.Impl
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:concurrentModificationException$4 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-concurrentModificationException$4> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:concurrentModificationException$4 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
+                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-concurrentModificationException$4>' type=test.TestCoreClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:indexOutOfBoundsException$5 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:indexOutOfBoundsException$5 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
           EXPRESSION_BODY
             CALL 'public abstract fun create <Model, Export> (name: kotlin.String, signature: kotlin.Long, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.fault.FaultRegistrar.create, Model of shuttle.client.fault.FaultRegistrar.create>, reconstructor: shuttle.client.fault.FaultReconstructor<Model of shuttle.client.fault.FaultRegistrar.create>): shuttle.client.fault.Catchable<Model of shuttle.client.fault.FaultRegistrar.create, Export of shuttle.client.fault.FaultRegistrar.create> declared in shuttle.client.fault.FaultRegistrar' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
               TYPE_ARG Model: shuttle.model.ThrowableModel
@@ -370,20 +167,20 @@ FILE fqName:test fileName:/clientServiceFaults.kt
                     VALUE_PARAMETER kind:Regular name:model index:0 type:shuttle.model.ThrowableModel
                     VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
                     BLOCK_BODY
-                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.indexOutOfBoundsException$12'
+                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.indexOutOfBoundsException$5'
                         CALL 'public final fun indexOutOfBoundsException (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService' type=kotlin.Throwable origin=null
                           ARG <this>: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl' type=test.TestCoreClientService.Impl origin=null
-                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.indexOutOfBoundsException$12.<anonymous>' type=shuttle.model.ThrowableModel origin=null
-                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.indexOutOfBoundsException$12.<anonymous>' type=kotlin.Throwable? origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-indexOutOfBoundsException$12> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
+                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.indexOutOfBoundsException$5.<anonymous>' type=shuttle.model.ThrowableModel origin=null
+                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.indexOutOfBoundsException$5.<anonymous>' type=kotlin.Throwable? origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-indexOutOfBoundsException$5> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestCoreClientService.Impl
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:indexOutOfBoundsException$12 visibility:internal modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:indexOutOfBoundsException$5 visibility:internal modality:FINAL [val]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='internal final fun <get-indexOutOfBoundsException$12> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:indexOutOfBoundsException$12 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
-                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-indexOutOfBoundsException$12>' type=test.TestCoreClientService.Impl origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:noSuchElementException$13 visibility:internal modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:noSuchElementException$13 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
+            RETURN type=kotlin.Nothing from='internal final fun <get-indexOutOfBoundsException$5> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:indexOutOfBoundsException$5 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
+                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-indexOutOfBoundsException$5>' type=test.TestCoreClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:noSuchElementException$6 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:noSuchElementException$6 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
           EXPRESSION_BODY
             CALL 'public abstract fun create <Model, Export> (name: kotlin.String, signature: kotlin.Long, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.fault.FaultRegistrar.create, Model of shuttle.client.fault.FaultRegistrar.create>, reconstructor: shuttle.client.fault.FaultReconstructor<Model of shuttle.client.fault.FaultRegistrar.create>): shuttle.client.fault.Catchable<Model of shuttle.client.fault.FaultRegistrar.create, Export of shuttle.client.fault.FaultRegistrar.create> declared in shuttle.client.fault.FaultRegistrar' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
               TYPE_ARG Model: shuttle.model.ThrowableModel
@@ -399,20 +196,20 @@ FILE fqName:test fileName:/clientServiceFaults.kt
                     VALUE_PARAMETER kind:Regular name:model index:0 type:shuttle.model.ThrowableModel
                     VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
                     BLOCK_BODY
-                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.noSuchElementException$13'
+                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.noSuchElementException$6'
                         CALL 'public final fun noSuchElementException (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService' type=kotlin.Throwable origin=null
                           ARG <this>: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl' type=test.TestCoreClientService.Impl origin=null
-                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.noSuchElementException$13.<anonymous>' type=shuttle.model.ThrowableModel origin=null
-                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.noSuchElementException$13.<anonymous>' type=kotlin.Throwable? origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-noSuchElementException$13> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
+                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.noSuchElementException$6.<anonymous>' type=shuttle.model.ThrowableModel origin=null
+                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.noSuchElementException$6.<anonymous>' type=kotlin.Throwable? origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-noSuchElementException$6> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestCoreClientService.Impl
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:noSuchElementException$13 visibility:internal modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:noSuchElementException$6 visibility:internal modality:FINAL [val]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='internal final fun <get-noSuchElementException$13> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:noSuchElementException$13 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
-                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-noSuchElementException$13>' type=test.TestCoreClientService.Impl origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:nullPointerException$14 visibility:internal modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:nullPointerException$14 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
+            RETURN type=kotlin.Nothing from='internal final fun <get-noSuchElementException$6> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:noSuchElementException$6 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
+                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-noSuchElementException$6>' type=test.TestCoreClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:nullPointerException$7 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:nullPointerException$7 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
           EXPRESSION_BODY
             CALL 'public abstract fun create <Model, Export> (name: kotlin.String, signature: kotlin.Long, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.fault.FaultRegistrar.create, Model of shuttle.client.fault.FaultRegistrar.create>, reconstructor: shuttle.client.fault.FaultReconstructor<Model of shuttle.client.fault.FaultRegistrar.create>): shuttle.client.fault.Catchable<Model of shuttle.client.fault.FaultRegistrar.create, Export of shuttle.client.fault.FaultRegistrar.create> declared in shuttle.client.fault.FaultRegistrar' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
               TYPE_ARG Model: shuttle.model.ThrowableModel
@@ -428,20 +225,20 @@ FILE fqName:test fileName:/clientServiceFaults.kt
                     VALUE_PARAMETER kind:Regular name:model index:0 type:shuttle.model.ThrowableModel
                     VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
                     BLOCK_BODY
-                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.nullPointerException$14'
+                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.nullPointerException$7'
                         CALL 'public final fun nullPointerException (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService' type=kotlin.Throwable origin=null
                           ARG <this>: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl' type=test.TestCoreClientService.Impl origin=null
-                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.nullPointerException$14.<anonymous>' type=shuttle.model.ThrowableModel origin=null
-                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.nullPointerException$14.<anonymous>' type=kotlin.Throwable? origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullPointerException$14> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
+                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.nullPointerException$7.<anonymous>' type=shuttle.model.ThrowableModel origin=null
+                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.nullPointerException$7.<anonymous>' type=kotlin.Throwable? origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullPointerException$7> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestCoreClientService.Impl
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:nullPointerException$14 visibility:internal modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:nullPointerException$7 visibility:internal modality:FINAL [val]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='internal final fun <get-nullPointerException$14> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullPointerException$14 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
-                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-nullPointerException$14>' type=test.TestCoreClientService.Impl origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:unsupportedOperationException$15 visibility:internal modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:unsupportedOperationException$15 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
+            RETURN type=kotlin.Nothing from='internal final fun <get-nullPointerException$7> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullPointerException$7 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
+                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-nullPointerException$7>' type=test.TestCoreClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:unsupportedOperationException$8 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:unsupportedOperationException$8 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
           EXPRESSION_BODY
             CALL 'public abstract fun create <Model, Export> (name: kotlin.String, signature: kotlin.Long, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.fault.FaultRegistrar.create, Model of shuttle.client.fault.FaultRegistrar.create>, reconstructor: shuttle.client.fault.FaultReconstructor<Model of shuttle.client.fault.FaultRegistrar.create>): shuttle.client.fault.Catchable<Model of shuttle.client.fault.FaultRegistrar.create, Export of shuttle.client.fault.FaultRegistrar.create> declared in shuttle.client.fault.FaultRegistrar' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
               TYPE_ARG Model: shuttle.model.ThrowableModel
@@ -457,20 +254,78 @@ FILE fqName:test fileName:/clientServiceFaults.kt
                     VALUE_PARAMETER kind:Regular name:model index:0 type:shuttle.model.ThrowableModel
                     VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
                     BLOCK_BODY
-                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.unsupportedOperationException$15'
+                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.unsupportedOperationException$8'
                         CALL 'public final fun unsupportedOperationException (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService' type=kotlin.Throwable origin=null
                           ARG <this>: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl' type=test.TestCoreClientService.Impl origin=null
-                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.unsupportedOperationException$15.<anonymous>' type=shuttle.model.ThrowableModel origin=null
-                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.unsupportedOperationException$15.<anonymous>' type=kotlin.Throwable? origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-unsupportedOperationException$15> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
+                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.unsupportedOperationException$8.<anonymous>' type=shuttle.model.ThrowableModel origin=null
+                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.unsupportedOperationException$8.<anonymous>' type=kotlin.Throwable? origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-unsupportedOperationException$8> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestCoreClientService.Impl
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:unsupportedOperationException$15 visibility:internal modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:unsupportedOperationException$8 visibility:internal modality:FINAL [val]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='internal final fun <get-unsupportedOperationException$15> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:unsupportedOperationException$15 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
-                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-unsupportedOperationException$15>' type=test.TestCoreClientService.Impl origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:characterCodingException$16 visibility:internal modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:characterCodingException$16 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
+            RETURN type=kotlin.Nothing from='internal final fun <get-unsupportedOperationException$8> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:unsupportedOperationException$8 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
+                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-unsupportedOperationException$8>' type=test.TestCoreClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:illegalStateException$9 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:illegalStateException$9 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun create <Model, Export> (name: kotlin.String, signature: kotlin.Long, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.fault.FaultRegistrar.create, Model of shuttle.client.fault.FaultRegistrar.create>, reconstructor: shuttle.client.fault.FaultReconstructor<Model of shuttle.client.fault.FaultRegistrar.create>): shuttle.client.fault.Catchable<Model of shuttle.client.fault.FaultRegistrar.create, Export of shuttle.client.fault.FaultRegistrar.create> declared in shuttle.client.fault.FaultRegistrar' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
+              TYPE_ARG Model: shuttle.model.ThrowableModel
+              TYPE_ARG Export: shuttle.model.ThrowableModel.Export
+              ARG <this>: CALL 'public abstract fun <get-faults> (): shuttle.client.fault.FaultRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.fault.FaultRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestCoreClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
+              ARG name: CONST String type=kotlin.String value="illegalStateException"
+              ARG signature: CONST Long type=kotlin.Long value=7791533414334372211
+              ARG exportAdapter: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<shuttle.model.ThrowableModel.Export, shuttle.model.ThrowableModel>]' type=shuttle.model.ThrowableModel.Companion
+              ARG reconstructor: TYPE_OP type=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel> origin=SAM_CONVERSION typeOperand=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel>
+                FUN_EXPR type=kotlin.Function2<shuttle.model.ThrowableModel, kotlin.Throwable?, kotlin.Throwable> origin=LAMBDA
+                  FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Throwable
+                    VALUE_PARAMETER kind:Regular name:model index:0 type:shuttle.model.ThrowableModel
+                    VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
+                    BLOCK_BODY
+                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.illegalStateException$9'
+                        CALL 'public final fun illegalStateException (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService' type=kotlin.Throwable origin=null
+                          ARG <this>: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl' type=test.TestCoreClientService.Impl origin=null
+                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.illegalStateException$9.<anonymous>' type=shuttle.model.ThrowableModel origin=null
+                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.illegalStateException$9.<anonymous>' type=kotlin.Throwable? origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-illegalStateException$9> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestCoreClientService.Impl
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:illegalStateException$9 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-illegalStateException$9> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:illegalStateException$9 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
+                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-illegalStateException$9>' type=test.TestCoreClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:runtimeException$10 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:runtimeException$10 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun create <Model, Export> (name: kotlin.String, signature: kotlin.Long, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.fault.FaultRegistrar.create, Model of shuttle.client.fault.FaultRegistrar.create>, reconstructor: shuttle.client.fault.FaultReconstructor<Model of shuttle.client.fault.FaultRegistrar.create>): shuttle.client.fault.Catchable<Model of shuttle.client.fault.FaultRegistrar.create, Export of shuttle.client.fault.FaultRegistrar.create> declared in shuttle.client.fault.FaultRegistrar' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
+              TYPE_ARG Model: shuttle.model.ThrowableModel
+              TYPE_ARG Export: shuttle.model.ThrowableModel.Export
+              ARG <this>: CALL 'public abstract fun <get-faults> (): shuttle.client.fault.FaultRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.fault.FaultRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestCoreClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
+              ARG name: CONST String type=kotlin.String value="runtimeException"
+              ARG signature: CONST Long type=kotlin.Long value=-5293461896243671136
+              ARG exportAdapter: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<shuttle.model.ThrowableModel.Export, shuttle.model.ThrowableModel>]' type=shuttle.model.ThrowableModel.Companion
+              ARG reconstructor: TYPE_OP type=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel> origin=SAM_CONVERSION typeOperand=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel>
+                FUN_EXPR type=kotlin.Function2<shuttle.model.ThrowableModel, kotlin.Throwable?, kotlin.Throwable> origin=LAMBDA
+                  FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Throwable
+                    VALUE_PARAMETER kind:Regular name:model index:0 type:shuttle.model.ThrowableModel
+                    VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
+                    BLOCK_BODY
+                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.runtimeException$10'
+                        CALL 'public final fun runtimeException (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService' type=kotlin.Throwable origin=null
+                          ARG <this>: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl' type=test.TestCoreClientService.Impl origin=null
+                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.runtimeException$10.<anonymous>' type=shuttle.model.ThrowableModel origin=null
+                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.runtimeException$10.<anonymous>' type=kotlin.Throwable? origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-runtimeException$10> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestCoreClientService.Impl
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:runtimeException$10 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-runtimeException$10> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:runtimeException$10 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
+                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-runtimeException$10>' type=test.TestCoreClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:characterCodingException$11 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:characterCodingException$11 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
           EXPRESSION_BODY
             CALL 'public abstract fun create <Model, Export> (name: kotlin.String, signature: kotlin.Long, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.fault.FaultRegistrar.create, Model of shuttle.client.fault.FaultRegistrar.create>, reconstructor: shuttle.client.fault.FaultReconstructor<Model of shuttle.client.fault.FaultRegistrar.create>): shuttle.client.fault.Catchable<Model of shuttle.client.fault.FaultRegistrar.create, Export of shuttle.client.fault.FaultRegistrar.create> declared in shuttle.client.fault.FaultRegistrar' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
               TYPE_ARG Model: shuttle.model.ThrowableModel
@@ -486,18 +341,163 @@ FILE fqName:test fileName:/clientServiceFaults.kt
                     VALUE_PARAMETER kind:Regular name:model index:0 type:shuttle.model.ThrowableModel
                     VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
                     BLOCK_BODY
-                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.characterCodingException$16'
+                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.characterCodingException$11'
                         CALL 'public final fun characterCodingException (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService' type=kotlin.Throwable origin=null
                           ARG <this>: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl' type=test.TestCoreClientService.Impl origin=null
-                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.characterCodingException$16.<anonymous>' type=shuttle.model.ThrowableModel origin=null
-                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.characterCodingException$16.<anonymous>' type=kotlin.Throwable? origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-characterCodingException$16> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
+                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.characterCodingException$11.<anonymous>' type=shuttle.model.ThrowableModel origin=null
+                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.characterCodingException$11.<anonymous>' type=kotlin.Throwable? origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-characterCodingException$11> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestCoreClientService.Impl
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:characterCodingException$16 visibility:internal modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:characterCodingException$11 visibility:internal modality:FINAL [val]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='internal final fun <get-characterCodingException$16> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:characterCodingException$16 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
-                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-characterCodingException$16>' type=test.TestCoreClientService.Impl origin=null
+            RETURN type=kotlin.Nothing from='internal final fun <get-characterCodingException$11> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:characterCodingException$11 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
+                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-characterCodingException$11>' type=test.TestCoreClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:exception$12 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:exception$12 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun create <Model, Export> (name: kotlin.String, signature: kotlin.Long, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.fault.FaultRegistrar.create, Model of shuttle.client.fault.FaultRegistrar.create>, reconstructor: shuttle.client.fault.FaultReconstructor<Model of shuttle.client.fault.FaultRegistrar.create>): shuttle.client.fault.Catchable<Model of shuttle.client.fault.FaultRegistrar.create, Export of shuttle.client.fault.FaultRegistrar.create> declared in shuttle.client.fault.FaultRegistrar' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
+              TYPE_ARG Model: shuttle.model.ThrowableModel
+              TYPE_ARG Export: shuttle.model.ThrowableModel.Export
+              ARG <this>: CALL 'public abstract fun <get-faults> (): shuttle.client.fault.FaultRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.fault.FaultRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestCoreClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
+              ARG name: CONST String type=kotlin.String value="exception"
+              ARG signature: CONST Long type=kotlin.Long value=-2529343224431271115
+              ARG exportAdapter: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<shuttle.model.ThrowableModel.Export, shuttle.model.ThrowableModel>]' type=shuttle.model.ThrowableModel.Companion
+              ARG reconstructor: TYPE_OP type=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel> origin=SAM_CONVERSION typeOperand=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel>
+                FUN_EXPR type=kotlin.Function2<shuttle.model.ThrowableModel, kotlin.Throwable?, kotlin.Throwable> origin=LAMBDA
+                  FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Throwable
+                    VALUE_PARAMETER kind:Regular name:model index:0 type:shuttle.model.ThrowableModel
+                    VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
+                    BLOCK_BODY
+                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.exception$12'
+                        CALL 'public final fun exception (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService' type=kotlin.Throwable origin=null
+                          ARG <this>: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl' type=test.TestCoreClientService.Impl origin=null
+                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.exception$12.<anonymous>' type=shuttle.model.ThrowableModel origin=null
+                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.exception$12.<anonymous>' type=kotlin.Throwable? origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-exception$12> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestCoreClientService.Impl
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:exception$12 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-exception$12> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:exception$12 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
+                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-exception$12>' type=test.TestCoreClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:assertionError$13 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:assertionError$13 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun create <Model, Export> (name: kotlin.String, signature: kotlin.Long, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.fault.FaultRegistrar.create, Model of shuttle.client.fault.FaultRegistrar.create>, reconstructor: shuttle.client.fault.FaultReconstructor<Model of shuttle.client.fault.FaultRegistrar.create>): shuttle.client.fault.Catchable<Model of shuttle.client.fault.FaultRegistrar.create, Export of shuttle.client.fault.FaultRegistrar.create> declared in shuttle.client.fault.FaultRegistrar' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
+              TYPE_ARG Model: shuttle.model.ThrowableModel
+              TYPE_ARG Export: shuttle.model.ThrowableModel.Export
+              ARG <this>: CALL 'public abstract fun <get-faults> (): shuttle.client.fault.FaultRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.fault.FaultRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestCoreClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
+              ARG name: CONST String type=kotlin.String value="assertionError"
+              ARG signature: CONST Long type=kotlin.Long value=5244205909125917162
+              ARG exportAdapter: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<shuttle.model.ThrowableModel.Export, shuttle.model.ThrowableModel>]' type=shuttle.model.ThrowableModel.Companion
+              ARG reconstructor: TYPE_OP type=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel> origin=SAM_CONVERSION typeOperand=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel>
+                FUN_EXPR type=kotlin.Function2<shuttle.model.ThrowableModel, kotlin.Throwable?, kotlin.Throwable> origin=LAMBDA
+                  FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Throwable
+                    VALUE_PARAMETER kind:Regular name:model index:0 type:shuttle.model.ThrowableModel
+                    VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
+                    BLOCK_BODY
+                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.assertionError$13'
+                        CALL 'public final fun assertionError (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService' type=kotlin.Throwable origin=null
+                          ARG <this>: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl' type=test.TestCoreClientService.Impl origin=null
+                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.assertionError$13.<anonymous>' type=shuttle.model.ThrowableModel origin=null
+                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.assertionError$13.<anonymous>' type=kotlin.Throwable? origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-assertionError$13> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestCoreClientService.Impl
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:assertionError$13 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-assertionError$13> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:assertionError$13 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
+                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-assertionError$13>' type=test.TestCoreClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:notImplementedError$14 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:notImplementedError$14 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun create <Model, Export> (name: kotlin.String, signature: kotlin.Long, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.fault.FaultRegistrar.create, Model of shuttle.client.fault.FaultRegistrar.create>, reconstructor: shuttle.client.fault.FaultReconstructor<Model of shuttle.client.fault.FaultRegistrar.create>): shuttle.client.fault.Catchable<Model of shuttle.client.fault.FaultRegistrar.create, Export of shuttle.client.fault.FaultRegistrar.create> declared in shuttle.client.fault.FaultRegistrar' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
+              TYPE_ARG Model: shuttle.model.ThrowableModel
+              TYPE_ARG Export: shuttle.model.ThrowableModel.Export
+              ARG <this>: CALL 'public abstract fun <get-faults> (): shuttle.client.fault.FaultRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.fault.FaultRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestCoreClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
+              ARG name: CONST String type=kotlin.String value="notImplementedError"
+              ARG signature: CONST Long type=kotlin.Long value=3710304680649078149
+              ARG exportAdapter: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<shuttle.model.ThrowableModel.Export, shuttle.model.ThrowableModel>]' type=shuttle.model.ThrowableModel.Companion
+              ARG reconstructor: TYPE_OP type=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel> origin=SAM_CONVERSION typeOperand=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel>
+                FUN_EXPR type=kotlin.Function2<shuttle.model.ThrowableModel, kotlin.Throwable?, kotlin.Throwable> origin=LAMBDA
+                  FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Throwable
+                    VALUE_PARAMETER kind:Regular name:model index:0 type:shuttle.model.ThrowableModel
+                    VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
+                    BLOCK_BODY
+                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.notImplementedError$14'
+                        CALL 'public final fun notImplementedError (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService' type=kotlin.Throwable origin=null
+                          ARG <this>: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl' type=test.TestCoreClientService.Impl origin=null
+                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.notImplementedError$14.<anonymous>' type=shuttle.model.ThrowableModel origin=null
+                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.notImplementedError$14.<anonymous>' type=kotlin.Throwable? origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-notImplementedError$14> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestCoreClientService.Impl
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:notImplementedError$14 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-notImplementedError$14> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:notImplementedError$14 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
+                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-notImplementedError$14>' type=test.TestCoreClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:error$15 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:error$15 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun create <Model, Export> (name: kotlin.String, signature: kotlin.Long, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.fault.FaultRegistrar.create, Model of shuttle.client.fault.FaultRegistrar.create>, reconstructor: shuttle.client.fault.FaultReconstructor<Model of shuttle.client.fault.FaultRegistrar.create>): shuttle.client.fault.Catchable<Model of shuttle.client.fault.FaultRegistrar.create, Export of shuttle.client.fault.FaultRegistrar.create> declared in shuttle.client.fault.FaultRegistrar' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
+              TYPE_ARG Model: shuttle.model.ThrowableModel
+              TYPE_ARG Export: shuttle.model.ThrowableModel.Export
+              ARG <this>: CALL 'public abstract fun <get-faults> (): shuttle.client.fault.FaultRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.fault.FaultRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestCoreClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
+              ARG name: CONST String type=kotlin.String value="error"
+              ARG signature: CONST Long type=kotlin.Long value=8793220022653614608
+              ARG exportAdapter: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<shuttle.model.ThrowableModel.Export, shuttle.model.ThrowableModel>]' type=shuttle.model.ThrowableModel.Companion
+              ARG reconstructor: TYPE_OP type=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel> origin=SAM_CONVERSION typeOperand=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel>
+                FUN_EXPR type=kotlin.Function2<shuttle.model.ThrowableModel, kotlin.Throwable?, kotlin.Throwable> origin=LAMBDA
+                  FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Throwable
+                    VALUE_PARAMETER kind:Regular name:model index:0 type:shuttle.model.ThrowableModel
+                    VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
+                    BLOCK_BODY
+                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.error$15'
+                        CALL 'public final fun error (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService' type=kotlin.Throwable origin=null
+                          ARG <this>: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl' type=test.TestCoreClientService.Impl origin=null
+                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.error$15.<anonymous>' type=shuttle.model.ThrowableModel origin=null
+                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.error$15.<anonymous>' type=kotlin.Throwable? origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-error$15> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestCoreClientService.Impl
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:error$15 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-error$15> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:error$15 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
+                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-error$15>' type=test.TestCoreClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:throwable$16 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:throwable$16 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun create <Model, Export> (name: kotlin.String, signature: kotlin.Long, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.fault.FaultRegistrar.create, Model of shuttle.client.fault.FaultRegistrar.create>, reconstructor: shuttle.client.fault.FaultReconstructor<Model of shuttle.client.fault.FaultRegistrar.create>): shuttle.client.fault.Catchable<Model of shuttle.client.fault.FaultRegistrar.create, Export of shuttle.client.fault.FaultRegistrar.create> declared in shuttle.client.fault.FaultRegistrar' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
+              TYPE_ARG Model: shuttle.model.ThrowableModel
+              TYPE_ARG Export: shuttle.model.ThrowableModel.Export
+              ARG <this>: CALL 'public abstract fun <get-faults> (): shuttle.client.fault.FaultRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.fault.FaultRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.TestCoreClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
+              ARG name: CONST String type=kotlin.String value="throwable"
+              ARG signature: CONST Long type=kotlin.Long value=3609505872780903756
+              ARG exportAdapter: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<shuttle.model.ThrowableModel.Export, shuttle.model.ThrowableModel>]' type=shuttle.model.ThrowableModel.Companion
+              ARG reconstructor: TYPE_OP type=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel> origin=SAM_CONVERSION typeOperand=shuttle.client.fault.FaultReconstructor<shuttle.model.ThrowableModel>
+                FUN_EXPR type=kotlin.Function2<shuttle.model.ThrowableModel, kotlin.Throwable?, kotlin.Throwable> origin=LAMBDA
+                  FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Throwable
+                    VALUE_PARAMETER kind:Regular name:model index:0 type:shuttle.model.ThrowableModel
+                    VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
+                    BLOCK_BODY
+                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService.Impl.throwable$16'
+                        CALL 'public final fun throwable (model: shuttle.model.ThrowableModel, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestCoreClientService' type=kotlin.Throwable origin=null
+                          ARG <this>: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl' type=test.TestCoreClientService.Impl origin=null
+                          ARG model: GET_VAR 'model: shuttle.model.ThrowableModel declared in test.TestCoreClientService.Impl.throwable$16.<anonymous>' type=shuttle.model.ThrowableModel origin=null
+                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestCoreClientService.Impl.throwable$16.<anonymous>' type=kotlin.Throwable? origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-throwable$16> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestCoreClientService.Impl
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:throwable$16 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-throwable$16> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:throwable$16 type:shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=null
+                receiver: GET_VAR '<this>: test.TestCoreClientService.Impl declared in test.TestCoreClientService.Impl.<get-throwable$16>' type=test.TestCoreClientService.Impl origin=null
       CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] visibility:public returnType:test.TestCoreClientService.Impl [primary]
         VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:registrars index:0 type:shuttle.client.service.ClientServiceRegistrars
         BLOCK_BODY
@@ -859,7 +859,7 @@ FILE fqName:test fileName:/clientServiceFaults.kt
     VALUE_PARAMETER kind:Context name:provider index:0 type:test.TestCoreClientService.Provider
     BLOCK_BODY
       RETURN type=kotlin.Nothing from='public final fun catchable (provider: test.TestCoreClientService.Provider): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test'
-        CALL 'internal final fun <get-nullPointerException$14> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=GET_PROPERTY
+        CALL 'internal final fun <get-nullPointerException$7> (): shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> declared in test.TestCoreClientService.Impl' type=shuttle.client.fault.Catchable<shuttle.model.ThrowableModel, shuttle.model.ThrowableModel.Export> origin=GET_PROPERTY
           ARG <this>: TYPE_OP type=test.TestCoreClientService.Impl origin=CAST typeOperand=test.TestCoreClientService.Impl
             CALL 'public abstract fun get (key: test.TestCoreClientService.Companion): test.TestCoreClientService declared in test.TestCoreClientService.Provider' type=test.TestCoreClientService origin=GET_ARRAY_ELEMENT
               ARG <this>: GET_VAR 'provider: test.TestCoreClientService.Provider declared in test.catchable' type=test.TestCoreClientService.Provider origin=null

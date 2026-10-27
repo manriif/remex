@@ -150,7 +150,6 @@ internal object Shuttle {
         object Importer {
 
             val classId = ClassId(fqn, Name.identifier("Importer"))
-            val import = CallableId(classId, Name.identifier("import"))
         }
 
         object ExportAdapter {
@@ -169,13 +168,11 @@ internal object Shuttle {
         object Exporter {
 
             val classId = ClassId(fqn, Name.identifier("Exporter"))
-            val export = CallableId(classId, Name.identifier("export"))
         }
 
         object Converter {
 
             val classId = ClassId(fqn, Name.identifier("Converter"))
-            val value = CallableId(classId, Name.identifier("value"))
         }
 
         object Descriptor {
@@ -253,7 +250,6 @@ internal object Shuttle {
             object ReferenceImporter {
 
                 val classId = ClassId(fqn, Name.identifier("ReferenceImporter"))
-                val import = CallableId(classId, Name.identifier("import"))
             }
         }
 

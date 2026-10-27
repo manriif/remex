@@ -26,7 +26,6 @@ import shuttle.primitive.ShortPrimitive
 import shuttle.primitive.StringPrimitive
 import shuttle.toShortChecking
 import shuttle.value.ValueType
-import kotlin.jvm.JvmName
 import kotlin.reflect.KProperty1
 
 internal class ExporterImpl<Root, Export>(
@@ -61,7 +60,7 @@ internal class ExporterImpl<Root, Export>(
     // Regular
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun <T> export(
+    override fun <T> exportModel(
         property: KProperty1<Export, T>,
         adapter: ExportAdapter<T, *>
     ): T = exportUnique(property.name) { path ->
@@ -82,34 +81,36 @@ internal class ExporterImpl<Root, Export>(
         createExport(path, type.valueType, getter.then(property), type::invoke)
     }
 
-    override fun export(property: KProperty1<Export, BooleanPrimitive>): BooleanPrimitive =
+    override fun exportBoolean(property: KProperty1<Export, BooleanPrimitive>): BooleanPrimitive =
         exportRegular(property, BuiltinType.Boolean)
 
-    override fun export(property: KProperty1<Export, BytePrimitive>): BytePrimitive =
+    override fun exportByte(property: KProperty1<Export, BytePrimitive>): BytePrimitive =
         exportRegular(property, BuiltinType.Byte)
 
-    override fun export(property: KProperty1<Export, ShortPrimitive>): ShortPrimitive =
+    override fun exportShort(property: KProperty1<Export, ShortPrimitive>): ShortPrimitive =
         exportRegular(property, BuiltinType.Short)
 
-    override fun export(property: KProperty1<Export, IntPrimitive>): IntPrimitive =
+    override fun exportInt(property: KProperty1<Export, IntPrimitive>): IntPrimitive =
         exportRegular(property, BuiltinType.Int)
 
-    override fun export(property: KProperty1<Export, LongPrimitive>): LongPrimitive =
+    override fun exportLong(property: KProperty1<Export, LongPrimitive>): LongPrimitive =
         exportRegular(property, BuiltinType.Long)
 
-    override fun export(property: KProperty1<Export, FloatPrimitive>): FloatPrimitive =
+    override fun exportFloat(property: KProperty1<Export, FloatPrimitive>): FloatPrimitive =
         exportRegular(property, BuiltinType.Float)
 
-    override fun export(property: KProperty1<Export, DoublePrimitive>): DoublePrimitive =
+    override fun exportDouble(property: KProperty1<Export, DoublePrimitive>): DoublePrimitive =
         exportRegular(property, BuiltinType.Double)
 
-    override fun export(property: KProperty1<Export, CharPrimitive>): CharPrimitive =
+    override fun exportChar(property: KProperty1<Export, CharPrimitive>): CharPrimitive =
         exportRegular(property, BuiltinType.Char)
 
-    override fun export(property: KProperty1<Export, StringPrimitive>): StringPrimitive =
+    override fun exportString(property: KProperty1<Export, StringPrimitive>): StringPrimitive =
         exportRegular(property, BuiltinType.String)
 
-    override fun export(property: KProperty1<Export, ByteArrayPrimitive>): ByteArrayPrimitive =
+    override fun exportByteArray(
+        property: KProperty1<Export, ByteArrayPrimitive>
+    ): ByteArrayPrimitive =
         exportRegular(property, BuiltinType.ByteArray)
 
     ///////////////////////////////////////////////////////////////////////////
@@ -125,63 +126,43 @@ internal class ExporterImpl<Root, Export>(
         }
     }
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("exportOptionalBoolean")
-    override fun export(
+    override fun exportOptionalBoolean(
         property: KProperty1<Export, OptionalPrimitive<BooleanPrimitive>>
     ): OptionalPrimitive<BooleanPrimitive> = exportOptional(property, BuiltinType.Boolean)
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("exportOptionalByte")
-    override fun export(
+    override fun exportOptionalByte(
         property: KProperty1<Export, OptionalPrimitive<BytePrimitive>>
     ): OptionalPrimitive<BytePrimitive> = exportOptional(property, BuiltinType.Byte)
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("exportOptionalShort")
-    override fun export(
+    override fun exportOptionalShort(
         property: KProperty1<Export, OptionalPrimitive<ShortPrimitive>>
     ): OptionalPrimitive<ShortPrimitive> = exportOptional(property, BuiltinType.Short)
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("exportOptionalInt")
-    override fun export(
+    override fun exportOptionalInt(
         property: KProperty1<Export, OptionalPrimitive<IntPrimitive>>
     ): OptionalPrimitive<IntPrimitive> = exportOptional(property, BuiltinType.Int)
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("exportOptionalLong")
-    override fun export(
+    override fun exportOptionalLong(
         property: KProperty1<Export, OptionalPrimitive<LongPrimitive>>
     ): OptionalPrimitive<LongPrimitive> = exportOptional(property, BuiltinType.Long)
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("exportOptionalFloat")
-    override fun export(
+    override fun exportOptionalFloat(
         property: KProperty1<Export, OptionalPrimitive<FloatPrimitive>>
     ): OptionalPrimitive<FloatPrimitive> = exportOptional(property, BuiltinType.Float)
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("exportOptionalDouble")
-    override fun export(
+    override fun exportOptionalDouble(
         property: KProperty1<Export, OptionalPrimitive<DoublePrimitive>>
     ): OptionalPrimitive<DoublePrimitive> = exportOptional(property, BuiltinType.Double)
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("exportOptionalChar")
-    override fun export(
+    override fun exportOptionalChar(
         property: KProperty1<Export, OptionalPrimitive<CharPrimitive>>
     ): OptionalPrimitive<CharPrimitive> = exportOptional(property, BuiltinType.Char)
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("exportOptionalString")
-    override fun export(
+    override fun exportOptionalString(
         property: KProperty1<Export, OptionalPrimitive<StringPrimitive>>
     ): OptionalPrimitive<StringPrimitive> = exportOptional(property, BuiltinType.String)
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("exportOptionalByteArray")
-    override fun export(
+    override fun exportOptionalByteArray(
         property: KProperty1<Export, OptionalPrimitive<ByteArrayPrimitive>>
     ): OptionalPrimitive<ByteArrayPrimitive> = exportOptional(property, BuiltinType.ByteArray)
 }

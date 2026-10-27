@@ -21,7 +21,6 @@ import shuttle.primitive.OptionalPrimitive
 import shuttle.primitive.Primitive
 import shuttle.primitive.ShortPrimitive
 import shuttle.primitive.StringPrimitive
-import kotlin.jvm.JvmName
 
 // Decodes the leaves of an export in the adapter order, then converts the export.
 internal fun <Export, Output> ExportAdapter<Export, Output>.decode(scope: Decoder.Scope): Output {
@@ -56,90 +55,70 @@ private object DecodedConverter : Converter {
     // Regular
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun <T, O> T.value(adapter: ExportAdapter<T, O>): O =
-        adapter.run { convert(this@value) }
+    override fun <T, O> T.modelValue(adapter: ExportAdapter<T, O>): O =
+        adapter.run { convert(this@modelValue) }
 
-    override val BooleanPrimitive.value: Boolean
+    override val BooleanPrimitive.booleanValue: Boolean
         get() = decoded()
 
-    override val BytePrimitive.value: Byte
+    override val BytePrimitive.byteValue: Byte
         get() = decoded()
 
-    override val ShortPrimitive.value: Short
+    override val ShortPrimitive.shortValue: Short
         get() = decoded()
 
-    override val IntPrimitive.value: Int
+    override val IntPrimitive.intValue: Int
         get() = decoded()
 
-    override val LongPrimitive.value: Long
+    override val LongPrimitive.longValue: Long
         get() = decoded()
 
-    override val FloatPrimitive.value: Float
+    override val FloatPrimitive.floatValue: Float
         get() = decoded()
 
-    override val DoublePrimitive.value: Double
+    override val DoublePrimitive.doubleValue: Double
         get() = decoded()
 
-    override val CharPrimitive.value: Char
+    override val CharPrimitive.charValue: Char
         get() = decoded()
 
-    override val StringPrimitive.value: String
+    override val StringPrimitive.stringValue: String
         get() = decoded()
 
-    override val ByteArrayPrimitive.value: ByteArray
+    override val ByteArrayPrimitive.byteArrayValue: ByteArray
         get() = decoded()
 
     ///////////////////////////////////////////////////////////////////////////
     // Optional
     ///////////////////////////////////////////////////////////////////////////
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("optionalBooleanValue")
-    override val OptionalPrimitive<BooleanPrimitive>.value: Boolean?
+    override val OptionalPrimitive<BooleanPrimitive>.optionalBooleanValue: Boolean?
         get() = decoded()
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("optionalByteValue")
-    override val OptionalPrimitive<BytePrimitive>.value: Byte?
+    override val OptionalPrimitive<BytePrimitive>.optionalByteValue: Byte?
         get() = decoded()
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("optionalShortValue")
-    override val OptionalPrimitive<ShortPrimitive>.value: Short?
+    override val OptionalPrimitive<ShortPrimitive>.optionalShortValue: Short?
         get() = decoded()
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("optionalIntValue")
-    override val OptionalPrimitive<IntPrimitive>.value: Int?
+    override val OptionalPrimitive<IntPrimitive>.optionalIntValue: Int?
         get() = decoded()
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("optionalLongValue")
-    override val OptionalPrimitive<LongPrimitive>.value: Long?
+    override val OptionalPrimitive<LongPrimitive>.optionalLongValue: Long?
         get() = decoded()
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("optionalFloatValue")
-    override val OptionalPrimitive<FloatPrimitive>.value: Float?
+    override val OptionalPrimitive<FloatPrimitive>.optionalFloatValue: Float?
         get() = decoded()
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("optionalDoubleValue")
-    override val OptionalPrimitive<DoublePrimitive>.value: Double?
+    override val OptionalPrimitive<DoublePrimitive>.optionalDoubleValue: Double?
         get() = decoded()
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("optionalCharValue")
-    override val OptionalPrimitive<CharPrimitive>.value: Char?
+    override val OptionalPrimitive<CharPrimitive>.optionalCharValue: Char?
         get() = decoded()
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("optionalStringValue")
-    override val OptionalPrimitive<StringPrimitive>.value: String?
+    override val OptionalPrimitive<StringPrimitive>.optionalStringValue: String?
         get() = decoded()
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @get:JvmName("optionalByteArrayValue")
-    override val OptionalPrimitive<ByteArrayPrimitive>.value: ByteArray?
+    override val OptionalPrimitive<ByteArrayPrimitive>.optionalByteArrayValue: ByteArray?
         get() = decoded()
 }
