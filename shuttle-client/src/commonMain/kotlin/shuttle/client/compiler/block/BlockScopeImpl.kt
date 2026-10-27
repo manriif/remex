@@ -78,19 +78,7 @@ import shuttle.instruction.LockMutexInstruction
 import shuttle.instruction.ProduceStreamInstruction
 import shuttle.instruction.ReturnTaskInstruction
 import shuttle.instruction.UnlockMutexInstruction
-import shuttle.primitive.BooleanPrimitive
-import shuttle.primitive.ByteArrayPrimitive
-import shuttle.primitive.BytePrimitive
-import shuttle.primitive.CharPrimitive
-import shuttle.primitive.DoublePrimitive
-import shuttle.primitive.FloatPrimitive
-import shuttle.primitive.IntPrimitive
-import shuttle.primitive.LongPrimitive
-import shuttle.primitive.OptionalPrimitive
-import shuttle.primitive.ShortPrimitive
-import shuttle.primitive.StringPrimitive
 import shuttle.value.ValueType
-import kotlin.jvm.JvmName
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KMutableProperty
@@ -318,80 +306,6 @@ internal class BlockScopeImpl<R : Any>(
 
         LocalVariable.Property(currentBlock, variable, reference.withOperand(variable))
     }
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Casting
-    ///////////////////////////////////////////////////////////////////////////
-
-    override fun BooleanPrimitive.asReference(): BooleanReference = this as BooleanReference
-
-    override fun BytePrimitive.asReference(): ByteReference = this as ByteReference
-
-    override fun ShortPrimitive.asReference(): ShortReference = this as ShortReference
-
-    override fun IntPrimitive.asReference(): IntReference = this as IntReference
-
-    override fun LongPrimitive.asReference(): LongReference = this as LongReference
-
-    override fun FloatPrimitive.asReference(): FloatReference = this as FloatReference
-
-    override fun DoublePrimitive.asReference(): DoubleReference = this as DoubleReference
-
-    override fun CharPrimitive.asReference(): CharReference = this as CharReference
-
-    override fun StringPrimitive.asReference(): StringReference = this as StringReference
-
-    override fun ByteArrayPrimitive.asReference(): ByteArrayReference = this as ByteArrayReference
-
-    @Suppress("INAPPLICABLE_JVM_NAME", "UNCHECKED_CAST")
-    @JvmName("optionalBooleanAsReference")
-    override fun OptionalPrimitive<BooleanPrimitive>.asReference():
-        OptionalReference<BooleanReference> = this as OptionalReference<BooleanReference>
-
-    @Suppress("INAPPLICABLE_JVM_NAME", "UNCHECKED_CAST")
-    @JvmName("optionalByteAsReference")
-    override fun OptionalPrimitive<BytePrimitive>.asReference():
-        OptionalReference<ByteReference> = this as OptionalReference<ByteReference>
-
-    @Suppress("INAPPLICABLE_JVM_NAME", "UNCHECKED_CAST")
-    @JvmName("optionalShortAsReference")
-    override fun OptionalPrimitive<ShortPrimitive>.asReference():
-        OptionalReference<ShortReference> = this as OptionalReference<ShortReference>
-
-    @Suppress("INAPPLICABLE_JVM_NAME", "UNCHECKED_CAST")
-    @JvmName("optionalIntAsReference")
-    override fun OptionalPrimitive<IntPrimitive>.asReference():
-        OptionalReference<IntReference> = this as OptionalReference<IntReference>
-
-    @Suppress("INAPPLICABLE_JVM_NAME", "UNCHECKED_CAST")
-    @JvmName("optionalLongAsReference")
-    override fun OptionalPrimitive<LongPrimitive>.asReference():
-        OptionalReference<LongReference> = this as OptionalReference<LongReference>
-
-    @Suppress("INAPPLICABLE_JVM_NAME", "UNCHECKED_CAST")
-    @JvmName("optionalFloatAsReference")
-    override fun OptionalPrimitive<FloatPrimitive>.asReference():
-        OptionalReference<FloatReference> = this as OptionalReference<FloatReference>
-
-    @Suppress("INAPPLICABLE_JVM_NAME", "UNCHECKED_CAST")
-    @JvmName("optionalDoubleAsReference")
-    override fun OptionalPrimitive<DoublePrimitive>.asReference():
-        OptionalReference<DoubleReference> = this as OptionalReference<DoubleReference>
-
-    @Suppress("INAPPLICABLE_JVM_NAME", "UNCHECKED_CAST")
-    @JvmName("optionalCharAsReference")
-    override fun OptionalPrimitive<CharPrimitive>.asReference():
-        OptionalReference<CharReference> = this as OptionalReference<CharReference>
-
-    @Suppress("INAPPLICABLE_JVM_NAME", "UNCHECKED_CAST")
-    @JvmName("optionalStringAsReference")
-    override fun OptionalPrimitive<StringPrimitive>.asReference():
-        OptionalReference<StringReference> = this as OptionalReference<StringReference>
-
-    @Suppress("INAPPLICABLE_JVM_NAME", "UNCHECKED_CAST")
-    @JvmName("optionalByteArrayAsReference")
-    override fun OptionalPrimitive<ByteArrayPrimitive>.asReference():
-        OptionalReference<ByteArrayReference> = this as OptionalReference<ByteArrayReference>
 
     ///////////////////////////////////////////////////////////////////////////
     // Control flow

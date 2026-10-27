@@ -11,6 +11,7 @@ import kotlin.Unit
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.ThrowableReference
+import shuttle.client.dsl.reference.asReference
 import shuttle.client.fault.Catchable
 import shuttle.client.invocable.Invocation
 import shuttle.client.service.ServiceContainer

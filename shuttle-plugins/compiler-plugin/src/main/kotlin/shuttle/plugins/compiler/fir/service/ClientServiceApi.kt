@@ -7,6 +7,7 @@ import com.squareup.kotlinpoet.ContextParameter
 import com.squareup.kotlinpoet.FileSpec
 import com.squareup.kotlinpoet.FunSpec
 import com.squareup.kotlinpoet.KModifier
+import com.squareup.kotlinpoet.MemberName
 import com.squareup.kotlinpoet.ParameterSpec
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.PropertySpec
@@ -36,6 +37,11 @@ internal class ClientServiceApi(
 
     private val impl = clientService.createNestedClassId(ClientServiceNames.impl).className()
     private val scope = Shuttle.Client.BlockScope.classId.className().parameterizedBy(STAR)
+
+    private val asReference = MemberName(
+        Shuttle.Client.Dsl.Reference.fqn.asString(),
+        "asReference"
+    )
 
     fun file(): FileSpec {
         val file = FileSpec.builder(
@@ -182,7 +188,7 @@ internal class ClientServiceApi(
         )
 
         val converted =
-            if (output is ServiceType.Builtin) CodeBlock.of("%L.asReference()", call) else call
+            if (output is ServiceType.Builtin) CodeBlock.of("%L.%M()", call, asReference) else call
 
         val returns = if (output == ServiceType.None) "" else "return "
 

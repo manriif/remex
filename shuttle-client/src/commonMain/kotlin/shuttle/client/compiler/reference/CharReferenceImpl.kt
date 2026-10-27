@@ -27,8 +27,8 @@ internal class CharReferenceImpl(operand: Operand) :
     override fun Dec(): CharReference =
         BuiltinType.Char(operation(Operation.Arithmetic.Dec))
 
-    override fun Plus(other: IntReference): IntReference =
-        BuiltinType.Int(operation(other, Operation.Arithmetic.Add))
+    override fun Plus(other: IntReference): CharReference =
+        BuiltinType.Char(operation(other, Operation.Arithmetic.Add))
 
     override fun Minus(other: CharReference): IntReference =
         BuiltinType.Int(operation(other, Operation.Arithmetic.Sub))

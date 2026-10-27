@@ -40,13 +40,24 @@ internal class ClientSession private constructor(
     private val installed = mutableSetOf<Short>()
     private val installMutex = Mutex()
 
-    class Incoming(val kind: MessageKind, val message: Decoder.Scope)
-
     override fun onClose() = connection.close()
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Events
+    ///////////////////////////////////////////////////////////////////////////
 
     fun onActive() = connection.onActive()
 
     fun onIdle() = connection.onIdle()
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Writing
+    ///////////////////////////////////////////////////////////////////////////
+
+    class Incoming(
+        val kind: MessageKind,
+        val message: Decoder.Scope
+    )
 
     suspend fun send(message: Encoder.Scope.() -> Unit) = connection.send {
         asEncoderScope().message()
@@ -151,8 +162,7 @@ internal class ClientSession private constructor(
         val kind = MessageKind.decode(message)
         val id = message.decodeInt()
         val inbox = mutex.withLock { inboxes[id] }
-
-        val _ = inbox?.trySend(Incoming(kind, message))
+        val _ = inbox?.trySend(Incoming(kind, message)) // TODO: maybe log failures ?
     }
 
     ///////////////////////////////////////////////////////////////////////////

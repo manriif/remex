@@ -1,7 +1,7 @@
 package shuttle.client.fault
 
 import shuttle.adapter.ExportAdapter
-import shuttle.client.adapter.decode
+import shuttle.client.adapter.decodeLeaves
 import shuttle.codec.Decoder
 
 internal class CatchableImpl<Model, Export>(
@@ -17,7 +17,7 @@ internal class CatchableImpl<Model, Export>(
         scope: Decoder.Scope,
         cause: () -> Throwable?
     ): Throwable {
-        val model = exportAdapter.decode(scope)
+        val model = exportAdapter.decodeLeaves(scope)
         return reconstructor.reconstruct(model, cause())
     }
 

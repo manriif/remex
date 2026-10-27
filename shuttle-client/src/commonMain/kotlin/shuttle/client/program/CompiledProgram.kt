@@ -47,7 +47,13 @@ internal class CompiledProgram<Input, Export, Output>(
 
         appendTable("Locals", binary.locals.mapIndexed { index, type ->
             val symbol = symbols.local(index)
-            listOf("L$index", type.toString(), symbol?.name.orEmpty(), symbol.scopeText())
+
+            listOf(
+                "L$index",
+                type.toString(),
+                symbol?.name.orEmpty(),
+                symbol.scopeText()
+            )
         })
 
         appendLine()
@@ -61,7 +67,9 @@ internal class CompiledProgram<Input, Export, Output>(
                 appendLine("${label.name}:  ${label.scopeText()}".trimEnd())
             }
 
-            val (code, description) = instructions.getOrNull(index)?.toString(symbols)?.split('\n')
+            val (code, description) = instructions.getOrNull(index)
+                ?.toString(symbols)
+                ?.split('\n')
                 ?: continue
 
             appendLine("  ${index.toString().padStart(width)}  $code")
@@ -76,7 +84,9 @@ internal class CompiledProgram<Input, Export, Output>(
         appendLine()
         appendLine(title)
 
-        val widths = rows.firstOrNull()?.indices?.map { column -> rows.maxOf { it[column].length } }
+        val widths = rows.firstOrNull()?.indices?.map { column ->
+            rows.maxOf { it[column].length }
+        }
 
         rows.forEach { row ->
             val cells = row.mapIndexed { column, cell ->

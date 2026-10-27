@@ -22,9 +22,9 @@ public abstract class CharReference internal constructor() :
 
     public operator fun dec(): CharReference = Dec()
 
-    public abstract fun Plus(other: IntReference): IntReference
+    public abstract fun Plus(other: IntReference): CharReference
 
-    public operator fun plus(other: IntReference): IntReference = Plus(other)
+    public operator fun plus(other: IntReference): CharReference = Plus(other)
 
     public abstract fun Minus(other: CharReference): IntReference
 

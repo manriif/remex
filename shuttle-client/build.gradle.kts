@@ -28,10 +28,6 @@ plugins {
 kotlin {
     allTargets()
 
-    compilerOptions {
-        freeCompilerArgs.add("-Xdont-warn-on-error-suppression")
-    }
-
     sourceSets {
         commonMain.dependencies {
             implementation(projects.shuttleInternal)
