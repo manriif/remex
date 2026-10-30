@@ -32,14 +32,14 @@ internal abstract class ConditionalFlow<R, T>(protected val block: Block<R>) :
             "Flow has been finalized"
         }
 
+        // A statement has no value to store, so its branches land directly on the end.
         branches.forEach { (label, result) ->
             label.place()
 
-            result.onSuccess { value ->
-                handle?.invoke(block, value)
+            if (handle != null) {
+                result.onSuccess { value -> handle(block, value) }
+                block.addInstruction { ToJumpInstruction(endLabel.index) }
             }
-
-            block.addInstruction { ToJumpInstruction(endLabel.index) }
         }
 
         // Without an else block, the last condition jumps to the end when it is false.

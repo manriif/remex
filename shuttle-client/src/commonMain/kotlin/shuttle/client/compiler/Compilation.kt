@@ -8,22 +8,21 @@ import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.BlockInterruption
 import shuttle.client.compiler.block.BlockScopeImpl
 import shuttle.client.compiler.block.ExitHandler
-import shuttle.client.compiler.block.HasInstruction
 import shuttle.client.compiler.block.InstructionResolver
 import shuttle.client.compiler.block.Label
+import shuttle.client.compiler.block.NothingInterceptor
 import shuttle.client.compiler.block.ReturnInterceptor
 import shuttle.client.compiler.block.Task
-import shuttle.client.compiler.literal.quoted
 import shuttle.client.compiler.variable.ConstantVariable
 import shuttle.client.compiler.variable.LocalVariable
 import shuttle.client.compiler.variable.Variable
 import shuttle.client.compiler.variable.VariableRegistry
 import shuttle.client.dsl.BlockScope
-import shuttle.utils.closeable.CloseableScope
-import shuttle.utils.closeable.UnsafeCloseableScope
 import shuttle.instruction.Instruction
 import shuttle.instruction.ToJumpInstruction
 import shuttle.toShortChecking
+import shuttle.utils.closeable.CloseableScope
+import shuttle.utils.closeable.UnsafeCloseableScope
 import shuttle.value.Value
 import shuttle.value.ValueType
 import kotlin.jvm.JvmInline
@@ -56,7 +55,7 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
         val instructionNodes = mutableListOf<InstructionNode>()
         val placedLabels = mutableListOf<LabelImpl>()
         val constants = mutableListOf<ConstantVariable<*>>()
-        val stringLiterals = mutableMapOf<String, ConstantVariable<String>>()
+        val literals = mutableMapOf<Value<*>, ConstantVariable<*>>()
         val locals = mutableListOf<LocalVariable<*>>()
         val writing = mutableListOf<BlockImpl<*>>()
         var labelCount = 0
@@ -132,8 +131,8 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
         override fun child(name: String, exitHandler: ExitHandler?): Block<R> =
             child(name, task, interceptor, returnLabel, exitHandler)
 
-        override fun task(name: String): Block<R> =
-            child(name, null, interceptor, returnLabel, null)
+        override fun task(name: String): Block<Nothing> =
+            child(name, null, NothingInterceptor, returnLabel, null)
 
         private fun addInstruction(instructionNode: InstructionNode): Unit = notClosed {
             check(state.instructionNodes.size <= Short.MAX_VALUE) {
@@ -146,9 +145,6 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
 
         override fun addInstruction(instruction: Instruction) =
             addInstruction(InstructionNode.Resolved(instruction))
-
-        override fun addInstruction(delegate: HasInstruction) =
-            addInstruction(InstructionNode.Resolved(delegate.instruction))
 
         override fun addInstruction(provider: InstructionResolver.() -> Instruction) =
             addInstruction(InstructionNode.Resolvable(provider))
@@ -236,7 +232,7 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
 
         override fun <T : Any> createConstant(
             name: String,
-            value: Value.Builtin<T>
+            value: Value<T>
         ): ConstantVariable<T> = createVariable(
             limitMessage = "Reached the maximum number of constants",
             getList = State::constants
@@ -244,10 +240,12 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
             ConstantVariable(index, name, block.name, value)
         }
 
-        override fun stringLiteral(value: String): ConstantVariable<String> =
-            block.state.stringLiterals.getOrPut(value) {
-                createConstant(value.quoted(), ValueType.OfString.toValue(value))
-            }
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : Any> literal(value: Value<T>): ConstantVariable<T> {
+            return block.state.literals.getOrPut(value) {
+                createConstant(value.toString(), value)
+            } as ConstantVariable<T>
+        }
 
         override fun <T> createLocal(
             name: String,
@@ -327,23 +325,11 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
     // Compile
     ///////////////////////////////////////////////////////////////////////////
 
-    private inline fun <V : Variable<*>, reified T> List<V>.toArray(
-        builder: Symbols.Builder,
-        setSymbol: Symbols.Builder.(Symbol) -> Unit,
-        transform: (V) -> T
-    ): Array<T> = Array(size) { index ->
-        val variable = get(index)
-        builder.setSymbol(Symbol(variable.name, variable.scope))
-        transform(variable)
-    }
-
     private fun optimize() = InstructionResolverImpl().use { resolver ->
         for (index in state.instructionNodes.indices.reversed()) {
             val instruction = state.instructionNodes[index].resolve(resolver)
 
-            if (instruction !is ToJumpInstruction
-                || instruction.instructionIndex.toInt() != index + 1
-            ) {
+            if (instruction !is ToJumpInstruction || instruction.index.toInt() != index + 1) {
                 continue
             }
 
@@ -360,17 +346,15 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
     fun toBinary(symbolBuilder: Symbols.Builder): ShuttleBinary = notClosed {
         optimize()
 
-        val constants = state.constants.toArray(
-            builder = symbolBuilder,
-            setSymbol = Symbols.Builder::addConstant,
-            transform = ConstantVariable<*>::value
-        )
+        val constants = state.constants.map { variable ->
+            symbolBuilder.addConstant(Symbol(variable.name, variable.scope))
+            variable.value
+        }
 
-        val locals = state.locals.toArray(
-            builder = symbolBuilder,
-            setSymbol = Symbols.Builder::addLocal,
-            transform = LocalVariable<*>::type
-        )
+        val locals = state.locals.map { variable ->
+            symbolBuilder.addLocal(Symbol(variable.name, variable.scope))
+            variable.type
+        }
 
         state.placedLabels.forEach { label ->
             symbolBuilder.addInstruction(

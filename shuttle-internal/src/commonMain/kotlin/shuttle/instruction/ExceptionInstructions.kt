@@ -50,9 +50,6 @@ public object CatchLeaveExceptionInstruction : ExceptionInstruction() {
 
     override fun toString(symbols: Symbols?): String =
         format("Stop catching the exceptions")
-
-    internal object Codec :
-        SelfInstructionCodec<CatchLeaveExceptionInstruction>(CatchLeaveExceptionInstruction)
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -160,7 +157,4 @@ public object ThrowExceptionInstruction : HandleExceptionInstruction() {
 
     override fun toString(symbols: Symbols?): String =
         format("Throw the exception")
-
-    internal object Codec :
-        SelfInstructionCodec<ThrowExceptionInstruction>(ThrowExceptionInstruction)
 }

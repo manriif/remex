@@ -7,7 +7,7 @@ internal interface VariableRegistry {
 
     fun <T : Any> createConstant(
         name: String,
-        value: Value.Builtin<T>
+        value: Value<T>
     ): ConstantVariable<T>
 
     fun <T> createLocal(
@@ -16,5 +16,5 @@ internal interface VariableRegistry {
         temporary: Boolean = false
     ): LocalVariable<T>
 
-    fun stringLiteral(value: String): ConstantVariable<String>
+    fun <T : Any> literal(value: Value<T>): ConstantVariable<T>
 }

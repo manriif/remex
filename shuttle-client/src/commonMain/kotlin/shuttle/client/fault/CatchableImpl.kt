@@ -1,7 +1,7 @@
 package shuttle.client.fault
 
 import shuttle.adapter.ExportAdapter
-import shuttle.client.adapter.decodeLeaves
+import shuttle.client.field.decodeLeaves
 import shuttle.codec.Decoder
 
 internal class CatchableImpl<Model, Export>(

@@ -14,8 +14,6 @@ internal interface Block<R> {
 
     fun addInstruction(instruction: Instruction)
 
-    fun addInstruction(delegate: HasInstruction)
-
     fun addInstruction(provider: InstructionResolver.() -> Instruction)
 
     fun <E : Any> child(
@@ -27,7 +25,7 @@ internal interface Block<R> {
     fun child(name: String, exitHandler: ExitHandler? = null): Block<R>
 
     // Creates a child block that runs in a new task.
-    fun task(name: String): Block<R>
+    fun task(name: String): Block<Nothing>
 
     fun label(name: String, place: Boolean = false): Label
 

@@ -4,7 +4,7 @@ import shuttle.bytecode.BufferReader
 import shuttle.bytecode.BufferWriter
 import shuttle.bytecode.Symbols
 
-public sealed class JumpInstruction(public val instructionIndex: Short) : Instruction() {
+public sealed class JumpInstruction(public val index: Short) : Instruction() {
 
     override val instructionId: InstructionId
         get() = JumpIfFalse
@@ -13,7 +13,7 @@ public sealed class JumpInstruction(public val instructionIndex: Short) : Instru
         InstructionCodec<I> {
 
         override fun BufferWriter.write(value: I) {
-            writeShort(value.instructionIndex)
+            writeShort(value.index)
         }
 
         override fun BufferReader.read(): I = instantiate(
@@ -25,13 +25,13 @@ public sealed class JumpInstruction(public val instructionIndex: Short) : Instru
 /**
  * Continues at the instruction index.
  */
-public class ToJumpInstruction(instructionIndex: Short) : JumpInstruction(instructionIndex) {
+public class ToJumpInstruction(index: Short) : JumpInstruction(index) {
 
     override val instructionId: InstructionId
         get() = JumpTo
 
     override fun toString(symbols: Symbols?): String =
-        format("Jump to ${symbols.labelName(instructionIndex)}", instructionIndex)
+        format("Jump to ${symbols.labelName(index)}", index)
 
     internal companion object Codec : JumpInstruction.Codec<ToJumpInstruction>(::ToJumpInstruction)
 }
@@ -39,13 +39,13 @@ public class ToJumpInstruction(instructionIndex: Short) : JumpInstruction(instru
 /**
  * Pops a Boolean and continues at the instruction index when it is false.
  */
-public class IfFalseJumpInstruction(instructionIndex: Short) : JumpInstruction(instructionIndex) {
+public class IfFalseJumpInstruction(index: Short) : JumpInstruction(index) {
 
     override val instructionId: InstructionId
         get() = JumpIfFalse
 
     override fun toString(symbols: Symbols?): String =
-        format("Jump to ${symbols.labelName(instructionIndex)} if false", instructionIndex)
+        format("Jump to ${symbols.labelName(index)} if false", index)
 
     internal companion object Codec :
         JumpInstruction.Codec<IfFalseJumpInstruction>(::IfFalseJumpInstruction)
@@ -54,13 +54,13 @@ public class IfFalseJumpInstruction(instructionIndex: Short) : JumpInstruction(i
 /**
  * Pops a Boolean and continues at the instruction index when it is true.
  */
-public class IfTrueJumpInstruction(instructionIndex: Short) : JumpInstruction(instructionIndex) {
+public class IfTrueJumpInstruction(index: Short) : JumpInstruction(index) {
 
     override val instructionId: InstructionId
         get() = JumpIfTrue
 
     override fun toString(symbols: Symbols?): String =
-        format("Jump to ${symbols.labelName(instructionIndex)} if true", instructionIndex)
+        format("Jump to ${symbols.labelName(index)} if true", index)
 
     internal companion object Codec :
         JumpInstruction.Codec<IfTrueJumpInstruction>(::IfTrueJumpInstruction)
@@ -69,13 +69,13 @@ public class IfTrueJumpInstruction(instructionIndex: Short) : JumpInstruction(in
 /**
  * Pops a value and continues at the instruction index when it is null.
  */
-public class IfNullJumpInstruction(instructionIndex: Short) : JumpInstruction(instructionIndex) {
+public class IfNullJumpInstruction(index: Short) : JumpInstruction(index) {
 
     override val instructionId: InstructionId
         get() = JumpIfNull
 
     override fun toString(symbols: Symbols?): String =
-        format("Jump to ${symbols.labelName(instructionIndex)} if null", instructionIndex)
+        format("Jump to ${symbols.labelName(index)} if null", index)
 
     internal companion object Codec :
         JumpInstruction.Codec<IfNullJumpInstruction>(::IfNullJumpInstruction)
@@ -84,13 +84,13 @@ public class IfNullJumpInstruction(instructionIndex: Short) : JumpInstruction(in
 /**
  * Pops a value and continues at the instruction index when it is not null.
  */
-public class IfNotNullJumpInstruction(instructionIndex: Short) : JumpInstruction(instructionIndex) {
+public class IfNotNullJumpInstruction(index: Short) : JumpInstruction(index) {
 
     override val instructionId: InstructionId
         get() = JumpIfNotNull
 
     override fun toString(symbols: Symbols?): String =
-        format("Jump to ${symbols.labelName(instructionIndex)} if not null", instructionIndex)
+        format("Jump to ${symbols.labelName(index)} if not null", index)
 
     internal companion object Codec :
         JumpInstruction.Codec<IfNotNullJumpInstruction>(::IfNotNullJumpInstruction)

@@ -5,14 +5,12 @@ import shuttle.codec.Encoder
 import shuttle.transport.Sink
 import shuttle.transport.Source
 
+///////////////////////////////////////////////////////////////////////////
+// Sink
+///////////////////////////////////////////////////////////////////////////
+
 // The codecs write and read through the transport primitives.
 public fun Sink.asEncoderScope(): Encoder.Scope = SinkEncoderScope(this)
-
-public fun Source.asDecoderScope(): Decoder.Scope = SourceDecoderScope(this)
-
-///////////////////////////////////////////////////////////////////////////
-// Implementations
-///////////////////////////////////////////////////////////////////////////
 
 private class SinkEncoderScope(private val sink: Sink) : Encoder.Scope {
 
@@ -36,6 +34,12 @@ private class SinkEncoderScope(private val sink: Sink) : Encoder.Scope {
 
     override fun encodeByteArray(value: ByteArray) = sink.writeByteArray(value)
 }
+
+///////////////////////////////////////////////////////////////////////////
+// Source
+///////////////////////////////////////////////////////////////////////////
+
+public fun Source.asDecoderScope(): Decoder.Scope = SourceDecoderScope(this)
 
 private class SourceDecoderScope(private val source: Source) : Decoder.Scope {
 

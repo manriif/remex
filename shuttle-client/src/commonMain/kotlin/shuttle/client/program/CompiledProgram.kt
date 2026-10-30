@@ -4,20 +4,15 @@ import shuttle.ShuttleBinary
 import shuttle.adapter.ExportAdapter
 import shuttle.bytecode.Symbols
 import shuttle.bytecode.Symbol
-import shuttle.client.field.FieldDecoder
-import shuttle.client.compiler.literal.quoted
 import shuttle.client.field.FieldEncoder
-  import shuttle.client.stream.Stream
+import shuttle.client.stream.Stream
 import shuttle.client.stream.StreamCollector
-import shuttle.value.ValueType
 
 internal class CompiledProgram<Input, Export, Output>(
     val identifier: Short,
     val name: String,
-    val export: Export,
     val exportAdapter: ExportAdapter<Export, Output>,
     val encoders: Map<Short, FieldEncoder<Input, *>>,
-    val decoders: Map<Short, FieldDecoder<*>>,
     val streams: List<Stream<Input, *>>,
     val collectors: List<StreamCollector<Input, *>>,
     val symbols: Symbols,
@@ -32,8 +27,7 @@ internal class CompiledProgram<Input, Export, Output>(
         appendLine(", bytecode version ${bytecode.header().version}, ${bytecode.size} bytes")
 
         appendTable("Constants", binary.constants.mapIndexed { index, value ->
-            val text = value.toString()
-            val literal = if (value.type == ValueType.OfString) text.quoted() else text
+            val literal = value.toString()
             val symbol = symbols.constant(index)?.takeIf { it.name != literal }
 
             listOf(

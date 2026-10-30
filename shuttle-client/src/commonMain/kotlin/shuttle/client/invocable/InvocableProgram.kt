@@ -2,7 +2,6 @@ package shuttle.client.invocable
 
 import shuttle.adapter.ExportAdapter
 import shuttle.client.adapter.ReferenceImportAdapter
-import shuttle.client.compiler.block.AbortBlockInterruption
 import shuttle.client.compiler.block.Block
 import shuttle.client.dsl.BlockScope
 import shuttle.client.field.ExportField
@@ -29,15 +28,6 @@ internal class InvocableProgram<Environment, Input, Import, Export : Any, Output
         import: Import,
         exports: List<ExportField<*>>
     ) {
-        block.scoped {
-            try {
-                build(environment, this, import)
-            } catch (abort: AbortBlockInterruption) {
-                throw IllegalStateException(
-                    "Program $name (from ${block.name}) must ends with a Return",
-                    abort
-                )
-            }
-        }
+        block.scoped { build(environment, this, import) }
     }
 }

@@ -1,14 +1,15 @@
-package shuttle.client.adapter
+package shuttle.client.field
 
 import shuttle.adapter.Converter
 import shuttle.adapter.ExportAdapter
+import shuttle.client.adapter.ExporterImpl
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.Operand
 import shuttle.client.dsl.reference.Reference
 import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
-import shuttle.client.field.FieldGetter
 import shuttle.codec.Decoder
 import shuttle.codec.decode
+import shuttle.message.decodeLeaf
 import shuttle.primitive.BooleanPrimitive
 import shuttle.primitive.ByteArrayPrimitive
 import shuttle.primitive.BytePrimitive
@@ -21,19 +22,29 @@ import shuttle.primitive.OptionalPrimitive
 import shuttle.primitive.Primitive
 import shuttle.primitive.ShortPrimitive
 import shuttle.primitive.StringPrimitive
+import shuttle.value.ValueType
 
-// Decodes the leaves of an export in the adapter order, then converts the export.
-internal fun <Export, Output> ExportAdapter<Export, Output>.decode(scope: Decoder.Scope): Output {
+private fun <Export, Output> ExportAdapter<Export, Output>.decodeOutput(
+    leaf: (ValueType<*>) -> Any?
+): Output {
     val fields = ExportFields<Export> { _, valueType, _ ->
-        DecodedOperand(valueType.decode(scope))
+        DecodedOperand(leaf(valueType))
     }
 
-    val export = ExporterImpl(FieldGetter.self(), fields).use { exporter ->
-        exporter.describe()
-    }
+    val export = ExporterImpl(FieldGetter.self(), fields)
+        .use { it.describe() }
 
     return with(DecodedConverter) { convert(export) }
 }
+
+// Decodes the leaves of an export in the adapter order, then converts the export.
+internal fun <Export, Output> ExportAdapter<Export, Output>.decode(scope: Decoder.Scope): Output =
+    decodeOutput { it.decode(scope) }
+
+// Same, for leaves that carry their type: fault data and collected elements.
+internal fun <Export, Output> ExportAdapter<Export, Output>.decodeLeaves(
+    scope: Decoder.Scope
+): Output = decodeOutput { scope.decodeLeaf()?.value }
 
 ///////////////////////////////////////////////////////////////////////////
 // Decoded values

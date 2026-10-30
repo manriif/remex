@@ -2,16 +2,15 @@ package shuttle.client.compiler.block
 
 import shuttle.adapter.ExportAdapter
 import shuttle.adapter.TransferAdapter
-import shuttle.client.adapter.ExportFields
+import shuttle.client.field.ExportFields
 import shuttle.client.adapter.ExporterImpl
 import shuttle.client.adapter.ReferenceImporterImpl
 import shuttle.client.adapter.ReferenceTransferAdapter
+import shuttle.client.compiler.flow.DoWhileScopeImpl
 import shuttle.client.compiler.flow.IfImpl
+import shuttle.client.compiler.flow.IterationFlow
 import shuttle.client.compiler.flow.TryImpl
 import shuttle.client.compiler.flow.WhenScopeImpl
-import shuttle.client.compiler.flow.doWhileLoop
-import shuttle.client.compiler.flow.forLoop
-import shuttle.client.compiler.flow.whileLoop
 import shuttle.client.compiler.literal.LiteralScopeImpl
 import shuttle.client.compiler.reference.BuiltinType
 import shuttle.client.compiler.reference.DeferredReferenceImpl
@@ -30,7 +29,9 @@ import shuttle.client.dsl.BlockScope.MutableProvider
 import shuttle.client.dsl.Expression
 import shuttle.client.dsl.ExpressionInternal.Companion.impl
 import shuttle.client.dsl.enumerable.Enumerable
+import shuttle.client.dsl.enumerable.EnumerableInternal
 import shuttle.client.dsl.flow.DoWhileCondition
+import shuttle.client.dsl.flow.DoWhileConditionImpl
 import shuttle.client.dsl.flow.DoWhileScope
 import shuttle.client.dsl.flow.If
 import shuttle.client.dsl.flow.LoopControl
@@ -66,18 +67,21 @@ import shuttle.client.field.FieldGetter
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.InvocableImpl.Companion.impl
-import shuttle.utils.closeable.UnsafeCloseableScope
 import shuttle.instruction.AwaitTaskInstruction
 import shuttle.instruction.CancelTaskInstruction
 import shuttle.instruction.CreateMutexInstruction
 import shuttle.instruction.EchoRuntimeInstruction
 import shuttle.instruction.EndTaskInstruction
+import shuttle.instruction.IfFalseJumpInstruction
+import shuttle.instruction.IfTrueJumpInstruction
 import shuttle.instruction.JoinTaskInstruction
 import shuttle.instruction.LaunchTaskInstruction
 import shuttle.instruction.LockMutexInstruction
 import shuttle.instruction.ProduceStreamInstruction
 import shuttle.instruction.ReturnTaskInstruction
+import shuttle.instruction.ToJumpInstruction
 import shuttle.instruction.UnlockMutexInstruction
+import shuttle.utils.closeable.UnsafeCloseableScope
 import shuttle.value.ValueType
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadOnlyProperty
@@ -85,9 +89,9 @@ import kotlin.reflect.KMutableProperty
 import kotlin.reflect.KProperty
 
 internal class BlockScopeImpl<R : Any>(
-    private val block: Block<R>,
-    private val interceptor: ReturnInterceptor<R>,
-    private val returnLabel: Label,
+    private val scopeBlock: Block<R>,
+    private val scopeInterceptor: ReturnInterceptor<R>,
+    private val scopeReturnLabel: Label,
     private val currentBlock: CurrentBlock
 ) : BlockScope<R>,
     LiteralScope by LiteralScopeImpl,
@@ -106,12 +110,12 @@ internal class BlockScopeImpl<R : Any>(
     }
 
     override fun Return(value: R): Nothing = notClosed {
-        throw ReturnBlockInterruption(returnLabel, interceptor, value)
+        throw ReturnBlockInterruption(scopeReturnLabel, scopeInterceptor, value)
     }
 
     override fun Echo(message: StringReference) = notClosed {
-        message.referenceImpl.operand.emit(block)
-        block.addInstruction(EchoRuntimeInstruction)
+        message.referenceImpl.operand.emit(scopeBlock)
+        scopeBlock.addInstruction(EchoRuntimeInstruction)
     }
 
     override fun Echo(message: String) = Echo(Literal(message))
@@ -125,20 +129,20 @@ internal class BlockScopeImpl<R : Any>(
         import: Im
     ): E = notClosed {
         val exports = mutableListOf<ExportField<E>>()
-        val childInterceptor = ReturnInterceptor(exports)
+        val interceptor = ExportInterceptor(exports)
 
         val export = ExporterImpl(
             getter = FieldGetter.self(),
-            fields = ExportFields.locals(block.variables, exports)
+            fields = ExportFields.locals(scopeBlock.variables, exports)
         ).use { scope ->
             invocable.exportAdapter.run { scope.describe() }
         }
 
-        val childReturnLabel = block.label("${invocable.name}_return")
-        val childBlock = block.child(invocable.name, childInterceptor, childReturnLabel)
+        val returnLabel = scopeBlock.label("${invocable.name}_return")
+        val block = scopeBlock.child(invocable.name, interceptor, returnLabel)
 
-        invocable.expandInPlace(childBlock, import, exports)
-        childReturnLabel.place()
+        invocable.expandInPlace(block, import, exports)
+        returnLabel.place()
 
         return export
     }
@@ -171,7 +175,7 @@ internal class BlockScopeImpl<R : Any>(
         type: BuiltinType<T, R>,
         name: String,
         value: T
-    ): R = type(block.variables.createConstant(name, type.valueType.toValue(value)))
+    ): R = type(scopeBlock.variables.createConstant(name, type.valueType.toValue(value)))
 
     private fun <T : Any, R : BuiltinReference<R>> createConstantProperty(
         type: BuiltinType<T, R>,
@@ -248,7 +252,7 @@ internal class BlockScopeImpl<R : Any>(
         createMutableProperty { Literal(initialValue) }
 
     override fun Mutable(initialValue: String): MutableProvider<StringReference> =
-        createMutableProperty { createConstant(BuiltinType.String, it, initialValue) }
+        createMutableProperty { Literal(initialValue) }
 
     override fun Mutable(initialValue: ByteArray): MutableProvider<ByteArrayReference> =
         createMutableProperty { createConstant(BuiltinType.ByteArray, it, initialValue) }
@@ -267,16 +271,16 @@ internal class BlockScopeImpl<R : Any>(
         // Names the result in place instead of copying it. A var still needs its own cell.
         if (temporary != null && temporary.temporary && property !is KMutableProperty<*>) {
             temporary.name = property.name
-            temporary.scope = block.name
+            temporary.scope = scopeBlock.name
             temporary.temporary = false
 
             return LocalVariable.Property(currentBlock, temporary, this)
         }
 
-        val variable = block.variables.createLocal(property.name, reference.valueType)
+        val variable = scopeBlock.variables.createLocal(property.name, reference.valueType)
 
-        reference.operand.emit(block)
-        variable.initialize(block, property)
+        reference.operand.emit(scopeBlock)
+        variable.initialize(scopeBlock, property)
 
         LocalVariable.Property(currentBlock, variable, reference.withOperand(variable))
     }
@@ -293,7 +297,7 @@ internal class BlockScopeImpl<R : Any>(
 
             if (variable == null) {
                 reference = branch
-                variable = block.variables.createLocal(property.name, branch.valueType)
+                variable = scopeBlock.variables.createLocal(property.name, branch.valueType)
             }
 
             branch.operand.emit(contextBlock)
@@ -312,67 +316,98 @@ internal class BlockScopeImpl<R : Any>(
     ///////////////////////////////////////////////////////////////////////////
 
     override fun <T> Try(body: BlockScope<R>.() -> T): Try<R, T> = notClosed {
-        TryImpl(block.child("try")) { it.scoped(body) }
+        TryImpl(scopeBlock.child("try")) { it.scoped(body) }
     }
 
     override fun <T> If(
         condition: Condition,
         body: BlockScope<R>.() -> T
     ): If<R, T> = notClosed {
-        IfImpl(block.child("if"), condition, body)
+        IfImpl(scopeBlock.child("if"), condition, body)
     }
 
     override fun <T> When(body: WhenScope<R, T>.() -> Unit) = notClosed {
-        WhenScopeImpl<R, T>(block.child("when")).apply(body)
+        WhenScopeImpl<R, T>(scopeBlock.child("when")).apply(body)
     }
 
     override fun DoWhile(body: DoWhileScope<R>.(LoopControl) -> DoWhileCondition) = notClosed {
-        doWhileLoop(block.child("do_while"), body)
+        val block = scopeBlock.child("do_while")
+        val flow = IterationFlow(block)
+        var doWhileCondition: DoWhileCondition? = null
+
+        flow.applyBody { control ->
+            doWhileCondition = DoWhileScopeImpl(this).use { scope ->
+                body(scope, control)
+            }
+        }
+
+        val condition = when (val condition = doWhileCondition) {
+            is DoWhileConditionImpl -> condition.condition
+            null -> error("DoWhile body never reaches its While condition")
+        }
+
+        flow.applyCondition {
+            condition.operand.emit(block)
+            block.addInstruction { IfTrueJumpInstruction(flow.bodyLabel.index) }
+        }
     }
 
     override fun While(
         condition: Condition,
         body: BlockScope<R>.(LoopControl) -> Unit
     ) = notClosed {
-        whileLoop(block.child("while"), condition, body)
+        val block = scopeBlock.child("while")
+        val flow = IterationFlow(block)
+
+        flow.applyCondition {
+            condition.operand.emit(block)
+            block.addInstruction { IfFalseJumpInstruction(flow.endLabel.index) }
+        }
+
+        flow.applyBody { loop ->
+            body(loop)
+            block.addInstruction { ToJumpInstruction(flow.conditionLabel.index) }
+        }
     }
 
     override fun <T> For(
         enumerable: Enumerable<T>,
         body: BlockScope<R>.(control: LoopControl, value: T) -> Unit
     ) = notClosed {
-        forLoop(block.child("for"), enumerable, body)
+        when (enumerable) {
+            is EnumerableInternal -> enumerable.loop(scopeBlock.child("for"), body)
+        }
     }
 
     ///////////////////////////////////////////////////////////////////////////
     // Concurrency
     ///////////////////////////////////////////////////////////////////////////
 
-    private inline fun <T> launchTask(
+    private inline fun launchTask(
         name: String,
         type: ValueType.JobHandle,
         supervised: Boolean,
-        body: (taskBlock: Block<R>) -> T
-    ): Pair<LocalVariable<Int>, T> {
-        val endLabel = block.label("${name}_end")
-        block.addInstruction { LaunchTaskInstruction(endLabel.index, supervised) }
+        body: (taskBlock: Block<Nothing>) -> Unit
+    ): LocalVariable<Int> {
+        val endLabel = scopeBlock.label("${name}_end")
+        scopeBlock.addInstruction { LaunchTaskInstruction(endLabel.index, supervised) }
 
-        val result = body(block.task(name))
+        body(scopeBlock.task(name))
         endLabel.place()
 
-        val handle = block.variables.createLocal(name, type, temporary = true)
-        handle.store(block)
+        val handle = scopeBlock.variables.createLocal(name, type, temporary = true)
+        handle.store(scopeBlock)
 
-        return handle to result
+        return handle
     }
 
     override fun Launch(
         supervised: Boolean,
-        body: BlockScope<R>.() -> Unit
+        body: BlockScope<Nothing>.() -> Unit
     ): JobReference = notClosed {
-        val (handle, _) = launchTask("launch", ValueType.OfJob, supervised) { taskBlock ->
-            taskBlock.scoped(body)
-            taskBlock.addInstruction(EndTaskInstruction)
+        val handle = launchTask("launch", ValueType.OfJob, supervised) { block ->
+            block.scoped(body)
+            block.addInstruction(EndTaskInstruction)
         }
 
         JobReferenceImpl(handle)
@@ -380,30 +415,34 @@ internal class BlockScopeImpl<R : Any>(
 
     override fun <T : OptionalReference<*>> Async(
         supervised: Boolean,
-        body: BlockScope<R>.() -> T
+        body: BlockScope<T>.() -> Nothing
     ): DeferredReference<T> = notClosed {
-        val (handle, result) = launchTask("async", ValueType.OfDeferred, supervised) { taskBlock ->
-            taskBlock.scoped(body).getOrNull()?.referenceImpl?.also { result ->
-                result.operand.emit(taskBlock)
-                taskBlock.addInstruction(ReturnTaskInstruction)
+        val interceptor = ResultInterceptor<T>()
+
+        val handle = launchTask("async", ValueType.OfDeferred, supervised) { block ->
+            val returnLabel = block.label("async_return")
+            block.child("body", interceptor, returnLabel).scoped(body)
+            returnLabel.place()
+
+            val variable = checkNotNull(interceptor.variable) {
+                "Async body never returns. It always aborts or throws."
             }
+
+            variable.emit(block)
+            block.addInstruction(ReturnTaskInstruction)
         }
 
-        checkNotNull(result) {
-            "Async body never yields a value. It always aborts or throws."
-        }
-
-        DeferredReferenceImpl(handle, result)
+        DeferredReferenceImpl(handle, checkNotNull(interceptor.result))
     }
 
     override fun JobReference.Join() = notClosed {
-        referenceImpl.operand.emit(block)
-        block.addInstruction(JoinTaskInstruction)
+        referenceImpl.operand.emit(scopeBlock)
+        scopeBlock.addInstruction(JoinTaskInstruction)
     }
 
     override fun JobReference.Cancel() = notClosed {
-        referenceImpl.operand.emit(block)
-        block.addInstruction(CancelTaskInstruction)
+        referenceImpl.operand.emit(scopeBlock)
+        scopeBlock.addInstruction(CancelTaskInstruction)
     }
 
     override fun JobReference.CancelAndJoin() = notClosed {
@@ -412,32 +451,32 @@ internal class BlockScopeImpl<R : Any>(
     }
 
     override fun <T : OptionalReference<*>> DeferredReference<T>.Await(): T = notClosed {
-        val variable = block.variables.createLocal("await", result.valueType, temporary = true)
+        val variable = scopeBlock.variables.createLocal("await", result.valueType, temporary = true)
 
-        operand.emit(block)
-        block.addInstruction(AwaitTaskInstruction)
-        variable.store(block)
+        operand.emit(scopeBlock)
+        scopeBlock.addInstruction(AwaitTaskInstruction)
+        variable.store(scopeBlock)
 
         result.withOperand(variable)
     }
 
     override fun Mutex(): MutexReference = notClosed {
-        val handle = block.variables.createLocal("mutex", ValueType.OfMutex, temporary = true)
+        val handle = scopeBlock.variables.createLocal("mutex", ValueType.OfMutex, temporary = true)
 
-        block.addInstruction(CreateMutexInstruction)
-        handle.store(block)
+        scopeBlock.addInstruction(CreateMutexInstruction)
+        handle.store(scopeBlock)
 
         MutexReferenceImpl(handle)
     }
 
     override fun MutexReference.Lock() = notClosed {
-        referenceImpl.operand.emit(block)
-        block.addInstruction(LockMutexInstruction)
+        referenceImpl.operand.emit(scopeBlock)
+        scopeBlock.addInstruction(LockMutexInstruction)
     }
 
     override fun MutexReference.Unlock() = notClosed {
-        referenceImpl.operand.emit(block)
-        block.addInstruction(UnlockMutexInstruction)
+        referenceImpl.operand.emit(scopeBlock)
+        scopeBlock.addInstruction(UnlockMutexInstruction)
     }
 
     override fun <T> MutexReference.WithLock(
@@ -445,7 +484,7 @@ internal class BlockScopeImpl<R : Any>(
     ): Expression<T> = notClosed {
         val mutex = this
         mutex.Lock()
-        TryImpl(block.child("with_lock")) { it.scoped(body) }.Finally { mutex.Unlock() }
+        TryImpl(scopeBlock.child("with_lock")) { it.scoped(body) }.Finally { mutex.Unlock() }
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -455,20 +494,20 @@ internal class BlockScopeImpl<R : Any>(
     private fun <M, T> produce(
         adapter: ExportAdapter<T, M>,
         createElement: (importer: ReferenceImporterImpl<M, M>) -> T,
-        body: BlockScope<R>.(collector: FlowCollectorReference<T>) -> Unit
+        body: BlockScope<Nothing>.(collector: FlowCollectorReference<T>) -> Unit
     ): FlowReference<T> = notClosed {
-        val collector = block.variables.createLocal("collector", ValueType.OfFlowCollector)
-        val endLabel = block.label("produce_end")
-        block.addInstruction { ProduceStreamInstruction(endLabel.index) }
+        val collector = scopeBlock.variables.createLocal("collector", ValueType.OfFlowCollector)
+        val endLabel = scopeBlock.label("produce_end")
+        scopeBlock.addInstruction { ProduceStreamInstruction(endLabel.index) }
 
-        val taskBlock = block.task("produce")
-        collector.store(taskBlock)
-        taskBlock.scoped { body(FlowCollectorReferenceImpl(collector, adapter)) }
-        taskBlock.addInstruction(EndTaskInstruction)
+        val block = scopeBlock.task("produce")
+        collector.store(block)
+        block.scoped { body(FlowCollectorReferenceImpl(collector, adapter)) }
+        block.addInstruction(EndTaskInstruction)
         endLabel.place()
 
-        val flow = block.variables.createLocal("produce", ValueType.OfFlow, temporary = true)
-        flow.store(block)
+        val flow = scopeBlock.variables.createLocal("produce", ValueType.OfFlow, temporary = true)
+        flow.store(scopeBlock)
 
         FlowReferenceImpl(flow) { iteration ->
             ReferenceImporterImpl<M, M>(ElementImportSource(iteration), FieldGetter.self())
@@ -478,16 +517,16 @@ internal class BlockScopeImpl<R : Any>(
 
     override fun <M, T> Produce(
         adapter: TransferAdapter<M, T>,
-        body: BlockScope<R>.(collector: FlowCollectorReference<T>) -> Unit
+        body: BlockScope<Nothing>.(collector: FlowCollectorReference<T>) -> Unit
     ): FlowReference<T> = produce(adapter, { importer -> adapter.run { importer.create() } }, body)
 
     override fun <M, T> Produce(
         adapter: ReferenceTransferAdapter<M, T>,
-        body: BlockScope<R>.(collector: FlowCollectorReference<T>) -> Unit
+        body: BlockScope<Nothing>.(collector: FlowCollectorReference<T>) -> Unit
     ): FlowReference<T> = produce(adapter, { importer -> adapter.run { importer.create() } }, body)
 
     override fun <E> FlowCollectorReference<E>.Emit(value: E) = notClosed {
-        (this as FlowCollectorReferenceImpl<E>).emit(block, value)
+        (this as FlowCollectorReferenceImpl<E>).emit(scopeBlock, value)
     }
 
     override fun <E> FlowCollectorReference<E>.EmitAll(flow: FlowReference<E>) {
@@ -500,12 +539,12 @@ internal class BlockScopeImpl<R : Any>(
 
     // The counter is a temporary, so delegating the result names it instead of copying it.
     override fun FlowReference<*>.Count(): IntReference = notClosed {
-        val variable = block.variables.createLocal("count", ValueType.OfInt, temporary = true)
+        val variable = scopeBlock.variables.createLocal("count", ValueType.OfInt, temporary = true)
         val reference = BuiltinType.Int(variable)
         var count by LocalVariable.Property(currentBlock, variable, reference)
 
-        Literal(0).referenceImpl.operand.emit(block)
-        variable.store(block)
+        Literal(0).referenceImpl.operand.emit(scopeBlock)
+        variable.store(scopeBlock)
 
         For(this) { _, _ ->
             count += Literal(1)
@@ -519,8 +558,10 @@ internal class BlockScopeImpl<R : Any>(
     ///////////////////////////////////////////////////////////////////////////
 
     private fun <T, U> FlowReference<T>.map(
-        produce: (BlockScope<R>.(collector: FlowCollectorReference<U>) -> Unit) -> FlowReference<U>,
-        transform: BlockScope<R>.(value: T) -> U
+        transform: BlockScope<Nothing>.(value: T) -> U,
+        produce: (
+            BlockScope<Nothing>.(collector: FlowCollectorReference<U>) -> Unit
+        ) -> FlowReference<U>
     ): FlowReference<U> = produce { collector ->
         For(this@map) { _, value ->
             collector.Emit(transform(value))
@@ -529,17 +570,19 @@ internal class BlockScopeImpl<R : Any>(
 
     override fun <T, M, U> FlowReference<T>.Map(
         adapter: TransferAdapter<M, U>,
-        transform: BlockScope<R>.(value: T) -> U
-    ): FlowReference<U> = map({ Produce(adapter, it) }, transform)
+        transform: BlockScope<Nothing>.(value: T) -> U
+    ): FlowReference<U> = map(transform) { Produce(adapter, it) }
 
     override fun <T, M, U> FlowReference<T>.Map(
         adapter: ReferenceTransferAdapter<M, U>,
-        transform: BlockScope<R>.(value: T) -> U
-    ): FlowReference<U> = map({ Produce(adapter, it) }, transform)
+        transform: BlockScope<Nothing>.(value: T) -> U
+    ): FlowReference<U> = map(transform) { Produce(adapter, it) }
 
     private fun <T> FlowReference<T>.filter(
-        produce: (BlockScope<R>.(collector: FlowCollectorReference<T>) -> Unit) -> FlowReference<T>,
-        predicate: BlockScope<R>.(value: T) -> BooleanReference
+        produce: (
+            BlockScope<Nothing>.(collector: FlowCollectorReference<T>) -> Unit
+        ) -> FlowReference<T>,
+        predicate: BlockScope<Nothing>.(value: T) -> BooleanReference
     ): FlowReference<T> = produce { collector ->
         For(this@filter) { _, value ->
             If(predicate(value)) {
@@ -550,17 +593,19 @@ internal class BlockScopeImpl<R : Any>(
 
     override fun <M, T> FlowReference<T>.Filter(
         adapter: TransferAdapter<M, T>,
-        predicate: BlockScope<R>.(value: T) -> BooleanReference
+        predicate: BlockScope<Nothing>.(value: T) -> BooleanReference
     ): FlowReference<T> = filter({ Produce(adapter, it) }, predicate)
 
     override fun <M, T> FlowReference<T>.Filter(
         adapter: ReferenceTransferAdapter<M, T>,
-        predicate: BlockScope<R>.(value: T) -> BooleanReference
+        predicate: BlockScope<Nothing>.(value: T) -> BooleanReference
     ): FlowReference<T> = filter({ Produce(adapter, it) }, predicate)
 
     private fun <T> FlowReference<T>.take(
-        produce: (BlockScope<R>.(collector: FlowCollectorReference<T>) -> Unit) -> FlowReference<T>,
-        count: IntReference
+        count: IntReference,
+        produce: (
+            BlockScope<Nothing>.(collector: FlowCollectorReference<T>) -> Unit
+        ) -> FlowReference<T>
     ): FlowReference<T> = produce { collector ->
         val limit by count
 
@@ -581,10 +626,10 @@ internal class BlockScopeImpl<R : Any>(
     override fun <M, T> FlowReference<T>.Take(
         adapter: TransferAdapter<M, T>,
         count: IntReference
-    ): FlowReference<T> = take({ Produce(adapter, it) }, count)
+    ): FlowReference<T> = take(count) { Produce(adapter, it) }
 
     override fun <M, T> FlowReference<T>.Take(
         adapter: ReferenceTransferAdapter<M, T>,
         count: IntReference
-    ): FlowReference<T> = take({ Produce(adapter, it) }, count)
+    ): FlowReference<T> = take(count) { Produce(adapter, it) }
 }

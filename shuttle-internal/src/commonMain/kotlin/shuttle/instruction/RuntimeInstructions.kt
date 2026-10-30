@@ -14,8 +14,6 @@ public data object AbortRuntimeInstruction : RuntimeInstruction() {
 
     override fun toString(symbols: Symbols?): String =
         format("Abort the program")
-
-    internal object Codec : SelfInstructionCodec<AbortRuntimeInstruction>(AbortRuntimeInstruction)
 }
 
 /**
@@ -28,9 +26,6 @@ public data object RequireNotNullRuntimeInstruction : RuntimeInstruction() {
 
     override fun toString(symbols: Symbols?): String =
         format("Require a non-null value")
-
-    internal object Codec :
-        SelfInstructionCodec<RequireNotNullRuntimeInstruction>(RequireNotNullRuntimeInstruction)
 }
 
 /**
@@ -43,6 +38,4 @@ public data object EchoRuntimeInstruction : RuntimeInstruction() {
 
     override fun toString(symbols: Symbols?): String =
         format("Echo the message")
-
-    internal object Codec : SelfInstructionCodec<EchoRuntimeInstruction>(EchoRuntimeInstruction)
 }

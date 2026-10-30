@@ -1,6 +1,5 @@
 package shuttle.client.compiler.literal
 
-import shuttle.client.compiler.block.InstructionOperand.Companion.toOperand
 import shuttle.client.compiler.reference.BuiltinType
 import shuttle.client.dsl.literal.LiteralScope
 import shuttle.client.dsl.literal.NullLiterals
@@ -14,14 +13,7 @@ import shuttle.client.dsl.reference.LongReference
 import shuttle.client.dsl.reference.OptionalReference
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.StringReference
-import shuttle.instruction.BooleanLiteralInstruction
-import shuttle.instruction.ByteLiteralInstruction
-import shuttle.instruction.CharLiteralInstruction
-import shuttle.instruction.DoubleLiteralInstruction
-import shuttle.instruction.FloatLiteralInstruction
-import shuttle.instruction.IntLiteralInstruction
-import shuttle.instruction.LongLiteralInstruction
-import shuttle.instruction.ShortLiteralInstruction
+import shuttle.value.Value
 
 internal object LiteralScopeImpl : LiteralScope {
 
@@ -29,31 +21,31 @@ internal object LiteralScopeImpl : LiteralScope {
         get() = NullLiteralsImpl
 
     override fun Literal(value: Boolean): BooleanReference =
-        BuiltinType.Boolean(BooleanLiteralInstruction(value).toOperand())
+        BuiltinType.Boolean(LiteralOperand(Value.OfBoolean(value)))
 
     override fun Literal(value: Byte): ByteReference =
-        BuiltinType.Byte(ByteLiteralInstruction(value).toOperand())
+        BuiltinType.Byte(LiteralOperand(Value.OfByte(value)))
 
     override fun Literal(value: Short): ShortReference =
-        BuiltinType.Short(ShortLiteralInstruction(value).toOperand())
+        BuiltinType.Short(LiteralOperand(Value.OfShort(value)))
 
     override fun Literal(value: Int): IntReference =
-        BuiltinType.Int(IntLiteralInstruction(value).toOperand())
+        BuiltinType.Int(LiteralOperand(Value.OfInt(value)))
 
     override fun Literal(value: Long): LongReference =
-        BuiltinType.Long(LongLiteralInstruction(value).toOperand())
+        BuiltinType.Long(LiteralOperand(Value.OfLong(value)))
 
     override fun Literal(value: Float): FloatReference =
-        BuiltinType.Float(FloatLiteralInstruction(value).toOperand())
+        BuiltinType.Float(LiteralOperand(Value.OfFloat(value)))
 
     override fun Literal(value: Double): DoubleReference =
-        BuiltinType.Double(DoubleLiteralInstruction(value).toOperand())
+        BuiltinType.Double(LiteralOperand(Value.OfDouble(value)))
 
     override fun Literal(value: Char): CharReference =
-        BuiltinType.Char(CharLiteralInstruction(value).toOperand())
+        BuiltinType.Char(LiteralOperand(Value.OfChar(value)))
 
     override fun Literal(value: String): StringReference =
-        BuiltinType.String(StringLiteralOperand(value))
+        BuiltinType.String(LiteralOperand(Value.OfString(value)))
 
     override fun Literal(value: Boolean?): OptionalReference<BooleanReference> =
         if (value == null) Null.Boolean else Literal(value)

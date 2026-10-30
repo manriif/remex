@@ -2,10 +2,7 @@ package shuttle.client.compiler.reference
 
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.literal.LiteralScopeImpl
-import shuttle.client.compiler.operation.Conversion
-import shuttle.client.compiler.operation.Operation
-import shuttle.client.compiler.operation.convert
-import shuttle.client.compiler.operation.operation
+import shuttle.client.compiler.reference.operand.operation
 import shuttle.client.compiler.reference.operand.MapOperand
 import shuttle.client.compiler.reference.operand.OrElseOperand
 import shuttle.client.compiler.reference.operand.RequireNotNullOperand
@@ -22,6 +19,11 @@ import shuttle.client.dsl.reference.Reference
 import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.client.dsl.reference.StringReference
 import shuttle.client.dsl.reference.referenceToString
+import shuttle.instruction.EqComparisonOperationInstruction
+import shuttle.instruction.IsNotNullComparisonOperationInstruction
+import shuttle.instruction.IsNullComparisonOperationInstruction
+import shuttle.instruction.NeqComparisonOperationInstruction
+import shuttle.instruction.StringConversionInstruction
 import shuttle.value.ValueType
 
 ///////////////////////////////////////////////////////////////////////////
@@ -34,19 +36,19 @@ internal abstract class OptionalReferenceBase<R : BuiltinReference<R>, out S : R
 ) : OptionalReferenceInternal<R, S> {
 
     override fun ToString(): StringReference =
-        BuiltinType.String(convert(Conversion.ToString))
+        BuiltinType.String(operation(StringConversionInstruction))
 
     override fun IsNull(): BooleanReference =
-        BuiltinType.Boolean(operation(Operation.Comparison.IsNull))
+        BuiltinType.Boolean(operation(IsNullComparisonOperationInstruction))
 
     override fun IsNotNull(): BooleanReference =
-        BuiltinType.Boolean(operation(Operation.Comparison.IsNotNull))
+        BuiltinType.Boolean(operation(IsNotNullComparisonOperationInstruction))
 
     override fun Equals(other: OptionalReference<R>): BooleanReference =
-        BuiltinType.Boolean(operation(other.referenceImpl, Operation.Comparison.Eq))
+        BuiltinType.Boolean(operation(other.referenceImpl, EqComparisonOperationInstruction))
 
     override fun NotEquals(other: OptionalReference<R>): BooleanReference =
-        BuiltinType.Boolean(operation(other.referenceImpl, Operation.Comparison.Neq))
+        BuiltinType.Boolean(operation(other.referenceImpl, NeqComparisonOperationInstruction))
 
     override fun OrElse(fallback: R): R =
         type(OrElseOperand(operand, fallback.referenceImpl.operand))

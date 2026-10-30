@@ -4,7 +4,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import shuttle.adapter.ExportAdapter
 import shuttle.adapter.ImportAdapter
-import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.reference.BuiltinType
 import shuttle.client.compiler.reference.FlowCollectorReferenceImpl
 import shuttle.client.compiler.reference.FlowReferenceImpl
@@ -33,30 +32,17 @@ import shuttle.client.dsl.reference.OptionalReference as Optional
 internal class ReferenceImporterImpl<Root, Input>(
     private val source: ImportSource<Root>,
     private val getter: FieldGetter<Root, Input>,
-    private val registeredPaths: MutableSet<String> = mutableSetOf(),
     private val parentPath: String? = null
 ) : ReferenceImporter<Input>,
     UnsafeCloseableScope() {
 
-    private inline fun <R> importUnique(
-        path: String,
+    // The path names the local of the field.
+    private inline fun <R> import(
+        property: KProperty1<Input, *>,
         block: (path: String) -> R
     ): R = notClosed {
-        val path = parentPath?.let { "$it.${path}" } ?: path
-
-        check(registeredPaths.add(path)) {
-            "Property at $path was already imported"
-        }
-
-        block(path)
+        block(parentPath?.let { "$it.${property.name}" } ?: property.name)
     }
-
-    private inline fun <T, R> createField(
-        path: String,
-        valueType: ValueType<T>,
-        getter: FieldGetter<Root, T>,
-        block: (Operand) -> R
-    ): R = block(source.field(path, valueType, getter))
 
     ///////////////////////////////////////////////////////////////////////////
     // Regular
@@ -65,11 +51,10 @@ internal class ReferenceImporterImpl<Root, Input>(
     private inline fun <T : Any, I> importNested(
         property: KProperty1<Input, T>,
         create: (ReferenceImporterImpl<Root, T>) -> I
-    ): I = importUnique(property.name) { path ->
+    ): I = import(property) { path ->
         ReferenceImporterImpl(
             source = source,
             getter = getter.then(property),
-            registeredPaths = registeredPaths,
             parentPath = path
         ).use(create)
     }
@@ -87,8 +72,8 @@ internal class ReferenceImporterImpl<Root, Input>(
     private fun <T : Any, P : BuiltinReference<P>> importRegular(
         property: KProperty1<Input, T>,
         type: BuiltinType<T, P>
-    ): P = importUnique(property.name) { path ->
-        createField(path, type.valueType, getter.then(property), type::invoke)
+    ): P = import(property) { path ->
+        type(source.field(path, type.valueType, getter.then(property)))
     }
 
     override fun importBoolean(property: KProperty1<Input, Boolean>): BooleanReference =
@@ -128,10 +113,9 @@ internal class ReferenceImporterImpl<Root, Input>(
     private fun <T : Any, P : BuiltinReference<P>> importOptional(
         property: KProperty1<Input, T?>,
         type: BuiltinType<T, P>
-    ): Optional<P> = importUnique(property.name) { path ->
-        createField(path, ValueType.nullable(type.valueType), getter.then(property)) { operand ->
-            OptionalReferenceImpl(type, operand)
-        }
+    ): Optional<P> = import(property) { path ->
+        val operand = source.field(path, ValueType.nullable(type.valueType), getter.then(property))
+        OptionalReferenceImpl(type, operand)
     }
 
     override fun importOptionalBoolean(
@@ -183,7 +167,7 @@ internal class ReferenceImporterImpl<Root, Input>(
     private fun <T, E> importFlowReference(
         property: KProperty1<Input, Flow<T>>,
         convertElement: (ReferenceImporterImpl<T, T>) -> E
-    ): FlowReference<E> = importUnique(property.name) { path ->
+    ): FlowReference<E> = import(property) { path ->
         val convert = { elementSource: ImportSource<T> ->
             ReferenceImporterImpl(
                 source = elementSource,
@@ -222,7 +206,7 @@ internal class ReferenceImporterImpl<Root, Input>(
     override fun <T, E> importFlowCollector(
         property: KProperty1<Input, FlowCollector<T>>,
         adapter: ExportAdapter<E, T>
-    ): FlowCollectorReference<E> = importUnique(property.name) {
+    ): FlowCollectorReference<E> = import(property) {
         FlowCollectorReferenceImpl(source.collector(getter.then(property), adapter), adapter)
     }
 }

@@ -5,7 +5,7 @@ import shuttle.client.program.CompiledProgram
 internal interface Invoker {
 
     operator fun <Input, Export, Output> invoke(
-        program: Lazy<CompiledProgram<Input, Export, Output>>,
+        lazyProgram: Lazy<CompiledProgram<Input, Export, Output>>,
         input: Input
     ): Invocation<Output>
 }

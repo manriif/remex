@@ -1,6 +1,6 @@
 package shuttle.client.compiler.reference
 
-import shuttle.client.adapter.pulledFrom
+import shuttle.client.field.pulledFrom
 import shuttle.client.compiler.block.Operand
 import shuttle.client.dsl.reference.ThrowableReference
 import shuttle.client.fault.CatchableImpl

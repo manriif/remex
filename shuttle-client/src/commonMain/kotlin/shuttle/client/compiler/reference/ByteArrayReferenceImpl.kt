@@ -2,14 +2,15 @@ package shuttle.client.compiler.reference
 
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.literal.LiteralScopeImpl
-import shuttle.client.compiler.operation.Operation
-import shuttle.client.compiler.operation.operation
+import shuttle.client.compiler.reference.operand.operation
 import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.reference.ByteArrayReference
 import shuttle.client.dsl.reference.ByteReference
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.BuiltinReferenceInternal
 import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
+import shuttle.instruction.GetOperationInstruction
+import shuttle.instruction.SizeOperationInstruction
 
 internal class ByteArrayReferenceImpl(operand: Operand) :
     ByteArrayReference(),
@@ -19,10 +20,10 @@ internal class ByteArrayReferenceImpl(operand: Operand) :
     ) {
 
     override val Size: IntReference
-        get() = BuiltinType.Int(operation(Operation.Size))
+        get() = BuiltinType.Int(operation(SizeOperationInstruction))
 
     override fun Get(index: IntReference): ByteReference =
-        BuiltinType.Byte(operation(index.referenceImpl, Operation.Get))
+        BuiltinType.Byte(operation(index.referenceImpl, GetOperationInstruction))
 
     override fun Get(index: Int): ByteReference = Get(LiteralScopeImpl.Literal(index))
 

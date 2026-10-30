@@ -1,6 +1,6 @@
 package shuttle.client.compiler.reference.operand
 
-import shuttle.client.adapter.fieldGetters
+import shuttle.client.field.fieldGetters
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.Operand
 import shuttle.client.dsl.reference.Reference

@@ -1,10 +1,12 @@
 package shuttle.client.compiler.reference
 
 import shuttle.client.compiler.block.Operand
-import shuttle.client.compiler.operation.Operation
-import shuttle.client.compiler.operation.operation
+import shuttle.client.compiler.reference.operand.operation
 import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.reference.BuiltinReferenceInternal
+import shuttle.instruction.AndLogicalOperationInstruction
+import shuttle.instruction.NotLogicalOperationInstruction
+import shuttle.instruction.OrLogicalOperationInstruction
 
 internal class BooleanReferenceImpl(operand: Operand) :
     BooleanReference(),
@@ -14,10 +16,11 @@ internal class BooleanReferenceImpl(operand: Operand) :
     ) {
 
     override fun And(other: BooleanReference) =
-        BuiltinType.Boolean(operation(other, Operation.Logical.And))
+        BuiltinType.Boolean(operation(other, AndLogicalOperationInstruction))
 
     override fun Or(other: BooleanReference) =
-        BuiltinType.Boolean(operation(other, Operation.Logical.Or))
+        BuiltinType.Boolean(operation(other, OrLogicalOperationInstruction))
 
-    override fun Not(): BooleanReference = BuiltinType.Boolean(operation(Operation.Logical.Not))
+    override fun Not(): BooleanReference =
+        BuiltinType.Boolean(operation(NotLogicalOperationInstruction))
 }

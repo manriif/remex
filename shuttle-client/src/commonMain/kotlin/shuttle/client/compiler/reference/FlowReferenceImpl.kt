@@ -30,10 +30,11 @@ internal class FlowReferenceImpl<E>(
         block: Block<R>,
         body: BlockScope<R>.(control: LoopControl, value: E) -> Unit
     ) {
+        val collection = block.variables.createLocal("collection", ValueType.OfFlowCollection)
+
         val iteration = StreamIteration(
             task = block.task,
-            collection = block.variables.createLocal("collection", ValueType.OfInt),
-            element = block.variables.createLocal("element", ValueType.OfInt)
+            element = block.variables.createLocal("element", ValueType.OfFlowElement)
         )
 
         // Each loop builds its own element, so nested loops over the same flow stay independent.
@@ -41,14 +42,14 @@ internal class FlowReferenceImpl<E>(
 
         operand.emit(block)
         block.addInstruction(OpenStreamInstruction)
-        iteration.collection.store(block)
+        collection.store(block)
 
         // The collection closes on every way out of the loop, jumps and exceptions included.
         TryImpl(block) { tryBlock ->
             val flow = IterationFlow(tryBlock)
 
             flow.applyCondition {
-                iteration.collection.emit(tryBlock)
+                collection.emit(tryBlock)
                 tryBlock.addInstruction(NextStreamInstruction)
                 iteration.element.store(tryBlock)
                 tryBlock.addInstruction { IfFalseJumpInstruction(flow.endLabel.index) }
@@ -61,7 +62,7 @@ internal class FlowReferenceImpl<E>(
 
             Result.success(Unit)
         }.finally { finallyBlock ->
-            iteration.collection.emit(finallyBlock)
+            collection.emit(finallyBlock)
             finallyBlock.addInstruction(CloseStreamInstruction)
         }
 

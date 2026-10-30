@@ -14,8 +14,6 @@ public data object DropStackInstruction : StackInstruction() {
 
     override fun toString(symbols: Symbols?): String =
         format("Discard the value")
-
-    internal object Codec : SelfInstructionCodec<DropStackInstruction>(DropStackInstruction)
 }
 
 /**
@@ -28,6 +26,4 @@ public data object DupStackInstruction : StackInstruction() {
 
     override fun toString(symbols: Symbols?): String =
         format("Duplicate the value")
-
-    internal object Codec : SelfInstructionCodec<DupStackInstruction>(DupStackInstruction)
 }

@@ -1,7 +1,7 @@
 package shuttle.client.compiler.enumerable
 
 import shuttle.client.compiler.block.HasOperand
-import shuttle.client.compiler.operation.ContainsComparisonOperand
+import shuttle.client.compiler.reference.operand.ContainsComparisonOperand
 import shuttle.client.compiler.reference.BuiltinType
 import shuttle.client.dsl.enumerable.Range
 import shuttle.client.dsl.reference.BooleanReference

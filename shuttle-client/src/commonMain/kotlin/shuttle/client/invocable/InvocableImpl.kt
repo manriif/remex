@@ -2,16 +2,15 @@ package shuttle.client.invocable
 
 import shuttle.adapter.ExportAdapter
 import shuttle.bytecode.Symbols
-import shuttle.client.adapter.ExportFields
+import shuttle.client.field.ExportFields
 import shuttle.client.adapter.ExporterImpl
 import shuttle.client.adapter.ReferenceImportAdapter
 import shuttle.client.adapter.ReferenceImporterImpl
 import shuttle.client.compiler.Compilation
 import shuttle.client.compiler.block.Block
-import shuttle.client.compiler.block.ReturnInterceptor
+import shuttle.client.compiler.block.ExportInterceptor
 import shuttle.client.compiler.reference.operand.RootImportSource
 import shuttle.client.field.ExportField
-import shuttle.client.field.FieldDecoder
 import shuttle.client.field.FieldGetter
 import shuttle.client.field.ImportField
 import shuttle.client.program.CompiledProgram
@@ -30,7 +29,7 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
 
     private val program = lazy {
         val exports = mutableListOf<ExportField<Export>>()
-        val interceptor = ReturnInterceptor(exports)
+        val interceptor = ExportInterceptor(exports)
 
         Compilation(interceptor).use { compilation ->
             val block = compilation.rootBlock
@@ -45,7 +44,7 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
                 importAdapter.run { scope.create() }
             }
 
-            val export = ExporterImpl(
+            ExporterImpl(
                 getter = FieldGetter.self(),
                 fields = ExportFields.locals(block.variables, exports)
             ).use { scope ->
@@ -60,9 +59,8 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
 
             compilation.rootLabel.place()
 
-            val decoders = exports.associate { (_, variable) ->
+            exports.forEach { (_, variable) ->
                 block.addInstruction(LocalPushVariableInstruction(variable.index))
-                variable.index to FieldDecoder(variable.type)
             }
 
             val symbolsBuilder = Symbols.builder()
@@ -71,10 +69,8 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
             CompiledProgram(
                 identifier = idGenerator.generate(),
                 name = name,
-                export = export,
                 exportAdapter = exportAdapter,
                 encoders = encoders,
-                decoders = decoders,
                 streams = streams,
                 collectors = collectors,
                 symbols = symbolsBuilder.build(),

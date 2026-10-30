@@ -31,9 +31,9 @@ internal class ClientSession private constructor(
     private val services: List<RegisteredService>
 ) : AtomicCloseableScope() {
 
-    private val inboxes = mutableMapOf<Int, Channel<Incoming>>()
+    private val inboxes = mutableMapOf<Long, Channel<Incoming>>()
     private var failure: Throwable? = null
-    private var nextInvocation = 0
+    private var nextInvocation = 0L
     private val mutex = Mutex()
 
     // Separate from the inboxes, so the reader never waits for an install to be sent.
@@ -63,6 +63,14 @@ internal class ClientSession private constructor(
         asEncoderScope().message()
     }
 
+    // Answers a request the server made for an invocation.
+    suspend fun reply(invocation: Long, request: Int, body: Encoder.Scope.() -> Unit) = send {
+        MessageKind.encode(MessageKind.Reply)
+        encodeLong(invocation)
+        encodeInt(request)
+        body()
+    }
+
     // Sent once per session, before the first invocation of the program.
     suspend fun install(program: CompiledProgram<*, *, *>) = installMutex.withLock {
         if (installed.add(program.identifier)) {
@@ -76,7 +84,7 @@ internal class ClientSession private constructor(
 
     // Gives the block an invocation id and the messages the server sends for it.
     // A cancelled block cancels the invocation on the server, without any guarantee.
-    suspend fun <R> exchange(block: suspend (id: Int, inbox: ReceiveChannel<Incoming>) -> R): R {
+    suspend fun <R> exchange(block: suspend (id: Long, inbox: ReceiveChannel<Incoming>) -> R): R {
         val (id, inbox) = register()
 
         try {
@@ -94,7 +102,7 @@ internal class ClientSession private constructor(
         }
     }
 
-    private suspend fun register(): Pair<Int, Channel<Incoming>> = mutex.withLock {
+    private suspend fun register(): Pair<Long, Channel<Incoming>> = mutex.withLock {
         failure?.let { throw it }
 
         val id = nextInvocation++
@@ -103,7 +111,7 @@ internal class ClientSession private constructor(
         id to inbox
     }
 
-    private suspend fun cancel(id: Int) {
+    private suspend fun cancel(id: Long) {
         if (closed) {
             return
         }
@@ -112,7 +120,7 @@ internal class ClientSession private constructor(
         val _ = runCatching {
             send {
                 MessageKind.encode(MessageKind.Cancel)
-                encodeInt(id)
+                encodeLong(id)
             }
         }
     }
@@ -160,7 +168,7 @@ internal class ClientSession private constructor(
 
     private suspend fun dispatch(message: Decoder.Scope) {
         val kind = MessageKind.decode(message)
-        val id = message.decodeInt()
+        val id = message.decodeLong()
         val inbox = mutex.withLock { inboxes[id] }
         val _ = inbox?.trySend(Incoming(kind, message)) // TODO: maybe log failures ?
     }

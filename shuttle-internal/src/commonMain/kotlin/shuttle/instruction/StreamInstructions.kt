@@ -30,7 +30,7 @@ public class ImportStreamInstruction(public val stream: Short) : StreamInstructi
 }
 
 /**
- * Pops an element, then its collection, and pushes the handle of the nested flow at the index.
+ * Pops an element handle and pushes the handle of its nested flow at the index.
  */
 public class ImportNestedStreamInstruction(public val stream: Short) : StreamInstruction() {
 
@@ -134,13 +134,11 @@ public data object OpenStreamInstruction : StreamInstruction() {
 
     override fun toString(symbols: Symbols?): String =
         format("Start collecting the flow")
-
-    internal object Codec : SelfInstructionCodec<OpenStreamInstruction>(OpenStreamInstruction)
 }
 
 /**
  * Pops a collection, suspends until its next element, and pushes whether it has one.
- * Then pushes the element.
+ * Then pushes the element handle, or null at the end.
  */
 public data object NextStreamInstruction : StreamInstruction() {
 
@@ -149,12 +147,10 @@ public data object NextStreamInstruction : StreamInstruction() {
 
     override fun toString(symbols: Symbols?): String =
         format("Wait for the next element")
-
-    internal object Codec : SelfInstructionCodec<NextStreamInstruction>(NextStreamInstruction)
 }
 
 /**
- * Pops an element, then its collection, and pushes the field at the index.
+ * Pops an element handle and pushes its field at the index.
  */
 public class PullStreamInstruction(public val field: Short) : StreamInstruction() {
 
@@ -186,6 +182,4 @@ public data object CloseStreamInstruction : StreamInstruction() {
 
     override fun toString(symbols: Symbols?): String =
         format("Stop collecting the flow")
-
-    internal object Codec : SelfInstructionCodec<CloseStreamInstruction>(CloseStreamInstruction)
 }

@@ -18,23 +18,15 @@ import shuttle.codec.encode
 
 public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
 
-    public fun encodeValue(scope: Encoder.Scope, value: Value<T>) {
-        encode(scope, value.value)
-    }
-
-    public abstract fun decodeValue(scope: Decoder.Scope): Value<T>
-
-    public abstract fun toValue(value: T): Value<T>
-
     ///////////////////////////////////////////////////////////////////////////
     // Builtins
     ///////////////////////////////////////////////////////////////////////////
 
     public sealed class Builtin<T : Any>(id: Byte) : NonNullable<T>(id) {
 
-        public abstract override fun decodeValue(scope: Decoder.Scope): Value.Builtin<T>
+        public abstract fun decodeValue(scope: Decoder.Scope): Value<T>
 
-        public abstract override fun toValue(value: T): Value.Builtin<T>
+        public abstract fun toValue(value: T): Value<T>
     }
 
     public object OfBoolean :
@@ -171,16 +163,7 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     // Handles
     ///////////////////////////////////////////////////////////////////////////
 
-    public sealed class Handle(id: Byte) :
-        NonNullable<Int>(id),
-        Codec<Int> by IntCodec {
-
-        override fun decodeValue(scope: Decoder.Scope): Value.OfInt =
-            Value.OfInt(scope.decode())
-
-        override fun toValue(value: Int): Value.OfInt =
-            Value.OfInt(value)
-    }
+    public sealed class Handle(id: Byte) : NonNullable<Int>(id), Codec<Int> by IntCodec
 
     public object OfThrowable : Handle(THROWABLE_ID) {
 
@@ -195,6 +178,16 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     public object OfFlowCollector : Handle(FLOW_COLLECTOR_ID) {
 
         override fun toString(): String = "FlowCollector"
+    }
+
+    public object OfFlowCollection : Handle(FLOW_COLLECTION_ID) {
+
+        override fun toString(): String = "FlowCollection"
+    }
+
+    public object OfFlowElement : Handle(FLOW_ELEMENT_ID) {
+
+        override fun toString(): String = "FlowElement"
     }
 
     public object OfMutex : Handle(MUTEX_ID) {
@@ -234,12 +227,6 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun Decoder.Scope.decode(): T? =
             if (decodeBoolean()) inner.decode(this) else null
 
-        override fun decodeValue(scope: Decoder.Scope): Value.OfNullable<T> =
-            Value.OfNullable(if (scope.decodeBoolean()) inner.decodeValue(scope) else null, this)
-
-        override fun toValue(value: T?): Value.OfNullable<T> =
-            Value.OfNullable(value?.let(inner::toValue), this)
-
         override fun equals(other: Any?): Boolean = other is OfNullable<*> && other.inner == inner
 
         override fun hashCode(): Int = inner.hashCode() + 1
@@ -272,8 +259,9 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         private const val JOB_ID: Byte = 13
         private const val DEFERRED_ID: Byte = 14
         private const val FLOW_COLLECTOR_ID: Byte = 15
+        private const val FLOW_COLLECTION_ID: Byte = 16
+        private const val FLOW_ELEMENT_ID: Byte = 17
 
-        // Lazy, because the type objects are still being initialized while this companion is.
         private val BuiltinTypes: Map<Byte, Builtin<*>> by lazy {
             listOf(
                 OfBoolean,
@@ -294,6 +282,8 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
                 OfThrowable,
                 OfFlow,
                 OfFlowCollector,
+                OfFlowCollection,
+                OfFlowElement,
                 OfMutex,
                 OfJob,
                 OfDeferred

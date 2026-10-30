@@ -2,12 +2,12 @@ package shuttle.client.compiler.enumerable
 
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.flow.IterationFlow
-import shuttle.client.compiler.operation.Operation
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.flow.LoopControl
 import shuttle.client.dsl.enumerable.Progression
 import shuttle.client.dsl.enumerable.ProgressionInternal
 import shuttle.client.dsl.reference.BuiltinReferenceInternal
+import shuttle.instruction.EqComparisonOperationInstruction
 import shuttle.instruction.IfTrueJumpInstruction
 import shuttle.instruction.ToJumpInstruction
 
@@ -54,7 +54,7 @@ internal class ProgressionImpl<T : BuiltinReferenceInternal<T>, S : BuiltinRefer
         flow.applyCondition {
             counter.operand.emit(block)
             last.operand.emit(block)
-            block.addInstruction(Operation.Comparison.Eq)
+            block.addInstruction(EqComparisonOperationInstruction)
             block.addInstruction { IfTrueJumpInstruction(flow.endLabel.index) }
 
             counter.operand.emit(block)

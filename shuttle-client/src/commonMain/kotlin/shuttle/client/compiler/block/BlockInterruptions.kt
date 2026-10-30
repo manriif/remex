@@ -42,7 +42,7 @@ internal class ReturnBlockInterruption private constructor(
 
     override fun emit(block: Block<*>) {
         check(label.task === block.task) {
-            "Return cannot be used inside a Launch or Async body"
+            "Return cannot target another task"
         }
 
         interception.intercept(block)

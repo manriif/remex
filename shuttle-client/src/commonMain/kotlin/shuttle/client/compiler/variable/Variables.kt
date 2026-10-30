@@ -42,7 +42,7 @@ internal class ConstantVariable<T : Any>(
     override val index: Short,
     override val name: String,
     override val scope: String,
-    val value: Value.Builtin<T>,
+    val value: Value<T>,
 ) : Variable<T> {
 
     override val type: ValueType<T>

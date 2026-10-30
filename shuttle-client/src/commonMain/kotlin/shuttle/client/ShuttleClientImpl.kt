@@ -48,9 +48,9 @@ internal class ShuttleClientImpl<Services>(
     }
 
     override fun <Input, Export, Output> invoke(
-        program: Lazy<CompiledProgram<Input, Export, Output>>,
+        lazyProgram: Lazy<CompiledProgram<Input, Export, Output>>,
         input: Input
     ): Invocation<Output> = notClosed({ "Client is closed" }) {
-        InvocationImpl(program, input, sessions, coroutineScope)
+        InvocationImpl(lazyProgram, input, sessions, coroutineScope)
     }
 }

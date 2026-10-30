@@ -14,8 +14,6 @@ public data object CreateMutexInstruction : MutexInstruction() {
 
     override fun toString(symbols: Symbols?): String =
         format("Create a mutex")
-
-    internal object Codec : SelfInstructionCodec<CreateMutexInstruction>(CreateMutexInstruction)
 }
 
 /**
@@ -29,8 +27,6 @@ public data object LockMutexInstruction : MutexInstruction() {
 
     override fun toString(symbols: Symbols?): String =
         format("Lock the mutex")
-
-    internal object Codec : SelfInstructionCodec<LockMutexInstruction>(LockMutexInstruction)
 }
 
 /**
@@ -43,6 +39,4 @@ public data object UnlockMutexInstruction : MutexInstruction() {
 
     override fun toString(symbols: Symbols?): String =
         format("Unlock the mutex")
-
-    internal object Codec : SelfInstructionCodec<UnlockMutexInstruction>(UnlockMutexInstruction)
 }

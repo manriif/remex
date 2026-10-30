@@ -2,8 +2,7 @@ package shuttle.client.compiler.reference
 
 import shuttle.client.compiler.literal.LiteralScopeImpl
 import shuttle.client.compiler.block.Operand
-import shuttle.client.compiler.operation.Operation
-import shuttle.client.compiler.operation.operation
+import shuttle.client.compiler.reference.operand.operation
 import shuttle.client.compiler.enumerable.LongReferenceRangeImpl
 import shuttle.client.compiler.enumerable.ProgressionImpl
 import shuttle.client.compiler.enumerable.ProgressionKind
@@ -20,6 +19,18 @@ import shuttle.client.dsl.reference.BuiltinReferenceInternal
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.capability.IntegerNarrowable
 import shuttle.client.dsl.reference.capability.NumberOperations
+import shuttle.instruction.AddArithmeticOperationInstruction
+import shuttle.instruction.AndBitwiseOperationInstruction
+import shuttle.instruction.DivArithmeticOperationInstruction
+import shuttle.instruction.MulArithmeticOperationInstruction
+import shuttle.instruction.NotBitwiseOperationInstruction
+import shuttle.instruction.OrBitwiseOperationInstruction
+import shuttle.instruction.RemArithmeticOperationInstruction
+import shuttle.instruction.ShlShiftBitwiseOperationInstruction
+import shuttle.instruction.ShrShiftBitwiseOperationInstruction
+import shuttle.instruction.SubArithmeticOperationInstruction
+import shuttle.instruction.UshrShiftBitwiseOperationInstruction
+import shuttle.instruction.XorBitwiseOperationInstruction
 
 internal class LongReferenceImpl(operand: Operand) :
     LongReference(),
@@ -28,115 +39,115 @@ internal class LongReferenceImpl(operand: Operand) :
     IntegerNarrowable by IntegerNarrowableImpl(operand) {
 
     override fun Plus(other: ByteReference): LongReference =
-        BuiltinType.Long(operation(other, Operation.Arithmetic.Add))
+        BuiltinType.Long(operation(other, AddArithmeticOperationInstruction))
 
     override fun Plus(other: ShortReference): LongReference =
-        BuiltinType.Long(operation(other, Operation.Arithmetic.Add))
+        BuiltinType.Long(operation(other, AddArithmeticOperationInstruction))
 
     override fun Plus(other: IntReference): LongReference =
-        BuiltinType.Long(operation(other, Operation.Arithmetic.Add))
+        BuiltinType.Long(operation(other, AddArithmeticOperationInstruction))
 
     override fun Plus(other: LongReference): LongReference =
-        BuiltinType.Long(operation(other, Operation.Arithmetic.Add))
+        BuiltinType.Long(operation(other, AddArithmeticOperationInstruction))
 
     override fun Plus(other: FloatReference): FloatReference =
-        BuiltinType.Float(operation(other, Operation.Arithmetic.Add))
+        BuiltinType.Float(operation(other, AddArithmeticOperationInstruction))
 
     override fun Plus(other: DoubleReference): DoubleReference =
-        BuiltinType.Double(operation(other, Operation.Arithmetic.Add))
+        BuiltinType.Double(operation(other, AddArithmeticOperationInstruction))
 
     override fun Minus(other: ByteReference): LongReference =
-        BuiltinType.Long(operation(other, Operation.Arithmetic.Sub))
+        BuiltinType.Long(operation(other, SubArithmeticOperationInstruction))
 
     override fun Minus(other: ShortReference): LongReference =
-        BuiltinType.Long(operation(other, Operation.Arithmetic.Sub))
+        BuiltinType.Long(operation(other, SubArithmeticOperationInstruction))
 
     override fun Minus(other: IntReference): LongReference =
-        BuiltinType.Long(operation(other, Operation.Arithmetic.Sub))
+        BuiltinType.Long(operation(other, SubArithmeticOperationInstruction))
 
     override fun Minus(other: LongReference): LongReference =
-        BuiltinType.Long(operation(other, Operation.Arithmetic.Sub))
+        BuiltinType.Long(operation(other, SubArithmeticOperationInstruction))
 
     override fun Minus(other: FloatReference): FloatReference =
-        BuiltinType.Float(operation(other, Operation.Arithmetic.Sub))
+        BuiltinType.Float(operation(other, SubArithmeticOperationInstruction))
 
     override fun Minus(other: DoubleReference): DoubleReference =
-        BuiltinType.Double(operation(other, Operation.Arithmetic.Sub))
+        BuiltinType.Double(operation(other, SubArithmeticOperationInstruction))
 
     override fun Times(other: ByteReference): LongReference =
-        BuiltinType.Long(operation(other, Operation.Arithmetic.Mul))
+        BuiltinType.Long(operation(other, MulArithmeticOperationInstruction))
 
     override fun Times(other: ShortReference): LongReference =
-        BuiltinType.Long(operation(other, Operation.Arithmetic.Mul))
+        BuiltinType.Long(operation(other, MulArithmeticOperationInstruction))
 
     override fun Times(other: IntReference): LongReference =
-        BuiltinType.Long(operation(other, Operation.Arithmetic.Mul))
+        BuiltinType.Long(operation(other, MulArithmeticOperationInstruction))
 
     override fun Times(other: LongReference): LongReference =
-        BuiltinType.Long(operation(other, Operation.Arithmetic.Mul))
+        BuiltinType.Long(operation(other, MulArithmeticOperationInstruction))
 
     override fun Times(other: FloatReference): FloatReference =
-        BuiltinType.Float(operation(other, Operation.Arithmetic.Mul))
+        BuiltinType.Float(operation(other, MulArithmeticOperationInstruction))
 
     override fun Times(other: DoubleReference): DoubleReference =
-        BuiltinType.Double(operation(other, Operation.Arithmetic.Mul))
+        BuiltinType.Double(operation(other, MulArithmeticOperationInstruction))
 
     override fun Div(other: ByteReference): LongReference =
-        BuiltinType.Long(operation(other, Operation.Arithmetic.Div))
+        BuiltinType.Long(operation(other, DivArithmeticOperationInstruction))
 
     override fun Div(other: ShortReference): LongReference =
-        BuiltinType.Long(operation(other, Operation.Arithmetic.Div))
+        BuiltinType.Long(operation(other, DivArithmeticOperationInstruction))
 
     override fun Div(other: IntReference): LongReference =
-        BuiltinType.Long(operation(other, Operation.Arithmetic.Div))
+        BuiltinType.Long(operation(other, DivArithmeticOperationInstruction))
 
     override fun Div(other: LongReference): LongReference =
-        BuiltinType.Long(operation(other, Operation.Arithmetic.Div))
+        BuiltinType.Long(operation(other, DivArithmeticOperationInstruction))
 
     override fun Div(other: FloatReference): FloatReference =
-        BuiltinType.Float(operation(other, Operation.Arithmetic.Div))
+        BuiltinType.Float(operation(other, DivArithmeticOperationInstruction))
 
     override fun Div(other: DoubleReference): DoubleReference =
-        BuiltinType.Double(operation(other, Operation.Arithmetic.Div))
+        BuiltinType.Double(operation(other, DivArithmeticOperationInstruction))
 
     override fun Rem(other: ByteReference): LongReference =
-        BuiltinType.Long(operation(other, Operation.Arithmetic.Rem))
+        BuiltinType.Long(operation(other, RemArithmeticOperationInstruction))
 
     override fun Rem(other: ShortReference): LongReference =
-        BuiltinType.Long(operation(other, Operation.Arithmetic.Rem))
+        BuiltinType.Long(operation(other, RemArithmeticOperationInstruction))
 
     override fun Rem(other: IntReference): LongReference =
-        BuiltinType.Long(operation(other, Operation.Arithmetic.Rem))
+        BuiltinType.Long(operation(other, RemArithmeticOperationInstruction))
 
     override fun Rem(other: LongReference): LongReference =
-        BuiltinType.Long(operation(other, Operation.Arithmetic.Rem))
+        BuiltinType.Long(operation(other, RemArithmeticOperationInstruction))
 
     override fun Rem(other: FloatReference): FloatReference =
-        BuiltinType.Float(operation(other, Operation.Arithmetic.Rem))
+        BuiltinType.Float(operation(other, RemArithmeticOperationInstruction))
 
     override fun Rem(other: DoubleReference): DoubleReference =
-        BuiltinType.Double(operation(other, Operation.Arithmetic.Rem))
+        BuiltinType.Double(operation(other, RemArithmeticOperationInstruction))
 
     override fun And(other: LongReference): LongReference =
-        BuiltinType.Long(operation(other, Operation.Bitwise.And))
+        BuiltinType.Long(operation(other, AndBitwiseOperationInstruction))
 
     override fun Or(other: LongReference): LongReference =
-        BuiltinType.Long(operation(other, Operation.Bitwise.Or))
+        BuiltinType.Long(operation(other, OrBitwiseOperationInstruction))
 
     override fun Xor(other: LongReference): LongReference =
-        BuiltinType.Long(operation(other, Operation.Bitwise.Xor))
+        BuiltinType.Long(operation(other, XorBitwiseOperationInstruction))
 
     override fun Inv(): LongReference =
-        BuiltinType.Long(operation(Operation.Bitwise.Not))
+        BuiltinType.Long(operation(NotBitwiseOperationInstruction))
 
     override fun Shl(bitCount: IntReference): LongReference =
-        BuiltinType.Long(operation(bitCount, Operation.Bitwise.Shl))
+        BuiltinType.Long(operation(bitCount, ShlShiftBitwiseOperationInstruction))
 
     override fun Shr(bitCount: IntReference): LongReference =
-        BuiltinType.Long(operation(bitCount, Operation.Bitwise.Shr))
+        BuiltinType.Long(operation(bitCount, ShrShiftBitwiseOperationInstruction))
 
     override fun Ushr(bitCount: IntReference): LongReference =
-        BuiltinType.Long(operation(bitCount, Operation.Bitwise.Ushr))
+        BuiltinType.Long(operation(bitCount, UshrShiftBitwiseOperationInstruction))
 
     override fun RangeTo(other: LongReference): LongReferenceRange =
         LongReferenceRangeImpl(this, other)

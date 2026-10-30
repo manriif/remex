@@ -9,14 +9,13 @@ import shuttle.instruction.PullStreamInstruction
 
 internal class StreamIteration(
     private val task: Task,
-    val collection: LocalVariable<Int>,
     val element: LocalVariable<Int>
 ) {
 
     var active = true
 
-    // Pushes the collection id, then the element index.
-    fun emitPosition(block: Block<*>) {
+    // Pushes the handle of the current element.
+    fun emitElement(block: Block<*>) {
         check(active) {
             "A flow element was used outside its loop"
         }
@@ -27,7 +26,6 @@ internal class StreamIteration(
                     "vals before launching."
         }
 
-        collection.emit(block)
         element.emit(block)
     }
 }
@@ -38,7 +36,7 @@ internal class StreamPullOperand(
 ) : Operand {
 
     override fun emit(block: Block<*>) {
-        iteration.emitPosition(block)
+        iteration.emitElement(block)
         block.addInstruction(PullStreamInstruction(field))
     }
 }
@@ -49,7 +47,7 @@ internal class ImportNestedStreamOperand(
 ) : Operand {
 
     override fun emit(block: Block<*>) {
-        iteration.emitPosition(block)
+        iteration.emitElement(block)
         block.addInstruction(ImportNestedStreamInstruction(stream))
     }
 }

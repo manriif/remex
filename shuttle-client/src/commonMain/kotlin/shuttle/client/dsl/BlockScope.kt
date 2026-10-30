@@ -184,12 +184,12 @@ public interface BlockScope<Return> : LiteralScope {
 
     public fun Launch(
         supervised: Boolean = false,
-        body: @BlockDsl BlockScope<Return>.() -> Unit
+        body: @BlockDsl BlockScope<Nothing>.() -> Unit
     ): JobReference
 
     public fun <T : OptionalReference<*>> Async(
         supervised: Boolean = false,
-        body: @BlockDsl BlockScope<Return>.() -> T
+        body: @BlockDsl BlockScope<T>.() -> Nothing
     ): DeferredReference<T>
 
     public fun JobReference.Join()
@@ -217,12 +217,12 @@ public interface BlockScope<Return> : LiteralScope {
 
     public fun <M, T> Produce(
         adapter: TransferAdapter<M, T>,
-        body: @BlockDsl BlockScope<Return>.(collector: FlowCollectorReference<T>) -> Unit
+        body: @BlockDsl BlockScope<Nothing>.(collector: FlowCollectorReference<T>) -> Unit
     ): FlowReference<T>
 
     public fun <M, T> Produce(
         adapter: ReferenceTransferAdapter<M, T>,
-        body: @BlockDsl BlockScope<Return>.(collector: FlowCollectorReference<T>) -> Unit
+        body: @BlockDsl BlockScope<Nothing>.(collector: FlowCollectorReference<T>) -> Unit
     ): FlowReference<T>
 
     public fun <E> FlowCollectorReference<E>.Emit(value: E)
@@ -233,22 +233,22 @@ public interface BlockScope<Return> : LiteralScope {
 
     public fun <T, M, U> FlowReference<T>.Map(
         adapter: TransferAdapter<M, U>,
-        transform: @BlockDsl BlockScope<Return>.(value: T) -> U
+        transform: @BlockDsl BlockScope<Nothing>.(value: T) -> U
     ): FlowReference<U>
 
     public fun <T, M, U> FlowReference<T>.Map(
         adapter: ReferenceTransferAdapter<M, U>,
-        transform: @BlockDsl BlockScope<Return>.(value: T) -> U
+        transform: @BlockDsl BlockScope<Nothing>.(value: T) -> U
     ): FlowReference<U>
 
     public fun <M, T> FlowReference<T>.Filter(
         adapter: TransferAdapter<M, T>,
-        predicate: @BlockDsl BlockScope<Return>.(value: T) -> BooleanReference
+        predicate: @BlockDsl BlockScope<Nothing>.(value: T) -> BooleanReference
     ): FlowReference<T>
 
     public fun <M, T> FlowReference<T>.Filter(
         adapter: ReferenceTransferAdapter<M, T>,
-        predicate: @BlockDsl BlockScope<Return>.(value: T) -> BooleanReference
+        predicate: @BlockDsl BlockScope<Nothing>.(value: T) -> BooleanReference
     ): FlowReference<T>
 
     public fun <M, T> FlowReference<T>.Take(

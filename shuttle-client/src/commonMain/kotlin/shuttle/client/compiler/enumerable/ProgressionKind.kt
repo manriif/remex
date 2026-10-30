@@ -1,12 +1,18 @@
 package shuttle.client.compiler.enumerable
 
-import shuttle.client.compiler.operation.Operation
+import shuttle.instruction.AddArithmeticOperationInstruction
+import shuttle.instruction.ArithmeticOperationInstruction
+import shuttle.instruction.OperationInstruction
+import shuttle.instruction.ProgressionDownToOperationInstruction
+import shuttle.instruction.ProgressionOperationInstruction
+import shuttle.instruction.ProgressionUntilOperationInstruction
+import shuttle.instruction.SubArithmeticOperationInstruction
 
 internal enum class ProgressionKind(
-    val operation: Operation,
-    val stepOperation: Operation.Binary
+    val operation: OperationInstruction,
+    val stepOperation: ArithmeticOperationInstruction
 ) {
-    To(Operation.Progression, Operation.Arithmetic.Add),
-    Until(Operation.ProgressionUntil, Operation.Arithmetic.Add),
-    DownTo(Operation.ProgressionDownTo, Operation.Arithmetic.Sub)
+    To(ProgressionOperationInstruction, AddArithmeticOperationInstruction),
+    Until(ProgressionUntilOperationInstruction, AddArithmeticOperationInstruction),
+    DownTo(ProgressionDownToOperationInstruction, SubArithmeticOperationInstruction)
 }

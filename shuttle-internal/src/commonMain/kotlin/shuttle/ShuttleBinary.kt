@@ -4,16 +4,16 @@ import shuttle.bytecode.Bytecode
 import shuttle.codec.Decoder
 import shuttle.codec.Encoder
 import shuttle.codec.decode
-import shuttle.codec.decodeArray
+import shuttle.codec.decodeList
 import shuttle.codec.encode
-import shuttle.codec.encodeArray
+import shuttle.codec.encodeCollection
 import shuttle.value.Value
 import shuttle.value.ValueType
 
 public class ShuttleBinary(
     public val code: Bytecode,
-    public val constants: Array<Value.Builtin<*>>,
-    public val locals: Array<ValueType<*>>
+    public val constants: List<Value<*>>,
+    public val locals: List<ValueType<*>>
 ) {
 
     ///////////////////////////////////////////////////////////////////////////
@@ -25,22 +25,22 @@ public class ShuttleBinary(
         override fun Encoder.Scope.encode(value: ShuttleBinary) {
             Bytecode.encode(value.code)
 
-            encodeArray(value.constants) { value ->
+            encodeCollection(value.constants) { value ->
                 ValueType.BuiltinCodec.encode(value.type)
                 value.type.encode(value.value)
             }
 
-            encodeArray(value.locals) { value ->
+            encodeCollection(value.locals) { value ->
                 ValueType.Codec.encode(value)
             }
         }
 
         override fun Decoder.Scope.decode(): ShuttleBinary = ShuttleBinary(
             code = Bytecode.decode(),
-            constants = decodeArray {
+            constants = decodeList {
                 ValueType.BuiltinCodec.decode().decodeValue(this)
             },
-            locals = decodeArray {
+            locals = decodeList {
                 ValueType.Codec.decode()
             },
         )

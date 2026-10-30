@@ -9,42 +9,20 @@ import kotlin.reflect.KProperty1
 
 internal class DescriptorScopeImpl<Root, Import>(
     private val getter: FieldGetter<Root, Import>,
-    private val properties: MutableList<FieldGetter<Root, Primitive>>,
-    private val registeredPaths: MutableSet<String> = mutableSetOf(),
-    private val parentPath: String? = null
+    private val properties: MutableList<FieldGetter<Root, Primitive>>
 ) : DescriptorScope<Import>,
     UnsafeCloseableScope() {
-
-    private inline fun describeUnique(
-        property: KProperty1<Import, *>,
-        block: (path: String) -> Unit
-    ) = notClosed {
-        val path = parentPath?.let { "$it.${property.name}" } ?: property.name
-
-        check(registeredPaths.add(path)) {
-            "Property at $path was already declared"
-        }
-
-        block(path)
-    }
 
     override fun <T> property(
         property: KProperty1<Import, T>,
         descriptor: Descriptor<T>
-    ) = describeUnique(property) { path ->
-        DescriptorScopeImpl(
-            getter = getter.then(property),
-            properties = properties,
-            registeredPaths = registeredPaths,
-            parentPath = path
-        ).use { scope ->
+    ) = notClosed {
+        DescriptorScopeImpl(getter.then(property), properties).use { scope ->
             descriptor.run { scope.describe() }
         }
     }
 
-    override fun property(
-        property: KProperty1<Import, Primitive>
-    ) = describeUnique(property) {
-        properties.add(getter.then(property))
+    override fun property(property: KProperty1<Import, Primitive>) = notClosed {
+        properties += getter.then(property)
     }
 }

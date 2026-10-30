@@ -8,7 +8,7 @@ import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
-import shuttle.client.adapter.decode
+import shuttle.client.field.decode
 import shuttle.client.invocable.InvocationState.Executed
 import shuttle.client.invocable.InvocationState.Failed
 import shuttle.client.invocable.InvocationState.Queued
@@ -16,15 +16,16 @@ import shuttle.client.invocable.InvocationState.Running
 import shuttle.client.program.CompiledProgram
 import shuttle.client.session.ClientSession
 import shuttle.client.session.SessionManager
-import shuttle.codec.Encoder
+import shuttle.client.stream.InvocationStreams
+import shuttle.codec.Decoder
 import shuttle.codec.StringCodec
 import shuttle.codec.decode
 import shuttle.codec.encode
-import shuttle.codec.encodeCollection
 import shuttle.message.MessageKind
+import shuttle.message.MessageKind.Invoke
 
 internal class InvocationImpl<Input, Export, Output>(
-    private val program: Lazy<CompiledProgram<Input, Export, Output>>,
+    private val lazyProgram: Lazy<CompiledProgram<Input, Export, Output>>,
     private val input: Input,
     sessions: SessionManager,
     coroutineScope: CoroutineScope
@@ -48,40 +49,48 @@ internal class InvocationImpl<Input, Export, Output>(
     }
 
     private suspend fun execute(session: ClientSession): Output {
-        val program = program.value
-
-        // The server pulls flows and emits into collectors, which has no message yet.
-        check(program.streams.isEmpty() && program.collectors.isEmpty()) {
-            "Invocations with flows are not supported yet"
-        }
-
+        val program = lazyProgram.value
         session.install(program)
 
         return session.exchange { id, inbox ->
             session.send {
-                MessageKind.encode(MessageKind.Invoke)
-                encodeInt(id)
+                MessageKind.encode(Invoke)
+                encodeLong(id)
                 encodeShort(program.identifier)
-                encodeInputs(program)
             }
 
             val _ = state.compareAndSet(Queued, Running)
-            receive(session, program, inbox)
+
+            InvocationStreams.create(program, input, session, id).use { streams ->
+                receive(session, program, id, inbox, streams)
+            }
         }
     }
 
-    // Each import is sent with the index of the local the server pulls it into.
-    private fun Encoder.Scope.encodeInputs(program: CompiledProgram<Input, Export, Output>) {
-        encodeCollection(program.encoders.entries) { (index, encoder) ->
-            encodeShort(index)
-            encoder.encode(input, this)
+    // The field is read now, so every read of the program sees its current value.
+    private suspend fun import(
+        session: ClientSession,
+        program: CompiledProgram<Input, Export, Output>,
+        id: Long,
+        message: Decoder.Scope
+    ) {
+        val request = message.decodeInt()
+        val index = message.decodeShort()
+
+        val encoder = checkNotNull(program.encoders[index]) {
+            "Local $index is not an import"
         }
+
+        session.reply(id, request) { encoder.encode(input, this) }
     }
 
+    // TODO: create specific exceptions for some message kinds
     private suspend fun receive(
         session: ClientSession,
         program: CompiledProgram<Input, Export, Output>,
-        inbox: ReceiveChannel<ClientSession.Incoming>
+        id: Long,
+        inbox: ReceiveChannel<ClientSession.Incoming>,
+        streams: InvocationStreams<Input>
     ): Output {
         while (true) {
             val incoming = inbox.receive()
@@ -92,15 +101,17 @@ internal class InvocationImpl<Input, Export, Output>(
                 MessageKind.Executed -> return program.exportAdapter.decode(message)
                 MessageKind.Failed -> throw session.fault(message)
 
-                MessageKind.Aborted -> throw IllegalStateException(
-                    "Program ${program.name} aborted with exit code ${message.decodeInt()}"
-                )
+                MessageKind.Aborted ->
+                    error("Program ${program.name} aborted with exit code ${message.decodeInt()}")
 
-                MessageKind.Crashed -> throw IllegalStateException(StringCodec.decode(message))
+                MessageKind.Crashed -> error(StringCodec.decode(message))
+                MessageKind.StreamOpen -> streams.open(message)
+                MessageKind.StreamNext -> streams.next(message)
+                MessageKind.StreamClose -> streams.close(message)
+                MessageKind.CollectorEmit -> streams.emit(message)
+                MessageKind.ImportRequest -> import(session, program, id, message)
 
-                MessageKind.Install,
-                MessageKind.Invoke,
-                MessageKind.Cancel -> error("Unexpected ${incoming.kind} message from the server")
+                else -> error("Unexpected ${incoming.kind} message from the server")
             }
         }
     }

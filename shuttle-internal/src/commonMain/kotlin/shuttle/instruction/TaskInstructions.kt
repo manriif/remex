@@ -49,8 +49,6 @@ public data object EndTaskInstruction : TaskInstruction() {
 
     override fun toString(symbols: Symbols?): String =
         format("End the task")
-
-    internal object Codec : SelfInstructionCodec<EndTaskInstruction>(EndTaskInstruction)
 }
 
 /**
@@ -63,8 +61,6 @@ public data object ReturnTaskInstruction : TaskInstruction() {
 
     override fun toString(symbols: Symbols?): String =
         format("End the task with its result")
-
-    internal object Codec : SelfInstructionCodec<ReturnTaskInstruction>(ReturnTaskInstruction)
 }
 
 /**
@@ -77,8 +73,6 @@ public data object JoinTaskInstruction : TaskInstruction() {
 
     override fun toString(symbols: Symbols?): String =
         format("Wait for the task")
-
-    internal object Codec : SelfInstructionCodec<JoinTaskInstruction>(JoinTaskInstruction)
 }
 
 /**
@@ -92,8 +86,6 @@ public data object AwaitTaskInstruction : TaskInstruction() {
 
     override fun toString(symbols: Symbols?): String =
         format("Wait for the task result")
-
-    internal object Codec : SelfInstructionCodec<AwaitTaskInstruction>(AwaitTaskInstruction)
 }
 
 /**
@@ -106,8 +98,6 @@ public data object CancelTaskInstruction : TaskInstruction() {
 
     override fun toString(symbols: Symbols?): String =
         format("Cancel the task")
-
-    internal object Codec : SelfInstructionCodec<CancelTaskInstruction>(CancelTaskInstruction)
 }
 
 /**
@@ -120,8 +110,6 @@ public data object IsActiveTaskInstruction : TaskInstruction() {
 
     override fun toString(symbols: Symbols?): String =
         format("Check whether the task is active")
-
-    internal object Codec : SelfInstructionCodec<IsActiveTaskInstruction>(IsActiveTaskInstruction)
 }
 
 /**
@@ -134,9 +122,6 @@ public data object IsCompletedTaskInstruction : TaskInstruction() {
 
     override fun toString(symbols: Symbols?): String =
         format("Check whether the task is completed")
-
-    internal object Codec :
-        SelfInstructionCodec<IsCompletedTaskInstruction>(IsCompletedTaskInstruction)
 }
 
 /**
@@ -149,7 +134,4 @@ public data object IsCancelledTaskInstruction : TaskInstruction() {
 
     override fun toString(symbols: Symbols?): String =
         format("Check whether the task is cancelled")
-
-    internal object Codec :
-        SelfInstructionCodec<IsCancelledTaskInstruction>(IsCancelledTaskInstruction)
 }

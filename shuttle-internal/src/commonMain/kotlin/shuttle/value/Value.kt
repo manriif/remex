@@ -3,9 +3,9 @@ package shuttle.value
 import kotlin.jvm.JvmInline
 
 /**
- * Supported value types.
+ * A builtin value with its type, as held by the constants of a program.
  */
-public sealed interface Value<V> {
+public sealed interface Value<V : Any> {
 
     /**
      * The backed value.
@@ -15,22 +15,13 @@ public sealed interface Value<V> {
     /**
      * Type of the [value].
      */
-    public val type: ValueType<V>
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Builtins
-    ///////////////////////////////////////////////////////////////////////////
-
-    public sealed interface Builtin<V : Any> : Value<V> {
-
-        override val type: ValueType.Builtin<V>
-    }
+    public val type: ValueType.Builtin<V>
 
     /**
      * Holds a [Boolean].
      */
     @JvmInline
-    public value class OfBoolean(override val value: Boolean) : Builtin<Boolean> {
+    public value class OfBoolean(override val value: Boolean) : Value<Boolean> {
 
         override val type: ValueType.OfBoolean
             get() = ValueType.OfBoolean
@@ -42,7 +33,7 @@ public sealed interface Value<V> {
      * Holds a [Byte].
      */
     @JvmInline
-    public value class OfByte(override val value: Byte) : Builtin<Byte> {
+    public value class OfByte(override val value: Byte) : Value<Byte> {
 
         override val type: ValueType.OfByte
             get() = ValueType.OfByte
@@ -54,7 +45,7 @@ public sealed interface Value<V> {
      * Holds a [Short].
      */
     @JvmInline
-    public value class OfShort(override val value: Short) : Builtin<Short> {
+    public value class OfShort(override val value: Short) : Value<Short> {
 
         override val type: ValueType.OfShort
             get() = ValueType.OfShort
@@ -66,7 +57,7 @@ public sealed interface Value<V> {
      * Holds an [Int].
      */
     @JvmInline
-    public value class OfInt(override val value: Int) : Builtin<Int> {
+    public value class OfInt(override val value: Int) : Value<Int> {
 
         override val type: ValueType.OfInt
             get() = ValueType.OfInt
@@ -78,7 +69,7 @@ public sealed interface Value<V> {
      * Holds a [Long].
      */
     @JvmInline
-    public value class OfLong(override val value: Long) : Builtin<Long> {
+    public value class OfLong(override val value: Long) : Value<Long> {
 
         override val type: ValueType.OfLong
             get() = ValueType.OfLong
@@ -90,7 +81,7 @@ public sealed interface Value<V> {
      * Holds a [Float].
      */
     @JvmInline
-    public value class OfFloat(override val value: Float) : Builtin<Float> {
+    public value class OfFloat(override val value: Float) : Value<Float> {
 
         override val type: ValueType.OfFloat
             get() = ValueType.OfFloat
@@ -102,7 +93,7 @@ public sealed interface Value<V> {
      * Holds a [Double].
      */
     @JvmInline
-    public value class OfDouble(override val value: Double) : Builtin<Double> {
+    public value class OfDouble(override val value: Double) : Value<Double> {
 
         override val type: ValueType.OfDouble
             get() = ValueType.OfDouble
@@ -114,7 +105,7 @@ public sealed interface Value<V> {
      * Holds a [Char].
      */
     @JvmInline
-    public value class OfChar(override val value: Char) : Builtin<Char> {
+    public value class OfChar(override val value: Char) : Value<Char> {
 
         override val type: ValueType.OfChar
             get() = ValueType.OfChar
@@ -126,38 +117,38 @@ public sealed interface Value<V> {
      * Holds a [String].
      */
     @JvmInline
-    public value class OfString(override val value: String) : Builtin<String> {
+    public value class OfString(override val value: String) : Value<String> {
 
         override val type: ValueType.OfString
             get() = ValueType.OfString
 
-        override fun toString(): String = value
+        override fun toString(): String = buildString {
+            append('"')
+
+            value.forEach { char ->
+                when (char) {
+                    '"' -> append("\\\"")
+                    '\\' -> append("\\\\")
+                    '\n' -> append("\\n")
+                    '\t' -> append("\\t")
+                    else -> append(char)
+                }
+            }
+
+            append('"')
+        }
     }
 
     /**
      * Holds a [ByteArray].
      */
+    @Suppress("ArrayInDataClass")
     @JvmInline
-    public value class OfByteArray(override val value: ByteArray) : Builtin<ByteArray> {
+    public value class OfByteArray(override val value: ByteArray) : Value<ByteArray> {
 
         override val type: ValueType.OfByteArray
             get() = ValueType.OfByteArray
 
         override fun toString(): String = value.contentToString()
-    }
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Nullable
-    ///////////////////////////////////////////////////////////////////////////
-
-    public data class OfNullable<V : Any>(
-        public val inner: Value<V>?,
-        override val type: ValueType<V?>
-    ) : Value<V?> {
-
-        override val value: V?
-            get() = inner?.value
-
-        override fun toString(): String = inner?.toString() ?: "null"
     }
 }
