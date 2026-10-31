@@ -1,31 +1,46 @@
 package shuttle.service
 
-import shuttle.annotation.Fault
 import shuttle.annotation.Service
-import shuttle.model.ThrowableModel
+import shuttle.fault.ArithmeticException
+import shuttle.fault.AssertionError
+import shuttle.fault.CharacterCodingException
+import shuttle.fault.ClassCastException
+import shuttle.fault.ConcurrentModificationException
+import shuttle.fault.Error
+import shuttle.fault.Exception
+import shuttle.fault.IllegalArgumentException
+import shuttle.fault.IllegalStateException
+import shuttle.fault.IndexOutOfBoundsException
+import shuttle.fault.NoSuchElementException
+import shuttle.fault.NotImplementedError
+import shuttle.fault.NullPointerException
+import shuttle.fault.NumberFormatException
+import shuttle.fault.RuntimeException
+import shuttle.fault.Throwable
+import shuttle.fault.UnsupportedOperationException
 
-// The server matches the first fault that fits, like catch clauses.
-// So the most specific faults come first.
+public const val CORE_SERVICE: String = "shuttle.builtin.CoreService"
+
 @Service(
-    id = "shuttle.builtin.CoreService",
+    id = CORE_SERVICE,
     faults = [
-        Fault("numberFormatException", ThrowableModel::class),
-        Fault("illegalArgumentException", ThrowableModel::class),
-        Fault("arithmeticException", ThrowableModel::class),
-        Fault("classCastException", ThrowableModel::class),
-        Fault("concurrentModificationException", ThrowableModel::class),
-        Fault("indexOutOfBoundsException", ThrowableModel::class),
-        Fault("noSuchElementException", ThrowableModel::class),
-        Fault("nullPointerException", ThrowableModel::class),
-        Fault("unsupportedOperationException", ThrowableModel::class),
-        Fault("illegalStateException", ThrowableModel::class),
-        Fault("runtimeException", ThrowableModel::class),
-        Fault("characterCodingException", ThrowableModel::class),
-        Fault("exception", ThrowableModel::class),
-        Fault("assertionError", ThrowableModel::class),
-        Fault("notImplementedError", ThrowableModel::class),
-        Fault("error", ThrowableModel::class),
-        Fault("throwable", ThrowableModel::class),
+        Throwable::class,
+        Error::class,
+        AssertionError::class,
+        NotImplementedError::class,
+        Exception::class,
+        CharacterCodingException::class,
+        RuntimeException::class,
+        ArithmeticException::class,
+        ClassCastException::class,
+        ConcurrentModificationException::class,
+        IllegalArgumentException::class,
+        NumberFormatException::class,
+        IllegalStateException::class,
+        IndexOutOfBoundsException::class,
+        NoSuchElementException::class,
+        NullPointerException::class,
+        UnsupportedOperationException::class
     ]
 )
 public interface CoreService

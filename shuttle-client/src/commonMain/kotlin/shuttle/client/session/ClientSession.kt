@@ -10,6 +10,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import shuttle.ShuttleBinary
 import shuttle.bytecode.Bytecode
+import shuttle.client.fault.CatchableImpl
 import shuttle.client.program.CompiledProgram
 import shuttle.client.service.RegisteredService
 import shuttle.codec.Decoder
@@ -20,6 +21,7 @@ import shuttle.codec.encodeCollection
 import shuttle.message.MessageKind
 import shuttle.message.asDecoderScope
 import shuttle.message.asEncoderScope
+import shuttle.service.CORE_SERVICE
 import shuttle.transport.ClientConnection
 import shuttle.transport.ClientTransport
 import shuttle.utils.closeable.AtomicCloseableScope
@@ -128,7 +130,9 @@ internal class ClientSession private constructor(
     // A known fault, then its cause when there is one, down to the root cause.
     fun fault(message: Decoder.Scope): Throwable {
         val service = services[message.decodeShort().toInt()]
-        val catchable = service.faults[message.decodeShort().toInt()]
+        // The server only sends concrete faults this client declared.
+        val catchable = service.faults[message.decodeShort().toInt()] as? CatchableImpl.Concrete
+            ?: error("The server sent an abstract fault")
 
         return catchable.reconstruct(message) {
             if (message.decodeBoolean()) fault(message) else null
@@ -201,7 +205,7 @@ internal class ClientSession private constructor(
 
         // The bytecode version comes first, so an incompatible server stops before the rest.
         private fun Encoder.Scope.handshake(services: List<RegisteredService>) {
-            encodeShort(Bytecode.Version)
+            encodeShort(Bytecode.VERSION)
 
             encodeCollection(services) { service ->
                 encodeString(service.id)
@@ -214,8 +218,30 @@ internal class ClientSession private constructor(
                 encodeCollection(service.faults) { fault ->
                     encodeString(fault.name)
                     encodeLong(fault.signature)
+
+                    encodeCollection(ancestors(fault, services)) { ancestor ->
+                        encodeString(services[ancestor.namespace.toInt()].id)
+                        encodeString(ancestor.name)
+                    }
                 }
             }
+        }
+
+        // The ancestors of a fault, nearest first, so the server can check the hierarchy.
+        // A parent is in the same service or in the core service.
+        private fun ancestors(
+            fault: CatchableImpl<*, *>,
+            services: List<RegisteredService>
+        ): List<CatchableImpl<*, *>> {
+            val core = services.single { it.id == CORE_SERVICE }
+
+            return generateSequence(fault) { child ->
+                val parent = child.parent ?: return@generateSequence null
+                val own = services[child.namespace.toInt()].faults
+
+                own.firstOrNull { it.model == parent }
+                    ?: core.faults.first { it.model == parent }
+            }.drop(1).toList()
         }
 
         private fun accept(message: Decoder.Scope) {

@@ -9,7 +9,7 @@ import shuttle.value.ValueType
 internal class ThrowableReferenceImpl<T>(
     override val operand: Operand,
     private val catchable: CatchableImpl<*, T>,
-    override val data: T = catchable.exportAdapter.pulledFrom(operand)
+    override val data: T = catchable.pulledFrom(operand)
 ) : ThrowableReference<T>() {
 
     override val valueType: ValueType<*>

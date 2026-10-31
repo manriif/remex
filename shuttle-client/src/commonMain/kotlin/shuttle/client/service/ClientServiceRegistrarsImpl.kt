@@ -1,9 +1,9 @@
 package shuttle.client.service
 
-import shuttle.client.fault.FaultRegistrar
-import shuttle.client.function.FunctionRegistrar
+import shuttle.client.fault.ClientFaultRegistrar
+import shuttle.client.function.ClientFunctionRegistrar
 
 internal class ClientServiceRegistrarsImpl(
-    override val functions: FunctionRegistrar,
-    override val faults: FaultRegistrar
+    override val functions: ClientFunctionRegistrar,
+    override val faults: ClientFaultRegistrar
 ) : ClientServiceRegistrars

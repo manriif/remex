@@ -14,13 +14,13 @@ import shuttle.client.service.NamedSignature
 import shuttle.utils.closeable.CloseableScope
 import shuttle.toShortChecking
 
-internal class FunctionRegistrarImpl(
+internal class ClientFunctionRegistrarImpl(
     private val idGenerator: ProgramIdentifierGenerator,
     private val invoker: Invoker,
     private val signatures: MutableList<NamedSignature>,
     private val namespace: Short,
     private val scope: CloseableScope
-) : FunctionRegistrar {
+) : ClientFunctionRegistrar {
 
     private fun <Input, Import : Any, Export : Any, Output> createInvocable(
         name: String,

@@ -1,9 +1,10 @@
 package shuttle.client.field
 
-import shuttle.adapter.ExportAdapter
+import shuttle.adapter.ExportDescriptor
 import shuttle.client.adapter.ExporterImpl
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.variable.VariableRegistry
+import shuttle.client.fault.CatchableImpl
 import shuttle.instruction.PullExceptionInstruction
 import shuttle.primitive.Primitive
 import shuttle.toShortChecking
@@ -28,8 +29,8 @@ internal fun interface ExportFields<Root> {
     }
 }
 
-// Each field reads its leaf from the throwable when used.
-internal fun <T> ExportAdapter<T, *>.pulledFrom(throwable: Operand): T {
+// Each field reads its leaf from the throwable when used, as this fault.
+internal fun <T> CatchableImpl<*, T>.pulledFrom(throwable: Operand): T {
     var field = 0
 
     val fields = ExportFields<T> { _, _, _ ->
@@ -37,17 +38,17 @@ internal fun <T> ExportAdapter<T, *>.pulledFrom(throwable: Operand): T {
 
         Operand { block ->
             throwable.emit(block)
-            block.addInstruction(PullExceptionInstruction(index))
+            block.addInstruction(PullExceptionInstruction(namespace, identifier, index))
         }
     }
 
     return ExporterImpl(FieldGetter.self(), fields).use { scope ->
-        scope.describe()
+        exportDescriptor.run { scope.describe() }
     }
 }
 
 // The getters of the exported fields, in export order, without creating locals.
-internal fun <T> ExportAdapter<T, *>.fieldGetters(): List<FieldGetter<T, Primitive>> = buildList {
+internal fun <T> ExportDescriptor<T>.fieldGetters(): List<FieldGetter<T, Primitive>> = buildList {
     val fields = ExportFields { _, _, getter ->
         add(getter)
         Operand { error("Listed fields have no value") }

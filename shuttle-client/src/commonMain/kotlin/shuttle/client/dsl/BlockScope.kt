@@ -33,6 +33,7 @@ import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.StringReference
 import shuttle.client.dsl.reference.ThrowableReference
 import shuttle.client.fault.Catchable
+import shuttle.client.fault.ConcreteCatchable
 import shuttle.client.invocable.Invocable
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadOnlyProperty
@@ -84,7 +85,7 @@ public interface BlockScope<Return> : LiteralScope {
     // Throwable reference
     ///////////////////////////////////////////////////////////////////////////
 
-    public operator fun <T> Catchable<*, T>.invoke(
+    public operator fun <T> ConcreteCatchable<*, T>.invoke(
         data: T,
         cause: ThrowableReference<*>? = null
     ): ThrowableReference<T>

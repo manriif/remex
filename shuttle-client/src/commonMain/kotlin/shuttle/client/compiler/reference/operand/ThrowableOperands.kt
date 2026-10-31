@@ -11,7 +11,7 @@ import shuttle.instruction.NullLiteralInstruction
 
 // Creates a new throwable each time it is emitted, like a constructor call.
 internal class CreateThrowableOperand<T>(
-    private val catchable: CatchableImpl<*, T>,
+    private val catchable: CatchableImpl.Concrete<*, T>,
     private val data: T,
     private val cause: Operand?
 ) : Operand {

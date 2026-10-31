@@ -1,10 +1,6 @@
 package shuttle.annotation
 
-import kotlin.reflect.KClass
-
-@Target
+// A fault model. Its parent is its superclass, which is a fault too.
+@Target(AnnotationTarget.CLASS)
 @Retention(AnnotationRetention.BINARY)
-public annotation class Fault(
-    val id: String,
-    val model: KClass<*>
-)
+public annotation class Fault

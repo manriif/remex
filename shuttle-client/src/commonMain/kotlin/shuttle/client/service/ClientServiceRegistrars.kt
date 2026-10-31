@@ -1,10 +1,10 @@
 package shuttle.client.service
 
-import shuttle.client.fault.FaultRegistrar
-import shuttle.client.function.FunctionRegistrar
+import shuttle.client.fault.ClientFaultRegistrar
+import shuttle.client.function.ClientFunctionRegistrar
 
 public interface ClientServiceRegistrars {
 
-    public val functions: FunctionRegistrar
-    public val faults: FaultRegistrar
+    public val functions: ClientFunctionRegistrar
+    public val faults: ClientFaultRegistrar
 }

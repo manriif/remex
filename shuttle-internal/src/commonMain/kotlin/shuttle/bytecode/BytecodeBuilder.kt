@@ -10,10 +10,6 @@ internal class BytecodeBuilder:
 
     private val writer = Writer()
 
-    fun writeHeader(header: Bytecode.Header) {
-        writer.writeShort(header.version)
-    }
-
     override fun addInstruction(instruction: Instruction) = notClosed {
         writer.writeInstruction(instruction)
     }

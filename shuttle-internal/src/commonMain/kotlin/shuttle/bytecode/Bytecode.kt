@@ -13,13 +13,8 @@ public value class Bytecode(private val code: ByteArray) {
     public val size: Int
         get() = code.size
 
-    public fun header(): Header = Reader(code).run {
-        Header(version = readShort())
-    }
-
     public fun instructions(): Sequence<Instruction> = sequence {
         val reader = Reader(code)
-        val _ = reader.readShort() // Version
 
         while (reader.hasRemaining) {
             yield(
@@ -33,14 +28,6 @@ public value class Bytecode(private val code: ByteArray) {
     }
 
     override fun toString(): String = code.contentToString()
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Header
-    ///////////////////////////////////////////////////////////////////////////
-
-    public data class Header(
-        val version: Short
-    )
 
     ///////////////////////////////////////////////////////////////////////////
     // Reader
@@ -114,17 +101,10 @@ public value class Bytecode(private val code: ByteArray) {
 
     public companion object Codec : Encoder<Bytecode>, Decoder<Bytecode> {
 
-        public val Version: Short by lazy {
-            // TODO Determine the bytecode versioning scheme
-            1
-        }
+        public const val VERSION: Short = 1
 
-        public fun build(
-            version: Short = Version,
-            block: Builder.() -> Unit
-        ): Bytecode = BytecodeBuilder().use { builder ->
-            val header = Header(version = version)
-            builder.writeHeader(header)
+        // The version is checked once per session, in the handshake, so programs do not carry it.
+        public fun build(block: Builder.() -> Unit): Bytecode = BytecodeBuilder().use { builder ->
             builder.apply(block).build()
         }
 

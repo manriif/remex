@@ -90,24 +90,36 @@ public class CreateExceptionInstruction(
 ///////////////////////////////////////////////////////////////////////////
 
 /**
- * Pops a throwable handle and pushes the data leaf at the index.
- * The index follows the fault's Export adapter order.
+ * Pops a throwable handle and pushes the data leaf at the index, read as the given fault.
+ * The throwable is that fault or a descendant, and the index follows the fault's Export order.
  */
-public class PullExceptionInstruction(public val field: Short) : HandleExceptionInstruction() {
+public class PullExceptionInstruction(
+    public val namespace: Short,
+    public val identifier: Short,
+    public val field: Short
+) : HandleExceptionInstruction() {
 
     override val instructionId: InstructionId
         get() = InstructionId.ExceptionPull
 
-    override fun toString(symbols: Symbols?): String =
-        format("Read field $field of the exception data", field)
+    override fun toString(symbols: Symbols?): String {
+        val description =
+            "Read field $field of the exception as fault $identifier of service $namespace"
+
+        return format(description, namespace, identifier, field)
+    }
 
     internal companion object Codec : InstructionCodec<PullExceptionInstruction> {
 
         override fun BufferWriter.write(value: PullExceptionInstruction) {
+            writeShort(value.namespace)
+            writeShort(value.identifier)
             writeShort(value.field)
         }
 
         override fun BufferReader.read() = PullExceptionInstruction(
+            namespace = readShort(),
+            identifier = readShort(),
             field = readShort()
         )
     }
@@ -118,7 +130,7 @@ public class PullExceptionInstruction(public val field: Short) : HandleException
 ///////////////////////////////////////////////////////////////////////////
 
 /**
- * Pops a throwable handle and pushes whether it is the given fault.
+ * Pops a throwable handle and pushes whether it is the given fault or one of its descendants.
  */
 public class CheckExceptionInstruction(
     public val namespace: Short,

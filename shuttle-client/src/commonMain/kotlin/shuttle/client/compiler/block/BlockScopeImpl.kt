@@ -2,7 +2,6 @@ package shuttle.client.compiler.block
 
 import shuttle.adapter.ExportAdapter
 import shuttle.adapter.TransferAdapter
-import shuttle.client.field.ExportFields
 import shuttle.client.adapter.ExporterImpl
 import shuttle.client.adapter.ReferenceImporterImpl
 import shuttle.client.adapter.ReferenceTransferAdapter
@@ -60,9 +59,10 @@ import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.StringReference
 import shuttle.client.dsl.reference.ThrowableReference
-import shuttle.client.fault.Catchable
 import shuttle.client.fault.CatchableImpl.Companion.impl
+import shuttle.client.fault.ConcreteCatchable
 import shuttle.client.field.ExportField
+import shuttle.client.field.ExportFields
 import shuttle.client.field.FieldGetter
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
@@ -159,7 +159,7 @@ internal class BlockScopeImpl<R : Any>(
     // Throwable references
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun <T> Catchable<*, T>.invoke(
+    override fun <T> ConcreteCatchable<*, T>.invoke(
         data: T,
         cause: ThrowableReference<*>?
     ): ThrowableReference<T> = notClosed {
