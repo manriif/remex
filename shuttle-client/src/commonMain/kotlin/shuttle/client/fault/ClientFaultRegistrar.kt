@@ -2,8 +2,10 @@ package shuttle.client.fault
 
 import shuttle.adapter.ExportAdapter
 import shuttle.adapter.ExportDescriptor
+import shuttle.annotation.ShuttleGeneratedApi
 import kotlin.reflect.KClass
 
+@ShuttleGeneratedApi
 public interface ClientFaultRegistrar {
 
     public fun <Model : Any, Export : Any> create(

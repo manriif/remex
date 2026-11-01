@@ -1,15 +1,14 @@
 package shuttle.client.service
 
+import shuttle.client.ClientEnvironmentFactory
 import shuttle.client.fault.CatchableImpl
 import shuttle.client.fault.ClientFaultRegistrarImpl
 import shuttle.client.function.ClientFunctionRegistrarImpl
 import shuttle.client.invocable.Invoker
-import shuttle.client.program.ProgramIdentifierGenerator
-import shuttle.utils.closeable.UnsafeCloseableScope
 import shuttle.getAndIncrementChecking
+import shuttle.utils.closeable.UnsafeCloseableScope
 
 internal class ClientServiceRegistrarImpl(
-    private val idGenerator: ProgramIdentifierGenerator,
     private val services: MutableList<RegisteredService>,
     private val invoker: Invoker
 ) : ClientServiceRegistrar,
@@ -37,7 +36,6 @@ internal class ClientServiceRegistrarImpl(
             factory.create(
                 ClientServiceRegistrarsImpl(
                     functions = ClientFunctionRegistrarImpl(
-                        idGenerator = idGenerator,
                         invoker = invoker,
                         signatures = functionSignatures,
                         namespace = namespace,
@@ -61,5 +59,17 @@ internal class ClientServiceRegistrarImpl(
         )
 
         return service
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Companion
+    ///////////////////////////////////////////////////////////////////////////
+
+    companion object {
+
+        fun <Services> ClientEnvironmentFactory<Services>.create(
+            invoker: Invoker,
+            services: MutableList<RegisteredService>
+        ): Services = ClientServiceRegistrarImpl(services, invoker).use { it.create() }
     }
 }

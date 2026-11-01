@@ -1,43 +1,21 @@
 package shuttle.codec
 
-///////////////////////////////////////////////////////////////////////////
-// Collections
-///////////////////////////////////////////////////////////////////////////
+import shuttle.transport.Reader
+import shuttle.transport.Writer
 
-public fun <T> Encoder.Scope.encodeCollection(
+public fun <T> Writer.encodeCollection(
     collection: Collection<T>,
-    encodeItem: Encoder.Scope.(T) -> Unit
+    encodeItem: Writer.(T) -> Unit
 ) {
-    encodeInt(collection.size)
+    writeInt(collection.size)
 
     collection.forEach { item ->
         encodeItem(item)
     }
 }
 
-public fun <T> Decoder.Scope.decodeList(
-    decodeItem: Decoder.Scope.() -> T
-): List<T> = List(decodeInt()) {
-    decodeItem()
-}
-
-///////////////////////////////////////////////////////////////////////////
-// Arrays
-///////////////////////////////////////////////////////////////////////////
-
-public fun <T> Encoder.Scope.encodeArray(
-    array: Array<T>,
-    encodeItem: Encoder.Scope.(T) -> Unit
-) {
-    encodeInt(array.size)
-
-    array.forEach { item ->
-        encodeItem(item)
-    }
-}
-
-public inline fun <reified T> Decoder.Scope.decodeArray(
-    decodeItem: Decoder.Scope.() -> T
-): Array<T> = Array(decodeInt()) {
-    decodeItem()
+public fun <T> Reader.decodeList(
+    decodeItem: Reader.(index: Int) -> T
+): List<T> = List(readInt()) { index ->
+    decodeItem(index)
 }

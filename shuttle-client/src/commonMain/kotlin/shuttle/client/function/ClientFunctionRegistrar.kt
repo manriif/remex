@@ -3,8 +3,10 @@ package shuttle.client.function
 import shuttle.adapter.Descriptor
 import shuttle.adapter.ExportAdapter
 import shuttle.adapter.ImportAdapter
+import shuttle.annotation.ShuttleGeneratedApi
 import shuttle.client.invocable.Invocable
 
+@ShuttleGeneratedApi
 public interface ClientFunctionRegistrar {
 
     public fun <Input, Import : Any, Export : Any, Output> create(

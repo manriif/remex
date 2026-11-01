@@ -330,7 +330,7 @@ internal class BlockScopeImpl<R : Any>(
         WhenScopeImpl<R, T>(scopeBlock.child("when")).apply(body)
     }
 
-    override fun DoWhile(body: DoWhileScope<R>.(LoopControl) -> DoWhileCondition) = notClosed {
+    override fun Do(body: DoWhileScope<R>.(LoopControl) -> DoWhileCondition) = notClosed {
         val block = scopeBlock.child("do_while")
         val flow = IterationFlow(block)
         var doWhileCondition: DoWhileCondition? = null

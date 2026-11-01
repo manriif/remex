@@ -2,7 +2,6 @@ package shuttle.client.invocable
 
 import shuttle.adapter.ExportAdapter
 import shuttle.bytecode.Symbols
-import shuttle.client.field.ExportFields
 import shuttle.client.adapter.ExporterImpl
 import shuttle.client.adapter.ReferenceImportAdapter
 import shuttle.client.adapter.ReferenceImporterImpl
@@ -11,17 +10,16 @@ import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.ExportInterceptor
 import shuttle.client.compiler.reference.operand.RootImportSource
 import shuttle.client.field.ExportField
+import shuttle.client.field.ExportFields
 import shuttle.client.field.FieldGetter
 import shuttle.client.field.ImportField
 import shuttle.client.program.CompiledProgram
-import shuttle.client.program.ProgramIdentifierGenerator
 import shuttle.client.stream.Stream
 import shuttle.client.stream.StreamCollector
 import shuttle.instruction.LocalPushVariableInstruction
 
 internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
     private val invoker: Invoker,
-    idGenerator: ProgramIdentifierGenerator,
     val name: String,
     importAdapter: ReferenceImportAdapter<Input, Import>,
     val exportAdapter: ExportAdapter<Export, Output>
@@ -67,7 +65,7 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
             val binary = compilation.toBinary(symbolsBuilder)
 
             CompiledProgram(
-                identifier = idGenerator.generate(),
+                identifier = invoker.generateIdentifier(),
                 name = name,
                 exportAdapter = exportAdapter,
                 encoders = encoders,

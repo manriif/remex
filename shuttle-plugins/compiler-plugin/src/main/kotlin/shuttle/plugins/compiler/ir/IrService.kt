@@ -1,5 +1,7 @@
 package shuttle.plugins.compiler.ir
 
+import org.jetbrains.kotlin.descriptors.ClassKind
+import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.expressions.IrClassReference
 import org.jetbrains.kotlin.ir.expressions.IrConst
@@ -10,14 +12,22 @@ import org.jetbrains.kotlin.ir.types.classOrFail
 import org.jetbrains.kotlin.ir.types.classOrNull
 import org.jetbrains.kotlin.ir.util.classId
 import org.jetbrains.kotlin.ir.util.getAnnotation
+import org.jetbrains.kotlin.ir.util.hasAnnotation
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import shuttle.plugins.compiler.Shuttle
+import shuttle.plugins.compiler.fir.service.faultName
 
 // The @Service of a client service, read from IR. Unit inputs and outputs are null.
 internal class IrServiceFunction(val name: Name, val input: IrClass?, val output: IrClass?)
 
-internal class IrServiceFault(val name: Name, val model: IrClass)
+// A fault model, its parent fault, and whether it is an abstract group.
+internal class IrServiceFault(
+    val name: Name,
+    val model: IrClass,
+    val parent: IrClass?,
+    val abstract: Boolean
+)
 
 internal class IrService(
     val id: String,
@@ -40,10 +50,12 @@ private fun IrClass.service(): IrService? {
         )
     }
 
-    val faults = annotation.annotations(Shuttle.Annotation.Service.faults).map { fault ->
+    val faults = annotation.classes(Shuttle.Annotation.Service.faults).map { model ->
         IrServiceFault(
-            name = Name.identifier(fault.string(Shuttle.Annotation.Fault.id)),
-            model = fault.type(Shuttle.Annotation.Fault.model)!!
+            name = faultName(model.name),
+            model = model,
+            parent = model.faultParent(),
+            abstract = model.modality == Modality.ABSTRACT || model.modality == Modality.SEALED
         )
     }
 
@@ -57,6 +69,20 @@ private fun IrConstructorCall.argument(name: Name): IrExpression? {
 
 private fun IrConstructorCall.annotations(name: Name): List<IrConstructorCall> =
     (argument(name) as? IrVararg)?.elements?.filterIsInstance<IrConstructorCall>().orEmpty()
+
+private fun IrConstructorCall.classes(name: Name): List<IrClass> =
+    (argument(name) as? IrVararg)?.elements.orEmpty().map { element ->
+        (element as IrClassReference).classType.classOrFail.owner
+    }
+
+// The superclass of a fault, when it is a fault too.
+internal fun IrClass.faultParent(): IrClass? =
+    superTypes.firstNotNullOfOrNull { type ->
+        type.classOrNull?.owner?.takeIf { superclass ->
+            superclass.kind == ClassKind.CLASS &&
+                    superclass.hasAnnotation(Shuttle.Annotation.Fault.classId.asSingleFqName())
+        }
+    }
 
 private fun IrConstructorCall.string(name: Name): String =
     (argument(name) as IrConst).value as String

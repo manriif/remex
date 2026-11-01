@@ -12,8 +12,8 @@ import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.name.ClassId
 
-// interface ServerServiceFunctions, with one function per service function and one
-// deconstruction per fault. Functions take the fields of their input model as parameters.
+// interface ServerServiceFunctions, with one function per service function and one matcher per
+// concrete fault. Functions take the fields of their input model as parameters.
 internal class ServerServiceApi(
     private val session: FirSession,
     private val serverService: ClassId,
@@ -29,7 +29,7 @@ internal class ServerServiceApi(
         val type = TypeSpec.interfaceBuilder(name.shortClassName.asString())
             .apply { if (internal) addModifiers(KModifier.INTERNAL) }
             .addFunctions(functions)
-            .addFunctions(service.faults.map(::deconstruction))
+            .addFunctions(service.faults.filter { !it.abstract }.map(::matcher))
             .build()
 
         return FileSpec.builder(name.packageFqName.asString(), name.shortClassName.asString())
@@ -49,12 +49,13 @@ internal class ServerServiceApi(
             .build()
     }
 
-    // fun fault(throwable: Throwable): Model?
-    private fun deconstruction(fault: ServiceFault): FunSpec =
+    // fun fault(throwable: Throwable): Model? = null
+    // Optional, it matches nothing until the server service overrides it.
+    private fun matcher(fault: ServiceFault): FunSpec =
         FunSpec.builder(fault.name.asString())
-            .addModifiers(KModifier.ABSTRACT)
             .addParameter(ServerServiceNames.throwable.asString(), THROWABLE)
             .returns(fault.model.className().copy(nullable = true))
+            .addStatement("return null")
             .build()
 
     // A builtin is a single parameter, a model gives its constructor parameters.

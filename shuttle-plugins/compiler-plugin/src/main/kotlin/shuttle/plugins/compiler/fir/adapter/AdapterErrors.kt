@@ -2,6 +2,8 @@ package shuttle.plugins.compiler.fir.adapter
 
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticFactoryToRendererMap
 import org.jetbrains.kotlin.diagnostics.KtDiagnosticsContainer
+import org.jetbrains.kotlin.diagnostics.SourceElementPositioningStrategies
+import org.jetbrains.kotlin.diagnostics.error0
 import org.jetbrains.kotlin.diagnostics.error1
 import org.jetbrains.kotlin.diagnostics.error2
 import org.jetbrains.kotlin.diagnostics.error3
@@ -23,6 +25,16 @@ internal object AdapterErrors : KtDiagnosticsContainer() {
     val UNSUPPORTED_TYPE by error1<KtElement, ConeKotlinType>()
     val MISSING_MODEL_ANNOTATION by error2<KtElement, ClassId, List<ClassId>>()
     val STREAM_IN_OUTPUT by error1<KtElement, ClassId>()
+
+    val MISSING_FAULT_PARENT by error0<KtElement>(
+        SourceElementPositioningStrategies.DECLARATION_NAME
+    )
+
+    val COLLECTOR_IN_FLOW_ELEMENT by error1<KtElement, ClassId>()
+
+    val UNANNOTATED_FAULT_SUPERCLASS by error1<KtElement, ClassId>(
+        SourceElementPositioningStrategies.DECLARATION_NAME
+    )
 
     override fun getRendererFactory(): BaseDiagnosticRendererFactory = AdapterErrorMessages
 }
@@ -83,6 +95,23 @@ private object AdapterErrorMessages : BaseDiagnosticRendererFactory() {
             "''{0}'' must be annotated with {1}.",
             CLASS,
             ANNOTATIONS
+        )
+
+        map.put(
+            AdapterErrors.MISSING_FAULT_PARENT,
+            "A fault must extend another fault, like shuttle.fault.Exception."
+        )
+
+        map.put(
+            AdapterErrors.COLLECTOR_IN_FLOW_ELEMENT,
+            "The elements of a flow cannot hold a FlowCollector, but ''{0}'' does.",
+            CLASS
+        )
+
+        map.put(
+            AdapterErrors.UNANNOTATED_FAULT_SUPERCLASS,
+            "''{0}'' must be annotated with @Fault, since every superclass of a fault is a fault.",
+            CLASS
         )
 
         map.put(

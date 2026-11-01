@@ -1,20 +1,10 @@
 package shuttle.value
 
-import shuttle.codec.BooleanCodec
-import shuttle.codec.ByteArrayCodec
-import shuttle.codec.ByteCodec
-import shuttle.codec.CharCodec
 import shuttle.codec.Codec
-import shuttle.codec.Decoder
-import shuttle.codec.DoubleCodec
-import shuttle.codec.Encoder
-import shuttle.codec.FloatCodec
-import shuttle.codec.IntCodec
-import shuttle.codec.LongCodec
-import shuttle.codec.ShortCodec
-import shuttle.codec.StringCodec
 import shuttle.codec.decode
 import shuttle.codec.encode
+import shuttle.transport.Reader
+import shuttle.transport.Writer
 
 public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
 
@@ -24,17 +14,19 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
 
     public sealed class Builtin<T : Any>(id: Byte) : NonNullable<T>(id) {
 
-        public abstract fun decodeValue(scope: Decoder.Scope): Value<T>
+        public abstract fun decodeValue(reader: Reader): Value<T>
 
         public abstract fun toValue(value: T): Value<T>
     }
 
-    public object OfBoolean :
-        Builtin<Boolean>(BOOLEAN_ID),
-        Codec<Boolean> by BooleanCodec {
+    public object OfBoolean : Builtin<Boolean>(BOOLEAN_ID) {
 
-        override fun decodeValue(scope: Decoder.Scope): Value.OfBoolean =
-            Value.OfBoolean(scope.decode())
+        override fun Writer.encode(value: Boolean): Unit = writeBoolean(value)
+
+        override fun Reader.decode(): Boolean = readBoolean()
+
+        override fun decodeValue(reader: Reader): Value.OfBoolean =
+            Value.OfBoolean(reader.readBoolean())
 
         override fun toValue(value: Boolean): Value.OfBoolean =
             Value.OfBoolean(value)
@@ -42,12 +34,13 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "Boolean"
     }
 
-    public object OfByte :
-        Builtin<Byte>(BYTE_ID),
-        Codec<Byte> by ByteCodec {
+    public object OfByte : Builtin<Byte>(BYTE_ID) {
 
-        override fun decodeValue(scope: Decoder.Scope): Value.OfByte =
-            Value.OfByte(scope.decode())
+        override fun Writer.encode(value: Byte): Unit = writeByte(value)
+
+        override fun Reader.decode(): Byte = readByte()
+
+        override fun decodeValue(reader: Reader): Value.OfByte = Value.OfByte(reader.readByte())
 
         override fun toValue(value: Byte): Value.OfByte =
             Value.OfByte(value)
@@ -55,12 +48,13 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "Byte"
     }
 
-    public object OfShort :
-        Builtin<Short>(SHORT_ID),
-        Codec<Short> by ShortCodec {
+    public object OfShort : Builtin<Short>(SHORT_ID) {
 
-        override fun decodeValue(scope: Decoder.Scope): Value.OfShort =
-            Value.OfShort(scope.decode())
+        override fun Writer.encode(value: Short): Unit = writeShort(value)
+
+        override fun Reader.decode(): Short = readShort()
+
+        override fun decodeValue(reader: Reader): Value.OfShort = Value.OfShort(reader.readShort())
 
         override fun toValue(value: Short): Value.OfShort =
             Value.OfShort(value)
@@ -68,12 +62,13 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "Short"
     }
 
-    public object OfInt :
-        Builtin<Int>(INT_ID),
-        Codec<Int> by IntCodec {
+    public object OfInt : Builtin<Int>(INT_ID) {
 
-        override fun decodeValue(scope: Decoder.Scope): Value.OfInt =
-            Value.OfInt(scope.decode())
+        override fun Writer.encode(value: Int): Unit = writeInt(value)
+
+        override fun Reader.decode(): Int = readInt()
+
+        override fun decodeValue(reader: Reader): Value.OfInt = Value.OfInt(reader.readInt())
 
         override fun toValue(value: Int): Value.OfInt =
             Value.OfInt(value)
@@ -81,12 +76,13 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "Int"
     }
 
-    public object OfLong :
-        Builtin<Long>(LONG_ID),
-        Codec<Long> by LongCodec {
+    public object OfLong : Builtin<Long>(LONG_ID) {
 
-        override fun decodeValue(scope: Decoder.Scope): Value.OfLong =
-            Value.OfLong(scope.decode())
+        override fun Writer.encode(value: Long): Unit = writeLong(value)
+
+        override fun Reader.decode(): Long = readLong()
+
+        override fun decodeValue(reader: Reader): Value.OfLong = Value.OfLong(reader.readLong())
 
         override fun toValue(value: Long): Value.OfLong =
             Value.OfLong(value)
@@ -94,12 +90,13 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "Long"
     }
 
-    public object OfFloat :
-        Builtin<Float>(FLOAT_ID),
-        Codec<Float> by FloatCodec {
+    public object OfFloat : Builtin<Float>(FLOAT_ID) {
 
-        override fun decodeValue(scope: Decoder.Scope): Value.OfFloat =
-            Value.OfFloat(scope.decode())
+        override fun Writer.encode(value: Float): Unit = writeFloat(value)
+
+        override fun Reader.decode(): Float = readFloat()
+
+        override fun decodeValue(reader: Reader): Value.OfFloat = Value.OfFloat(reader.readFloat())
 
         override fun toValue(value: Float): Value.OfFloat =
             Value.OfFloat(value)
@@ -107,12 +104,14 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "Float"
     }
 
-    public object OfDouble :
-        Builtin<Double>(DOUBLE_ID),
-        Codec<Double> by DoubleCodec {
+    public object OfDouble : Builtin<Double>(DOUBLE_ID) {
 
-        override fun decodeValue(scope: Decoder.Scope): Value.OfDouble =
-            Value.OfDouble(scope.decode())
+        override fun Writer.encode(value: Double): Unit = writeDouble(value)
+
+        override fun Reader.decode(): Double = readDouble()
+
+        override fun decodeValue(reader: Reader): Value.OfDouble =
+            Value.OfDouble(reader.readDouble())
 
         override fun toValue(value: Double): Value.OfDouble =
             Value.OfDouble(value)
@@ -120,12 +119,13 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "Double"
     }
 
-    public object OfChar :
-        Builtin<Char>(CHAR_ID),
-        Codec<Char> by CharCodec {
+    public object OfChar : Builtin<Char>(CHAR_ID) {
 
-        override fun decodeValue(scope: Decoder.Scope): Value.OfChar =
-            Value.OfChar(scope.decode())
+        override fun Writer.encode(value: Char): Unit = writeChar(value)
+
+        override fun Reader.decode(): Char = readChar()
+
+        override fun decodeValue(reader: Reader): Value.OfChar = Value.OfChar(reader.readChar())
 
         override fun toValue(value: Char): Value.OfChar =
             Value.OfChar(value)
@@ -133,12 +133,14 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "Char"
     }
 
-    public object OfString :
-        Builtin<String>(STRING_ID),
-        Codec<String> by StringCodec {
+    public object OfString : Builtin<String>(STRING_ID) {
 
-        override fun decodeValue(scope: Decoder.Scope): Value.OfString =
-            Value.OfString(scope.decode())
+        override fun Writer.encode(value: String): Unit = writeString(value)
+
+        override fun Reader.decode(): String = readString()
+
+        override fun decodeValue(reader: Reader): Value.OfString =
+            Value.OfString(reader.readString())
 
         override fun toValue(value: String): Value.OfString =
             Value.OfString(value)
@@ -146,12 +148,14 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "String"
     }
 
-    public object OfByteArray :
-        Builtin<ByteArray>(BYTEARRAY_ID),
-        Codec<ByteArray> by ByteArrayCodec {
+    public object OfByteArray : Builtin<ByteArray>(BYTEARRAY_ID) {
 
-        override fun decodeValue(scope: Decoder.Scope): Value.OfByteArray =
-            Value.OfByteArray(scope.decode())
+        override fun Writer.encode(value: ByteArray): Unit = writeByteArray(value)
+
+        override fun Reader.decode(): ByteArray = readByteArray()
+
+        override fun decodeValue(reader: Reader): Value.OfByteArray =
+            Value.OfByteArray(reader.readByteArray())
 
         override fun toValue(value: ByteArray): Value.OfByteArray =
             Value.OfByteArray(value)
@@ -163,7 +167,13 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     // Handles
     ///////////////////////////////////////////////////////////////////////////
 
-    public sealed class Handle(id: Byte) : NonNullable<Int>(id), Codec<Int> by IntCodec
+    // A handle travels as the index the server gives it.
+    public sealed class Handle(id: Byte) : NonNullable<Int>(id) {
+
+        override fun Writer.encode(value: Int): Unit = writeInt(value)
+
+        override fun Reader.decode(): Int = readInt()
+    }
 
     public object OfThrowable : Handle(THROWABLE_ID) {
 
@@ -216,16 +226,16 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     public class OfNullable<T : Any> internal constructor(public val inner: NonNullable<T>) :
         ValueType<T?>((inner.id.toInt() or NULLABLE_FLAG).toByte()) {
 
-        override fun Encoder.Scope.encode(value: T?) {
-            encodeBoolean(value != null)
+        override fun Writer.encode(value: T?) {
+            writeBoolean(value != null)
 
             if (value != null) {
                 inner.encode(this, value)
             }
         }
 
-        override fun Decoder.Scope.decode(): T? =
-            if (decodeBoolean()) inner.decode(this) else null
+        override fun Reader.decode(): T? =
+            if (readBoolean()) inner.decode(this) else null
 
         override fun equals(other: Any?): Boolean = other is OfNullable<*> && other.inner == inner
 
@@ -290,34 +300,34 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
             ).associateBy(ValueType<*>::id)
         }
 
-        public val BuiltinCodec: Codec<Builtin<*>> = Codec(
-            encoder = { value ->
-                encodeByte(value.id)
-            },
-            decoder = {
-                val id = decodeByte()
+        public val BuiltinCodec: Codec<Builtin<*>> = object : Codec<Builtin<*>> {
 
-                checkNotNull(BuiltinTypes[id]) {
+            override fun Writer.encode(value: Builtin<*>): Unit = writeByte(value.id)
+
+            override fun Reader.decode(): Builtin<*> {
+                val id = readByte()
+
+                return checkNotNull(BuiltinTypes[id]) {
                     "Unknown value type: $id"
                 }
             }
-        )
+        }
 
-        public val Codec: Codec<ValueType<*>> = Codec(
-            encoder = { value ->
-                encodeByte(value.id)
-            },
-            decoder = {
-                val id = decodeByte()
+        public val Codec: Codec<ValueType<*>> = object : Codec<ValueType<*>> {
+
+            override fun Writer.encode(value: ValueType<*>): Unit = writeByte(value.id)
+
+            override fun Reader.decode(): ValueType<*> {
+                val id = readByte()
                 val innerId = (id.toInt() and NULLABLE_FLAG.inv()).toByte()
 
                 val inner = checkNotNull(ValueTypes[innerId]) {
                     "Unknown value type: $id"
                 }
 
-                if (id == innerId) inner else OfNullable(inner)
+                return if (id == innerId) inner else OfNullable(inner)
             }
-        )
+        }
 
         public fun <T : Any> nullable(inner: Builtin<T>): ValueType<T?> = OfNullable(inner)
     }

@@ -1,49 +1,41 @@
 package test
 
 import shuttle.annotation.ClientService
+import shuttle.annotation.Fault
+import shuttle.annotation.Service
 import shuttle.client.fault.Catchable
-import shuttle.model.ThrowableModel
-import shuttle.service.CoreService
-import kotlin.text.CharacterCodingException
+import shuttle.fault.IllegalStateException
 
-@ClientService(CoreService::class)
-abstract class TestCoreClientService {
+open class PaymentException(val code: Int) : kotlin.IllegalStateException("Payment refused")
 
-    fun throwable(model: ThrowableModel, cause: Throwable?): Throwable = Throwable(model.message, cause)
+class CardException(code: Int, val expiry: Long) : PaymentException(code)
 
-    fun error(model: ThrowableModel, cause: Throwable?): Throwable = Error(model.message, cause)
+// A catch-only group.
+@Fault
+sealed class OrderFault(message: String?) : IllegalStateException(message)
 
-    fun assertionError(model: ThrowableModel, cause: Throwable?): Throwable = AssertionError(model.message, cause)
+@Fault
+open class PaymentRefused(val code: Int) : OrderFault("Payment refused")
 
-    fun notImplementedError(model: ThrowableModel, cause: Throwable?): Throwable = NotImplementedError(model.message ?: "")
+@Fault
+class CardExpired(code: Int, val expiry: Long) : PaymentRefused(code)
 
-    fun exception(model: ThrowableModel, cause: Throwable?): Throwable = Exception(model.message, cause)
+@Service(
+    id = "test.OrderService",
+    faults = [OrderFault::class, PaymentRefused::class, CardExpired::class]
+)
+interface OrderService
 
-    fun runtimeException(model: ThrowableModel, cause: Throwable?): Throwable = RuntimeException(model.message, cause)
+@ClientService(OrderService::class)
+abstract class OrderClientService {
 
-    fun arithmeticException(model: ThrowableModel, cause: Throwable?): Throwable = ArithmeticException(model.message)
+    fun paymentRefused(model: PaymentRefused, cause: Throwable?): PaymentException =
+        PaymentException(model.code)
 
-    fun classCastException(model: ThrowableModel, cause: Throwable?): Throwable = ClassCastException(model.message)
-
-    fun concurrentModificationException(model: ThrowableModel, cause: Throwable?): Throwable = ConcurrentModificationException(model.message, cause)
-
-    fun illegalArgumentException(model: ThrowableModel, cause: Throwable?): Throwable = IllegalArgumentException(model.message, cause)
-
-    fun numberFormatException(model: ThrowableModel, cause: Throwable?): Throwable = NumberFormatException(model.message)
-
-    fun illegalStateException(model: ThrowableModel, cause: Throwable?): Throwable = IllegalStateException(model.message, cause)
-
-    fun indexOutOfBoundsException(model: ThrowableModel, cause: Throwable?): Throwable = IndexOutOfBoundsException(model.message)
-
-    fun noSuchElementException(model: ThrowableModel, cause: Throwable?): Throwable = NoSuchElementException(model.message)
-
-    fun nullPointerException(model: ThrowableModel, cause: Throwable?): Throwable = NullPointerException(model.message)
-
-    fun unsupportedOperationException(model: ThrowableModel, cause: Throwable?): Throwable = UnsupportedOperationException(model.message, cause)
-
-    fun characterCodingException(model: ThrowableModel, cause: Throwable?): Throwable = CharacterCodingException()
+    fun cardExpired(model: CardExpired, cause: Throwable?): CardException =
+        CardException(model.code, model.expiry)
 }
 
-context(provider: TestCoreClientService.Provider)
-fun catchable(): Catchable<ThrowableModel, ThrowableModel.Export> =
-    (provider[TestCoreClientService] as TestCoreClientService.Impl).`nullPointerException$7`
+context(provider: OrderClientService.Provider)
+fun catchable(): Catchable<CardExpired, CardExpired.Export> =
+    (provider[OrderClientService] as OrderClientService.Impl).`cardExpired$2`

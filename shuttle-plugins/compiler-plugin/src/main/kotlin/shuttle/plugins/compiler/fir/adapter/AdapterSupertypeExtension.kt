@@ -7,8 +7,11 @@ import org.jetbrains.kotlin.fir.declarations.utils.isCompanion
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationPredicateRegistrar
 import org.jetbrains.kotlin.fir.extensions.FirSupertypeGenerationExtension
 import org.jetbrains.kotlin.fir.extensions.predicateBasedProvider
+import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
+import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.FirResolvedTypeRef
+import shuttle.plugins.compiler.fir.isAbstractModel
 
 internal class AdapterSupertypeExtension(session: FirSession) :
     FirSupertypeGenerationExtension(session) {
@@ -26,7 +29,10 @@ internal class AdapterSupertypeExtension(session: FirSession) :
         typeResolver: TypeResolveService
     ): List<ConeKotlinType> {
         val model = classLikeDeclaration.symbol.classId.outerClassId ?: return emptyList()
-        return classLikeDeclaration.twins.flatMap { it.supertypes(model) }
+        val symbol = session.symbolProvider.getClassLikeSymbolByClassId(model) as? FirClassSymbol<*>
+        val abstract = symbol?.isAbstractModel == true
+
+        return classLikeDeclaration.twins.flatMap { it.supertypes(model, abstract) }
     }
 
     private val FirClassLikeDeclaration.twins: List<Twin>

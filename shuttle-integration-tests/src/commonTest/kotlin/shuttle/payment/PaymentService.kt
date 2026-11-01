@@ -1,0 +1,106 @@
+package shuttle.payment
+
+import kotlinx.coroutines.yield
+import shuttle.annotation.ClientEnvironment
+import shuttle.annotation.ClientService
+import shuttle.annotation.Fault
+import shuttle.annotation.Function
+import shuttle.annotation.ProgramInput
+import shuttle.annotation.ProgramOutput
+import shuttle.annotation.ServerEnvironment
+import shuttle.annotation.ServerService
+import shuttle.annotation.Service
+import shuttle.fault.IllegalStateException
+
+///////////////////////////////////////////////////////////////////////////
+// Shared
+///////////////////////////////////////////////////////////////////////////
+
+// A catch-only group.
+@Fault
+sealed class PaymentFault(message: String?) : IllegalStateException(message)
+
+@Fault
+open class PaymentRefused(val code: Int) : PaymentFault("Payment refused with $code")
+
+@Fault
+class CardExpired(code: Int, val month: Int) : PaymentRefused(code)
+
+// A fault without fields, which programs throw through its class.
+@Fault
+class Declined : PaymentFault("Declined")
+
+@Service(
+    id = "test.PaymentService",
+    functions = [
+        Function("charge", Int::class, Int::class),
+        Function("refund", Int::class, Int::class, suspend = true)
+    ],
+    faults = [PaymentFault::class, PaymentRefused::class, CardExpired::class, Declined::class]
+)
+interface PaymentService
+
+@ProgramInput
+class Payment(val amount: Int)
+
+@ProgramOutput
+class Outcome(val label: String, val code: Int)
+
+///////////////////////////////////////////////////////////////////////////
+// Server
+///////////////////////////////////////////////////////////////////////////
+
+// A server-only exception, which the server maps to the shared faults.
+class GatewayException(val code: Int, val month: Int?) : Exception("Gateway refused $code")
+
+// A negative amount is refused, zero means an expired card.
+@ServerService(PaymentService::class)
+class PaymentServerService {
+
+    override fun charge(value: Int): Int = when {
+        value < 0 -> throw GatewayException(value, null)
+        value == 0 -> throw GatewayException(7, 12)
+        else -> value
+    }
+
+    // Suspends for real, so the suspend call path runs.
+    override suspend fun refund(value: Int): Int {
+        yield()
+        return value
+    }
+
+    // The runtime class of the model picks the most specific fault.
+    override fun paymentRefused(throwable: Throwable): PaymentRefused? {
+        val exception = throwable as? GatewayException ?: return null
+        val month = exception.month ?: return PaymentRefused(exception.code)
+
+        return CardExpired(exception.code, month)
+    }
+}
+
+@ServerEnvironment(PaymentServerService::class)
+interface PaymentServerEnvironment
+
+///////////////////////////////////////////////////////////////////////////
+// Client
+///////////////////////////////////////////////////////////////////////////
+
+open class PaymentRefusedException(val code: Int) : kotlin.IllegalStateException("Refused $code")
+
+class CardExpiredException(code: Int, val month: Int) : PaymentRefusedException(code)
+
+@ClientService(PaymentService::class)
+abstract class PaymentClientService {
+
+    override fun paymentRefused(model: PaymentRefused, cause: Throwable?): PaymentRefusedException =
+        PaymentRefusedException(model.code)
+
+    override fun cardExpired(model: CardExpired, cause: Throwable?): CardExpiredException =
+        CardExpiredException(model.code, model.month)
+
+    override fun declined(model: Declined, cause: Throwable?): Throwable =
+        kotlin.IllegalStateException(model.message, cause)
+}
+
+@ClientEnvironment(PaymentClientService::class)
+interface PaymentClientEnvironment

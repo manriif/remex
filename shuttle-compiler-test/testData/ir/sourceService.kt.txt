@@ -1,5 +1,45 @@
 package test
 
+@Fault
+class Failure : IllegalStateException {
+  class Export {
+    val message: OptionalPrimitive<StringPrimitive>
+      field = message
+      get
+
+    constructor(message: OptionalPrimitive<StringPrimitive>) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : ExportAdapter<Export, Failure> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Converter.convert(export: Export): Failure {
+      return Failure(message = <this>.<get-optionalStringValue>(/* <this> = export.<get-message>() */))
+    }
+
+    override fun Exporter<Export>.describe(): Export {
+      return Export(message = <this>.exportOptionalString(property = Export::message))
+    }
+
+  }
+
+  constructor(message: String?) /* primary */ {
+    super/*IllegalStateException*/(message = message)
+    /* <init>() */
+
+  }
+
+}
+
 @ClientService(service = LocalService::class)
 abstract class LocalClientService : LocalService {
   internal class Impl : LocalClientService {
@@ -7,11 +47,11 @@ abstract class LocalClientService : LocalService {
       field = registrars.<get-functions>().create<Int, IntPrimitive, IntPrimitive, Int>(name = "twice", signature = 3554105100775532955L, importAdapter = BuiltinAdapters.<get-Int>(), descriptor = BuiltinAdapters.<get-Int>(), exportAdapter = BuiltinAdapters.<get-Int>())
       internal get
 
-    internal val failure$0: Catchable<ThrowableModel, Export>
-      field = registrars.<get-faults>().create<ThrowableModel, Export>(name = "failure", signature = -958133212022953586L, exportAdapter = Companion, reconstructor = local fun <anonymous>(model: ThrowableModel, cause: Throwable?): Throwable {
+    internal val failure$0: ConcreteCatchable<Failure, Export>
+      field = registrars.<get-faults>().create<Failure, Export>(name = "failure", signature = -958133212022953586L, model = Failure::class, parent = IllegalStateException::class, exportAdapter = Companion, reconstructor = local fun <anonymous>(model: Failure, cause: Throwable?): Throwable {
         return <this>.failure(model = model, cause = cause)
       }
- /*-> FaultReconstructor<ThrowableModel> */)
+ /*-> FaultReconstructor<Failure> */)
       internal get
 
     constructor(registrars: ClientServiceRegistrars) /* primary */ {
@@ -46,13 +86,13 @@ abstract class LocalClientService : LocalService {
 
   }
 
-  fun failure(model: ThrowableModel, cause: Throwable?): Throwable {
+  fun failure(model: Failure, cause: Throwable?): Throwable {
     return IllegalStateException(p0 = model.<get-message>())
   }
 
 }
 
-@Service(id = "test.LocalService", functions = [Function(name = "twice", input = Int::class, output = Int::class)], faults = [Fault(id = "failure", model = ThrowableModel::class)])
+@Service(id = "test.LocalService", functions = [Function(name = "twice", input = Int::class, output = Int::class)], faults = [Failure::class])
 interface LocalService {
 }
 

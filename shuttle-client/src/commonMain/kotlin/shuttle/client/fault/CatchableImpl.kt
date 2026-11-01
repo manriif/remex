@@ -3,7 +3,7 @@ package shuttle.client.fault
 import shuttle.adapter.ExportAdapter
 import shuttle.adapter.ExportDescriptor
 import shuttle.client.field.decodeLeaves
-import shuttle.codec.Decoder
+import shuttle.transport.Reader
 import kotlin.reflect.KClass
 
 internal sealed class CatchableImpl<Model : Any, Export>(
@@ -35,8 +35,8 @@ internal sealed class CatchableImpl<Model : Any, Export>(
         override val exportDescriptor: ExportDescriptor<Export>
             get() = exportAdapter
 
-        fun reconstruct(scope: Decoder.Scope, cause: () -> Throwable?): Throwable {
-            val model = exportAdapter.decodeLeaves(scope)
+        fun reconstruct(reader: Reader, cause: () -> Throwable?): Throwable {
+            val model = exportAdapter.decodeLeaves(reader)
             return reconstructor.reconstruct(model, cause())
         }
     }

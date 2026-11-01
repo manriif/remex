@@ -1,3 +1,4 @@
+@file:OptIn(markerClass = [ShuttleGeneratedApi::class])
 package test
 
 @ClientService(service = IntService::class)

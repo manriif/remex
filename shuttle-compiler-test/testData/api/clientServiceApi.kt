@@ -9,7 +9,8 @@ import shuttle.annotation.FunctionInput
 import shuttle.annotation.FunctionOutput
 import shuttle.annotation.Receiver
 import shuttle.annotation.Service
-import shuttle.model.ThrowableModel
+import shuttle.fault.Exception
+import shuttle.fault.IllegalStateException
 
 @FunctionInput
 @Receiver
@@ -21,6 +22,16 @@ class Query(val text: String, val limit: Int?)
 @FunctionOutput
 class Page(val items: Int, val last: Boolean)
 
+@Fault
+class Failure(message: String?) : IllegalStateException(message)
+
+@Fault
+class Timeout : Exception("timeout")
+
+// Named like the library exception it stands for.
+@Fault
+class SQLiteException(val code: Int) : Exception("SQLite error $code")
+
 @Service(
     id = "test.ApiService",
     functions = [
@@ -29,12 +40,16 @@ class Page(val items: Int, val last: Boolean)
         Function("size", Range::class, Int::class),
         Function("search", Query::class, Page::class, suspend = true)
     ],
-    faults = [Fault("failure", ThrowableModel::class)]
+    faults = [Failure::class, Timeout::class, SQLiteException::class]
 )
 interface ApiService
 
 @ClientService(ApiService::class)
 abstract class ApiClientService {
 
-    fun failure(model: ThrowableModel, cause: Throwable?): Throwable = IllegalStateException(model.message, cause)
+    fun failure(model: Failure, cause: Throwable?): Throwable = kotlin.IllegalStateException(model.message, cause)
+
+    fun timeout(model: Timeout, cause: Throwable?): Throwable = kotlin.Exception(model.message, cause)
+
+    fun sqLiteException(model: SQLiteException, cause: Throwable?): Throwable = kotlin.Exception(model.message, cause)
 }

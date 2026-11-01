@@ -1,5 +1,6 @@
 package shuttle.server.session
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -11,26 +12,34 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import shuttle.Protocol
 import shuttle.ShuttleBinary
-import shuttle.bytecode.Bytecode
-import shuttle.codec.Decoder
-import shuttle.codec.Encoder
 import shuttle.codec.decode
 import shuttle.codec.decodeList
 import shuttle.codec.encode
-import shuttle.message.MessageKind
-import shuttle.message.asDecoderScope
-import shuttle.message.asEncoderScope
-import shuttle.server.ServerEnvironment
+import shuttle.session.MessageKind
+import shuttle.session.StreamStatus
+import shuttle.session.decodeLeaf
+import shuttle.session.encodeLeaf
+import shuttle.server.fault.ServerFault
 import shuttle.server.function.ServerFunction
-import shuttle.server.interpreter.Export
+import shuttle.server.interpreter.AbortException
+import shuttle.server.interpreter.FaultMatch
+import shuttle.server.interpreter.FlowSource
 import shuttle.server.interpreter.InstalledProgram
-import shuttle.server.interpreter.Interpreter
+import shuttle.server.interpreter.Invocation
 import shuttle.server.interpreter.InvocationHost
+import shuttle.server.interpreter.ProgramException
 import shuttle.server.interpreter.RuntimeValue
-import shuttle.server.interpreter.ServiceFailure
+import shuttle.server.interpreter.StreamReply
+import shuttle.server.interpreter.invalid
+import shuttle.server.interpreter.match
 import shuttle.server.service.BuiltinCoreService
+import shuttle.server.service.ServerService
+import shuttle.server.service.ServiceComponent
 import shuttle.transport.Connection
+import shuttle.transport.Reader
+import shuttle.transport.Writer
 import kotlin.coroutines.cancellation.CancellationException
 
 // One connection after its handshake: installs programs and runs their invocations.
@@ -40,27 +49,59 @@ internal class ServerSession private constructor(
     private val core: Short
 ) {
 
+    // Where the client numbers each fault it knows, by namespace and identifier.
+    private val positions = buildMap {
+        services.forEachIndexed { namespace, service ->
+            service.faults.forEachIndexed { identifier, fault ->
+                put(fault, namespace.toShort() to identifier.toShort())
+            }
+        }
+    }
+
     private val programs = mutableMapOf<Short, InstalledProgram>()
-    private val invocations = mutableMapOf<Int, Job>()
+    private val invocations = mutableMapOf<Long, Job>()
     private val mutex = Mutex()
+
+    // The requests waiting for their reply, by invocation id and request id.
+    private val requests = mutableMapOf<RequestIds, PendingRequest<*>>()
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Requests
+    ///////////////////////////////////////////////////////////////////////////
+
+    private data class RequestIds(
+        val invocationId: Long,
+        val requestId: Int,
+    )
+
+    // Decodes the reply in the session loop, which owns the message.
+    private class PendingRequest<T>(private val decode: Reader.() -> T) {
+
+        val value = CompletableDeferred<T>()
+
+        fun complete(message: Reader) {
+            val _ = value.complete(message.decode())
+        }
+    }
 
     // Serves the client until the connection is lost or the client breaks the protocol.
     // Running invocations are cancelled then.
     suspend fun run() = coroutineScope {
         while (true) {
-            val message = connection.receive().asDecoderScope()
+            val message = connection.receive()
 
             when (val kind = MessageKind.decode(message)) {
                 MessageKind.Install -> install(message)
                 MessageKind.Invoke -> invoke(message)
                 MessageKind.Cancel -> cancel(message)
+                MessageKind.Reply -> reply(message)
                 else -> error("Unexpected $kind message from the client")
             }
         }
     }
 
-    private fun install(message: Decoder.Scope) {
-        val identifier = message.decodeShort()
+    private fun install(message: Reader) {
+        val identifier = message.readShort()
         val program = InstalledProgram(ShuttleBinary.decode(message))
 
         check(programs.put(identifier, program) == null) {
@@ -68,24 +109,17 @@ internal class ServerSession private constructor(
         }
     }
 
-    // Each import comes with the index of its local, and is decoded with the local's type.
-    private suspend fun CoroutineScope.invoke(message: Decoder.Scope) {
-        val id = message.decodeInt()
-        val identifier = message.decodeShort()
+    // Imports are not sent, the invocation requests them when the program reads them.
+    private suspend fun CoroutineScope.invoke(message: Reader) {
+        val id = message.readLong()
+        val identifier = message.readShort()
 
         val program = checkNotNull(programs[identifier]) {
             "Program $identifier is not installed"
         }
 
-        val imports = message.decodeList {
-            val index = decodeShort()
-            val type = program.locals[index.toInt()]
-
-            index to RuntimeValue.of(type, type.decode(this))
-        }.toMap()
-
         val job = launch(start = CoroutineStart.LAZY) {
-            execute(id, program, imports)
+            execute(id, program)
         }
 
         mutex.withLock {
@@ -98,9 +132,20 @@ internal class ServerSession private constructor(
     }
 
     // Best effort, the invocation may have ended meanwhile.
-    private suspend fun cancel(message: Decoder.Scope) {
-        val id = message.decodeInt()
-        mutex.withLock { invocations[id] }?.cancel()
+    private suspend fun cancel(message: Reader) {
+        val id = message.readLong()
+
+        mutex.withLock { invocations[id] }
+            ?.cancel()
+    }
+
+    // The request decodes its own reply. A reply for an invocation that ended is dropped.
+    private suspend fun reply(message: Reader) {
+        val id = message.readLong()
+        val request = message.readInt()
+
+        mutex.withLock { requests.remove(RequestIds(id, request)) }
+            ?.complete(message)
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -108,76 +153,162 @@ internal class ServerSession private constructor(
     ///////////////////////////////////////////////////////////////////////////
 
     // A cancelled invocation replies nothing, the client no longer listens.
-    private suspend fun execute(
-        id: Int,
-        program: InstalledProgram,
-        imports: Map<Short, RuntimeValue>
-    ) {
+    private suspend fun execute(id: Long, program: InstalledProgram) {
+        val host = Host(id, program)
+
         try {
-            val exports = Interpreter(program, Host(id, imports)).run()
+            val exports = Invocation(program, host).run()
             send(MessageKind.Executed, id) { exports.forEach { it.encode(this) } }
         } catch (cause: CancellationException) {
             currentCoroutineContext().ensureActive()
             crash(id, cause)
-        } catch (failure: ServiceFailure) {
-            send(MessageKind.Failed, id) { encodeFault(failure.cause, failure.namespace) }
+        } catch (failure: ProgramException) {
+            send(MessageKind.Failed, id) { failure.throwable.encode(this, host) }
+        } catch (abort: AbortException) {
+            send(MessageKind.Aborted, id) { writeInt(abort.code) }
         } catch (cause: Throwable) {
             crash(id, cause)
         } finally {
             withContext(NonCancellable) {
-                mutex.withLock { invocations.remove(id) }
+                mutex.withLock {
+                    invocations.remove(id)
+                    requests.keys.removeAll { it.invocationId == id }
+                }
             }
         }
     }
 
-    private suspend fun crash(id: Int, cause: Throwable) =
-        send(MessageKind.Crashed, id) { encodeString(cause.toString()) }
-
-    // The first fault of the called service that fits, else of the core service.
-    // The core throwable fault fits any throwable. The causes follow, down to the root cause.
-    private fun Encoder.Scope.encodeFault(throwable: Throwable, namespace: Short) {
-        val match = services[namespace.toInt()].fault(throwable, namespace)
-            ?: services[core.toInt()].fault(throwable, core)
-            ?: error("No fault fits $throwable")
-
-        match.encode(this)
-
-        val cause = throwable.cause
-        encodeBoolean(cause != null)
-
-        if (cause != null) {
-            encodeFault(cause, namespace)
-        }
-    }
+    private suspend fun crash(id: Long, cause: Throwable) =
+        send(MessageKind.Crashed, id) { writeString(cause.toString()) }
 
     // Every server message starts with its kind and its invocation id.
-    private suspend fun send(kind: MessageKind, id: Int, body: Encoder.Scope.() -> Unit = {}) =
+    private suspend fun send(kind: MessageKind, id: Long, body: Writer.() -> Unit = {}) =
         connection.send {
-            asEncoderScope().apply {
-                MessageKind.encode(kind)
-                encodeInt(id)
-                body()
-            }
+            MessageKind.encode(kind)
+            writeLong(id)
+            body()
         }
 
     private inner class Host(
-        private val id: Int,
-        private val imports: Map<Short, RuntimeValue>
+        private val id: Long,
+        private val program: InstalledProgram
     ) : InvocationHost {
 
-        override fun import(index: Short): RuntimeValue =
-            checkNotNull(imports[index]) { "Local $index was not imported" }
+        private var nextRequest = 0
 
-        override suspend fun echo(message: String) =
-            send(MessageKind.Echo, id) { encodeString(message) }
+        // Sends the request with its id, then suspends until the client replied.
+        private suspend fun <T> request(
+            kind: MessageKind,
+            decode: Reader.() -> T,
+            body: Writer.() -> Unit
+        ): T {
+            val request = nextRequest++
+            val pending = PendingRequest(decode)
 
-        override fun function(namespace: Short, identifier: Short): ServerFunction {
-            val service = services.getOrNull(namespace.toInt())
+            mutex.withLock { requests[RequestIds(id, request)] = pending }
 
-            return checkNotNull(service?.functions?.getOrNull(identifier.toInt())) {
-                "Function $identifier of service $namespace does not exist"
+            send(kind, id) {
+                writeInt(request)
+                body()
+            }
+
+            return pending.value.await()
+        }
+
+        // The value is decoded with the type of its local.
+        override suspend fun import(index: Short): RuntimeValue {
+            val type = program.locals.getOrNull(index.toInt())
+                ?: invalid("Local $index does not exist")
+
+            return request(
+                kind = MessageKind.ImportRequest,
+                decode = { RuntimeValue.of(type, type.decode(this)) }
+            ) {
+                writeShort(index)
             }
         }
+
+        override suspend fun echo(message: String) =
+            send(MessageKind.Echo, id) { writeString(message) }
+
+        override fun function(namespace: Short, identifier: Short): ServerFunction =
+            service(namespace).functions.getOrNull(identifier.toInt())
+                ?: invalid("Function $identifier of service $namespace does not exist")
+
+        override fun fault(namespace: Short, identifier: Short): ServerFault<*> =
+            service(namespace).faults.getOrNull(identifier.toInt())
+                ?: invalid("Fault $identifier of service $namespace does not exist")
+
+        // Every fault of the server is tried, even those the client does not know.
+        // A fault of the service beats every core fault, as a descendant or declared first.
+        // So the core faults are tried only when none of the service fits.
+        // The core throwable fault fits any throwable.
+        override fun match(throwable: Throwable, namespace: Short?): FaultMatch {
+            val own = namespace?.takeIf { it != core }?.let { service(it).service.faults }
+            val builtins = services[core.toInt()].service.faults
+
+            return own?.match(throwable)
+                ?: builtins.match(throwable)
+                ?: error("No fault fits $throwable")
+        }
+
+        // An older client may not know the fault, so its nearest known ancestor is sent.
+        // The model is an instance of every ancestor, and every client knows the root.
+        override fun encode(writer: Writer, match: FaultMatch) {
+            val fault = generateSequence(match.fault) { it.parent }
+                .first { it is ServerFault.Concrete && it in positions }
+
+            val (namespace, identifier) = positions.getValue(fault)
+
+            writer.writeShort(namespace)
+            writer.writeShort(identifier)
+            fault.leaves(match.model).forEach { writer.encodeLeaf(it.leaf) }
+        }
+
+        // A root flow, or a flow field of an element of an open collection.
+        override suspend fun open(collection: Long, source: FlowSource.Client) =
+            send(MessageKind.StreamOpen, id) {
+                writeLong(collection)
+                writeShort(source.stream)
+                writeBoolean(source.parent != null)
+
+                source.parent?.let { parent ->
+                    writeLong(parent.collection)
+                    writeInt(parent.element)
+                }
+            }
+
+        override suspend fun next(collection: Long): StreamReply = request(
+            kind = MessageKind.StreamNext,
+            decode = { decodeStreamReply() }
+        ) {
+            writeLong(collection)
+        }
+
+        override suspend fun close(collection: Long) =
+            send(MessageKind.StreamClose, id) { writeLong(collection) }
+
+        // Suspends until the client collector took the element.
+        override suspend fun emit(collector: Short, leaves: List<RuntimeValue.LeafValue>) = request(
+            kind = MessageKind.CollectorEmit,
+            decode = {}
+        ) {
+            writeShort(collector)
+            leaves.forEach { encodeLeaf(it.leaf) }
+        }
+
+        // The status, then the typed leaves of an element or the failure message.
+        private fun Reader.decodeStreamReply(): StreamReply =
+            when (StreamStatus.decode(this)) {
+                StreamStatus.Element ->
+                    StreamReply.Next(decodeList { RuntimeValue.of(decodeLeaf()) })
+
+                StreamStatus.End -> StreamReply.End
+                StreamStatus.Failed -> StreamReply.Failed(readString())
+            }
+
+        private fun service(namespace: Short): ConnectedService =
+            services.getOrNull(namespace.toInt()) ?: invalid("Service $namespace does not exist")
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -187,75 +318,106 @@ internal class ServerSession private constructor(
     companion object {
 
         // Answers the handshake. A refused client gets the reason and no session.
-        suspend fun open(connection: Connection, environment: ServerEnvironment): ServerSession? {
-            val message = connection.receive().asDecoderScope()
+        suspend fun open(
+            connection: Connection,
+            services: Map<String, ServerService>
+        ): ServerSession? {
+            val message = connection.receive()
 
-            val services = try {
-                message.handshake(environment)
+            val session = try {
+                message.handshake(connection, services)
             } catch (refusal: HandshakeRefusal) {
                 connection.send {
-                    asEncoderScope().apply {
-                        encodeBoolean(false)
-                        encodeString(refusal.reason)
-                    }
+                    writeBoolean(false)
+                    writeString(refusal.reason)
                 }
 
                 return null
             }
 
-            connection.send { asEncoderScope().encodeBoolean(true) }
+            connection.send { writeBoolean(true) }
+            return session
+        }
+
+        ///////////////////////////////////////////////////////////////////////////
+        // Handshake
+        ///////////////////////////////////////////////////////////////////////////
+
+        private class HandshakeRefusal(val reason: String) : Exception(reason)
+
+        // The protocol version comes first, so an incompatible client stops before the rest.
+        // Every service, function and fault the client knows must exist here, unchanged.
+        private fun Reader.handshake(
+            connection: Connection,
+            services: Map<String, ServerService>
+        ): ServerSession {
+            val version = readShort()
+
+            // A server serves the clients of every supported version, never of newer ones.
+            if (version !in Protocol.MIN_SUPPORTED..Protocol.VERSION) {
+                refuse(
+                    "Protocol version $version is not supported, " +
+                            "this server supports ${Protocol.MIN_SUPPORTED} to ${Protocol.VERSION}"
+                )
+            }
+
+            val services = decodeList { resolve(services) }
 
             val core = services.indexOfFirst { it.service === BuiltinCoreService }
+                .takeIf { it >= 0 }
+                ?: refuse("The client does not declare the core service")
+
             return ServerSession(connection, services, core.toShort())
         }
 
-        // The bytecode version comes first, so an incompatible client stops before the rest.
-        // Every service, function and fault the client knows must exist here, unchanged.
-        private fun Decoder.Scope.handshake(
-            environment: ServerEnvironment
-        ): List<ConnectedService> {
-            val version = decodeShort()
-
-            if (version != Bytecode.Version) {
-                refuse("Bytecode version $version is not supported, expected ${Bytecode.Version}")
-            }
-
-            val services = decodeList { connect(environment) }
-
-            if (services.none { it.service === BuiltinCoreService }) {
-                refuse("The client does not declare the core service")
-            }
-
-            return services
-        }
-
-        private fun Decoder.Scope.connect(environment: ServerEnvironment): ConnectedService {
-            val id = decodeString()
-
-            val service = environment.services.firstOrNull { it.id == id }
-                ?: refuse("Service $id is not offered")
-
-            val functions = decodeList {
-                val name = decodeString()
-                val signature = decodeLong()
-
-                service.functions.firstOrNull { it.name == name && it.signature == signature }
-                    ?: refuse("Function $name of service $id does not match the server")
-            }
-
-            val faults = decodeList {
-                val name = decodeString()
-                val signature = decodeLong()
-
-                service.faults.firstOrNull { it.name == name && it.signature == signature }
-                    ?: refuse("Fault $name of service $id does not match the server")
-            }
+        // The service as the client knows it, with only the entries it lists.
+        private fun Reader.resolve(services: Map<String, ServerService>): ConnectedService {
+            val id = readString()
+            val service = services[id] ?: refuse("Service $id is not offered")
+            val functions = check("Function", id, service.functions)
+            val faults = check("Fault", id, service.faults) { ancestors(it) }
 
             return ConnectedService(service, functions, faults)
         }
 
+        // A service only grows by appending, so the client lists a prefix of the server entries.
+        // Removing or reordering an entry needs a new service, the new major.
+        private fun <T : ServiceComponent> Reader.check(
+            kind: String,
+            service: String,
+            entries: List<T>,
+            details: Reader.(entry: T) -> Unit = {}
+        ): List<T> = decodeList { index ->
+            val name = readString()
+            val signature = readLong()
+            val entry = entries.getOrNull(index)
+
+            if (entry == null || entry.name != name || entry.signature != signature) {
+                refuse("$kind $name at $index of service $service does not match the server")
+            }
+
+            details(entry)
+            entry
+        }
+
+        // Like Kotlin binary compatibility, a server may insert ancestors but never remove one.
+        // So the ancestors the client knows appear in the same order among those of the server.
+        private fun Reader.ancestors(fault: ServerFault<*>) {
+            val known = decodeList { readString() to readString() }
+
+            val ancestors = generateSequence(fault.parent) { it.parent }
+                .map { it.service to it.name }
+                .iterator()
+
+            val ordered = known.all { ancestor ->
+                ancestors.asSequence().any { it == ancestor }
+            }
+
+            if (!ordered) {
+                refuse("The ancestors of fault ${fault.name} of service ${fault.service} changed")
+            }
+        }
+
         private fun refuse(reason: String): Nothing = throw HandshakeRefusal(reason)
     }
-
-    private class HandshakeRefusal(val reason: String) : Exception(reason)
 }

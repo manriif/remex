@@ -1,7 +1,7 @@
 package shuttle.client.compiler.reference
 
 import shuttle.adapter.ExportAdapter
-import shuttle.client.field.fieldGetters
+import shuttle.client.field.leaves
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.Operand
 import shuttle.client.dsl.reference.FlowCollectorReference
@@ -23,7 +23,7 @@ internal class FlowCollectorReferenceImpl<E>(
         FlowCollectorReferenceImpl(operand, adapter)
 
     fun emit(block: Block<*>, element: E) {
-        val fields = adapter.fieldGetters().map { it.get(element) }
+        val fields = adapter.leaves(element)
 
         operand.emit(block)
 

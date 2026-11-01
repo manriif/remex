@@ -28,6 +28,7 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames.DEFAULT_NAME_FOR_COMPANION_OBJECT
 import org.jetbrains.kotlin.name.SpecialNames.INIT
 import org.jetbrains.kotlin.util.OperatorNameConventions
+import shuttle.plugins.compiler.fir.isAbstractModel
 import shuttle.plugins.compiler.fir.isCompanion
 import shuttle.plugins.compiler.fir.isGeneratedBy
 
@@ -67,7 +68,7 @@ internal class AdapterDeclarationExtension(session: FirSession) :
         return when {
             model != null -> buildSet {
                 model.twins
-                    .flatMap { it.functions(model.classId) }
+                    .flatMap { it.functions(model.classId, model.isAbstractModel) }
                     .mapTo(this) { it.name }
 
                 if (model.constructibleTwin != null) {
@@ -91,7 +92,8 @@ internal class AdapterDeclarationExtension(session: FirSession) :
     ): FirClassLikeSymbol<*>? {
         val classLike = when (name) {
             DEFAULT_NAME_FOR_COMPANION_OBJECT -> createCompanionObject(owner, Key) {
-                owner.twins.flatMap { it.supertypes(owner.classId) }.forEach(::superType)
+                val abstract = owner.isAbstractModel
+                owner.twins.flatMap { it.supertypes(owner.classId, abstract) }.forEach(::superType)
             }
 
             in owner.twins.map { it.name } -> createNestedClass(owner, name, Key)
@@ -136,7 +138,7 @@ internal class AdapterDeclarationExtension(session: FirSession) :
         }
 
         return model.twins
-            .flatMap { it.functions(model.classId) }
+            .flatMap { it.functions(model.classId, model.isAbstractModel) }
             .filter { it.name == callableId.callableName }
             .map { function ->
                 createMemberFunction(owner, Key, function.name, function.returnType) {

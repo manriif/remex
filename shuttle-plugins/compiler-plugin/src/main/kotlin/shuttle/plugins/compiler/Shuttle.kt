@@ -25,6 +25,12 @@ internal object Shuttle {
         private fun parentPredicateFor(classId: ClassId) =
             DeclarationPredicate.create { parentAnnotated(classId.asSingleFqName()) }
 
+        // The API reserved for generated code, which generated sources opt in to.
+        object ShuttleGeneratedApi {
+
+            val classId = ClassId(fqn, Name.identifier("ShuttleGeneratedApi"))
+        }
+
         object Service {
 
             val classId = ClassId(fqn, Name.identifier("Service"))
@@ -46,8 +52,8 @@ internal object Shuttle {
         object Fault {
 
             val classId = ClassId(fqn, Name.identifier("Fault"))
-            val id = Name.identifier("id")
-            val model = Name.identifier("model")
+            val predicate = predicateFor(classId)
+            val parentPredicate = parentPredicateFor(classId)
         }
 
         object ClientService {
@@ -78,7 +84,6 @@ internal object Shuttle {
 
             val classId = ClassId(fqn, Name.identifier("ServerEnvironment"))
             val predicate = predicateFor(classId)
-            val services = Name.identifier("services")
         }
 
         object FunctionInput {
@@ -152,10 +157,15 @@ internal object Shuttle {
             val classId = ClassId(fqn, Name.identifier("Importer"))
         }
 
+        object ExportDescriptor {
+
+            val classId = ClassId(fqn, Name.identifier("ExportDescriptor"))
+            val describe = CallableId(classId, Name.identifier("describe"))
+        }
+
         object ExportAdapter {
 
             val classId = ClassId(fqn, Name.identifier("ExportAdapter"))
-            val describe = CallableId(classId, Name.identifier("describe"))
             val convert = CallableId(classId, Name.identifier("convert"))
             val export = Name.identifier("export")
         }
@@ -222,6 +232,19 @@ internal object Shuttle {
 
             val classId = ClassId(fqn, Name.identifier("BuiltinAdapters"))
         }
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Fault
+    ///////////////////////////////////////////////////////////////////////////
+
+    object Fault {
+
+        // The package of the builtin faults.
+        val fqn = Shuttle.fqn.child(Name.identifier("fault"))
+
+        // The root of every fault.
+        val throwable = ClassId(fqn, Name.identifier("Throwable"))
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -371,12 +394,13 @@ internal object Shuttle {
 
             object FaultRegistrar {
 
-                val classId = ClassId(fqn, Name.identifier("FaultRegistrar"))
                 val create = Name.identifier("create")
+                val createAbstract = Name.identifier("createAbstract")
             }
 
             val reconstructor = ClassId(fqn, Name.identifier("FaultReconstructor"))
             val catchable = ClassId(fqn, Name.identifier("Catchable"))
+            val concreteCatchable = ClassId(fqn, Name.identifier("ConcreteCatchable"))
         }
     }
 
@@ -393,32 +417,41 @@ internal object Shuttle {
             val fqn = Server.fqn.child(Name.identifier("adapter"))
 
             val argumentReader = ClassId(fqn, Name.identifier("ArgumentReader"))
+            val functionArgumentReader = ClassId(fqn, Name.identifier("FunctionArgumentReader"))
             val resultWriter = ClassId(fqn, Name.identifier("ResultWriter"))
+        }
+
+        object ServerEnvironmentFactory {
+
+            val classId = ClassId(fqn, Name.identifier("ServerEnvironmentFactory"))
         }
 
         object Service {
 
             val fqn = Server.fqn.child(Name.identifier("service"))
 
-            val serverService = ClassId(fqn, Name.identifier("ServerService"))
-
             object ServerServiceFactory {
 
                 val classId = ClassId(fqn, Name.identifier("ServerServiceFactory"))
-                val create = Name.identifier("create")
+                val install = Name.identifier("install")
+            }
+
+            object ServerServiceRegistrar {
+
+                val classId = ClassId(fqn, Name.identifier("ServerServiceRegistrar"))
+                val install = Name.identifier("install")
+            }
+
+            object ServerServiceRegistrars {
+
+                val classId = ClassId(fqn, Name.identifier("ServerServiceRegistrars"))
+                val functions = Name.identifier("functions")
+                val faults = Name.identifier("faults")
             }
         }
 
-        val serverEnvironment = ClassId(fqn, Name.identifier("ServerEnvironment"))
-
-        val serverFunction = CallableId(
-            fqn.child(Name.identifier("function")),
-            Name.identifier("ServerFunction")
-        )
-
-        val serverFault = CallableId(
-            fqn.child(Name.identifier("fault")),
-            Name.identifier("ServerFault")
-        )
+        // The create function of ServerFunctionRegistrar and ServerFaultRegistrar.
+        val create = Name.identifier("create")
+        val createAbstract = Name.identifier("createAbstract")
     }
 }

@@ -27,8 +27,6 @@ import shuttle.service.IntService
 import shuttle.service.LongService
 import shuttle.service.StringService
 
-// Every builtin client service is injected into every environment.
-
 @ClientService(CoreService::class)
 public abstract class CoreClientService {
 

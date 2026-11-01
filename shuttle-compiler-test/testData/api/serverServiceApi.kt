@@ -9,7 +9,8 @@ import shuttle.annotation.FunctionOutput
 import shuttle.annotation.Receiver
 import shuttle.annotation.ServerService
 import shuttle.annotation.Service
-import shuttle.model.ThrowableModel
+import shuttle.fault.Exception
+import shuttle.fault.IllegalStateException
 
 @FunctionInput
 @Receiver
@@ -21,6 +22,12 @@ class Query(val text: String, val limit: Int?)
 @FunctionOutput
 class Page(val items: Int, val last: Boolean)
 
+@Fault
+class Failure(message: String?) : IllegalStateException(message)
+
+@Fault
+class Timeout : Exception("timeout")
+
 @Service(
     id = "test.ApiService",
     functions = [
@@ -29,7 +36,7 @@ class Page(val items: Int, val last: Boolean)
         Function("size", Range::class, Int::class),
         Function("search", Query::class, Page::class, suspend = true)
     ],
-    faults = [Fault("failure", ThrowableModel::class)]
+    faults = [Failure::class, Timeout::class]
 )
 interface ApiService
 

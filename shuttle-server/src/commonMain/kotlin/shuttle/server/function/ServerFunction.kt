@@ -1,34 +1,25 @@
 package shuttle.server.function
 
-import shuttle.server.adapter.ArgumentReader
+import shuttle.server.adapter.FunctionArgumentReader
 import shuttle.server.adapter.ResultWriter
+import shuttle.server.service.ServiceComponent
 
-// A service function, generated for each function the service declares.
-public interface ServerFunction {
-
-    public val name: String
-    public val signature: Long
-
-    // Reads the input, calls the implementation and writes its output.
-    public suspend fun call(arguments: ArgumentReader, results: ResultWriter)
-}
-
-///////////////////////////////////////////////////////////////////////////
-// Factory
-///////////////////////////////////////////////////////////////////////////
-
-public fun ServerFunction(
-    name: String,
-    signature: Long,
-    call: suspend (arguments: ArgumentReader, results: ResultWriter) -> Unit
-): ServerFunction = ServerFunctionImpl(name, signature, call)
-
-private class ServerFunctionImpl(
+// A service function, as the interpreter calls it.
+// A regular function is called directly, without the cost of a suspend call.
+internal sealed class ServerFunction(
     override val name: String,
-    override val signature: Long,
-    private val block: suspend (ArgumentReader, ResultWriter) -> Unit
-) : ServerFunction {
+    override val signature: Long
+): ServiceComponent {
 
-    override suspend fun call(arguments: ArgumentReader, results: ResultWriter) =
-        block(arguments, results)
+    class Regular(
+        name: String,
+        signature: Long,
+        val call: (arguments: FunctionArgumentReader, results: ResultWriter) -> Unit
+    ) : ServerFunction(name, signature)
+
+    class Suspend(
+        name: String,
+        signature: Long,
+        val call: suspend (arguments: FunctionArgumentReader, results: ResultWriter) -> Unit
+    ) : ServerFunction(name, signature)
 }

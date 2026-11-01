@@ -1,12 +1,31 @@
 package shuttle.server.service
 
+import shuttle.annotation.ServerEnvironment
 import shuttle.annotation.ServerService
+import shuttle.fault.ArithmeticException
+import shuttle.fault.AssertionError
+import shuttle.fault.CharacterCodingException
+import shuttle.fault.ClassCastException
+import shuttle.fault.ConcurrentModificationException
+import shuttle.fault.Error
+import shuttle.fault.Exception
+import shuttle.fault.IllegalArgumentException
+import shuttle.fault.IllegalStateException
+import shuttle.fault.IndexOutOfBoundsException
+import shuttle.fault.NoSuchElementException
+import shuttle.fault.NotImplementedError
+import shuttle.fault.NullPointerException
+import shuttle.fault.NumberFormatException
+import shuttle.fault.RuntimeException
+import shuttle.fault.Throwable
+import shuttle.fault.UnsupportedOperationException
 import shuttle.model.NullableCharModel
 import shuttle.model.NullableDoubleModel
 import shuttle.model.NullableIntModel
 import shuttle.model.NullableLongModel
-import shuttle.model.ThrowableModel
+import shuttle.server.service.ServerServiceRegistrarImpl.Companion.install
 import shuttle.service.ByteArrayService
+import shuttle.service.CORE_SERVICE
 import shuttle.service.CharService
 import shuttle.service.CoreService
 import shuttle.service.DoubleService
@@ -20,83 +39,109 @@ import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 import kotlin.math.sign
 import kotlin.math.withSign
-import kotlin.text.CharacterCodingException
-
-// The fault fallback of every session.
-internal val BuiltinCoreService = CoreServerService.create(CoreServerService())
 
 // Every builtin server service is injected into every environment.
-internal val BuiltinServerServices = listOf(
-    BuiltinCoreService,
-    IntServerService.create(IntServerService()),
-    LongServerService.create(LongServerService()),
-    FloatServerService.create(FloatServerService()),
-    DoubleServerService.create(DoubleServerService()),
-    CharServerService.create(CharServerService()),
-    StringServerService.create(StringServerService()),
-    ByteArrayServerService.create(ByteArrayServerService())
+@ServerEnvironment(
+    CoreServerService::class,
+    IntServerService::class,
+    LongServerService::class,
+    FloatServerService::class,
+    DoubleServerService::class,
+    CharServerService::class,
+    StringServerService::class,
+    ByteArrayServerService::class
 )
+internal interface BuiltinServerEnvironment
+
+internal val BuiltinServices = BuiltinServerEnvironment(
+    CoreServerService(),
+    IntServerService(),
+    LongServerService(),
+    FloatServerService(),
+    DoubleServerService(),
+    CharServerService(),
+    StringServerService(),
+    ByteArrayServerService()
+).install(mutableMapOf())
+
+// The fault fallback of every session.
+internal val BuiltinCoreService = checkNotNull(BuiltinServices[CORE_SERVICE]) {
+    "Core service not found"
+}
 
 ///////////////////////////////////////////////////////////////////////////
 // Core
 ///////////////////////////////////////////////////////////////////////////
 
 @ServerService(CoreService::class)
-internal class CoreServerService : CoreServerServiceFunctions {
+internal class CoreServerService {
 
-    override fun throwable(throwable: Throwable): ThrowableModel? =
-        throwable.model<Throwable>()
+    override fun throwable(throwable: kotlin.Throwable): Throwable =
+        Throwable(throwable.message)
 
-    override fun error(throwable: Throwable): ThrowableModel? =
-        throwable.model<Error>()
+    override fun error(throwable: kotlin.Throwable): Error? =
+        (throwable as? kotlin.Error)?.let { Error(it.message) }
 
-    override fun assertionError(throwable: Throwable): ThrowableModel? =
-        throwable.model<AssertionError>()
+    override fun assertionError(throwable: kotlin.Throwable): AssertionError? =
+        (throwable as? kotlin.AssertionError)?.let { AssertionError(it.message) }
 
-    override fun notImplementedError(throwable: Throwable): ThrowableModel? =
-        throwable.model<NotImplementedError>()
+    override fun notImplementedError(throwable: kotlin.Throwable): NotImplementedError? =
+        (throwable as? kotlin.NotImplementedError)?.let { NotImplementedError(it.message) }
 
-    override fun exception(throwable: Throwable): ThrowableModel? =
-        throwable.model<Exception>()
+    override fun exception(throwable: kotlin.Throwable): Exception? =
+        (throwable as? kotlin.Exception)?.let { Exception(it.message) }
 
-    override fun runtimeException(throwable: Throwable): ThrowableModel? =
-        throwable.model<RuntimeException>()
+    override fun characterCodingException(throwable: kotlin.Throwable): CharacterCodingException? =
+        (throwable as? kotlin.text.CharacterCodingException)?.let { exception ->
+            CharacterCodingException(exception.message)
+        }
 
-    override fun arithmeticException(throwable: Throwable): ThrowableModel? =
-        throwable.model<ArithmeticException>()
+    override fun runtimeException(throwable: kotlin.Throwable): RuntimeException? =
+        (throwable as? kotlin.RuntimeException)?.let { RuntimeException(it.message) }
 
-    override fun classCastException(throwable: Throwable): ThrowableModel? =
-        throwable.model<ClassCastException>()
+    override fun arithmeticException(throwable: kotlin.Throwable): ArithmeticException? =
+        (throwable as? kotlin.ArithmeticException)?.let { ArithmeticException(it.message) }
 
-    override fun concurrentModificationException(throwable: Throwable): ThrowableModel? =
-        throwable.model<ConcurrentModificationException>()
+    override fun classCastException(throwable: kotlin.Throwable): ClassCastException? =
+        (throwable as? kotlin.ClassCastException)?.let { ClassCastException(it.message) }
 
-    override fun illegalArgumentException(throwable: Throwable): ThrowableModel? =
-        throwable.model<IllegalArgumentException>()
+    override fun concurrentModificationException(
+        throwable: kotlin.Throwable
+    ): ConcurrentModificationException? =
+        (throwable as? kotlin.ConcurrentModificationException)?.let { exception ->
+            ConcurrentModificationException(exception.message)
+        }
 
-    override fun numberFormatException(throwable: Throwable): ThrowableModel? =
-        throwable.model<NumberFormatException>()
+    override fun illegalArgumentException(throwable: kotlin.Throwable): IllegalArgumentException? =
+        (throwable as? kotlin.IllegalArgumentException)?.let { exception ->
+            IllegalArgumentException(exception.message)
+        }
 
-    override fun illegalStateException(throwable: Throwable): ThrowableModel? =
-        throwable.model<IllegalStateException>()
+    override fun numberFormatException(throwable: kotlin.Throwable): NumberFormatException? =
+        (throwable as? kotlin.NumberFormatException)?.let { NumberFormatException(it.message) }
 
-    override fun indexOutOfBoundsException(throwable: Throwable): ThrowableModel? =
-        throwable.model<IndexOutOfBoundsException>()
+    override fun illegalStateException(throwable: kotlin.Throwable): IllegalStateException? =
+        (throwable as? kotlin.IllegalStateException)?.let { IllegalStateException(it.message) }
 
-    override fun noSuchElementException(throwable: Throwable): ThrowableModel? =
-        throwable.model<NoSuchElementException>()
+    override fun indexOutOfBoundsException(
+        throwable: kotlin.Throwable
+    ): IndexOutOfBoundsException? =
+        (throwable as? kotlin.IndexOutOfBoundsException)?.let { exception ->
+            IndexOutOfBoundsException(exception.message)
+        }
 
-    override fun nullPointerException(throwable: Throwable): ThrowableModel? =
-        throwable.model<NullPointerException>()
+    override fun noSuchElementException(throwable: kotlin.Throwable): NoSuchElementException? =
+        (throwable as? kotlin.NoSuchElementException)?.let { NoSuchElementException(it.message) }
 
-    override fun unsupportedOperationException(throwable: Throwable): ThrowableModel? =
-        throwable.model<UnsupportedOperationException>()
+    override fun nullPointerException(throwable: kotlin.Throwable): NullPointerException? =
+        (throwable as? kotlin.NullPointerException)?.let { NullPointerException(it.message) }
 
-    override fun characterCodingException(throwable: Throwable): ThrowableModel? =
-        throwable.model<CharacterCodingException>()
-
-    private inline fun <reified T : Throwable> Throwable.model(): ThrowableModel? =
-        if (this is T) ThrowableModel(message) else null
+    override fun unsupportedOperationException(
+        throwable: kotlin.Throwable
+    ): UnsupportedOperationException? =
+        (throwable as? kotlin.UnsupportedOperationException)?.let { exception ->
+            UnsupportedOperationException(exception.message)
+        }
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -104,7 +149,7 @@ internal class CoreServerService : CoreServerServiceFunctions {
 ///////////////////////////////////////////////////////////////////////////
 
 @ServerService(IntService::class)
-internal class IntServerService : IntServerServiceFunctions {
+internal class IntServerService {
 
     override fun countOneBits(value: Int): Int = value.countOneBits()
 
@@ -143,7 +188,7 @@ internal class IntServerService : IntServerServiceFunctions {
 ///////////////////////////////////////////////////////////////////////////
 
 @ServerService(LongService::class)
-internal class LongServerService : LongServerServiceFunctions {
+internal class LongServerService {
 
     override fun countOneBits(value: Long): Int = value.countOneBits()
 
@@ -182,7 +227,7 @@ internal class LongServerService : LongServerServiceFunctions {
 ///////////////////////////////////////////////////////////////////////////
 
 @ServerService(FloatService::class)
-internal class FloatServerService : FloatServerServiceFunctions {
+internal class FloatServerService {
 
     override fun absoluteValue(value: Float): Float = value.absoluteValue
 
@@ -219,7 +264,7 @@ internal class FloatServerService : FloatServerServiceFunctions {
 ///////////////////////////////////////////////////////////////////////////
 
 @ServerService(DoubleService::class)
-internal class DoubleServerService : DoubleServerServiceFunctions {
+internal class DoubleServerService {
 
     override fun absoluteValue(value: Double): Double = value.absoluteValue
 
@@ -256,7 +301,7 @@ internal class DoubleServerService : DoubleServerServiceFunctions {
 ///////////////////////////////////////////////////////////////////////////
 
 @ServerService(CharService::class)
-internal class CharServerService : CharServerServiceFunctions {
+internal class CharServerService {
 
     override fun isDigit(value: Char): Boolean = value.isDigit()
 
@@ -289,7 +334,7 @@ internal class CharServerService : CharServerServiceFunctions {
 ///////////////////////////////////////////////////////////////////////////
 
 @ServerService(StringService::class)
-internal class StringServerService : StringServerServiceFunctions {
+internal class StringServerService {
 
     override fun lowercase(value: String): String = value.lowercase()
 
@@ -370,7 +415,7 @@ internal class StringServerService : StringServerServiceFunctions {
 ///////////////////////////////////////////////////////////////////////////
 
 @ServerService(ByteArrayService::class)
-internal class ByteArrayServerService : ByteArrayServerServiceFunctions {
+internal class ByteArrayServerService {
 
     override fun copyOfRange(value: ByteArray, fromIndex: Int, toIndex: Int): ByteArray =
         value.copyOfRange(fromIndex, toIndex)
@@ -382,3 +427,6 @@ internal class ByteArrayServerService : ByteArrayServerServiceFunctions {
 
     override fun decodeToString(value: ByteArray): String = value.decodeToString()
 }
+
+@ServerService(StringService::class)
+internal class StringServiceImpl

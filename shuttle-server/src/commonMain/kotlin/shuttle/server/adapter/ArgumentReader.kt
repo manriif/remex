@@ -1,6 +1,9 @@
 package shuttle.server.adapter
 
+import shuttle.annotation.ShuttleGeneratedApi
+
 // Reads the leaves of a function input, in the adapter order.
+@ShuttleGeneratedApi
 public interface ArgumentReader {
 
     ///////////////////////////////////////////////////////////////////////////

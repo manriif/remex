@@ -1,6 +1,9 @@
 package shuttle.server.adapter
 
+import shuttle.annotation.ShuttleGeneratedApi
+
 // Writes the leaves of a function output or of a fault, in the adapter order.
+@ShuttleGeneratedApi
 public interface ResultWriter {
 
     ///////////////////////////////////////////////////////////////////////////

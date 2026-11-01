@@ -1,33 +1,27 @@
 package shuttle.plugins.compiler.ir
 
+import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
-import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.ir.IrElement
-import org.jetbrains.kotlin.ir.builders.IrBlockBodyBuilder
 import org.jetbrains.kotlin.ir.builders.IrBuilderWithScope
-import org.jetbrains.kotlin.ir.builders.declarations.addValueParameter
-import org.jetbrains.kotlin.ir.builders.declarations.buildFun
 import org.jetbrains.kotlin.ir.builders.irBlockBody
 import org.jetbrains.kotlin.ir.builders.irCall
-import org.jetbrains.kotlin.ir.builders.irCallConstructor
 import org.jetbrains.kotlin.ir.builders.irDelegatingConstructorCall
 import org.jetbrains.kotlin.ir.builders.irGet
 import org.jetbrains.kotlin.ir.builders.irLong
+import org.jetbrains.kotlin.ir.builders.irNull
 import org.jetbrains.kotlin.ir.builders.irReturn
 import org.jetbrains.kotlin.ir.builders.irString
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrConstructor
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
-import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationParent
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.IrParameterKind
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.declarations.IrValueParameter
 import org.jetbrains.kotlin.ir.expressions.IrExpression
-import org.jetbrains.kotlin.ir.expressions.IrStatementOrigin
-import org.jetbrains.kotlin.ir.expressions.impl.IrFunctionExpressionImpl
 import org.jetbrains.kotlin.ir.symbols.IrSymbol
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.classOrFail
@@ -35,26 +29,27 @@ import org.jetbrains.kotlin.ir.types.classOrNull
 import org.jetbrains.kotlin.ir.types.classifierOrNull
 import org.jetbrains.kotlin.ir.types.isMarkedNullable
 import org.jetbrains.kotlin.ir.types.makeNullable
-import org.jetbrains.kotlin.ir.types.starProjectedType
-import org.jetbrains.kotlin.ir.types.typeWith
 import org.jetbrains.kotlin.ir.util.classId
 import org.jetbrains.kotlin.ir.util.defaultType
 import org.jetbrains.kotlin.ir.util.file
 import org.jetbrains.kotlin.ir.util.functions
+import org.jetbrains.kotlin.ir.util.getPropertyGetter
 import org.jetbrains.kotlin.ir.util.parentAsClass
 import org.jetbrains.kotlin.ir.util.primaryConstructor
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
+import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
-import org.jetbrains.kotlin.name.SpecialNames
 import shuttle.plugins.compiler.Shuttle
+import shuttle.plugins.compiler.Shuttle.Server.Service.ServerServiceFactory
+import shuttle.plugins.compiler.Shuttle.Server.Service.ServerServiceRegistrars
 import shuttle.plugins.compiler.fir.adapter.KotlinBuiltins
 import shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension
 import shuttle.plugins.compiler.fir.service.ServerServiceNames
 
 // Implements what ServerServiceDeclarationExtension declares.
-// The companion create wraps each implementation in a ServerFunction or ServerFault.
+// The companion install registers each function and fault of the instance.
 internal class ServerServiceIrGenerator(private val pluginContext: IrPluginContext) {
 
     private val irBuiltIns = pluginContext.irBuiltIns
@@ -76,7 +71,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         declarations.forEach { declaration ->
             when (declaration) {
                 is IrConstructor -> constructor(declaration)
-                is IrSimpleFunction -> create(declaration)
+                is IrSimpleFunction -> install(declaration)
                 else -> Unit
             }
         }
@@ -92,44 +87,59 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         }
     }
 
-    // override fun create(service) = ServerService(id, listOf(functions), listOf(faults))
-    private fun create(function: IrSimpleFunction) {
-        if (function.name != Shuttle.Server.Service.ServerServiceFactory.create) {
+    // override fun install(registrars, service) {
+    //     registrars.functions.create(name, signature) { reader, writer -> ... }
+    //     registrars.faults.create(name, signature, leaves, deconstruct, write)
+    // }
+    private fun install(function: IrSimpleFunction) {
+        if (function.name != ServerServiceFactory.install) {
             return
         }
 
         val serverService = function.parentAsClass.parentAsClass
         val service = serverService.implementedService() ?: return
-        val instance = function.parameters.single { it.kind == IrParameterKind.Regular }
+        val parameters = function.parameters.filter { it.kind == IrParameterKind.Regular }
+        val (registrars, instance) = parameters
         val finder = pluginContext.finderForSource(function.file)
-        val codec = ServerCodec(finder)
-
-        val constructor = finder.findClass(Shuttle.Server.Service.serverService)!!
-            .owner
-            .primaryConstructor!!
+        val codec = ServerCodec(pluginContext, finder)
 
         val types = AdapterTypes(
-            reader = finder.findClass(Shuttle.Server.Adapter.argumentReader)!!.owner.defaultType,
-            writer = finder.findClass(Shuttle.Server.Adapter.resultWriter)!!.owner.defaultType
+            functionReader = finder.type(Shuttle.Server.Adapter.functionArgumentReader),
+            reader = finder.type(Shuttle.Server.Adapter.argumentReader),
+            writer = finder.type(Shuttle.Server.Adapter.resultWriter)
         )
 
-        val serverFunction = finder.findFunctions(Shuttle.Server.serverFunction).single()
-        val serverFault = finder.findFunctions(Shuttle.Server.serverFault).single()
-
         function.body = builder(function.symbol).irBlockBody {
-            val functions = service.functions.map { serviceFunction ->
-                irCall(serverFunction).apply {
-                    arguments[0] = irString(serviceFunction.name.asString())
-                    arguments[1] = irLong(
-                        Signature.function(
-                            serviceFunction.name.asString(),
-                            serviceFunction.input,
-                            serviceFunction.output
-                        )
-                    )
-                    arguments[2] = call(
+            service.functions.forEach { serviceFunction ->
+                val implementation = serverService.implementation(
+                    serviceFunction.name,
+                    serviceFunction.input.parameterTypes()
+                )
+
+                val functions = registrar(registrars, ServerServiceRegistrars.functions)
+
+                // The overload whose call lambda is suspend exactly when the implementation is.
+                val create = functions.type.classOrFail.owner.functions.single {
+                    val call = it.parameters.last().type.classifierOrNull
+                    val suspend = call == irBuiltIns.suspendFunctionN(2).symbol
+
+                    it.name == Shuttle.Server.create && suspend == implementation.isSuspend
+                }
+
+                val name = serviceFunction.name.asString()
+                val signature = Signature.function(
+                    name,
+                    serviceFunction.input,
+                    serviceFunction.output
+                )
+
+                +irCall(create.symbol).apply {
+                    arguments[0] = functions
+                    arguments[1] = irString(name)
+                    arguments[2] = irLong(signature)
+                    arguments[3] = call(
                         parent = function,
-                        serverService = serverService,
+                        implementation = implementation,
                         instance = instance,
                         function = serviceFunction,
                         adapterTypes = types,
@@ -138,26 +148,36 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
                 }
             }
 
-            val faults = service.faults.map { fault ->
+            service.faults.forEach { fault ->
                 val model = fault.model.defaultType
-                val type = serverFault.owner.returnType.classOrFail.typeWith(model)
+                val faults = registrar(registrars, ServerServiceRegistrars.faults)
 
-                irCall(serverFault, type, 1).apply {
+                // An abstract fault is never created or sent, so it is neither read nor matched.
+                val name = if (fault.abstract) {
+                    Shuttle.Server.createAbstract
+                } else {
+                    Shuttle.Server.create
+                }
+
+                val create = faults.type.classOrFail.owner.functions.single { it.name == name }
+
+                +irCall(create.symbol, irBuiltIns.unitType, 1).apply {
                     typeArguments[0] = model
-                    arguments[0] = irString(fault.name.asString())
-                    arguments[1] = irLong(Signature.fault(fault.name.asString(), fault.model))
-                    arguments[2] = deconstruct(function, serverService, instance, fault)
-                    arguments[3] = write(function, fault, types, codec)
+                    arguments[0] = faults
+                    arguments[1] = irString(fault.name.asString())
+                    arguments[2] = irLong(Signature.fault(fault.name.asString(), fault.model))
+                    arguments[3] = irKClass(pluginContext, fault.model)
+                    arguments[4] = fault.parent?.let { irKClass(pluginContext, it) } ?: irNull()
+
+                    if (fault.abstract) {
+                        arguments[5] = write(function, fault, types, codec)
+                    } else {
+                        arguments[5] = read(function, fault, types, codec)
+                        arguments[6] = write(function, fault, types, codec)
+                        arguments[7] = match(function, serverService, instance, fault)
+                    }
                 }
             }
-
-            val created = irCallConstructor(constructor.symbol, emptyList()).apply {
-                arguments[0] = irString(service.id)
-                arguments[1] = irList(serverFunction.owner.returnType, functions, finder)
-                arguments[2] = irList(serverFault.owner.returnType.starred(), faults, finder)
-            }
-
-            +irReturn(created)
         }
     }
 
@@ -166,21 +186,22 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
     ///////////////////////////////////////////////////////////////////////////
 
     // { reader, writer -> writer.write(service.name(reader.read(), ...)) }
+    // Suspend only when the implementation is, so a regular function is called directly.
     private fun IrBuilderWithScope.call(
         parent: IrDeclarationParent,
-        serverService: IrClass,
+        implementation: IrSimpleFunction,
         instance: IrValueParameter,
         function: IrServiceFunction,
         adapterTypes: AdapterTypes,
         codec: ServerCodec
     ): IrExpression {
         val types = function.input.parameterTypes()
-        val implementation = serverService.implementation(function.name, types)
-
-        val reader = ServerServiceNames.reader to adapterTypes.reader
+        val reader = ServerServiceNames.reader to adapterTypes.functionReader
         val writer = ServerServiceNames.writer to adapterTypes.writer
+        val parameters = listOf(reader, writer)
+        val unit = irBuiltIns.unitType
 
-        return irLambda(parent, listOf(reader, writer), irBuiltIns.unitType, suspend = true) {
+        return irLambda(pluginContext, parent, parameters, unit, implementation.isSuspend) {
             val (arguments, results) = it
 
             val called = irCall(implementation.symbol).apply {
@@ -222,29 +243,56 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
     // Faults
     ///////////////////////////////////////////////////////////////////////////
 
-    // { throwable -> service.fault(throwable) }
-    private fun IrBuilderWithScope.deconstruct(
+    // { reader -> Model(reader.read(), ...) }, for the faults programs create.
+    private fun IrBuilderWithScope.read(
+        parent: IrDeclarationParent,
+        fault: IrServiceFault,
+        adapterTypes: AdapterTypes,
+        codec: ServerCodec
+    ): IrExpression {
+        val model = fault.model.defaultType
+        val parameters = listOf(ServerServiceNames.reader to adapterTypes.reader)
+
+        return irLambda(pluginContext, parent, parameters, model, suspend = false) { (reader) ->
+            +irReturn(with(codec) { read(model, reader) })
+        }
+    }
+
+    // { throwable -> service.fault(throwable) }, when the server service overrides the matcher.
+    // The default matches nothing, so it registers no matcher at all.
+    private fun IrBuilderWithScope.match(
         parent: IrDeclarationParent,
         serverService: IrClass,
         instance: IrValueParameter,
         fault: IrServiceFault
     ): IrExpression {
         val throwable = irBuiltIns.throwableType
-        val implementation = serverService.implementation(fault.name, listOf(throwable))
-        val model = fault.model.defaultType.makeNullable()
+
+        val matcher = serverService.functions.firstOrNull { candidate ->
+            val parameters = candidate.parameters.filter { it.kind == IrParameterKind.Regular }
+
+            candidate.name == fault.name &&
+                    !candidate.isFakeOverride &&
+                    parameters.singleOrNull()?.type?.sameAs(throwable) == true
+        }
+
+        if (matcher == null) {
+            return irNull()
+        }
 
         return irLambda(
+            pluginContext = pluginContext,
             parent = parent,
             parameters = listOf(ServerServiceNames.throwable to throwable),
-            returnType = model,
+            returnType = fault.model.defaultType.makeNullable(),
             suspend = false
         ) { (parameter) ->
-            val deconstructed = irCall(implementation.symbol).apply {
+            val matched = irCall(matcher.symbol).apply {
                 arguments[0] = irGet(instance)
                 arguments[1] = irGet(parameter)
             }
 
-            +irReturn(deconstructed)
+            +irReturn(matched)
         }
     }
 
@@ -262,7 +310,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
             ServerServiceNames.writer to adapterTypes.writer
         )
 
-        return irLambda(parent, parameters, irBuiltIns.unitType, suspend = false) {
+        return irLambda(pluginContext, parent, parameters, irBuiltIns.unitType, suspend = false) {
             val (value, results) = it
             +with(codec) { write(irGet(value), model, results) }
         }
@@ -272,12 +320,14 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
     // Utilities
     ///////////////////////////////////////////////////////////////////////////
 
-    private class AdapterTypes(val reader: IrType, val writer: IrType)
+    // A function call reads streams too, a fault only reads plain leaves.
+    private class AdapterTypes(val functionReader: IrType, val reader: IrType, val writer: IrType)
+
+    private fun DeclarationFinder.type(classId: ClassId): IrType =
+        findClass(classId)!!.owner.defaultType
 
     private val IrDeclaration.isGenerated: Boolean
         get() = isGeneratedBy(ServerServiceDeclarationExtension.Key)
-
-    private fun IrType.starred(): IrType = classOrFail.starProjectedType
 
     // Nullability and class only, generic arguments are not part of a function's identity here.
     private fun IrType.sameAs(other: IrType): Boolean =
@@ -288,42 +338,13 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         return sequenceOf(this).plus(superClasses).flatMap { it.functions }
     }
 
-    private fun IrBuilderWithScope.irLambda(
-        parent: IrDeclarationParent,
-        parameters: List<Pair<Name, IrType>>,
-        returnType: IrType,
-        suspend: Boolean,
-        body: IrBlockBodyBuilder.(List<IrValueParameter>) -> Unit
+    // registrars.functions or registrars.faults
+    private fun IrBuilderWithScope.registrar(
+        registrars: IrValueParameter,
+        property: Name
     ): IrExpression {
-        val lambda = pluginContext.irFactory.buildFun {
-            name = SpecialNames.ANONYMOUS
-            origin = IrDeclarationOrigin.LOCAL_FUNCTION_FOR_LAMBDA
-            visibility = DescriptorVisibilities.LOCAL
-            this.returnType = returnType
-            isSuspend = suspend
-        }
-
-        lambda.parent = parent
-
-        val values = parameters.map { (name, type) -> lambda.addValueParameter(name, type) }
-        lambda.body = builder(lambda.symbol).irBlockBody { body(values) }
-
-        val types = parameters.map { it.second } + returnType
-        val arity = parameters.size
-
-        val functionClass = if (suspend) {
-            irBuiltIns.suspendFunctionN(arity)
-        } else {
-            irBuiltIns.functionN(arity)
-        }
-
-        return IrFunctionExpressionImpl(
-            startOffset = startOffset,
-            endOffset = endOffset,
-            type = functionClass.typeWith(types),
-            function = lambda,
-            origin = IrStatementOrigin.LAMBDA
-        )
+        val getter = registrars.type.classOrFail.owner.getPropertyGetter(property.asString())!!
+        return irCall(getter).apply { arguments[0] = irGet(registrars) }
     }
 
     private fun builder(symbol: IrSymbol) = DeclarationIrBuilder(pluginContext, symbol)

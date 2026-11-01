@@ -114,17 +114,40 @@ internal sealed class Twin(
         twin: ConeClassLikeType
     ): List<TwinFunction>
 
-    fun supertypes(model: ClassId): List<ConeClassLikeType> =
-        supertypes(
-            model.constructClassLikeType(),
-            model.createNestedClassId(name).constructClassLikeType()
-        )
+    // An abstract model is never converted, so its companion only describes the twin.
+    // Only a fault may be abstract.
+    protected open fun abstractSupertypes(
+        model: ConeClassLikeType,
+        twin: ConeClassLikeType
+    ): List<ConeClassLikeType> = supertypes(model, twin)
 
-    fun functions(model: ClassId): List<TwinFunction> =
-        functions(
-            model.constructClassLikeType(),
-            model.createNestedClassId(name).constructClassLikeType()
-        )
+    protected open fun abstractFunctions(
+        model: ConeClassLikeType,
+        twin: ConeClassLikeType
+    ): List<TwinFunction> = functions(model, twin)
+
+    fun supertypes(model: ClassId, abstract: Boolean): List<ConeClassLikeType> {
+        val (modelType, twinType) = types(model)
+
+        return if (abstract) {
+            abstractSupertypes(modelType, twinType)
+        } else {
+            supertypes(modelType, twinType)
+        }
+    }
+
+    fun functions(model: ClassId, abstract: Boolean): List<TwinFunction> {
+        val (modelType, twinType) = types(model)
+
+        return if (abstract) {
+            abstractFunctions(modelType, twinType)
+        } else {
+            functions(modelType, twinType)
+        }
+    }
+
+    private fun types(model: ClassId): Pair<ConeClassLikeType, ConeClassLikeType> =
+        model.constructClassLikeType() to model.createNestedClassId(name).constructClassLikeType()
 
     fun fields(model: FirClassSymbol<*>, session: FirSession): Map<Name, ConeClassLikeType> =
         model.primaryConstructorIfAny(session)?.valueParameterSymbols.orEmpty()
@@ -203,6 +226,7 @@ internal sealed class Twin(
                 ProgramInputTwin,
                 FunctionOutputTwin,
                 ProgramOutputTwin,
+                FaultTwin,
                 FunctionTransferTwin,
                 ProgramTransferTwin
             )
@@ -231,13 +255,16 @@ private fun descriptorFunction(twin: ConeClassLikeType) = TwinFunction(
     returnType = StandardClassIds.Unit.constructClassLikeType()
 )
 
+// Exporter<Twin>.describe(): Twin
+private fun describeFunction(twin: ConeClassLikeType) = TwinFunction(
+    name = Shuttle.Adapter.ExportDescriptor.describe.callableName,
+    receiver = Shuttle.Adapter.Exporter.classId.constructClassLikeType(arrayOf(twin)),
+    returnType = twin
+)
+
 // Exporter<Twin>.describe(): Twin and Converter.convert(export: Twin): Model
 private fun exportFunctions(model: ConeClassLikeType, twin: ConeClassLikeType) = listOf(
-    TwinFunction(
-        name = Shuttle.Adapter.ExportAdapter.describe.callableName,
-        receiver = Shuttle.Adapter.Exporter.classId.constructClassLikeType(arrayOf(twin)),
-        returnType = twin
-    ),
+    describeFunction(twin),
     TwinFunction(
         name = Shuttle.Adapter.ExportAdapter.convert.callableName,
         receiver = Shuttle.Adapter.Converter.classId.constructClassLikeType(),
@@ -378,6 +405,26 @@ internal data object ProgramOutputTwin : ExportTwin(
     override val nested: List<Twin> get() = super.nested + ProgramTransferTwin
 
     override val isConstructible: Boolean get() = true
+}
+
+// A fault model. It may be abstract, as a group that programs catch but never create.
+internal data object FaultTwin : ExportTwin(
+    annotation = Shuttle.Annotation.Fault.classId,
+    predicate = Shuttle.Annotation.Fault.predicate,
+    parentPredicate = Shuttle.Annotation.Fault.parentPredicate,
+) {
+
+    override fun abstractSupertypes(
+        model: ConeClassLikeType,
+        twin: ConeClassLikeType
+    ): List<ConeClassLikeType> = listOf(
+        Shuttle.Adapter.ExportDescriptor.classId.constructClassLikeType(arrayOf(twin))
+    )
+
+    override fun abstractFunctions(
+        model: ConeClassLikeType,
+        twin: ConeClassLikeType
+    ): List<TwinFunction> = listOf(describeFunction(twin))
 }
 
 ///////////////////////////////////////////////////////////////////////////

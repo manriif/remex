@@ -9,11 +9,11 @@ class TestServerService : TestService {
 
     }
 
-    override fun create(service: TestServerService): ServerService {
-      return ServerService(id = "test.TestService", functions = listOf<ServerFunction>(elements = [ServerFunction(name = "twice", signature = 3554105100775532955L, call = local suspend fun <anonymous>(reader: ArgumentReader, writer: ResultWriter) {
+    override fun install(registrars: ServerServiceRegistrars, service: TestServerService) {
+      registrars.<get-functions>().create(name = "twice", signature = 3554105100775532955L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: ResultWriter) {
         writer.writeInt(value = service.twice(value = reader.readInt()))
       }
-)]), faults = listOf<ServerFault<*>>(elements = []))
+)
     }
 
   }
@@ -39,8 +39,11 @@ interface TestEnvironment {
 
     }
 
-    operator fun invoke(testServerService: TestServerService): ServerEnvironment {
-      return ServerEnvironment(services = listOf<ServerService>(elements = [Companion.create(service = testServerService)]))
+    operator fun invoke(testServerService: TestServerService): ServerEnvironmentFactory {
+      return local fun <anonymous>(registrar: ServerServiceRegistrar) {
+        registrar.install<TestServerService>(id = "test.TestService", service = testServerService, factory = Companion)
+      }
+ /*-> ServerEnvironmentFactory */
     }
 
   }
@@ -51,6 +54,6 @@ interface TestEnvironment {
 interface TestService {
 }
 
-fun environment(): ServerEnvironment {
+fun environment(): ServerEnvironmentFactory {
   return Companion.invoke(testServerService = TestServerService())
 }

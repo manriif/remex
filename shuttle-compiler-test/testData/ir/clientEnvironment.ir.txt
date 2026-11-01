@@ -352,7 +352,7 @@ FILE fqName:test fileName:/clientEnvironment.kt
     VALUE_PARAMETER kind:Regular name:value index:2 type:shuttle.client.dsl.reference.IntReference
     BLOCK_BODY
       RETURN type=kotlin.Nothing from='public final fun program (environment: test.TestEnvironment, scope: shuttle.client.dsl.BlockScope<*>, value: shuttle.client.dsl.reference.IntReference): shuttle.client.dsl.reference.IntReference declared in test'
-        CALL 'public final fun CountOneBits (provider: shuttle.client.service.IntClientService.Provider, scope: shuttle.client.dsl.BlockScope<*>, <this>: shuttle.primitive.IntPrimitive): shuttle.client.dsl.reference.IntReference declared in shuttle.client.service' type=shuttle.client.dsl.reference.IntReference origin=null
+        CALL 'public final fun CountOneBits (provider: shuttle.client.service.IntClientService.Provider, scope: shuttle.client.dsl.BlockScope<*>, <this>: shuttle.primitive.IntPrimitive): shuttle.client.dsl.reference.IntReference declared in shuttle.client.service.dsl' type=shuttle.client.dsl.reference.IntReference origin=null
           ARG provider: GET_VAR 'environment: test.TestEnvironment declared in test.program' type=test.TestEnvironment origin=null
           ARG scope: GET_VAR 'scope: shuttle.client.dsl.BlockScope<*> declared in test.program' type=shuttle.client.dsl.BlockScope<*> origin=null
           ARG <this>: GET_VAR 'value: shuttle.client.dsl.reference.IntReference declared in test.program' type=shuttle.client.dsl.reference.IntReference origin=null

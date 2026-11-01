@@ -20,4 +20,4 @@ class TestServerService {
 @ServerEnvironment(TestServerService::class)
 interface TestEnvironment
 
-fun environment(): shuttle.server.ServerEnvironment = TestEnvironment(TestServerService())
+fun environment(): shuttle.server.ServerEnvironmentFactory = TestEnvironment(TestServerService())

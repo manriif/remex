@@ -196,7 +196,7 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
     ///////////////////////////////////////////////////////////////////////////
 
     // internal val name$index: Invocable<Input, Import, Export, Output>
-    // internal val fault$index: Catchable<Model, Model.Export>
+    // internal val fault$index: ConcreteCatchable<Model, Model.Export>, or Catchable when abstract
     override fun generateProperties(
         callableId: CallableId,
         context: MemberGenerationContext?
@@ -221,7 +221,7 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
             ClientServiceNames.property(fault.name, index) == callableId.callableName
         }.map { fault ->
             val model = ServiceType.model(fault.model, session)
-            Shuttle.Client.Fault.catchable.type(model.model.type(), model.export.type())
+            fault.catchable().type(model.model.type(), model.export.type())
         }
 
         return (functions + faults).map { type ->

@@ -17,12 +17,10 @@ import shuttle.client.program.CompiledProgram
 import shuttle.client.session.ClientSession
 import shuttle.client.session.SessionManager
 import shuttle.client.stream.InvocationStreams
-import shuttle.codec.Decoder
-import shuttle.codec.StringCodec
-import shuttle.codec.decode
 import shuttle.codec.encode
-import shuttle.message.MessageKind
-import shuttle.message.MessageKind.Invoke
+import shuttle.session.MessageKind
+import shuttle.session.MessageKind.Invoke
+import shuttle.transport.Reader
 
 internal class InvocationImpl<Input, Export, Output>(
     private val lazyProgram: Lazy<CompiledProgram<Input, Export, Output>>,
@@ -55,8 +53,8 @@ internal class InvocationImpl<Input, Export, Output>(
         return session.exchange { id, inbox ->
             session.send {
                 MessageKind.encode(Invoke)
-                encodeLong(id)
-                encodeShort(program.identifier)
+                writeLong(id)
+                writeShort(program.identifier)
             }
 
             val _ = state.compareAndSet(Queued, Running)
@@ -72,10 +70,10 @@ internal class InvocationImpl<Input, Export, Output>(
         session: ClientSession,
         program: CompiledProgram<Input, Export, Output>,
         id: Long,
-        message: Decoder.Scope
+        message: Reader
     ) {
-        val request = message.decodeInt()
-        val index = message.decodeShort()
+        val request = message.readInt()
+        val index = message.readShort()
 
         val encoder = checkNotNull(program.encoders[index]) {
             "Local $index is not an import"
@@ -97,14 +95,14 @@ internal class InvocationImpl<Input, Export, Output>(
             val message = incoming.message
 
             when (incoming.kind) {
-                MessageKind.Echo -> echoes.emit(StringCodec.decode(message))
+                MessageKind.Echo -> echoes.emit(message.readString())
                 MessageKind.Executed -> return program.exportAdapter.decode(message)
                 MessageKind.Failed -> throw session.fault(message)
 
                 MessageKind.Aborted ->
-                    error("Program ${program.name} aborted with exit code ${message.decodeInt()}")
+                    error("Program ${program.name} aborted with exit code ${message.readInt()}")
 
-                MessageKind.Crashed -> error(StringCodec.decode(message))
+                MessageKind.Crashed -> error(message.readString())
                 MessageKind.StreamOpen -> streams.open(message)
                 MessageKind.StreamNext -> streams.next(message)
                 MessageKind.StreamClose -> streams.close(message)

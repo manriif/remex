@@ -4,6 +4,8 @@ import shuttle.codec.Decoder
 import shuttle.codec.Encoder
 import shuttle.instruction.Instruction
 import shuttle.instruction.readInstruction
+import shuttle.transport.Reader
+import shuttle.transport.Writer
 import kotlin.jvm.JvmInline
 
 @Suppress("ArrayInDataClass")
@@ -14,7 +16,7 @@ public value class Bytecode(private val code: ByteArray) {
         get() = code.size
 
     public fun instructions(): Sequence<Instruction> = sequence {
-        val reader = Reader(code)
+        val reader = CodeReader(code)
 
         while (reader.hasRemaining) {
             yield(
@@ -30,10 +32,10 @@ public value class Bytecode(private val code: ByteArray) {
     override fun toString(): String = code.contentToString()
 
     ///////////////////////////////////////////////////////////////////////////
-    // Reader
+    // Code reader
     ///////////////////////////////////////////////////////////////////////////
 
-    private class Reader(private val buffer: ByteArray) : BufferReader {
+    private class CodeReader(private val buffer: ByteArray) : BufferReader {
 
         private var position = 0
 
@@ -101,15 +103,13 @@ public value class Bytecode(private val code: ByteArray) {
 
     public companion object Codec : Encoder<Bytecode>, Decoder<Bytecode> {
 
-        public const val VERSION: Short = 1
-
-        // The version is checked once per session, in the handshake, so programs do not carry it.
+        // Programs carry no version, the handshake checks the protocol once per session.
         public fun build(block: Builder.() -> Unit): Bytecode = BytecodeBuilder().use { builder ->
             builder.apply(block).build()
         }
 
-        override fun Encoder.Scope.encode(value: Bytecode): Unit = encodeByteArray(value.code)
+        override fun Writer.encode(value: Bytecode): Unit = writeByteArray(value.code)
 
-        override fun Decoder.Scope.decode(): Bytecode = Bytecode(decodeByteArray())
+        override fun Reader.decode(): Bytecode = Bytecode(readByteArray())
     }
 }

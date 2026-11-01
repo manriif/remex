@@ -38,8 +38,9 @@ internal object ClientServiceChecker :
 
         val throwable = StandardClassIds.Throwable.constructClassLikeType()
 
-        service.faults.forEach { fault ->
-            val reconstructed = functions.any { function ->
+        // An abstract fault is never received, so it is never rebuilt.
+        val reconstructions = service.faults.filter { !it.abstract }.associateWith { fault ->
+            functions.firstOrNull { function ->
                 val parameters = function.valueParameterSymbols
 
                 function.name == fault.name &&
@@ -49,13 +50,32 @@ internal object ClientServiceChecker :
                         parameters[1].resolvedReturnType.isMarkedNullable &&
                         function.resolvedReturnType.isSubtypeOf(throwable, session)
             }
+        }
 
-            if (!reconstructed) {
+        reconstructions.forEach { (fault, reconstruction) ->
+            if (reconstruction == null) {
                 reporter.reportOn(
                     declaration.source,
                     ClientServiceErrors.MISSING_FAULT_RECONSTRUCTION,
                     fault.name,
                     fault.model
+                )
+            }
+        }
+
+        // Programs catch along the fault tree, Kotlin code along the rebuilt types.
+        // Both agree when a fault is rebuilt as a subtype of what its parent is rebuilt as.
+        reconstructions.forEach { (fault, reconstruction) ->
+            val parent = reconstructions.entries.firstOrNull { it.key.model == fault.parent }
+            val parentType = parent?.value?.resolvedReturnType ?: return@forEach
+            val type = reconstruction?.resolvedReturnType ?: return@forEach
+
+            if (!type.isSubtypeOf(parentType, session)) {
+                reporter.reportOn(
+                    reconstruction.source,
+                    ClientServiceErrors.FAULT_RECONSTRUCTION_OUTSIDE_PARENT,
+                    fault.name,
+                    parent.key.name
                 )
             }
         }

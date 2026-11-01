@@ -22,6 +22,7 @@
 import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.gradle.kotlin.dsl.assign
 import org.jetbrains.kotlin.gradle.dsl.HasConfigurableKotlinCompilerOptions
+import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinProjectExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
@@ -45,5 +46,13 @@ internal fun <E> E.applyKotlinConventions()
 
     jvmToolchain {
         languageVersion = JavaLanguageVersion.of(project.libs.versions.jvm.toolchain.get())
+    }
+}
+
+fun KotlinMultiplatformExtension.optInGeneratedApi() {
+    sourceSets.configureEach {
+        languageSettings {
+            optIn("shuttle.annotation.ShuttleGeneratedApi")
+        }
     }
 }

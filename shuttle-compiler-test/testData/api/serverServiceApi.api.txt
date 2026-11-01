@@ -5,7 +5,6 @@ package test
 import kotlin.Int
 import kotlin.String
 import kotlin.Throwable
-import shuttle.model.ThrowableModel
 
 internal interface ApiServerServiceFunctions {
   public fun ping()
@@ -16,5 +15,7 @@ internal interface ApiServerServiceFunctions {
 
   public suspend fun search(text: String, limit: Int?): Page
 
-  public fun failure(throwable: Throwable): ThrowableModel?
+  public fun failure(throwable: Throwable): Failure? = null
+
+  public fun timeout(throwable: Throwable): Timeout? = null
 }

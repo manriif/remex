@@ -1,24 +1,12 @@
 // FILE: test/ApiClientServiceApi.kt
 
-@file:Suppress("FunctionName")
-
 package test
 
 import kotlin.Int
-import kotlin.Suppress
 import kotlin.Throwable
 import kotlin.Unit
-import shuttle.client.dsl.BlockScope
-import shuttle.client.dsl.reference.IntReference
-import shuttle.client.dsl.reference.ThrowableReference
-import shuttle.client.dsl.reference.asReference
-import shuttle.client.fault.Catchable
 import shuttle.client.invocable.Invocation
 import shuttle.client.service.ServiceContainer
-import shuttle.model.ThrowableModel
-import shuttle.primitive.IntPrimitive
-import shuttle.primitive.OptionalPrimitive
-import shuttle.primitive.StringPrimitive
 
 public fun ServiceContainer<out ApiClientService.Provider>.ping(): Invocation<Unit> = (services[ApiClientService] as ApiClientService.Impl).`ping$0`(Unit)
 
@@ -27,6 +15,42 @@ public fun ServiceContainer<out ApiClientService.Provider>.twice(input: Int): In
 public fun ServiceContainer<out ApiClientService.Provider>.size(input: Range): Invocation<Int> = (services[ApiClientService] as ApiClientService.Impl).`size$2`(input)
 
 public fun ServiceContainer<out ApiClientService.Provider>.search(input: Query): Invocation<Page> = (services[ApiClientService] as ApiClientService.Impl).`search$3`(input)
+
+public interface ApiClientServiceFaults {
+  public fun failure(model: Failure, cause: Throwable?): Throwable
+
+  public fun timeout(model: Timeout, cause: Throwable?): Throwable
+
+  public fun sqLiteException(model: SQLiteException, cause: Throwable?): Throwable
+}
+
+// FILE: test/dsl/ApiClientServiceDsl.kt
+
+@file:Suppress("FunctionName")
+@file:OptIn(ShuttleGeneratedApi::class)
+
+package test.dsl
+
+import kotlin.Nothing
+import kotlin.OptIn
+import kotlin.Suppress
+import kotlin.jvm.JvmName
+import shuttle.`annotation`.ShuttleGeneratedApi
+import shuttle.client.dsl.BlockScope
+import shuttle.client.dsl.reference.IntReference
+import shuttle.client.dsl.reference.ThrowableReference
+import shuttle.client.dsl.reference.asReference
+import shuttle.client.fault.ConcreteCatchable
+import shuttle.primitive.IntPrimitive
+import shuttle.primitive.OptionalPrimitive
+import shuttle.primitive.StringPrimitive
+import test.ApiClientService
+import test.Failure
+import test.Page
+import test.Query
+import test.Range
+import test.SQLiteException
+import test.Timeout
 
 context(provider: ApiClientService.Provider, scope: BlockScope<*>)
 public fun Ping() {
@@ -59,12 +83,25 @@ public fun Search(input: Query.Import): Page.Export {
 }
 
 context(provider: ApiClientService.Provider)
-public val Failure: Catchable<ThrowableModel, ThrowableModel.Export>
+public val Failure: ConcreteCatchable<Failure, Failure.Export>
   get() = (provider[ApiClientService] as ApiClientService.Impl).`failure$0`
 
-context(provider: ApiClientService.Provider, scope: BlockScope<*>)
-public fun Failure(message: OptionalPrimitive<StringPrimitive>, cause: ThrowableReference<*>? = null): ThrowableReference<ThrowableModel.Export> = with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`failure$0`(ThrowableModel.Export(message), cause) }
+context(provider: ApiClientService.Provider)
+public val Timeout: ConcreteCatchable<Timeout, Timeout.Export>
+  get() = (provider[ApiClientService] as ApiClientService.Impl).`timeout$1`
 
-public interface ApiClientServiceFaults {
-  public fun failure(model: ThrowableModel, cause: Throwable?): Throwable
+context(provider: ApiClientService.Provider)
+public val SQLiteException: ConcreteCatchable<SQLiteException, SQLiteException.Export>
+  get() = (provider[ApiClientService] as ApiClientService.Impl).`sqLiteException$2`
+
+context(provider: ApiClientService.Provider, scope: BlockScope<*>)
+public fun Failure(message: OptionalPrimitive<StringPrimitive>, cause: ThrowableReference<*>? = null): ThrowableReference<Failure.Export> = with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`failure$0`(test.Failure.Export(message), cause) }
+
+@JvmName("ThrowTimeout")
+context(provider: ApiClientService.Provider, scope: BlockScope<*>)
+public fun Throw(fault: ConcreteCatchable<Timeout, Timeout.Export>, cause: ThrowableReference<*>? = null): Nothing {
+  with(scope) { Throw(fault(test.Timeout.Export(), cause)) }
 }
+
+context(provider: ApiClientService.Provider, scope: BlockScope<*>)
+public fun SQLiteException(code: IntPrimitive, cause: ThrowableReference<*>? = null): ThrowableReference<SQLiteException.Export> = with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`sqLiteException$2`(test.SQLiteException.Export(code), cause) }

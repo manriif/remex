@@ -1,6 +1,9 @@
+@file:OptIn(ShuttleGeneratedApi::class)
+
 package test
 
 import shuttle.annotation.ClientService
+import shuttle.annotation.ShuttleGeneratedApi
 import shuttle.client.invocable.Invocation
 import shuttle.client.service.ClientServiceFactory
 import shuttle.client.service.ServiceContainer

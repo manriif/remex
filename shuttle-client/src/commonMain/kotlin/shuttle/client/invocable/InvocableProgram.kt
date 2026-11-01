@@ -5,11 +5,9 @@ import shuttle.client.adapter.ReferenceImportAdapter
 import shuttle.client.compiler.block.Block
 import shuttle.client.dsl.BlockScope
 import shuttle.client.field.ExportField
-import shuttle.client.program.ProgramIdentifierGenerator
 
 internal class InvocableProgram<Environment, Input, Import, Export : Any, Output>(
     invoker: Invoker,
-    idGenerator: ProgramIdentifierGenerator,
     name: String,
     private val environment: Environment,
     importAdapter: ReferenceImportAdapter<Input, Import>,
@@ -17,7 +15,6 @@ internal class InvocableProgram<Environment, Input, Import, Export : Any, Output
     private val build: context(Environment) BlockScope<Export>.(Import) -> Nothing
 ) : InvocableImpl<Input, Import, Export, Output>(
     invoker = invoker,
-    idGenerator = idGenerator,
     name = name,
     importAdapter = importAdapter,
     exportAdapter = exportAdapter

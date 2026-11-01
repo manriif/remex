@@ -2,17 +2,20 @@ package shuttle.plugins.compiler.fir.service
 
 import com.squareup.kotlinpoet.AnnotationSpec
 import com.squareup.kotlinpoet.AnnotationSpec.UseSiteTarget
+import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.CodeBlock
 import com.squareup.kotlinpoet.ContextParameter
 import com.squareup.kotlinpoet.FileSpec
 import com.squareup.kotlinpoet.FunSpec
 import com.squareup.kotlinpoet.KModifier
 import com.squareup.kotlinpoet.MemberName
+import com.squareup.kotlinpoet.NOTHING
 import com.squareup.kotlinpoet.ParameterSpec
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.PropertySpec
 import com.squareup.kotlinpoet.STAR
 import com.squareup.kotlinpoet.THROWABLE
+import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.TypeSpec
 import com.squareup.kotlinpoet.WildcardTypeName.Companion.producerOf
 import com.squareup.kotlinpoet.joinToCode
@@ -43,13 +46,40 @@ internal class ClientServiceApi(
         "asReference"
     )
 
-    fun file(): FileSpec {
+    // The service API for regular code, and the DSL for programs in a dsl subpackage.
+    // Apart, a fault property never conflicts with the fault class it is named after.
+    fun files(): List<FileSpec> = listOf(api(), dsl())
+
+    // The direct calls and the fault reconstructions the client service implements.
+    private fun api(): FileSpec {
         val file = FileSpec.builder(
             clientService.packageFqName.asString(),
             "${clientService.shortClassName}Api"
+        )
+
+        service.functions.forEachIndexed { index, function ->
+            file.addFunction(direct(function, index))
+        }
+
+        if (service.faults.any { !it.abstract }) {
+            file.addType(reconstructions())
+        }
+
+        return file.build()
+    }
+
+    // The program functions, fault properties and throw factories.
+    private fun dsl(): FileSpec {
+        val file = FileSpec.builder(
+            ClientServiceNames.dsl(clientService).asString(),
+            "${clientService.shortClassName}Dsl"
         ).addAnnotation(
             AnnotationSpec.builder(Suppress::class).useSiteTarget(UseSiteTarget.FILE)
                 .addMember("%S", "FunctionName").build()
+        ).addAnnotation(
+            AnnotationSpec.builder(ClassName("kotlin", "OptIn")).useSiteTarget(UseSiteTarget.FILE)
+                .addMember("%T::class", Shuttle.Annotation.ShuttleGeneratedApi.classId.className())
+                .build()
         )
 
         val programs = service.functions.flatMapIndexed { index, function ->
@@ -59,10 +89,6 @@ internal class ClientServiceApi(
         val jvmNames = programs.jvmNames()
         val contexts = contexts(scoped = true)
 
-        service.functions.forEachIndexed { index, function ->
-            file.addFunction(direct(function, index))
-        }
-
         programs.forEach { file.addFunction(it.spec(contexts, jvmNames[it])) }
 
         service.faults.forEachIndexed { index, fault ->
@@ -71,10 +97,6 @@ internal class ClientServiceApi(
 
         service.faults.forEachIndexed { index, fault ->
             throwable(fault, index)?.let(file::addFunction)
-        }
-
-        if (service.faults.isNotEmpty()) {
-            file.addType(reconstructions())
         }
 
         return file.build()
@@ -205,12 +227,8 @@ internal class ClientServiceApi(
     ///////////////////////////////////////////////////////////////////////////
 
     // context(provider: Provider) val Fault: Catchable<Model, Model.Export>
+    // Named like the fault class. In an expression, a property wins over the class companion.
     private fun fault(fault: ServiceFault, index: Int): PropertySpec {
-        val model = ServiceType.model(fault.model, session)
-
-        val type = Shuttle.Client.Fault.catchable.className()
-            .parameterizedBy(model.model.className(), model.export.className())
-
         val getter = FunSpec.getterBuilder()
             .addStatement(
                 "return %L.%N",
@@ -219,7 +237,7 @@ internal class ClientServiceApi(
             )
             .build()
 
-        return PropertySpec.builder(ClientServiceNames.program(fault.name).asString(), type)
+        return PropertySpec.builder(fault.model.shortClassName.asString(), catchable(fault))
             .contextParameters(contexts(scoped = false))
             .getter(getter)
             .build()
@@ -227,7 +245,12 @@ internal class ClientServiceApi(
 
     // context(provider: Provider, scope: BlockScope<*>)
     // fun Fault(fields, cause = null): ThrowableReference<Model.Export>
+    // or, without fields, fun Throw(fault: Catchable<Model, Model.Export>, cause = null): Nothing
     private fun throwable(fault: ServiceFault, index: Int): FunSpec? {
+        if (fault.abstract) {
+            return null
+        }
+
         val export = ServiceType.model(fault.model, session).export
         val fields = fields(export) ?: return null
 
@@ -239,27 +262,56 @@ internal class ClientServiceApi(
         ).defaultValue("null")
             .build()
 
+        // The Export is named in full, the fault property would shadow its class.
+        val exportName = export.asSingleFqName().asString()
+
         val call = CodeBlock.of(
-            "%L.%N(%T(%L), %N)",
+            "%L.%N(%L(%L), %N)",
             implementation(ClientServiceNames.providerContext.asString()),
             ClientServiceNames.property(fault.name, index).asString(),
-            export.className(),
+            exportName,
             fields.map { CodeBlock.of("%N", it) }.joinToCode(),
             cause
         )
 
-        return FunSpec.builder(ClientServiceNames.program(fault.name).asString())
+        val scope = ClientServiceNames.scopeContext.asString()
+
+        // Without fields, Fault() would call the model constructor, so Throw takes the fault.
+        // The JVM name tells apart the overloads of one service.
+        if (fields.isEmpty()) {
+            val jvmName = AnnotationSpec.builder(JvmName::class)
+                .addMember("%S", "${ClientServiceNames.throwFunction}${fault.model.shortClassName}")
+                .build()
+
+            return FunSpec.builder(ClientServiceNames.throwFunction.asString())
+                .addAnnotation(jvmName)
+                .contextParameters(contexts(scoped = true))
+                .addParameter(ClientServiceNames.fault.asString(), catchable(fault))
+                .addParameter(cause)
+                .returns(NOTHING)
+                .addCode(
+                    "with(%N) { %N(%N(%L(), %N)) }\n",
+                    scope,
+                    ClientServiceNames.throwFunction.asString(),
+                    ClientServiceNames.fault.asString(),
+                    exportName,
+                    cause
+                )
+                .build()
+        }
+
+        return FunSpec.builder(fault.model.shortClassName.asString())
             .contextParameters(contexts(scoped = true))
             .addParameters(fields)
             .addParameter(cause)
             .returns(throwable.parameterizedBy(export.className()))
-            .addCode("return with(%N) { %L }\n", ClientServiceNames.scopeContext.asString(), call)
+            .addCode("return with(%N) { %L }\n", scope, call)
             .build()
     }
 
     // interface ServiceFaults { fun fault(model: Model, cause: Throwable?): Throwable }
     private fun reconstructions(): TypeSpec {
-        val reconstructions = service.faults.map { fault ->
+        val reconstructions = service.faults.filter { !it.abstract }.map { fault ->
             FunSpec.builder(fault.name.asString())
                 .addModifiers(KModifier.ABSTRACT)
                 .addParameter(ClientServiceNames.model.asString(), fault.model.className())
@@ -298,6 +350,14 @@ internal class ClientServiceApi(
         return constructor.valueParameterSymbols.map { parameter ->
             ParameterSpec(parameter.name.asString(), parameter.resolvedReturnType.typeName(session))
         }
+    }
+
+    // ConcreteCatchable<Model, Model.Export>, or Catchable when abstract
+    private fun catchable(fault: ServiceFault): TypeName {
+        val model = ServiceType.model(fault.model, session)
+
+        return fault.catchable().className()
+            .parameterizedBy(model.model.className(), model.export.className())
     }
 
     private fun ServiceType.Model.hasReceiver(): Boolean =

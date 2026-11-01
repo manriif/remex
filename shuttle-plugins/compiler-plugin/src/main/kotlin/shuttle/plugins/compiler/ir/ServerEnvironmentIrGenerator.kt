@@ -5,11 +5,12 @@ import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.builders.irBlockBody
 import org.jetbrains.kotlin.ir.builders.irCall
-import org.jetbrains.kotlin.ir.builders.irCallConstructor
 import org.jetbrains.kotlin.ir.builders.irDelegatingConstructorCall
 import org.jetbrains.kotlin.ir.builders.irGet
 import org.jetbrains.kotlin.ir.builders.irGetObjectValue
 import org.jetbrains.kotlin.ir.builders.irReturn
+import org.jetbrains.kotlin.ir.builders.irSamConversion
+import org.jetbrains.kotlin.ir.builders.irString
 import org.jetbrains.kotlin.ir.declarations.IrConstructor
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
@@ -25,8 +26,9 @@ import org.jetbrains.kotlin.ir.util.primaryConstructor
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
-import shuttle.plugins.compiler.Shuttle
+import shuttle.plugins.compiler.Shuttle.Server.Service.ServerServiceRegistrar
 import shuttle.plugins.compiler.fir.environment.ServerEnvironmentDeclarationExtension
+import shuttle.plugins.compiler.fir.environment.ServerEnvironmentNames
 
 // Implements what ServerEnvironmentDeclarationExtension declares.
 internal class ServerEnvironmentIrGenerator(private val pluginContext: IrPluginContext) {
@@ -66,32 +68,39 @@ internal class ServerEnvironmentIrGenerator(private val pluginContext: IrPluginC
         }
     }
 
-    // operator fun invoke(service, ...) = ServerEnvironment(listOf(Service.create(service), ...))
+    // operator fun invoke(service, ...) = ServerEnvironmentFactory {
+    //     install(id, service, Service)
+    //     ...
+    // }
     private fun invoke(function: IrSimpleFunction) {
         val finder = pluginContext.finderForSource(function.file)
-        val environment = finder.findClass(Shuttle.Server.serverEnvironment)!!.owner
-        val serverService = finder.findClass(Shuttle.Server.Service.serverService)!!.owner
+        val registrar = finder.findClass(ServerServiceRegistrar.classId)!!.owner
+        val install = registrar.functions.single { it.name == ServerServiceRegistrar.install }
+        val services = function.parameters.filter { it.kind == IrParameterKind.Regular }
 
         function.body = DeclarationIrBuilder(pluginContext, function.symbol).irBlockBody {
-            val services = function.parameters
-                .filter { it.kind == IrParameterKind.Regular }
-                .map { parameter ->
-                    val companion = parameter.type.classOrFail.owner.companionObject()!!
+            val installation = irLambda(
+                pluginContext = pluginContext,
+                parent = function,
+                parameters = listOf(ServerEnvironmentNames.registrar to registrar.defaultType),
+                returnType = irBuiltIns.unitType,
+                suspend = false
+            ) { (receiver) ->
+                services.forEach { service ->
+                    val serverService = service.type.classOrFail.owner
+                    val companion = serverService.companionObject()!!
 
-                    val create = companion.functions.single {
-                        it.name == Shuttle.Server.Service.ServerServiceFactory.create
-                    }
-
-                    irCall(create.symbol).apply {
-                        arguments[0] = irGetObjectValue(companion.defaultType, companion.symbol)
-                        arguments[1] = irGet(parameter)
+                    +irCall(install.symbol, irBuiltIns.unitType, 1).apply {
+                        typeArguments[0] = service.type
+                        arguments[0] = irGet(receiver)
+                        arguments[1] = irString(serverService.implementedService()!!.id)
+                        arguments[2] = irGet(service)
+                        arguments[3] = irGetObjectValue(companion.defaultType, companion.symbol)
                     }
                 }
+            }
 
-            val created = irCallConstructor(environment.primaryConstructor!!.symbol, emptyList())
-                .apply { arguments[0] = irList(serverService.defaultType, services, finder) }
-
-            +irReturn(created)
+            +irReturn(irSamConversion(installation, function.returnType))
         }
     }
 

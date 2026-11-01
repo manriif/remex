@@ -7,6 +7,7 @@ import shuttle.client.adapter.ReferenceTransferAdapter
 import shuttle.client.dsl.enumerable.Enumerable
 import shuttle.client.dsl.flow.Conditional
 import shuttle.client.dsl.flow.DoWhileCondition
+import shuttle.annotation.ShuttleGeneratedApi
 import shuttle.client.dsl.flow.DoWhileScope
 import shuttle.client.dsl.flow.If
 import shuttle.client.dsl.flow.LoopControl
@@ -32,7 +33,6 @@ import shuttle.client.dsl.reference.Reference
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.StringReference
 import shuttle.client.dsl.reference.ThrowableReference
-import shuttle.client.fault.Catchable
 import shuttle.client.fault.ConcreteCatchable
 import shuttle.client.invocable.Invocable
 import kotlin.properties.PropertyDelegateProvider
@@ -85,6 +85,7 @@ public interface BlockScope<Return> : LiteralScope {
     // Throwable reference
     ///////////////////////////////////////////////////////////////////////////
 
+    @ShuttleGeneratedApi
     public operator fun <T> ConcreteCatchable<*, T>.invoke(
         data: T,
         cause: ThrowableReference<*>? = null
@@ -167,7 +168,7 @@ public interface BlockScope<Return> : LiteralScope {
     @IgnorableReturnValue
     public fun <T> When(body: @BlockDsl WhenScope<Return, T>.() -> Unit): Conditional<Return, T>
 
-    public fun DoWhile(body: @BlockDsl DoWhileScope<Return>.(LoopControl) -> DoWhileCondition)
+    public fun Do(body: @BlockDsl DoWhileScope<Return>.(LoopControl) -> DoWhileCondition)
 
     public fun While(
         condition: Condition,

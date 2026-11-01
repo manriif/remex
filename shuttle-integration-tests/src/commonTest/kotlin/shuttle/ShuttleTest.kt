@@ -1,20 +1,28 @@
 package shuttle
 
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import shuttle.annotation.ClientEnvironment
 import shuttle.annotation.ProgramInput
 import shuttle.annotation.ProgramOutput
 import shuttle.annotation.ServerEnvironment
 import shuttle.client.ShuttleClient
+import shuttle.client.dsl.reference.asReference
+import shuttle.client.invocable.await
 import shuttle.client.primitive.adapter
-import shuttle.client.service.CoerceIn
-import shuttle.client.service.IllegalStateException
-import shuttle.client.service.Lowercase
-import shuttle.client.service.Trim
+import shuttle.client.service.dsl.CoerceIn
+import shuttle.client.service.dsl.IllegalStateException
+import shuttle.client.service.dsl.Lowercase
+import shuttle.client.service.dsl.Trim
+import shuttle.client.service.lowercase
+import shuttle.server.ShuttleServer
 import shuttle.transport.memory.MemoryTransport
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 @ClientEnvironment
 interface MyClientEnvironment
@@ -54,6 +62,7 @@ class ShuttleTest {
     @Test
     fun test() = runTest {
         val transport = MemoryTransport()
+        val server = ShuttleServer(MyServerEnvironment(), transport)
         val client = ShuttleClient(MyClientEnvironment, transport)
 
         // Inlined into the main program, so its variables show the call site in their scope.
@@ -101,7 +110,7 @@ class ShuttleTest {
             order.events.Emit(Literal("lines: ") + lineCount.ToString())
 
             val customer by Async {
-                order.customer.Trim().Lowercase()
+                Return(order.customer.Trim().Lowercase())
             }
 
             pricing.Join()
@@ -116,7 +125,7 @@ class ShuttleTest {
             }
 
             // Retries until the total is coerced into range, failing on the third attempt.
-            DoWhile { loop ->
+            Do { loop ->
                 attempts += Literal(1)
 
                 Try<Unit> {
@@ -160,8 +169,48 @@ class ShuttleTest {
             )
         }
 
-        println(processOrder)
+        val events = mutableListOf<String>()
+        val receipts = mutableListOf<Receipt>()
+
+        val order = Order(
+            id = 7,
+            customer = "  Alice ",
+            note = null,
+            quantities = flowOf(1, 2, 3, 4, 5),
+            lines = flowOf(OrderLine("a", price = 100, quantity = 3), OrderLine("b", 50, 2)),
+            events = FlowCollector(events::add),
+            receipts = FlowCollector(receipts::add)
+        )
+
+        val invocation = processOrder(order)
+
+        val echoes = mutableListOf<String>()
+
+        val echoing = launch(start = CoroutineStart.UNDISPATCHED) {
+            invocation.echoes.collect(echoes::add)
+        }
+
+        val summary = invocation.await()
+
+        assertEquals(7, summary.id)
+        assertEquals("alice", summary.customer)
+        assertEquals(400, summary.total)
+        assertEquals("medium", summary.size)
+        assertEquals(null, summary.note)
+        assertEquals(true, summary.flagged)
+
+        assertEquals(listOf("a" to 300, "b" to 100), receipts.map { it.product to it.amount })
+
+        val expectedEvents = listOf("1", "2", "3", "4", "5", "lines: 2", "attempt 1") +
+                listOf("alice medium 3", "alice medium 2", "alice medium 1")
+
+        assertEquals(expectedEvents, events)
+
+        echoing.cancel()
+        assertEquals(listOf("report: done"), echoes)
+
         client.close()
+        server.close()
         transport.close()
     }
 }

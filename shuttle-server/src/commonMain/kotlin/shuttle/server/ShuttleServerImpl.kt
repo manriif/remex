@@ -4,6 +4,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import shuttle.server.service.BuiltinServices
+import shuttle.server.service.ServerServiceRegistrarImpl.Companion.install
 import shuttle.server.session.ServerSession
 import shuttle.transport.Connection
 import shuttle.transport.ServerTransport
@@ -12,13 +14,14 @@ import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.cancellation.CancellationException
 
 internal class ShuttleServerImpl(
-    private val environment: ServerEnvironment,
+    factory: ServerEnvironmentFactory,
     transport: ServerTransport,
     coroutineContext: CoroutineContext
 ) : ShuttleServer,
     AtomicCloseableScope() {
 
     private val coroutineScope = CoroutineScope(coroutineContext + SupervisorJob())
+    private val services = factory.install(BuiltinServices.toMutableMap())
 
     init {
         coroutineScope.launch {
@@ -36,10 +39,11 @@ internal class ShuttleServerImpl(
     // The client sees the connection close.
     private suspend fun serve(connection: Connection) {
         try {
-            ServerSession.open(connection, environment)?.run()
+            ServerSession.open(connection, services)?.run()
         } catch (cause: CancellationException) {
             throw cause
         } catch (_: Exception) {
+            // TODO log this
         } finally {
             connection.close()
         }

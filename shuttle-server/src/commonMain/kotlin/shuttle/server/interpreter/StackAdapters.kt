@@ -1,10 +1,14 @@
 package shuttle.server.interpreter
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.FlowCollector
 import shuttle.server.adapter.ArgumentReader
+import shuttle.server.adapter.FunctionArgumentReader
 import shuttle.server.adapter.ResultWriter
 
 // Pops the arguments of a call. The client pushes them in reverse, so the first one is on top.
-internal class StackArgumentReader(private val stack: ArrayDeque<RuntimeValue>) : ArgumentReader {
+internal open class StackArgumentReader(private val stack: ArrayDeque<RuntimeValue>) :
+    ArgumentReader {
 
     override fun readBoolean(): Boolean = pop().asBoolean()
 
@@ -46,11 +50,28 @@ internal class StackArgumentReader(private val stack: ArrayDeque<RuntimeValue>) 
 
     override fun readNullableByteArray(): ByteArray? = pop().orNull { asByteArray() }
 
-    private fun pop(): RuntimeValue = stack.removeLast()
+    protected fun pop(): RuntimeValue = stack.removeLast()
+}
+
+// Pops the arguments of a service function, whose streams live as long as the call.
+internal class StackFunctionArgumentReader(
+    stack: ArrayDeque<RuntimeValue>,
+    private val streams: CallStreams
+) : StackArgumentReader(stack),
+    FunctionArgumentReader {
+
+    override fun <T> readFlow(element: (elements: ArgumentReader) -> T): Flow<T> =
+        streams.flow(pop(), element)
+
+    override fun <T> readFlowCollector(
+        element: (value: T, results: ResultWriter) -> Unit
+    ): FlowCollector<T> = streams.collector(pop(), element)
 }
 
 // Pushes the results of a call in order. The client stores them in reverse.
-internal class StackResultWriter(private val stack: ArrayDeque<RuntimeValue>) : ResultWriter {
+// Writes leaves only, so what it writes may leave the server.
+internal class StackResultWriter(private val stack: MutableList<in RuntimeValue.LeafValue>) :
+    ResultWriter {
 
     override fun writeBoolean(value: Boolean) = push(RuntimeValue.OfBoolean(value))
 
@@ -92,8 +113,10 @@ internal class StackResultWriter(private val stack: ArrayDeque<RuntimeValue>) : 
 
     override fun writeNullableByteArray(value: ByteArray?) = push(value, RuntimeValue::OfByteArray)
 
-    private fun push(value: RuntimeValue) = stack.addLast(value)
+    private fun push(value: RuntimeValue.LeafValue) {
+        stack += value
+    }
 
-    private fun <T : Any> push(value: T?, wrap: (T) -> RuntimeValue) =
+    private fun <T : Any> push(value: T?, wrap: (T) -> RuntimeValue.LeafValue) =
         push(value?.let(wrap) ?: RuntimeValue.Null)
 }

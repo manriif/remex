@@ -1,5 +1,6 @@
 package shuttle.adapter
 
+import shuttle.annotation.ShuttleGeneratedApi
 import shuttle.primitive.BooleanPrimitive
 import shuttle.primitive.ByteArrayPrimitive
 import shuttle.primitive.BytePrimitive
@@ -12,6 +13,7 @@ import shuttle.primitive.OptionalPrimitive
 import shuttle.primitive.ShortPrimitive
 import shuttle.primitive.StringPrimitive
 
+@ShuttleGeneratedApi
 public interface Converter {
 
     ///////////////////////////////////////////////////////////////////////////

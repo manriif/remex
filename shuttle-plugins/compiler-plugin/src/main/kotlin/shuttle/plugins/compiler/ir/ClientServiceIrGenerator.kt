@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.ir.builders.irGet
 import org.jetbrains.kotlin.ir.builders.irGetField
 import org.jetbrains.kotlin.ir.builders.irGetObjectValue
 import org.jetbrains.kotlin.ir.builders.irLong
+import org.jetbrains.kotlin.ir.builders.irNull
 import org.jetbrains.kotlin.ir.builders.irReturn
 import org.jetbrains.kotlin.ir.builders.irString
 import org.jetbrains.kotlin.ir.declarations.IrClass
@@ -176,7 +177,9 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         }
     }
 
-    // registrars.faults.create(name, signature, Model, { model, cause -> fault(model, cause) })
+    // registrars.faults.create(name, signature, Model::class, Parent::class, Model, reconstructor)
+    // An abstract fault is never received, so createAbstract takes neither a converter nor
+    // a reconstruction.
     private fun IrBuilderWithScope.registerFault(
         field: IrField,
         impl: IrClass,
@@ -190,13 +193,13 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         val companion = model.companionObject()!!
         val faultsRegistrar = registrar(registrars, ClientServiceRegistrars.faults)
 
-        val create = faultsRegistrar.type.classOrFail.owner.functions.single {
-            it.name == Shuttle.Client.Fault.FaultRegistrar.create
+        val name = if (fault.abstract) {
+            Shuttle.Client.Fault.FaultRegistrar.createAbstract
+        } else {
+            Shuttle.Client.Fault.FaultRegistrar.create
         }
 
-        val reconstruction = impl.parentAsClass.allFunctions().first {
-            it.name == fault.name && it.parameters.size == 3
-        }
+        val create = faultsRegistrar.type.classOrFail.owner.functions.single { it.name == name }
 
         return irCall(create.symbol, field.type, 2).apply {
             typeArguments[0] = model.defaultType
@@ -204,8 +207,17 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
             arguments[0] = faultsRegistrar
             arguments[1] = irString(fault.name.asString())
             arguments[2] = irLong(Signature.fault(fault.name.asString(), model))
-            arguments[3] = irGetObjectValue(companion.defaultType, companion.symbol)
-            arguments[4] = reconstructor(field, impl, model, reconstruction, finder)
+            arguments[3] = irKClass(pluginContext, model)
+            arguments[4] = fault.parent?.let { irKClass(pluginContext, it) } ?: irNull()
+            arguments[5] = irGetObjectValue(companion.defaultType, companion.symbol)
+
+            if (!fault.abstract) {
+                val reconstruction = impl.parentAsClass.allFunctions().first {
+                    it.name == fault.name && it.parameters.size == 3
+                }
+
+                arguments[6] = reconstructor(field, impl, model, reconstruction, finder)
+            }
         }
     }
 

@@ -5,24 +5,37 @@ import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
+import org.jetbrains.kotlin.ir.builders.IrBlockBodyBuilder
 import org.jetbrains.kotlin.ir.builders.IrBuilderWithScope
 import org.jetbrains.kotlin.ir.builders.declarations.addBackingField
 import org.jetbrains.kotlin.ir.builders.declarations.addDefaultGetter
 import org.jetbrains.kotlin.ir.builders.declarations.addProperty
+import org.jetbrains.kotlin.ir.builders.declarations.addValueParameter
+import org.jetbrains.kotlin.ir.builders.declarations.buildFun
+import org.jetbrains.kotlin.ir.builders.irBlockBody
 import org.jetbrains.kotlin.ir.builders.irCall
 import org.jetbrains.kotlin.ir.builders.irExprBody
+import org.jetbrains.kotlin.ir.builders.irString
 import org.jetbrains.kotlin.ir.builders.irVararg
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
+import org.jetbrains.kotlin.ir.declarations.IrDeclarationParent
 import org.jetbrains.kotlin.ir.declarations.IrField
 import org.jetbrains.kotlin.ir.declarations.IrProperty
+import org.jetbrains.kotlin.ir.declarations.IrValueParameter
 import org.jetbrains.kotlin.ir.expressions.IrExpression
+import org.jetbrains.kotlin.ir.expressions.IrStatementOrigin
+import org.jetbrains.kotlin.ir.expressions.impl.IrClassReferenceImpl
+import org.jetbrains.kotlin.ir.expressions.impl.IrFunctionExpressionImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrInstanceInitializerCallImpl
 import org.jetbrains.kotlin.ir.types.IrType
+import org.jetbrains.kotlin.ir.types.isAny
 import org.jetbrains.kotlin.ir.types.typeWith
+import org.jetbrains.kotlin.ir.util.defaultType
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.name.StandardClassIds
 
 // An IR-only property. Generated code reads it through its getter.
@@ -75,4 +88,66 @@ internal fun IrBuilderWithScope.irList(
         typeArguments[0] = elementType
         arguments[0] = irVararg(elementType, elements)
     }
+}
+
+// { parameters -> body }, a plain or suspend lambda.
+internal fun IrBuilderWithScope.irLambda(
+    pluginContext: IrPluginContext,
+    parent: IrDeclarationParent,
+    parameters: List<Pair<Name, IrType>>,
+    returnType: IrType,
+    suspend: Boolean,
+    body: IrBlockBodyBuilder.(List<IrValueParameter>) -> Unit
+): IrExpression {
+    val lambda = pluginContext.irFactory.buildFun {
+        name = SpecialNames.ANONYMOUS
+        origin = IrDeclarationOrigin.LOCAL_FUNCTION_FOR_LAMBDA
+        visibility = DescriptorVisibilities.LOCAL
+        this.returnType = returnType
+        isSuspend = suspend
+    }
+
+    lambda.parent = parent
+
+    val values = parameters.map { (name, type) -> lambda.addValueParameter(name, type) }
+    lambda.body = DeclarationIrBuilder(pluginContext, lambda.symbol).irBlockBody { body(values) }
+
+    val types = parameters.map { it.second } + returnType
+    val arity = parameters.size
+
+    val functionClass = if (suspend) {
+        pluginContext.irBuiltIns.suspendFunctionN(arity)
+    } else {
+        pluginContext.irBuiltIns.functionN(arity)
+    }
+
+    return IrFunctionExpressionImpl(
+        startOffset = startOffset,
+        endOffset = endOffset,
+        type = functionClass.typeWith(types),
+        function = lambda,
+        origin = IrStatementOrigin.LAMBDA
+    )
+}
+
+// Model::class
+internal fun IrBuilderWithScope.irKClass(pluginContext: IrPluginContext, irClass: IrClass) =
+    IrClassReferenceImpl(
+        startOffset = startOffset,
+        endOffset = endOffset,
+        type = pluginContext.irBuiltIns.kClassClass.typeWith(irClass.defaultType),
+        symbol = irClass.symbol,
+        classType = irClass.defaultType
+    )
+
+// error(message), the public one taking Any. Some platforms see internal overloads too.
+internal fun IrBuilderWithScope.irError(finder: DeclarationFinder, message: String): IrExpression {
+    val id = CallableId(StandardClassIds.BASE_KOTLIN_PACKAGE, Name.identifier("error"))
+
+    val error = finder.findFunctions(id).single { function ->
+        val parameters = function.owner.parameters
+        parameters.size == 1 && parameters.single().type.isAny()
+    }
+
+    return irCall(error).apply { arguments[0] = irString(message) }
 }

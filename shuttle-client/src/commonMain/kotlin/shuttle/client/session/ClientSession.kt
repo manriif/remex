@@ -8,22 +8,20 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import shuttle.Protocol
 import shuttle.ShuttleBinary
-import shuttle.bytecode.Bytecode
 import shuttle.client.fault.CatchableImpl
 import shuttle.client.program.CompiledProgram
 import shuttle.client.service.RegisteredService
-import shuttle.codec.Decoder
-import shuttle.codec.Encoder
 import shuttle.codec.decode
 import shuttle.codec.encode
 import shuttle.codec.encodeCollection
-import shuttle.message.MessageKind
-import shuttle.message.asDecoderScope
-import shuttle.message.asEncoderScope
+import shuttle.session.MessageKind
 import shuttle.service.CORE_SERVICE
 import shuttle.transport.ClientConnection
 import shuttle.transport.ClientTransport
+import shuttle.transport.Reader
+import shuttle.transport.Writer
 import shuttle.utils.closeable.AtomicCloseableScope
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -58,18 +56,16 @@ internal class ClientSession private constructor(
 
     class Incoming(
         val kind: MessageKind,
-        val message: Decoder.Scope
+        val message: Reader
     )
 
-    suspend fun send(message: Encoder.Scope.() -> Unit) = connection.send {
-        asEncoderScope().message()
-    }
+    suspend fun send(message: Writer.() -> Unit) = connection.send(message)
 
     // Answers a request the server made for an invocation.
-    suspend fun reply(invocation: Long, request: Int, body: Encoder.Scope.() -> Unit) = send {
+    suspend fun reply(invocation: Long, request: Int, body: Writer.() -> Unit) = send {
         MessageKind.encode(MessageKind.Reply)
-        encodeLong(invocation)
-        encodeInt(request)
+        writeLong(invocation)
+        writeInt(request)
         body()
     }
 
@@ -78,7 +74,7 @@ internal class ClientSession private constructor(
         if (installed.add(program.identifier)) {
             send {
                 MessageKind.encode(MessageKind.Install)
-                encodeShort(program.identifier)
+                writeShort(program.identifier)
                 ShuttleBinary.encode(program.binary)
             }
         }
@@ -122,20 +118,20 @@ internal class ClientSession private constructor(
         val _ = runCatching {
             send {
                 MessageKind.encode(MessageKind.Cancel)
-                encodeLong(id)
+                writeLong(id)
             }
         }
     }
 
     // A known fault, then its cause when there is one, down to the root cause.
-    fun fault(message: Decoder.Scope): Throwable {
-        val service = services[message.decodeShort().toInt()]
+    fun fault(message: Reader): Throwable {
+        val service = services[message.readShort().toInt()]
         // The server only sends concrete faults this client declared.
-        val catchable = service.faults[message.decodeShort().toInt()] as? CatchableImpl.Concrete
+        val catchable = service.faults[message.readShort().toInt()] as? CatchableImpl.Concrete
             ?: error("The server sent an abstract fault")
 
         return catchable.reconstruct(message) {
-            if (message.decodeBoolean()) fault(message) else null
+            if (message.readBoolean()) fault(message) else null
         }
     }
 
@@ -166,13 +162,13 @@ internal class ClientSession private constructor(
 
     private suspend fun dispatchAll(): Nothing {
         while (true) {
-            dispatch(connection.receive().asDecoderScope())
+            dispatch(connection.receive())
         }
     }
 
-    private suspend fun dispatch(message: Decoder.Scope) {
+    private suspend fun dispatch(message: Reader) {
         val kind = MessageKind.decode(message)
-        val id = message.decodeLong()
+        val id = message.readLong()
         val inbox = mutex.withLock { inboxes[id] }
         val _ = inbox?.trySend(Incoming(kind, message)) // TODO: maybe log failures ?
     }
@@ -191,8 +187,8 @@ internal class ClientSession private constructor(
             val connection = transport.connect()
 
             try {
-                connection.send { asEncoderScope().handshake(services) }
-                accept(connection.receive().asDecoderScope())
+                connection.send { handshake(services) }
+                accept(connection.receive())
             } catch (cause: Throwable) {
                 connection.close()
                 throw cause
@@ -203,25 +199,29 @@ internal class ClientSession private constructor(
             return session
         }
 
-        // The bytecode version comes first, so an incompatible server stops before the rest.
-        private fun Encoder.Scope.handshake(services: List<RegisteredService>) {
-            encodeShort(Bytecode.VERSION)
+        ///////////////////////////////////////////////////////////////////////////
+        // Handshake
+        ///////////////////////////////////////////////////////////////////////////
+
+        // The protocol version comes first, so an incompatible server stops before the rest.
+        private fun Writer.handshake(services: List<RegisteredService>) {
+            writeShort(Protocol.VERSION)
 
             encodeCollection(services) { service ->
-                encodeString(service.id)
+                writeString(service.id)
 
                 encodeCollection(service.functionSignatures) { signature ->
-                    encodeString(signature.name)
-                    encodeLong(signature.signature)
+                    writeString(signature.name)
+                    writeLong(signature.signature)
                 }
 
                 encodeCollection(service.faults) { fault ->
-                    encodeString(fault.name)
-                    encodeLong(fault.signature)
+                    writeString(fault.name)
+                    writeLong(fault.signature)
 
                     encodeCollection(ancestors(fault, services)) { ancestor ->
-                        encodeString(services[ancestor.namespace.toInt()].id)
-                        encodeString(ancestor.name)
+                        writeString(services[ancestor.namespace.toInt()].id)
+                        writeString(ancestor.name)
                     }
                 }
             }
@@ -244,9 +244,9 @@ internal class ClientSession private constructor(
             }.drop(1).toList()
         }
 
-        private fun accept(message: Decoder.Scope) {
-            if (!message.decodeBoolean()) {
-                error("The server refused the connection: ${message.decodeString()}")
+        private fun accept(message: Reader) {
+            if (!message.readBoolean()) {
+                error("The server refused the connection: ${message.readString()}")
             }
         }
     }

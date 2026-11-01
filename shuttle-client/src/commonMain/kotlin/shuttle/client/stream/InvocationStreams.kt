@@ -16,11 +16,11 @@ import shuttle.adapter.ExportAdapter
 import shuttle.client.field.decodeLeaves
 import shuttle.client.program.CompiledProgram
 import shuttle.client.session.ClientSession
-import shuttle.codec.Decoder
-import shuttle.codec.Encoder
 import shuttle.codec.encode
 import shuttle.codec.encodeCollection
-import shuttle.message.StreamStatus
+import shuttle.session.StreamStatus
+import shuttle.transport.Reader
+import shuttle.transport.Writer
 
 // Serves the flows and collectors of one invocation to the server.
 // An open collection collects its flow into a channel, read one element per request.
@@ -41,17 +41,17 @@ internal class InvocationStreams<Input>(
     }
 
     // The collection, the stream, then the parent collection and element of a nested flow.
-    suspend fun open(message: Decoder.Scope) = mutex.withLock {
-        val collection = message.decodeLong()
-        val streamIndex = message.decodeShort().toInt()
+    suspend fun open(message: Reader) = mutex.withLock {
+        val collection = message.readLong()
+        val streamIndex = message.readShort().toInt()
 
         @Suppress("UNCHECKED_CAST")
-        val (stream, flow) = if (message.decodeBoolean()) {
-            val parent = checkNotNull(collections[message.decodeLong()]) {
+        val (stream, flow) = if (message.readBoolean()) {
+            val parent = checkNotNull(collections[message.readLong()]) {
                 "Collection of a nested flow is not open"
             }
 
-            check(parent.elementId == message.decodeInt()) {
+            check(parent.elementId == message.readInt()) {
                 "Element of a nested flow is not the current one"
             }
 
@@ -68,9 +68,9 @@ internal class InvocationStreams<Input>(
     }
 
     // Answers in its own coroutine, so a slow flow does not hold the other messages.
-    suspend fun next(message: Decoder.Scope) {
-        val request = message.decodeInt()
-        val collection = message.decodeLong()
+    suspend fun next(message: Reader) {
+        val request = message.readInt()
+        val collection = message.readLong()
         val open = mutex.withLock { collections[collection] }
 
         scope.launch {
@@ -83,19 +83,19 @@ internal class InvocationStreams<Input>(
         }
     }
 
-    suspend fun close(message: Decoder.Scope) {
-        val collection = message.decodeLong()
+    suspend fun close(message: Reader) {
+        val collection = message.readLong()
         mutex.withLock { collections.remove(collection) }?.elements?.cancel()
     }
 
     // Emits in order, before the next message is read, then replies.
     // The server waits for it, like FlowCollector.emit suspends until the element is taken.
-    suspend fun emit(message: Decoder.Scope) {
-        val request = message.decodeInt()
+    suspend fun emit(message: Reader) {
+        val request = message.readInt()
 
         @Suppress("UNCHECKED_CAST")
         val target =
-            program.collectors[message.decodeShort().toInt()] as StreamCollector<Input, Any?>
+            program.collectors[message.readShort().toInt()] as StreamCollector<Input, Any?>
 
         @Suppress("UNCHECKED_CAST")
         val value = (target.adapter as ExportAdapter<Any?, Any?>).decodeLeaves(message)
@@ -121,7 +121,7 @@ internal class InvocationStreams<Input>(
     }
 
     // The status, then the leaves of the element with their types, or the failure message.
-    private fun Encoder.Scope.next(stream: Stream<Any?, Any?>, result: ChannelResult<Any?>) {
+    private fun Writer.next(stream: Stream<Any?, Any?>, result: ChannelResult<Any?>) {
         val failure = result.exceptionOrNull()
 
         when {
@@ -137,9 +137,9 @@ internal class InvocationStreams<Input>(
         }
     }
 
-    private fun Encoder.Scope.failed(message: String) {
+    private fun Writer.failed(message: String) {
         StreamStatus.encode(StreamStatus.Failed)
-        encodeString(message)
+        writeString(message)
     }
 
     // The server opens nested flows from its current element only, so the last one is kept.

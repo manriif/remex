@@ -325,9 +325,9 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
     // Compile
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun optimize() = InstructionResolverImpl().use { resolver ->
+    private fun InstructionResolver.optimize() {
         for (index in state.instructionNodes.indices.reversed()) {
-            val instruction = state.instructionNodes[index].resolve(resolver)
+            val instruction = state.instructionNodes[index].resolve(this)
 
             if (instruction !is ToJumpInstruction || instruction.index.toInt() != index + 1) {
                 continue
@@ -344,7 +344,15 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
     }
 
     fun toBinary(symbolBuilder: Symbols.Builder): ShuttleBinary = notClosed {
-        optimize()
+        val code = Bytecode.build {
+            InstructionResolverImpl().use { resolver ->
+                resolver.optimize()
+
+                state.instructionNodes.forEach { node ->
+                    addInstruction(node.resolve(resolver))
+                }
+            }
+        }
 
         val constants = state.constants.map { variable ->
             symbolBuilder.addConstant(Symbol(variable.name, variable.scope))
@@ -361,14 +369,6 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
                 label.instructionIndex!!.toInt(),
                 Symbol(label.name, label.owner?.name.orEmpty())
             )
-        }
-
-        val code = Bytecode.build {
-            InstructionResolverImpl().use { resolver ->
-                state.instructionNodes.forEach { node ->
-                    addInstruction(node.resolve(resolver))
-                }
-            }
         }
 
         return ShuttleBinary(

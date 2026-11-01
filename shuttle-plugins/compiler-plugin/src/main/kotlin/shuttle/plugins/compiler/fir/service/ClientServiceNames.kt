@@ -1,6 +1,7 @@
 package shuttle.plugins.compiler.fir.service
 
 import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 
 internal object ClientServiceNames {
@@ -13,6 +14,8 @@ internal object ClientServiceNames {
     val input = Name.identifier("input")
     val model = Name.identifier("model")
     val cause = Name.identifier("cause")
+    val throwFunction = Name.identifier("Throw")
+    val fault = Name.identifier("fault")
     val providerContext = Name.identifier("provider")
     val scopeContext = Name.identifier("scope")
 
@@ -25,6 +28,10 @@ internal object ClientServiceNames {
         packageFqName = clientService.packageFqName,
         topLevelName = Name.identifier("${clientService.shortClassName}Faults")
     )
+
+    // The package of the program DSL of a client service.
+    fun dsl(clientService: ClassId): FqName =
+        clientService.packageFqName.child(Name.identifier("dsl"))
 
     // The Impl property of a function or fault, by its position in the service.
     fun property(name: Name, index: Int): Name = Name.identifier("$name$$index")

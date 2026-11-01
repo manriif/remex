@@ -27,6 +27,7 @@ plugins {
 
 kotlin {
     allTargets()
+    optInGeneratedApi()
 
     sourceSets {
         commonMain.dependencies {

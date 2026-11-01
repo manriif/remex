@@ -22,13 +22,14 @@ import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames.DEFAULT_NAME_FOR_COMPANION_OBJECT
 import org.jetbrains.kotlin.name.SpecialNames.INIT
-import shuttle.plugins.compiler.Shuttle
+import org.jetbrains.kotlin.name.StandardClassIds
 import shuttle.plugins.compiler.Shuttle.Annotation.ServerService
 import shuttle.plugins.compiler.Shuttle.Server.Service.ServerServiceFactory
+import shuttle.plugins.compiler.Shuttle.Server.Service.ServerServiceRegistrars
 import shuttle.plugins.compiler.fir.isCompanion
 import shuttle.plugins.compiler.fir.isGeneratedBy
 
-// Declares the factory companion of a server service, which turns an instance into its functions.
+// Declares the factory companion of a server service, which registers the entries of an instance.
 internal class ServerServiceDeclarationExtension(session: FirSession) :
     FirDeclarationGenerationExtension(session) {
 
@@ -78,7 +79,7 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
             return emptySet()
         }
 
-        return setOfNotNull(INIT.takeIf { classSymbol.isGenerated }, ServerServiceFactory.create)
+        return setOfNotNull(INIT.takeIf { classSymbol.isGenerated }, ServerServiceFactory.install)
     }
 
     override fun generateConstructors(
@@ -93,7 +94,7 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
         return listOf(createDefaultPrivateConstructor(owner, Key).symbol)
     }
 
-    // override fun create(service: ServerService): shuttle.server.service.ServerService
+    // override fun install(registrars: ServerServiceRegistrars, service: ServerService)
     override fun generateFunctions(
         callableId: CallableId,
         context: MemberGenerationContext?
@@ -101,18 +102,19 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
         val owner = context?.owner ?: return emptyList()
         val serverService = owner.serverService ?: return emptyList()
 
-        if (!owner.isCompanion || callableId.callableName != ServerServiceFactory.create) {
+        if (!owner.isCompanion || callableId.callableName != ServerServiceFactory.install) {
             return emptyList()
         }
 
-        val returnType = Shuttle.Server.Service.serverService.constructClassLikeType()
+        val returnType = StandardClassIds.Unit.constructClassLikeType()
 
-        val create = createMemberFunction(owner, Key, callableId.callableName, returnType) {
+        val install = createMemberFunction(owner, Key, callableId.callableName, returnType) {
             status { isOverride = true }
+            valueParameter(ServerServiceNames.registrars, ServerServiceRegistrars.classId.type())
             valueParameter(ServerServiceNames.service, serverService.classId.type())
         }
 
-        return listOf(create.symbol)
+        return listOf(install.symbol)
     }
 
     ///////////////////////////////////////////////////////////////////////////

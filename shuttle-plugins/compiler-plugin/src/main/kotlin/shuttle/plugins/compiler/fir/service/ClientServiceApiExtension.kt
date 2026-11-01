@@ -48,7 +48,7 @@ private class ClientServiceApiWriter(private val generation: ApiGeneration) :
 
         val service = declaration.symbol.implementedService(session) ?: return
 
-        ClientServiceApi(session, declaration.symbol.classId, service).file()
-            .writeTo(generation.output)
+        ClientServiceApi(session, declaration.symbol.classId, service).files()
+            .forEach { it.writeTo(generation.output) }
     }
 }

@@ -1,4 +1,49 @@
+@file:OptIn(markerClass = [ShuttleGeneratedApi::class])
 package test
+
+@Fault
+open class Failure : SearchFault {
+  val code: Int
+    field = code
+    get
+
+  class Export {
+    val code: IntPrimitive
+      field = code
+      get
+
+    constructor(code: IntPrimitive) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : ExportAdapter<Export, Failure> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Converter.convert(export: Export): Failure {
+      return Failure(code = <this>.<get-intValue>(/* <this> = export.<get-code>() */))
+    }
+
+    override fun Exporter<Export>.describe(): Export {
+      return Export(code = <this>.exportInt(property = Export::code))
+    }
+
+  }
+
+  constructor(code: Int) /* primary */ {
+    super/*SearchFault*/(message = "Search failed")
+    /* <init>() */
+
+  }
+
+}
 
 @FunctionOutput
 class Page {
@@ -45,6 +90,59 @@ class Page {
   }
 
   constructor(items: Int, last: Boolean) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@FunctionInput
+class Pages {
+  val pages: Flow<Range>
+    field = pages
+    get
+
+  val sink: FlowCollector<Page>
+    field = sink
+    get
+
+  class Import {
+    val pages: FlowPrimitive<Import>
+      field = pages
+      get
+
+    val sink: FlowCollectorPrimitive<Export>
+      field = sink
+      get
+
+    constructor(pages: FlowPrimitive<Import>, sink: FlowCollectorPrimitive<Export>) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : Descriptor<Import>, ImportAdapter<Pages, Import> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Importer<Pages>.create(): Import {
+      return Import(pages = <this>.importFlow<Range, Import>(property = Pages::pages, adapter = Companion), sink = <this>.importFlowCollector<Page, Export>(property = Pages::sink, adapter = Companion))
+    }
+
+    override fun DescriptorScope<Import>.describe() {
+      <this>.property(property = Import::pages)
+      <this>.property(property = Import::sink)
+    }
+
+  }
+
+  constructor(pages: Flow<Range>, sink: FlowCollector<Page>) /* primary */ {
     super/*Any*/()
     /* <init>() */
 
@@ -167,6 +265,42 @@ class Range {
 
 }
 
+@Fault
+sealed class SearchFault : IllegalStateException {
+  class Export {
+    val message: OptionalPrimitive<StringPrimitive>
+      field = message
+      get
+
+    constructor(message: OptionalPrimitive<StringPrimitive>) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : ExportDescriptor<Export> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Exporter<Export>.describe(): Export {
+      return Export(message = <this>.exportOptionalString(property = Export::message))
+    }
+
+  }
+
+  protected constructor(message: String?) /* primary */ {
+    super/*IllegalStateException*/(message = message)
+    /* <init>() */
+
+  }
+
+}
+
 @ServerService(service = TestService::class)
 class TestServerService : TestService {
   companion object Companion : ServerServiceFactory<TestServerService> {
@@ -176,30 +310,68 @@ class TestServerService : TestService {
 
     }
 
-    override fun create(service: TestServerService): ServerService {
-      return ServerService(id = "test.TestService", functions = listOf<ServerFunction>(elements = [ServerFunction(name = "ping", signature = -8738666879713302827L, call = local suspend fun <anonymous>(reader: ArgumentReader, writer: ResultWriter) {
+    override fun install(registrars: ServerServiceRegistrars, service: TestServerService) {
+      registrars.<get-functions>().create(name = "ping", signature = -8738666879713302827L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: ResultWriter) {
         service.ping()
       }
-), ServerFunction(name = "twice", signature = 3554105100775532955L, call = local suspend fun <anonymous>(reader: ArgumentReader, writer: ResultWriter) {
+)
+      registrars.<get-functions>().create(name = "twice", signature = 3554105100775532955L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: ResultWriter) {
         writer.writeInt(value = service.twice(value = reader.readInt()))
       }
-), ServerFunction(name = "search", signature = 4853173922835181193L, call = local suspend fun <anonymous>(reader: ArgumentReader, writer: ResultWriter) {
+)
+      registrars.<get-functions>().create(name = "search", signature = 4853173922835181193L, call = local suspend fun <anonymous>(reader: FunctionArgumentReader, writer: ResultWriter) {
         { // BLOCK
           val tmp_0: Page = service.search(text = reader.readString(), range = Range(start = reader.readInt(), end = reader.readInt()), limit = reader.readNullableInt())
           writer.writeInt(value = tmp_0.<get-items>())
           writer.writeBoolean(value = tmp_0.<get-last>())
         }
       }
-)]), faults = listOf<ServerFault<*>>(elements = [ServerFault<ThrowableModel>(name = "failure", signature = -958133212022953586L, deconstruct = local fun <anonymous>(throwable: Throwable): ThrowableModel? {
-        return service.failure(throwable = throwable)
+)
+      registrars.<get-functions>().create(name = "paginate", signature = 6196112818312622569L, call = local suspend fun <anonymous>(reader: FunctionArgumentReader, writer: ResultWriter) {
+        service.paginate(pages = reader.readFlow<Range>(element = local fun <anonymous>(elements: ArgumentReader): Range {
+          return Range(start = elements.readInt(), end = elements.readInt())
+        }
+), sink = reader.readFlowCollector<Page>(element = local fun <anonymous>(value: Page, results: ResultWriter) {
+          { // BLOCK
+            val tmp_1: Page = value
+            results.writeInt(value = tmp_1.<get-items>())
+            results.writeBoolean(value = tmp_1.<get-last>())
+          }
+        }
+))
       }
-, write = local fun <anonymous>(model: ThrowableModel, writer: ResultWriter) {
+)
+      registrars.<get-faults>().createAbstract<SearchFault>(name = "searchFault", signature = 7739714717159714384L, model = SearchFault::class, parent = IllegalStateException::class, write = local fun <anonymous>(model: SearchFault, writer: ResultWriter) {
         { // BLOCK
-          val tmp_1: ThrowableModel = model
-          writer.writeNullableString(value = tmp_1.<get-message>())
+          val tmp_2: SearchFault = model
+          writer.writeNullableString(value = tmp_2.<get-message>())
         }
       }
-)]))
+)
+      registrars.<get-faults>().create<Failure>(name = "failure", signature = -7476765898300731422L, model = Failure::class, parent = SearchFault::class, read = local fun <anonymous>(reader: ArgumentReader): Failure {
+        return Failure(code = reader.readInt())
+      }
+, write = local fun <anonymous>(model: Failure, writer: ResultWriter) {
+        { // BLOCK
+          val tmp_3: Failure = model
+          writer.writeInt(value = tmp_3.<get-code>())
+        }
+      }
+, match = local fun <anonymous>(throwable: Throwable): Failure? {
+        return service.failure(throwable = throwable)
+      }
+)
+      registrars.<get-faults>().create<Timeout>(name = "timeout", signature = -4143169545375666585L, model = Timeout::class, parent = Failure::class, read = local fun <anonymous>(reader: ArgumentReader): Timeout {
+        return Timeout(code = reader.readInt(), seconds = reader.readLong())
+      }
+, write = local fun <anonymous>(model: Timeout, writer: ResultWriter) {
+        { // BLOCK
+          val tmp_4: Timeout = model
+          writer.writeInt(value = tmp_4.<get-code>())
+          writer.writeLong(value = tmp_4.<get-seconds>())
+        }
+      }
+, match = null)
     }
 
   }
@@ -210,17 +382,22 @@ class TestServerService : TestService {
 
   }
 
-  fun failure(throwable: Throwable): ThrowableModel? {
+  fun failure(throwable: Throwable): Failure? {
     return { // BLOCK
-      val tmp_2: IllegalStateException? = throwable as? IllegalStateException
+      val tmp_5: Throwable = throwable
       when {
-        EQEQ(arg0 = tmp_2, arg1 = null) -> null
-        else -> let<IllegalStateException, ThrowableModel>(/* <this> = tmp_2 /*as IllegalStateException */, */ block = local fun <anonymous>(it: IllegalStateException): ThrowableModel {
-          return ThrowableModel(message = it.<get-message>())
-        }
-)
+        tmp_5 is IllegalStateException -> Failure(code = 1)
+        tmp_5 is ArithmeticException -> Failure(code = 2)
+        else -> null
       }
     }
+  }
+
+  suspend fun paginate(pages: Flow<Range>, sink: FlowCollector<Page>) {
+    pages.collect(collector = local suspend fun <anonymous>(it: Range) {
+      sink.emit(value = Page(items = it.<get-end>().minus(other = it.<get-start>()), last = false))
+    }
+ /*-> FlowCollector<Range> */)
   }
 
   fun ping() {
@@ -236,7 +413,55 @@ class TestServerService : TestService {
 
 }
 
-@Service(id = "test.TestService", functions = [Function(name = "ping", input = Unit::class, output = Unit::class), Function(name = "twice", input = Int::class, output = Int::class), Function(name = "search", input = Query::class, output = Page::class, suspend = true)], faults = [Fault(id = "failure", model = ThrowableModel::class)])
+@Fault
+class Timeout : Failure {
+  val seconds: Long
+    field = seconds
+    get
+
+  class Export {
+    val code: IntPrimitive
+      field = code
+      get
+
+    val seconds: LongPrimitive
+      field = seconds
+      get
+
+    constructor(code: IntPrimitive, seconds: LongPrimitive) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : ExportAdapter<Export, Timeout> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Converter.convert(export: Export): Timeout {
+      return Timeout(code = <this>.<get-intValue>(/* <this> = export.<get-code>() */), seconds = <this>.<get-longValue>(/* <this> = export.<get-seconds>() */))
+    }
+
+    override fun Exporter<Export>.describe(): Export {
+      return Export(code = <this>.exportInt(property = Export::code), seconds = <this>.exportLong(property = Export::seconds))
+    }
+
+  }
+
+  constructor(code: Int, seconds: Long) /* primary */ {
+    super/*Failure*/(code = code)
+    /* <init>() */
+
+  }
+
+}
+
+@Service(id = "test.TestService", functions = [Function(name = "ping", input = Unit::class, output = Unit::class), Function(name = "twice", input = Int::class, output = Int::class), Function(name = "search", input = Query::class, output = Page::class, suspend = true), Function(name = "paginate", input = Pages::class, output = Unit::class, suspend = true)], faults = [SearchFault::class, Failure::class, Timeout::class])
 interface TestService {
 }
 

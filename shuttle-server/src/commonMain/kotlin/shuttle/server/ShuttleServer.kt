@@ -12,7 +12,7 @@ public interface ShuttleServer : AutoCloseable
 ///////////////////////////////////////////////////////////////////////////
 
 public fun ShuttleServer(
-    environment: ServerEnvironment,
+    factory: ServerEnvironmentFactory,
     transport: ServerTransport,
     coroutineContext: CoroutineContext = Dispatchers.Default
-): ShuttleServer = ShuttleServerImpl(environment, transport, coroutineContext)
+): ShuttleServer = ShuttleServerImpl(factory, transport, coroutineContext)

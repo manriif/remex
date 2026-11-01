@@ -5,9 +5,12 @@ package test
 import shuttle.annotation.ClientService
 import shuttle.annotation.Fault
 import shuttle.annotation.Service
-import shuttle.model.ThrowableModel
+import shuttle.fault.IllegalStateException
 
-@Service(id = "test.FaultService", faults = [Fault("failure", ThrowableModel::class)])
+@Fault
+class Failure(message: String?) : IllegalStateException(message)
+
+@Service(id = "test.FaultService", faults = [Failure::class])
 interface FaultService
 
 @ClientService(FaultService::class)
@@ -16,11 +19,11 @@ abstract <!MISSING_FAULT_RECONSTRUCTION!>class MissingClientService<!>
 @ClientService(FaultService::class)
 abstract <!MISSING_FAULT_RECONSTRUCTION!>class WrongClientService<!> {
 
-    fun failure(model: ThrowableModel): Throwable = IllegalStateException(model.message)
+    fun failure(model: Failure): Throwable = kotlin.IllegalStateException(model.message)
 }
 
 @ClientService(FaultService::class)
 abstract class ValidClientService {
 
-    fun failure(model: ThrowableModel, cause: Throwable?): Throwable = IllegalStateException(model.message, cause)
+    fun failure(model: Failure, cause: Throwable?): Throwable = kotlin.IllegalStateException(model.message, cause)
 }

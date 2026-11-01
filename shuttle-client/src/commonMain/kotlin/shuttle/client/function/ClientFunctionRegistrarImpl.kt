@@ -9,13 +9,11 @@ import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableFunction
 import shuttle.client.invocable.Invoker
 import shuttle.client.primitive.UnitReferenceAdapter
-import shuttle.client.program.ProgramIdentifierGenerator
 import shuttle.client.service.NamedSignature
-import shuttle.utils.closeable.CloseableScope
 import shuttle.toShortChecking
+import shuttle.utils.closeable.CloseableScope
 
 internal class ClientFunctionRegistrarImpl(
-    private val idGenerator: ProgramIdentifierGenerator,
     private val invoker: Invoker,
     private val signatures: MutableList<NamedSignature>,
     private val namespace: Short,
@@ -34,7 +32,6 @@ internal class ClientFunctionRegistrarImpl(
 
         InvocableFunction(
             invoker = invoker,
-            idGenerator = idGenerator,
             name = name,
             namespace = namespace,
             identifier = identifier,

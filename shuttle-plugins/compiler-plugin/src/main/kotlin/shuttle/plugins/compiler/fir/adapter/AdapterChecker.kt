@@ -3,6 +3,7 @@ package shuttle.plugins.compiler.fir.adapter
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
+import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirDeclarationChecker
@@ -11,13 +12,27 @@ import org.jetbrains.kotlin.fir.declarations.getAnnotationByClassId
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.fir.declarations.primaryConstructorIfAny
 import org.jetbrains.kotlin.fir.declarations.processAllDeclarations
+import org.jetbrains.kotlin.fir.declarations.processAllDeclaredCallables
 import org.jetbrains.kotlin.fir.declarations.utils.correspondingValueParameterFromPrimaryConstructor
 import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
 import org.jetbrains.kotlin.fir.declarations.utils.isInner
 import org.jetbrains.kotlin.fir.declarations.utils.isSealed
+import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
+import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
+import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
+import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.fir.types.ConeErrorType
+import org.jetbrains.kotlin.fir.types.ConeKotlinType
+import org.jetbrains.kotlin.fir.types.classId
+import org.jetbrains.kotlin.fir.types.type
+import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.Name
+import shuttle.plugins.compiler.Kotlinx
+import shuttle.plugins.compiler.Shuttle
+import shuttle.plugins.compiler.fir.faultParent
+import shuttle.plugins.compiler.fir.superClass
 
 // Reports the model fields that Twin cannot map, so generation never sees them.
 internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(MppCheckerKind.Common) {
@@ -74,12 +89,13 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(MppCheck
         }
 
         val constructor = declaration.symbol.primaryConstructorIfAny(session)
+        val fault = FaultTwin in twins
 
+        // A fault may be abstract, as a group of faults.
         if (
             constructor == null ||
             declaration.classKind != ClassKind.CLASS ||
-            declaration.isAbstract ||
-            declaration.isSealed ||
+            (declaration.isAbstract || declaration.isSealed) && !fault ||
             declaration.isInner ||
             declaration.typeParameters.isNotEmpty()
         ) {
@@ -94,6 +110,11 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(MppCheck
             return
         }
 
+        // Every fault descends from the builtin Throwable fault, through faults only.
+        if (fault && declaration.symbol.classId != Shuttle.Fault.throwable) {
+            checkFaultParent(declaration, session)
+        }
+
         val properties = mutableSetOf<FirValueParameterSymbol>()
 
         declaration.processAllDeclarations(session) { symbol ->
@@ -102,8 +123,14 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(MppCheck
             )
         }
 
+        // A fault parameter may be passed to a parent, which then holds the property.
+        val inherited = if (fault) declaration.symbol.inheritedProperties(session) else emptyMap()
+
         for (parameter in constructor.valueParameterSymbols) {
-            if (parameter !in properties) {
+            val property = parameter in properties ||
+                    inherited[parameter.name] == parameter.resolvedReturnType
+
+            if (!property) {
                 reporter.reportOn(
                     parameter.source,
                     AdapterErrors.NON_PROPERTY_PARAMETER,
@@ -150,6 +177,90 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(MppCheck
                     is TwinField.Mapped, TwinField.Unsupported -> Unit
                 }
             }
+
+            // A flow element is read from the flow, it has nothing to emit into.
+            val element = flowElement(type, session)
+
+            if (element != null && element.holdsCollector(session)) {
+                reporter.reportOn(source, AdapterErrors.COLLECTOR_IN_FLOW_ELEMENT, element)
+            }
+        }
+    }
+
+    // The element model of a flow type, null for anything else or a builtin element.
+    private fun flowElement(type: ConeKotlinType, session: FirSession): ClassId? {
+        val flow = type.fullyExpandedType(session) as? ConeClassLikeType ?: return null
+
+        if (flow.classId != Kotlinx.Coroutines.Flow.flow) {
+            return null
+        }
+
+        val element = flow.typeArguments.singleOrNull()?.type as? ConeClassLikeType
+        return element?.classId?.takeIf { it !in KotlinBuiltins }
+    }
+
+    // Whether the model, its nested models or the elements of its flows hold a collector.
+    private fun ClassId.holdsCollector(
+        session: FirSession,
+        visited: MutableSet<ClassId> = mutableSetOf()
+    ): Boolean {
+        if (!visited.add(this)) {
+            return false
+        }
+
+        val symbol = session.symbolProvider.getClassLikeSymbolByClassId(this) as? FirClassSymbol<*>
+        val parameters = symbol?.primaryConstructorIfAny(session)?.valueParameterSymbols.orEmpty()
+
+        return parameters.any { parameter ->
+            val type = parameter.resolvedReturnType.fullyExpandedType(session) as? ConeClassLikeType
+            val nested = flowElement(parameter.resolvedReturnType, session) ?: type?.classId
+
+            when {
+                type == null -> false
+                type.classId == Kotlinx.Coroutines.Flow.flowCollector -> true
+                nested == null || nested in KotlinBuiltins -> false
+                else -> nested.holdsCollector(session, visited)
+            }
+        }
+    }
+
+    // A superclass that is not a fault, with a fault above it, would hide part of the tree.
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    private fun checkFaultParent(declaration: FirRegularClass, session: FirSession) {
+        val superClass = declaration.symbol.superClass(session)
+
+        if (superClass != null && declaration.symbol.faultParent(session) != null) {
+            return
+        }
+
+        val unannotated = generateSequence(superClass) { it.superClass(session) }
+            .any { it.hasAnnotation(Shuttle.Annotation.Fault.classId, session) }
+
+        if (unannotated) {
+            reporter.reportOn(
+                declaration.source,
+                AdapterErrors.UNANNOTATED_FAULT_SUPERCLASS,
+                superClass!!.classId
+            )
+        } else {
+            reporter.reportOn(declaration.source, AdapterErrors.MISSING_FAULT_PARENT)
+        }
+    }
+
+    // The properties of the superclasses, by name.
+    private fun FirClassSymbol<*>.inheritedProperties(
+        session: FirSession
+    ): Map<Name, ConeKotlinType> = buildMap {
+        var current = superClass(session)
+
+        while (current != null) {
+            current.processAllDeclaredCallables(session) { symbol ->
+                if (symbol is FirPropertySymbol) {
+                    putIfAbsent(symbol.name, symbol.resolvedReturnType)
+                }
+            }
+
+            current = current.superClass(session)
         }
     }
 }

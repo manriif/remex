@@ -27,9 +27,8 @@ import shuttle.plugins.compiler.Shuttle
 import shuttle.plugins.compiler.Shuttle.Annotation.ServerEnvironment
 import shuttle.plugins.compiler.fir.isCompanion
 import shuttle.plugins.compiler.fir.isGeneratedBy
-import shuttle.plugins.compiler.fir.service.classLiterals
 
-// Declares operator fun invoke(serverService, ...): ServerEnvironment on the companion
+// Declares operator fun invoke(serverService, ...): ServerEnvironmentFactory on the companion
 // of an environment, with one parameter per listed server service.
 internal class ServerEnvironmentDeclarationExtension(session: FirSession) :
     FirDeclarationGenerationExtension(session) {
@@ -91,6 +90,7 @@ internal class ServerEnvironmentDeclarationExtension(session: FirSession) :
         return listOf(createDefaultPrivateConstructor(owner, Key).symbol)
     }
 
+    @OptIn(SymbolInternals::class)
     override fun generateFunctions(
         callableId: CallableId,
         context: MemberGenerationContext?
@@ -102,13 +102,11 @@ internal class ServerEnvironmentDeclarationExtension(session: FirSession) :
             return emptyList()
         }
 
-        val serverServices = environment.classLiterals(
-            annotation = ServerEnvironment.classId,
-            name = ServerEnvironment.services,
-            session = session
-        ).distinct()
+        // Resolving the supertypes reads the services, see ServerEnvironmentSupertypeExtension.
+        val _ = environment.resolvedSuperTypes
+        val serverServices = environment.fir.serverServices.orEmpty()
 
-        val returnType = Shuttle.Server.serverEnvironment.constructClassLikeType()
+        val returnType = Shuttle.Server.ServerEnvironmentFactory.classId.constructClassLikeType()
 
         val invoke = createMemberFunction(owner, Key, callableId.callableName, returnType) {
             status { isOperator = true }

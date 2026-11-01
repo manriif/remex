@@ -7,6 +7,7 @@ internal object ServerServiceNames {
 
     val value = Name.identifier("value")
     val throwable = Name.identifier("throwable")
+    val registrars = Name.identifier("registrars")
     val service = Name.identifier("service")
     val reader = Name.identifier("reader")
     val writer = Name.identifier("writer")

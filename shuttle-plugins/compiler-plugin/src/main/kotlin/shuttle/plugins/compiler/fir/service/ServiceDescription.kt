@@ -10,8 +10,9 @@ import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirGetClassCall
 import org.jetbrains.kotlin.fir.expressions.FirLiteralExpression
 import org.jetbrains.kotlin.fir.expressions.FirNamedArgumentExpression
+import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirResolvedQualifier
-import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
+import org.jetbrains.kotlin.fir.references.FirNamedReference
 import org.jetbrains.kotlin.fir.expressions.UnresolvedExpressionTypeAccess
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
@@ -24,11 +25,12 @@ import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import shuttle.plugins.compiler.Shuttle
-import shuttle.plugins.compiler.Shuttle.Annotation.Fault as FaultAnnotation
 import shuttle.plugins.compiler.Shuttle.Annotation.Function as FunctionAnnotation
 import shuttle.plugins.compiler.Shuttle.Annotation.FunctionTransfer as FunctionTransferAnnotation
 import shuttle.plugins.compiler.Shuttle.Annotation.Service as ServiceAnnotation
 import shuttle.plugins.compiler.fir.adapter.KotlinBuiltins
+import shuttle.plugins.compiler.fir.faultParent
+import shuttle.plugins.compiler.fir.isAbstractFault
 
 ///////////////////////////////////////////////////////////////////////////
 // Types
@@ -93,7 +95,18 @@ internal class ServiceFunction(
     val suspend: Boolean
 )
 
-internal class ServiceFault(val name: Name, val model: ClassId)
+// A fault model, its parent fault, and whether it is an abstract group.
+internal class ServiceFault(
+    val name: Name,
+    val model: ClassId,
+    val parent: ClassId?,
+    val abstract: Boolean
+) {
+
+    // Programs only catch an abstract fault, they also create a concrete one.
+    fun catchable(): ClassId =
+        if (abstract) Shuttle.Client.Fault.catchable else Shuttle.Client.Fault.concreteCatchable
+}
 
 internal class ServiceDescription(
     val id: String,
@@ -128,8 +141,8 @@ internal fun FirClassSymbol<*>.implementedServiceNames(session: FirSession): Ser
         .map(Name::identifier)
 
     val faults = service.elements(ServiceAnnotation.faults, position = 2)
-        .mapNotNull { it.string(FaultAnnotation.id, position = 0) }
-        .map(Name::identifier)
+        .mapNotNull { it.className() }
+        .map(::faultName)
 
     return ServiceNames(functions, faults)
 }
@@ -142,7 +155,7 @@ internal fun FirClassLikeSymbol<*>.serviceDescription(session: FirSession): Serv
         .mapNotNull { it.serviceFunction(session) }
 
     val faults = service.elements(ServiceAnnotation.faults, position = 2)
-        .mapNotNull { it.serviceFault() }
+        .mapNotNull { it.serviceFault(session) }
 
     return ServiceDescription(
         id = service.string(ServiceAnnotation.id, position = 0) ?: return null,
@@ -164,11 +177,39 @@ private fun FirExpression.serviceFunction(session: FirSession): ServiceFunction?
     )
 }
 
-private fun FirExpression.serviceFault(): ServiceFault? {
-    val name = string(FaultAnnotation.id, position = 0) ?: return null
-    val model = classLiteral(FaultAnnotation.model, position = 1) ?: return null
+private fun FirExpression.serviceFault(session: FirSession): ServiceFault? {
+    val model = classLiteral() ?: return null
+    val symbol = session.symbolProvider.getClassLikeSymbolByClassId(model) as? FirClassSymbol<*>
 
-    return ServiceFault(Name.identifier(name), model)
+    return ServiceFault(
+        name = faultName(model.shortClassName),
+        model = model,
+        parent = symbol?.faultParent(session)?.classId,
+        abstract = symbol?.isAbstractFault == true
+    )
+}
+
+// A fault is named after its class, like `paymentRefused` for PaymentRefused.
+// A leading acronym is lowered like Kotlin does, `sqLiteException` for SQLiteException.
+internal fun faultName(className: Name): Name {
+    val name = className.asString()
+    val capitals = name.takeWhile(Char::isUpperCase).length
+
+    // The last capital of an acronym starts the next word.
+    val lowered = if (capitals > 1 && capitals < name.length) capitals - 1 else capitals
+
+    return Name.identifier(name.take(lowered).lowercase() + name.drop(lowered))
+}
+
+// The class name of a class literal, readable before the literal is resolved.
+private fun FirExpression.className(): Name? {
+    val argument = (this as? FirGetClassCall)?.argument ?: return null
+
+    return when (argument) {
+        is FirResolvedQualifier -> argument.qualifierSymbol?.classId?.shortClassName
+        is FirQualifiedAccessExpression -> (argument.calleeReference as? FirNamedReference)?.name
+        else -> classLiteral()?.shortClassName
+    }
 }
 
 private fun FirClassLikeSymbol<*>.serviceAnnotation(session: FirSession): FirAnnotation? =
@@ -204,27 +245,6 @@ private fun FirExpression.boolean(name: Name, position: Int): Boolean? =
 // An unresolved literal gives null instead of failing, its declarations are generated later.
 private fun FirExpression.classLiteral(name: Name, position: Int): ClassId? =
     rawArgument(name, position)?.classLiteral()
-
-// The class literals of an annotation argument, once its arguments are resolved.
-internal fun FirClassLikeSymbol<*>.classLiterals(
-    annotation: ClassId,
-    name: Name,
-    session: FirSession
-): List<ClassId> {
-    val resolved = resolvedAnnotationsWithArguments.firstOrNull {
-        it.toAnnotationClassId(session) == annotation
-    } ?: return emptyList()
-
-    val argument = resolved.argumentMapping.mapping[name] ?: return emptyList()
-
-    val literals = when (argument) {
-        is FirVarargArgumentsExpression -> argument.arguments
-        is FirCollectionLiteral -> argument.argumentList.arguments
-        else -> listOf(argument)
-    }
-
-    return literals.mapNotNull { it.classLiteral() }
-}
 
 @OptIn(UnresolvedExpressionTypeAccess::class)
 private fun FirExpression.classLiteral(): ClassId? {

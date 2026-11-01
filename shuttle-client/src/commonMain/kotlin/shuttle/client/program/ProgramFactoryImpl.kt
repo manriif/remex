@@ -7,37 +7,34 @@ import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableProgram
 import shuttle.client.invocable.Invoker
 import shuttle.client.primitive.UnitReferenceAdapter
-import shuttle.utils.closeable.CloseableScope
+import shuttle.utils.closeable.UnsafeCloseableScope
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadOnlyProperty
 
 internal class ProgramFactoryImpl<Environment>(
-    private val idGenerator: ProgramIdentifierGenerator,
     private val invoker: Invoker,
-    private val environment: Environment,
-    private val scope: CloseableScope
-) : ProgramFactory<Environment> {
+    private val environment: Environment
+) : ProgramFactory<Environment>,
+    UnsafeCloseableScope() {
 
     override fun <Input, Import : Any, Export : Any, Output> creating(
         importAdapter: ReferenceImportAdapter<Input, Import>,
         exportAdapter: ExportAdapter<Export, Output>,
         build: context(Environment) BlockScope<Export>.(Import) -> Nothing
-    ): Invocable.Provider<Input, Import, Export, Output> =
-        scope.notClosed({ "Factory is closed" }) {
-            PropertyDelegateProvider { _, property ->
-                val program = InvocableProgram(
-                    invoker = invoker,
-                    idGenerator = idGenerator,
-                    name = property.name,
-                    environment = environment,
-                    importAdapter = importAdapter,
-                    exportAdapter = exportAdapter,
-                    build = build
-                )
+    ): Invocable.Provider<Input, Import, Export, Output> = notClosed({ "Factory is closed" }) {
+        PropertyDelegateProvider { _, property ->
+            val program = InvocableProgram(
+                invoker = invoker,
+                name = property.name,
+                environment = environment,
+                importAdapter = importAdapter,
+                exportAdapter = exportAdapter,
+                build = build
+            )
 
-                ReadOnlyProperty { _, _ -> program }
-            }
+            ReadOnlyProperty { _, _ -> program }
         }
+    }
 
     override fun <Export : Any, Output> creating(
         exportAdapter: ExportAdapter<Export, Output>,

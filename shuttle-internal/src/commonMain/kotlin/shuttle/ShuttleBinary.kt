@@ -7,6 +7,8 @@ import shuttle.codec.decode
 import shuttle.codec.decodeList
 import shuttle.codec.encode
 import shuttle.codec.encodeCollection
+import shuttle.transport.Reader
+import shuttle.transport.Writer
 import shuttle.value.Value
 import shuttle.value.ValueType
 
@@ -22,7 +24,7 @@ public class ShuttleBinary(
 
     public companion object Codec : Encoder<ShuttleBinary>, Decoder<ShuttleBinary> {
 
-        override fun Encoder.Scope.encode(value: ShuttleBinary) {
+        override fun Writer.encode(value: ShuttleBinary) {
             Bytecode.encode(value.code)
 
             encodeCollection(value.constants) { value ->
@@ -35,7 +37,7 @@ public class ShuttleBinary(
             }
         }
 
-        override fun Decoder.Scope.decode(): ShuttleBinary = ShuttleBinary(
+        override fun Reader.decode(): ShuttleBinary = ShuttleBinary(
             code = Bytecode.decode(),
             constants = decodeList {
                 ValueType.BuiltinCodec.decode().decodeValue(this)

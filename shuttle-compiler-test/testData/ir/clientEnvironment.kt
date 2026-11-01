@@ -6,9 +6,9 @@ import shuttle.client.ShuttleClient
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.invocable.Invocation
-import shuttle.client.service.CountOneBits
 import shuttle.client.service.IntClientService
 import shuttle.client.service.countOneBits
+import shuttle.client.service.dsl.CountOneBits
 
 @ClientEnvironment(IntClientService::class)
 interface TestEnvironment

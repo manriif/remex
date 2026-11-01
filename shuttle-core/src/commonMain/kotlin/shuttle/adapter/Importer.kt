@@ -2,6 +2,7 @@ package shuttle.adapter
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
+import shuttle.annotation.ShuttleGeneratedApi
 import shuttle.primitive.BooleanPrimitive
 import shuttle.primitive.ByteArrayPrimitive
 import shuttle.primitive.BytePrimitive
@@ -17,6 +18,7 @@ import shuttle.primitive.ShortPrimitive
 import shuttle.primitive.StringPrimitive
 import kotlin.reflect.KProperty1
 
+@ShuttleGeneratedApi
 public interface Importer<Input> {
 
     ///////////////////////////////////////////////////////////////////////////

@@ -55,6 +55,12 @@ public class ShuttleGradlePlugin : KotlinCompilerPluginSupportPlugin {
                 target.objects.named(Usage::class.java, Usage.JAVA_RUNTIME)
             )
         }
+
+        // One entry point for the IDE, compilations run the source set tasks themselves.
+        target.tasks.register(API_TASK) { task ->
+            task.group = TASK_GROUP
+            task.description = "Generates the Shuttle API sources of every source set."
+        }
     }
 
     override fun isApplicable(kotlinCompilation: KotlinCompilation<*>): Boolean = true
@@ -102,6 +108,7 @@ public class ShuttleGradlePlugin : KotlinCompilerPluginSupportPlugin {
 
         // Built by the task without configuring it.
         sourceSet.kotlin.srcDir(files(output).builtBy(task))
+        tasks.named(API_TASK).configure { it.dependsOn(task) }
     }
 
     // The compilation a source set is the default source set of.
@@ -186,9 +193,11 @@ public class ShuttleGradlePlugin : KotlinCompilerPluginSupportPlugin {
     private companion object {
 
         const val API_PLUGIN_CLASSPATH = "shuttleApiPluginClasspath"
+        const val API_TASK = "generateShuttleApi"
         const val COMPILER_CLASSPATH = "kotlinCompilerClasspath"
         const val GENERATED_DIRECTORY = "generated/shuttle"
         const val LEGACY_METADATA_COMPILATION = "main"
+        const val TASK_GROUP = "shuttle"
         const val WASI_TARGET = "wasi"
         const val WASM_TARGET_ATTRIBUTE = "org.jetbrains.kotlin.wasm.target"
     }

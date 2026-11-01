@@ -1,8 +1,8 @@
 package shuttle.client.program
 
+import shuttle.Protocol
 import shuttle.ShuttleBinary
 import shuttle.adapter.ExportAdapter
-import shuttle.bytecode.Bytecode
 import shuttle.bytecode.Symbols
 import shuttle.bytecode.Symbol
 import shuttle.client.field.FieldEncoder
@@ -25,7 +25,7 @@ internal class CompiledProgram<Input, Export, Output>(
         val instructions = bytecode.instructions().toList()
 
         append("Program $name, identifier $identifier")
-        appendLine(", bytecode version ${Bytecode.VERSION}, ${bytecode.size} bytes")
+        appendLine(", protocol version ${Protocol.VERSION}, ${bytecode.size} bytes")
 
         appendTable("Constants", binary.constants.mapIndexed { index, value ->
             val literal = value.toString()
