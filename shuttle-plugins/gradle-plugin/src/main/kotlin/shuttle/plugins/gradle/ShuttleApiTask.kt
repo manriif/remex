@@ -11,7 +11,6 @@ import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.PathSensitive
-import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.workers.WorkAction
 import org.gradle.workers.WorkParameters
@@ -29,7 +28,7 @@ public abstract class ShuttleApiTask : DefaultTask() {
 
     // Every source the compilation sees, without the generated API.
     @get:InputFiles
-    @get:PathSensitive(PathSensitivity.RELATIVE)
+    @get:PathSensitive(RELATIVE)
     public abstract val sources: ConfigurableFileCollection
 
     // One entry per source set: name, source directories, refined source sets.

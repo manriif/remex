@@ -405,7 +405,7 @@ internal class BlockScopeImpl<R : Any>(
         supervised: Boolean,
         body: BlockScope<Nothing>.() -> Unit
     ): JobReference = notClosed {
-        val handle = launchTask("launch", ValueType.OfJob, supervised) { block ->
+        val handle = launchTask("launch", OfJob, supervised) { block ->
             block.scoped(body)
             block.addInstruction(EndTaskInstruction)
         }
@@ -419,7 +419,7 @@ internal class BlockScopeImpl<R : Any>(
     ): DeferredReference<T> = notClosed {
         val interceptor = ResultInterceptor<T>()
 
-        val handle = launchTask("async", ValueType.OfDeferred, supervised) { block ->
+        val handle = launchTask("async", OfDeferred, supervised) { block ->
             val returnLabel = block.label("async_return")
             block.child("body", interceptor, returnLabel).scoped(body)
             returnLabel.place()

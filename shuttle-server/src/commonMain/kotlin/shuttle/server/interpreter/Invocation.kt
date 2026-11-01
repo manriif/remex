@@ -80,29 +80,29 @@ internal class Invocation(
     ///////////////////////////////////////////////////////////////////////////
 
     suspend fun open(source: FlowSource): Collection = when (source) {
-        is FlowSource.Client -> {
+        is Client -> {
             val id = nextCollection++
             host.open(id, source)
             Collection.Client(id)
         }
 
-        is FlowSource.Produced -> Collection.Produced(source.channel)
+        is Produced -> Collection.Produced(source.channel)
     }
 
     // The next element, or null at the end.
     // A failed client flow fails here, a failed producer rethrows its failure.
     suspend fun next(collection: Collection): Element? = when (collection) {
-        is Collection.Client -> when (val reply = host.next(collection.id)) {
-            is StreamReply.Next -> {
+        is Client -> when (val reply = host.next(collection.id)) {
+            is Next -> {
                 val parent = FlowSource.Parent(collection.id, collection.sequence++)
                 Element(reply.leaves, parent)
             }
 
-            StreamReply.End -> null
-            is StreamReply.Failed -> throw IllegalStateException(reply.message)
+            End -> null
+            is Failed -> throw IllegalStateException(reply.message)
         }
 
-        is Collection.Produced -> {
+        is Produced -> {
             val received = collection.channel.receiveCatching()
             received.exceptionOrNull()?.let { throw it }
             received.getOrNull()
@@ -111,13 +111,13 @@ internal class Invocation(
 
     // Closing a channel before its end cancels its producer.
     suspend fun close(collection: Collection) = when (collection) {
-        is Collection.Client -> host.close(collection.id)
-        is Collection.Produced -> collection.channel.cancel()
+        is Client -> host.close(collection.id)
+        is Produced -> collection.channel.cancel()
     }
 
     suspend fun emit(target: CollectorTarget, leaves: List<RuntimeValue>) = when (target) {
-        is CollectorTarget.Client -> host.emit(target.collector, leaves.map { it.asLeafValue() })
-        is CollectorTarget.Produced -> target.channel.send(Element(leaves))
+        is Client -> host.emit(target.collector, leaves.map { it.asLeafValue() })
+        is Produced -> target.channel.send(Element(leaves))
     }
 
     ///////////////////////////////////////////////////////////////////////////

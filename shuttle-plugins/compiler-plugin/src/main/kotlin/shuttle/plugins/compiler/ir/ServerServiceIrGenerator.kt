@@ -3,7 +3,6 @@ package shuttle.plugins.compiler.ir
 import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
-import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.builders.IrBuilderWithScope
 import org.jetbrains.kotlin.ir.builders.irBlockBody
@@ -19,7 +18,6 @@ import org.jetbrains.kotlin.ir.declarations.IrConstructor
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationParent
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
-import org.jetbrains.kotlin.ir.declarations.IrParameterKind
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.declarations.IrValueParameter
 import org.jetbrains.kotlin.ir.expressions.IrExpression
@@ -92,7 +90,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
     private fun function(function: IrSimpleFunction) {
         when {
             function.parentAsClass.isCompanion -> install(function)
-            function.modality != Modality.ABSTRACT -> matcher(function)
+            function.modality != ABSTRACT -> matcher(function)
         }
     }
 
@@ -114,7 +112,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
 
         val serverService = function.parentAsClass.parentAsClass
         val service = serverService.implementedService() ?: return
-        val parameters = function.parameters.filter { it.kind == IrParameterKind.Regular }
+        val parameters = function.parameters.filter { it.kind == Regular }
         val (registrars, instance) = parameters
         val finder = pluginContext.finderForSource(function.file)
         val codec = ServerCodec(pluginContext, finder)
@@ -248,7 +246,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
     // The function of the server service, or of its functions interface, taking these types.
     private fun IrClass.implementation(name: Name, types: List<IrType>): IrSimpleFunction =
         allFunctions().firstOrNull { candidate ->
-            val parameters = candidate.parameters.filter { it.kind == IrParameterKind.Regular }
+            val parameters = candidate.parameters.filter { it.kind == Regular }
 
             candidate.name == name &&
                     parameters.size == types.size &&
@@ -285,7 +283,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         val throwable = irBuiltIns.throwableType
 
         val matcher = serverService.functions.firstOrNull { candidate ->
-            val parameters = candidate.parameters.filter { it.kind == IrParameterKind.Regular }
+            val parameters = candidate.parameters.filter { it.kind == Regular }
 
             candidate.name == fault.name &&
                     !candidate.isFakeOverride &&

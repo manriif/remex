@@ -406,7 +406,7 @@ internal sealed class RuntimeValue {
             ValueType.OfChar -> OfChar(value as Char)
             ValueType.OfString -> OfString(value as String)
             ValueType.OfByteArray -> OfByteArray(value as ByteArray)
-            is ValueType.Handle -> invalid("A handle cannot come from the client")
+            is Handle -> invalid("A handle cannot come from the client")
         }
 
         fun of(leaf: Value<*>?): RuntimeValue =
@@ -423,4 +423,4 @@ internal fun RuntimeValue.asLeafValue(): RuntimeValue.LeafValue =
     this as? RuntimeValue.LeafValue ?: invalid("A handle cannot leave the server")
 
 internal inline fun <T> RuntimeValue.orNull(read: RuntimeValue.() -> T): T? =
-    if (this == RuntimeValue.Null) null else read()
+    if (this == Null) null else read()

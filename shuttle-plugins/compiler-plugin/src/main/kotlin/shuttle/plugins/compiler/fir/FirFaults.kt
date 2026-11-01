@@ -1,7 +1,5 @@
 package shuttle.plugins.compiler.fir
 
-import org.jetbrains.kotlin.descriptors.ClassKind
-import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
@@ -14,7 +12,7 @@ import shuttle.plugins.compiler.Shuttle
 internal fun FirClassSymbol<*>.superClass(session: FirSession): FirRegularClassSymbol? =
     resolvedSuperTypes.firstNotNullOfOrNull { supertype ->
         (supertype as? ConeClassLikeType)?.toRegularClassSymbol(session)
-            ?.takeIf { it.classKind == ClassKind.CLASS }
+            ?.takeIf { it.classKind == CLASS }
     }
 
 // The parent of a fault is its superclass, when that superclass is a fault too.
@@ -25,4 +23,4 @@ internal fun FirClassSymbol<*>.faultParent(session: FirSession): FirRegularClass
 // The status is read raw, so the declaration phases can read it without resolving it.
 internal val FirClassSymbol<*>.isAbstractModel: Boolean
     get() = this is FirRegularClassSymbol &&
-            (rawStatus.modality == Modality.ABSTRACT || rawStatus.modality == Modality.SEALED)
+            (rawStatus.modality == ABSTRACT || rawStatus.modality == SEALED)

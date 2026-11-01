@@ -18,7 +18,6 @@ import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrConstructor
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrFile
-import org.jetbrains.kotlin.ir.declarations.IrParameterKind
 import org.jetbrains.kotlin.ir.declarations.IrProperty
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.declarations.IrValueParameter
@@ -106,7 +105,7 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
         }
 
         val receiver =
-            declaration.parameters.single { it.kind == IrParameterKind.ExtensionReceiver }
+            declaration.parameters.single { it.kind == ExtensionReceiver }
 
         declaration.body = DeclarationIrBuilder(pluginContext, declaration.symbol).irBlockBody {
             when (receiver.type.classOrFail.owner.classId) {
@@ -175,7 +174,7 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
     private fun IrBuilderWithScope.construct(invoke: IrSimpleFunction): IrExpression =
         irConstruct(invoke.returnType.classOrFail.owner) { parameter ->
             val argument = invoke.parameters.single {
-                it.kind == IrParameterKind.Regular && it.name == parameter.name
+                it.kind == Regular && it.name == parameter.name
             }
 
             irGet(argument)
@@ -381,7 +380,7 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
             .map { it.owner.getter!! }
             .single { getter ->
                 companion == null || getter.parameters.single {
-                    it.kind == IrParameterKind.ExtensionReceiver
+                    it.kind == ExtensionReceiver
                 }.type.classOrNull == companion.symbol
             }
 
@@ -456,7 +455,7 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
 
             val matches = parameters.size == expressions.size
                     && (extension != null) == parameters.any {
-                it.kind == IrParameterKind.ExtensionReceiver
+                it.kind == ExtensionReceiver
             } && parameters.zip(expressions).all { (parameter, expression) ->
                 unify(parameter.type, expression.type, substitution)
             } && unify(candidate.returnType, type, substitution)

@@ -6,8 +6,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import shuttle.client.invocable.InvocationState.Completed
-import shuttle.client.invocable.InvocationState.Executed
-import shuttle.client.invocable.InvocationState.Failed
 
 public sealed interface Invocation<T> {
 

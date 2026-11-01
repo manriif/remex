@@ -279,7 +279,7 @@ internal fun ClassId.type(vararg arguments: ConeClassLikeType): ConeClassLikeTyp
 
 // The Kotlin type of a function input or output.
 internal fun ServiceType.value(): ConeClassLikeType = when (this) {
-    ServiceType.None -> StandardClassIds.Unit.type()
-    is ServiceType.Builtin -> value.type()
-    is ServiceType.Model -> model.type()
+    None -> StandardClassIds.Unit.type()
+    is Builtin -> value.type()
+    is Model -> model.type()
 }

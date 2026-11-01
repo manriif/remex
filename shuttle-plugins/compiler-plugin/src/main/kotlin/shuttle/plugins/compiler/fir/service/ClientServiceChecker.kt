@@ -2,7 +2,6 @@ package shuttle.plugins.compiler.fir.service
 
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
-import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirDeclarationChecker
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
@@ -19,7 +18,7 @@ import shuttle.plugins.compiler.Shuttle
 // A service is resolved by the time checkers run, even from source, so the reconstruction of each
 // fault is checked here rather than through a generated interface.
 internal object ClientServiceChecker :
-    FirDeclarationChecker<FirRegularClass>(MppCheckerKind.Common) {
+    FirDeclarationChecker<FirRegularClass>(Common) {
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirRegularClass) {

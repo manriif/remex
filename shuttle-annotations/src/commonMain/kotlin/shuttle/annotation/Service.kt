@@ -2,8 +2,8 @@ package shuttle.annotation
 
 import kotlin.reflect.KClass
 
-@Target(AnnotationTarget.CLASS)
-@Retention(AnnotationRetention.BINARY)
+@Target(CLASS)
+@Retention(BINARY)
 public annotation class Service(
     val id: String,
     val functions: Array<Function> = [],

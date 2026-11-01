@@ -96,7 +96,6 @@ import shuttle.instruction.UnlockMutexInstruction
 import shuttle.instruction.UshrShiftBitwiseOperationInstruction
 import shuttle.instruction.XorBitwiseOperationInstruction
 import shuttle.server.fault.ServerFault
-import shuttle.server.interpreter.RuntimeValue.Null
 import shuttle.server.interpreter.RuntimeValue.OfBoolean
 import shuttle.server.interpreter.RuntimeValue.OfByte
 import shuttle.server.interpreter.RuntimeValue.OfChar
@@ -246,9 +245,9 @@ internal class Task(
             IsNotNullComparisonOperationInstruction -> push(OfBoolean(pop() != Null))
 
             // Progressions and text
-            ProgressionOperationInstruction -> progression(ProgressionKind.To)
-            ProgressionUntilOperationInstruction -> progression(ProgressionKind.Until)
-            ProgressionDownToOperationInstruction -> progression(ProgressionKind.DownTo)
+            ProgressionOperationInstruction -> progression(To)
+            ProgressionUntilOperationInstruction -> progression(Until)
+            ProgressionDownToOperationInstruction -> progression(DownTo)
             SizeOperationInstruction -> push(OfInt(pop().size()))
 
             GetOperationInstruction -> {

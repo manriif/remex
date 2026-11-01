@@ -59,4 +59,4 @@ internal class DoubleReferenceRangeImpl(
     Range<DoubleReference> by RangeImpl(start, end, endExclusive)
 
 private fun progressionKind(endExclusive: Boolean): ProgressionKind =
-    if (endExclusive) ProgressionKind.Until else ProgressionKind.To
+    if (endExclusive) Until else To

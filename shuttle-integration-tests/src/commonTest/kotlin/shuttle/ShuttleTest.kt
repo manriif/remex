@@ -1,6 +1,5 @@
 package shuttle
 
-import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flowOf
@@ -186,7 +185,7 @@ class ShuttleTest {
 
         val echoes = mutableListOf<String>()
 
-        val echoing = launch(start = CoroutineStart.UNDISPATCHED) {
+        val echoing = launch(start = UNDISPATCHED) {
             invocation.echoes.collect(echoes::add)
         }
 

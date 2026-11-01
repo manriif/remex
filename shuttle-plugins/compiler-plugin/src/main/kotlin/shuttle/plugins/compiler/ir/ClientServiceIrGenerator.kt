@@ -3,9 +3,7 @@ package shuttle.plugins.compiler.ir
 import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
-import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
-import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.builders.IrBuilderWithScope
 import org.jetbrains.kotlin.ir.builders.declarations.addValueParameter
@@ -29,7 +27,6 @@ import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
 import org.jetbrains.kotlin.ir.declarations.IrField
 import org.jetbrains.kotlin.ir.declarations.IrFunction
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
-import org.jetbrains.kotlin.ir.declarations.IrParameterKind
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.declarations.IrValueParameter
 import org.jetbrains.kotlin.ir.expressions.IrExpression
@@ -144,7 +141,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         // The overload taking the adapters of the function. Only a function with an input imports.
         val create = functionsRegistrar.type.classOrFail.owner.functions.single { candidate ->
             val parameters = candidate.parameters
-            val regular = parameters.count { it.kind == IrParameterKind.Regular }
+            val regular = parameters.count { it.kind == Regular }
             val imports = parameters.any { it.name.asString() == "importAdapter" }
 
             candidate.name == Shuttle.Client.FunctionRegistrar.create &&
@@ -284,7 +281,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
 
         val superClass = owner.superTypes
             .mapNotNull { it.classOrNull?.owner }
-            .firstOrNull { it.kind == ClassKind.CLASS }
+            .firstOrNull { it.kind == CLASS }
 
         val delegate = superClass?.primaryConstructor
             ?: irBuiltIns.anyClass.owner.primaryConstructor!!
@@ -300,7 +297,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
     ///////////////////////////////////////////////////////////////////////////
 
     private fun function(function: IrSimpleFunction) {
-        if (function.body != null || function.modality == Modality.ABSTRACT) {
+        if (function.body != null || function.modality == ABSTRACT) {
             return
         }
 
@@ -410,7 +407,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         get() = isGeneratedBy(ClientServiceDeclarationExtension.Key)
 
     private val IrFunction.regularParameter: IrValueParameter
-        get() = parameters.single { it.kind == IrParameterKind.Regular }
+        get() = parameters.single { it.kind == Regular }
 
     private fun IrClass.allFunctions(): Sequence<IrSimpleFunction> {
         val superClasses = superTypes.asSequence().mapNotNull { it.classOrNull?.owner }

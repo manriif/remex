@@ -2,7 +2,6 @@ package shuttle.client.invocable
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -11,15 +10,12 @@ import kotlinx.coroutines.launch
 import shuttle.client.field.decode
 import shuttle.client.invocable.InvocationState.Executed
 import shuttle.client.invocable.InvocationState.Failed
-import shuttle.client.invocable.InvocationState.Queued
-import shuttle.client.invocable.InvocationState.Running
 import shuttle.client.program.CompiledProgram
 import shuttle.client.session.ClientSession
 import shuttle.client.session.SessionManager
 import shuttle.client.stream.InvocationStreams
 import shuttle.codec.encode
 import shuttle.session.MessageKind
-import shuttle.session.MessageKind.Invoke
 import shuttle.transport.Reader
 
 internal class InvocationImpl<Input, Export, Output>(
@@ -34,7 +30,7 @@ internal class InvocationImpl<Input, Export, Output>(
 
     @Suppress("UnnecessaryOptInAnnotation")
     @OptIn(DelicateCoroutinesApi::class)
-    private val job = coroutineScope.launch(start = CoroutineStart.ATOMIC) {
+    private val job = coroutineScope.launch(start = ATOMIC) {
         state.value = try {
             Executed(sessions.use(::execute))
         } catch (cause: Throwable) {
@@ -95,19 +91,19 @@ internal class InvocationImpl<Input, Export, Output>(
             val message = incoming.message
 
             when (incoming.kind) {
-                MessageKind.Echo -> echoes.emit(message.readString())
+                Echo -> echoes.emit(message.readString())
                 MessageKind.Executed -> return program.exportAdapter.decode(message)
                 MessageKind.Failed -> throw session.fault(message)
 
-                MessageKind.Aborted ->
+                Aborted ->
                     error("Program ${program.name} aborted with exit code ${message.readInt()}")
 
-                MessageKind.Crashed -> error(message.readString())
-                MessageKind.StreamOpen -> streams.open(message)
-                MessageKind.StreamNext -> streams.next(message)
-                MessageKind.StreamClose -> streams.close(message)
-                MessageKind.CollectorEmit -> streams.emit(message)
-                MessageKind.ImportRequest -> import(session, program, id, message)
+                Crashed -> error(message.readString())
+                StreamOpen -> streams.open(message)
+                StreamNext -> streams.next(message)
+                StreamClose -> streams.close(message)
+                CollectorEmit -> streams.emit(message)
+                ImportRequest -> import(session, program, id, message)
 
                 else -> error("Unexpected ${incoming.kind} message from the server")
             }

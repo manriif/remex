@@ -27,7 +27,6 @@ import org.gradle.api.attributes.Usage
 import org.gradle.api.provider.Provider
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilerPluginSupportPlugin
-import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSet
 import org.jetbrains.kotlin.gradle.plugin.SubpluginArtifact
 import org.jetbrains.kotlin.gradle.plugin.SubpluginOption
@@ -123,12 +122,12 @@ public class ShuttleGradlePlugin : KotlinCompilerPluginSupportPlugin {
     // The platform analyzing a compilation, or null when the compilation gets no API.
     private fun KotlinCompilation<*>.apiPlatform(): ApiPlatform? = when (platformType) {
         // The legacy metadata compilation shares commonMain with its own compilation.
-        KotlinPlatformType.common if name == LEGACY_METADATA_COMPILATION -> null
-        KotlinPlatformType.common, KotlinPlatformType.native -> ApiPlatform.Metadata
-        KotlinPlatformType.jvm, KotlinPlatformType.androidJvm -> ApiPlatform.Jvm
-        KotlinPlatformType.js -> ApiPlatform.Js
-        KotlinPlatformType.wasm if wasmTarget() == WASI_TARGET -> ApiPlatform.WasmWasi
-        KotlinPlatformType.wasm -> ApiPlatform.WasmJs
+        common if name == LEGACY_METADATA_COMPILATION -> null
+        common, native -> ApiPlatform.Metadata
+        jvm, androidJvm -> Jvm
+        js -> Js
+        wasm if wasmTarget() == WASI_TARGET -> WasmWasi
+        wasm -> WasmJs
     }
 
     // Read by name, the attribute type is not part of the Kotlin Gradle plugin API.
@@ -162,7 +161,7 @@ public class ShuttleGradlePlugin : KotlinCompilerPluginSupportPlugin {
         // A metadata compilation reads its refined source sets from its libraries.
         // A native compilation is analyzed as a single module.
         val sourceSets = when (compilation.platformType) {
-            KotlinPlatformType.common -> setOf(sourceSet)
+            common -> setOf(sourceSet)
             else -> compilation.allKotlinSourceSets
         }
 

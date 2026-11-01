@@ -1,7 +1,6 @@
 package shuttle
 
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -64,7 +63,7 @@ class RoundTripTest {
 
         val invocation = greet(Unit)
 
-        val echo = async(start = CoroutineStart.UNDISPATCHED) {
+        val echo = async(start = UNDISPATCHED) {
             invocation.echoes.first()
         }
 

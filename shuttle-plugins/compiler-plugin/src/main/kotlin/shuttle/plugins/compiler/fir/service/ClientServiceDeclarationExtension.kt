@@ -1,8 +1,6 @@
 package shuttle.plugins.compiler.fir.service
 
 import org.jetbrains.kotlin.GeneratedDeclarationKey
-import org.jetbrains.kotlin.descriptors.ClassKind
-import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.extensions.ExperimentalTopLevelDeclarationsGenerationApi
@@ -65,8 +63,8 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
 
         val internal = clientService.rawStatus.visibility == Visibilities.Internal
 
-        return createTopLevelClass(classId, Key, ClassKind.INTERFACE) {
-            modality = Modality.ABSTRACT
+        return createTopLevelClass(classId, Key, INTERFACE) {
+            modality = ABSTRACT
             visibility = if (internal) Visibilities.Internal else Visibilities.Public
         }.symbol
     }
@@ -108,8 +106,8 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
 
         val classLike = when (name) {
             ClientServiceNames.provider -> {
-                createNestedClass(owner, name, Key, ClassKind.INTERFACE) {
-                    modality = Modality.ABSTRACT
+                createNestedClass(owner, name, Key, INTERFACE) {
+                    modality = ABSTRACT
                 }
             }
 
@@ -217,7 +215,7 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
 
             owner.name == ClientServiceNames.provider -> {
                 createMemberFunction(owner, Key, ClientServiceNames.get, serviceType) {
-                    modality = Modality.ABSTRACT
+                    modality = ABSTRACT
                     status { isOperator = true }
                     valueParameter(ClientServiceNames.key, service.companion.type())
                 }
@@ -243,7 +241,7 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
         )
 
         return createMemberFunction(owner, Key, fault.name, throwable) {
-            modality = Modality.ABSTRACT
+            modality = ABSTRACT
             valueParameter(ClientServiceNames.model, fault.model.type())
             valueParameter(ClientServiceNames.cause, cause)
         }.symbol
@@ -346,13 +344,13 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
 ///////////////////////////////////////////////////////////////////////////
 
 private fun ServiceType.import(): ConeClassLikeType = when (this) {
-    ServiceType.None -> StandardClassIds.Unit.type()
-    is ServiceType.Builtin -> primitive.type()
-    is ServiceType.Model -> import.type()
+    None -> StandardClassIds.Unit.type()
+    is Builtin -> primitive.type()
+    is Model -> import.type()
 }
 
 private fun ServiceType.export(): ConeClassLikeType = when (this) {
-    ServiceType.None -> StandardClassIds.Unit.type()
-    is ServiceType.Builtin -> primitive.type()
-    is ServiceType.Model -> export.type()
+    None -> StandardClassIds.Unit.type()
+    is Builtin -> primitive.type()
+    is Model -> export.type()
 }

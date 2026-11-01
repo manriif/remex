@@ -14,7 +14,6 @@ import org.jetbrains.kotlin.ir.builders.irString
 import org.jetbrains.kotlin.ir.declarations.IrConstructor
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
-import org.jetbrains.kotlin.ir.declarations.IrParameterKind
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.types.classOrFail
 import org.jetbrains.kotlin.ir.util.companionObject
@@ -76,7 +75,7 @@ internal class ServerEnvironmentIrGenerator(private val pluginContext: IrPluginC
         val finder = pluginContext.finderForSource(function.file)
         val registrar = finder.findClass(ServerServiceRegistrar.classId)!!.owner
         val install = registrar.functions.single { it.name == ServerServiceRegistrar.install }
-        val services = function.parameters.filter { it.kind == IrParameterKind.Regular }
+        val services = function.parameters.filter { it.kind == Regular }
 
         function.body = DeclarationIrBuilder(pluginContext, function.symbol).irBlockBody {
             val installation = irLambda(

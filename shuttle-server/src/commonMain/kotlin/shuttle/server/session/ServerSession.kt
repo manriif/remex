@@ -2,7 +2,6 @@ package shuttle.server.session
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
@@ -91,10 +90,10 @@ internal class ServerSession private constructor(
             val message = connection.receive()
 
             when (val kind = MessageKind.decode(message)) {
-                MessageKind.Install -> install(message)
-                MessageKind.Invoke -> invoke(message)
-                MessageKind.Cancel -> cancel(message)
-                MessageKind.Reply -> reply(message)
+                Install -> install(message)
+                Invoke -> invoke(message)
+                Cancel -> cancel(message)
+                Reply -> reply(message)
                 else -> error("Unexpected $kind message from the client")
             }
         }
@@ -118,7 +117,7 @@ internal class ServerSession private constructor(
             "Program $identifier is not installed"
         }
 
-        val job = launch(start = CoroutineStart.LAZY) {
+        val job = launch(start = LAZY) {
             execute(id, program)
         }
 
@@ -182,12 +181,13 @@ internal class ServerSession private constructor(
         send(Crashed, id) { writeString(cause.toString()) }
 
     // Every server message starts with its kind and its invocation id.
-    private suspend fun send(kind: MessageKind, id: Long, body: Writer.() -> Unit = {}) =
+    private suspend fun send(kind: MessageKind, id: Long, body: Writer.() -> Unit = {}) {
         connection.send {
             MessageKind.encode(kind)
             writeLong(id)
             body()
         }
+    }
 
     private inner class Host(
         private val id: Long,
@@ -221,7 +221,7 @@ internal class ServerSession private constructor(
                 ?: invalid("Local $index does not exist")
 
             return request(
-                kind = MessageKind.ImportRequest,
+                kind = ImportRequest,
                 decode = { RuntimeValue.of(type, type.decode(this)) }
             ) {
                 writeShort(index)
@@ -229,7 +229,7 @@ internal class ServerSession private constructor(
         }
 
         override suspend fun echo(message: String) =
-            send(MessageKind.Echo, id) { writeString(message) }
+            send(Echo, id) { writeString(message) }
 
         override fun function(namespace: Short, identifier: Short): ServerFunction =
             service(namespace).functions.getOrNull(identifier.toInt())
@@ -256,7 +256,7 @@ internal class ServerSession private constructor(
         // The model is an instance of every ancestor, and every client knows the root.
         override fun encode(writer: Writer, match: FaultMatch) {
             val fault = generateSequence(match.fault) { it.parent }
-                .first { it is ServerFault.Concrete && it in positions }
+                .first { it is Concrete && it in positions }
 
             val (namespace, identifier) = positions.getValue(fault)
 
@@ -267,7 +267,7 @@ internal class ServerSession private constructor(
 
         // A root flow, or a flow field of an element of an open collection.
         override suspend fun open(collection: Long, source: FlowSource.Client) =
-            send(MessageKind.StreamOpen, id) {
+            send(StreamOpen, id) {
                 writeLong(collection)
                 writeShort(source.stream)
                 writeBoolean(source.parent != null)
@@ -279,18 +279,18 @@ internal class ServerSession private constructor(
             }
 
         override suspend fun next(collection: Long): StreamReply = request(
-            kind = MessageKind.StreamNext,
+            kind = StreamNext,
             decode = { decodeStreamReply() }
         ) {
             writeLong(collection)
         }
 
         override suspend fun close(collection: Long) =
-            send(MessageKind.StreamClose, id) { writeLong(collection) }
+            send(StreamClose, id) { writeLong(collection) }
 
         // Suspends until the client collector took the element.
         override suspend fun emit(collector: Short, leaves: List<RuntimeValue.LeafValue>) = request(
-            kind = MessageKind.CollectorEmit,
+            kind = CollectorEmit,
             decode = {}
         ) {
             writeShort(collector)

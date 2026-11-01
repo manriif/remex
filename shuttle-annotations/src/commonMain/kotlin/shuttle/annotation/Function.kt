@@ -3,7 +3,7 @@ package shuttle.annotation
 import kotlin.reflect.KClass
 
 @Target
-@Retention(AnnotationRetention.BINARY)
+@Retention(BINARY)
 public annotation class Function(
     val name: String,
     val input: KClass<*>,

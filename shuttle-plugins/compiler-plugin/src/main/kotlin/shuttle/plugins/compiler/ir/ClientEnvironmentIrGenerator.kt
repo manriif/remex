@@ -15,7 +15,6 @@ import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrConstructor
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
-import org.jetbrains.kotlin.ir.declarations.IrParameterKind
 import org.jetbrains.kotlin.ir.declarations.IrProperty
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.types.classOrFail
@@ -70,7 +69,7 @@ internal class ClientEnvironmentIrGenerator(private val pluginContext: IrPluginC
     // One property per constructor parameter, read by the get overloads.
     private fun properties(impl: IrClass): List<IrProperty> =
         impl.primaryConstructor!!.parameters
-            .filter { it.kind == IrParameterKind.Regular }
+            .filter { it.kind == Regular }
             .map { parameter ->
                 impl.addInternalProperty(pluginContext, parameter.name, parameter.type) { field ->
                     DeclarationIrBuilder(pluginContext, field.symbol).irGet(parameter)
@@ -97,7 +96,7 @@ internal class ClientEnvironmentIrGenerator(private val pluginContext: IrPluginC
     // override fun get(key: Service.Companion): Service = service$index
     private fun get(function: IrSimpleFunction) {
         val impl = function.parentAsClass
-        val dispatch = function.parameters.single { it.kind == IrParameterKind.DispatchReceiver }
+        val dispatch = function.parameters.single { it.kind == DispatchReceiver }
         val property = services.getValue(impl).single { property ->
             property.getter!!.returnType == function.returnType
         }
@@ -113,7 +112,7 @@ internal class ClientEnvironmentIrGenerator(private val pluginContext: IrPluginC
             .filterIsInstance<IrClass>()
             .single { it.name == ClientEnvironmentNames.impl }
 
-        val registrar = function.parameters.single { it.kind == IrParameterKind.ExtensionReceiver }
+        val registrar = function.parameters.single { it.kind == ExtensionReceiver }
         val register = registrar.type.classOrFail.owner.functions.single {
             it.name == Shuttle.Client.Service.ClientServiceRegistrar.register
         }
@@ -121,7 +120,7 @@ internal class ClientEnvironmentIrGenerator(private val pluginContext: IrPluginC
         val constructor = impl.primaryConstructor!!
 
         function.body = DeclarationIrBuilder(pluginContext, function.symbol).irBlockBody {
-            val parameters = constructor.parameters.filter { it.kind == IrParameterKind.Regular }
+            val parameters = constructor.parameters.filter { it.kind == Regular }
 
             val registered = parameters.map { parameter ->
                 val clientService = parameter.type.classOrFail.owner

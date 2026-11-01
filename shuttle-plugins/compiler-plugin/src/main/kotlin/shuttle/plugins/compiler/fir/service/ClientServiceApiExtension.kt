@@ -2,7 +2,6 @@ package shuttle.plugins.compiler.fir.service
 
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.fir.FirSession
-import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.DeclarationCheckers
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirDeclarationChecker
@@ -30,7 +29,7 @@ internal class ClientServiceApiExtension(session: FirSession, generation: ApiGen
 }
 
 private class ClientServiceApiWriter(private val generation: ApiGeneration) :
-    FirDeclarationChecker<FirRegularClass>(MppCheckerKind.Common) {
+    FirDeclarationChecker<FirRegularClass>(Common) {
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirRegularClass) {

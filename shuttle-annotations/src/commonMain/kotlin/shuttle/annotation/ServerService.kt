@@ -2,6 +2,6 @@ package shuttle.annotation
 
 import kotlin.reflect.KClass
 
-@Target(AnnotationTarget.CLASS)
-@Retention(AnnotationRetention.BINARY)
+@Target(CLASS)
+@Retention(BINARY)
 public annotation class ServerService(val service: KClass<*>)

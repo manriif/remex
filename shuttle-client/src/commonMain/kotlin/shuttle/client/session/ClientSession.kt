@@ -63,7 +63,7 @@ internal class ClientSession private constructor(
 
     // Answers a request the server made for an invocation.
     suspend fun reply(invocation: Long, request: Int, body: Writer.() -> Unit) = send {
-        MessageKind.encode(MessageKind.Reply)
+        MessageKind.encode(Reply)
         writeLong(invocation)
         writeInt(request)
         body()
@@ -73,7 +73,7 @@ internal class ClientSession private constructor(
     suspend fun install(program: CompiledProgram<*, *, *>) = installMutex.withLock {
         if (installed.add(program.identifier)) {
             send {
-                MessageKind.encode(MessageKind.Install)
+                MessageKind.encode(Install)
                 writeShort(program.identifier)
                 ShuttleBinary.encode(program.binary)
             }
@@ -117,7 +117,7 @@ internal class ClientSession private constructor(
         // The connection may be lost meanwhile, there is nothing left to cancel then.
         val _ = runCatching {
             send {
-                MessageKind.encode(MessageKind.Cancel)
+                MessageKind.encode(Cancel)
                 writeLong(id)
             }
         }

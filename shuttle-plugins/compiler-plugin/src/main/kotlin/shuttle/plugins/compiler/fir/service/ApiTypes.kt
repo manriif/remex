@@ -47,16 +47,16 @@ internal fun ConeKotlinType.typeName(session: FirSession): TypeName {
 ///////////////////////////////////////////////////////////////////////////
 
 internal fun ServiceType.valueTypeNameOrNull(): TypeName? = when (this) {
-    ServiceType.None -> null
-    is ServiceType.Builtin -> value.className()
-    is ServiceType.Model -> model.className()
+    None -> null
+    is Builtin -> value.className()
+    is Model -> model.className()
 }
 
 internal fun ServiceType.valueTypeName(): TypeName = valueTypeNameOrNull() ?: UNIT
 
 // A builtin output is returned as its reference, a model output as its Export.
 internal fun ServiceType.programOutput(): TypeName = when (this) {
-    ServiceType.None -> UNIT
-    is ServiceType.Builtin -> reference.className()
-    is ServiceType.Model -> export.className()
+    None -> UNIT
+    is Builtin -> reference.className()
+    is Model -> export.className()
 }

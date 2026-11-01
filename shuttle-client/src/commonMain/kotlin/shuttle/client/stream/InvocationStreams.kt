@@ -128,17 +128,17 @@ internal class InvocationStreams<Input>(
             result.isSuccess -> {
                 val element = result.getOrNull()
 
-                StreamStatus.encode(StreamStatus.Element)
+                StreamStatus.encode(Element)
                 encodeCollection(stream.encoders) { it.encodeLeaf(element, this) }
             }
 
             failure != null -> failed(failure.toString())
-            else -> StreamStatus.encode(StreamStatus.End)
+            else -> StreamStatus.encode(End)
         }
     }
 
     private fun Writer.failed(message: String) {
-        StreamStatus.encode(StreamStatus.Failed)
+        StreamStatus.encode(Failed)
         writeString(message)
     }
 

@@ -1,7 +1,5 @@
 package shuttle.plugins.compiler.ir
 
-import org.jetbrains.kotlin.descriptors.ClassKind
-import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.expressions.IrClassReference
 import org.jetbrains.kotlin.ir.expressions.IrConst
@@ -55,7 +53,7 @@ private fun IrClass.service(): IrService? {
             name = faultName(model.name),
             model = model,
             parent = model.faultParent(),
-            abstract = model.modality == Modality.ABSTRACT || model.modality == Modality.SEALED
+            abstract = model.modality == ABSTRACT || model.modality == SEALED
         )
     }
 
@@ -79,7 +77,7 @@ private fun IrConstructorCall.classes(name: Name): List<IrClass> =
 internal fun IrClass.faultParent(): IrClass? =
     superTypes.firstNotNullOfOrNull { type ->
         type.classOrNull?.owner?.takeIf { superclass ->
-            superclass.kind == ClassKind.CLASS &&
+            superclass.kind == CLASS &&
                     superclass.hasAnnotation(Shuttle.Annotation.Fault.classId.asSingleFqName())
         }
     }

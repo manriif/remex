@@ -4,7 +4,6 @@ import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.FirSession
-import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirDeclarationChecker
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
@@ -24,7 +23,7 @@ import shuttle.plugins.compiler.fir.adapter.KotlinBuiltins
 import shuttle.plugins.compiler.Shuttle.Annotation.Service as ServiceAnnotation
 
 // The faults a service lists form a tree rooted in shuttle.fault.Throwable.
-internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(MppCheckerKind.Common) {
+internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) {
 
     private val Streams = setOf(Kotlinx.Coroutines.Flow.flow, Kotlinx.Coroutines.Flow.flowCollector)
 

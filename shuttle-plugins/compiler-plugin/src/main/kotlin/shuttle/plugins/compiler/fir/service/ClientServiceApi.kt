@@ -1,7 +1,6 @@
 package shuttle.plugins.compiler.fir.service
 
 import com.squareup.kotlinpoet.AnnotationSpec
-import com.squareup.kotlinpoet.AnnotationSpec.UseSiteTarget
 import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.CodeBlock
 import com.squareup.kotlinpoet.ContextParameter
@@ -67,10 +66,10 @@ internal class ClientServiceApi(
             ClientServiceNames.dsl(clientService).asString(),
             "${clientService.shortClassName}Dsl"
         ).addAnnotation(
-            AnnotationSpec.builder(Suppress::class).useSiteTarget(UseSiteTarget.FILE)
+            AnnotationSpec.builder(Suppress::class).useSiteTarget(FILE)
                 .addMember("%S", "FunctionName").build()
         ).addAnnotation(
-            AnnotationSpec.builder(ClassName("kotlin", "OptIn")).useSiteTarget(UseSiteTarget.FILE)
+            AnnotationSpec.builder(ClassName("kotlin", "OptIn")).useSiteTarget(FILE)
                 .addMember("%T::class", Shuttle.Annotation.ShuttleGeneratedApi.classId.className())
                 .build()
         )
@@ -146,9 +145,9 @@ internal class ClientServiceApi(
         )
 
         return when (val input = function.input) {
-            ServiceType.None -> listOf(program(null, emptyList(), null))
+            None -> listOf(program(null, emptyList(), null))
 
-            is ServiceType.Builtin -> listOf(
+            is Builtin -> listOf(
                 program(
                     ParameterSpec.unnamed(input.primitive.className()),
                     emptyList(),
@@ -156,7 +155,7 @@ internal class ClientServiceApi(
                 )
             )
 
-            is ServiceType.Model -> {
+            is Model -> {
                 val fields = fields(input.import)
                 val import = input.import.className()
 
@@ -203,9 +202,9 @@ internal class ClientServiceApi(
         )
 
         val converted =
-            if (output is ServiceType.Builtin) CodeBlock.of("%L.%M()", call, asReference) else call
+            if (output is Builtin) CodeBlock.of("%L.%M()", call, asReference) else call
 
-        val returns = if (output == ServiceType.None) "" else "return "
+        val returns = if (output == None) "" else "return "
 
         return CodeBlock.of(
             "%Lwith(%N) { %L }\n",

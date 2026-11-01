@@ -1,8 +1,6 @@
 package shuttle.plugins.compiler.fir.service
 
 import org.jetbrains.kotlin.GeneratedDeclarationKey
-import org.jetbrains.kotlin.descriptors.ClassKind
-import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.primaryConstructorIfAny
@@ -62,8 +60,8 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
 
         val internal = serverService.rawStatus.visibility == Visibilities.Internal
 
-        return createTopLevelClass(classId, Key, ClassKind.INTERFACE) {
-            modality = Modality.ABSTRACT
+        return createTopLevelClass(classId, Key, INTERFACE) {
+            modality = ABSTRACT
             visibility = if (internal) Visibilities.Internal else Visibilities.Public
         }.symbol
     }
@@ -190,7 +188,7 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
         val parameters = parameters(function.input) ?: return null
 
         return createMemberFunction(owner, Key, function.name, function.output.value()) {
-            modality = Modality.ABSTRACT
+            modality = ABSTRACT
             status { isSuspend = function.suspend }
 
             parameters.forEach { (name, type) ->
@@ -205,16 +203,16 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
         val returnType = fault.model.constructClassLikeType(emptyArray(), isMarkedNullable = true)
 
         return createMemberFunction(owner, Key, fault.name, returnType) {
-            modality = Modality.OPEN
+            modality = OPEN
             valueParameter(ServerServiceNames.throwable, StandardClassIds.Throwable.type())
         }.symbol
     }
 
     // Null when an input model cannot be read.
     private fun parameters(input: ServiceType): List<Pair<Name, ConeKotlinType>>? = when (input) {
-        ServiceType.None -> emptyList()
-        is ServiceType.Builtin -> listOf(ServerServiceNames.value to input.value.type())
-        is ServiceType.Model -> {
+        None -> emptyList()
+        is Builtin -> listOf(ServerServiceNames.value to input.value.type())
+        is Model -> {
             val symbol = session.symbolProvider.getClassLikeSymbolByClassId(input.model)
             val constructor = (symbol as? FirClassSymbol<*>)?.primaryConstructorIfAny(session)
 

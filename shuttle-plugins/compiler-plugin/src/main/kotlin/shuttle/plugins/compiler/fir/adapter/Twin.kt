@@ -159,7 +159,7 @@ internal sealed class Twin(
 
     fun field(type: ConeKotlinType, session: FirSession): TwinField {
         if (type !is ConeClassLikeType) {
-            return TwinField.Unsupported
+            return Unsupported
         }
 
         // Aliases map like the types they stand for.
@@ -178,17 +178,17 @@ internal sealed class Twin(
         type: ConeClassLikeType,
         argument: ConeTypeProjection,
         session: FirSession
-    ): TwinField = if (type.classId in Streams) TwinField.Stream else TwinField.Unsupported
+    ): TwinField = if (type.classId in Streams) Stream else Unsupported
 
     internal fun element(type: ConeTypeProjection, session: FirSession): TwinField {
         if (type !is ConeClassLikeType) {
-            return TwinField.Unsupported
+            return Unsupported
         }
 
         val expanded = type.fullyExpandedType(session)
 
         if (expanded.typeArguments.isNotEmpty()) {
-            return TwinField.Unsupported
+            return Unsupported
         }
 
         val builtin = types.builtins[expanded.classId]?.constructClassLikeType()
@@ -204,11 +204,11 @@ internal sealed class Twin(
         }
 
         if (expanded.isMarkedNullable) {
-            return TwinField.Unsupported
+            return Unsupported
         }
 
         val symbol = session.symbolProvider.getClassLikeSymbolByClassId(expanded.classId)
-            ?: return TwinField.Unsupported
+            ?: return Unsupported
 
         val twin = nested.firstOrNull { symbol.hasAnnotation(it.annotation, session) }
             ?: return TwinField.Unannotated(expanded.classId, nested)
@@ -304,10 +304,10 @@ internal sealed class ImportTwin(
                 types.flowCollector to collected.element(argument, session)
             }
 
-            else -> return TwinField.Unsupported
+            else -> return Unsupported
         }
 
-        if (element !is TwinField.Mapped) {
+        if (element !is Mapped) {
             return element
         }
 

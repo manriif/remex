@@ -1,10 +1,8 @@
 package shuttle.plugins.compiler.fir.adapter
 
-import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.FirSession
-import org.jetbrains.kotlin.fir.analysis.checkers.MppCheckerKind
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirDeclarationChecker
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
@@ -35,7 +33,7 @@ import shuttle.plugins.compiler.fir.faultParent
 import shuttle.plugins.compiler.fir.superClass
 
 // Reports the model fields that Twin cannot map, so generation never sees them.
-internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(MppCheckerKind.Common) {
+internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) {
 
     private val transfers = mapOf(
         FunctionTransferTwin to listOf(FunctionInputTwin, FunctionOutputTwin),
@@ -94,7 +92,7 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(MppCheck
         // A fault may be abstract, as a group of faults.
         if (
             constructor == null ||
-            declaration.classKind != ClassKind.CLASS ||
+            declaration.classKind != CLASS ||
             (declaration.isAbstract || declaration.isSealed) && !fault ||
             declaration.isInner ||
             declaration.typeParameters.isNotEmpty()
@@ -152,7 +150,7 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(MppCheck
             val fields = twins.map { it to it.field(type, session) }
 
             val unsupported = fields.any { (_, field) ->
-                field == TwinField.Unsupported
+                field == Unsupported
             }
 
             if (unsupported) {
@@ -161,20 +159,20 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(MppCheck
 
             fields.forEach { (twin, field) ->
                 when (field) {
-                    TwinField.Stream -> reporter.reportOn(
+                    Stream -> reporter.reportOn(
                         source,
                         AdapterErrors.STREAM_IN_OUTPUT,
                         twin.annotation
                     )
 
-                    is TwinField.Unannotated -> reporter.reportOn(
+                    is Unannotated -> reporter.reportOn(
                         source,
                         AdapterErrors.MISSING_MODEL_ANNOTATION,
                         field.model,
                         field.allowed.map { it.annotation }
                     )
 
-                    is TwinField.Mapped, TwinField.Unsupported -> Unit
+                    is Mapped, Unsupported -> Unit
                 }
             }
 

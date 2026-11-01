@@ -110,11 +110,11 @@ internal class BuiltinReferenceImpl<P : BuiltinReference<P>>(
 
     override fun withOperand(operand: Operand): P = type(operand)
 
-    @Deprecated(NON_NULL_MESSAGE, level = DeprecationLevel.HIDDEN)
+    @Deprecated(NON_NULL_MESSAGE, level = HIDDEN)
     override fun OrElse(fallback: OptionalReference<P>): P =
         type(OrElseOperand(operand, fallback.referenceImpl.operand))
 
-    @Deprecated(NON_NULL_MESSAGE, level = DeprecationLevel.HIDDEN)
+    @Deprecated(NON_NULL_MESSAGE, level = HIDDEN)
     override fun <M : BuiltinReference<M>> Map(
         transform: LiteralScope.(P) -> M
     ): M = map(type, operand, transform)

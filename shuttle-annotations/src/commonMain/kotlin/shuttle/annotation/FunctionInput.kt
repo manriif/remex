@@ -1,5 +1,5 @@
 package shuttle.annotation
 
-@Target(AnnotationTarget.CLASS)
-@Retention(AnnotationRetention.BINARY)
+@Target(CLASS)
+@Retention(BINARY)
 public annotation class FunctionInput
