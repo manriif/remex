@@ -29,10 +29,10 @@ interface OrderService
 @ClientService(OrderService::class)
 abstract class OrderClientService {
 
-    fun paymentRefused(model: PaymentRefused, cause: Throwable?): PaymentException =
+    override fun paymentRefused(model: PaymentRefused, cause: Throwable?): PaymentException =
         PaymentException(model.code)
 
-    fun cardExpired(model: CardExpired, cause: Throwable?): CardException =
+    override fun cardExpired(model: CardExpired, cause: Throwable?): CardException =
         CardException(model.code, model.expiry)
 }
 

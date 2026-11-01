@@ -3,6 +3,7 @@ package shuttle.plugins.compiler.ir
 import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
+import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.builders.IrBuilderWithScope
 import org.jetbrains.kotlin.ir.builders.irBlockBody
@@ -50,6 +51,7 @@ import shuttle.plugins.compiler.fir.service.ServerServiceNames
 
 // Implements what ServerServiceDeclarationExtension declares.
 // The companion install registers each function and fault of the instance.
+// The default matchers of the functions interface match nothing.
 internal class ServerServiceIrGenerator(private val pluginContext: IrPluginContext) {
 
     private val irBuiltIns = pluginContext.irBuiltIns
@@ -71,7 +73,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         declarations.forEach { declaration ->
             when (declaration) {
                 is IrConstructor -> constructor(declaration)
-                is IrSimpleFunction -> install(declaration)
+                is IrSimpleFunction -> function(declaration)
                 else -> Unit
             }
         }
@@ -84,6 +86,20 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         constructor.body = builder(constructor.symbol).irBlockBody {
             +irDelegatingConstructorCall(irBuiltIns.anyClass.owner.primaryConstructor!!)
             +irInstanceInitializerCall(owner)
+        }
+    }
+
+    private fun function(function: IrSimpleFunction) {
+        when {
+            function.parentAsClass.isCompanion -> install(function)
+            function.modality != Modality.ABSTRACT -> matcher(function)
+        }
+    }
+
+    // fun fault(throwable: Throwable): Model? = null
+    private fun matcher(function: IrSimpleFunction) {
+        function.body = builder(function.symbol).irBlockBody {
+            +irReturn(irNull())
         }
     }
 

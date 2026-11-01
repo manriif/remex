@@ -21,7 +21,8 @@ interface LocalService
 @ClientService(LocalService::class)
 abstract class LocalClientService {
 
-    fun failure(model: Failure, cause: Throwable?): Throwable = kotlin.IllegalStateException(model.message)
+    override fun failure(model: Failure, cause: Throwable?): Throwable =
+        kotlin.IllegalStateException(model.message)
 }
 
 fun direct(client: ServiceContainer<out LocalClientService.Provider>): Invocation<Int> =

@@ -14,7 +14,7 @@ interface TestService
 @ServerService(TestService::class)
 class TestServerService {
 
-    fun twice(value: Int): Int = value * 2
+    override fun twice(value: Int): Int = value * 2
 }
 
 @ServerEnvironment(TestServerService::class)

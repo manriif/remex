@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.fir.expressions.FirResolvedQualifier
 import org.jetbrains.kotlin.fir.references.FirNamedReference
 import org.jetbrains.kotlin.fir.expressions.UnresolvedExpressionTypeAccess
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
+import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
@@ -30,7 +31,7 @@ import shuttle.plugins.compiler.Shuttle.Annotation.FunctionTransfer as FunctionT
 import shuttle.plugins.compiler.Shuttle.Annotation.Service as ServiceAnnotation
 import shuttle.plugins.compiler.fir.adapter.KotlinBuiltins
 import shuttle.plugins.compiler.fir.faultParent
-import shuttle.plugins.compiler.fir.isAbstractFault
+import shuttle.plugins.compiler.fir.isAbstractModel
 
 ///////////////////////////////////////////////////////////////////////////
 // Types
@@ -148,14 +149,17 @@ internal fun FirClassSymbol<*>.implementedServiceNames(session: FirSession): Ser
 }
 
 // Types need resolved class literals. A service from source is resolved lazily here.
+// Before its annotation arguments resolve, they come from the supertype phase.
+@OptIn(SymbolInternals::class)
 internal fun FirClassLikeSymbol<*>.serviceDescription(session: FirSession): ServiceDescription? {
     val service = serviceAnnotation(session) ?: return null
+    val literals = fir.serviceClassLiterals.orEmpty()
 
     val functions = service.elements(ServiceAnnotation.functions, position = 1)
-        .mapNotNull { it.serviceFunction(session) }
+        .mapNotNull { it.serviceFunction(session, literals) }
 
     val faults = service.elements(ServiceAnnotation.faults, position = 2)
-        .mapNotNull { it.serviceFault(session) }
+        .mapNotNull { it.serviceFault(session, literals) }
 
     return ServiceDescription(
         id = service.string(ServiceAnnotation.id, position = 0) ?: return null,
@@ -164,10 +168,13 @@ internal fun FirClassLikeSymbol<*>.serviceDescription(session: FirSession): Serv
     )
 }
 
-private fun FirExpression.serviceFunction(session: FirSession): ServiceFunction? {
+private fun FirExpression.serviceFunction(
+    session: FirSession,
+    literals: Map<Int, ClassId>
+): ServiceFunction? {
     val name = string(FunctionAnnotation.name, position = 0) ?: return null
-    val input = classLiteral(FunctionAnnotation.input, position = 1) ?: return null
-    val output = classLiteral(FunctionAnnotation.output, position = 2) ?: return null
+    val input = classLiteral(FunctionAnnotation.input, position = 1, literals) ?: return null
+    val output = classLiteral(FunctionAnnotation.output, position = 2, literals) ?: return null
 
     return ServiceFunction(
         name = Name.identifier(name),
@@ -177,15 +184,19 @@ private fun FirExpression.serviceFunction(session: FirSession): ServiceFunction?
     )
 }
 
-private fun FirExpression.serviceFault(session: FirSession): ServiceFault? {
-    val model = classLiteral() ?: return null
+// The modality is read raw, the fault may not have its status resolved yet.
+private fun FirExpression.serviceFault(
+    session: FirSession,
+    literals: Map<Int, ClassId>
+): ServiceFault? {
+    val model = classLiteral(literals) ?: return null
     val symbol = session.symbolProvider.getClassLikeSymbolByClassId(model) as? FirClassSymbol<*>
 
     return ServiceFault(
         name = faultName(model.shortClassName),
         model = model,
         parent = symbol?.faultParent(session)?.classId,
-        abstract = symbol?.isAbstractFault == true
+        abstract = symbol?.isAbstractModel == true
     )
 }
 
@@ -243,8 +254,15 @@ private fun FirExpression.boolean(name: Name, position: Int): Boolean? =
 
 // A class literal argument, from a compiled annotation or from source once resolved.
 // An unresolved literal gives null instead of failing, its declarations are generated later.
-private fun FirExpression.classLiteral(name: Name, position: Int): ClassId? =
-    rawArgument(name, position)?.classLiteral()
+private fun FirExpression.classLiteral(
+    name: Name,
+    position: Int,
+    literals: Map<Int, ClassId>
+): ClassId? = rawArgument(name, position)?.classLiteral(literals)
+
+// The literals resolved in the supertype phase stand in for an unresolved one.
+private fun FirExpression.classLiteral(literals: Map<Int, ClassId>): ClassId? =
+    classLiteral() ?: source?.startOffset?.let(literals::get)
 
 @OptIn(UnresolvedExpressionTypeAccess::class)
 private fun FirExpression.classLiteral(): ClassId? {
@@ -258,3 +276,10 @@ private fun FirExpression.classLiteral(): ClassId? {
 
 internal fun ClassId.type(vararg arguments: ConeClassLikeType): ConeClassLikeType =
     constructClassLikeType(arrayOf(*arguments))
+
+// The Kotlin type of a function input or output.
+internal fun ServiceType.value(): ConeClassLikeType = when (this) {
+    ServiceType.None -> StandardClassIds.Unit.type()
+    is ServiceType.Builtin -> value.type()
+    is ServiceType.Model -> model.type()
+}

@@ -25,5 +25,6 @@ abstract <!MISSING_FAULT_RECONSTRUCTION!>class WrongClientService<!> {
 @ClientService(FaultService::class)
 abstract class ValidClientService {
 
-    fun failure(model: Failure, cause: Throwable?): Throwable = kotlin.IllegalStateException(model.message, cause)
+    override fun failure(model: Failure, cause: Throwable?): Throwable =
+        kotlin.IllegalStateException(model.message, cause)
 }

@@ -4,6 +4,7 @@ import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.FirClassLikeDeclaration
 import org.jetbrains.kotlin.fir.declarations.toAnnotationClassId
 import org.jetbrains.kotlin.fir.expressions.FirAnnotationCall
+import org.jetbrains.kotlin.fir.expressions.FirCall
 import org.jetbrains.kotlin.fir.expressions.FirCollectionLiteral
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirGetClassCall
@@ -11,6 +12,7 @@ import org.jetbrains.kotlin.fir.expressions.FirNamedArgumentExpression
 import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirResolvedQualifier
 import org.jetbrains.kotlin.fir.extensions.FirSupertypeGenerationExtension.TypeResolveService
+import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.builder.buildUserTypeRef
 import org.jetbrains.kotlin.fir.types.coneType
@@ -26,18 +28,41 @@ internal fun TypeResolveService.classLiterals(
     declaration: FirClassLikeDeclaration,
     annotation: ClassId,
     session: FirSession
-): List<ConeKotlinType> = declaration.annotations
+): List<ConeKotlinType> = getClassCalls(declaration, annotation, session)
+    .mapNotNull { classLiteral(it) }
+    .toList()
+
+// The class literals of an annotation by source offset, for a reader of the raw annotation.
+// Nested calls are included, like the Function entries of a service.
+internal fun TypeResolveService.classLiteralsByOffset(
+    declaration: FirClassLikeDeclaration,
+    annotation: ClassId,
+    session: FirSession
+): Map<Int, ClassId> = getClassCalls(declaration, annotation, session)
+    .mapNotNull { call ->
+        val offset = call.source?.startOffset ?: return@mapNotNull null
+        val classId = (classLiteral(call) as? ConeClassLikeType)?.lookupTag?.classId
+
+        classId?.let { offset to it }
+    }
+    .toMap()
+
+private fun getClassCalls(
+    declaration: FirClassLikeDeclaration,
+    annotation: ClassId,
+    session: FirSession
+): Sequence<FirExpression> = declaration.annotations
     .asSequence()
     .filterIsInstance<FirAnnotationCall>()
     .filter { it.toAnnotationClassId(session) == annotation }
     .flatMap { it.argumentList.arguments }
     .flatMap { it.unwrapped() }
-    .mapNotNull { classLiteral(it) }
-    .toList()
 
 private fun FirExpression.unwrapped(): List<FirExpression> = when (this) {
     is FirNamedArgumentExpression -> expression.unwrapped()
     is FirCollectionLiteral -> argumentList.arguments.flatMap { it.unwrapped() }
+    is FirGetClassCall -> listOf(this)
+    is FirCall -> argumentList.arguments.flatMap { it.unwrapped() }
     else -> listOf(this)
 }
 

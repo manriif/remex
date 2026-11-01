@@ -1,8 +1,9 @@
+// FILE: clientService.kt
 @file:OptIn(markerClass = [ShuttleGeneratedApi::class])
 package test
 
 @ClientService(service = IntService::class)
-abstract class TestIntClientService : IntService {
+abstract class TestIntClientService : IntService, TestIntClientServiceFaults {
   internal class Impl : TestIntClientService {
     internal val countOneBits$0: Invocable<Int, IntPrimitive, IntPrimitive, Int>
       field = registrars.<get-functions>().create<Int, IntPrimitive, IntPrimitive, Int>(name = "countOneBits", signature = -6239699281887931083L, importAdapter = BuiltinAdapters.<get-Int>(), descriptor = BuiltinAdapters.<get-Int>(), exportAdapter = BuiltinAdapters.<get-Int>())
@@ -108,4 +109,10 @@ fun factory(): ClientServiceFactory<TestIntClientService> {
 
 fun service(provider: Provider): TestIntClientService {
   return provider.get(key = Companion)
+}
+
+// FILE: TestIntClientServiceFaults.kt
+package test
+
+interface TestIntClientServiceFaults {
 }

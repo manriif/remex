@@ -7,16 +7,13 @@ import com.squareup.kotlinpoet.CodeBlock
 import com.squareup.kotlinpoet.ContextParameter
 import com.squareup.kotlinpoet.FileSpec
 import com.squareup.kotlinpoet.FunSpec
-import com.squareup.kotlinpoet.KModifier
 import com.squareup.kotlinpoet.MemberName
 import com.squareup.kotlinpoet.NOTHING
 import com.squareup.kotlinpoet.ParameterSpec
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.PropertySpec
 import com.squareup.kotlinpoet.STAR
-import com.squareup.kotlinpoet.THROWABLE
 import com.squareup.kotlinpoet.TypeName
-import com.squareup.kotlinpoet.TypeSpec
 import com.squareup.kotlinpoet.WildcardTypeName.Companion.producerOf
 import com.squareup.kotlinpoet.joinToCode
 import org.jetbrains.kotlin.fir.FirSession
@@ -50,7 +47,7 @@ internal class ClientServiceApi(
     // Apart, a fault property never conflicts with the fault class it is named after.
     fun files(): List<FileSpec> = listOf(api(), dsl())
 
-    // The direct calls and the fault reconstructions the client service implements.
+    // The direct calls.
     private fun api(): FileSpec {
         val file = FileSpec.builder(
             clientService.packageFqName.asString(),
@@ -59,10 +56,6 @@ internal class ClientServiceApi(
 
         service.functions.forEachIndexed { index, function ->
             file.addFunction(direct(function, index))
-        }
-
-        if (service.faults.any { !it.abstract }) {
-            file.addType(reconstructions())
         }
 
         return file.build()
@@ -306,24 +299,6 @@ internal class ClientServiceApi(
             .addParameter(cause)
             .returns(throwable.parameterizedBy(export.className()))
             .addCode("return with(%N) { %L }\n", scope, call)
-            .build()
-    }
-
-    // interface ServiceFaults { fun fault(model: Model, cause: Throwable?): Throwable }
-    private fun reconstructions(): TypeSpec {
-        val reconstructions = service.faults.filter { !it.abstract }.map { fault ->
-            FunSpec.builder(fault.name.asString())
-                .addModifiers(KModifier.ABSTRACT)
-                .addParameter(ClientServiceNames.model.asString(), fault.model.className())
-                .addParameter(ClientServiceNames.cause.asString(), THROWABLE.copy(nullable = true))
-                .returns(THROWABLE)
-                .build()
-        }
-
-        val name = ClientServiceNames.faults(clientService).shortClassName.asString()
-
-        return TypeSpec.interfaceBuilder(name)
-            .addFunctions(reconstructions)
             .build()
     }
 

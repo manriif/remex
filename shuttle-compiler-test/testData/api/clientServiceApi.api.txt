@@ -3,7 +3,6 @@
 package test
 
 import kotlin.Int
-import kotlin.Throwable
 import kotlin.Unit
 import shuttle.client.invocable.Invocation
 import shuttle.client.service.ServiceContainer
@@ -15,14 +14,6 @@ public fun ServiceContainer<out ApiClientService.Provider>.twice(input: Int): In
 public fun ServiceContainer<out ApiClientService.Provider>.size(input: Range): Invocation<Int> = (services[ApiClientService] as ApiClientService.Impl).`size$2`(input)
 
 public fun ServiceContainer<out ApiClientService.Provider>.search(input: Query): Invocation<Page> = (services[ApiClientService] as ApiClientService.Impl).`search$3`(input)
-
-public interface ApiClientServiceFaults {
-  public fun failure(model: Failure, cause: Throwable?): Throwable
-
-  public fun timeout(model: Timeout, cause: Throwable?): Throwable
-
-  public fun sqLiteException(model: SQLiteException, cause: Throwable?): Throwable
-}
 
 // FILE: test/dsl/ApiClientServiceDsl.kt
 

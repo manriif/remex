@@ -798,7 +798,7 @@ FILE fqName:test fileName:/serverService.kt
         correspondingProperty: PROPERTY FAKE_OVERRIDE name:message visibility:public modality:FINAL [fake_override,val]
         overridden:
           public final fun <get-message> (): kotlin.String? declared in shuttle.fault.IllegalStateException
-  CLASS CLASS name:TestServerService modality:FINAL visibility:public superTypes:[kotlin.Any; test.TestService]
+  CLASS CLASS name:TestServerService modality:FINAL visibility:public superTypes:[kotlin.Any; test.TestService; test.TestServerServiceFunctions]
     annotations:
       ServerService(service = TestService::class)
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestServerService
@@ -838,7 +838,7 @@ FILE fqName:test fileName:/serverService.kt
                 VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.FunctionArgumentReader
                 VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.ResultWriter
                 BLOCK_BODY
-                  CALL 'public final fun ping (): kotlin.Unit declared in test.TestServerService' type=kotlin.Unit origin=null
+                  CALL 'public open fun ping (): kotlin.Unit declared in test.TestServerService' type=kotlin.Unit origin=null
                     ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install' type=test.TestServerService origin=null
           CALL 'public abstract fun create (name: kotlin.String, signature: kotlin.Long, call: kotlin.Function2<@[ParameterName(name = "arguments")] shuttle.server.adapter.FunctionArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.ResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
             ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.server.function.ServerFunctionRegistrar declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.function.ServerFunctionRegistrar origin=null
@@ -852,7 +852,7 @@ FILE fqName:test fileName:/serverService.kt
                 BLOCK_BODY
                   CALL 'public abstract fun writeInt (value: kotlin.Int): kotlin.Unit declared in shuttle.server.adapter.ResultWriter' type=kotlin.Unit origin=null
                     ARG <this>: GET_VAR 'writer: shuttle.server.adapter.ResultWriter declared in test.TestServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.ResultWriter origin=null
-                    ARG value: CALL 'public final fun twice (value: kotlin.Int): kotlin.Int declared in test.TestServerService' type=kotlin.Int origin=null
+                    ARG value: CALL 'public open fun twice (value: kotlin.Int): kotlin.Int declared in test.TestServerService' type=kotlin.Int origin=null
                       ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install' type=test.TestServerService origin=null
                       ARG value: CALL 'public abstract fun readInt (): kotlin.Int declared in shuttle.server.adapter.ArgumentReader' type=kotlin.Int origin=null
                         ARG <this>: GET_VAR 'reader: shuttle.server.adapter.FunctionArgumentReader declared in test.TestServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionArgumentReader origin=null
@@ -868,7 +868,7 @@ FILE fqName:test fileName:/serverService.kt
                 BLOCK_BODY
                   BLOCK type=kotlin.Unit origin=null
                     VAR IR_TEMPORARY_VARIABLE name:tmp_0 type:test.Page [val]
-                      CALL 'public final fun search (text: kotlin.String, range: test.Range, limit: kotlin.Int?): test.Page declared in test.TestServerService' type=test.Page origin=null
+                      CALL 'public open fun search (text: kotlin.String, range: test.Range, limit: kotlin.Int?): test.Page declared in test.TestServerService' type=test.Page origin=null
                         ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install' type=test.TestServerService origin=null
                         ARG text: CALL 'public abstract fun readString (): kotlin.String declared in shuttle.server.adapter.ArgumentReader' type=kotlin.String origin=null
                           ARG <this>: GET_VAR 'reader: shuttle.server.adapter.FunctionArgumentReader declared in test.TestServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionArgumentReader origin=null
@@ -897,7 +897,7 @@ FILE fqName:test fileName:/serverService.kt
                 VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.FunctionArgumentReader
                 VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.ResultWriter
                 BLOCK_BODY
-                  CALL 'public final fun paginate (pages: kotlinx.coroutines.flow.Flow<test.Range>, sink: kotlinx.coroutines.flow.FlowCollector<test.Page>): kotlin.Unit declared in test.TestServerService' type=kotlin.Unit origin=null
+                  CALL 'public open fun paginate (pages: kotlinx.coroutines.flow.Flow<test.Range>, sink: kotlinx.coroutines.flow.FlowCollector<test.Page>): kotlin.Unit declared in test.TestServerService' type=kotlin.Unit origin=null
                     ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install' type=test.TestServerService origin=null
                     ARG pages: CALL 'public abstract fun readFlow <T> (element: kotlin.Function1<@[ParameterName(name = "elements")] shuttle.server.adapter.ArgumentReader, T of shuttle.server.adapter.FunctionArgumentReader.readFlow>): kotlinx.coroutines.flow.Flow<T of shuttle.server.adapter.FunctionArgumentReader.readFlow> declared in shuttle.server.adapter.FunctionArgumentReader' type=kotlinx.coroutines.flow.Flow<test.Range> origin=null
                       TYPE_ARG T: test.Range
@@ -984,7 +984,7 @@ FILE fqName:test fileName:/serverService.kt
                 VALUE_PARAMETER kind:Regular name:throwable index:0 type:kotlin.Throwable
                 BLOCK_BODY
                   RETURN type=kotlin.Nothing from='local final fun <anonymous> (throwable: kotlin.Throwable): test.Failure? declared in test.TestServerService.Companion.install'
-                    CALL 'public final fun failure (throwable: kotlin.Throwable): test.Failure? declared in test.TestServerService' type=test.Failure? origin=null
+                    CALL 'public open fun failure (throwable: kotlin.Throwable): test.Failure? declared in test.TestServerService' type=test.Failure? origin=null
                       ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install' type=test.TestServerService origin=null
                       ARG throwable: GET_VAR 'throwable: kotlin.Throwable declared in test.TestServerService.Companion.install.<anonymous>' type=kotlin.Throwable origin=null
           CALL 'public abstract fun create <Model> (name: kotlin.String, signature: kotlin.Long, model: kotlin.reflect.KClass<Model of shuttle.server.fault.ServerFaultRegistrar.create>, parent: kotlin.reflect.KClass<*>?, read: kotlin.Function1<@[ParameterName(name = "arguments")] shuttle.server.adapter.ArgumentReader, Model of shuttle.server.fault.ServerFaultRegistrar.create>, write: kotlin.Function2<@[ParameterName(name = "model")] Model of shuttle.server.fault.ServerFaultRegistrar.create, @[ParameterName(name = "results")] shuttle.server.adapter.ResultWriter, kotlin.Unit>, match: kotlin.Function1<@[ParameterName(name = "throwable")] kotlin.Throwable, Model of shuttle.server.fault.ServerFaultRegistrar.create?>?): kotlin.Unit declared in shuttle.server.fault.ServerFaultRegistrar' type=kotlin.Unit origin=null
@@ -1025,28 +1025,38 @@ FILE fqName:test fileName:/serverService.kt
     CONSTRUCTOR visibility:public returnType:test.TestServerService [primary]
       BLOCK_BODY
         DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:TestServerService modality:FINAL visibility:public superTypes:[kotlin.Any; test.TestService]' type=kotlin.Unit
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:TestServerService modality:FINAL visibility:public superTypes:[kotlin.Any; test.TestService; test.TestServerServiceFunctions]' type=kotlin.Unit
     FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
       overridden:
         public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
         public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.TestService
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.TestServerServiceFunctions
     FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       overridden:
         public open fun hashCode (): kotlin.Int declared in kotlin.Any
         public open fun hashCode (): kotlin.Int declared in test.TestService
+        public open fun hashCode (): kotlin.Int declared in test.TestServerServiceFunctions
+    FUN FAKE_OVERRIDE name:timeout visibility:public modality:OPEN returnType:test.Timeout? [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerServiceFunctions
+      VALUE_PARAMETER kind:Regular name:throwable index:1 type:kotlin.Throwable
+      overridden:
+        public open fun timeout (throwable: kotlin.Throwable): test.Timeout? declared in test.TestServerServiceFunctions
     FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       overridden:
         public open fun toString (): kotlin.String declared in kotlin.Any
         public open fun toString (): kotlin.String declared in test.TestService
-    FUN name:failure visibility:public modality:FINAL returnType:test.Failure?
+        public open fun toString (): kotlin.String declared in test.TestServerServiceFunctions
+    FUN name:failure visibility:public modality:OPEN returnType:test.Failure?
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerService
       VALUE_PARAMETER kind:Regular name:throwable index:1 type:kotlin.Throwable
+      overridden:
+        public open fun failure (throwable: kotlin.Throwable): test.Failure? declared in test.TestServerServiceFunctions
       BLOCK_BODY
-        RETURN type=kotlin.Nothing from='public final fun failure (throwable: kotlin.Throwable): test.Failure? declared in test.TestServerService'
+        RETURN type=kotlin.Nothing from='public open fun failure (throwable: kotlin.Throwable): test.Failure? declared in test.TestServerService'
           BLOCK type=test.Failure? origin=WHEN
             VAR IR_TEMPORARY_VARIABLE name:tmp_5 type:kotlin.Throwable [val]
               GET_VAR 'throwable: kotlin.Throwable declared in test.TestServerService.failure' type=kotlin.Throwable origin=null
@@ -1064,10 +1074,12 @@ FILE fqName:test fileName:/serverService.kt
               BRANCH
                 if: CONST Boolean type=kotlin.Boolean value=true
                 then: CONST Null type=kotlin.Nothing? value=null
-    FUN name:paginate visibility:public modality:FINAL returnType:kotlin.Unit [suspend]
+    FUN name:paginate visibility:public modality:OPEN returnType:kotlin.Unit [suspend]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerService
       VALUE_PARAMETER kind:Regular name:pages index:1 type:kotlinx.coroutines.flow.Flow<test.Range>
       VALUE_PARAMETER kind:Regular name:sink index:2 type:kotlinx.coroutines.flow.FlowCollector<test.Page>
+      overridden:
+        public abstract fun paginate (pages: kotlinx.coroutines.flow.Flow<test.Range>, sink: kotlinx.coroutines.flow.FlowCollector<test.Page>): kotlin.Unit declared in test.TestServerServiceFunctions
       BLOCK_BODY
         CALL 'public abstract fun collect (collector: kotlinx.coroutines.flow.FlowCollector<T of kotlinx.coroutines.flow.Flow>): kotlin.Unit declared in kotlinx.coroutines.flow.Flow' type=kotlin.Unit origin=null
           ARG <this>: GET_VAR 'pages: kotlinx.coroutines.flow.Flow<test.Range> declared in test.TestServerService.paginate' type=kotlinx.coroutines.flow.Flow<test.Range> origin=null
@@ -1085,16 +1097,20 @@ FILE fqName:test fileName:/serverService.kt
                         ARG other: CALL 'public final fun <get-start> (): kotlin.Int declared in test.Range' type=kotlin.Int origin=GET_PROPERTY
                           ARG <this>: GET_VAR 'it: test.Range declared in test.TestServerService.paginate.<anonymous>' type=test.Range origin=null
                       ARG last: CONST Boolean type=kotlin.Boolean value=false
-    FUN name:ping visibility:public modality:FINAL returnType:kotlin.Unit
+    FUN name:ping visibility:public modality:OPEN returnType:kotlin.Unit
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerService
+      overridden:
+        public abstract fun ping (): kotlin.Unit declared in test.TestServerServiceFunctions
       BLOCK_BODY
-    FUN name:search visibility:public modality:FINAL returnType:test.Page [suspend]
+    FUN name:search visibility:public modality:OPEN returnType:test.Page [suspend]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerService
       VALUE_PARAMETER kind:Regular name:text index:1 type:kotlin.String
       VALUE_PARAMETER kind:Regular name:range index:2 type:test.Range
       VALUE_PARAMETER kind:Regular name:limit index:3 type:kotlin.Int?
+      overridden:
+        public abstract fun search (text: kotlin.String, range: test.Range, limit: kotlin.Int?): test.Page declared in test.TestServerServiceFunctions
       BLOCK_BODY
-        RETURN type=kotlin.Nothing from='public final fun search (text: kotlin.String, range: test.Range, limit: kotlin.Int?): test.Page declared in test.TestServerService'
+        RETURN type=kotlin.Nothing from='public open fun search (text: kotlin.String, range: test.Range, limit: kotlin.Int?): test.Page declared in test.TestServerService'
           CONSTRUCTOR_CALL 'public constructor <init> (items: kotlin.Int, last: kotlin.Boolean) declared in test.Page' type=test.Page origin=null
             ARG items: CALL 'public final fun minus (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=MINUS
               ARG <this>: CALL 'public final fun <get-end> (): kotlin.Int declared in test.Range' type=kotlin.Int origin=GET_PROPERTY
@@ -1104,11 +1120,13 @@ FILE fqName:test fileName:/serverService.kt
             ARG last: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
               ARG arg0: GET_VAR 'limit: kotlin.Int? declared in test.TestServerService.search' type=kotlin.Int? origin=null
               ARG arg1: CONST Null type=kotlin.Nothing? value=null
-    FUN name:twice visibility:public modality:FINAL returnType:kotlin.Int
+    FUN name:twice visibility:public modality:OPEN returnType:kotlin.Int
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerService
       VALUE_PARAMETER kind:Regular name:value index:1 type:kotlin.Int
+      overridden:
+        public abstract fun twice (value: kotlin.Int): kotlin.Int declared in test.TestServerServiceFunctions
       BLOCK_BODY
-        RETURN type=kotlin.Nothing from='public final fun twice (value: kotlin.Int): kotlin.Int declared in test.TestServerService'
+        RETURN type=kotlin.Nothing from='public open fun twice (value: kotlin.Int): kotlin.Int declared in test.TestServerService'
           CALL 'public final fun times (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=MUL
             ARG <this>: GET_VAR 'value: kotlin.Int declared in test.TestServerService.twice' type=kotlin.Int origin=null
             ARG other: CONST Int type=kotlin.Int value=2
@@ -1277,3 +1295,45 @@ FILE fqName:test fileName:/serverService.kt
     BLOCK_BODY
       RETURN type=kotlin.Nothing from='public final fun factory (): shuttle.server.service.ServerServiceFactory<test.TestServerService> declared in test'
         GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.server.service.ServerServiceFactory<test.TestServerService>]' type=test.TestServerService.Companion
+FILE fqName:test fileName:test/TestServerServiceFunctions.kt
+  CLASS GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] INTERFACE name:TestServerServiceFunctions modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestServerServiceFunctions
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:failure visibility:public modality:OPEN returnType:test.Failure?
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerServiceFunctions
+      VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:throwable index:1 type:kotlin.Throwable
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public open fun failure (throwable: kotlin.Throwable): test.Failure? declared in test.TestServerServiceFunctions'
+          CONST Null type=kotlin.Nothing? value=null
+    FUN GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:paginate visibility:public modality:ABSTRACT returnType:kotlin.Unit [suspend]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerServiceFunctions
+      VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:pages index:1 type:kotlinx.coroutines.flow.Flow<test.Range>
+      VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:sink index:2 type:kotlinx.coroutines.flow.FlowCollector<test.Page>
+    FUN GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:ping visibility:public modality:ABSTRACT returnType:kotlin.Unit
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerServiceFunctions
+    FUN GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:search visibility:public modality:ABSTRACT returnType:test.Page [suspend]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerServiceFunctions
+      VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:text index:1 type:kotlin.String
+      VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:range index:2 type:test.Range
+      VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:limit index:3 type:kotlin.Int?
+    FUN GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:timeout visibility:public modality:OPEN returnType:test.Timeout?
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerServiceFunctions
+      VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:throwable index:1 type:kotlin.Throwable
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public open fun timeout (throwable: kotlin.Throwable): test.Timeout? declared in test.TestServerServiceFunctions'
+          CONST Null type=kotlin.Nothing? value=null
+    FUN GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:twice visibility:public modality:ABSTRACT returnType:kotlin.Int
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerServiceFunctions
+      VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:value index:1 type:kotlin.Int

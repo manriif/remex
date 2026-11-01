@@ -50,19 +50,18 @@ interface TestService
 @ServerService(TestService::class)
 class TestServerService {
 
-    fun ping() {}
+    override fun ping() {}
 
-    fun twice(value: Int): Int = value * 2
+    override fun twice(value: Int): Int = value * 2
 
-    suspend fun search(text: String, range: Range, limit: Int?): Page =
+    override suspend fun search(text: String, range: Range, limit: Int?): Page =
         Page(range.end - range.start, limit == null)
 
-    suspend fun paginate(pages: Flow<Range>, sink: FlowCollector<Page>) {
+    override suspend fun paginate(pages: Flow<Range>, sink: FlowCollector<Page>) {
         pages.collect { sink.emit(Page(it.end - it.start, false)) }
     }
 
-    // Without the generated interface it is not an override, the plugin finds it by signature.
-    fun failure(throwable: Throwable): Failure? = when (throwable) {
+    override fun failure(throwable: Throwable): Failure? = when (throwable) {
         is kotlin.IllegalStateException -> Failure(1)
         is ArithmeticException -> Failure(2)
         else -> null

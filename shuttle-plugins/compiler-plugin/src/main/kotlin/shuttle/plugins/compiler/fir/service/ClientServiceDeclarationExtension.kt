@@ -5,6 +5,7 @@ import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.extensions.ExperimentalTopLevelDeclarationsGenerationApi
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationGenerationExtension
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationPredicateRegistrar
 import org.jetbrains.kotlin.fir.extensions.MemberGenerationContext
@@ -16,6 +17,7 @@ import org.jetbrains.kotlin.fir.plugin.createDefaultPrivateConstructor
 import org.jetbrains.kotlin.fir.plugin.createMemberFunction
 import org.jetbrains.kotlin.fir.plugin.createMemberProperty
 import org.jetbrains.kotlin.fir.plugin.createNestedClass
+import org.jetbrains.kotlin.fir.plugin.createTopLevelClass
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
@@ -44,6 +46,29 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
 
     override fun FirDeclarationPredicateRegistrar.registerPredicates() {
         register(ClientService.predicate)
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Faults interface
+    ///////////////////////////////////////////////////////////////////////////
+
+    // Declared even without concrete faults, which cannot be read this early.
+    @OptIn(ExperimentalTopLevelDeclarationsGenerationApi::class)
+    override fun getTopLevelClassIds(): Set<ClassId> =
+        clientServices().mapTo(mutableSetOf()) { ClientServiceNames.faults(it.classId) }
+
+    // Internal like an internal client service, public otherwise.
+    @OptIn(ExperimentalTopLevelDeclarationsGenerationApi::class)
+    override fun generateTopLevelClassLikeDeclaration(classId: ClassId): FirClassLikeSymbol<*>? {
+        val clientService = clientServices().firstOrNull { it.faults == classId }
+            ?: return null
+
+        val internal = clientService.rawStatus.visibility == Visibilities.Internal
+
+        return createTopLevelClass(classId, Key, ClassKind.INTERFACE) {
+            modality = Modality.ABSTRACT
+            visibility = if (internal) Visibilities.Internal else Visibilities.Public
+        }.symbol
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -103,10 +128,15 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
         return classLike.symbol
     }
 
+    // The faults interface takes names only, so a service from source needs no resolved arguments.
     override fun getCallableNamesForClass(
         classSymbol: FirClassSymbol<*>,
         context: MemberGenerationContext
     ): Set<Name> {
+        classSymbol.faultsOf?.let { clientService ->
+            return clientService.implementedServiceNames(session)?.faults.orEmpty().toSet()
+        }
+
         val service = classSymbol.clientService ?: return emptySet()
 
         return when {
@@ -159,6 +189,14 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
     ): List<FirNamedFunctionSymbol> {
         val owner = context?.owner ?: return emptyList()
 
+        owner.faultsOf?.let { clientService ->
+            val service = clientService.implementedService(session) ?: return emptyList()
+
+            return service.faults
+                .filter { !it.abstract && it.name == callableId.callableName }
+                .map { reconstruction(owner, it) }
+        }
+
         val service = owner.clientService ?: return emptyList()
         val serviceType = service.classId.constructClassLikeType()
 
@@ -189,6 +227,26 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
         }
 
         return listOf(function.symbol)
+    }
+
+    // fun fault(model: Model, cause: Throwable?): Throwable, abstract
+    // An abstract fault is never received, so it is never rebuilt.
+    private fun reconstruction(
+        owner: FirClassSymbol<*>,
+        fault: ServiceFault
+    ): FirNamedFunctionSymbol {
+        val throwable = StandardClassIds.Throwable.type()
+
+        val cause = StandardClassIds.Throwable.constructClassLikeType(
+            emptyArray(),
+            isMarkedNullable = true
+        )
+
+        return createMemberFunction(owner, Key, fault.name, throwable) {
+            modality = Modality.ABSTRACT
+            valueParameter(ClientServiceNames.model, fault.model.type())
+            valueParameter(ClientServiceNames.cause, cause)
+        }.symbol
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -246,6 +304,23 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
         return names.functions.properties() + names.faults.properties()
     }
 
+    private fun clientServices(): List<FirRegularClassSymbol> = session.predicateBasedProvider
+        .getSymbolsByPredicate(ClientService.predicate)
+        .filterIsInstance<FirRegularClassSymbol>()
+
+    private val FirRegularClassSymbol.faults: ClassId
+        get() = ClientServiceNames.faults(classId)
+
+    // The client service of this generated faults interface.
+    private val FirClassSymbol<*>.faultsOf: FirRegularClassSymbol?
+        get() {
+            if (!isGenerated || classId.isNestedClass) {
+                return null
+            }
+
+            return clientServices().firstOrNull { it.faults == classId }
+        }
+
     private val FirClassSymbol<*>.isClientService: Boolean
         get() = session.predicateBasedProvider.matches(ClientService.predicate, this)
 
@@ -269,12 +344,6 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
 ///////////////////////////////////////////////////////////////////////////
 // Types
 ///////////////////////////////////////////////////////////////////////////
-
-private fun ServiceType.value(): ConeClassLikeType = when (this) {
-    ServiceType.None -> StandardClassIds.Unit.type()
-    is ServiceType.Builtin -> value.type()
-    is ServiceType.Model -> model.type()
-}
 
 private fun ServiceType.import(): ConeClassLikeType = when (this) {
     ServiceType.None -> StandardClassIds.Unit.type()

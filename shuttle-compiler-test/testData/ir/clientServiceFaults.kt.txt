@@ -1,3 +1,4 @@
+// FILE: clientServiceFaults.kt
 package test
 
 class CardException : PaymentException {
@@ -62,7 +63,7 @@ class CardExpired : PaymentRefused {
 }
 
 @ClientService(service = OrderService::class)
-abstract class OrderClientService : OrderService {
+abstract class OrderClientService : OrderClientServiceFaults, OrderService {
   internal class Impl : OrderClientService {
     internal val orderFault$0: Catchable<OrderFault, Export>
       field = registrars.<get-faults>().createAbstract<OrderFault, Export>(name = "orderFault", signature = -7719174513543286661L, model = OrderFault::class, parent = IllegalStateException::class, exportDescriptor = Companion)
@@ -114,11 +115,11 @@ abstract class OrderClientService : OrderService {
 
   }
 
-  fun cardExpired(model: CardExpired, cause: Throwable?): CardException {
+  override fun cardExpired(model: CardExpired, cause: Throwable?): CardException {
     return CardException(code = model.<get-code>(), expiry = model.<get-expiry>())
   }
 
-  fun paymentRefused(model: PaymentRefused, cause: Throwable?): PaymentException {
+  override fun paymentRefused(model: PaymentRefused, cause: Throwable?): PaymentException {
     return PaymentException(code = model.<get-code>())
   }
 
@@ -224,4 +225,14 @@ interface OrderService {
 context(provider: Provider)
 fun catchable(): Catchable<CardExpired, Export> {
   return provider.get(key = Companion) as Impl.<get-cardExpired$2>()
+}
+
+// FILE: OrderClientServiceFaults.kt
+package test
+
+interface OrderClientServiceFaults {
+  abstract fun cardExpired(model: CardExpired, cause: Throwable?): Throwable
+
+  abstract fun paymentRefused(model: PaymentRefused, cause: Throwable?): Throwable
+
 }

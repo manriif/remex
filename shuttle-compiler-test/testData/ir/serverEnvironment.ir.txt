@@ -1,5 +1,5 @@
 FILE fqName:test fileName:/serverEnvironment.kt
-  CLASS CLASS name:TestServerService modality:FINAL visibility:public superTypes:[kotlin.Any; test.TestService]
+  CLASS CLASS name:TestServerService modality:FINAL visibility:public superTypes:[kotlin.Any; test.TestService; test.TestServerServiceFunctions]
     annotations:
       ServerService(service = TestService::class)
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestServerService
@@ -41,35 +41,40 @@ FILE fqName:test fileName:/serverEnvironment.kt
                 BLOCK_BODY
                   CALL 'public abstract fun writeInt (value: kotlin.Int): kotlin.Unit declared in shuttle.server.adapter.ResultWriter' type=kotlin.Unit origin=null
                     ARG <this>: GET_VAR 'writer: shuttle.server.adapter.ResultWriter declared in test.TestServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.ResultWriter origin=null
-                    ARG value: CALL 'public final fun twice (value: kotlin.Int): kotlin.Int declared in test.TestServerService' type=kotlin.Int origin=null
+                    ARG value: CALL 'public open fun twice (value: kotlin.Int): kotlin.Int declared in test.TestServerService' type=kotlin.Int origin=null
                       ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install' type=test.TestServerService origin=null
                       ARG value: CALL 'public abstract fun readInt (): kotlin.Int declared in shuttle.server.adapter.ArgumentReader' type=kotlin.Int origin=null
                         ARG <this>: GET_VAR 'reader: shuttle.server.adapter.FunctionArgumentReader declared in test.TestServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionArgumentReader origin=null
     CONSTRUCTOR visibility:public returnType:test.TestServerService [primary]
       BLOCK_BODY
         DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:TestServerService modality:FINAL visibility:public superTypes:[kotlin.Any; test.TestService]' type=kotlin.Unit
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:TestServerService modality:FINAL visibility:public superTypes:[kotlin.Any; test.TestService; test.TestServerServiceFunctions]' type=kotlin.Unit
     FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
       overridden:
         public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
         public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.TestService
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.TestServerServiceFunctions
     FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       overridden:
         public open fun hashCode (): kotlin.Int declared in kotlin.Any
         public open fun hashCode (): kotlin.Int declared in test.TestService
+        public open fun hashCode (): kotlin.Int declared in test.TestServerServiceFunctions
     FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       overridden:
         public open fun toString (): kotlin.String declared in kotlin.Any
         public open fun toString (): kotlin.String declared in test.TestService
-    FUN name:twice visibility:public modality:FINAL returnType:kotlin.Int
+        public open fun toString (): kotlin.String declared in test.TestServerServiceFunctions
+    FUN name:twice visibility:public modality:OPEN returnType:kotlin.Int
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerService
       VALUE_PARAMETER kind:Regular name:value index:1 type:kotlin.Int
+      overridden:
+        public abstract fun twice (value: kotlin.Int): kotlin.Int declared in test.TestServerServiceFunctions
       BLOCK_BODY
-        RETURN type=kotlin.Nothing from='public final fun twice (value: kotlin.Int): kotlin.Int declared in test.TestServerService'
+        RETURN type=kotlin.Nothing from='public open fun twice (value: kotlin.Int): kotlin.Int declared in test.TestServerService'
           CALL 'public final fun times (other: kotlin.Int): kotlin.Int declared in kotlin.Int' type=kotlin.Int origin=MUL
             ARG <this>: GET_VAR 'value: kotlin.Int declared in test.TestServerService.twice' type=kotlin.Int origin=null
             ARG other: CONST Int type=kotlin.Int value=2
@@ -148,3 +153,22 @@ FILE fqName:test fileName:/serverEnvironment.kt
         CALL 'public final fun invoke (testServerService: test.TestServerService): shuttle.server.ServerEnvironmentFactory declared in test.TestEnvironment.Companion' type=shuttle.server.ServerEnvironmentFactory origin=null
           ARG <this>: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.environment.ServerEnvironmentDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=test.TestEnvironment.Companion
           ARG testServerService: CONSTRUCTOR_CALL 'public constructor <init> () declared in test.TestServerService' type=test.TestServerService origin=null
+FILE fqName:test fileName:test/TestServerServiceFunctions.kt
+  CLASS GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] INTERFACE name:TestServerServiceFunctions modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestServerServiceFunctions
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:twice visibility:public modality:ABSTRACT returnType:kotlin.Int
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerServiceFunctions
+      VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:value index:1 type:kotlin.Int

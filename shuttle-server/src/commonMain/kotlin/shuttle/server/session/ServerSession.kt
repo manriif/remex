@@ -158,14 +158,14 @@ internal class ServerSession private constructor(
 
         try {
             val exports = Invocation(program, host).run()
-            send(MessageKind.Executed, id) { exports.forEach { it.encode(this) } }
+            send(Executed, id) { exports.forEach { it.encode(this) } }
         } catch (cause: CancellationException) {
             currentCoroutineContext().ensureActive()
             crash(id, cause)
         } catch (failure: ProgramException) {
-            send(MessageKind.Failed, id) { failure.throwable.encode(this, host) }
+            send(Failed, id) { failure.throwable.encode(this, host) }
         } catch (abort: AbortException) {
-            send(MessageKind.Aborted, id) { writeInt(abort.code) }
+            send(Aborted, id) { writeInt(abort.code) }
         } catch (cause: Throwable) {
             crash(id, cause)
         } finally {
@@ -179,7 +179,7 @@ internal class ServerSession private constructor(
     }
 
     private suspend fun crash(id: Long, cause: Throwable) =
-        send(MessageKind.Crashed, id) { writeString(cause.toString()) }
+        send(Crashed, id) { writeString(cause.toString()) }
 
     // Every server message starts with its kind and its invocation id.
     private suspend fun send(kind: MessageKind, id: Long, body: Writer.() -> Unit = {}) =
@@ -300,11 +300,11 @@ internal class ServerSession private constructor(
         // The status, then the typed leaves of an element or the failure message.
         private fun Reader.decodeStreamReply(): StreamReply =
             when (StreamStatus.decode(this)) {
-                StreamStatus.Element ->
+                Element ->
                     StreamReply.Next(decodeList { RuntimeValue.of(decodeLeaf()) })
 
-                StreamStatus.End -> StreamReply.End
-                StreamStatus.Failed -> StreamReply.Failed(readString())
+                End -> StreamReply.End
+                Failed -> StreamReply.Failed(readString())
             }
 
         private fun service(namespace: Short): ConnectedService =

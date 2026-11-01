@@ -23,9 +23,9 @@ interface OrderService
 @ClientService(OrderService::class)
 abstract class OrderClientService {
 
-    fun paymentRefused(model: PaymentRefused, cause: Throwable?): PaymentException =
+    override fun paymentRefused(model: PaymentRefused, cause: Throwable?): PaymentException =
         PaymentException()
 
-    fun cardExpired(model: CardExpired, cause: Throwable?): <!FAULT_RECONSTRUCTION_OUTSIDE_PARENT!>CardException<!> =
+    override fun cardExpired(model: CardExpired, cause: Throwable?): <!FAULT_RECONSTRUCTION_OUTSIDE_PARENT!>CardException<!> =
         CardException()
 }

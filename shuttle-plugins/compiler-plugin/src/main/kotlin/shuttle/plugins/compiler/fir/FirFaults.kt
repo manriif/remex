@@ -4,10 +4,7 @@ import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
-import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
-import org.jetbrains.kotlin.fir.declarations.utils.isSealed
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
-import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
@@ -24,11 +21,8 @@ internal fun FirClassSymbol<*>.superClass(session: FirSession): FirRegularClassS
 internal fun FirClassSymbol<*>.faultParent(session: FirSession): FirRegularClassSymbol? =
     superClass(session)?.takeIf { it.hasAnnotation(Shuttle.Annotation.Fault.classId, session) }
 
-// An abstract or sealed fault groups others. Programs catch it but never create it.
-internal val FirClassLikeSymbol<*>.isAbstractFault: Boolean
-    get() = isAbstract || isSealed
-
-// Read from the raw status, which the declaration phases can read without resolving it.
+// An abstract or sealed model is never created, like a fault group programs only catch.
+// The status is read raw, so the declaration phases can read it without resolving it.
 internal val FirClassSymbol<*>.isAbstractModel: Boolean
     get() = this is FirRegularClassSymbol &&
             (rawStatus.modality == Modality.ABSTRACT || rawStatus.modality == Modality.SEALED)

@@ -427,6 +427,3 @@ internal class ByteArrayServerService {
 
     override fun decodeToString(value: ByteArray): String = value.decodeToString()
 }
-
-@ServerService(StringService::class)
-internal class StringServiceImpl

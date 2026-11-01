@@ -1,3 +1,4 @@
+// FILE: serverService.kt
 @file:OptIn(markerClass = [ShuttleGeneratedApi::class])
 package test
 
@@ -302,7 +303,7 @@ sealed class SearchFault : IllegalStateException {
 }
 
 @ServerService(service = TestService::class)
-class TestServerService : TestService {
+class TestServerService : TestServerServiceFunctions, TestService {
   companion object Companion : ServerServiceFactory<TestServerService> {
     private constructor() /* primary */ {
       super/*Any*/()
@@ -382,7 +383,7 @@ class TestServerService : TestService {
 
   }
 
-  fun failure(throwable: Throwable): Failure? {
+  override fun failure(throwable: Throwable): Failure? {
     return { // BLOCK
       val tmp_5: Throwable = throwable
       when {
@@ -393,21 +394,21 @@ class TestServerService : TestService {
     }
   }
 
-  suspend fun paginate(pages: Flow<Range>, sink: FlowCollector<Page>) {
+  override suspend fun paginate(pages: Flow<Range>, sink: FlowCollector<Page>) {
     pages.collect(collector = local suspend fun <anonymous>(it: Range) {
       sink.emit(value = Page(items = it.<get-end>().minus(other = it.<get-start>()), last = false))
     }
  /*-> FlowCollector<Range> */)
   }
 
-  fun ping() {
+  override fun ping() {
   }
 
-  suspend fun search(text: String, range: Range, limit: Int?): Page {
+  override suspend fun search(text: String, range: Range, limit: Int?): Page {
     return Page(items = range.<get-end>().minus(other = range.<get-start>()), last = EQEQ(arg0 = limit, arg1 = null))
   }
 
-  fun twice(value: Int): Int {
+  override fun twice(value: Int): Int {
     return value.times(other = 2)
   }
 
@@ -467,4 +468,26 @@ interface TestService {
 
 fun factory(): ServerServiceFactory<TestServerService> {
   return Companion
+}
+
+// FILE: TestServerServiceFunctions.kt
+package test
+
+interface TestServerServiceFunctions {
+  fun failure(throwable: Throwable): Failure? {
+    return null
+  }
+
+  abstract suspend fun paginate(pages: Flow<Range>, sink: FlowCollector<Page>)
+
+  abstract fun ping()
+
+  abstract suspend fun search(text: String, range: Range, limit: Int?): Page
+
+  fun timeout(throwable: Throwable): Timeout? {
+    return null
+  }
+
+  abstract fun twice(value: Int): Int
+
 }

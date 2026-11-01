@@ -7,7 +7,6 @@ import org.jetbrains.kotlin.fir.declarations.utils.isCompanion
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationPredicateRegistrar
 import org.jetbrains.kotlin.fir.extensions.FirSupertypeGenerationExtension
 import org.jetbrains.kotlin.fir.extensions.predicateBasedProvider
-import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.FirResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.classId
@@ -17,9 +16,8 @@ import shuttle.plugins.compiler.Shuttle
 import shuttle.plugins.compiler.Shuttle.Annotation.ClientService
 import shuttle.plugins.compiler.fir.classLiterals
 
-// Gives a client service its service supertype, and its companion the factory supertype.
-// The generated reconstructions interface is added once it exists.
-// So the API generation does not need it.
+// Gives a client service its service and faults supertypes, and its companion the factory
+// supertype. The faults interface is declared by ClientServiceDeclarationExtension.
 internal class ClientServiceSupertypeExtension(session: FirSession) :
     FirSupertypeGenerationExtension(session) {
 
@@ -41,17 +39,13 @@ internal class ClientServiceSupertypeExtension(session: FirSession) :
         val existing = resolvedSupertypes.mapNotNull { it.coneType.classId }
 
         val supertypes = if (classLikeDeclaration.isClientService) {
-            val faults = ClientServiceNames.faults(classId)
-                .takeIf { session.symbolProvider.getClassLikeSymbolByClassId(it) != null }
-                ?.constructClassLikeType()
-
             val services = typeResolver.classLiterals(
                 declaration = classLikeDeclaration,
                 annotation = ClientService.classId,
                 session = session
             )
 
-            services + listOfNotNull(faults)
+            services + ClientServiceNames.faults(classId).constructClassLikeType()
         } else {
             val service = classId.outerClassId ?: return emptyList()
 

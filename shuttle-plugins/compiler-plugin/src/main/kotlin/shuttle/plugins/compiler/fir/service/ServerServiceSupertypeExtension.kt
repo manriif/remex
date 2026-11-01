@@ -7,7 +7,6 @@ import org.jetbrains.kotlin.fir.declarations.utils.isCompanion
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationPredicateRegistrar
 import org.jetbrains.kotlin.fir.extensions.FirSupertypeGenerationExtension
 import org.jetbrains.kotlin.fir.extensions.predicateBasedProvider
-import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.FirResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.classId
@@ -17,9 +16,8 @@ import shuttle.plugins.compiler.Shuttle
 import shuttle.plugins.compiler.Shuttle.Annotation.ServerService
 import shuttle.plugins.compiler.fir.classLiterals
 
-// Gives a server service its service supertype, and its companion the factory supertype.
-// The generated functions interface is added once it exists.
-// So the API generation does not need it.
+// Gives a server service its service and functions supertypes, and its companion the factory
+// supertype. The functions interface is declared by ServerServiceDeclarationExtension.
 internal class ServerServiceSupertypeExtension(session: FirSession) :
     FirSupertypeGenerationExtension(session) {
 
@@ -41,17 +39,13 @@ internal class ServerServiceSupertypeExtension(session: FirSession) :
         val existing = resolvedSupertypes.mapNotNull { it.coneType.classId }
 
         val supertypes = if (classLikeDeclaration.isServerService) {
-            val functions = ServerServiceNames.functions(classId)
-                .takeIf { session.symbolProvider.getClassLikeSymbolByClassId(it) != null }
-                ?.constructClassLikeType()
-
             val services = typeResolver.classLiterals(
                 declaration = classLikeDeclaration,
                 annotation = ServerService.classId,
                 session = session
             )
 
-            services + listOfNotNull(functions)
+            services + ServerServiceNames.functions(classId).constructClassLikeType()
         } else {
             val serverService = classId.outerClassId ?: return emptyList()
 

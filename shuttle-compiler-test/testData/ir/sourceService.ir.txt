@@ -104,7 +104,7 @@ FILE fqName:test fileName:/sourceService.kt
         correspondingProperty: PROPERTY FAKE_OVERRIDE name:message visibility:public modality:FINAL [fake_override,val]
         overridden:
           public final fun <get-message> (): kotlin.String? declared in shuttle.fault.IllegalStateException
-  CLASS CLASS name:LocalClientService modality:ABSTRACT visibility:public superTypes:[kotlin.Any; test.LocalService]
+  CLASS CLASS name:LocalClientService modality:ABSTRACT visibility:public superTypes:[kotlin.Any; test.LocalService; test.LocalClientServiceFaults]
     annotations:
       ClientService(service = LocalService::class)
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.LocalClientService
@@ -155,7 +155,7 @@ FILE fqName:test fileName:/sourceService.kt
                     VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
                     BLOCK_BODY
                       RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: test.Failure, cause: kotlin.Throwable?): kotlin.Throwable declared in test.LocalClientService.Impl.failure$0'
-                        CALL 'public final fun failure (model: test.Failure, cause: kotlin.Throwable?): kotlin.Throwable declared in test.LocalClientService' type=kotlin.Throwable origin=null
+                        CALL 'public open fun failure (model: test.Failure, cause: kotlin.Throwable?): kotlin.Throwable declared in test.LocalClientService' type=kotlin.Throwable origin=null
                           ARG <this>: GET_VAR '<this>: test.LocalClientService.Impl declared in test.LocalClientService.Impl' type=test.LocalClientService.Impl origin=null
                           ARG model: GET_VAR 'model: test.Failure declared in test.LocalClientService.Impl.failure$0.<anonymous>' type=test.Failure origin=null
                           ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.LocalClientService.Impl.failure$0.<anonymous>' type=kotlin.Throwable? origin=null
@@ -176,12 +176,12 @@ FILE fqName:test fileName:/sourceService.kt
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
           public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.LocalClientService
-      FUN FAKE_OVERRIDE name:failure visibility:public modality:FINAL returnType:kotlin.Throwable [fake_override]
+      FUN FAKE_OVERRIDE name:failure visibility:public modality:OPEN returnType:kotlin.Throwable [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.LocalClientService
         VALUE_PARAMETER kind:Regular name:model index:1 type:test.Failure
         VALUE_PARAMETER kind:Regular name:cause index:2 type:kotlin.Throwable?
         overridden:
-          public final fun failure (model: test.Failure, cause: kotlin.Throwable?): kotlin.Throwable declared in test.LocalClientService
+          public open fun failure (model: test.Failure, cause: kotlin.Throwable?): kotlin.Throwable declared in test.LocalClientService
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
@@ -239,29 +239,34 @@ FILE fqName:test fileName:/sourceService.kt
     CONSTRUCTOR visibility:public returnType:test.LocalClientService [primary]
       BLOCK_BODY
         DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:LocalClientService modality:ABSTRACT visibility:public superTypes:[kotlin.Any; test.LocalService]' type=kotlin.Unit
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:LocalClientService modality:ABSTRACT visibility:public superTypes:[kotlin.Any; test.LocalService; test.LocalClientServiceFaults]' type=kotlin.Unit
     FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
       overridden:
         public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
         public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.LocalService
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.LocalClientServiceFaults
     FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       overridden:
         public open fun hashCode (): kotlin.Int declared in kotlin.Any
         public open fun hashCode (): kotlin.Int declared in test.LocalService
+        public open fun hashCode (): kotlin.Int declared in test.LocalClientServiceFaults
     FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       overridden:
         public open fun toString (): kotlin.String declared in kotlin.Any
         public open fun toString (): kotlin.String declared in test.LocalService
-    FUN name:failure visibility:public modality:FINAL returnType:kotlin.Throwable
+        public open fun toString (): kotlin.String declared in test.LocalClientServiceFaults
+    FUN name:failure visibility:public modality:OPEN returnType:kotlin.Throwable
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.LocalClientService
       VALUE_PARAMETER kind:Regular name:model index:1 type:test.Failure
       VALUE_PARAMETER kind:Regular name:cause index:2 type:kotlin.Throwable?
+      overridden:
+        public abstract fun failure (model: test.Failure, cause: kotlin.Throwable?): kotlin.Throwable declared in test.LocalClientServiceFaults
       BLOCK_BODY
-        RETURN type=kotlin.Nothing from='public final fun failure (model: test.Failure, cause: kotlin.Throwable?): kotlin.Throwable declared in test.LocalClientService'
+        RETURN type=kotlin.Nothing from='public open fun failure (model: test.Failure, cause: kotlin.Throwable?): kotlin.Throwable declared in test.LocalClientService'
           CONSTRUCTOR_CALL 'public constructor <init> (p0: @[FlexibleNullability] kotlin.String?) declared in java.lang.IllegalStateException' type=java.lang.IllegalStateException origin=null
             ARG p0: CALL 'public final fun <get-message> (): kotlin.String? declared in test.Failure' type=kotlin.String? origin=GET_PROPERTY
               ARG <this>: GET_VAR 'model: test.Failure declared in test.LocalClientService.failure' type=test.Failure origin=null
@@ -294,3 +299,23 @@ FILE fqName:test fileName:/sourceService.kt
                   ARG <this>: GET_VAR 'client: shuttle.client.service.ServiceContainer<out test.LocalClientService.Provider> declared in test.direct' type=shuttle.client.service.ServiceContainer<out test.LocalClientService.Provider> origin=null
                 ARG key: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.service.ClientServiceFactory<test.LocalClientService>]' type=test.LocalClientService.Companion
           ARG input: CONST Int type=kotlin.Int value=2
+FILE fqName:test fileName:test/LocalClientServiceFaults.kt
+  CLASS GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] INTERFACE name:LocalClientServiceFaults modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.LocalClientServiceFaults
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:failure visibility:public modality:ABSTRACT returnType:kotlin.Throwable
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.LocalClientServiceFaults
+      VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:model index:1 type:test.Failure
+      VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:cause index:2 type:kotlin.Throwable?

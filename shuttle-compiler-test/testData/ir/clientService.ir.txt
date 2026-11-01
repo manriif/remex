@@ -1,7 +1,7 @@
 FILE fqName:test fileName:/clientService.kt
   annotations:
     OptIn(markerClass = [ShuttleGeneratedApi::class] type=kotlin.Array<out kotlin.reflect.KClass<out kotlin.Annotation>> varargElementType=kotlin.reflect.KClass<out kotlin.Annotation>)
-  CLASS CLASS name:TestIntClientService modality:ABSTRACT visibility:public superTypes:[kotlin.Any; shuttle.service.IntService]
+  CLASS CLASS name:TestIntClientService modality:ABSTRACT visibility:public superTypes:[kotlin.Any; shuttle.service.IntService; test.TestIntClientServiceFaults]
     annotations:
       ClientService(service = IntService::class)
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestIntClientService
@@ -433,23 +433,26 @@ FILE fqName:test fileName:/clientService.kt
     CONSTRUCTOR visibility:public returnType:test.TestIntClientService [primary]
       BLOCK_BODY
         DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:TestIntClientService modality:ABSTRACT visibility:public superTypes:[kotlin.Any; shuttle.service.IntService]' type=kotlin.Unit
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:TestIntClientService modality:ABSTRACT visibility:public superTypes:[kotlin.Any; shuttle.service.IntService; test.TestIntClientServiceFaults]' type=kotlin.Unit
     FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
       overridden:
         public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
         public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in shuttle.service.IntService
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.TestIntClientServiceFaults
     FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       overridden:
         public open fun hashCode (): kotlin.Int declared in kotlin.Any
         public open fun hashCode (): kotlin.Int declared in shuttle.service.IntService
+        public open fun hashCode (): kotlin.Int declared in test.TestIntClientServiceFaults
     FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       overridden:
         public open fun toString (): kotlin.String declared in kotlin.Any
         public open fun toString (): kotlin.String declared in shuttle.service.IntService
+        public open fun toString (): kotlin.String declared in test.TestIntClientServiceFaults
   FUN name:direct visibility:public modality:FINAL returnType:shuttle.client.invocable.Invocation<kotlin.Int>
     VALUE_PARAMETER kind:Regular name:client index:0 type:shuttle.client.service.ServiceContainer<out test.TestIntClientService.Provider>
     BLOCK_BODY
@@ -473,3 +476,19 @@ FILE fqName:test fileName:/clientService.kt
         CALL 'public abstract fun get (key: test.TestIntClientService.Companion): test.TestIntClientService declared in test.TestIntClientService.Provider' type=test.TestIntClientService origin=GET_ARRAY_ELEMENT
           ARG <this>: GET_VAR 'provider: test.TestIntClientService.Provider declared in test.service' type=test.TestIntClientService.Provider origin=null
           ARG key: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.service.ClientServiceFactory<test.TestIntClientService>]' type=test.TestIntClientService.Companion
+FILE fqName:test fileName:test/TestIntClientServiceFaults.kt
+  CLASS GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] INTERFACE name:TestIntClientServiceFaults modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestIntClientServiceFaults
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
