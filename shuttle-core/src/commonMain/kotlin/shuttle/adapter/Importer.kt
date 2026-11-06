@@ -1,5 +1,6 @@
 package shuttle.adapter
 
+import kotlin.reflect.KProperty1
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import shuttle.annotation.ShuttleGeneratedApi
@@ -7,16 +8,19 @@ import shuttle.primitive.BooleanPrimitive
 import shuttle.primitive.ByteArrayPrimitive
 import shuttle.primitive.BytePrimitive
 import shuttle.primitive.CharPrimitive
+import shuttle.primitive.CompositePrimitive
 import shuttle.primitive.DoublePrimitive
 import shuttle.primitive.FloatPrimitive
 import shuttle.primitive.FlowCollectorPrimitive
 import shuttle.primitive.FlowPrimitive
 import shuttle.primitive.IntPrimitive
 import shuttle.primitive.LongPrimitive
+import shuttle.primitive.OptionalModelPrimitive
 import shuttle.primitive.OptionalPrimitive
+import shuttle.primitive.ResourcePrimitive
 import shuttle.primitive.ShortPrimitive
 import shuttle.primitive.StringPrimitive
-import kotlin.reflect.KProperty1
+import shuttle.resource.ResourceHandle
 
 @ShuttleGeneratedApi
 public interface Importer<Input> {
@@ -29,6 +33,12 @@ public interface Importer<Input> {
         property: KProperty1<Input, T>,
         adapter: ImportAdapter<T, I>
     ): I
+
+    // A presence leaf, then the leaves of the model, each nullable.
+    public fun <T : Any, I> importOptionalModel(
+        property: KProperty1<Input, T?>,
+        adapter: ImportAdapter<T, I>
+    ): OptionalModelPrimitive<I>
 
     public fun importBoolean(property: KProperty1<Input, Boolean>): BooleanPrimitive
 
@@ -109,4 +119,23 @@ public interface Importer<Input> {
         property: KProperty1<Input, FlowCollector<T>>,
         adapter: ExportAdapter<E, T>
     ): FlowCollectorPrimitive<E>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Resource
+    ///////////////////////////////////////////////////////////////////////////
+
+    public fun <T> importResource(
+        property: KProperty1<Input, ResourceHandle<T>>
+    ): ResourcePrimitive<T>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Composite
+    ///////////////////////////////////////////////////////////////////////////
+
+    // The value is mapped, then imported like its transfer.
+    public fun <T, M : Mapper<T, X>, X, P> importComposite(
+        property: KProperty1<Input, T>,
+        mapper: M,
+        transfer: TransferAdapter<X, P>
+    ): CompositePrimitive<T, M>
 }

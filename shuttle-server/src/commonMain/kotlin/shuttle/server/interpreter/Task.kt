@@ -1,14 +1,24 @@
 package shuttle.server.interpreter
 
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.nanoseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.withTimeoutOrNull
 import shuttle.instruction.AbortRuntimeInstruction
 import shuttle.instruction.AddArithmeticOperationInstruction
 import shuttle.instruction.AndBitwiseOperationInstruction
 import shuttle.instruction.AndLogicalOperationInstruction
 import shuttle.instruction.AwaitTaskInstruction
+import shuttle.instruction.AwaitTimeoutTaskInstruction
 import shuttle.instruction.ByteConversionInstruction
 import shuttle.instruction.CallInstruction
 import shuttle.instruction.CancelTaskInstruction
@@ -16,6 +26,7 @@ import shuttle.instruction.CatchEnterExceptionInstruction
 import shuttle.instruction.CatchLeaveExceptionInstruction
 import shuttle.instruction.CharConversionInstruction
 import shuttle.instruction.CheckExceptionInstruction
+import shuttle.instruction.CloseResourceInstruction
 import shuttle.instruction.CloseStreamInstruction
 import shuttle.instruction.ConstantLoadVariableInstruction
 import shuttle.instruction.ContainsComparisonOperationInstruction
@@ -24,11 +35,14 @@ import shuttle.instruction.ContainsUntilComparisonOperationInstruction
 import shuttle.instruction.CreateExceptionInstruction
 import shuttle.instruction.CreateMutexInstruction
 import shuttle.instruction.DecArithmeticOperationInstruction
+import shuttle.instruction.DelayDurationTimeInstruction
+import shuttle.instruction.DelayTimeInstruction
 import shuttle.instruction.DivArithmeticOperationInstruction
 import shuttle.instruction.DoubleConversionInstruction
 import shuttle.instruction.DropStackInstruction
 import shuttle.instruction.DupStackInstruction
 import shuttle.instruction.EchoRuntimeInstruction
+import shuttle.instruction.ElapsedTimeInstruction
 import shuttle.instruction.EmitStreamInstruction
 import shuttle.instruction.EndTaskInstruction
 import shuttle.instruction.EndsWithStringOperationInstruction
@@ -64,6 +78,7 @@ import shuttle.instruction.LockMutexInstruction
 import shuttle.instruction.LongConversionInstruction
 import shuttle.instruction.LtComparisonOperationInstruction
 import shuttle.instruction.LteComparisonOperationInstruction
+import shuttle.instruction.MarkTimeInstruction
 import shuttle.instruction.MulArithmeticOperationInstruction
 import shuttle.instruction.NegArithmeticOperationInstruction
 import shuttle.instruction.NeqComparisonOperationInstruction
@@ -105,7 +120,6 @@ import shuttle.server.interpreter.RuntimeValue.OfInt
 import shuttle.server.interpreter.RuntimeValue.OfLong
 import shuttle.server.interpreter.RuntimeValue.OfShort
 import shuttle.server.interpreter.RuntimeValue.OfString
-import kotlin.coroutines.cancellation.CancellationException
 
 // One task of an invocation: a frame of locals, an operand stack and its catch handlers.
 // The root task starts at the first instruction, launched tasks after their launch instruction.
@@ -317,6 +331,7 @@ internal class Task(
 
             JoinTaskInstruction -> invocation.task(pop()).join()
             AwaitTaskInstruction -> push(invocation.task(pop()).await() ?: Null)
+            AwaitTimeoutTaskInstruction -> awaitTimeout()
             CancelTaskInstruction -> invocation.task(pop()).cancel()
             IsActiveTaskInstruction -> push(OfBoolean(invocation.task(pop()).isActive))
             IsCompletedTaskInstruction -> push(OfBoolean(invocation.task(pop()).isCompleted))
@@ -326,6 +341,19 @@ internal class Task(
             CreateMutexInstruction -> push(invocation.handle(Mutex()))
             LockMutexInstruction -> invocation.resolve<Mutex>(pop()).lock(owner = this)
             UnlockMutexInstruction -> invocation.resolve<Mutex>(pop()).unlock(owner = this)
+            CloseResourceInstruction -> invocation.close(invocation.resolve<AutoCloseable>(pop()))
+
+            // Time, measured on the monotonic source of the server
+            MarkTimeInstruction -> push(invocation.handle(TimeSource.Monotonic.markNow()))
+
+            ElapsedTimeInstruction -> invocation.resolve<TimeMark>(pop()).elapsedNow()
+                .toComponents { seconds, nanoseconds ->
+                    push(OfLong(seconds))
+                    push(OfInt(nanoseconds))
+                }
+
+            DelayTimeInstruction -> delay(pop().asLong())
+            DelayDurationTimeInstruction -> delay(popDuration())
 
             // Streams
             is ImportStreamInstruction ->
@@ -348,6 +376,19 @@ internal class Task(
         }
     }
 
+    // The duration runs out at worst once, then the task is cancelled and joined.
+    private suspend fun awaitTimeout() {
+        val duration = popDuration()
+        val task = invocation.task(pop())
+        val result = withTimeoutOrNull(duration) { task.await() ?: Null }
+
+        if (result == null) {
+            task.cancelAndJoin()
+        }
+
+        push(result ?: Null)
+    }
+
     ///////////////////////////////////////////////////////////////////////////
     // Stack and locals
     ///////////////////////////////////////////////////////////////////////////
@@ -357,6 +398,12 @@ internal class Task(
     private fun pop(): RuntimeValue = stack.removeLastOrNull() ?: invalid("The stack is empty")
 
     private fun peek(): RuntimeValue = stack.lastOrNull() ?: invalid("The stack is empty")
+
+    // A duration is pushed as its whole seconds, then the nanoseconds of the second.
+    private fun popDuration(): Duration {
+        val nanoseconds = pop().asInt()
+        return pop().asLong().seconds + nanoseconds.nanoseconds
+    }
 
     // A local holding a cell reads and writes through it.
     private fun load(index: Short): RuntimeValue = when (val local = locals[index.toInt()]) {
@@ -438,7 +485,7 @@ internal class Task(
         val function = host.function(instruction.namespace, instruction.identifier)
         val streams = CallStreams(invocation)
         val arguments = StackFunctionArgumentReader(stack, streams)
-        val results = StackResultWriter(stack)
+        val results = StackFunctionResultWriter(stack, invocation)
 
         try {
             when (function) {

@@ -1,7 +1,7 @@
 FILE fqName:test fileName:/serverEnvironment.kt
   CLASS CLASS name:TestServerService modality:FINAL visibility:public superTypes:[kotlin.Any; test.TestService; test.TestServerServiceFunctions]
     annotations:
-      ServerService(service = TestService::class)
+      ServerService(service = TestService::class, dependencies = <null>, resources = <null>)
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestServerService
     CLASS GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.server.service.ServerServiceFactory<test.TestServerService>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestServerService.Companion
@@ -29,18 +29,19 @@ FILE fqName:test fileName:/serverEnvironment.kt
         overridden:
           public abstract fun install (registrars: shuttle.server.service.ServerServiceRegistrars, service: Service of shuttle.server.service.ServerServiceFactory): kotlin.Unit declared in shuttle.server.service.ServerServiceFactory
         BLOCK_BODY
-          CALL 'public abstract fun create (name: kotlin.String, signature: kotlin.Long, call: kotlin.Function2<@[ParameterName(name = "arguments")] shuttle.server.adapter.FunctionArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.ResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
+          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function2<@[ParameterName(name = "arguments")] shuttle.server.adapter.FunctionArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
             ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.server.function.ServerFunctionRegistrar declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.function.ServerFunctionRegistrar origin=null
               ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars declared in test.TestServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars origin=null
+            ARG receiver: CONST Null type=kotlin.Nothing? value=null
             ARG name: CONST String type=kotlin.String value="twice"
             ARG signature: CONST Long type=kotlin.Long value=3554105100775532955
-            ARG call: FUN_EXPR type=kotlin.Function2<shuttle.server.adapter.FunctionArgumentReader, shuttle.server.adapter.ResultWriter, kotlin.Unit> origin=LAMBDA
+            ARG call: FUN_EXPR type=kotlin.Function2<shuttle.server.adapter.FunctionArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
                 VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.FunctionArgumentReader
-                VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.ResultWriter
+                VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.FunctionResultWriter
                 BLOCK_BODY
                   CALL 'public abstract fun writeInt (value: kotlin.Int): kotlin.Unit declared in shuttle.server.adapter.ResultWriter' type=kotlin.Unit origin=null
-                    ARG <this>: GET_VAR 'writer: shuttle.server.adapter.ResultWriter declared in test.TestServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.ResultWriter origin=null
+                    ARG <this>: GET_VAR 'writer: shuttle.server.adapter.FunctionResultWriter declared in test.TestServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionResultWriter origin=null
                     ARG value: CALL 'public open fun twice (value: kotlin.Int): kotlin.Int declared in test.TestServerService' type=kotlin.Int origin=null
                       ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install' type=test.TestServerService origin=null
                       ARG value: CALL 'public abstract fun readInt (): kotlin.Int declared in shuttle.server.adapter.ArgumentReader' type=kotlin.Int origin=null
@@ -104,6 +105,8 @@ FILE fqName:test fileName:/serverEnvironment.kt
       FUN GENERATED[shuttle.plugins.compiler.fir.environment.ServerEnvironmentDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:shuttle.server.ServerEnvironmentFactory [operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestEnvironment.Companion
         VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.environment.ServerEnvironmentDeclarationExtension.Key] kind:Regular name:testServerService index:1 type:test.TestServerService
+          EXPRESSION_BODY
+            CONSTRUCTOR_CALL 'public constructor <init> () declared in test.TestServerService' type=test.TestServerService origin=null
         BLOCK_BODY
           RETURN type=kotlin.Nothing from='public final fun invoke (testServerService: test.TestServerService): shuttle.server.ServerEnvironmentFactory declared in test.TestEnvironment.Companion'
             TYPE_OP type=shuttle.server.ServerEnvironmentFactory origin=SAM_CONVERSION typeOperand=shuttle.server.ServerEnvironmentFactory
@@ -132,7 +135,7 @@ FILE fqName:test fileName:/serverEnvironment.kt
         public open fun toString (): kotlin.String declared in kotlin.Any
   CLASS INTERFACE name:TestService modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
     annotations:
-      Service(id = "test.TestService", functions = [Function(name = "twice", input = Int::class, output = Int::class, suspend = <null>)] type=kotlin.Array<shuttle.annotation.Function> varargElementType=shuttle.annotation.Function, faults = <null>)
+      Service(id = "test.TestService", functions = [Function(name = "twice", input = Int::class, output = Int::class, suspend = <null>)] type=kotlin.Array<shuttle.annotation.Function> varargElementType=shuttle.annotation.Function, extensions = <null>, properties = <null>, resources = <null>, composites = <null>, faults = <null>, dependencies = <null>)
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestService
     FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any

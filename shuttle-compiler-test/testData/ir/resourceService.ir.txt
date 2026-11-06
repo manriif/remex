@@ -1,0 +1,558 @@
+FILE fqName:test fileName:/resourceService.kt
+  CLASS CLASS name:DatabaseClientService modality:ABSTRACT visibility:public superTypes:[kotlin.Any; test.DatabaseService; test.DatabaseClientServiceFaults]
+    annotations:
+      ClientService(service = DatabaseService::class, dependencies = <null>)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.DatabaseClientService
+    CLASS GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] CLASS name:Impl modality:FINAL visibility:internal superTypes:[test.DatabaseClientService]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.DatabaseClientService.Impl
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:open$0 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:open$0 type:shuttle.client.invocable.Invocable<kotlin.String, shuttle.primitive.StringPrimitive, shuttle.primitive.ResourcePrimitive<test.Connection>, shuttle.resource.ResourceHandle<test.Connection>> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun create <Input, Import, Export, Output> (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, importAdapter: shuttle.adapter.ImportAdapter<Input of shuttle.client.function.ClientFunctionRegistrar.create, Import of shuttle.client.function.ClientFunctionRegistrar.create>, descriptor: shuttle.adapter.Descriptor<Import of shuttle.client.function.ClientFunctionRegistrar.create>, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.function.ClientFunctionRegistrar.create, Output of shuttle.client.function.ClientFunctionRegistrar.create>): shuttle.client.invocable.Invocable<Input of shuttle.client.function.ClientFunctionRegistrar.create, Import of shuttle.client.function.ClientFunctionRegistrar.create, Export of shuttle.client.function.ClientFunctionRegistrar.create, Output of shuttle.client.function.ClientFunctionRegistrar.create> declared in shuttle.client.function.ClientFunctionRegistrar' type=shuttle.client.invocable.Invocable<kotlin.String, shuttle.primitive.StringPrimitive, shuttle.primitive.ResourcePrimitive<test.Connection>, shuttle.resource.ResourceHandle<test.Connection>> origin=null
+              TYPE_ARG Input: kotlin.String
+              TYPE_ARG Import: shuttle.primitive.StringPrimitive
+              TYPE_ARG Export: shuttle.primitive.ResourcePrimitive<test.Connection>
+              TYPE_ARG Output: shuttle.resource.ResourceHandle<test.Connection>
+              ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.client.function.ClientFunctionRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.function.ClientFunctionRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.DatabaseClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
+              ARG receiver: CONST Null type=kotlin.Nothing? value=null
+              ARG name: CONST String type=kotlin.String value="open"
+              ARG signature: CONST Long type=kotlin.Long value=3856913551691387295
+              ARG importAdapter: CALL 'public final fun <get-String> (): shuttle.primitive.BuiltinAdapter<kotlin.String, shuttle.primitive.StringPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.String, shuttle.primitive.StringPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG descriptor: CALL 'public final fun <get-String> (): shuttle.primitive.BuiltinAdapter<kotlin.String, shuttle.primitive.StringPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.String, shuttle.primitive.StringPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG exportAdapter: CALL 'public final fun of <T> (): shuttle.primitive.ResourceAdapter<T of shuttle.primitive.ResourceAdapter.Companion.of> declared in shuttle.primitive.ResourceAdapter.Companion' type=shuttle.primitive.ResourceAdapter<test.Connection> origin=null
+                TYPE_ARG T: test.Connection
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=shuttle.primitive.ResourceAdapter.Companion
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-open$0> visibility:internal modality:FINAL returnType:shuttle.client.invocable.Invocable<kotlin.String, shuttle.primitive.StringPrimitive, shuttle.primitive.ResourcePrimitive<test.Connection>, shuttle.resource.ResourceHandle<test.Connection>>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseClientService.Impl
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:open$0 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-open$0> (): shuttle.client.invocable.Invocable<kotlin.String, shuttle.primitive.StringPrimitive, shuttle.primitive.ResourcePrimitive<test.Connection>, shuttle.resource.ResourceHandle<test.Connection>> declared in test.DatabaseClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:open$0 type:shuttle.client.invocable.Invocable<kotlin.String, shuttle.primitive.StringPrimitive, shuttle.primitive.ResourcePrimitive<test.Connection>, shuttle.resource.ResourceHandle<test.Connection>> visibility:private [final]' type=shuttle.client.invocable.Invocable<kotlin.String, shuttle.primitive.StringPrimitive, shuttle.primitive.ResourcePrimitive<test.Connection>, shuttle.resource.ResourceHandle<test.Connection>> origin=null
+                receiver: GET_VAR '<this>: test.DatabaseClientService.Impl declared in test.DatabaseClientService.Impl.<get-open$0>' type=test.DatabaseClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:name$1 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:name$1 type:shuttle.client.invocable.Invocable<shuttle.resource.ResourceHandle<test.Connection>, shuttle.primitive.ResourcePrimitive<test.Connection>, shuttle.primitive.StringPrimitive, kotlin.String> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun create <Input, Import, Export, Output> (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, importAdapter: shuttle.adapter.ImportAdapter<Input of shuttle.client.function.ClientFunctionRegistrar.create, Import of shuttle.client.function.ClientFunctionRegistrar.create>, descriptor: shuttle.adapter.Descriptor<Import of shuttle.client.function.ClientFunctionRegistrar.create>, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.function.ClientFunctionRegistrar.create, Output of shuttle.client.function.ClientFunctionRegistrar.create>): shuttle.client.invocable.Invocable<Input of shuttle.client.function.ClientFunctionRegistrar.create, Import of shuttle.client.function.ClientFunctionRegistrar.create, Export of shuttle.client.function.ClientFunctionRegistrar.create, Output of shuttle.client.function.ClientFunctionRegistrar.create> declared in shuttle.client.function.ClientFunctionRegistrar' type=shuttle.client.invocable.Invocable<shuttle.resource.ResourceHandle<test.Connection>, shuttle.primitive.ResourcePrimitive<test.Connection>, shuttle.primitive.StringPrimitive, kotlin.String> origin=null
+              TYPE_ARG Input: shuttle.resource.ResourceHandle<test.Connection>
+              TYPE_ARG Import: shuttle.primitive.ResourcePrimitive<test.Connection>
+              TYPE_ARG Export: shuttle.primitive.StringPrimitive
+              TYPE_ARG Output: kotlin.String
+              ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.client.function.ClientFunctionRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.function.ClientFunctionRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.DatabaseClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
+              ARG receiver: CONST String type=kotlin.String value="Connection"
+              ARG name: CONST String type=kotlin.String value="name"
+              ARG signature: CONST Long type=kotlin.Long value=2814954706466000421
+              ARG importAdapter: CALL 'public final fun of <T> (): shuttle.primitive.ResourceAdapter<T of shuttle.primitive.ResourceAdapter.Companion.of> declared in shuttle.primitive.ResourceAdapter.Companion' type=shuttle.primitive.ResourceAdapter<test.Connection> origin=null
+                TYPE_ARG T: test.Connection
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=shuttle.primitive.ResourceAdapter.Companion
+              ARG descriptor: CALL 'public final fun of <T> (): shuttle.primitive.ResourceAdapter<T of shuttle.primitive.ResourceAdapter.Companion.of> declared in shuttle.primitive.ResourceAdapter.Companion' type=shuttle.primitive.ResourceAdapter<test.Connection> origin=null
+                TYPE_ARG T: test.Connection
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any]' type=shuttle.primitive.ResourceAdapter.Companion
+              ARG exportAdapter: CALL 'public final fun <get-String> (): shuttle.primitive.BuiltinAdapter<kotlin.String, shuttle.primitive.StringPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.String, shuttle.primitive.StringPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-name$1> visibility:internal modality:FINAL returnType:shuttle.client.invocable.Invocable<shuttle.resource.ResourceHandle<test.Connection>, shuttle.primitive.ResourcePrimitive<test.Connection>, shuttle.primitive.StringPrimitive, kotlin.String>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseClientService.Impl
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:name$1 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-name$1> (): shuttle.client.invocable.Invocable<shuttle.resource.ResourceHandle<test.Connection>, shuttle.primitive.ResourcePrimitive<test.Connection>, shuttle.primitive.StringPrimitive, kotlin.String> declared in test.DatabaseClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:name$1 type:shuttle.client.invocable.Invocable<shuttle.resource.ResourceHandle<test.Connection>, shuttle.primitive.ResourcePrimitive<test.Connection>, shuttle.primitive.StringPrimitive, kotlin.String> visibility:private [final]' type=shuttle.client.invocable.Invocable<shuttle.resource.ResourceHandle<test.Connection>, shuttle.primitive.ResourcePrimitive<test.Connection>, shuttle.primitive.StringPrimitive, kotlin.String> origin=null
+                receiver: GET_VAR '<this>: test.DatabaseClientService.Impl declared in test.DatabaseClientService.Impl.<get-name$1>' type=test.DatabaseClientService.Impl origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:query$2 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:query$2 type:shuttle.client.invocable.Invocable<test.Query, test.Query.Import, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun create <Input, Import, Export, Output> (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, importAdapter: shuttle.adapter.ImportAdapter<Input of shuttle.client.function.ClientFunctionRegistrar.create, Import of shuttle.client.function.ClientFunctionRegistrar.create>, descriptor: shuttle.adapter.Descriptor<Import of shuttle.client.function.ClientFunctionRegistrar.create>, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.function.ClientFunctionRegistrar.create, Output of shuttle.client.function.ClientFunctionRegistrar.create>): shuttle.client.invocable.Invocable<Input of shuttle.client.function.ClientFunctionRegistrar.create, Import of shuttle.client.function.ClientFunctionRegistrar.create, Export of shuttle.client.function.ClientFunctionRegistrar.create, Output of shuttle.client.function.ClientFunctionRegistrar.create> declared in shuttle.client.function.ClientFunctionRegistrar' type=shuttle.client.invocable.Invocable<test.Query, test.Query.Import, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+              TYPE_ARG Input: test.Query
+              TYPE_ARG Import: test.Query.Import
+              TYPE_ARG Export: shuttle.primitive.IntPrimitive
+              TYPE_ARG Output: kotlin.Int
+              ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.client.function.ClientFunctionRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.function.ClientFunctionRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.DatabaseClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
+              ARG receiver: CONST String type=kotlin.String value="Connection"
+              ARG name: CONST String type=kotlin.String value="query"
+              ARG signature: CONST Long type=kotlin.Long value=-1856397237493604206
+              ARG importAdapter: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Query, test.Query.Import>; shuttle.adapter.Descriptor<test.Query.Import>]' type=test.Query.Companion
+              ARG descriptor: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Query, test.Query.Import>; shuttle.adapter.Descriptor<test.Query.Import>]' type=test.Query.Companion
+              ARG exportAdapter: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-query$2> visibility:internal modality:FINAL returnType:shuttle.client.invocable.Invocable<test.Query, test.Query.Import, shuttle.primitive.IntPrimitive, kotlin.Int>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseClientService.Impl
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:query$2 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-query$2> (): shuttle.client.invocable.Invocable<test.Query, test.Query.Import, shuttle.primitive.IntPrimitive, kotlin.Int> declared in test.DatabaseClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:query$2 type:shuttle.client.invocable.Invocable<test.Query, test.Query.Import, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]' type=shuttle.client.invocable.Invocable<test.Query, test.Query.Import, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+                receiver: GET_VAR '<this>: test.DatabaseClientService.Impl declared in test.DatabaseClientService.Impl.<get-query$2>' type=test.DatabaseClientService.Impl origin=null
+      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] visibility:public returnType:test.DatabaseClientService.Impl [primary]
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:registrars index:0 type:shuttle.client.service.ClientServiceRegistrars
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in test.DatabaseClientService'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] CLASS name:Impl modality:FINAL visibility:internal superTypes:[test.DatabaseClientService]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.DatabaseClientService
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in test.DatabaseClientService
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in test.DatabaseClientService
+    CLASS GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] INTERFACE name:Provider modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.DatabaseClientService.Provider
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+      FUN GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:get visibility:public modality:ABSTRACT returnType:test.DatabaseClientService [operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseClientService.Provider
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:key index:1 type:test.DatabaseClientService.Companion
+    CLASS GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.service.ClientServiceFactory<test.DatabaseClientService>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.DatabaseClientService.Companion
+      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] visibility:private returnType:test.DatabaseClientService.Companion [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.service.ClientServiceFactory<test.DatabaseClientService>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in shuttle.client.service.ClientServiceFactory
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in shuttle.client.service.ClientServiceFactory
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in shuttle.client.service.ClientServiceFactory
+      FUN GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.DatabaseClientService
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseClientService.Companion
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:registrars index:1 type:shuttle.client.service.ClientServiceRegistrars
+        overridden:
+          public abstract fun create (registrars: shuttle.client.service.ClientServiceRegistrars): Service of shuttle.client.service.ClientServiceFactory declared in shuttle.client.service.ClientServiceFactory
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun create (registrars: shuttle.client.service.ClientServiceRegistrars): test.DatabaseClientService declared in test.DatabaseClientService.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (registrars: shuttle.client.service.ClientServiceRegistrars) declared in test.DatabaseClientService.Impl' type=test.DatabaseClientService.Impl origin=null
+              ARG registrars: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.DatabaseClientService.Companion.create' type=shuttle.client.service.ClientServiceRegistrars origin=null
+    CONSTRUCTOR visibility:public returnType:test.DatabaseClientService [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:DatabaseClientService modality:ABSTRACT visibility:public superTypes:[kotlin.Any; test.DatabaseService; test.DatabaseClientServiceFaults]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.DatabaseService
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.DatabaseClientServiceFaults
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+        public open fun hashCode (): kotlin.Int declared in test.DatabaseService
+        public open fun hashCode (): kotlin.Int declared in test.DatabaseClientServiceFaults
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+        public open fun toString (): kotlin.String declared in test.DatabaseService
+        public open fun toString (): kotlin.String declared in test.DatabaseClientServiceFaults
+  CLASS CLASS name:DatabaseConnection modality:FINAL visibility:public superTypes:[java.lang.AutoCloseable]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.DatabaseConnection
+    PROPERTY name:name visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:name type:kotlin.String visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'name: kotlin.String declared in test.DatabaseConnection.<init>' type=kotlin.String origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-name> visibility:public modality:FINAL returnType:kotlin.String
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseConnection
+        correspondingProperty: PROPERTY name:name visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-name> (): kotlin.String declared in test.DatabaseConnection'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:name type:kotlin.String visibility:private [final]' type=kotlin.String origin=null
+              receiver: GET_VAR '<this>: test.DatabaseConnection declared in test.DatabaseConnection.<get-name>' type=test.DatabaseConnection origin=null
+    CONSTRUCTOR visibility:public returnType:test.DatabaseConnection [primary]
+      VALUE_PARAMETER kind:Regular name:name index:0 type:kotlin.String
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:DatabaseConnection modality:FINAL visibility:public superTypes:[java.lang.AutoCloseable]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in java.lang.AutoCloseable
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in java.lang.AutoCloseable
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in java.lang.AutoCloseable
+    FUN name:close visibility:public modality:OPEN returnType:kotlin.Unit
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseConnection
+      overridden:
+        public abstract fun close (): kotlin.Unit declared in java.lang.AutoCloseable
+      BLOCK_BODY
+  CLASS CLASS name:DatabaseServerService modality:FINAL visibility:public superTypes:[kotlin.Any; test.DatabaseService; test.DatabaseServerServiceFunctions]
+    annotations:
+      ServerService(service = DatabaseService::class, dependencies = <null>, resources = [ResourceBinding(resource = Connection::class, type = DatabaseConnection::class)] type=kotlin.Array<shuttle.annotation.ResourceBinding> varargElementType=shuttle.annotation.ResourceBinding)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.DatabaseServerService
+    CLASS GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.server.service.ServerServiceFactory<test.DatabaseServerService>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.DatabaseServerService.Companion
+      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] visibility:private returnType:test.DatabaseServerService.Companion [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.server.service.ServerServiceFactory<test.DatabaseServerService>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in shuttle.server.service.ServerServiceFactory
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in shuttle.server.service.ServerServiceFactory
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in shuttle.server.service.ServerServiceFactory
+      FUN GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:install visibility:public modality:FINAL returnType:kotlin.Unit
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseServerService.Companion
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:registrars index:1 type:shuttle.server.service.ServerServiceRegistrars
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:service index:2 type:test.DatabaseServerService
+        overridden:
+          public abstract fun install (registrars: shuttle.server.service.ServerServiceRegistrars, service: Service of shuttle.server.service.ServerServiceFactory): kotlin.Unit declared in shuttle.server.service.ServerServiceFactory
+        BLOCK_BODY
+          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function2<@[ParameterName(name = "arguments")] shuttle.server.adapter.FunctionArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.server.function.ServerFunctionRegistrar declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.function.ServerFunctionRegistrar origin=null
+              ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars declared in test.DatabaseServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars origin=null
+            ARG receiver: CONST Null type=kotlin.Nothing? value=null
+            ARG name: CONST String type=kotlin.String value="open"
+            ARG signature: CONST Long type=kotlin.Long value=3856913551691387295
+            ARG call: FUN_EXPR type=kotlin.Function2<shuttle.server.adapter.FunctionArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
+              FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+                VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.FunctionArgumentReader
+                VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.FunctionResultWriter
+                BLOCK_BODY
+                  CALL 'public abstract fun writeResource (value: java.lang.AutoCloseable): kotlin.Unit declared in shuttle.server.adapter.FunctionResultWriter' type=kotlin.Unit origin=null
+                    ARG <this>: GET_VAR 'writer: shuttle.server.adapter.FunctionResultWriter declared in test.DatabaseServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionResultWriter origin=null
+                    ARG value: CALL 'public open fun open (value: kotlin.String): test.DatabaseConnection declared in test.DatabaseServerService' type=test.DatabaseConnection origin=null
+                      ARG <this>: GET_VAR 'service: test.DatabaseServerService declared in test.DatabaseServerService.Companion.install' type=test.DatabaseServerService origin=null
+                      ARG value: CALL 'public abstract fun readString (): kotlin.String declared in shuttle.server.adapter.ArgumentReader' type=kotlin.String origin=null
+                        ARG <this>: GET_VAR 'reader: shuttle.server.adapter.FunctionArgumentReader declared in test.DatabaseServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionArgumentReader origin=null
+          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function2<@[ParameterName(name = "arguments")] shuttle.server.adapter.FunctionArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.server.function.ServerFunctionRegistrar declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.function.ServerFunctionRegistrar origin=null
+              ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars declared in test.DatabaseServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars origin=null
+            ARG receiver: CONST String type=kotlin.String value="Connection"
+            ARG name: CONST String type=kotlin.String value="name"
+            ARG signature: CONST Long type=kotlin.Long value=2814954706466000421
+            ARG call: FUN_EXPR type=kotlin.Function2<shuttle.server.adapter.FunctionArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
+              FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+                VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.FunctionArgumentReader
+                VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.FunctionResultWriter
+                BLOCK_BODY
+                  CALL 'public abstract fun writeString (value: kotlin.String): kotlin.Unit declared in shuttle.server.adapter.ResultWriter' type=kotlin.Unit origin=null
+                    ARG <this>: GET_VAR 'writer: shuttle.server.adapter.FunctionResultWriter declared in test.DatabaseServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionResultWriter origin=null
+                    ARG value: CALL 'public open fun name (value: test.DatabaseConnection): kotlin.String declared in test.DatabaseServerService' type=kotlin.String origin=null
+                      ARG <this>: GET_VAR 'service: test.DatabaseServerService declared in test.DatabaseServerService.Companion.install' type=test.DatabaseServerService origin=null
+                      ARG value: CALL 'public abstract fun readResource <T> (type: kotlin.reflect.KClass<T of shuttle.server.adapter.FunctionArgumentReader.readResource>): T of shuttle.server.adapter.FunctionArgumentReader.readResource declared in shuttle.server.adapter.FunctionArgumentReader' type=test.DatabaseConnection origin=null
+                        TYPE_ARG T: test.DatabaseConnection
+                        ARG <this>: GET_VAR 'reader: shuttle.server.adapter.FunctionArgumentReader declared in test.DatabaseServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionArgumentReader origin=null
+                        ARG type: CLASS_REFERENCE 'CLASS CLASS name:DatabaseConnection modality:FINAL visibility:public superTypes:[java.lang.AutoCloseable]' type=kotlin.reflect.KClass<test.DatabaseConnection>
+          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function2<@[ParameterName(name = "arguments")] shuttle.server.adapter.FunctionArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.server.function.ServerFunctionRegistrar declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.function.ServerFunctionRegistrar origin=null
+              ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars declared in test.DatabaseServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars origin=null
+            ARG receiver: CONST String type=kotlin.String value="Connection"
+            ARG name: CONST String type=kotlin.String value="query"
+            ARG signature: CONST Long type=kotlin.Long value=-1856397237493604206
+            ARG call: FUN_EXPR type=kotlin.Function2<shuttle.server.adapter.FunctionArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
+              FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+                VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.FunctionArgumentReader
+                VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.FunctionResultWriter
+                BLOCK_BODY
+                  CALL 'public abstract fun writeInt (value: kotlin.Int): kotlin.Unit declared in shuttle.server.adapter.ResultWriter' type=kotlin.Unit origin=null
+                    ARG <this>: GET_VAR 'writer: shuttle.server.adapter.FunctionResultWriter declared in test.DatabaseServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionResultWriter origin=null
+                    ARG value: CALL 'public open fun query (connection: test.DatabaseConnection, sql: kotlin.String): kotlin.Int declared in test.DatabaseServerService' type=kotlin.Int origin=null
+                      ARG <this>: GET_VAR 'service: test.DatabaseServerService declared in test.DatabaseServerService.Companion.install' type=test.DatabaseServerService origin=null
+                      ARG connection: CALL 'public abstract fun readResource <T> (type: kotlin.reflect.KClass<T of shuttle.server.adapter.FunctionArgumentReader.readResource>): T of shuttle.server.adapter.FunctionArgumentReader.readResource declared in shuttle.server.adapter.FunctionArgumentReader' type=test.DatabaseConnection origin=null
+                        TYPE_ARG T: test.DatabaseConnection
+                        ARG <this>: GET_VAR 'reader: shuttle.server.adapter.FunctionArgumentReader declared in test.DatabaseServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionArgumentReader origin=null
+                        ARG type: CLASS_REFERENCE 'CLASS CLASS name:DatabaseConnection modality:FINAL visibility:public superTypes:[java.lang.AutoCloseable]' type=kotlin.reflect.KClass<test.DatabaseConnection>
+                      ARG sql: CALL 'public abstract fun readString (): kotlin.String declared in shuttle.server.adapter.ArgumentReader' type=kotlin.String origin=null
+                        ARG <this>: GET_VAR 'reader: shuttle.server.adapter.FunctionArgumentReader declared in test.DatabaseServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionArgumentReader origin=null
+    CONSTRUCTOR visibility:public returnType:test.DatabaseServerService [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:DatabaseServerService modality:FINAL visibility:public superTypes:[kotlin.Any; test.DatabaseService; test.DatabaseServerServiceFunctions]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.DatabaseService
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.DatabaseServerServiceFunctions
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+        public open fun hashCode (): kotlin.Int declared in test.DatabaseService
+        public open fun hashCode (): kotlin.Int declared in test.DatabaseServerServiceFunctions
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+        public open fun toString (): kotlin.String declared in test.DatabaseService
+        public open fun toString (): kotlin.String declared in test.DatabaseServerServiceFunctions
+    FUN name:name visibility:public modality:OPEN returnType:kotlin.String
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseServerService
+      VALUE_PARAMETER kind:Regular name:value index:1 type:test.DatabaseConnection
+      overridden:
+        public abstract fun name (value: test.DatabaseConnection): kotlin.String declared in test.DatabaseServerServiceFunctions
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public open fun name (value: test.DatabaseConnection): kotlin.String declared in test.DatabaseServerService'
+          CALL 'public final fun <get-name> (): kotlin.String declared in test.DatabaseConnection' type=kotlin.String origin=GET_PROPERTY
+            ARG <this>: GET_VAR 'value: test.DatabaseConnection declared in test.DatabaseServerService.name' type=test.DatabaseConnection origin=null
+    FUN name:open visibility:public modality:OPEN returnType:test.DatabaseConnection
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseServerService
+      VALUE_PARAMETER kind:Regular name:value index:1 type:kotlin.String
+      overridden:
+        public abstract fun open (value: kotlin.String): test.DatabaseConnection declared in test.DatabaseServerServiceFunctions
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public open fun open (value: kotlin.String): test.DatabaseConnection declared in test.DatabaseServerService'
+          CONSTRUCTOR_CALL 'public constructor <init> (name: kotlin.String) declared in test.DatabaseConnection' type=test.DatabaseConnection origin=null
+            ARG name: GET_VAR 'value: kotlin.String declared in test.DatabaseServerService.open' type=kotlin.String origin=null
+    FUN name:query visibility:public modality:OPEN returnType:kotlin.Int
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseServerService
+      VALUE_PARAMETER kind:Regular name:connection index:1 type:test.DatabaseConnection
+      VALUE_PARAMETER kind:Regular name:sql index:2 type:kotlin.String
+      overridden:
+        public abstract fun query (connection: test.DatabaseConnection, sql: kotlin.String): kotlin.Int declared in test.DatabaseServerServiceFunctions
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public open fun query (connection: test.DatabaseConnection, sql: kotlin.String): kotlin.Int declared in test.DatabaseServerService'
+          CALL 'public open fun <get-length> (): kotlin.Int declared in kotlin.String' type=kotlin.Int origin=GET_PROPERTY
+            ARG <this>: GET_VAR 'sql: kotlin.String declared in test.DatabaseServerService.query' type=kotlin.String origin=null
+  CLASS CLASS name:Query modality:FINAL visibility:public superTypes:[kotlin.Any]
+    annotations:
+      FunctionInput
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Query
+    PROPERTY name:connection visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:connection type:shuttle.resource.ResourceHandle<test.Connection> visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'connection: shuttle.resource.ResourceHandle<test.Connection> declared in test.Query.<init>' type=shuttle.resource.ResourceHandle<test.Connection> origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-connection> visibility:public modality:FINAL returnType:shuttle.resource.ResourceHandle<test.Connection>
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Query
+        correspondingProperty: PROPERTY name:connection visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-connection> (): shuttle.resource.ResourceHandle<test.Connection> declared in test.Query'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:connection type:shuttle.resource.ResourceHandle<test.Connection> visibility:private [final]' type=shuttle.resource.ResourceHandle<test.Connection> origin=null
+              receiver: GET_VAR '<this>: test.Query declared in test.Query.<get-connection>' type=test.Query origin=null
+    PROPERTY name:sql visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:sql type:kotlin.String visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'sql: kotlin.String declared in test.Query.<init>' type=kotlin.String origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-sql> visibility:public modality:FINAL returnType:kotlin.String
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Query
+        correspondingProperty: PROPERTY name:sql visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-sql> (): kotlin.String declared in test.Query'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:sql type:kotlin.String visibility:private [final]' type=kotlin.String origin=null
+              receiver: GET_VAR '<this>: test.Query declared in test.Query.<get-sql>' type=test.Query origin=null
+    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Query.Import
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:connection visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:connection type:shuttle.primitive.ResourcePrimitive<test.Connection> visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'connection: shuttle.primitive.ResourcePrimitive<test.Connection> declared in test.Query.Import.<init>' type=shuttle.primitive.ResourcePrimitive<test.Connection> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-connection> visibility:public modality:FINAL returnType:shuttle.primitive.ResourcePrimitive<test.Connection>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Query.Import
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:connection visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-connection> (): shuttle.primitive.ResourcePrimitive<test.Connection> declared in test.Query.Import'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:connection type:shuttle.primitive.ResourcePrimitive<test.Connection> visibility:private [final]' type=shuttle.primitive.ResourcePrimitive<test.Connection> origin=null
+                receiver: GET_VAR '<this>: test.Query.Import declared in test.Query.Import.<get-connection>' type=test.Query.Import origin=null
+      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:sql visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:sql type:shuttle.primitive.StringPrimitive visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'sql: shuttle.primitive.StringPrimitive declared in test.Query.Import.<init>' type=shuttle.primitive.StringPrimitive origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-sql> visibility:public modality:FINAL returnType:shuttle.primitive.StringPrimitive
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Query.Import
+          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:sql visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-sql> (): shuttle.primitive.StringPrimitive declared in test.Query.Import'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:sql type:shuttle.primitive.StringPrimitive visibility:private [final]' type=shuttle.primitive.StringPrimitive origin=null
+                receiver: GET_VAR '<this>: test.Query.Import declared in test.Query.Import.<get-sql>' type=test.Query.Import origin=null
+      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Query.Import [primary]
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:connection index:0 type:shuttle.primitive.ResourcePrimitive<test.Connection>
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:sql index:1 type:shuttle.primitive.StringPrimitive
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Query, test.Query.Import>; shuttle.adapter.Descriptor<test.Query.Import>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Query.Companion
+      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Query.Companion [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Query, test.Query.Import>; shuttle.adapter.Descriptor<test.Query.Import>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in shuttle.adapter.ImportAdapter
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in shuttle.adapter.Descriptor
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in shuttle.adapter.ImportAdapter
+          public open fun hashCode (): kotlin.Int declared in shuttle.adapter.Descriptor
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in shuttle.adapter.ImportAdapter
+          public open fun toString (): kotlin.String declared in shuttle.adapter.Descriptor
+      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.Query.Import
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Query.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Importer<test.Query>
+        overridden:
+          public abstract fun create (<this>: shuttle.adapter.Importer<Input of shuttle.adapter.ImportAdapter>): Import of shuttle.adapter.ImportAdapter declared in shuttle.adapter.ImportAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun create (<this>: shuttle.adapter.Importer<test.Query>): test.Query.Import declared in test.Query.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (connection: shuttle.primitive.ResourcePrimitive<test.Connection>, sql: shuttle.primitive.StringPrimitive) declared in test.Query.Import' type=test.Query.Import origin=null
+              ARG connection: CALL 'public abstract fun importResource <T> (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, shuttle.resource.ResourceHandle<T of shuttle.adapter.Importer.importResource>>): shuttle.primitive.ResourcePrimitive<T of shuttle.adapter.Importer.importResource> declared in shuttle.adapter.Importer' type=shuttle.primitive.ResourcePrimitive<test.Connection> origin=null
+                TYPE_ARG T: test.Connection
+                ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Importer<test.Query> declared in test.Query.Companion.create' type=shuttle.adapter.Importer<test.Query> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final connection: shuttle.resource.ResourceHandle<test.Connection> declared in test.Query' field=null getter='public final fun <get-connection> (): shuttle.resource.ResourceHandle<test.Connection> declared in test.Query' setter=null type=kotlin.reflect.KProperty1<test.Query, shuttle.resource.ResourceHandle<test.Connection>> origin=null
+              ARG sql: CALL 'public abstract fun importString (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, kotlin.String>): shuttle.primitive.StringPrimitive declared in shuttle.adapter.Importer' type=shuttle.primitive.StringPrimitive origin=null
+                ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Importer<test.Query> declared in test.Query.Companion.create' type=shuttle.adapter.Importer<test.Query> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final sql: kotlin.String declared in test.Query' field=null getter='public final fun <get-sql> (): kotlin.String declared in test.Query' setter=null type=kotlin.reflect.KProperty1<test.Query, kotlin.String> origin=null
+      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Query.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.DescriptorScope<test.Query.Import>
+        overridden:
+          public abstract fun describe (<this>: shuttle.adapter.DescriptorScope<Model of shuttle.adapter.Descriptor>): kotlin.Unit declared in shuttle.adapter.Descriptor
+        BLOCK_BODY
+          CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, shuttle.primitive.Primitive>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.DescriptorScope<test.Query.Import> declared in test.Query.Companion.describe' type=shuttle.adapter.DescriptorScope<test.Query.Import> origin=null
+            ARG property: PROPERTY_REFERENCE 'public final connection: shuttle.primitive.ResourcePrimitive<test.Connection> declared in test.Query.Import' field=null getter='public final fun <get-connection> (): shuttle.primitive.ResourcePrimitive<test.Connection> declared in test.Query.Import' setter=null type=kotlin.reflect.KProperty1<test.Query.Import, shuttle.primitive.ResourcePrimitive<test.Connection>> origin=null
+          CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, shuttle.primitive.Primitive>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.DescriptorScope<test.Query.Import> declared in test.Query.Companion.describe' type=shuttle.adapter.DescriptorScope<test.Query.Import> origin=null
+            ARG property: PROPERTY_REFERENCE 'public final sql: shuttle.primitive.StringPrimitive declared in test.Query.Import' field=null getter='public final fun <get-sql> (): shuttle.primitive.StringPrimitive declared in test.Query.Import' setter=null type=kotlin.reflect.KProperty1<test.Query.Import, shuttle.primitive.StringPrimitive> origin=null
+    CONSTRUCTOR visibility:public returnType:test.Query [primary]
+      VALUE_PARAMETER kind:Regular name:connection index:0 type:shuttle.resource.ResourceHandle<test.Connection>
+      VALUE_PARAMETER kind:Regular name:sql index:1 type:kotlin.String
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Query modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+  CLASS INTERFACE name:Connection modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Connection
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+  CLASS INTERFACE name:DatabaseService modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    annotations:
+      Service(id = "test.DatabaseService", functions = [Function(name = "open", input = String::class, output = Connection::class, suspend = <null>)] type=kotlin.Array<shuttle.annotation.Function> varargElementType=shuttle.annotation.Function, extensions = [Function(name = "name", input = Connection::class, output = String::class, suspend = <null>), Function(name = "query", input = Query::class, output = Int::class, suspend = <null>)] type=kotlin.Array<shuttle.annotation.Function> varargElementType=shuttle.annotation.Function, properties = <null>, resources = [Connection::class] type=kotlin.Array<kotlin.reflect.KClass<*>> varargElementType=kotlin.reflect.KClass<*>, composites = <null>, faults = <null>, dependencies = <null>)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.DatabaseService
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+FILE fqName:test fileName:test/DatabaseClientServiceFaults.kt
+  CLASS GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] INTERFACE name:DatabaseClientServiceFaults modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.DatabaseClientServiceFaults
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+FILE fqName:test fileName:test/DatabaseServerServiceFunctions.kt
+  CLASS GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] INTERFACE name:DatabaseServerServiceFunctions modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.DatabaseServerServiceFunctions
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:name visibility:public modality:ABSTRACT returnType:kotlin.String
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseServerServiceFunctions
+      VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:value index:1 type:test.DatabaseConnection
+    FUN GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:open visibility:public modality:ABSTRACT returnType:test.DatabaseConnection
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseServerServiceFunctions
+      VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:value index:1 type:kotlin.String
+    FUN GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:query visibility:public modality:ABSTRACT returnType:kotlin.Int
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseServerServiceFunctions
+      VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:connection index:1 type:test.DatabaseConnection
+      VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:sql index:2 type:kotlin.String

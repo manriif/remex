@@ -1,5 +1,7 @@
 package shuttle.server.interpreter
 
+import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CompletableJob
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -12,10 +14,10 @@ import kotlinx.coroutines.withContext
 import shuttle.codec.encode
 import shuttle.server.fault.ServerFault
 import shuttle.server.function.ServerFunction
+import shuttle.server.resource.ResourceKey
+import shuttle.server.resource.SessionResources
 import shuttle.transport.Writer
 import shuttle.value.ValueType
-import kotlin.coroutines.EmptyCoroutineContext
-import kotlin.coroutines.cancellation.CancellationException
 
 // One run of an installed program: its tasks, the handles they share and the exports.
 // Tasks run concurrently on a single thread, so they share their state without locks.
@@ -29,6 +31,12 @@ internal class Invocation(
 
     private val exports = mutableListOf<Export>()
     private var nextCollection = 0L
+
+    // The resources functions returned during this run, by identity.
+    private val owned = mutableSetOf<ResourceKey>()
+
+    val resources: List<AutoCloseable>
+        get() = owned.map { it.resource }
 
     private lateinit var scope: CoroutineScope
     private lateinit var supervisor: CompletableJob
@@ -51,7 +59,23 @@ internal class Invocation(
     }
 
     fun export(index: Short, value: RuntimeValue) {
-        exports += Export(program.locals[index.toInt()], value)
+        exports += Export(program.locals[index.toInt()], value.value)
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Resources
+    ///////////////////////////////////////////////////////////////////////////
+
+    // A resource a function returned. The run owns it until an export takes it.
+    fun own(resource: AutoCloseable) {
+        owned += ResourceKey(resource)
+    }
+
+    // A resource the program closed. Shuttle no longer keeps it.
+    suspend fun close(resource: AutoCloseable) {
+        owned -= ResourceKey(resource)
+        host.forget(resource)
+        resource.close()
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -141,7 +165,7 @@ internal class Invocation(
 // What an invocation reaches outside its program.
 internal interface InvocationHost {
 
-    // Asks the client for the value of the local, on every read.
+    // The input of the local, which the client sent with the invocation.
     suspend fun import(index: Short): RuntimeValue
 
     suspend fun echo(message: String)
@@ -163,13 +187,22 @@ internal interface InvocationHost {
     suspend fun close(collection: Long)
 
     suspend fun emit(collector: Short, leaves: List<RuntimeValue.LeafValue>)
+
+    // A resource closed by the program, which the session may keep.
+    suspend fun forget(resource: AutoCloseable)
 }
 
 // A pushed export, encoded with the type of its local.
-internal class Export(private val type: ValueType<*>, private val value: RuntimeValue) {
+internal class Export(private val type: ValueType<*>, private val value: Any?) {
+
+    // A resource leaves the invocation by the id the session keeps it under.
+    suspend fun kept(resources: SessionResources): Export = when (type) {
+        ValueType.OfResource -> Export(type, resources.keep(value as AutoCloseable))
+        else -> this
+    }
 
     @Suppress("UNCHECKED_CAST")
     fun encode(writer: Writer) {
-        (type as ValueType<Any?>).encode(writer, value.value)
+        (type as ValueType<Any?>).encode(writer, value)
     }
 }

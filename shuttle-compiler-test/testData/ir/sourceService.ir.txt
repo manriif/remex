@@ -106,20 +106,21 @@ FILE fqName:test fileName:/sourceService.kt
           public final fun <get-message> (): kotlin.String? declared in shuttle.fault.IllegalStateException
   CLASS CLASS name:LocalClientService modality:ABSTRACT visibility:public superTypes:[kotlin.Any; test.LocalService; test.LocalClientServiceFaults]
     annotations:
-      ClientService(service = LocalService::class)
+      ClientService(service = LocalService::class, dependencies = <null>)
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.LocalClientService
     CLASS GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] CLASS name:Impl modality:FINAL visibility:internal superTypes:[test.LocalClientService]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.LocalClientService.Impl
       PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:twice$0 visibility:internal modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:twice$0 type:shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> visibility:private [final]
           EXPRESSION_BODY
-            CALL 'public abstract fun create <Input, Import, Export, Output> (name: kotlin.String, signature: kotlin.Long, importAdapter: shuttle.adapter.ImportAdapter<Input of shuttle.client.function.ClientFunctionRegistrar.create, Import of shuttle.client.function.ClientFunctionRegistrar.create>, descriptor: shuttle.adapter.Descriptor<Import of shuttle.client.function.ClientFunctionRegistrar.create>, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.function.ClientFunctionRegistrar.create, Output of shuttle.client.function.ClientFunctionRegistrar.create>): shuttle.client.invocable.Invocable<Input of shuttle.client.function.ClientFunctionRegistrar.create, Import of shuttle.client.function.ClientFunctionRegistrar.create, Export of shuttle.client.function.ClientFunctionRegistrar.create, Output of shuttle.client.function.ClientFunctionRegistrar.create> declared in shuttle.client.function.ClientFunctionRegistrar' type=shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
+            CALL 'public abstract fun create <Input, Import, Export, Output> (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, importAdapter: shuttle.adapter.ImportAdapter<Input of shuttle.client.function.ClientFunctionRegistrar.create, Import of shuttle.client.function.ClientFunctionRegistrar.create>, descriptor: shuttle.adapter.Descriptor<Import of shuttle.client.function.ClientFunctionRegistrar.create>, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.function.ClientFunctionRegistrar.create, Output of shuttle.client.function.ClientFunctionRegistrar.create>): shuttle.client.invocable.Invocable<Input of shuttle.client.function.ClientFunctionRegistrar.create, Import of shuttle.client.function.ClientFunctionRegistrar.create, Export of shuttle.client.function.ClientFunctionRegistrar.create, Output of shuttle.client.function.ClientFunctionRegistrar.create> declared in shuttle.client.function.ClientFunctionRegistrar' type=shuttle.client.invocable.Invocable<kotlin.Int, shuttle.primitive.IntPrimitive, shuttle.primitive.IntPrimitive, kotlin.Int> origin=null
               TYPE_ARG Input: kotlin.Int
               TYPE_ARG Import: shuttle.primitive.IntPrimitive
               TYPE_ARG Export: shuttle.primitive.IntPrimitive
               TYPE_ARG Output: kotlin.Int
               ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.client.function.ClientFunctionRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.function.ClientFunctionRegistrar origin=null
                 ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.LocalClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
+              ARG receiver: CONST Null type=kotlin.Nothing? value=null
               ARG name: CONST String type=kotlin.String value="twice"
               ARG signature: CONST Long type=kotlin.Long value=3554105100775532955
               ARG importAdapter: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
@@ -272,7 +273,7 @@ FILE fqName:test fileName:/sourceService.kt
               ARG <this>: GET_VAR 'model: test.Failure declared in test.LocalClientService.failure' type=test.Failure origin=null
   CLASS INTERFACE name:LocalService modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
     annotations:
-      Service(id = "test.LocalService", functions = [Function(name = "twice", input = Int::class, output = Int::class, suspend = <null>)] type=kotlin.Array<shuttle.annotation.Function> varargElementType=shuttle.annotation.Function, faults = [Failure::class] type=kotlin.Array<kotlin.reflect.KClass<*>> varargElementType=kotlin.reflect.KClass<*>)
+      Service(id = "test.LocalService", functions = [Function(name = "twice", input = Int::class, output = Int::class, suspend = <null>)] type=kotlin.Array<shuttle.annotation.Function> varargElementType=shuttle.annotation.Function, extensions = <null>, properties = <null>, resources = <null>, composites = <null>, faults = [Failure::class] type=kotlin.Array<kotlin.reflect.KClass<*>> varargElementType=kotlin.reflect.KClass<*>, dependencies = <null>)
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.LocalService
     FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any

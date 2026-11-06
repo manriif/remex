@@ -15,8 +15,8 @@ import shuttle.client.session.ClientSession
 import shuttle.client.session.SessionManager
 import shuttle.client.stream.InvocationStreams
 import shuttle.codec.encode
+import shuttle.codec.encodeCollection
 import shuttle.session.MessageKind
-import shuttle.transport.Reader
 
 internal class InvocationImpl<Input, Export, Output>(
     private val lazyProgram: Lazy<CompiledProgram<Input, Export, Output>>,
@@ -46,11 +46,17 @@ internal class InvocationImpl<Input, Export, Output>(
         val program = lazyProgram.value
         session.install(program)
 
+        // The inputs are read once, now, and sent with the invocation.
         return session.exchange { id, inbox ->
             session.send {
                 MessageKind.encode(Invoke)
                 writeLong(id)
                 writeShort(program.identifier)
+
+                encodeCollection(program.encoders.entries) { (index, encoder) ->
+                    writeShort(index)
+                    encoder.encode(input, this)
+                }
             }
 
             val _ = state.compareAndSet(Queued, Running)
@@ -59,23 +65,6 @@ internal class InvocationImpl<Input, Export, Output>(
                 receive(session, program, id, inbox, streams)
             }
         }
-    }
-
-    // The field is read now, so every read of the program sees its current value.
-    private suspend fun import(
-        session: ClientSession,
-        program: CompiledProgram<Input, Export, Output>,
-        id: Long,
-        message: Reader
-    ) {
-        val request = message.readInt()
-        val index = message.readShort()
-
-        val encoder = checkNotNull(program.encoders[index]) {
-            "Local $index is not an import"
-        }
-
-        session.reply(id, request) { encoder.encode(input, this) }
     }
 
     // TODO: create specific exceptions for some message kinds
@@ -92,7 +81,7 @@ internal class InvocationImpl<Input, Export, Output>(
 
             when (incoming.kind) {
                 Echo -> echoes.emit(message.readString())
-                MessageKind.Executed -> return program.exportAdapter.decode(message)
+                MessageKind.Executed -> return program.exportAdapter.decode(message, session)
                 MessageKind.Failed -> throw session.fault(message)
 
                 Aborted ->
@@ -103,7 +92,6 @@ internal class InvocationImpl<Input, Export, Output>(
                 StreamNext -> streams.next(message)
                 StreamClose -> streams.close(message)
                 CollectorEmit -> streams.emit(message)
-                ImportRequest -> import(session, program, id, message)
 
                 else -> error("Unexpected ${incoming.kind} message from the server")
             }

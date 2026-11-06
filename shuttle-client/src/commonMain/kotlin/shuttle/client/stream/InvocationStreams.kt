@@ -3,7 +3,6 @@ package shuttle.client.stream
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.channels.ChannelResult
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.FlowCollector
@@ -46,7 +45,7 @@ internal class InvocationStreams<Input>(
         val streamIndex = message.readShort().toInt()
 
         @Suppress("UNCHECKED_CAST")
-        val (stream, flow) = if (message.readBoolean()) {
+        val (stream, source) = if (message.readBoolean()) {
             val parent = checkNotNull(collections[message.readLong()]) {
                 "Collection of a nested flow is not open"
             }
@@ -58,13 +57,18 @@ internal class InvocationStreams<Input>(
             val element = parent.element
             val stream = parent.stream.streams[streamIndex] as Stream<Any?, Any?>
 
-            stream to stream.flow(element)
+            stream to stream.source(element)
         } else {
             val stream = program.streams[streamIndex] as Stream<Any?, Any?>
-            stream to stream.flow(input)
+            stream to stream.source(input)
         }
 
-        collections[collection] = Collection(stream, flow.produceIn(scope))
+        val elements = when (source) {
+            is StreamSource.OfFlow -> FlowElements(source.flow.produceIn(scope))
+            is StreamSource.OfIterator -> IteratorElements(source.iterator)
+        }
+
+        collections[collection] = Collection(stream, elements)
     }
 
     // Answers in its own coroutine, so a slow flow does not hold the other messages.
@@ -107,33 +111,29 @@ internal class InvocationStreams<Input>(
     }
 
     // Keeps the element, the server may open its nested flows next.
-    private suspend fun receive(open: Collection): ChannelResult<Any?> {
-        val result = open.elements.receiveCatching()
+    private suspend fun receive(open: Collection): Pulled {
+        val pulled = open.elements.next()
 
-        if (result.isSuccess) {
+        if (pulled is Pulled.Element) {
             mutex.withLock {
-                open.element = result.getOrNull()
+                open.element = pulled.value
                 open.elementId++
             }
         }
 
-        return result
+        return pulled
     }
 
     // The status, then the leaves of the element with their types, or the failure message.
-    private fun Writer.next(stream: Stream<Any?, Any?>, result: ChannelResult<Any?>) {
-        val failure = result.exceptionOrNull()
-
-        when {
-            result.isSuccess -> {
-                val element = result.getOrNull()
-
+    private fun Writer.next(stream: Stream<Any?, Any?>, pulled: Pulled) {
+        when (pulled) {
+            is Pulled.Element -> {
                 StreamStatus.encode(Element)
-                encodeCollection(stream.encoders) { it.encodeLeaf(element, this) }
+                encodeCollection(stream.encoders) { it.encodeLeaf(pulled.value, this) }
             }
 
-            failure != null -> failed(failure.toString())
-            else -> StreamStatus.encode(End)
+            is Pulled.Failed -> failed(pulled.cause.toString())
+            Pulled.End -> StreamStatus.encode(End)
         }
     }
 
@@ -145,11 +145,62 @@ internal class InvocationStreams<Input>(
     // The server opens nested flows from its current element only, so the last one is kept.
     private class Collection(
         val stream: Stream<Any?, Any?>,
-        val elements: ReceiveChannel<Any?>
+        val elements: Elements
     ) {
 
         var element: Any? = null
         var elementId = -1
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Elements
+    ///////////////////////////////////////////////////////////////////////////
+
+    // An element, the end, or the failure of the stream.
+    private sealed interface Pulled {
+
+        class Element(val value: Any?) : Pulled
+
+        data object End : Pulled
+
+        class Failed(val cause: Throwable) : Pulled
+    }
+
+    // The elements of an open collection, pulled one per request.
+    private sealed interface Elements {
+
+        suspend fun next(): Pulled
+
+        fun cancel()
+    }
+
+    // A flow, collected ahead into a channel.
+    private class FlowElements(private val channel: ReceiveChannel<Any?>) : Elements {
+
+        override suspend fun next(): Pulled {
+            val result = channel.receiveCatching()
+            val failure = result.exceptionOrNull()
+
+            return when {
+                result.isSuccess -> Pulled.Element(result.getOrNull())
+                failure != null -> Pulled.Failed(failure)
+                else -> Pulled.End
+            }
+        }
+
+        override fun cancel() = channel.cancel()
+    }
+
+    // A collection, read in place.
+    private class IteratorElements(private val iterator: Iterator<Any?>) : Elements {
+
+        override suspend fun next(): Pulled = try {
+            if (iterator.hasNext()) Pulled.Element(iterator.next()) else Pulled.End
+        } catch (cause: Exception) {
+            Pulled.Failed(cause)
+        }
+
+        override fun cancel() = Unit
     }
 
     ///////////////////////////////////////////////////////////////////////////

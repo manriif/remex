@@ -1,10 +1,10 @@
 package shuttle.client
 
+import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.Dispatchers
 import shuttle.client.program.ProgramFactory
 import shuttle.client.service.ServiceContainer
 import shuttle.transport.ClientTransport
-import kotlin.coroutines.CoroutineContext
 
 public interface ShuttleClient<Services> :
     ServiceContainer<Services>,

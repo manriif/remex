@@ -2,18 +2,19 @@
 
 package test
 
+import shuttle.adapter.Mapper
 import shuttle.annotation.ClientService
+import shuttle.annotation.Composite
 import shuttle.annotation.Fault
 import shuttle.annotation.Function
 import shuttle.annotation.FunctionInput
 import shuttle.annotation.FunctionOutput
-import shuttle.annotation.Receiver
+import shuttle.annotation.Property
 import shuttle.annotation.Service
 import shuttle.fault.Exception
 import shuttle.fault.IllegalStateException
 
 @FunctionInput
-@Receiver
 class Range(val start: Int, val end: Int)
 
 @FunctionInput
@@ -32,13 +33,44 @@ class Timeout : Exception("timeout")
 @Fault
 class SQLiteException(val code: Int) : Exception("SQLite error $code")
 
+// A composite created by a factory on its companion, and on Int like Kotlin's 5.seconds.
+class Level(val value: Int) {
+
+    companion object
+}
+
+object LevelMapper : Mapper<Level, Int> {
+
+    override fun map(value: Level): Int = value.value
+
+    override fun unmap(transfer: Int): Level = Level(transfer)
+}
+
+@FunctionInput
+class Scale(val value: Int, val factor: Int)
+
+// Only a receiver, like Clock.System.
+object Dice
+
 @Service(
     id = "test.ApiService",
     functions = [
         Function("ping", Unit::class, Unit::class),
         Function("twice", Int::class, Int::class),
-        Function("size", Range::class, Int::class),
         Function("search", Query::class, Page::class, suspend = true)
+    ],
+    extensions = [
+        Function("size", Range::class, Int::class),
+        Function("scaled", Scale::class, Level::class),
+        Function("roll", Dice::class, Int::class)
+    ],
+    properties = [Property("level", Int::class, Level::class)],
+    composites = [
+        Composite(
+            Level::class,
+            LevelMapper::class,
+            factories = [Function("of", Int::class, Level::class)]
+        )
     ],
     faults = [Failure::class, Timeout::class, SQLiteException::class]
 )

@@ -800,7 +800,7 @@ FILE fqName:test fileName:/serverService.kt
           public final fun <get-message> (): kotlin.String? declared in shuttle.fault.IllegalStateException
   CLASS CLASS name:TestServerService modality:FINAL visibility:public superTypes:[kotlin.Any; test.TestService; test.TestServerServiceFunctions]
     annotations:
-      ServerService(service = TestService::class)
+      ServerService(service = TestService::class, dependencies = <null>, resources = <null>)
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestServerService
     CLASS GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.server.service.ServerServiceFactory<test.TestServerService>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestServerService.Companion
@@ -828,43 +828,46 @@ FILE fqName:test fileName:/serverService.kt
         overridden:
           public abstract fun install (registrars: shuttle.server.service.ServerServiceRegistrars, service: Service of shuttle.server.service.ServerServiceFactory): kotlin.Unit declared in shuttle.server.service.ServerServiceFactory
         BLOCK_BODY
-          CALL 'public abstract fun create (name: kotlin.String, signature: kotlin.Long, call: kotlin.Function2<@[ParameterName(name = "arguments")] shuttle.server.adapter.FunctionArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.ResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
+          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function2<@[ParameterName(name = "arguments")] shuttle.server.adapter.FunctionArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
             ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.server.function.ServerFunctionRegistrar declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.function.ServerFunctionRegistrar origin=null
               ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars declared in test.TestServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars origin=null
+            ARG receiver: CONST Null type=kotlin.Nothing? value=null
             ARG name: CONST String type=kotlin.String value="ping"
             ARG signature: CONST Long type=kotlin.Long value=-8738666879713302827
-            ARG call: FUN_EXPR type=kotlin.Function2<shuttle.server.adapter.FunctionArgumentReader, shuttle.server.adapter.ResultWriter, kotlin.Unit> origin=LAMBDA
+            ARG call: FUN_EXPR type=kotlin.Function2<shuttle.server.adapter.FunctionArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
                 VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.FunctionArgumentReader
-                VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.ResultWriter
+                VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.FunctionResultWriter
                 BLOCK_BODY
                   CALL 'public open fun ping (): kotlin.Unit declared in test.TestServerService' type=kotlin.Unit origin=null
                     ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install' type=test.TestServerService origin=null
-          CALL 'public abstract fun create (name: kotlin.String, signature: kotlin.Long, call: kotlin.Function2<@[ParameterName(name = "arguments")] shuttle.server.adapter.FunctionArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.ResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
+          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function2<@[ParameterName(name = "arguments")] shuttle.server.adapter.FunctionArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
             ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.server.function.ServerFunctionRegistrar declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.function.ServerFunctionRegistrar origin=null
               ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars declared in test.TestServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars origin=null
+            ARG receiver: CONST Null type=kotlin.Nothing? value=null
             ARG name: CONST String type=kotlin.String value="twice"
             ARG signature: CONST Long type=kotlin.Long value=3554105100775532955
-            ARG call: FUN_EXPR type=kotlin.Function2<shuttle.server.adapter.FunctionArgumentReader, shuttle.server.adapter.ResultWriter, kotlin.Unit> origin=LAMBDA
+            ARG call: FUN_EXPR type=kotlin.Function2<shuttle.server.adapter.FunctionArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
                 VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.FunctionArgumentReader
-                VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.ResultWriter
+                VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.FunctionResultWriter
                 BLOCK_BODY
                   CALL 'public abstract fun writeInt (value: kotlin.Int): kotlin.Unit declared in shuttle.server.adapter.ResultWriter' type=kotlin.Unit origin=null
-                    ARG <this>: GET_VAR 'writer: shuttle.server.adapter.ResultWriter declared in test.TestServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.ResultWriter origin=null
+                    ARG <this>: GET_VAR 'writer: shuttle.server.adapter.FunctionResultWriter declared in test.TestServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionResultWriter origin=null
                     ARG value: CALL 'public open fun twice (value: kotlin.Int): kotlin.Int declared in test.TestServerService' type=kotlin.Int origin=null
                       ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install' type=test.TestServerService origin=null
                       ARG value: CALL 'public abstract fun readInt (): kotlin.Int declared in shuttle.server.adapter.ArgumentReader' type=kotlin.Int origin=null
                         ARG <this>: GET_VAR 'reader: shuttle.server.adapter.FunctionArgumentReader declared in test.TestServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionArgumentReader origin=null
-          CALL 'public abstract fun create (name: kotlin.String, signature: kotlin.Long, call: kotlin.coroutines.SuspendFunction2<@[ParameterName(name = "arguments")] shuttle.server.adapter.FunctionArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.ResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
+          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.coroutines.SuspendFunction2<@[ParameterName(name = "arguments")] shuttle.server.adapter.FunctionArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
             ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.server.function.ServerFunctionRegistrar declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.function.ServerFunctionRegistrar origin=null
               ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars declared in test.TestServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars origin=null
+            ARG receiver: CONST Null type=kotlin.Nothing? value=null
             ARG name: CONST String type=kotlin.String value="search"
             ARG signature: CONST Long type=kotlin.Long value=4853173922835181193
-            ARG call: FUN_EXPR type=kotlin.coroutines.SuspendFunction2<shuttle.server.adapter.FunctionArgumentReader, shuttle.server.adapter.ResultWriter, kotlin.Unit> origin=LAMBDA
+            ARG call: FUN_EXPR type=kotlin.coroutines.SuspendFunction2<shuttle.server.adapter.FunctionArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit [suspend]
                 VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.FunctionArgumentReader
-                VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.ResultWriter
+                VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.FunctionResultWriter
                 BLOCK_BODY
                   BLOCK type=kotlin.Unit origin=null
                     VAR IR_TEMPORARY_VARIABLE name:tmp_0 type:test.Page [val]
@@ -880,22 +883,23 @@ FILE fqName:test fileName:/serverService.kt
                         ARG limit: CALL 'public abstract fun readNullableInt (): kotlin.Int? declared in shuttle.server.adapter.ArgumentReader' type=kotlin.Int? origin=null
                           ARG <this>: GET_VAR 'reader: shuttle.server.adapter.FunctionArgumentReader declared in test.TestServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionArgumentReader origin=null
                     CALL 'public abstract fun writeInt (value: kotlin.Int): kotlin.Unit declared in shuttle.server.adapter.ResultWriter' type=kotlin.Unit origin=null
-                      ARG <this>: GET_VAR 'writer: shuttle.server.adapter.ResultWriter declared in test.TestServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.ResultWriter origin=null
+                      ARG <this>: GET_VAR 'writer: shuttle.server.adapter.FunctionResultWriter declared in test.TestServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionResultWriter origin=null
                       ARG value: CALL 'public final fun <get-items> (): kotlin.Int declared in test.Page' type=kotlin.Int origin=null
                         ARG <this>: GET_VAR 'val tmp_0: test.Page declared in test.TestServerService.Companion.install.<anonymous>' type=test.Page origin=null
                     CALL 'public abstract fun writeBoolean (value: kotlin.Boolean): kotlin.Unit declared in shuttle.server.adapter.ResultWriter' type=kotlin.Unit origin=null
-                      ARG <this>: GET_VAR 'writer: shuttle.server.adapter.ResultWriter declared in test.TestServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.ResultWriter origin=null
+                      ARG <this>: GET_VAR 'writer: shuttle.server.adapter.FunctionResultWriter declared in test.TestServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionResultWriter origin=null
                       ARG value: CALL 'public final fun <get-last> (): kotlin.Boolean declared in test.Page' type=kotlin.Boolean origin=null
                         ARG <this>: GET_VAR 'val tmp_0: test.Page declared in test.TestServerService.Companion.install.<anonymous>' type=test.Page origin=null
-          CALL 'public abstract fun create (name: kotlin.String, signature: kotlin.Long, call: kotlin.coroutines.SuspendFunction2<@[ParameterName(name = "arguments")] shuttle.server.adapter.FunctionArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.ResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
+          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.coroutines.SuspendFunction2<@[ParameterName(name = "arguments")] shuttle.server.adapter.FunctionArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
             ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.server.function.ServerFunctionRegistrar declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.function.ServerFunctionRegistrar origin=null
               ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars declared in test.TestServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars origin=null
+            ARG receiver: CONST Null type=kotlin.Nothing? value=null
             ARG name: CONST String type=kotlin.String value="paginate"
             ARG signature: CONST Long type=kotlin.Long value=6196112818312622569
-            ARG call: FUN_EXPR type=kotlin.coroutines.SuspendFunction2<shuttle.server.adapter.FunctionArgumentReader, shuttle.server.adapter.ResultWriter, kotlin.Unit> origin=LAMBDA
+            ARG call: FUN_EXPR type=kotlin.coroutines.SuspendFunction2<shuttle.server.adapter.FunctionArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit [suspend]
                 VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.FunctionArgumentReader
-                VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.ResultWriter
+                VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.FunctionResultWriter
                 BLOCK_BODY
                   CALL 'public open fun paginate (pages: kotlinx.coroutines.flow.Flow<test.Range>, sink: kotlinx.coroutines.flow.FlowCollector<test.Page>): kotlin.Unit declared in test.TestServerService' type=kotlin.Unit origin=null
                     ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install' type=test.TestServerService origin=null
@@ -1276,7 +1280,7 @@ FILE fqName:test fileName:/serverService.kt
           public final fun <get-message> (): kotlin.String? declared in test.Failure
   CLASS INTERFACE name:TestService modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
     annotations:
-      Service(id = "test.TestService", functions = [Function(name = "ping", input = Unit::class, output = Unit::class, suspend = <null>), Function(name = "twice", input = Int::class, output = Int::class, suspend = <null>), Function(name = "search", input = Query::class, output = Page::class, suspend = true), Function(name = "paginate", input = Pages::class, output = Unit::class, suspend = true)] type=kotlin.Array<shuttle.annotation.Function> varargElementType=shuttle.annotation.Function, faults = [SearchFault::class, Failure::class, Timeout::class] type=kotlin.Array<kotlin.reflect.KClass<*>> varargElementType=kotlin.reflect.KClass<*>)
+      Service(id = "test.TestService", functions = [Function(name = "ping", input = Unit::class, output = Unit::class, suspend = <null>), Function(name = "twice", input = Int::class, output = Int::class, suspend = <null>), Function(name = "search", input = Query::class, output = Page::class, suspend = true), Function(name = "paginate", input = Pages::class, output = Unit::class, suspend = true)] type=kotlin.Array<shuttle.annotation.Function> varargElementType=shuttle.annotation.Function, extensions = <null>, properties = <null>, resources = <null>, composites = <null>, faults = [SearchFault::class, Failure::class, Timeout::class] type=kotlin.Array<kotlin.reflect.KClass<*>> varargElementType=kotlin.reflect.KClass<*>, dependencies = <null>)
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestService
     FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any

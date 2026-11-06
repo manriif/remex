@@ -5,8 +5,7 @@ import shuttle.adapter.ExportAdapter
 import shuttle.client.adapter.DescriptorScopeImpl
 import shuttle.client.adapter.ReferenceImportAdapter
 import shuttle.client.compiler.block.Block
-import shuttle.client.dsl.reference.Reference
-import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
+import shuttle.client.compiler.reference.operand.emitLeaf
 import shuttle.client.field.ExportField
 import shuttle.client.field.FieldGetter
 import shuttle.instruction.CallInstruction
@@ -27,7 +26,7 @@ internal class InvocableFunction<Input, Import, Export : Any, Output>(
     exportAdapter = exportAdapter
 ) {
 
-    private val getters: List<FieldGetter<Import, Primitive>> by lazy {
+    private val getters: List<FieldGetter<Import, Primitive?>> by lazy {
         buildList {
             DescriptorScopeImpl(FieldGetter.self(), this).use { scope ->
                 descriptor.run { scope.describe() }
@@ -41,7 +40,7 @@ internal class InvocableFunction<Input, Import, Export : Any, Output>(
         exports: List<ExportField<*>>
     ) {
         getters.asReversed().forEach { getter ->
-            (getter.get(import) as Reference).referenceImpl.operand.emit(block)
+            getter.get(import).emitLeaf(block)
         }
 
         block.addInstruction(CallInstruction(namespace, identifier))

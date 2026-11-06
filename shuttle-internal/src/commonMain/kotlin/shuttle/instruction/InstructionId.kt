@@ -93,7 +93,13 @@ internal enum class InstructionId(val codec: InstructionCodec<*>) {
     ExceptionCreate(CreateExceptionInstruction.Codec),
     StreamProduce(ProduceStreamInstruction.Codec),
     StreamEmit(EmitStreamInstruction.Codec),
-    ExceptionPull(PullExceptionInstruction.Codec);
+    ExceptionPull(PullExceptionInstruction.Codec),
+    ResourceClose(CloseResourceInstruction),
+    TimeMark(MarkTimeInstruction),
+    TimeElapsed(ElapsedTimeInstruction),
+    TimeDelay(DelayTimeInstruction),
+    TimeDelayDuration(DelayDurationTimeInstruction),
+    TaskAwaitTimeout(AwaitTimeoutTaskInstruction);
 
     // An instruction without operands is its own encoding.
     constructor(instruction: Instruction) : this(SelfInstructionCodec(instruction))

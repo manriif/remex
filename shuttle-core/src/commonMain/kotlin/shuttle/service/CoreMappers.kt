@@ -1,0 +1,61 @@
+package shuttle.service
+
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.nanoseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.DurationUnit
+import kotlin.time.Instant
+import kotlin.uuid.Uuid
+import shuttle.adapter.Mapper
+import shuttle.model.DurationParts
+import shuttle.model.InstantParts
+import shuttle.model.UuidParts
+
+public object DurationMapper : Mapper<Duration, DurationParts> {
+
+    override fun map(value: Duration): DurationParts =
+        value.toComponents { seconds, nanoseconds -> DurationParts(seconds, nanoseconds) }
+
+    override fun unmap(transfer: DurationParts): Duration =
+        transfer.seconds.seconds + transfer.nanoseconds.nanoseconds
+}
+
+// Each unit has a fixed code, its position in this list.
+// The wire then does not depend on the order of the entries.
+public object DurationUnitMapper : Mapper<DurationUnit, Int> {
+
+    private val Units = listOf(
+        DurationUnit.NANOSECONDS,
+        DurationUnit.MICROSECONDS,
+        DurationUnit.MILLISECONDS,
+        DurationUnit.SECONDS,
+        DurationUnit.MINUTES,
+        DurationUnit.HOURS,
+        DurationUnit.DAYS
+    )
+
+    override fun map(value: DurationUnit): Int = Units.indexOf(value)
+
+    override fun unmap(transfer: Int): DurationUnit = Units.getOrNull(transfer)
+        ?: throw IllegalArgumentException("Unknown duration unit $transfer")
+}
+
+public object InstantMapper : Mapper<Instant, InstantParts> {
+
+    override fun map(value: Instant): InstantParts =
+        InstantParts(value.epochSeconds, value.nanosecondsOfSecond)
+
+    override fun unmap(transfer: InstantParts): Instant =
+        Instant.fromEpochSeconds(transfer.epochSeconds, transfer.nanosecondsOfSecond)
+}
+
+public object UuidMapper : Mapper<Uuid, UuidParts> {
+
+    override fun map(value: Uuid): UuidParts =
+        value.toLongs { mostSignificantBits, leastSignificantBits ->
+            UuidParts(mostSignificantBits, leastSignificantBits)
+        }
+
+    override fun unmap(transfer: UuidParts): Uuid =
+        Uuid.fromLongs(transfer.mostSignificantBits, transfer.leastSignificantBits)
+}

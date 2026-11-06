@@ -21,13 +21,17 @@ import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.declarations.IrValueParameter
 import org.jetbrains.kotlin.ir.expressions.IrExpression
+import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrSymbol
+import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.classOrFail
 import org.jetbrains.kotlin.ir.types.classOrNull
 import org.jetbrains.kotlin.ir.types.classifierOrNull
 import org.jetbrains.kotlin.ir.types.isMarkedNullable
 import org.jetbrains.kotlin.ir.types.makeNullable
+import org.jetbrains.kotlin.ir.types.typeOrNull
+import org.jetbrains.kotlin.ir.types.typeWith
 import org.jetbrains.kotlin.ir.util.classId
 import org.jetbrains.kotlin.ir.util.defaultType
 import org.jetbrains.kotlin.ir.util.file
@@ -102,7 +106,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
     }
 
     // override fun install(registrars, service) {
-    //     registrars.functions.create(name, signature) { reader, writer -> ... }
+    //     registrars.functions.create(receiver, name, signature) { reader, writer -> ... }
     //     registrars.faults.create(name, signature, leaves, deconstruct, write)
     // }
     private fun install(function: IrSimpleFunction) {
@@ -115,19 +119,26 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         val parameters = function.parameters.filter { it.kind == Regular }
         val (registrars, instance) = parameters
         val finder = pluginContext.finderForSource(function.file)
-        val codec = ServerCodec(pluginContext, finder)
+        val bindings = serverService.resourceBindings()
+        val composites = finder.coreComposites() + service.composites
+        val codec = ServerCodec(pluginContext, finder, composites, bindings)
 
         val types = AdapterTypes(
             functionReader = finder.type(Shuttle.Server.Adapter.functionArgumentReader),
             reader = finder.type(Shuttle.Server.Adapter.argumentReader),
-            writer = finder.type(Shuttle.Server.Adapter.resultWriter)
+            functionWriter = finder.type(Shuttle.Server.Adapter.functionResultWriter),
+            writer = finder.type(Shuttle.Server.Adapter.resultWriter),
+            handle = finder.findClass(Shuttle.Resource.handle)!!,
+            resources = service.resources,
+            bindings = bindings,
+            composites = composites
         )
 
         function.body = builder(function.symbol).irBlockBody {
             service.functions.forEach { serviceFunction ->
                 val implementation = serverService.implementation(
                     serviceFunction.name,
-                    serviceFunction.input.parameterTypes()
+                    serviceFunction.input.parameterTypes(types).map { types.unwrapped(it) }
                 )
 
                 val functions = registrar(registrars, ServerServiceRegistrars.functions)
@@ -140,6 +151,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
                     it.name == Shuttle.Server.create && suspend == implementation.isSuspend
                 }
 
+                val receiver = serviceFunction.receiver?.name?.asString()
                 val name = serviceFunction.name.asString()
                 val signature = Signature.function(
                     name,
@@ -149,9 +161,10 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
 
                 +irCall(create.symbol).apply {
                     arguments[0] = functions
-                    arguments[1] = irString(name)
-                    arguments[2] = irLong(signature)
-                    arguments[3] = call(
+                    arguments[1] = receiver?.let { irString(it) } ?: irNull()
+                    arguments[2] = irString(name)
+                    arguments[3] = irLong(signature)
+                    arguments[4] = call(
                         parent = function,
                         implementation = implementation,
                         instance = instance,
@@ -209,9 +222,9 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         adapterTypes: AdapterTypes,
         codec: ServerCodec
     ): IrExpression {
-        val types = function.input.parameterTypes()
+        val types = function.input.parameterTypes(adapterTypes)
         val reader = ServerServiceNames.reader to adapterTypes.functionReader
-        val writer = ServerServiceNames.writer to adapterTypes.writer
+        val writer = ServerServiceNames.writer to adapterTypes.functionWriter
         val parameters = listOf(reader, writer)
         val unit = irBuiltIns.unitType
 
@@ -228,18 +241,21 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
 
             val output = function.output
 
-            if (output == null) {
-                +called
-            } else {
-                +with(codec) { write(called, output.defaultType, results) }
+            when (output) {
+                null -> +called
+                in adapterTypes.resources -> +with(codec) { writeResource(called, results) }
+                else -> +with(codec) { write(called, output.defaultType, results) }
             }
         }
     }
 
     // A builtin input is a single parameter, a model input gives its constructor parameters.
-    private fun IrClass?.parameterTypes(): List<IrType> = when {
+    // A resource input is read as its handle, which the codec unwraps.
+    private fun IrClass?.parameterTypes(types: AdapterTypes): List<IrType> = when {
         this == null -> emptyList()
         classId in KotlinBuiltins -> listOf(defaultType)
+        this in types.resources -> listOf(types.handle.typeWith(defaultType))
+        this in types.composites -> listOf(defaultType)
         else -> primaryConstructor!!.parameters.map { it.type }
     }
 
@@ -334,8 +350,28 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
     // Utilities
     ///////////////////////////////////////////////////////////////////////////
 
-    // A function call reads streams too, a fault only reads plain leaves.
-    private class AdapterTypes(val functionReader: IrType, val reader: IrType, val writer: IrType)
+    // A function call reads streams and resources too, a fault only reads plain leaves.
+    private class AdapterTypes(
+        val functionReader: IrType,
+        val reader: IrType,
+        val functionWriter: IrType,
+        val writer: IrType,
+        val handle: IrClassSymbol,
+        val resources: List<IrClass>,
+        val bindings: Map<IrClass, IrClass>,
+        val composites: Map<IrClass, IrClass>
+    ) {
+
+        // The server implementation takes the concrete resource bound to the handle's marker.
+        fun unwrapped(type: IrType): IrType = when (type.classifierOrNull) {
+            handle -> {
+                val marker = (type as IrSimpleType).arguments.single().typeOrNull!!
+                bindings.getValue(marker.classOrFail.owner).defaultType
+            }
+
+            else -> type
+        }
+    }
 
     private fun DeclarationFinder.type(classId: ClassId): IrType =
         findClass(classId)!!.owner.defaultType

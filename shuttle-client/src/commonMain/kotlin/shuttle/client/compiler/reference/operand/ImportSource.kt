@@ -1,21 +1,24 @@
 package shuttle.client.compiler.reference.operand
 
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import shuttle.adapter.ExportAdapter
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.InstructionOperand.Companion.toOperand
 import shuttle.client.compiler.block.Operand
+import shuttle.client.compiler.literal.LiteralOperand
 import shuttle.client.compiler.variable.PullOperand
 import shuttle.client.compiler.variable.VariableRegistry
-import shuttle.client.field.ImportField
 import shuttle.client.field.FieldEncoder
 import shuttle.client.field.FieldGetter
+import shuttle.client.field.ImportField
 import shuttle.client.stream.Stream
 import shuttle.client.stream.StreamCollector
 import shuttle.client.stream.StreamLayout
+import shuttle.client.stream.StreamSource
 import shuttle.instruction.ImportCollectorStreamInstruction
 import shuttle.instruction.ImportStreamInstruction
+import shuttle.instruction.NullLiteralInstruction
+import shuttle.session.leaf
 import shuttle.toShortChecking
 import shuttle.value.ValueType
 
@@ -28,7 +31,7 @@ internal sealed interface ImportSource<Root> {
     ): Operand
 
     fun <T> stream(
-        getter: FieldGetter<Root, Flow<T>>,
+        getter: FieldGetter<Root, StreamSource<T>>,
         convertElement: (ImportSource<T>) -> Unit
     ): Operand
 
@@ -56,7 +59,7 @@ internal class RootImportSource<Root>(
     }
 
     override fun <T> stream(
-        getter: FieldGetter<Root, Flow<T>>,
+        getter: FieldGetter<Root, StreamSource<T>>,
         convertElement: (ImportSource<T>) -> Unit
     ): Operand {
         val identifier = streams.size.toShortChecking {
@@ -82,6 +85,30 @@ internal class RootImportSource<Root>(
 
 // Element fields and nested streams are identified by their position in convert order.
 // Two flows converted by the same adapter share the same positions.
+// Reads the fields of a value known when the program is built, as constants.
+// It serves composite literals, whose transfers never hold streams.
+internal class ConstantImportSource<Root>(private val root: Root) : ImportSource<Root> {
+
+    override fun <T> field(
+        path: String,
+        valueType: ValueType<T>,
+        getter: FieldGetter<Root, T>
+    ): Operand {
+        val leaf = valueType.leaf(getter.get(root))
+        return if (leaf == null) NullLiteralInstruction.toOperand() else LiteralOperand(leaf)
+    }
+
+    override fun <T> stream(
+        getter: FieldGetter<Root, StreamSource<T>>,
+        convertElement: (ImportSource<T>) -> Unit
+    ): Operand = error("A literal cannot hold a flow")
+
+    override fun <T> collector(
+        getter: FieldGetter<Root, FlowCollector<T>>,
+        adapter: ExportAdapter<*, T>
+    ): Operand = error("A literal cannot hold a flow collector")
+}
+
 internal class ElementImportSource<Root>(private val iteration: StreamIteration) :
     ImportSource<Root> {
 
@@ -99,7 +126,7 @@ internal class ElementImportSource<Root>(private val iteration: StreamIteration)
     ): Operand = StreamPullOperand(iteration, nextPosition(fieldPosition++))
 
     override fun <T> stream(
-        getter: FieldGetter<Root, Flow<T>>,
+        getter: FieldGetter<Root, StreamSource<T>>,
         convertElement: (ImportSource<T>) -> Unit
     ): Operand = ImportNestedStreamOperand(iteration, nextPosition(streamPosition++))
 
@@ -125,7 +152,7 @@ private class RegistrationImportSource<Root> : ImportSource<Root> {
     }
 
     override fun <T> stream(
-        getter: FieldGetter<Root, Flow<T>>,
+        getter: FieldGetter<Root, StreamSource<T>>,
         convertElement: (ImportSource<T>) -> Unit
     ): Operand {
         streams.add(createStream(getter, convertElement))
@@ -146,7 +173,7 @@ private object UnboundOperand : Operand {
 }
 
 private fun <Input, T> createStream(
-    getter: FieldGetter<Input, Flow<T>>,
+    getter: FieldGetter<Input, StreamSource<T>>,
     convertElement: (ImportSource<T>) -> Unit
 ): Stream<Input, T> = Stream(getter) {
     val source = RegistrationImportSource<T>()

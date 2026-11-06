@@ -12,16 +12,18 @@ import com.squareup.kotlinpoet.ParameterSpec
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.PropertySpec
 import com.squareup.kotlinpoet.STAR
+import com.squareup.kotlinpoet.TypeAliasSpec
 import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.WildcardTypeName.Companion.producerOf
 import com.squareup.kotlinpoet.joinToCode
 import org.jetbrains.kotlin.fir.FirSession
-import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.fir.declarations.primaryConstructorIfAny
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.name.ClassId
 import shuttle.plugins.compiler.Shuttle
+import shuttle.plugins.compiler.fir.adapter.KotlinBuiltins
 
 internal class ClientServiceApi(
     private val session: FirSession,
@@ -81,7 +83,7 @@ internal class ClientServiceApi(
         val jvmNames = programs.jvmNames()
         val contexts = contexts(scoped = true)
 
-        programs.forEach { file.addFunction(it.spec(contexts, jvmNames[it])) }
+        programs.forEach { it.addTo(file, contexts, jvmNames[it]) }
 
         service.faults.forEachIndexed { index, fault ->
             file.addProperty(fault(fault, index))
@@ -89,6 +91,15 @@ internal class ClientServiceApi(
 
         service.faults.forEachIndexed { index, fault ->
             throwable(fault, index)?.let(file::addFunction)
+        }
+
+        service.declaredComposites.forEach { (type, mapper) ->
+            val reference = compositeReference(type)
+
+            val aliased = ServiceType.Composite(type, mapper).programOutput()
+            file.addTypeAlias(TypeAliasSpec.builder(reference.simpleName, aliased).build())
+
+            literal(type, mapper, reference)?.let(file::addFunction)
         }
 
         return file.build()
@@ -127,10 +138,13 @@ internal class ClientServiceApi(
 
     // The program functions of a service function.
     // One takes the flattened inputs, the other the whole Import of a model.
+    // An extension takes the first field as receiver, an object input is only the receiver.
+    // A factory is called on its composite's companion and takes every input as a parameter.
     private fun programs(function: ServiceFunction, index: Int): List<ApiProgram> {
         val name = ClientServiceNames.program(function.name).asString()
         val property = ClientServiceNames.property(function.name, index).asString()
         val returns = function.output.programOutput()
+        val self = CodeBlock.of("this@%N", name)
 
         fun program(
             receiver: ParameterSpec?,
@@ -141,18 +155,37 @@ internal class ClientServiceApi(
             receiver = receiver,
             parameters = parameters,
             returns = returns,
-            body = programBody(property, argument, function.output, receiverLabel = name)
+            body = programBody(property, argument, function.output),
+            property = function.kind == FunctionKind.Property && receiver != null
         )
 
+        val factory = function.kind as? FunctionKind.Factory
+
+        if (factory != null) {
+            val companion = companion(factory.composite) ?: return emptyList()
+            return factoryPrograms(function.input, ParameterSpec.unnamed(companion), ::program)
+        }
+
         return when (val input = function.input) {
-            None -> listOf(program(null, emptyList(), null))
+            None -> {
+                val receiver = function.receiver?.className()?.let(ParameterSpec::unnamed)
+                listOf(program(receiver, emptyList(), null))
+            }
 
             is Builtin -> listOf(
-                program(
-                    ParameterSpec.unnamed(input.primitive.className()),
-                    emptyList(),
-                    CodeBlock.of("this@%N", name)
-                )
+                program(ParameterSpec.unnamed(input.primitive.className()), emptyList(), self)
+            )
+
+            is Resource -> listOf(
+                program(ParameterSpec.unnamed(input.primitive()), emptyList(), self)
+            )
+
+            is Composite -> listOf(
+                program(ParameterSpec.unnamed(input.primitive()), emptyList(), self)
+            )
+
+            is Model if function.kind == FunctionKind.Property -> listOf(
+                program(ParameterSpec.unnamed(input.import.className()), emptyList(), self)
             )
 
             is Model -> {
@@ -169,11 +202,11 @@ internal class ClientServiceApi(
                     return listOf(whole)
                 }
 
-                val hasReceiver = fields.isNotEmpty() && input.hasReceiver()
-                val receiver = fields.firstOrNull()?.takeIf { hasReceiver }
-                val parameters = if (hasReceiver) fields.drop(1) else fields
+                val extension = function.kind == FunctionKind.Extension
+                val receiver = fields.firstOrNull()?.takeIf { extension }
+                val parameters = if (receiver != null) fields.drop(1) else fields
 
-                val arguments = listOfNotNull(receiver?.let { CodeBlock.of("this@%N", name) }) +
+                val arguments = listOfNotNull(receiver?.let { self }) +
                         parameters.map { CodeBlock.of("%N", it) }
 
                 val flattened = program(
@@ -187,12 +220,54 @@ internal class ClientServiceApi(
         }
     }
 
+    // Every input is a parameter, the companion is only the receiver.
+    private fun factoryPrograms(
+        input: ServiceType,
+        companion: ParameterSpec,
+        program: (ParameterSpec?, List<ParameterSpec>, CodeBlock?) -> ApiProgram
+    ): List<ApiProgram> {
+        val value = ClientServiceNames.value.asString()
+
+        fun single(type: TypeName) = listOf(
+            program(companion, listOf(ParameterSpec(value, type)), CodeBlock.of("%N", value))
+        )
+
+        return when (input) {
+            None -> listOf(program(companion, emptyList(), null))
+            is Builtin -> single(input.primitive.className())
+            is Resource -> single(input.primitive())
+            is Composite -> single(input.primitive())
+            is Model -> {
+                val import = input.import.className()
+                val inputName = ClientServiceNames.input.asString()
+
+                val whole = program(
+                    companion,
+                    listOf(ParameterSpec(inputName, import)),
+                    CodeBlock.of("%N", inputName)
+                )
+
+                val fields = fields(input.import) ?: return listOf(whole)
+                val arguments = fields.map { CodeBlock.of("%N", it) }.joinToCode()
+
+                listOf(program(companion, fields, CodeBlock.of("%T(%L)", import, arguments)), whole)
+            }
+        }
+    }
+
+    // The companion of a composite, which its factories extend.
+    private fun companion(composite: ClassId): ClassName? {
+        val symbol = session.symbolProvider.getClassLikeSymbolByClassId(composite)
+        val companion = (symbol as? FirRegularClassSymbol)?.resolvedCompanionObjectSymbol
+
+        return companion?.classId?.className()
+    }
+
     // with(scope) { service.name$index(argument).asReference() }
     private fun programBody(
         property: String,
         argument: CodeBlock?,
-        output: ServiceType,
-        receiverLabel: String
+        output: ServiceType
     ): CodeBlock {
         val call = CodeBlock.of(
             "%L.%N(%L)",
@@ -201,8 +276,8 @@ internal class ClientServiceApi(
             argument ?: ""
         )
 
-        val converted =
-            if (output is Builtin) CodeBlock.of("%L.%M()", call, asReference) else call
+        val reference = output is Builtin || output is Resource || output is Composite
+        val converted = if (reference) CodeBlock.of("%L.%M()", call, asReference) else call
 
         val returns = if (output == None) "" else "return "
 
@@ -302,6 +377,47 @@ internal class ClientServiceApi(
     }
 
     ///////////////////////////////////////////////////////////////////////////
+    // Composites
+    ///////////////////////////////////////////////////////////////////////////
+
+    // StatusReference, the reference of a composite in programs.
+    private fun compositeReference(type: ClassId): ClassName = ClassName(
+        ClientServiceNames.dsl(clientService).asString(),
+        "${type.shortClassName}Reference"
+    )
+
+    // context(scope: LiteralScope) fun Literal(value: Type): TypeReference
+    // Null when the transfer of the mapper cannot be read.
+    private fun literal(type: ClassId, mapper: ClassId, reference: ClassName): FunSpec? {
+        val transfer = mapper.mapperTransfer(session) ?: return null
+
+        val adapters = Shuttle.Primitive.BuiltinAdapters.classId.className()
+
+        val adapter = if (transfer in KotlinBuiltins) {
+            CodeBlock.of("%T.%N", adapters, transfer.shortClassName.asString())
+        } else {
+            CodeBlock.of("%T", transfer.className())
+        }
+
+        val value = ClientServiceNames.value.asString()
+        val scope = ClientServiceNames.scopeContext.asString()
+        val literalScope = Shuttle.Client.LiteralScope.classId.className()
+
+        return FunSpec.builder("Literal")
+            .contextParameters(listOf(ContextParameter(scope, literalScope)))
+            .addParameter(value, type.className())
+            .returns(reference)
+            .addStatement(
+                "return %N.CompositeLiteral(%N, %T, %L)",
+                scope,
+                value,
+                mapper.className(),
+                adapter
+            )
+            .build()
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
     // Utilities
     ///////////////////////////////////////////////////////////////////////////
 
@@ -333,8 +449,4 @@ internal class ClientServiceApi(
         return fault.catchable().className()
             .parameterizedBy(model.model.className(), model.export.className())
     }
-
-    private fun ServiceType.Model.hasReceiver(): Boolean =
-        session.symbolProvider.getClassLikeSymbolByClassId(model)
-            ?.hasAnnotation(Shuttle.Annotation.Receiver.classId, session) == true
 }

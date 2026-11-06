@@ -347,10 +347,14 @@ private fun ServiceType.import(): ConeClassLikeType = when (this) {
     None -> StandardClassIds.Unit.type()
     is Builtin -> primitive.type()
     is Model -> import.type()
+    is Resource -> Shuttle.Primitive.resource.type(type.type())
+    is Composite -> Shuttle.Primitive.composite.type(type.type(), mapper.type())
 }
 
 private fun ServiceType.export(): ConeClassLikeType = when (this) {
     None -> StandardClassIds.Unit.type()
     is Builtin -> primitive.type()
     is Model -> export.type()
+    is Resource -> Shuttle.Primitive.resource.type(type.type())
+    is Composite -> Shuttle.Primitive.composite.type(type.type(), mapper.type())
 }

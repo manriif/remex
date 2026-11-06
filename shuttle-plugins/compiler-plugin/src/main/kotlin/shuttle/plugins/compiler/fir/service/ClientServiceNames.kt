@@ -12,6 +12,7 @@ internal object ClientServiceNames {
     val key = Name.identifier("key")
     val registrars = Name.identifier("registrars")
     val input = Name.identifier("input")
+    val value = Name.identifier("value")
     val model = Name.identifier("model")
     val cause = Name.identifier("cause")
     val throwFunction = Name.identifier("Throw")

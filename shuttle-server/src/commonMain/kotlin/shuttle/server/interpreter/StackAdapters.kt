@@ -1,9 +1,11 @@
 package shuttle.server.interpreter
 
+import kotlin.reflect.KClass
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import shuttle.server.adapter.ArgumentReader
 import shuttle.server.adapter.FunctionArgumentReader
+import shuttle.server.adapter.FunctionResultWriter
 import shuttle.server.adapter.ResultWriter
 
 // Pops the arguments of a call. The client pushes them in reverse, so the first one is on top.
@@ -66,6 +68,17 @@ internal class StackFunctionArgumentReader(
     override fun <T> readFlowCollector(
         element: (value: T, results: ResultWriter) -> Unit
     ): FlowCollector<T> = streams.collector(pop(), element)
+
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : AutoCloseable> readResource(type: KClass<T>): T {
+        val resource = pop().asHandle()
+
+        require(type.isInstance(resource)) {
+            "The resource is not a ${type.simpleName}"
+        }
+
+        return resource as T
+    }
 }
 
 // Pushes the results of a call in order. The client stores them in reverse.
@@ -119,4 +132,17 @@ internal class StackResultWriter(private val stack: MutableList<in RuntimeValue.
 
     private fun <T : Any> push(value: T?, wrap: (T) -> RuntimeValue.LeafValue) =
         push(value?.let(wrap) ?: RuntimeValue.Null)
+}
+
+// Pushes the results of a service function. The invocation owns a resource it returns.
+internal class StackFunctionResultWriter(
+    private val stack: MutableList<RuntimeValue>,
+    private val invocation: Invocation
+) : FunctionResultWriter,
+    ResultWriter by StackResultWriter(stack) {
+
+    override fun writeResource(value: AutoCloseable) {
+        invocation.own(value)
+        stack += RuntimeValue.OfHandle(value)
+    }
 }

@@ -1,0 +1,297 @@
+// FILE: compositeService.kt
+package test
+
+@ClientService(service = CompositeService::class)
+abstract class CompositeClientService : CompositeClientServiceFaults, CompositeService {
+  internal class Impl : CompositeClientService {
+    internal val wait$0: Invocable<Wait, Import, CompositePrimitive<Status, StatusMapper>, Status>
+      field = registrars.<get-functions>().create<Wait, Import, CompositePrimitive<Status, StatusMapper>, Status>(receiver = null, name = "wait", signature = -6744090919397371391L, importAdapter = Companion, descriptor = Companion, exportAdapter = CompositeAdapter<Status, StatusMapper, Int, IntPrimitive>(mapper = StatusMapper, transfer = BuiltinAdapters.<get-Int>()))
+      internal get
+
+    internal val label$1: Invocable<Status, CompositePrimitive<Status, StatusMapper>, StringPrimitive, String>
+      field = registrars.<get-functions>().create<Status, CompositePrimitive<Status, StatusMapper>, StringPrimitive, String>(receiver = "Status", name = "label", signature = -6444871849027182928L, importAdapter = CompositeAdapter<Status, StatusMapper, Int, IntPrimitive>(mapper = StatusMapper, transfer = BuiltinAdapters.<get-Int>()), descriptor = CompositeAdapter<Status, StatusMapper, Int, IntPrimitive>(mapper = StatusMapper, transfer = BuiltinAdapters.<get-Int>()), exportAdapter = BuiltinAdapters.<get-String>())
+      internal get
+
+    constructor(registrars: ClientServiceRegistrars) /* primary */ {
+      super/*CompositeClientService*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  interface Provider {
+    abstract operator fun get(key: Companion): CompositeClientService
+
+  }
+
+  companion object Companion : ClientServiceFactory<CompositeClientService> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun create(registrars: ClientServiceRegistrars): CompositeClientService {
+      return Impl(registrars = registrars)
+    }
+
+  }
+
+  constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@ServerService(service = CompositeService::class)
+class CompositeServerService : CompositeServerServiceFunctions, CompositeService {
+  companion object Companion : ServerServiceFactory<CompositeServerService> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun install(registrars: ServerServiceRegistrars, service: CompositeServerService) {
+      registrars.<get-functions>().create(receiver = null, name = "wait", signature = -6744090919397371391L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
+        writer.writeInt(value = StatusMapper.map(value = service.wait(span = SpanMapper.unmap(transfer = SpanParts(start = reader.readLong(), end = reader.readLong())), status = StatusMapper.unmap(transfer = reader.readInt()))))
+      }
+)
+      registrars.<get-functions>().create(receiver = "Status", name = "label", signature = -6444871849027182928L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
+        writer.writeString(value = service.label(value = StatusMapper.unmap(transfer = reader.readInt())))
+      }
+)
+    }
+
+  }
+
+  constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  override fun label(value: Status): String {
+    return value.<get-name>()
+  }
+
+  override fun wait(span: Span, status: Status): Status {
+    return status
+  }
+
+}
+
+class Span {
+  val start: Long
+    field = start
+    get
+
+  val end: Long
+    field = end
+    get
+
+  constructor(start: Long, end: Long) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@FunctionTransfer
+class SpanParts {
+  val start: Long
+    field = start
+    get
+
+  val end: Long
+    field = end
+    get
+
+  class Transfer {
+    val start: LongPrimitive
+      field = start
+      get
+
+    val end: LongPrimitive
+      field = end
+      get
+
+    constructor(start: LongPrimitive, end: LongPrimitive) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : TransferAdapter<SpanParts, Transfer> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Converter.convert(export: Transfer): SpanParts {
+      return SpanParts(start = <this>.<get-longValue>(/* <this> = export.<get-start>() */), end = <this>.<get-longValue>(/* <this> = export.<get-end>() */))
+    }
+
+    override fun Importer<SpanParts>.create(): Transfer {
+      return Transfer(start = <this>.importLong(property = SpanParts::start), end = <this>.importLong(property = SpanParts::end))
+    }
+
+    override fun DescriptorScope<Transfer>.describe() {
+      <this>.property(property = Transfer::start)
+      <this>.property(property = Transfer::end)
+    }
+
+    override fun Exporter<Transfer>.describe(): Transfer {
+      return Transfer(start = <this>.exportLong(property = Transfer::start), end = <this>.exportLong(property = Transfer::end))
+    }
+
+  }
+
+  constructor(start: Long, end: Long) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@FunctionInput
+class Wait {
+  val span: Span
+    field = span
+    get
+
+  val status: Status
+    field = status
+    get
+
+  class Import {
+    val span: CompositePrimitive<Span, SpanMapper>
+      field = span
+      get
+
+    val status: CompositePrimitive<Status, StatusMapper>
+      field = status
+      get
+
+    constructor(span: CompositePrimitive<Span, SpanMapper>, status: CompositePrimitive<Status, StatusMapper>) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : Descriptor<Import>, ImportAdapter<Wait, Import> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Importer<Wait>.create(): Import {
+      return Import(span = <this>.importComposite<Span, SpanMapper, SpanParts, Transfer>(property = Wait::span, mapper = SpanMapper, transfer = Companion), status = <this>.importComposite<Status, StatusMapper, Int, IntPrimitive>(property = Wait::status, mapper = StatusMapper, transfer = BuiltinAdapters.<get-Int>()))
+    }
+
+    override fun DescriptorScope<Import>.describe() {
+      <this>.composite<Span, SpanMapper, Transfer>(property = Import::span, transfer = Companion)
+      <this>.composite<Status, StatusMapper, IntPrimitive>(property = Import::status, transfer = BuiltinAdapters.<get-Int>())
+    }
+
+  }
+
+  constructor(span: Span, status: Status) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+enum class Status : Enum<Status> {
+  val code: Int
+    field = code
+    get
+
+  Ok = Status(code = 0)
+
+  Busy = Status(code = 5)
+
+  private constructor(code: Int) /* primary */ {
+    super/*Enum*/<Status>()
+    /* <init>() */
+
+  }
+
+  companion fun valueOf(value: String): Status /* Synthetic body for ENUM_VALUEOF */
+
+  companion fun values(): Array<Status> /* Synthetic body for ENUM_VALUES */
+
+  companion val entries: EnumEntries<Status>
+    companion get(): EnumEntries<Status> /* Synthetic body for ENUM_ENTRIES */
+
+}
+
+@Service(id = "test.CompositeService", functions = [Function(name = "wait", input = Wait::class, output = Status::class)], extensions = [Function(name = "label", input = Status::class, output = String::class)], composites = [Composite(type = Status::class, mapper = StatusMapper::class), Composite(type = Span::class, mapper = SpanMapper::class)])
+interface CompositeService {
+}
+
+object SpanMapper : Mapper<Span, SpanParts> {
+  private constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  override fun map(value: Span): SpanParts {
+    return SpanParts(start = value.<get-start>(), end = value.<get-end>())
+  }
+
+  override fun unmap(transfer: SpanParts): Span {
+    return Span(start = transfer.<get-start>(), end = transfer.<get-end>())
+  }
+
+}
+
+object StatusMapper : Mapper<Status, Int> {
+  private constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  override fun map(value: Status): Int {
+    return value.<get-code>()
+  }
+
+  override fun unmap(transfer: Int): Status {
+    return first<Status>(/* <this> = <get-entries>(), */ predicate = local fun <anonymous>(it: Status): Boolean {
+      return EQEQ(arg0 = it.<get-code>(), arg1 = transfer)
+    }
+)
+  }
+
+}
+
+// FILE: CompositeClientServiceFaults.kt
+package test
+
+interface CompositeClientServiceFaults {
+}
+
+// FILE: CompositeServerServiceFunctions.kt
+package test
+
+interface CompositeServerServiceFunctions {
+  abstract fun label(value: Status): String
+
+  abstract fun wait(span: Span, status: Status): Status
+
+}

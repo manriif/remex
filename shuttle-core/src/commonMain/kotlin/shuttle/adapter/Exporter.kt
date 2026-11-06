@@ -1,18 +1,21 @@
 package shuttle.adapter
 
+import kotlin.reflect.KProperty1
 import shuttle.annotation.ShuttleGeneratedApi
 import shuttle.primitive.BooleanPrimitive
 import shuttle.primitive.ByteArrayPrimitive
 import shuttle.primitive.BytePrimitive
 import shuttle.primitive.CharPrimitive
+import shuttle.primitive.CompositePrimitive
 import shuttle.primitive.DoublePrimitive
 import shuttle.primitive.FloatPrimitive
 import shuttle.primitive.IntPrimitive
 import shuttle.primitive.LongPrimitive
+import shuttle.primitive.OptionalModelPrimitive
 import shuttle.primitive.OptionalPrimitive
+import shuttle.primitive.ResourcePrimitive
 import shuttle.primitive.ShortPrimitive
 import shuttle.primitive.StringPrimitive
-import kotlin.reflect.KProperty1
 
 @ShuttleGeneratedApi
 public interface Exporter<Export> {
@@ -25,6 +28,11 @@ public interface Exporter<Export> {
         property: KProperty1<Export, T>,
         adapter: ExportAdapter<T, *>
     ): T
+
+    public fun <T> exportOptionalModel(
+        property: KProperty1<Export, OptionalModelPrimitive<T>>,
+        adapter: ExportAdapter<T, *>
+    ): OptionalModelPrimitive<T>
 
     public fun exportBoolean(property: KProperty1<Export, BooleanPrimitive>): BooleanPrimitive
 
@@ -89,4 +97,21 @@ public interface Exporter<Export> {
     public fun exportOptionalByteArray(
         property: KProperty1<Export, OptionalPrimitive<ByteArrayPrimitive>>
     ): OptionalPrimitive<ByteArrayPrimitive>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Resource
+    ///////////////////////////////////////////////////////////////////////////
+
+    public fun <T> exportResource(
+        property: KProperty1<Export, ResourcePrimitive<T>>
+    ): ResourcePrimitive<T>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Composite
+    ///////////////////////////////////////////////////////////////////////////
+
+    public fun <T, M : Mapper<T, *>, P> exportComposite(
+        property: KProperty1<Export, CompositePrimitive<T, M>>,
+        transfer: TransferAdapter<*, P>
+    ): CompositePrimitive<T, M>
 }

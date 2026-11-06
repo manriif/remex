@@ -2,12 +2,17 @@
 
 package shuttle.client.dsl
 
+import kotlin.properties.PropertyDelegateProvider
+import kotlin.properties.ReadOnlyProperty
+import kotlin.properties.ReadWriteProperty
+import kotlin.reflect.KProperty
+import kotlin.time.Duration
 import shuttle.adapter.TransferAdapter
+import shuttle.annotation.ShuttleGeneratedApi
 import shuttle.client.adapter.ReferenceTransferAdapter
 import shuttle.client.dsl.enumerable.Enumerable
 import shuttle.client.dsl.flow.Conditional
 import shuttle.client.dsl.flow.DoWhileCondition
-import shuttle.annotation.ShuttleGeneratedApi
 import shuttle.client.dsl.flow.DoWhileScope
 import shuttle.client.dsl.flow.If
 import shuttle.client.dsl.flow.LoopControl
@@ -15,8 +20,10 @@ import shuttle.client.dsl.flow.Try
 import shuttle.client.dsl.flow.WhenScope
 import shuttle.client.dsl.literal.LiteralScope
 import shuttle.client.dsl.reference.BooleanReference
+import shuttle.client.dsl.reference.BuiltinReference
 import shuttle.client.dsl.reference.ByteArrayReference
 import shuttle.client.dsl.reference.ByteReference
+import shuttle.client.dsl.reference.CompositeReference
 import shuttle.client.dsl.reference.CharReference
 import shuttle.client.dsl.reference.Condition
 import shuttle.client.dsl.reference.DeferredReference
@@ -28,17 +35,20 @@ import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.JobReference
 import shuttle.client.dsl.reference.LongReference
 import shuttle.client.dsl.reference.MutexReference
+import shuttle.client.dsl.reference.OptionalModelReference
 import shuttle.client.dsl.reference.OptionalReference
 import shuttle.client.dsl.reference.Reference
+import shuttle.client.dsl.reference.ResourceReference
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.StringReference
 import shuttle.client.dsl.reference.ThrowableReference
 import shuttle.client.fault.ConcreteCatchable
 import shuttle.client.invocable.Invocable
-import kotlin.properties.PropertyDelegateProvider
-import kotlin.properties.ReadOnlyProperty
-import kotlin.properties.ReadWriteProperty
-import kotlin.reflect.KProperty
+import shuttle.primitive.CompositePrimitive
+import shuttle.primitive.IntPrimitive
+import shuttle.primitive.LongPrimitive
+import shuttle.primitive.OptionalModelPrimitive
+import shuttle.service.DurationMapper
 
 @BlockDsl
 public interface BlockScope<Return> : LiteralScope {
@@ -90,6 +100,19 @@ public interface BlockScope<Return> : LiteralScope {
         data: T,
         cause: ThrowableReference<*>? = null
     ): ThrowableReference<T>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Model references
+    ///////////////////////////////////////////////////////////////////////////
+
+    // The model, failing the program with a NullPointerException when it is absent.
+    public fun <M> OptionalModelPrimitive<M>.OrThrow(): M
+
+    // A present model, for a nullable model field of an export.
+    public fun <M> Optional(model: M): OptionalModelReference<M>
+
+    // An absent model, for a nullable model field of an export.
+    public fun <M> NullModel(): OptionalModelReference<M>
 
     ///////////////////////////////////////////////////////////////////////////
     // Constant references
@@ -180,6 +203,11 @@ public interface BlockScope<Return> : LiteralScope {
         body: @BlockDsl BlockScope<Return>.(control: LoopControl, value: T) -> Unit
     )
 
+    public fun Repeat(
+        times: IntPrimitive,
+        action: @BlockDsl BlockScope<Return>.(index: IntReference) -> Unit
+    )
+
     ///////////////////////////////////////////////////////////////////////////
     // Concurrency
     ///////////////////////////////////////////////////////////////////////////
@@ -212,6 +240,37 @@ public interface BlockScope<Return> : LiteralScope {
     public fun <T> MutexReference.WithLock(
         body: @BlockDsl BlockScope<Return>.() -> T
     ): Expression<T>
+
+    // Like Async, the body runs as a task and gives its result with Return.
+    // When the timeout runs out first, the task is cancelled and the result is null.
+    public fun <R : BuiltinReference<R>> WithTimeoutOrNull(
+        timeout: CompositePrimitive<Duration, DurationMapper>,
+        body: @BlockDsl BlockScope<R>.() -> Nothing
+    ): OptionalReference<R>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Time
+    ///////////////////////////////////////////////////////////////////////////
+
+    // Measured on the server, which runs the program.
+    public fun MeasureTime(
+        body: @BlockDsl BlockScope<Return>.() -> Unit
+    ): CompositeReference<Duration, DurationMapper>
+
+    public fun <T : OptionalReference<*>> MeasureTimedValue(
+        body: @BlockDsl BlockScope<Return>.() -> T
+    ): TimedValue<T>
+
+    public fun Delay(timeMillis: LongPrimitive)
+
+    public fun Delay(duration: CompositePrimitive<Duration, DurationMapper>)
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Resources
+    ///////////////////////////////////////////////////////////////////////////
+
+    // Closes the resource on the server, which no longer keeps it.
+    public fun ResourceReference<*>.Close()
 
     ///////////////////////////////////////////////////////////////////////////
     // Streams

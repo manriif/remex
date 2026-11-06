@@ -1,8 +1,8 @@
 package shuttle.client.compiler.block
 
+import shuttle.client.compiler.reference.operand.emitLeaf
 import shuttle.client.compiler.variable.LocalVariable
 import shuttle.client.dsl.reference.OptionalReference
-import shuttle.client.dsl.reference.Reference
 import shuttle.client.dsl.reference.ReferenceInternal
 import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.client.field.ExportField
@@ -23,7 +23,7 @@ internal class ExportInterceptor<R>(private val exports: List<ExportField<R>>) :
 
     override fun intercept(block: Block<R>, value: R) {
         exports.forEach { export ->
-            (export.getter.get(value) as Reference).referenceImpl.operand.emit(block)
+            export.getter.get(value).emitLeaf(block)
             export.variable.store(block)
         }
     }
@@ -35,7 +35,11 @@ internal class ResultInterceptor<T : OptionalReference<*>> : ReturnInterceptor<T
     var variable: LocalVariable<*>? = null
         private set
 
+    // The first returned value, as a reference and as it was returned.
     var result: ReferenceInternal<T>? = null
+        private set
+
+    var first: T? = null
         private set
 
     override fun intercept(block: Block<T>, value: T) {
@@ -46,6 +50,7 @@ internal class ResultInterceptor<T : OptionalReference<*>> : ReturnInterceptor<T
             .also {
                 variable = it
                 result = reference
+                first = value
             }
 
         reference.operand.emit(block)

@@ -4,9 +4,8 @@ import shuttle.adapter.ExportAdapter
 import shuttle.client.field.leaves
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.Operand
+import shuttle.client.compiler.reference.operand.emitLeaf
 import shuttle.client.dsl.reference.FlowCollectorReference
-import shuttle.client.dsl.reference.Reference
-import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.instruction.EmitStreamInstruction
 import shuttle.toShortChecking
 import shuttle.value.ValueType
@@ -28,7 +27,7 @@ internal class FlowCollectorReferenceImpl<E>(
         operand.emit(block)
 
         fields.asReversed().forEach { field ->
-            (field as Reference).referenceImpl.operand.emit(block)
+            field.emitLeaf(block)
         }
 
         block.addInstruction(EmitStreamInstruction(fields.size.toShortChecking()))

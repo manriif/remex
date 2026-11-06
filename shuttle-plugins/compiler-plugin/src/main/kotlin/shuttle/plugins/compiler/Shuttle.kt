@@ -37,7 +37,27 @@ internal object Shuttle {
             val predicate = predicateFor(classId)
             val id = Name.identifier("id")
             val functions = Name.identifier("functions")
+            val extensions = Name.identifier("extensions")
+            val properties = Name.identifier("properties")
+            val resources = Name.identifier("resources")
+            val composites = Name.identifier("composites")
             val faults = Name.identifier("faults")
+            val dependencies = Name.identifier("dependencies")
+        }
+
+        object Composite {
+
+            val classId = ClassId(fqn, Name.identifier("Composite"))
+            val type = Name.identifier("type")
+            val mapper = Name.identifier("mapper")
+            val factories = Name.identifier("factories")
+        }
+
+        object ResourceBinding {
+
+            val classId = ClassId(fqn, Name.identifier("ResourceBinding"))
+            val resource = Name.identifier("resource")
+            val type = Name.identifier("type")
         }
 
         object Function {
@@ -47,6 +67,14 @@ internal object Shuttle {
             val input = Name.identifier("input")
             val output = Name.identifier("output")
             val suspend = Name.identifier("suspend")
+        }
+
+        object Property {
+
+            val classId = ClassId(fqn, Name.identifier("Property"))
+            val name = Name.identifier("name")
+            val receiver = Name.identifier("receiver")
+            val output = Name.identifier("output")
         }
 
         object Fault {
@@ -62,6 +90,7 @@ internal object Shuttle {
             val predicate = predicateFor(classId)
             val parentPredicate = parentPredicateFor(classId)
             val service = Name.identifier("service")
+            val dependencies = Name.identifier("dependencies")
         }
 
         object ServerService {
@@ -70,6 +99,8 @@ internal object Shuttle {
             val predicate = predicateFor(classId)
             val parentPredicate = parentPredicateFor(classId)
             val service = Name.identifier("service")
+            val dependencies = Name.identifier("dependencies")
+            val resources = Name.identifier("resources")
         }
 
         object ClientEnvironment {
@@ -84,6 +115,7 @@ internal object Shuttle {
 
             val classId = ClassId(fqn, Name.identifier("ServerEnvironment"))
             val predicate = predicateFor(classId)
+            val services = Name.identifier("services")
         }
 
         object FunctionInput {
@@ -105,12 +137,6 @@ internal object Shuttle {
             val classId = ClassId(fqn, Name.identifier("FunctionTransfer"))
             val predicate = predicateFor(classId)
             val parentPredicate = parentPredicateFor(classId)
-        }
-
-        object Receiver {
-
-            val classId = ClassId(fqn, Name.identifier("Receiver"))
-            val predicate = predicateFor(classId)
         }
 
         object ProgramInput {
@@ -175,6 +201,12 @@ internal object Shuttle {
             val classId = ClassId(fqn, Name.identifier("TransferAdapter"))
         }
 
+        // Maps a composite to its transfer.
+        object Mapper {
+
+            val classId = ClassId(fqn, Name.identifier("Mapper"))
+        }
+
         object Exporter {
 
             val classId = ClassId(fqn, Name.identifier("Exporter"))
@@ -227,6 +259,20 @@ internal object Shuttle {
 
         val flow = ClassId(fqn, Name.identifier("FlowPrimitive"))
         val flowCollector = ClassId(fqn, Name.identifier("FlowCollectorPrimitive"))
+        val resource = ClassId(fqn, Name.identifier("ResourcePrimitive"))
+        val composite = ClassId(fqn, Name.identifier("CompositePrimitive"))
+        val optionalModel = ClassId(fqn, Name.identifier("OptionalModelPrimitive"))
+
+        object CompositeAdapter {
+
+            val classId = ClassId(fqn, Name.identifier("CompositeAdapter"))
+        }
+
+        object ResourceAdapter {
+
+            val classId = ClassId(fqn, Name.identifier("ResourceAdapter"))
+            val of = Name.identifier("of")
+        }
 
         object BuiltinAdapters {
 
@@ -245,6 +291,30 @@ internal object Shuttle {
 
         // The root of every fault.
         val throwable = ClassId(fqn, Name.identifier("Throwable"))
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Resource
+    ///////////////////////////////////////////////////////////////////////////
+
+    object Resource {
+
+        val fqn = Shuttle.fqn.child(Name.identifier("resource"))
+
+        // What clients hold of a resource the server keeps.
+        val handle = ClassId(fqn, Name.identifier("ResourceHandle"))
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Service
+    ///////////////////////////////////////////////////////////////////////////
+
+    object Service {
+
+        val fqn = Shuttle.fqn.child(Name.identifier("service"))
+
+        // The only service declaring builtin types.
+        val core = ClassId(fqn, Name.identifier("CoreService"))
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -313,6 +383,9 @@ internal object Shuttle {
 
                 val flow = ClassId(fqn, Name.identifier("FlowReference"))
                 val flowCollector = ClassId(fqn, Name.identifier("FlowCollectorReference"))
+                val resource = ClassId(fqn, Name.identifier("ResourceReference"))
+                val composite = ClassId(fqn, Name.identifier("CompositeReference"))
+                val optionalModel = ClassId(fqn, Name.identifier("OptionalModelReference"))
                 val throwable = ClassId(fqn, Name.identifier("ThrowableReference"))
             }
         }
@@ -326,6 +399,14 @@ internal object Shuttle {
         object BlockScope {
 
             val classId = ClassId(Dsl.fqn, Name.identifier("BlockScope"))
+        }
+
+        object LiteralScope {
+
+            val classId = ClassId(
+                Dsl.fqn.child(Name.identifier("literal")),
+                Name.identifier("LiteralScope")
+            )
         }
 
         object Invocable {
@@ -360,16 +441,7 @@ internal object Shuttle {
             }
 
             // Injected into every environment.
-            val builtinClientServices = listOf(
-                "CoreClientService",
-                "IntClientService",
-                "LongClientService",
-                "FloatClientService",
-                "DoubleClientService",
-                "CharClientService",
-                "StringClientService",
-                "ByteArrayClientService"
-            ).map { ClassId(fqn, Name.identifier(it)) }
+            val builtinClientServices = listOf(ClassId(fqn, Name.identifier("CoreClientService")))
 
             object ClientServiceRegistrars {
 
@@ -419,6 +491,7 @@ internal object Shuttle {
             val argumentReader = ClassId(fqn, Name.identifier("ArgumentReader"))
             val functionArgumentReader = ClassId(fqn, Name.identifier("FunctionArgumentReader"))
             val resultWriter = ClassId(fqn, Name.identifier("ResultWriter"))
+            val functionResultWriter = ClassId(fqn, Name.identifier("FunctionResultWriter"))
         }
 
         object ServerEnvironmentFactory {

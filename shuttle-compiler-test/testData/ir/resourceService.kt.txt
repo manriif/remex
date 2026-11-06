@@ -1,0 +1,191 @@
+// FILE: resourceService.kt
+package test
+
+@ClientService(service = DatabaseService::class)
+abstract class DatabaseClientService : DatabaseClientServiceFaults, DatabaseService {
+  internal class Impl : DatabaseClientService {
+    internal val open$0: Invocable<String, StringPrimitive, ResourcePrimitive<Connection>, ResourceHandle<Connection>>
+      field = registrars.<get-functions>().create<String, StringPrimitive, ResourcePrimitive<Connection>, ResourceHandle<Connection>>(receiver = null, name = "open", signature = 3856913551691387295L, importAdapter = BuiltinAdapters.<get-String>(), descriptor = BuiltinAdapters.<get-String>(), exportAdapter = Companion.of<Connection>())
+      internal get
+
+    internal val name$1: Invocable<ResourceHandle<Connection>, ResourcePrimitive<Connection>, StringPrimitive, String>
+      field = registrars.<get-functions>().create<ResourceHandle<Connection>, ResourcePrimitive<Connection>, StringPrimitive, String>(receiver = "Connection", name = "name", signature = 2814954706466000421L, importAdapter = Companion.of<Connection>(), descriptor = Companion.of<Connection>(), exportAdapter = BuiltinAdapters.<get-String>())
+      internal get
+
+    internal val query$2: Invocable<Query, Import, IntPrimitive, Int>
+      field = registrars.<get-functions>().create<Query, Import, IntPrimitive, Int>(receiver = "Connection", name = "query", signature = -1856397237493604206L, importAdapter = Companion, descriptor = Companion, exportAdapter = BuiltinAdapters.<get-Int>())
+      internal get
+
+    constructor(registrars: ClientServiceRegistrars) /* primary */ {
+      super/*DatabaseClientService*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  interface Provider {
+    abstract operator fun get(key: Companion): DatabaseClientService
+
+  }
+
+  companion object Companion : ClientServiceFactory<DatabaseClientService> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun create(registrars: ClientServiceRegistrars): DatabaseClientService {
+      return Impl(registrars = registrars)
+    }
+
+  }
+
+  constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+class DatabaseConnection : AutoCloseable {
+  val name: String
+    field = name
+    get
+
+  constructor(name: String) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  override fun close() {
+  }
+
+}
+
+@ServerService(service = DatabaseService::class, resources = [ResourceBinding(resource = Connection::class, type = DatabaseConnection::class)])
+class DatabaseServerService : DatabaseServerServiceFunctions, DatabaseService {
+  companion object Companion : ServerServiceFactory<DatabaseServerService> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun install(registrars: ServerServiceRegistrars, service: DatabaseServerService) {
+      registrars.<get-functions>().create(receiver = null, name = "open", signature = 3856913551691387295L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
+        writer.writeResource(value = service.open(value = reader.readString()))
+      }
+)
+      registrars.<get-functions>().create(receiver = "Connection", name = "name", signature = 2814954706466000421L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
+        writer.writeString(value = service.name(value = reader.readResource<DatabaseConnection>(type = DatabaseConnection::class)))
+      }
+)
+      registrars.<get-functions>().create(receiver = "Connection", name = "query", signature = -1856397237493604206L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
+        writer.writeInt(value = service.query(connection = reader.readResource<DatabaseConnection>(type = DatabaseConnection::class), sql = reader.readString()))
+      }
+)
+    }
+
+  }
+
+  constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  override fun name(value: DatabaseConnection): String {
+    return value.<get-name>()
+  }
+
+  override fun open(value: String): DatabaseConnection {
+    return DatabaseConnection(name = value)
+  }
+
+  override fun query(connection: DatabaseConnection, sql: String): Int {
+    return sql.<get-length>()
+  }
+
+}
+
+@FunctionInput
+class Query {
+  val connection: ResourceHandle<Connection>
+    field = connection
+    get
+
+  val sql: String
+    field = sql
+    get
+
+  class Import {
+    val connection: ResourcePrimitive<Connection>
+      field = connection
+      get
+
+    val sql: StringPrimitive
+      field = sql
+      get
+
+    constructor(connection: ResourcePrimitive<Connection>, sql: StringPrimitive) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : Descriptor<Import>, ImportAdapter<Query, Import> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Importer<Query>.create(): Import {
+      return Import(connection = <this>.importResource<Connection>(property = Query::connection), sql = <this>.importString(property = Query::sql))
+    }
+
+    override fun DescriptorScope<Import>.describe() {
+      <this>.property(property = Import::connection)
+      <this>.property(property = Import::sql)
+    }
+
+  }
+
+  constructor(connection: ResourceHandle<Connection>, sql: String) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+interface Connection {
+}
+
+@Service(id = "test.DatabaseService", functions = [Function(name = "open", input = String::class, output = Connection::class)], extensions = [Function(name = "name", input = Connection::class, output = String::class), Function(name = "query", input = Query::class, output = Int::class)], resources = [Connection::class])
+interface DatabaseService {
+}
+
+// FILE: DatabaseClientServiceFaults.kt
+package test
+
+interface DatabaseClientServiceFaults {
+}
+
+// FILE: DatabaseServerServiceFunctions.kt
+package test
+
+interface DatabaseServerServiceFunctions {
+  abstract fun name(value: DatabaseConnection): String
+
+  abstract fun open(value: String): DatabaseConnection
+
+  abstract fun query(connection: DatabaseConnection, sql: String): Int
+
+}

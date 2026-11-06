@@ -5,13 +5,17 @@ import shuttle.primitive.BooleanPrimitive
 import shuttle.primitive.ByteArrayPrimitive
 import shuttle.primitive.BytePrimitive
 import shuttle.primitive.CharPrimitive
+import shuttle.primitive.CompositePrimitive
 import shuttle.primitive.DoublePrimitive
 import shuttle.primitive.FloatPrimitive
 import shuttle.primitive.IntPrimitive
 import shuttle.primitive.LongPrimitive
+import shuttle.primitive.OptionalModelPrimitive
 import shuttle.primitive.OptionalPrimitive
+import shuttle.primitive.ResourcePrimitive
 import shuttle.primitive.ShortPrimitive
 import shuttle.primitive.StringPrimitive
+import shuttle.resource.ResourceHandle
 
 @ShuttleGeneratedApi
 public interface Converter {
@@ -21,6 +25,8 @@ public interface Converter {
     ///////////////////////////////////////////////////////////////////////////
 
     public fun <T, O> T.modelValue(adapter: ExportAdapter<T, O>): O
+
+    public fun <T, O> OptionalModelPrimitive<T>.optionalModelValue(adapter: ExportAdapter<T, O>): O?
 
     public val BooleanPrimitive.booleanValue: Boolean
 
@@ -65,4 +71,20 @@ public interface Converter {
     public val OptionalPrimitive<StringPrimitive>.optionalStringValue: String?
 
     public val OptionalPrimitive<ByteArrayPrimitive>.optionalByteArrayValue: ByteArray?
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Resource
+    ///////////////////////////////////////////////////////////////////////////
+
+    public val <T> ResourcePrimitive<T>.resourceValue: ResourceHandle<T>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Composite
+    ///////////////////////////////////////////////////////////////////////////
+
+    // The transfer is converted, then unmapped.
+    public fun <T, M : Mapper<T, X>, X, P> CompositePrimitive<T, M>.compositeValue(
+        mapper: M,
+        transfer: TransferAdapter<X, P>
+    ): T
 }

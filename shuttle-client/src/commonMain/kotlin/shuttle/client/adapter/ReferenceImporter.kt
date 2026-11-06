@@ -1,23 +1,30 @@
 package shuttle.client.adapter
 
+import kotlin.reflect.KProperty1
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import shuttle.adapter.ExportAdapter
+import shuttle.adapter.ImportAdapter
 import shuttle.adapter.Importer
+import shuttle.adapter.TransferAdapter
 import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.reference.ByteArrayReference
 import shuttle.client.dsl.reference.ByteReference
 import shuttle.client.dsl.reference.CharReference
+import shuttle.client.dsl.reference.CompositeReference
 import shuttle.client.dsl.reference.DoubleReference
 import shuttle.client.dsl.reference.FloatReference
 import shuttle.client.dsl.reference.FlowCollectorReference
 import shuttle.client.dsl.reference.FlowReference
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.LongReference
+import shuttle.client.dsl.reference.OptionalModelReference
 import shuttle.client.dsl.reference.OptionalReference
+import shuttle.client.dsl.reference.ResourceReference
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.StringReference
-import kotlin.reflect.KProperty1
+import shuttle.adapter.Mapper
+import shuttle.resource.ResourceHandle
 
 public interface ReferenceImporter<Input> : Importer<Input> {
 
@@ -104,6 +111,31 @@ public interface ReferenceImporter<Input> : Importer<Input> {
     ): FlowReference<I>
 
     ///////////////////////////////////////////////////////////////////////////
+    // Collection
+    ///////////////////////////////////////////////////////////////////////////
+
+    // Only program inputs hold collections. They travel as flows.
+    public fun <T, I> importIterable(
+        property: KProperty1<Input, Iterable<T>>,
+        adapter: ImportAdapter<T, I>
+    ): FlowReference<I>
+
+    public fun <T, I> importIterable(
+        property: KProperty1<Input, Iterable<T>>,
+        adapter: ReferenceImportAdapter<T, I>
+    ): FlowReference<I>
+
+    public fun <T, I> importArray(
+        property: KProperty1<Input, Array<T>>,
+        adapter: ImportAdapter<T, I>
+    ): FlowReference<I>
+
+    public fun <T, I> importArray(
+        property: KProperty1<Input, Array<T>>,
+        adapter: ReferenceImportAdapter<T, I>
+    ): FlowReference<I>
+
+    ///////////////////////////////////////////////////////////////////////////
     // Flow collector
     ///////////////////////////////////////////////////////////////////////////
 
@@ -111,4 +143,36 @@ public interface ReferenceImporter<Input> : Importer<Input> {
         property: KProperty1<Input, FlowCollector<T>>,
         adapter: ExportAdapter<E, T>
     ): FlowCollectorReference<E>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Resource
+    ///////////////////////////////////////////////////////////////////////////
+
+    public override fun <T> importResource(
+        property: KProperty1<Input, ResourceHandle<T>>
+    ): ResourceReference<T>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Composite
+    ///////////////////////////////////////////////////////////////////////////
+
+    public override fun <T, M : Mapper<T, X>, X, P> importComposite(
+        property: KProperty1<Input, T>,
+        mapper: M,
+        transfer: TransferAdapter<X, P>
+    ): CompositeReference<T, M>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Optional model
+    ///////////////////////////////////////////////////////////////////////////
+
+    public override fun <T : Any, I> importOptionalModel(
+        property: KProperty1<Input, T?>,
+        adapter: ImportAdapter<T, I>
+    ): OptionalModelReference<I>
+
+    public fun <T : Any, I> importOptionalModel(
+        property: KProperty1<Input, T?>,
+        adapter: ReferenceImportAdapter<T, I>
+    ): OptionalModelReference<I>
 }

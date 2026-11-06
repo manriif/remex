@@ -45,7 +45,7 @@ class Failure : IllegalStateException {
 abstract class LocalClientService : LocalClientServiceFaults, LocalService {
   internal class Impl : LocalClientService {
     internal val twice$0: Invocable<Int, IntPrimitive, IntPrimitive, Int>
-      field = registrars.<get-functions>().create<Int, IntPrimitive, IntPrimitive, Int>(name = "twice", signature = 3554105100775532955L, importAdapter = BuiltinAdapters.<get-Int>(), descriptor = BuiltinAdapters.<get-Int>(), exportAdapter = BuiltinAdapters.<get-Int>())
+      field = registrars.<get-functions>().create<Int, IntPrimitive, IntPrimitive, Int>(receiver = null, name = "twice", signature = 3554105100775532955L, importAdapter = BuiltinAdapters.<get-Int>(), descriptor = BuiltinAdapters.<get-Int>(), exportAdapter = BuiltinAdapters.<get-Int>())
       internal get
 
     internal val failure$0: ConcreteCatchable<Failure, Export>

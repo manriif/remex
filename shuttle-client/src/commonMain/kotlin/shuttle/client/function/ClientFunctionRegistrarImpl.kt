@@ -9,18 +9,19 @@ import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableFunction
 import shuttle.client.invocable.Invoker
 import shuttle.client.primitive.UnitReferenceAdapter
-import shuttle.client.service.NamedSignature
+import shuttle.client.service.FunctionSignature
 import shuttle.toShortChecking
 import shuttle.utils.closeable.CloseableScope
 
 internal class ClientFunctionRegistrarImpl(
     private val invoker: Invoker,
-    private val signatures: MutableList<NamedSignature>,
+    private val signatures: MutableList<FunctionSignature>,
     private val namespace: Short,
     private val scope: CloseableScope
 ) : ClientFunctionRegistrar {
 
     private fun <Input, Import : Any, Export : Any, Output> createInvocable(
+        receiver: String?,
         name: String,
         signature: Long,
         importAdapter: ReferenceImportAdapter<Input, Import>,
@@ -28,7 +29,7 @@ internal class ClientFunctionRegistrarImpl(
         exportAdapter: ExportAdapter<Export, Output>
     ): Invocable<Input, Import, Export, Output> = scope.notClosed({ "Registrar is closed" }) {
         val identifier = signatures.size.toShortChecking()
-        signatures.add(NamedSignature(name, signature))
+        signatures.add(FunctionSignature(receiver, name, signature))
 
         InvocableFunction(
             invoker = invoker,
@@ -42,12 +43,14 @@ internal class ClientFunctionRegistrarImpl(
     }
 
     override fun <Input, Import : Any, Export : Any, Output> create(
+        receiver: String?,
         name: String,
         signature: Long,
         importAdapter: ImportAdapter<Input, Import>,
         descriptor: Descriptor<Import>,
         exportAdapter: ExportAdapter<Export, Output>
     ): Invocable<Input, Import, Export, Output> = createInvocable(
+        receiver = receiver,
         name = name,
         signature = signature,
         importAdapter = FunctionReferenceImportAdapter(importAdapter),
@@ -56,10 +59,12 @@ internal class ClientFunctionRegistrarImpl(
     )
 
     override fun <Export : Any, Output> create(
+        receiver: String?,
         name: String,
         signature: Long,
         exportAdapter: ExportAdapter<Export, Output>
     ): Invocable<Unit, Unit, Export, Output> = createInvocable(
+        receiver = receiver,
         name = name,
         signature = signature,
         importAdapter = UnitReferenceAdapter,
@@ -68,11 +73,13 @@ internal class ClientFunctionRegistrarImpl(
     )
 
     override fun <Input, Import : Any> create(
+        receiver: String?,
         name: String,
         signature: Long,
         importAdapter: ImportAdapter<Input, Import>,
         descriptor: Descriptor<Import>
     ): Invocable<Input, Import, Unit, Unit> = createInvocable(
+        receiver = receiver,
         name = name,
         signature = signature,
         importAdapter = FunctionReferenceImportAdapter(importAdapter),
@@ -81,9 +88,11 @@ internal class ClientFunctionRegistrarImpl(
     )
 
     override fun create(
+        receiver: String?,
         name: String,
         signature: Long
     ): Invocable<Unit, Unit, Unit, Unit> = createInvocable(
+        receiver = receiver,
         name = name,
         signature = signature,
         importAdapter = UnitReferenceAdapter,

@@ -28,15 +28,17 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames.DEFAULT_NAME_FOR_COMPANION_OBJECT
 import org.jetbrains.kotlin.name.SpecialNames.INIT
 import org.jetbrains.kotlin.util.OperatorNameConventions
+import shuttle.plugins.compiler.Shuttle
 import shuttle.plugins.compiler.fir.isAbstractModel
-import shuttle.plugins.compiler.fir.isCompanion
 import shuttle.plugins.compiler.fir.isGeneratedBy
 
 internal class AdapterDeclarationExtension(session: FirSession) :
     FirDeclarationGenerationExtension(session) {
 
+    // Twins find the composites they may hold through the services.
     override fun FirDeclarationPredicateRegistrar.registerPredicates() {
         Twin.All.forEach { register(it.predicate) }
+        register(Shuttle.Annotation.Service.predicate)
     }
 
     // Reads the declared companion directly.

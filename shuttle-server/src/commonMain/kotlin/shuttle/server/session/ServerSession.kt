@@ -1,5 +1,6 @@
 package shuttle.server.session
 
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -16,10 +17,6 @@ import shuttle.ShuttleBinary
 import shuttle.codec.decode
 import shuttle.codec.decodeList
 import shuttle.codec.encode
-import shuttle.session.MessageKind
-import shuttle.session.StreamStatus
-import shuttle.session.decodeLeaf
-import shuttle.session.encodeLeaf
 import shuttle.server.fault.ServerFault
 import shuttle.server.function.ServerFunction
 import shuttle.server.interpreter.AbortException
@@ -33,13 +30,18 @@ import shuttle.server.interpreter.RuntimeValue
 import shuttle.server.interpreter.StreamReply
 import shuttle.server.interpreter.invalid
 import shuttle.server.interpreter.match
+import shuttle.server.resource.SessionResources
 import shuttle.server.service.BuiltinCoreService
 import shuttle.server.service.ServerService
 import shuttle.server.service.ServiceComponent
+import shuttle.session.MessageKind
+import shuttle.session.StreamStatus
+import shuttle.session.decodeLeaf
+import shuttle.session.encodeLeaf
 import shuttle.transport.Connection
 import shuttle.transport.Reader
 import shuttle.transport.Writer
-import kotlin.coroutines.cancellation.CancellationException
+import shuttle.value.ResourceId
 
 // One connection after its handshake: installs programs and runs their invocations.
 internal class ServerSession private constructor(
@@ -60,6 +62,9 @@ internal class ServerSession private constructor(
     private val programs = mutableMapOf<Short, InstalledProgram>()
     private val invocations = mutableMapOf<Long, Job>()
     private val mutex = Mutex()
+
+    // The resources exported to the client, closed when the connection ends.
+    private val resources = SessionResources()
 
     // The requests waiting for their reply, by invocation id and request id.
     private val requests = mutableMapOf<RequestIds, PendingRequest<*>>()
@@ -84,8 +89,16 @@ internal class ServerSession private constructor(
     }
 
     // Serves the client until the connection is lost or the client breaks the protocol.
-    // Running invocations are cancelled then.
-    suspend fun run() = coroutineScope {
+    // Running invocations are cancelled then, and the resources the client held are closed.
+    suspend fun run() {
+        try {
+            serve()
+        } finally {
+            withContext(NonCancellable) { resources.closeAll() }
+        }
+    }
+
+    private suspend fun serve() = coroutineScope {
         while (true) {
             val message = connection.receive()
 
@@ -93,6 +106,7 @@ internal class ServerSession private constructor(
                 Install -> install(message)
                 Invoke -> invoke(message)
                 Cancel -> cancel(message)
+                Release -> resources.release(message.readLong())
                 Reply -> reply(message)
                 else -> error("Unexpected $kind message from the client")
             }
@@ -108,7 +122,8 @@ internal class ServerSession private constructor(
         }
     }
 
-    // Imports are not sent, the invocation requests them when the program reads them.
+    // The inputs come with the invocation, each decoded with the type of its local.
+    // They are read once, when the client starts the invocation.
     private suspend fun CoroutineScope.invoke(message: Reader) {
         val id = message.readLong()
         val identifier = message.readShort()
@@ -117,8 +132,17 @@ internal class ServerSession private constructor(
             "Program $identifier is not installed"
         }
 
+        val inputs = message.decodeList {
+            val index = readShort()
+
+            val type = program.locals.getOrNull(index.toInt())
+                ?: invalid("Local $index does not exist")
+
+            index to type.decode(this)
+        }.toMap()
+
         val job = launch(start = LAZY) {
-            execute(id, program)
+            execute(id, program, inputs)
         }
 
         mutex.withLock {
@@ -152,11 +176,13 @@ internal class ServerSession private constructor(
     ///////////////////////////////////////////////////////////////////////////
 
     // A cancelled invocation replies nothing, the client no longer listens.
-    private suspend fun execute(id: Long, program: InstalledProgram) {
-        val host = Host(id, program)
+    // The resources it created and did not export are closed when it ends.
+    private suspend fun execute(id: Long, program: InstalledProgram, inputs: Map<Short, Any?>) {
+        val host = Host(id, program, inputs)
+        val invocation = Invocation(program, host)
 
         try {
-            val exports = Invocation(program, host).run()
+            val exports = invocation.run().map { it.kept(resources) }
             send(Executed, id) { exports.forEach { it.encode(this) } }
         } catch (cause: CancellationException) {
             currentCoroutineContext().ensureActive()
@@ -169,6 +195,8 @@ internal class ServerSession private constructor(
             crash(id, cause)
         } finally {
             withContext(NonCancellable) {
+                resources.closeUnkept(invocation.resources)
+
                 mutex.withLock {
                     invocations.remove(id)
                     requests.keys.removeAll { it.invocationId == id }
@@ -191,7 +219,8 @@ internal class ServerSession private constructor(
 
     private inner class Host(
         private val id: Long,
-        private val program: InstalledProgram
+        private val program: InstalledProgram,
+        private val inputs: Map<Short, Any?>
     ) : InvocationHost {
 
         private var nextRequest = 0
@@ -215,18 +244,23 @@ internal class ServerSession private constructor(
             return pending.value.await()
         }
 
-        // The value is decoded with the type of its local.
+        // A resource is resolved when read, so a handle closed meanwhile fails the program.
         override suspend fun import(index: Short): RuntimeValue {
-            val type = program.locals.getOrNull(index.toInt())
-                ?: invalid("Local $index does not exist")
-
-            return request(
-                kind = ImportRequest,
-                decode = { RuntimeValue.of(type, type.decode(this)) }
-            ) {
-                writeShort(index)
+            if (index !in inputs) {
+                invalid("Local $index is not an input")
             }
+
+            val value = inputs[index]
+
+            // A resource stays on the server, the client only sends its id.
+            if (value is ResourceId) {
+                return RuntimeValue.OfHandle(resources.resolve(value))
+            }
+
+            return RuntimeValue.of(program.locals[index.toInt()], value)
         }
+
+        override suspend fun forget(resource: AutoCloseable) = resources.forget(resource)
 
         override suspend fun echo(message: String) =
             send(Echo, id) { writeString(message) }
@@ -300,9 +334,7 @@ internal class ServerSession private constructor(
         // The status, then the typed leaves of an element or the failure message.
         private fun Reader.decodeStreamReply(): StreamReply =
             when (StreamStatus.decode(this)) {
-                Element ->
-                    StreamReply.Next(decodeList { RuntimeValue.of(decodeLeaf()) })
-
+                Element -> StreamReply.Next(decodeList { RuntimeValue.of(decodeLeaf()) })
                 End -> StreamReply.End
                 Failed -> StreamReply.Failed(readString())
             }
@@ -335,7 +367,12 @@ internal class ServerSession private constructor(
                 return null
             }
 
-            connection.send { writeBoolean(true) }
+            // The client stamps its resource handles with the session id.
+            connection.send {
+                writeBoolean(true)
+                writeLong(session.resources.session)
+            }
+
             return session
         }
 
@@ -374,7 +411,7 @@ internal class ServerSession private constructor(
         private fun Reader.resolve(services: Map<String, ServerService>): ConnectedService {
             val id = readString()
             val service = services[id] ?: refuse("Service $id is not offered")
-            val functions = check("Function", id, service.functions)
+            val functions = functions(id, service.functions)
             val faults = check("Fault", id, service.faults) { ancestors(it) }
 
             return ConnectedService(service, functions, faults)
@@ -398,6 +435,32 @@ internal class ServerSession private constructor(
 
             details(entry)
             entry
+        }
+
+        // A type grows by appending too, so each type's functions are matched as a prefix.
+        // Entries keep the client order, the order its calls refer to.
+        private fun Reader.functions(
+            service: String,
+            entries: List<ServerFunction>
+        ): List<ServerFunction> {
+            val groups = entries.groupBy { it.receiver }
+            val positions = mutableMapOf<String?, Int>()
+
+            return decodeList {
+                val receiver = if (readBoolean()) readString() else null
+                val name = readString()
+                val signature = readLong()
+                val position = positions[receiver] ?: 0
+                val entry = groups[receiver]?.getOrNull(position)
+                val qualified = receiver?.let { "$it.$name" } ?: name
+
+                if (entry == null || entry.name != name || entry.signature != signature) {
+                    refuse("Function $qualified at $position of service $service does not match")
+                }
+
+                positions[receiver] = position + 1
+                entry
+            }
         }
 
         // Like Kotlin binary compatibility, a server may insert ancestors but never remove one.

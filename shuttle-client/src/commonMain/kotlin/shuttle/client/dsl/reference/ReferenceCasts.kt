@@ -1,17 +1,20 @@
 package shuttle.client.dsl.reference
 
+import kotlin.jvm.JvmName
+import shuttle.adapter.Mapper
 import shuttle.primitive.BooleanPrimitive
-import shuttle.primitive.BytePrimitive
 import shuttle.primitive.ByteArrayPrimitive
+import shuttle.primitive.BytePrimitive
 import shuttle.primitive.CharPrimitive
+import shuttle.primitive.CompositePrimitive
 import shuttle.primitive.DoublePrimitive
 import shuttle.primitive.FloatPrimitive
 import shuttle.primitive.IntPrimitive
 import shuttle.primitive.LongPrimitive
+import shuttle.primitive.OptionalPrimitive
+import shuttle.primitive.ResourcePrimitive
 import shuttle.primitive.ShortPrimitive
 import shuttle.primitive.StringPrimitive
-import shuttle.primitive.OptionalPrimitive
-import kotlin.jvm.JvmName
 
 // Every client primitive is a reference, created by an importer or an exporter.
 // The casts give program code the reference API of an imported or exported field.
@@ -93,3 +96,19 @@ public fun OptionalPrimitive<StringPrimitive>.asReference(): OptionalReference<S
 @JvmName("optionalByteArrayAsReference")
 public fun OptionalPrimitive<ByteArrayPrimitive>.asReference():
     OptionalReference<ByteArrayReference> = this as OptionalReference<ByteArrayReference>
+
+///////////////////////////////////////////////////////////////////////////
+// Resource
+///////////////////////////////////////////////////////////////////////////
+
+@Suppress("UNCHECKED_CAST")
+public fun <T> ResourcePrimitive<T>.asReference(): ResourceReference<T> =
+    this as ResourceReference<T>
+
+///////////////////////////////////////////////////////////////////////////
+// Composite
+///////////////////////////////////////////////////////////////////////////
+
+public fun <T, M : Mapper<T, *>> CompositePrimitive<T, M>.asReference(): CompositeReference<T, M> =
+    this as CompositeReference<T, M>
+

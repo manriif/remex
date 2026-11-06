@@ -18,14 +18,7 @@ import shuttle.fault.NumberFormatException
 import shuttle.fault.RuntimeException
 import shuttle.fault.Throwable
 import shuttle.fault.UnsupportedOperationException
-import shuttle.service.ByteArrayService
-import shuttle.service.CharService
 import shuttle.service.CoreService
-import shuttle.service.DoubleService
-import shuttle.service.FloatService
-import shuttle.service.IntService
-import shuttle.service.LongService
-import shuttle.service.StringService
 
 @ClientService(CoreService::class)
 public abstract class CoreClientService {
@@ -118,24 +111,3 @@ public abstract class CoreClientService {
     ): kotlin.UnsupportedOperationException =
         kotlin.UnsupportedOperationException(model.message, cause)
 }
-
-@ClientService(IntService::class)
-public abstract class IntClientService
-
-@ClientService(LongService::class)
-public abstract class LongClientService
-
-@ClientService(FloatService::class)
-public abstract class FloatClientService
-
-@ClientService(DoubleService::class)
-public abstract class DoubleClientService
-
-@ClientService(CharService::class)
-public abstract class CharClientService
-
-@ClientService(StringService::class)
-public abstract class StringClientService
-
-@ClientService(ByteArrayService::class)
-public abstract class ByteArrayClientService

@@ -1,11 +1,10 @@
 package shuttle.client.stream
 
-import kotlinx.coroutines.flow.Flow
 import shuttle.client.field.FieldEncoder
 import shuttle.client.field.FieldGetter
 
 internal class Stream<Input, T>(
-    private val getter: FieldGetter<Input, Flow<T>>,
+    private val getter: FieldGetter<Input, StreamSource<T>>,
     layout: () -> StreamLayout<T>
 ) {
 
@@ -17,5 +16,6 @@ internal class Stream<Input, T>(
     val streams: List<Stream<T, *>>
         get() = layout.streams
 
-    fun flow(input: Input): Flow<T> = getter.get(input)
+    // Read anew on each collection.
+    fun source(input: Input): StreamSource<T> = getter.get(input)
 }

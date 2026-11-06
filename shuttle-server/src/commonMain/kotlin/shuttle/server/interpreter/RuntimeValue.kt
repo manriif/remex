@@ -131,7 +131,8 @@ internal sealed class RuntimeValue {
 
     class OfBoolean(override val value: Boolean) : LeafValue() {
 
-        override val leaf: Value.OfBoolean get() = Value.OfBoolean(value)
+        override val leaf: Value.OfBoolean
+            get() = Value.OfBoolean(value)
 
         override fun asBoolean(): Boolean = value
 
@@ -196,8 +197,11 @@ internal sealed class RuntimeValue {
 
     class OfByte(override val value: Byte) : Numeric() {
 
-        override val rank: NumberRank get() = NumberRank.Int
-        override val leaf: Value.OfByte get() = Value.OfByte(value)
+        override val rank: NumberRank
+            get() = NumberRank.Int
+
+        override val leaf: Value.OfByte
+            get() = Value.OfByte(value)
 
         override fun asByte(): Byte = value
 
@@ -210,8 +214,11 @@ internal sealed class RuntimeValue {
 
     class OfShort(override val value: Short) : Numeric() {
 
-        override val rank: NumberRank get() = NumberRank.Int
-        override val leaf: Value.OfShort get() = Value.OfShort(value)
+        override val rank: NumberRank
+            get() = NumberRank.Int
+
+        override val leaf: Value.OfShort
+            get() = Value.OfShort(value)
 
         override fun asShort(): Short = value
 
@@ -224,8 +231,11 @@ internal sealed class RuntimeValue {
 
     class OfInt(override val value: Int) : Numeric() {
 
-        override val rank: NumberRank get() = NumberRank.Int
-        override val leaf: Value.OfInt get() = Value.OfInt(value)
+        override val rank: NumberRank
+            get() = NumberRank.Int
+
+        override val leaf: Value.OfInt
+            get() = Value.OfInt(value)
 
         override fun asInt(): Int = value
 
@@ -252,8 +262,11 @@ internal sealed class RuntimeValue {
 
     class OfLong(override val value: Long) : Numeric() {
 
-        override val rank: NumberRank get() = NumberRank.Long
-        override val leaf: Value.OfLong get() = Value.OfLong(value)
+        override val rank: NumberRank
+            get() = NumberRank.Long
+
+        override val leaf: Value.OfLong
+            get() = Value.OfLong(value)
 
         override fun asLong(): Long = value
 
@@ -280,8 +293,11 @@ internal sealed class RuntimeValue {
 
     class OfFloat(override val value: Float) : Numeric() {
 
-        override val rank: NumberRank get() = NumberRank.Float
-        override val leaf: Value.OfFloat get() = Value.OfFloat(value)
+        override val rank: NumberRank
+            get() = NumberRank.Float
+
+        override val leaf: Value.OfFloat
+            get() = Value.OfFloat(value)
 
         override fun asFloat(): Float = value
 
@@ -294,8 +310,11 @@ internal sealed class RuntimeValue {
 
     class OfDouble(override val value: Double) : Numeric() {
 
-        override val rank: NumberRank get() = NumberRank.Double
-        override val leaf: Value.OfDouble get() = Value.OfDouble(value)
+        override val rank: NumberRank
+            get() = NumberRank.Double
+
+        override val leaf: Value.OfDouble
+            get() = Value.OfDouble(value)
 
         override fun asDouble(): Double = value
 
@@ -313,7 +332,8 @@ internal sealed class RuntimeValue {
     // Char + Int gives a Char, Char - Char gives an Int, like Kotlin.
     class OfChar(override val value: Char) : LeafValue() {
 
-        override val leaf: Value.OfChar get() = Value.OfChar(value)
+        override val leaf: Value.OfChar
+            get() = Value.OfChar(value)
 
         override fun asChar(): Char = value
 
@@ -346,7 +366,8 @@ internal sealed class RuntimeValue {
     // A String on the left concatenates anything, like Kotlin String.plus(Any?).
     class OfString(override val value: String) : LeafValue() {
 
-        override val leaf: Value.OfString get() = Value.OfString(value)
+        override val leaf: Value.OfString
+            get() = Value.OfString(value)
 
         override fun asString(): String = value
 
@@ -363,7 +384,8 @@ internal sealed class RuntimeValue {
 
     class OfByteArray(override val value: ByteArray) : LeafValue() {
 
-        override val leaf: Value.OfByteArray get() = Value.OfByteArray(value)
+        override val leaf: Value.OfByteArray
+            get() = Value.OfByteArray(value)
 
         override fun asByteArray(): ByteArray = value
 
@@ -381,7 +403,6 @@ internal sealed class RuntimeValue {
     // A task, mutex, throwable, flow, collector or collection, held directly.
     // Handles never leave the server, so the program drops them like any other value.
     class OfHandle(override val value: Any) : RuntimeValue() {
-
 
         override fun asHandle(): Any = value
     }
@@ -407,6 +428,7 @@ internal sealed class RuntimeValue {
             ValueType.OfString -> OfString(value as String)
             ValueType.OfByteArray -> OfByteArray(value as ByteArray)
             is Handle -> invalid("A handle cannot come from the client")
+            ValueType.OfResource -> invalid("A resource comes from the client by its id")
         }
 
         fun of(leaf: Value<*>?): RuntimeValue =

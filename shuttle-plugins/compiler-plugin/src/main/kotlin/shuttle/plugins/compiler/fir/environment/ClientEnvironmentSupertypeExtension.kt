@@ -16,6 +16,7 @@ import shuttle.plugins.compiler.Shuttle
 import shuttle.plugins.compiler.Shuttle.Annotation.ClientEnvironment
 import shuttle.plugins.compiler.fir.classLiterals
 import shuttle.plugins.compiler.fir.service.ClientServiceNames
+import shuttle.plugins.compiler.fir.service.withDependencies
 
 // Gives an environment the Provider of each client service it lists, the builtin ones included,
 // and its companion the factory supertype.
@@ -46,7 +47,9 @@ internal class ClientEnvironmentSupertypeExtension(session: FirSession) :
                 session = session
             ).mapNotNull { it.classId }
 
-            val clientServices = Shuttle.Client.Service.builtinClientServices + listed
+            // The services the listed ones depend on come with them.
+            val clientServices = Shuttle.Client.Service.builtinClientServices +
+                    session.withDependencies(listed, Shuttle.Annotation.ClientService.classId)
 
             clientServices.distinct().map { clientService ->
                 val provider = clientService.createNestedClassId(ClientServiceNames.provider)

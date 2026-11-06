@@ -1,33 +1,41 @@
 package shuttle.client.field
 
+import kotlin.reflect.KProperty1
 import shuttle.adapter.ExportAdapter
 import shuttle.adapter.ExportDescriptor
 import shuttle.adapter.Exporter
+import shuttle.adapter.TransferAdapter
 import shuttle.client.adapter.ExporterImpl
 import shuttle.client.compiler.block.Operand
+import shuttle.client.compiler.reference.modelOf
+import shuttle.client.compiler.reference.presenceOf
+import shuttle.client.compiler.reference.transferOf
 import shuttle.client.compiler.variable.VariableRegistry
 import shuttle.client.fault.CatchableImpl
+import shuttle.adapter.Mapper
 import shuttle.instruction.PullExceptionInstruction
 import shuttle.primitive.BooleanPrimitive
 import shuttle.primitive.ByteArrayPrimitive
 import shuttle.primitive.BytePrimitive
 import shuttle.primitive.CharPrimitive
+import shuttle.primitive.CompositePrimitive
 import shuttle.primitive.DoublePrimitive
 import shuttle.primitive.FloatPrimitive
 import shuttle.primitive.IntPrimitive
 import shuttle.primitive.LongPrimitive
+import shuttle.primitive.OptionalModelPrimitive
 import shuttle.primitive.OptionalPrimitive
 import shuttle.primitive.Primitive
+import shuttle.primitive.ResourcePrimitive
 import shuttle.primitive.ShortPrimitive
 import shuttle.primitive.StringPrimitive
 import shuttle.toShortChecking
 import shuttle.value.ValueType
-import kotlin.reflect.KProperty1
 
 // Receives each exported field and gives the operand that reads it.
 internal fun interface ExportFields<Root> {
 
-    fun add(path: String, valueType: ValueType<*>, getter: FieldGetter<Root, Primitive>): Operand
+    fun add(path: String, valueType: ValueType<*>, getter: FieldGetter<Root, Primitive?>): Operand
 
     companion object {
 
@@ -62,20 +70,24 @@ internal fun <T> CatchableImpl<*, T>.pulledFrom(throwable: Operand): T {
 }
 
 // The leaves of an export in the adapter order, read from its fields.
-internal fun <T> ExportDescriptor<T>.leaves(export: T): List<Primitive> = buildList {
+// Below an absent nullable model, the export and its leaves are null.
+internal fun <T> ExportDescriptor<T>.leaves(export: T): List<Primitive?> = buildList {
     val _ = LeafExporter(export, this).describe()
 }
 
 private class LeafExporter<Export>(
-    private val export: Export,
-    private val leaves: MutableList<Primitive>
+    private val export: Export?,
+    private val leaves: MutableList<Primitive?>
 ) : Exporter<Export> {
 
+    @Suppress("UNCHECKED_CAST")
+    private fun <V> get(property: KProperty1<Export, V>): V = export?.let(property::get) as V
+
     private fun <P : Primitive> leaf(property: KProperty1<Export, P>): P =
-        property.get(export).also(leaves::add)
+        get(property).also(leaves::add)
 
     override fun <T> exportModel(property: KProperty1<Export, T>, adapter: ExportAdapter<T, *>): T {
-        val model = property.get(export)
+        val model = get(property)
         val _ = adapter.run { LeafExporter(model, leaves).describe() }
         return model
     }
@@ -158,4 +170,45 @@ private class LeafExporter<Export>(
     override fun exportOptionalByteArray(
         property: KProperty1<Export, OptionalPrimitive<ByteArrayPrimitive>>
     ): OptionalPrimitive<ByteArrayPrimitive> = leaf(property)
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Resource
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun <T> exportResource(
+        property: KProperty1<Export, ResourcePrimitive<T>>
+    ): ResourcePrimitive<T> = leaf(property)
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Composite
+    ///////////////////////////////////////////////////////////////////////////
+
+    // The leaves of a composite are those of its transfer.
+    @Suppress("UNCHECKED_CAST")
+    override fun <T, M : Mapper<T, *>, P> exportComposite(
+        property: KProperty1<Export, CompositePrimitive<T, M>>,
+        transfer: TransferAdapter<*, P>
+    ): CompositePrimitive<T, M> {
+        val composite = get(property)
+        val _ = transfer.run { LeafExporter(transferOf(composite) as P, leaves).describe() }
+        return composite
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Optional model
+    ///////////////////////////////////////////////////////////////////////////
+
+    // The presence, then the leaves of the model.
+    override fun <T> exportOptionalModel(
+        property: KProperty1<Export, OptionalModelPrimitive<T>>,
+        adapter: ExportAdapter<T, *>
+    ): OptionalModelPrimitive<T> {
+        val value = get(property)
+        leaves.add(presenceOf(value))
+
+        @Suppress("UNCHECKED_CAST")
+        val _ = adapter.run { LeafExporter(modelOf(value) as T, leaves).describe() }
+
+        return value
+    }
 }

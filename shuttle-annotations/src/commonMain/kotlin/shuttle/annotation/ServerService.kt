@@ -2,6 +2,12 @@ package shuttle.annotation
 
 import kotlin.reflect.KClass
 
+// The dependencies are the server services implementing the services the service depends on.
+// The resources bind each resource of the service to the concrete type the server keeps.
 @Target(CLASS)
 @Retention(BINARY)
-public annotation class ServerService(val service: KClass<*>)
+public annotation class ServerService(
+    val service: KClass<*>,
+    val dependencies: Array<KClass<*>> = [],
+    val resources: Array<ResourceBinding> = []
+)

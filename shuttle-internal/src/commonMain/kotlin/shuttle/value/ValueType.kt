@@ -205,6 +205,11 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "Mutex"
     }
 
+    public object OfTimeMark : Handle(TIME_MARK_ID) {
+
+        override fun toString(): String = "TimeMark"
+    }
+
     public sealed class JobHandle(id: Byte): Handle(id)
 
     public object OfJob : JobHandle(JOB_ID) {
@@ -215,6 +220,23 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     public object OfDeferred : JobHandle(DEFERRED_ID) {
 
         override fun toString(): String = "Deferred"
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Resource
+    ///////////////////////////////////////////////////////////////////////////
+
+    // A resource stays on the server. It travels as the id its session gives it.
+    public object OfResource : NonNullable<ResourceId>(RESOURCE_ID) {
+
+        override fun Writer.encode(value: ResourceId) {
+            writeLong(value.session)
+            writeLong(value.id)
+        }
+
+        override fun Reader.decode(): ResourceId = ResourceId(readLong(), readLong())
+
+        override fun toString(): String = "Resource"
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -271,6 +293,8 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         private const val FLOW_COLLECTOR_ID: Byte = 15
         private const val FLOW_COLLECTION_ID: Byte = 16
         private const val FLOW_ELEMENT_ID: Byte = 17
+        private const val RESOURCE_ID: Byte = 18
+        private const val TIME_MARK_ID: Byte = 19
 
         private val BuiltinTypes: Map<Byte, Builtin<*>> by lazy {
             listOf(
@@ -296,7 +320,9 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
                 OfFlowElement,
                 OfMutex,
                 OfJob,
-                OfDeferred
+                OfDeferred,
+                OfResource,
+                OfTimeMark
             ).associateBy(ValueType<*>::id)
         }
 
@@ -329,6 +355,6 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
             }
         }
 
-        public fun <T : Any> nullable(inner: Builtin<T>): ValueType<T?> = OfNullable(inner)
+        public fun <T : Any> nullable(inner: NonNullable<T>): ValueType<T?> = OfNullable(inner)
     }
 }

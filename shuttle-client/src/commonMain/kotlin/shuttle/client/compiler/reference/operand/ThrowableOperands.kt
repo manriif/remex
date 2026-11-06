@@ -1,11 +1,9 @@
 package shuttle.client.compiler.reference.operand
 
-import shuttle.client.field.leaves
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.Operand
-import shuttle.client.dsl.reference.Reference
-import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.client.fault.CatchableImpl
+import shuttle.client.field.leaves
 import shuttle.instruction.CreateExceptionInstruction
 import shuttle.instruction.NullLiteralInstruction
 
@@ -23,7 +21,7 @@ internal class CreateThrowableOperand<T>(
         }
 
         catchable.exportAdapter.leaves(data).asReversed().forEach { leaf ->
-            (leaf as Reference).referenceImpl.operand.emit(block)
+            leaf.emitLeaf(block)
         }
 
         block.addInstruction(CreateExceptionInstruction(catchable.namespace, catchable.identifier))

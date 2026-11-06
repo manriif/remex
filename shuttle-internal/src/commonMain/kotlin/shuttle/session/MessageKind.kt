@@ -11,6 +11,7 @@ public enum class MessageKind {
     Install,
     Invoke,
     Cancel,
+    Release,
 
     // Client to server, answers a server request by its id
     Reply,
@@ -23,7 +24,6 @@ public enum class MessageKind {
     Crashed,
 
     // Server to client, requests the client answers with a Reply
-    ImportRequest,
     StreamNext,
     CollectorEmit,
 

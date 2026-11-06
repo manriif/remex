@@ -10,11 +10,13 @@ import org.jetbrains.kotlin.ir.util.classId
 import org.jetbrains.kotlin.ir.util.primaryConstructor
 import org.jetbrains.kotlin.name.StandardClassIds
 import shuttle.plugins.compiler.Kotlinx
+import shuttle.plugins.compiler.Shuttle
 import shuttle.plugins.compiler.fir.adapter.KotlinBuiltins
 import java.security.MessageDigest
 
 // The wire layout of a function or fault, hashed so that client and server compare one number.
 // A builtin used directly is a single leaf named self, as its adapter describes it.
+// A resource handle field is named by its marker.
 internal object Signature {
 
     fun function(name: String, input: IrClass?, output: IrClass?): Long =
@@ -42,6 +44,7 @@ internal object Signature {
             in KotlinBuiltins -> "${owner.name}$nullable"
             Kotlinx.Coroutines.Flow.flow -> "Flow<${field(type.argument)}>"
             Kotlinx.Coroutines.Flow.flowCollector -> "FlowCollector<${field(type.argument)}>"
+            Shuttle.Resource.handle -> "Resource<${type.argument.classOrNull?.owner?.name}>"
             StandardClassIds.Unit -> "Unit"
             else -> model(owner)
         }

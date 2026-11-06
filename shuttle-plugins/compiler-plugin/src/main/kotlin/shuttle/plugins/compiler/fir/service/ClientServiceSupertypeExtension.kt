@@ -14,7 +14,7 @@ import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import shuttle.plugins.compiler.Shuttle
 import shuttle.plugins.compiler.Shuttle.Annotation.ClientService
-import shuttle.plugins.compiler.fir.classLiterals
+import shuttle.plugins.compiler.fir.classLiteral
 
 // Gives a client service its service and faults supertypes, and its companion the factory
 // supertype. The faults interface is declared by ClientServiceDeclarationExtension.
@@ -39,13 +39,16 @@ internal class ClientServiceSupertypeExtension(session: FirSession) :
         val existing = resolvedSupertypes.mapNotNull { it.coneType.classId }
 
         val supertypes = if (classLikeDeclaration.isClientService) {
-            val services = typeResolver.classLiterals(
+            // Only the implemented service, the dependencies are other client services.
+            val service = typeResolver.classLiteral(
                 declaration = classLikeDeclaration,
                 annotation = ClientService.classId,
+                argument = ClientService.service,
+                position = 0,
                 session = session
             )
 
-            services + ClientServiceNames.faults(classId).constructClassLikeType()
+            listOfNotNull(service, ClientServiceNames.faults(classId).constructClassLikeType())
         } else {
             val service = classId.outerClassId ?: return emptyList()
 

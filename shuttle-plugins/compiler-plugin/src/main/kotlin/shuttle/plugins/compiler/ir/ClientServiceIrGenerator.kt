@@ -52,6 +52,7 @@ import org.jetbrains.kotlin.ir.util.properties
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
+import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames
 import shuttle.plugins.compiler.Shuttle
@@ -107,9 +108,10 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         val service = clientService.implementedService() ?: return
         val registrars = impl.primaryConstructor!!.regularParameter
         val finder = pluginContext.finderForSource(impl.file)
+        val composites = finder.coreComposites() + service.composites
 
         service.functions.forEachIndexed { index, function ->
-            val types = FunctionTypes(function, finder)
+            val types = FunctionTypes(function, service.resources, composites, finder)
 
             impl.initializeProperty(ClientServiceNames.property(function.name, index)) { field ->
                 builder(field.symbol).registerFunction(registrars, function, types, finder)
@@ -123,7 +125,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         }
     }
 
-    // registrars.functions.create(name, signature, adapters...)
+    // registrars.functions.create(receiver, name, signature, adapters...)
     private fun IrBuilderWithScope.registerFunction(
         registrars: IrValueParameter,
         function: IrServiceFunction,
@@ -133,9 +135,9 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         val functionsRegistrar = registrar(registrars, ClientServiceRegistrars.functions)
 
         val adapters = listOfNotNull(
-            function.input?.let { adapter(it, finder) },
-            function.input?.let { adapter(it, finder) },
-            function.output?.let { adapter(it, finder) }
+            function.input?.let { adapter(it, types, finder) },
+            function.input?.let { adapter(it, types, finder) },
+            function.output?.let { adapter(it, types, finder) }
         )
 
         // The overload taking the adapters of the function. Only a function with an input imports.
@@ -145,7 +147,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
             val imports = parameters.any { it.name.asString() == "importAdapter" }
 
             candidate.name == Shuttle.Client.FunctionRegistrar.create &&
-                    regular == 2 + adapters.size &&
+                    regular == 3 + adapters.size &&
                     imports == (function.input != null)
         }
 
@@ -156,6 +158,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
             types.output.takeIf { function.output != null }
         )
 
+        val receiver = function.receiver?.name?.asString()
         val name = function.name.asString()
         val signature = Signature.function(name, function.input, function.output)
 
@@ -165,11 +168,12 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
             }
 
             arguments[0] = functionsRegistrar
-            arguments[1] = irString(name)
-            arguments[2] = irLong(signature)
+            arguments[1] = receiver?.let { irString(it) } ?: irNull()
+            arguments[2] = irString(name)
+            arguments[3] = irLong(signature)
 
             adapters.forEachIndexed { index, adapter ->
-                arguments[3 + index] = adapter
+                arguments[4 + index] = adapter
             }
         }
     }
@@ -340,10 +344,17 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
     // Types
     ///////////////////////////////////////////////////////////////////////////
 
-    private inner class FunctionTypes(function: IrServiceFunction, finder: DeclarationFinder) {
+    // A resource is held by its handle and passed as its primitive.
+    // A composite is held as itself and passed as its primitive, which carries its mapper.
+    private inner class FunctionTypes(
+        function: IrServiceFunction,
+        val resources: List<IrClass>,
+        val composites: Map<IrClass, IrClass>,
+        finder: DeclarationFinder
+    ) {
 
-        val input: IrType = function.input?.defaultType ?: irBuiltIns.unitType
-        val output: IrType = function.output?.defaultType ?: irBuiltIns.unitType
+        val input: IrType = function.input?.let { value(it, finder) } ?: irBuiltIns.unitType
+        val output: IrType = function.output?.let { value(it, finder) } ?: irBuiltIns.unitType
 
         val import: IrType =
             function.input?.let { twin(it, finder, export = false) } ?: irBuiltIns.unitType
@@ -356,6 +367,11 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
             return invocable.typeWith(input, import, export, output)
         }
 
+        private fun value(type: IrClass, finder: DeclarationFinder): IrType = when (type) {
+            in resources -> type.wrapped(Shuttle.Resource.handle, finder)
+            else -> type.defaultType
+        }
+
         // The twin a builtin or model is transferred as: its primitive, or Import and Export.
         private fun twin(type: IrClass, finder: DeclarationFinder, export: Boolean): IrType {
             val builtin = KotlinBuiltins.indexOf(type.classId)
@@ -364,12 +380,49 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
                 return finder.findClass(Shuttle.Primitive.builtins[builtin])!!.owner.defaultType
             }
 
+            if (type in resources) {
+                return type.wrapped(Shuttle.Primitive.resource, finder)
+            }
+
+            val mapper = composites[type]
+
+            if (mapper != null) {
+                val composite = finder.findClass(Shuttle.Primitive.composite)!!
+                return composite.typeWith(type.defaultType, mapper.defaultType)
+            }
+
             return if (export) type.export(finder).defaultType else type.import(finder).defaultType
         }
     }
 
-    // BuiltinAdapters.Int for a builtin, the companion of a model otherwise.
-    private fun IrBuilderWithScope.adapter(type: IrClass, finder: DeclarationFinder): IrExpression {
+    // Wrapper<Type>, like ResourceHandle<Connection>.
+    private fun IrClass.wrapped(wrapper: ClassId, finder: DeclarationFinder): IrType =
+        finder.findClass(wrapper)!!.typeWith(defaultType)
+
+    // BuiltinAdapters.Int for a builtin, ResourceAdapter.of<Type>() for a resource,
+    // CompositeAdapter(Mapper, transfer adapter) for a composite, the companion of a model
+    // otherwise.
+    private fun IrBuilderWithScope.adapter(
+        type: IrClass,
+        types: FunctionTypes,
+        finder: DeclarationFinder
+    ): IrExpression {
+        types.composites[type]?.let { mapper ->
+            return irCompositeAdapter(type.defaultType, mapper, finder)
+        }
+
+        if (type in types.resources) {
+            val adapter = finder.findClass(Shuttle.Primitive.ResourceAdapter.classId)!!.owner
+            val companion = adapter.companionObject()!!
+            val of = companion.functions.single { it.name == Shuttle.Primitive.ResourceAdapter.of }
+            val adapterType = adapter.symbol.typeWith(type.defaultType)
+
+            return irCall(of.symbol, adapterType, 1).apply {
+                typeArguments[0] = type.defaultType
+                arguments[0] = irGetObjectValue(companion.defaultType, companion.symbol)
+            }
+        }
+
         if (type.classId in KotlinBuiltins) {
             val adapters = finder.findClass(Shuttle.Primitive.BuiltinAdapters.classId)!!.owner
             val getter = adapters.getPropertyGetter(type.name.asString())!!

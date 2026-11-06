@@ -1,5 +1,6 @@
 package shuttle.client.session
 
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
@@ -16,19 +17,20 @@ import shuttle.client.service.RegisteredService
 import shuttle.codec.decode
 import shuttle.codec.encode
 import shuttle.codec.encodeCollection
-import shuttle.session.MessageKind
 import shuttle.service.CORE_SERVICE
+import shuttle.session.MessageKind
 import shuttle.transport.ClientConnection
 import shuttle.transport.ClientTransport
 import shuttle.transport.Reader
 import shuttle.transport.Writer
 import shuttle.utils.closeable.AtomicCloseableScope
-import kotlin.coroutines.cancellation.CancellationException
 
 // One connection after its handshake, with the programs installed through it.
+// The resource session is the id the server stamps the resources it keeps for this one.
 internal class ClientSession private constructor(
     private val connection: ClientConnection,
-    private val services: List<RegisteredService>
+    private val services: List<RegisteredService>,
+    val resourceSession: Long
 ) : AtomicCloseableScope() {
 
     private val inboxes = mutableMapOf<Long, Channel<Incoming>>()
@@ -67,6 +69,20 @@ internal class ClientSession private constructor(
         writeLong(invocation)
         writeInt(request)
         body()
+    }
+
+    // Best effort, the connection may be lost meanwhile. The server then closes it anyway.
+    suspend fun release(id: Long) {
+        if (closed) {
+            return
+        }
+
+        val _ = runCatching {
+            send {
+                MessageKind.encode(Release)
+                writeLong(id)
+            }
+        }
     }
 
     // Sent once per session, before the first invocation of the program.
@@ -186,7 +202,7 @@ internal class ClientSession private constructor(
         ): ClientSession {
             val connection = transport.connect()
 
-            try {
+            val resourceSession = try {
                 connection.send { handshake(services) }
                 accept(connection.receive())
             } catch (cause: Throwable) {
@@ -194,7 +210,7 @@ internal class ClientSession private constructor(
                 throw cause
             }
 
-            val session = ClientSession(connection, services)
+            val session = ClientSession(connection, services, resourceSession)
             coroutineScope.launch { session.read() }
             return session
         }
@@ -211,6 +227,7 @@ internal class ClientSession private constructor(
                 writeString(service.id)
 
                 encodeCollection(service.functionSignatures) { signature ->
+                    writeReceiver(signature.receiver)
                     writeString(signature.name)
                     writeLong(signature.signature)
                 }
@@ -224,6 +241,15 @@ internal class ClientSession private constructor(
                         writeString(ancestor.name)
                     }
                 }
+            }
+        }
+
+        // The type a function belongs to, absent for a service function.
+        private fun Writer.writeReceiver(receiver: String?) {
+            writeBoolean(receiver != null)
+
+            if (receiver != null) {
+                writeString(receiver)
             }
         }
 
@@ -244,10 +270,13 @@ internal class ClientSession private constructor(
             }.drop(1).toList()
         }
 
-        private fun accept(message: Reader) {
+        // The resource session of an accepted connection.
+        private fun accept(message: Reader): Long {
             if (!message.readBoolean()) {
                 error("The server refused the connection: ${message.readString()}")
             }
+
+            return message.readLong()
         }
     }
 }

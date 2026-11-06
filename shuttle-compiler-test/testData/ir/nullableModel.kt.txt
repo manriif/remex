@@ -1,0 +1,491 @@
+// FILE: nullableModel.kt
+package test
+
+@FunctionOutput
+class Found {
+  val name: String
+    field = name
+    get
+
+  val window: Window?
+    field = window
+    get
+
+  class Export {
+    val name: StringPrimitive
+      field = name
+      get
+
+    val window: OptionalModelPrimitive<Export>
+      field = window
+      get
+
+    constructor(name: StringPrimitive, window: OptionalModelPrimitive<Export>) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : ExportAdapter<Export, Found> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Converter.convert(export: Export): Found {
+      return Found(name = <this>.<get-stringValue>(/* <this> = export.<get-name>() */), window = <this>.optionalModelValue<Export, Window>(/* <this> = export.<get-window>(), */ adapter = Companion))
+    }
+
+    override fun Exporter<Export>.describe(): Export {
+      return Export(name = <this>.exportString(property = Export::name), window = <this>.exportOptionalModel<Export>(property = Export::window, adapter = Companion))
+    }
+
+  }
+
+  constructor(name: String, window: Window?) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@FunctionInput
+class Limit {
+  val value: Int
+    field = value
+    get
+
+  class Import {
+    val value: IntPrimitive
+      field = value
+      get
+
+    constructor(value: IntPrimitive) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : Descriptor<Import>, ImportAdapter<Limit, Import> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Importer<Limit>.create(): Import {
+      return Import(value = <this>.importInt(property = Limit::value))
+    }
+
+    override fun DescriptorScope<Import>.describe() {
+      <this>.property(property = Import::value)
+    }
+
+  }
+
+  constructor(value: Int) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@ClientService(service = NullableService::class)
+abstract class NullableClientService : NullableClientServiceFaults, NullableService {
+  internal class Impl : NullableClientService {
+    internal val find$0: Invocable<Query, Import, Export, Found>
+      field = registrars.<get-functions>().create<Query, Import, Export, Found>(receiver = null, name = "find", signature = -827410507634495209L, importAdapter = Companion, descriptor = Companion, exportAdapter = Companion)
+      internal get
+
+    constructor(registrars: ClientServiceRegistrars) /* primary */ {
+      super/*NullableClientService*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  interface Provider {
+    abstract operator fun get(key: Companion): NullableClientService
+
+  }
+
+  companion object Companion : ClientServiceFactory<NullableClientService> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun create(registrars: ClientServiceRegistrars): NullableClientService {
+      return Impl(registrars = registrars)
+    }
+
+  }
+
+  constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@ServerService(service = NullableService::class)
+class NullableServerService : NullableServerServiceFunctions, NullableService {
+  companion object Companion : ServerServiceFactory<NullableServerService> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun install(registrars: ServerServiceRegistrars, service: NullableServerService) {
+      registrars.<get-functions>().create(receiver = null, name = "find", signature = -827410507634495209L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
+        { // BLOCK
+          val tmp_0: Found = service.find(name = reader.readString(), range = { // BLOCK
+            val tmp_1: Boolean? = reader.readNullableBoolean()
+            val tmp_2: Int? = reader.readNullableInt()
+            val tmp_3: Int? = reader.readNullableInt()
+            val tmp_4: Boolean? = reader.readNullableBoolean()
+            val tmp_5: Int? = reader.readNullableInt()
+            val tmp_6: Long? = reader.readNullableLong()
+            val tmp_7: Long? = reader.readNullableLong()
+            when {
+              EQEQ(arg0 = tmp_1, arg1 = null) -> null
+              else -> Range(start = CHECK_NOT_NULL<Int>(arg0 = tmp_2), end = tmp_3, limit = when {
+                EQEQ(arg0 = tmp_4, arg1 = null) -> null
+                else -> Limit(value = CHECK_NOT_NULL<Int>(arg0 = tmp_5))
+              }, span = SpanMapper.unmap(transfer = SpanParts(start = CHECK_NOT_NULL<Long>(arg0 = tmp_6), end = CHECK_NOT_NULL<Long>(arg0 = tmp_7))))
+            }
+          })
+          writer.writeString(value = tmp_0.<get-name>())
+          { // BLOCK
+            val tmp_8: Window? = tmp_0.<get-window>()
+            writer.writeNullableBoolean(value = when {
+              EQEQ(arg0 = tmp_8, arg1 = null) -> null
+              else -> true
+            })
+            writer.writeNullableInt(value = when {
+              EQEQ(arg0 = tmp_8, arg1 = null) -> null
+              else -> tmp_8 /*as Window */.<get-start>()
+            })
+            writer.writeNullableInt(value = when {
+              EQEQ(arg0 = tmp_8, arg1 = null) -> null
+              else -> tmp_8 /*as Window */.<get-end>()
+            })
+          }
+        }
+      }
+)
+    }
+
+  }
+
+  constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  override fun find(name: String, range: Range?): Found {
+    return Found(name = name, window = null)
+  }
+
+}
+
+@FunctionInput
+class Query {
+  val name: String
+    field = name
+    get
+
+  val range: Range?
+    field = range
+    get
+
+  class Import {
+    val name: StringPrimitive
+      field = name
+      get
+
+    val range: OptionalModelPrimitive<Import>
+      field = range
+      get
+
+    constructor(name: StringPrimitive, range: OptionalModelPrimitive<Import>) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : Descriptor<Import>, ImportAdapter<Query, Import> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Importer<Query>.create(): Import {
+      return Import(name = <this>.importString(property = Query::name), range = <this>.importOptionalModel<Range, Import>(property = Query::range, adapter = Companion))
+    }
+
+    override fun DescriptorScope<Import>.describe() {
+      <this>.property(property = Import::name)
+      <this>.optionalProperty<Import>(property = Import::range, descriptor = Companion)
+    }
+
+  }
+
+  constructor(name: String, range: Range?) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@FunctionInput
+class Range {
+  val start: Int
+    field = start
+    get
+
+  val end: Int?
+    field = end
+    get
+
+  val limit: Limit?
+    field = limit
+    get
+
+  val span: Span
+    field = span
+    get
+
+  class Import {
+    val start: IntPrimitive
+      field = start
+      get
+
+    val end: OptionalPrimitive<IntPrimitive>
+      field = end
+      get
+
+    val limit: OptionalModelPrimitive<Import>
+      field = limit
+      get
+
+    val span: CompositePrimitive<Span, SpanMapper>
+      field = span
+      get
+
+    constructor(start: IntPrimitive, end: OptionalPrimitive<IntPrimitive>, limit: OptionalModelPrimitive<Import>, span: CompositePrimitive<Span, SpanMapper>) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : Descriptor<Import>, ImportAdapter<Range, Import> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Importer<Range>.create(): Import {
+      return Import(start = <this>.importInt(property = Range::start), end = <this>.importOptionalInt(property = Range::end), limit = <this>.importOptionalModel<Limit, Import>(property = Range::limit, adapter = Companion), span = <this>.importComposite<Span, SpanMapper, SpanParts, Transfer>(property = Range::span, mapper = SpanMapper, transfer = Companion))
+    }
+
+    override fun DescriptorScope<Import>.describe() {
+      <this>.property(property = Import::start)
+      <this>.property(property = Import::end)
+      <this>.optionalProperty<Import>(property = Import::limit, descriptor = Companion)
+      <this>.composite<Span, SpanMapper, Transfer>(property = Import::span, transfer = Companion)
+    }
+
+  }
+
+  constructor(start: Int, end: Int?, limit: Limit?, span: Span) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+class Span {
+  val start: Long
+    field = start
+    get
+
+  val end: Long
+    field = end
+    get
+
+  constructor(start: Long, end: Long) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@FunctionTransfer
+class SpanParts {
+  val start: Long
+    field = start
+    get
+
+  val end: Long
+    field = end
+    get
+
+  class Transfer {
+    val start: LongPrimitive
+      field = start
+      get
+
+    val end: LongPrimitive
+      field = end
+      get
+
+    constructor(start: LongPrimitive, end: LongPrimitive) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : TransferAdapter<SpanParts, Transfer> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Converter.convert(export: Transfer): SpanParts {
+      return SpanParts(start = <this>.<get-longValue>(/* <this> = export.<get-start>() */), end = <this>.<get-longValue>(/* <this> = export.<get-end>() */))
+    }
+
+    override fun Importer<SpanParts>.create(): Transfer {
+      return Transfer(start = <this>.importLong(property = SpanParts::start), end = <this>.importLong(property = SpanParts::end))
+    }
+
+    override fun DescriptorScope<Transfer>.describe() {
+      <this>.property(property = Transfer::start)
+      <this>.property(property = Transfer::end)
+    }
+
+    override fun Exporter<Transfer>.describe(): Transfer {
+      return Transfer(start = <this>.exportLong(property = Transfer::start), end = <this>.exportLong(property = Transfer::end))
+    }
+
+  }
+
+  constructor(start: Long, end: Long) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@FunctionOutput
+class Window {
+  val start: Int
+    field = start
+    get
+
+  val end: Int?
+    field = end
+    get
+
+  class Export {
+    val start: IntPrimitive
+      field = start
+      get
+
+    val end: OptionalPrimitive<IntPrimitive>
+      field = end
+      get
+
+    constructor(start: IntPrimitive, end: OptionalPrimitive<IntPrimitive>) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  companion object Companion : ExportAdapter<Export, Window> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Converter.convert(export: Export): Window {
+      return Window(start = <this>.<get-intValue>(/* <this> = export.<get-start>() */), end = <this>.<get-optionalIntValue>(/* <this> = export.<get-end>() */))
+    }
+
+    override fun Exporter<Export>.describe(): Export {
+      return Export(start = <this>.exportInt(property = Export::start), end = <this>.exportOptionalInt(property = Export::end))
+    }
+
+  }
+
+  constructor(start: Int, end: Int?) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@Service(id = "test.NullableService", functions = [Function(name = "find", input = Query::class, output = Found::class)], composites = [Composite(type = Span::class, mapper = SpanMapper::class)])
+interface NullableService {
+}
+
+object SpanMapper : Mapper<Span, SpanParts> {
+  private constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  override fun map(value: Span): SpanParts {
+    return SpanParts(start = value.<get-start>(), end = value.<get-end>())
+  }
+
+  override fun unmap(transfer: SpanParts): Span {
+    return Span(start = transfer.<get-start>(), end = transfer.<get-end>())
+  }
+
+}
+
+// FILE: NullableClientServiceFaults.kt
+package test
+
+interface NullableClientServiceFaults {
+}
+
+// FILE: NullableServerServiceFunctions.kt
+package test
+
+interface NullableServerServiceFunctions {
+  abstract fun find(name: String, range: Range?): Found
+
+}

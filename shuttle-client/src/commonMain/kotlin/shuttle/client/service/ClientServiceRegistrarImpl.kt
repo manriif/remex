@@ -29,7 +29,7 @@ internal class ClientServiceRegistrarImpl(
             "Reached the maximum number of services"
         }
 
-        val functionSignatures = mutableListOf<NamedSignature>()
+        val functionSignatures = mutableListOf<FunctionSignature>()
         val faults = mutableListOf<CatchableImpl<*, *>>()
 
         val service = UnsafeCloseableScope().use { scope ->

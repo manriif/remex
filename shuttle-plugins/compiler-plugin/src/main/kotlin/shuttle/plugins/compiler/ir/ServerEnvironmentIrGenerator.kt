@@ -5,7 +5,9 @@ import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.builders.irBlockBody
 import org.jetbrains.kotlin.ir.builders.irCall
+import org.jetbrains.kotlin.ir.builders.irCallConstructor
 import org.jetbrains.kotlin.ir.builders.irDelegatingConstructorCall
+import org.jetbrains.kotlin.ir.builders.irExprBody
 import org.jetbrains.kotlin.ir.builders.irGet
 import org.jetbrains.kotlin.ir.builders.irGetObjectValue
 import org.jetbrains.kotlin.ir.builders.irReturn
@@ -17,6 +19,7 @@ import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.types.classOrFail
 import org.jetbrains.kotlin.ir.util.companionObject
+import org.jetbrains.kotlin.ir.util.constructors
 import org.jetbrains.kotlin.ir.util.defaultType
 import org.jetbrains.kotlin.ir.util.file
 import org.jetbrains.kotlin.ir.util.functions
@@ -67,7 +70,7 @@ internal class ServerEnvironmentIrGenerator(private val pluginContext: IrPluginC
         }
     }
 
-    // operator fun invoke(service, ...) = ServerEnvironmentFactory {
+    // operator fun invoke(service, dependency = Dependency(), ...) = ServerEnvironmentFactory {
     //     install(id, service, Service)
     //     ...
     // }
@@ -76,6 +79,17 @@ internal class ServerEnvironmentIrGenerator(private val pluginContext: IrPluginC
         val registrar = finder.findClass(ServerServiceRegistrar.classId)!!.owner
         val install = registrar.functions.single { it.name == ServerServiceRegistrar.install }
         val services = function.parameters.filter { it.kind == Regular }
+
+        // A defaulted service is built with its constructor without arguments.
+        services.filter { it.defaultValue != null }.forEach { service ->
+            val constructor = service.type.classOrFail.owner.constructors.first {
+                it.parameters.none { parameter -> parameter.kind == Regular }
+            }
+
+            service.defaultValue = DeclarationIrBuilder(pluginContext, service.symbol).run {
+                irExprBody(irCallConstructor(constructor.symbol, emptyList()))
+            }
+        }
 
         function.body = DeclarationIrBuilder(pluginContext, function.symbol).irBlockBody {
             val installation = irLambda(

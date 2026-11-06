@@ -1,5 +1,6 @@
 package shuttle.client
 
+import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -9,7 +10,6 @@ import shuttle.client.service.ClientServiceRegistrarImpl.Companion.create
 import shuttle.client.session.SessionManager
 import shuttle.transport.ClientTransport
 import shuttle.utils.closeable.AtomicCloseableScope
-import kotlin.coroutines.CoroutineContext
 
 internal class ShuttleClientImpl<Services>(
     factory: ClientEnvironmentFactory<Services>,

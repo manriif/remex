@@ -4,8 +4,8 @@ import org.jetbrains.kotlin.GeneratedDeclarationKey
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.primaryConstructorIfAny
-import org.jetbrains.kotlin.fir.extensions.FirDeclarationGenerationExtension
 import org.jetbrains.kotlin.fir.extensions.ExperimentalTopLevelDeclarationsGenerationApi
+import org.jetbrains.kotlin.fir.extensions.FirDeclarationGenerationExtension
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationPredicateRegistrar
 import org.jetbrains.kotlin.fir.extensions.MemberGenerationContext
 import org.jetbrains.kotlin.fir.extensions.NestedClassGenerationContext
@@ -21,14 +21,18 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
+import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
+import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames.DEFAULT_NAME_FOR_COMPANION_OBJECT
 import org.jetbrains.kotlin.name.SpecialNames.INIT
 import org.jetbrains.kotlin.name.StandardClassIds
+import shuttle.plugins.compiler.Shuttle
 import shuttle.plugins.compiler.Shuttle.Annotation.ServerService
 import shuttle.plugins.compiler.Shuttle.Server.Service.ServerServiceFactory
 import shuttle.plugins.compiler.Shuttle.Server.Service.ServerServiceRegistrars
@@ -146,10 +150,11 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
 
         owner.functionsOf?.let { serverService ->
             val service = serverService.implementedService(session) ?: return emptyList()
+            val bindings = serverService.resourceBindings(session)
             val name = callableId.callableName
 
             val functions = service.functions.filter { it.name == name }.map { serviceFunction ->
-                function(owner, serviceFunction) ?: return emptyList()
+                function(owner, serviceFunction, bindings) ?: return emptyList()
             }
 
             val matchers = service.faults.filter { !it.abstract && it.name == name }.map { fault ->
@@ -181,13 +186,21 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
 
     // fun name(field: Type, ...): Output, abstract
     // A builtin input is a single parameter, a model input gives its constructor parameters.
+    // The server receives and returns the concrete resources, the client holds their handles.
+    // A marker without binding stays itself, the checker reports it.
     private fun function(
         owner: FirClassSymbol<*>,
-        function: ServiceFunction
+        function: ServiceFunction,
+        bindings: Map<ClassId, ClassId>
     ): FirNamedFunctionSymbol? {
-        val parameters = parameters(function.input) ?: return null
+        val parameters = parameters(function.input, bindings) ?: return null
 
-        return createMemberFunction(owner, Key, function.name, function.output.value()) {
+        val output = when (val output = function.output) {
+            is Resource -> bindings.bound(output.type)
+            else -> output.value()
+        }
+
+        return createMemberFunction(owner, Key, function.name, output) {
             modality = ABSTRACT
             status { isSuspend = function.suspend }
 
@@ -209,16 +222,38 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
     }
 
     // Null when an input model cannot be read.
-    private fun parameters(input: ServiceType): List<Pair<Name, ConeKotlinType>>? = when (input) {
+    private fun parameters(
+        input: ServiceType,
+        bindings: Map<ClassId, ClassId>
+    ): List<Pair<Name, ConeKotlinType>>? = when (input) {
         None -> emptyList()
         is Builtin -> listOf(ServerServiceNames.value to input.value.type())
+        is Resource -> listOf(ServerServiceNames.value to bindings.bound(input.type))
+        is Composite -> listOf(ServerServiceNames.value to input.type.type())
         is Model -> {
             val symbol = session.symbolProvider.getClassLikeSymbolByClassId(input.model)
             val constructor = (symbol as? FirClassSymbol<*>)?.primaryConstructorIfAny(session)
 
-            constructor?.valueParameterSymbols?.map { it.name to it.resolvedReturnType }
+            constructor?.valueParameterSymbols?.map { parameter ->
+                parameter.name to parameter.resolvedReturnType.resource(bindings)
+            }
         }
     }
+
+    // The concrete resource a handle field stands for, or the type itself.
+    private fun ConeKotlinType.resource(bindings: Map<ClassId, ClassId>): ConeKotlinType {
+        val type = this as? ConeClassLikeType ?: return this
+
+        if (type.classId != Shuttle.Resource.handle) {
+            return this
+        }
+
+        val marker = type.typeArguments.single().type?.classId ?: return this
+        return bindings.bound(marker)
+    }
+
+    private fun Map<ClassId, ClassId>.bound(marker: ClassId): ConeKotlinType =
+        (this[marker] ?: marker).type()
 
     ///////////////////////////////////////////////////////////////////////////
     // Utilities

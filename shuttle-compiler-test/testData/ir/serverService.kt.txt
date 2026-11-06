@@ -312,15 +312,15 @@ class TestServerService : TestServerServiceFunctions, TestService {
     }
 
     override fun install(registrars: ServerServiceRegistrars, service: TestServerService) {
-      registrars.<get-functions>().create(name = "ping", signature = -8738666879713302827L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: ResultWriter) {
+      registrars.<get-functions>().create(receiver = null, name = "ping", signature = -8738666879713302827L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
         service.ping()
       }
 )
-      registrars.<get-functions>().create(name = "twice", signature = 3554105100775532955L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: ResultWriter) {
+      registrars.<get-functions>().create(receiver = null, name = "twice", signature = 3554105100775532955L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
         writer.writeInt(value = service.twice(value = reader.readInt()))
       }
 )
-      registrars.<get-functions>().create(name = "search", signature = 4853173922835181193L, call = local suspend fun <anonymous>(reader: FunctionArgumentReader, writer: ResultWriter) {
+      registrars.<get-functions>().create(receiver = null, name = "search", signature = 4853173922835181193L, call = local suspend fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
         { // BLOCK
           val tmp_0: Page = service.search(text = reader.readString(), range = Range(start = reader.readInt(), end = reader.readInt()), limit = reader.readNullableInt())
           writer.writeInt(value = tmp_0.<get-items>())
@@ -328,7 +328,7 @@ class TestServerService : TestServerServiceFunctions, TestService {
         }
       }
 )
-      registrars.<get-functions>().create(name = "paginate", signature = 6196112818312622569L, call = local suspend fun <anonymous>(reader: FunctionArgumentReader, writer: ResultWriter) {
+      registrars.<get-functions>().create(receiver = null, name = "paginate", signature = 6196112818312622569L, call = local suspend fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
         service.paginate(pages = reader.readFlow<Range>(element = local fun <anonymous>(elements: ArgumentReader): Range {
           return Range(start = elements.readInt(), end = elements.readInt())
         }

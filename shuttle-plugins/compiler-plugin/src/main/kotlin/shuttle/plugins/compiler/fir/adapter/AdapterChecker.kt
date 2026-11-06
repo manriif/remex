@@ -24,12 +24,14 @@ import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.fir.types.ConeErrorType
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.classId
+import org.jetbrains.kotlin.fir.types.isMarkedNullable
 import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import shuttle.plugins.compiler.Kotlinx
 import shuttle.plugins.compiler.Shuttle
 import shuttle.plugins.compiler.fir.faultParent
+import shuttle.plugins.compiler.fir.service.visibleComposites
 import shuttle.plugins.compiler.fir.superClass
 
 // Reports the model fields that Twin cannot map, so generation never sees them.
@@ -182,6 +184,49 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             if (element != null && element.holdsCollector(session)) {
                 reporter.reportOn(source, AdapterErrors.COLLECTOR_IN_FLOW_ELEMENT, element)
             }
+
+            // Every leaf of a nullable model crosses nullable, a stream or a resource cannot.
+            val model = nullableModel(type, session)
+
+            if (model != null && model.holdsNullableUnsupported(session)) {
+                reporter.reportOn(source, AdapterErrors.UNSUPPORTED_IN_NULLABLE_MODEL, model)
+            }
+        }
+    }
+
+    // The model of a nullable model type, null for anything else.
+    private fun nullableModel(type: ConeKotlinType, session: FirSession): ClassId? {
+        val expanded = type.fullyExpandedType(session) as? ConeClassLikeType ?: return null
+        val model = expanded.classId
+
+        val excluded = !expanded.isMarkedNullable || expanded.typeArguments.isNotEmpty() ||
+                model in KotlinBuiltins || model in session.visibleComposites()
+
+        return model.takeUnless { excluded }
+    }
+
+    // Whether the model or its nested models hold a stream, a collection or a resource.
+    private fun ClassId.holdsNullableUnsupported(
+        session: FirSession,
+        visited: MutableSet<ClassId> = mutableSetOf()
+    ): Boolean {
+        if (!visited.add(this)) {
+            return false
+        }
+
+        val symbol = session.symbolProvider.getClassLikeSymbolByClassId(this) as? FirClassSymbol<*>
+        val parameters = symbol?.primaryConstructorIfAny(session)?.valueParameterSymbols.orEmpty()
+
+        return parameters.any { parameter ->
+            val type = parameter.resolvedReturnType.fullyExpandedType(session) as? ConeClassLikeType
+            val nested = type?.classId
+
+            when {
+                nested == null -> false
+                nested in NullableUnsupported || nested in KotlinCollections -> true
+                nested in KotlinBuiltins || nested in session.visibleComposites() -> false
+                else -> nested.holdsNullableUnsupported(session, visited)
+            }
         }
     }
 
@@ -262,3 +307,9 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         }
     }
 }
+
+private val NullableUnsupported = setOf(
+    Kotlinx.Coroutines.Flow.flow,
+    Kotlinx.Coroutines.Flow.flowCollector,
+    Shuttle.Resource.handle
+)

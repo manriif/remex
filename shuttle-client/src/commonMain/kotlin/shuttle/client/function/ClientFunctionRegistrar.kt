@@ -6,10 +6,12 @@ import shuttle.adapter.ImportAdapter
 import shuttle.annotation.ShuttleGeneratedApi
 import shuttle.client.invocable.Invocable
 
+// The receiver is the name of the type a function belongs to, null for a service function.
 @ShuttleGeneratedApi
 public interface ClientFunctionRegistrar {
 
     public fun <Input, Import : Any, Export : Any, Output> create(
+        receiver: String?,
         name: String,
         signature: Long,
         importAdapter: ImportAdapter<Input, Import>,
@@ -18,12 +20,14 @@ public interface ClientFunctionRegistrar {
     ): Invocable<Input, Import, Export, Output>
 
     public fun <Export : Any, Output> create(
+        receiver: String?,
         name: String,
         signature: Long,
         exportAdapter: ExportAdapter<Export, Output>,
     ): Invocable<Unit, Unit, Export, Output>
 
     public fun <Input, Import : Any> create(
+        receiver: String?,
         name: String,
         signature: Long,
         importAdapter: ImportAdapter<Input, Import>,
@@ -31,6 +35,7 @@ public interface ClientFunctionRegistrar {
     ): Invocable<Input, Import, Unit, Unit>
 
     public fun create(
+        receiver: String?,
         name: String,
         signature: Long
     ): Invocable<Unit, Unit, Unit, Unit>

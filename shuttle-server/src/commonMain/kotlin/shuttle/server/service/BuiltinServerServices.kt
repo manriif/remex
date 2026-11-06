@@ -1,5 +1,24 @@
 package shuttle.server.service
 
+import kotlin.math.absoluteValue
+import kotlin.math.pow
+import kotlin.math.roundToInt
+import kotlin.math.roundToLong
+import kotlin.math.sign
+import kotlin.math.withSign
+import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.microseconds
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.nanoseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.DurationUnit
+import kotlin.time.Instant
+import kotlin.time.toDuration
+import kotlin.uuid.Uuid
 import shuttle.annotation.ServerEnvironment
 import shuttle.annotation.ServerService
 import shuttle.fault.ArithmeticException
@@ -24,45 +43,14 @@ import shuttle.model.NullableDoubleModel
 import shuttle.model.NullableIntModel
 import shuttle.model.NullableLongModel
 import shuttle.server.service.ServerServiceRegistrarImpl.Companion.install
-import shuttle.service.ByteArrayService
 import shuttle.service.CORE_SERVICE
-import shuttle.service.CharService
 import shuttle.service.CoreService
-import shuttle.service.DoubleService
-import shuttle.service.FloatService
-import shuttle.service.IntService
-import shuttle.service.LongService
-import shuttle.service.StringService
-import kotlin.math.absoluteValue
-import kotlin.math.pow
-import kotlin.math.roundToInt
-import kotlin.math.roundToLong
-import kotlin.math.sign
-import kotlin.math.withSign
 
-// Every builtin server service is injected into every environment.
-@ServerEnvironment(
-    CoreServerService::class,
-    IntServerService::class,
-    LongServerService::class,
-    FloatServerService::class,
-    DoubleServerService::class,
-    CharServerService::class,
-    StringServerService::class,
-    ByteArrayServerService::class
-)
+// The core service is injected into every environment.
+@ServerEnvironment(CoreServerService::class)
 internal interface BuiltinServerEnvironment
 
-internal val BuiltinServices = BuiltinServerEnvironment(
-    CoreServerService(),
-    IntServerService(),
-    LongServerService(),
-    FloatServerService(),
-    DoubleServerService(),
-    CharServerService(),
-    StringServerService(),
-    ByteArrayServerService()
-).install(mutableMapOf())
+internal val BuiltinServices = BuiltinServerEnvironment(CoreServerService()).install(mutableMapOf())
 
 // The fault fallback of every session.
 internal val BuiltinCoreService = checkNotNull(BuiltinServices[CORE_SERVICE]) {
@@ -75,6 +63,10 @@ internal val BuiltinCoreService = checkNotNull(BuiltinServices[CORE_SERVICE]) {
 
 @ServerService(CoreService::class)
 internal class CoreServerService {
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Faults
+    ///////////////////////////////////////////////////////////////////////////
 
     override fun throwable(throwable: kotlin.Throwable): Throwable =
         Throwable(throwable.message)
@@ -142,14 +134,10 @@ internal class CoreServerService {
         (throwable as? kotlin.UnsupportedOperationException)?.let { exception ->
             UnsupportedOperationException(exception.message)
         }
-}
 
-///////////////////////////////////////////////////////////////////////////
-// Int
-///////////////////////////////////////////////////////////////////////////
-
-@ServerService(IntService::class)
-internal class IntServerService {
+    ///////////////////////////////////////////////////////////////////////////
+    // Int
+    ///////////////////////////////////////////////////////////////////////////
 
     override fun countOneBits(value: Int): Int = value.countOneBits()
 
@@ -181,14 +169,10 @@ internal class IntServerService {
     override fun rotateRight(value: Int, other: Int): Int = value.rotateRight(other)
 
     override fun toString(value: Int, other: Int): String = value.toString(other)
-}
 
-///////////////////////////////////////////////////////////////////////////
-// Long
-///////////////////////////////////////////////////////////////////////////
-
-@ServerService(LongService::class)
-internal class LongServerService {
+    ///////////////////////////////////////////////////////////////////////////
+    // Long
+    ///////////////////////////////////////////////////////////////////////////
 
     override fun countOneBits(value: Long): Int = value.countOneBits()
 
@@ -220,14 +204,10 @@ internal class LongServerService {
     override fun rotateRight(value: Long, other: Int): Long = value.rotateRight(other)
 
     override fun toString(value: Long, other: Int): String = value.toString(other)
-}
 
-///////////////////////////////////////////////////////////////////////////
-// Float
-///////////////////////////////////////////////////////////////////////////
-
-@ServerService(FloatService::class)
-internal class FloatServerService {
+    ///////////////////////////////////////////////////////////////////////////
+    // Float
+    ///////////////////////////////////////////////////////////////////////////
 
     override fun absoluteValue(value: Float): Float = value.absoluteValue
 
@@ -257,14 +237,10 @@ internal class FloatServerService {
 
     override fun coerceIn(value: Float, minimumValue: Float, maximumValue: Float): Float =
         value.coerceIn(minimumValue, maximumValue)
-}
 
-///////////////////////////////////////////////////////////////////////////
-// Double
-///////////////////////////////////////////////////////////////////////////
-
-@ServerService(DoubleService::class)
-internal class DoubleServerService {
+    ///////////////////////////////////////////////////////////////////////////
+    // Double
+    ///////////////////////////////////////////////////////////////////////////
 
     override fun absoluteValue(value: Double): Double = value.absoluteValue
 
@@ -294,14 +270,10 @@ internal class DoubleServerService {
 
     override fun coerceIn(value: Double, minimumValue: Double, maximumValue: Double): Double =
         value.coerceIn(minimumValue, maximumValue)
-}
 
-///////////////////////////////////////////////////////////////////////////
-// Char
-///////////////////////////////////////////////////////////////////////////
-
-@ServerService(CharService::class)
-internal class CharServerService {
+    ///////////////////////////////////////////////////////////////////////////
+    // Char
+    ///////////////////////////////////////////////////////////////////////////
 
     override fun isDigit(value: Char): Boolean = value.isDigit()
 
@@ -327,14 +299,10 @@ internal class CharServerService {
 
     override fun digitToIntOrNull(value: Char): NullableIntModel =
         NullableIntModel(value.digitToIntOrNull())
-}
 
-///////////////////////////////////////////////////////////////////////////
-// String
-///////////////////////////////////////////////////////////////////////////
-
-@ServerService(StringService::class)
-internal class StringServerService {
+    ///////////////////////////////////////////////////////////////////////////
+    // String
+    ///////////////////////////////////////////////////////////////////////////
 
     override fun lowercase(value: String): String = value.lowercase()
 
@@ -408,14 +376,10 @@ internal class StringServerService {
         NullableDoubleModel(value.toDoubleOrNull())
 
     override fun encodeToByteArray(value: String): ByteArray = value.encodeToByteArray()
-}
 
-///////////////////////////////////////////////////////////////////////////
-// ByteArray
-///////////////////////////////////////////////////////////////////////////
-
-@ServerService(ByteArrayService::class)
-internal class ByteArrayServerService {
+    ///////////////////////////////////////////////////////////////////////////
+    // ByteArray
+    ///////////////////////////////////////////////////////////////////////////
 
     override fun copyOfRange(value: ByteArray, fromIndex: Int, toIndex: Int): ByteArray =
         value.copyOfRange(fromIndex, toIndex)
@@ -426,4 +390,78 @@ internal class ByteArrayServerService {
     override fun plus(value: ByteArray, other: ByteArray): ByteArray = value + other
 
     override fun decodeToString(value: ByteArray): String = value.decodeToString()
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Duration
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun nanoseconds(value: Int): Duration = value.nanoseconds
+
+    override fun microseconds(value: Int): Duration = value.microseconds
+
+    override fun milliseconds(value: Int): Duration = value.milliseconds
+
+    override fun seconds(value: Int): Duration = value.seconds
+
+    override fun minutes(value: Int): Duration = value.minutes
+
+    override fun hours(value: Int): Duration = value.hours
+
+    override fun days(value: Int): Duration = value.days
+
+    override fun toDuration(value: Int, unit: DurationUnit): Duration = value.toDuration(unit)
+
+    override fun nanoseconds(value: Long): Duration = value.nanoseconds
+
+    override fun microseconds(value: Long): Duration = value.microseconds
+
+    override fun milliseconds(value: Long): Duration = value.milliseconds
+
+    override fun seconds(value: Long): Duration = value.seconds
+
+    override fun minutes(value: Long): Duration = value.minutes
+
+    override fun hours(value: Long): Duration = value.hours
+
+    override fun days(value: Long): Duration = value.days
+
+    override fun toDuration(value: Long, unit: DurationUnit): Duration = value.toDuration(unit)
+
+    override fun nanoseconds(value: Double): Duration = value.nanoseconds
+
+    override fun microseconds(value: Double): Duration = value.microseconds
+
+    override fun milliseconds(value: Double): Duration = value.milliseconds
+
+    override fun seconds(value: Double): Duration = value.seconds
+
+    override fun minutes(value: Double): Duration = value.minutes
+
+    override fun hours(value: Double): Duration = value.hours
+
+    override fun days(value: Double): Duration = value.days
+
+    override fun toDuration(value: Double, unit: DurationUnit): Duration = value.toDuration(unit)
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Instant
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun fromEpochSeconds(epochSeconds: Long, nanosecondAdjustment: Int): Instant =
+        Instant.fromEpochSeconds(epochSeconds, nanosecondAdjustment)
+
+    override fun fromEpochMilliseconds(value: Long): Instant = Instant.fromEpochMilliseconds(value)
+
+    override fun now(): Instant = Clock.System.now()
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Uuid
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun parse(value: String): Uuid = Uuid.parse(value)
+
+    override fun fromLongs(mostSignificantBits: Long, leastSignificantBits: Long): Uuid =
+        Uuid.fromLongs(mostSignificantBits, leastSignificantBits)
+
+    override fun random(): Uuid = Uuid.random()
 }

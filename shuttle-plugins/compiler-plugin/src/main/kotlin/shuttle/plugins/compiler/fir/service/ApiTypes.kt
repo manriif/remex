@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.fir.types.ConeStarProjection
 import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
+import shuttle.plugins.compiler.Shuttle
 
 ///////////////////////////////////////////////////////////////////////////
 // Kotlin types
@@ -50,13 +51,28 @@ internal fun ServiceType.valueTypeNameOrNull(): TypeName? = when (this) {
     None -> null
     is Builtin -> value.className()
     is Model -> model.className()
+    is Resource -> Shuttle.Resource.handle.className().parameterizedBy(type.className())
+    is Composite -> type.className()
 }
 
 internal fun ServiceType.valueTypeName(): TypeName = valueTypeNameOrNull() ?: UNIT
 
-// A builtin output is returned as its reference, a model output as its Export.
+// A builtin or resource output is returned as its reference, a model output as its Export.
 internal fun ServiceType.programOutput(): TypeName = when (this) {
     None -> UNIT
     is Builtin -> reference.className()
     is Model -> export.className()
+    is Resource -> Shuttle.Client.Dsl.Reference.resource.className()
+        .parameterizedBy(type.className())
+
+    is Composite -> Shuttle.Client.Dsl.Reference.composite.className()
+        .parameterizedBy(type.className(), mapper.className())
 }
+
+// The primitive a resource is passed as in programs.
+internal fun ServiceType.Resource.primitive(): TypeName =
+    Shuttle.Primitive.resource.className().parameterizedBy(type.className())
+
+// The primitive a composite is passed as in programs.
+internal fun ServiceType.Composite.primitive(): TypeName =
+    Shuttle.Primitive.composite.className().parameterizedBy(type.className(), mapper.className())

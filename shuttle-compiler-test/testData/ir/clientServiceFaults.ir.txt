@@ -247,7 +247,7 @@ FILE fqName:test fileName:/clientServiceFaults.kt
           public final fun <get-message> (): kotlin.String? declared in test.PaymentRefused
   CLASS CLASS name:OrderClientService modality:ABSTRACT visibility:public superTypes:[kotlin.Any; test.OrderService; test.OrderClientServiceFaults]
     annotations:
-      ClientService(service = OrderService::class)
+      ClientService(service = OrderService::class, dependencies = <null>)
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.OrderClientService
     CLASS GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] CLASS name:Impl modality:FINAL visibility:internal superTypes:[test.OrderClientService]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.OrderClientService.Impl
@@ -761,7 +761,7 @@ FILE fqName:test fileName:/clientServiceFaults.kt
           public final fun <get-message> (): kotlin.String? declared in test.OrderFault
   CLASS INTERFACE name:OrderService modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
     annotations:
-      Service(id = "test.OrderService", functions = <null>, faults = [OrderFault::class, PaymentRefused::class, CardExpired::class] type=kotlin.Array<kotlin.reflect.KClass<*>> varargElementType=kotlin.reflect.KClass<*>)
+      Service(id = "test.OrderService", functions = <null>, extensions = <null>, properties = <null>, resources = <null>, composites = <null>, faults = [OrderFault::class, PaymentRefused::class, CardExpired::class] type=kotlin.Array<kotlin.reflect.KClass<*>> varargElementType=kotlin.reflect.KClass<*>, dependencies = <null>)
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.OrderService
     FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any

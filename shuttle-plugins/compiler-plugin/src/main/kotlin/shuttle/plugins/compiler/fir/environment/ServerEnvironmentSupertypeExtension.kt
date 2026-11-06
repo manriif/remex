@@ -12,11 +12,14 @@ import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.FirResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.name.ClassId
+import shuttle.plugins.compiler.Shuttle
 import shuttle.plugins.compiler.Shuttle.Annotation.ServerEnvironment
 import shuttle.plugins.compiler.fir.classLiterals
+import shuttle.plugins.compiler.fir.service.withDependencies
 
-// Adds no supertype. It reads the services of an environment in the supertype phase, the only
-// one that resolves class literals before any call needs the companion invoke.
+// Adds no supertype. It reads the services of an environment and their dependencies in the
+// supertype phase, the only one that resolves class literals before any call needs the
+// companion invoke.
 // An untyped declaration calling invoke resolves before annotation arguments are.
 internal class ServerEnvironmentSupertypeExtension(session: FirSession) :
     FirSupertypeGenerationExtension(session) {
@@ -34,11 +37,17 @@ internal class ServerEnvironmentSupertypeExtension(session: FirSession) :
         resolvedSupertypes: List<FirResolvedTypeRef>,
         typeResolver: TypeResolveService
     ): List<ConeKotlinType> {
-        classLikeDeclaration.serverServices = typeResolver.classLiterals(
+        val listed = typeResolver.classLiterals(
             declaration = classLikeDeclaration,
             annotation = ServerEnvironment.classId,
             session = session
-        ).mapNotNull { it.classId }.distinct()
+        ).mapNotNull { it.classId }
+
+        // The services the listed ones depend on come with them.
+        classLikeDeclaration.serverServices = session.withDependencies(
+            listed = listed,
+            annotation = Shuttle.Annotation.ServerService.classId
+        )
 
         return emptyList()
     }

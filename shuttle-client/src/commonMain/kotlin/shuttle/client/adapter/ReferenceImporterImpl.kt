@@ -1,13 +1,20 @@
 package shuttle.client.adapter
 
+import kotlin.reflect.KProperty1
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import shuttle.adapter.ExportAdapter
 import shuttle.adapter.ImportAdapter
+import shuttle.adapter.Mapper
+import shuttle.adapter.TransferAdapter
+import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.reference.BuiltinType
+import shuttle.client.compiler.reference.CompositeReferenceImpl
 import shuttle.client.compiler.reference.FlowCollectorReferenceImpl
 import shuttle.client.compiler.reference.FlowReferenceImpl
+import shuttle.client.compiler.reference.OptionalModelReferenceImpl
 import shuttle.client.compiler.reference.OptionalReferenceImpl
+import shuttle.client.compiler.reference.ResourceReferenceImpl
 import shuttle.client.compiler.reference.operand.ElementImportSource
 import shuttle.client.compiler.reference.operand.ImportSource
 import shuttle.client.dsl.reference.BooleanReference
@@ -15,26 +22,41 @@ import shuttle.client.dsl.reference.BuiltinReference
 import shuttle.client.dsl.reference.ByteArrayReference
 import shuttle.client.dsl.reference.ByteReference
 import shuttle.client.dsl.reference.CharReference
+import shuttle.client.dsl.reference.CompositeReference
 import shuttle.client.dsl.reference.DoubleReference
 import shuttle.client.dsl.reference.FloatReference
 import shuttle.client.dsl.reference.FlowCollectorReference
 import shuttle.client.dsl.reference.FlowReference
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.LongReference
+import shuttle.client.dsl.reference.OptionalModelReference
+import shuttle.client.dsl.reference.OptionalReference as Optional
+import shuttle.client.dsl.reference.ResourceReference
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.StringReference
 import shuttle.client.field.FieldGetter
+import shuttle.client.field.NullableBoolean
+import shuttle.client.field.orNullable
+import shuttle.client.stream.StreamSource
+import shuttle.resource.ResourceHandle
 import shuttle.utils.closeable.UnsafeCloseableScope
+import shuttle.value.ResourceId
 import shuttle.value.ValueType
-import kotlin.reflect.KProperty1
-import shuttle.client.dsl.reference.OptionalReference as Optional
 
+// Below a nullable model, the importer is nullable: its leaves are absent with the model.
 internal class ReferenceImporterImpl<Root, Input>(
     private val source: ImportSource<Root>,
     private val getter: FieldGetter<Root, Input>,
-    private val parentPath: String? = null
+    private val parentPath: String? = null,
+    private val nullable: Boolean = false
 ) : ReferenceImporter<Input>,
     UnsafeCloseableScope() {
+
+    @Suppress("UNCHECKED_CAST")
+    private fun <T> field(path: String, type: ValueType<T>, getter: FieldGetter<Root, T>): Operand {
+        val leafType = if (nullable) type.orNullable() as ValueType<T> else type
+        return source.field(path, leafType, getter)
+    }
 
     // The path names the local of the field.
     private inline fun <R> import(
@@ -55,7 +77,8 @@ internal class ReferenceImporterImpl<Root, Input>(
         ReferenceImporterImpl(
             source = source,
             getter = getter.then(property),
-            parentPath = path
+            parentPath = path,
+            nullable = nullable
         ).use(create)
     }
 
@@ -73,7 +96,7 @@ internal class ReferenceImporterImpl<Root, Input>(
         property: KProperty1<Input, T>,
         type: BuiltinType<T, P>
     ): P = import(property) { path ->
-        type(source.field(path, type.valueType, getter.then(property)))
+        type(field(path, type.valueType, getter.then(property)))
     }
 
     override fun importBoolean(property: KProperty1<Input, Boolean>): BooleanReference =
@@ -114,7 +137,7 @@ internal class ReferenceImporterImpl<Root, Input>(
         property: KProperty1<Input, T?>,
         type: BuiltinType<T, P>
     ): Optional<P> = import(property) { path ->
-        val operand = source.field(path, ValueType.nullable(type.valueType), getter.then(property))
+        val operand = field(path, ValueType.nullable(type.valueType), getter.then(property))
         OptionalReferenceImpl(type, operand)
     }
 
@@ -164,8 +187,10 @@ internal class ReferenceImporterImpl<Root, Input>(
     // Flow
     ///////////////////////////////////////////////////////////////////////////
 
+    // A flow, a collection or an array, read by the program as a flow.
     private fun <T, E> importFlowReference(
-        property: KProperty1<Input, Flow<T>>,
+        property: KProperty1<Input, *>,
+        streamSource: FieldGetter<Root, StreamSource<T>>,
         convertElement: (ReferenceImporterImpl<T, T>) -> E
     ): FlowReference<E> = import(property) { path ->
         val convert = { elementSource: ImportSource<T> ->
@@ -176,7 +201,7 @@ internal class ReferenceImporterImpl<Root, Input>(
             ).use(convertElement)
         }
 
-        val handle = source.stream(getter.then(property)) { elementSource ->
+        val handle = source.stream(streamSource) { elementSource ->
             val _ = convert(elementSource)
         }
 
@@ -185,17 +210,64 @@ internal class ReferenceImporterImpl<Root, Input>(
         }
     }
 
+    private fun <T> flowSource(
+        property: KProperty1<Input, Flow<T>>
+    ): FieldGetter<Root, StreamSource<T>> = getter.then(property).map { StreamSource.OfFlow(it) }
+
     override fun <T, E> importFlow(
         property: KProperty1<Input, Flow<T>>,
         adapter: ImportAdapter<T, E>
-    ): FlowReference<E> = importFlowReference(property) { scope ->
+    ): FlowReference<E> = importFlowReference(property, flowSource(property)) { scope ->
         adapter.run { scope.create() }
     }
 
     override fun <T, E> importFlow(
         property: KProperty1<Input, Flow<T>>,
         adapter: ReferenceImportAdapter<T, E>
-    ): FlowReference<E> = importFlowReference(property) { scope ->
+    ): FlowReference<E> = importFlowReference(property, flowSource(property)) { scope ->
+        adapter.run { scope.create() }
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Collection
+    ///////////////////////////////////////////////////////////////////////////
+
+    // A collection is read in place, each collection of the flow iterates it anew.
+    private fun <T> iterableSource(
+        property: KProperty1<Input, Iterable<T>>
+    ): FieldGetter<Root, StreamSource<T>> =
+        getter.then(property).map { StreamSource.OfIterator(it.iterator()) }
+
+    private fun <T> arraySource(
+        property: KProperty1<Input, Array<T>>
+    ): FieldGetter<Root, StreamSource<T>> =
+        getter.then(property).map { StreamSource.OfIterator(it.iterator()) }
+
+    override fun <T, E> importIterable(
+        property: KProperty1<Input, Iterable<T>>,
+        adapter: ImportAdapter<T, E>
+    ): FlowReference<E> = importFlowReference(property, iterableSource(property)) { scope ->
+        adapter.run { scope.create() }
+    }
+
+    override fun <T, E> importIterable(
+        property: KProperty1<Input, Iterable<T>>,
+        adapter: ReferenceImportAdapter<T, E>
+    ): FlowReference<E> = importFlowReference(property, iterableSource(property)) { scope ->
+        adapter.run { scope.create() }
+    }
+
+    override fun <T, E> importArray(
+        property: KProperty1<Input, Array<T>>,
+        adapter: ImportAdapter<T, E>
+    ): FlowReference<E> = importFlowReference(property, arraySource(property)) { scope ->
+        adapter.run { scope.create() }
+    }
+
+    override fun <T, E> importArray(
+        property: KProperty1<Input, Array<T>>,
+        adapter: ReferenceImportAdapter<T, E>
+    ): FlowReference<E> = importFlowReference(property, arraySource(property)) { scope ->
         adapter.run { scope.create() }
     }
 
@@ -209,4 +281,82 @@ internal class ReferenceImporterImpl<Root, Input>(
     ): FlowCollectorReference<E> = import(property) {
         FlowCollectorReferenceImpl(source.collector(getter.then(property), adapter), adapter)
     }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Resource
+    ///////////////////////////////////////////////////////////////////////////
+
+    // The handle travels as its id, the server checks it belongs to its session.
+    override fun <T> importResource(
+        property: KProperty1<Input, ResourceHandle<T>>
+    ): ResourceReference<T> = import(property) { path ->
+        @Suppress("UNCHECKED_CAST")
+        val id = getter.then(property).map(::idOf) as FieldGetter<Root, ResourceId>
+        ResourceReferenceImpl(field(path, ValueType.OfResource, id))
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Composite
+    ///////////////////////////////////////////////////////////////////////////
+
+    // The value is mapped, then imported like its transfer, under the path of the field.
+    override fun <T, M : Mapper<T, X>, X, P> importComposite(
+        property: KProperty1<Input, T>,
+        mapper: M,
+        transfer: TransferAdapter<X, P>
+    ): CompositeReference<T, M> = import(property) { path ->
+        @Suppress("UNCHECKED_CAST")
+        val inner = ReferenceImporterImpl(
+            source = source,
+            getter = getter.then(property).map { value -> value?.let(mapper::map) as X },
+            parentPath = path,
+            nullable = nullable
+        ).use { scope ->
+            transfer.run { scope.create() }
+        }
+
+        CompositeReferenceImpl(inner, transfer)
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Optional model
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun <T : Any, I> importOptionalModel(
+        property: KProperty1<Input, T?>,
+        adapter: ImportAdapter<T, I>
+    ): OptionalModelReference<I> = importOptional(property) { scope ->
+        adapter.run { scope.create() }
+    }
+
+    override fun <T : Any, I> importOptionalModel(
+        property: KProperty1<Input, T?>,
+        adapter: ReferenceImportAdapter<T, I>
+    ): OptionalModelReference<I> = importOptional(property) { scope ->
+        adapter.run { scope.create() }
+    }
+
+    // The presence, true or null, then the model with every leaf nullable.
+    private inline fun <T : Any, I> importOptional(
+        property: KProperty1<Input, T?>,
+        create: (ReferenceImporterImpl<Root, T>) -> I
+    ): OptionalModelReference<I> = import(property) { path ->
+        val value = getter.then(property)
+        val present = value.map { if (it == null) null else true }
+        val presence = field("$path?", NullableBoolean, present)
+
+        @Suppress("UNCHECKED_CAST")
+        val model = ReferenceImporterImpl(
+            source = source,
+            getter = value as FieldGetter<Root, T>,
+            parentPath = path,
+            nullable = true
+        ).use(create)
+
+        OptionalModelReferenceImpl(OptionalReferenceImpl(BuiltinType.Boolean, presence), model)
+    }
 }
+
+// Null below an absent nullable model.
+private fun idOf(handle: ResourceHandle<*>?): ResourceId? =
+    handle?.let { ResourceId(it.session, it.id) }

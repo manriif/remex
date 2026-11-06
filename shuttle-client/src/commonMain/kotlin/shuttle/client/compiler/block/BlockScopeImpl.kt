@@ -1,5 +1,10 @@
 package shuttle.client.compiler.block
 
+import kotlin.properties.PropertyDelegateProvider
+import kotlin.properties.ReadOnlyProperty
+import kotlin.reflect.KMutableProperty
+import kotlin.reflect.KProperty
+import kotlin.time.Duration
 import shuttle.adapter.ExportAdapter
 import shuttle.adapter.TransferAdapter
 import shuttle.client.adapter.ExporterImpl
@@ -12,12 +17,16 @@ import shuttle.client.compiler.flow.TryImpl
 import shuttle.client.compiler.flow.WhenScopeImpl
 import shuttle.client.compiler.literal.LiteralScopeImpl
 import shuttle.client.compiler.reference.BuiltinType
+import shuttle.client.compiler.reference.CompositeReferenceImpl
 import shuttle.client.compiler.reference.DeferredReferenceImpl
 import shuttle.client.compiler.reference.FlowCollectorReferenceImpl
 import shuttle.client.compiler.reference.FlowReferenceImpl
 import shuttle.client.compiler.reference.JobReferenceImpl
 import shuttle.client.compiler.reference.MutexReferenceImpl
+import shuttle.client.compiler.reference.OptionalModelReferenceImpl
+import shuttle.client.compiler.reference.OptionalReferenceImpl
 import shuttle.client.compiler.reference.ThrowableReferenceImpl
+import shuttle.client.compiler.reference.impl
 import shuttle.client.compiler.reference.operand.CreateThrowableOperand
 import shuttle.client.compiler.reference.operand.ElementImportSource
 import shuttle.client.compiler.variable.LocalVariable
@@ -27,6 +36,7 @@ import shuttle.client.dsl.BlockScope.MutableProperty
 import shuttle.client.dsl.BlockScope.MutableProvider
 import shuttle.client.dsl.Expression
 import shuttle.client.dsl.ExpressionInternal.Companion.impl
+import shuttle.client.dsl.TimedValue
 import shuttle.client.dsl.enumerable.Enumerable
 import shuttle.client.dsl.enumerable.EnumerableInternal
 import shuttle.client.dsl.flow.DoWhileCondition
@@ -39,9 +49,11 @@ import shuttle.client.dsl.flow.WhenScope
 import shuttle.client.dsl.literal.LiteralScope
 import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.reference.BuiltinReference
+import shuttle.client.dsl.reference.BuiltinReferenceInternal.Companion.impl
 import shuttle.client.dsl.reference.ByteArrayReference
 import shuttle.client.dsl.reference.ByteReference
 import shuttle.client.dsl.reference.CharReference
+import shuttle.client.dsl.reference.CompositeReference
 import shuttle.client.dsl.reference.Condition
 import shuttle.client.dsl.reference.DeferredReference
 import shuttle.client.dsl.reference.DoubleReference
@@ -52,13 +64,16 @@ import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.JobReference
 import shuttle.client.dsl.reference.LongReference
 import shuttle.client.dsl.reference.MutexReference
+import shuttle.client.dsl.reference.OptionalModelReference
 import shuttle.client.dsl.reference.OptionalReference
 import shuttle.client.dsl.reference.Reference
 import shuttle.client.dsl.reference.ReferenceInternal
 import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
+import shuttle.client.dsl.reference.ResourceReference
 import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.StringReference
 import shuttle.client.dsl.reference.ThrowableReference
+import shuttle.client.dsl.reference.asReference
 import shuttle.client.fault.CatchableImpl.Companion.impl
 import shuttle.client.fault.ConcreteCatchable
 import shuttle.client.field.ExportField
@@ -68,25 +83,35 @@ import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.InvocableImpl.Companion.impl
 import shuttle.instruction.AwaitTaskInstruction
+import shuttle.instruction.AwaitTimeoutTaskInstruction
 import shuttle.instruction.CancelTaskInstruction
+import shuttle.instruction.CloseResourceInstruction
 import shuttle.instruction.CreateMutexInstruction
+import shuttle.instruction.DelayDurationTimeInstruction
+import shuttle.instruction.DelayTimeInstruction
+import shuttle.instruction.DropStackInstruction
 import shuttle.instruction.EchoRuntimeInstruction
+import shuttle.instruction.ElapsedTimeInstruction
 import shuttle.instruction.EndTaskInstruction
 import shuttle.instruction.IfFalseJumpInstruction
 import shuttle.instruction.IfTrueJumpInstruction
 import shuttle.instruction.JoinTaskInstruction
 import shuttle.instruction.LaunchTaskInstruction
 import shuttle.instruction.LockMutexInstruction
+import shuttle.instruction.MarkTimeInstruction
 import shuttle.instruction.ProduceStreamInstruction
+import shuttle.instruction.RequireNotNullRuntimeInstruction
 import shuttle.instruction.ReturnTaskInstruction
 import shuttle.instruction.ToJumpInstruction
 import shuttle.instruction.UnlockMutexInstruction
+import shuttle.model.DurationParts
+import shuttle.primitive.CompositePrimitive
+import shuttle.primitive.IntPrimitive
+import shuttle.primitive.LongPrimitive
+import shuttle.primitive.OptionalModelPrimitive
+import shuttle.service.DurationMapper
 import shuttle.utils.closeable.UnsafeCloseableScope
 import shuttle.value.ValueType
-import kotlin.properties.PropertyDelegateProvider
-import kotlin.properties.ReadOnlyProperty
-import kotlin.reflect.KMutableProperty
-import kotlin.reflect.KProperty
 
 internal class BlockScopeImpl<R : Any>(
     private val scopeBlock: Block<R>,
@@ -165,6 +190,28 @@ internal class BlockScopeImpl<R : Any>(
     ): ThrowableReference<T> = notClosed {
         val operand = CreateThrowableOperand(impl, data, cause?.referenceImpl?.operand)
         ThrowableReferenceImpl(operand, impl, data)
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Model references
+    ///////////////////////////////////////////////////////////////////////////
+
+    // The presence is true or null, so the null check of the runtime is the check.
+    @Suppress("UNCHECKED_CAST")
+    override fun <M> OptionalModelPrimitive<M>.OrThrow(): M = notClosed {
+        val reference = impl
+        reference.presence.referenceImpl.operand.emit(scopeBlock)
+        scopeBlock.addInstruction(RequireNotNullRuntimeInstruction)
+        scopeBlock.addInstruction(DropStackInstruction)
+        reference.model as M
+    }
+
+    override fun <M> Optional(model: M): OptionalModelReference<M> = notClosed {
+        OptionalModelReferenceImpl(Literal(true), model)
+    }
+
+    override fun <M> NullModel(): OptionalModelReference<M> = notClosed {
+        OptionalModelReferenceImpl(Null.Boolean, null)
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -379,6 +426,10 @@ internal class BlockScopeImpl<R : Any>(
         }
     }
 
+    // Kotlin's repeat, as a For over 0 until times.
+    override fun Repeat(times: IntPrimitive, action: BlockScope<R>.(index: IntReference) -> Unit) =
+        For(Literal(0).RangeUntil(times.asReference())) { _, index -> action(index) }
+
     ///////////////////////////////////////////////////////////////////////////
     // Concurrency
     ///////////////////////////////////////////////////////////////////////////
@@ -418,21 +469,27 @@ internal class BlockScopeImpl<R : Any>(
         body: BlockScope<T>.() -> Nothing
     ): DeferredReference<T> = notClosed {
         val interceptor = ResultInterceptor<T>()
-
-        val handle = launchTask("async", OfDeferred, supervised) { block ->
-            val returnLabel = block.label("async_return")
-            block.child("body", interceptor, returnLabel).scoped(body)
-            returnLabel.place()
-
-            val variable = checkNotNull(interceptor.variable) {
-                "Async body never returns. It always aborts or throws."
-            }
-
-            variable.emit(block)
-            block.addInstruction(ReturnTaskInstruction)
-        }
+        val handle = asyncTask(interceptor, supervised, body)
 
         DeferredReferenceImpl(handle, checkNotNull(interceptor.result))
+    }
+
+    // A task ending with the value its body returns.
+    private fun <T : OptionalReference<*>> asyncTask(
+        interceptor: ResultInterceptor<T>,
+        supervised: Boolean,
+        body: BlockScope<T>.() -> Nothing
+    ): LocalVariable<Int> = launchTask("async", OfDeferred, supervised) { block ->
+        val returnLabel = block.label("async_return")
+        block.child("body", interceptor, returnLabel).scoped(body)
+        returnLabel.place()
+
+        val variable = checkNotNull(interceptor.variable) {
+            "Async body never returns. It always aborts or throws."
+        }
+
+        variable.emit(block)
+        block.addInstruction(ReturnTaskInstruction)
     }
 
     override fun JobReference.Join() = notClosed {
@@ -485,6 +542,101 @@ internal class BlockScopeImpl<R : Any>(
         val mutex = this
         mutex.Lock()
         TryImpl(scopeBlock.child("with_lock")) { it.scoped(body) }.Finally { mutex.Unlock() }
+    }
+
+    // A supervised task, so its failure reaches the awaiting task like in withTimeoutOrNull.
+    override fun <R : BuiltinReference<R>> WithTimeoutOrNull(
+        timeout: CompositePrimitive<Duration, DurationMapper>,
+        body: BlockScope<R>.() -> Nothing
+    ): OptionalReference<R> = notClosed {
+        val interceptor = ResultInterceptor<R>()
+        val handle = asyncTask(interceptor, supervised = true, body)
+        val type = checkNotNull(interceptor.first).impl.type
+        val variable = scopeBlock.variables.createLocal("timeout", type.valueType, temporary = true)
+
+        handle.emit(scopeBlock)
+        timeout.emitDuration()
+        scopeBlock.addInstruction(AwaitTimeoutTaskInstruction)
+        variable.store(scopeBlock)
+
+        OptionalReferenceImpl(type, variable)
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Time
+    ///////////////////////////////////////////////////////////////////////////
+
+    // The body runs in place, like an inline lambda.
+    override fun MeasureTime(
+        body: BlockScope<R>.() -> Unit
+    ): CompositeReference<Duration, DurationMapper> = notClosed {
+        val mark = markTime()
+        body()
+        elapsed(mark)
+    }
+
+    // The value is kept as it is when the body ends.
+    override fun <T : OptionalReference<*>> MeasureTimedValue(
+        body: BlockScope<R>.() -> T
+    ): TimedValue<T> = notClosed {
+        val mark = markTime()
+        val value = body().referenceImpl
+        val variable = scopeBlock.variables.createLocal("value", value.valueType, temporary = true)
+
+        value.operand.emit(scopeBlock)
+        variable.store(scopeBlock)
+
+        TimedValue(value.withOperand(variable), elapsed(mark))
+    }
+
+    override fun Delay(timeMillis: LongPrimitive) = notClosed {
+        timeMillis.asReference().referenceImpl.operand.emit(scopeBlock)
+        scopeBlock.addInstruction(DelayTimeInstruction)
+    }
+
+    override fun Delay(duration: CompositePrimitive<Duration, DurationMapper>) = notClosed {
+        duration.emitDuration()
+        scopeBlock.addInstruction(DelayDurationTimeInstruction)
+    }
+
+    private fun markTime(): LocalVariable<*> {
+        val mark = scopeBlock.variables.createLocal("mark", ValueType.OfTimeMark, temporary = true)
+
+        scopeBlock.addInstruction(MarkTimeInstruction)
+        mark.store(scopeBlock)
+
+        return mark
+    }
+
+    // The elapsed time comes as the leaves of its transfer: the seconds, then the nanoseconds.
+    private fun elapsed(mark: LocalVariable<*>): CompositeReference<Duration, DurationMapper> {
+        val variables = scopeBlock.variables
+        val seconds = variables.createLocal("seconds", ValueType.OfLong, temporary = true)
+        val nanoseconds = variables.createLocal("nanoseconds", ValueType.OfInt, temporary = true)
+
+        mark.emit(scopeBlock)
+        scopeBlock.addInstruction(ElapsedTimeInstruction)
+        nanoseconds.store(scopeBlock)
+        seconds.store(scopeBlock)
+
+        val transfer = DurationParts.Transfer(
+            seconds = BuiltinType.Long(seconds),
+            nanoseconds = BuiltinType.Int(nanoseconds)
+        )
+
+        return CompositeReferenceImpl(transfer, DurationParts)
+    }
+
+    private fun CompositePrimitive<Duration, DurationMapper>.emitDuration() =
+        impl.leaves().forEach { it.operand.emit(scopeBlock) }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Resources
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun ResourceReference<*>.Close() = notClosed {
+        referenceImpl.operand.emit(scopeBlock)
+        scopeBlock.addInstruction(CloseResourceInstruction)
     }
 
     ///////////////////////////////////////////////////////////////////////////

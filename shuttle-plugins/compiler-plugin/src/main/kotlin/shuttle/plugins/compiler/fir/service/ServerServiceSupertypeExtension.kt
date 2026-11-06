@@ -10,11 +10,10 @@ import org.jetbrains.kotlin.fir.extensions.predicateBasedProvider
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.FirResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.classId
-import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import shuttle.plugins.compiler.Shuttle
 import shuttle.plugins.compiler.Shuttle.Annotation.ServerService
-import shuttle.plugins.compiler.fir.classLiterals
+import shuttle.plugins.compiler.fir.classLiteral
 
 // Gives a server service its service and functions supertypes, and its companion the factory
 // supertype. The functions interface is declared by ServerServiceDeclarationExtension.
@@ -39,13 +38,16 @@ internal class ServerServiceSupertypeExtension(session: FirSession) :
         val existing = resolvedSupertypes.mapNotNull { it.coneType.classId }
 
         val supertypes = if (classLikeDeclaration.isServerService) {
-            val services = typeResolver.classLiterals(
+            // Only the implemented service, the dependencies are other server services.
+            val service = typeResolver.classLiteral(
                 declaration = classLikeDeclaration,
                 annotation = ServerService.classId,
+                argument = ServerService.service,
+                position = 0,
                 session = session
             )
 
-            services + ServerServiceNames.functions(classId).constructClassLikeType()
+            listOfNotNull(service, ServerServiceNames.functions(classId).constructClassLikeType())
         } else {
             val serverService = classId.outerClassId ?: return emptyList()
 

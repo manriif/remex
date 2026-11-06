@@ -2,6 +2,7 @@ package shuttle.plugins.compiler.fir.environment
 
 import org.jetbrains.kotlin.GeneratedDeclarationKey
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.declarations.processAllDeclarations
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationGenerationExtension
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationPredicateRegistrar
 import org.jetbrains.kotlin.fir.extensions.MemberGenerationContext
@@ -19,6 +20,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.name.CallableId
+import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames.DEFAULT_NAME_FOR_COMPANION_OBJECT
 import org.jetbrains.kotlin.name.SpecialNames.INIT
@@ -113,8 +115,9 @@ internal class ServerEnvironmentDeclarationExtension(session: FirSession) :
 
             serverServices.forEach { serverService ->
                 valueParameter(
-                    ServerEnvironmentNames.service(serverService),
-                    serverService.constructClassLikeType()
+                    name = ServerEnvironmentNames.service(serverService),
+                    type = serverService.constructClassLikeType(),
+                    hasDefaultValue = serverService.isConstructible
                 )
             }
         }
@@ -125,6 +128,22 @@ internal class ServerEnvironmentDeclarationExtension(session: FirSession) :
     ///////////////////////////////////////////////////////////////////////////
     // Utilities
     ///////////////////////////////////////////////////////////////////////////
+
+    // A server service built without arguments is a default the caller may leave out.
+    private val ClassId.isConstructible: Boolean
+        get() {
+            val symbol = session.symbolProvider.getClassLikeSymbolByClassId(this)
+                as? FirRegularClassSymbol
+                ?: return false
+
+            val constructors = mutableListOf<FirConstructorSymbol>()
+
+            symbol.processAllDeclarations(session) { declaration ->
+                (declaration as? FirConstructorSymbol)?.let(constructors::add)
+            }
+
+            return constructors.any { it.valueParameterSymbols.isEmpty() }
+        }
 
     private val FirClassSymbol<*>.isEnvironment: Boolean
         get() = session.predicateBasedProvider.matches(ServerEnvironment.predicate, this)

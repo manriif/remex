@@ -6,8 +6,13 @@ internal fun interface FieldGetter<Input, T> {
 
     fun get(input: Input): T
 
+    // Null below an absent nullable model, whose leaves are null too.
+    @Suppress("UNCHECKED_CAST")
     fun <V> then(property: KProperty1<T, V>): FieldGetter<Input, V> =
-        FieldGetter { property.get(get(it)) }
+        FieldGetter { get(it)?.let(property::get) as V }
+
+    fun <V> map(transform: (T) -> V): FieldGetter<Input, V> =
+        FieldGetter { transform(get(it)) }
 
     companion object {
 
@@ -15,8 +20,9 @@ internal fun interface FieldGetter<Input, T> {
 
             override fun get(input: Any?): Any? = input
 
+            @Suppress("UNCHECKED_CAST")
             override fun <V> then(property: KProperty1<Any?, V>): FieldGetter<Any?, V> =
-                FieldGetter(property::get)
+                FieldGetter { it?.let(property::get) as V }
         }
 
         @Suppress("UNCHECKED_CAST")

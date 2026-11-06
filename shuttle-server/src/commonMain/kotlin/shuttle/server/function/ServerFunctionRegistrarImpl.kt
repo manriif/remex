@@ -1,7 +1,7 @@
 package shuttle.server.function
 
 import shuttle.server.adapter.FunctionArgumentReader
-import shuttle.server.adapter.ResultWriter
+import shuttle.server.adapter.FunctionResultWriter
 import shuttle.utils.closeable.CloseableScope
 
 internal class ServerFunctionRegistrarImpl(
@@ -11,7 +11,13 @@ internal class ServerFunctionRegistrarImpl(
 ) : ServerFunctionRegistrar {
 
     private fun add(function: ServerFunction) = scope.notClosed({ "Registrar is closed" }) {
-        require(functions.none { it.name == function.name && it.signature == function.signature }) {
+        val duplicate = functions.any { other ->
+            other.receiver == function.receiver &&
+                    other.name == function.name &&
+                    other.signature == function.signature
+        }
+
+        require(!duplicate) {
             "Service $serviceId declares the function ${function.name} twice"
         }
 
@@ -19,18 +25,20 @@ internal class ServerFunctionRegistrarImpl(
     }
 
     override fun create(
+        receiver: String?,
         name: String,
         signature: Long,
-        call: (arguments: FunctionArgumentReader, results: ResultWriter) -> Unit
+        call: (arguments: FunctionArgumentReader, results: FunctionResultWriter) -> Unit
     ) {
-        add(ServerFunction.Regular(name, signature, call))
+        add(ServerFunction.Regular(receiver, name, signature, call))
     }
 
     override fun create(
+        receiver: String?,
         name: String,
         signature: Long,
-        call: suspend (arguments: FunctionArgumentReader, results: ResultWriter) -> Unit
+        call: suspend (arguments: FunctionArgumentReader, results: FunctionResultWriter) -> Unit
     ) {
-        add(ServerFunction.Suspend(name, signature, call))
+        add(ServerFunction.Suspend(receiver, name, signature, call))
     }
 }

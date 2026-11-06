@@ -89,6 +89,20 @@ public data object AwaitTaskInstruction : TaskInstruction() {
 }
 
 /**
+ * Pops the nanoseconds of the second and the whole seconds of a duration, then a task handle.
+ * Suspends until the task ends and pushes its result, like AwaitTaskInstruction. When the
+ * duration runs out first, cancels the task, waits for it to end and pushes null.
+ */
+public data object AwaitTimeoutTaskInstruction : TaskInstruction() {
+
+    override val instructionId: InstructionId
+        get() = TaskAwaitTimeout
+
+    override fun toString(symbols: Symbols?): String =
+        format("Wait for the task result until the duration runs out")
+}
+
+/**
  * Pops a task handle and requests its cancellation without waiting.
  */
 public data object CancelTaskInstruction : TaskInstruction() {
