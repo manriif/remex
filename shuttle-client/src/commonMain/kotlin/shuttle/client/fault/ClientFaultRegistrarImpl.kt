@@ -1,7 +1,7 @@
 package shuttle.client.fault
 
-import shuttle.adapter.ExportAdapter
 import shuttle.adapter.ExportDescriptor
+import shuttle.adapter.TransferAdapter
 import shuttle.utils.closeable.CloseableScope
 import shuttle.toShortChecking
 import kotlin.reflect.KClass
@@ -25,8 +25,9 @@ internal class ClientFaultRegistrarImpl(
         signature: Long,
         model: KClass<Model>,
         parent: KClass<*>?,
-        exportAdapter: ExportAdapter<Export, Model>,
-        reconstructor: FaultReconstructor<Model>
+        adapter: TransferAdapter<Model, Export>,
+        reconstructor: FaultReconstructor<Model>,
+        match: (throwable: Throwable) -> Model?
     ): ConcreteCatchable<Model, Export> = add { identifier ->
         CatchableImpl.Concrete(
             name = name,
@@ -35,8 +36,9 @@ internal class ClientFaultRegistrarImpl(
             identifier = identifier,
             model = model,
             parent = parent,
-            exportAdapter = exportAdapter,
-            reconstructor = reconstructor
+            adapter = adapter,
+            reconstructor = reconstructor,
+            matcher = match
         )
     }
 

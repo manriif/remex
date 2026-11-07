@@ -79,6 +79,12 @@ interface ApiService
 @ClientService(ApiService::class)
 abstract class ApiClientService {
 
+    override fun failure(throwable: Throwable): Failure? = null
+
+    override fun timeout(throwable: Throwable): Timeout? = null
+
+    override fun sqLiteException(throwable: Throwable): SQLiteException? = null
+
     override fun failure(model: Failure, cause: Throwable?): Throwable =
         kotlin.IllegalStateException(model.message, cause)
 

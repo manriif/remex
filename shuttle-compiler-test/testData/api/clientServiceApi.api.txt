@@ -17,11 +17,7 @@ public fun ServiceContainer<out ApiClientService.Provider>.size(input: Range): I
 
 public fun ServiceContainer<out ApiClientService.Provider>.scaled(input: Scale): Invocation<Level> = (services[ApiClientService] as ApiClientService.Impl).`scaled$4`(input)
 
-public fun ServiceContainer<out ApiClientService.Provider>.roll(): Invocation<Int> = (services[ApiClientService] as ApiClientService.Impl).`roll$5`(Unit)
-
 public fun ServiceContainer<out ApiClientService.Provider>.level(input: Int): Invocation<Level> = (services[ApiClientService] as ApiClientService.Impl).`level$6`(input)
-
-public fun ServiceContainer<out ApiClientService.Provider>.of(input: Int): Invocation<Level> = (services[ApiClientService] as ApiClientService.Impl).`of$7`(input)
 
 // FILE: test/dsl/ApiClientServiceDsl.kt
 
@@ -39,6 +35,7 @@ import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.literal.LiteralScope
 import shuttle.client.dsl.reference.CompositeReference
 import shuttle.client.dsl.reference.IntReference
+import shuttle.client.dsl.reference.OptionalReference
 import shuttle.client.dsl.reference.ThrowableReference
 import shuttle.client.dsl.reference.asReference
 import shuttle.client.fault.ConcreteCatchable
@@ -64,8 +61,8 @@ public fun Ping() {
 }
 
 context(provider: ApiClientService.Provider, scope: BlockScope<*>)
-public fun IntPrimitive.Twice(): IntReference {
-  return with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`twice$1`(this@Twice).asReference() }
+public fun Twice(`value`: IntPrimitive): IntReference {
+  return with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`twice$1`(`value`).asReference() }
 }
 
 context(provider: ApiClientService.Provider, scope: BlockScope<*>)
@@ -74,28 +71,13 @@ public fun Search(text: StringPrimitive, limit: OptionalPrimitive<IntPrimitive>)
 }
 
 context(provider: ApiClientService.Provider, scope: BlockScope<*>)
-public fun Search(input: Query.Import): Page.Export {
-  return with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`search$2`(input) }
-}
-
-context(provider: ApiClientService.Provider, scope: BlockScope<*>)
 public fun IntPrimitive.Size(end: IntPrimitive): IntReference {
   return with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`size$3`(Range.Import(this@Size, end)).asReference() }
 }
 
 context(provider: ApiClientService.Provider, scope: BlockScope<*>)
-public fun Size(input: Range.Import): IntReference {
-  return with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`size$3`(input).asReference() }
-}
-
-context(provider: ApiClientService.Provider, scope: BlockScope<*>)
 public fun IntPrimitive.Scaled(factor: IntPrimitive): CompositeReference<Level, LevelMapper> {
   return with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`scaled$4`(Scale.Import(this@Scaled, factor)).asReference() }
-}
-
-context(provider: ApiClientService.Provider, scope: BlockScope<*>)
-public fun Scaled(input: Scale.Import): CompositeReference<Level, LevelMapper> {
-  return with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`scaled$4`(input).asReference() }
 }
 
 context(provider: ApiClientService.Provider, scope: BlockScope<*>)
@@ -142,3 +124,10 @@ public typealias LevelReference = CompositeReference<Level, LevelMapper>
 
 context(scope: LiteralScope)
 public fun Literal(`value`: Level): LevelReference = scope.CompositeLiteral(`value`, LevelMapper, BuiltinAdapters.Int)
+
+@JvmName("OptionalLiteralLevel")
+context(scope: LiteralScope)
+public fun Literal(`value`: Level?): OptionalReference<LevelReference> = scope.OptionalCompositeLiteral(`value`, LevelMapper, BuiltinAdapters.Int)
+
+context(scope: LiteralScope)
+public fun Null(type: Level.Companion): OptionalReference<LevelReference> = scope.OptionalCompositeLiteral(null, LevelMapper, BuiltinAdapters.Int)

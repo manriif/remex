@@ -31,7 +31,7 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
 
         Compilation(interceptor).use { compilation ->
             val block = compilation.rootBlock
-            val imports = mutableListOf<ImportField<Input, *>>()
+            val imports = mutableListOf<ImportField<Input>>()
             val streams = mutableListOf<Stream<Input, *>>()
             val collectors = mutableListOf<StreamCollector<Input, *>>()
 
@@ -52,7 +52,7 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
             expandInPlace(block, import, exports)
 
             val encoders = imports.associate { entry ->
-                entry.variable.index to entry.toEncoder()
+                entry.variable.index to entry.encoder
             }
 
             compilation.rootLabel.place()

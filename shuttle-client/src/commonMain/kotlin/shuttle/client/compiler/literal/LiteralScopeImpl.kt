@@ -1,8 +1,17 @@
 package shuttle.client.compiler.literal
 
 import shuttle.adapter.TransferAdapter
+import shuttle.primitive.CompositeAdapter
+import shuttle.client.compiler.reference.OptionalReferenceImpl
+import kotlin.reflect.KClass
+import shuttle.client.dsl.reference.ByteArrayReference
+import shuttle.adapter.ExportAdapter
+import shuttle.adapter.Twin
 import shuttle.client.adapter.ReferenceImporterImpl
 import shuttle.client.compiler.reference.BuiltinType
+import shuttle.client.compiler.reference.absentOf
+import shuttle.client.compiler.reference.equalsOf
+import shuttle.client.compiler.reference.textOf
 import shuttle.client.compiler.reference.CompositeReferenceImpl
 import shuttle.client.compiler.reference.operand.ConstantImportSource
 import shuttle.client.dsl.literal.LiteralScope
@@ -63,31 +72,31 @@ internal object LiteralScopeImpl : LiteralScope {
     ///////////////////////////////////////////////////////////////////////////
 
     override fun Literal(value: Boolean?): OptionalReference<BooleanReference> =
-        if (value == null) Null.Boolean else Literal(value)
+        if (value == null) NullLiteralsImpl.of(BuiltinType.Boolean) else Literal(value)
 
     override fun Literal(value: Byte?): OptionalReference<ByteReference> =
-        if (value == null) Null.Byte else Literal(value)
+        if (value == null) NullLiteralsImpl.of(BuiltinType.Byte) else Literal(value)
 
     override fun Literal(value: Short?): OptionalReference<ShortReference> =
-        if (value == null) Null.Short else Literal(value)
+        if (value == null) NullLiteralsImpl.of(BuiltinType.Short) else Literal(value)
 
     override fun Literal(value: Int?): OptionalReference<IntReference> =
-        if (value == null) Null.Int else Literal(value)
+        if (value == null) NullLiteralsImpl.of(BuiltinType.Int) else Literal(value)
 
     override fun Literal(value: Long?): OptionalReference<LongReference> =
-        if (value == null) Null.Long else Literal(value)
+        if (value == null) NullLiteralsImpl.of(BuiltinType.Long) else Literal(value)
 
     override fun Literal(value: Float?): OptionalReference<FloatReference> =
-        if (value == null) Null.Float else Literal(value)
+        if (value == null) NullLiteralsImpl.of(BuiltinType.Float) else Literal(value)
 
     override fun Literal(value: Double?): OptionalReference<DoubleReference> =
-        if (value == null) Null.Double else Literal(value)
+        if (value == null) NullLiteralsImpl.of(BuiltinType.Double) else Literal(value)
 
     override fun Literal(value: Char?): OptionalReference<CharReference> =
-        if (value == null) Null.Char else Literal(value)
+        if (value == null) NullLiteralsImpl.of(BuiltinType.Char) else Literal(value)
 
     override fun Literal(value: String?): OptionalReference<StringReference> =
-        if (value == null) Null.String else Literal(value)
+        if (value == null) NullLiteralsImpl.of(BuiltinType.String) else Literal(value)
 
     ///////////////////////////////////////////////////////////////////////////
     // Composite
@@ -105,6 +114,69 @@ internal object LiteralScopeImpl : LiteralScope {
             transfer.run { importer.create() }
         }
 
-        return CompositeReferenceImpl(inner, transfer)
+        return CompositeReferenceImpl(inner)
     }
+
+    override fun <T, M : Mapper<T, X>, X, P> OptionalCompositeLiteral(
+        value: T?,
+        mapper: M,
+        transfer: TransferAdapter<X, P>
+    ): OptionalReference<CompositeReference<T, M>> {
+        if (value != null) {
+            return OptionalReferenceImpl.present(CompositeLiteral(value, mapper, transfer))
+        }
+
+        val absent = absentOf(CompositeAdapter(mapper, transfer))
+
+        @Suppress("UNCHECKED_CAST")
+        return absent as OptionalReference<CompositeReference<T, M>>
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Null
+    ///////////////////////////////////////////////////////////////////////////
+
+    @Suppress("UNCHECKED_CAST")
+    override fun <M : Twin<M>> Null(adapter: ExportAdapter<M, *>): OptionalReference<M> =
+        absentOf(adapter) as OptionalReference<M>
+
+    override fun Null(type: Boolean.Companion): OptionalReference<BooleanReference> =
+        NullLiteralsImpl.of(BuiltinType.Boolean)
+
+    override fun Null(type: Byte.Companion): OptionalReference<ByteReference> =
+        NullLiteralsImpl.of(BuiltinType.Byte)
+
+    override fun Null(type: Short.Companion): OptionalReference<ShortReference> =
+        NullLiteralsImpl.of(BuiltinType.Short)
+
+    override fun Null(type: Int.Companion): OptionalReference<IntReference> =
+        NullLiteralsImpl.of(BuiltinType.Int)
+
+    override fun Null(type: Long.Companion): OptionalReference<LongReference> =
+        NullLiteralsImpl.of(BuiltinType.Long)
+
+    override fun Null(type: Float.Companion): OptionalReference<FloatReference> =
+        NullLiteralsImpl.of(BuiltinType.Float)
+
+    override fun Null(type: Double.Companion): OptionalReference<DoubleReference> =
+        NullLiteralsImpl.of(BuiltinType.Double)
+
+    override fun Null(type: Char.Companion): OptionalReference<CharReference> =
+        NullLiteralsImpl.of(BuiltinType.Char)
+
+    override fun Null(type: String.Companion): OptionalReference<StringReference> =
+        NullLiteralsImpl.of(BuiltinType.String)
+
+    override fun Null(type: KClass<ByteArray>): OptionalReference<ByteArrayReference> =
+        NullLiteralsImpl.of(BuiltinType.ByteArray)
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Model
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun Twin<*>.ToString(): StringReference = textOf(this)
+
+    override fun <T : Twin<T>> T.Equals(other: T): BooleanReference = equalsOf(this, other)
+
+    override fun <T : Twin<T>> T.NotEquals(other: T): BooleanReference = Equals(other).Not()
 }

@@ -60,6 +60,7 @@ import shuttle.plugins.compiler.Shuttle.Client.Service.ClientServiceRegistrars
 import shuttle.plugins.compiler.fir.adapter.KotlinBuiltins
 import shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension
 import shuttle.plugins.compiler.fir.service.ClientServiceNames
+import shuttle.plugins.compiler.fir.service.ServiceNames
 
 // Implements what ClientServiceDeclarationExtension declares.
 // The generated API sources read the Invocable and Catchable properties of each Impl.
@@ -178,9 +179,9 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         }
     }
 
-    // registrars.faults.create(name, signature, Model::class, Parent::class, Model, reconstructor)
-    // An abstract fault is never received, so createAbstract takes neither a converter nor
-    // a reconstruction.
+    // registrars.faults.create(name, signature, Model::class, Parent::class, Model, reconstructor,
+    // matcher). An abstract fault is never sent either way, so createAbstract takes neither
+    // an adapter, a reconstruction nor a matcher.
     private fun IrBuilderWithScope.registerFault(
         field: IrField,
         impl: IrClass,
@@ -213,11 +214,9 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
             arguments[5] = irGetObjectValue(companion.defaultType, companion.symbol)
 
             if (!fault.abstract) {
-                val reconstruction = impl.parentAsClass.allFunctions().first {
-                    it.name == fault.name && it.parameters.size == 3
-                }
-
+                val reconstruction = impl.reconstruction(fault.name)
                 arguments[6] = reconstructor(field, impl, model, reconstruction, finder)
+                arguments[7] = matcher(field, impl, fault)
             }
         }
     }
@@ -273,6 +272,31 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
                 origin = IrStatementOrigin.LAMBDA
             )
         )
+    }
+
+    // { throwable -> this@Impl.fault(throwable) }
+    private fun IrBuilderWithScope.matcher(
+        field: IrField,
+        impl: IrClass,
+        fault: IrServiceFault
+    ): IrExpression {
+        val throwable = irBuiltIns.throwableType
+        val matcher = impl.matcher(fault.name, irBuiltIns)
+
+        return irLambda(
+            pluginContext = pluginContext,
+            parent = field,
+            parameters = listOf(ServiceNames.throwable to throwable),
+            returnType = fault.model.defaultType.makeNullable(),
+            suspend = false
+        ) { (parameter) ->
+            val matched = irCall(matcher.symbol).apply {
+                arguments[0] = irGet(impl.thisReceiver!!)
+                arguments[1] = irGet(parameter)
+            }
+
+            +irReturn(matched)
+        }
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -461,11 +485,6 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
 
     private val IrFunction.regularParameter: IrValueParameter
         get() = parameters.single { it.kind == Regular }
-
-    private fun IrClass.allFunctions(): Sequence<IrSimpleFunction> {
-        val superClasses = superTypes.asSequence().mapNotNull { it.classOrNull?.owner }
-        return sequenceOf(this).plus(superClasses).flatMap { it.functions }
-    }
 
     // registrars.functions or registrars.faults
     private fun IrBuilderWithScope.registrar(

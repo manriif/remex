@@ -18,7 +18,7 @@ class Model {
     field = nested
     get
 
-  class Import {
+  class Import : Twin<Import> {
     val id: IntPrimitive
       field = id
       get
@@ -41,6 +41,11 @@ class Model {
 
     }
 
+    override fun layout(scope: TwinScope): Import {
+      scope.model(name = "Model")
+      return Import(id = scope.field<IntPrimitive>(name = "id", value = <this>.<get-id>()), optionalId = scope.optionalField<OptionalPrimitive<IntPrimitive>>(name = "optionalId", value = <this>.<get-optionalId>(), adapter = BuiltinAdapters.<get-NullableInt>()), ids = scope.field<FlowPrimitive<IntPrimitive>>(name = "ids", value = <this>.<get-ids>()), nested = scope.field<Import>(name = "nested", value = <this>.<get-nested>()))
+    }
+
   }
 
   companion object Companion : Descriptor<Import>, ImportAdapter<Model, Import> {
@@ -61,6 +66,10 @@ class Model {
       <this>.property<Import>(property = Import::nested, descriptor = Companion)
     }
 
+    operator fun invoke(id: IntPrimitive, optionalId: OptionalPrimitive<IntPrimitive>, ids: FlowPrimitive<IntPrimitive>, nested: Import): Import {
+      return Import(id = id, optionalId = optionalId, ids = ids, nested = nested)
+    }
+
   }
 
   constructor(id: Int, optionalId: Int?, ids: Flow<Int>, nested: Nested) /* primary */ {
@@ -77,7 +86,7 @@ class Nested {
     field = value
     get
 
-  class Import {
+  class Import : Twin<Import> {
     val value: IntPrimitive
       field = value
       get
@@ -86,6 +95,11 @@ class Nested {
       super/*Any*/()
       /* <init>() */
 
+    }
+
+    override fun layout(scope: TwinScope): Import {
+      scope.model(name = "Nested")
+      return Import(value = scope.field<IntPrimitive>(name = "value", value = <this>.<get-value>()))
     }
 
   }
@@ -103,6 +117,10 @@ class Nested {
 
     override fun DescriptorScope<Import>.describe() {
       <this>.property(property = Import::value)
+    }
+
+    operator fun invoke(value: IntPrimitive): Import {
+      return Import(value = value)
     }
 
   }
@@ -125,7 +143,7 @@ class Result {
     field = nested
     get
 
-  class Export {
+  class Export : Twin<Export> {
     val id: IntPrimitive
       field = id
       get
@@ -138,6 +156,11 @@ class Result {
       super/*Any*/()
       /* <init>() */
 
+    }
+
+    override fun layout(scope: TwinScope): Export {
+      scope.model(name = "Result")
+      return Export(id = scope.field<IntPrimitive>(name = "id", value = <this>.<get-id>()), nested = scope.field<Export>(name = "nested", value = <this>.<get-nested>()))
     }
 
   }
@@ -173,7 +196,7 @@ class ResultNested {
     field = value
     get
 
-  class Export {
+  class Export : Twin<Export> {
     val value: IntPrimitive
       field = value
       get
@@ -182,6 +205,11 @@ class ResultNested {
       super/*Any*/()
       /* <init>() */
 
+    }
+
+    override fun layout(scope: TwinScope): Export {
+      scope.model(name = "ResultNested")
+      return Export(value = scope.field<IntPrimitive>(name = "value", value = <this>.<get-value>()))
     }
 
   }

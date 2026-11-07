@@ -18,38 +18,9 @@ import shuttle.client.dsl.reference.ShortReference
 import shuttle.client.dsl.reference.StringReference
 import shuttle.instruction.NullLiteralInstruction
 
+// Null itself has no shape. Exports write it as null leaves, layouts shape it like its field.
 internal object NullLiteralsImpl : NullLiterals {
 
     fun <P : BuiltinReference<P>> of(type: BuiltinType<*, P>): OptionalReference<P> =
-        OptionalReferenceImpl(type, NullLiteralInstruction.toOperand())
-
-    override val Boolean: OptionalReference<BooleanReference>
-        get() = of(BuiltinType.Boolean)
-
-    override val Byte: OptionalReference<ByteReference>
-        get() = of(BuiltinType.Byte)
-
-    override val Short: OptionalReference<ShortReference>
-        get() = of(BuiltinType.Short)
-
-    override val Int: OptionalReference<IntReference>
-        get() = of(BuiltinType.Int)
-
-    override val Long: OptionalReference<LongReference>
-        get() = of(BuiltinType.Long)
-
-    override val Float: OptionalReference<FloatReference>
-        get() = of(BuiltinType.Float)
-
-    override val Double: OptionalReference<DoubleReference>
-        get() = of(BuiltinType.Double)
-
-    override val Char: OptionalReference<CharReference>
-        get() = of(BuiltinType.Char)
-
-    override val String: OptionalReference<StringReference>
-        get() = of(BuiltinType.String)
-
-    override val ByteArray: OptionalReference<ByteArrayReference>
-        get() = of(BuiltinType.ByteArray)
+        OptionalReferenceImpl.of(type, NullLiteralInstruction.toOperand())
 }

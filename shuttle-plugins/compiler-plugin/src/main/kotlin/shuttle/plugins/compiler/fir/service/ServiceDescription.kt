@@ -2,6 +2,7 @@ package shuttle.plugins.compiler.fir.service
 
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.declarations.FirClassLikeDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirFile
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.fir.declarations.primaryConstructorIfAny
@@ -18,14 +19,17 @@ import org.jetbrains.kotlin.fir.expressions.FirResolvedQualifier
 import org.jetbrains.kotlin.fir.expressions.FirVarargArgumentsExpression
 import org.jetbrains.kotlin.fir.expressions.UnresolvedExpressionTypeAccess
 import org.jetbrains.kotlin.fir.expressions.impl.FirResolvedArgumentList
+import org.jetbrains.kotlin.fir.extensions.FirSupertypeGenerationExtension.TypeResolveService
 import org.jetbrains.kotlin.fir.extensions.predicateBasedProvider
 import org.jetbrains.kotlin.fir.references.FirNamedReference
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
+import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
+import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.fir.types.type
@@ -36,12 +40,15 @@ import shuttle.plugins.compiler.Shuttle
 import shuttle.plugins.compiler.Shuttle.Annotation.Composite as CompositeAnnotation
 import shuttle.plugins.compiler.Shuttle.Annotation.Function as FunctionAnnotation
 import shuttle.plugins.compiler.Shuttle.Annotation.FunctionTransfer as FunctionTransferAnnotation
+import shuttle.plugins.compiler.Shuttle.Annotation.Inline as InlineAnnotation
+import shuttle.plugins.compiler.Shuttle.Annotation.Lambda as LambdaAnnotation
 import shuttle.plugins.compiler.Shuttle.Annotation.Property as PropertyAnnotation
 import shuttle.plugins.compiler.Shuttle.Annotation.ResourceBinding as ResourceBindingAnnotation
 import shuttle.plugins.compiler.Shuttle.Annotation.ServerService as ServerServiceAnnotation
 import shuttle.plugins.compiler.Shuttle.Annotation.Service as ServiceAnnotation
 import shuttle.plugins.compiler.fir.adapter.KotlinBuiltins
 import shuttle.plugins.compiler.fir.classIdIn
+import shuttle.plugins.compiler.fir.classLiteral
 import shuttle.plugins.compiler.fir.declaringFile
 import shuttle.plugins.compiler.fir.faultParent
 import shuttle.plugins.compiler.fir.isAbstractModel
@@ -119,13 +126,36 @@ internal sealed interface ServiceType {
 
 // A function of the service, or of the type that receives it.
 // A factory has its composite as receiver, though its input does not start with it.
+// The object receiver crosses nothing: an object like Clock.System, or a composite's companion
+// for a factory. The server receives it like Kotlin, as the receiver of its function.
 internal class ServiceFunction(
     val receiver: ClassId?,
     val name: Name,
     val input: ServiceType,
     val output: ServiceType,
     val suspend: Boolean,
-    val kind: FunctionKind
+    val kind: FunctionKind,
+    val operator: Boolean = false,
+    val flow: Boolean = false,
+    val objectReceiver: ClassId? = null,
+    val namedReceiver: ClassId? = null
+)
+
+// A function the client service writes with the program DSL. The server never sees it.
+// An extension has the type it is called on as receiver.
+internal class ServiceInline(
+    val receiver: ClassId?,
+    val name: Name,
+    val input: ServiceType,
+    val output: ServiceType,
+    val lambdas: List<ServiceLambda>,
+    val extension: Boolean
+)
+
+internal class ServiceLambda(
+    val name: Name,
+    val input: ServiceType,
+    val output: ServiceType
 )
 
 // How programs call a function. An extension is called on its input, or on the first field of
@@ -159,6 +189,7 @@ internal class ServiceFault(
 // services it depends on. The declared resources and composites are the service's own.
 internal class ServiceDescription(
     val functions: List<ServiceFunction>,
+    val inlines: List<ServiceInline>,
     val faults: List<ServiceFault>,
     val resources: List<ClassId>,
     val declaredResources: List<ClassId>,
@@ -175,25 +206,69 @@ internal class ServiceNames(val functions: List<Name>, val faults: List<Name>) {
 
         // The function Shuttle generates for every resource.
         val close = Name.identifier("close")
+
+        val throwable = Name.identifier("throwable")
+        val model = Name.identifier("model")
+        val cause = Name.identifier("cause")
+
+        // The interface nested in every service, matching throwables to its concrete faults.
+        // Client and server services implement it, so its matchers can be written once.
+        fun faults(service: ClassId): ClassId =
+            service.createNestedClassId(Name.identifier("Faults"))
     }
 }
 
-// The service a client service implements, found through its resolved supertypes.
-private fun FirClassSymbol<*>.serviceSymbol(session: FirSession): FirClassLikeSymbol<*>? =
-    resolvedSuperTypes.firstNotNullOfOrNull { supertype ->
-        val classId = (supertype as? ConeClassLikeType)?.classId ?: return@firstNotNullOfOrNull null
+// The id of the service a client or server service names in its annotation, read as written.
+internal fun FirClassSymbol<*>.implementedServiceId(session: FirSession): ClassId? {
+    val annotations = listOf(
+        Shuttle.Annotation.ServerService.classId,
+        Shuttle.Annotation.ClientService.classId
+    )
 
-        session.symbolProvider.getClassLikeSymbolByClassId(classId)
-            ?.takeIf { it.hasAnnotation(ServiceAnnotation.classId, session) }
+    return annotations.firstNotNullOfOrNull { annotation ->
+        annotationClasses(
+            annotation = annotation,
+            argument = Shuttle.Annotation.ServerService.service,
+            position = 0,
+            session = session
+        ).singleOrNull()
     }
+}
+
+// The Faults interface of the service a client or server service names, in the supertype phase.
+internal fun TypeResolveService.faults(
+    declaration: FirClassLikeDeclaration,
+    annotation: ClassId,
+    session: FirSession
+): ConeKotlinType? {
+    val service = classLiteral(
+        declaration = declaration,
+        annotation = annotation,
+        argument = Shuttle.Annotation.ServerService.service,
+        position = 0,
+        session = session
+    )
+
+    return service?.classId?.let { ServiceNames.faults(it).constructClassLikeType() }
+}
+
+// The service a client or server service names in its annotation.
+private fun FirClassSymbol<*>.serviceSymbol(session: FirSession): FirClassLikeSymbol<*>? {
+    val service = implementedServiceId(session) ?: return null
+
+    return session.symbolProvider.getClassLikeSymbolByClassId(service)
+        ?.takeIf { it.hasAnnotation(ServiceAnnotation.classId, session) }
+}
 
 internal fun FirClassSymbol<*>.implementedService(session: FirSession): ServiceDescription? =
     serviceSymbol(session)?.serviceDescription(session)
 
 // Names are string literals, readable even when the class literals are not resolved yet.
-internal fun FirClassSymbol<*>.implementedServiceNames(session: FirSession): ServiceNames? {
-    val symbol = serviceSymbol(session) ?: return null
-    val service = symbol.annotation(ServiceAnnotation.classId, session) ?: return null
+internal fun FirClassSymbol<*>.implementedServiceNames(session: FirSession): ServiceNames? =
+    serviceSymbol(session)?.serviceNames(session)
+
+internal fun FirClassLikeSymbol<*>.serviceNames(session: FirSession): ServiceNames? {
+    val service = annotation(ServiceAnnotation.classId, session) ?: return null
 
     val entries = service.elements(ServiceAnnotation.functions, position = 1) +
             service.elements(ServiceAnnotation.extensions, position = 2) +
@@ -204,7 +279,7 @@ internal fun FirClassSymbol<*>.implementedServiceNames(session: FirSession): Ser
         .mapNotNull { it.string(FunctionAnnotation.name, position = 0) }
         .map(Name::identifier)
 
-    val faults = service.elements(ServiceAnnotation.faults, position = 6)
+    val faults = service.elements(ServiceAnnotation.faults, position = 7)
         .mapNotNull { it.className() }
         .map(::faultName)
 
@@ -221,10 +296,10 @@ internal fun FirClassLikeSymbol<*>.serviceDescription(
     val service = annotation(ServiceAnnotation.classId, session) ?: return null
     val file = declaringFile()
 
-    val dependencies = service.elements(ServiceAnnotation.dependencies, position = 7)
+    val dependencies = service.elements(ServiceAnnotation.dependencies, position = 8)
         .mapNotNull { it.classIdIn(file) }
 
-    val ownResources = service.elements(ServiceAnnotation.resources, position = 4)
+    val ownResources = service.elements(ServiceAnnotation.resources, position = 5)
         .mapNotNull { it.classIdIn(file) }
 
     val compositeTypes = service.compositeTypes()
@@ -267,6 +342,9 @@ internal fun FirClassLikeSymbol<*>.serviceDescription(
     val properties = service.elements(ServiceAnnotation.properties, position = 3)
         .mapNotNull { it.serviceProperty(file, types) }
 
+    val inlines = service.elements(ServiceAnnotation.inlines, position = 4)
+        .mapNotNull { it.serviceInline(file, types) }
+
     val factories = compositeTypes.flatMap { type ->
         val composite = type.classLiteral(CompositeAnnotation.type, position = 0, file)
             ?: return@flatMap emptyList()
@@ -276,11 +354,12 @@ internal fun FirClassLikeSymbol<*>.serviceDescription(
         }
     }
 
-    val faults = service.elements(ServiceAnnotation.faults, position = 6)
+    val faults = service.elements(ServiceAnnotation.faults, position = 7)
         .mapNotNull { it.serviceFault(session, file) }
 
     return ServiceDescription(
         functions = functions + extensions + properties + factories,
+        inlines = inlines,
         faults = faults,
         resources = resources,
         declaredResources = ownResources,
@@ -421,6 +500,13 @@ private class ServiceTypes(
 
         return kind == ClassKind.OBJECT && classId != StandardClassIds.Unit
     }
+
+    // Read as declared, resolving it could re-enter the phase asking for it.
+    @OptIn(SymbolInternals::class)
+    fun companion(classId: ClassId): ClassId? {
+        val symbol = session.symbolProvider.getClassLikeSymbolByClassId(classId)
+        return (symbol as? FirRegularClassSymbol)?.companionObjectSymbol?.classId
+    }
 }
 
 private fun FirExpression.serviceFunction(
@@ -433,10 +519,24 @@ private fun FirExpression.serviceFunction(
     val output = classLiteral(FunctionAnnotation.output, position = 2, file) ?: return null
     val inputType = types.of(input)
 
+    // Unit when not named, like an omitted argument.
+    val named = classLiteral(FunctionAnnotation.receiver, position = 6, file)
+        ?.takeIf { it != StandardClassIds.Unit }
+
     val receiver = when (kind) {
         Regular -> null
-        Extension, Property -> if (types.isObject(input)) input else inputType.leading(types.session)
+        Extension, Property -> when {
+            named != null -> named
+            types.isObject(input) -> input
+            else -> inputType.leading(types.session)
+        }
+
         is Factory -> kind.composite
+    }
+
+    val objectReceiver = when (kind) {
+        is Factory -> types.companion(kind.composite)
+        else -> receiver?.takeIf(types::isObject)
     }
 
     return ServiceFunction(
@@ -445,7 +545,44 @@ private fun FirExpression.serviceFunction(
         input = inputType,
         output = types.of(output),
         suspend = boolean(FunctionAnnotation.suspend, position = 3) ?: false,
-        kind = kind
+        kind = kind,
+        operator = boolean(FunctionAnnotation.operator, position = 4) ?: false,
+        flow = boolean(FunctionAnnotation.flow, position = 5) ?: false,
+        objectReceiver = objectReceiver,
+        namedReceiver = named
+    )
+}
+
+// An extension is called on its input, or on the first field of its input model.
+private fun FirExpression.serviceInline(file: FirFile?, types: ServiceTypes): ServiceInline? {
+    val name = string(InlineAnnotation.name, position = 0) ?: return null
+    val input = classLiteral(InlineAnnotation.input, position = 1, file) ?: return null
+    val output = classLiteral(InlineAnnotation.output, position = 2, file) ?: return null
+    val extension = boolean(InlineAnnotation.extension, position = 4) ?: false
+    val inputType = types.of(input)
+
+    val lambdas = elements(InlineAnnotation.lambdas, position = 3).mapNotNull { lambda ->
+        val lambdaName = lambda.string(LambdaAnnotation.name, position = 0)
+            ?: return@mapNotNull null
+
+        // Both default to Unit, so a missing literal is Unit.
+        val lambdaInput = lambda.classLiteral(LambdaAnnotation.input, position = 1, file)
+        val lambdaOutput = lambda.classLiteral(LambdaAnnotation.output, position = 2, file)
+
+        ServiceLambda(
+            name = Name.identifier(lambdaName),
+            input = lambdaInput?.let(types::of) ?: None,
+            output = lambdaOutput?.let(types::of) ?: None
+        )
+    }
+
+    return ServiceInline(
+        receiver = if (extension) inputType.leading(types.session) else null,
+        name = Name.identifier(name),
+        input = inputType,
+        output = types.of(output),
+        lambdas = lambdas,
+        extension = extension
     )
 }
 
@@ -462,12 +599,76 @@ private fun FirExpression.serviceProperty(file: FirFile?, types: ServiceTypes): 
         input = input,
         output = types.of(output),
         suspend = false,
-        kind = Property
+        kind = Property,
+        objectReceiver = receiver.takeIf(types::isObject)
     )
 }
 
-// The input itself, or the class of the first field of an input model.
-// A resource handle field stands for its marker. A nullable field receives nothing.
+///////////////////////////////////////////////////////////////////////////
+// Inline functions
+///////////////////////////////////////////////////////////////////////////
+
+// A parameter of an inline function or of its lambdas. Only a builtin may be nullable.
+internal class InlineValue(val name: Name, val type: ServiceType, val nullable: Boolean)
+
+// The parameters an inline input or a lambda input gives: the value itself, or each field of a
+// model. A handle field stands for its resource. Null when one of them has no reference.
+internal fun ServiceType.inlineValues(
+    service: ServiceDescription,
+    session: FirSession
+): List<InlineValue>? {
+    if (this !is Model || isGeneric) {
+        val value = InlineValue(ClientServiceNames.value, this, nullable = false)
+        return if (this == None) emptyList() else listOf(value)
+    }
+
+    val symbol = session.symbolProvider.getClassLikeSymbolByClassId(model) as? FirClassSymbol<*>
+    val constructor = symbol?.primaryConstructorIfAny(session) ?: return null
+
+    return constructor.valueParameterSymbols.map { parameter ->
+        val type = parameter.resolvedReturnType.fullyExpandedType(session) as? ConeClassLikeType
+            ?: return null
+
+        val classId = type.lookupTag.classId
+        val handled = classId == Shuttle.Resource.handle
+        val marker = type.typeArguments.singleOrNull()?.type?.classId
+
+        val value = when {
+            handled && marker != null -> ServiceType.Resource(marker)
+            handled -> return null
+            else -> ServiceType.of(classId, service.resources, service.composites, session)
+        }
+
+        val supported = value.isInlineOutput && value != None &&
+                (!type.isMarkedNullable || value is Builtin || value.isGeneric)
+
+        if (!supported) {
+            return null
+        }
+
+        InlineValue(parameter.name, value, type.isMarkedNullable)
+    }
+}
+
+// Programs hold a reference for anything but a model, or the type parameter.
+internal val ServiceType.isInlineOutput: Boolean
+    get() = this !is Model || isGeneric
+
+// The AnyValue marker, the type parameter of an inline function.
+internal val ServiceType.isGeneric: Boolean
+    get() = this is Model && model == Shuttle.Annotation.AnyValue.classId
+
+// Whether the type parameter appears in the input, its fields, the output or a lambda.
+internal fun ServiceInline.isGeneric(service: ServiceDescription, session: FirSession): Boolean {
+    val types = listOf(input, output) + lambdas.flatMap { listOf(it.input, it.output) }
+
+    return types.any { type ->
+        type.isGeneric || type.inlineValues(service, session).orEmpty().any { it.type.isGeneric }
+    }
+}
+
+// The input itself, or the class of the first field of an input model, nullable like Kotlin's
+// String?.isNullOrEmpty(). A resource handle field stands for its marker, never nullable.
 private fun ServiceType.leading(session: FirSession): ClassId? = when (this) {
     None -> null
     is Builtin -> value
@@ -480,9 +681,10 @@ private fun ServiceType.leading(session: FirSession): ClassId? = when (this) {
         val type = first?.fullyExpandedType(session) as? ConeClassLikeType
 
         when {
-            type == null || type.isMarkedNullable -> null
-            type.classId == Shuttle.Resource.handle -> type.typeArguments.single().type?.classId
-            else -> type.classId
+            type == null -> null
+            type.classId != Shuttle.Resource.handle -> type.classId
+            type.isMarkedNullable -> null
+            else -> type.typeArguments.single().type?.classId
         }
     }
 }
@@ -537,7 +739,7 @@ private fun FirClassLikeSymbol<*>.annotation(
 
 // The Composite entries of a service, whose factories create the composite.
 private fun FirExpression.compositeTypes(): List<FirExpression> =
-    elements(ServiceAnnotation.composites, position = 5)
+    elements(ServiceAnnotation.composites, position = 6)
 
 private fun FirExpression.compositeFactories(): List<FirExpression> =
     elements(CompositeAnnotation.factories, position = 2)

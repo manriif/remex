@@ -12,7 +12,6 @@ import shuttle.client.compiler.reference.BuiltinType
 import shuttle.client.compiler.reference.CompositeReferenceImpl
 import shuttle.client.compiler.reference.FlowCollectorReferenceImpl
 import shuttle.client.compiler.reference.FlowReferenceImpl
-import shuttle.client.compiler.reference.OptionalModelReferenceImpl
 import shuttle.client.compiler.reference.OptionalReferenceImpl
 import shuttle.client.compiler.reference.ResourceReferenceImpl
 import shuttle.client.compiler.reference.operand.ElementImportSource
@@ -29,7 +28,7 @@ import shuttle.client.dsl.reference.FlowCollectorReference
 import shuttle.client.dsl.reference.FlowReference
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.LongReference
-import shuttle.client.dsl.reference.OptionalModelReference
+import shuttle.client.dsl.reference.OptionalReference
 import shuttle.client.dsl.reference.OptionalReference as Optional
 import shuttle.client.dsl.reference.ResourceReference
 import shuttle.client.dsl.reference.ShortReference
@@ -40,7 +39,6 @@ import shuttle.client.field.orNullable
 import shuttle.client.stream.StreamSource
 import shuttle.resource.ResourceHandle
 import shuttle.utils.closeable.UnsafeCloseableScope
-import shuttle.value.ResourceId
 import shuttle.value.ValueType
 
 // Below a nullable model, the importer is nullable: its leaves are absent with the model.
@@ -138,7 +136,7 @@ internal class ReferenceImporterImpl<Root, Input>(
         type: BuiltinType<T, P>
     ): Optional<P> = import(property) { path ->
         val operand = field(path, ValueType.nullable(type.valueType), getter.then(property))
-        OptionalReferenceImpl(type, operand)
+        OptionalReferenceImpl.of(type, operand)
     }
 
     override fun importOptionalBoolean(
@@ -279,20 +277,18 @@ internal class ReferenceImporterImpl<Root, Input>(
         property: KProperty1<Input, FlowCollector<T>>,
         adapter: ExportAdapter<E, T>
     ): FlowCollectorReference<E> = import(property) {
-        FlowCollectorReferenceImpl(source.collector(getter.then(property), adapter), adapter)
+        FlowCollectorReferenceImpl.of(source.collector(getter.then(property), adapter), adapter)
     }
 
     ///////////////////////////////////////////////////////////////////////////
     // Resource
     ///////////////////////////////////////////////////////////////////////////
 
-    // The handle travels as its id, the server checks it belongs to its session.
+    // The handle travels as its id, checked against the session sending it.
     override fun <T> importResource(
         property: KProperty1<Input, ResourceHandle<T>>
     ): ResourceReference<T> = import(property) { path ->
-        @Suppress("UNCHECKED_CAST")
-        val id = getter.then(property).map(::idOf) as FieldGetter<Root, ResourceId>
-        ResourceReferenceImpl(field(path, ValueType.OfResource, id))
+        ResourceReferenceImpl(source.resource(path, getter.then(property), nullable))
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -315,34 +311,49 @@ internal class ReferenceImporterImpl<Root, Input>(
             transfer.run { scope.create() }
         }
 
-        CompositeReferenceImpl(inner, transfer)
+        CompositeReferenceImpl(inner)
     }
 
     ///////////////////////////////////////////////////////////////////////////
     // Optional model
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun <T : Any, I> importOptionalModel(
+    override fun <T, I> importOptionalModel(
         property: KProperty1<Input, T?>,
         adapter: ImportAdapter<T, I>
-    ): OptionalModelReference<I> = importOptional(property) { scope ->
+    ): OptionalReference<I> = importOptional<T, I>(property, given = false) { scope ->
         adapter.run { scope.create() }
     }
 
-    override fun <T : Any, I> importOptionalModel(
+    override fun <T, I> importOptionalModel(
         property: KProperty1<Input, T?>,
         adapter: ReferenceImportAdapter<T, I>
-    ): OptionalModelReference<I> = importOptional(property) { scope ->
+    ): OptionalReference<I> = importOptional<T, I>(property, given = false) { scope ->
+        adapter.run { scope.create() }
+    }
+
+    override fun <T, I> importDefaulted(
+        property: KProperty1<Input, T>,
+        adapter: ImportAdapter<T, I>
+    ): OptionalReference<I> = importOptional<T, I>(property, given = true) { scope ->
         adapter.run { scope.create() }
     }
 
     // The presence, true or null, then the model with every leaf nullable.
-    private inline fun <T : Any, I> importOptional(
-        property: KProperty1<Input, T?>,
+    // A given field is present with the model holding it, even when its value is null.
+    private inline fun <T, I> importOptional(
+        property: KProperty1<Input, *>,
+        given: Boolean,
         create: (ReferenceImporterImpl<Root, T>) -> I
-    ): OptionalModelReference<I> = import(property) { path ->
+    ): OptionalReference<I> = import(property) { path ->
         val value = getter.then(property)
-        val present = value.map { if (it == null) null else true }
+
+        val present = if (given) {
+            getter.map { if (it == null) null else true }
+        } else {
+            value.map { if (it == null) null else true }
+        }
+
         val presence = field("$path?", NullableBoolean, present)
 
         @Suppress("UNCHECKED_CAST")
@@ -353,10 +364,6 @@ internal class ReferenceImporterImpl<Root, Input>(
             nullable = true
         ).use(create)
 
-        OptionalModelReferenceImpl(OptionalReferenceImpl(BuiltinType.Boolean, presence), model)
+        OptionalReferenceImpl.presence(presence, model)
     }
 }
-
-// Null below an absent nullable model.
-private fun idOf(handle: ResourceHandle<*>?): ResourceId? =
-    handle?.let { ResourceId(it.session, it.id) }

@@ -18,7 +18,6 @@ import shuttle.client.dsl.reference.FlowCollectorReference
 import shuttle.client.dsl.reference.FlowReference
 import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.LongReference
-import shuttle.client.dsl.reference.OptionalModelReference
 import shuttle.client.dsl.reference.OptionalReference
 import shuttle.client.dsl.reference.ResourceReference
 import shuttle.client.dsl.reference.ShortReference
@@ -166,13 +165,18 @@ public interface ReferenceImporter<Input> : Importer<Input> {
     // Optional model
     ///////////////////////////////////////////////////////////////////////////
 
-    public override fun <T : Any, I> importOptionalModel(
+    public override fun <T, I> importOptionalModel(
         property: KProperty1<Input, T?>,
         adapter: ImportAdapter<T, I>
-    ): OptionalModelReference<I>
+    ): OptionalReference<I>
 
-    public fun <T : Any, I> importOptionalModel(
+    public fun <T, I> importOptionalModel(
         property: KProperty1<Input, T?>,
         adapter: ReferenceImportAdapter<T, I>
-    ): OptionalModelReference<I>
+    ): OptionalReference<I>
+
+    public override fun <T, I> importDefaulted(
+        property: KProperty1<Input, T>,
+        adapter: ImportAdapter<T, I>
+    ): OptionalReference<I>
 }

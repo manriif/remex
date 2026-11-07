@@ -13,10 +13,11 @@ import shuttle.plugins.compiler.fir.environment.ServerEnvironmentSupertypeExtens
 import shuttle.plugins.compiler.fir.service.ApiGeneration
 import shuttle.plugins.compiler.fir.service.ClientServiceApiExtension
 import shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension
-import shuttle.plugins.compiler.fir.service.ClientServiceErrors
+import shuttle.plugins.compiler.fir.service.ServiceFaultsErrors
 import shuttle.plugins.compiler.fir.service.ClientServiceSupertypeExtension
 import shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension
 import shuttle.plugins.compiler.fir.service.ServerServiceSupertypeExtension
+import shuttle.plugins.compiler.fir.service.ServiceDeclarationExtension
 import shuttle.plugins.compiler.fir.service.ServiceErrors
 
 /**
@@ -47,6 +48,7 @@ internal class ShuttleFirExtensionRegistrar(private val generation: ApiGeneratio
         +::AdapterDeclarationExtension
         +::AdapterSupertypeExtension
         +::AdapterCheckersExtension
+        +::ServiceDeclarationExtension
         +::ClientServiceDeclarationExtension
         +::ClientServiceSupertypeExtension
         +::ClientEnvironmentDeclarationExtension
@@ -60,6 +62,6 @@ internal class ShuttleFirExtensionRegistrar(private val generation: ApiGeneratio
             +{ session: FirSession -> ClientServiceApiExtension(session, generation) }
         }
 
-        registerDiagnosticContainers(AdapterErrors, ServiceErrors, ClientServiceErrors)
+        registerDiagnosticContainers(AdapterErrors, ServiceErrors, ServiceFaultsErrors)
     }
 }

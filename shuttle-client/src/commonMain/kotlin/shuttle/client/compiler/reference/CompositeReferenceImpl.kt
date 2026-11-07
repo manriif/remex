@@ -1,38 +1,25 @@
 package shuttle.client.compiler.reference
 
-import shuttle.adapter.TransferAdapter
-import shuttle.client.compiler.reference.operand.operation
 import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.reference.CompositeReference
-import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
-import shuttle.client.dsl.reference.Reference
-import shuttle.client.dsl.reference.ReferenceInternal
-import shuttle.client.field.leaves
+import shuttle.client.dsl.reference.StringReference
 import shuttle.adapter.Mapper
-import shuttle.instruction.EqComparisonOperationInstruction
 import shuttle.primitive.CompositePrimitive
 
-// The transfer in its program form, with the adapter that lists its leaves.
-internal class CompositeReferenceImpl<T, M : Mapper<T, *>>(
-    val transfer: Any?,
-    private val adapter: TransferAdapter<*, *>
-) : CompositeReference<T, M>() {
+// The transfer in its program form: a builtin reference or a transfer twin.
+internal class CompositeReferenceImpl<T, M : Mapper<T, *>>(val transfer: Any?) :
+    CompositeReference<T, M>() {
 
-    // Equal when every leaf of the transfers is.
     override fun Equals(other: CompositePrimitive<T, M>): BooleanReference =
-        leaves().zip(other.impl.leaves()) { mine, theirs ->
-            BuiltinType.Boolean(mine.operation(theirs, EqComparisonOperationInstruction))
-        }.reduce(BooleanReference::And)
+        equalsOf(transfer, other.impl.transfer)
 
     override fun NotEquals(other: CompositePrimitive<T, M>): BooleanReference =
         Equals(other).Not()
 
-    // The leaves of the transfer, in the order of its adapter.
-    @Suppress("UNCHECKED_CAST")
-    fun leaves(): List<ReferenceInternal<*>> {
-        val leaves = (adapter as TransferAdapter<*, Any?>).leaves(transfer)
-        return leaves.map { (it as Reference).referenceImpl }
-    }
+    override fun ToString(): StringReference = textOf(transfer)
+
+    fun withTransfer(transfer: Any?): CompositeReferenceImpl<T, M> =
+        CompositeReferenceImpl(transfer)
 }
 
 // Every composite of a program is created by the client.

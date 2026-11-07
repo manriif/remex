@@ -27,7 +27,7 @@ class Query(val connection: ResourceHandle<Connection>, val sql: String)
 class Foreign(val statement: ResourceHandle<Unknown>)
 
 // A handle must name a resource of the service.
-<!UNDECLARED_RESOURCE!>@Service(id = "test.ForeignService", functions = [Function("foreign", Foreign::class, Int::class)])<!>
+<!UNDECLARED_RESOURCE!>@Service(id = "test.ForeignService", functions = [Function("readForeign", Foreign::class, Int::class)])<!>
 interface ForeignService
 
 @Service(

@@ -66,6 +66,14 @@ class TestServerService {
         is ArithmeticException -> Failure(2)
         else -> null
     }
+
+    override fun timeout(throwable: Throwable): Timeout? = null
+
+    override fun failure(model: Failure, cause: Throwable?): Throwable =
+        kotlin.IllegalStateException(model.message, cause)
+
+    override fun timeout(model: Timeout, cause: Throwable?): Throwable =
+        kotlin.IllegalStateException(model.message, cause)
 }
 
 fun factory(): ServerServiceFactory<TestServerService> = TestServerService

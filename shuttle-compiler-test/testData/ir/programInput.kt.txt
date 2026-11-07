@@ -6,7 +6,7 @@ class Collected {
     field = value
     get
 
-  class Export {
+  class Export : Twin<Export> {
     val value: IntPrimitive
       field = value
       get
@@ -15,6 +15,11 @@ class Collected {
       super/*Any*/()
       /* <init>() */
 
+    }
+
+    override fun layout(scope: TwinScope): Export {
+      scope.model(name = "Collected")
+      return Export(value = scope.field<IntPrimitive>(name = "value", value = <this>.<get-value>()))
     }
 
   }
@@ -154,7 +159,7 @@ class Model {
     field = nestedFlowCollector
     get
 
-  class Import {
+  class Import : Twin<Import> {
     val boolean: BooleanReference
       field = boolean
       get
@@ -269,6 +274,11 @@ class Model {
 
     }
 
+    override fun layout(scope: TwinScope): Import {
+      scope.model(name = "Model")
+      return Import(boolean = scope.field<BooleanReference>(name = "boolean", value = <this>.<get-boolean>()), byte = scope.field<ByteReference>(name = "byte", value = <this>.<get-byte>()), short = scope.field<ShortReference>(name = "short", value = <this>.<get-short>()), int = scope.field<IntReference>(name = "int", value = <this>.<get-int>()), long = scope.field<LongReference>(name = "long", value = <this>.<get-long>()), float = scope.field<FloatReference>(name = "float", value = <this>.<get-float>()), double = scope.field<DoubleReference>(name = "double", value = <this>.<get-double>()), char = scope.field<CharReference>(name = "char", value = <this>.<get-char>()), string = scope.field<StringReference>(name = "string", value = <this>.<get-string>()), byteArray = scope.field<ByteArrayReference>(name = "byteArray", value = <this>.<get-byteArray>()), nullableBoolean = scope.optionalField<OptionalReference<BooleanReference>>(name = "nullableBoolean", value = <this>.<get-nullableBoolean>(), adapter = BuiltinAdapters.<get-NullableBoolean>()), nullableByte = scope.optionalField<OptionalReference<ByteReference>>(name = "nullableByte", value = <this>.<get-nullableByte>(), adapter = BuiltinAdapters.<get-NullableByte>()), nullableShort = scope.optionalField<OptionalReference<ShortReference>>(name = "nullableShort", value = <this>.<get-nullableShort>(), adapter = BuiltinAdapters.<get-NullableShort>()), nullableInt = scope.optionalField<OptionalReference<IntReference>>(name = "nullableInt", value = <this>.<get-nullableInt>(), adapter = BuiltinAdapters.<get-NullableInt>()), nullableLong = scope.optionalField<OptionalReference<LongReference>>(name = "nullableLong", value = <this>.<get-nullableLong>(), adapter = BuiltinAdapters.<get-NullableLong>()), nullableFloat = scope.optionalField<OptionalReference<FloatReference>>(name = "nullableFloat", value = <this>.<get-nullableFloat>(), adapter = BuiltinAdapters.<get-NullableFloat>()), nullableDouble = scope.optionalField<OptionalReference<DoubleReference>>(name = "nullableDouble", value = <this>.<get-nullableDouble>(), adapter = BuiltinAdapters.<get-NullableDouble>()), nullableChar = scope.optionalField<OptionalReference<CharReference>>(name = "nullableChar", value = <this>.<get-nullableChar>(), adapter = BuiltinAdapters.<get-NullableChar>()), nullableString = scope.optionalField<OptionalReference<StringReference>>(name = "nullableString", value = <this>.<get-nullableString>(), adapter = BuiltinAdapters.<get-NullableString>()), nullableByteArray = scope.optionalField<OptionalReference<ByteArrayReference>>(name = "nullableByteArray", value = <this>.<get-nullableByteArray>(), adapter = BuiltinAdapters.<get-NullableByteArray>()), nested = scope.field<Import>(name = "nested", value = <this>.<get-nested>()), flow = scope.field<FlowReference<BooleanReference>>(name = "flow", value = <this>.<get-flow>()), nullableFlow = scope.field<FlowReference<OptionalReference<BooleanReference>>>(name = "nullableFlow", value = <this>.<get-nullableFlow>()), nestedFlow = scope.field<FlowReference<Import>>(name = "nestedFlow", value = <this>.<get-nestedFlow>()), flowCollector = scope.field<FlowCollectorReference<BooleanPrimitive>>(name = "flowCollector", value = <this>.<get-flowCollector>()), nullableFlowCollector = scope.field<FlowCollectorReference<OptionalPrimitive<BooleanPrimitive>>>(name = "nullableFlowCollector", value = <this>.<get-nullableFlowCollector>()), nestedFlowCollector = scope.field<FlowCollectorReference<Export>>(name = "nestedFlowCollector", value = <this>.<get-nestedFlowCollector>()))
+    }
+
   }
 
   companion object Companion : ReferenceImportAdapter<Model, Import> {
@@ -282,8 +292,8 @@ class Model {
       return Import(boolean = <this>.importBoolean(property = Model::boolean), byte = <this>.importByte(property = Model::byte), short = <this>.importShort(property = Model::short), int = <this>.importInt(property = Model::int), long = <this>.importLong(property = Model::long), float = <this>.importFloat(property = Model::float), double = <this>.importDouble(property = Model::double), char = <this>.importChar(property = Model::char), string = <this>.importString(property = Model::string), byteArray = <this>.importByteArray(property = Model::byteArray), nullableBoolean = <this>.importOptionalBoolean(property = Model::nullableBoolean), nullableByte = <this>.importOptionalByte(property = Model::nullableByte), nullableShort = <this>.importOptionalShort(property = Model::nullableShort), nullableInt = <this>.importOptionalInt(property = Model::nullableInt), nullableLong = <this>.importOptionalLong(property = Model::nullableLong), nullableFloat = <this>.importOptionalFloat(property = Model::nullableFloat), nullableDouble = <this>.importOptionalDouble(property = Model::nullableDouble), nullableChar = <this>.importOptionalChar(property = Model::nullableChar), nullableString = <this>.importOptionalString(property = Model::nullableString), nullableByteArray = <this>.importOptionalByteArray(property = Model::nullableByteArray), nested = <this>.importModel<Nested, Import>(property = Model::nested, adapter = Companion), flow = <this>.importFlow<Boolean, BooleanReference>(property = Model::flow, adapter = <get-adapter>(/* <this> = Companion */)), nullableFlow = <this>.importFlow<Boolean?, OptionalReference<BooleanReference>>(property = Model::nullableFlow, adapter = <get-adapter>(/* <this> = Companion */).<get-nullable>()), nestedFlow = <this>.importFlow<Nested, Import>(property = Model::nestedFlow, adapter = Companion), flowCollector = <this>.importFlowCollector<Boolean, BooleanPrimitive>(property = Model::flowCollector, adapter = <get-adapter>(/* <this> = Companion */)), nullableFlowCollector = <this>.importFlowCollector<Boolean?, OptionalPrimitive<BooleanPrimitive>>(property = Model::nullableFlowCollector, adapter = <get-adapter>(/* <this> = Companion */).<get-nullable>()), nestedFlowCollector = <this>.importFlowCollector<Collected, Export>(property = Model::nestedFlowCollector, adapter = Companion))
     }
 
-    operator fun invoke(boolean: BooleanReference, byte: ByteReference, short: ShortReference, int: IntReference, long: LongReference, float: FloatReference, double: DoubleReference, char: CharReference, string: StringReference, byteArray: ByteArrayReference, nullableBoolean: OptionalReference<BooleanReference>, nullableByte: OptionalReference<ByteReference>, nullableShort: OptionalReference<ShortReference>, nullableInt: OptionalReference<IntReference>, nullableLong: OptionalReference<LongReference>, nullableFloat: OptionalReference<FloatReference>, nullableDouble: OptionalReference<DoubleReference>, nullableChar: OptionalReference<CharReference>, nullableString: OptionalReference<StringReference>, nullableByteArray: OptionalReference<ByteArrayReference>, nested: Import, flow: FlowReference<BooleanReference>, nullableFlow: FlowReference<OptionalReference<BooleanReference>>, nestedFlow: FlowReference<Import>, flowCollector: FlowCollectorReference<BooleanPrimitive>, nullableFlowCollector: FlowCollectorReference<OptionalPrimitive<BooleanPrimitive>>, nestedFlowCollector: FlowCollectorReference<Export>): Import {
-      return Import(boolean = boolean, byte = byte, short = short, int = int, long = long, float = float, double = double, char = char, string = string, byteArray = byteArray, nullableBoolean = nullableBoolean, nullableByte = nullableByte, nullableShort = nullableShort, nullableInt = nullableInt, nullableLong = nullableLong, nullableFloat = nullableFloat, nullableDouble = nullableDouble, nullableChar = nullableChar, nullableString = nullableString, nullableByteArray = nullableByteArray, nested = nested, flow = flow, nullableFlow = nullableFlow, nestedFlow = nestedFlow, flowCollector = flowCollector, nullableFlowCollector = nullableFlowCollector, nestedFlowCollector = nestedFlowCollector)
+    operator fun invoke(boolean: BooleanReference, byte: ByteReference, short: ShortReference, int: IntReference, long: LongReference, float: FloatReference, double: DoubleReference, char: CharReference, string: StringReference, byteArray: ByteArrayReference, nullableBoolean: OptionalPrimitive<BooleanReference>, nullableByte: OptionalPrimitive<ByteReference>, nullableShort: OptionalPrimitive<ShortReference>, nullableInt: OptionalPrimitive<IntReference>, nullableLong: OptionalPrimitive<LongReference>, nullableFloat: OptionalPrimitive<FloatReference>, nullableDouble: OptionalPrimitive<DoubleReference>, nullableChar: OptionalPrimitive<CharReference>, nullableString: OptionalPrimitive<StringReference>, nullableByteArray: OptionalPrimitive<ByteArrayReference>, nested: Import, flow: FlowReference<BooleanReference>, nullableFlow: FlowReference<OptionalReference<BooleanReference>>, nestedFlow: FlowReference<Import>, flowCollector: FlowCollectorReference<BooleanPrimitive>, nullableFlowCollector: FlowCollectorReference<OptionalPrimitive<BooleanPrimitive>>, nestedFlowCollector: FlowCollectorReference<Export>): Import {
+      return Import(boolean = boolean, byte = byte, short = short, int = int, long = long, float = float, double = double, char = char, string = string, byteArray = byteArray, nullableBoolean = optionalField<BooleanReference>(value = nullableBoolean, adapter = BuiltinAdapters.<get-NullableBoolean>()), nullableByte = optionalField<ByteReference>(value = nullableByte, adapter = BuiltinAdapters.<get-NullableByte>()), nullableShort = optionalField<ShortReference>(value = nullableShort, adapter = BuiltinAdapters.<get-NullableShort>()), nullableInt = optionalField<IntReference>(value = nullableInt, adapter = BuiltinAdapters.<get-NullableInt>()), nullableLong = optionalField<LongReference>(value = nullableLong, adapter = BuiltinAdapters.<get-NullableLong>()), nullableFloat = optionalField<FloatReference>(value = nullableFloat, adapter = BuiltinAdapters.<get-NullableFloat>()), nullableDouble = optionalField<DoubleReference>(value = nullableDouble, adapter = BuiltinAdapters.<get-NullableDouble>()), nullableChar = optionalField<CharReference>(value = nullableChar, adapter = BuiltinAdapters.<get-NullableChar>()), nullableString = optionalField<StringReference>(value = nullableString, adapter = BuiltinAdapters.<get-NullableString>()), nullableByteArray = optionalField<ByteArrayReference>(value = nullableByteArray, adapter = BuiltinAdapters.<get-NullableByteArray>()), nested = nested, flow = flow, nullableFlow = nullableFlow, nestedFlow = nestedFlow, flowCollector = flowCollector, nullableFlowCollector = nullableFlowCollector, nestedFlowCollector = nestedFlowCollector)
     }
 
   }
@@ -302,7 +312,7 @@ class Nested {
     field = value
     get
 
-  class Import {
+  class Import : Twin<Import> {
     val value: IntReference
       field = value
       get
@@ -311,6 +321,11 @@ class Nested {
       super/*Any*/()
       /* <init>() */
 
+    }
+
+    override fun layout(scope: TwinScope): Import {
+      scope.model(name = "Nested")
+      return Import(value = scope.field<IntReference>(name = "value", value = <this>.<get-value>()))
     }
 
   }

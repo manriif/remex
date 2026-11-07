@@ -32,6 +32,14 @@ internal object ServiceErrors : KtDiagnosticsContainer() {
     val MISSING_RESOURCE_BINDING by error1<KtElement, ClassId>()
     val UNKNOWN_RESOURCE_BINDING by error1<KtElement, ClassId>()
     val DUPLICATE_RESOURCE_BINDING by error1<KtElement, ClassId>()
+    val INVALID_OPERATOR by error2<KtElement, Name, String>()
+    val INVALID_FLOW by error2<KtElement, Name, String>()
+    val UNSUPPORTED_INLINE_TYPE by error1<KtElement, Name>()
+    val GENERIC_OUTSIDE_INLINE by error1<KtElement, Name>()
+    val INVALID_RECEIVER by error1<KtElement, Name>()
+    val HIDDEN_MODEL by error2<KtElement, Name, ClassId>()
+    val DEFAULTED_RECEIVER by error1<KtElement, Name>()
+    val DEFAULTED_INLINE_FIELD by error2<KtElement, Name, Name>()
 
     override fun getRendererFactory(): BaseDiagnosticRendererFactory = ServiceErrorMessages
 }
@@ -73,7 +81,7 @@ private object ServiceErrorMessages : BaseDiagnosticRendererFactory() {
         map.put(
             ServiceErrors.MISSING_RECEIVER,
             "''{0}'' is called on its input, or on the first field of its input model, so it " +
-                    "needs one that is not nullable.",
+                    "needs one. A resource handle receiver cannot be nullable.",
             CommonRenderers.NAME
         )
 
@@ -160,6 +168,65 @@ private object ServiceErrorMessages : BaseDiagnosticRendererFactory() {
             ServiceErrors.DUPLICATE_RESOURCE_BINDING,
             "The resource ''{0}'' is bound more than once.",
             CLASS
+        )
+
+        map.put(
+            ServiceErrors.INVALID_OPERATOR,
+            "Operator ''{0}'' {1}.",
+            CommonRenderers.NAME,
+            CommonRenderers.STRING
+        )
+
+        map.put(
+            ServiceErrors.INVALID_FLOW,
+            "Flow function ''{0}'' {1}.",
+            CommonRenderers.NAME,
+            CommonRenderers.STRING
+        )
+
+        map.put(
+            ServiceErrors.UNSUPPORTED_INLINE_TYPE,
+            "Inline function ''{0}'' and its lambdas take Unit, a builtin, a composite, a " +
+                    "resource or a model of them, and return Unit, a builtin, a composite or a " +
+                    "resource.",
+            CommonRenderers.NAME
+        )
+
+        map.put(
+            ServiceErrors.INVALID_RECEIVER,
+            "Function ''{0}'' names its receiver, so it must be an extension called on an " +
+                    "object, like Random.Default.",
+            CommonRenderers.NAME
+        )
+
+        map.put(
+            ServiceErrors.GENERIC_OUTSIDE_INLINE,
+            "Function ''{0}'' crosses the wire, so it cannot take or return AnyValue. Only " +
+                    "inline functions can.",
+            CommonRenderers.NAME
+        )
+
+        map.put(
+            ServiceErrors.HIDDEN_MODEL,
+            "Function ''{0}'' is called like model ''{1}'' in programs, where it would hide the " +
+                    "model. Rename the function.",
+            CommonRenderers.NAME,
+            CLASS
+        )
+
+        map.put(
+            ServiceErrors.DEFAULTED_RECEIVER,
+            "Extension ''{0}'' is called on the first field of its input, which cannot have a " +
+                    "default.",
+            CommonRenderers.NAME
+        )
+
+        map.put(
+            ServiceErrors.DEFAULTED_INLINE_FIELD,
+            "Inline function ''{0}'' runs as program code, where the default of field ''{1}'' " +
+                    "cannot apply. Remove the default.",
+            CommonRenderers.NAME,
+            CommonRenderers.NAME
         )
 
         map.put(

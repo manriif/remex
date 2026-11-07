@@ -1,5 +1,6 @@
 package test
 
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import shuttle.annotation.FunctionInput
@@ -17,7 +18,7 @@ class Nested(val value: Long)
 class Rows(val rows: Flow<Row>, val sink: FlowCollector<Row>, val first: Row)
 
 @ProgramTransfer
-class ProgramRow(val id: Int, val name: String?, val nested: ProgramNested)
+class ProgramRow(val id: Int, val name: String?, val nested: ProgramNested, val at: Instant?)
 
 @ProgramTransfer
 class ProgramNested(val value: Long)

@@ -1,8 +1,7 @@
-// FILE: clientEnvironment.kt
 package test
 
 @ClientService(service = TestService::class)
-abstract class TestClientService : TestClientServiceFaults, TestService {
+abstract class TestClientService : Faults {
   internal class Impl : TestClientService {
     internal val twice$0: Invocable<Int, IntPrimitive, IntPrimitive, Int>
       field = registrars.<get-functions>().create<Int, IntPrimitive, IntPrimitive, Int>(receiver = null, name = "twice", signature = 3554105100775532955L, importAdapter = BuiltinAdapters.<get-Int>(), descriptor = BuiltinAdapters.<get-Int>(), exportAdapter = BuiltinAdapters.<get-Int>())
@@ -86,6 +85,9 @@ interface TestEnvironment : Provider, Provider {
 
 @Service(id = "test.TestService", functions = [Function(name = "twice", input = Int::class, output = Int::class)])
 interface TestService {
+  interface Faults {
+  }
+
 }
 
 fun direct(client: ShuttleClient<TestEnvironment>, value: Int): Invocation<Int> {
@@ -99,10 +101,4 @@ fun factory(): ClientEnvironmentFactory<TestEnvironment> {
 context(environment: TestEnvironment, scope: BlockScope<*>)
 fun program(value: IntReference): IntReference {
   return CountOneBits(/* provider = environment, scope = scope, <this> = value */)
-}
-
-// FILE: TestClientServiceFaults.kt
-package test
-
-interface TestClientServiceFaults {
 }

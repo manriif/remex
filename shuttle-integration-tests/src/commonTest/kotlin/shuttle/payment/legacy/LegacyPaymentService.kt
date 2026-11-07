@@ -34,21 +34,17 @@ class Declined : PaymentFault("Declined")
 )
 interface LegacyPaymentService
 
-@ServerService(LegacyPaymentService::class)
-class LegacyPaymentServerService {
-
-    override fun charge(value: Int): Int = value
-
-    override suspend fun refund(value: Int): Int = value
-}
-
-@ServerEnvironment(LegacyPaymentServerService::class)
-interface LegacyPaymentServerEnvironment
-
 class LegacyRefusedException(val code: Int) : kotlin.IllegalStateException("Legacy refused $code")
 
-@ClientService(LegacyPaymentService::class)
-abstract class LegacyPaymentClientService {
+// Both directions of the faults, written once for the client and the server.
+interface LegacyPaymentFaults : LegacyPaymentService.Faults {
+
+    override fun paymentRefused(throwable: Throwable): PaymentRefused? =
+        (throwable as? LegacyRefusedException)?.let { PaymentRefused(it.code) }
+
+    override fun cardExpired(throwable: Throwable): CardExpired? = null
+
+    override fun declined(throwable: Throwable): Declined? = null
 
     override fun paymentRefused(model: PaymentRefused, cause: Throwable?): Throwable =
         LegacyRefusedException(model.code)
@@ -59,6 +55,20 @@ abstract class LegacyPaymentClientService {
     override fun declined(model: Declined, cause: Throwable?): Throwable =
         kotlin.IllegalStateException(model.message, cause)
 }
+
+@ServerService(LegacyPaymentService::class)
+class LegacyPaymentServerService : LegacyPaymentFaults {
+
+    override fun charge(value: Int): Int = value
+
+    override suspend fun refund(value: Int): Int = value
+}
+
+@ServerEnvironment(LegacyPaymentServerService::class)
+interface LegacyPaymentServerEnvironment
+
+@ClientService(LegacyPaymentService::class)
+abstract class LegacyPaymentClientService : LegacyPaymentFaults
 
 @ClientEnvironment(LegacyPaymentClientService::class)
 interface LegacyPaymentClientEnvironment

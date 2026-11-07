@@ -9,7 +9,9 @@ public interface Primitive
 ///////////////////////////////////////////////////////////////////////////
 
 public interface BuiltinPrimitive : Primitive
-public interface OptionalPrimitive<out T : BuiltinPrimitive> : Primitive
+
+// A nullable value of any kind: a builtin, a model, a composite or a resource.
+public interface OptionalPrimitive<out T> : Primitive
 
 public interface BooleanPrimitive : BuiltinPrimitive
 public interface BytePrimitive : BuiltinPrimitive
@@ -21,9 +23,6 @@ public interface DoublePrimitive : BuiltinPrimitive
 public interface CharPrimitive : BuiltinPrimitive
 public interface StringPrimitive : BuiltinPrimitive
 public interface ByteArrayPrimitive : BuiltinPrimitive
-
-// A nullable model, whose twin holds the leaves of the model.
-public interface OptionalModelPrimitive<out M> : Primitive
 
 ///////////////////////////////////////////////////////////////////////////
 // Flow

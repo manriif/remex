@@ -7,7 +7,6 @@ import shuttle.instruction.DupStackInstruction
 import shuttle.instruction.IfNotNullJumpInstruction
 import shuttle.instruction.IfNullJumpInstruction
 import shuttle.instruction.RequireNotNullRuntimeInstruction
-import shuttle.value.ValueType
 
 internal class OrElseOperand(
     private val value: Operand,
@@ -34,36 +33,44 @@ internal class RequireNotNullOperand(private val value: Operand) : Operand {
     }
 }
 
-internal class SlotOperand : Operand {
-
-    var target: Operand? = null
-
-    override fun emit(block: Block<*>) {
-        checkNotNull(target) { "A Map value was used outside its Map lambda" }.emit(block)
-    }
-}
-
-internal class MapOperand(
-    private val value: Operand,
-    private val valueType: ValueType<*>,
-    private val slot: SlotOperand,
-    private val result: Operand
+// The present operand when the check is not null, the absent one otherwise.
+// A value that is its own check is read once, like Kotlin's ?: operator.
+internal class SelectOperand(
+    private val check: Operand,
+    private val present: Operand,
+    private val absent: Operand
 ) : Operand {
 
     override fun emit(block: Block<*>) {
-        val endLabel = block.label("map_end")
+        if (present === check) {
+            return OrElseOperand(check, absent).emit(block)
+        }
 
-        value.emit(block)
-        block.addInstruction(DupStackInstruction)
-        block.addInstruction { IfNullJumpInstruction(endLabel.index) }
+        val absentLabel = block.label("select_absent")
+        val endLabel = block.label("select_end")
 
-        val local = block.variables.createLocal("map", valueType)
-        local.store(block)
+        check.emit(block)
+        block.addInstruction { IfNullJumpInstruction(absentLabel.index) }
+        present.emit(block)
+        block.jump(endLabel)
 
-        slot.target = local
-        result.emit(block)
-        slot.target = null
-
+        absentLabel.place()
+        absent.emit(block)
         endLabel.place()
+    }
+}
+
+// The leaf, after a check that fails the program when the value is absent.
+internal class GuardOperand(private val check: Operand, private val leaf: Operand) : Operand {
+
+    override fun emit(block: Block<*>) {
+        if (leaf === check) {
+            return RequireNotNullOperand(check).emit(block)
+        }
+
+        check.emit(block)
+        block.addInstruction(RequireNotNullRuntimeInstruction)
+        block.addInstruction(DropStackInstruction)
+        leaf.emit(block)
     }
 }

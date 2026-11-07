@@ -234,7 +234,7 @@ FILE fqName:test fileName:/functionOutput.kt
           RETURN type=kotlin.Nothing from='public final fun <get-nested> (): test.Nested declared in test.Model'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nested type:test.Nested visibility:private [final]' type=test.Nested origin=null
               receiver: GET_VAR '<this>: test.Model declared in test.Model.<get-nested>' type=test.Model origin=null
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[kotlin.Any]
+    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Model.Export>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Model.Export
       PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:boolean visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:boolean type:shuttle.primitive.BooleanPrimitive visibility:private [final]
@@ -491,20 +491,177 @@ FILE fqName:test fileName:/functionOutput.kt
         VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nested index:20 type:test.Nested.Export
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Model.Export>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
-          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in shuttle.adapter.Twin
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+          public open fun hashCode (): kotlin.Int declared in shuttle.adapter.Twin
       FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun toString (): kotlin.String declared in kotlin.Any
+          public open fun toString (): kotlin.String declared in shuttle.adapter.Twin
+      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Model.Export
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Export
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
+        overridden:
+          public abstract fun layout (scope: shuttle.adapter.TwinScope): Self of shuttle.adapter.Twin declared in shuttle.adapter.Twin
+        BLOCK_BODY
+          CALL 'public abstract fun model (name: kotlin.String): kotlin.Unit declared in shuttle.adapter.TwinScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Export.layout' type=shuttle.adapter.TwinScope origin=null
+            ARG name: CONST String type=kotlin.String value="Model"
+          RETURN type=kotlin.Nothing from='public final fun layout (scope: shuttle.adapter.TwinScope): test.Model.Export declared in test.Model.Export'
+            CONSTRUCTOR_CALL 'public constructor <init> (boolean: shuttle.primitive.BooleanPrimitive, byte: shuttle.primitive.BytePrimitive, short: shuttle.primitive.ShortPrimitive, int: shuttle.primitive.IntPrimitive, long: shuttle.primitive.LongPrimitive, float: shuttle.primitive.FloatPrimitive, double: shuttle.primitive.DoublePrimitive, char: shuttle.primitive.CharPrimitive, string: shuttle.primitive.StringPrimitive, byteArray: shuttle.primitive.ByteArrayPrimitive, nullableBoolean: shuttle.primitive.OptionalPrimitive<shuttle.primitive.BooleanPrimitive>, nullableByte: shuttle.primitive.OptionalPrimitive<shuttle.primitive.BytePrimitive>, nullableShort: shuttle.primitive.OptionalPrimitive<shuttle.primitive.ShortPrimitive>, nullableInt: shuttle.primitive.OptionalPrimitive<shuttle.primitive.IntPrimitive>, nullableLong: shuttle.primitive.OptionalPrimitive<shuttle.primitive.LongPrimitive>, nullableFloat: shuttle.primitive.OptionalPrimitive<shuttle.primitive.FloatPrimitive>, nullableDouble: shuttle.primitive.OptionalPrimitive<shuttle.primitive.DoublePrimitive>, nullableChar: shuttle.primitive.OptionalPrimitive<shuttle.primitive.CharPrimitive>, nullableString: shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive>, nullableByteArray: shuttle.primitive.OptionalPrimitive<shuttle.primitive.ByteArrayPrimitive>, nested: test.Nested.Export) declared in test.Model.Export' type=test.Model.Export origin=null
+              ARG boolean: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.primitive.BooleanPrimitive origin=null
+                TYPE_ARG T: shuttle.primitive.BooleanPrimitive
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Export.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="boolean"
+                ARG value: CALL 'public final fun <get-boolean> (): shuttle.primitive.BooleanPrimitive declared in test.Model.Export' type=shuttle.primitive.BooleanPrimitive origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+              ARG byte: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.primitive.BytePrimitive origin=null
+                TYPE_ARG T: shuttle.primitive.BytePrimitive
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Export.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="byte"
+                ARG value: CALL 'public final fun <get-byte> (): shuttle.primitive.BytePrimitive declared in test.Model.Export' type=shuttle.primitive.BytePrimitive origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+              ARG short: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.primitive.ShortPrimitive origin=null
+                TYPE_ARG T: shuttle.primitive.ShortPrimitive
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Export.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="short"
+                ARG value: CALL 'public final fun <get-short> (): shuttle.primitive.ShortPrimitive declared in test.Model.Export' type=shuttle.primitive.ShortPrimitive origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+              ARG int: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.primitive.IntPrimitive origin=null
+                TYPE_ARG T: shuttle.primitive.IntPrimitive
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Export.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="int"
+                ARG value: CALL 'public final fun <get-int> (): shuttle.primitive.IntPrimitive declared in test.Model.Export' type=shuttle.primitive.IntPrimitive origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+              ARG long: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.primitive.LongPrimitive origin=null
+                TYPE_ARG T: shuttle.primitive.LongPrimitive
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Export.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="long"
+                ARG value: CALL 'public final fun <get-long> (): shuttle.primitive.LongPrimitive declared in test.Model.Export' type=shuttle.primitive.LongPrimitive origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+              ARG float: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.primitive.FloatPrimitive origin=null
+                TYPE_ARG T: shuttle.primitive.FloatPrimitive
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Export.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="float"
+                ARG value: CALL 'public final fun <get-float> (): shuttle.primitive.FloatPrimitive declared in test.Model.Export' type=shuttle.primitive.FloatPrimitive origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+              ARG double: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.primitive.DoublePrimitive origin=null
+                TYPE_ARG T: shuttle.primitive.DoublePrimitive
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Export.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="double"
+                ARG value: CALL 'public final fun <get-double> (): shuttle.primitive.DoublePrimitive declared in test.Model.Export' type=shuttle.primitive.DoublePrimitive origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+              ARG char: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.primitive.CharPrimitive origin=null
+                TYPE_ARG T: shuttle.primitive.CharPrimitive
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Export.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="char"
+                ARG value: CALL 'public final fun <get-char> (): shuttle.primitive.CharPrimitive declared in test.Model.Export' type=shuttle.primitive.CharPrimitive origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+              ARG string: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.primitive.StringPrimitive origin=null
+                TYPE_ARG T: shuttle.primitive.StringPrimitive
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Export.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="string"
+                ARG value: CALL 'public final fun <get-string> (): shuttle.primitive.StringPrimitive declared in test.Model.Export' type=shuttle.primitive.StringPrimitive origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+              ARG byteArray: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.primitive.ByteArrayPrimitive origin=null
+                TYPE_ARG T: shuttle.primitive.ByteArrayPrimitive
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Export.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="byteArray"
+                ARG value: CALL 'public final fun <get-byteArray> (): shuttle.primitive.ByteArrayPrimitive declared in test.Model.Export' type=shuttle.primitive.ByteArrayPrimitive origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+              ARG nullableBoolean: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of shuttle.adapter.TwinScope.optionalField declared in shuttle.adapter.TwinScope' type=shuttle.primitive.OptionalPrimitive<shuttle.primitive.BooleanPrimitive> origin=null
+                TYPE_ARG T: shuttle.primitive.OptionalPrimitive<shuttle.primitive.BooleanPrimitive>
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Export.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableBoolean"
+                ARG value: CALL 'public final fun <get-nullableBoolean> (): shuttle.primitive.OptionalPrimitive<shuttle.primitive.BooleanPrimitive> declared in test.Model.Export' type=shuttle.primitive.OptionalPrimitive<shuttle.primitive.BooleanPrimitive> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+                ARG adapter: CALL 'public final fun <get-NullableBoolean> (): shuttle.adapter.TransferAdapter<kotlin.Boolean?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.BooleanPrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.Boolean?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.BooleanPrimitive>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG nullableByte: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of shuttle.adapter.TwinScope.optionalField declared in shuttle.adapter.TwinScope' type=shuttle.primitive.OptionalPrimitive<shuttle.primitive.BytePrimitive> origin=null
+                TYPE_ARG T: shuttle.primitive.OptionalPrimitive<shuttle.primitive.BytePrimitive>
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Export.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableByte"
+                ARG value: CALL 'public final fun <get-nullableByte> (): shuttle.primitive.OptionalPrimitive<shuttle.primitive.BytePrimitive> declared in test.Model.Export' type=shuttle.primitive.OptionalPrimitive<shuttle.primitive.BytePrimitive> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+                ARG adapter: CALL 'public final fun <get-NullableByte> (): shuttle.adapter.TransferAdapter<kotlin.Byte?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.BytePrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.Byte?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.BytePrimitive>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG nullableShort: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of shuttle.adapter.TwinScope.optionalField declared in shuttle.adapter.TwinScope' type=shuttle.primitive.OptionalPrimitive<shuttle.primitive.ShortPrimitive> origin=null
+                TYPE_ARG T: shuttle.primitive.OptionalPrimitive<shuttle.primitive.ShortPrimitive>
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Export.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableShort"
+                ARG value: CALL 'public final fun <get-nullableShort> (): shuttle.primitive.OptionalPrimitive<shuttle.primitive.ShortPrimitive> declared in test.Model.Export' type=shuttle.primitive.OptionalPrimitive<shuttle.primitive.ShortPrimitive> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+                ARG adapter: CALL 'public final fun <get-NullableShort> (): shuttle.adapter.TransferAdapter<kotlin.Short?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.ShortPrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.Short?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.ShortPrimitive>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG nullableInt: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of shuttle.adapter.TwinScope.optionalField declared in shuttle.adapter.TwinScope' type=shuttle.primitive.OptionalPrimitive<shuttle.primitive.IntPrimitive> origin=null
+                TYPE_ARG T: shuttle.primitive.OptionalPrimitive<shuttle.primitive.IntPrimitive>
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Export.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableInt"
+                ARG value: CALL 'public final fun <get-nullableInt> (): shuttle.primitive.OptionalPrimitive<shuttle.primitive.IntPrimitive> declared in test.Model.Export' type=shuttle.primitive.OptionalPrimitive<shuttle.primitive.IntPrimitive> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+                ARG adapter: CALL 'public final fun <get-NullableInt> (): shuttle.adapter.TransferAdapter<kotlin.Int?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.IntPrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.Int?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.IntPrimitive>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG nullableLong: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of shuttle.adapter.TwinScope.optionalField declared in shuttle.adapter.TwinScope' type=shuttle.primitive.OptionalPrimitive<shuttle.primitive.LongPrimitive> origin=null
+                TYPE_ARG T: shuttle.primitive.OptionalPrimitive<shuttle.primitive.LongPrimitive>
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Export.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableLong"
+                ARG value: CALL 'public final fun <get-nullableLong> (): shuttle.primitive.OptionalPrimitive<shuttle.primitive.LongPrimitive> declared in test.Model.Export' type=shuttle.primitive.OptionalPrimitive<shuttle.primitive.LongPrimitive> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+                ARG adapter: CALL 'public final fun <get-NullableLong> (): shuttle.adapter.TransferAdapter<kotlin.Long?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.LongPrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.Long?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.LongPrimitive>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG nullableFloat: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of shuttle.adapter.TwinScope.optionalField declared in shuttle.adapter.TwinScope' type=shuttle.primitive.OptionalPrimitive<shuttle.primitive.FloatPrimitive> origin=null
+                TYPE_ARG T: shuttle.primitive.OptionalPrimitive<shuttle.primitive.FloatPrimitive>
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Export.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableFloat"
+                ARG value: CALL 'public final fun <get-nullableFloat> (): shuttle.primitive.OptionalPrimitive<shuttle.primitive.FloatPrimitive> declared in test.Model.Export' type=shuttle.primitive.OptionalPrimitive<shuttle.primitive.FloatPrimitive> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+                ARG adapter: CALL 'public final fun <get-NullableFloat> (): shuttle.adapter.TransferAdapter<kotlin.Float?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.FloatPrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.Float?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.FloatPrimitive>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG nullableDouble: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of shuttle.adapter.TwinScope.optionalField declared in shuttle.adapter.TwinScope' type=shuttle.primitive.OptionalPrimitive<shuttle.primitive.DoublePrimitive> origin=null
+                TYPE_ARG T: shuttle.primitive.OptionalPrimitive<shuttle.primitive.DoublePrimitive>
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Export.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableDouble"
+                ARG value: CALL 'public final fun <get-nullableDouble> (): shuttle.primitive.OptionalPrimitive<shuttle.primitive.DoublePrimitive> declared in test.Model.Export' type=shuttle.primitive.OptionalPrimitive<shuttle.primitive.DoublePrimitive> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+                ARG adapter: CALL 'public final fun <get-NullableDouble> (): shuttle.adapter.TransferAdapter<kotlin.Double?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.DoublePrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.Double?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.DoublePrimitive>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG nullableChar: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of shuttle.adapter.TwinScope.optionalField declared in shuttle.adapter.TwinScope' type=shuttle.primitive.OptionalPrimitive<shuttle.primitive.CharPrimitive> origin=null
+                TYPE_ARG T: shuttle.primitive.OptionalPrimitive<shuttle.primitive.CharPrimitive>
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Export.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableChar"
+                ARG value: CALL 'public final fun <get-nullableChar> (): shuttle.primitive.OptionalPrimitive<shuttle.primitive.CharPrimitive> declared in test.Model.Export' type=shuttle.primitive.OptionalPrimitive<shuttle.primitive.CharPrimitive> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+                ARG adapter: CALL 'public final fun <get-NullableChar> (): shuttle.adapter.TransferAdapter<kotlin.Char?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.CharPrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.Char?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.CharPrimitive>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG nullableString: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of shuttle.adapter.TwinScope.optionalField declared in shuttle.adapter.TwinScope' type=shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive> origin=null
+                TYPE_ARG T: shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive>
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Export.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableString"
+                ARG value: CALL 'public final fun <get-nullableString> (): shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive> declared in test.Model.Export' type=shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+                ARG adapter: CALL 'public final fun <get-NullableString> (): shuttle.adapter.TransferAdapter<kotlin.String?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.String?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG nullableByteArray: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of shuttle.adapter.TwinScope.optionalField declared in shuttle.adapter.TwinScope' type=shuttle.primitive.OptionalPrimitive<shuttle.primitive.ByteArrayPrimitive> origin=null
+                TYPE_ARG T: shuttle.primitive.OptionalPrimitive<shuttle.primitive.ByteArrayPrimitive>
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Export.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableByteArray"
+                ARG value: CALL 'public final fun <get-nullableByteArray> (): shuttle.primitive.OptionalPrimitive<shuttle.primitive.ByteArrayPrimitive> declared in test.Model.Export' type=shuttle.primitive.OptionalPrimitive<shuttle.primitive.ByteArrayPrimitive> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+                ARG adapter: CALL 'public final fun <get-NullableByteArray> (): shuttle.adapter.TransferAdapter<kotlin.ByteArray?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.ByteArrayPrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.ByteArray?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.ByteArrayPrimitive>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG nested: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=test.Nested.Export origin=null
+                TYPE_ARG T: test.Nested.Export
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Export.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nested"
+                ARG value: CALL 'public final fun <get-nested> (): test.Nested.Export declared in test.Model.Export' type=test.Nested.Export origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
     CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<test.Model.Export, test.Model>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Model.Companion
       CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Model.Companion [primary]
@@ -746,7 +903,7 @@ FILE fqName:test fileName:/functionOutput.kt
           RETURN type=kotlin.Nothing from='public final fun <get-value> (): kotlin.Int declared in test.Nested'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:value type:kotlin.Int visibility:private [final]' type=kotlin.Int origin=null
               receiver: GET_VAR '<this>: test.Nested declared in test.Nested.<get-value>' type=test.Nested origin=null
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[kotlin.Any]
+    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Nested.Export>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Nested.Export
       PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:value visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:value type:shuttle.primitive.IntPrimitive visibility:private [final]
@@ -763,20 +920,37 @@ FILE fqName:test fileName:/functionOutput.kt
         VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:0 type:shuttle.primitive.IntPrimitive
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Nested.Export>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
-          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in shuttle.adapter.Twin
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+          public open fun hashCode (): kotlin.Int declared in shuttle.adapter.Twin
       FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun toString (): kotlin.String declared in kotlin.Any
+          public open fun toString (): kotlin.String declared in shuttle.adapter.Twin
+      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Nested.Export
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Nested.Export
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
+        overridden:
+          public abstract fun layout (scope: shuttle.adapter.TwinScope): Self of shuttle.adapter.Twin declared in shuttle.adapter.Twin
+        BLOCK_BODY
+          CALL 'public abstract fun model (name: kotlin.String): kotlin.Unit declared in shuttle.adapter.TwinScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Nested.Export.layout' type=shuttle.adapter.TwinScope origin=null
+            ARG name: CONST String type=kotlin.String value="Nested"
+          RETURN type=kotlin.Nothing from='public final fun layout (scope: shuttle.adapter.TwinScope): test.Nested.Export declared in test.Nested.Export'
+            CONSTRUCTOR_CALL 'public constructor <init> (value: shuttle.primitive.IntPrimitive) declared in test.Nested.Export' type=test.Nested.Export origin=null
+              ARG value: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.primitive.IntPrimitive origin=null
+                TYPE_ARG T: shuttle.primitive.IntPrimitive
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Nested.Export.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="value"
+                ARG value: CALL 'public final fun <get-value> (): shuttle.primitive.IntPrimitive declared in test.Nested.Export' type=shuttle.primitive.IntPrimitive origin=null
+                  ARG <this>: GET_VAR '<this>: test.Nested.Export declared in test.Nested.Export.layout' type=test.Nested.Export origin=null
     CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<test.Nested.Export, test.Nested>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Nested.Companion
       CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Nested.Companion [primary]

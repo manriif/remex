@@ -1,5 +1,8 @@
 package shuttle.client.dsl.reference
 
+import shuttle.client.compiler.literal.NullLiteralsImpl
+import shuttle.client.compiler.reference.BuiltinType
+import shuttle.client.dsl.literal.NullLiterals
 import kotlin.jvm.JvmName
 import shuttle.adapter.Mapper
 import shuttle.primitive.BooleanPrimitive
@@ -18,6 +21,7 @@ import shuttle.primitive.StringPrimitive
 
 // Every client primitive is a reference, created by an importer or an exporter.
 // The casts give program code the reference API of an imported or exported field.
+// Null, which fits any field, becomes the null of the field's builtin.
 
 ///////////////////////////////////////////////////////////////////////////
 // Regular
@@ -50,52 +54,83 @@ public fun ByteArrayPrimitive.asReference(): ByteArrayReference = this as ByteAr
 @Suppress("UNCHECKED_CAST")
 @JvmName("optionalBooleanAsReference")
 public fun OptionalPrimitive<BooleanPrimitive>.asReference(): OptionalReference<BooleanReference> =
-    this as OptionalReference<BooleanReference>
+    when (this) {
+        is NullLiterals -> NullLiteralsImpl.of(BuiltinType.Boolean)
+        else -> this as OptionalReference<BooleanReference>
+    }
 
 @Suppress("UNCHECKED_CAST")
 @JvmName("optionalByteAsReference")
 public fun OptionalPrimitive<BytePrimitive>.asReference(): OptionalReference<ByteReference> =
-    this as OptionalReference<ByteReference>
+    when (this) {
+        is NullLiterals -> NullLiteralsImpl.of(BuiltinType.Byte)
+        else -> this as OptionalReference<ByteReference>
+    }
 
 @Suppress("UNCHECKED_CAST")
 @JvmName("optionalShortAsReference")
 public fun OptionalPrimitive<ShortPrimitive>.asReference(): OptionalReference<ShortReference> =
-    this as OptionalReference<ShortReference>
+    when (this) {
+        is NullLiterals -> NullLiteralsImpl.of(BuiltinType.Short)
+        else -> this as OptionalReference<ShortReference>
+    }
 
 @Suppress("UNCHECKED_CAST")
 @JvmName("optionalIntAsReference")
 public fun OptionalPrimitive<IntPrimitive>.asReference(): OptionalReference<IntReference> =
-    this as OptionalReference<IntReference>
+    when (this) {
+        is NullLiterals -> NullLiteralsImpl.of(BuiltinType.Int)
+        else -> this as OptionalReference<IntReference>
+    }
 
 @Suppress("UNCHECKED_CAST")
 @JvmName("optionalLongAsReference")
 public fun OptionalPrimitive<LongPrimitive>.asReference(): OptionalReference<LongReference> =
-    this as OptionalReference<LongReference>
+    when (this) {
+        is NullLiterals -> NullLiteralsImpl.of(BuiltinType.Long)
+        else -> this as OptionalReference<LongReference>
+    }
 
 @Suppress("UNCHECKED_CAST")
 @JvmName("optionalFloatAsReference")
 public fun OptionalPrimitive<FloatPrimitive>.asReference(): OptionalReference<FloatReference> =
-    this as OptionalReference<FloatReference>
+    when (this) {
+        is NullLiterals -> NullLiteralsImpl.of(BuiltinType.Float)
+        else -> this as OptionalReference<FloatReference>
+    }
 
 @Suppress("UNCHECKED_CAST")
 @JvmName("optionalDoubleAsReference")
 public fun OptionalPrimitive<DoublePrimitive>.asReference(): OptionalReference<DoubleReference> =
-    this as OptionalReference<DoubleReference>
+    when (this) {
+        is NullLiterals -> NullLiteralsImpl.of(BuiltinType.Double)
+        else -> this as OptionalReference<DoubleReference>
+    }
 
 @Suppress("UNCHECKED_CAST")
 @JvmName("optionalCharAsReference")
 public fun OptionalPrimitive<CharPrimitive>.asReference(): OptionalReference<CharReference> =
-    this as OptionalReference<CharReference>
+    when (this) {
+        is NullLiterals -> NullLiteralsImpl.of(BuiltinType.Char)
+        else -> this as OptionalReference<CharReference>
+    }
 
 @Suppress("UNCHECKED_CAST")
 @JvmName("optionalStringAsReference")
 public fun OptionalPrimitive<StringPrimitive>.asReference(): OptionalReference<StringReference> =
-    this as OptionalReference<StringReference>
+    when (this) {
+        is NullLiterals -> NullLiteralsImpl.of(BuiltinType.String)
+        else -> this as OptionalReference<StringReference>
+    }
 
 @Suppress("UNCHECKED_CAST")
 @JvmName("optionalByteArrayAsReference")
 public fun OptionalPrimitive<ByteArrayPrimitive>.asReference():
-    OptionalReference<ByteArrayReference> = this as OptionalReference<ByteArrayReference>
+    OptionalReference<ByteArrayReference> =
+    when (this) {
+        is NullLiterals -> NullLiteralsImpl.of(BuiltinType.ByteArray)
+        else -> this as OptionalReference<ByteArrayReference>
+    }
 
 ///////////////////////////////////////////////////////////////////////////
 // Resource

@@ -13,10 +13,11 @@ import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import shuttle.plugins.compiler.Shuttle
 import shuttle.plugins.compiler.Shuttle.Annotation.ServerService
-import shuttle.plugins.compiler.fir.classLiteral
 
-// Gives a server service its service and functions supertypes, and its companion the factory
-// supertype. The functions interface is declared by ServerServiceDeclarationExtension.
+// Gives a server service its functions and faults supertypes, and its companion the factory
+// supertype. The functions interface is declared by ServerServiceDeclarationExtension. The service
+// is not a supertype: Kotlin/Native fails on a suspend extension whose receiver has a supertype
+// annotated with nested annotations, like @Service. Its Faults interface has no annotations.
 internal class ServerServiceSupertypeExtension(session: FirSession) :
     FirSupertypeGenerationExtension(session) {
 
@@ -38,16 +39,10 @@ internal class ServerServiceSupertypeExtension(session: FirSession) :
         val existing = resolvedSupertypes.mapNotNull { it.coneType.classId }
 
         val supertypes = if (classLikeDeclaration.isServerService) {
-            // Only the implemented service, the dependencies are other server services.
-            val service = typeResolver.classLiteral(
-                declaration = classLikeDeclaration,
-                annotation = ServerService.classId,
-                argument = ServerService.service,
-                position = 0,
-                session = session
+            listOfNotNull(
+                ServerServiceNames.functions(classId).constructClassLikeType(),
+                typeResolver.faults(classLikeDeclaration, ServerService.classId, session)
             )
-
-            listOfNotNull(service, ServerServiceNames.functions(classId).constructClassLikeType())
         } else {
             val serverService = classId.outerClassId ?: return emptyList()
 

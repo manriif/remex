@@ -51,7 +51,6 @@ internal class TwinTypes(
     val flowCollector: ClassId,
     val resource: ClassId,
     val composite: ClassId,
-    val optionalModel: ClassId,
 ) {
 
     val builtins = KotlinBuiltins.zip(builtins).toMap()
@@ -65,7 +64,6 @@ internal class TwinTypes(
             flowCollector = Shuttle.Primitive.flowCollector,
             resource = Shuttle.Primitive.resource,
             composite = Shuttle.Primitive.composite,
-            optionalModel = Shuttle.Primitive.optionalModel,
         )
 
         val References = TwinTypes(
@@ -75,7 +73,6 @@ internal class TwinTypes(
             flowCollector = Shuttle.Client.Dsl.Reference.flowCollector,
             resource = Shuttle.Client.Dsl.Reference.resource,
             composite = Shuttle.Client.Dsl.Reference.composite,
-            optionalModel = Shuttle.Client.Dsl.Reference.optionalModel,
         )
     }
 }
@@ -118,7 +115,8 @@ internal sealed class Twin(
     // Twins whose models may be nested in this twin's model.
     protected abstract val nested: List<Twin>
 
-    // Program twins are built in the DSL, through an invoke operator on the model companion.
+    // Twins a program builds, through an invoke operator on the model companion: those of
+    // programs, and the inputs it passes to functions.
     open val isConstructible: Boolean get() = false
 
     protected abstract fun supertypes(
@@ -166,13 +164,52 @@ internal sealed class Twin(
     private fun types(model: ClassId): Pair<ConeClassLikeType, ConeClassLikeType> =
         model.constructClassLikeType() to model.createNestedClassId(name).constructClassLikeType()
 
+    // A defaulted field of a function input may be left out, so it travels like a nullable one.
+    // A nullable one may also be given as null, so its optional value sits behind a presence.
+    protected open val defaultedOptional: Boolean get() = false
+
     fun fields(model: FirClassSymbol<*>, session: FirSession): Map<Name, ConeClassLikeType> =
         model.primaryConstructorIfAny(session)?.valueParameterSymbols.orEmpty()
             .mapNotNull { parameter ->
-                (field(parameter.resolvedReturnType, session) as? TwinField.Mapped)
-                    ?.let { parameter.name to it.type }
+                val type = parameter.resolvedReturnType as? ConeClassLikeType
+                    ?: return@mapNotNull null
+
+                val defaulted = defaultedOptional && parameter.hasDefaultValue
+                val nullable = type.isMarkedNullable
+
+                val field = if (defaulted && !nullable) {
+                    type.lookupTag.classId.constructClassLikeType(type.typeArguments, true)
+                } else {
+                    type
+                }
+
+                val mapped = (field(field, session) as? TwinField.Mapped)?.type
+                    ?: return@mapNotNull null
+
+                val optional = if (defaulted && nullable) {
+                    types.optional.constructClassLikeType(arrayOf(mapped))
+                } else {
+                    mapped
+                }
+
+                parameter.name to optional
             }
             .toMap()
+
+    // The parameters of the companion invoke: the fields, but a nullable field of a program twin,
+    // which holds an optional reference, takes any optional, so a bare value or Null fits it.
+    fun invokeParameters(
+        model: FirClassSymbol<*>,
+        session: FirSession
+    ): Map<Name, ConeClassLikeType> = fields(model, session).mapValues { invokeType(it.value) }
+
+    private fun invokeType(type: ConeClassLikeType): ConeClassLikeType {
+        if (types !== TwinTypes.References || type.lookupTag.classId != types.optional) {
+            return type
+        }
+
+        return Shuttle.Primitive.optional.constructClassLikeType(type.typeArguments)
+    }
 
     fun field(type: ConeKotlinType, session: FirSession): TwinField {
         if (type !is ConeClassLikeType) {
@@ -196,7 +233,19 @@ internal sealed class Twin(
                 return TwinField.Mapped(composite)
             }
 
-            return TwinField.Mapped(types.optionalModel.constructClassLikeType(arrayOf(composite)))
+            return TwinField.Mapped(types.optional.constructClassLikeType(arrayOf(composite)))
+        }
+
+        // A resource handle travels as the resource's id, in both directions.
+        // A nullable one travels like a nullable model, behind a presence leaf.
+        if (expanded.classId == Shuttle.Resource.handle && argument != null) {
+            val resource = types.resource.constructClassLikeType(arrayOf(argument))
+
+            if (!expanded.isMarkedNullable) {
+                return TwinField.Mapped(resource)
+            }
+
+            return TwinField.Mapped(types.optional.constructClassLikeType(arrayOf(resource)))
         }
 
         // A nullable model has the twin of its model, behind a presence leaf.
@@ -204,16 +253,11 @@ internal sealed class Twin(
             val model = element(expanded.classId.constructClassLikeType(), session)
             val twin = (model as? TwinField.Mapped)?.type ?: return model
 
-            return TwinField.Mapped(types.optionalModel.constructClassLikeType(arrayOf(twin)))
+            return TwinField.Mapped(types.optional.constructClassLikeType(arrayOf(twin)))
         }
 
         if (expanded.isMarkedNullable || argument == null) {
             return element(expanded, session)
-        }
-
-        // A resource handle travels as the resource's id, in both directions.
-        if (expanded.classId == Shuttle.Resource.handle) {
-            return TwinField.Mapped(types.resource.constructClassLikeType(arrayOf(argument)))
         }
 
         return stream(expanded, argument, session)
@@ -385,6 +429,10 @@ internal data object FunctionInputTwin : ImportTwin(
 
     override val nested: List<Twin> get() = listOf(FunctionInputTwin, FunctionTransferTwin)
 
+    override val isConstructible: Boolean get() = true
+
+    override val defaultedOptional: Boolean get() = true
+
     override val collected: Twin get() = FunctionOutputTwin
 
     override fun supertypes(
@@ -459,11 +507,27 @@ internal data object ProgramOutputTwin : ExportTwin(
 }
 
 // A fault model. It may be abstract, as a group that programs catch but never create.
+// The server sends a concrete one and the client sends it back for its failing streams, so it is
+// transferred both ways. Its nested models are transferred too.
 internal data object FaultTwin : ExportTwin(
     annotation = Shuttle.Annotation.Fault.classId,
     predicate = Shuttle.Annotation.Fault.predicate,
     parentPredicate = Shuttle.Annotation.Fault.parentPredicate,
 ) {
+
+    override val nested: List<Twin> get() = listOf(FunctionTransferTwin)
+
+    override fun supertypes(
+        model: ConeClassLikeType,
+        twin: ConeClassLikeType
+    ): List<ConeClassLikeType> = listOf(
+        Shuttle.Adapter.TransferAdapter.classId.constructClassLikeType(arrayOf(model, twin))
+    )
+
+    override fun functions(model: ConeClassLikeType, twin: ConeClassLikeType): List<TwinFunction> {
+        val create = createFunction(Shuttle.Adapter.Importer.classId, model, twin)
+        return listOf(create, descriptorFunction(twin)) + exportFunctions(model, twin)
+    }
 
     override fun abstractSupertypes(
         model: ConeClassLikeType,
@@ -508,6 +572,8 @@ internal data object FunctionTransferTwin : TransferTwin(
     types = TwinTypes.Primitives,
     adapter = Shuttle.Adapter.TransferAdapter.classId,
 ) {
+
+    override val isConstructible: Boolean get() = true
 
     override fun functions(model: ConeClassLikeType, twin: ConeClassLikeType): List<TwinFunction> {
         val create = createFunction(Shuttle.Adapter.Importer.classId, model, twin)

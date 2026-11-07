@@ -2,10 +2,14 @@
 
 package shuttle.client.dsl.literal
 
+import shuttle.adapter.ExportAdapter
 import shuttle.adapter.TransferAdapter
+import shuttle.adapter.Twin
 import shuttle.annotation.ShuttleGeneratedApi
 import shuttle.client.dsl.BlockDsl
+import kotlin.reflect.KClass
 import shuttle.client.dsl.reference.BooleanReference
+import shuttle.client.dsl.reference.ByteArrayReference
 import shuttle.client.dsl.reference.ByteReference
 import shuttle.client.dsl.reference.CharReference
 import shuttle.client.dsl.reference.CompositeReference
@@ -22,6 +26,32 @@ import shuttle.adapter.Mapper
 public interface LiteralScope {
 
     public val Null: NullLiterals
+
+    // An absent model with the shape of its twin, so a var holding it can later hold a model.
+    // Called with the model's companion, like Null(Span).
+    public fun <M : Twin<M>> Null(adapter: ExportAdapter<M, *>): OptionalReference<M>
+
+    // A typed null, called with the builtin's companion, like Null(Int).
+    public fun Null(type: Boolean.Companion): OptionalReference<BooleanReference>
+
+    public fun Null(type: Byte.Companion): OptionalReference<ByteReference>
+
+    public fun Null(type: Short.Companion): OptionalReference<ShortReference>
+
+    public fun Null(type: Int.Companion): OptionalReference<IntReference>
+
+    public fun Null(type: Long.Companion): OptionalReference<LongReference>
+
+    public fun Null(type: Float.Companion): OptionalReference<FloatReference>
+
+    public fun Null(type: Double.Companion): OptionalReference<DoubleReference>
+
+    public fun Null(type: Char.Companion): OptionalReference<CharReference>
+
+    public fun Null(type: String.Companion): OptionalReference<StringReference>
+
+    // ByteArray has no companion, so its class stands for it, like for any such type.
+    public fun Null(type: KClass<ByteArray>): OptionalReference<ByteArrayReference>
 
     ///////////////////////////////////////////////////////////////////////////
     // Regular
@@ -78,4 +108,24 @@ public interface LiteralScope {
         mapper: M,
         transfer: TransferAdapter<X, P>
     ): CompositeReference<T, M>
+
+    // The literal of a nullable composite, absent with the shape of its transfer.
+    @ShuttleGeneratedApi
+    public fun <T, M : Mapper<T, X>, X, P> OptionalCompositeLiteral(
+        value: T?,
+        mapper: M,
+        transfer: TransferAdapter<X, P>
+    ): OptionalReference<CompositeReference<T, M>>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Model
+    ///////////////////////////////////////////////////////////////////////////
+
+    // Like a data class: Range(start=1, end=null).
+    public fun Twin<*>.ToString(): StringReference
+
+    // Equal when every field is.
+    public infix fun <T : Twin<T>> T.Equals(other: T): BooleanReference
+
+    public infix fun <T : Twin<T>> T.NotEquals(other: T): BooleanReference
 }

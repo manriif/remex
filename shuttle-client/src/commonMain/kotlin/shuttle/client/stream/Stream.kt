@@ -10,7 +10,7 @@ internal class Stream<Input, T>(
 
     private val layout by lazy(layout)
 
-    val encoders: List<FieldEncoder<T, *>>
+    val encoders: List<FieldEncoder<T>>
         get() = layout.encoders
 
     val streams: List<Stream<T, *>>

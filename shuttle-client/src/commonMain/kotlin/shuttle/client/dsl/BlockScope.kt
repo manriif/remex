@@ -2,14 +2,15 @@
 
 package shuttle.client.dsl
 
-import kotlin.properties.PropertyDelegateProvider
-import kotlin.properties.ReadOnlyProperty
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 import kotlin.time.Duration
+import shuttle.adapter.Mapper
 import shuttle.adapter.TransferAdapter
+import shuttle.adapter.Twin
 import shuttle.annotation.ShuttleGeneratedApi
 import shuttle.client.adapter.ReferenceTransferAdapter
+import shuttle.client.primitive.ReferenceBuiltinAdapter
 import shuttle.client.dsl.enumerable.Enumerable
 import shuttle.client.dsl.flow.Conditional
 import shuttle.client.dsl.flow.DoWhileCondition
@@ -35,7 +36,6 @@ import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.JobReference
 import shuttle.client.dsl.reference.LongReference
 import shuttle.client.dsl.reference.MutexReference
-import shuttle.client.dsl.reference.OptionalModelReference
 import shuttle.client.dsl.reference.OptionalReference
 import shuttle.client.dsl.reference.Reference
 import shuttle.client.dsl.reference.ResourceReference
@@ -44,10 +44,10 @@ import shuttle.client.dsl.reference.StringReference
 import shuttle.client.dsl.reference.ThrowableReference
 import shuttle.client.fault.ConcreteCatchable
 import shuttle.client.invocable.Invocable
+import shuttle.primitive.BuiltinPrimitive
 import shuttle.primitive.CompositePrimitive
 import shuttle.primitive.IntPrimitive
 import shuttle.primitive.LongPrimitive
-import shuttle.primitive.OptionalModelPrimitive
 import shuttle.service.DurationMapper
 
 @BlockDsl
@@ -57,13 +57,7 @@ public interface BlockScope<Return> : LiteralScope {
     // Properties
     ///////////////////////////////////////////////////////////////////////////
 
-    public typealias ConstantProperty<P> = ReadOnlyProperty<Any?, P>
-
     public typealias MutableProperty<P> = ReadWriteProperty<Any?, P>
-
-    public typealias ConstantProvider<P> = PropertyDelegateProvider<Any?, ConstantProperty<P>>
-
-    public typealias MutableProvider<P> = PropertyDelegateProvider<Any?, MutableProperty<P>>
 
     ///////////////////////////////////////////////////////////////////////////
     // Runtime
@@ -102,65 +96,67 @@ public interface BlockScope<Return> : LiteralScope {
     ): ThrowableReference<T>
 
     ///////////////////////////////////////////////////////////////////////////
-    // Model references
+    // Optional references
     ///////////////////////////////////////////////////////////////////////////
 
-    // The model, failing the program with a NullPointerException when it is absent.
-    public fun <M> OptionalModelPrimitive<M>.OrThrow(): M
-
-    // A present model, for a nullable model field of an export.
-    public fun <M> Optional(model: M): OptionalModelReference<M>
-
-    // An absent model, for a nullable model field of an export.
-    public fun <M> NullModel(): OptionalModelReference<M>
+    // A present value, for a nullable field of an export.
+    public fun <T> Optional(value: T): OptionalReference<T>
 
     ///////////////////////////////////////////////////////////////////////////
-    // Constant references
+    // Kotlin values
     ///////////////////////////////////////////////////////////////////////////
 
-    public fun Constant(value: Boolean): ConstantProvider<BooleanReference>
+    // A Kotlin value held like Kotlin's val and var, as in var count by 0.
+    // A val is a constant of the program, a var a variable shared with the tasks it launches.
+    public operator fun Boolean.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): MutableProperty<BooleanReference>
 
-    public fun Constant(value: Byte): ConstantProvider<ByteReference>
+    public operator fun Byte.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): MutableProperty<ByteReference>
 
-    public fun Constant(value: Short): ConstantProvider<ShortReference>
+    public operator fun Short.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): MutableProperty<ShortReference>
 
-    public fun Constant(value: Int): ConstantProvider<IntReference>
+    public operator fun Int.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): MutableProperty<IntReference>
 
-    public fun Constant(value: Long): ConstantProvider<LongReference>
+    public operator fun Long.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): MutableProperty<LongReference>
 
-    public fun Constant(value: Float): ConstantProvider<FloatReference>
+    public operator fun Float.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): MutableProperty<FloatReference>
 
-    public fun Constant(value: Double): ConstantProvider<DoubleReference>
+    public operator fun Double.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): MutableProperty<DoubleReference>
 
-    public fun Constant(value: Char): ConstantProvider<CharReference>
+    public operator fun Char.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): MutableProperty<CharReference>
 
-    public fun Constant(value: String): ConstantProvider<StringReference>
+    public operator fun String.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): MutableProperty<StringReference>
 
-    public fun Constant(value: ByteArray): ConstantProvider<ByteArrayReference>
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Mutable references
-    ///////////////////////////////////////////////////////////////////////////
-
-    public fun Mutable(initialValue: Boolean): MutableProvider<BooleanReference>
-
-    public fun Mutable(initialValue: Byte): MutableProvider<ByteReference>
-
-    public fun Mutable(initialValue: Short): MutableProvider<ShortReference>
-
-    public fun Mutable(initialValue: Int): MutableProvider<IntReference>
-
-    public fun Mutable(initialValue: Long): MutableProvider<LongReference>
-
-    public fun Mutable(initialValue: Float): MutableProvider<FloatReference>
-
-    public fun Mutable(initialValue: Double): MutableProvider<DoubleReference>
-
-    public fun Mutable(initialValue: Char): MutableProvider<CharReference>
-
-    public fun Mutable(initialValue: String): MutableProvider<StringReference>
-
-    public fun Mutable(initialValue: ByteArray): MutableProvider<ByteArrayReference>
+    public operator fun ByteArray.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): MutableProperty<ByteArrayReference>
 
     ///////////////////////////////////////////////////////////////////////////
     // Reference references
@@ -171,10 +167,20 @@ public interface BlockScope<Return> : LiteralScope {
         property: KProperty<*>
     ): MutableProperty<R>
 
-    public operator fun <R : Reference> Expression<R>.provideDelegate(
+    public operator fun <T : Twin<T>> T.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
-    ): MutableProperty<R>
+    ): MutableProperty<T>
+
+    public operator fun <T, M : Mapper<T, *>> CompositeReference<T, M>.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): MutableProperty<CompositeReference<T, M>>
+
+    public operator fun <T> Expression<T>.provideDelegate(
+        thisRef: Any?,
+        property: KProperty<*>
+    ): MutableProperty<T>
 
     ///////////////////////////////////////////////////////////////////////////
     // Control flows
@@ -217,9 +223,10 @@ public interface BlockScope<Return> : LiteralScope {
         body: @BlockDsl BlockScope<Nothing>.() -> Unit
     ): JobReference
 
-    public fun <T : OptionalReference<*>> Async(
+    // The body gives its value, or returns it early with Return, like Kotlin's async.
+    public fun <T : Any> Async(
         supervised: Boolean = false,
-        body: @BlockDsl BlockScope<T>.() -> Nothing
+        body: @BlockDsl BlockScope<T>.() -> T
     ): DeferredReference<T>
 
     public fun JobReference.Join()
@@ -228,7 +235,7 @@ public interface BlockScope<Return> : LiteralScope {
 
     public fun JobReference.CancelAndJoin()
 
-    public fun <T : OptionalReference<*>> DeferredReference<T>.Await(): T
+    public fun <T> DeferredReference<T>.Await(): T
 
     public fun Mutex(): MutexReference
 
@@ -243,10 +250,10 @@ public interface BlockScope<Return> : LiteralScope {
 
     // Like Async, the body runs as a task and gives its result with Return.
     // When the timeout runs out first, the task is cancelled and the result is null.
-    public fun <R : BuiltinReference<R>> WithTimeoutOrNull(
+    public fun <T : Any> WithTimeoutOrNull(
         timeout: CompositePrimitive<Duration, DurationMapper>,
-        body: @BlockDsl BlockScope<R>.() -> Nothing
-    ): OptionalReference<R>
+        body: @BlockDsl BlockScope<T>.() -> T
+    ): OptionalReference<T>
 
     ///////////////////////////////////////////////////////////////////////////
     // Time
@@ -257,7 +264,7 @@ public interface BlockScope<Return> : LiteralScope {
         body: @BlockDsl BlockScope<Return>.() -> Unit
     ): CompositeReference<Duration, DurationMapper>
 
-    public fun <T : OptionalReference<*>> MeasureTimedValue(
+    public fun <T> MeasureTimedValue(
         body: @BlockDsl BlockScope<Return>.() -> T
     ): TimedValue<T>
 
@@ -286,6 +293,12 @@ public interface BlockScope<Return> : LiteralScope {
         body: @BlockDsl BlockScope<Nothing>.(collector: FlowCollectorReference<T>) -> Unit
     ): FlowReference<T>
 
+    // A builtin flow gives references, like Produce(Int.adapter) giving IntReference elements.
+    public fun <V : Any, R : BuiltinReference<R>, P : BuiltinPrimitive> Produce(
+        adapter: ReferenceBuiltinAdapter<V, R, P>,
+        body: @BlockDsl BlockScope<Nothing>.(collector: FlowCollectorReference<P>) -> Unit
+    ): FlowReference<R>
+
     public fun <E> FlowCollectorReference<E>.Emit(value: E)
 
     public fun <E> FlowCollectorReference<E>.EmitAll(flow: FlowReference<E>)
@@ -302,23 +315,15 @@ public interface BlockScope<Return> : LiteralScope {
         transform: @BlockDsl BlockScope<Nothing>.(value: T) -> U
     ): FlowReference<U>
 
-    public fun <M, T> FlowReference<T>.Filter(
-        adapter: TransferAdapter<M, T>,
+    public fun <T, V : Any, R : BuiltinReference<R>, P : BuiltinPrimitive> FlowReference<T>.Map(
+        adapter: ReferenceBuiltinAdapter<V, R, P>,
+        transform: @BlockDsl BlockScope<Nothing>.(value: T) -> P
+    ): FlowReference<R>
+
+    // Like Kotlin's filter and take, the elements keep their type.
+    public fun <T> FlowReference<T>.Filter(
         predicate: @BlockDsl BlockScope<Nothing>.(value: T) -> BooleanReference
     ): FlowReference<T>
 
-    public fun <M, T> FlowReference<T>.Filter(
-        adapter: ReferenceTransferAdapter<M, T>,
-        predicate: @BlockDsl BlockScope<Nothing>.(value: T) -> BooleanReference
-    ): FlowReference<T>
-
-    public fun <M, T> FlowReference<T>.Take(
-        adapter: TransferAdapter<M, T>,
-        count: IntReference
-    ): FlowReference<T>
-
-    public fun <M, T> FlowReference<T>.Take(
-        adapter: ReferenceTransferAdapter<M, T>,
-        count: IntReference
-    ): FlowReference<T>
+    public fun <T> FlowReference<T>.Take(count: IntReference): FlowReference<T>
 }

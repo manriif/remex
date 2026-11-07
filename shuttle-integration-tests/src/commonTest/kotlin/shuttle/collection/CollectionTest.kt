@@ -15,8 +15,8 @@ class CollectionTest {
     @Test
     fun program() = collection { client ->
         val total by client.programs.creating(Batch, Total) { batch ->
-            var count by Mutable(0)
-            var area by Mutable(0)
+            var count by 0
+            var area by 0
 
             For(batch.names) { _, _ ->
                 count += Literal(1)

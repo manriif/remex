@@ -18,9 +18,22 @@ internal class ServerFaultRegistrarImpl(
         parent: KClass<*>?,
         read: (arguments: ArgumentReader) -> Model,
         write: (model: Model, results: ResultWriter) -> Unit,
-        match: ((throwable: Throwable) -> Model?)?
+        match: (throwable: Throwable) -> Model?,
+        reconstruct: (model: Model, cause: Throwable?) -> Throwable
     ) {
-        add(ServerFault.Concrete(serviceId, name, signature, model, parent, write, read, match))
+        val fault = ServerFault.Concrete(
+            service = serviceId,
+            name = name,
+            signature = signature,
+            model = model,
+            parentModel = parent,
+            write = write,
+            read = read,
+            match = match,
+            reconstruct = reconstruct
+        )
+
+        add(fault)
     }
 
     override fun <Model : Any> createAbstract(

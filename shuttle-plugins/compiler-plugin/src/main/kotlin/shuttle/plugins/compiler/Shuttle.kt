@@ -39,6 +39,7 @@ internal object Shuttle {
             val functions = Name.identifier("functions")
             val extensions = Name.identifier("extensions")
             val properties = Name.identifier("properties")
+            val inlines = Name.identifier("inlines")
             val resources = Name.identifier("resources")
             val composites = Name.identifier("composites")
             val faults = Name.identifier("faults")
@@ -67,6 +68,33 @@ internal object Shuttle {
             val input = Name.identifier("input")
             val output = Name.identifier("output")
             val suspend = Name.identifier("suspend")
+            val operator = Name.identifier("operator")
+            val flow = Name.identifier("flow")
+            val receiver = Name.identifier("receiver")
+        }
+
+        object Inline {
+
+            val classId = ClassId(fqn, Name.identifier("Inline"))
+            val name = Name.identifier("name")
+            val input = Name.identifier("input")
+            val output = Name.identifier("output")
+            val lambdas = Name.identifier("lambdas")
+            val extension = Name.identifier("extension")
+        }
+
+        // The type parameter of an inline function.
+        object AnyValue {
+
+            val classId = ClassId(fqn, Name.identifier("AnyValue"))
+        }
+
+        object Lambda {
+
+            val classId = ClassId(fqn, Name.identifier("Lambda"))
+            val name = Name.identifier("name")
+            val input = Name.identifier("input")
+            val output = Name.identifier("output")
         }
 
         object Property {
@@ -172,6 +200,9 @@ internal object Shuttle {
         val exportName = Name.identifier("Export")
         val transferName = Name.identifier("Transfer")
 
+        // The companion function computing the default of a function input field.
+        fun defaultName(field: Name): Name = Name.identifier("${field}Default")
+
         object ImportAdapter {
 
             val classId = ClassId(fqn, Name.identifier("ImportAdapter"))
@@ -215,6 +246,18 @@ internal object Shuttle {
         object Converter {
 
             val classId = ClassId(fqn, Name.identifier("Converter"))
+        }
+
+        // A twin lays itself out through a scope.
+        object Twin {
+
+            val classId = ClassId(fqn, Name.identifier("Twin"))
+            val layout = Name.identifier("layout")
+            val scope = Name.identifier("scope")
+            val scopeClassId = ClassId(fqn, Name.identifier("TwinScope"))
+            val model = Name.identifier("model")
+            val field = Name.identifier("field")
+            val optionalField = Name.identifier("optionalField")
         }
 
         object Descriptor {
@@ -261,11 +304,15 @@ internal object Shuttle {
         val flowCollector = ClassId(fqn, Name.identifier("FlowCollectorPrimitive"))
         val resource = ClassId(fqn, Name.identifier("ResourcePrimitive"))
         val composite = ClassId(fqn, Name.identifier("CompositePrimitive"))
-        val optionalModel = ClassId(fqn, Name.identifier("OptionalModelPrimitive"))
 
         object CompositeAdapter {
 
             val classId = ClassId(fqn, Name.identifier("CompositeAdapter"))
+        }
+
+        object OptionalAdapter {
+
+            val classId = ClassId(fqn, Name.identifier("OptionalAdapter"))
         }
 
         object ResourceAdapter {
@@ -344,6 +391,8 @@ internal object Shuttle {
 
                 val classId = ClassId(fqn, Name.identifier("ReferenceImporter"))
             }
+
+            val optionalField = CallableId(fqn, Name.identifier("optionalField"))
         }
 
         object Primitive {
@@ -385,7 +434,6 @@ internal object Shuttle {
                 val flowCollector = ClassId(fqn, Name.identifier("FlowCollectorReference"))
                 val resource = ClassId(fqn, Name.identifier("ResourceReference"))
                 val composite = ClassId(fqn, Name.identifier("CompositeReference"))
-                val optionalModel = ClassId(fqn, Name.identifier("OptionalModelReference"))
                 val throwable = ClassId(fqn, Name.identifier("ThrowableReference"))
             }
         }
@@ -399,6 +447,11 @@ internal object Shuttle {
         object BlockScope {
 
             val classId = ClassId(Dsl.fqn, Name.identifier("BlockScope"))
+        }
+
+        object BlockDsl {
+
+            val classId = ClassId(Dsl.fqn, Name.identifier("BlockDsl"))
         }
 
         object LiteralScope {
@@ -489,9 +542,12 @@ internal object Shuttle {
             val fqn = Server.fqn.child(Name.identifier("adapter"))
 
             val argumentReader = ClassId(fqn, Name.identifier("ArgumentReader"))
+            val resourceArgumentReader = ClassId(fqn, Name.identifier("ResourceArgumentReader"))
             val functionArgumentReader = ClassId(fqn, Name.identifier("FunctionArgumentReader"))
             val resultWriter = ClassId(fqn, Name.identifier("ResultWriter"))
             val functionResultWriter = ClassId(fqn, Name.identifier("FunctionResultWriter"))
+            val resourceHandle = CallableId(fqn, Name.identifier("resourceHandle"))
+            val resource = CallableId(fqn, Name.identifier("resource"))
         }
 
         object ServerEnvironmentFactory {

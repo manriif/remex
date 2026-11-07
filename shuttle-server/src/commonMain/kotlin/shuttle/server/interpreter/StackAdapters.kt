@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.FlowCollector
 import shuttle.server.adapter.ArgumentReader
 import shuttle.server.adapter.FunctionArgumentReader
 import shuttle.server.adapter.FunctionResultWriter
+import shuttle.server.adapter.ResourceArgumentReader
 import shuttle.server.adapter.ResultWriter
 
 // Pops the arguments of a call. The client pushes them in reverse, so the first one is on top.
@@ -59,19 +60,30 @@ internal open class StackArgumentReader(private val stack: ArrayDeque<RuntimeVal
 internal class StackFunctionArgumentReader(
     stack: ArrayDeque<RuntimeValue>,
     private val streams: CallStreams
-) : StackArgumentReader(stack),
+) : StackResourceArgumentReader(stack),
     FunctionArgumentReader {
 
-    override fun <T> readFlow(element: (elements: ArgumentReader) -> T): Flow<T> =
+    override fun <T> readFlow(element: (elements: ResourceArgumentReader) -> T): Flow<T> =
         streams.flow(pop(), element)
 
     override fun <T> readFlowCollector(
-        element: (value: T, results: ResultWriter) -> Unit
+        element: (value: T, results: FunctionResultWriter) -> Unit
     ): FlowCollector<T> = streams.collector(pop(), element)
+}
+
+// Pops a value that may hold resources: a function input or a flow element.
+internal open class StackResourceArgumentReader(stack: ArrayDeque<RuntimeValue>) :
+    StackArgumentReader(stack),
+    ResourceArgumentReader {
+
+    override fun <T : AutoCloseable> readResource(type: KClass<T>): T = pop().resource(type)
+
+    override fun <T : AutoCloseable> readNullableResource(type: KClass<T>): T? =
+        pop().orNull { resource(type) }
 
     @Suppress("UNCHECKED_CAST")
-    override fun <T : AutoCloseable> readResource(type: KClass<T>): T {
-        val resource = pop().asHandle()
+    private fun <T : AutoCloseable> RuntimeValue.resource(type: KClass<T>): T {
+        val resource = asHandle()
 
         require(type.isInstance(resource)) {
             "The resource is not a ${type.simpleName}"
@@ -144,5 +156,13 @@ internal class StackFunctionResultWriter(
     override fun writeResource(value: AutoCloseable) {
         invocation.own(value)
         stack += RuntimeValue.OfHandle(value)
+    }
+
+    override fun writeNullableResource(value: AutoCloseable?) {
+        if (value == null) {
+            stack += RuntimeValue.Null
+        } else {
+            writeResource(value)
+        }
     }
 }

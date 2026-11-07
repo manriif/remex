@@ -6,7 +6,17 @@ import shuttle.adapter.ExportAdapter
 import shuttle.adapter.Exporter
 import shuttle.adapter.Mapper
 import shuttle.adapter.TransferAdapter
+import shuttle.client.compiler.block.Block
+import shuttle.client.compiler.block.HasOperand
+import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.reference.BuiltinType
+import shuttle.client.compiler.reference.CompositeReferenceImpl
+import shuttle.client.compiler.reference.OptionalReferenceImpl
+import shuttle.client.compiler.reference.ResourceReferenceImpl
+import shuttle.client.compiler.reference.transfer
+import shuttle.client.dsl.reference.BuiltinReference
+import shuttle.client.dsl.reference.OptionalReference
+import shuttle.client.dsl.reference.OptionalReferenceInternal
 import shuttle.client.resource.SessionResourceHandle
 import shuttle.client.session.ClientSession
 import shuttle.codec.decode
@@ -19,7 +29,6 @@ import shuttle.primitive.DoublePrimitive
 import shuttle.primitive.FloatPrimitive
 import shuttle.primitive.IntPrimitive
 import shuttle.primitive.LongPrimitive
-import shuttle.primitive.OptionalModelPrimitive
 import shuttle.primitive.OptionalPrimitive
 import shuttle.primitive.Primitive
 import shuttle.primitive.ResourcePrimitive
@@ -44,52 +53,52 @@ private fun <Export, Output> ExportAdapter<Export, Output>.decodeOutput(
 internal fun <Export, Output> ExportAdapter<Export, Output>.decode(
     reader: Reader,
     session: ClientSession
-): Output = decodeOutput(
-    handle = { id ->
-        check(id.session == session.resourceSession) {
-            "The server sent a resource of another connection"
-        }
+): Output = decodeOutput(handle = session::handle, leaf = { it.decode(reader) })
 
-        SessionResourceHandle<Any>(id.session, id.id, session)
-    },
-    leaf = { it.decode(reader) }
-)
+// Same, for a collected element, whose leaves carry their type.
+internal fun <Export, Output> ExportAdapter<Export, Output>.decodeElement(
+    reader: Reader,
+    session: ClientSession
+): Output = decodeOutput(handle = session::handle, leaf = { reader.decodeLeaf()?.value })
 
-// Same, for leaves that carry their type: fault data and collected elements.
-// They never hold resources.
+// Same, for fault data, which never holds resources.
 internal fun <Export, Output> ExportAdapter<Export, Output>.decodeLeaves(
     reader: Reader
 ): Output = decodeOutput(
-    handle = { error("A fault or a flow element cannot hold a resource") },
+    handle = { error("A fault cannot hold a resource") },
     leaf = { reader.decodeLeaf()?.value }
 )
+
+private fun ClientSession.handle(id: ResourceId): ResourceHandle<*> {
+    check(id.session == resourceSession) {
+        "The server sent a resource of another connection"
+    }
+
+    return SessionResourceHandle<Any>(id, this)
+}
 
 ///////////////////////////////////////////////////////////////////////////
 // Decoded values
 ///////////////////////////////////////////////////////////////////////////
 
-// A decoded leaf, standing for any primitive of the export.
-private class DecodedValue(val value: Any?) :
-    BooleanPrimitive,
-    BytePrimitive,
-    ShortPrimitive,
-    IntPrimitive,
-    LongPrimitive,
-    FloatPrimitive,
-    DoublePrimitive,
-    CharPrimitive,
-    StringPrimitive,
-    ByteArrayPrimitive,
-    OptionalPrimitive<Nothing>,
-    ResourcePrimitive<Any?>
+// A decoded leaf. Each leaf of a decoded export is a reference over one, so the export fits a
+// program twin, which holds references, as well as any other twin. It never enters a program.
+private class DecodedOperand(val value: Any?) : Operand {
+
+    override fun emit(block: Block<*>) = error("A decoded value never enters a program")
+}
 
 // Builds an export of decoded values, decoding each leaf in the adapter order.
 private class DecodingExporter<Export>(private val leaf: (ValueType<*>) -> Any?) :
     Exporter<Export> {
 
-    private fun decoded(type: ValueType<*>) = DecodedValue(leaf(type))
+    private fun <P : BuiltinReference<P>> decoded(type: BuiltinType<*, P>): P =
+        type(DecodedOperand(leaf(type.valueType)))
 
-    private fun optional(type: BuiltinType<*, *>) = decoded(ValueType.nullable(type.valueType))
+    private fun <P : BuiltinReference<P>> optional(type: BuiltinType<*, P>): OptionalReference<P> {
+        val value = leaf(ValueType.nullable(type.valueType))
+        return OptionalReferenceImpl.of(type, DecodedOperand(value))
+    }
 
     override fun <T> exportModel(property: KProperty1<Export, T>, adapter: ExportAdapter<T, *>): T =
         adapter.run { DecodingExporter<T>(leaf).describe() }
@@ -99,35 +108,35 @@ private class DecodingExporter<Export>(private val leaf: (ValueType<*>) -> Any?)
     ///////////////////////////////////////////////////////////////////////////
 
     override fun exportBoolean(property: KProperty1<Export, BooleanPrimitive>): BooleanPrimitive =
-        decoded(BuiltinType.Boolean.valueType)
+        decoded(BuiltinType.Boolean)
 
     override fun exportByte(property: KProperty1<Export, BytePrimitive>): BytePrimitive =
-        decoded(BuiltinType.Byte.valueType)
+        decoded(BuiltinType.Byte)
 
     override fun exportShort(property: KProperty1<Export, ShortPrimitive>): ShortPrimitive =
-        decoded(BuiltinType.Short.valueType)
+        decoded(BuiltinType.Short)
 
     override fun exportInt(property: KProperty1<Export, IntPrimitive>): IntPrimitive =
-        decoded(BuiltinType.Int.valueType)
+        decoded(BuiltinType.Int)
 
     override fun exportLong(property: KProperty1<Export, LongPrimitive>): LongPrimitive =
-        decoded(BuiltinType.Long.valueType)
+        decoded(BuiltinType.Long)
 
     override fun exportFloat(property: KProperty1<Export, FloatPrimitive>): FloatPrimitive =
-        decoded(BuiltinType.Float.valueType)
+        decoded(BuiltinType.Float)
 
     override fun exportDouble(property: KProperty1<Export, DoublePrimitive>): DoublePrimitive =
-        decoded(BuiltinType.Double.valueType)
+        decoded(BuiltinType.Double)
 
     override fun exportChar(property: KProperty1<Export, CharPrimitive>): CharPrimitive =
-        decoded(BuiltinType.Char.valueType)
+        decoded(BuiltinType.Char)
 
     override fun exportString(property: KProperty1<Export, StringPrimitive>): StringPrimitive =
-        decoded(BuiltinType.String.valueType)
+        decoded(BuiltinType.String)
 
     override fun exportByteArray(
         property: KProperty1<Export, ByteArrayPrimitive>
-    ): ByteArrayPrimitive = decoded(BuiltinType.ByteArray.valueType)
+    ): ByteArrayPrimitive = decoded(BuiltinType.ByteArray)
 
     ///////////////////////////////////////////////////////////////////////////
     // Optional
@@ -178,10 +187,9 @@ private class DecodingExporter<Export>(private val leaf: (ValueType<*>) -> Any?)
     ///////////////////////////////////////////////////////////////////////////
 
     // The decoded id stands for a resource of any type.
-    @Suppress("UNCHECKED_CAST")
     override fun <T> exportResource(
         property: KProperty1<Export, ResourcePrimitive<T>>
-    ): ResourcePrimitive<T> = decoded(ValueType.OfResource) as ResourcePrimitive<T>
+    ): ResourcePrimitive<T> = ResourceReferenceImpl(DecodedOperand(leaf(ValueType.OfResource)))
 
     ///////////////////////////////////////////////////////////////////////////
     // Composite
@@ -192,7 +200,7 @@ private class DecodingExporter<Export>(private val leaf: (ValueType<*>) -> Any?)
         transfer: TransferAdapter<*, P>
     ): CompositePrimitive<T, M> {
         val inner = transfer.run { DecodingExporter<P>(leaf).describe() }
-        return DecodedComposite(inner)
+        return CompositeReferenceImpl(inner)
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -201,21 +209,24 @@ private class DecodingExporter<Export>(private val leaf: (ValueType<*>) -> Any?)
 
     // The presence, then the model, whose leaves are all nullable.
     override fun <T> exportOptionalModel(
-        property: KProperty1<Export, OptionalModelPrimitive<T>>,
+        property: KProperty1<Export, OptionalPrimitive<T>>,
         adapter: ExportAdapter<T, *>
-    ): OptionalModelPrimitive<T> {
-        val present = leaf(NullableBoolean) != null
+    ): OptionalPrimitive<T> {
+        val presence = DecodedOperand(leaf(NullableBoolean))
         val nullableLeaf = { type: ValueType<*> -> leaf(type.orNullable()) }
         val model = adapter.run { DecodingExporter<T>(nullableLeaf).describe() }
 
-        return DecodedOptionalModel(present, model)
+        return OptionalReferenceImpl.presence(presence, model)
     }
 }
 
 private class DecodedConverter(private val handle: (ResourceId) -> ResourceHandle<*>) : Converter {
 
     @Suppress("UNCHECKED_CAST")
-    private fun <T> Primitive.decoded(): T = (this as DecodedValue).value as T
+    private fun <T> Primitive.decoded(): T {
+        val operand = (this as HasOperand).operand as DecodedOperand
+        return operand.value as T
+    }
 
     ///////////////////////////////////////////////////////////////////////////
     // Regular
@@ -305,7 +316,7 @@ private class DecodedConverter(private val handle: (ResourceId) -> ResourceHandl
         mapper: M,
         transfer: TransferAdapter<X, P>
     ): T {
-        val inner = (this as DecodedComposite<*, *>).transfer as P
+        val inner = this.transfer as P
         return mapper.unmap(transfer.run { convert(inner) })
     }
 
@@ -314,17 +325,12 @@ private class DecodedConverter(private val handle: (ResourceId) -> ResourceHandl
     ///////////////////////////////////////////////////////////////////////////
 
     @Suppress("UNCHECKED_CAST")
-    override fun <T, O> OptionalModelPrimitive<T>.optionalModelValue(
+    override fun <T, O> OptionalPrimitive<T>.optionalModelValue(
         adapter: ExportAdapter<T, O>
     ): O? {
-        val decoded = this as DecodedOptionalModel<T>
-        return if (decoded.present) adapter.run { convert(decoded.model) } else null
+        val optional = this as OptionalReferenceInternal<T>
+        val present = optional.decoded<Boolean?>() != null
+
+        return if (present) adapter.run { convert(optional.value) } else null
     }
 }
-
-// A decoded composite, holding its decoded transfer.
-private class DecodedComposite<T, M : Mapper<T, *>>(val transfer: Any?) : CompositePrimitive<T, M>
-
-// A decoded nullable model, whose model is only read when present.
-private class DecodedOptionalModel<T>(val present: Boolean, val model: T) :
-    OptionalModelPrimitive<T>

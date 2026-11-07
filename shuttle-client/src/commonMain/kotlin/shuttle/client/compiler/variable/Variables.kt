@@ -2,9 +2,8 @@ package shuttle.client.compiler.variable
 
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.CurrentBlock
+import shuttle.client.compiler.reference.leavesOf
 import shuttle.client.compiler.block.Operand
-import shuttle.client.dsl.reference.Reference
-import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.instruction.ConstantLoadVariableInstruction
 import shuttle.instruction.LocalDeclareVariableInstruction
 import shuttle.instruction.LocalLoadVariableInstruction
@@ -79,32 +78,45 @@ internal class LocalVariable<T>(
     // A var is shared with the tasks launched after its declaration, like a captured Kotlin var.
     fun initialize(block: Block<*>, property: KProperty<*>) {
         if (property is KMutableProperty<*>) {
-            // Pops the value and puts it in a new cell, so tasks launched later share the variable.
-            block.addInstruction(LocalDeclareVariableInstruction(index))
+            declare(block)
         } else {
             store(block)
         }
     }
 
-    class Property<R : Reference>(
+    // Pops the value and puts it in a new cell, so tasks launched later share the variable.
+    fun declare(block: Block<*>) {
+        block.addInstruction(LocalDeclareVariableInstruction(index))
+    }
+
+    // A value held in one local per leaf. Setting it stores the leaves of the new value.
+    class Property<T>(
         private val currentBlock: CurrentBlock,
-        private val variable: LocalVariable<*>,
-        private val reference: R
-    ) : ReadWriteProperty<Any?, R> {
+        private val variables: List<LocalVariable<*>>,
+        private val value: T
+    ) : ReadWriteProperty<Any?, T> {
 
         override fun getValue(
             thisRef: Any?,
             property: KProperty<*>
-        ): R = reference
+        ): T = value
 
         override fun setValue(
             thisRef: Any?,
             property: KProperty<*>,
-            value: R
+            value: T
         ) {
             val current = currentBlock()
-            value.referenceImpl.operand.emit(current)
-            variable.store(current)
+            val leaves = leavesOf(value)
+
+            check(leaves.size == variables.size) {
+                "A value of another shape cannot be stored"
+            }
+
+            leaves.zip(variables).forEach { (leaf, variable) ->
+                leaf.operand.emit(current)
+                variable.store(current)
+            }
         }
     }
 }

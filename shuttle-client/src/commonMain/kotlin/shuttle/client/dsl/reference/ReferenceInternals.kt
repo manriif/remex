@@ -3,6 +3,7 @@ package shuttle.client.dsl.reference
 import shuttle.client.compiler.block.HasOperand
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.reference.BuiltinType
+import shuttle.client.compiler.reference.Leaf
 import shuttle.value.ValueType
 
 internal sealed interface ReferenceInternal<out R : Reference> : Reference, HasOperand {
@@ -21,12 +22,24 @@ internal sealed interface ReferenceInternal<out R : Reference> : Reference, HasO
     }
 }
 
-internal interface OptionalReferenceInternal<R : BuiltinReference<R>, out S : Reference> :
-    OptionalReference<R>,
-    ReferenceInternal<S>
+// A nullable value. Its operand is its check, null when the value is absent.
+// A builtin checks itself, any other value has a presence before its leaves.
+internal interface OptionalReferenceInternal<T> :
+    OptionalReference<T>,
+    ReferenceInternal<OptionalReference<T>> {
+
+    val value: T
+    val checksItself: Boolean
+
+    // The check combined with the other check, then each leaf with the other leaf.
+    fun zip(
+        other: OptionalReferenceInternal<*>?,
+        combine: (Leaf, Leaf?) -> Operand
+    ): OptionalReferenceInternal<T>
+}
 
 internal interface BuiltinReferenceInternal<P : BuiltinReference<P>> :
-    OptionalReferenceInternal<P, P>,
+    ReferenceInternal<P>,
     BuiltinReference<P> {
 
     val type: BuiltinType<*, P>
@@ -40,7 +53,7 @@ internal interface BuiltinReferenceInternal<P : BuiltinReference<P>> :
     }
 }
 
-internal interface DeferredReferenceInternal<out T : OptionalReference<*>> {
+internal interface DeferredReferenceInternal<out T> {
 
-    val result: ReferenceInternal<T>
+    val result: T
 }

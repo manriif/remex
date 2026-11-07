@@ -4,6 +4,7 @@ import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.ir.builders.IrBlockBuilder
 import org.jetbrains.kotlin.ir.builders.IrBuilderWithScope
+import org.jetbrains.kotlin.ir.builders.IrStatementsBuilder
 import org.jetbrains.kotlin.ir.builders.irBlock
 import org.jetbrains.kotlin.ir.builders.irCall
 import org.jetbrains.kotlin.ir.builders.irCallConstructor
@@ -16,6 +17,7 @@ import org.jetbrains.kotlin.ir.builders.irReturn
 import org.jetbrains.kotlin.ir.builders.irTemporary
 import org.jetbrains.kotlin.ir.builders.irTrue
 import org.jetbrains.kotlin.ir.declarations.IrClass
+import org.jetbrains.kotlin.ir.declarations.IrValueParameter
 import org.jetbrains.kotlin.ir.declarations.IrValueDeclaration
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
@@ -27,9 +29,11 @@ import org.jetbrains.kotlin.ir.types.makeNotNull
 import org.jetbrains.kotlin.ir.types.makeNullable
 import org.jetbrains.kotlin.ir.types.typeOrNull
 import org.jetbrains.kotlin.ir.util.classId
+import org.jetbrains.kotlin.ir.util.companionObject
 import org.jetbrains.kotlin.ir.util.defaultType
 import org.jetbrains.kotlin.ir.util.functions
 import org.jetbrains.kotlin.ir.util.getPropertyGetter
+import org.jetbrains.kotlin.ir.util.hasAnnotation
 import org.jetbrains.kotlin.ir.util.isFakeOverride
 import org.jetbrains.kotlin.ir.util.primaryConstructor
 import org.jetbrains.kotlin.name.Name
@@ -50,6 +54,9 @@ internal class ServerCodec(
 
     private val argumentReader = finder.findClass(Shuttle.Server.Adapter.argumentReader)!!.owner
 
+    private val resourceArgumentReader =
+        finder.findClass(Shuttle.Server.Adapter.resourceArgumentReader)!!.owner
+
     private val functionArgumentReader =
         finder.findClass(Shuttle.Server.Adapter.functionArgumentReader)!!.owner
     private val resultWriter = finder.findClass(Shuttle.Server.Adapter.resultWriter)!!.owner
@@ -59,7 +66,13 @@ internal class ServerCodec(
     private val streams = setOf(Kotlinx.Coroutines.Flow.flow, Kotlinx.Coroutines.Flow.flowCollector)
 
     // reader.readInt(), or Model(reader.readInt(), Nested(reader.readNullableString()))
-    fun IrBuilderWithScope.read(type: IrType, reader: IrValueDeclaration): IrExpression {
+    // A handle is the resource itself when unwrapped, as a parameter of the server function,
+    // and a handle of the server anywhere else, like in a nested model.
+    fun IrBuilderWithScope.read(
+        type: IrType,
+        reader: IrValueDeclaration,
+        unwrapped: Boolean = false
+    ): IrExpression {
         val owner = type.classOrFail.owner
 
         if (owner.classId in KotlinBuiltins) {
@@ -72,13 +85,16 @@ internal class ServerCodec(
             return stream(type, reader)
         }
 
-        if (owner.classId == Shuttle.Resource.handle) {
-            return resource(type, reader)
+        if (owner.classId == Shuttle.Resource.handle && !type.isMarkedNullable()) {
+            return if (unwrapped) resource(type, reader) else handle(type, resource(type, reader))
         }
 
         if (type.isMarkedNullable()) {
-            return irBlock(resultType = type) {
-                val build = optional(type, reader)
+            val handle = owner.classId == Shuttle.Resource.handle
+            val resultType = if (unwrapped && handle) unwrappedType(type).makeNullable() else type
+
+            return irBlock(resultType = resultType) {
+                val build = optional(type, reader, unwrapped)
                 +build()
             }
         }
@@ -90,11 +106,118 @@ internal class ServerCodec(
 
         val constructor = owner.primaryConstructor!!
 
-        return irCallConstructor(constructor.symbol, emptyList()).apply {
-            constructor.parameters.forEachIndexed { index, parameter ->
-                arguments[index] = read(parameter.type, reader)
+        if (owner.fieldKinds().all { it == Regular }) {
+            return irCallConstructor(constructor.symbol, emptyList()).apply {
+                constructor.parameters.forEachIndexed { index, parameter ->
+                    arguments[index] = read(parameter.type, reader)
+                }
             }
         }
+
+        return irBlock(resultType = type) {
+            val fields = arguments(owner, reader)
+
+            +irCallConstructor(constructor.symbol, emptyList()).apply {
+                fields.forEachIndexed { index, field -> arguments[index] = field }
+            }
+        }
+    }
+
+    // The constructor arguments of a model, read in order.
+    // A left out defaulted field of a function input takes the default its model's companion
+    // computes from the fields before it, like a Kotlin call leaving that argument out.
+    fun IrStatementsBuilder<*>.arguments(
+        owner: IrClass,
+        reader: IrValueDeclaration,
+        unwrapped: Boolean = false
+    ): List<IrExpression> {
+        val parameters = owner.primaryConstructor!!.parameters
+        val kinds = owner.fieldKinds()
+
+        if (kinds.all { it == Regular }) {
+            return parameters.map { read(it.type, reader, unwrapped) }
+        }
+
+        val fields = parameters.mapIndexed { index, parameter ->
+            kinds[index].read(parameter.type) { read(it, reader, unwrapped) }
+        }
+
+        return resolve(owner, fields).map(::irGet)
+    }
+
+    // Reads the leaves of a field: the presence of a defaulted nullable one, then its value.
+    private fun <T> FieldKind.read(type: IrType, read: (IrType) -> T): Pair<T?, T> {
+        val booleanType = pluginContext.irBuiltIns.booleanType.makeNullable()
+
+        return when (this) {
+            Regular -> null to read(type)
+            Defaulted -> null to read(type.makeNullable())
+            DefaultedNullable -> read(booleanType) to read(type)
+        }
+    }
+
+    // The fields in order, each left out defaulted one resolved from those before it.
+    // A defaulted nullable field is left out when its presence is null, its value may be null.
+    private fun IrStatementsBuilder<*>.resolve(
+        owner: IrClass,
+        fields: List<Pair<IrExpression?, IrExpression>>
+    ): List<IrValueDeclaration> {
+        val parameters = owner.primaryConstructor!!.parameters
+        val kinds = owner.fieldKinds()
+        val resolved = mutableListOf<IrValueDeclaration>()
+
+        parameters.forEachIndexed { index, parameter ->
+            val (read, value) = fields[index]
+            val presence = read?.let { irTemporary(it) }
+            val field = irTemporary(value)
+
+            if (kinds[index] == Regular) {
+                resolved += field
+                return@forEachIndexed
+            }
+
+            val default = defaultOf(owner, parameter, resolved.map(::irGet))
+
+            val resolution = if (presence != null) {
+                irIfNull(parameter.type, irGet(presence), default, irGet(field))
+            } else {
+                irIfNull(parameter.type, irGet(field), default, notNullValue(field))
+            }
+
+            resolved += irTemporary(resolution)
+        }
+
+        return resolved
+    }
+
+    // Model.fieldDefault(earlier fields)
+    private fun IrBuilderWithScope.defaultOf(
+        owner: IrClass,
+        field: IrValueParameter,
+        earlier: List<IrExpression>
+    ): IrExpression {
+        val companion = owner.companionObject()!!
+        val name = Shuttle.Adapter.defaultName(field.name)
+        val function = companion.functions.single { it.name == name }
+
+        return irCall(function.symbol).apply {
+            arguments[0] = irGetObjectValue(companion.defaultType, companion.symbol)
+            earlier.forEachIndexed { index, value -> arguments[index + 1] = value }
+        }
+    }
+
+    // How each field travels. Only the fields of a function input may be left out.
+    private fun IrClass.fieldKinds(): List<FieldKind> {
+        val parameters = primaryConstructor!!.parameters
+        val input = hasAnnotation(Shuttle.Annotation.FunctionInput.classId.asSingleFqName())
+
+        return parameters.map { kind(it, input) }
+    }
+
+    private fun kind(parameter: IrValueParameter, input: Boolean): FieldKind = when {
+        !input || parameter.defaultValue == null -> Regular
+        parameter.type.isMarkedNullable() -> DefaultedNullable
+        else -> Defaulted
     }
 
     // writer.writeInt(value), or one write per leaf of the model
@@ -106,6 +229,10 @@ internal class ServerCodec(
         nullable: Boolean = false
     ): IrExpression {
         val owner = type.classOrFail.owner
+
+        if (owner.classId == Shuttle.Resource.handle) {
+            return handle(value, type, writer, nullable)
+        }
 
         if (owner.classId in KotlinBuiltins) {
             val leafType = if (nullable) type.makeNullable() else type
@@ -143,6 +270,42 @@ internal class ServerCodec(
             owner.primaryConstructor!!.parameters.forEach { parameter ->
                 val property = property(owner, parameter.name, model, optional)
                 +write(property, parameter.type, writer, optional)
+            }
+        }
+    }
+
+    // writer.writeResource(resource(handle)), the server now owns the resource.
+    // A nullable handle writes its presence first, like a nullable model.
+    private fun IrBuilderWithScope.handle(
+        value: IrExpression,
+        type: IrType,
+        writer: IrValueDeclaration,
+        nullable: Boolean
+    ): IrExpression {
+        if (!nullable && !type.isMarkedNullable()) {
+            return writeResource(resourceOf(value, type), writer)
+        }
+
+        return irBlock {
+            val handle = irTemporary(value)
+            val booleanType = pluginContext.irBuiltIns.booleanType
+
+            if (type.isMarkedNullable()) {
+                +write(present(handle), booleanType, writer, nullable = true)
+            }
+
+            val resource = irIfNull(
+                type = unwrappedType(type).makeNullable(),
+                subject = irGet(handle),
+                thenPart = irNull(),
+                elsePart = resourceOf(notNullValue(handle), type)
+            )
+
+            val function = functionResultWriter.function(Name.identifier("writeNullableResource"))
+
+            +irCall(function).apply {
+                arguments[0] = irGet(writer)
+                arguments[1] = resource
             }
         }
     }
@@ -213,9 +376,26 @@ internal class ServerCodec(
     // The returned function builds the value from them, null when the presence is null.
     private fun IrBlockBuilder.optional(
         type: IrType,
-        reader: IrValueDeclaration
+        reader: IrValueDeclaration,
+        unwrapped: Boolean = false
     ): () -> IrExpression {
         val owner = type.classOrFail.owner
+
+        // A nullable handle reads its presence first, like a nullable model.
+        if (owner.classId == Shuttle.Resource.handle) {
+            val booleanType = pluginContext.irBuiltIns.booleanType.makeNullable()
+            val nullable = type.isMarkedNullable()
+            val presence = if (nullable) irTemporary(read(booleanType, reader)) else null
+            val leaf = irTemporary(nullableResource(type, reader))
+
+            return {
+                val resource = notNull(irGet(leaf), unwrappedType(type))
+                val value = if (unwrapped) resource else handle(type.makeNotNull(), resource)
+                val resultType = if (unwrapped) unwrappedType(type).makeNullable() else type
+
+                presence?.let { irIfNull(resultType, irGet(it), irNull(), value) } ?: value
+            }
+        }
 
         if (owner.classId in KotlinBuiltins) {
             val leaf = irTemporary(read(type.makeNullable(), reader))
@@ -235,20 +415,33 @@ internal class ServerCodec(
             }
         }
 
-        val unsupported = owner.classId in streams || owner.classId == Shuttle.Resource.handle
-
-        if (unsupported) {
+        if (owner.classId in streams) {
             error("Unsupported type in a nullable model: ${owner.classId}")
         }
 
         val booleanType = pluginContext.irBuiltIns.booleanType.makeNullable()
         val presence = if (type.isMarkedNullable()) irTemporary(read(booleanType, reader)) else null
         val constructor = owner.primaryConstructor!!
-        val fields = constructor.parameters.map { optional(it.type, reader) }
+        val kinds = owner.fieldKinds()
+
+        val fields = constructor.parameters.mapIndexed { index, parameter ->
+            kinds[index].read(parameter.type) { optional(it, reader) }
+        }
 
         return {
-            val model = irCallConstructor(constructor.symbol, emptyList()).apply {
-                fields.forEachIndexed { index, field -> arguments[index] = field() }
+            val model = if (kinds.all { it == Regular }) {
+                irCallConstructor(constructor.symbol, emptyList()).apply {
+                    fields.forEachIndexed { index, (_, field) -> arguments[index] = field() }
+                }
+            } else {
+                irBlock(resultType = type.makeNotNull()) {
+                    val values = fields.map { (presence, value) -> presence?.invoke() to value() }
+                    val resolved = resolve(owner, values)
+
+                    +irCallConstructor(constructor.symbol, emptyList()).apply {
+                        resolved.forEachIndexed { index, field -> arguments[index] = irGet(field) }
+                    }
+                }
             }
 
             presence?.let { irIfNull(type, irGet(it), irNull(), model) } ?: model
@@ -278,6 +471,51 @@ internal class ServerCodec(
         }
     }
 
+    // resourceHandle<Marker>(resource), the handle a model holds on the server.
+    private fun IrBuilderWithScope.handle(type: IrType, resource: IrExpression): IrExpression {
+        val function = finder.findFunctions(Shuttle.Server.Adapter.resourceHandle).single()
+        val marker = (type as IrSimpleType).arguments.single().typeOrNull!!
+
+        return irCall(function, type, 1).apply {
+            typeArguments[0] = marker
+            arguments[0] = resource
+        }
+    }
+
+    // resource(handle, Concrete::class), the resource of a handle a model holds on the server.
+    private fun IrBuilderWithScope.resourceOf(handle: IrExpression, type: IrType): IrExpression {
+        val function = finder.findFunctions(Shuttle.Server.Adapter.resource).single()
+        val marker = (type as IrSimpleType).arguments.single().typeOrNull!!
+        val resource = bindings.getValue(marker.classOrFail.owner)
+
+        return irCall(function, resource.defaultType, 1).apply {
+            typeArguments[0] = resource.defaultType
+            arguments[0] = handle
+            arguments[1] = irKClass(pluginContext, resource)
+        }
+    }
+
+    // reader.readNullableResource(Concrete::class), for a handle that may be absent.
+    private fun IrBuilderWithScope.nullableResource(
+        type: IrType,
+        reader: IrValueDeclaration
+    ): IrExpression {
+        val resource = unwrappedType(type).classOrFail.owner
+        val function = resourceArgumentReader.function(Name.identifier("readNullableResource"))
+
+        return irCall(function, resource.defaultType.makeNullable(), 1).apply {
+            typeArguments[0] = resource.defaultType
+            arguments[0] = irGet(reader)
+            arguments[1] = irKClass(pluginContext, resource)
+        }
+    }
+
+    // The concrete resource a handle stands for, non-null.
+    private fun unwrappedType(type: IrType): IrType {
+        val marker = (type as IrSimpleType).arguments.single().typeOrNull!!
+        return bindings.getValue(marker.classOrFail.owner).defaultType
+    }
+
     // reader.readResource(Concrete::class), for a handle the client passed.
     private fun IrBuilderWithScope.resource(
         type: IrType,
@@ -285,7 +523,7 @@ internal class ServerCodec(
     ): IrExpression {
         val marker = (type as IrSimpleType).arguments.single().typeOrNull!!
         val resource = bindings.getValue(marker.classOrFail.owner)
-        val function = functionArgumentReader.function(Name.identifier("readResource"))
+        val function = resourceArgumentReader.function(Name.identifier("readResource"))
 
         return irCall(function, resource.defaultType, 1).apply {
             typeArguments[0] = resource.defaultType
@@ -305,7 +543,8 @@ internal class ServerCodec(
         val unit = pluginContext.irBuiltIns.unitType
 
         val conversion = if (flow) {
-            val parameters = listOf(Name.identifier("elements") to argumentReader.defaultType)
+            val elementReader = Name.identifier("elements") to resourceArgumentReader.defaultType
+            val parameters = listOf(elementReader)
 
             irLambda(pluginContext, parent, parameters, element, suspend = false) { (elements) ->
                 +irReturn(read(element, elements))
@@ -313,7 +552,7 @@ internal class ServerCodec(
         } else {
             val parameters = listOf(
                 Name.identifier("value") to element,
-                Name.identifier("results") to resultWriter.defaultType
+                Name.identifier("results") to functionResultWriter.defaultType
             )
 
             irLambda(pluginContext, parent, parameters, unit, suspend = false) { (value, results) ->
@@ -353,3 +592,7 @@ internal class ServerCodec(
         return functions.single { it.name == name }.symbol
     }
 }
+
+// How a field travels. A defaulted field is null when left out. A defaulted nullable field may
+// be null itself, so a presence before it is null when it is left out.
+private enum class FieldKind { Regular, Defaulted, DefaultedNullable }

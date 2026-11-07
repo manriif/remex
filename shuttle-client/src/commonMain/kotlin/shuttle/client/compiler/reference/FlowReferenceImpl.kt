@@ -26,6 +26,8 @@ internal class FlowReferenceImpl<E>(
     override fun withOperand(operand: Operand): FlowReference<E> =
         FlowReferenceImpl(operand, createElement)
 
+    override fun element(iteration: StreamIteration): E = createElement(iteration)
+
     override fun <R> loop(
         block: Block<R>,
         body: BlockScope<R>.(control: LoopControl, value: E) -> Unit

@@ -1,10 +1,10 @@
 package shuttle.client.compiler.block
 
+import shuttle.client.compiler.reference.leavesOf
+import shuttle.client.compiler.reference.mapLeaves
 import shuttle.client.compiler.reference.operand.emitLeaf
 import shuttle.client.compiler.variable.LocalVariable
-import shuttle.client.dsl.reference.OptionalReference
-import shuttle.client.dsl.reference.ReferenceInternal
-import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
+import shuttle.client.compiler.variable.VariableRegistry
 import shuttle.client.field.ExportField
 
 // Emits what a Return does before it jumps to the return label.
@@ -29,32 +29,35 @@ internal class ExportInterceptor<R>(private val exports: List<ExportField<R>>) :
     }
 }
 
-// Stores every returned value into one local, typed by the first Return.
-internal class ResultInterceptor<T : OptionalReference<*>> : ReturnInterceptor<T> {
+// Stores the leaves of every returned value into cells, one per leaf, created by the first
+// Return in the registry of the scope that awaits the task.
+internal class ResultInterceptor<T>(private val registry: VariableRegistry) : ReturnInterceptor<T> {
 
-    var variable: LocalVariable<*>? = null
+    var cells: List<LocalVariable<*>> = emptyList()
         private set
 
-    // The first returned value, as a reference and as it was returned.
-    var result: ReferenceInternal<T>? = null
-        private set
-
-    var first: T? = null
+    // The first returned value, its leaves read from the cells.
+    var result: T? = null
         private set
 
     override fun intercept(block: Block<T>, value: T) {
-        val reference = value.referenceImpl
+        val leaves = leavesOf(value)
 
-        val variable = variable ?: block.variables
-            .createLocal("async", reference.valueType, temporary = true)
-            .also {
-                variable = it
-                result = reference
-                first = value
-            }
+        if (result == null) {
+            cells = leaves.map { registry.createLocal("async", it.valueType, temporary = true) }
 
-        reference.operand.emit(block)
-        variable.store(block)
+            val remaining = cells.iterator()
+            result = value.mapLeaves { remaining.next() }
+        }
+
+        check(leaves.size == cells.size) {
+            "Every Return must give a value of the same shape"
+        }
+
+        leaves.zip(cells).forEach { (leaf, cell) ->
+            leaf.operand.emit(block)
+            cell.store(block)
+        }
     }
 }
 

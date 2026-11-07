@@ -12,12 +12,13 @@ import kotlinx.coroutines.withContext
 import shuttle.Protocol
 import shuttle.ShuttleBinary
 import shuttle.client.fault.CatchableImpl
+import shuttle.client.fault.ancestors
+import shuttle.client.fault.match
 import shuttle.client.program.CompiledProgram
 import shuttle.client.service.RegisteredService
 import shuttle.codec.decode
 import shuttle.codec.encode
 import shuttle.codec.encodeCollection
-import shuttle.service.CORE_SERVICE
 import shuttle.session.MessageKind
 import shuttle.transport.ClientConnection
 import shuttle.transport.ClientTransport
@@ -139,6 +140,15 @@ internal class ClientSession private constructor(
         }
     }
 
+    // The fault that fits a throwable, then its cause when there is one, down to the root cause.
+    fun encodeFault(writer: Writer, throwable: Throwable) {
+        services.match(throwable).encode(writer, this)
+
+        val cause = throwable.cause
+        writer.writeBoolean(cause != null)
+        cause?.let { encodeFault(writer, it) }
+    }
+
     // A known fault, then its cause when there is one, down to the root cause.
     fun fault(message: Reader): Throwable {
         val service = services[message.readShort().toInt()]
@@ -236,7 +246,7 @@ internal class ClientSession private constructor(
                     writeString(fault.name)
                     writeLong(fault.signature)
 
-                    encodeCollection(ancestors(fault, services)) { ancestor ->
+                    encodeCollection(services.ancestors(fault)) { ancestor ->
                         writeString(services[ancestor.namespace.toInt()].id)
                         writeString(ancestor.name)
                     }
@@ -251,23 +261,6 @@ internal class ClientSession private constructor(
             if (receiver != null) {
                 writeString(receiver)
             }
-        }
-
-        // The ancestors of a fault, nearest first, so the server can check the hierarchy.
-        // A parent is in the same service or in the core service.
-        private fun ancestors(
-            fault: CatchableImpl<*, *>,
-            services: List<RegisteredService>
-        ): List<CatchableImpl<*, *>> {
-            val core = services.single { it.id == CORE_SERVICE }
-
-            return generateSequence(fault) { child ->
-                val parent = child.parent ?: return@generateSequence null
-                val own = services[child.namespace.toInt()].faults
-
-                own.firstOrNull { it.model == parent }
-                    ?: core.faults.first { it.model == parent }
-            }.drop(1).toList()
         }
 
         // The resource session of an accepted connection.

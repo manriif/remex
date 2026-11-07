@@ -12,7 +12,7 @@ internal class InvocableProgram<Environment, Input, Import, Export : Any, Output
     private val environment: Environment,
     importAdapter: ReferenceImportAdapter<Input, Import>,
     exportAdapter: ExportAdapter<Export, Output>,
-    private val build: context(Environment) BlockScope<Export>.(Import) -> Nothing
+    private val build: context(Environment) BlockScope<Export>.(Import) -> Export
 ) : InvocableImpl<Input, Import, Export, Output>(
     invoker = invoker,
     name = name,
@@ -25,6 +25,7 @@ internal class InvocableProgram<Environment, Input, Import, Export : Any, Output
         import: Import,
         exports: List<ExportField<*>>
     ) {
-        block.scoped { build(environment, this, import) }
+        // The body gives its output, or returns it early. Both go through Return.
+        block.scoped { Return(build(environment, this, import)) }
     }
 }

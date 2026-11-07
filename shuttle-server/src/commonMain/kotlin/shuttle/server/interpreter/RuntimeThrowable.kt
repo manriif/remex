@@ -9,6 +9,9 @@ internal sealed class RuntimeThrowable {
 
     abstract val cause: RuntimeThrowable?
 
+    // What a service function sees when a stream it reads fails with it.
+    abstract val throwable: Throwable
+
     abstract fun match(host: InvocationHost): FaultMatch
 
     // Whether it is the fault or one of its descendants, like a Kotlin catch clause.
@@ -39,11 +42,17 @@ internal sealed class RuntimeThrowable {
     ) : RuntimeThrowable() {
 
         override fun match(host: InvocationHost): FaultMatch = match
+
+        // Rebuilt once, so a function rethrowing it rethrows this fault.
+        override val throwable: Throwable by lazy { match.rebuild(cause?.throwable) }
     }
 
     // A Kotlin throwable, from a service function or an instruction. Cancellation is no fault.
     // The faults of the called service are tried with the core ones, once.
-    class Kotlin(val throwable: Throwable, private val namespace: Short?) : RuntimeThrowable() {
+    class Kotlin(
+        override val throwable: Throwable,
+        private val namespace: Short?
+    ) : RuntimeThrowable() {
 
         private var match: FaultMatch? = null
 
@@ -64,13 +73,21 @@ internal sealed class RuntimeThrowable {
 ///////////////////////////////////////////////////////////////////////////
 
 // The fault of a throwable, with its model.
-internal class FaultMatch(val fault: ServerFault<*>, val model: Any)
+internal class FaultMatch(val fault: ServerFault<*>, val model: Any) {
+
+    // The throwable of the model, rebuilt by the nearest concrete fault from the matched one up.
+    // The model is an instance of every ancestor, and the root is concrete.
+    fun rebuild(cause: Throwable?): Throwable = generateSequence(fault) { it.parent }
+        .filterIsInstance<ServerFault.Concrete<*>>()
+        .first()
+        .rebuild(model, cause)
+}
 
 // The most specific fault that fits the throwable. A fault loses to a fitting descendant,
 // then the first declared wins. The runtime class of the model refines it to a listed subclass.
 internal fun List<ServerFault<*>>.match(throwable: Throwable): FaultMatch? {
     val matches = filterIsInstance<ServerFault.Concrete<*>>().mapNotNull { fault ->
-        fault.match?.invoke(throwable)?.let { model -> refine(fault, model) }
+        fault.match(throwable)?.let { model -> refine(fault, model) }
     }
 
     return matches.firstOrNull { match ->

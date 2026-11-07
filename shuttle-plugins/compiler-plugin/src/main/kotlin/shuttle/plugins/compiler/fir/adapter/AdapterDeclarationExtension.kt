@@ -1,5 +1,11 @@
 package shuttle.plugins.compiler.fir.adapter
 
+import org.jetbrains.kotlin.fir.declarations.primaryConstructorIfAny
+import org.jetbrains.kotlin.fir.expressions.FirAnnotation
+import org.jetbrains.kotlin.fir.expressions.builder.buildAnnotation
+import org.jetbrains.kotlin.fir.expressions.impl.FirEmptyAnnotationArgumentMapping
+import org.jetbrains.kotlin.fir.toFirResolvedTypeRef
+import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.GeneratedDeclarationKey
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationGenerationExtension
@@ -77,12 +83,17 @@ internal class AdapterDeclarationExtension(session: FirSession) :
                     add(OperatorNameConventions.INVOKE)
                 }
 
+                model.defaultedFields().mapTo(this) { Shuttle.Adapter.defaultName(it.name) }
+
                 if (classSymbol.isGenerated) {
                     add(INIT)
                 }
             }
 
-            classSymbol.isGenerated -> setOf(INIT) + classSymbol.fields.keys
+            classSymbol.isGenerated -> {
+                setOf(INIT, Shuttle.Adapter.Twin.layout) + classSymbol.fields.keys
+            }
+
             else -> emptySet()
         }
     }
@@ -98,7 +109,10 @@ internal class AdapterDeclarationExtension(session: FirSession) :
                 owner.twins.flatMap { it.supertypes(owner.classId, abstract) }.forEach(::superType)
             }
 
-            in owner.twins.map { it.name } -> createNestedClass(owner, name, Key)
+            in owner.twins.map { it.name } -> createNestedClass(owner, name, Key) {
+                val twin = owner.classId.createNestedClassId(name).constructClassLikeType()
+                superType(Shuttle.Adapter.Twin.classId.constructClassLikeType(arrayOf(twin)))
+            }
             else -> return null
         }
 
@@ -133,10 +147,23 @@ internal class AdapterDeclarationExtension(session: FirSession) :
         context: MemberGenerationContext?
     ): List<FirNamedFunctionSymbol> {
         val owner = context?.owner ?: return emptyList()
+
+        if (owner.isGenerated && callableId.callableName == Shuttle.Adapter.Twin.layout) {
+            return listOf(createLayout(owner))
+        }
+
         val model = owner.companionModel ?: return emptyList()
 
         if (callableId.callableName == OperatorNameConventions.INVOKE) {
             return listOfNotNull(createInvoke(owner, model))
+        }
+
+        val defaulted = model.defaultedFields().firstOrNull {
+            Shuttle.Adapter.defaultName(it.name) == callableId.callableName
+        }
+
+        if (defaulted != null) {
+            return listOf(createDefault(owner, model, defaulted))
         }
 
         return model.twins
@@ -164,6 +191,57 @@ internal class AdapterDeclarationExtension(session: FirSession) :
         return listOf(createMemberProperty(owner, Key, callableId.callableName, returnType).symbol)
     }
 
+    // override fun layout(scope: TwinScope): Twin
+    private fun createLayout(twin: FirClassSymbol<*>): FirNamedFunctionSymbol {
+        val type = twin.classId.constructClassLikeType()
+
+        return createMemberFunction(twin, Key, Shuttle.Adapter.Twin.layout, type) {
+            status { isOverride = true }
+
+            valueParameter(
+                Shuttle.Adapter.Twin.scope,
+                Shuttle.Adapter.Twin.scopeClassId.constructClassLikeType()
+            )
+        }.symbol
+    }
+
+    // fun fieldDefault(earlier fields): Field, the default of a function input field.
+    // Kotlin defaults only read earlier fields, so they are the parameters.
+    private fun createDefault(
+        owner: FirClassSymbol<*>,
+        model: FirRegularClassSymbol,
+        field: FirValueParameterSymbol
+    ): FirNamedFunctionSymbol {
+        val fields = model.primaryConstructorIfAny(session)?.valueParameterSymbols.orEmpty()
+        val earlier = fields.takeWhile { it != field }
+        val name = Shuttle.Adapter.defaultName(field.name)
+
+        val function = createMemberFunction(owner, Key, name, field.resolvedReturnType) {
+            earlier.forEach { valueParameter(it.name, it.resolvedReturnType) }
+        }
+
+        // Only the server codec calls it.
+        function.replaceAnnotations(listOf(generatedApi()))
+        return function.symbol
+    }
+
+    // @ShuttleGeneratedApi, which hides a generated member from the code users write.
+    private fun generatedApi(): FirAnnotation = buildAnnotation {
+        val type = Shuttle.Annotation.ShuttleGeneratedApi.classId.constructClassLikeType()
+        annotationTypeRef = type.toFirResolvedTypeRef()
+        argumentMapping = FirEmptyAnnotationArgumentMapping
+    }
+
+    // The defaulted fields of a function input, which a program may leave out.
+    private fun FirRegularClassSymbol.defaultedFields(): List<FirValueParameterSymbol> {
+        if (FunctionInputTwin !in twins) {
+            return emptyList()
+        }
+
+        val fields = primaryConstructorIfAny(session)?.valueParameterSymbols.orEmpty()
+        return fields.filter { it.hasDefaultValue }
+    }
+
     // Model(fields) on the companion builds the twin, so the DSL never names it.
     private fun createInvoke(
         owner: FirClassSymbol<*>,
@@ -175,7 +253,7 @@ internal class AdapterDeclarationExtension(session: FirSession) :
         return createMemberFunction(owner, Key, OperatorNameConventions.INVOKE, type) {
             status { isOperator = true }
 
-            twin.fields(model, session).forEach { (name, type) ->
+            twin.invokeParameters(model, session).forEach { (name, type) ->
                 valueParameter(name, type)
             }
         }.symbol
@@ -185,8 +263,15 @@ internal class AdapterDeclarationExtension(session: FirSession) :
     // Utilities
     ///////////////////////////////////////////////////////////////////////////
 
+    // A model that is also a program model builds its program twin. The invoke of its function
+    // twin would take the same primitives.
     private val FirClassSymbol<*>.constructibleTwin: Twin?
-        get() = twins.singleOrNull { it.isConstructible }
+        get() {
+            val constructible = twins.filter { it.isConstructible }
+            val functions = setOf(FunctionInputTwin, FunctionTransferTwin)
+
+            return constructible.firstOrNull { it !in functions } ?: constructible.firstOrNull()
+        }
 
     private val FirClassSymbol<*>.isGenerated: Boolean
         get() = isGeneratedBy(Key)

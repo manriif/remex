@@ -91,6 +91,11 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         val constructor = declaration.symbol.primaryConstructorIfAny(session)
         val fault = FaultTwin in twins
 
+        // A fault is mostly caught or rethrown, a resource in it would leak or close by surprise.
+        if (fault && declaration.symbol.classId.holdsAny(Resources, session)) {
+            reporter.reportOn(annotationSource(FaultTwin), AdapterErrors.RESOURCE_IN_FAULT)
+        }
+
         // A fault may be abstract, as a group of faults.
         if (
             constructor == null ||
@@ -185,10 +190,10 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
                 reporter.reportOn(source, AdapterErrors.COLLECTOR_IN_FLOW_ELEMENT, element)
             }
 
-            // Every leaf of a nullable model crosses nullable, a stream or a resource cannot.
+            // Every leaf of a nullable model crosses nullable, a stream cannot.
             val model = nullableModel(type, session)
 
-            if (model != null && model.holdsNullableUnsupported(session)) {
+            if (model != null && model.holdsAny(NullableUnsupported, session)) {
                 reporter.reportOn(source, AdapterErrors.UNSUPPORTED_IN_NULLABLE_MODEL, model)
             }
         }
@@ -205,8 +210,9 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         return model.takeUnless { excluded }
     }
 
-    // Whether the model or its nested models hold a stream, a collection or a resource.
-    private fun ClassId.holdsNullableUnsupported(
+    // Whether the model or its nested models hold one of the types.
+    private fun ClassId.holdsAny(
+        types: Set<ClassId>,
         session: FirSession,
         visited: MutableSet<ClassId> = mutableSetOf()
     ): Boolean {
@@ -223,9 +229,9 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
 
             when {
                 nested == null -> false
-                nested in NullableUnsupported || nested in KotlinCollections -> true
+                nested in types -> true
                 nested in KotlinBuiltins || nested in session.visibleComposites() -> false
-                else -> nested.holdsNullableUnsupported(session, visited)
+                else -> nested.holdsAny(types, session, visited)
             }
         }
     }
@@ -308,8 +314,10 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
     }
 }
 
-private val NullableUnsupported = setOf(
+// Below a nullable model, every leaf crosses nullable, which a stream cannot.
+private val NullableUnsupported = KotlinCollections + setOf(
     Kotlinx.Coroutines.Flow.flow,
-    Kotlinx.Coroutines.Flow.flowCollector,
-    Shuttle.Resource.handle
+    Kotlinx.Coroutines.Flow.flowCollector
 )
+
+private val Resources = setOf(Shuttle.Resource.handle)

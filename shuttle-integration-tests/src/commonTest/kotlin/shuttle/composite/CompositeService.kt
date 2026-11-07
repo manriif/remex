@@ -32,7 +32,7 @@ class Wait(val timeout: Duration, val status: Status)
     id = "test.CompositeService",
     functions = [
         Function("status", Int::class, Status::class),
-        Function("wait", Wait::class, Duration::class),
+        Function("waitFor", Wait::class, Duration::class),
         Function("doubled", Duration::class, Duration::class)
     ],
     extensions = [Function("label", Status::class, String::class)],
@@ -60,7 +60,7 @@ class CompositeServerService {
     override fun status(value: Int): Status = Status.entries.first { it.code == value }
 
     // A busy status waits twice as long.
-    override fun wait(timeout: Duration, status: Status): Duration =
+    override fun waitFor(timeout: Duration, status: Status): Duration =
         if (status == Status.Busy) timeout * 2 else timeout
 
     override fun label(value: Status): String = value.name

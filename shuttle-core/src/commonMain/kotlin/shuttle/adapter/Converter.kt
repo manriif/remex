@@ -10,7 +10,6 @@ import shuttle.primitive.DoublePrimitive
 import shuttle.primitive.FloatPrimitive
 import shuttle.primitive.IntPrimitive
 import shuttle.primitive.LongPrimitive
-import shuttle.primitive.OptionalModelPrimitive
 import shuttle.primitive.OptionalPrimitive
 import shuttle.primitive.ResourcePrimitive
 import shuttle.primitive.ShortPrimitive
@@ -26,7 +25,7 @@ public interface Converter {
 
     public fun <T, O> T.modelValue(adapter: ExportAdapter<T, O>): O
 
-    public fun <T, O> OptionalModelPrimitive<T>.optionalModelValue(adapter: ExportAdapter<T, O>): O?
+    public fun <T, O> OptionalPrimitive<T>.optionalModelValue(adapter: ExportAdapter<T, O>): O?
 
     public val BooleanPrimitive.booleanValue: Boolean
 

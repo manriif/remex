@@ -7,22 +7,22 @@ import kotlin.random.Random
 
 // The resources a session keeps for its client: those its invocations exported.
 // They live until the client closes them or the connection ends.
-// The session id tells the handles of another connection apart.
-internal class SessionResources {
+// Ids are unique in the server. The random session id tells apart the handles of a connection
+// to a previous run of the server.
+internal class SessionResources(private val counter: ResourceCounter) {
 
     val session = Random.nextLong()
 
     private val mutex = Mutex()
     private val resources = mutableMapOf<Long, ResourceKey>()
     private val ids = mutableMapOf<ResourceKey, Long>()
-    private var nextId = 0L
 
     // The id of a resource leaving its invocation. The session keeps it from now on.
     suspend fun keep(resource: AutoCloseable): ResourceId = mutex.withLock {
         val key = ResourceKey(resource)
 
         val id = ids.getOrPut(key) {
-            val id = nextId++
+            val id = counter.next()
             resources[id] = key
             id
         }
@@ -37,7 +37,10 @@ internal class SessionResources {
         }
 
         val key = mutex.withLock { resources[id.id] }
-        return checkNotNull(key) { "The resource is closed" }.resource
+
+        return checkNotNull(key) {
+            "The resource is closed or belongs to another connection"
+        }.resource
     }
 
     // A resource a program closed, which the session no longer keeps.

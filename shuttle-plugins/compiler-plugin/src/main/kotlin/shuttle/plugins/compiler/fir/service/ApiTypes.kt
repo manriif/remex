@@ -1,9 +1,11 @@
 package shuttle.plugins.compiler.fir.service
 
 import com.squareup.kotlinpoet.ClassName
+import com.squareup.kotlinpoet.ParameterSpec
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.STAR
 import com.squareup.kotlinpoet.TypeName
+import com.squareup.kotlinpoet.TypeVariableName
 import com.squareup.kotlinpoet.UNIT
 import com.squareup.kotlinpoet.WildcardTypeName.Companion.consumerOf
 import com.squareup.kotlinpoet.WildcardTypeName.Companion.producerOf
@@ -76,3 +78,34 @@ internal fun ServiceType.Resource.primitive(): TypeName =
 // The primitive a composite is passed as in programs.
 internal fun ServiceType.Composite.primitive(): TypeName =
     Shuttle.Primitive.composite.className().parameterizedBy(type.className(), mapper.className())
+
+///////////////////////////////////////////////////////////////////////////
+// Inline types
+///////////////////////////////////////////////////////////////////////////
+
+// The parameters of an inline input or of a lambda input, as the references programs hold.
+// Null when one of them has no reference.
+internal fun ServiceType.inlineParameters(
+    service: ServiceDescription,
+    session: FirSession
+): List<ParameterSpec>? = inlineValues(service, session)?.map { value ->
+    val reference = value.type.inlineReference()!!
+
+    val type = if (value.nullable) {
+        Shuttle.Client.Dsl.Reference.optional.className().parameterizedBy(reference)
+    } else {
+        reference
+    }
+
+    ParameterSpec(value.name.asString(), type)
+}
+
+// The reference of an inline output or of a lambda output. A model has none.
+internal fun ServiceType.inlineReference(): TypeName? = when {
+    isGeneric -> GenericType
+    isInlineOutput -> programOutput()
+    else -> null
+}
+
+// The type parameter of an inline function, which AnyValue stands for.
+internal val GenericType = TypeVariableName("T")

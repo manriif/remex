@@ -1,11 +1,13 @@
 package shuttle.server.service
 
+import kotlin.io.encoding.Base64
 import kotlin.math.absoluteValue
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 import kotlin.math.sign
 import kotlin.math.withSign
+import kotlin.random.Random
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
@@ -17,33 +19,24 @@ import kotlin.time.Duration.Companion.nanoseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.DurationUnit
 import kotlin.time.Instant
+import kotlin.time.isDistantFuture
+import kotlin.time.isDistantPast
 import kotlin.time.toDuration
 import kotlin.uuid.Uuid
+import kotlinx.coroutines.flow.FlowCollector
 import shuttle.annotation.ServerEnvironment
 import shuttle.annotation.ServerService
-import shuttle.fault.ArithmeticException
-import shuttle.fault.AssertionError
-import shuttle.fault.CharacterCodingException
-import shuttle.fault.ClassCastException
-import shuttle.fault.ConcurrentModificationException
-import shuttle.fault.Error
-import shuttle.fault.Exception
-import shuttle.fault.IllegalArgumentException
-import shuttle.fault.IllegalStateException
-import shuttle.fault.IndexOutOfBoundsException
-import shuttle.fault.NoSuchElementException
-import shuttle.fault.NotImplementedError
-import shuttle.fault.NullPointerException
-import shuttle.fault.NumberFormatException
-import shuttle.fault.RuntimeException
-import shuttle.fault.Throwable
-import shuttle.fault.UnsupportedOperationException
+import shuttle.model.NullableBooleanModel
 import shuttle.model.NullableCharModel
 import shuttle.model.NullableDoubleModel
+import shuttle.model.NullableDurationModel
+import shuttle.model.NullableFloatModel
+import shuttle.model.NullableInstantModel
 import shuttle.model.NullableIntModel
 import shuttle.model.NullableLongModel
 import shuttle.server.service.ServerServiceRegistrarImpl.Companion.install
 import shuttle.service.CORE_SERVICE
+import shuttle.service.CoreFaults
 import shuttle.service.CoreService
 
 // The core service is injected into every environment.
@@ -62,78 +55,113 @@ internal val BuiltinCoreService = checkNotNull(BuiltinServices[CORE_SERVICE]) {
 ///////////////////////////////////////////////////////////////////////////
 
 @ServerService(CoreService::class)
-internal class CoreServerService {
+internal class CoreServerService : CoreFaults {
 
     ///////////////////////////////////////////////////////////////////////////
-    // Faults
+    // Math
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun throwable(throwable: kotlin.Throwable): Throwable =
-        Throwable(throwable.message)
+    override fun sqrt(value: Double): Double = kotlin.math.sqrt(value)
 
-    override fun error(throwable: kotlin.Throwable): Error? =
-        (throwable as? kotlin.Error)?.let { Error(it.message) }
+    override fun cbrt(value: Double): Double = kotlin.math.cbrt(value)
 
-    override fun assertionError(throwable: kotlin.Throwable): AssertionError? =
-        (throwable as? kotlin.AssertionError)?.let { AssertionError(it.message) }
+    override fun exp(value: Double): Double = kotlin.math.exp(value)
 
-    override fun notImplementedError(throwable: kotlin.Throwable): NotImplementedError? =
-        (throwable as? kotlin.NotImplementedError)?.let { NotImplementedError(it.message) }
+    override fun ln(value: Double): Double = kotlin.math.ln(value)
 
-    override fun exception(throwable: kotlin.Throwable): Exception? =
-        (throwable as? kotlin.Exception)?.let { Exception(it.message) }
+    override fun log10(value: Double): Double = kotlin.math.log10(value)
 
-    override fun characterCodingException(throwable: kotlin.Throwable): CharacterCodingException? =
-        (throwable as? kotlin.text.CharacterCodingException)?.let { exception ->
-            CharacterCodingException(exception.message)
-        }
+    override fun log2(value: Double): Double = kotlin.math.log2(value)
 
-    override fun runtimeException(throwable: kotlin.Throwable): RuntimeException? =
-        (throwable as? kotlin.RuntimeException)?.let { RuntimeException(it.message) }
+    override fun sin(value: Double): Double = kotlin.math.sin(value)
 
-    override fun arithmeticException(throwable: kotlin.Throwable): ArithmeticException? =
-        (throwable as? kotlin.ArithmeticException)?.let { ArithmeticException(it.message) }
+    override fun cos(value: Double): Double = kotlin.math.cos(value)
 
-    override fun classCastException(throwable: kotlin.Throwable): ClassCastException? =
-        (throwable as? kotlin.ClassCastException)?.let { ClassCastException(it.message) }
+    override fun tan(value: Double): Double = kotlin.math.tan(value)
 
-    override fun concurrentModificationException(
-        throwable: kotlin.Throwable
-    ): ConcurrentModificationException? =
-        (throwable as? kotlin.ConcurrentModificationException)?.let { exception ->
-            ConcurrentModificationException(exception.message)
-        }
+    override fun asin(value: Double): Double = kotlin.math.asin(value)
 
-    override fun illegalArgumentException(throwable: kotlin.Throwable): IllegalArgumentException? =
-        (throwable as? kotlin.IllegalArgumentException)?.let { exception ->
-            IllegalArgumentException(exception.message)
-        }
+    override fun acos(value: Double): Double = kotlin.math.acos(value)
 
-    override fun numberFormatException(throwable: kotlin.Throwable): NumberFormatException? =
-        (throwable as? kotlin.NumberFormatException)?.let { NumberFormatException(it.message) }
+    override fun atan(value: Double): Double = kotlin.math.atan(value)
 
-    override fun illegalStateException(throwable: kotlin.Throwable): IllegalStateException? =
-        (throwable as? kotlin.IllegalStateException)?.let { IllegalStateException(it.message) }
+    override fun floor(value: Double): Double = kotlin.math.floor(value)
 
-    override fun indexOutOfBoundsException(
-        throwable: kotlin.Throwable
-    ): IndexOutOfBoundsException? =
-        (throwable as? kotlin.IndexOutOfBoundsException)?.let { exception ->
-            IndexOutOfBoundsException(exception.message)
-        }
+    override fun ceil(value: Double): Double = kotlin.math.ceil(value)
 
-    override fun noSuchElementException(throwable: kotlin.Throwable): NoSuchElementException? =
-        (throwable as? kotlin.NoSuchElementException)?.let { NoSuchElementException(it.message) }
+    override fun round(value: Double): Double = kotlin.math.round(value)
 
-    override fun nullPointerException(throwable: kotlin.Throwable): NullPointerException? =
-        (throwable as? kotlin.NullPointerException)?.let { NullPointerException(it.message) }
+    override fun truncate(value: Double): Double = kotlin.math.truncate(value)
 
-    override fun unsupportedOperationException(
-        throwable: kotlin.Throwable
-    ): UnsupportedOperationException? =
-        (throwable as? kotlin.UnsupportedOperationException)?.let { exception ->
-            UnsupportedOperationException(exception.message)
-        }
+    override fun log(value: Double, other: Double): Double = kotlin.math.log(value, other)
+
+    override fun atan2(value: Double, other: Double): Double = kotlin.math.atan2(value, other)
+
+    override fun hypot(value: Double, other: Double): Double = kotlin.math.hypot(value, other)
+
+    override fun sqrt(value: Float): Float = kotlin.math.sqrt(value)
+
+    override fun cbrt(value: Float): Float = kotlin.math.cbrt(value)
+
+    override fun exp(value: Float): Float = kotlin.math.exp(value)
+
+    override fun ln(value: Float): Float = kotlin.math.ln(value)
+
+    override fun log10(value: Float): Float = kotlin.math.log10(value)
+
+    override fun log2(value: Float): Float = kotlin.math.log2(value)
+
+    override fun sin(value: Float): Float = kotlin.math.sin(value)
+
+    override fun cos(value: Float): Float = kotlin.math.cos(value)
+
+    override fun tan(value: Float): Float = kotlin.math.tan(value)
+
+    override fun asin(value: Float): Float = kotlin.math.asin(value)
+
+    override fun acos(value: Float): Float = kotlin.math.acos(value)
+
+    override fun atan(value: Float): Float = kotlin.math.atan(value)
+
+    override fun floor(value: Float): Float = kotlin.math.floor(value)
+
+    override fun ceil(value: Float): Float = kotlin.math.ceil(value)
+
+    override fun round(value: Float): Float = kotlin.math.round(value)
+
+    override fun truncate(value: Float): Float = kotlin.math.truncate(value)
+
+    override fun log(value: Float, other: Float): Float = kotlin.math.log(value, other)
+
+    override fun atan2(value: Float, other: Float): Float = kotlin.math.atan2(value, other)
+
+    override fun hypot(value: Float, other: Float): Float = kotlin.math.hypot(value, other)
+
+    override fun abs(value: Int): Int = kotlin.math.abs(value)
+
+    override fun abs(value: Long): Long = kotlin.math.abs(value)
+
+    override fun abs(value: Float): Float = kotlin.math.abs(value)
+
+    override fun abs(value: Double): Double = kotlin.math.abs(value)
+
+    override fun min(value: Int, other: Int): Int = kotlin.math.min(value, other)
+
+    override fun max(value: Int, other: Int): Int = kotlin.math.max(value, other)
+
+    override fun min(value: Long, other: Long): Long = kotlin.math.min(value, other)
+
+    override fun max(value: Long, other: Long): Long = kotlin.math.max(value, other)
+
+    override fun min(value: Float, other: Float): Float = kotlin.math.min(value, other)
+
+    override fun max(value: Float, other: Float): Float = kotlin.math.max(value, other)
+
+    override fun min(value: Double, other: Double): Double = kotlin.math.min(value, other)
+
+    override fun max(value: Double, other: Double): Double = kotlin.math.max(value, other)
+
+    override fun ByteArray(value: Int): ByteArray = kotlin.ByteArray(value)
 
     ///////////////////////////////////////////////////////////////////////////
     // Int
@@ -170,6 +198,10 @@ internal class CoreServerService {
 
     override fun toString(value: Int, other: Int): String = value.toString(other)
 
+    override fun toHexString(value: Int): String = value.toHexString()
+
+    override fun digitToChar(value: Int): Char = value.digitToChar()
+
     ///////////////////////////////////////////////////////////////////////////
     // Long
     ///////////////////////////////////////////////////////////////////////////
@@ -204,6 +236,8 @@ internal class CoreServerService {
     override fun rotateRight(value: Long, other: Int): Long = value.rotateRight(other)
 
     override fun toString(value: Long, other: Int): String = value.toString(other)
+
+    override fun toHexString(value: Long): String = value.toHexString()
 
     ///////////////////////////////////////////////////////////////////////////
     // Float
@@ -300,6 +334,16 @@ internal class CoreServerService {
     override fun digitToIntOrNull(value: Char): NullableIntModel =
         NullableIntModel(value.digitToIntOrNull())
 
+    override fun digitToInt(value: Char, radix: Int): Int = value.digitToInt(radix)
+
+    override fun digitToIntOrNull(value: Char, radix: Int): NullableIntModel =
+        NullableIntModel(value.digitToIntOrNull(radix))
+
+    override fun equals(value: Char, other: Char, ignoreCase: Boolean): Boolean =
+        value.equals(other, ignoreCase)
+
+    override fun titlecase(value: Char): String = value.titlecase()
+
     ///////////////////////////////////////////////////////////////////////////
     // String
     ///////////////////////////////////////////////////////////////////////////
@@ -345,13 +389,21 @@ internal class CoreServerService {
 
     override fun repeat(value: String, other: Int): String = value.repeat(other)
 
-    override fun indexOf(value: String, other: String): Int = value.indexOf(other)
+    override fun indexOf(value: String, string: String, startIndex: Int, ignoreCase: Boolean): Int =
+        value.indexOf(string, startIndex, ignoreCase)
 
-    override fun indexOf(value: String, other: Char): Int = value.indexOf(other)
+    override fun indexOf(value: String, char: Char, startIndex: Int, ignoreCase: Boolean): Int =
+        value.indexOf(char, startIndex, ignoreCase)
 
-    override fun lastIndexOf(value: String, other: String): Int = value.lastIndexOf(other)
+    override fun lastIndexOf(
+        value: String,
+        string: String,
+        startIndex: Int,
+        ignoreCase: Boolean
+    ): Int = value.lastIndexOf(string, startIndex, ignoreCase)
 
-    override fun lastIndexOf(value: String, other: Char): Int = value.lastIndexOf(other)
+    override fun lastIndexOf(value: String, char: Char, startIndex: Int, ignoreCase: Boolean): Int =
+        value.lastIndexOf(char, startIndex, ignoreCase)
 
     override fun removePrefix(value: String, other: String): String = value.removePrefix(other)
 
@@ -377,6 +429,105 @@ internal class CoreServerService {
 
     override fun encodeToByteArray(value: String): ByteArray = value.encodeToByteArray()
 
+    override fun encodeToByteArray(
+        value: String,
+        startIndex: Int,
+        endIndex: Int,
+        throwOnInvalidSequence: Boolean
+    ): ByteArray = value.encodeToByteArray(startIndex, endIndex, throwOnInvalidSequence)
+
+    override fun equals(value: String, other: String, ignoreCase: Boolean): Boolean =
+        value.equals(other, ignoreCase)
+
+    override fun compareTo(value: String, other: String, ignoreCase: Boolean): Int =
+        value.compareTo(other, ignoreCase)
+
+    override fun substringBefore(value: String, delimiter: String): String =
+        value.substringBefore(delimiter)
+
+    override fun substringAfter(value: String, delimiter: String): String =
+        value.substringAfter(delimiter)
+
+    override fun substringBeforeLast(value: String, delimiter: String): String =
+        value.substringBeforeLast(delimiter)
+
+    override fun substringAfterLast(value: String, delimiter: String): String =
+        value.substringAfterLast(delimiter)
+
+    override fun removeSurrounding(value: String, delimiter: String): String =
+        value.removeSurrounding(delimiter)
+
+    override fun replace(value: String, oldChar: Char, newChar: Char): String =
+        value.replace(oldChar, newChar)
+
+    override fun replaceFirst(value: String, oldValue: String, newValue: String): String =
+        value.replaceFirst(oldValue, newValue)
+
+    override fun getOrNull(value: String, other: Int): NullableCharModel =
+        NullableCharModel(value.getOrNull(other))
+
+    override fun toInt(value: String): Int = value.toInt()
+
+    override fun toLong(value: String): Long = value.toLong()
+
+    override fun toFloat(value: String): Float = value.toFloat()
+
+    override fun toDouble(value: String): Double = value.toDouble()
+
+    override fun toFloatOrNull(value: String): NullableFloatModel =
+        NullableFloatModel(value.toFloatOrNull())
+
+    override fun toInt(value: String, radix: Int): Int = value.toInt(radix)
+
+    override fun toIntOrNull(value: String, radix: Int): NullableIntModel =
+        NullableIntModel(value.toIntOrNull(radix))
+
+    override fun toLong(value: String, radix: Int): Long = value.toLong(radix)
+
+    override fun toLongOrNull(value: String, radix: Int): NullableLongModel =
+        NullableLongModel(value.toLongOrNull(radix))
+
+    override fun toBoolean(value: String): Boolean = value.toBoolean()
+
+    override fun toBooleanStrict(value: String): Boolean = value.toBooleanStrict()
+
+    override fun toBooleanStrictOrNull(value: String): NullableBooleanModel =
+        NullableBooleanModel(value.toBooleanStrictOrNull())
+
+    override fun hexToInt(value: String): Int = value.hexToInt()
+
+    override fun hexToLong(value: String): Long = value.hexToLong()
+
+    override fun hexToByteArray(value: String): ByteArray = value.hexToByteArray()
+
+    override fun lastIndex(value: String): Int = value.lastIndex
+
+    override fun isNullOrEmpty(value: String?): Boolean = value.isNullOrEmpty()
+
+    override fun isNullOrBlank(value: String?): Boolean = value.isNullOrBlank()
+
+    override fun orEmpty(value: String?): String = value.orEmpty()
+
+    override suspend fun splitToSequence(
+        value: String,
+        delimiter: String,
+        collector: FlowCollector<String>
+    ) {
+        value.splitToSequence(delimiter).forEach { collector.emit(it) }
+    }
+
+    override suspend fun lineSequence(value: String, collector: FlowCollector<String>) {
+        value.lineSequence().forEach { collector.emit(it) }
+    }
+
+    override suspend fun chunkedSequence(
+        value: String,
+        size: Int,
+        collector: FlowCollector<String>
+    ) {
+        value.chunkedSequence(size).forEach { collector.emit(it) }
+    }
+
     ///////////////////////////////////////////////////////////////////////////
     // ByteArray
     ///////////////////////////////////////////////////////////////////////////
@@ -390,6 +541,25 @@ internal class CoreServerService {
     override fun plus(value: ByteArray, other: ByteArray): ByteArray = value + other
 
     override fun decodeToString(value: ByteArray): String = value.decodeToString()
+
+    override fun decodeToString(
+        value: ByteArray,
+        startIndex: Int,
+        endIndex: Int,
+        throwOnInvalidSequence: Boolean
+    ): String = value.decodeToString(startIndex, endIndex, throwOnInvalidSequence)
+
+    override fun copyOf(value: ByteArray): ByteArray = value.copyOf()
+
+    override fun copyOf(value: ByteArray, newSize: Int): ByteArray = value.copyOf(newSize)
+
+    override fun indexOf(value: ByteArray, element: Byte): Int = value.indexOf(element)
+
+    override fun contains(value: ByteArray, element: Byte): Boolean = element in value
+
+    override fun toHexString(value: ByteArray): String = value.toHexString()
+
+    override fun contentToString(value: ByteArray): String = value.contentToString()
 
     ///////////////////////////////////////////////////////////////////////////
     // Duration
@@ -443,25 +613,168 @@ internal class CoreServerService {
 
     override fun toDuration(value: Double, unit: DurationUnit): Duration = value.toDuration(unit)
 
+    override fun plus(value: Duration, other: Duration): Duration = value + other
+
+    override fun minus(value: Duration, other: Duration): Duration = value - other
+
+    override fun times(value: Duration, other: Int): Duration = value * other
+
+    override fun times(value: Duration, other: Double): Duration = value * other
+
+    override fun div(value: Duration, other: Int): Duration = value / other
+
+    override fun div(value: Duration, other: Double): Duration = value / other
+
+    override fun div(value: Duration, other: Duration): Double = value / other
+
+    override fun unaryMinus(value: Duration): Duration = -value
+
+    override fun compareTo(value: Duration, other: Duration): Int = value.compareTo(other)
+
+    override fun coerceAtLeast(value: Duration, other: Duration): Duration =
+        value.coerceAtLeast(other)
+
+    override fun coerceAtMost(value: Duration, other: Duration): Duration =
+        value.coerceAtMost(other)
+
+    override fun coerceIn(
+        value: Duration,
+        minimumValue: Duration,
+        maximumValue: Duration
+    ): Duration = value.coerceIn(minimumValue, maximumValue)
+
+    override fun isNegative(value: Duration): Boolean = value.isNegative()
+
+    override fun isPositive(value: Duration): Boolean = value.isPositive()
+
+    override fun isInfinite(value: Duration): Boolean = value.isInfinite()
+
+    override fun isFinite(value: Duration): Boolean = value.isFinite()
+
+    override fun toDouble(value: Duration, unit: DurationUnit): Double = value.toDouble(unit)
+
+    override fun toLong(value: Duration, unit: DurationUnit): Long = value.toLong(unit)
+
+    override fun toIsoString(value: Duration): String = value.toIsoString()
+
+    override fun absoluteValue(value: Duration): Duration = value.absoluteValue
+
+    override fun inWholeNanoseconds(value: Duration): Long = value.inWholeNanoseconds
+
+    override fun inWholeMicroseconds(value: Duration): Long = value.inWholeMicroseconds
+
+    override fun inWholeMilliseconds(value: Duration): Long = value.inWholeMilliseconds
+
+    override fun inWholeSeconds(value: Duration): Long = value.inWholeSeconds
+
+    override fun inWholeMinutes(value: Duration): Long = value.inWholeMinutes
+
+    override fun inWholeHours(value: Duration): Long = value.inWholeHours
+
+    override fun inWholeDays(value: Duration): Long = value.inWholeDays
+
+    override fun Duration.Companion.parse(value: String): Duration = Duration.parse(value)
+
+    override fun Duration.Companion.parseIsoString(value: String): Duration =
+        Duration.parseIsoString(value)
+
+    override fun Duration.Companion.parseOrNull(value: String): NullableDurationModel =
+        NullableDurationModel(Duration.parseOrNull(value))
+
+    override fun Duration.Companion.parseIsoStringOrNull(value: String): NullableDurationModel =
+        NullableDurationModel(Duration.parseIsoStringOrNull(value))
+
     ///////////////////////////////////////////////////////////////////////////
     // Instant
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun fromEpochSeconds(epochSeconds: Long, nanosecondAdjustment: Int): Instant =
-        Instant.fromEpochSeconds(epochSeconds, nanosecondAdjustment)
+    override fun Instant.Companion.fromEpochSeconds(
+        epochSeconds: Long,
+        nanosecondAdjustment: Int
+    ): Instant = Instant.fromEpochSeconds(epochSeconds, nanosecondAdjustment)
 
-    override fun fromEpochMilliseconds(value: Long): Instant = Instant.fromEpochMilliseconds(value)
+    override fun Instant.Companion.fromEpochMilliseconds(value: Long): Instant =
+        Instant.fromEpochMilliseconds(value)
 
-    override fun now(): Instant = Clock.System.now()
+    override fun Instant.Companion.parse(value: String): Instant = Instant.parse(value)
+
+    override fun Instant.Companion.parseOrNull(value: String): NullableInstantModel =
+        NullableInstantModel(Instant.parseOrNull(value))
+
+    override fun toEpochMilliseconds(value: Instant): Long = value.toEpochMilliseconds()
+
+    override fun epochSeconds(value: Instant): Long = value.epochSeconds
+
+    override fun nanosecondsOfSecond(value: Instant): Int = value.nanosecondsOfSecond
+
+    override fun isDistantPast(value: Instant): Boolean = value.isDistantPast
+
+    override fun isDistantFuture(value: Instant): Boolean = value.isDistantFuture
+
+    override fun plus(value: Instant, other: Duration): Instant = value + other
+
+    override fun minus(value: Instant, other: Duration): Instant = value - other
+
+    override fun minus(value: Instant, other: Instant): Duration = value - other
+
+    override fun compareTo(value: Instant, other: Instant): Int = value.compareTo(other)
+
+    override fun Clock.System.now(): Instant = Clock.System.now()
 
     ///////////////////////////////////////////////////////////////////////////
     // Uuid
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun parse(value: String): Uuid = Uuid.parse(value)
+    override fun Uuid.Companion.parse(value: String): Uuid = Uuid.parse(value)
 
-    override fun fromLongs(mostSignificantBits: Long, leastSignificantBits: Long): Uuid =
-        Uuid.fromLongs(mostSignificantBits, leastSignificantBits)
+    override fun Uuid.Companion.fromLongs(
+        mostSignificantBits: Long,
+        leastSignificantBits: Long
+    ): Uuid = Uuid.fromLongs(mostSignificantBits, leastSignificantBits)
 
-    override fun random(): Uuid = Uuid.random()
+    override fun Uuid.Companion.random(): Uuid = Uuid.random()
+
+    override fun Uuid.Companion.parseHex(value: String): Uuid = Uuid.parseHex(value)
+
+    override fun Uuid.Companion.fromByteArray(value: ByteArray): Uuid = Uuid.fromByteArray(value)
+
+    override fun toHexString(value: Uuid): String = value.toHexString()
+
+    override fun toByteArray(value: Uuid): ByteArray = value.toByteArray()
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Random
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun Random.Default.nextInt(): Int = Random.nextInt()
+
+    override fun Random.Default.nextInt(value: Int): Int = Random.nextInt(value)
+
+    override fun Random.Default.nextInt(from: Int, until: Int): Int = Random.nextInt(from, until)
+
+    override fun Random.Default.nextLong(): Long = Random.nextLong()
+
+    override fun Random.Default.nextLong(value: Long): Long = Random.nextLong(value)
+
+    override fun Random.Default.nextLong(from: Long, until: Long): Long =
+        Random.nextLong(from, until)
+
+    override fun Random.Default.nextDouble(): Double = Random.nextDouble()
+
+    override fun Random.Default.nextDouble(value: Double): Double = Random.nextDouble(value)
+
+    override fun Random.Default.nextDouble(from: Double, until: Double): Double =
+        Random.nextDouble(from, until)
+
+    override fun Random.Default.nextBoolean(): Boolean = Random.nextBoolean()
+
+    override fun Random.Default.nextBytes(value: Int): ByteArray = Random.nextBytes(value)
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Base64
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun Base64.Default.encode(value: ByteArray): String = Base64.encode(value)
+
+    override fun Base64.Default.decode(value: String): ByteArray = Base64.decode(value)
 }

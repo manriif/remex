@@ -19,6 +19,9 @@ interface PaymentServiceV1
 @ClientService(PaymentServiceV1::class)
 abstract class PaymentClientServiceV1 {
 
+    override fun paymentRefused(throwable: Throwable): PaymentRefused? =
+        (throwable as? PaymentRefusedException)?.let { PaymentRefused(it.code) }
+
     override fun paymentRefused(model: PaymentRefused, cause: Throwable?): PaymentRefusedException =
         PaymentRefusedException(model.code)
 }

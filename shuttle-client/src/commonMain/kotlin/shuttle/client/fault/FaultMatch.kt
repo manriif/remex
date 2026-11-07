@@ -1,0 +1,70 @@
+package shuttle.client.fault
+
+import shuttle.client.service.RegisteredService
+import shuttle.client.session.ClientSession
+import shuttle.codec.encodeCollection
+import shuttle.service.CORE_SERVICE
+import shuttle.transport.Writer
+
+// A concrete fault that fits a throwable, with its model.
+internal class FaultMatch<Model : Any>(
+    val fault: CatchableImpl.Concrete<Model, *>,
+    val model: Model
+) {
+
+    // The fault, then its typed leaves, as the server reads a fault it receives.
+    fun encode(writer: Writer, session: ClientSession) {
+        writer.writeShort(fault.namespace)
+        writer.writeShort(fault.identifier)
+        writer.encodeCollection(fault.encoders) { it.encodeLeaf(model, this, session) }
+    }
+}
+
+///////////////////////////////////////////////////////////////////////////
+// Matching
+///////////////////////////////////////////////////////////////////////////
+
+// The most specific fault that fits, like on the server. The faults of the services come first.
+// The core faults are tried only when none of them fits, and the core throwable fits any.
+internal fun List<RegisteredService>.match(throwable: Throwable): FaultMatch<*> {
+    val (core, own) = partition { it.id == CORE_SERVICE }
+
+    return match(own, throwable)
+        ?: match(core, throwable)
+        ?: error("No fault fits $throwable")
+}
+
+// A fault loses to a fitting descendant, then the first declared wins.
+// The runtime class of the model refines it to the deepest declared fault it is an instance of.
+private fun List<RegisteredService>.match(
+    services: List<RegisteredService>,
+    throwable: Throwable
+): FaultMatch<*>? {
+    val faults = services.flatMap { it.faults }.filterIsInstance<CatchableImpl.Concrete<*, *>>()
+
+    val matches = faults.mapNotNull { fault ->
+        val model = fault.match(throwable) ?: return@mapNotNull null
+        faults.mapNotNull { it.matchOf(model) }.maxByOrNull { ancestors(it.fault).size }
+    }
+
+    return matches.firstOrNull { match ->
+        matches.none { other ->
+            other.fault !== match.fault && match.fault in ancestors(other.fault)
+        }
+    }
+}
+
+// The ancestors of a fault, nearest first. A parent is in the same service or in the core one.
+internal fun List<RegisteredService>.ancestors(
+    fault: CatchableImpl<*, *>
+): List<CatchableImpl<*, *>> {
+    val core = single { it.id == CORE_SERVICE }
+
+    return generateSequence(fault) { child ->
+        val parent = child.parent ?: return@generateSequence null
+        val own = this[child.namespace.toInt()].faults
+
+        own.firstOrNull { it.model == parent }
+            ?: core.faults.first { it.model == parent }
+    }.drop(1).toList()
+}

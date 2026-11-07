@@ -15,6 +15,7 @@ import shuttle.codec.encode
 import shuttle.server.fault.ServerFault
 import shuttle.server.function.ServerFunction
 import shuttle.server.resource.ResourceKey
+import shuttle.session.Leaf
 import shuttle.server.resource.SessionResources
 import shuttle.transport.Writer
 import shuttle.value.ValueType
@@ -114,16 +115,16 @@ internal class Invocation(
     }
 
     // The next element, or null at the end.
-    // A failed client flow fails here, a failed producer rethrows its failure.
+    // A failed client flow fails here with its fault, a failed producer rethrows its failure.
     suspend fun next(collection: Collection): Element? = when (collection) {
         is Client -> when (val reply = host.next(collection.id)) {
             is Next -> {
                 val parent = FlowSource.Parent(collection.id, collection.sequence++)
-                Element(reply.leaves, parent)
+                Element(reply.leaves.map { host.value(it) }, parent)
             }
 
             End -> null
-            is Failed -> throw IllegalStateException(reply.message)
+            is Failed -> throw ProgramException(reply.throwable)
         }
 
         is Produced -> {
@@ -140,7 +141,7 @@ internal class Invocation(
     }
 
     suspend fun emit(target: CollectorTarget, leaves: List<RuntimeValue>) = when (target) {
-        is Client -> host.emit(target.collector, leaves.map { it.asLeafValue() })
+        is Client -> host.emit(target.collector, leaves)
         is Produced -> target.channel.send(Element(leaves))
     }
 
@@ -186,7 +187,12 @@ internal interface InvocationHost {
 
     suspend fun close(collection: Long)
 
-    suspend fun emit(collector: Short, leaves: List<RuntimeValue.LeafValue>)
+    // The session keeps a resource an element holds, the client receives its id.
+    // A failing client collector fails here with its fault.
+    suspend fun emit(collector: Short, leaves: List<RuntimeValue>)
+
+    // The value of a leaf the client sent, a resource by its id included.
+    suspend fun value(leaf: Leaf?): RuntimeValue
 
     // A resource closed by the program, which the session may keep.
     suspend fun forget(resource: AutoCloseable)
@@ -196,9 +202,16 @@ internal interface InvocationHost {
 internal class Export(private val type: ValueType<*>, private val value: Any?) {
 
     // A resource leaves the invocation by the id the session keeps it under.
-    suspend fun kept(resources: SessionResources): Export = when (type) {
-        ValueType.OfResource -> Export(type, resources.keep(value as AutoCloseable))
-        else -> this
+    // An absent nullable one leaves as null.
+    suspend fun kept(resources: SessionResources): Export {
+        val resource = type == ValueType.OfResource ||
+                (type as? ValueType.OfNullable<*>)?.inner == ValueType.OfResource
+
+        return if (resource && value != null) {
+            Export(type, resources.keep(value as AutoCloseable))
+        } else {
+            this
+        }
     }
 
     @Suppress("UNCHECKED_CAST")

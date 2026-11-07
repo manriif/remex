@@ -46,6 +46,31 @@ class Payment(val amount: Int)
 @ProgramOutput
 class Outcome(val label: String, val code: Int)
 
+open class PaymentRefusedException(val code: Int) : kotlin.IllegalStateException("Refused $code")
+
+class CardExpiredException(code: Int, val month: Int) : PaymentRefusedException(code)
+
+// Both directions of the faults, written once for the client and the server.
+interface PaymentFaults : PaymentService.Faults {
+
+    override fun paymentRefused(throwable: Throwable): PaymentRefused? =
+        (throwable as? PaymentRefusedException)?.let { PaymentRefused(it.code) }
+
+    override fun cardExpired(throwable: Throwable): CardExpired? =
+        (throwable as? CardExpiredException)?.let { CardExpired(it.code, it.month) }
+
+    override fun declined(throwable: Throwable): Declined? = null
+
+    override fun paymentRefused(model: PaymentRefused, cause: Throwable?): PaymentRefusedException =
+        PaymentRefusedException(model.code)
+
+    override fun cardExpired(model: CardExpired, cause: Throwable?): CardExpiredException =
+        CardExpiredException(model.code, model.month)
+
+    override fun declined(model: Declined, cause: Throwable?): Throwable =
+        kotlin.IllegalStateException(model.message, cause)
+}
+
 ///////////////////////////////////////////////////////////////////////////
 // Server
 ///////////////////////////////////////////////////////////////////////////
@@ -55,7 +80,7 @@ class GatewayException(val code: Int, val month: Int?) : Exception("Gateway refu
 
 // A negative amount is refused, zero means an expired card.
 @ServerService(PaymentService::class)
-class PaymentServerService {
+class PaymentServerService : PaymentFaults {
 
     override fun charge(value: Int): Int = when {
         value < 0 -> throw GatewayException(value, null)
@@ -71,7 +96,7 @@ class PaymentServerService {
 
     // The runtime class of the model picks the most specific fault.
     override fun paymentRefused(throwable: Throwable): PaymentRefused? {
-        val exception = throwable as? GatewayException ?: return null
+        val exception = throwable as? GatewayException ?: return super.paymentRefused(throwable)
         val month = exception.month ?: return PaymentRefused(exception.code)
 
         return CardExpired(exception.code, month)
@@ -85,22 +110,8 @@ interface PaymentServerEnvironment
 // Client
 ///////////////////////////////////////////////////////////////////////////
 
-open class PaymentRefusedException(val code: Int) : kotlin.IllegalStateException("Refused $code")
-
-class CardExpiredException(code: Int, val month: Int) : PaymentRefusedException(code)
-
 @ClientService(PaymentService::class)
-abstract class PaymentClientService {
-
-    override fun paymentRefused(model: PaymentRefused, cause: Throwable?): PaymentRefusedException =
-        PaymentRefusedException(model.code)
-
-    override fun cardExpired(model: CardExpired, cause: Throwable?): CardExpiredException =
-        CardExpiredException(model.code, model.month)
-
-    override fun declined(model: Declined, cause: Throwable?): Throwable =
-        kotlin.IllegalStateException(model.message, cause)
-}
+abstract class PaymentClientService : PaymentFaults
 
 @ClientEnvironment(PaymentClientService::class)
 interface PaymentClientEnvironment

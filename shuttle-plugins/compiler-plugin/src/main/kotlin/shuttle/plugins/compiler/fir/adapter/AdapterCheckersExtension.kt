@@ -5,7 +5,7 @@ import org.jetbrains.kotlin.fir.analysis.checkers.declaration.DeclarationChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirDeclarationChecker
 import org.jetbrains.kotlin.fir.analysis.extensions.FirAdditionalCheckersExtension
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
-import shuttle.plugins.compiler.fir.service.ClientServiceChecker
+import shuttle.plugins.compiler.fir.service.ServiceFaultsChecker
 import shuttle.plugins.compiler.fir.service.DependencyChecker
 import shuttle.plugins.compiler.fir.service.ResourceBindingChecker
 import shuttle.plugins.compiler.fir.service.ServiceChecker
@@ -17,7 +17,7 @@ internal class AdapterCheckersExtension(session: FirSession) :
         override val regularClassCheckers: Set<FirDeclarationChecker<FirRegularClass>> = setOf(
             AdapterChecker,
             ServiceChecker,
-            ClientServiceChecker,
+            ServiceFaultsChecker,
             DependencyChecker,
             ResourceBindingChecker
         )

@@ -11,19 +11,24 @@ class Found {
     field = window
     get
 
-  class Export {
+  class Export : Twin<Export> {
     val name: StringPrimitive
       field = name
       get
 
-    val window: OptionalModelPrimitive<Export>
+    val window: OptionalPrimitive<Export>
       field = window
       get
 
-    constructor(name: StringPrimitive, window: OptionalModelPrimitive<Export>) /* primary */ {
+    constructor(name: StringPrimitive, window: OptionalPrimitive<Export>) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
+    }
+
+    override fun layout(scope: TwinScope): Export {
+      scope.model(name = "Found")
+      return Export(name = scope.field<StringPrimitive>(name = "name", value = <this>.<get-name>()), window = scope.optionalField<OptionalPrimitive<Export>>(name = "window", value = <this>.<get-window>(), adapter = Companion))
     }
 
   }
@@ -59,7 +64,7 @@ class Limit {
     field = value
     get
 
-  class Import {
+  class Import : Twin<Import> {
     val value: IntPrimitive
       field = value
       get
@@ -68,6 +73,11 @@ class Limit {
       super/*Any*/()
       /* <init>() */
 
+    }
+
+    override fun layout(scope: TwinScope): Import {
+      scope.model(name = "Limit")
+      return Import(value = scope.field<IntPrimitive>(name = "value", value = <this>.<get-value>()))
     }
 
   }
@@ -87,6 +97,10 @@ class Limit {
       <this>.property(property = Import::value)
     }
 
+    operator fun invoke(value: IntPrimitive): Import {
+      return Import(value = value)
+    }
+
   }
 
   constructor(value: Int) /* primary */ {
@@ -98,7 +112,7 @@ class Limit {
 }
 
 @ClientService(service = NullableService::class)
-abstract class NullableClientService : NullableClientServiceFaults, NullableService {
+abstract class NullableClientService : Faults {
   internal class Impl : NullableClientService {
     internal val find$0: Invocable<Query, Import, Export, Found>
       field = registrars.<get-functions>().create<Query, Import, Export, Found>(receiver = null, name = "find", signature = -827410507634495209L, importAdapter = Companion, descriptor = Companion, exportAdapter = Companion)
@@ -139,7 +153,7 @@ abstract class NullableClientService : NullableClientServiceFaults, NullableServ
 }
 
 @ServerService(service = NullableService::class)
-class NullableServerService : NullableServerServiceFunctions, NullableService {
+class NullableServerService : NullableServerServiceFunctions, Faults {
   companion object Companion : ServerServiceFactory<NullableServerService> {
     private constructor() /* primary */ {
       super/*Any*/()
@@ -211,19 +225,24 @@ class Query {
     field = range
     get
 
-  class Import {
+  class Import : Twin<Import> {
     val name: StringPrimitive
       field = name
       get
 
-    val range: OptionalModelPrimitive<Import>
+    val range: OptionalPrimitive<Import>
       field = range
       get
 
-    constructor(name: StringPrimitive, range: OptionalModelPrimitive<Import>) /* primary */ {
+    constructor(name: StringPrimitive, range: OptionalPrimitive<Import>) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
+    }
+
+    override fun layout(scope: TwinScope): Import {
+      scope.model(name = "Query")
+      return Import(name = scope.field<StringPrimitive>(name = "name", value = <this>.<get-name>()), range = scope.optionalField<OptionalPrimitive<Import>>(name = "range", value = <this>.<get-range>(), adapter = Companion))
     }
 
   }
@@ -242,6 +261,10 @@ class Query {
     override fun DescriptorScope<Import>.describe() {
       <this>.property(property = Import::name)
       <this>.optionalProperty<Import>(property = Import::range, descriptor = Companion)
+    }
+
+    operator fun invoke(name: StringPrimitive, range: OptionalPrimitive<Import>): Import {
+      return Import(name = name, range = range)
     }
 
   }
@@ -272,7 +295,7 @@ class Range {
     field = span
     get
 
-  class Import {
+  class Import : Twin<Import> {
     val start: IntPrimitive
       field = start
       get
@@ -281,7 +304,7 @@ class Range {
       field = end
       get
 
-    val limit: OptionalModelPrimitive<Import>
+    val limit: OptionalPrimitive<Import>
       field = limit
       get
 
@@ -289,10 +312,15 @@ class Range {
       field = span
       get
 
-    constructor(start: IntPrimitive, end: OptionalPrimitive<IntPrimitive>, limit: OptionalModelPrimitive<Import>, span: CompositePrimitive<Span, SpanMapper>) /* primary */ {
+    constructor(start: IntPrimitive, end: OptionalPrimitive<IntPrimitive>, limit: OptionalPrimitive<Import>, span: CompositePrimitive<Span, SpanMapper>) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
+    }
+
+    override fun layout(scope: TwinScope): Import {
+      scope.model(name = "Range")
+      return Import(start = scope.field<IntPrimitive>(name = "start", value = <this>.<get-start>()), end = scope.optionalField<OptionalPrimitive<IntPrimitive>>(name = "end", value = <this>.<get-end>(), adapter = BuiltinAdapters.<get-NullableInt>()), limit = scope.optionalField<OptionalPrimitive<Import>>(name = "limit", value = <this>.<get-limit>(), adapter = Companion), span = scope.field<CompositePrimitive<Span, SpanMapper>>(name = "span", value = <this>.<get-span>()))
     }
 
   }
@@ -313,6 +341,10 @@ class Range {
       <this>.property(property = Import::end)
       <this>.optionalProperty<Import>(property = Import::limit, descriptor = Companion)
       <this>.composite<Span, SpanMapper, Transfer>(property = Import::span, transfer = Companion)
+    }
+
+    operator fun invoke(start: IntPrimitive, end: OptionalPrimitive<IntPrimitive>, limit: OptionalPrimitive<Import>, span: CompositePrimitive<Span, SpanMapper>): Import {
+      return Import(start = start, end = end, limit = limit, span = span)
     }
 
   }
@@ -352,7 +384,7 @@ class SpanParts {
     field = end
     get
 
-  class Transfer {
+  class Transfer : Twin<Transfer> {
     val start: LongPrimitive
       field = start
       get
@@ -365,6 +397,11 @@ class SpanParts {
       super/*Any*/()
       /* <init>() */
 
+    }
+
+    override fun layout(scope: TwinScope): Transfer {
+      scope.model(name = "SpanParts")
+      return Transfer(start = scope.field<LongPrimitive>(name = "start", value = <this>.<get-start>()), end = scope.field<LongPrimitive>(name = "end", value = <this>.<get-end>()))
     }
 
   }
@@ -393,6 +430,10 @@ class SpanParts {
       return Transfer(start = <this>.exportLong(property = Transfer::start), end = <this>.exportLong(property = Transfer::end))
     }
 
+    operator fun invoke(start: LongPrimitive, end: LongPrimitive): Transfer {
+      return Transfer(start = start, end = end)
+    }
+
   }
 
   constructor(start: Long, end: Long) /* primary */ {
@@ -413,7 +454,7 @@ class Window {
     field = end
     get
 
-  class Export {
+  class Export : Twin<Export> {
     val start: IntPrimitive
       field = start
       get
@@ -426,6 +467,11 @@ class Window {
       super/*Any*/()
       /* <init>() */
 
+    }
+
+    override fun layout(scope: TwinScope): Export {
+      scope.model(name = "Window")
+      return Export(start = scope.field<IntPrimitive>(name = "start", value = <this>.<get-start>()), end = scope.optionalField<OptionalPrimitive<IntPrimitive>>(name = "end", value = <this>.<get-end>(), adapter = BuiltinAdapters.<get-NullableInt>()))
     }
 
   }
@@ -457,6 +503,9 @@ class Window {
 
 @Service(id = "test.NullableService", functions = [Function(name = "find", input = Query::class, output = Found::class)], composites = [Composite(type = Span::class, mapper = SpanMapper::class)])
 interface NullableService {
+  interface Faults {
+  }
+
 }
 
 object SpanMapper : Mapper<Span, SpanParts> {
@@ -474,12 +523,6 @@ object SpanMapper : Mapper<Span, SpanParts> {
     return Span(start = transfer.<get-start>(), end = transfer.<get-end>())
   }
 
-}
-
-// FILE: NullableClientServiceFaults.kt
-package test
-
-interface NullableClientServiceFaults {
 }
 
 // FILE: NullableServerServiceFunctions.kt

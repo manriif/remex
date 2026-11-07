@@ -1,9 +1,13 @@
 package shuttle.database
 
+import kotlinx.coroutines.flow.FlowCollector
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import shuttle.client.ShuttleClient
 import shuttle.client.invocable.await
+import shuttle.database.dsl.ConnectAll
 import shuttle.database.dsl.Name
+import shuttle.database.dsl.Names
 import shuttle.database.dsl.Open
 import shuttle.database.dsl.Query
 import shuttle.resource.ResourceHandle
@@ -17,11 +21,123 @@ import kotlin.test.assertTrue
 
 class ResourceTest {
 
+    // A handle crosses inside models: in an output, and below the top of an input.
+    @Test
+    fun nestedHandles() = database { client, server ->
+        val session = client.connect("main").await()
+
+        assertEquals("main", session.name)
+        assertEquals("main", client.name(session.connection).await())
+        assertEquals(3 * 2 + 4, client.run(Statement(Query(session.connection, "abc"), 2)).await())
+        assertFalse(server.opened.single().closed.isCompleted)
+    }
+
+    // A server function emits handles into a produced flow, another one reads their resources.
+    // The invocation exports none of them, so it closes them when it ends.
+    @Test
+    fun producedHandles() = database { client, server ->
+        val joined by client.programs.creating(Name, Named) { _ ->
+            val sessions by Produce(Session) { collector ->
+                ConnectAll(Literal(2), collector)
+            }
+
+            Named(Names(sessions))
+        }
+
+        assertEquals("db0db1", joined(Name("")).await().name)
+        server.opened.forEach { it.closed.await() }
+    }
+
+    // A client collector receives handles of its session, which outlive the invocation.
+    @Test
+    fun collectedHandles() = database { client, server ->
+        val collect by client.programs.creating(Collect, Named) { input ->
+            val sessions by Produce(Session) { collector ->
+                ConnectAll(input.count, collector)
+            }
+
+            For(sessions) { _, session ->
+                input.opened.Emit(Opened(session.connection))
+            }
+
+            Named(Literal("collected"))
+        }
+
+        val handles = mutableListOf<ResourceHandle<Connection>>()
+        val _ = collect(Collect(2, FlowCollector { handles += it.connection })).await()
+
+        assertEquals(listOf("db0", "db1"), handles.map { client.name(it).await() })
+        assertTrue(server.opened.none { it.closed.isCompleted })
+    }
+
+    // A client flow sends handles of its session to the program.
+    @Test
+    fun streamedHandles() = database { client, _ ->
+        val first = client.exported("first")
+        val second = client.exported("second")
+
+        val named by client.programs.creating(Uses, Named) { input ->
+            var names by ""
+
+            For(input.uses) { _, use ->
+                names += use.connection.Name()
+            }
+
+            Named(names)
+        }
+
+        assertEquals("firstsecond", named(Uses(flowOf(Use(first), Use(second)))).await().name)
+    }
+
+    // A nullable handle is null or a handle, as a field, below a nullable model and in outputs.
+    @Test
+    fun nullableHandles() = database { client, _ ->
+        val connection = client.exported("main")
+
+        assertEquals("main", client.nameOr(Maybe(connection, "none")).await())
+        assertEquals("none", client.nameOr(Maybe(null, "none")).await())
+        assertEquals(3 + 4, client.measure(Optionally(Query(connection, "abc"), 0)).await())
+        assertEquals(9, client.measure(Optionally(null, 9)).await())
+        assertEquals(null, client.find("").await().connection)
+
+        val found = client.find("other").await().connection
+        assertEquals("other", client.name(found!!).await())
+    }
+
+    // A program reads a nullable handle and returns one.
+    @Test
+    fun nullableProgramHandles() = database { client, _ ->
+        val connection = client.exported("main")
+
+        val named by client.programs.creating(MaybeUse, Named) { input ->
+            val maybe = input.connection
+
+            If(maybe.IsNull()) {
+                Return(Named(Literal("none")))
+            }
+
+            Named(maybe.OrThrow().Name())
+        }
+
+        val opened by client.programs.creating(Name, MaybeOpened) { input ->
+            If(input.value Equals Literal("")) {
+                Return(MaybeOpened(Null))
+            }
+
+            MaybeOpened(Open(input.value))
+        }
+
+        assertEquals("main", named(MaybeUse(connection)).await().name)
+        assertEquals("none", named(MaybeUse(null)).await().name)
+        assertEquals(null, opened(Name("")).await().connection)
+        assertEquals("kept", client.name(opened(Name("kept")).await().connection!!).await())
+    }
+
     // A resource the invocation did not export is closed when it ends.
     @Test
     fun unexportedIsClosed() = database { client, server ->
         val name by client.programs.creating(Name, Named) { input ->
-            Return(Named(input.value.Open().Name()))
+            Return(Named(Open(input.value).Name()))
         }
 
         assertEquals("local", name(Name("local")).await().name)
@@ -125,7 +241,7 @@ class ResourceTest {
         name: String
     ): ResourceHandle<Connection> {
         val open by programs.creating(Name, Opened) { input ->
-            Return(Opened(input.value.Open()))
+            Return(Opened(Open(input.value)))
         }
 
         return open(Name(name)).await().connection

@@ -2,7 +2,7 @@
 package test
 
 @ClientService(service = DatabaseService::class)
-abstract class DatabaseClientService : DatabaseClientServiceFaults, DatabaseService {
+abstract class DatabaseClientService : Faults {
   internal class Impl : DatabaseClientService {
     internal val open$0: Invocable<String, StringPrimitive, ResourcePrimitive<Connection>, ResourceHandle<Connection>>
       field = registrars.<get-functions>().create<String, StringPrimitive, ResourcePrimitive<Connection>, ResourceHandle<Connection>>(receiver = null, name = "open", signature = 3856913551691387295L, importAdapter = BuiltinAdapters.<get-String>(), descriptor = BuiltinAdapters.<get-String>(), exportAdapter = Companion.of<Connection>())
@@ -67,7 +67,7 @@ class DatabaseConnection : AutoCloseable {
 }
 
 @ServerService(service = DatabaseService::class, resources = [ResourceBinding(resource = Connection::class, type = DatabaseConnection::class)])
-class DatabaseServerService : DatabaseServerServiceFunctions, DatabaseService {
+class DatabaseServerService : DatabaseServerServiceFunctions, Faults {
   companion object Companion : ServerServiceFactory<DatabaseServerService> {
     private constructor() /* primary */ {
       super/*Any*/()
@@ -122,7 +122,7 @@ class Query {
     field = sql
     get
 
-  class Import {
+  class Import : Twin<Import> {
     val connection: ResourcePrimitive<Connection>
       field = connection
       get
@@ -135,6 +135,11 @@ class Query {
       super/*Any*/()
       /* <init>() */
 
+    }
+
+    override fun layout(scope: TwinScope): Import {
+      scope.model(name = "Query")
+      return Import(connection = scope.field<ResourcePrimitive<Connection>>(name = "connection", value = <this>.<get-connection>()), sql = scope.field<StringPrimitive>(name = "sql", value = <this>.<get-sql>()))
     }
 
   }
@@ -155,6 +160,10 @@ class Query {
       <this>.property(property = Import::sql)
     }
 
+    operator fun invoke(connection: ResourcePrimitive<Connection>, sql: StringPrimitive): Import {
+      return Import(connection = connection, sql = sql)
+    }
+
   }
 
   constructor(connection: ResourceHandle<Connection>, sql: String) /* primary */ {
@@ -170,22 +179,27 @@ interface Connection {
 
 @Service(id = "test.DatabaseService", functions = [Function(name = "open", input = String::class, output = Connection::class)], extensions = [Function(name = "name", input = Connection::class, output = String::class), Function(name = "query", input = Query::class, output = Int::class)], resources = [Connection::class])
 interface DatabaseService {
-}
+  interface Faults {
+  }
 
-// FILE: DatabaseClientServiceFaults.kt
-package test
-
-interface DatabaseClientServiceFaults {
 }
 
 // FILE: DatabaseServerServiceFunctions.kt
 package test
 
 interface DatabaseServerServiceFunctions {
+  fun DatabaseConnection.asHandle(): ResourceHandle<Connection> {
+    return resourceHandle<Connection>(resource = <this>)
+  }
+
   abstract fun name(value: DatabaseConnection): String
 
   abstract fun open(value: String): DatabaseConnection
 
   abstract fun query(connection: DatabaseConnection, sql: String): Int
+
+  val ResourceHandle<Connection>.resource: DatabaseConnection
+    @JvmName(name = "getResourceOfConnection")
+    get
 
 }

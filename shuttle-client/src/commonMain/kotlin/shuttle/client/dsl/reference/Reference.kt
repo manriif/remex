@@ -9,29 +9,28 @@ import shuttle.primitive.OptionalPrimitive
 
 public sealed interface Reference
 
-public sealed interface OptionalReference<R : BuiltinReference<R>> :
-    Reference,
-    OptionalPrimitive<R> {
+// A nullable value of any kind. A non-null builtin is an optional of itself.
+public sealed interface OptionalReference<T> : Reference, OptionalPrimitive<T> {
 
     public fun IsNull(): BooleanReference
 
     public fun IsNotNull(): BooleanReference
 
+    // Like Kotlin's toString: the value, a model like a data class, "null" when absent.
     public fun ToString(): StringReference
 
-    public infix fun Equals(other: OptionalReference<R>): BooleanReference
+    // The other value may be bare, like a model or Null.
+    public infix fun Equals(other: OptionalPrimitive<T>): BooleanReference
 
-    public infix fun NotEquals(other: OptionalReference<R>): BooleanReference
+    public infix fun NotEquals(other: OptionalPrimitive<T>): BooleanReference
 
-    public infix fun OrElse(fallback: R): R
+    public infix fun OrElse(fallback: T): T
 
-    public infix fun OrElse(fallback: OptionalReference<R>): OptionalReference<R>
+    public infix fun OrElse(fallback: OptionalPrimitive<T>): OptionalReference<T>
 
-    public fun OrThrow(): R
+    public fun OrThrow(): T
 
-    public fun <M : BuiltinReference<M>> Map(
-        transform: @BlockDsl LiteralScope.(R) -> M
-    ): OptionalReference<M>
+    public fun <M> Map(transform: @BlockDsl LiteralScope.(T) -> M): OptionalReference<M>
 }
 
 public sealed interface BuiltinReference<P : BuiltinReference<P>> :
@@ -48,13 +47,11 @@ public sealed interface BuiltinReference<P : BuiltinReference<P>> :
     override fun OrElse(fallback: P): P
 
     @Deprecated(NON_NULL_MESSAGE, level = HIDDEN)
-    override fun OrElse(fallback: OptionalReference<P>): P
+    override fun OrElse(fallback: OptionalPrimitive<P>): OptionalReference<P>
 
     @Deprecated(NON_NULL_MESSAGE, level = HIDDEN)
     override fun OrThrow(): P
 
     @Deprecated(NON_NULL_MESSAGE, level = HIDDEN)
-    override fun <M : BuiltinReference<M>> Map(
-        transform: @BlockDsl LiteralScope.(P) -> M
-    ): M
+    override fun <M> Map(transform: @BlockDsl LiteralScope.(P) -> M): OptionalReference<M>
 }

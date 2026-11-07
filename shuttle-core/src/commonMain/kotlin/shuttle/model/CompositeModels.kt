@@ -1,7 +1,10 @@
 package shuttle.model
 
+import kotlin.time.Duration
 import kotlin.time.DurationUnit
+import kotlin.time.Instant
 import shuttle.annotation.FunctionInput
+import shuttle.annotation.FunctionOutput
 import shuttle.annotation.FunctionTransfer
 
 ///////////////////////////////////////////////////////////////////////////
@@ -33,6 +36,40 @@ public class DoubleDurationModel(
     public val unit: DurationUnit
 )
 
+@FunctionInput
+public class DurationPairModel(
+    public val value: Duration,
+    public val other: Duration
+)
+
+@FunctionInput
+public class DurationIntModel(
+    public val value: Duration,
+    public val other: Int
+)
+
+@FunctionInput
+public class DurationDoubleModel(
+    public val value: Duration,
+    public val other: Double
+)
+
+@FunctionInput
+public class DurationBoundsModel(
+    public val value: Duration,
+    public val minimumValue: Duration,
+    public val maximumValue: Duration
+)
+
+@FunctionInput
+public class DurationUnitModel(
+    public val value: Duration,
+    public val unit: DurationUnit
+)
+
+@FunctionOutput
+public class NullableDurationModel(public val value: Duration?)
+
 ///////////////////////////////////////////////////////////////////////////
 // Instant
 ///////////////////////////////////////////////////////////////////////////
@@ -49,6 +86,21 @@ public class InstantEpochModel(
     public val epochSeconds: Long,
     public val nanosecondAdjustment: Int
 )
+
+@FunctionInput
+public class InstantDurationModel(
+    public val value: Instant,
+    public val other: Duration
+)
+
+@FunctionInput
+public class InstantPairModel(
+    public val value: Instant,
+    public val other: Instant
+)
+
+@FunctionOutput
+public class NullableInstantModel(public val value: Instant?)
 
 ///////////////////////////////////////////////////////////////////////////
 // Uuid

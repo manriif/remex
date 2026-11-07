@@ -20,7 +20,7 @@ internal class CreateThrowableOperand<T>(
             else -> cause.emit(block)
         }
 
-        catchable.exportAdapter.leaves(data).asReversed().forEach { leaf ->
+        catchable.exportDescriptor.leaves(data).asReversed().forEach { leaf ->
             leaf.emitLeaf(block)
         }
 

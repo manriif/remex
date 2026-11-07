@@ -26,14 +26,19 @@ import shuttle.server.interpreter.InstalledProgram
 import shuttle.server.interpreter.Invocation
 import shuttle.server.interpreter.InvocationHost
 import shuttle.server.interpreter.ProgramException
+import shuttle.server.interpreter.RuntimeThrowable
 import shuttle.server.interpreter.RuntimeValue
+import shuttle.server.interpreter.StackArgumentReader
+import shuttle.server.interpreter.asLeafValue
 import shuttle.server.interpreter.StreamReply
 import shuttle.server.interpreter.invalid
 import shuttle.server.interpreter.match
+import shuttle.server.resource.ResourceCounter
 import shuttle.server.resource.SessionResources
 import shuttle.server.service.BuiltinCoreService
 import shuttle.server.service.ServerService
 import shuttle.server.service.ServiceComponent
+import shuttle.session.Leaf
 import shuttle.session.MessageKind
 import shuttle.session.StreamStatus
 import shuttle.session.decodeLeaf
@@ -47,7 +52,8 @@ import shuttle.value.ResourceId
 internal class ServerSession private constructor(
     private val connection: Connection,
     private val services: List<ConnectedService>,
-    private val core: Short
+    private val core: Short,
+    counter: ResourceCounter
 ) {
 
     // Where the client numbers each fault it knows, by namespace and identifier.
@@ -64,7 +70,7 @@ internal class ServerSession private constructor(
     private val mutex = Mutex()
 
     // The resources exported to the client, closed when the connection ends.
-    private val resources = SessionResources()
+    private val resources = SessionResources(counter)
 
     // The requests waiting for their reply, by invocation id and request id.
     private val requests = mutableMapOf<RequestIds, PendingRequest<*>>()
@@ -296,7 +302,7 @@ internal class ServerSession private constructor(
 
             writer.writeShort(namespace)
             writer.writeShort(identifier)
-            fault.leaves(match.model).forEach { writer.encodeLeaf(it.leaf) }
+            fault.leaves(match.model).forEach { writer.encodeLeaf(it.leaf?.let(Leaf::OfValue)) }
         }
 
         // A root flow, or a flow field of an element of an open collection.
@@ -323,21 +329,69 @@ internal class ServerSession private constructor(
             send(StreamClose, id) { writeLong(collection) }
 
         // Suspends until the client collector took the element.
-        override suspend fun emit(collector: Short, leaves: List<RuntimeValue.LeafValue>) = request(
-            kind = CollectorEmit,
-            decode = {}
-        ) {
-            writeShort(collector)
-            leaves.forEach { encodeLeaf(it.leaf) }
+        override suspend fun emit(collector: Short, leaves: List<RuntimeValue>) {
+            val encoded = leaves.map { leaf(it) }
+
+            val failure = request(kind = CollectorEmit, decode = { decodeFailure() }) {
+                writeShort(collector)
+                encoded.forEach { encodeLeaf(it) }
+            }
+
+            failure?.let { throw ProgramException(it) }
         }
 
-        // The status, then the typed leaves of an element or the failure message.
+        // A resource leaves the invocation by the id the session keeps it under.
+        private suspend fun leaf(value: RuntimeValue): Leaf? = when (value) {
+            is RuntimeValue.OfHandle -> {
+                val resource = value.value as? AutoCloseable
+                    ?: invalid("A handle cannot leave the server")
+
+                Leaf.OfResource(resources.keep(resource))
+            }
+
+            else -> value.asLeafValue().leaf?.let(Leaf::OfValue)
+        }
+
+        override suspend fun value(leaf: Leaf?): RuntimeValue = when (leaf) {
+            null -> RuntimeValue.Null
+            is Leaf.OfValue -> RuntimeValue.of(leaf.builtin)
+            is Leaf.OfResource -> RuntimeValue.OfHandle(resources.resolve(leaf.id))
+        }
+
+        // The status, then the typed leaves of an element or the fault of the failure.
         private fun Reader.decodeStreamReply(): StreamReply =
             when (StreamStatus.decode(this)) {
-                Element -> StreamReply.Next(decodeList { RuntimeValue.of(decodeLeaf()) })
+                Element -> StreamReply.Next(decodeList { decodeLeaf() })
                 End -> StreamReply.End
-                Failed -> StreamReply.Failed(readString())
+                Failed -> StreamReply.Failed(decodeFault())
             }
+
+        // Whether the client collector failed, then its fault.
+        private fun Reader.decodeFailure(): RuntimeThrowable? =
+            if (readBoolean()) decodeFault() else null
+
+        // A concrete fault the client knows, its typed leaves, then its cause, down to the root.
+        // The model is built here, like the one of a fault a program creates.
+        private fun Reader.decodeFault(): RuntimeThrowable {
+            val namespace = readShort()
+            val identifier = readShort()
+
+            val fault = fault(namespace, identifier) as? ServerFault.Concrete
+                ?: invalid("Fault $identifier of service $namespace is abstract")
+
+            val leaves = decodeList { decodeLeaf() }.map(::faultValue)
+            val model = fault.read(StackArgumentReader(ArrayDeque(leaves.asReversed())))
+            val cause = if (readBoolean()) decodeFault() else null
+
+            return RuntimeThrowable.Fault(FaultMatch(fault, model), cause)
+        }
+
+        // Faults hold no resources.
+        private fun faultValue(leaf: Leaf?): RuntimeValue = when (leaf) {
+            null -> RuntimeValue.Null
+            is Leaf.OfValue -> RuntimeValue.of(leaf.builtin)
+            is Leaf.OfResource -> invalid("A fault cannot hold a resource")
+        }
 
         private fun service(namespace: Short): ConnectedService =
             services.getOrNull(namespace.toInt()) ?: invalid("Service $namespace does not exist")
@@ -352,12 +406,13 @@ internal class ServerSession private constructor(
         // Answers the handshake. A refused client gets the reason and no session.
         suspend fun open(
             connection: Connection,
-            services: Map<String, ServerService>
+            services: Map<String, ServerService>,
+            counter: ResourceCounter
         ): ServerSession? {
             val message = connection.receive()
 
             val session = try {
-                message.handshake(connection, services)
+                message.handshake(connection, services, counter)
             } catch (refusal: HandshakeRefusal) {
                 connection.send {
                     writeBoolean(false)
@@ -386,7 +441,8 @@ internal class ServerSession private constructor(
         // Every service, function and fault the client knows must exist here, unchanged.
         private fun Reader.handshake(
             connection: Connection,
-            services: Map<String, ServerService>
+            services: Map<String, ServerService>,
+            counter: ResourceCounter
         ): ServerSession {
             val version = readShort()
 
@@ -404,7 +460,7 @@ internal class ServerSession private constructor(
                 .takeIf { it >= 0 }
                 ?: refuse("The client does not declare the core service")
 
-            return ServerSession(connection, services, core.toShort())
+            return ServerSession(connection, services, core.toShort(), counter)
         }
 
         // The service as the client knows it, with only the entries it lists.

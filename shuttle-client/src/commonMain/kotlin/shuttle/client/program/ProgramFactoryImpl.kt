@@ -20,7 +20,7 @@ internal class ProgramFactoryImpl<Environment>(
     override fun <Input, Import : Any, Export : Any, Output> creating(
         importAdapter: ReferenceImportAdapter<Input, Import>,
         exportAdapter: ExportAdapter<Export, Output>,
-        build: context(Environment) BlockScope<Export>.(Import) -> Nothing
+        build: context(Environment) BlockScope<Export>.(Import) -> Export
     ): Invocable.Provider<Input, Import, Export, Output> = notClosed({ "Factory is closed" }) {
         PropertyDelegateProvider { _, property ->
             val program = InvocableProgram(
@@ -38,7 +38,7 @@ internal class ProgramFactoryImpl<Environment>(
 
     override fun <Export : Any, Output> creating(
         exportAdapter: ExportAdapter<Export, Output>,
-        build: context(Environment) BlockScope<Export>.() -> Nothing
+        build: context(Environment) BlockScope<Export>.() -> Export
     ): Invocable.Provider<Unit, Unit, Export, Output> = creating(
         importAdapter = UnitReferenceAdapter,
         exportAdapter = exportAdapter,

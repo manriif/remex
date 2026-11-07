@@ -7,7 +7,6 @@ import shuttle.adapter.TransferAdapter
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.reference.BuiltinType
 import shuttle.client.compiler.reference.CompositeReferenceImpl
-import shuttle.client.compiler.reference.OptionalModelReferenceImpl
 import shuttle.client.compiler.reference.OptionalReferenceImpl
 import shuttle.client.compiler.reference.ResourceReferenceImpl
 import shuttle.client.compiler.reference.modelOf
@@ -29,7 +28,6 @@ import shuttle.primitive.DoublePrimitive
 import shuttle.primitive.FloatPrimitive
 import shuttle.primitive.IntPrimitive
 import shuttle.primitive.LongPrimitive
-import shuttle.primitive.OptionalModelPrimitive
 import shuttle.primitive.OptionalPrimitive
 import shuttle.primitive.Primitive
 import shuttle.primitive.ResourcePrimitive
@@ -127,7 +125,7 @@ internal class ExporterImpl<Root, Export>(
         type: BuiltinType<*, P>
     ): OptionalReference<P> = export(property) { path ->
         val operand = add(path, ValueType.nullable(type.valueType), getter.then(property))
-        OptionalReferenceImpl(type, operand)
+        OptionalReferenceImpl.of(type, operand)
     }
 
     override fun exportOptionalBoolean(
@@ -190,7 +188,7 @@ internal class ExporterImpl<Root, Export>(
     ): CompositePrimitive<T, M> = export(property) { path ->
         @Suppress("UNCHECKED_CAST")
         val inner = ExporterImpl(
-            getter = getter.then(property).map { transferOf(it) as P },
+            getter = getter.then<CompositePrimitive<T, M>?>(property).map { transferOf(it) as P },
             fields = fields,
             parentPath = path,
             nullable = nullable
@@ -198,7 +196,7 @@ internal class ExporterImpl<Root, Export>(
             transfer.run { scope.describe() }
         }
 
-        CompositeReferenceImpl<T, M>(inner, transfer)
+        CompositeReferenceImpl<T, M>(inner)
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -207,10 +205,10 @@ internal class ExporterImpl<Root, Export>(
 
     // The presence, true or null, then the model with every leaf nullable.
     override fun <T> exportOptionalModel(
-        property: KProperty1<Export, OptionalModelPrimitive<T>>,
+        property: KProperty1<Export, OptionalPrimitive<T>>,
         adapter: ExportAdapter<T, *>
-    ): OptionalModelPrimitive<T> = export(property) { path ->
-        val value = getter.then(property)
+    ): OptionalPrimitive<T> = export(property) { path ->
+        val value = getter.then<OptionalPrimitive<T>?>(property)
         val presence = fields.add("$path?", NullableBoolean, value.map(::presenceOf))
 
         @Suppress("UNCHECKED_CAST")
@@ -223,6 +221,6 @@ internal class ExporterImpl<Root, Export>(
             adapter.run { scope.describe() }
         }
 
-        OptionalModelReferenceImpl(OptionalReferenceImpl(BuiltinType.Boolean, presence), model)
+        OptionalReferenceImpl.presence(presence, model)
     }
 }

@@ -2,7 +2,7 @@
 package test
 
 @ServerService(service = TestService::class)
-class TestServerService : TestServerServiceFunctions, TestService {
+class TestServerService : TestServerServiceFunctions, Faults {
   companion object Companion : ServerServiceFactory<TestServerService> {
     private constructor() /* primary */ {
       super/*Any*/()
@@ -53,6 +53,9 @@ interface TestEnvironment {
 
 @Service(id = "test.TestService", functions = [Function(name = "twice", input = Int::class, output = Int::class)])
 interface TestService {
+  interface Faults {
+  }
+
 }
 
 fun environment(): ServerEnvironmentFactory {

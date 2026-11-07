@@ -12,7 +12,11 @@ import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.psi.KtElement
 
-internal object ClientServiceErrors : KtDiagnosticsContainer() {
+internal object ServiceFaultsErrors : KtDiagnosticsContainer() {
+
+    val MISSING_FAULT_MATCHER by error2<KtElement, Name, ClassId>(
+        SourceElementPositioningStrategies.DECLARATION_NAME
+    )
 
     val MISSING_FAULT_RECONSTRUCTION by error2<KtElement, Name, ClassId>(
         SourceElementPositioningStrategies.DECLARATION_NAME
@@ -22,18 +26,26 @@ internal object ClientServiceErrors : KtDiagnosticsContainer() {
         SourceElementPositioningStrategies.DECLARATION_RETURN_TYPE
     )
 
-    override fun getRendererFactory(): BaseDiagnosticRendererFactory = ClientServiceErrorMessages
+    override fun getRendererFactory(): BaseDiagnosticRendererFactory = ServiceFaultsErrorMessages
 }
 
-private object ClientServiceErrorMessages : BaseDiagnosticRendererFactory() {
+private object ServiceFaultsErrorMessages : BaseDiagnosticRendererFactory() {
 
     private val CLASS = object : ContextIndependentParameterRenderer<ClassId> {
         override fun render(obj: ClassId): String = obj.relativeClassName.asString()
     }
 
-    override val MAP by KtDiagnosticFactoryToRendererMap("ShuttleClientService") { map ->
+    override val MAP by KtDiagnosticFactoryToRendererMap("ShuttleServiceFaults") { map ->
         map.put(
-            ClientServiceErrors.MISSING_FAULT_RECONSTRUCTION,
+            ServiceFaultsErrors.MISSING_FAULT_MATCHER,
+            "Missing matcher of fault ''{0}''. " +
+                    "Declare fun {0}(throwable: Throwable): {1}?.",
+            CommonRenderers.NAME,
+            CLASS
+        )
+
+        map.put(
+            ServiceFaultsErrors.MISSING_FAULT_RECONSTRUCTION,
             "Missing reconstruction of fault ''{0}''. " +
                     "Declare fun {0}(model: {1}, cause: Throwable?): Throwable.",
             CommonRenderers.NAME,
@@ -41,7 +53,7 @@ private object ClientServiceErrorMessages : BaseDiagnosticRendererFactory() {
         )
 
         map.put(
-            ClientServiceErrors.FAULT_RECONSTRUCTION_OUTSIDE_PARENT,
+            ServiceFaultsErrors.FAULT_RECONSTRUCTION_OUTSIDE_PARENT,
             "Fault ''{0}'' is rebuilt as a type that does not extend the type of its parent " +
                     "''{1}''. Programs would catch it as ''{1}'' but Kotlin code would not.",
             CommonRenderers.NAME,

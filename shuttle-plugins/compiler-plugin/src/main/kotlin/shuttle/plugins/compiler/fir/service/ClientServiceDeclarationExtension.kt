@@ -47,29 +47,6 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
     }
 
     ///////////////////////////////////////////////////////////////////////////
-    // Faults interface
-    ///////////////////////////////////////////////////////////////////////////
-
-    // Declared even without concrete faults, which cannot be read this early.
-    @OptIn(ExperimentalTopLevelDeclarationsGenerationApi::class)
-    override fun getTopLevelClassIds(): Set<ClassId> =
-        clientServices().mapTo(mutableSetOf()) { ClientServiceNames.faults(it.classId) }
-
-    // Internal like an internal client service, public otherwise.
-    @OptIn(ExperimentalTopLevelDeclarationsGenerationApi::class)
-    override fun generateTopLevelClassLikeDeclaration(classId: ClassId): FirClassLikeSymbol<*>? {
-        val clientService = clientServices().firstOrNull { it.faults == classId }
-            ?: return null
-
-        val internal = clientService.rawStatus.visibility == Visibilities.Internal
-
-        return createTopLevelClass(classId, Key, INTERFACE) {
-            modality = ABSTRACT
-            visibility = if (internal) Visibilities.Internal else Visibilities.Public
-        }.symbol
-    }
-
-    ///////////////////////////////////////////////////////////////////////////
     // Nested declarations
     ///////////////////////////////////////////////////////////////////////////
 
@@ -131,10 +108,6 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
         classSymbol: FirClassSymbol<*>,
         context: MemberGenerationContext
     ): Set<Name> {
-        classSymbol.faultsOf?.let { clientService ->
-            return clientService.implementedServiceNames(session)?.faults.orEmpty().toSet()
-        }
-
         val service = classSymbol.clientService ?: return emptySet()
 
         return when {
@@ -187,14 +160,6 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
     ): List<FirNamedFunctionSymbol> {
         val owner = context?.owner ?: return emptyList()
 
-        owner.faultsOf?.let { clientService ->
-            val service = clientService.implementedService(session) ?: return emptyList()
-
-            return service.faults
-                .filter { !it.abstract && it.name == callableId.callableName }
-                .map { reconstruction(owner, it) }
-        }
-
         val service = owner.clientService ?: return emptyList()
         val serviceType = service.classId.constructClassLikeType()
 
@@ -225,26 +190,6 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
         }
 
         return listOf(function.symbol)
-    }
-
-    // fun fault(model: Model, cause: Throwable?): Throwable, abstract
-    // An abstract fault is never received, so it is never rebuilt.
-    private fun reconstruction(
-        owner: FirClassSymbol<*>,
-        fault: ServiceFault
-    ): FirNamedFunctionSymbol {
-        val throwable = StandardClassIds.Throwable.type()
-
-        val cause = StandardClassIds.Throwable.constructClassLikeType(
-            emptyArray(),
-            isMarkedNullable = true
-        )
-
-        return createMemberFunction(owner, Key, fault.name, throwable) {
-            modality = ABSTRACT
-            valueParameter(ClientServiceNames.model, fault.model.type())
-            valueParameter(ClientServiceNames.cause, cause)
-        }.symbol
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -305,19 +250,6 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
     private fun clientServices(): List<FirRegularClassSymbol> = session.predicateBasedProvider
         .getSymbolsByPredicate(ClientService.predicate)
         .filterIsInstance<FirRegularClassSymbol>()
-
-    private val FirRegularClassSymbol.faults: ClassId
-        get() = ClientServiceNames.faults(classId)
-
-    // The client service of this generated faults interface.
-    private val FirClassSymbol<*>.faultsOf: FirRegularClassSymbol?
-        get() {
-            if (!isGenerated || classId.isNestedClass) {
-                return null
-            }
-
-            return clientServices().firstOrNull { it.faults == classId }
-        }
 
     private val FirClassSymbol<*>.isClientService: Boolean
         get() = session.predicateBasedProvider.matches(ClientService.predicate, this)

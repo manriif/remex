@@ -11,7 +11,6 @@ import shuttle.primitive.DoublePrimitive
 import shuttle.primitive.FloatPrimitive
 import shuttle.primitive.IntPrimitive
 import shuttle.primitive.LongPrimitive
-import shuttle.primitive.OptionalModelPrimitive
 import shuttle.primitive.OptionalPrimitive
 import shuttle.primitive.ResourcePrimitive
 import shuttle.primitive.ShortPrimitive
@@ -30,9 +29,9 @@ public interface Exporter<Export> {
     ): T
 
     public fun <T> exportOptionalModel(
-        property: KProperty1<Export, OptionalModelPrimitive<T>>,
+        property: KProperty1<Export, OptionalPrimitive<T>>,
         adapter: ExportAdapter<T, *>
-    ): OptionalModelPrimitive<T>
+    ): OptionalPrimitive<T>
 
     public fun exportBoolean(property: KProperty1<Export, BooleanPrimitive>): BooleanPrimitive
 

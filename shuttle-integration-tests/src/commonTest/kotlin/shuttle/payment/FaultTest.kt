@@ -37,11 +37,11 @@ class FaultTest {
     @Test
     fun ancestorCatch() = payment(PaymentClientEnvironment) { client ->
         val charged by client.programs.creating(Payment, Outcome) { payment ->
-            var label by Mutable("none")
-            var total by Mutable(0)
+            var label by "none"
+            var total by 0
 
             Try<Unit> {
-                total = payment.amount.Charge()
+                total = Charge(payment.amount)
             }.Catch(IllegalStateException) { throwable ->
                 val error by throwable
                 label = Literal("caught ") + error.data.message.asReference()
@@ -57,11 +57,11 @@ class FaultTest {
     @Test
     fun groupCatch() = payment(PaymentClientEnvironment) { client ->
         val charged by client.programs.creating(Payment, Outcome) { payment ->
-            var label by Mutable("none")
-            var total by Mutable(0)
+            var label by "none"
+            var total by 0
 
             Try<Unit> {
-                total = payment.amount.Charge()
+                total = Charge(payment.amount)
             }.Catch(PaymentFault) {
                 label = Literal("payment fault")
             }
@@ -76,10 +76,10 @@ class FaultTest {
     @Test
     fun parentFields() = payment(PaymentClientEnvironment) { client ->
         val charged by client.programs.creating(Payment, Outcome) { payment ->
-            var code by Mutable(0)
+            var code by 0
 
             Try<Unit> {
-                code = payment.amount.Charge()
+                code = Charge(payment.amount)
             }.Catch(PaymentRefused) { throwable ->
                 val error by throwable
                 code = error.data.code.asReference()
@@ -95,7 +95,7 @@ class FaultTest {
     @Test
     fun thrownFault() = payment(PaymentClientEnvironment) { client ->
         val charged by client.programs.creating(Payment, Outcome) { payment ->
-            var label by Mutable("none")
+            var label by "none"
 
             Try<Unit> {
                 Throw(CardExpired(payment.amount, Literal(3)))
@@ -114,7 +114,7 @@ class FaultTest {
     @Test
     fun thrownWithoutFields() = payment(PaymentClientEnvironment) { client ->
         val charged by client.programs.creating(Payment, Outcome) { payment ->
-            var label by Mutable("none")
+            var label by "none"
 
             Try<Unit> {
                 Throw(Declined)

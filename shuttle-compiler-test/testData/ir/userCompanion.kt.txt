@@ -6,7 +6,7 @@ class Model {
     field = value
     get
 
-  class Transfer {
+  class Transfer : Twin<Transfer> {
     val value: IntPrimitive
       field = value
       get
@@ -15,6 +15,11 @@ class Model {
       super/*Any*/()
       /* <init>() */
 
+    }
+
+    override fun layout(scope: TwinScope): Transfer {
+      scope.model(name = "Model")
+      return Transfer(value = scope.field<IntPrimitive>(name = "value", value = <this>.<get-value>()))
     }
 
   }
@@ -40,6 +45,10 @@ class Model {
 
     override fun Exporter<Transfer>.describe(): Transfer {
       return Transfer(value = <this>.exportInt(property = Transfer::value))
+    }
+
+    operator fun invoke(value: IntPrimitive): Transfer {
+      return Transfer(value = value)
     }
 
     const val DEFAULT: Int

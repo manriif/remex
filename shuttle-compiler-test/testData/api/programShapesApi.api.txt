@@ -1,0 +1,135 @@
+// FILE: test/ShapesClientServiceApi.kt
+
+package test
+
+import kotlin.Int
+import kotlin.Unit
+import shuttle.client.invocable.Invocation
+import shuttle.client.service.ServiceContainer
+
+public fun ServiceContainer<out ShapesClientService.Provider>.splitWords(input: Words): Invocation<Unit> = (services[ShapesClientService] as ShapesClientService.Impl).`splitWords$0`(input)
+
+public fun ServiceContainer<out ShapesClientService.Provider>.plus(input: MoneyPair): Invocation<Money> = (services[ShapesClientService] as ShapesClientService.Impl).`plus$1`(input)
+
+public fun ServiceContainer<out ShapesClientService.Provider>.unaryMinus(input: Money): Invocation<Money> = (services[ShapesClientService] as ShapesClientService.Impl).`unaryMinus$2`(input)
+
+public fun ServiceContainer<out ShapesClientService.Provider>.compareTo(input: MoneyPair): Invocation<Int> = (services[ShapesClientService] as ShapesClientService.Impl).`compareTo$3`(input)
+
+public fun ServiceContainer<out ShapesClientService.Provider>.wordsOf(input: Words): Invocation<Unit> = (services[ShapesClientService] as ShapesClientService.Impl).`wordsOf$4`(input)
+
+// FILE: test/ShapesClientServiceInlines.kt
+
+package test
+
+import shuttle.client.dsl.BlockDsl
+import shuttle.client.dsl.BlockScope
+import shuttle.client.dsl.reference.BooleanReference
+import shuttle.client.dsl.reference.CharReference
+import shuttle.client.dsl.reference.IntReference
+import shuttle.client.dsl.reference.StringReference
+
+public interface ShapesClientServiceInlines {
+  context(provider: ShapesClientService.Provider)
+  public fun <R> BlockScope<R>.ensure(`value`: BooleanReference)
+
+  context(provider: ShapesClientService.Provider)
+  public fun <R> BlockScope<R>.visit(`value`: StringReference, action: @BlockDsl BlockScope<R>.(index: IntReference, `value`: CharReference) -> BooleanReference): IntReference
+}
+
+// FILE: test/dsl/ShapesClientServiceDsl.kt
+
+@file:Suppress("FunctionName")
+@file:OptIn(ShuttleGeneratedApi::class)
+
+package test.dsl
+
+import kotlin.OptIn
+import kotlin.String
+import kotlin.Suppress
+import kotlin.jvm.JvmName
+import kotlin.reflect.KClass
+import shuttle.`annotation`.ShuttleGeneratedApi
+import shuttle.client.dsl.BlockDsl
+import shuttle.client.dsl.BlockScope
+import shuttle.client.dsl.literal.LiteralScope
+import shuttle.client.dsl.reference.BooleanReference
+import shuttle.client.dsl.reference.CharReference
+import shuttle.client.dsl.reference.CompositeReference
+import shuttle.client.dsl.reference.FlowReference
+import shuttle.client.dsl.reference.IntReference
+import shuttle.client.dsl.reference.OptionalReference
+import shuttle.client.dsl.reference.StringReference
+import shuttle.client.dsl.reference.asReference
+import shuttle.client.primitive.adapter
+import shuttle.primitive.BuiltinAdapters
+import shuttle.primitive.CompositePrimitive
+import shuttle.primitive.StringPrimitive
+import test.Money
+import test.MoneyMapper
+import test.MoneyPair
+import test.ShapesClientService
+import test.Words
+
+context(provider: ShapesClientService.Provider, scope: BlockScope<*>)
+public fun SplitWords(text: StringPrimitive): FlowReference<StringReference> = with(scope) { Produce(String.adapter) { words -> (provider[ShapesClientService] as ShapesClientService.Impl).`splitWords$0`(Words.Import(text, words)) } }
+
+context(provider: ShapesClientService.Provider, scope: BlockScope<*>)
+public operator fun CompositePrimitive<Money, MoneyMapper>.plus(other: CompositePrimitive<Money, MoneyMapper>): CompositeReference<Money, MoneyMapper> {
+  return with(scope) { (provider[ShapesClientService] as ShapesClientService.Impl).`plus$1`(MoneyPair.Import(this@plus, other)).asReference() }
+}
+
+context(provider: ShapesClientService.Provider, scope: BlockScope<*>)
+public operator fun CompositePrimitive<Money, MoneyMapper>.unaryMinus(): CompositeReference<Money, MoneyMapper> {
+  return with(scope) { (provider[ShapesClientService] as ShapesClientService.Impl).`unaryMinus$2`(this@unaryMinus).asReference() }
+}
+
+context(provider: ShapesClientService.Provider, scope: BlockScope<*>)
+public fun CompositePrimitive<Money, MoneyMapper>.CompareTo(other: CompositePrimitive<Money, MoneyMapper>): IntReference {
+  return with(scope) { (provider[ShapesClientService] as ShapesClientService.Impl).`compareTo$3`(MoneyPair.Import(this@CompareTo, other)).asReference() }
+}
+
+context(provider: ShapesClientService.Provider, scope: BlockScope<*>)
+public infix fun CompositePrimitive<Money, MoneyMapper>.LessThan(other: CompositePrimitive<Money, MoneyMapper>): BooleanReference {
+  return with(scope) { (provider[ShapesClientService] as ShapesClientService.Impl).`compareTo$3`(MoneyPair.Import(this@LessThan, other)).asReference().LessThan(Literal(0)) }
+}
+
+context(provider: ShapesClientService.Provider, scope: BlockScope<*>)
+public infix fun CompositePrimitive<Money, MoneyMapper>.LessThanOrEqual(other: CompositePrimitive<Money, MoneyMapper>): BooleanReference {
+  return with(scope) { (provider[ShapesClientService] as ShapesClientService.Impl).`compareTo$3`(MoneyPair.Import(this@LessThanOrEqual, other)).asReference().LessThanOrEqual(Literal(0)) }
+}
+
+context(provider: ShapesClientService.Provider, scope: BlockScope<*>)
+public infix fun CompositePrimitive<Money, MoneyMapper>.GreaterThan(other: CompositePrimitive<Money, MoneyMapper>): BooleanReference {
+  return with(scope) { (provider[ShapesClientService] as ShapesClientService.Impl).`compareTo$3`(MoneyPair.Import(this@GreaterThan, other)).asReference().GreaterThan(Literal(0)) }
+}
+
+context(provider: ShapesClientService.Provider, scope: BlockScope<*>)
+public infix fun CompositePrimitive<Money, MoneyMapper>.GreaterThanOrEqual(other: CompositePrimitive<Money, MoneyMapper>): BooleanReference {
+  return with(scope) { (provider[ShapesClientService] as ShapesClientService.Impl).`compareTo$3`(MoneyPair.Import(this@GreaterThanOrEqual, other)).asReference().GreaterThanOrEqual(Literal(0)) }
+}
+
+context(provider: ShapesClientService.Provider, scope: BlockScope<*>)
+public fun StringPrimitive.WordsOf(): FlowReference<StringReference> = with(scope) { Produce(String.adapter) { words -> (provider[ShapesClientService] as ShapesClientService.Impl).`wordsOf$4`(Words.Import(this@WordsOf, words)) } }
+
+context(provider: ShapesClientService.Provider, scope: BlockScope<R>)
+public fun <R> Ensure(`value`: BooleanReference) {
+  with(provider[ShapesClientService]) { scope.ensure(`value`) }
+}
+
+context(provider: ShapesClientService.Provider, scope: BlockScope<R>)
+public fun <R> StringReference.Visit(action: @BlockDsl BlockScope<R>.(index: IntReference, `value`: CharReference) -> BooleanReference): IntReference {
+  return with(provider[ShapesClientService]) { scope.visit(this@Visit, action) }
+}
+
+public typealias MoneyReference = CompositeReference<Money, MoneyMapper>
+
+context(scope: LiteralScope)
+public fun Literal(`value`: Money): MoneyReference = scope.CompositeLiteral(`value`, MoneyMapper, BuiltinAdapters.Int)
+
+@JvmName("OptionalLiteralMoney")
+context(scope: LiteralScope)
+public fun Literal(`value`: Money?): OptionalReference<MoneyReference> = scope.OptionalCompositeLiteral(`value`, MoneyMapper, BuiltinAdapters.Int)
+
+@JvmName("NullMoney")
+context(scope: LiteralScope)
+public fun Null(type: KClass<Money>): OptionalReference<MoneyReference> = scope.OptionalCompositeLiteral(null, MoneyMapper, BuiltinAdapters.Int)

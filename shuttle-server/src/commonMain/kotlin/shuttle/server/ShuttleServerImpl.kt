@@ -4,6 +4,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import shuttle.server.resource.ResourceCounter
 import shuttle.server.service.BuiltinServices
 import shuttle.server.service.ServerServiceRegistrarImpl.Companion.install
 import shuttle.server.session.ServerSession
@@ -22,6 +23,7 @@ internal class ShuttleServerImpl(
 
     private val coroutineScope = CoroutineScope(coroutineContext + SupervisorJob())
     private val services = factory.install(BuiltinServices.toMutableMap())
+    private val counter = ResourceCounter()
 
     init {
         coroutineScope.launch {
@@ -39,7 +41,7 @@ internal class ShuttleServerImpl(
     // The client sees the connection close.
     private suspend fun serve(connection: Connection) {
         try {
-            ServerSession.open(connection, services)?.run()
+            ServerSession.open(connection, services, counter)?.run()
         } catch (cause: CancellationException) {
             throw cause
         } catch (_: Exception) {

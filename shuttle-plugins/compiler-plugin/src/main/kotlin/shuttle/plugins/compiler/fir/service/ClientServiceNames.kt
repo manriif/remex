@@ -24,10 +24,10 @@ internal object ClientServiceNames {
     fun program(name: Name): Name =
         Name.identifier(name.asString().replaceFirstChar(Char::uppercaseChar))
 
-    // The generated interface declaring the fault reconstructions of a client service.
-    fun faults(clientService: ClassId): ClassId = ClassId(
+    // The generated interface declaring the inline functions a client service writes.
+    fun inlines(clientService: ClassId): ClassId = ClassId(
         packageFqName = clientService.packageFqName,
-        topLevelName = Name.identifier("${clientService.shortClassName}Faults")
+        topLevelName = Name.identifier("${clientService.shortClassName}Inlines")
     )
 
     // The package of the program DSL of a client service.

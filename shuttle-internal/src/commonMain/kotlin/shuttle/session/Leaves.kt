@@ -1,34 +1,73 @@
 package shuttle.session
 
+import kotlin.jvm.JvmInline
 import shuttle.codec.decode
 import shuttle.codec.encode
 import shuttle.transport.Reader
 import shuttle.transport.Writer
+import shuttle.value.ResourceId
 import shuttle.value.Value
 import shuttle.value.ValueType
 
-// A leaf carries its builtin type, for receivers that cannot type it themselves.
+// A leaf carries its type, for receivers that cannot type it themselves.
 // The server does not know whether a fault or element leaf is nullable.
 // Neither does it know the client element types.
 
-// A presence flag, then the type and the value when present.
-public fun Writer.encodeLeaf(leaf: Value<*>?) {
-    writeBoolean(leaf != null)
+// A builtin value, or a resource by the id its session gives it.
+public sealed interface Leaf {
 
-    if (leaf != null) {
-        ValueType.BuiltinCodec.encode(this, leaf.type)
+    public val value: Any
 
-        @Suppress("UNCHECKED_CAST")
-        (leaf.type as ValueType<Any>).encode(this, leaf.value)
+    @JvmInline
+    public value class OfValue(public val builtin: Value<*>) : Leaf {
+
+        override val value: Any
+            get() = builtin.value
+    }
+
+    @JvmInline
+    public value class OfResource(public val id: ResourceId) : Leaf {
+
+        override val value: Any
+            get() = id
     }
 }
 
-public fun Reader.decodeLeaf(): Value<*>? =
-    if (readBoolean()) ValueType.BuiltinCodec.decode(this).decodeValue(this) else null
+// A presence flag, then the type and the value when present.
+public fun Writer.encodeLeaf(leaf: Leaf?) {
+    writeBoolean(leaf != null)
 
-// The leaf of a value typed with a builtin type, nullable or not.
-// Only builtin values travel as leaves, a handle never does.
-public fun ValueType<*>.leaf(value: Any?): Value<*>? {
+    when (leaf) {
+        null -> Unit
+
+        is Leaf.OfValue -> {
+            ValueType.Codec.encode(this, leaf.builtin.type)
+
+            @Suppress("UNCHECKED_CAST")
+            (leaf.builtin.type as ValueType<Any>).encode(this, leaf.builtin.value)
+        }
+
+        is Leaf.OfResource -> {
+            ValueType.Codec.encode(this, ValueType.OfResource)
+            ValueType.OfResource.encode(this, leaf.id)
+        }
+    }
+}
+
+public fun Reader.decodeLeaf(): Leaf? {
+    if (!readBoolean()) {
+        return null
+    }
+
+    return when (val type = ValueType.Codec.decode(this)) {
+        is ValueType.Builtin<*> -> Leaf.OfValue(type.decodeValue(this))
+        ValueType.OfResource -> Leaf.OfResource(ValueType.OfResource.decode(this))
+        else -> error("A $type value is not a leaf")
+    }
+}
+
+// The leaf of a value typed with a builtin or resource type, nullable or not.
+public fun ValueType<*>.leaf(value: Any?): Leaf? {
     if (value == null) {
         return null
     }
@@ -38,8 +77,14 @@ public fun ValueType<*>.leaf(value: Any?): Value<*>? {
         is ValueType.NonNullable<*> -> this
     }
 
-    @Suppress("UNCHECKED_CAST")
-    val builtin = type as? ValueType.Builtin<Any> ?: error("A $type value is not a leaf")
+    return when (type) {
+        ValueType.OfResource -> Leaf.OfResource(value as ResourceId)
 
-    return builtin.toValue(value)
+        is ValueType.Builtin<*> -> {
+            @Suppress("UNCHECKED_CAST")
+            Leaf.OfValue((type as ValueType.Builtin<Any>).toValue(value))
+        }
+
+        else -> error("A $type value is not a leaf")
+    }
 }

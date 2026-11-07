@@ -25,7 +25,7 @@ class DependencyTest {
     @Test
     fun program() = calendar { client ->
         val moment by client.programs.creating(Moment) {
-            Return(Moment(Now().Label(), Start().Elapsed()))
+            Return(Moment(Label(Now()), Elapsed(Start())))
         }
 
         val result = moment(Unit).await()

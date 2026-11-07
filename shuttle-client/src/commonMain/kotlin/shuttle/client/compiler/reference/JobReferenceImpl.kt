@@ -5,8 +5,6 @@ import shuttle.client.compiler.block.Operand
 import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.reference.DeferredReference
 import shuttle.client.dsl.reference.JobReference
-import shuttle.client.dsl.reference.OptionalReference
-import shuttle.client.dsl.reference.ReferenceInternal
 import shuttle.instruction.Instruction
 import shuttle.instruction.IsActiveTaskInstruction
 import shuttle.instruction.IsCancelledTaskInstruction
@@ -30,9 +28,9 @@ internal class JobReferenceImpl(override val operand: Operand) : JobReference() 
         BuiltinType.Boolean(TaskQueryOperand(operand, IsCancelledTaskInstruction))
 }
 
-internal class DeferredReferenceImpl<T : OptionalReference<*>>(
+internal class DeferredReferenceImpl<T>(
     override val operand: Operand,
-    override val result: ReferenceInternal<T>
+    override val result: T
 ) : DeferredReference<T>() {
 
     override val valueType: ValueType<*>

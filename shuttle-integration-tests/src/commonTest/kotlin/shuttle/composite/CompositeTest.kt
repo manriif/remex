@@ -21,6 +21,7 @@ import shuttle.client.service.dsl.ToDuration
 import shuttle.composite.dsl.Doubled
 import shuttle.composite.dsl.Label
 import shuttle.composite.dsl.Literal
+import shuttle.composite.dsl.Null
 import shuttle.composite.dsl.Status
 import shuttle.server.ShuttleServer
 import shuttle.transport.memory.MemoryTransport
@@ -33,7 +34,7 @@ class CompositeTest {
         assertEquals(Status.Busy, client.status(5).await())
         assertEquals("Error", client.label(Status.Error).await())
         assertEquals(3.seconds, client.doubled(1500.milliseconds).await())
-        assertEquals(6.seconds, client.wait(Wait(3.seconds, Status.Busy)).await())
+        assertEquals(6.seconds, client.waitFor(Wait(3.seconds, Status.Busy)).await())
     }
 
     // A model transfer keeps every leaf, nanoseconds included.
@@ -47,7 +48,7 @@ class CompositeTest {
     @Test
     fun program() = composite { client ->
         val respond by client.programs.creating(Request, Response) { request ->
-            Return(Response(request.status.Label(), request.timeout.Doubled(), Literal(1).Status()))
+            Return(Response(request.status.Label(), Doubled(request.timeout), Status(Literal(1))))
         }
 
         val response = respond(Request(4.seconds, Status.Busy)).await()
@@ -61,7 +62,7 @@ class CompositeTest {
     @Test
     fun literals() = composite { client ->
         val compare by client.programs.creating(Request, Response) { request ->
-            var label by Mutable("other")
+            var label by "other"
             val busy = request.status.asReference() Equals Literal(Status.Busy)
             val long = request.timeout.asReference() NotEquals Literal(1.seconds)
 
@@ -99,6 +100,20 @@ class CompositeTest {
         assertEquals(2.5.hours, created.scaled)
         assertEquals(Instant.fromEpochSeconds(10, 5), created.instant)
         assertEquals(Uuid.parse(UUID_TEXT), created.uuid)
+    }
+
+    // A composite without a companion has a typed null named by its class.
+    @Test
+    fun typedNull() = composite { client ->
+        val described by client.programs.creating(Request, Response) { request ->
+            val status = Null(Status::class)
+            Return(Response(status.ToString(), request.timeout, status.OrElse(request.status)))
+        }
+
+        val response = described(Request(1.seconds, Status.Busy)).await()
+
+        assertEquals("null", response.label)
+        assertEquals(Status.Busy, response.status)
     }
 
     private fun composite(block: suspend (ShuttleClient<CompositeClientEnvironment>) -> Unit) =

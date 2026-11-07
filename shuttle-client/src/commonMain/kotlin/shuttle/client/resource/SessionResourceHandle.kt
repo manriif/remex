@@ -2,13 +2,25 @@ package shuttle.client.resource
 
 import shuttle.client.session.ClientSession
 import shuttle.resource.ResourceHandle
+import shuttle.value.ResourceId
 
 // A handle of a resource the server keeps for one client session.
+// Its id carries the session, so the server rejects it on another connection.
 internal class SessionResourceHandle<T>(
-    override val session: Long,
-    override val id: Long,
+    private val id: ResourceId,
     private val owner: ClientSession
 ) : ResourceHandle<T> {
 
-    override suspend fun close() = owner.release(id)
+    override suspend fun close() = owner.release(id.id)
+
+    // Only the session that received the handle sends it back.
+    // Comparing the sessions themselves, a handle of another connection never passes.
+    fun idIn(session: ClientSession): ResourceId {
+        check(owner === session) { "The resource belongs to another connection" }
+        return id
+    }
 }
+
+// The interface lives in core for the shared models, but only the client implements it.
+internal fun ResourceHandle<*>.idIn(session: ClientSession): ResourceId =
+    (this as SessionResourceHandle<*>).idIn(session)

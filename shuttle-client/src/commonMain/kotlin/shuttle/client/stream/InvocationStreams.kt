@@ -5,6 +5,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.produceIn
 import kotlinx.coroutines.job
@@ -12,7 +13,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import shuttle.adapter.ExportAdapter
-import shuttle.client.field.decodeLeaves
+import shuttle.client.field.decodeElement
 import shuttle.client.program.CompiledProgram
 import shuttle.client.session.ClientSession
 import shuttle.codec.encode
@@ -23,7 +24,7 @@ import shuttle.transport.Writer
 
 // Serves the flows and collectors of one invocation to the server.
 // An open collection collects its flow into a channel, read one element per request.
-// A failing flow fails only its collection, the server decides what it means.
+// A failing flow or collector fails only where the program uses it, with the fault that fits.
 internal class InvocationStreams<Input>(
     private val program: CompiledProgram<Input, *, *>,
     private val input: Input,
@@ -79,7 +80,8 @@ internal class InvocationStreams<Input>(
 
         scope.launch {
             if (open == null) {
-                session.reply(id, request) { failed("Collection $collection is not open") }
+                val failure = IllegalStateException("Collection $collection is not open")
+                session.reply(id, request) { failed(failure) }
             } else {
                 val result = receive(open)
                 session.reply(id, request) { next(open.stream, result) }
@@ -94,6 +96,7 @@ internal class InvocationStreams<Input>(
 
     // Emits in order, before the next message is read, then replies.
     // The server waits for it, like FlowCollector.emit suspends until the element is taken.
+    // A failing collector fails the emit of the program, like FlowCollector.emit throws.
     suspend fun emit(message: Reader) {
         val request = message.readInt()
 
@@ -102,12 +105,22 @@ internal class InvocationStreams<Input>(
             program.collectors[message.readShort().toInt()] as StreamCollector<Input, Any?>
 
         @Suppress("UNCHECKED_CAST")
-        val value = (target.adapter as ExportAdapter<Any?, Any?>).decodeLeaves(message)
+        val value = (target.adapter as ExportAdapter<Any?, Any?>).decodeElement(message, session)
 
         val collector: FlowCollector<Any?> = target.collector(input)
-        collector.emit(value)
 
-        session.reply(id, request) {}
+        val failure = try {
+            collector.emit(value)
+            null
+        } catch (cause: Throwable) {
+            currentCoroutineContext().ensureActive()
+            cause
+        }
+
+        session.reply(id, request) {
+            writeBoolean(failure != null)
+            failure?.let { session.encodeFault(this, it) }
+        }
     }
 
     // Keeps the element, the server may open its nested flows next.
@@ -124,22 +137,22 @@ internal class InvocationStreams<Input>(
         return pulled
     }
 
-    // The status, then the leaves of the element with their types, or the failure message.
+    // The status, then the leaves of the element with their types, or the fault of the failure.
     private fun Writer.next(stream: Stream<Any?, Any?>, pulled: Pulled) {
         when (pulled) {
             is Pulled.Element -> {
                 StreamStatus.encode(Element)
-                encodeCollection(stream.encoders) { it.encodeLeaf(pulled.value, this) }
+                encodeCollection(stream.encoders) { it.encodeLeaf(pulled.value, this, session) }
             }
 
-            is Pulled.Failed -> failed(pulled.cause.toString())
+            is Pulled.Failed -> failed(pulled.cause)
             Pulled.End -> StreamStatus.encode(End)
         }
     }
 
-    private fun Writer.failed(message: String) {
+    private fun Writer.failed(cause: Throwable) {
         StreamStatus.encode(Failed)
-        writeString(message)
+        session.encodeFault(this, cause)
     }
 
     // The server opens nested flows from its current element only, so the last one is kept.

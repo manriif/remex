@@ -8,9 +8,8 @@ import shuttle.server.function.ServerFunctionRegistrarImpl
 import shuttle.service.CORE_SERVICE
 import shuttle.utils.closeable.UnsafeCloseableScope
 
-internal class ServerServiceRegistrarImpl(
-    private val services: MutableMap<String, ServerService>,
-) : ServerServiceRegistrar,
+internal class ServerServiceRegistrarImpl(private val services: MutableMap<String, ServerService>) :
+    ServerServiceRegistrar,
     UnsafeCloseableScope() {
 
     override fun <Service> install(

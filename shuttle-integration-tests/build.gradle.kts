@@ -28,6 +28,15 @@ plugins {
 kotlin {
     allTargets()
 
+    // The performance test runs longer than the two seconds Mocha gives a test.
+    js {
+        nodejs {
+            testTask {
+                useMocha { timeout = "5m" }
+            }
+        }
+    }
+
     sourceSets {
         commonTest.dependencies {
             implementation(projects.shuttleTransport.shuttleTransportMemory)

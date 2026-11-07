@@ -1,4 +1,3 @@
-// FILE: clientServiceFaults.kt
 package test
 
 class CardException : PaymentException {
@@ -20,7 +19,7 @@ class CardExpired : PaymentRefused {
     field = expiry
     get
 
-  class Export {
+  class Export : Twin<Export> {
     val code: IntPrimitive
       field = code
       get
@@ -35,9 +34,14 @@ class CardExpired : PaymentRefused {
 
     }
 
+    override fun layout(scope: TwinScope): Export {
+      scope.model(name = "CardExpired")
+      return Export(code = scope.field<IntPrimitive>(name = "code", value = <this>.<get-code>()), expiry = scope.field<LongPrimitive>(name = "expiry", value = <this>.<get-expiry>()))
+    }
+
   }
 
-  companion object Companion : ExportAdapter<Export, CardExpired> {
+  companion object Companion : TransferAdapter<CardExpired, Export> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
@@ -46,6 +50,15 @@ class CardExpired : PaymentRefused {
 
     override fun Converter.convert(export: Export): CardExpired {
       return CardExpired(code = <this>.<get-intValue>(/* <this> = export.<get-code>() */), expiry = <this>.<get-longValue>(/* <this> = export.<get-expiry>() */))
+    }
+
+    override fun Importer<CardExpired>.create(): Export {
+      return Export(code = <this>.importInt(property = CardExpired::code), expiry = <this>.importLong(property = CardExpired::expiry))
+    }
+
+    override fun DescriptorScope<Export>.describe() {
+      <this>.property(property = Export::code)
+      <this>.property(property = Export::expiry)
     }
 
     override fun Exporter<Export>.describe(): Export {
@@ -63,24 +76,30 @@ class CardExpired : PaymentRefused {
 }
 
 @ClientService(service = OrderService::class)
-abstract class OrderClientService : OrderClientServiceFaults, OrderService {
+abstract class OrderClientService : Faults {
   internal class Impl : OrderClientService {
     internal val orderFault$0: Catchable<OrderFault, Export>
       field = registrars.<get-faults>().createAbstract<OrderFault, Export>(name = "orderFault", signature = -7719174513543286661L, model = OrderFault::class, parent = IllegalStateException::class, exportDescriptor = Companion)
       internal get
 
     internal val paymentRefused$1: ConcreteCatchable<PaymentRefused, Export>
-      field = registrars.<get-faults>().create<PaymentRefused, Export>(name = "paymentRefused", signature = -8108192760817218913L, model = PaymentRefused::class, parent = OrderFault::class, exportAdapter = Companion, reconstructor = local fun <anonymous>(model: PaymentRefused, cause: Throwable?): Throwable {
+      field = registrars.<get-faults>().create<PaymentRefused, Export>(name = "paymentRefused", signature = -8108192760817218913L, model = PaymentRefused::class, parent = OrderFault::class, adapter = Companion, reconstructor = local fun <anonymous>(model: PaymentRefused, cause: Throwable?): Throwable {
         return <this>.paymentRefused(model = model, cause = cause)
       }
- /*-> FaultReconstructor<PaymentRefused> */)
+ /*-> FaultReconstructor<PaymentRefused> */, match = local fun <anonymous>(throwable: Throwable): PaymentRefused? {
+        return <this>.paymentRefused(throwable = throwable)
+      }
+)
       internal get
 
     internal val cardExpired$2: ConcreteCatchable<CardExpired, Export>
-      field = registrars.<get-faults>().create<CardExpired, Export>(name = "cardExpired", signature = -615198889031504329L, model = CardExpired::class, parent = PaymentRefused::class, exportAdapter = Companion, reconstructor = local fun <anonymous>(model: CardExpired, cause: Throwable?): Throwable {
+      field = registrars.<get-faults>().create<CardExpired, Export>(name = "cardExpired", signature = -615198889031504329L, model = CardExpired::class, parent = PaymentRefused::class, adapter = Companion, reconstructor = local fun <anonymous>(model: CardExpired, cause: Throwable?): Throwable {
         return <this>.cardExpired(model = model, cause = cause)
       }
- /*-> FaultReconstructor<CardExpired> */)
+ /*-> FaultReconstructor<CardExpired> */, match = local fun <anonymous>(throwable: Throwable): CardExpired? {
+        return <this>.cardExpired(throwable = throwable)
+      }
+)
       internal get
 
     constructor(registrars: ClientServiceRegistrars) /* primary */ {
@@ -119,15 +138,41 @@ abstract class OrderClientService : OrderClientServiceFaults, OrderService {
     return CardException(code = model.<get-code>(), expiry = model.<get-expiry>())
   }
 
+  override fun cardExpired(throwable: Throwable): CardExpired? {
+    return { // BLOCK
+      val tmp_0: CardException? = throwable as? CardException
+      when {
+        EQEQ(arg0 = tmp_0, arg1 = null) -> null
+        else -> let<CardException, CardExpired>(/* <this> = tmp_0 /*as CardException */, */ block = local fun <anonymous>(it: CardException): CardExpired {
+          return CardExpired(code = it.<get-code>(), expiry = it.<get-expiry>())
+        }
+)
+      }
+    }
+  }
+
   override fun paymentRefused(model: PaymentRefused, cause: Throwable?): PaymentException {
     return PaymentException(code = model.<get-code>())
+  }
+
+  override fun paymentRefused(throwable: Throwable): PaymentRefused? {
+    return { // BLOCK
+      val tmp_1: PaymentException? = throwable as? PaymentException
+      when {
+        EQEQ(arg0 = tmp_1, arg1 = null) -> null
+        else -> let<PaymentException, PaymentRefused>(/* <this> = tmp_1 /*as PaymentException */, */ block = local fun <anonymous>(it: PaymentException): PaymentRefused {
+          return PaymentRefused(code = it.<get-code>())
+        }
+)
+      }
+    }
   }
 
 }
 
 @Fault
 sealed class OrderFault : IllegalStateException {
-  class Export {
+  class Export : Twin<Export> {
     val message: OptionalPrimitive<StringPrimitive>
       field = message
       get
@@ -136,6 +181,11 @@ sealed class OrderFault : IllegalStateException {
       super/*Any*/()
       /* <init>() */
 
+    }
+
+    override fun layout(scope: TwinScope): Export {
+      scope.model(name = "OrderFault")
+      return Export(message = scope.optionalField<OptionalPrimitive<StringPrimitive>>(name = "message", value = <this>.<get-message>(), adapter = BuiltinAdapters.<get-NullableString>()))
     }
 
   }
@@ -180,7 +230,7 @@ open class PaymentRefused : OrderFault {
     field = code
     get
 
-  class Export {
+  class Export : Twin<Export> {
     val code: IntPrimitive
       field = code
       get
@@ -191,9 +241,14 @@ open class PaymentRefused : OrderFault {
 
     }
 
+    override fun layout(scope: TwinScope): Export {
+      scope.model(name = "PaymentRefused")
+      return Export(code = scope.field<IntPrimitive>(name = "code", value = <this>.<get-code>()))
+    }
+
   }
 
-  companion object Companion : ExportAdapter<Export, PaymentRefused> {
+  companion object Companion : TransferAdapter<PaymentRefused, Export> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
@@ -202,6 +257,14 @@ open class PaymentRefused : OrderFault {
 
     override fun Converter.convert(export: Export): PaymentRefused {
       return PaymentRefused(code = <this>.<get-intValue>(/* <this> = export.<get-code>() */))
+    }
+
+    override fun Importer<PaymentRefused>.create(): Export {
+      return Export(code = <this>.importInt(property = PaymentRefused::code))
+    }
+
+    override fun DescriptorScope<Export>.describe() {
+      <this>.property(property = Export::code)
     }
 
     override fun Exporter<Export>.describe(): Export {
@@ -220,19 +283,20 @@ open class PaymentRefused : OrderFault {
 
 @Service(id = "test.OrderService", faults = [OrderFault::class, PaymentRefused::class, CardExpired::class])
 interface OrderService {
+  interface Faults {
+    abstract fun cardExpired(model: CardExpired, cause: Throwable?): Throwable
+
+    abstract fun cardExpired(throwable: Throwable): CardExpired?
+
+    abstract fun paymentRefused(model: PaymentRefused, cause: Throwable?): Throwable
+
+    abstract fun paymentRefused(throwable: Throwable): PaymentRefused?
+
+  }
+
 }
 
 context(provider: Provider)
 fun catchable(): Catchable<CardExpired, Export> {
   return provider.get(key = Companion) as Impl.<get-cardExpired$2>()
-}
-
-// FILE: OrderClientServiceFaults.kt
-package test
-
-interface OrderClientServiceFaults {
-  abstract fun cardExpired(model: CardExpired, cause: Throwable?): Throwable
-
-  abstract fun paymentRefused(model: PaymentRefused, cause: Throwable?): Throwable
-
 }

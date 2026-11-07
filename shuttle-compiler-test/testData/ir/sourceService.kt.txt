@@ -1,9 +1,8 @@
-// FILE: sourceService.kt
 package test
 
 @Fault
 class Failure : IllegalStateException {
-  class Export {
+  class Export : Twin<Export> {
     val message: OptionalPrimitive<StringPrimitive>
       field = message
       get
@@ -14,9 +13,14 @@ class Failure : IllegalStateException {
 
     }
 
+    override fun layout(scope: TwinScope): Export {
+      scope.model(name = "Failure")
+      return Export(message = scope.optionalField<OptionalPrimitive<StringPrimitive>>(name = "message", value = <this>.<get-message>(), adapter = BuiltinAdapters.<get-NullableString>()))
+    }
+
   }
 
-  companion object Companion : ExportAdapter<Export, Failure> {
+  companion object Companion : TransferAdapter<Failure, Export> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
@@ -25,6 +29,14 @@ class Failure : IllegalStateException {
 
     override fun Converter.convert(export: Export): Failure {
       return Failure(message = <this>.<get-optionalStringValue>(/* <this> = export.<get-message>() */))
+    }
+
+    override fun Importer<Failure>.create(): Export {
+      return Export(message = <this>.importOptionalString(property = Failure::message))
+    }
+
+    override fun DescriptorScope<Export>.describe() {
+      <this>.property(property = Export::message)
     }
 
     override fun Exporter<Export>.describe(): Export {
@@ -42,17 +54,20 @@ class Failure : IllegalStateException {
 }
 
 @ClientService(service = LocalService::class)
-abstract class LocalClientService : LocalClientServiceFaults, LocalService {
+abstract class LocalClientService : Faults {
   internal class Impl : LocalClientService {
     internal val twice$0: Invocable<Int, IntPrimitive, IntPrimitive, Int>
       field = registrars.<get-functions>().create<Int, IntPrimitive, IntPrimitive, Int>(receiver = null, name = "twice", signature = 3554105100775532955L, importAdapter = BuiltinAdapters.<get-Int>(), descriptor = BuiltinAdapters.<get-Int>(), exportAdapter = BuiltinAdapters.<get-Int>())
       internal get
 
     internal val failure$0: ConcreteCatchable<Failure, Export>
-      field = registrars.<get-faults>().create<Failure, Export>(name = "failure", signature = -958133212022953586L, model = Failure::class, parent = IllegalStateException::class, exportAdapter = Companion, reconstructor = local fun <anonymous>(model: Failure, cause: Throwable?): Throwable {
+      field = registrars.<get-faults>().create<Failure, Export>(name = "failure", signature = -958133212022953586L, model = Failure::class, parent = IllegalStateException::class, adapter = Companion, reconstructor = local fun <anonymous>(model: Failure, cause: Throwable?): Throwable {
         return <this>.failure(model = model, cause = cause)
       }
- /*-> FaultReconstructor<Failure> */)
+ /*-> FaultReconstructor<Failure> */, match = local fun <anonymous>(throwable: Throwable): Failure? {
+        return <this>.failure(throwable = throwable)
+      }
+)
       internal get
 
     constructor(registrars: ClientServiceRegistrars) /* primary */ {
@@ -91,20 +106,23 @@ abstract class LocalClientService : LocalClientServiceFaults, LocalService {
     return IllegalStateException(p0 = model.<get-message>())
   }
 
+  override fun failure(throwable: Throwable): Failure? {
+    return null
+  }
+
 }
 
 @Service(id = "test.LocalService", functions = [Function(name = "twice", input = Int::class, output = Int::class)], faults = [Failure::class])
 interface LocalService {
+  interface Faults {
+    abstract fun failure(model: Failure, cause: Throwable?): Throwable
+
+    abstract fun failure(throwable: Throwable): Failure?
+
+  }
+
 }
 
 fun direct(client: ServiceContainer<out Provider>): Invocation<Int> {
   return client.<get-services>().get(key = Companion) as Impl.<get-twice$0>().invoke(input = 2)
-}
-
-// FILE: LocalClientServiceFaults.kt
-package test
-
-interface LocalClientServiceFaults {
-  abstract fun failure(model: Failure, cause: Throwable?): Throwable
-
 }

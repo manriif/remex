@@ -5,5 +5,5 @@ package shuttle.annotation
     level = ERROR
 )
 @Retention(BINARY)
-@Target(CLASS, FUNCTION, PROPERTY)
+@Target(CLASS, FUNCTION)
 public annotation class ShuttleGeneratedApi

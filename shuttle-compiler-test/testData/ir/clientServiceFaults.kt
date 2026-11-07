@@ -29,6 +29,12 @@ interface OrderService
 @ClientService(OrderService::class)
 abstract class OrderClientService {
 
+    override fun paymentRefused(throwable: Throwable): PaymentRefused? =
+        (throwable as? PaymentException)?.let { PaymentRefused(it.code) }
+
+    override fun cardExpired(throwable: Throwable): CardExpired? =
+        (throwable as? CardException)?.let { CardExpired(it.code, it.expiry) }
+
     override fun paymentRefused(model: PaymentRefused, cause: Throwable?): PaymentException =
         PaymentException(model.code)
 

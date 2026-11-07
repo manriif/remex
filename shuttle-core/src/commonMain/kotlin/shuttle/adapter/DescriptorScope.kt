@@ -3,7 +3,7 @@ package shuttle.adapter
 import kotlin.reflect.KProperty1
 import shuttle.annotation.ShuttleGeneratedApi
 import shuttle.primitive.CompositePrimitive
-import shuttle.primitive.OptionalModelPrimitive
+import shuttle.primitive.OptionalPrimitive
 import shuttle.primitive.Primitive
 
 @ShuttleGeneratedApi
@@ -18,7 +18,7 @@ public interface DescriptorScope<Model> {
 
     // The presence leaf, then the leaves of the model.
     public fun <T> optionalProperty(
-        property: KProperty1<Model, OptionalModelPrimitive<T>>,
+        property: KProperty1<Model, OptionalPrimitive<T>>,
         descriptor: Descriptor<T>
     )
 

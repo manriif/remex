@@ -14,7 +14,7 @@ FILE fqName:test fileName:/programInput.kt
           RETURN type=kotlin.Nothing from='public final fun <get-value> (): kotlin.Int declared in test.Collected'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:value type:kotlin.Int visibility:private [final]' type=kotlin.Int origin=null
               receiver: GET_VAR '<this>: test.Collected declared in test.Collected.<get-value>' type=test.Collected origin=null
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[kotlin.Any]
+    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Collected.Export>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Collected.Export
       PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:value visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:value type:shuttle.primitive.IntPrimitive visibility:private [final]
@@ -31,20 +31,37 @@ FILE fqName:test fileName:/programInput.kt
         VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:0 type:shuttle.primitive.IntPrimitive
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Collected.Export>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
-          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in shuttle.adapter.Twin
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+          public open fun hashCode (): kotlin.Int declared in shuttle.adapter.Twin
       FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun toString (): kotlin.String declared in kotlin.Any
+          public open fun toString (): kotlin.String declared in shuttle.adapter.Twin
+      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Collected.Export
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Collected.Export
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
+        overridden:
+          public abstract fun layout (scope: shuttle.adapter.TwinScope): Self of shuttle.adapter.Twin declared in shuttle.adapter.Twin
+        BLOCK_BODY
+          CALL 'public abstract fun model (name: kotlin.String): kotlin.Unit declared in shuttle.adapter.TwinScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Collected.Export.layout' type=shuttle.adapter.TwinScope origin=null
+            ARG name: CONST String type=kotlin.String value="Collected"
+          RETURN type=kotlin.Nothing from='public final fun layout (scope: shuttle.adapter.TwinScope): test.Collected.Export declared in test.Collected.Export'
+            CONSTRUCTOR_CALL 'public constructor <init> (value: shuttle.primitive.IntPrimitive) declared in test.Collected.Export' type=test.Collected.Export origin=null
+              ARG value: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.primitive.IntPrimitive origin=null
+                TYPE_ARG T: shuttle.primitive.IntPrimitive
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Collected.Export.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="value"
+                ARG value: CALL 'public final fun <get-value> (): shuttle.primitive.IntPrimitive declared in test.Collected.Export' type=shuttle.primitive.IntPrimitive origin=null
+                  ARG <this>: GET_VAR '<this>: test.Collected.Export declared in test.Collected.Export.layout' type=test.Collected.Export origin=null
     CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<test.Collected.Export, test.Collected>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Collected.Companion
       CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Collected.Companion [primary]
@@ -407,7 +424,7 @@ FILE fqName:test fileName:/programInput.kt
           RETURN type=kotlin.Nothing from='public final fun <get-nestedFlowCollector> (): kotlinx.coroutines.flow.FlowCollector<test.Collected> declared in test.Model'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nestedFlowCollector type:kotlinx.coroutines.flow.FlowCollector<test.Collected> visibility:private [final]' type=kotlinx.coroutines.flow.FlowCollector<test.Collected> origin=null
               receiver: GET_VAR '<this>: test.Model declared in test.Model.<get-nestedFlowCollector>' type=test.Model origin=null
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[kotlin.Any]
+    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Model.Import>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Model.Import
       PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:boolean visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:boolean type:shuttle.client.dsl.reference.BooleanReference visibility:private [final]
@@ -736,20 +753,213 @@ FILE fqName:test fileName:/programInput.kt
         VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nestedFlowCollector index:26 type:shuttle.client.dsl.reference.FlowCollectorReference<test.Collected.Export>
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Model.Import>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
-          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in shuttle.adapter.Twin
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+          public open fun hashCode (): kotlin.Int declared in shuttle.adapter.Twin
       FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun toString (): kotlin.String declared in kotlin.Any
+          public open fun toString (): kotlin.String declared in shuttle.adapter.Twin
+      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Model.Import
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Import
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
+        overridden:
+          public abstract fun layout (scope: shuttle.adapter.TwinScope): Self of shuttle.adapter.Twin declared in shuttle.adapter.Twin
+        BLOCK_BODY
+          CALL 'public abstract fun model (name: kotlin.String): kotlin.Unit declared in shuttle.adapter.TwinScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Import.layout' type=shuttle.adapter.TwinScope origin=null
+            ARG name: CONST String type=kotlin.String value="Model"
+          RETURN type=kotlin.Nothing from='public final fun layout (scope: shuttle.adapter.TwinScope): test.Model.Import declared in test.Model.Import'
+            CONSTRUCTOR_CALL 'public constructor <init> (boolean: shuttle.client.dsl.reference.BooleanReference, byte: shuttle.client.dsl.reference.ByteReference, short: shuttle.client.dsl.reference.ShortReference, int: shuttle.client.dsl.reference.IntReference, long: shuttle.client.dsl.reference.LongReference, float: shuttle.client.dsl.reference.FloatReference, double: shuttle.client.dsl.reference.DoubleReference, char: shuttle.client.dsl.reference.CharReference, string: shuttle.client.dsl.reference.StringReference, byteArray: shuttle.client.dsl.reference.ByteArrayReference, nullableBoolean: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.BooleanReference>, nullableByte: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ByteReference>, nullableShort: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ShortReference>, nullableInt: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.IntReference>, nullableLong: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.LongReference>, nullableFloat: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.FloatReference>, nullableDouble: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.DoubleReference>, nullableChar: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.CharReference>, nullableString: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.StringReference>, nullableByteArray: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ByteArrayReference>, nested: test.Nested.Import, flow: shuttle.client.dsl.reference.FlowReference<shuttle.client.dsl.reference.BooleanReference>, nullableFlow: shuttle.client.dsl.reference.FlowReference<shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.BooleanReference>>, nestedFlow: shuttle.client.dsl.reference.FlowReference<test.Nested.Import>, flowCollector: shuttle.client.dsl.reference.FlowCollectorReference<shuttle.primitive.BooleanPrimitive>, nullableFlowCollector: shuttle.client.dsl.reference.FlowCollectorReference<shuttle.primitive.OptionalPrimitive<shuttle.primitive.BooleanPrimitive>>, nestedFlowCollector: shuttle.client.dsl.reference.FlowCollectorReference<test.Collected.Export>) declared in test.Model.Import' type=test.Model.Import origin=null
+              ARG boolean: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.client.dsl.reference.BooleanReference origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.BooleanReference
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Import.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="boolean"
+                ARG value: CALL 'public final fun <get-boolean> (): shuttle.client.dsl.reference.BooleanReference declared in test.Model.Import' type=shuttle.client.dsl.reference.BooleanReference origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.layout' type=test.Model.Import origin=null
+              ARG byte: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.client.dsl.reference.ByteReference origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.ByteReference
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Import.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="byte"
+                ARG value: CALL 'public final fun <get-byte> (): shuttle.client.dsl.reference.ByteReference declared in test.Model.Import' type=shuttle.client.dsl.reference.ByteReference origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.layout' type=test.Model.Import origin=null
+              ARG short: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.client.dsl.reference.ShortReference origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.ShortReference
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Import.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="short"
+                ARG value: CALL 'public final fun <get-short> (): shuttle.client.dsl.reference.ShortReference declared in test.Model.Import' type=shuttle.client.dsl.reference.ShortReference origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.layout' type=test.Model.Import origin=null
+              ARG int: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.client.dsl.reference.IntReference origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.IntReference
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Import.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="int"
+                ARG value: CALL 'public final fun <get-int> (): shuttle.client.dsl.reference.IntReference declared in test.Model.Import' type=shuttle.client.dsl.reference.IntReference origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.layout' type=test.Model.Import origin=null
+              ARG long: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.client.dsl.reference.LongReference origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.LongReference
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Import.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="long"
+                ARG value: CALL 'public final fun <get-long> (): shuttle.client.dsl.reference.LongReference declared in test.Model.Import' type=shuttle.client.dsl.reference.LongReference origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.layout' type=test.Model.Import origin=null
+              ARG float: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.client.dsl.reference.FloatReference origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.FloatReference
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Import.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="float"
+                ARG value: CALL 'public final fun <get-float> (): shuttle.client.dsl.reference.FloatReference declared in test.Model.Import' type=shuttle.client.dsl.reference.FloatReference origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.layout' type=test.Model.Import origin=null
+              ARG double: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.client.dsl.reference.DoubleReference origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.DoubleReference
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Import.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="double"
+                ARG value: CALL 'public final fun <get-double> (): shuttle.client.dsl.reference.DoubleReference declared in test.Model.Import' type=shuttle.client.dsl.reference.DoubleReference origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.layout' type=test.Model.Import origin=null
+              ARG char: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.client.dsl.reference.CharReference origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.CharReference
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Import.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="char"
+                ARG value: CALL 'public final fun <get-char> (): shuttle.client.dsl.reference.CharReference declared in test.Model.Import' type=shuttle.client.dsl.reference.CharReference origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.layout' type=test.Model.Import origin=null
+              ARG string: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.client.dsl.reference.StringReference origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.StringReference
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Import.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="string"
+                ARG value: CALL 'public final fun <get-string> (): shuttle.client.dsl.reference.StringReference declared in test.Model.Import' type=shuttle.client.dsl.reference.StringReference origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.layout' type=test.Model.Import origin=null
+              ARG byteArray: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.client.dsl.reference.ByteArrayReference origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.ByteArrayReference
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Import.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="byteArray"
+                ARG value: CALL 'public final fun <get-byteArray> (): shuttle.client.dsl.reference.ByteArrayReference declared in test.Model.Import' type=shuttle.client.dsl.reference.ByteArrayReference origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.layout' type=test.Model.Import origin=null
+              ARG nullableBoolean: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of shuttle.adapter.TwinScope.optionalField declared in shuttle.adapter.TwinScope' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.BooleanReference> origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.BooleanReference>
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Import.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableBoolean"
+                ARG value: CALL 'public final fun <get-nullableBoolean> (): shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.BooleanReference> declared in test.Model.Import' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.BooleanReference> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.layout' type=test.Model.Import origin=null
+                ARG adapter: CALL 'public final fun <get-NullableBoolean> (): shuttle.adapter.TransferAdapter<kotlin.Boolean?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.BooleanPrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.Boolean?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.BooleanPrimitive>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG nullableByte: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of shuttle.adapter.TwinScope.optionalField declared in shuttle.adapter.TwinScope' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ByteReference> origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ByteReference>
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Import.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableByte"
+                ARG value: CALL 'public final fun <get-nullableByte> (): shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ByteReference> declared in test.Model.Import' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ByteReference> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.layout' type=test.Model.Import origin=null
+                ARG adapter: CALL 'public final fun <get-NullableByte> (): shuttle.adapter.TransferAdapter<kotlin.Byte?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.BytePrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.Byte?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.BytePrimitive>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG nullableShort: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of shuttle.adapter.TwinScope.optionalField declared in shuttle.adapter.TwinScope' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ShortReference> origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ShortReference>
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Import.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableShort"
+                ARG value: CALL 'public final fun <get-nullableShort> (): shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ShortReference> declared in test.Model.Import' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ShortReference> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.layout' type=test.Model.Import origin=null
+                ARG adapter: CALL 'public final fun <get-NullableShort> (): shuttle.adapter.TransferAdapter<kotlin.Short?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.ShortPrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.Short?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.ShortPrimitive>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG nullableInt: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of shuttle.adapter.TwinScope.optionalField declared in shuttle.adapter.TwinScope' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.IntReference> origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.IntReference>
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Import.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableInt"
+                ARG value: CALL 'public final fun <get-nullableInt> (): shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.IntReference> declared in test.Model.Import' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.IntReference> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.layout' type=test.Model.Import origin=null
+                ARG adapter: CALL 'public final fun <get-NullableInt> (): shuttle.adapter.TransferAdapter<kotlin.Int?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.IntPrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.Int?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.IntPrimitive>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG nullableLong: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of shuttle.adapter.TwinScope.optionalField declared in shuttle.adapter.TwinScope' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.LongReference> origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.LongReference>
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Import.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableLong"
+                ARG value: CALL 'public final fun <get-nullableLong> (): shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.LongReference> declared in test.Model.Import' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.LongReference> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.layout' type=test.Model.Import origin=null
+                ARG adapter: CALL 'public final fun <get-NullableLong> (): shuttle.adapter.TransferAdapter<kotlin.Long?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.LongPrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.Long?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.LongPrimitive>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG nullableFloat: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of shuttle.adapter.TwinScope.optionalField declared in shuttle.adapter.TwinScope' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.FloatReference> origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.FloatReference>
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Import.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableFloat"
+                ARG value: CALL 'public final fun <get-nullableFloat> (): shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.FloatReference> declared in test.Model.Import' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.FloatReference> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.layout' type=test.Model.Import origin=null
+                ARG adapter: CALL 'public final fun <get-NullableFloat> (): shuttle.adapter.TransferAdapter<kotlin.Float?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.FloatPrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.Float?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.FloatPrimitive>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG nullableDouble: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of shuttle.adapter.TwinScope.optionalField declared in shuttle.adapter.TwinScope' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.DoubleReference> origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.DoubleReference>
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Import.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableDouble"
+                ARG value: CALL 'public final fun <get-nullableDouble> (): shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.DoubleReference> declared in test.Model.Import' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.DoubleReference> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.layout' type=test.Model.Import origin=null
+                ARG adapter: CALL 'public final fun <get-NullableDouble> (): shuttle.adapter.TransferAdapter<kotlin.Double?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.DoublePrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.Double?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.DoublePrimitive>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG nullableChar: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of shuttle.adapter.TwinScope.optionalField declared in shuttle.adapter.TwinScope' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.CharReference> origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.CharReference>
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Import.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableChar"
+                ARG value: CALL 'public final fun <get-nullableChar> (): shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.CharReference> declared in test.Model.Import' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.CharReference> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.layout' type=test.Model.Import origin=null
+                ARG adapter: CALL 'public final fun <get-NullableChar> (): shuttle.adapter.TransferAdapter<kotlin.Char?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.CharPrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.Char?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.CharPrimitive>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG nullableString: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of shuttle.adapter.TwinScope.optionalField declared in shuttle.adapter.TwinScope' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.StringReference> origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.StringReference>
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Import.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableString"
+                ARG value: CALL 'public final fun <get-nullableString> (): shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.StringReference> declared in test.Model.Import' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.StringReference> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.layout' type=test.Model.Import origin=null
+                ARG adapter: CALL 'public final fun <get-NullableString> (): shuttle.adapter.TransferAdapter<kotlin.String?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.String?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG nullableByteArray: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of shuttle.adapter.TwinScope.optionalField declared in shuttle.adapter.TwinScope' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ByteArrayReference> origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ByteArrayReference>
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Import.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableByteArray"
+                ARG value: CALL 'public final fun <get-nullableByteArray> (): shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ByteArrayReference> declared in test.Model.Import' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ByteArrayReference> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.layout' type=test.Model.Import origin=null
+                ARG adapter: CALL 'public final fun <get-NullableByteArray> (): shuttle.adapter.TransferAdapter<kotlin.ByteArray?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.ByteArrayPrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.ByteArray?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.ByteArrayPrimitive>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG nested: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=test.Nested.Import origin=null
+                TYPE_ARG T: test.Nested.Import
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Import.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nested"
+                ARG value: CALL 'public final fun <get-nested> (): test.Nested.Import declared in test.Model.Import' type=test.Nested.Import origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.layout' type=test.Model.Import origin=null
+              ARG flow: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.client.dsl.reference.FlowReference<shuttle.client.dsl.reference.BooleanReference> origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.FlowReference<shuttle.client.dsl.reference.BooleanReference>
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Import.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="flow"
+                ARG value: CALL 'public final fun <get-flow> (): shuttle.client.dsl.reference.FlowReference<shuttle.client.dsl.reference.BooleanReference> declared in test.Model.Import' type=shuttle.client.dsl.reference.FlowReference<shuttle.client.dsl.reference.BooleanReference> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.layout' type=test.Model.Import origin=null
+              ARG nullableFlow: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.client.dsl.reference.FlowReference<shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.BooleanReference>> origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.FlowReference<shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.BooleanReference>>
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Import.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableFlow"
+                ARG value: CALL 'public final fun <get-nullableFlow> (): shuttle.client.dsl.reference.FlowReference<shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.BooleanReference>> declared in test.Model.Import' type=shuttle.client.dsl.reference.FlowReference<shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.BooleanReference>> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.layout' type=test.Model.Import origin=null
+              ARG nestedFlow: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.client.dsl.reference.FlowReference<test.Nested.Import> origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.FlowReference<test.Nested.Import>
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Import.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nestedFlow"
+                ARG value: CALL 'public final fun <get-nestedFlow> (): shuttle.client.dsl.reference.FlowReference<test.Nested.Import> declared in test.Model.Import' type=shuttle.client.dsl.reference.FlowReference<test.Nested.Import> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.layout' type=test.Model.Import origin=null
+              ARG flowCollector: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.client.dsl.reference.FlowCollectorReference<shuttle.primitive.BooleanPrimitive> origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.FlowCollectorReference<shuttle.primitive.BooleanPrimitive>
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Import.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="flowCollector"
+                ARG value: CALL 'public final fun <get-flowCollector> (): shuttle.client.dsl.reference.FlowCollectorReference<shuttle.primitive.BooleanPrimitive> declared in test.Model.Import' type=shuttle.client.dsl.reference.FlowCollectorReference<shuttle.primitive.BooleanPrimitive> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.layout' type=test.Model.Import origin=null
+              ARG nullableFlowCollector: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.client.dsl.reference.FlowCollectorReference<shuttle.primitive.OptionalPrimitive<shuttle.primitive.BooleanPrimitive>> origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.FlowCollectorReference<shuttle.primitive.OptionalPrimitive<shuttle.primitive.BooleanPrimitive>>
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Import.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableFlowCollector"
+                ARG value: CALL 'public final fun <get-nullableFlowCollector> (): shuttle.client.dsl.reference.FlowCollectorReference<shuttle.primitive.OptionalPrimitive<shuttle.primitive.BooleanPrimitive>> declared in test.Model.Import' type=shuttle.client.dsl.reference.FlowCollectorReference<shuttle.primitive.OptionalPrimitive<shuttle.primitive.BooleanPrimitive>> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.layout' type=test.Model.Import origin=null
+              ARG nestedFlowCollector: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.client.dsl.reference.FlowCollectorReference<test.Collected.Export> origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.FlowCollectorReference<test.Collected.Export>
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Model.Import.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nestedFlowCollector"
+                ARG value: CALL 'public final fun <get-nestedFlowCollector> (): shuttle.client.dsl.reference.FlowCollectorReference<test.Collected.Export> declared in test.Model.Import' type=shuttle.client.dsl.reference.FlowCollectorReference<test.Collected.Export> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.layout' type=test.Model.Import origin=null
     CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.adapter.ReferenceImportAdapter<test.Model, test.Model.Import>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Model.Companion
       CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Model.Companion [primary]
@@ -897,16 +1107,16 @@ FILE fqName:test fileName:/programInput.kt
         VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:char index:8 type:shuttle.client.dsl.reference.CharReference
         VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:string index:9 type:shuttle.client.dsl.reference.StringReference
         VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:byteArray index:10 type:shuttle.client.dsl.reference.ByteArrayReference
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableBoolean index:11 type:shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.BooleanReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableByte index:12 type:shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ByteReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableShort index:13 type:shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ShortReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableInt index:14 type:shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.IntReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableLong index:15 type:shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.LongReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableFloat index:16 type:shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.FloatReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableDouble index:17 type:shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.DoubleReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableChar index:18 type:shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.CharReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableString index:19 type:shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.StringReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableByteArray index:20 type:shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ByteArrayReference>
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableBoolean index:11 type:shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.BooleanReference>
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableByte index:12 type:shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.ByteReference>
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableShort index:13 type:shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.ShortReference>
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableInt index:14 type:shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.IntReference>
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableLong index:15 type:shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.LongReference>
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableFloat index:16 type:shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.FloatReference>
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableDouble index:17 type:shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.DoubleReference>
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableChar index:18 type:shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.CharReference>
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableString index:19 type:shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.StringReference>
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableByteArray index:20 type:shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.ByteArrayReference>
         VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nested index:21 type:test.Nested.Import
         VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:flow index:22 type:shuttle.client.dsl.reference.FlowReference<shuttle.client.dsl.reference.BooleanReference>
         VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableFlow index:23 type:shuttle.client.dsl.reference.FlowReference<shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.BooleanReference>>
@@ -915,7 +1125,7 @@ FILE fqName:test fileName:/programInput.kt
         VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableFlowCollector index:26 type:shuttle.client.dsl.reference.FlowCollectorReference<shuttle.primitive.OptionalPrimitive<shuttle.primitive.BooleanPrimitive>>
         VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nestedFlowCollector index:27 type:shuttle.client.dsl.reference.FlowCollectorReference<test.Collected.Export>
         BLOCK_BODY
-          RETURN type=kotlin.Nothing from='public final fun invoke (boolean: shuttle.client.dsl.reference.BooleanReference, byte: shuttle.client.dsl.reference.ByteReference, short: shuttle.client.dsl.reference.ShortReference, int: shuttle.client.dsl.reference.IntReference, long: shuttle.client.dsl.reference.LongReference, float: shuttle.client.dsl.reference.FloatReference, double: shuttle.client.dsl.reference.DoubleReference, char: shuttle.client.dsl.reference.CharReference, string: shuttle.client.dsl.reference.StringReference, byteArray: shuttle.client.dsl.reference.ByteArrayReference, nullableBoolean: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.BooleanReference>, nullableByte: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ByteReference>, nullableShort: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ShortReference>, nullableInt: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.IntReference>, nullableLong: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.LongReference>, nullableFloat: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.FloatReference>, nullableDouble: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.DoubleReference>, nullableChar: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.CharReference>, nullableString: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.StringReference>, nullableByteArray: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ByteArrayReference>, nested: test.Nested.Import, flow: shuttle.client.dsl.reference.FlowReference<shuttle.client.dsl.reference.BooleanReference>, nullableFlow: shuttle.client.dsl.reference.FlowReference<shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.BooleanReference>>, nestedFlow: shuttle.client.dsl.reference.FlowReference<test.Nested.Import>, flowCollector: shuttle.client.dsl.reference.FlowCollectorReference<shuttle.primitive.BooleanPrimitive>, nullableFlowCollector: shuttle.client.dsl.reference.FlowCollectorReference<shuttle.primitive.OptionalPrimitive<shuttle.primitive.BooleanPrimitive>>, nestedFlowCollector: shuttle.client.dsl.reference.FlowCollectorReference<test.Collected.Export>): test.Model.Import declared in test.Model.Companion'
+          RETURN type=kotlin.Nothing from='public final fun invoke (boolean: shuttle.client.dsl.reference.BooleanReference, byte: shuttle.client.dsl.reference.ByteReference, short: shuttle.client.dsl.reference.ShortReference, int: shuttle.client.dsl.reference.IntReference, long: shuttle.client.dsl.reference.LongReference, float: shuttle.client.dsl.reference.FloatReference, double: shuttle.client.dsl.reference.DoubleReference, char: shuttle.client.dsl.reference.CharReference, string: shuttle.client.dsl.reference.StringReference, byteArray: shuttle.client.dsl.reference.ByteArrayReference, nullableBoolean: shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.BooleanReference>, nullableByte: shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.ByteReference>, nullableShort: shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.ShortReference>, nullableInt: shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.IntReference>, nullableLong: shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.LongReference>, nullableFloat: shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.FloatReference>, nullableDouble: shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.DoubleReference>, nullableChar: shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.CharReference>, nullableString: shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.StringReference>, nullableByteArray: shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.ByteArrayReference>, nested: test.Nested.Import, flow: shuttle.client.dsl.reference.FlowReference<shuttle.client.dsl.reference.BooleanReference>, nullableFlow: shuttle.client.dsl.reference.FlowReference<shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.BooleanReference>>, nestedFlow: shuttle.client.dsl.reference.FlowReference<test.Nested.Import>, flowCollector: shuttle.client.dsl.reference.FlowCollectorReference<shuttle.primitive.BooleanPrimitive>, nullableFlowCollector: shuttle.client.dsl.reference.FlowCollectorReference<shuttle.primitive.OptionalPrimitive<shuttle.primitive.BooleanPrimitive>>, nestedFlowCollector: shuttle.client.dsl.reference.FlowCollectorReference<test.Collected.Export>): test.Model.Import declared in test.Model.Companion'
             CONSTRUCTOR_CALL 'public constructor <init> (boolean: shuttle.client.dsl.reference.BooleanReference, byte: shuttle.client.dsl.reference.ByteReference, short: shuttle.client.dsl.reference.ShortReference, int: shuttle.client.dsl.reference.IntReference, long: shuttle.client.dsl.reference.LongReference, float: shuttle.client.dsl.reference.FloatReference, double: shuttle.client.dsl.reference.DoubleReference, char: shuttle.client.dsl.reference.CharReference, string: shuttle.client.dsl.reference.StringReference, byteArray: shuttle.client.dsl.reference.ByteArrayReference, nullableBoolean: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.BooleanReference>, nullableByte: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ByteReference>, nullableShort: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ShortReference>, nullableInt: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.IntReference>, nullableLong: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.LongReference>, nullableFloat: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.FloatReference>, nullableDouble: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.DoubleReference>, nullableChar: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.CharReference>, nullableString: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.StringReference>, nullableByteArray: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ByteArrayReference>, nested: test.Nested.Import, flow: shuttle.client.dsl.reference.FlowReference<shuttle.client.dsl.reference.BooleanReference>, nullableFlow: shuttle.client.dsl.reference.FlowReference<shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.BooleanReference>>, nestedFlow: shuttle.client.dsl.reference.FlowReference<test.Nested.Import>, flowCollector: shuttle.client.dsl.reference.FlowCollectorReference<shuttle.primitive.BooleanPrimitive>, nullableFlowCollector: shuttle.client.dsl.reference.FlowCollectorReference<shuttle.primitive.OptionalPrimitive<shuttle.primitive.BooleanPrimitive>>, nestedFlowCollector: shuttle.client.dsl.reference.FlowCollectorReference<test.Collected.Export>) declared in test.Model.Import' type=test.Model.Import origin=null
               ARG boolean: GET_VAR 'boolean: shuttle.client.dsl.reference.BooleanReference declared in test.Model.Companion.invoke' type=shuttle.client.dsl.reference.BooleanReference origin=null
               ARG byte: GET_VAR 'byte: shuttle.client.dsl.reference.ByteReference declared in test.Model.Companion.invoke' type=shuttle.client.dsl.reference.ByteReference origin=null
@@ -927,16 +1137,56 @@ FILE fqName:test fileName:/programInput.kt
               ARG char: GET_VAR 'char: shuttle.client.dsl.reference.CharReference declared in test.Model.Companion.invoke' type=shuttle.client.dsl.reference.CharReference origin=null
               ARG string: GET_VAR 'string: shuttle.client.dsl.reference.StringReference declared in test.Model.Companion.invoke' type=shuttle.client.dsl.reference.StringReference origin=null
               ARG byteArray: GET_VAR 'byteArray: shuttle.client.dsl.reference.ByteArrayReference declared in test.Model.Companion.invoke' type=shuttle.client.dsl.reference.ByteArrayReference origin=null
-              ARG nullableBoolean: GET_VAR 'nullableBoolean: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.BooleanReference> declared in test.Model.Companion.invoke' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.BooleanReference> origin=null
-              ARG nullableByte: GET_VAR 'nullableByte: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ByteReference> declared in test.Model.Companion.invoke' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ByteReference> origin=null
-              ARG nullableShort: GET_VAR 'nullableShort: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ShortReference> declared in test.Model.Companion.invoke' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ShortReference> origin=null
-              ARG nullableInt: GET_VAR 'nullableInt: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.IntReference> declared in test.Model.Companion.invoke' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.IntReference> origin=null
-              ARG nullableLong: GET_VAR 'nullableLong: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.LongReference> declared in test.Model.Companion.invoke' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.LongReference> origin=null
-              ARG nullableFloat: GET_VAR 'nullableFloat: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.FloatReference> declared in test.Model.Companion.invoke' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.FloatReference> origin=null
-              ARG nullableDouble: GET_VAR 'nullableDouble: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.DoubleReference> declared in test.Model.Companion.invoke' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.DoubleReference> origin=null
-              ARG nullableChar: GET_VAR 'nullableChar: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.CharReference> declared in test.Model.Companion.invoke' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.CharReference> origin=null
-              ARG nullableString: GET_VAR 'nullableString: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.StringReference> declared in test.Model.Companion.invoke' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.StringReference> origin=null
-              ARG nullableByteArray: GET_VAR 'nullableByteArray: shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ByteArrayReference> declared in test.Model.Companion.invoke' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ByteArrayReference> origin=null
+              ARG nullableBoolean: CALL 'public final fun optionalField <T> (value: shuttle.primitive.OptionalPrimitive<T of shuttle.client.adapter.optionalField>, adapter: kotlin.Any): shuttle.client.dsl.reference.OptionalReference<T of shuttle.client.adapter.optionalField> declared in shuttle.client.adapter' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.BooleanReference> origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.BooleanReference
+                ARG value: GET_VAR 'nullableBoolean: shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.BooleanReference> declared in test.Model.Companion.invoke' type=shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.BooleanReference> origin=null
+                ARG adapter: CALL 'public final fun <get-NullableBoolean> (): shuttle.adapter.TransferAdapter<kotlin.Boolean?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.BooleanPrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.Boolean?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.BooleanPrimitive>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG nullableByte: CALL 'public final fun optionalField <T> (value: shuttle.primitive.OptionalPrimitive<T of shuttle.client.adapter.optionalField>, adapter: kotlin.Any): shuttle.client.dsl.reference.OptionalReference<T of shuttle.client.adapter.optionalField> declared in shuttle.client.adapter' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ByteReference> origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.ByteReference
+                ARG value: GET_VAR 'nullableByte: shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.ByteReference> declared in test.Model.Companion.invoke' type=shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.ByteReference> origin=null
+                ARG adapter: CALL 'public final fun <get-NullableByte> (): shuttle.adapter.TransferAdapter<kotlin.Byte?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.BytePrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.Byte?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.BytePrimitive>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG nullableShort: CALL 'public final fun optionalField <T> (value: shuttle.primitive.OptionalPrimitive<T of shuttle.client.adapter.optionalField>, adapter: kotlin.Any): shuttle.client.dsl.reference.OptionalReference<T of shuttle.client.adapter.optionalField> declared in shuttle.client.adapter' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ShortReference> origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.ShortReference
+                ARG value: GET_VAR 'nullableShort: shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.ShortReference> declared in test.Model.Companion.invoke' type=shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.ShortReference> origin=null
+                ARG adapter: CALL 'public final fun <get-NullableShort> (): shuttle.adapter.TransferAdapter<kotlin.Short?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.ShortPrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.Short?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.ShortPrimitive>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG nullableInt: CALL 'public final fun optionalField <T> (value: shuttle.primitive.OptionalPrimitive<T of shuttle.client.adapter.optionalField>, adapter: kotlin.Any): shuttle.client.dsl.reference.OptionalReference<T of shuttle.client.adapter.optionalField> declared in shuttle.client.adapter' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.IntReference> origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.IntReference
+                ARG value: GET_VAR 'nullableInt: shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.IntReference> declared in test.Model.Companion.invoke' type=shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.IntReference> origin=null
+                ARG adapter: CALL 'public final fun <get-NullableInt> (): shuttle.adapter.TransferAdapter<kotlin.Int?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.IntPrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.Int?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.IntPrimitive>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG nullableLong: CALL 'public final fun optionalField <T> (value: shuttle.primitive.OptionalPrimitive<T of shuttle.client.adapter.optionalField>, adapter: kotlin.Any): shuttle.client.dsl.reference.OptionalReference<T of shuttle.client.adapter.optionalField> declared in shuttle.client.adapter' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.LongReference> origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.LongReference
+                ARG value: GET_VAR 'nullableLong: shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.LongReference> declared in test.Model.Companion.invoke' type=shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.LongReference> origin=null
+                ARG adapter: CALL 'public final fun <get-NullableLong> (): shuttle.adapter.TransferAdapter<kotlin.Long?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.LongPrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.Long?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.LongPrimitive>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG nullableFloat: CALL 'public final fun optionalField <T> (value: shuttle.primitive.OptionalPrimitive<T of shuttle.client.adapter.optionalField>, adapter: kotlin.Any): shuttle.client.dsl.reference.OptionalReference<T of shuttle.client.adapter.optionalField> declared in shuttle.client.adapter' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.FloatReference> origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.FloatReference
+                ARG value: GET_VAR 'nullableFloat: shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.FloatReference> declared in test.Model.Companion.invoke' type=shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.FloatReference> origin=null
+                ARG adapter: CALL 'public final fun <get-NullableFloat> (): shuttle.adapter.TransferAdapter<kotlin.Float?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.FloatPrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.Float?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.FloatPrimitive>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG nullableDouble: CALL 'public final fun optionalField <T> (value: shuttle.primitive.OptionalPrimitive<T of shuttle.client.adapter.optionalField>, adapter: kotlin.Any): shuttle.client.dsl.reference.OptionalReference<T of shuttle.client.adapter.optionalField> declared in shuttle.client.adapter' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.DoubleReference> origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.DoubleReference
+                ARG value: GET_VAR 'nullableDouble: shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.DoubleReference> declared in test.Model.Companion.invoke' type=shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.DoubleReference> origin=null
+                ARG adapter: CALL 'public final fun <get-NullableDouble> (): shuttle.adapter.TransferAdapter<kotlin.Double?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.DoublePrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.Double?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.DoublePrimitive>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG nullableChar: CALL 'public final fun optionalField <T> (value: shuttle.primitive.OptionalPrimitive<T of shuttle.client.adapter.optionalField>, adapter: kotlin.Any): shuttle.client.dsl.reference.OptionalReference<T of shuttle.client.adapter.optionalField> declared in shuttle.client.adapter' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.CharReference> origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.CharReference
+                ARG value: GET_VAR 'nullableChar: shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.CharReference> declared in test.Model.Companion.invoke' type=shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.CharReference> origin=null
+                ARG adapter: CALL 'public final fun <get-NullableChar> (): shuttle.adapter.TransferAdapter<kotlin.Char?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.CharPrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.Char?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.CharPrimitive>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG nullableString: CALL 'public final fun optionalField <T> (value: shuttle.primitive.OptionalPrimitive<T of shuttle.client.adapter.optionalField>, adapter: kotlin.Any): shuttle.client.dsl.reference.OptionalReference<T of shuttle.client.adapter.optionalField> declared in shuttle.client.adapter' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.StringReference> origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.StringReference
+                ARG value: GET_VAR 'nullableString: shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.StringReference> declared in test.Model.Companion.invoke' type=shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.StringReference> origin=null
+                ARG adapter: CALL 'public final fun <get-NullableString> (): shuttle.adapter.TransferAdapter<kotlin.String?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.String?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+              ARG nullableByteArray: CALL 'public final fun optionalField <T> (value: shuttle.primitive.OptionalPrimitive<T of shuttle.client.adapter.optionalField>, adapter: kotlin.Any): shuttle.client.dsl.reference.OptionalReference<T of shuttle.client.adapter.optionalField> declared in shuttle.client.adapter' type=shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.ByteArrayReference> origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.ByteArrayReference
+                ARG value: GET_VAR 'nullableByteArray: shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.ByteArrayReference> declared in test.Model.Companion.invoke' type=shuttle.primitive.OptionalPrimitive<shuttle.client.dsl.reference.ByteArrayReference> origin=null
+                ARG adapter: CALL 'public final fun <get-NullableByteArray> (): shuttle.adapter.TransferAdapter<kotlin.ByteArray?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.ByteArrayPrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.ByteArray?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.ByteArrayPrimitive>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
               ARG nested: GET_VAR 'nested: test.Nested.Import declared in test.Model.Companion.invoke' type=test.Nested.Import origin=null
               ARG flow: GET_VAR 'flow: shuttle.client.dsl.reference.FlowReference<shuttle.client.dsl.reference.BooleanReference> declared in test.Model.Companion.invoke' type=shuttle.client.dsl.reference.FlowReference<shuttle.client.dsl.reference.BooleanReference> origin=null
               ARG nullableFlow: GET_VAR 'nullableFlow: shuttle.client.dsl.reference.FlowReference<shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.BooleanReference>> declared in test.Model.Companion.invoke' type=shuttle.client.dsl.reference.FlowReference<shuttle.client.dsl.reference.OptionalReference<shuttle.client.dsl.reference.BooleanReference>> origin=null
@@ -1003,7 +1253,7 @@ FILE fqName:test fileName:/programInput.kt
           RETURN type=kotlin.Nothing from='public final fun <get-value> (): kotlin.Int declared in test.Nested'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:value type:kotlin.Int visibility:private [final]' type=kotlin.Int origin=null
               receiver: GET_VAR '<this>: test.Nested declared in test.Nested.<get-value>' type=test.Nested origin=null
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[kotlin.Any]
+    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Nested.Import>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Nested.Import
       PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:value visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:value type:shuttle.client.dsl.reference.IntReference visibility:private [final]
@@ -1020,20 +1270,37 @@ FILE fqName:test fileName:/programInput.kt
         VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:0 type:shuttle.client.dsl.reference.IntReference
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Nested.Import>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
         overridden:
-          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in shuttle.adapter.Twin
       FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+          public open fun hashCode (): kotlin.Int declared in shuttle.adapter.Twin
       FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
-          public open fun toString (): kotlin.String declared in kotlin.Any
+          public open fun toString (): kotlin.String declared in shuttle.adapter.Twin
+      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Nested.Import
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Nested.Import
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
+        overridden:
+          public abstract fun layout (scope: shuttle.adapter.TwinScope): Self of shuttle.adapter.Twin declared in shuttle.adapter.Twin
+        BLOCK_BODY
+          CALL 'public abstract fun model (name: kotlin.String): kotlin.Unit declared in shuttle.adapter.TwinScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Nested.Import.layout' type=shuttle.adapter.TwinScope origin=null
+            ARG name: CONST String type=kotlin.String value="Nested"
+          RETURN type=kotlin.Nothing from='public final fun layout (scope: shuttle.adapter.TwinScope): test.Nested.Import declared in test.Nested.Import'
+            CONSTRUCTOR_CALL 'public constructor <init> (value: shuttle.client.dsl.reference.IntReference) declared in test.Nested.Import' type=test.Nested.Import origin=null
+              ARG value: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.client.dsl.reference.IntReference origin=null
+                TYPE_ARG T: shuttle.client.dsl.reference.IntReference
+                ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Nested.Import.layout' type=shuttle.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="value"
+                ARG value: CALL 'public final fun <get-value> (): shuttle.client.dsl.reference.IntReference declared in test.Nested.Import' type=shuttle.client.dsl.reference.IntReference origin=null
+                  ARG <this>: GET_VAR '<this>: test.Nested.Import declared in test.Nested.Import.layout' type=test.Nested.Import origin=null
     CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.adapter.ReferenceImportAdapter<test.Nested, test.Nested.Import>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Nested.Companion
       CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Nested.Companion [primary]

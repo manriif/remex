@@ -23,9 +23,31 @@ interface OrderService
 @ClientService(OrderService::class)
 abstract class OrderClientService {
 
+    override fun paymentRefused(throwable: Throwable): PaymentRefused? = null
+
+    override fun cardExpired(throwable: Throwable): CardExpired? = null
+
     override fun paymentRefused(model: PaymentRefused, cause: Throwable?): PaymentException =
         PaymentException()
 
     override fun cardExpired(model: CardExpired, cause: Throwable?): <!FAULT_RECONSTRUCTION_OUTSIDE_PARENT!>CardException<!> =
         CardException()
+}
+
+// Written once in a shared interface, the reconstructions are checked there.
+interface SharedOrderFaults : OrderService.Faults {
+
+    override fun paymentRefused(model: PaymentRefused, cause: Throwable?): PaymentException =
+        PaymentException()
+
+    override fun cardExpired(model: CardExpired, cause: Throwable?): <!FAULT_RECONSTRUCTION_OUTSIDE_PARENT!>CardException<!> =
+        CardException()
+}
+
+@ClientService(OrderService::class)
+abstract class SharedOrderClientService : SharedOrderFaults {
+
+    override fun paymentRefused(throwable: Throwable): PaymentRefused? = null
+
+    override fun cardExpired(throwable: Throwable): CardExpired? = null
 }

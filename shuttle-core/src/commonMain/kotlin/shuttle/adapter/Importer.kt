@@ -15,7 +15,6 @@ import shuttle.primitive.FlowCollectorPrimitive
 import shuttle.primitive.FlowPrimitive
 import shuttle.primitive.IntPrimitive
 import shuttle.primitive.LongPrimitive
-import shuttle.primitive.OptionalModelPrimitive
 import shuttle.primitive.OptionalPrimitive
 import shuttle.primitive.ResourcePrimitive
 import shuttle.primitive.ShortPrimitive
@@ -35,10 +34,16 @@ public interface Importer<Input> {
     ): I
 
     // A presence leaf, then the leaves of the model, each nullable.
-    public fun <T : Any, I> importOptionalModel(
+    public fun <T, I> importOptionalModel(
         property: KProperty1<Input, T?>,
         adapter: ImportAdapter<T, I>
-    ): OptionalModelPrimitive<I>
+    ): OptionalPrimitive<I>
+
+    // A defaulted nullable field, given even when null: a true presence, then its value.
+    public fun <T, I> importDefaulted(
+        property: KProperty1<Input, T>,
+        adapter: ImportAdapter<T, I>
+    ): OptionalPrimitive<I>
 
     public fun importBoolean(property: KProperty1<Input, Boolean>): BooleanPrimitive
 

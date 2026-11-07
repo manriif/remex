@@ -13,7 +13,6 @@ import kotlinx.coroutines.test.runTest
 import shuttle.annotation.ProgramInput
 import shuttle.annotation.ProgramOutput
 import shuttle.client.ShuttleClient
-import shuttle.client.dsl.reference.IntReference
 import shuttle.client.invocable.await
 import shuttle.client.service.dsl.AbsoluteValue
 import shuttle.client.service.dsl.CheckNotNull
@@ -41,7 +40,7 @@ class StandardTest {
     @Test
     fun repeat() = run { client ->
         val sum by client.programs.creating(Count, Timed) { count ->
-            var sum by Mutable(0)
+            var sum by 0
 
             Repeat(count.value) { index -> sum += index }
 
@@ -102,13 +101,11 @@ class StandardTest {
     @Test
     fun timeout() = run { client ->
         val raced by client.programs.creating(Count, Outcome) { count ->
-            val fast = WithTimeoutOrNull<IntReference>(Literal(5_000.milliseconds)) {
-                Return(count.value)
-            }
+            val fast = WithTimeoutOrNull(Literal(5_000.milliseconds)) { count.value }
 
-            val slow = WithTimeoutOrNull<IntReference>(Literal(20.milliseconds)) {
+            val slow = WithTimeoutOrNull(Literal(20.milliseconds)) {
                 Delay(Literal(5_000L))
-                Return(count.value)
+                count.value
             }
 
             Return(Outcome(fast, slow))

@@ -32,6 +32,7 @@ internal object AdapterErrors : KtDiagnosticsContainer() {
 
     val COLLECTOR_IN_FLOW_ELEMENT by error1<KtElement, ClassId>()
     val UNSUPPORTED_IN_NULLABLE_MODEL by error1<KtElement, ClassId>()
+    val RESOURCE_IN_FAULT by error0<KtElement>()
 
     val UNANNOTATED_FAULT_SUPERCLASS by error1<KtElement, ClassId>(
         SourceElementPositioningStrategies.DECLARATION_NAME
@@ -111,8 +112,14 @@ private object AdapterErrorMessages : BaseDiagnosticRendererFactory() {
 
         map.put(
             AdapterErrors.UNSUPPORTED_IN_NULLABLE_MODEL,
-            "A nullable model cannot hold streams, collections or resources, but ''{0}'' does.",
+            "A nullable model cannot hold streams or collections, but ''{0}'' does.",
             CLASS
+        )
+
+        map.put(
+            AdapterErrors.RESOURCE_IN_FAULT,
+            "A fault cannot hold a resource. A fault is mostly caught or rethrown, so the " +
+                    "resource would close with its invocation or reach the client by surprise."
         )
 
         map.put(

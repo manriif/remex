@@ -23,7 +23,6 @@ import shuttle.primitive.DoublePrimitive
 import shuttle.primitive.FloatPrimitive
 import shuttle.primitive.IntPrimitive
 import shuttle.primitive.LongPrimitive
-import shuttle.primitive.OptionalModelPrimitive
 import shuttle.primitive.OptionalPrimitive
 import shuttle.primitive.Primitive
 import shuttle.primitive.ResourcePrimitive
@@ -200,9 +199,9 @@ private class LeafExporter<Export>(
 
     // The presence, then the leaves of the model.
     override fun <T> exportOptionalModel(
-        property: KProperty1<Export, OptionalModelPrimitive<T>>,
+        property: KProperty1<Export, OptionalPrimitive<T>>,
         adapter: ExportAdapter<T, *>
-    ): OptionalModelPrimitive<T> {
+    ): OptionalPrimitive<T> {
         val value = get(property)
         leaves.add(presenceOf(value))
 

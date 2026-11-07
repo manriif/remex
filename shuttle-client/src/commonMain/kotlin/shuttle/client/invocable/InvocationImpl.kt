@@ -55,7 +55,7 @@ internal class InvocationImpl<Input, Export, Output>(
 
                 encodeCollection(program.encoders.entries) { (index, encoder) ->
                     writeShort(index)
-                    encoder.encode(input, this)
+                    encoder.encode(input, this, session)
                 }
             }
 

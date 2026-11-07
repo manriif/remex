@@ -1,7 +1,10 @@
 package shuttle.plugins.compiler.ir
 
 import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
+import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.declarations.IrClass
+import org.jetbrains.kotlin.ir.declarations.IrParameterKind.Regular
+import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.expressions.IrClassReference
 import org.jetbrains.kotlin.ir.expressions.IrConst
 import org.jetbrains.kotlin.ir.expressions.IrConstructorCall
@@ -12,6 +15,8 @@ import org.jetbrains.kotlin.ir.types.classOrFail
 import org.jetbrains.kotlin.ir.types.classOrNull
 import org.jetbrains.kotlin.ir.types.typeOrNull
 import org.jetbrains.kotlin.ir.util.classId
+import org.jetbrains.kotlin.ir.util.companionObject
+import org.jetbrains.kotlin.ir.util.functions
 import org.jetbrains.kotlin.ir.util.getAnnotation
 import org.jetbrains.kotlin.ir.util.hasAnnotation
 import org.jetbrains.kotlin.ir.util.primaryConstructor
@@ -22,11 +27,13 @@ import shuttle.plugins.compiler.fir.service.faultName
 
 // The @Service of a client service, read from IR. Unit inputs and outputs are null.
 // An extension or a property has the type it is called on as receiver.
+// The object receiver crosses nothing, the server function is called on it.
 internal class IrServiceFunction(
     val receiver: IrClass?,
     val name: Name,
     val input: IrClass?,
-    val output: IrClass?
+    val output: IrClass?,
+    val objectReceiver: IrClass?
 )
 
 // A fault model, its parent fault, and whether it is an abstract group.
@@ -50,8 +57,29 @@ internal class IrService(
 internal fun DeclarationFinder.coreComposites(): Map<IrClass, IrClass> =
     findClass(Shuttle.Service.core)?.owner?.service()?.composites.orEmpty()
 
-internal fun IrClass.implementedService(): IrService? =
-    superTypes.firstNotNullOfOrNull { it.classOrNull?.owner?.service() }
+// The matcher of a fault in a client or server service, from the Faults interface of the service.
+// A service implements it itself or through an interface it implements.
+internal fun IrClass.matcher(name: Name, irBuiltIns: IrBuiltIns): IrSimpleFunction =
+    functions.single { candidate ->
+        val parameters = candidate.parameters.filter { it.kind == Regular }
+
+        candidate.name == name &&
+                parameters.singleOrNull()?.type?.classOrNull == irBuiltIns.throwableClass
+    }
+
+// The reconstruction of a fault, which takes its model and its cause, from the same interface.
+internal fun IrClass.reconstruction(name: Name): IrSimpleFunction = functions.single { candidate ->
+    candidate.name == name && candidate.parameters.count { it.kind == Regular } == 2
+}
+
+// The service a client or server service names in its annotation.
+internal fun IrClass.implementedService(): IrService? {
+    val annotation = getAnnotation(Shuttle.Annotation.ServerService.classId.asSingleFqName())
+        ?: getAnnotation(Shuttle.Annotation.ClientService.classId.asSingleFqName())
+        ?: return null
+
+    return annotation.type(Shuttle.Annotation.ServerService.service)?.service()
+}
 
 // The resources are those of the service and of the services it depends on.
 // A dependency cycle stops at the service seen first.
@@ -84,9 +112,11 @@ private fun IrClass.service(visited: Set<IrClass> = emptySet()): IrService? {
     val serviceFunctions = annotation.annotations(Shuttle.Annotation.Service.functions)
         .map { it.function(receiver = null) }
 
-    // An extension is called on its input, or on the first field of its input model.
+    // An extension is called on the object it names, on its input, or on the first field of its
+    // input model.
     val extensions = annotation.annotations(Shuttle.Annotation.Service.extensions).map {
-        it.function(it.type(Shuttle.Annotation.Function.input)?.leading())
+        val named = it.type(Shuttle.Annotation.Function.receiver)
+        it.function(named ?: it.type(Shuttle.Annotation.Function.input)?.leading())
     }
 
     val properties = annotation.annotations(Shuttle.Annotation.Service.properties).map {
@@ -98,10 +128,13 @@ private fun IrClass.service(visited: Set<IrClass> = emptySet()): IrService? {
         )
     }
 
-    // Factories have their composite as receiver.
+    // Factories have their composite as receiver, and are called on its companion.
     val factories = compositeEntries.flatMap { composite ->
         val receiver = composite.type(Shuttle.Annotation.Composite.type)
-        composite.annotations(Shuttle.Annotation.Composite.factories).map { it.function(receiver) }
+
+        composite.annotations(Shuttle.Annotation.Composite.factories).map {
+            it.function(receiver, objectReceiver = receiver?.companionObject())
+        }
     }
 
     val functions = serviceFunctions + extensions + properties + factories
@@ -169,12 +202,14 @@ private fun IrConstructorCall.function(
     receiver: IrClass?,
     name: Name = Shuttle.Annotation.Function.name,
     input: Name = Shuttle.Annotation.Function.input,
-    output: Name = Shuttle.Annotation.Function.output
+    output: Name = Shuttle.Annotation.Function.output,
+    objectReceiver: IrClass? = receiver?.takeIf { it.kind == OBJECT }
 ): IrServiceFunction = IrServiceFunction(
     receiver = receiver,
     name = Name.identifier(string(name)),
     input = type(input)?.takeIf { it.kind != OBJECT },
-    output = type(output)
+    output = type(output),
+    objectReceiver = objectReceiver
 )
 
 private fun IrConstructorCall.argument(name: Name): IrExpression? {
@@ -202,8 +237,10 @@ internal fun IrClass.faultParent(): IrClass? =
 private fun IrConstructorCall.string(name: Name): String =
     (argument(name) as IrConst).value as String
 
-// The class of a class literal argument, or null for Unit.
+// The class of a class literal argument, or null for Unit and an omitted argument.
 private fun IrConstructorCall.type(name: Name): IrClass? {
-    val owner = (argument(name) as IrClassReference).classType.classOrFail.owner
+    val reference = argument(name) as IrClassReference? ?: return null
+    val owner = reference.classType.classOrFail.owner
+
     return owner.takeIf { it.classId != StandardClassIds.Unit }
 }

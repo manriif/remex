@@ -41,7 +41,7 @@ internal fun TypeResolveService.classLiterals(
     .mapNotNull { classLiteral(it) }
     .toList()
 
-// The class literal of one argument of an annotation, by name or by position.
+// The class literal of one argument, written by name or at its position.
 internal fun TypeResolveService.classLiteral(
     declaration: FirClassLikeDeclaration,
     annotation: ClassId,
@@ -55,12 +55,9 @@ internal fun TypeResolveService.classLiteral(
         ?: return null
 
     val arguments = call.argumentList.arguments
+    val named = arguments.filterIsInstance<FirNamedArgumentExpression>()
 
-    val named = arguments.firstNotNullOfOrNull { expression ->
-        (expression as? FirNamedArgumentExpression)?.takeIf { it.name == argument }?.expression
-    }
-
-    val expression = named
+    val expression = named.firstOrNull { it.name == argument }?.expression
         ?: arguments.filter { it !is FirNamedArgumentExpression }.getOrNull(position)
         ?: return null
 
@@ -141,8 +138,10 @@ internal fun FirExpression.classIdIn(file: FirFile?): ClassId? {
 }
 
 // The first name is a classifier the file sees, or the start of a package.
+// The importing scopes go from the lowest priority to the highest, so an explicit import beats
+// a default one, like shuttle.fault.Error beats kotlin.Error.
 private fun List<Name>.resolveIn(file: FirFile, session: FirSession): ClassId? {
-    val scopes = createImportingScopes(file, session, ScopeSession())
+    val scopes = createImportingScopes(file, session, ScopeSession()).asReversed()
     val classifier = scopes.firstNotNullOfOrNull { it.getSingleClassifier(first()) }
 
     if (classifier is FirClassLikeSymbol<*>) {

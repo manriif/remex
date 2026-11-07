@@ -35,7 +35,7 @@ class Wait(val span: Span, val status: Status)
 
 @Service(
     id = "test.CompositeService",
-    functions = [Function("wait", Wait::class, Status::class)],
+    functions = [Function("waitFor", Wait::class, Status::class)],
     extensions = [Function("label", Status::class, String::class)],
     composites = [
         Composite(Status::class, StatusMapper::class),
@@ -48,7 +48,7 @@ interface CompositeService
 @ServerService(CompositeService::class)
 class CompositeServerService {
 
-    override fun wait(span: Span, status: Status): Status = status
+    override fun waitFor(span: Span, status: Status): Status = status
 
     override fun label(value: Status): String = value.name
 }

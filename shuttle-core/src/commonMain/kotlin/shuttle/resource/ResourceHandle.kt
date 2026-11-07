@@ -7,12 +7,6 @@ import shuttle.annotation.ShuttleGeneratedApi
 @SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface ResourceHandle<T> {
 
-    @ShuttleGeneratedApi
-    public val session: Long
-
-    @ShuttleGeneratedApi
-    public val id: Long
-
     // Closes the resource on the server, which no longer keeps it.
     // A resource of a lost connection is already closed.
     public suspend fun close()

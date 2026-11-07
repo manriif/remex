@@ -1,5 +1,7 @@
 package shuttle.plugins.compiler.ir
 
+import org.jetbrains.kotlin.name.StandardClassIds
+import org.jetbrains.kotlin.ir.util.classId
 import org.jetbrains.kotlin.ir.symbols.IrClassifierSymbol
 import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
 import org.jetbrains.kotlin.ir.types.IrSimpleType
@@ -36,6 +38,11 @@ internal fun unify(
 
     if (pattern.isMarkedNullable() != actual.isMarkedNullable()) {
         return false
+    }
+
+    // Every non-null type is an Any.
+    if (pattern.classOrNull?.owner?.classId == StandardClassIds.Any) {
+        return true
     }
 
     val supertype = actual.supertype(pattern.classifier) ?: return false

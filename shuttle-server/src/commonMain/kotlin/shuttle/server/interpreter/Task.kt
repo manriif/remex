@@ -481,6 +481,7 @@ internal class Task(
     }
 
     // A service failure keeps its namespace, so its own faults are tried first.
+    // The failure of a stream the function reads, rethrown, stays the program throwable it was.
     private suspend fun call(instruction: CallInstruction) {
         val function = host.function(instruction.namespace, instruction.identifier)
         val streams = CallStreams(invocation)
@@ -497,7 +498,10 @@ internal class Task(
         } catch (cause: InvalidBytecode) {
             throw cause
         } catch (cause: Throwable) {
-            throw ProgramException(RuntimeThrowable.Kotlin(cause, instruction.namespace))
+            val throwable = streams.failure(cause)
+                ?: RuntimeThrowable.Kotlin(cause, instruction.namespace)
+
+            throw ProgramException(throwable)
         } finally {
             streams.end()
         }

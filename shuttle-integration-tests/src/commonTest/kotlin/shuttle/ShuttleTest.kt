@@ -66,14 +66,14 @@ class ShuttleTest {
 
         // Inlined into the main program, so its variables show the call site in their scope.
         val report by client.programs.creating {
-            val prefix by Constant("report: ")
+            val prefix by "report: "
             Echo(prefix + "done")
         }
 
         val processOrder by client.programs.creating(Order, Summary) { order ->
-            var total by Mutable(0)
-            var count by Mutable(0)
-            var attempts by Mutable(0)
+            var total by 0
+            var count by 0
+            var attempts by 0
             val mutex by Mutex()
 
             // Prices the lines from a task, under the mutex, and sends a receipt for each one.
@@ -95,11 +95,11 @@ class ShuttleTest {
 
             // Sums the first three doubled quantities above 4.
             val doubled by order.quantities.Map(Int.adapter) { it * Literal(2) }
-            val large by doubled.Filter(Int.adapter) { it.asReference() GreaterThan Literal(4) }
-            val firstThree by large.Take(Int.adapter, Literal(3))
+            val large by doubled.Filter { it GreaterThan Literal(4) }
+            val firstThree by large.Take(Literal(3))
 
             For(firstThree) { _, quantity ->
-                count += quantity.asReference()
+                count += quantity
             }
 
             // Reports how many lines and quantities were sent.
@@ -108,9 +108,7 @@ class ShuttleTest {
             order.events.EmitAll(texts)
             order.events.Emit(Literal("lines: ") + lineCount.ToString())
 
-            val customer by Async {
-                Return(order.customer.Trim().Lowercase())
-            }
+            val customer by Async { order.customer.Trim().Lowercase() }
 
             pricing.Join()
 

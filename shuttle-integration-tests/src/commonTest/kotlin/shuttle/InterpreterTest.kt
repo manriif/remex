@@ -33,7 +33,7 @@ class InterpreterTest {
     @Test
     fun loop() = interpret { client ->
         val stats by client.programs.creating(Limit, Stats) { limit ->
-            var sum by Mutable(0)
+            var sum by 0
 
             For(limit.value DownTo Literal(1)) { _, value ->
                 sum += value
@@ -56,7 +56,7 @@ class InterpreterTest {
     @Test
     fun caught() = interpret { client ->
         val caught by client.programs.creating(Limit, Stats) { limit ->
-            var label by Mutable("none")
+            var label by "none"
 
             Try<Unit> {
                 Throw(IllegalStateException(Literal("boom")))
@@ -93,7 +93,7 @@ class InterpreterTest {
     @Test
     fun tasks() = interpret { client ->
         val counted by client.programs.creating(Limit, Stats) { limit ->
-            var counter by Mutable(0)
+            var counter by 0
             val mutex by Mutex()
 
             val first by Launch {
@@ -108,7 +108,11 @@ class InterpreterTest {
                 }
             }
 
-            val answer by Async { Return(Literal(40) + Literal(2)) }
+            // Return gives the value early, the last expression otherwise.
+            val answer by Async {
+                If(Literal(true)) { Return(Literal(40) + Literal(2)) }
+                Literal(0)
+            }
 
             first.Join()
             second.Join()
@@ -124,8 +128,8 @@ class InterpreterTest {
     @Test
     fun nestedFlows() = interpret { client ->
         val packed by client.programs.creating(Shelf, Stats) { shelf ->
-            var sum by Mutable(0)
-            var labels by Mutable("")
+            var sum by 0
+            var labels by ""
 
             For(shelf.boxes) { _, box ->
                 labels += box.label

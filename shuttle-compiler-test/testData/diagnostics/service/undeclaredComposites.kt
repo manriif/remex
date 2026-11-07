@@ -30,7 +30,7 @@ class Report(val status: Status)
 // Declares the composite, so the twins of the module map it.
 @Service(
     id = "test.StatusService",
-    functions = [Function("check", Check::class, Int::class)],
+    functions = [Function("checkStatus", Check::class, Int::class)],
     composites = [Composite(Status::class, StatusMapper::class)]
 )
 interface StatusService
@@ -38,7 +38,7 @@ interface StatusService
 // Depends on the service declaring it.
 @Service(
     id = "test.DependentService",
-    functions = [Function("check", Nested::class, Report::class)],
+    functions = [Function("checkStatus", Nested::class, Report::class)],
     dependencies = [StatusService::class]
 )
 interface DependentService
@@ -47,7 +47,7 @@ interface DependentService
 <!UNDECLARED_COMPOSITE, UNDECLARED_COMPOSITE!>@Service(
     id = "test.UndeclaredService",
     functions = [
-        Function("nested", Nested::class, Int::class),
+        Function("checkNested", Nested::class, Int::class),
         Function("report", Int::class, Report::class)
     ]
 )<!>

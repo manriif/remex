@@ -2,6 +2,8 @@ package shuttle.client.compiler.reference.operand
 
 import kotlinx.coroutines.flow.FlowCollector
 import shuttle.adapter.ExportAdapter
+import shuttle.adapter.ImportAdapter
+import shuttle.client.adapter.ReferenceImporterImpl
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.InstructionOperand.Companion.toOperand
 import shuttle.client.compiler.block.Operand
@@ -11,6 +13,9 @@ import shuttle.client.compiler.variable.VariableRegistry
 import shuttle.client.field.FieldEncoder
 import shuttle.client.field.FieldGetter
 import shuttle.client.field.ImportField
+import shuttle.client.field.ResourceEncoder
+import shuttle.client.field.resourceType
+import shuttle.client.field.ValueEncoder
 import shuttle.client.stream.Stream
 import shuttle.client.stream.StreamCollector
 import shuttle.client.stream.StreamLayout
@@ -18,6 +23,8 @@ import shuttle.client.stream.StreamSource
 import shuttle.instruction.ImportCollectorStreamInstruction
 import shuttle.instruction.ImportStreamInstruction
 import shuttle.instruction.NullLiteralInstruction
+import shuttle.resource.ResourceHandle
+import shuttle.session.Leaf
 import shuttle.session.leaf
 import shuttle.toShortChecking
 import shuttle.value.ValueType
@@ -28,6 +35,13 @@ internal sealed interface ImportSource<Root> {
         path: String,
         valueType: ValueType<T>,
         getter: FieldGetter<Root, T>
+    ): Operand
+
+    // A nullable resource is null for a nullable handle, or below an absent model.
+    fun resource(
+        path: String,
+        getter: FieldGetter<Root, ResourceHandle<*>?>,
+        nullable: Boolean
     ): Operand
 
     fun <T> stream(
@@ -43,7 +57,7 @@ internal sealed interface ImportSource<Root> {
 
 internal class RootImportSource<Root>(
     private val registry: VariableRegistry,
-    private val imports: MutableList<ImportField<Root, *>>,
+    private val imports: MutableList<ImportField<Root>>,
     private val streams: MutableList<Stream<Root, *>>,
     private val collectors: MutableList<StreamCollector<Root, *>>
 ) : ImportSource<Root> {
@@ -54,7 +68,17 @@ internal class RootImportSource<Root>(
         getter: FieldGetter<Root, T>
     ): Operand {
         val variable = registry.createLocal(path, valueType)
-        imports.add(ImportField(variable, getter))
+        imports.add(ImportField(variable, ValueEncoder(getter, valueType)))
+        return PullOperand(variable)
+    }
+
+    override fun resource(
+        path: String,
+        getter: FieldGetter<Root, ResourceHandle<*>?>,
+        nullable: Boolean
+    ): Operand {
+        val variable = registry.createLocal(path, resourceType(nullable))
+        imports.add(ImportField(variable, ResourceEncoder(getter, nullable)))
         return PullOperand(variable)
     }
 
@@ -94,9 +118,18 @@ internal class ConstantImportSource<Root>(private val root: Root) : ImportSource
         valueType: ValueType<T>,
         getter: FieldGetter<Root, T>
     ): Operand {
-        val leaf = valueType.leaf(getter.get(root))
-        return if (leaf == null) NullLiteralInstruction.toOperand() else LiteralOperand(leaf)
+        return when (val leaf = valueType.leaf(getter.get(root))) {
+            null -> NullLiteralInstruction.toOperand()
+            is Leaf.OfValue -> LiteralOperand(leaf.builtin)
+            is Leaf.OfResource -> error("A literal cannot hold a resource")
+        }
     }
+
+    override fun resource(
+        path: String,
+        getter: FieldGetter<Root, ResourceHandle<*>?>,
+        nullable: Boolean
+    ): Operand = error("A literal cannot hold a resource")
 
     override fun <T> stream(
         getter: FieldGetter<Root, StreamSource<T>>,
@@ -125,6 +158,12 @@ internal class ElementImportSource<Root>(private val iteration: StreamIteration)
         getter: FieldGetter<Root, T>
     ): Operand = StreamPullOperand(iteration, nextPosition(fieldPosition++))
 
+    override fun resource(
+        path: String,
+        getter: FieldGetter<Root, ResourceHandle<*>?>,
+        nullable: Boolean
+    ): Operand = StreamPullOperand(iteration, nextPosition(fieldPosition++))
+
     override fun <T> stream(
         getter: FieldGetter<Root, StreamSource<T>>,
         convertElement: (ImportSource<T>) -> Unit
@@ -139,7 +178,7 @@ internal class ElementImportSource<Root>(private val iteration: StreamIteration)
 // Collects what the client needs to serve an element, in the same order as ElementImportSource.
 private class RegistrationImportSource<Root> : ImportSource<Root> {
 
-    val encoders = mutableListOf<FieldEncoder<Root, *>>()
+    val encoders = mutableListOf<FieldEncoder<Root>>()
     val streams = mutableListOf<Stream<Root, *>>()
 
     override fun <T> field(
@@ -147,7 +186,16 @@ private class RegistrationImportSource<Root> : ImportSource<Root> {
         valueType: ValueType<T>,
         getter: FieldGetter<Root, T>
     ): Operand {
-        encoders.add(FieldEncoder(getter, valueType))
+        encoders.add(ValueEncoder(getter, valueType))
+        return UnboundOperand
+    }
+
+    override fun resource(
+        path: String,
+        getter: FieldGetter<Root, ResourceHandle<*>?>,
+        nullable: Boolean
+    ): Operand {
+        encoders.add(ResourceEncoder(getter, nullable))
         return UnboundOperand
     }
 
@@ -170,6 +218,19 @@ private object UnboundOperand : Operand {
     override fun emit(block: Block<*>) {
         error("A registration operand cannot be emitted")
     }
+}
+
+// The encoders of the leaves of a model, which holds no streams, in the order of its adapter.
+internal fun <T> ImportAdapter<T, *>.encoders(): List<FieldEncoder<T>> {
+    val source = RegistrationImportSource<T>()
+
+    ReferenceImporterImpl(source = source, getter = FieldGetter.self<T>()).use { importer ->
+        val _ = importer.create()
+    }
+
+    check(source.streams.isEmpty()) { "A model of leaves only holds no stream" }
+
+    return source.encoders
 }
 
 private fun <Input, T> createStream(

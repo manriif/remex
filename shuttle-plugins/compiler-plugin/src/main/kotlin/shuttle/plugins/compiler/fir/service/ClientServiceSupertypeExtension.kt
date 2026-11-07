@@ -7,6 +7,7 @@ import org.jetbrains.kotlin.fir.declarations.utils.isCompanion
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationPredicateRegistrar
 import org.jetbrains.kotlin.fir.extensions.FirSupertypeGenerationExtension
 import org.jetbrains.kotlin.fir.extensions.predicateBasedProvider
+import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.FirResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.classId
@@ -14,10 +15,9 @@ import org.jetbrains.kotlin.fir.types.coneType
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import shuttle.plugins.compiler.Shuttle
 import shuttle.plugins.compiler.Shuttle.Annotation.ClientService
-import shuttle.plugins.compiler.fir.classLiteral
 
-// Gives a client service its service and faults supertypes, and its companion the factory
-// supertype. The faults interface is declared by ClientServiceDeclarationExtension.
+// Gives a client service its faults and inline functions supertypes, and its companion the
+// factory supertype. The service is not a supertype, like for server services.
 internal class ClientServiceSupertypeExtension(session: FirSession) :
     FirSupertypeGenerationExtension(session) {
 
@@ -39,16 +39,14 @@ internal class ClientServiceSupertypeExtension(session: FirSession) :
         val existing = resolvedSupertypes.mapNotNull { it.coneType.classId }
 
         val supertypes = if (classLikeDeclaration.isClientService) {
-            // Only the implemented service, the dependencies are other client services.
-            val service = typeResolver.classLiteral(
-                declaration = classLikeDeclaration,
-                annotation = ClientService.classId,
-                argument = ClientService.service,
-                position = 0,
-                session = session
-            )
+            // The inline functions interface is a generated source, missing until generated.
+            val inlines = ClientServiceNames.inlines(classId)
+                .takeIf { session.symbolProvider.getClassLikeSymbolByClassId(it) != null }
 
-            listOfNotNull(service, ClientServiceNames.faults(classId).constructClassLikeType())
+            listOfNotNull(
+                typeResolver.faults(classLikeDeclaration, ClientService.classId, session),
+                inlines?.constructClassLikeType()
+            )
         } else {
             val service = classId.outerClassId ?: return emptyList()
 

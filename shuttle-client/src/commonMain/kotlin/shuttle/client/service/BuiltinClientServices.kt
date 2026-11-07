@@ -1,113 +1,210 @@
 package shuttle.client.service
 
 import shuttle.annotation.ClientService
-import shuttle.fault.ArithmeticException
-import shuttle.fault.AssertionError
-import shuttle.fault.CharacterCodingException
-import shuttle.fault.ClassCastException
-import shuttle.fault.ConcurrentModificationException
-import shuttle.fault.Error
-import shuttle.fault.Exception
-import shuttle.fault.IllegalArgumentException
-import shuttle.fault.IllegalStateException
-import shuttle.fault.IndexOutOfBoundsException
-import shuttle.fault.NoSuchElementException
-import shuttle.fault.NotImplementedError
-import shuttle.fault.NullPointerException
-import shuttle.fault.NumberFormatException
-import shuttle.fault.RuntimeException
-import shuttle.fault.Throwable
-import shuttle.fault.UnsupportedOperationException
+import shuttle.client.dsl.BlockScope
+import shuttle.client.dsl.reference.BooleanReference
+import shuttle.client.dsl.reference.CharReference
+import shuttle.client.dsl.reference.IntReference
+import shuttle.client.dsl.reference.OptionalReference
+import shuttle.client.dsl.reference.StringReference
+import shuttle.client.service.dsl.Drop
+import shuttle.client.service.dsl.IllegalArgumentException as IllegalArgumentFault
+import shuttle.client.service.dsl.IllegalStateException as IllegalStateFault
+import shuttle.client.service.dsl.Take
+import shuttle.service.CoreFaults
 import shuttle.service.CoreService
 
 @ClientService(CoreService::class)
-public abstract class CoreClientService {
+public abstract class CoreClientService : CoreFaults {
 
-    override fun throwable(
-        model: Throwable,
-        cause: kotlin.Throwable?
-    ): kotlin.Throwable = kotlin.Throwable(model.message, cause)
+    ///////////////////////////////////////////////////////////////////////////
+    // Preconditions
+    ///////////////////////////////////////////////////////////////////////////
 
-    override fun error(
-        model: Error,
-        cause: kotlin.Throwable?
-    ): kotlin.Error = kotlin.Error(model.message, cause)
+    context(provider: Provider)
+    override fun <R> BlockScope<R>.require(value: BooleanReference) {
+        require(value) { Literal("Failed requirement.") }
+    }
 
-    override fun assertionError(
-        model: AssertionError,
-        cause: kotlin.Throwable?
-    ): kotlin.AssertionError = kotlin.AssertionError(model.message, cause)
+    // The message is built only when the condition fails.
+    context(provider: Provider)
+    override fun <R> BlockScope<R>.require(
+        value: BooleanReference,
+        lazyMessage: BlockScope<R>.() -> StringReference
+    ) {
+        If(value.Not()) { Throw(IllegalArgumentFault(lazyMessage())) }
+    }
 
-    override fun notImplementedError(
-        model: NotImplementedError,
-        cause: kotlin.Throwable?
-    ): kotlin.NotImplementedError =
-        kotlin.NotImplementedError(model.message ?: "An operation is not implemented.")
+    context(provider: Provider)
+    override fun <R> BlockScope<R>.check(value: BooleanReference) {
+        check(value) { Literal("Check failed.") }
+    }
 
-    override fun exception(
-        model: Exception,
-        cause: kotlin.Throwable?
-    ): kotlin.Exception = kotlin.Exception(model.message, cause)
+    context(provider: Provider)
+    override fun <R> BlockScope<R>.check(
+        value: BooleanReference,
+        lazyMessage: BlockScope<R>.() -> StringReference
+    ) {
+        If(value.Not()) { Throw(IllegalStateFault(lazyMessage())) }
+    }
 
-    override fun characterCodingException(
-        model: CharacterCodingException,
-        cause: kotlin.Throwable?
-    ): kotlin.text.CharacterCodingException = kotlin.text.CharacterCodingException()
+    context(provider: Provider)
+    override fun <R, T> BlockScope<R>.requireNotNull(value: OptionalReference<T>): T =
+        requireNotNull(value) { Literal("Required value was null.") }
 
-    override fun runtimeException(
-        model: RuntimeException,
-        cause: kotlin.Throwable?
-    ): kotlin.RuntimeException = kotlin.RuntimeException(model.message, cause)
+    context(provider: Provider)
+    override fun <R, T> BlockScope<R>.requireNotNull(
+        value: OptionalReference<T>,
+        lazyMessage: BlockScope<R>.() -> StringReference
+    ): T {
+        If(value.IsNull()) { Throw(IllegalArgumentFault(lazyMessage())) }
+        return value.OrThrow()
+    }
 
-    override fun arithmeticException(
-        model: ArithmeticException,
-        cause: kotlin.Throwable?
-    ): kotlin.ArithmeticException = kotlin.ArithmeticException(model.message)
+    context(provider: Provider)
+    override fun <R, T> BlockScope<R>.checkNotNull(value: OptionalReference<T>): T =
+        checkNotNull(value) { Literal("Required value was null.") }
 
-    override fun classCastException(
-        model: ClassCastException,
-        cause: kotlin.Throwable?
-    ): kotlin.ClassCastException = kotlin.ClassCastException(model.message)
+    context(provider: Provider)
+    override fun <R, T> BlockScope<R>.checkNotNull(
+        value: OptionalReference<T>,
+        lazyMessage: BlockScope<R>.() -> StringReference
+    ): T {
+        If(value.IsNull()) { Throw(IllegalStateFault(lazyMessage())) }
+        return value.OrThrow()
+    }
 
-    override fun concurrentModificationException(
-        model: ConcurrentModificationException,
-        cause: kotlin.Throwable?
-    ): kotlin.ConcurrentModificationException =
-        kotlin.ConcurrentModificationException(model.message, cause)
+    ///////////////////////////////////////////////////////////////////////////
+    // String
+    ///////////////////////////////////////////////////////////////////////////
 
-    override fun illegalArgumentException(
-        model: IllegalArgumentException,
-        cause: kotlin.Throwable?
-    ): kotlin.IllegalArgumentException = kotlin.IllegalArgumentException(model.message, cause)
+    context(provider: Provider)
+    override fun <R> BlockScope<R>.any(
+        value: StringReference,
+        predicate: BlockScope<R>.(CharReference) -> BooleanReference
+    ): BooleanReference = indexOfFirst(value, predicate) GreaterThanOrEqual Literal(0)
 
-    override fun numberFormatException(
-        model: NumberFormatException,
-        cause: kotlin.Throwable?
-    ): kotlin.NumberFormatException = kotlin.NumberFormatException(model.message)
+    context(provider: Provider)
+    override fun <R> BlockScope<R>.all(
+        value: StringReference,
+        predicate: BlockScope<R>.(CharReference) -> BooleanReference
+    ): BooleanReference = indexOfFirst(value) { predicate(it).Not() } LessThan Literal(0)
 
-    override fun illegalStateException(
-        model: IllegalStateException,
-        cause: kotlin.Throwable?
-    ): kotlin.IllegalStateException = kotlin.IllegalStateException(model.message, cause)
+    context(provider: Provider)
+    override fun <R> BlockScope<R>.none(
+        value: StringReference,
+        predicate: BlockScope<R>.(CharReference) -> BooleanReference
+    ): BooleanReference = indexOfFirst(value, predicate) LessThan Literal(0)
 
-    override fun indexOutOfBoundsException(
-        model: IndexOutOfBoundsException,
-        cause: kotlin.Throwable?
-    ): kotlin.IndexOutOfBoundsException = kotlin.IndexOutOfBoundsException(model.message)
+    context(provider: Provider)
+    override fun <R> BlockScope<R>.count(
+        value: StringReference,
+        predicate: BlockScope<R>.(CharReference) -> BooleanReference
+    ): IntReference {
+        var count by 0
 
-    override fun noSuchElementException(
-        model: NoSuchElementException,
-        cause: kotlin.Throwable?
-    ): kotlin.NoSuchElementException = kotlin.NoSuchElementException(model.message)
+        forEach(value) { If(predicate(it)) { count += Literal(1) } }
+        return count
+    }
 
-    override fun nullPointerException(
-        model: NullPointerException,
-        cause: kotlin.Throwable?
-    ): kotlin.NullPointerException = kotlin.NullPointerException(model.message)
+    context(provider: Provider)
+    override fun <R> BlockScope<R>.indexOfFirst(
+        value: StringReference,
+        predicate: BlockScope<R>.(CharReference) -> BooleanReference
+    ): IntReference {
+        var found by -1
 
-    override fun unsupportedOperationException(
-        model: UnsupportedOperationException,
-        cause: kotlin.Throwable?
-    ): kotlin.UnsupportedOperationException =
-        kotlin.UnsupportedOperationException(model.message, cause)
+        For(Literal(0) ..< value.Length) { control, index ->
+            If(predicate(value[index])) {
+                found = index
+                control.Break()
+            }
+        }
+
+        return found
+    }
+
+    context(provider: Provider)
+    override fun <R> BlockScope<R>.indexOfLast(
+        value: StringReference,
+        predicate: BlockScope<R>.(CharReference) -> BooleanReference
+    ): IntReference {
+        var found by -1
+
+        For((value.Length - Literal(1)) DownTo Literal(0)) { control, index ->
+            If(predicate(value[index])) {
+                found = index
+                control.Break()
+            }
+        }
+
+        return found
+    }
+
+    context(provider: Provider)
+    override fun <R> BlockScope<R>.filter(
+        value: StringReference,
+        predicate: BlockScope<R>.(CharReference) -> BooleanReference
+    ): StringReference {
+        var filtered by ""
+
+        forEach(value) { If(predicate(it)) { filtered += it } }
+        return filtered
+    }
+
+    context(provider: Provider)
+    override fun <R> BlockScope<R>.filterNot(
+        value: StringReference,
+        predicate: BlockScope<R>.(CharReference) -> BooleanReference
+    ): StringReference = filter(value) { predicate(it).Not() }
+
+    context(provider: Provider)
+    override fun <R> BlockScope<R>.takeWhile(
+        value: StringReference,
+        predicate: BlockScope<R>.(CharReference) -> BooleanReference
+    ): StringReference {
+        var taken by value
+
+        For(Literal(0) ..< value.Length) { control, index ->
+            If(predicate(value[index]).Not()) {
+                taken = value.Take(index)
+                control.Break()
+            }
+        }
+
+        return taken
+    }
+
+    context(provider: Provider)
+    override fun <R> BlockScope<R>.dropWhile(
+        value: StringReference,
+        predicate: BlockScope<R>.(CharReference) -> BooleanReference
+    ): StringReference {
+        var rest by ""
+
+        For(Literal(0) ..< value.Length) { control, index ->
+            If(predicate(value[index]).Not()) {
+                rest = value.Drop(index)
+                control.Break()
+            }
+        }
+
+        return rest
+    }
+
+    context(provider: Provider)
+    override fun <R> BlockScope<R>.forEach(
+        value: StringReference,
+        action: BlockScope<R>.(CharReference) -> Unit
+    ) {
+        For(Literal(0) ..< value.Length) { _, index -> action(value[index]) }
+    }
+
+    context(provider: Provider)
+    override fun <R> BlockScope<R>.forEachIndexed(
+        value: StringReference,
+        action: BlockScope<R>.(index: IntReference, value: CharReference) -> Unit
+    ) {
+        For(Literal(0) ..< value.Length) { _, index -> action(index, value[index]) }
+    }
 }

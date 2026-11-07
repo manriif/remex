@@ -5,17 +5,18 @@ import shuttle.client.adapter.ReferenceImportAdapter
 import shuttle.client.dsl.BlockScope
 import shuttle.client.invocable.Invocable
 
+// A program body gives its output as its last expression, or returns it early with Return.
 public interface ProgramFactory<Environment> {
 
     public fun <Input, Import : Any, Export : Any, Output> creating(
         importAdapter: ReferenceImportAdapter<Input, Import>,
         exportAdapter: ExportAdapter<Export, Output>,
-        build: context(Environment) BlockScope<Export>.(Import) -> Nothing
+        build: context(Environment) BlockScope<Export>.(Import) -> Export
     ): Invocable.Provider<Input, Import, Export, Output>
 
     public fun <Export : Any, Output> creating(
         exportAdapter: ExportAdapter<Export, Output>,
-        build: context(Environment) BlockScope<Export>.() -> Nothing
+        build: context(Environment) BlockScope<Export>.() -> Export
     ): Invocable.Provider<Unit, Unit, Export, Output>
 
     public fun <Input, Import : Any> creating(
