@@ -3,7 +3,6 @@ package shuttle.plugins.compiler.fir.service
 import org.jetbrains.kotlin.GeneratedDeclarationKey
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.FirSession
-import org.jetbrains.kotlin.fir.extensions.ExperimentalTopLevelDeclarationsGenerationApi
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationGenerationExtension
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationPredicateRegistrar
 import org.jetbrains.kotlin.fir.extensions.MemberGenerationContext
@@ -15,7 +14,6 @@ import org.jetbrains.kotlin.fir.plugin.createDefaultPrivateConstructor
 import org.jetbrains.kotlin.fir.plugin.createMemberFunction
 import org.jetbrains.kotlin.fir.plugin.createMemberProperty
 import org.jetbrains.kotlin.fir.plugin.createNestedClass
-import org.jetbrains.kotlin.fir.plugin.createTopLevelClass
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
@@ -277,16 +275,16 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
 
 private fun ServiceType.import(): ConeClassLikeType = when (this) {
     None -> StandardClassIds.Unit.type()
-    is Builtin -> primitive.type()
+    is Builtin -> reference.type()
     is Model -> import.type()
-    is Resource -> Shuttle.Primitive.resource.type(type.type())
-    is Composite -> Shuttle.Primitive.composite.type(type.type(), mapper.type())
+    is Resource -> Shuttle.Reference.resource.type(type.type())
+    is Composite -> Shuttle.Reference.composite.type(type.type(), mapper.type())
 }
 
 private fun ServiceType.export(): ConeClassLikeType = when (this) {
     None -> StandardClassIds.Unit.type()
-    is Builtin -> primitive.type()
+    is Builtin -> reference.type()
     is Model -> export.type()
-    is Resource -> Shuttle.Primitive.resource.type(type.type())
-    is Composite -> Shuttle.Primitive.composite.type(type.type(), mapper.type())
+    is Resource -> Shuttle.Reference.resource.type(type.type())
+    is Composite -> Shuttle.Reference.composite.type(type.type(), mapper.type())
 }

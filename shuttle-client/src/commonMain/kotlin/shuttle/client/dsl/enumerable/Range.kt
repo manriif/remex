@@ -2,7 +2,8 @@
 
 package shuttle.client.dsl.enumerable
 
-import shuttle.client.dsl.reference.BooleanReference
+import shuttle.reference.BooleanReference
+
 
 public interface Range<T> {
 

@@ -3,8 +3,8 @@ package test
 @ClientService(service = TestService::class)
 abstract class TestClientService : Faults {
   internal class Impl : TestClientService {
-    internal val twice$0: Invocable<Int, IntPrimitive, IntPrimitive, Int>
-      field = registrars.<get-functions>().create<Int, IntPrimitive, IntPrimitive, Int>(receiver = null, name = "twice", signature = 3554105100775532955L, importAdapter = BuiltinAdapters.<get-Int>(), descriptor = BuiltinAdapters.<get-Int>(), exportAdapter = BuiltinAdapters.<get-Int>())
+    internal val twice$0: Invocable<Int, IntReference, IntReference, Int>
+      field = registrars.<get-functions>().create<Int, IntReference, IntReference, Int>(receiver = null, name = "twice", signature = 3554105100775532955L, importAdapter = BuiltinAdapters.<get-Int>(), descriptor = BuiltinAdapters.<get-Int>(), exportAdapter = BuiltinAdapters.<get-Int>())
       internal get
 
     constructor(registrars: ClientServiceRegistrars) /* primary */ {

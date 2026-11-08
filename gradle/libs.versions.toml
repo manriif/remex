@@ -10,22 +10,23 @@ jvm-toolchain = "17"
 android-ndk = "29.0.14206865"
 android-sdk-compile = "36"
 android-sdk-min = "21"
-android-gradlePlugin = "9.4.1"
+android-gradlePlugin = "9.5.1"
 
 androidx-testRunner = "1.7.0"
-dokka = "2.2.0"
+dokka = "2.3.0"
 gmazzo-buildConfig = "6.1.2"
 kotlin = "2.4.21"
 kotlinx-coroutines = "1.11.0"
-kotlin-wrappers = "2026.10.0"
+kotlin-wrappers = "2026.11.0"
 squareup-kotlinpoet = "2.4.0"
 vanniktech-mavenPublish = "0.37.0"
 
 [plugins]
 
-conventions-common = { id = "conventions-common", version.ref = "shuttle" }
 conventions-jvm = { id = "conventions-jvm", version.ref = "shuttle" }
+conventions-jvm-base = { id = "conventions-jvm-base", version.ref = "shuttle" }
 conventions-kmp = { id = "conventions-kmp", version.ref = "shuttle" }
+conventions-kmp-base = { id = "conventions-kmp-base", version.ref = "shuttle" }
 shuttle = { id = "io.github.manriif.shuttle", version.ref = "shuttle" }
 
 android-library = { id = "com.android.library", version.ref = "android-gradlePlugin" }

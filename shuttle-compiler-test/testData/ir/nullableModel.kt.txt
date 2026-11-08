@@ -12,15 +12,15 @@ class Found {
     get
 
   class Export : Twin<Export> {
-    val name: StringPrimitive
+    val name: StringReference
       field = name
       get
 
-    val window: OptionalPrimitive<Export>
+    val window: OptionalReference<Export>
       field = window
       get
 
-    constructor(name: StringPrimitive, window: OptionalPrimitive<Export>) /* primary */ {
+    constructor(name: StringReference, window: OptionalReference<Export>) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -28,7 +28,7 @@ class Found {
 
     override fun layout(scope: TwinScope): Export {
       scope.model(name = "Found")
-      return Export(name = scope.field<StringPrimitive>(name = "name", value = <this>.<get-name>()), window = scope.optionalField<OptionalPrimitive<Export>>(name = "window", value = <this>.<get-window>(), adapter = Companion))
+      return Export(name = scope.field<StringReference>(name = "name", value = <this>.<get-name>()), window = scope.optionalField<OptionalReference<Export>>(name = "window", value = <this>.<get-window>(), adapter = Companion))
     }
 
   }
@@ -65,11 +65,11 @@ class Limit {
     get
 
   class Import : Twin<Import> {
-    val value: IntPrimitive
+    val value: IntReference
       field = value
       get
 
-    constructor(value: IntPrimitive) /* primary */ {
+    constructor(value: IntReference) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -77,7 +77,7 @@ class Limit {
 
     override fun layout(scope: TwinScope): Import {
       scope.model(name = "Limit")
-      return Import(value = scope.field<IntPrimitive>(name = "value", value = <this>.<get-value>()))
+      return Import(value = scope.field<IntReference>(name = "value", value = <this>.<get-value>()))
     }
 
   }
@@ -97,7 +97,7 @@ class Limit {
       <this>.property(property = Import::value)
     }
 
-    operator fun invoke(value: IntPrimitive): Import {
+    operator fun invoke(value: IntReference): Import {
       return Import(value = value)
     }
 
@@ -115,7 +115,7 @@ class Limit {
 abstract class NullableClientService : Faults {
   internal class Impl : NullableClientService {
     internal val find$0: Invocable<Query, Import, Export, Found>
-      field = registrars.<get-functions>().create<Query, Import, Export, Found>(receiver = null, name = "find", signature = -827410507634495209L, importAdapter = Companion, descriptor = Companion, exportAdapter = Companion)
+      field = registrars.<get-functions>().create<Query, Import, Export, Found>(receiver = null, name = "find", signature = 9212340041731722592L, importAdapter = Companion, descriptor = Companion, exportAdapter = Companion)
       internal get
 
     constructor(registrars: ClientServiceRegistrars) /* primary */ {
@@ -162,7 +162,7 @@ class NullableServerService : NullableServerServiceFunctions, Faults {
     }
 
     override fun install(registrars: ServerServiceRegistrars, service: NullableServerService) {
-      registrars.<get-functions>().create(receiver = null, name = "find", signature = -827410507634495209L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
+      registrars.<get-functions>().create(receiver = null, name = "find", signature = 9212340041731722592L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
         { // BLOCK
           val tmp_0: Found = service.find(name = reader.readString(), range = { // BLOCK
             val tmp_1: Boolean? = reader.readNullableBoolean()
@@ -226,15 +226,15 @@ class Query {
     get
 
   class Import : Twin<Import> {
-    val name: StringPrimitive
+    val name: StringReference
       field = name
       get
 
-    val range: OptionalPrimitive<Import>
+    val range: OptionalReference<Import>
       field = range
       get
 
-    constructor(name: StringPrimitive, range: OptionalPrimitive<Import>) /* primary */ {
+    constructor(name: StringReference, range: OptionalReference<Import>) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -242,7 +242,7 @@ class Query {
 
     override fun layout(scope: TwinScope): Import {
       scope.model(name = "Query")
-      return Import(name = scope.field<StringPrimitive>(name = "name", value = <this>.<get-name>()), range = scope.optionalField<OptionalPrimitive<Import>>(name = "range", value = <this>.<get-range>(), adapter = Companion))
+      return Import(name = scope.field<StringReference>(name = "name", value = <this>.<get-name>()), range = scope.optionalField<OptionalReference<Import>>(name = "range", value = <this>.<get-range>(), adapter = Companion))
     }
 
   }
@@ -263,7 +263,7 @@ class Query {
       <this>.optionalProperty<Import>(property = Import::range, descriptor = Companion)
     }
 
-    operator fun invoke(name: StringPrimitive, range: OptionalPrimitive<Import>): Import {
+    operator fun invoke(name: StringReference, range: OptionalReference<Import>): Import {
       return Import(name = name, range = range)
     }
 
@@ -296,23 +296,23 @@ class Range {
     get
 
   class Import : Twin<Import> {
-    val start: IntPrimitive
+    val start: IntReference
       field = start
       get
 
-    val end: OptionalPrimitive<IntPrimitive>
+    val end: OptionalReference<IntReference>
       field = end
       get
 
-    val limit: OptionalPrimitive<Import>
+    val limit: OptionalReference<Import>
       field = limit
       get
 
-    val span: CompositePrimitive<Span, SpanMapper>
+    val span: CompositeReference<Span, SpanMapper>
       field = span
       get
 
-    constructor(start: IntPrimitive, end: OptionalPrimitive<IntPrimitive>, limit: OptionalPrimitive<Import>, span: CompositePrimitive<Span, SpanMapper>) /* primary */ {
+    constructor(start: IntReference, end: OptionalReference<IntReference>, limit: OptionalReference<Import>, span: CompositeReference<Span, SpanMapper>) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -320,7 +320,7 @@ class Range {
 
     override fun layout(scope: TwinScope): Import {
       scope.model(name = "Range")
-      return Import(start = scope.field<IntPrimitive>(name = "start", value = <this>.<get-start>()), end = scope.optionalField<OptionalPrimitive<IntPrimitive>>(name = "end", value = <this>.<get-end>(), adapter = BuiltinAdapters.<get-NullableInt>()), limit = scope.optionalField<OptionalPrimitive<Import>>(name = "limit", value = <this>.<get-limit>(), adapter = Companion), span = scope.field<CompositePrimitive<Span, SpanMapper>>(name = "span", value = <this>.<get-span>()))
+      return Import(start = scope.field<IntReference>(name = "start", value = <this>.<get-start>()), end = scope.optionalField<OptionalReference<IntReference>>(name = "end", value = <this>.<get-end>(), adapter = BuiltinAdapters.<get-NullableInt>()), limit = scope.optionalField<OptionalReference<Import>>(name = "limit", value = <this>.<get-limit>(), adapter = Companion), span = scope.field<CompositeReference<Span, SpanMapper>>(name = "span", value = <this>.<get-span>()))
     }
 
   }
@@ -343,7 +343,7 @@ class Range {
       <this>.composite<Span, SpanMapper, Transfer>(property = Import::span, transfer = Companion)
     }
 
-    operator fun invoke(start: IntPrimitive, end: OptionalPrimitive<IntPrimitive>, limit: OptionalPrimitive<Import>, span: CompositePrimitive<Span, SpanMapper>): Import {
+    operator fun invoke(start: IntReference, end: OptionalReference<IntReference>, limit: OptionalReference<Import>, span: CompositeReference<Span, SpanMapper>): Import {
       return Import(start = start, end = end, limit = limit, span = span)
     }
 
@@ -385,15 +385,15 @@ class SpanParts {
     get
 
   class Transfer : Twin<Transfer> {
-    val start: LongPrimitive
+    val start: LongReference
       field = start
       get
 
-    val end: LongPrimitive
+    val end: LongReference
       field = end
       get
 
-    constructor(start: LongPrimitive, end: LongPrimitive) /* primary */ {
+    constructor(start: LongReference, end: LongReference) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -401,7 +401,7 @@ class SpanParts {
 
     override fun layout(scope: TwinScope): Transfer {
       scope.model(name = "SpanParts")
-      return Transfer(start = scope.field<LongPrimitive>(name = "start", value = <this>.<get-start>()), end = scope.field<LongPrimitive>(name = "end", value = <this>.<get-end>()))
+      return Transfer(start = scope.field<LongReference>(name = "start", value = <this>.<get-start>()), end = scope.field<LongReference>(name = "end", value = <this>.<get-end>()))
     }
 
   }
@@ -430,7 +430,7 @@ class SpanParts {
       return Transfer(start = <this>.exportLong(property = Transfer::start), end = <this>.exportLong(property = Transfer::end))
     }
 
-    operator fun invoke(start: LongPrimitive, end: LongPrimitive): Transfer {
+    operator fun invoke(start: LongReference, end: LongReference): Transfer {
       return Transfer(start = start, end = end)
     }
 
@@ -455,15 +455,15 @@ class Window {
     get
 
   class Export : Twin<Export> {
-    val start: IntPrimitive
+    val start: IntReference
       field = start
       get
 
-    val end: OptionalPrimitive<IntPrimitive>
+    val end: OptionalReference<IntReference>
       field = end
       get
 
-    constructor(start: IntPrimitive, end: OptionalPrimitive<IntPrimitive>) /* primary */ {
+    constructor(start: IntReference, end: OptionalReference<IntReference>) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -471,7 +471,7 @@ class Window {
 
     override fun layout(scope: TwinScope): Export {
       scope.model(name = "Window")
-      return Export(start = scope.field<IntPrimitive>(name = "start", value = <this>.<get-start>()), end = scope.optionalField<OptionalPrimitive<IntPrimitive>>(name = "end", value = <this>.<get-end>(), adapter = BuiltinAdapters.<get-NullableInt>()))
+      return Export(start = scope.field<IntReference>(name = "start", value = <this>.<get-start>()), end = scope.optionalField<OptionalReference<IntReference>>(name = "end", value = <this>.<get-end>(), adapter = BuiltinAdapters.<get-NullableInt>()))
     }
 
   }

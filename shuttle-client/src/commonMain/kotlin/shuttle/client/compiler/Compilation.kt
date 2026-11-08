@@ -9,7 +9,6 @@ import shuttle.client.compiler.block.BlockInterruption
 import shuttle.client.compiler.block.BlockScopeImpl
 import shuttle.client.compiler.block.ExitHandler
 import shuttle.client.compiler.block.InstructionResolver
-import shuttle.client.compiler.block.Label
 import shuttle.client.compiler.block.NothingInterceptor
 import shuttle.client.compiler.block.ReturnInterceptor
 import shuttle.client.compiler.block.Task
@@ -167,7 +166,9 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
         }
 
         override fun jump(label: Label): Unit = notClosed {
-            val owner = (label as LabelImpl).owner
+            val owner = when (label) {
+                is LabelImpl -> label.owner
+            }
 
             val handlers = generateSequence<BlockImpl<*>>(this) { it.parent }
                 .takeWhile { it !== owner }
@@ -289,8 +290,12 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
     private class InstructionResolverImpl : InstructionResolver, UnsafeCloseableScope() {
 
         override val Label.index: Short
-            get() = checkNotNull((this as LabelImpl).instructionIndex) {
-                "Unplaced instruction label: $this"
+            get() {
+                val index = when (this) {
+                    is LabelImpl -> instructionIndex
+                }
+
+                return checkNotNull(index) { "Unplaced instruction label: $this" }
             }
     }
 

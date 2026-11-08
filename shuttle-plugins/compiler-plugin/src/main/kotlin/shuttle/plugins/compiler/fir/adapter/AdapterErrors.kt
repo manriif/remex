@@ -31,7 +31,6 @@ internal object AdapterErrors : KtDiagnosticsContainer() {
     )
 
     val COLLECTOR_IN_FLOW_ELEMENT by error1<KtElement, ClassId>()
-    val UNSUPPORTED_IN_NULLABLE_MODEL by error1<KtElement, ClassId>()
     val RESOURCE_IN_FAULT by error0<KtElement>()
 
     val UNANNOTATED_FAULT_SUPERCLASS by error1<KtElement, ClassId>(
@@ -106,13 +105,7 @@ private object AdapterErrorMessages : BaseDiagnosticRendererFactory() {
 
         map.put(
             AdapterErrors.COLLECTOR_IN_FLOW_ELEMENT,
-            "The elements of a flow cannot hold a FlowCollector, but ''{0}'' does.",
-            CLASS
-        )
-
-        map.put(
-            AdapterErrors.UNSUPPORTED_IN_NULLABLE_MODEL,
-            "A nullable model cannot hold streams or collections, but ''{0}'' does.",
+            "The elements of a flow or a collection cannot hold a FlowCollector, but ''{0}'' does.",
             CLASS
         )
 

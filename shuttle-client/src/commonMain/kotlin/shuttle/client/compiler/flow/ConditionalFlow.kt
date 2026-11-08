@@ -1,12 +1,13 @@
 package shuttle.client.compiler.flow
 
 import shuttle.client.compiler.block.Block
-import shuttle.client.compiler.block.Label
+import shuttle.client.compiler.Label
 import shuttle.client.dsl.BlockDsl
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.Expression
 import shuttle.client.dsl.ExpressionInternal
 import shuttle.client.dsl.flow.Conditional
+import shuttle.client.compiler.reference.impl
 import shuttle.client.dsl.reference.Condition
 import shuttle.utils.closeable.UnsafeCloseableScope
 import shuttle.instruction.IfFalseJumpInstruction
@@ -75,7 +76,7 @@ internal abstract class ConditionalFlow<R, T>(protected val block: Block<R>) :
         currentBranchLabel?.place()
         currentBranchLabel = nextBranchLabel
 
-        condition.operand.emit(block)
+        condition.impl.operand.emit(block)
         block.addInstruction { IfFalseJumpInstruction(nextBranchLabel.index) }
         applyBranchBody(body)
     }

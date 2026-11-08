@@ -3,7 +3,6 @@ package shuttle.instruction
 import shuttle.bytecode.BufferReader
 import shuttle.bytecode.BufferWriter
 import shuttle.bytecode.Symbols
-import shuttle.toByteChecking
 
 /**
  * The `id` is not encoded.
@@ -48,17 +47,20 @@ internal fun Symbols?.localName(index: Short): String =
 // Codecs
 ///////////////////////////////////////////////////////////////////////////
 
+// An instruction id is an unsigned byte, so there may be up to 256 instructions.
 @Suppress("UNCHECKED_CAST")
 internal fun BufferWriter.writeInstruction(instruction: Instruction) {
-    val id = instruction.instructionId.ordinal.toByteChecking()
+    val id = instruction.instructionId.ordinal
     val codec = instruction.instructionId.codec as InstructionCodec<Instruction>
 
-    writeByte(id)
+    check(id <= UByte.MAX_VALUE.toInt()) { "Reached the maximum number of instructions" }
+
+    writeByte(id.toUByte().toByte())
     codec.write(instruction)
 }
 
 internal fun BufferReader.readInstruction(): Instruction {
-    val id = InstructionId.entries.getOrElse(readByte().toInt()) { id ->
+    val id = InstructionId.entries.getOrElse(readByte().toUByte().toInt()) { id ->
         throw IllegalStateException("Unknown instruction identifier: $id")
     }
 

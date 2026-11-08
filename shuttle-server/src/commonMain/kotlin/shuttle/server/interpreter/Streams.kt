@@ -11,9 +11,33 @@ import shuttle.server.adapter.FunctionResultWriter
 import shuttle.session.Leaf
 import shuttle.server.adapter.ResourceArgumentReader
 
-// An element of a flow, its leaves in field order.
+// An element of a flow or a collection, its leaves in field order.
 // An element of a client flow knows where it comes from, to open its nested flows.
-internal class Element(val leaves: List<RuntimeValue>, val parent: FlowSource.Parent? = null)
+// An element of a list a function returned reads its leaves when first used.
+// Elements are equal when every leaf is, like models, so sets and searches compare them so.
+internal class Element(read: () -> List<RuntimeValue>, val parent: FlowSource.Parent? = null) {
+
+    constructor(leaves: List<RuntimeValue>, parent: FlowSource.Parent? = null) :
+        this({ leaves }, parent)
+
+    val leaves: List<RuntimeValue> by lazy(read)
+
+    override fun equals(other: Any?): Boolean =
+        other is Element && leaves.size == other.leaves.size &&
+                leaves.zip(other.leaves).all { (leaf, otherLeaf) -> leaf.equalLeaf(otherLeaf) }
+
+    override fun hashCode(): Int = leaves.fold(1) { hash, leaf -> 31 * hash + leaf.leafHash() }
+}
+
+// Null equals only null. Numbers of any type are equal by value, so they hash by it.
+internal fun RuntimeValue.equalLeaf(other: RuntimeValue): Boolean =
+    if (this == RuntimeValue.Null || other == RuntimeValue.Null) this == other else equalTo(other)
+
+private fun RuntimeValue.leafHash(): Int = when (this) {
+    RuntimeValue.Null -> 0
+    is RuntimeValue.Numeric -> value.toDouble().hashCode()
+    else -> value.hashCode()
+}
 
 // What a flow handle points to.
 internal sealed interface FlowSource {
@@ -23,6 +47,9 @@ internal sealed interface FlowSource {
 
     // The channel of a Produce, fed by its producer task.
     class Produced(val channel: Channel<Element>) : FlowSource
+
+    // A list read as a flow, from its start at each collection.
+    class Listed(val elements: List<Element>) : FlowSource
 
     // The element of a client collection that holds a nested flow, by its sequence.
     class Parent(val collection: Long, val element: Int)
@@ -46,6 +73,8 @@ internal sealed interface Collection {
     }
 
     class Produced(val channel: ReceiveChannel<Element>) : Collection
+
+    class Listed(val elements: Iterator<Element>) : Collection
 }
 
 // What the client answers to a request for the next element.
@@ -94,7 +123,7 @@ internal class CallStreams(private val invocation: Invocation) {
         handle: RuntimeValue,
         element: (elements: ResourceArgumentReader) -> T
     ): Flow<T> {
-        val source = invocation.resolve<FlowSource>(handle)
+        val source = invocation.source(handle)
 
         return flow {
             val collection = onInvocation { invocation.open(source) }

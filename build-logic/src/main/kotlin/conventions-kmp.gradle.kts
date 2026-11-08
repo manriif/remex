@@ -20,8 +20,8 @@
  * SOFTWARE.
  */
 plugins {
-    org.jetbrains.kotlin.multiplatform
     id("conventions-common")
+    id("conventions-kmp-base")
 }
 
 kotlin {

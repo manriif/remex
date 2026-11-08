@@ -289,6 +289,22 @@ class NullableTest {
         assertEquals(true, failure.message?.startsWith("Null has no shape here"))
     }
 
+    // Kotlin types widen an Int compared with a String, so the client refuses the program while
+    // it builds it, before the server runs it.
+    @Test
+    fun widenedComparison() = nullable { client ->
+        val widened by client.programs.creating(Request, Answer) { request ->
+            val bounds = request.bounds.OrThrow()
+            Answer(bounds.high Equals Literal("a"), Null, Null)
+        }
+
+        val failure = assertFailsWith<IllegalArgumentException> {
+            widened(Request("a", Bounds(1, 2), null)).await()
+        }
+
+        assertEquals("Int cannot be combined with String", failure.message)
+    }
+
     private fun nullable(block: suspend (ShuttleClient<NullableClientEnvironment>) -> Unit) =
         runTest {
             val transport = MemoryTransport()

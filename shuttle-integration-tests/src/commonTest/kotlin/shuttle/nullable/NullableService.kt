@@ -15,8 +15,8 @@ import shuttle.annotation.ServerEnvironment
 import shuttle.annotation.ServerService
 import shuttle.annotation.Service
 import shuttle.client.dsl.BlockScope
-import shuttle.client.dsl.reference.IntReference
-import shuttle.client.dsl.reference.OptionalReference
+import shuttle.reference.OptionalReference
+import shuttle.reference.IntReference
 
 // A nullable model holding a nullable leaf, a nested nullable model and a composite.
 @FunctionInput

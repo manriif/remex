@@ -3,8 +3,8 @@
 package shuttle.client.dsl
 
 import kotlin.time.Duration
-import shuttle.client.dsl.reference.CompositeReference
 import shuttle.service.DurationMapper
+import shuttle.reference.CompositeReference
 
 // The value of a measured body and the time it took, like Kotlin's TimedValue.
 public data class TimedValue<T>(

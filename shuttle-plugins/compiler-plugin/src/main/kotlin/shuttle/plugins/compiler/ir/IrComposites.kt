@@ -38,7 +38,7 @@ internal fun IrBuilderWithScope.irComposite(
     val transfer = mapper.mapperTransfer
 
     val adapter = if (transfer.classId in KotlinBuiltins) {
-        val adapters = finder.findClass(Shuttle.Primitive.BuiltinAdapters.classId)!!.owner
+        val adapters = finder.findClass(Shuttle.Reference.BuiltinAdapters.classId)!!.owner
 
         irCall(adapters.getPropertyGetter(transfer.name.asString())!!).apply {
             arguments[0] = irGetObjectValue(adapters.defaultType, adapters.symbol)
@@ -51,25 +51,25 @@ internal fun IrBuilderWithScope.irComposite(
     return IrComposite(irGetObjectValue(mapper.defaultType, mapper.symbol), adapter)
 }
 
-// CompositeAdapter<Type, Mapper, Transfer, Primitive>(Mapper, transfer adapter)
-// The primitive is a builtin one, or the twin of a transfer model.
+// CompositeAdapter<Type, Mapper, Transfer, Reference>(Mapper, transfer adapter)
+// The reference is a builtin one, or the twin of a transfer model.
 internal fun IrBuilderWithScope.irCompositeAdapter(
     type: IrType,
     mapper: IrClass,
     finder: DeclarationFinder
 ): IrExpression {
-    val adapter = finder.findClass(Shuttle.Primitive.CompositeAdapter.classId)!!.owner
+    val adapter = finder.findClass(Shuttle.Reference.CompositeAdapter.classId)!!.owner
     val transfer = mapper.mapperTransfer
     val builtin = KotlinBuiltins.indexOf(transfer.classId)
 
-    val primitive = if (builtin >= 0) {
-        finder.findClass(Shuttle.Primitive.builtins[builtin])!!.owner
+    val reference = if (builtin >= 0) {
+        finder.findClass(Shuttle.Reference.builtins[builtin])!!.owner
     } else {
         val twin = transfer.classId!!.createNestedClassId(Shuttle.Adapter.transferName)
         finder.findClass(twin)!!.owner
     }
 
-    val arguments = listOf(type, mapper.defaultType, transfer.defaultType, primitive.defaultType)
+    val arguments = listOf(type, mapper.defaultType, transfer.defaultType, reference.defaultType)
     val composite = irComposite(mapper, finder)
     val constructor = adapter.primaryConstructor!!
 

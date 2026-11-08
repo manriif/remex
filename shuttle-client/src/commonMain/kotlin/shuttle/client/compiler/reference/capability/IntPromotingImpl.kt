@@ -4,19 +4,19 @@ import shuttle.client.compiler.block.HasOperand
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.reference.operand.operation
 import shuttle.client.compiler.reference.BuiltinType
-import shuttle.client.dsl.reference.ByteReference
-import shuttle.client.dsl.reference.DoubleReference
-import shuttle.client.dsl.reference.FloatReference
-import shuttle.client.dsl.reference.IntReference
-import shuttle.client.dsl.reference.LongReference
-import shuttle.client.dsl.reference.ShortReference
-import shuttle.client.dsl.reference.capability.IntPromoting
-import shuttle.client.dsl.reference.capability.IntegerNarrowable
+import shuttle.client.compiler.reference.capability.IntPromoting
+import shuttle.client.compiler.reference.capability.IntegerNarrowable
 import shuttle.instruction.AddArithmeticOperationInstruction
 import shuttle.instruction.DivArithmeticOperationInstruction
 import shuttle.instruction.MulArithmeticOperationInstruction
 import shuttle.instruction.RemArithmeticOperationInstruction
 import shuttle.instruction.SubArithmeticOperationInstruction
+import shuttle.reference.ByteReference
+import shuttle.reference.ShortReference
+import shuttle.reference.IntReference
+import shuttle.reference.LongReference
+import shuttle.reference.FloatReference
+import shuttle.reference.DoubleReference
 
 internal class IntPromotingImpl(override val operand: Operand) :
     HasOperand,

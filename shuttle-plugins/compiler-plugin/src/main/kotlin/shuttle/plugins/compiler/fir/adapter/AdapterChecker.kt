@@ -189,25 +189,7 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             if (element != null && element.holdsCollector(session)) {
                 reporter.reportOn(source, AdapterErrors.COLLECTOR_IN_FLOW_ELEMENT, element)
             }
-
-            // Every leaf of a nullable model crosses nullable, a stream cannot.
-            val model = nullableModel(type, session)
-
-            if (model != null && model.holdsAny(NullableUnsupported, session)) {
-                reporter.reportOn(source, AdapterErrors.UNSUPPORTED_IN_NULLABLE_MODEL, model)
-            }
         }
-    }
-
-    // The model of a nullable model type, null for anything else.
-    private fun nullableModel(type: ConeKotlinType, session: FirSession): ClassId? {
-        val expanded = type.fullyExpandedType(session) as? ConeClassLikeType ?: return null
-        val model = expanded.classId
-
-        val excluded = !expanded.isMarkedNullable || expanded.typeArguments.isNotEmpty() ||
-                model in KotlinBuiltins || model in session.visibleComposites()
-
-        return model.takeUnless { excluded }
     }
 
     // Whether the model or its nested models hold one of the types.
@@ -236,11 +218,12 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         }
     }
 
-    // The element model of a flow type, null for anything else or a builtin element.
+    // The element model of a flow or collection type, null for anything else or a builtin element.
+    // A collection travels as a flow.
     private fun flowElement(type: ConeKotlinType, session: FirSession): ClassId? {
         val flow = type.fullyExpandedType(session) as? ConeClassLikeType ?: return null
 
-        if (flow.classId != Kotlinx.Coroutines.Flow.flow) {
+        if (flow.classId != Kotlinx.Coroutines.Flow.flow && flow.classId !in KotlinCollections) {
             return null
         }
 
@@ -248,7 +231,8 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         return element?.classId?.takeIf { it !in KotlinBuiltins }
     }
 
-    // Whether the model, its nested models or the elements of its flows hold a collector.
+    // Whether the model, its nested models or the elements of its flows and collections hold a
+    // collector.
     private fun ClassId.holdsCollector(
         session: FirSession,
         visited: MutableSet<ClassId> = mutableSetOf()
@@ -313,11 +297,5 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         }
     }
 }
-
-// Below a nullable model, every leaf crosses nullable, which a stream cannot.
-private val NullableUnsupported = KotlinCollections + setOf(
-    Kotlinx.Coroutines.Flow.flow,
-    Kotlinx.Coroutines.Flow.flowCollector
-)
 
 private val Resources = setOf(Shuttle.Resource.handle)

@@ -119,30 +119,30 @@ FILE fqName:test fileName:/clientServiceFaults.kt
     CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.CardExpired.Export>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CardExpired.Export
       PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:code visibility:public modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:code type:shuttle.primitive.IntPrimitive visibility:private [final]
+        FIELD PROPERTY_BACKING_FIELD name:code type:shuttle.reference.IntReference visibility:private [final]
           EXPRESSION_BODY
-            GET_VAR 'code: shuttle.primitive.IntPrimitive declared in test.CardExpired.Export.<init>' type=shuttle.primitive.IntPrimitive origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-code> visibility:public modality:FINAL returnType:shuttle.primitive.IntPrimitive
+            GET_VAR 'code: shuttle.reference.IntReference declared in test.CardExpired.Export.<init>' type=shuttle.reference.IntReference origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-code> visibility:public modality:FINAL returnType:shuttle.reference.IntReference
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CardExpired.Export
           correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:code visibility:public modality:FINAL [val]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='public final fun <get-code> (): shuttle.primitive.IntPrimitive declared in test.CardExpired.Export'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:code type:shuttle.primitive.IntPrimitive visibility:private [final]' type=shuttle.primitive.IntPrimitive origin=null
+            RETURN type=kotlin.Nothing from='public final fun <get-code> (): shuttle.reference.IntReference declared in test.CardExpired.Export'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:code type:shuttle.reference.IntReference visibility:private [final]' type=shuttle.reference.IntReference origin=null
                 receiver: GET_VAR '<this>: test.CardExpired.Export declared in test.CardExpired.Export.<get-code>' type=test.CardExpired.Export origin=null
       PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:expiry visibility:public modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:expiry type:shuttle.primitive.LongPrimitive visibility:private [final]
+        FIELD PROPERTY_BACKING_FIELD name:expiry type:shuttle.reference.LongReference visibility:private [final]
           EXPRESSION_BODY
-            GET_VAR 'expiry: shuttle.primitive.LongPrimitive declared in test.CardExpired.Export.<init>' type=shuttle.primitive.LongPrimitive origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-expiry> visibility:public modality:FINAL returnType:shuttle.primitive.LongPrimitive
+            GET_VAR 'expiry: shuttle.reference.LongReference declared in test.CardExpired.Export.<init>' type=shuttle.reference.LongReference origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-expiry> visibility:public modality:FINAL returnType:shuttle.reference.LongReference
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CardExpired.Export
           correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:expiry visibility:public modality:FINAL [val]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='public final fun <get-expiry> (): shuttle.primitive.LongPrimitive declared in test.CardExpired.Export'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:expiry type:shuttle.primitive.LongPrimitive visibility:private [final]' type=shuttle.primitive.LongPrimitive origin=null
+            RETURN type=kotlin.Nothing from='public final fun <get-expiry> (): shuttle.reference.LongReference declared in test.CardExpired.Export'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:expiry type:shuttle.reference.LongReference visibility:private [final]' type=shuttle.reference.LongReference origin=null
                 receiver: GET_VAR '<this>: test.CardExpired.Export declared in test.CardExpired.Export.<get-expiry>' type=test.CardExpired.Export origin=null
       CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.CardExpired.Export [primary]
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:code index:0 type:shuttle.primitive.IntPrimitive
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:expiry index:1 type:shuttle.primitive.LongPrimitive
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:code index:0 type:shuttle.reference.IntReference
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:expiry index:1 type:shuttle.reference.LongReference
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
           INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.CardExpired.Export>]' type=kotlin.Unit
@@ -169,18 +169,18 @@ FILE fqName:test fileName:/clientServiceFaults.kt
             ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.CardExpired.Export.layout' type=shuttle.adapter.TwinScope origin=null
             ARG name: CONST String type=kotlin.String value="CardExpired"
           RETURN type=kotlin.Nothing from='public final fun layout (scope: shuttle.adapter.TwinScope): test.CardExpired.Export declared in test.CardExpired.Export'
-            CONSTRUCTOR_CALL 'public constructor <init> (code: shuttle.primitive.IntPrimitive, expiry: shuttle.primitive.LongPrimitive) declared in test.CardExpired.Export' type=test.CardExpired.Export origin=null
-              ARG code: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.primitive.IntPrimitive origin=null
-                TYPE_ARG T: shuttle.primitive.IntPrimitive
+            CONSTRUCTOR_CALL 'public constructor <init> (code: shuttle.reference.IntReference, expiry: shuttle.reference.LongReference) declared in test.CardExpired.Export' type=test.CardExpired.Export origin=null
+              ARG code: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.reference.IntReference origin=null
+                TYPE_ARG T: shuttle.reference.IntReference
                 ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.CardExpired.Export.layout' type=shuttle.adapter.TwinScope origin=null
                 ARG name: CONST String type=kotlin.String value="code"
-                ARG value: CALL 'public final fun <get-code> (): shuttle.primitive.IntPrimitive declared in test.CardExpired.Export' type=shuttle.primitive.IntPrimitive origin=null
+                ARG value: CALL 'public final fun <get-code> (): shuttle.reference.IntReference declared in test.CardExpired.Export' type=shuttle.reference.IntReference origin=null
                   ARG <this>: GET_VAR '<this>: test.CardExpired.Export declared in test.CardExpired.Export.layout' type=test.CardExpired.Export origin=null
-              ARG expiry: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.primitive.LongPrimitive origin=null
-                TYPE_ARG T: shuttle.primitive.LongPrimitive
+              ARG expiry: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.reference.LongReference origin=null
+                TYPE_ARG T: shuttle.reference.LongReference
                 ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.CardExpired.Export.layout' type=shuttle.adapter.TwinScope origin=null
                 ARG name: CONST String type=kotlin.String value="expiry"
-                ARG value: CALL 'public final fun <get-expiry> (): shuttle.primitive.LongPrimitive declared in test.CardExpired.Export' type=shuttle.primitive.LongPrimitive origin=null
+                ARG value: CALL 'public final fun <get-expiry> (): shuttle.reference.LongReference declared in test.CardExpired.Export' type=shuttle.reference.LongReference origin=null
                   ARG <this>: GET_VAR '<this>: test.CardExpired.Export declared in test.CardExpired.Export.layout' type=test.CardExpired.Export origin=null
     CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.TransferAdapter<test.CardExpired, test.CardExpired.Export>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CardExpired.Companion
@@ -210,13 +210,13 @@ FILE fqName:test fileName:/clientServiceFaults.kt
         BLOCK_BODY
           RETURN type=kotlin.Nothing from='public final fun convert (<this>: shuttle.adapter.Converter, export: test.CardExpired.Export): test.CardExpired declared in test.CardExpired.Companion'
             CONSTRUCTOR_CALL 'public constructor <init> (code: kotlin.Int, expiry: kotlin.Long) declared in test.CardExpired' type=test.CardExpired origin=null
-              ARG code: CALL 'public abstract fun <get-intValue> (<this>: shuttle.primitive.IntPrimitive): kotlin.Int declared in shuttle.adapter.Converter' type=kotlin.Int origin=null
+              ARG code: CALL 'public abstract fun <get-intValue> (<this>: shuttle.reference.IntReference): kotlin.Int declared in shuttle.adapter.Converter' type=kotlin.Int origin=null
                 ARG <this>(index:0): GET_VAR '<this>(index:1): shuttle.adapter.Converter declared in test.CardExpired.Companion.convert' type=shuttle.adapter.Converter origin=null
-                ARG <this>(index:1): CALL 'public final fun <get-code> (): shuttle.primitive.IntPrimitive declared in test.CardExpired.Export' type=shuttle.primitive.IntPrimitive origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-code> (): shuttle.reference.IntReference declared in test.CardExpired.Export' type=shuttle.reference.IntReference origin=null
                   ARG <this>: GET_VAR 'export: test.CardExpired.Export declared in test.CardExpired.Companion.convert' type=test.CardExpired.Export origin=null
-              ARG expiry: CALL 'public abstract fun <get-longValue> (<this>: shuttle.primitive.LongPrimitive): kotlin.Long declared in shuttle.adapter.Converter' type=kotlin.Long origin=null
+              ARG expiry: CALL 'public abstract fun <get-longValue> (<this>: shuttle.reference.LongReference): kotlin.Long declared in shuttle.adapter.Converter' type=kotlin.Long origin=null
                 ARG <this>(index:0): GET_VAR '<this>(index:1): shuttle.adapter.Converter declared in test.CardExpired.Companion.convert' type=shuttle.adapter.Converter origin=null
-                ARG <this>(index:1): CALL 'public final fun <get-expiry> (): shuttle.primitive.LongPrimitive declared in test.CardExpired.Export' type=shuttle.primitive.LongPrimitive origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-expiry> (): shuttle.reference.LongReference declared in test.CardExpired.Export' type=shuttle.reference.LongReference origin=null
                   ARG <this>: GET_VAR 'export: test.CardExpired.Export declared in test.CardExpired.Companion.convert' type=test.CardExpired.Export origin=null
       FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.CardExpired.Export
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CardExpired.Companion
@@ -225,11 +225,11 @@ FILE fqName:test fileName:/clientServiceFaults.kt
           public abstract fun create (<this>: shuttle.adapter.Importer<Model of shuttle.adapter.TransferAdapter>): Transfer of shuttle.adapter.TransferAdapter declared in shuttle.adapter.TransferAdapter
         BLOCK_BODY
           RETURN type=kotlin.Nothing from='public final fun create (<this>: shuttle.adapter.Importer<test.CardExpired>): test.CardExpired.Export declared in test.CardExpired.Companion'
-            CONSTRUCTOR_CALL 'public constructor <init> (code: shuttle.primitive.IntPrimitive, expiry: shuttle.primitive.LongPrimitive) declared in test.CardExpired.Export' type=test.CardExpired.Export origin=null
-              ARG code: CALL 'public abstract fun importInt (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, kotlin.Int>): shuttle.primitive.IntPrimitive declared in shuttle.adapter.Importer' type=shuttle.primitive.IntPrimitive origin=null
+            CONSTRUCTOR_CALL 'public constructor <init> (code: shuttle.reference.IntReference, expiry: shuttle.reference.LongReference) declared in test.CardExpired.Export' type=test.CardExpired.Export origin=null
+              ARG code: CALL 'public abstract fun importInt (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, kotlin.Int>): shuttle.reference.IntReference declared in shuttle.adapter.Importer' type=shuttle.reference.IntReference origin=null
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Importer<test.CardExpired> declared in test.CardExpired.Companion.create' type=shuttle.adapter.Importer<test.CardExpired> origin=null
                 ARG property: PROPERTY_REFERENCE 'public final code: kotlin.Int declared in test.CardExpired' field=null getter='public final fun <get-code> (): kotlin.Int declared in test.CardExpired' setter=null type=kotlin.reflect.KProperty1<test.CardExpired, kotlin.Int> origin=null
-              ARG expiry: CALL 'public abstract fun importLong (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, kotlin.Long>): shuttle.primitive.LongPrimitive declared in shuttle.adapter.Importer' type=shuttle.primitive.LongPrimitive origin=null
+              ARG expiry: CALL 'public abstract fun importLong (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, kotlin.Long>): shuttle.reference.LongReference declared in shuttle.adapter.Importer' type=shuttle.reference.LongReference origin=null
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Importer<test.CardExpired> declared in test.CardExpired.Companion.create' type=shuttle.adapter.Importer<test.CardExpired> origin=null
                 ARG property: PROPERTY_REFERENCE 'public final expiry: kotlin.Long declared in test.CardExpired' field=null getter='public final fun <get-expiry> (): kotlin.Long declared in test.CardExpired' setter=null type=kotlin.reflect.KProperty1<test.CardExpired, kotlin.Long> origin=null
       FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
@@ -238,12 +238,12 @@ FILE fqName:test fileName:/clientServiceFaults.kt
         overridden:
           public abstract fun describe (<this>: shuttle.adapter.DescriptorScope<Transfer of shuttle.adapter.TransferAdapter>): kotlin.Unit declared in shuttle.adapter.TransferAdapter
         BLOCK_BODY
-          CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, shuttle.primitive.Primitive>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
+          CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, shuttle.reference.Reference>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
             ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.DescriptorScope<test.CardExpired.Export> declared in test.CardExpired.Companion.describe' type=shuttle.adapter.DescriptorScope<test.CardExpired.Export> origin=null
-            ARG property: PROPERTY_REFERENCE 'public final code: shuttle.primitive.IntPrimitive declared in test.CardExpired.Export' field=null getter='public final fun <get-code> (): shuttle.primitive.IntPrimitive declared in test.CardExpired.Export' setter=null type=kotlin.reflect.KProperty1<test.CardExpired.Export, shuttle.primitive.IntPrimitive> origin=null
-          CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, shuttle.primitive.Primitive>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
+            ARG property: PROPERTY_REFERENCE 'public final code: shuttle.reference.IntReference declared in test.CardExpired.Export' field=null getter='public final fun <get-code> (): shuttle.reference.IntReference declared in test.CardExpired.Export' setter=null type=kotlin.reflect.KProperty1<test.CardExpired.Export, shuttle.reference.IntReference> origin=null
+          CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, shuttle.reference.Reference>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
             ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.DescriptorScope<test.CardExpired.Export> declared in test.CardExpired.Companion.describe' type=shuttle.adapter.DescriptorScope<test.CardExpired.Export> origin=null
-            ARG property: PROPERTY_REFERENCE 'public final expiry: shuttle.primitive.LongPrimitive declared in test.CardExpired.Export' field=null getter='public final fun <get-expiry> (): shuttle.primitive.LongPrimitive declared in test.CardExpired.Export' setter=null type=kotlin.reflect.KProperty1<test.CardExpired.Export, shuttle.primitive.LongPrimitive> origin=null
+            ARG property: PROPERTY_REFERENCE 'public final expiry: shuttle.reference.LongReference declared in test.CardExpired.Export' field=null getter='public final fun <get-expiry> (): shuttle.reference.LongReference declared in test.CardExpired.Export' setter=null type=kotlin.reflect.KProperty1<test.CardExpired.Export, shuttle.reference.LongReference> origin=null
       FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.CardExpired.Export
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CardExpired.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Exporter<test.CardExpired.Export>
@@ -251,13 +251,13 @@ FILE fqName:test fileName:/clientServiceFaults.kt
           public abstract fun describe (<this>: shuttle.adapter.Exporter<Transfer of shuttle.adapter.TransferAdapter>): Transfer of shuttle.adapter.TransferAdapter declared in shuttle.adapter.TransferAdapter
         BLOCK_BODY
           RETURN type=kotlin.Nothing from='public final fun describe (<this>: shuttle.adapter.Exporter<test.CardExpired.Export>): test.CardExpired.Export declared in test.CardExpired.Companion'
-            CONSTRUCTOR_CALL 'public constructor <init> (code: shuttle.primitive.IntPrimitive, expiry: shuttle.primitive.LongPrimitive) declared in test.CardExpired.Export' type=test.CardExpired.Export origin=null
-              ARG code: CALL 'public abstract fun exportInt (property: kotlin.reflect.KProperty1<Export of shuttle.adapter.Exporter, shuttle.primitive.IntPrimitive>): shuttle.primitive.IntPrimitive declared in shuttle.adapter.Exporter' type=shuttle.primitive.IntPrimitive origin=null
+            CONSTRUCTOR_CALL 'public constructor <init> (code: shuttle.reference.IntReference, expiry: shuttle.reference.LongReference) declared in test.CardExpired.Export' type=test.CardExpired.Export origin=null
+              ARG code: CALL 'public abstract fun exportInt (property: kotlin.reflect.KProperty1<Export of shuttle.adapter.Exporter, shuttle.reference.IntReference>): shuttle.reference.IntReference declared in shuttle.adapter.Exporter' type=shuttle.reference.IntReference origin=null
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Exporter<test.CardExpired.Export> declared in test.CardExpired.Companion.describe' type=shuttle.adapter.Exporter<test.CardExpired.Export> origin=null
-                ARG property: PROPERTY_REFERENCE 'public final code: shuttle.primitive.IntPrimitive declared in test.CardExpired.Export' field=null getter='public final fun <get-code> (): shuttle.primitive.IntPrimitive declared in test.CardExpired.Export' setter=null type=kotlin.reflect.KProperty1<test.CardExpired.Export, shuttle.primitive.IntPrimitive> origin=null
-              ARG expiry: CALL 'public abstract fun exportLong (property: kotlin.reflect.KProperty1<Export of shuttle.adapter.Exporter, shuttle.primitive.LongPrimitive>): shuttle.primitive.LongPrimitive declared in shuttle.adapter.Exporter' type=shuttle.primitive.LongPrimitive origin=null
+                ARG property: PROPERTY_REFERENCE 'public final code: shuttle.reference.IntReference declared in test.CardExpired.Export' field=null getter='public final fun <get-code> (): shuttle.reference.IntReference declared in test.CardExpired.Export' setter=null type=kotlin.reflect.KProperty1<test.CardExpired.Export, shuttle.reference.IntReference> origin=null
+              ARG expiry: CALL 'public abstract fun exportLong (property: kotlin.reflect.KProperty1<Export of shuttle.adapter.Exporter, shuttle.reference.LongReference>): shuttle.reference.LongReference declared in shuttle.adapter.Exporter' type=shuttle.reference.LongReference origin=null
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Exporter<test.CardExpired.Export> declared in test.CardExpired.Companion.describe' type=shuttle.adapter.Exporter<test.CardExpired.Export> origin=null
-                ARG property: PROPERTY_REFERENCE 'public final expiry: shuttle.primitive.LongPrimitive declared in test.CardExpired.Export' field=null getter='public final fun <get-expiry> (): shuttle.primitive.LongPrimitive declared in test.CardExpired.Export' setter=null type=kotlin.reflect.KProperty1<test.CardExpired.Export, shuttle.primitive.LongPrimitive> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final expiry: shuttle.reference.LongReference declared in test.CardExpired.Export' field=null getter='public final fun <get-expiry> (): shuttle.reference.LongReference declared in test.CardExpired.Export' setter=null type=kotlin.reflect.KProperty1<test.CardExpired.Export, shuttle.reference.LongReference> origin=null
     CONSTRUCTOR visibility:public returnType:test.CardExpired [primary]
       VALUE_PARAMETER kind:Regular name:code index:0 type:kotlin.Int
       VALUE_PARAMETER kind:Regular name:expiry index:1 type:kotlin.Long
@@ -603,18 +603,18 @@ FILE fqName:test fileName:/clientServiceFaults.kt
     CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.OrderFault.Export>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.OrderFault.Export
       PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:message visibility:public modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:message type:shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive> visibility:private [final]
+        FIELD PROPERTY_BACKING_FIELD name:message type:shuttle.reference.OptionalReference<shuttle.reference.StringReference> visibility:private [final]
           EXPRESSION_BODY
-            GET_VAR 'message: shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive> declared in test.OrderFault.Export.<init>' type=shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive> origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-message> visibility:public modality:FINAL returnType:shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive>
+            GET_VAR 'message: shuttle.reference.OptionalReference<shuttle.reference.StringReference> declared in test.OrderFault.Export.<init>' type=shuttle.reference.OptionalReference<shuttle.reference.StringReference> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-message> visibility:public modality:FINAL returnType:shuttle.reference.OptionalReference<shuttle.reference.StringReference>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.OrderFault.Export
           correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:message visibility:public modality:FINAL [val]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='public final fun <get-message> (): shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive> declared in test.OrderFault.Export'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:message type:shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive> visibility:private [final]' type=shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive> origin=null
+            RETURN type=kotlin.Nothing from='public final fun <get-message> (): shuttle.reference.OptionalReference<shuttle.reference.StringReference> declared in test.OrderFault.Export'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:message type:shuttle.reference.OptionalReference<shuttle.reference.StringReference> visibility:private [final]' type=shuttle.reference.OptionalReference<shuttle.reference.StringReference> origin=null
                 receiver: GET_VAR '<this>: test.OrderFault.Export declared in test.OrderFault.Export.<get-message>' type=test.OrderFault.Export origin=null
       CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.OrderFault.Export [primary]
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:message index:0 type:shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive>
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:message index:0 type:shuttle.reference.OptionalReference<shuttle.reference.StringReference>
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
           INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.OrderFault.Export>]' type=kotlin.Unit
@@ -641,15 +641,15 @@ FILE fqName:test fileName:/clientServiceFaults.kt
             ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.OrderFault.Export.layout' type=shuttle.adapter.TwinScope origin=null
             ARG name: CONST String type=kotlin.String value="OrderFault"
           RETURN type=kotlin.Nothing from='public final fun layout (scope: shuttle.adapter.TwinScope): test.OrderFault.Export declared in test.OrderFault.Export'
-            CONSTRUCTOR_CALL 'public constructor <init> (message: shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive>) declared in test.OrderFault.Export' type=test.OrderFault.Export origin=null
-              ARG message: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of shuttle.adapter.TwinScope.optionalField declared in shuttle.adapter.TwinScope' type=shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive> origin=null
-                TYPE_ARG T: shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive>
+            CONSTRUCTOR_CALL 'public constructor <init> (message: shuttle.reference.OptionalReference<shuttle.reference.StringReference>) declared in test.OrderFault.Export' type=test.OrderFault.Export origin=null
+              ARG message: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of shuttle.adapter.TwinScope.optionalField declared in shuttle.adapter.TwinScope' type=shuttle.reference.OptionalReference<shuttle.reference.StringReference> origin=null
+                TYPE_ARG T: shuttle.reference.OptionalReference<shuttle.reference.StringReference>
                 ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.OrderFault.Export.layout' type=shuttle.adapter.TwinScope origin=null
                 ARG name: CONST String type=kotlin.String value="message"
-                ARG value: CALL 'public final fun <get-message> (): shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive> declared in test.OrderFault.Export' type=shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive> origin=null
+                ARG value: CALL 'public final fun <get-message> (): shuttle.reference.OptionalReference<shuttle.reference.StringReference> declared in test.OrderFault.Export' type=shuttle.reference.OptionalReference<shuttle.reference.StringReference> origin=null
                   ARG <this>: GET_VAR '<this>: test.OrderFault.Export declared in test.OrderFault.Export.layout' type=test.OrderFault.Export origin=null
-                ARG adapter: CALL 'public final fun <get-NullableString> (): shuttle.adapter.TransferAdapter<kotlin.String?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive>> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.String?, shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive>> origin=null
-                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+                ARG adapter: CALL 'public final fun <get-NullableString> (): shuttle.adapter.TransferAdapter<kotlin.String?, shuttle.reference.OptionalReference<shuttle.reference.StringReference>> declared in shuttle.reference.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.String?, shuttle.reference.OptionalReference<shuttle.reference.StringReference>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.reference.BuiltinAdapters
     CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportDescriptor<test.OrderFault.Export>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.OrderFault.Companion
       CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.OrderFault.Companion [primary]
@@ -676,10 +676,10 @@ FILE fqName:test fileName:/clientServiceFaults.kt
           public abstract fun describe (<this>: shuttle.adapter.Exporter<Export of shuttle.adapter.ExportDescriptor>): Export of shuttle.adapter.ExportDescriptor declared in shuttle.adapter.ExportDescriptor
         BLOCK_BODY
           RETURN type=kotlin.Nothing from='public final fun describe (<this>: shuttle.adapter.Exporter<test.OrderFault.Export>): test.OrderFault.Export declared in test.OrderFault.Companion'
-            CONSTRUCTOR_CALL 'public constructor <init> (message: shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive>) declared in test.OrderFault.Export' type=test.OrderFault.Export origin=null
-              ARG message: CALL 'public abstract fun exportOptionalString (property: kotlin.reflect.KProperty1<Export of shuttle.adapter.Exporter, shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive>>): shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive> declared in shuttle.adapter.Exporter' type=shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive> origin=null
+            CONSTRUCTOR_CALL 'public constructor <init> (message: shuttle.reference.OptionalReference<shuttle.reference.StringReference>) declared in test.OrderFault.Export' type=test.OrderFault.Export origin=null
+              ARG message: CALL 'public abstract fun exportOptionalString (property: kotlin.reflect.KProperty1<Export of shuttle.adapter.Exporter, shuttle.reference.OptionalReference<shuttle.reference.StringReference>>): shuttle.reference.OptionalReference<shuttle.reference.StringReference> declared in shuttle.adapter.Exporter' type=shuttle.reference.OptionalReference<shuttle.reference.StringReference> origin=null
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Exporter<test.OrderFault.Export> declared in test.OrderFault.Companion.describe' type=shuttle.adapter.Exporter<test.OrderFault.Export> origin=null
-                ARG property: PROPERTY_REFERENCE 'public final message: shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive> declared in test.OrderFault.Export' field=null getter='public final fun <get-message> (): shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive> declared in test.OrderFault.Export' setter=null type=kotlin.reflect.KProperty1<test.OrderFault.Export, shuttle.primitive.OptionalPrimitive<shuttle.primitive.StringPrimitive>> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final message: shuttle.reference.OptionalReference<shuttle.reference.StringReference> declared in test.OrderFault.Export' field=null getter='public final fun <get-message> (): shuttle.reference.OptionalReference<shuttle.reference.StringReference> declared in test.OrderFault.Export' setter=null type=kotlin.reflect.KProperty1<test.OrderFault.Export, shuttle.reference.OptionalReference<shuttle.reference.StringReference>> origin=null
     CONSTRUCTOR visibility:protected returnType:test.OrderFault [primary]
       VALUE_PARAMETER kind:Regular name:message index:0 type:kotlin.String?
       BLOCK_BODY
@@ -818,18 +818,18 @@ FILE fqName:test fileName:/clientServiceFaults.kt
     CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.PaymentRefused.Export>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.PaymentRefused.Export
       PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:code visibility:public modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:code type:shuttle.primitive.IntPrimitive visibility:private [final]
+        FIELD PROPERTY_BACKING_FIELD name:code type:shuttle.reference.IntReference visibility:private [final]
           EXPRESSION_BODY
-            GET_VAR 'code: shuttle.primitive.IntPrimitive declared in test.PaymentRefused.Export.<init>' type=shuttle.primitive.IntPrimitive origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-code> visibility:public modality:FINAL returnType:shuttle.primitive.IntPrimitive
+            GET_VAR 'code: shuttle.reference.IntReference declared in test.PaymentRefused.Export.<init>' type=shuttle.reference.IntReference origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-code> visibility:public modality:FINAL returnType:shuttle.reference.IntReference
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.PaymentRefused.Export
           correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:code visibility:public modality:FINAL [val]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='public final fun <get-code> (): shuttle.primitive.IntPrimitive declared in test.PaymentRefused.Export'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:code type:shuttle.primitive.IntPrimitive visibility:private [final]' type=shuttle.primitive.IntPrimitive origin=null
+            RETURN type=kotlin.Nothing from='public final fun <get-code> (): shuttle.reference.IntReference declared in test.PaymentRefused.Export'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:code type:shuttle.reference.IntReference visibility:private [final]' type=shuttle.reference.IntReference origin=null
                 receiver: GET_VAR '<this>: test.PaymentRefused.Export declared in test.PaymentRefused.Export.<get-code>' type=test.PaymentRefused.Export origin=null
       CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.PaymentRefused.Export [primary]
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:code index:0 type:shuttle.primitive.IntPrimitive
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:code index:0 type:shuttle.reference.IntReference
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
           INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.PaymentRefused.Export>]' type=kotlin.Unit
@@ -856,12 +856,12 @@ FILE fqName:test fileName:/clientServiceFaults.kt
             ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.PaymentRefused.Export.layout' type=shuttle.adapter.TwinScope origin=null
             ARG name: CONST String type=kotlin.String value="PaymentRefused"
           RETURN type=kotlin.Nothing from='public final fun layout (scope: shuttle.adapter.TwinScope): test.PaymentRefused.Export declared in test.PaymentRefused.Export'
-            CONSTRUCTOR_CALL 'public constructor <init> (code: shuttle.primitive.IntPrimitive) declared in test.PaymentRefused.Export' type=test.PaymentRefused.Export origin=null
-              ARG code: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.primitive.IntPrimitive origin=null
-                TYPE_ARG T: shuttle.primitive.IntPrimitive
+            CONSTRUCTOR_CALL 'public constructor <init> (code: shuttle.reference.IntReference) declared in test.PaymentRefused.Export' type=test.PaymentRefused.Export origin=null
+              ARG code: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.reference.IntReference origin=null
+                TYPE_ARG T: shuttle.reference.IntReference
                 ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.PaymentRefused.Export.layout' type=shuttle.adapter.TwinScope origin=null
                 ARG name: CONST String type=kotlin.String value="code"
-                ARG value: CALL 'public final fun <get-code> (): shuttle.primitive.IntPrimitive declared in test.PaymentRefused.Export' type=shuttle.primitive.IntPrimitive origin=null
+                ARG value: CALL 'public final fun <get-code> (): shuttle.reference.IntReference declared in test.PaymentRefused.Export' type=shuttle.reference.IntReference origin=null
                   ARG <this>: GET_VAR '<this>: test.PaymentRefused.Export declared in test.PaymentRefused.Export.layout' type=test.PaymentRefused.Export origin=null
     CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.TransferAdapter<test.PaymentRefused, test.PaymentRefused.Export>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.PaymentRefused.Companion
@@ -891,9 +891,9 @@ FILE fqName:test fileName:/clientServiceFaults.kt
         BLOCK_BODY
           RETURN type=kotlin.Nothing from='public final fun convert (<this>: shuttle.adapter.Converter, export: test.PaymentRefused.Export): test.PaymentRefused declared in test.PaymentRefused.Companion'
             CONSTRUCTOR_CALL 'public constructor <init> (code: kotlin.Int) declared in test.PaymentRefused' type=test.PaymentRefused origin=null
-              ARG code: CALL 'public abstract fun <get-intValue> (<this>: shuttle.primitive.IntPrimitive): kotlin.Int declared in shuttle.adapter.Converter' type=kotlin.Int origin=null
+              ARG code: CALL 'public abstract fun <get-intValue> (<this>: shuttle.reference.IntReference): kotlin.Int declared in shuttle.adapter.Converter' type=kotlin.Int origin=null
                 ARG <this>(index:0): GET_VAR '<this>(index:1): shuttle.adapter.Converter declared in test.PaymentRefused.Companion.convert' type=shuttle.adapter.Converter origin=null
-                ARG <this>(index:1): CALL 'public final fun <get-code> (): shuttle.primitive.IntPrimitive declared in test.PaymentRefused.Export' type=shuttle.primitive.IntPrimitive origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-code> (): shuttle.reference.IntReference declared in test.PaymentRefused.Export' type=shuttle.reference.IntReference origin=null
                   ARG <this>: GET_VAR 'export: test.PaymentRefused.Export declared in test.PaymentRefused.Companion.convert' type=test.PaymentRefused.Export origin=null
       FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.PaymentRefused.Export
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.PaymentRefused.Companion
@@ -902,8 +902,8 @@ FILE fqName:test fileName:/clientServiceFaults.kt
           public abstract fun create (<this>: shuttle.adapter.Importer<Model of shuttle.adapter.TransferAdapter>): Transfer of shuttle.adapter.TransferAdapter declared in shuttle.adapter.TransferAdapter
         BLOCK_BODY
           RETURN type=kotlin.Nothing from='public final fun create (<this>: shuttle.adapter.Importer<test.PaymentRefused>): test.PaymentRefused.Export declared in test.PaymentRefused.Companion'
-            CONSTRUCTOR_CALL 'public constructor <init> (code: shuttle.primitive.IntPrimitive) declared in test.PaymentRefused.Export' type=test.PaymentRefused.Export origin=null
-              ARG code: CALL 'public abstract fun importInt (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, kotlin.Int>): shuttle.primitive.IntPrimitive declared in shuttle.adapter.Importer' type=shuttle.primitive.IntPrimitive origin=null
+            CONSTRUCTOR_CALL 'public constructor <init> (code: shuttle.reference.IntReference) declared in test.PaymentRefused.Export' type=test.PaymentRefused.Export origin=null
+              ARG code: CALL 'public abstract fun importInt (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, kotlin.Int>): shuttle.reference.IntReference declared in shuttle.adapter.Importer' type=shuttle.reference.IntReference origin=null
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Importer<test.PaymentRefused> declared in test.PaymentRefused.Companion.create' type=shuttle.adapter.Importer<test.PaymentRefused> origin=null
                 ARG property: PROPERTY_REFERENCE 'public final code: kotlin.Int declared in test.PaymentRefused' field=null getter='public final fun <get-code> (): kotlin.Int declared in test.PaymentRefused' setter=null type=kotlin.reflect.KProperty1<test.PaymentRefused, kotlin.Int> origin=null
       FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
@@ -912,9 +912,9 @@ FILE fqName:test fileName:/clientServiceFaults.kt
         overridden:
           public abstract fun describe (<this>: shuttle.adapter.DescriptorScope<Transfer of shuttle.adapter.TransferAdapter>): kotlin.Unit declared in shuttle.adapter.TransferAdapter
         BLOCK_BODY
-          CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, shuttle.primitive.Primitive>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
+          CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, shuttle.reference.Reference>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
             ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.DescriptorScope<test.PaymentRefused.Export> declared in test.PaymentRefused.Companion.describe' type=shuttle.adapter.DescriptorScope<test.PaymentRefused.Export> origin=null
-            ARG property: PROPERTY_REFERENCE 'public final code: shuttle.primitive.IntPrimitive declared in test.PaymentRefused.Export' field=null getter='public final fun <get-code> (): shuttle.primitive.IntPrimitive declared in test.PaymentRefused.Export' setter=null type=kotlin.reflect.KProperty1<test.PaymentRefused.Export, shuttle.primitive.IntPrimitive> origin=null
+            ARG property: PROPERTY_REFERENCE 'public final code: shuttle.reference.IntReference declared in test.PaymentRefused.Export' field=null getter='public final fun <get-code> (): shuttle.reference.IntReference declared in test.PaymentRefused.Export' setter=null type=kotlin.reflect.KProperty1<test.PaymentRefused.Export, shuttle.reference.IntReference> origin=null
       FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.PaymentRefused.Export
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.PaymentRefused.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Exporter<test.PaymentRefused.Export>
@@ -922,10 +922,10 @@ FILE fqName:test fileName:/clientServiceFaults.kt
           public abstract fun describe (<this>: shuttle.adapter.Exporter<Transfer of shuttle.adapter.TransferAdapter>): Transfer of shuttle.adapter.TransferAdapter declared in shuttle.adapter.TransferAdapter
         BLOCK_BODY
           RETURN type=kotlin.Nothing from='public final fun describe (<this>: shuttle.adapter.Exporter<test.PaymentRefused.Export>): test.PaymentRefused.Export declared in test.PaymentRefused.Companion'
-            CONSTRUCTOR_CALL 'public constructor <init> (code: shuttle.primitive.IntPrimitive) declared in test.PaymentRefused.Export' type=test.PaymentRefused.Export origin=null
-              ARG code: CALL 'public abstract fun exportInt (property: kotlin.reflect.KProperty1<Export of shuttle.adapter.Exporter, shuttle.primitive.IntPrimitive>): shuttle.primitive.IntPrimitive declared in shuttle.adapter.Exporter' type=shuttle.primitive.IntPrimitive origin=null
+            CONSTRUCTOR_CALL 'public constructor <init> (code: shuttle.reference.IntReference) declared in test.PaymentRefused.Export' type=test.PaymentRefused.Export origin=null
+              ARG code: CALL 'public abstract fun exportInt (property: kotlin.reflect.KProperty1<Export of shuttle.adapter.Exporter, shuttle.reference.IntReference>): shuttle.reference.IntReference declared in shuttle.adapter.Exporter' type=shuttle.reference.IntReference origin=null
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Exporter<test.PaymentRefused.Export> declared in test.PaymentRefused.Companion.describe' type=shuttle.adapter.Exporter<test.PaymentRefused.Export> origin=null
-                ARG property: PROPERTY_REFERENCE 'public final code: shuttle.primitive.IntPrimitive declared in test.PaymentRefused.Export' field=null getter='public final fun <get-code> (): shuttle.primitive.IntPrimitive declared in test.PaymentRefused.Export' setter=null type=kotlin.reflect.KProperty1<test.PaymentRefused.Export, shuttle.primitive.IntPrimitive> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final code: shuttle.reference.IntReference declared in test.PaymentRefused.Export' field=null getter='public final fun <get-code> (): shuttle.reference.IntReference declared in test.PaymentRefused.Export' setter=null type=kotlin.reflect.KProperty1<test.PaymentRefused.Export, shuttle.reference.IntReference> origin=null
     CONSTRUCTOR visibility:public returnType:test.PaymentRefused [primary]
       VALUE_PARAMETER kind:Regular name:code index:0 type:kotlin.Int
       BLOCK_BODY

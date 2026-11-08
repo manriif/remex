@@ -4,12 +4,12 @@ package test
 @ClientService(service = CompositeService::class)
 abstract class CompositeClientService : Faults {
   internal class Impl : CompositeClientService {
-    internal val waitFor$0: Invocable<Wait, Import, CompositePrimitive<Status, StatusMapper>, Status>
-      field = registrars.<get-functions>().create<Wait, Import, CompositePrimitive<Status, StatusMapper>, Status>(receiver = null, name = "waitFor", signature = 3049784350620298795L, importAdapter = Companion, descriptor = Companion, exportAdapter = CompositeAdapter<Status, StatusMapper, Int, IntPrimitive>(mapper = StatusMapper, transfer = BuiltinAdapters.<get-Int>()))
+    internal val waitFor$0: Invocable<Wait, Import, CompositeReference<Status, StatusMapper>, Status>
+      field = registrars.<get-functions>().create<Wait, Import, CompositeReference<Status, StatusMapper>, Status>(receiver = null, name = "waitFor", signature = 3049784350620298795L, importAdapter = Companion, descriptor = Companion, exportAdapter = CompositeAdapter<Status, StatusMapper, Int, IntReference>(mapper = StatusMapper, transfer = BuiltinAdapters.<get-Int>()))
       internal get
 
-    internal val label$1: Invocable<Status, CompositePrimitive<Status, StatusMapper>, StringPrimitive, String>
-      field = registrars.<get-functions>().create<Status, CompositePrimitive<Status, StatusMapper>, StringPrimitive, String>(receiver = "Status", name = "label", signature = -6444871849027182928L, importAdapter = CompositeAdapter<Status, StatusMapper, Int, IntPrimitive>(mapper = StatusMapper, transfer = BuiltinAdapters.<get-Int>()), descriptor = CompositeAdapter<Status, StatusMapper, Int, IntPrimitive>(mapper = StatusMapper, transfer = BuiltinAdapters.<get-Int>()), exportAdapter = BuiltinAdapters.<get-String>())
+    internal val label$1: Invocable<Status, CompositeReference<Status, StatusMapper>, StringReference, String>
+      field = registrars.<get-functions>().create<Status, CompositeReference<Status, StatusMapper>, StringReference, String>(receiver = "Status", name = "label", signature = -6444871849027182928L, importAdapter = CompositeAdapter<Status, StatusMapper, Int, IntReference>(mapper = StatusMapper, transfer = BuiltinAdapters.<get-Int>()), descriptor = CompositeAdapter<Status, StatusMapper, Int, IntReference>(mapper = StatusMapper, transfer = BuiltinAdapters.<get-Int>()), exportAdapter = BuiltinAdapters.<get-String>())
       internal get
 
     constructor(registrars: ClientServiceRegistrars) /* primary */ {
@@ -112,15 +112,15 @@ class SpanParts {
     get
 
   class Transfer : Twin<Transfer> {
-    val start: LongPrimitive
+    val start: LongReference
       field = start
       get
 
-    val end: LongPrimitive
+    val end: LongReference
       field = end
       get
 
-    constructor(start: LongPrimitive, end: LongPrimitive) /* primary */ {
+    constructor(start: LongReference, end: LongReference) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -128,7 +128,7 @@ class SpanParts {
 
     override fun layout(scope: TwinScope): Transfer {
       scope.model(name = "SpanParts")
-      return Transfer(start = scope.field<LongPrimitive>(name = "start", value = <this>.<get-start>()), end = scope.field<LongPrimitive>(name = "end", value = <this>.<get-end>()))
+      return Transfer(start = scope.field<LongReference>(name = "start", value = <this>.<get-start>()), end = scope.field<LongReference>(name = "end", value = <this>.<get-end>()))
     }
 
   }
@@ -157,7 +157,7 @@ class SpanParts {
       return Transfer(start = <this>.exportLong(property = Transfer::start), end = <this>.exportLong(property = Transfer::end))
     }
 
-    operator fun invoke(start: LongPrimitive, end: LongPrimitive): Transfer {
+    operator fun invoke(start: LongReference, end: LongReference): Transfer {
       return Transfer(start = start, end = end)
     }
 
@@ -182,15 +182,15 @@ class Wait {
     get
 
   class Import : Twin<Import> {
-    val span: CompositePrimitive<Span, SpanMapper>
+    val span: CompositeReference<Span, SpanMapper>
       field = span
       get
 
-    val status: CompositePrimitive<Status, StatusMapper>
+    val status: CompositeReference<Status, StatusMapper>
       field = status
       get
 
-    constructor(span: CompositePrimitive<Span, SpanMapper>, status: CompositePrimitive<Status, StatusMapper>) /* primary */ {
+    constructor(span: CompositeReference<Span, SpanMapper>, status: CompositeReference<Status, StatusMapper>) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -198,7 +198,7 @@ class Wait {
 
     override fun layout(scope: TwinScope): Import {
       scope.model(name = "Wait")
-      return Import(span = scope.field<CompositePrimitive<Span, SpanMapper>>(name = "span", value = <this>.<get-span>()), status = scope.field<CompositePrimitive<Status, StatusMapper>>(name = "status", value = <this>.<get-status>()))
+      return Import(span = scope.field<CompositeReference<Span, SpanMapper>>(name = "span", value = <this>.<get-span>()), status = scope.field<CompositeReference<Status, StatusMapper>>(name = "status", value = <this>.<get-status>()))
     }
 
   }
@@ -211,15 +211,15 @@ class Wait {
     }
 
     override fun Importer<Wait>.create(): Import {
-      return Import(span = <this>.importComposite<Span, SpanMapper, SpanParts, Transfer>(property = Wait::span, mapper = SpanMapper, transfer = Companion), status = <this>.importComposite<Status, StatusMapper, Int, IntPrimitive>(property = Wait::status, mapper = StatusMapper, transfer = BuiltinAdapters.<get-Int>()))
+      return Import(span = <this>.importComposite<Span, SpanMapper, SpanParts, Transfer>(property = Wait::span, mapper = SpanMapper, transfer = Companion), status = <this>.importComposite<Status, StatusMapper, Int, IntReference>(property = Wait::status, mapper = StatusMapper, transfer = BuiltinAdapters.<get-Int>()))
     }
 
     override fun DescriptorScope<Import>.describe() {
       <this>.composite<Span, SpanMapper, Transfer>(property = Import::span, transfer = Companion)
-      <this>.composite<Status, StatusMapper, IntPrimitive>(property = Import::status, transfer = BuiltinAdapters.<get-Int>())
+      <this>.composite<Status, StatusMapper, IntReference>(property = Import::status, transfer = BuiltinAdapters.<get-Int>())
     }
 
-    operator fun invoke(span: CompositePrimitive<Span, SpanMapper>, status: CompositePrimitive<Status, StatusMapper>): Import {
+    operator fun invoke(span: CompositeReference<Span, SpanMapper>, status: CompositeReference<Status, StatusMapper>): Import {
       return Import(span = span, status = status)
     }
 

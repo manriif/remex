@@ -64,11 +64,7 @@ internal sealed interface ServiceType {
 
     data object None : ServiceType
 
-    data class Builtin(
-        val value: ClassId,
-        val primitive: ClassId,
-        val reference: ClassId
-    ) : ServiceType
+    data class Builtin(val value: ClassId, val reference: ClassId) : ServiceType
 
     // A transfer model has a single twin for both directions.
     data class Model(val model: ClassId, val transfer: Boolean) : ServiceType {
@@ -92,11 +88,8 @@ internal sealed interface ServiceType {
     companion object {
 
         private val Builtins = KotlinBuiltins.indices.associate { index ->
-            KotlinBuiltins[index] to Builtin(
-                value = KotlinBuiltins[index],
-                primitive = Shuttle.Primitive.builtins[index],
-                reference = Shuttle.Client.Dsl.Reference.builtins[index]
-            )
+            val value = KotlinBuiltins[index]
+            value to Builtin(value, Shuttle.Reference.builtins[index])
         }
 
         fun of(

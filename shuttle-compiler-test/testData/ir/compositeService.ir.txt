@@ -6,12 +6,12 @@ FILE fqName:test fileName:/compositeService.kt
     CLASS GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] CLASS name:Impl modality:FINAL visibility:internal superTypes:[test.CompositeClientService]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CompositeClientService.Impl
       PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:waitFor$0 visibility:internal modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:waitFor$0 type:shuttle.client.invocable.Invocable<test.Wait, test.Wait.Import, shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper>, test.Status> visibility:private [final]
+        FIELD PROPERTY_BACKING_FIELD name:waitFor$0 type:shuttle.client.invocable.Invocable<test.Wait, test.Wait.Import, shuttle.reference.CompositeReference<test.Status, test.StatusMapper>, test.Status> visibility:private [final]
           EXPRESSION_BODY
-            CALL 'public abstract fun create <Input, Import, Export, Output> (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, importAdapter: shuttle.adapter.ImportAdapter<Input of shuttle.client.function.ClientFunctionRegistrar.create, Import of shuttle.client.function.ClientFunctionRegistrar.create>, descriptor: shuttle.adapter.Descriptor<Import of shuttle.client.function.ClientFunctionRegistrar.create>, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.function.ClientFunctionRegistrar.create, Output of shuttle.client.function.ClientFunctionRegistrar.create>): shuttle.client.invocable.Invocable<Input of shuttle.client.function.ClientFunctionRegistrar.create, Import of shuttle.client.function.ClientFunctionRegistrar.create, Export of shuttle.client.function.ClientFunctionRegistrar.create, Output of shuttle.client.function.ClientFunctionRegistrar.create> declared in shuttle.client.function.ClientFunctionRegistrar' type=shuttle.client.invocable.Invocable<test.Wait, test.Wait.Import, shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper>, test.Status> origin=null
+            CALL 'public abstract fun create <Input, Import, Export, Output> (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, importAdapter: shuttle.adapter.ImportAdapter<Input of shuttle.client.function.ClientFunctionRegistrar.create, Import of shuttle.client.function.ClientFunctionRegistrar.create>, descriptor: shuttle.adapter.Descriptor<Import of shuttle.client.function.ClientFunctionRegistrar.create>, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.function.ClientFunctionRegistrar.create, Output of shuttle.client.function.ClientFunctionRegistrar.create>): shuttle.client.invocable.Invocable<Input of shuttle.client.function.ClientFunctionRegistrar.create, Import of shuttle.client.function.ClientFunctionRegistrar.create, Export of shuttle.client.function.ClientFunctionRegistrar.create, Output of shuttle.client.function.ClientFunctionRegistrar.create> declared in shuttle.client.function.ClientFunctionRegistrar' type=shuttle.client.invocable.Invocable<test.Wait, test.Wait.Import, shuttle.reference.CompositeReference<test.Status, test.StatusMapper>, test.Status> origin=null
               TYPE_ARG Input: test.Wait
               TYPE_ARG Import: test.Wait.Import
-              TYPE_ARG Export: shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper>
+              TYPE_ARG Export: shuttle.reference.CompositeReference<test.Status, test.StatusMapper>
               TYPE_ARG Output: test.Status
               ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.client.function.ClientFunctionRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.function.ClientFunctionRegistrar origin=null
                 ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.CompositeClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
@@ -20,58 +20,58 @@ FILE fqName:test fileName:/compositeService.kt
               ARG signature: CONST Long type=kotlin.Long value=3049784350620298795
               ARG importAdapter: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Wait, test.Wait.Import>; shuttle.adapter.Descriptor<test.Wait.Import>]' type=test.Wait.Companion
               ARG descriptor: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Wait, test.Wait.Import>; shuttle.adapter.Descriptor<test.Wait.Import>]' type=test.Wait.Companion
-              ARG exportAdapter: CONSTRUCTOR_CALL 'public constructor <init> (mapper: M of shuttle.primitive.CompositeAdapter, transfer: shuttle.adapter.TransferAdapter<X of shuttle.primitive.CompositeAdapter, P of shuttle.primitive.CompositeAdapter>) declared in shuttle.primitive.CompositeAdapter' type=shuttle.primitive.CompositeAdapter<test.Status, test.StatusMapper, kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+              ARG exportAdapter: CONSTRUCTOR_CALL 'public constructor <init> (mapper: M of shuttle.reference.CompositeAdapter, transfer: shuttle.adapter.TransferAdapter<X of shuttle.reference.CompositeAdapter, P of shuttle.reference.CompositeAdapter>) declared in shuttle.reference.CompositeAdapter' type=shuttle.reference.CompositeAdapter<test.Status, test.StatusMapper, kotlin.Int, shuttle.reference.IntReference> origin=null
                 TYPE_ARG (of class) T: test.Status
                 TYPE_ARG (of class) M: test.StatusMapper
                 TYPE_ARG (of class) X: kotlin.Int
-                TYPE_ARG (of class) P: shuttle.primitive.IntPrimitive
+                TYPE_ARG (of class) P: shuttle.reference.IntReference
                 ARG mapper: GET_OBJECT 'CLASS OBJECT name:StatusMapper modality:FINAL visibility:public superTypes:[shuttle.adapter.Mapper<test.Status, kotlin.Int>]' type=test.StatusMapper
-                ARG transfer: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
-                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-waitFor$0> visibility:internal modality:FINAL returnType:shuttle.client.invocable.Invocable<test.Wait, test.Wait.Import, shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper>, test.Status>
+                ARG transfer: CALL 'public final fun <get-Int> (): shuttle.reference.BuiltinAdapter<kotlin.Int, shuttle.reference.IntReference> declared in shuttle.reference.BuiltinAdapters' type=shuttle.reference.BuiltinAdapter<kotlin.Int, shuttle.reference.IntReference> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.reference.BuiltinAdapters
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-waitFor$0> visibility:internal modality:FINAL returnType:shuttle.client.invocable.Invocable<test.Wait, test.Wait.Import, shuttle.reference.CompositeReference<test.Status, test.StatusMapper>, test.Status>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CompositeClientService.Impl
           correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:waitFor$0 visibility:internal modality:FINAL [val]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='internal final fun <get-waitFor$0> (): shuttle.client.invocable.Invocable<test.Wait, test.Wait.Import, shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper>, test.Status> declared in test.CompositeClientService.Impl'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:waitFor$0 type:shuttle.client.invocable.Invocable<test.Wait, test.Wait.Import, shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper>, test.Status> visibility:private [final]' type=shuttle.client.invocable.Invocable<test.Wait, test.Wait.Import, shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper>, test.Status> origin=null
+            RETURN type=kotlin.Nothing from='internal final fun <get-waitFor$0> (): shuttle.client.invocable.Invocable<test.Wait, test.Wait.Import, shuttle.reference.CompositeReference<test.Status, test.StatusMapper>, test.Status> declared in test.CompositeClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:waitFor$0 type:shuttle.client.invocable.Invocable<test.Wait, test.Wait.Import, shuttle.reference.CompositeReference<test.Status, test.StatusMapper>, test.Status> visibility:private [final]' type=shuttle.client.invocable.Invocable<test.Wait, test.Wait.Import, shuttle.reference.CompositeReference<test.Status, test.StatusMapper>, test.Status> origin=null
                 receiver: GET_VAR '<this>: test.CompositeClientService.Impl declared in test.CompositeClientService.Impl.<get-waitFor$0>' type=test.CompositeClientService.Impl origin=null
       PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:label$1 visibility:internal modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:label$1 type:shuttle.client.invocable.Invocable<test.Status, shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper>, shuttle.primitive.StringPrimitive, kotlin.String> visibility:private [final]
+        FIELD PROPERTY_BACKING_FIELD name:label$1 type:shuttle.client.invocable.Invocable<test.Status, shuttle.reference.CompositeReference<test.Status, test.StatusMapper>, shuttle.reference.StringReference, kotlin.String> visibility:private [final]
           EXPRESSION_BODY
-            CALL 'public abstract fun create <Input, Import, Export, Output> (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, importAdapter: shuttle.adapter.ImportAdapter<Input of shuttle.client.function.ClientFunctionRegistrar.create, Import of shuttle.client.function.ClientFunctionRegistrar.create>, descriptor: shuttle.adapter.Descriptor<Import of shuttle.client.function.ClientFunctionRegistrar.create>, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.function.ClientFunctionRegistrar.create, Output of shuttle.client.function.ClientFunctionRegistrar.create>): shuttle.client.invocable.Invocable<Input of shuttle.client.function.ClientFunctionRegistrar.create, Import of shuttle.client.function.ClientFunctionRegistrar.create, Export of shuttle.client.function.ClientFunctionRegistrar.create, Output of shuttle.client.function.ClientFunctionRegistrar.create> declared in shuttle.client.function.ClientFunctionRegistrar' type=shuttle.client.invocable.Invocable<test.Status, shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper>, shuttle.primitive.StringPrimitive, kotlin.String> origin=null
+            CALL 'public abstract fun create <Input, Import, Export, Output> (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, importAdapter: shuttle.adapter.ImportAdapter<Input of shuttle.client.function.ClientFunctionRegistrar.create, Import of shuttle.client.function.ClientFunctionRegistrar.create>, descriptor: shuttle.adapter.Descriptor<Import of shuttle.client.function.ClientFunctionRegistrar.create>, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.function.ClientFunctionRegistrar.create, Output of shuttle.client.function.ClientFunctionRegistrar.create>): shuttle.client.invocable.Invocable<Input of shuttle.client.function.ClientFunctionRegistrar.create, Import of shuttle.client.function.ClientFunctionRegistrar.create, Export of shuttle.client.function.ClientFunctionRegistrar.create, Output of shuttle.client.function.ClientFunctionRegistrar.create> declared in shuttle.client.function.ClientFunctionRegistrar' type=shuttle.client.invocable.Invocable<test.Status, shuttle.reference.CompositeReference<test.Status, test.StatusMapper>, shuttle.reference.StringReference, kotlin.String> origin=null
               TYPE_ARG Input: test.Status
-              TYPE_ARG Import: shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper>
-              TYPE_ARG Export: shuttle.primitive.StringPrimitive
+              TYPE_ARG Import: shuttle.reference.CompositeReference<test.Status, test.StatusMapper>
+              TYPE_ARG Export: shuttle.reference.StringReference
               TYPE_ARG Output: kotlin.String
               ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.client.function.ClientFunctionRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.function.ClientFunctionRegistrar origin=null
                 ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.CompositeClientService.Impl.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
               ARG receiver: CONST String type=kotlin.String value="Status"
               ARG name: CONST String type=kotlin.String value="label"
               ARG signature: CONST Long type=kotlin.Long value=-6444871849027182928
-              ARG importAdapter: CONSTRUCTOR_CALL 'public constructor <init> (mapper: M of shuttle.primitive.CompositeAdapter, transfer: shuttle.adapter.TransferAdapter<X of shuttle.primitive.CompositeAdapter, P of shuttle.primitive.CompositeAdapter>) declared in shuttle.primitive.CompositeAdapter' type=shuttle.primitive.CompositeAdapter<test.Status, test.StatusMapper, kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+              ARG importAdapter: CONSTRUCTOR_CALL 'public constructor <init> (mapper: M of shuttle.reference.CompositeAdapter, transfer: shuttle.adapter.TransferAdapter<X of shuttle.reference.CompositeAdapter, P of shuttle.reference.CompositeAdapter>) declared in shuttle.reference.CompositeAdapter' type=shuttle.reference.CompositeAdapter<test.Status, test.StatusMapper, kotlin.Int, shuttle.reference.IntReference> origin=null
                 TYPE_ARG (of class) T: test.Status
                 TYPE_ARG (of class) M: test.StatusMapper
                 TYPE_ARG (of class) X: kotlin.Int
-                TYPE_ARG (of class) P: shuttle.primitive.IntPrimitive
+                TYPE_ARG (of class) P: shuttle.reference.IntReference
                 ARG mapper: GET_OBJECT 'CLASS OBJECT name:StatusMapper modality:FINAL visibility:public superTypes:[shuttle.adapter.Mapper<test.Status, kotlin.Int>]' type=test.StatusMapper
-                ARG transfer: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
-                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
-              ARG descriptor: CONSTRUCTOR_CALL 'public constructor <init> (mapper: M of shuttle.primitive.CompositeAdapter, transfer: shuttle.adapter.TransferAdapter<X of shuttle.primitive.CompositeAdapter, P of shuttle.primitive.CompositeAdapter>) declared in shuttle.primitive.CompositeAdapter' type=shuttle.primitive.CompositeAdapter<test.Status, test.StatusMapper, kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
+                ARG transfer: CALL 'public final fun <get-Int> (): shuttle.reference.BuiltinAdapter<kotlin.Int, shuttle.reference.IntReference> declared in shuttle.reference.BuiltinAdapters' type=shuttle.reference.BuiltinAdapter<kotlin.Int, shuttle.reference.IntReference> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.reference.BuiltinAdapters
+              ARG descriptor: CONSTRUCTOR_CALL 'public constructor <init> (mapper: M of shuttle.reference.CompositeAdapter, transfer: shuttle.adapter.TransferAdapter<X of shuttle.reference.CompositeAdapter, P of shuttle.reference.CompositeAdapter>) declared in shuttle.reference.CompositeAdapter' type=shuttle.reference.CompositeAdapter<test.Status, test.StatusMapper, kotlin.Int, shuttle.reference.IntReference> origin=null
                 TYPE_ARG (of class) T: test.Status
                 TYPE_ARG (of class) M: test.StatusMapper
                 TYPE_ARG (of class) X: kotlin.Int
-                TYPE_ARG (of class) P: shuttle.primitive.IntPrimitive
+                TYPE_ARG (of class) P: shuttle.reference.IntReference
                 ARG mapper: GET_OBJECT 'CLASS OBJECT name:StatusMapper modality:FINAL visibility:public superTypes:[shuttle.adapter.Mapper<test.Status, kotlin.Int>]' type=test.StatusMapper
-                ARG transfer: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
-                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
-              ARG exportAdapter: CALL 'public final fun <get-String> (): shuttle.primitive.BuiltinAdapter<kotlin.String, shuttle.primitive.StringPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.String, shuttle.primitive.StringPrimitive> origin=null
-                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-label$1> visibility:internal modality:FINAL returnType:shuttle.client.invocable.Invocable<test.Status, shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper>, shuttle.primitive.StringPrimitive, kotlin.String>
+                ARG transfer: CALL 'public final fun <get-Int> (): shuttle.reference.BuiltinAdapter<kotlin.Int, shuttle.reference.IntReference> declared in shuttle.reference.BuiltinAdapters' type=shuttle.reference.BuiltinAdapter<kotlin.Int, shuttle.reference.IntReference> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.reference.BuiltinAdapters
+              ARG exportAdapter: CALL 'public final fun <get-String> (): shuttle.reference.BuiltinAdapter<kotlin.String, shuttle.reference.StringReference> declared in shuttle.reference.BuiltinAdapters' type=shuttle.reference.BuiltinAdapter<kotlin.String, shuttle.reference.StringReference> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.reference.BuiltinAdapters
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-label$1> visibility:internal modality:FINAL returnType:shuttle.client.invocable.Invocable<test.Status, shuttle.reference.CompositeReference<test.Status, test.StatusMapper>, shuttle.reference.StringReference, kotlin.String>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CompositeClientService.Impl
           correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:label$1 visibility:internal modality:FINAL [val]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='internal final fun <get-label$1> (): shuttle.client.invocable.Invocable<test.Status, shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper>, shuttle.primitive.StringPrimitive, kotlin.String> declared in test.CompositeClientService.Impl'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:label$1 type:shuttle.client.invocable.Invocable<test.Status, shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper>, shuttle.primitive.StringPrimitive, kotlin.String> visibility:private [final]' type=shuttle.client.invocable.Invocable<test.Status, shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper>, shuttle.primitive.StringPrimitive, kotlin.String> origin=null
+            RETURN type=kotlin.Nothing from='internal final fun <get-label$1> (): shuttle.client.invocable.Invocable<test.Status, shuttle.reference.CompositeReference<test.Status, test.StatusMapper>, shuttle.reference.StringReference, kotlin.String> declared in test.CompositeClientService.Impl'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:label$1 type:shuttle.client.invocable.Invocable<test.Status, shuttle.reference.CompositeReference<test.Status, test.StatusMapper>, shuttle.reference.StringReference, kotlin.String> visibility:private [final]' type=shuttle.client.invocable.Invocable<test.Status, shuttle.reference.CompositeReference<test.Status, test.StatusMapper>, shuttle.reference.StringReference, kotlin.String> origin=null
                 receiver: GET_VAR '<this>: test.CompositeClientService.Impl declared in test.CompositeClientService.Impl.<get-label$1>' type=test.CompositeClientService.Impl origin=null
       CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] visibility:public returnType:test.CompositeClientService.Impl [primary]
         VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:registrars index:0 type:shuttle.client.service.ClientServiceRegistrars
@@ -347,30 +347,30 @@ FILE fqName:test fileName:/compositeService.kt
     CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Transfer modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.SpanParts.Transfer>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.SpanParts.Transfer
       PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:start visibility:public modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:start type:shuttle.primitive.LongPrimitive visibility:private [final]
+        FIELD PROPERTY_BACKING_FIELD name:start type:shuttle.reference.LongReference visibility:private [final]
           EXPRESSION_BODY
-            GET_VAR 'start: shuttle.primitive.LongPrimitive declared in test.SpanParts.Transfer.<init>' type=shuttle.primitive.LongPrimitive origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-start> visibility:public modality:FINAL returnType:shuttle.primitive.LongPrimitive
+            GET_VAR 'start: shuttle.reference.LongReference declared in test.SpanParts.Transfer.<init>' type=shuttle.reference.LongReference origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-start> visibility:public modality:FINAL returnType:shuttle.reference.LongReference
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.SpanParts.Transfer
           correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:start visibility:public modality:FINAL [val]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='public final fun <get-start> (): shuttle.primitive.LongPrimitive declared in test.SpanParts.Transfer'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:start type:shuttle.primitive.LongPrimitive visibility:private [final]' type=shuttle.primitive.LongPrimitive origin=null
+            RETURN type=kotlin.Nothing from='public final fun <get-start> (): shuttle.reference.LongReference declared in test.SpanParts.Transfer'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:start type:shuttle.reference.LongReference visibility:private [final]' type=shuttle.reference.LongReference origin=null
                 receiver: GET_VAR '<this>: test.SpanParts.Transfer declared in test.SpanParts.Transfer.<get-start>' type=test.SpanParts.Transfer origin=null
       PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:end visibility:public modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:end type:shuttle.primitive.LongPrimitive visibility:private [final]
+        FIELD PROPERTY_BACKING_FIELD name:end type:shuttle.reference.LongReference visibility:private [final]
           EXPRESSION_BODY
-            GET_VAR 'end: shuttle.primitive.LongPrimitive declared in test.SpanParts.Transfer.<init>' type=shuttle.primitive.LongPrimitive origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-end> visibility:public modality:FINAL returnType:shuttle.primitive.LongPrimitive
+            GET_VAR 'end: shuttle.reference.LongReference declared in test.SpanParts.Transfer.<init>' type=shuttle.reference.LongReference origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-end> visibility:public modality:FINAL returnType:shuttle.reference.LongReference
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.SpanParts.Transfer
           correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:end visibility:public modality:FINAL [val]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='public final fun <get-end> (): shuttle.primitive.LongPrimitive declared in test.SpanParts.Transfer'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:end type:shuttle.primitive.LongPrimitive visibility:private [final]' type=shuttle.primitive.LongPrimitive origin=null
+            RETURN type=kotlin.Nothing from='public final fun <get-end> (): shuttle.reference.LongReference declared in test.SpanParts.Transfer'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:end type:shuttle.reference.LongReference visibility:private [final]' type=shuttle.reference.LongReference origin=null
                 receiver: GET_VAR '<this>: test.SpanParts.Transfer declared in test.SpanParts.Transfer.<get-end>' type=test.SpanParts.Transfer origin=null
       CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.SpanParts.Transfer [primary]
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:start index:0 type:shuttle.primitive.LongPrimitive
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:end index:1 type:shuttle.primitive.LongPrimitive
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:start index:0 type:shuttle.reference.LongReference
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:end index:1 type:shuttle.reference.LongReference
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
           INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Transfer modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.SpanParts.Transfer>]' type=kotlin.Unit
@@ -397,18 +397,18 @@ FILE fqName:test fileName:/compositeService.kt
             ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.SpanParts.Transfer.layout' type=shuttle.adapter.TwinScope origin=null
             ARG name: CONST String type=kotlin.String value="SpanParts"
           RETURN type=kotlin.Nothing from='public final fun layout (scope: shuttle.adapter.TwinScope): test.SpanParts.Transfer declared in test.SpanParts.Transfer'
-            CONSTRUCTOR_CALL 'public constructor <init> (start: shuttle.primitive.LongPrimitive, end: shuttle.primitive.LongPrimitive) declared in test.SpanParts.Transfer' type=test.SpanParts.Transfer origin=null
-              ARG start: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.primitive.LongPrimitive origin=null
-                TYPE_ARG T: shuttle.primitive.LongPrimitive
+            CONSTRUCTOR_CALL 'public constructor <init> (start: shuttle.reference.LongReference, end: shuttle.reference.LongReference) declared in test.SpanParts.Transfer' type=test.SpanParts.Transfer origin=null
+              ARG start: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.reference.LongReference origin=null
+                TYPE_ARG T: shuttle.reference.LongReference
                 ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.SpanParts.Transfer.layout' type=shuttle.adapter.TwinScope origin=null
                 ARG name: CONST String type=kotlin.String value="start"
-                ARG value: CALL 'public final fun <get-start> (): shuttle.primitive.LongPrimitive declared in test.SpanParts.Transfer' type=shuttle.primitive.LongPrimitive origin=null
+                ARG value: CALL 'public final fun <get-start> (): shuttle.reference.LongReference declared in test.SpanParts.Transfer' type=shuttle.reference.LongReference origin=null
                   ARG <this>: GET_VAR '<this>: test.SpanParts.Transfer declared in test.SpanParts.Transfer.layout' type=test.SpanParts.Transfer origin=null
-              ARG end: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.primitive.LongPrimitive origin=null
-                TYPE_ARG T: shuttle.primitive.LongPrimitive
+              ARG end: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.reference.LongReference origin=null
+                TYPE_ARG T: shuttle.reference.LongReference
                 ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.SpanParts.Transfer.layout' type=shuttle.adapter.TwinScope origin=null
                 ARG name: CONST String type=kotlin.String value="end"
-                ARG value: CALL 'public final fun <get-end> (): shuttle.primitive.LongPrimitive declared in test.SpanParts.Transfer' type=shuttle.primitive.LongPrimitive origin=null
+                ARG value: CALL 'public final fun <get-end> (): shuttle.reference.LongReference declared in test.SpanParts.Transfer' type=shuttle.reference.LongReference origin=null
                   ARG <this>: GET_VAR '<this>: test.SpanParts.Transfer declared in test.SpanParts.Transfer.layout' type=test.SpanParts.Transfer origin=null
     CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.TransferAdapter<test.SpanParts, test.SpanParts.Transfer>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.SpanParts.Companion
@@ -438,13 +438,13 @@ FILE fqName:test fileName:/compositeService.kt
         BLOCK_BODY
           RETURN type=kotlin.Nothing from='public final fun convert (<this>: shuttle.adapter.Converter, export: test.SpanParts.Transfer): test.SpanParts declared in test.SpanParts.Companion'
             CONSTRUCTOR_CALL 'public constructor <init> (start: kotlin.Long, end: kotlin.Long) declared in test.SpanParts' type=test.SpanParts origin=null
-              ARG start: CALL 'public abstract fun <get-longValue> (<this>: shuttle.primitive.LongPrimitive): kotlin.Long declared in shuttle.adapter.Converter' type=kotlin.Long origin=null
+              ARG start: CALL 'public abstract fun <get-longValue> (<this>: shuttle.reference.LongReference): kotlin.Long declared in shuttle.adapter.Converter' type=kotlin.Long origin=null
                 ARG <this>(index:0): GET_VAR '<this>(index:1): shuttle.adapter.Converter declared in test.SpanParts.Companion.convert' type=shuttle.adapter.Converter origin=null
-                ARG <this>(index:1): CALL 'public final fun <get-start> (): shuttle.primitive.LongPrimitive declared in test.SpanParts.Transfer' type=shuttle.primitive.LongPrimitive origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-start> (): shuttle.reference.LongReference declared in test.SpanParts.Transfer' type=shuttle.reference.LongReference origin=null
                   ARG <this>: GET_VAR 'export: test.SpanParts.Transfer declared in test.SpanParts.Companion.convert' type=test.SpanParts.Transfer origin=null
-              ARG end: CALL 'public abstract fun <get-longValue> (<this>: shuttle.primitive.LongPrimitive): kotlin.Long declared in shuttle.adapter.Converter' type=kotlin.Long origin=null
+              ARG end: CALL 'public abstract fun <get-longValue> (<this>: shuttle.reference.LongReference): kotlin.Long declared in shuttle.adapter.Converter' type=kotlin.Long origin=null
                 ARG <this>(index:0): GET_VAR '<this>(index:1): shuttle.adapter.Converter declared in test.SpanParts.Companion.convert' type=shuttle.adapter.Converter origin=null
-                ARG <this>(index:1): CALL 'public final fun <get-end> (): shuttle.primitive.LongPrimitive declared in test.SpanParts.Transfer' type=shuttle.primitive.LongPrimitive origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-end> (): shuttle.reference.LongReference declared in test.SpanParts.Transfer' type=shuttle.reference.LongReference origin=null
                   ARG <this>: GET_VAR 'export: test.SpanParts.Transfer declared in test.SpanParts.Companion.convert' type=test.SpanParts.Transfer origin=null
       FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.SpanParts.Transfer
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.SpanParts.Companion
@@ -453,11 +453,11 @@ FILE fqName:test fileName:/compositeService.kt
           public abstract fun create (<this>: shuttle.adapter.Importer<Model of shuttle.adapter.TransferAdapter>): Transfer of shuttle.adapter.TransferAdapter declared in shuttle.adapter.TransferAdapter
         BLOCK_BODY
           RETURN type=kotlin.Nothing from='public final fun create (<this>: shuttle.adapter.Importer<test.SpanParts>): test.SpanParts.Transfer declared in test.SpanParts.Companion'
-            CONSTRUCTOR_CALL 'public constructor <init> (start: shuttle.primitive.LongPrimitive, end: shuttle.primitive.LongPrimitive) declared in test.SpanParts.Transfer' type=test.SpanParts.Transfer origin=null
-              ARG start: CALL 'public abstract fun importLong (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, kotlin.Long>): shuttle.primitive.LongPrimitive declared in shuttle.adapter.Importer' type=shuttle.primitive.LongPrimitive origin=null
+            CONSTRUCTOR_CALL 'public constructor <init> (start: shuttle.reference.LongReference, end: shuttle.reference.LongReference) declared in test.SpanParts.Transfer' type=test.SpanParts.Transfer origin=null
+              ARG start: CALL 'public abstract fun importLong (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, kotlin.Long>): shuttle.reference.LongReference declared in shuttle.adapter.Importer' type=shuttle.reference.LongReference origin=null
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Importer<test.SpanParts> declared in test.SpanParts.Companion.create' type=shuttle.adapter.Importer<test.SpanParts> origin=null
                 ARG property: PROPERTY_REFERENCE 'public final start: kotlin.Long declared in test.SpanParts' field=null getter='public final fun <get-start> (): kotlin.Long declared in test.SpanParts' setter=null type=kotlin.reflect.KProperty1<test.SpanParts, kotlin.Long> origin=null
-              ARG end: CALL 'public abstract fun importLong (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, kotlin.Long>): shuttle.primitive.LongPrimitive declared in shuttle.adapter.Importer' type=shuttle.primitive.LongPrimitive origin=null
+              ARG end: CALL 'public abstract fun importLong (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, kotlin.Long>): shuttle.reference.LongReference declared in shuttle.adapter.Importer' type=shuttle.reference.LongReference origin=null
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Importer<test.SpanParts> declared in test.SpanParts.Companion.create' type=shuttle.adapter.Importer<test.SpanParts> origin=null
                 ARG property: PROPERTY_REFERENCE 'public final end: kotlin.Long declared in test.SpanParts' field=null getter='public final fun <get-end> (): kotlin.Long declared in test.SpanParts' setter=null type=kotlin.reflect.KProperty1<test.SpanParts, kotlin.Long> origin=null
       FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
@@ -466,12 +466,12 @@ FILE fqName:test fileName:/compositeService.kt
         overridden:
           public abstract fun describe (<this>: shuttle.adapter.DescriptorScope<Transfer of shuttle.adapter.TransferAdapter>): kotlin.Unit declared in shuttle.adapter.TransferAdapter
         BLOCK_BODY
-          CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, shuttle.primitive.Primitive>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
+          CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, shuttle.reference.Reference>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
             ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.DescriptorScope<test.SpanParts.Transfer> declared in test.SpanParts.Companion.describe' type=shuttle.adapter.DescriptorScope<test.SpanParts.Transfer> origin=null
-            ARG property: PROPERTY_REFERENCE 'public final start: shuttle.primitive.LongPrimitive declared in test.SpanParts.Transfer' field=null getter='public final fun <get-start> (): shuttle.primitive.LongPrimitive declared in test.SpanParts.Transfer' setter=null type=kotlin.reflect.KProperty1<test.SpanParts.Transfer, shuttle.primitive.LongPrimitive> origin=null
-          CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, shuttle.primitive.Primitive>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
+            ARG property: PROPERTY_REFERENCE 'public final start: shuttle.reference.LongReference declared in test.SpanParts.Transfer' field=null getter='public final fun <get-start> (): shuttle.reference.LongReference declared in test.SpanParts.Transfer' setter=null type=kotlin.reflect.KProperty1<test.SpanParts.Transfer, shuttle.reference.LongReference> origin=null
+          CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, shuttle.reference.Reference>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
             ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.DescriptorScope<test.SpanParts.Transfer> declared in test.SpanParts.Companion.describe' type=shuttle.adapter.DescriptorScope<test.SpanParts.Transfer> origin=null
-            ARG property: PROPERTY_REFERENCE 'public final end: shuttle.primitive.LongPrimitive declared in test.SpanParts.Transfer' field=null getter='public final fun <get-end> (): shuttle.primitive.LongPrimitive declared in test.SpanParts.Transfer' setter=null type=kotlin.reflect.KProperty1<test.SpanParts.Transfer, shuttle.primitive.LongPrimitive> origin=null
+            ARG property: PROPERTY_REFERENCE 'public final end: shuttle.reference.LongReference declared in test.SpanParts.Transfer' field=null getter='public final fun <get-end> (): shuttle.reference.LongReference declared in test.SpanParts.Transfer' setter=null type=kotlin.reflect.KProperty1<test.SpanParts.Transfer, shuttle.reference.LongReference> origin=null
       FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.SpanParts.Transfer
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.SpanParts.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Exporter<test.SpanParts.Transfer>
@@ -479,22 +479,22 @@ FILE fqName:test fileName:/compositeService.kt
           public abstract fun describe (<this>: shuttle.adapter.Exporter<Transfer of shuttle.adapter.TransferAdapter>): Transfer of shuttle.adapter.TransferAdapter declared in shuttle.adapter.TransferAdapter
         BLOCK_BODY
           RETURN type=kotlin.Nothing from='public final fun describe (<this>: shuttle.adapter.Exporter<test.SpanParts.Transfer>): test.SpanParts.Transfer declared in test.SpanParts.Companion'
-            CONSTRUCTOR_CALL 'public constructor <init> (start: shuttle.primitive.LongPrimitive, end: shuttle.primitive.LongPrimitive) declared in test.SpanParts.Transfer' type=test.SpanParts.Transfer origin=null
-              ARG start: CALL 'public abstract fun exportLong (property: kotlin.reflect.KProperty1<Export of shuttle.adapter.Exporter, shuttle.primitive.LongPrimitive>): shuttle.primitive.LongPrimitive declared in shuttle.adapter.Exporter' type=shuttle.primitive.LongPrimitive origin=null
+            CONSTRUCTOR_CALL 'public constructor <init> (start: shuttle.reference.LongReference, end: shuttle.reference.LongReference) declared in test.SpanParts.Transfer' type=test.SpanParts.Transfer origin=null
+              ARG start: CALL 'public abstract fun exportLong (property: kotlin.reflect.KProperty1<Export of shuttle.adapter.Exporter, shuttle.reference.LongReference>): shuttle.reference.LongReference declared in shuttle.adapter.Exporter' type=shuttle.reference.LongReference origin=null
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Exporter<test.SpanParts.Transfer> declared in test.SpanParts.Companion.describe' type=shuttle.adapter.Exporter<test.SpanParts.Transfer> origin=null
-                ARG property: PROPERTY_REFERENCE 'public final start: shuttle.primitive.LongPrimitive declared in test.SpanParts.Transfer' field=null getter='public final fun <get-start> (): shuttle.primitive.LongPrimitive declared in test.SpanParts.Transfer' setter=null type=kotlin.reflect.KProperty1<test.SpanParts.Transfer, shuttle.primitive.LongPrimitive> origin=null
-              ARG end: CALL 'public abstract fun exportLong (property: kotlin.reflect.KProperty1<Export of shuttle.adapter.Exporter, shuttle.primitive.LongPrimitive>): shuttle.primitive.LongPrimitive declared in shuttle.adapter.Exporter' type=shuttle.primitive.LongPrimitive origin=null
+                ARG property: PROPERTY_REFERENCE 'public final start: shuttle.reference.LongReference declared in test.SpanParts.Transfer' field=null getter='public final fun <get-start> (): shuttle.reference.LongReference declared in test.SpanParts.Transfer' setter=null type=kotlin.reflect.KProperty1<test.SpanParts.Transfer, shuttle.reference.LongReference> origin=null
+              ARG end: CALL 'public abstract fun exportLong (property: kotlin.reflect.KProperty1<Export of shuttle.adapter.Exporter, shuttle.reference.LongReference>): shuttle.reference.LongReference declared in shuttle.adapter.Exporter' type=shuttle.reference.LongReference origin=null
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Exporter<test.SpanParts.Transfer> declared in test.SpanParts.Companion.describe' type=shuttle.adapter.Exporter<test.SpanParts.Transfer> origin=null
-                ARG property: PROPERTY_REFERENCE 'public final end: shuttle.primitive.LongPrimitive declared in test.SpanParts.Transfer' field=null getter='public final fun <get-end> (): shuttle.primitive.LongPrimitive declared in test.SpanParts.Transfer' setter=null type=kotlin.reflect.KProperty1<test.SpanParts.Transfer, shuttle.primitive.LongPrimitive> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final end: shuttle.reference.LongReference declared in test.SpanParts.Transfer' field=null getter='public final fun <get-end> (): shuttle.reference.LongReference declared in test.SpanParts.Transfer' setter=null type=kotlin.reflect.KProperty1<test.SpanParts.Transfer, shuttle.reference.LongReference> origin=null
       FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.SpanParts.Transfer [operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.SpanParts.Companion
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:start index:1 type:shuttle.primitive.LongPrimitive
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:end index:2 type:shuttle.primitive.LongPrimitive
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:start index:1 type:shuttle.reference.LongReference
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:end index:2 type:shuttle.reference.LongReference
         BLOCK_BODY
-          RETURN type=kotlin.Nothing from='public final fun invoke (start: shuttle.primitive.LongPrimitive, end: shuttle.primitive.LongPrimitive): test.SpanParts.Transfer declared in test.SpanParts.Companion'
-            CONSTRUCTOR_CALL 'public constructor <init> (start: shuttle.primitive.LongPrimitive, end: shuttle.primitive.LongPrimitive) declared in test.SpanParts.Transfer' type=test.SpanParts.Transfer origin=null
-              ARG start: GET_VAR 'start: shuttle.primitive.LongPrimitive declared in test.SpanParts.Companion.invoke' type=shuttle.primitive.LongPrimitive origin=null
-              ARG end: GET_VAR 'end: shuttle.primitive.LongPrimitive declared in test.SpanParts.Companion.invoke' type=shuttle.primitive.LongPrimitive origin=null
+          RETURN type=kotlin.Nothing from='public final fun invoke (start: shuttle.reference.LongReference, end: shuttle.reference.LongReference): test.SpanParts.Transfer declared in test.SpanParts.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (start: shuttle.reference.LongReference, end: shuttle.reference.LongReference) declared in test.SpanParts.Transfer' type=test.SpanParts.Transfer origin=null
+              ARG start: GET_VAR 'start: shuttle.reference.LongReference declared in test.SpanParts.Companion.invoke' type=shuttle.reference.LongReference origin=null
+              ARG end: GET_VAR 'end: shuttle.reference.LongReference declared in test.SpanParts.Companion.invoke' type=shuttle.reference.LongReference origin=null
     CONSTRUCTOR visibility:public returnType:test.SpanParts [primary]
       VALUE_PARAMETER kind:Regular name:start index:0 type:kotlin.Long
       VALUE_PARAMETER kind:Regular name:end index:1 type:kotlin.Long
@@ -543,30 +543,30 @@ FILE fqName:test fileName:/compositeService.kt
     CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Wait.Import>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Wait.Import
       PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:span visibility:public modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:span type:shuttle.primitive.CompositePrimitive<test.Span, test.SpanMapper> visibility:private [final]
+        FIELD PROPERTY_BACKING_FIELD name:span type:shuttle.reference.CompositeReference<test.Span, test.SpanMapper> visibility:private [final]
           EXPRESSION_BODY
-            GET_VAR 'span: shuttle.primitive.CompositePrimitive<test.Span, test.SpanMapper> declared in test.Wait.Import.<init>' type=shuttle.primitive.CompositePrimitive<test.Span, test.SpanMapper> origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-span> visibility:public modality:FINAL returnType:shuttle.primitive.CompositePrimitive<test.Span, test.SpanMapper>
+            GET_VAR 'span: shuttle.reference.CompositeReference<test.Span, test.SpanMapper> declared in test.Wait.Import.<init>' type=shuttle.reference.CompositeReference<test.Span, test.SpanMapper> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-span> visibility:public modality:FINAL returnType:shuttle.reference.CompositeReference<test.Span, test.SpanMapper>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Wait.Import
           correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:span visibility:public modality:FINAL [val]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='public final fun <get-span> (): shuttle.primitive.CompositePrimitive<test.Span, test.SpanMapper> declared in test.Wait.Import'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:span type:shuttle.primitive.CompositePrimitive<test.Span, test.SpanMapper> visibility:private [final]' type=shuttle.primitive.CompositePrimitive<test.Span, test.SpanMapper> origin=null
+            RETURN type=kotlin.Nothing from='public final fun <get-span> (): shuttle.reference.CompositeReference<test.Span, test.SpanMapper> declared in test.Wait.Import'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:span type:shuttle.reference.CompositeReference<test.Span, test.SpanMapper> visibility:private [final]' type=shuttle.reference.CompositeReference<test.Span, test.SpanMapper> origin=null
                 receiver: GET_VAR '<this>: test.Wait.Import declared in test.Wait.Import.<get-span>' type=test.Wait.Import origin=null
       PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:status visibility:public modality:FINAL [val]
-        FIELD PROPERTY_BACKING_FIELD name:status type:shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper> visibility:private [final]
+        FIELD PROPERTY_BACKING_FIELD name:status type:shuttle.reference.CompositeReference<test.Status, test.StatusMapper> visibility:private [final]
           EXPRESSION_BODY
-            GET_VAR 'status: shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper> declared in test.Wait.Import.<init>' type=shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper> origin=null
-        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-status> visibility:public modality:FINAL returnType:shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper>
+            GET_VAR 'status: shuttle.reference.CompositeReference<test.Status, test.StatusMapper> declared in test.Wait.Import.<init>' type=shuttle.reference.CompositeReference<test.Status, test.StatusMapper> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-status> visibility:public modality:FINAL returnType:shuttle.reference.CompositeReference<test.Status, test.StatusMapper>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Wait.Import
           correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:status visibility:public modality:FINAL [val]
           BLOCK_BODY
-            RETURN type=kotlin.Nothing from='public final fun <get-status> (): shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper> declared in test.Wait.Import'
-              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:status type:shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper> visibility:private [final]' type=shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper> origin=null
+            RETURN type=kotlin.Nothing from='public final fun <get-status> (): shuttle.reference.CompositeReference<test.Status, test.StatusMapper> declared in test.Wait.Import'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:status type:shuttle.reference.CompositeReference<test.Status, test.StatusMapper> visibility:private [final]' type=shuttle.reference.CompositeReference<test.Status, test.StatusMapper> origin=null
                 receiver: GET_VAR '<this>: test.Wait.Import declared in test.Wait.Import.<get-status>' type=test.Wait.Import origin=null
       CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Wait.Import [primary]
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:span index:0 type:shuttle.primitive.CompositePrimitive<test.Span, test.SpanMapper>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:status index:1 type:shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper>
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:span index:0 type:shuttle.reference.CompositeReference<test.Span, test.SpanMapper>
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:status index:1 type:shuttle.reference.CompositeReference<test.Status, test.StatusMapper>
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
           INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Wait.Import>]' type=kotlin.Unit
@@ -593,18 +593,18 @@ FILE fqName:test fileName:/compositeService.kt
             ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Wait.Import.layout' type=shuttle.adapter.TwinScope origin=null
             ARG name: CONST String type=kotlin.String value="Wait"
           RETURN type=kotlin.Nothing from='public final fun layout (scope: shuttle.adapter.TwinScope): test.Wait.Import declared in test.Wait.Import'
-            CONSTRUCTOR_CALL 'public constructor <init> (span: shuttle.primitive.CompositePrimitive<test.Span, test.SpanMapper>, status: shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper>) declared in test.Wait.Import' type=test.Wait.Import origin=null
-              ARG span: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.primitive.CompositePrimitive<test.Span, test.SpanMapper> origin=null
-                TYPE_ARG T: shuttle.primitive.CompositePrimitive<test.Span, test.SpanMapper>
+            CONSTRUCTOR_CALL 'public constructor <init> (span: shuttle.reference.CompositeReference<test.Span, test.SpanMapper>, status: shuttle.reference.CompositeReference<test.Status, test.StatusMapper>) declared in test.Wait.Import' type=test.Wait.Import origin=null
+              ARG span: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.reference.CompositeReference<test.Span, test.SpanMapper> origin=null
+                TYPE_ARG T: shuttle.reference.CompositeReference<test.Span, test.SpanMapper>
                 ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Wait.Import.layout' type=shuttle.adapter.TwinScope origin=null
                 ARG name: CONST String type=kotlin.String value="span"
-                ARG value: CALL 'public final fun <get-span> (): shuttle.primitive.CompositePrimitive<test.Span, test.SpanMapper> declared in test.Wait.Import' type=shuttle.primitive.CompositePrimitive<test.Span, test.SpanMapper> origin=null
+                ARG value: CALL 'public final fun <get-span> (): shuttle.reference.CompositeReference<test.Span, test.SpanMapper> declared in test.Wait.Import' type=shuttle.reference.CompositeReference<test.Span, test.SpanMapper> origin=null
                   ARG <this>: GET_VAR '<this>: test.Wait.Import declared in test.Wait.Import.layout' type=test.Wait.Import origin=null
-              ARG status: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper> origin=null
-                TYPE_ARG T: shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper>
+              ARG status: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.field): T of shuttle.adapter.TwinScope.field declared in shuttle.adapter.TwinScope' type=shuttle.reference.CompositeReference<test.Status, test.StatusMapper> origin=null
+                TYPE_ARG T: shuttle.reference.CompositeReference<test.Status, test.StatusMapper>
                 ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.Wait.Import.layout' type=shuttle.adapter.TwinScope origin=null
                 ARG name: CONST String type=kotlin.String value="status"
-                ARG value: CALL 'public final fun <get-status> (): shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper> declared in test.Wait.Import' type=shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper> origin=null
+                ARG value: CALL 'public final fun <get-status> (): shuttle.reference.CompositeReference<test.Status, test.StatusMapper> declared in test.Wait.Import' type=shuttle.reference.CompositeReference<test.Status, test.StatusMapper> origin=null
                   ARG <this>: GET_VAR '<this>: test.Wait.Import declared in test.Wait.Import.layout' type=test.Wait.Import origin=null
     CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Wait, test.Wait.Import>; shuttle.adapter.Descriptor<test.Wait.Import>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Wait.Companion
@@ -635,8 +635,8 @@ FILE fqName:test fileName:/compositeService.kt
           public abstract fun create (<this>: shuttle.adapter.Importer<Input of shuttle.adapter.ImportAdapter>): Import of shuttle.adapter.ImportAdapter declared in shuttle.adapter.ImportAdapter
         BLOCK_BODY
           RETURN type=kotlin.Nothing from='public final fun create (<this>: shuttle.adapter.Importer<test.Wait>): test.Wait.Import declared in test.Wait.Companion'
-            CONSTRUCTOR_CALL 'public constructor <init> (span: shuttle.primitive.CompositePrimitive<test.Span, test.SpanMapper>, status: shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper>) declared in test.Wait.Import' type=test.Wait.Import origin=null
-              ARG span: CALL 'public abstract fun importComposite <T, M, X, P> (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, T of shuttle.adapter.Importer.importComposite>, mapper: M of shuttle.adapter.Importer.importComposite, transfer: shuttle.adapter.TransferAdapter<X of shuttle.adapter.Importer.importComposite, P of shuttle.adapter.Importer.importComposite>): shuttle.primitive.CompositePrimitive<T of shuttle.adapter.Importer.importComposite, M of shuttle.adapter.Importer.importComposite> declared in shuttle.adapter.Importer' type=shuttle.primitive.CompositePrimitive<test.Span, test.SpanMapper> origin=null
+            CONSTRUCTOR_CALL 'public constructor <init> (span: shuttle.reference.CompositeReference<test.Span, test.SpanMapper>, status: shuttle.reference.CompositeReference<test.Status, test.StatusMapper>) declared in test.Wait.Import' type=test.Wait.Import origin=null
+              ARG span: CALL 'public abstract fun importComposite <T, M, X, P> (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, T of shuttle.adapter.Importer.importComposite>, mapper: M of shuttle.adapter.Importer.importComposite, transfer: shuttle.adapter.TransferAdapter<X of shuttle.adapter.Importer.importComposite, P of shuttle.adapter.Importer.importComposite>): shuttle.reference.CompositeReference<T of shuttle.adapter.Importer.importComposite, M of shuttle.adapter.Importer.importComposite> declared in shuttle.adapter.Importer' type=shuttle.reference.CompositeReference<test.Span, test.SpanMapper> origin=null
                 TYPE_ARG T: test.Span
                 TYPE_ARG M: test.SpanMapper
                 TYPE_ARG X: test.SpanParts
@@ -645,46 +645,46 @@ FILE fqName:test fileName:/compositeService.kt
                 ARG property: PROPERTY_REFERENCE 'public final span: test.Span declared in test.Wait' field=null getter='public final fun <get-span> (): test.Span declared in test.Wait' setter=null type=kotlin.reflect.KProperty1<test.Wait, test.Span> origin=null
                 ARG mapper: GET_OBJECT 'CLASS OBJECT name:SpanMapper modality:FINAL visibility:public superTypes:[shuttle.adapter.Mapper<test.Span, test.SpanParts>]' type=test.SpanMapper
                 ARG transfer: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.TransferAdapter<test.SpanParts, test.SpanParts.Transfer>]' type=test.SpanParts.Companion
-              ARG status: CALL 'public abstract fun importComposite <T, M, X, P> (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, T of shuttle.adapter.Importer.importComposite>, mapper: M of shuttle.adapter.Importer.importComposite, transfer: shuttle.adapter.TransferAdapter<X of shuttle.adapter.Importer.importComposite, P of shuttle.adapter.Importer.importComposite>): shuttle.primitive.CompositePrimitive<T of shuttle.adapter.Importer.importComposite, M of shuttle.adapter.Importer.importComposite> declared in shuttle.adapter.Importer' type=shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper> origin=null
+              ARG status: CALL 'public abstract fun importComposite <T, M, X, P> (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, T of shuttle.adapter.Importer.importComposite>, mapper: M of shuttle.adapter.Importer.importComposite, transfer: shuttle.adapter.TransferAdapter<X of shuttle.adapter.Importer.importComposite, P of shuttle.adapter.Importer.importComposite>): shuttle.reference.CompositeReference<T of shuttle.adapter.Importer.importComposite, M of shuttle.adapter.Importer.importComposite> declared in shuttle.adapter.Importer' type=shuttle.reference.CompositeReference<test.Status, test.StatusMapper> origin=null
                 TYPE_ARG T: test.Status
                 TYPE_ARG M: test.StatusMapper
                 TYPE_ARG X: kotlin.Int
-                TYPE_ARG P: shuttle.primitive.IntPrimitive
+                TYPE_ARG P: shuttle.reference.IntReference
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Importer<test.Wait> declared in test.Wait.Companion.create' type=shuttle.adapter.Importer<test.Wait> origin=null
                 ARG property: PROPERTY_REFERENCE 'public final status: test.Status declared in test.Wait' field=null getter='public final fun <get-status> (): test.Status declared in test.Wait' setter=null type=kotlin.reflect.KProperty1<test.Wait, test.Status> origin=null
                 ARG mapper: GET_OBJECT 'CLASS OBJECT name:StatusMapper modality:FINAL visibility:public superTypes:[shuttle.adapter.Mapper<test.Status, kotlin.Int>]' type=test.StatusMapper
-                ARG transfer: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
-                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+                ARG transfer: CALL 'public final fun <get-Int> (): shuttle.reference.BuiltinAdapter<kotlin.Int, shuttle.reference.IntReference> declared in shuttle.reference.BuiltinAdapters' type=shuttle.reference.BuiltinAdapter<kotlin.Int, shuttle.reference.IntReference> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.reference.BuiltinAdapters
       FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Wait.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.DescriptorScope<test.Wait.Import>
         overridden:
           public abstract fun describe (<this>: shuttle.adapter.DescriptorScope<Model of shuttle.adapter.Descriptor>): kotlin.Unit declared in shuttle.adapter.Descriptor
         BLOCK_BODY
-          CALL 'public abstract fun composite <T, M, P> (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, shuttle.primitive.CompositePrimitive<T of shuttle.adapter.DescriptorScope.composite, M of shuttle.adapter.DescriptorScope.composite>>, transfer: shuttle.adapter.TransferAdapter<*, P of shuttle.adapter.DescriptorScope.composite>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
+          CALL 'public abstract fun composite <T, M, P> (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, shuttle.reference.CompositeReference<T of shuttle.adapter.DescriptorScope.composite, M of shuttle.adapter.DescriptorScope.composite>>, transfer: shuttle.adapter.TransferAdapter<*, P of shuttle.adapter.DescriptorScope.composite>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
             TYPE_ARG T: test.Span
             TYPE_ARG M: test.SpanMapper
             TYPE_ARG P: test.SpanParts.Transfer
             ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.DescriptorScope<test.Wait.Import> declared in test.Wait.Companion.describe' type=shuttle.adapter.DescriptorScope<test.Wait.Import> origin=null
-            ARG property: PROPERTY_REFERENCE 'public final span: shuttle.primitive.CompositePrimitive<test.Span, test.SpanMapper> declared in test.Wait.Import' field=null getter='public final fun <get-span> (): shuttle.primitive.CompositePrimitive<test.Span, test.SpanMapper> declared in test.Wait.Import' setter=null type=kotlin.reflect.KProperty1<test.Wait.Import, shuttle.primitive.CompositePrimitive<test.Span, test.SpanMapper>> origin=null
+            ARG property: PROPERTY_REFERENCE 'public final span: shuttle.reference.CompositeReference<test.Span, test.SpanMapper> declared in test.Wait.Import' field=null getter='public final fun <get-span> (): shuttle.reference.CompositeReference<test.Span, test.SpanMapper> declared in test.Wait.Import' setter=null type=kotlin.reflect.KProperty1<test.Wait.Import, shuttle.reference.CompositeReference<test.Span, test.SpanMapper>> origin=null
             ARG transfer: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.TransferAdapter<test.SpanParts, test.SpanParts.Transfer>]' type=test.SpanParts.Companion
-          CALL 'public abstract fun composite <T, M, P> (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, shuttle.primitive.CompositePrimitive<T of shuttle.adapter.DescriptorScope.composite, M of shuttle.adapter.DescriptorScope.composite>>, transfer: shuttle.adapter.TransferAdapter<*, P of shuttle.adapter.DescriptorScope.composite>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
+          CALL 'public abstract fun composite <T, M, P> (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, shuttle.reference.CompositeReference<T of shuttle.adapter.DescriptorScope.composite, M of shuttle.adapter.DescriptorScope.composite>>, transfer: shuttle.adapter.TransferAdapter<*, P of shuttle.adapter.DescriptorScope.composite>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
             TYPE_ARG T: test.Status
             TYPE_ARG M: test.StatusMapper
-            TYPE_ARG P: shuttle.primitive.IntPrimitive
+            TYPE_ARG P: shuttle.reference.IntReference
             ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.DescriptorScope<test.Wait.Import> declared in test.Wait.Companion.describe' type=shuttle.adapter.DescriptorScope<test.Wait.Import> origin=null
-            ARG property: PROPERTY_REFERENCE 'public final status: shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper> declared in test.Wait.Import' field=null getter='public final fun <get-status> (): shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper> declared in test.Wait.Import' setter=null type=kotlin.reflect.KProperty1<test.Wait.Import, shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper>> origin=null
-            ARG transfer: CALL 'public final fun <get-Int> (): shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> declared in shuttle.primitive.BuiltinAdapters' type=shuttle.primitive.BuiltinAdapter<kotlin.Int, shuttle.primitive.IntPrimitive> origin=null
-              ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.primitive.BuiltinAdapters
+            ARG property: PROPERTY_REFERENCE 'public final status: shuttle.reference.CompositeReference<test.Status, test.StatusMapper> declared in test.Wait.Import' field=null getter='public final fun <get-status> (): shuttle.reference.CompositeReference<test.Status, test.StatusMapper> declared in test.Wait.Import' setter=null type=kotlin.reflect.KProperty1<test.Wait.Import, shuttle.reference.CompositeReference<test.Status, test.StatusMapper>> origin=null
+            ARG transfer: CALL 'public final fun <get-Int> (): shuttle.reference.BuiltinAdapter<kotlin.Int, shuttle.reference.IntReference> declared in shuttle.reference.BuiltinAdapters' type=shuttle.reference.BuiltinAdapter<kotlin.Int, shuttle.reference.IntReference> origin=null
+              ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.reference.BuiltinAdapters
       FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.Wait.Import [operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Wait.Companion
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:span index:1 type:shuttle.primitive.CompositePrimitive<test.Span, test.SpanMapper>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:status index:2 type:shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper>
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:span index:1 type:shuttle.reference.CompositeReference<test.Span, test.SpanMapper>
+        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:status index:2 type:shuttle.reference.CompositeReference<test.Status, test.StatusMapper>
         BLOCK_BODY
-          RETURN type=kotlin.Nothing from='public final fun invoke (span: shuttle.primitive.CompositePrimitive<test.Span, test.SpanMapper>, status: shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper>): test.Wait.Import declared in test.Wait.Companion'
-            CONSTRUCTOR_CALL 'public constructor <init> (span: shuttle.primitive.CompositePrimitive<test.Span, test.SpanMapper>, status: shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper>) declared in test.Wait.Import' type=test.Wait.Import origin=null
-              ARG span: GET_VAR 'span: shuttle.primitive.CompositePrimitive<test.Span, test.SpanMapper> declared in test.Wait.Companion.invoke' type=shuttle.primitive.CompositePrimitive<test.Span, test.SpanMapper> origin=null
-              ARG status: GET_VAR 'status: shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper> declared in test.Wait.Companion.invoke' type=shuttle.primitive.CompositePrimitive<test.Status, test.StatusMapper> origin=null
+          RETURN type=kotlin.Nothing from='public final fun invoke (span: shuttle.reference.CompositeReference<test.Span, test.SpanMapper>, status: shuttle.reference.CompositeReference<test.Status, test.StatusMapper>): test.Wait.Import declared in test.Wait.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (span: shuttle.reference.CompositeReference<test.Span, test.SpanMapper>, status: shuttle.reference.CompositeReference<test.Status, test.StatusMapper>) declared in test.Wait.Import' type=test.Wait.Import origin=null
+              ARG span: GET_VAR 'span: shuttle.reference.CompositeReference<test.Span, test.SpanMapper> declared in test.Wait.Companion.invoke' type=shuttle.reference.CompositeReference<test.Span, test.SpanMapper> origin=null
+              ARG status: GET_VAR 'status: shuttle.reference.CompositeReference<test.Status, test.StatusMapper> declared in test.Wait.Companion.invoke' type=shuttle.reference.CompositeReference<test.Status, test.StatusMapper> origin=null
     CONSTRUCTOR visibility:public returnType:test.Wait [primary]
       VALUE_PARAMETER kind:Regular name:span index:0 type:test.Span
       VALUE_PARAMETER kind:Regular name:status index:1 type:test.Status

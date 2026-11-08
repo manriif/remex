@@ -180,11 +180,13 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
                 val functions = registrar(registrars, ServerServiceRegistrars.functions)
 
                 // The overload whose call lambda is suspend exactly when the implementation is.
+                val suspend = implementation.isSuspend
+
                 val create = functions.type.classOrFail.owner.functions.single {
                     val call = it.parameters.last().type.classifierOrNull
-                    val suspend = call == irBuiltIns.suspendFunctionN(2).symbol
+                    val suspendCall = call == irBuiltIns.suspendFunctionN(2).symbol
 
-                    it.name == Shuttle.Server.create && suspend == implementation.isSuspend
+                    it.name == Shuttle.Server.create && suspendCall == suspend
                 }
 
                 val receiver = serviceFunction.receiver?.name?.asString()
@@ -203,6 +205,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
                     arguments[4] = call(
                         parent = function,
                         implementation = implementation,
+                        suspend = suspend,
                         instance = instance,
                         function = serviceFunction,
                         adapterTypes = types,
@@ -254,6 +257,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
     private fun IrBuilderWithScope.call(
         parent: IrDeclarationParent,
         implementation: IrSimpleFunction,
+        suspend: Boolean,
         instance: IrValueParameter,
         function: IrServiceFunction,
         adapterTypes: AdapterTypes,
@@ -265,7 +269,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         val parameters = listOf(reader, writer)
         val unit = irBuiltIns.unitType
 
-        return irLambda(pluginContext, parent, parameters, unit, implementation.isSuspend) {
+        return irLambda(pluginContext, parent, parameters, unit, suspend) {
             val (arguments, results) = it
 
             val receiver = function.objectReceiver

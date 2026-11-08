@@ -4,18 +4,22 @@ import shuttle.adapter.ExportAdapter
 import shuttle.client.field.leaves
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.Operand
+import shuttle.client.dsl.reference.ReferenceInternal
+import shuttle.client.dsl.reference.referenceToString
+import shuttle.client.dsl.reference.resolved
 import shuttle.client.compiler.reference.operand.emitLeaf
-import shuttle.client.dsl.reference.FlowCollectorReference
 import shuttle.instruction.EmitStreamInstruction
 import shuttle.toShortChecking
 import shuttle.value.ValueType
+import shuttle.reference.FlowCollectorReference
 
 // Emits the leaves of each element. A produced flow lists them with its adapter, which also
 // writes Null as null leaves. A derived flow emits elements that have their shape already.
 internal class FlowCollectorReferenceImpl<E>(
     override val operand: Operand,
     private val leaves: (element: E) -> List<Operand>
-) : FlowCollectorReference<E>() {
+) : FlowCollectorReference<E>,
+    ReferenceInternal<FlowCollectorReference<E>> {
 
     override val valueType: ValueType<*>
         get() = ValueType.OfFlowCollector
@@ -35,6 +39,8 @@ internal class FlowCollectorReferenceImpl<E>(
         block.addInstruction(EmitStreamInstruction(fields.size.toShortChecking()))
     }
 
+    override fun toString(): String = referenceToString()
+
     companion object {
 
         fun <E> of(operand: Operand, adapter: ExportAdapter<E, *>) =
@@ -47,3 +53,7 @@ internal class FlowCollectorReferenceImpl<E>(
         }
     }
 }
+
+@Suppress("UNCHECKED_CAST")
+internal val <E> FlowCollectorReference<E>.impl: FlowCollectorReferenceImpl<E>
+    get() = resolved<FlowCollectorReferenceImpl<*>>() as FlowCollectorReferenceImpl<E>

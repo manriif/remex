@@ -16,4 +16,11 @@ public interface FunctionArgumentReader : ResourceArgumentReader {
     public fun <T> readFlowCollector(
         element: (value: T, results: FunctionResultWriter) -> Unit
     ): FlowCollector<T>
+
+    // Null when the client gives no stream, below an absent model.
+    public fun <T> readNullableFlow(element: (elements: ResourceArgumentReader) -> T): Flow<T>?
+
+    public fun <T> readNullableFlowCollector(
+        element: (value: T, results: FunctionResultWriter) -> Unit
+    ): FlowCollector<T>?
 }

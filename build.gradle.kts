@@ -35,14 +35,13 @@ allprojects {
 dependencies {
     dokka(projects.shuttleTransport.shuttleTransportCore)
     dokka(projects.shuttleTransport.shuttleTransportMemory)
-    dokka(projects.shuttleTransport.ktor.shuttleTransportKtorCore)
+    /*dokka(projects.shuttleTransport.ktor.shuttleTransportKtorCore)
     dokka(projects.shuttleTransport.ktor.shuttleTransportKtorClient)
     dokka(projects.shuttleTransport.ktor.shuttleTransportKtorServer)
     dokka(projects.shuttleTransport.worker.shuttleTransportWorkerCore)
     dokka(projects.shuttleTransport.worker.shuttleTransportWorkerClient)
-    dokka(projects.shuttleTransport.worker.shuttleTransportWorkerServer)
+    dokka(projects.shuttleTransport.worker.shuttleTransportWorkerServer)*/
     dokka(projects.shuttleClient)
-    dokka(projects.shuttleIntegrationTests)
     dokka(projects.shuttleInternal)
     dokka(projects.shuttleServer)
     dokka(projects.shuttleUtils)

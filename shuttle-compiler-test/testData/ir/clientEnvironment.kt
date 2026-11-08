@@ -7,7 +7,7 @@ import shuttle.annotation.Service
 import shuttle.client.ClientEnvironmentFactory
 import shuttle.client.ShuttleClient
 import shuttle.client.dsl.BlockScope
-import shuttle.client.dsl.reference.IntReference
+import shuttle.reference.IntReference
 import shuttle.client.invocable.Invocation
 import shuttle.client.service.countOneBits
 import shuttle.client.service.dsl.CountOneBits

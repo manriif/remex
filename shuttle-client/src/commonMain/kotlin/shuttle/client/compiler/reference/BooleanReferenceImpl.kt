@@ -1,26 +1,33 @@
 package shuttle.client.compiler.reference
 
+import shuttle.client.dsl.reference.referenceToString
+import shuttle.client.dsl.reference.resolved
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.reference.operand.operation
-import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.reference.BuiltinReferenceInternal
 import shuttle.instruction.AndLogicalOperationInstruction
 import shuttle.instruction.NotLogicalOperationInstruction
 import shuttle.instruction.OrLogicalOperationInstruction
+import shuttle.reference.BooleanReference
 
 internal class BooleanReferenceImpl(operand: Operand) :
-    BooleanReference(),
+    BooleanReference,
     BuiltinReferenceInternal<BooleanReference> by BuiltinReferenceImpl(
         BuiltinType.Boolean,
         operand
     ) {
 
-    override fun And(other: BooleanReference) =
+    fun And(other: BooleanReference) =
         BuiltinType.Boolean(operation(other, AndLogicalOperationInstruction))
 
-    override fun Or(other: BooleanReference) =
+    fun Or(other: BooleanReference) =
         BuiltinType.Boolean(operation(other, OrLogicalOperationInstruction))
 
-    override fun Not(): BooleanReference =
+    fun Not(): BooleanReference =
         BuiltinType.Boolean(operation(NotLogicalOperationInstruction))
+
+    override fun toString(): String = referenceToString()
 }
+
+internal val BooleanReference.impl: BooleanReferenceImpl
+    get() = resolved()

@@ -9,14 +9,14 @@ import shuttle.client.compiler.reference.presenceOf
 import shuttle.client.compiler.reference.transferOf
 import shuttle.client.field.FieldGetter
 import shuttle.adapter.Mapper
-import shuttle.primitive.CompositePrimitive
-import shuttle.primitive.OptionalPrimitive
-import shuttle.primitive.Primitive
+import shuttle.reference.CompositeReference
+import shuttle.reference.OptionalReference
+import shuttle.reference.Reference
 import shuttle.utils.closeable.UnsafeCloseableScope
 
 internal class DescriptorScopeImpl<Root, Import>(
     private val getter: FieldGetter<Root, Import>,
-    private val properties: MutableList<FieldGetter<Root, Primitive?>>
+    private val properties: MutableList<FieldGetter<Root, Reference?>>
 ) : DescriptorScope<Import>,
     UnsafeCloseableScope() {
 
@@ -29,16 +29,16 @@ internal class DescriptorScopeImpl<Root, Import>(
         }
     }
 
-    override fun property(property: KProperty1<Import, Primitive>) = notClosed {
+    override fun property(property: KProperty1<Import, Reference>) = notClosed {
         properties += getter.then(property)
     }
 
     override fun <T, M : Mapper<T, *>, P> composite(
-        property: KProperty1<Import, CompositePrimitive<T, M>>,
+        property: KProperty1<Import, CompositeReference<T, M>>,
         transfer: TransferAdapter<*, P>
     ) = notClosed {
         @Suppress("UNCHECKED_CAST")
-        val inner = getter.then<CompositePrimitive<T, M>?>(property).map { transferOf(it) as P }
+        val inner = getter.then<CompositeReference<T, M>?>(property).map { transferOf(it) as P }
 
         DescriptorScopeImpl(inner, properties).use { scope ->
             transfer.run { scope.describe() }
@@ -47,10 +47,10 @@ internal class DescriptorScopeImpl<Root, Import>(
 
     // The presence, then the leaves of the model, null below an absent one.
     override fun <T> optionalProperty(
-        property: KProperty1<Import, OptionalPrimitive<T>>,
+        property: KProperty1<Import, OptionalReference<T>>,
         descriptor: Descriptor<T>
     ) = notClosed {
-        val value = getter.then<OptionalPrimitive<T>?>(property)
+        val value = getter.then<OptionalReference<T>?>(property)
         properties.add(value.map(::presenceOf))
 
         @Suppress("UNCHECKED_CAST")

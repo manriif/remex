@@ -3,11 +3,11 @@ package test
 @Fault
 class Failure : IllegalStateException {
   class Export : Twin<Export> {
-    val message: OptionalPrimitive<StringPrimitive>
+    val message: OptionalReference<StringReference>
       field = message
       get
 
-    constructor(message: OptionalPrimitive<StringPrimitive>) /* primary */ {
+    constructor(message: OptionalReference<StringReference>) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -15,7 +15,7 @@ class Failure : IllegalStateException {
 
     override fun layout(scope: TwinScope): Export {
       scope.model(name = "Failure")
-      return Export(message = scope.optionalField<OptionalPrimitive<StringPrimitive>>(name = "message", value = <this>.<get-message>(), adapter = BuiltinAdapters.<get-NullableString>()))
+      return Export(message = scope.optionalField<OptionalReference<StringReference>>(name = "message", value = <this>.<get-message>(), adapter = BuiltinAdapters.<get-NullableString>()))
     }
 
   }
@@ -56,8 +56,8 @@ class Failure : IllegalStateException {
 @ClientService(service = LocalService::class)
 abstract class LocalClientService : Faults {
   internal class Impl : LocalClientService {
-    internal val twice$0: Invocable<Int, IntPrimitive, IntPrimitive, Int>
-      field = registrars.<get-functions>().create<Int, IntPrimitive, IntPrimitive, Int>(receiver = null, name = "twice", signature = 3554105100775532955L, importAdapter = BuiltinAdapters.<get-Int>(), descriptor = BuiltinAdapters.<get-Int>(), exportAdapter = BuiltinAdapters.<get-Int>())
+    internal val twice$0: Invocable<Int, IntReference, IntReference, Int>
+      field = registrars.<get-functions>().create<Int, IntReference, IntReference, Int>(receiver = null, name = "twice", signature = 3554105100775532955L, importAdapter = BuiltinAdapters.<get-Int>(), descriptor = BuiltinAdapters.<get-Int>(), exportAdapter = BuiltinAdapters.<get-Int>())
       internal get
 
     internal val failure$0: ConcreteCatchable<Failure, Export>

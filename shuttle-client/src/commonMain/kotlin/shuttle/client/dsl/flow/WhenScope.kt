@@ -1,9 +1,9 @@
 package shuttle.client.dsl.flow
 
-import shuttle.client.dsl.reference.BooleanReference
 import shuttle.client.dsl.BlockDsl
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.literal.LiteralScope
+import shuttle.reference.BooleanReference
 
 public interface WhenScope<R, T> : LiteralScope {
 

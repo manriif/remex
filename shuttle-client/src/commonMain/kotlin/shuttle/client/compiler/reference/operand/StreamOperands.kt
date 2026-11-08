@@ -7,15 +7,22 @@ import shuttle.client.compiler.variable.LocalVariable
 import shuttle.instruction.ImportNestedStreamInstruction
 import shuttle.instruction.PullStreamInstruction
 
+// What pushes the handle of an element, read field by field: the current element of a flow loop,
+// or an element of a list.
+internal fun interface ElementHandle {
+
+    fun emitElement(block: Block<*>)
+}
+
 internal class StreamIteration(
     private val task: Task,
     val element: LocalVariable<Int>
-) {
+) : ElementHandle {
 
     var active = true
 
     // Pushes the handle of the current element.
-    fun emitElement(block: Block<*>) {
+    override fun emitElement(block: Block<*>) {
         check(active) {
             "A flow element was used outside its loop"
         }
@@ -31,7 +38,7 @@ internal class StreamIteration(
 }
 
 internal class StreamPullOperand(
-    private val iteration: StreamIteration,
+    private val iteration: ElementHandle,
     private val field: Short // Position of the field in its element.
 ) : Operand {
 
@@ -42,7 +49,7 @@ internal class StreamPullOperand(
 }
 
 internal class ImportNestedStreamOperand(
-    private val iteration: StreamIteration,
+    private val iteration: ElementHandle,
     private val stream: Short
 ) : Operand {
 

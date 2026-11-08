@@ -2,7 +2,12 @@ package shuttle.value
 
 import shuttle.codec.Codec
 import shuttle.codec.decode
+import shuttle.codec.decodeList
 import shuttle.codec.encode
+import shuttle.codec.encodeCollection
+import shuttle.session.Leaf
+import shuttle.session.decodeLeaf
+import shuttle.session.encodeLeaf
 import shuttle.transport.Reader
 import shuttle.transport.Writer
 
@@ -240,6 +245,22 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     }
 
     ///////////////////////////////////////////////////////////////////////////
+    // List
+    ///////////////////////////////////////////////////////////////////////////
+
+    // A list travels whole: the typed leaves of each element, in order.
+    // On the server it is a handle, like any value too large for a leaf.
+    public object OfList : NonNullable<List<List<Leaf?>>>(LIST_ID) {
+
+        override fun Writer.encode(value: List<List<Leaf?>>): Unit =
+            encodeCollection(value) { element -> encodeCollection(element) { encodeLeaf(it) } }
+
+        override fun Reader.decode(): List<List<Leaf?>> = decodeList { decodeList { decodeLeaf() } }
+
+        override fun toString(): String = "List"
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
     // Nullable
     ///////////////////////////////////////////////////////////////////////////
 
@@ -295,6 +316,7 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         private const val FLOW_ELEMENT_ID: Byte = 17
         private const val RESOURCE_ID: Byte = 18
         private const val TIME_MARK_ID: Byte = 19
+        private const val LIST_ID: Byte = 20
 
         private val BuiltinTypes: Map<Byte, Builtin<*>> by lazy {
             listOf(
@@ -322,7 +344,8 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
                 OfJob,
                 OfDeferred,
                 OfResource,
-                OfTimeMark
+                OfTimeMark,
+                OfList
             ).associateBy(ValueType<*>::id)
         }
 

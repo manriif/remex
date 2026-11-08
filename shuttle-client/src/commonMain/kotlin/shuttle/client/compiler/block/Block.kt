@@ -1,5 +1,6 @@
 package shuttle.client.compiler.block
 
+import shuttle.client.compiler.Label
 import shuttle.client.compiler.variable.VariableRegistry
 import shuttle.client.dsl.BlockScope
 import shuttle.instruction.Instruction

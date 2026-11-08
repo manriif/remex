@@ -7,11 +7,11 @@ class Nested {
     get
 
   class Transfer : Twin<Transfer> {
-    val value: LongPrimitive
+    val value: LongReference
       field = value
       get
 
-    constructor(value: LongPrimitive) /* primary */ {
+    constructor(value: LongReference) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -19,7 +19,7 @@ class Nested {
 
     override fun layout(scope: TwinScope): Transfer {
       scope.model(name = "Nested")
-      return Transfer(value = scope.field<LongPrimitive>(name = "value", value = <this>.<get-value>()))
+      return Transfer(value = scope.field<LongReference>(name = "value", value = <this>.<get-value>()))
     }
 
   }
@@ -47,7 +47,7 @@ class Nested {
       return Transfer(value = <this>.exportLong(property = Transfer::value))
     }
 
-    operator fun invoke(value: LongPrimitive): Transfer {
+    operator fun invoke(value: LongReference): Transfer {
       return Transfer(value = value)
     }
 
@@ -101,7 +101,7 @@ class ProgramNested {
     }
 
     override fun Exporter<Transfer>.describe(): Transfer {
-      return Transfer(value = <this>.exportLong(property = Transfer::value) as LongReference)
+      return Transfer(value = <this>.exportLong(property = Transfer::value))
     }
 
     operator fun invoke(value: LongReference): Transfer {
@@ -174,18 +174,18 @@ class ProgramRow {
     }
 
     override fun Converter.convert(export: Transfer): ProgramRow {
-      return ProgramRow(id = <this>.<get-intValue>(/* <this> = export.<get-id>() */), name = <this>.<get-optionalStringValue>(/* <this> = export.<get-name>() */), nested = <this>.modelValue<Transfer, ProgramNested>(/* <this> = export.<get-nested>(), */ adapter = Companion), at = <this>.optionalModelValue<CompositePrimitive<Instant, InstantMapper>, Instant>(/* <this> = export.<get-at>() /*as OptionalPrimitive<CompositePrimitive<Instant, InstantMapper>> */, */ adapter = CompositeAdapter<Instant, InstantMapper, InstantParts, Transfer>(mapper = InstantMapper, transfer = Companion)))
+      return ProgramRow(id = <this>.<get-intValue>(/* <this> = export.<get-id>() */), name = <this>.<get-optionalStringValue>(/* <this> = export.<get-name>() */), nested = <this>.modelValue<Transfer, ProgramNested>(/* <this> = export.<get-nested>(), */ adapter = Companion), at = <this>.optionalModelValue<CompositeReference<Instant, InstantMapper>, Instant>(/* <this> = export.<get-at>(), */ adapter = CompositeAdapter<Instant, InstantMapper, InstantParts, Transfer>(mapper = InstantMapper, transfer = Companion)))
     }
 
     override fun ReferenceImporter<ProgramRow>.create(): Transfer {
-      return Transfer(id = <this>.importInt(property = ProgramRow::id), name = <this>.importOptionalString(property = ProgramRow::name), nested = <this>.importModel<ProgramNested, Transfer>(property = ProgramRow::nested, adapter = Companion), at = <this>.importOptionalModel<Instant, CompositePrimitive<Instant, InstantMapper>>(property = ProgramRow::at, adapter = CompositeAdapter<Instant, InstantMapper, InstantParts, Transfer>(mapper = InstantMapper, transfer = Companion)) as OptionalReference<CompositeReference<Instant, InstantMapper>>)
+      return Transfer(id = <this>.importInt(property = ProgramRow::id), name = <this>.importOptionalString(property = ProgramRow::name), nested = <this>.importModel<ProgramNested, Transfer>(property = ProgramRow::nested, adapter = Companion), at = <this>.importOptionalModel<Instant, CompositeReference<Instant, InstantMapper>>(property = ProgramRow::at, adapter = CompositeAdapter<Instant, InstantMapper, InstantParts, Transfer>(mapper = InstantMapper, transfer = Companion)))
     }
 
     override fun Exporter<Transfer>.describe(): Transfer {
-      return Transfer(id = <this>.exportInt(property = Transfer::id) as IntReference, name = <this>.exportOptionalString(property = Transfer::name) as OptionalReference<StringReference>, nested = <this>.exportModel<Transfer>(property = Transfer::nested, adapter = Companion), at = <this>.exportOptionalModel<CompositePrimitive<Instant, InstantMapper>>(property = Transfer::at, adapter = CompositeAdapter<Instant, InstantMapper, InstantParts, Transfer>(mapper = InstantMapper, transfer = Companion)) as OptionalReference<CompositeReference<Instant, InstantMapper>>)
+      return Transfer(id = <this>.exportInt(property = Transfer::id), name = <this>.exportOptionalString(property = Transfer::name), nested = <this>.exportModel<Transfer>(property = Transfer::nested, adapter = Companion), at = <this>.exportOptionalModel<CompositeReference<Instant, InstantMapper>>(property = Transfer::at, adapter = CompositeAdapter<Instant, InstantMapper, InstantParts, Transfer>(mapper = InstantMapper, transfer = Companion)))
     }
 
-    operator fun invoke(id: IntReference, name: OptionalPrimitive<StringReference>, nested: Transfer, at: OptionalPrimitive<CompositeReference<Instant, InstantMapper>>): Transfer {
+    operator fun invoke(id: IntReference, name: OptionalReference<StringReference>, nested: Transfer, at: OptionalReference<CompositeReference<Instant, InstantMapper>>): Transfer {
       return Transfer(id = id, name = optionalField<StringReference>(value = name, adapter = BuiltinAdapters.<get-NullableString>()), nested = nested, at = optionalField<CompositeReference<Instant, InstantMapper>>(value = at, adapter = CompositeAdapter<Instant, InstantMapper, InstantParts, Transfer>(mapper = InstantMapper, transfer = Companion)))
     }
 
@@ -279,11 +279,11 @@ class Row {
     get
 
   class Transfer : Twin<Transfer> {
-    val id: IntPrimitive
+    val id: IntReference
       field = id
       get
 
-    val name: OptionalPrimitive<StringPrimitive>
+    val name: OptionalReference<StringReference>
       field = name
       get
 
@@ -291,7 +291,7 @@ class Row {
       field = nested
       get
 
-    constructor(id: IntPrimitive, name: OptionalPrimitive<StringPrimitive>, nested: Transfer) /* primary */ {
+    constructor(id: IntReference, name: OptionalReference<StringReference>, nested: Transfer) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -299,7 +299,7 @@ class Row {
 
     override fun layout(scope: TwinScope): Transfer {
       scope.model(name = "Row")
-      return Transfer(id = scope.field<IntPrimitive>(name = "id", value = <this>.<get-id>()), name = scope.optionalField<OptionalPrimitive<StringPrimitive>>(name = "name", value = <this>.<get-name>(), adapter = BuiltinAdapters.<get-NullableString>()), nested = scope.field<Transfer>(name = "nested", value = <this>.<get-nested>()))
+      return Transfer(id = scope.field<IntReference>(name = "id", value = <this>.<get-id>()), name = scope.optionalField<OptionalReference<StringReference>>(name = "name", value = <this>.<get-name>(), adapter = BuiltinAdapters.<get-NullableString>()), nested = scope.field<Transfer>(name = "nested", value = <this>.<get-nested>()))
     }
 
   }
@@ -329,7 +329,7 @@ class Row {
       return Transfer(id = <this>.exportInt(property = Transfer::id), name = <this>.exportOptionalString(property = Transfer::name), nested = <this>.exportModel<Transfer>(property = Transfer::nested, adapter = Companion))
     }
 
-    operator fun invoke(id: IntPrimitive, name: OptionalPrimitive<StringPrimitive>, nested: Transfer): Transfer {
+    operator fun invoke(id: IntReference, name: OptionalReference<StringReference>, nested: Transfer): Transfer {
       return Transfer(id = id, name = name, nested = nested)
     }
 
@@ -358,11 +358,11 @@ class Rows {
     get
 
   class Import : Twin<Import> {
-    val rows: FlowPrimitive<Transfer>
+    val rows: FlowReference<Transfer>
       field = rows
       get
 
-    val sink: FlowCollectorPrimitive<Transfer>
+    val sink: FlowCollectorReference<Transfer>
       field = sink
       get
 
@@ -370,7 +370,7 @@ class Rows {
       field = first
       get
 
-    constructor(rows: FlowPrimitive<Transfer>, sink: FlowCollectorPrimitive<Transfer>, first: Transfer) /* primary */ {
+    constructor(rows: FlowReference<Transfer>, sink: FlowCollectorReference<Transfer>, first: Transfer) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -378,7 +378,7 @@ class Rows {
 
     override fun layout(scope: TwinScope): Import {
       scope.model(name = "Rows")
-      return Import(rows = scope.field<FlowPrimitive<Transfer>>(name = "rows", value = <this>.<get-rows>()), sink = scope.field<FlowCollectorPrimitive<Transfer>>(name = "sink", value = <this>.<get-sink>()), first = scope.field<Transfer>(name = "first", value = <this>.<get-first>()))
+      return Import(rows = scope.field<FlowReference<Transfer>>(name = "rows", value = <this>.<get-rows>()), sink = scope.field<FlowCollectorReference<Transfer>>(name = "sink", value = <this>.<get-sink>()), first = scope.field<Transfer>(name = "first", value = <this>.<get-first>()))
     }
 
   }
@@ -400,7 +400,7 @@ class Rows {
       <this>.property<Transfer>(property = Import::first, descriptor = Companion)
     }
 
-    operator fun invoke(rows: FlowPrimitive<Transfer>, sink: FlowCollectorPrimitive<Transfer>, first: Transfer): Import {
+    operator fun invoke(rows: FlowReference<Transfer>, sink: FlowCollectorReference<Transfer>, first: Transfer): Import {
       return Import(rows = rows, sink = sink, first = first)
     }
 

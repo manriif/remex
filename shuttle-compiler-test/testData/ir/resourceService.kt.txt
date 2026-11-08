@@ -4,16 +4,16 @@ package test
 @ClientService(service = DatabaseService::class)
 abstract class DatabaseClientService : Faults {
   internal class Impl : DatabaseClientService {
-    internal val open$0: Invocable<String, StringPrimitive, ResourcePrimitive<Connection>, ResourceHandle<Connection>>
-      field = registrars.<get-functions>().create<String, StringPrimitive, ResourcePrimitive<Connection>, ResourceHandle<Connection>>(receiver = null, name = "open", signature = 3856913551691387295L, importAdapter = BuiltinAdapters.<get-String>(), descriptor = BuiltinAdapters.<get-String>(), exportAdapter = Companion.of<Connection>())
+    internal val open$0: Invocable<String, StringReference, ResourceReference<Connection>, ResourceHandle<Connection>>
+      field = registrars.<get-functions>().create<String, StringReference, ResourceReference<Connection>, ResourceHandle<Connection>>(receiver = null, name = "open", signature = 3856913551691387295L, importAdapter = BuiltinAdapters.<get-String>(), descriptor = BuiltinAdapters.<get-String>(), exportAdapter = Companion.of<Connection>())
       internal get
 
-    internal val name$1: Invocable<ResourceHandle<Connection>, ResourcePrimitive<Connection>, StringPrimitive, String>
-      field = registrars.<get-functions>().create<ResourceHandle<Connection>, ResourcePrimitive<Connection>, StringPrimitive, String>(receiver = "Connection", name = "name", signature = 2814954706466000421L, importAdapter = Companion.of<Connection>(), descriptor = Companion.of<Connection>(), exportAdapter = BuiltinAdapters.<get-String>())
+    internal val name$1: Invocable<ResourceHandle<Connection>, ResourceReference<Connection>, StringReference, String>
+      field = registrars.<get-functions>().create<ResourceHandle<Connection>, ResourceReference<Connection>, StringReference, String>(receiver = "Connection", name = "name", signature = 2814954706466000421L, importAdapter = Companion.of<Connection>(), descriptor = Companion.of<Connection>(), exportAdapter = BuiltinAdapters.<get-String>())
       internal get
 
-    internal val query$2: Invocable<Query, Import, IntPrimitive, Int>
-      field = registrars.<get-functions>().create<Query, Import, IntPrimitive, Int>(receiver = "Connection", name = "query", signature = -1856397237493604206L, importAdapter = Companion, descriptor = Companion, exportAdapter = BuiltinAdapters.<get-Int>())
+    internal val query$2: Invocable<Query, Import, IntReference, Int>
+      field = registrars.<get-functions>().create<Query, Import, IntReference, Int>(receiver = "Connection", name = "query", signature = -1856397237493604206L, importAdapter = Companion, descriptor = Companion, exportAdapter = BuiltinAdapters.<get-Int>())
       internal get
 
     constructor(registrars: ClientServiceRegistrars) /* primary */ {
@@ -123,15 +123,15 @@ class Query {
     get
 
   class Import : Twin<Import> {
-    val connection: ResourcePrimitive<Connection>
+    val connection: ResourceReference<Connection>
       field = connection
       get
 
-    val sql: StringPrimitive
+    val sql: StringReference
       field = sql
       get
 
-    constructor(connection: ResourcePrimitive<Connection>, sql: StringPrimitive) /* primary */ {
+    constructor(connection: ResourceReference<Connection>, sql: StringReference) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -139,7 +139,7 @@ class Query {
 
     override fun layout(scope: TwinScope): Import {
       scope.model(name = "Query")
-      return Import(connection = scope.field<ResourcePrimitive<Connection>>(name = "connection", value = <this>.<get-connection>()), sql = scope.field<StringPrimitive>(name = "sql", value = <this>.<get-sql>()))
+      return Import(connection = scope.field<ResourceReference<Connection>>(name = "connection", value = <this>.<get-connection>()), sql = scope.field<StringReference>(name = "sql", value = <this>.<get-sql>()))
     }
 
   }
@@ -160,7 +160,7 @@ class Query {
       <this>.property(property = Import::sql)
     }
 
-    operator fun invoke(connection: ResourcePrimitive<Connection>, sql: StringPrimitive): Import {
+    operator fun invoke(connection: ResourceReference<Connection>, sql: StringReference): Import {
       return Import(connection = connection, sql = sql)
     }
 

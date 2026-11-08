@@ -26,6 +26,14 @@ class Page(val items: Int, val last: Boolean)
 @FunctionInput
 class Pages(val pages: Flow<Range>, val sink: FlowCollector<Page>)
 
+// Collected before the call, so the function needs no suspend.
+@FunctionInput
+class Batch(val ranges: List<Range>, val tags: Set<String>, val codes: Array<Int>)
+
+// Below an absent model, the stream is never read.
+@FunctionInput
+class MaybePages(val pages: Pages?, val batch: Batch?)
+
 @Fault
 sealed class SearchFault(message: String?) : IllegalStateException(message)
 
@@ -41,7 +49,9 @@ class Timeout(code: Int, val seconds: Long) : Failure(code)
         Function("ping", Unit::class, Unit::class),
         Function("twice", Int::class, Int::class),
         Function("search", Query::class, Page::class, suspend = true),
-        Function("paginate", Pages::class, Unit::class, suspend = true)
+        Function("paginate", Pages::class, Unit::class, suspend = true),
+        Function("count", Batch::class, Int::class),
+        Function("paginateIfAny", MaybePages::class, Unit::class, suspend = true)
     ],
     faults = [SearchFault::class, Failure::class, Timeout::class]
 )
@@ -59,6 +69,13 @@ class TestServerService {
 
     override suspend fun paginate(pages: Flow<Range>, sink: FlowCollector<Page>) {
         pages.collect { sink.emit(Page(it.end - it.start, false)) }
+    }
+
+    override fun count(ranges: List<Range>, tags: Set<String>, codes: Array<Int>): Int =
+        ranges.size + tags.size + codes.size
+
+    override suspend fun paginateIfAny(pages: Pages?, batch: Batch?) {
+        pages?.let { paginate(it.pages, it.sink) }
     }
 
     override fun failure(throwable: Throwable): Failure? = when (throwable) {

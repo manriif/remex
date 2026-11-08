@@ -80,9 +80,9 @@ include(":shuttle-utils")
 
 includeNested("shuttle-transport", "core")
 includeNested("shuttle-transport", "memory")
-includeNested("shuttle-transport", "ktor", "core")
+/*includeNested("shuttle-transport", "ktor", "core")
 includeNested("shuttle-transport", "ktor", "client")
 includeNested("shuttle-transport", "ktor", "server")
 includeNested("shuttle-transport", "worker", "core")
 includeNested("shuttle-transport", "worker", "client")
-includeNested("shuttle-transport", "worker", "server")
+includeNested("shuttle-transport", "worker", "server")*/

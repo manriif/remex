@@ -11,7 +11,6 @@ import kotlin.time.Instant
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.test.runTest
 import shuttle.client.ShuttleClient
-import shuttle.client.dsl.reference.asReference
 import shuttle.client.invocable.await
 import shuttle.client.service.dsl.FromEpochSeconds
 import shuttle.client.service.dsl.Literal
@@ -63,8 +62,8 @@ class CompositeTest {
     fun literals() = composite { client ->
         val compare by client.programs.creating(Request, Response) { request ->
             var label by "other"
-            val busy = request.status.asReference() Equals Literal(Status.Busy)
-            val long = request.timeout.asReference() NotEquals Literal(1.seconds)
+            val busy = request.status Equals Literal(Status.Busy)
+            val long = request.timeout NotEquals Literal(1.seconds)
 
             If(busy And long) {
                 label = Literal("busy and long")

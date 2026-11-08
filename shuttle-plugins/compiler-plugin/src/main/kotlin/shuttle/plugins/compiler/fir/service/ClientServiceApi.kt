@@ -49,11 +49,6 @@ internal class ClientServiceApi(
     private val impl = clientService.createNestedClassId(ClientServiceNames.impl).className()
     private val scope = Shuttle.Client.BlockScope.classId.className().parameterizedBy(STAR)
 
-    private val asReference = MemberName(
-        Shuttle.Client.Dsl.Reference.fqn.asString(),
-        "asReference"
-    )
-
     // The return type of the program side of inline functions.
     private val returnType = TypeVariableName("R")
 
@@ -206,15 +201,15 @@ internal class ClientServiceApi(
             None -> listOf(program(null, emptyList(), null))
 
             is Builtin -> listOf(
-                program(ParameterSpec.unnamed(input.primitive.className()), emptyList(), self)
+                program(ParameterSpec.unnamed(input.reference.className()), emptyList(), self)
             )
 
             is Resource -> listOf(
-                program(ParameterSpec.unnamed(input.primitive()), emptyList(), self)
+                program(ParameterSpec.unnamed(input.reference()), emptyList(), self)
             )
 
             is Composite -> listOf(
-                program(ParameterSpec.unnamed(input.primitive()), emptyList(), self)
+                program(ParameterSpec.unnamed(input.reference()), emptyList(), self)
             )
 
             is Model if function.kind == FunctionKind.Property -> listOf(
@@ -258,9 +253,9 @@ internal class ClientServiceApi(
 
         return when (input) {
             None -> listOf(program(receiver, emptyList(), null))
-            is Builtin -> single(input.primitive.className())
-            is Resource -> single(input.primitive())
-            is Composite -> single(input.primitive())
+            is Builtin -> single(input.reference.className())
+            is Resource -> single(input.reference())
+            is Composite -> single(input.reference())
             is Model -> {
                 val import = input.import.className()
                 val fields = fields(input.import) ?: return emptyList()
@@ -278,7 +273,7 @@ internal class ClientServiceApi(
 
         fun program(name: String, modifier: KModifier?, comparison: String? = null): ApiProgram? {
             val call = extensionCall(function.input, name) ?: return null
-            val boolean = Shuttle.Client.Dsl.Reference.boolean.className()
+            val boolean = Shuttle.Reference.boolean.className()
 
             return ApiProgram(
                 name = name,
@@ -308,9 +303,9 @@ internal class ClientServiceApi(
 
         return when (input) {
             None -> null
-            is Builtin -> ExtensionCall(input.primitive.className(), emptyList(), self)
-            is Resource -> ExtensionCall(input.primitive(), emptyList(), self)
-            is Composite -> ExtensionCall(input.primitive(), emptyList(), self)
+            is Builtin -> ExtensionCall(input.reference.className(), emptyList(), self)
+            is Resource -> ExtensionCall(input.reference(), emptyList(), self)
+            is Composite -> ExtensionCall(input.reference(), emptyList(), self)
             is Model -> {
                 val fields = fields(input.import)?.takeIf { it.isNotEmpty() } ?: return null
                 val parameters = fields.drop(1)
@@ -334,7 +329,7 @@ internal class ClientServiceApi(
         val collector = fields.lastOrNull() ?: return emptyList()
 
         val element = (collector.type as? ParameterizedTypeName)?.typeArguments?.singleOrNull()
-        val builtin = Shuttle.Primitive.builtins.indexOfFirst { it.className() == element }
+        val builtin = Shuttle.Reference.builtins.indexOfFirst { it.className() == element }
 
         if (element == null || builtin < 0) {
             return emptyList()
@@ -358,12 +353,12 @@ internal class ClientServiceApi(
         )
 
         // The reference adapter of the builtin, so the flow gives references.
-        val adapters = Shuttle.Client.Primitive.fqn.asString()
+        val adapters = Shuttle.Client.Adapter.fqn.asString()
 
         val value = KotlinBuiltins[builtin]
 
         // A ByteArray has no companion to extend.
-        val adapter = if (element == Shuttle.Primitive.byteArray.className()) {
+        val adapter = if (element == Shuttle.Reference.byteArray.className()) {
             CodeBlock.of("%M", MemberName(adapters, "ByteArrayAdapter"))
         } else {
             CodeBlock.of("%T.%M", value.className(), MemberName(adapters, "adapter"))
@@ -377,8 +372,8 @@ internal class ClientServiceApi(
             call
         )
 
-        val flow = Shuttle.Client.Dsl.Reference.flow.className()
-        val reference = Shuttle.Client.Dsl.Reference.builtins[builtin].className()
+        val flow = Shuttle.Reference.flow.className()
+        val reference = Shuttle.Reference.builtins[builtin].className()
 
         val program = ApiProgram(
             name = name,
@@ -391,7 +386,7 @@ internal class ClientServiceApi(
         return listOf(program)
     }
 
-    // with(scope) { service.name$index(argument).asReference() }
+    // with(scope) { service.name$index(argument) }
     // A comparison compares the result of compareTo with 0, like LessThan(Literal(0)).
     private fun programBody(
         property: String,
@@ -406,13 +401,10 @@ internal class ClientServiceApi(
             argument ?: ""
         )
 
-        val reference = output is Builtin || output is Resource || output is Composite
-        val converted = if (reference) CodeBlock.of("%L.%M()", call, asReference) else call
-
         val compared = if (comparison == null) {
-            converted
+            call
         } else {
-            CodeBlock.of("%L.%N(Literal(0))", converted, comparison)
+            CodeBlock.of("%L.%N(Literal(0))", call, comparison)
         }
 
         val returns = if (output == None) "" else "return "
@@ -441,9 +433,9 @@ internal class ClientServiceApi(
             return parameter to CodeBlock.of("%N", parameter)
         }
 
-        val optional = Shuttle.Primitive.optional.className()
+        val optional = Shuttle.Reference.optional.className()
         val type = optional.parameterizedBy(builtin.reference.className())
-        val adapters = Shuttle.Primitive.BuiltinAdapters.classId.className()
+        val adapters = Shuttle.Reference.BuiltinAdapters.classId.className()
         val adapter = CodeBlock.of("%T.Nullable%L", adapters, builtin.value.shortClassName)
         val optionalField = Shuttle.Client.Adapter.optionalField
 
@@ -674,7 +666,7 @@ internal class ClientServiceApi(
     private fun literals(type: ClassId, mapper: ClassId, reference: ClassName): List<FunSpec> {
         val transfer = mapper.mapperTransfer(session) ?: return emptyList()
 
-        val adapters = Shuttle.Primitive.BuiltinAdapters.classId.className()
+        val adapters = Shuttle.Reference.BuiltinAdapters.classId.className()
 
         val adapter = if (transfer in KotlinBuiltins) {
             CodeBlock.of("%T.%N", adapters, transfer.shortClassName.asString())
@@ -700,7 +692,7 @@ internal class ClientServiceApi(
                     adapter
                 )
 
-        val optional = Shuttle.Client.Dsl.Reference.optional.className().parameterizedBy(reference)
+        val optional = Shuttle.Reference.optional.className().parameterizedBy(reference)
 
         val jvmName = AnnotationSpec.builder(JvmName::class)
             .addMember("%S", "OptionalLiteral${type.shortClassName}")
@@ -769,7 +761,7 @@ internal class ClientServiceApi(
 
     // The constructor parameters of a twin, or null when they cannot be read.
     // A defaulted field of a function input is a nullable parameter defaulting to null, like
-    // startIndex: IntPrimitive? = null. Left out, it travels absent and the server applies the
+    // startIndex: IntReference? = null. Left out, it travels absent and the server applies the
     // Kotlin default.
     private fun fields(twin: ClassId): List<ParameterSpec>? {
         val symbol = session.symbolProvider.getClassLikeSymbolByClassId(twin) as? FirClassSymbol<*>

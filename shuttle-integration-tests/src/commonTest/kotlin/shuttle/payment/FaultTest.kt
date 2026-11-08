@@ -3,7 +3,6 @@ package shuttle.payment
 import kotlinx.coroutines.test.runTest
 import shuttle.client.ClientEnvironmentFactory
 import shuttle.client.ShuttleClient
-import shuttle.client.dsl.reference.asReference
 import shuttle.client.invocable.await
 import shuttle.client.service.dsl.IllegalStateException
 import shuttle.payment.dsl.CardExpired
@@ -44,7 +43,7 @@ class FaultTest {
                 total = Charge(payment.amount)
             }.Catch(IllegalStateException) { throwable ->
                 val error by throwable
-                label = Literal("caught ") + error.data.message.asReference()
+                label = Literal("caught ") + error.data.message
             }
 
             Return(Outcome(label, total))
@@ -82,7 +81,7 @@ class FaultTest {
                 code = Charge(payment.amount)
             }.Catch(PaymentRefused) { throwable ->
                 val error by throwable
-                code = error.data.code.asReference()
+                code = error.data.code
             }
 
             Return(Outcome(Literal("done"), code))
@@ -101,7 +100,7 @@ class FaultTest {
                 Throw(CardExpired(payment.amount, Literal(3)))
             }.Catch(PaymentRefused) { throwable ->
                 val error by throwable
-                label = Literal("refused ") + error.data.code.asReference().ToString()
+                label = Literal("refused ") + error.data.code.ToString()
             }
 
             Return(Outcome(label, payment.amount))
@@ -120,7 +119,7 @@ class FaultTest {
                 Throw(Declined)
             }.Catch(PaymentFault) { throwable ->
                 val error by throwable
-                label = Literal("caught ") + error.data.message.asReference()
+                label = Literal("caught ") + error.data.message
             }
 
             Return(Outcome(label, payment.amount))

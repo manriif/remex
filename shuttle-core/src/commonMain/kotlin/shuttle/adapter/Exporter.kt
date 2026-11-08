@@ -2,19 +2,23 @@ package shuttle.adapter
 
 import kotlin.reflect.KProperty1
 import shuttle.annotation.ShuttleGeneratedApi
-import shuttle.primitive.BooleanPrimitive
-import shuttle.primitive.ByteArrayPrimitive
-import shuttle.primitive.BytePrimitive
-import shuttle.primitive.CharPrimitive
-import shuttle.primitive.CompositePrimitive
-import shuttle.primitive.DoublePrimitive
-import shuttle.primitive.FloatPrimitive
-import shuttle.primitive.IntPrimitive
-import shuttle.primitive.LongPrimitive
-import shuttle.primitive.OptionalPrimitive
-import shuttle.primitive.ResourcePrimitive
-import shuttle.primitive.ShortPrimitive
-import shuttle.primitive.StringPrimitive
+import shuttle.reference.BooleanReference
+import shuttle.reference.ByteArrayReference
+import shuttle.reference.ByteReference
+import shuttle.reference.CharReference
+import shuttle.reference.CompositeReference
+import shuttle.reference.DoubleReference
+import shuttle.reference.FloatReference
+import shuttle.reference.IntReference
+import shuttle.reference.ListReference
+import shuttle.reference.MapReference
+import shuttle.reference.ArrayReference
+import shuttle.reference.SetReference
+import shuttle.reference.LongReference
+import shuttle.reference.OptionalReference
+import shuttle.reference.ResourceReference
+import shuttle.reference.ShortReference
+import shuttle.reference.StringReference
 
 @ShuttleGeneratedApi
 public interface Exporter<Export> {
@@ -29,88 +33,110 @@ public interface Exporter<Export> {
     ): T
 
     public fun <T> exportOptionalModel(
-        property: KProperty1<Export, OptionalPrimitive<T>>,
+        property: KProperty1<Export, OptionalReference<T>>,
         adapter: ExportAdapter<T, *>
-    ): OptionalPrimitive<T>
+    ): OptionalReference<T>
 
-    public fun exportBoolean(property: KProperty1<Export, BooleanPrimitive>): BooleanPrimitive
+    // A collection leaves whole, its elements described by their adapter.
+    public fun <T> exportList(
+        property: KProperty1<Export, ListReference<T>>,
+        adapter: ExportAdapter<T, *>
+    ): ListReference<T>
 
-    public fun exportByte(property: KProperty1<Export, BytePrimitive>): BytePrimitive
+    public fun <K, V> exportMap(
+        property: KProperty1<Export, MapReference<K, V>>,
+        key: ExportAdapter<K, *>,
+        value: ExportAdapter<V, *>
+    ): MapReference<K, V>
 
-    public fun exportShort(property: KProperty1<Export, ShortPrimitive>): ShortPrimitive
+    public fun <T> exportSet(
+        property: KProperty1<Export, SetReference<T>>,
+        adapter: ExportAdapter<T, *>
+    ): SetReference<T>
 
-    public fun exportInt(property: KProperty1<Export, IntPrimitive>): IntPrimitive
+    public fun <T> exportArray(
+        property: KProperty1<Export, ArrayReference<T>>,
+        adapter: ExportAdapter<T, *>
+    ): ArrayReference<T>
 
-    public fun exportLong(property: KProperty1<Export, LongPrimitive>): LongPrimitive
+    public fun exportBoolean(property: KProperty1<Export, BooleanReference>): BooleanReference
 
-    public fun exportFloat(property: KProperty1<Export, FloatPrimitive>): FloatPrimitive
+    public fun exportByte(property: KProperty1<Export, ByteReference>): ByteReference
 
-    public fun exportDouble(property: KProperty1<Export, DoublePrimitive>): DoublePrimitive
+    public fun exportShort(property: KProperty1<Export, ShortReference>): ShortReference
 
-    public fun exportChar(property: KProperty1<Export, CharPrimitive>): CharPrimitive
+    public fun exportInt(property: KProperty1<Export, IntReference>): IntReference
 
-    public fun exportString(property: KProperty1<Export, StringPrimitive>): StringPrimitive
+    public fun exportLong(property: KProperty1<Export, LongReference>): LongReference
 
-    public fun exportByteArray(property: KProperty1<Export, ByteArrayPrimitive>): ByteArrayPrimitive
+    public fun exportFloat(property: KProperty1<Export, FloatReference>): FloatReference
+
+    public fun exportDouble(property: KProperty1<Export, DoubleReference>): DoubleReference
+
+    public fun exportChar(property: KProperty1<Export, CharReference>): CharReference
+
+    public fun exportString(property: KProperty1<Export, StringReference>): StringReference
+
+    public fun exportByteArray(property: KProperty1<Export, ByteArrayReference>): ByteArrayReference
 
     ///////////////////////////////////////////////////////////////////////////
     // Optional
     ///////////////////////////////////////////////////////////////////////////
 
     public fun exportOptionalBoolean(
-        property: KProperty1<Export, OptionalPrimitive<BooleanPrimitive>>
-    ): OptionalPrimitive<BooleanPrimitive>
+        property: KProperty1<Export, OptionalReference<BooleanReference>>
+    ): OptionalReference<BooleanReference>
 
     public fun exportOptionalByte(
-        property: KProperty1<Export, OptionalPrimitive<BytePrimitive>>
-    ): OptionalPrimitive<BytePrimitive>
+        property: KProperty1<Export, OptionalReference<ByteReference>>
+    ): OptionalReference<ByteReference>
 
     public fun exportOptionalShort(
-        property: KProperty1<Export, OptionalPrimitive<ShortPrimitive>>
-    ): OptionalPrimitive<ShortPrimitive>
+        property: KProperty1<Export, OptionalReference<ShortReference>>
+    ): OptionalReference<ShortReference>
 
     public fun exportOptionalInt(
-        property: KProperty1<Export, OptionalPrimitive<IntPrimitive>>
-    ): OptionalPrimitive<IntPrimitive>
+        property: KProperty1<Export, OptionalReference<IntReference>>
+    ): OptionalReference<IntReference>
 
     public fun exportOptionalLong(
-        property: KProperty1<Export, OptionalPrimitive<LongPrimitive>>
-    ): OptionalPrimitive<LongPrimitive>
+        property: KProperty1<Export, OptionalReference<LongReference>>
+    ): OptionalReference<LongReference>
 
     public fun exportOptionalFloat(
-        property: KProperty1<Export, OptionalPrimitive<FloatPrimitive>>
-    ): OptionalPrimitive<FloatPrimitive>
+        property: KProperty1<Export, OptionalReference<FloatReference>>
+    ): OptionalReference<FloatReference>
 
     public fun exportOptionalDouble(
-        property: KProperty1<Export, OptionalPrimitive<DoublePrimitive>>
-    ): OptionalPrimitive<DoublePrimitive>
+        property: KProperty1<Export, OptionalReference<DoubleReference>>
+    ): OptionalReference<DoubleReference>
 
     public fun exportOptionalChar(
-        property: KProperty1<Export, OptionalPrimitive<CharPrimitive>>
-    ): OptionalPrimitive<CharPrimitive>
+        property: KProperty1<Export, OptionalReference<CharReference>>
+    ): OptionalReference<CharReference>
 
     public fun exportOptionalString(
-        property: KProperty1<Export, OptionalPrimitive<StringPrimitive>>
-    ): OptionalPrimitive<StringPrimitive>
+        property: KProperty1<Export, OptionalReference<StringReference>>
+    ): OptionalReference<StringReference>
 
     public fun exportOptionalByteArray(
-        property: KProperty1<Export, OptionalPrimitive<ByteArrayPrimitive>>
-    ): OptionalPrimitive<ByteArrayPrimitive>
+        property: KProperty1<Export, OptionalReference<ByteArrayReference>>
+    ): OptionalReference<ByteArrayReference>
 
     ///////////////////////////////////////////////////////////////////////////
     // Resource
     ///////////////////////////////////////////////////////////////////////////
 
     public fun <T> exportResource(
-        property: KProperty1<Export, ResourcePrimitive<T>>
-    ): ResourcePrimitive<T>
+        property: KProperty1<Export, ResourceReference<T>>
+    ): ResourceReference<T>
 
     ///////////////////////////////////////////////////////////////////////////
     // Composite
     ///////////////////////////////////////////////////////////////////////////
 
     public fun <T, M : Mapper<T, *>, P> exportComposite(
-        property: KProperty1<Export, CompositePrimitive<T, M>>,
+        property: KProperty1<Export, CompositeReference<T, M>>,
         transfer: TransferAdapter<*, P>
-    ): CompositePrimitive<T, M>
+    ): CompositeReference<T, M>
 }

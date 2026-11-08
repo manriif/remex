@@ -1,10 +1,9 @@
 package shuttle.client.compiler.literal
 
 import shuttle.adapter.TransferAdapter
-import shuttle.primitive.CompositeAdapter
+import shuttle.reference.CompositeAdapter
 import shuttle.client.compiler.reference.OptionalReferenceImpl
 import kotlin.reflect.KClass
-import shuttle.client.dsl.reference.ByteArrayReference
 import shuttle.adapter.ExportAdapter
 import shuttle.adapter.Twin
 import shuttle.client.adapter.ReferenceImporterImpl
@@ -16,20 +15,21 @@ import shuttle.client.compiler.reference.CompositeReferenceImpl
 import shuttle.client.compiler.reference.operand.ConstantImportSource
 import shuttle.client.dsl.literal.LiteralScope
 import shuttle.client.dsl.literal.NullLiterals
-import shuttle.client.dsl.reference.BooleanReference
-import shuttle.client.dsl.reference.ByteReference
-import shuttle.client.dsl.reference.CharReference
-import shuttle.client.dsl.reference.CompositeReference
-import shuttle.client.dsl.reference.DoubleReference
-import shuttle.client.dsl.reference.FloatReference
-import shuttle.client.dsl.reference.IntReference
-import shuttle.client.dsl.reference.LongReference
-import shuttle.client.dsl.reference.OptionalReference
-import shuttle.client.dsl.reference.ShortReference
-import shuttle.client.dsl.reference.StringReference
 import shuttle.client.field.FieldGetter
 import shuttle.adapter.Mapper
 import shuttle.value.Value
+import shuttle.reference.OptionalReference
+import shuttle.reference.BooleanReference
+import shuttle.reference.ByteReference
+import shuttle.reference.ShortReference
+import shuttle.reference.IntReference
+import shuttle.reference.LongReference
+import shuttle.reference.FloatReference
+import shuttle.reference.DoubleReference
+import shuttle.reference.CharReference
+import shuttle.reference.StringReference
+import shuttle.reference.ByteArrayReference
+import shuttle.reference.CompositeReference
 
 internal object LiteralScopeImpl : LiteralScope {
 

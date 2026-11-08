@@ -253,7 +253,7 @@ internal class AdapterDeclarationExtension(session: FirSession) :
         return createMemberFunction(owner, Key, OperatorNameConventions.INVOKE, type) {
             status { isOperator = true }
 
-            twin.invokeParameters(model, session).forEach { (name, type) ->
+            twin.fields(model, session).forEach { (name, type) ->
                 valueParameter(name, type)
             }
         }.symbol
@@ -264,7 +264,7 @@ internal class AdapterDeclarationExtension(session: FirSession) :
     ///////////////////////////////////////////////////////////////////////////
 
     // A model that is also a program model builds its program twin. The invoke of its function
-    // twin would take the same primitives.
+    // twin would take the same references.
     private val FirClassSymbol<*>.constructibleTwin: Twin?
         get() {
             val constructible = twins.filter { it.isConstructible }

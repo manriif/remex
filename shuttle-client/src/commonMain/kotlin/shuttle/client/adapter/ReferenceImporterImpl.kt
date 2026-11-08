@@ -12,27 +12,14 @@ import shuttle.client.compiler.reference.BuiltinType
 import shuttle.client.compiler.reference.CompositeReferenceImpl
 import shuttle.client.compiler.reference.FlowCollectorReferenceImpl
 import shuttle.client.compiler.reference.FlowReferenceImpl
+import shuttle.client.compiler.reference.ArrayReferenceImpl
+import shuttle.client.compiler.reference.ListReferenceImpl
+import shuttle.client.compiler.reference.SetReferenceImpl
+import shuttle.client.compiler.reference.operand.ElementHandle
 import shuttle.client.compiler.reference.OptionalReferenceImpl
 import shuttle.client.compiler.reference.ResourceReferenceImpl
 import shuttle.client.compiler.reference.operand.ElementImportSource
 import shuttle.client.compiler.reference.operand.ImportSource
-import shuttle.client.dsl.reference.BooleanReference
-import shuttle.client.dsl.reference.BuiltinReference
-import shuttle.client.dsl.reference.ByteArrayReference
-import shuttle.client.dsl.reference.ByteReference
-import shuttle.client.dsl.reference.CharReference
-import shuttle.client.dsl.reference.CompositeReference
-import shuttle.client.dsl.reference.DoubleReference
-import shuttle.client.dsl.reference.FloatReference
-import shuttle.client.dsl.reference.FlowCollectorReference
-import shuttle.client.dsl.reference.FlowReference
-import shuttle.client.dsl.reference.IntReference
-import shuttle.client.dsl.reference.LongReference
-import shuttle.client.dsl.reference.OptionalReference
-import shuttle.client.dsl.reference.OptionalReference as Optional
-import shuttle.client.dsl.reference.ResourceReference
-import shuttle.client.dsl.reference.ShortReference
-import shuttle.client.dsl.reference.StringReference
 import shuttle.client.field.FieldGetter
 import shuttle.client.field.NullableBoolean
 import shuttle.client.field.orNullable
@@ -40,6 +27,27 @@ import shuttle.client.stream.StreamSource
 import shuttle.resource.ResourceHandle
 import shuttle.utils.closeable.UnsafeCloseableScope
 import shuttle.value.ValueType
+import shuttle.reference.BuiltinReference
+import shuttle.reference.ArrayReference
+import shuttle.reference.ListReference
+import shuttle.reference.MapReference
+import shuttle.client.compiler.reference.MapReferenceImpl
+import shuttle.reference.SetReference
+import shuttle.reference.OptionalReference
+import shuttle.reference.BooleanReference
+import shuttle.reference.ByteReference
+import shuttle.reference.ShortReference
+import shuttle.reference.IntReference
+import shuttle.reference.LongReference
+import shuttle.reference.FloatReference
+import shuttle.reference.DoubleReference
+import shuttle.reference.CharReference
+import shuttle.reference.StringReference
+import shuttle.reference.ByteArrayReference
+import shuttle.reference.FlowReference
+import shuttle.reference.FlowCollectorReference
+import shuttle.reference.ResourceReference
+import shuttle.reference.CompositeReference
 
 // Below a nullable model, the importer is nullable: its leaves are absent with the model.
 internal class ReferenceImporterImpl<Root, Input>(
@@ -134,51 +142,59 @@ internal class ReferenceImporterImpl<Root, Input>(
     private fun <T : Any, P : BuiltinReference<P>> importOptional(
         property: KProperty1<Input, T?>,
         type: BuiltinType<T, P>
-    ): Optional<P> = import(property) { path ->
+    ): OptionalReference<P> = import(property) { path ->
         val operand = field(path, ValueType.nullable(type.valueType), getter.then(property))
         OptionalReferenceImpl.of(type, operand)
     }
 
     override fun importOptionalBoolean(
         property: KProperty1<Input, Boolean?>
-    ): Optional<BooleanReference> =
+    ): OptionalReference<BooleanReference> =
         importOptional(property, BuiltinType.Boolean)
 
-    override fun importOptionalByte(property: KProperty1<Input, Byte?>): Optional<ByteReference> =
+    override fun importOptionalByte(
+        property: KProperty1<Input, Byte?>
+    ): OptionalReference<ByteReference> =
         importOptional(property, BuiltinType.Byte)
 
     override fun importOptionalShort(
         property: KProperty1<Input, Short?>
-    ): Optional<ShortReference> =
+    ): OptionalReference<ShortReference> =
         importOptional(property, BuiltinType.Short)
 
-    override fun importOptionalInt(property: KProperty1<Input, Int?>): Optional<IntReference> =
+    override fun importOptionalInt(
+        property: KProperty1<Input, Int?>
+    ): OptionalReference<IntReference> =
         importOptional(property, BuiltinType.Int)
 
-    override fun importOptionalLong(property: KProperty1<Input, Long?>): Optional<LongReference> =
+    override fun importOptionalLong(
+        property: KProperty1<Input, Long?>
+    ): OptionalReference<LongReference> =
         importOptional(property, BuiltinType.Long)
 
     override fun importOptionalFloat(
         property: KProperty1<Input, Float?>
-    ): Optional<FloatReference> =
+    ): OptionalReference<FloatReference> =
         importOptional(property, BuiltinType.Float)
 
     override fun importOptionalDouble(
         property: KProperty1<Input, Double?>
-    ): Optional<DoubleReference> =
+    ): OptionalReference<DoubleReference> =
         importOptional(property, BuiltinType.Double)
 
-    override fun importOptionalChar(property: KProperty1<Input, Char?>): Optional<CharReference> =
+    override fun importOptionalChar(
+        property: KProperty1<Input, Char?>
+    ): OptionalReference<CharReference> =
         importOptional(property, BuiltinType.Char)
 
     override fun importOptionalString(
         property: KProperty1<Input, String?>
-    ): Optional<StringReference> =
+    ): OptionalReference<StringReference> =
         importOptional(property, BuiltinType.String)
 
     override fun importOptionalByteArray(
         property: KProperty1<Input, ByteArray?>
-    ): Optional<ByteArrayReference> =
+    ): OptionalReference<ByteArrayReference> =
         importOptional(property, BuiltinType.ByteArray)
 
     ///////////////////////////////////////////////////////////////////////////
@@ -230,44 +246,134 @@ internal class ReferenceImporterImpl<Root, Input>(
     // Collection
     ///////////////////////////////////////////////////////////////////////////
 
-    // A collection is read in place, each collection of the flow iterates it anew.
-    private fun <T> iterableSource(
-        property: KProperty1<Input, Iterable<T>>
-    ): FieldGetter<Root, StreamSource<T>> =
-        getter.then(property).map { StreamSource.OfIterator(it.iterator()) }
+    // A list, a set or an array comes whole with the inputs, as the list of its elements, which
+    // the program reads from its handle.
+    private fun <T, E, C> importCollection(
+        property: KProperty1<Input, *>,
+        elements: FieldGetter<Root, List<T>?>,
+        kind: (Operand, (ElementHandle) -> E) -> C,
+        convertElement: (ReferenceImporterImpl<T, T>) -> E
+    ): C = import(property) { path ->
+        val convert = { elementSource: ImportSource<T> ->
+            ReferenceImporterImpl(
+                source = elementSource,
+                getter = FieldGetter.self(),
+                parentPath = path
+            ).use(convertElement)
+        }
 
-    private fun <T> arraySource(
-        property: KProperty1<Input, Array<T>>
-    ): FieldGetter<Root, StreamSource<T>> =
-        getter.then(property).map { StreamSource.OfIterator(it.iterator()) }
+        val handle = source.list(path, elements, nullable) { elementSource ->
+            val _ = convert(elementSource)
+        }
 
-    override fun <T, E> importIterable(
-        property: KProperty1<Input, Iterable<T>>,
+        kind(handle) { element -> convert(ElementImportSource(element)) }
+    }
+
+    // A map comes whole as the list of its entries, each a key then a value.
+    private fun <K, V, KI, VI> importEntries(
+        property: KProperty1<Input, Map<K, V>>,
+        convertKey: (ReferenceImporterImpl<Map.Entry<K, V>, K>) -> KI,
+        convertValue: (ReferenceImporterImpl<Map.Entry<K, V>, V>) -> VI
+    ): MapReference<KI, VI> = import(property) { path ->
+        val keyOf = { entrySource: ImportSource<Map.Entry<K, V>> ->
+            val entry = FieldGetter.self<Map.Entry<K, V>>()
+
+            ReferenceImporterImpl(entrySource, entry.then(Map.Entry<K, V>::key), path)
+                .use(convertKey)
+        }
+
+        val valueOf = { entrySource: ImportSource<Map.Entry<K, V>> ->
+            val entry = FieldGetter.self<Map.Entry<K, V>>()
+
+            ReferenceImporterImpl(entrySource, entry.then(Map.Entry<K, V>::value), path)
+                .use(convertValue)
+        }
+
+        val entries = getter.then<Map<K, V>?>(property).map { it?.entries?.toList() }
+
+        val handle = source.list(path, entries, nullable) { entrySource ->
+            val _ = keyOf(entrySource)
+            val _ = valueOf(entrySource)
+        }
+
+        MapReferenceImpl(
+            operand = handle,
+            key = { element -> keyOf(ElementImportSource(element)) },
+            value = { element, firstField -> valueOf(ElementImportSource(element, firstField)) }
+        )
+    }
+
+    override fun <K, V, KI, VI> importMap(
+        property: KProperty1<Input, Map<K, V>>,
+        key: ImportAdapter<K, KI>,
+        value: ImportAdapter<V, VI>
+    ): MapReference<KI, VI> = importEntries(
+        property = property,
+        convertKey = { scope -> key.run { scope.create() } },
+        convertValue = { scope -> value.run { scope.create() } }
+    )
+
+    override fun <K, V, KI, VI> importMap(
+        property: KProperty1<Input, Map<K, V>>,
+        key: ReferenceImportAdapter<K, KI>,
+        value: ReferenceImportAdapter<V, VI>
+    ): MapReference<KI, VI> = importEntries(
+        property = property,
+        convertKey = { scope -> key.run { scope.create() } },
+        convertValue = { scope -> value.run { scope.create() } }
+    )
+
+    private fun <T> list(property: KProperty1<Input, List<T>>) = getter.then<List<T>?>(property)
+
+    private fun <T> set(property: KProperty1<Input, Set<T>>) =
+        getter.then<Set<T>?>(property).map { it?.toList() }
+
+    private fun <T> array(property: KProperty1<Input, Array<T>>) =
+        getter.then<Array<T>?>(property).map { it?.asList() }
+
+    override fun <T, E> importList(
+        property: KProperty1<Input, List<T>>,
         adapter: ImportAdapter<T, E>
-    ): FlowReference<E> = importFlowReference(property, iterableSource(property)) { scope ->
+    ): ListReference<E> = importCollection(property, list(property), ::ListReferenceImpl) { scope ->
         adapter.run { scope.create() }
     }
 
-    override fun <T, E> importIterable(
-        property: KProperty1<Input, Iterable<T>>,
+    override fun <T, E> importList(
+        property: KProperty1<Input, List<T>>,
         adapter: ReferenceImportAdapter<T, E>
-    ): FlowReference<E> = importFlowReference(property, iterableSource(property)) { scope ->
+    ): ListReference<E> = importCollection(property, list(property), ::ListReferenceImpl) { scope ->
+        adapter.run { scope.create() }
+    }
+
+    override fun <T, E> importSet(
+        property: KProperty1<Input, Set<T>>,
+        adapter: ImportAdapter<T, E>
+    ): SetReference<E> = importCollection(property, set(property), ::SetReferenceImpl) { scope ->
+        adapter.run { scope.create() }
+    }
+
+    override fun <T, E> importSet(
+        property: KProperty1<Input, Set<T>>,
+        adapter: ReferenceImportAdapter<T, E>
+    ): SetReference<E> = importCollection(property, set(property), ::SetReferenceImpl) { scope ->
         adapter.run { scope.create() }
     }
 
     override fun <T, E> importArray(
         property: KProperty1<Input, Array<T>>,
         adapter: ImportAdapter<T, E>
-    ): FlowReference<E> = importFlowReference(property, arraySource(property)) { scope ->
-        adapter.run { scope.create() }
-    }
+    ): ArrayReference<E> =
+        importCollection(property, array(property), ::ArrayReferenceImpl) { scope ->
+            adapter.run { scope.create() }
+        }
 
     override fun <T, E> importArray(
         property: KProperty1<Input, Array<T>>,
         adapter: ReferenceImportAdapter<T, E>
-    ): FlowReference<E> = importFlowReference(property, arraySource(property)) { scope ->
-        adapter.run { scope.create() }
-    }
+    ): ArrayReference<E> =
+        importCollection(property, array(property), ::ArrayReferenceImpl) { scope ->
+            adapter.run { scope.create() }
+        }
 
     ///////////////////////////////////////////////////////////////////////////
     // Flow collector

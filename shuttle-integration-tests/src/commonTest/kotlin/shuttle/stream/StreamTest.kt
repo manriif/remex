@@ -5,9 +5,8 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import shuttle.client.ShuttleClient
-import shuttle.client.dsl.reference.asReference
 import shuttle.client.invocable.await
-import shuttle.client.primitive.adapter
+import shuttle.client.adapter.adapter
 import shuttle.server.ShuttleServer
 import shuttle.stream.dsl.CountTo
 import shuttle.stream.dsl.ElementRejected
@@ -125,7 +124,7 @@ class StreamTest {
                 For(batch.values) { _, _ -> count += Literal(1) }
             }.Catch(ElementRejected) { throwable ->
                 val rejected by throwable
-                last = rejected.data.element.asReference()
+                last = rejected.data.element
             }
 
             Rejections(count, last)
@@ -176,7 +175,7 @@ class StreamTest {
                 }.Catch(ElementRejected) { throwable ->
                     val rejected by throwable
                     count += Literal(1)
-                    last = rejected.data.element.asReference()
+                    last = rejected.data.element
                 }
             }
 

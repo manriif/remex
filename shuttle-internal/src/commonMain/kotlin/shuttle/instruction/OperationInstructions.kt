@@ -480,7 +480,7 @@ public data object ProgressionDownToOperationInstruction : OperationInstruction(
 ///////////////////////////////////////////////////////////////////////////
 
 /**
- * Pops a String or ByteArray and pushes its size. A String size is in UTF-16 code units.
+ * Pops a String, ByteArray or list and pushes its size. A String size is in UTF-16 code units.
  */
 public data object SizeOperationInstruction : OperationInstruction(), UnaryOperationInstruction {
 
@@ -496,8 +496,8 @@ public data object SizeOperationInstruction : OperationInstruction(), UnaryOpera
 ///////////////////////////////////////////////////////////////////////////
 
 /**
- * Pops an Int index, then a String or ByteArray, and pushes the Char or Byte at it.
- * Out of range throws IndexOutOfBoundsException, like Kotlin get.
+ * Pops an Int index, then a String, ByteArray or list, and pushes the Char, Byte or element at
+ * it. Out of range throws IndexOutOfBoundsException, like Kotlin get.
  */
 public data object GetOperationInstruction : OperationInstruction(), BinaryOperationInstruction {
 

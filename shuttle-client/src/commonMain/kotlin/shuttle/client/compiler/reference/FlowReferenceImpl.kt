@@ -2,23 +2,30 @@ package shuttle.client.compiler.reference
 
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.Operand
+import shuttle.client.dsl.enumerable.EnumerableInternal
+import shuttle.client.dsl.reference.ReferenceInternal
+import shuttle.client.dsl.reference.referenceToString
+import shuttle.client.dsl.reference.resolved
 import shuttle.client.compiler.flow.IterationFlow
 import shuttle.client.compiler.flow.TryImpl
+import shuttle.client.compiler.reference.operand.ElementHandle
 import shuttle.client.compiler.reference.operand.StreamIteration
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.flow.LoopControl
-import shuttle.client.dsl.reference.FlowReference
 import shuttle.instruction.CloseStreamInstruction
 import shuttle.instruction.IfFalseJumpInstruction
 import shuttle.instruction.NextStreamInstruction
 import shuttle.instruction.OpenStreamInstruction
 import shuttle.instruction.ToJumpInstruction
 import shuttle.value.ValueType
+import shuttle.reference.FlowReference
 
 internal class FlowReferenceImpl<E>(
     override val operand: Operand,
-    private val createElement: (iteration: StreamIteration) -> E
-) : FlowReference<E>() {
+    private val createElement: (element: ElementHandle) -> E
+) : FlowReference<E>,
+    ReferenceInternal<FlowReference<E>>,
+    EnumerableInternal<E> {
 
     override val valueType: ValueType<*>
         get() = ValueType.OfFlow
@@ -26,7 +33,9 @@ internal class FlowReferenceImpl<E>(
     override fun withOperand(operand: Operand): FlowReference<E> =
         FlowReferenceImpl(operand, createElement)
 
-    override fun element(iteration: StreamIteration): E = createElement(iteration)
+    // An element read from its handle, so a derived flow or a list builds its elements the same
+    // way.
+    fun element(element: ElementHandle): E = createElement(element)
 
     override fun <R> loop(
         block: Block<R>,
@@ -70,5 +79,10 @@ internal class FlowReferenceImpl<E>(
 
         iteration.active = false
     }
+
+    override fun toString(): String = referenceToString()
 }
 
+@Suppress("UNCHECKED_CAST")
+internal val <E> FlowReference<E>.impl: FlowReferenceImpl<E>
+    get() = resolved<FlowReferenceImpl<*>>() as FlowReferenceImpl<E>

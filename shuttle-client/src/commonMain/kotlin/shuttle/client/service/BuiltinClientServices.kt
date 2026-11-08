@@ -2,17 +2,17 @@ package shuttle.client.service
 
 import shuttle.annotation.ClientService
 import shuttle.client.dsl.BlockScope
-import shuttle.client.dsl.reference.BooleanReference
-import shuttle.client.dsl.reference.CharReference
-import shuttle.client.dsl.reference.IntReference
-import shuttle.client.dsl.reference.OptionalReference
-import shuttle.client.dsl.reference.StringReference
 import shuttle.client.service.dsl.Drop
 import shuttle.client.service.dsl.IllegalArgumentException as IllegalArgumentFault
 import shuttle.client.service.dsl.IllegalStateException as IllegalStateFault
 import shuttle.client.service.dsl.Take
 import shuttle.service.CoreFaults
 import shuttle.service.CoreService
+import shuttle.reference.OptionalReference
+import shuttle.reference.BooleanReference
+import shuttle.reference.IntReference
+import shuttle.reference.CharReference
+import shuttle.reference.StringReference
 
 @ClientService(CoreService::class)
 public abstract class CoreClientService : CoreFaults {

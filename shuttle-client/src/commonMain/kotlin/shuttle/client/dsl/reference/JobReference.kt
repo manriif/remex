@@ -2,6 +2,8 @@
 
 package shuttle.client.dsl.reference
 
+import shuttle.reference.BooleanReference
+
 public abstract class JobReference internal constructor() : ReferenceInternal<JobReference> {
 
     public abstract fun IsActive(): BooleanReference

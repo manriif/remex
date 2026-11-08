@@ -20,8 +20,8 @@
  * SOFTWARE.
  */
 plugins {
-    org.jetbrains.kotlin.jvm
     id("conventions-common")
+    id("conventions-jvm-base")
 }
 
 kotlin {

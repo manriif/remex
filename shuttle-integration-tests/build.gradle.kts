@@ -21,14 +21,13 @@
  */
 plugins {
     alias(libs.plugins.android.multiplatformLibrary)
-    alias(libs.plugins.conventions.kmp)
+    alias(libs.plugins.conventions.kmp.base)
     alias(libs.plugins.shuttle)
 }
 
 kotlin {
     allTargets()
 
-    // The performance test runs longer than the two seconds Mocha gives a test.
     js {
         nodejs {
             testTask {

@@ -10,14 +10,12 @@ import shuttle.annotation.ProgramInput
 import shuttle.annotation.ProgramOutput
 import shuttle.annotation.ServerEnvironment
 import shuttle.client.ShuttleClient
-import shuttle.client.dsl.reference.asReference
 import shuttle.client.invocable.await
-import shuttle.client.primitive.adapter
+import shuttle.client.adapter.adapter
 import shuttle.client.service.dsl.CoerceIn
 import shuttle.client.service.dsl.IllegalStateException
 import shuttle.client.service.dsl.Lowercase
 import shuttle.client.service.dsl.Trim
-import shuttle.client.service.lowercase
 import shuttle.server.ShuttleServer
 import shuttle.transport.memory.MemoryTransport
 import kotlin.test.Test
@@ -134,7 +132,7 @@ class ShuttleTest {
                     loop.Continue()
                 }.Catch(IllegalStateException) { throwable ->
                     val error by throwable
-                    val message by error.data.message.asReference()
+                    val message by error.data.message
                     order.events.Emit(Literal("giving up: ") + message)
                     Throw(IllegalStateException(Literal("order failed"), cause = error))
                 }.Finally {

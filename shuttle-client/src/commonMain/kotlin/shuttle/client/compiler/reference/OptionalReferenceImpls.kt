@@ -1,6 +1,5 @@
 package shuttle.client.compiler.reference
 
-import shuttle.adapter.Twin
 import shuttle.client.compiler.block.InstructionOperand.Companion.toOperand
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.literal.LiteralScopeImpl
@@ -10,22 +9,19 @@ import shuttle.client.compiler.reference.operand.SelectOperand
 import shuttle.client.compiler.reference.operand.operation
 import shuttle.client.dsl.literal.LiteralScope
 import shuttle.client.dsl.literal.NullLiterals
-import shuttle.client.dsl.reference.BooleanReference
-import shuttle.client.dsl.reference.BuiltinReference
 import shuttle.client.dsl.reference.BuiltinReferenceInternal
-import shuttle.client.dsl.reference.NON_NULL_MESSAGE
-import shuttle.client.dsl.reference.OptionalReference
+import shuttle.client.dsl.reference.OptionalOperationsInternal
 import shuttle.client.dsl.reference.OptionalReferenceInternal
-import shuttle.client.dsl.reference.ResourceReference
-import shuttle.client.dsl.reference.StringReference
 import shuttle.client.dsl.reference.referenceToString
 import shuttle.instruction.IsNotNullComparisonOperationInstruction
 import shuttle.instruction.IsNullComparisonOperationInstruction
 import shuttle.instruction.NullLiteralInstruction
 import shuttle.instruction.StringConversionInstruction
-import shuttle.primitive.CompositePrimitive
-import shuttle.primitive.OptionalPrimitive
+import shuttle.reference.OptionalReference
 import shuttle.value.ValueType
+import shuttle.reference.BuiltinReference
+import shuttle.reference.BooleanReference
+import shuttle.reference.StringReference
 
 ///////////////////////////////////////////////////////////////////////////
 // Optional
@@ -69,34 +65,34 @@ internal class OptionalReferenceImpl<T> private constructor(
         val text = textOf(value)
         val absent = LiteralScopeImpl.Literal("null")
 
-        return BuiltinType.String(SelectOperand(operand, text.operand, absent.operand))
+        return BuiltinType.String(SelectOperand(operand, text.impl.operand, absent.impl.operand))
     }
 
-    override fun Equals(other: OptionalPrimitive<T>): BooleanReference =
+    override fun Equals(other: OptionalReference<T>): BooleanReference =
         equalsOf(this, shaped(other))
 
-    override fun NotEquals(other: OptionalPrimitive<T>): BooleanReference = Equals(other).Not()
+    override fun NotEquals(other: OptionalReference<T>): BooleanReference =
+        Equals(other).impl.Not()
 
     override fun OrElse(fallback: T): T = value.zipLeaves(fallback) { leaf, other ->
         SelectOperand(operand, leaf.operand, other!!.operand)
     }
 
-    override fun OrElse(fallback: OptionalPrimitive<T>): OptionalReference<T> =
+    override fun OrElse(fallback: OptionalReference<T>): OptionalReference<T> =
         zip(shaped(fallback)) { leaf, other ->
             SelectOperand(operand, leaf.operand, other!!.operand)
         }
 
     // Another optional of the same value: a bare value is present, Null is absent like this one.
-    @Suppress("UNCHECKED_CAST")
-    private fun shaped(other: OptionalPrimitive<T>): OptionalReferenceInternal<T> = when (other) {
+    private fun shaped(other: OptionalReference<T>): OptionalReferenceInternal<T> = when (other) {
         is NullLiterals -> mapLeaves { Null }
-        else -> optionalOf(other.reference) as OptionalReferenceInternal<T>
+        else -> optionalOf(other)
     }
 
     // Each leaf checks the presence when it is read, like a builtin checks itself.
     override fun OrThrow(): T = value.mapLeaves { GuardOperand(operand, it.operand) }
 
-    override fun <M> Map(transform: LiteralScope.(T) -> M): OptionalReference<M> =
+    override fun <M> Let(transform: LiteralScope.(T) -> M): OptionalReference<M> =
         presentOf(operand, transform(LiteralScopeImpl, value))
 
     @Suppress("UNCHECKED_CAST")
@@ -104,7 +100,12 @@ internal class OptionalReferenceImpl<T> private constructor(
         other: OptionalReferenceInternal<*>?,
         combine: (Leaf, Leaf?) -> Operand
     ): OptionalReferenceInternal<T> {
-        val check = combine(Leaf(operand, valueType), other?.let { Leaf(it.operand, it.valueType) })
+        val leaf = Leaf(operand, valueType)
+        val otherLeaf = other?.let { Leaf(it.operand, it.valueType) }
+
+        leaf.requireSameType(otherLeaf)
+
+        val check = combine(leaf, otherLeaf)
 
         if (checksItself) {
             return OptionalReferenceImpl(check, value.mapLeaves { check }, checksItself = true)
@@ -125,7 +126,7 @@ internal class OptionalReferenceImpl<T> private constructor(
         // A present value. A builtin checks itself, any other value gets a true presence.
         fun <T> present(value: T): OptionalReferenceImpl<T> = when (value) {
             is BuiltinReferenceInternal<*> -> OptionalReferenceImpl(value.operand, value, true)
-            else -> OptionalReferenceImpl(LiteralScopeImpl.Literal(true).operand, value, false)
+            else -> OptionalReferenceImpl(LiteralScopeImpl.Literal(true).impl.operand, value, false)
         }
 
         // A value of another kind than a builtin, behind its presence.
@@ -154,29 +155,23 @@ internal class BuiltinReferenceImpl<P : BuiltinReference<P>>(
 
     override fun ToString(): StringReference = optional.ToString()
 
-    override fun Equals(other: OptionalPrimitive<P>): BooleanReference = optional.Equals(other)
+    override fun Equals(other: OptionalReference<P>): BooleanReference = optional.Equals(other)
 
-    override fun NotEquals(other: OptionalPrimitive<P>): BooleanReference =
+    override fun NotEquals(other: OptionalReference<P>): BooleanReference =
         optional.NotEquals(other)
 
-    @Deprecated(NON_NULL_MESSAGE, level = HIDDEN)
     override fun IsNull(): BooleanReference = optional.IsNull()
 
-    @Deprecated(NON_NULL_MESSAGE, level = HIDDEN)
     override fun IsNotNull(): BooleanReference = optional.IsNotNull()
 
-    @Deprecated(NON_NULL_MESSAGE, level = HIDDEN)
     override fun OrElse(fallback: P): P = type(operand)
 
-    @Deprecated(NON_NULL_MESSAGE, level = HIDDEN)
-    override fun OrElse(fallback: OptionalPrimitive<P>): OptionalReference<P> = optional
+    override fun OrElse(fallback: OptionalReference<P>): OptionalReference<P> = optional
 
-    @Deprecated(NON_NULL_MESSAGE, level = HIDDEN)
     override fun OrThrow(): P = type(operand)
 
-    @Deprecated(NON_NULL_MESSAGE, level = HIDDEN)
-    override fun <M> Map(transform: LiteralScope.(P) -> M): OptionalReference<M> =
-        optional.Map(transform)
+    override fun <M> Let(transform: LiteralScope.(P) -> M): OptionalReference<M> =
+        optional.Let(transform)
 
     override fun toString(): String = referenceToString()
 }
@@ -193,41 +188,42 @@ internal fun <M> presentOf(check: Operand, value: M): OptionalReference<M> =
         SelectOperand(check, leaf.operand, Null)
     }
 
-// A non-null builtin used as an optional is its own check.
+// Every optional of a program is created by the client, Null aside. Any other value is its own
+// optional, always present: a builtin, a twin, a composite or a resource.
 @Suppress("UNCHECKED_CAST")
 internal fun <T> optionalOf(value: OptionalReference<T>): OptionalReferenceInternal<T> =
     when (value) {
-        is OptionalReferenceInternal -> value
-        is BuiltinReference<*> -> OptionalReferenceImpl.present(value as T)
+        is OptionalReferenceInternal<*> -> value as OptionalReferenceInternal<T>
+        is NullLiterals -> error("Null has no shape of its own")
+        else -> OptionalReferenceImpl.present(value as T)
+    }
+
+// The operations of any optional. A builtin has its own, which read it as present.
+@Suppress("UNCHECKED_CAST")
+internal val <T> OptionalReference<T>.optional: OptionalOperationsInternal<T>
+    get() = when (this) {
+        is BuiltinReferenceInternal<*> -> this as OptionalOperationsInternal<T>
+        else -> optionalOf(this)
     }
 
 // The presence and the model of a nullable model or composite field, as exports read them.
 // Null has neither, below an absent nullable model there is no field.
 // A builtin is only the value of a defaulted nullable field, given so present.
-internal fun presenceOf(value: OptionalPrimitive<*>?): OptionalReference<BooleanReference>? =
+internal fun presenceOf(value: OptionalReference<*>?): OptionalReference<BooleanReference>? =
     when (value) {
         null -> null
         is NullLiterals -> NullLiteralsImpl.of(BuiltinType.Boolean)
         else -> OptionalReferenceImpl.of(BuiltinType.Boolean, presenceOperand(value))
     }
 
-private fun presenceOperand(value: OptionalPrimitive<*>): Operand {
-    val optional = optionalOf(value.reference)
-    return if (optional.checksItself) LiteralScopeImpl.Literal(true).operand else optional.operand
+private fun presenceOperand(value: OptionalReference<*>): Operand {
+    val optional = optionalOf(value)
+    val present = LiteralScopeImpl.Literal(true).impl.operand
+
+    return if (optional.checksItself) present else optional.operand
 }
 
-internal fun modelOf(value: OptionalPrimitive<*>?): Any? = when (value) {
+internal fun modelOf(value: OptionalReference<*>?): Any? = when (value) {
     null, is NullLiterals -> null
-    else -> optionalOf(value.reference).value
+    else -> optionalOf(value).value
 }
-
-// Every optional of a program is created by the client, as a reference, Null aside.
-// A twin, a composite or a resource is its own optional, always present.
-internal val OptionalPrimitive<*>.reference: OptionalReference<Any?>
-    @Suppress("UNCHECKED_CAST")
-    get() = when (this) {
-        is Twin<*>, is CompositePrimitive<*, *>, is ResourceReference<*> ->
-            OptionalReferenceImpl.present(this)
-
-        else -> this as OptionalReference<Any?>
-    }

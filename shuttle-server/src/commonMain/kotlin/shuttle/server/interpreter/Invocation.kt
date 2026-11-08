@@ -112,6 +112,7 @@ internal class Invocation(
         }
 
         is Produced -> Collection.Produced(source.channel)
+        is FlowSource.Listed -> Collection.Listed(source.elements.iterator())
     }
 
     // The next element, or null at the end.
@@ -132,12 +133,15 @@ internal class Invocation(
             received.exceptionOrNull()?.let { throw it }
             received.getOrNull()
         }
+
+        is Collection.Listed -> collection.elements.takeIf { it.hasNext() }?.next()
     }
 
     // Closing a channel before its end cancels its producer.
     suspend fun close(collection: Collection) = when (collection) {
         is Client -> host.close(collection.id)
         is Produced -> collection.channel.cancel()
+        is Collection.Listed -> Unit
     }
 
     suspend fun emit(target: CollectorTarget, leaves: List<RuntimeValue>) = when (target) {
@@ -153,6 +157,22 @@ internal class Invocation(
 
     inline fun <reified T> resolve(handle: RuntimeValue): T =
         handle.asHandle() as? T ?: invalid("The handle is not a ${T::class.simpleName}")
+
+    // The elements of a list handle. Every list of a program holds elements.
+    @Suppress("UNCHECKED_CAST")
+    fun list(handle: RuntimeValue): List<Element> = resolve<List<*>>(handle) as List<Element>
+
+    // The elements of an array or a mutable list or set handle, which a program may change.
+    @Suppress("UNCHECKED_CAST")
+    fun mutableList(handle: RuntimeValue): MutableList<Element> =
+        resolve<MutableList<*>>(handle) as MutableList<Element>
+
+    // What a flow handle reads. A list reads as a flow too.
+    fun source(handle: RuntimeValue): FlowSource = when (val value = handle.asHandle()) {
+        is FlowSource -> value
+        is List<*> -> FlowSource.Listed(list(handle))
+        else -> invalid("The handle is not a flow")
+    }
 
     @Suppress("UNCHECKED_CAST")
     fun task(handle: RuntimeValue): Deferred<RuntimeValue?> =
@@ -203,14 +223,21 @@ internal class Export(private val type: ValueType<*>, private val value: Any?) {
 
     // A resource leaves the invocation by the id the session keeps it under.
     // An absent nullable one leaves as null.
+    // A list leaves as the typed leaves of its elements.
     suspend fun kept(resources: SessionResources): Export {
-        val resource = type == ValueType.OfResource ||
-                (type as? ValueType.OfNullable<*>)?.inner == ValueType.OfResource
+        val inner = (type as? ValueType.OfNullable<*>)?.inner ?: type
 
-        return if (resource && value != null) {
-            Export(type, resources.keep(value as AutoCloseable))
-        } else {
-            this
+        return when {
+            value == null -> this
+            inner == ValueType.OfResource -> Export(type, resources.keep(value as AutoCloseable))
+
+            inner == ValueType.OfList -> {
+                @Suppress("UNCHECKED_CAST")
+                val elements = value as List<Element>
+                Export(type, elements.map { element -> element.leaves.map { it.leaf(resources) } })
+            }
+
+            else -> this
         }
     }
 
@@ -219,3 +246,26 @@ internal class Export(private val type: ValueType<*>, private val value: Any?) {
         (type as ValueType<Any?>).encode(writer, value)
     }
 }
+
+// A leaf leaving the invocation. A resource leaves by the id the session keeps it under, a
+// collection as the leaves of its elements.
+internal suspend fun RuntimeValue.leaf(resources: SessionResources): Leaf? = when (this) {
+    is RuntimeValue.OfHandle -> when (val handle = value) {
+        is AutoCloseable -> Leaf.OfResource(resources.keep(handle))
+
+        is List<*> -> Leaf.OfList(
+            handle.map { element -> (element as Element).leaves.map { it.leaf(resources) } }
+        )
+
+        else -> invalid("A handle cannot leave the server")
+    }
+
+    else -> asLeafValue().leaf?.let(Leaf::OfValue)
+}
+
+internal val ValueType<*>.isList: Boolean
+    get() = ((this as? ValueType.OfNullable<*>)?.inner ?: this) == ValueType.OfList
+
+// A list of the elements, each given by its leaves.
+internal fun listHandle(elements: List<List<RuntimeValue>>): RuntimeValue =
+    RuntimeValue.OfHandle(elements.map(::Element))

@@ -26,6 +26,7 @@ import shuttle.plugins.compiler.Kotlinx
 import shuttle.plugins.compiler.Shuttle
 import shuttle.plugins.compiler.Shuttle.Annotation.Service as ServiceAnnotation
 import shuttle.plugins.compiler.fir.adapter.KotlinBuiltins
+import shuttle.plugins.compiler.fir.adapter.KotlinCollections
 import shuttle.plugins.compiler.fir.adapter.Twin
 
 // The faults a service lists form a tree rooted in shuttle.fault.Throwable.
@@ -35,6 +36,9 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         Kotlinx.Coroutines.Flow.flow,
         Kotlinx.Coroutines.Flow.flowCollector
     )
+
+    // A collection travels whole, its elements read like those of a flow.
+    private val Streamed = Streams + KotlinCollections + StandardClassIds.Map
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(declaration: FirRegularClass) {
@@ -400,7 +404,7 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
     }
 
     // Streams in an input are collected or emitted to, which suspends.
-    // Streams nested in the elements of a stream are not supported yet.
+    // A stream cannot be held by the element of a stream or a collection, while a collection can.
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun checkStreams(
         function: ServiceFunction,
@@ -414,7 +418,8 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             reporter.reportOn(source, ServiceErrors.STREAM_INPUT_NOT_SUSPEND, function.name)
         }
 
-        val nested = streams.any { it.classId.streams(session).isNotEmpty() }
+        val streamed = input.model.streams(session, Streamed)
+        val nested = streamed.any { it.classId.streams(session).isNotEmpty() }
 
         if (nested) {
             reporter.reportOn(source, ServiceErrors.NESTED_STREAM_INPUT, function.name)
@@ -526,12 +531,12 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         return own + nested
     }
 
-    // CompositePrimitive<Type, Mapper> in a twin field type, its type arguments included.
+    // CompositeReference<Type, Mapper> in a twin field type, its type arguments included.
     private fun ConeKotlinType.composites(): List<Pair<ClassId, ClassId>> {
         val arguments = (this as? ConeClassLikeType)?.typeArguments.orEmpty()
             .mapNotNull { it.type }
 
-        if (classId == Shuttle.Primitive.composite) {
+        if (classId == Shuttle.Reference.composite) {
             val (type, mapper) = arguments.map { it.classId }
             return listOfNotNull(type?.let { mapper?.let { type to mapper } })
         }
@@ -547,10 +552,11 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         return listOfNotNull(classId) + arguments.flatMap { it.classIds() }
     }
 
-    // The element types of the streams a model holds, its nested models included.
+    // The element types of the streams of these kinds a model holds, its nested models included.
     // A model reached twice, through a cycle, holds nothing more.
     private fun ClassId.streams(
         session: FirSession,
+        kinds: Set<ClassId> = Streams,
         visited: MutableSet<ClassId> = mutableSetOf()
     ): List<ConeClassLikeType> {
         if (!visited.add(this)) {
@@ -567,9 +573,9 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             val element = type.typeArguments.singleOrNull()?.type as? ConeClassLikeType
 
             when (type.classId) {
-                in Streams -> listOfNotNull(element)
+                in kinds -> listOfNotNull(element)
                 in KotlinBuiltins -> emptyList()
-                else -> type.classId.streams(session, visited)
+                else -> type.classId.streams(session, kinds, visited)
             }
         }
     }

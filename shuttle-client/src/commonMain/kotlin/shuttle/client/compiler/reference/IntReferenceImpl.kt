@@ -1,16 +1,17 @@
 package shuttle.client.compiler.reference
 
+import shuttle.client.dsl.reference.referenceToString
+import shuttle.client.dsl.reference.resolved
+import shuttle.client.compiler.reference.capability.BitwiseOperable
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.reference.operand.operation
 import shuttle.client.compiler.reference.capability.IntPromotingImpl
 import shuttle.client.compiler.reference.capability.IntRangeableImpl
-import shuttle.client.compiler.reference.capability.NumberOperationsImpl
-import shuttle.client.dsl.reference.CharReference
-import shuttle.client.dsl.reference.IntReference
+import shuttle.client.compiler.reference.capability.NumericImpl
 import shuttle.client.dsl.reference.BuiltinReferenceInternal
-import shuttle.client.dsl.reference.capability.IntPromoting
-import shuttle.client.dsl.reference.capability.IntRangeable
-import shuttle.client.dsl.reference.capability.NumberOperations
+import shuttle.client.compiler.reference.capability.IntPromoting
+import shuttle.client.compiler.reference.capability.IntRangeable
+import shuttle.client.compiler.reference.capability.Numeric
 import shuttle.instruction.AndBitwiseOperationInstruction
 import shuttle.instruction.CharConversionInstruction
 import shuttle.instruction.NotBitwiseOperationInstruction
@@ -19,11 +20,14 @@ import shuttle.instruction.ShlShiftBitwiseOperationInstruction
 import shuttle.instruction.ShrShiftBitwiseOperationInstruction
 import shuttle.instruction.UshrShiftBitwiseOperationInstruction
 import shuttle.instruction.XorBitwiseOperationInstruction
+import shuttle.reference.IntReference
+import shuttle.reference.CharReference
 
 internal class IntReferenceImpl(operand: Operand) :
-    IntReference(),
+    IntReference,
     BuiltinReferenceInternal<IntReference> by BuiltinReferenceImpl(BuiltinType.Int, operand),
-    NumberOperations<IntReference> by NumberOperationsImpl(BuiltinType.Int, operand),
+    Numeric<IntReference> by NumericImpl(BuiltinType.Int, operand),
+    BitwiseOperable<IntReference>,
     IntPromoting by IntPromotingImpl(operand),
     IntRangeable by IntRangeableImpl(operand) {
 
@@ -48,6 +52,11 @@ internal class IntReferenceImpl(operand: Operand) :
     override fun Ushr(bitCount: IntReference): IntReference =
         BuiltinType.Int(operation(bitCount, UshrShiftBitwiseOperationInstruction))
 
-    override fun ToChar(): CharReference =
+    fun ToChar(): CharReference =
         BuiltinType.Char(operation(CharConversionInstruction))
+
+    override fun toString(): String = referenceToString()
 }
+
+internal val IntReference.impl: IntReferenceImpl
+    get() = resolved()

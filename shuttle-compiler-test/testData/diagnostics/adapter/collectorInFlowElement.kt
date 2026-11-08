@@ -22,3 +22,7 @@ class Crate(val box: Box)
 
 @ProgramInput
 class Wall(val shelves: <!COLLECTOR_IN_FLOW_ELEMENT!>Flow<Crate><!>)
+
+// A collection travels as a flow, so its elements cannot hold a collector either.
+@ProgramInput
+class Rack(val boxes: <!COLLECTOR_IN_FLOW_ELEMENT!>List<Box><!>)

@@ -7,20 +7,34 @@ import shuttle.annotation.ProgramInput
 import shuttle.annotation.ProgramOutput
 import shuttle.annotation.ProgramTransfer
 
-// Collections are imported as flows, so only program inputs hold them.
+// A collection travels whole, in inputs, outputs and transfers.
 @ProgramInput
 class Numbers(val values: List<Int>, val tags: Set<String>, val words: Array<String>)
 
+// A collection may hold collections, never nullable ones, like models.
 @ProgramInput
-class Grid(val rows: <!UNSUPPORTED_TYPE!>List<List<Int>><!>)
+class Grid(val rows: List<List<Int>>, val maybe: <!UNSUPPORTED_TYPE!>List<List<Int>?><!>)
 
 @ProgramOutput
-class Listed(val values: <!UNSUPPORTED_TYPE!>List<Int><!>)
+class Listed(val values: List<Int>, val tags: Set<String>, val rows: Array<Set<Int>>)
 
 // A transfer model also travels out of a program.
 @ProgramTransfer
-class Shared(val values: <!UNSUPPORTED_TYPE!>List<Int><!>)
+class Shared(val values: List<Int>, val words: Array<String>)
 
-// The server would have to buffer the whole collection. Functions take flows instead.
+// A function receives it collected, the server owner chooses to buffer it.
 @FunctionInput
-class Values(val values: <!UNSUPPORTED_TYPE!>List<Int><!>)
+class Values(val values: List<Int>, val tags: Set<String>, val words: Array<String>)
+
+@FunctionInput
+class Table(val rows: List<List<Int>>)
+
+// A nullable collection travels behind its presence, in both kinds of inputs.
+@FunctionInput
+class MaybeValues(val values: List<Int>?, val tags: Set<String>?, val words: Array<String>?)
+
+@ProgramInput
+class MaybeNumbers(val values: List<Int>?)
+
+@ProgramOutput
+class MaybeListed(val values: List<Int>?)

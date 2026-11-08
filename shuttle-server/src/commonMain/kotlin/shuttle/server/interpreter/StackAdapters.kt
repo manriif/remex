@@ -69,6 +69,14 @@ internal class StackFunctionArgumentReader(
     override fun <T> readFlowCollector(
         element: (value: T, results: FunctionResultWriter) -> Unit
     ): FlowCollector<T> = streams.collector(pop(), element)
+
+    override fun <T> readNullableFlow(
+        element: (elements: ResourceArgumentReader) -> T
+    ): Flow<T>? = pop().orNull { streams.flow(this, element) }
+
+    override fun <T> readNullableFlowCollector(
+        element: (value: T, results: FunctionResultWriter) -> Unit
+    ): FlowCollector<T>? = pop().orNull { streams.collector(this, element) }
 }
 
 // Pops a value that may hold resources: a function input or a flow element.
@@ -80,6 +88,32 @@ internal open class StackResourceArgumentReader(stack: ArrayDeque<RuntimeValue>)
 
     override fun <T : AutoCloseable> readNullableResource(type: KClass<T>): T? =
         pop().orNull { resource(type) }
+
+    override fun <T> readList(element: (elements: ResourceArgumentReader) -> T): List<T> =
+        list(pop(), element)
+
+    override fun <T> readNullableList(element: (elements: ResourceArgumentReader) -> T): List<T>? =
+        pop().orNull { list(this, element) }
+
+    override fun <T> readSet(element: (elements: ResourceArgumentReader) -> T): Set<T> =
+        list(pop(), element).toSet()
+
+    override fun <T> readNullableSet(element: (elements: ResourceArgumentReader) -> T): Set<T>? =
+        pop().orNull { list(this, element).toSet() }
+
+    // The key, then the value, read in order from the leaves of the entry.
+    override fun <K, V> readMap(
+        key: (entries: ResourceArgumentReader) -> K,
+        value: (entries: ResourceArgumentReader) -> V
+    ): Map<K, V> = list(pop()) { entry -> key(entry) to value(entry) }.toMap()
+
+    private fun <T> list(handle: RuntimeValue, element: (ResourceArgumentReader) -> T): List<T> =
+        list(handle).map { item ->
+            element(StackResourceArgumentReader(ArrayDeque(item.leaves.asReversed())))
+        }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun list(handle: RuntimeValue): List<Element> = handle.asHandle() as List<Element>
 
     @Suppress("UNCHECKED_CAST")
     private fun <T : AutoCloseable> RuntimeValue.resource(type: KClass<T>): T {
@@ -165,4 +199,89 @@ internal class StackFunctionResultWriter(
             writeResource(value)
         }
     }
+
+    override fun <T> writeList(
+        value: List<T>,
+        element: (value: T, results: FunctionResultWriter) -> Unit
+    ) {
+        stack += RuntimeValue.OfHandle(ReturnedElements(value) { leaves(it, element) })
+    }
+
+    override fun <K, V> writeMap(
+        map: Map<K, V>,
+        key: (key: K, results: FunctionResultWriter) -> Unit,
+        value: (value: V, results: FunctionResultWriter) -> Unit
+    ) = writeList(map.entries.toList()) { entry, results ->
+        key(entry.key, results)
+        value(entry.value, results)
+    }
+
+    override fun <T> writeSet(
+        value: Set<T>,
+        element: (value: T, results: FunctionResultWriter) -> Unit
+    ) = writeList(value.toList(), element)
+
+    override fun <T> writeNullableSet(
+        value: Set<T>?,
+        element: (value: T, results: FunctionResultWriter) -> Unit
+    ) = writeNullableList(value?.toList(), element)
+
+    override fun <T> writeArray(
+        value: Array<T>,
+        element: (value: T, results: FunctionResultWriter) -> Unit
+    ) {
+        val elements = value.mapTo(ArrayList(value.size)) { item ->
+            Element({ leaves(item, element) })
+        }
+
+        stack += RuntimeValue.OfHandle(elements)
+    }
+
+    override fun <T> writeNullableArray(
+        value: Array<T>?,
+        element: (value: T, results: FunctionResultWriter) -> Unit
+    ) {
+        if (value == null) {
+            stack += RuntimeValue.Null
+        } else {
+            writeArray(value, element)
+        }
+    }
+
+    // The leaves an element writes, which the invocation owns.
+    private fun <T> leaves(
+        item: T,
+        element: (value: T, results: FunctionResultWriter) -> Unit
+    ): List<RuntimeValue> {
+        val leaves = mutableListOf<RuntimeValue>()
+        element(item, StackFunctionResultWriter(leaves, invocation))
+        return leaves
+    }
+
+    override fun <T> writeNullableList(
+        value: List<T>?,
+        element: (value: T, results: FunctionResultWriter) -> Unit
+    ) {
+        if (value == null) {
+            stack += RuntimeValue.Null
+        } else {
+            writeList(value, element)
+        }
+    }
+}
+
+// The elements of a list a function returned, each converted to leaves when first read.
+// The list is kept as it is, so it is never copied. Its size is the one it had when returned.
+private class ReturnedElements<T>(
+    private val list: List<T>,
+    private val leaves: (T) -> List<RuntimeValue>
+) : AbstractList<Element>() {
+
+    private val elements = arrayOfNulls<Element>(list.size)
+
+    override val size: Int
+        get() = elements.size
+
+    override fun get(index: Int): Element =
+        elements[index] ?: Element({ leaves(list[index]) }).also { elements[index] = it }
 }

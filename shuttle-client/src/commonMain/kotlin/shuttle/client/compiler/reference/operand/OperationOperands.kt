@@ -3,11 +3,13 @@ package shuttle.client.compiler.reference.operand
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.HasOperand
 import shuttle.client.compiler.block.Operand
+import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.instruction.BinaryOperationInstruction
 import shuttle.instruction.ContainsComparisonOperationInstruction
 import shuttle.instruction.ContainsUntilComparisonOperationInstruction
 import shuttle.instruction.Instruction
 import shuttle.instruction.UnaryOperationInstruction
+import shuttle.reference.Reference
 
 internal class ContainsComparisonOperand(
     private val start: Operand,
@@ -61,10 +63,16 @@ private class BinaryOperationOperand(
 
 // The bounds keep the arity of the instruction right.
 internal fun <I> HasOperand.operation(
-    other: HasOperand,
+    other: Reference,
     instruction: I
 ): Operand where I : Instruction, I : BinaryOperationInstruction =
-    BinaryOperationOperand(operand, other.operand, instruction)
+    operation(other.referenceImpl.operand, instruction)
+
+internal fun <I> HasOperand.operation(
+    other: Operand,
+    instruction: I
+): Operand where I : Instruction, I : BinaryOperationInstruction =
+    BinaryOperationOperand(operand, other, instruction)
 
 internal fun <I> HasOperand.operation(
     instruction: I

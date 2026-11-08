@@ -8,7 +8,7 @@ import shuttle.client.adapter.ReferenceImporter
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableFunction
 import shuttle.client.invocable.Invoker
-import shuttle.client.primitive.UnitReferenceAdapter
+import shuttle.client.adapter.UnitReferenceAdapter
 import shuttle.client.service.FunctionSignature
 import shuttle.toShortChecking
 import shuttle.utils.closeable.CloseableScope

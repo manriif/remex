@@ -22,6 +22,7 @@ import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationParent
 import org.jetbrains.kotlin.ir.declarations.IrField
+import org.jetbrains.kotlin.ir.declarations.IrParameterKind.ExtensionReceiver
 import org.jetbrains.kotlin.ir.declarations.IrProperty
 import org.jetbrains.kotlin.ir.declarations.IrValueParameter
 import org.jetbrains.kotlin.ir.expressions.IrExpression
@@ -30,6 +31,7 @@ import org.jetbrains.kotlin.ir.expressions.impl.IrClassReferenceImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrFunctionExpressionImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrInstanceInitializerCallImpl
 import org.jetbrains.kotlin.ir.types.IrType
+import org.jetbrains.kotlin.ir.types.classOrNull
 import org.jetbrains.kotlin.ir.types.isAny
 import org.jetbrains.kotlin.ir.types.typeWith
 import org.jetbrains.kotlin.ir.util.defaultType
@@ -150,4 +152,25 @@ internal fun IrBuilderWithScope.irError(finder: DeclarationFinder, message: Stri
     }
 
     return irCall(error).apply { arguments[0] = irString(message) }
+}
+
+// list.toTypedArray(), an array of the element type.
+internal fun IrBuilderWithScope.irTypedArray(
+    list: IrExpression,
+    element: IrType,
+    finder: DeclarationFinder
+): IrExpression {
+    val name = Name.identifier("toTypedArray")
+    val id = CallableId(StandardClassIds.BASE_COLLECTIONS_PACKAGE, name)
+    val collection = context.irBuiltIns.collectionClass
+
+    val function = finder.findFunctions(id).single { symbol ->
+        val receiver = symbol.owner.parameters.firstOrNull { it.kind == ExtensionReceiver }
+        receiver?.type?.classOrNull == collection
+    }
+
+    return irCall(function, context.irBuiltIns.arrayClass.typeWith(element), 1).apply {
+        typeArguments[0] = element
+        arguments[0] = list
+    }
 }

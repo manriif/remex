@@ -2,7 +2,7 @@ package shuttle.client.compiler.flow
 
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.ExitHandler
-import shuttle.client.compiler.block.Label
+import shuttle.client.compiler.Label
 import shuttle.client.compiler.reference.ThrowableReferenceImpl
 import shuttle.client.dsl.BlockDsl
 import shuttle.client.dsl.BlockScope

@@ -6,12 +6,13 @@ import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.flow.LoopControl
 import shuttle.client.dsl.enumerable.Progression
 import shuttle.client.dsl.enumerable.ProgressionInternal
-import shuttle.client.dsl.reference.BuiltinReferenceInternal
+import shuttle.client.dsl.reference.BuiltinReferenceInternal.Companion.impl
 import shuttle.instruction.EqComparisonOperationInstruction
 import shuttle.instruction.IfTrueJumpInstruction
 import shuttle.instruction.ToJumpInstruction
+import shuttle.reference.BuiltinReference
 
-internal class ProgressionImpl<T : BuiltinReferenceInternal<T>, S : BuiltinReferenceInternal<S>>(
+internal class ProgressionImpl<T : BuiltinReference<T>, S : BuiltinReference<S>>(
     private val start: T,
     private val end: T,
     private val step: S,
@@ -25,24 +26,24 @@ internal class ProgressionImpl<T : BuiltinReferenceInternal<T>, S : BuiltinRefer
         block: Block<R>,
         body: BlockScope<R>.(control: LoopControl, value: T) -> Unit
     ) {
-        val counterVariable = block.variables.createLocal("counter", start.type.valueType)
-        val lastVariable = block.variables.createLocal("last", end.type.valueType)
-        val stepVariable = block.variables.createLocal("step", step.type.valueType)
+        val counterVariable = block.variables.createLocal("counter", start.impl.type.valueType)
+        val lastVariable = block.variables.createLocal("last", end.impl.type.valueType)
+        val stepVariable = block.variables.createLocal("step", step.impl.type.valueType)
 
-        start.operand.emit(block)
+        start.impl.operand.emit(block)
         counterVariable.store(block)
         counterVariable.emit(block)
-        end.operand.emit(block)
-        step.operand.emit(block)
+        end.impl.operand.emit(block)
+        step.impl.operand.emit(block)
         stepVariable.store(block)
         stepVariable.emit(block)
 
         block.addInstruction(kind.operation)
         lastVariable.store(block)
 
-        val counter = start.type(counterVariable)
-        val last = end.type(lastVariable)
-        val step = step.type(stepVariable)
+        val counter = start.impl.type(counterVariable)
+        val last = end.impl.type(lastVariable)
+        val step = step.impl.type(stepVariable)
         val flow = IterationFlow(block)
 
         block.addInstruction { IfTrueJumpInstruction(flow.endLabel.index) }
@@ -52,13 +53,13 @@ internal class ProgressionImpl<T : BuiltinReferenceInternal<T>, S : BuiltinRefer
         }
 
         flow.applyCondition {
-            counter.operand.emit(block)
-            last.operand.emit(block)
+            counter.impl.operand.emit(block)
+            last.impl.operand.emit(block)
             block.addInstruction(EqComparisonOperationInstruction)
             block.addInstruction { IfTrueJumpInstruction(flow.endLabel.index) }
 
-            counter.operand.emit(block)
-            step.operand.emit(block)
+            counter.impl.operand.emit(block)
+            step.impl.operand.emit(block)
             block.addInstruction(kind.stepOperation)
             counterVariable.store(block)
             block.addInstruction { ToJumpInstruction(flow.bodyLabel.index) }

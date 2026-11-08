@@ -13,4 +13,19 @@ public interface ResourceArgumentReader : ArgumentReader {
 
     // Null for a nullable handle, or below an absent model.
     public fun <T : AutoCloseable> readNullableResource(type: KClass<T>): T?
+
+    // A collection, which came whole, its elements read like those of a flow.
+    public fun <T> readList(element: (elements: ResourceArgumentReader) -> T): List<T>
+
+    public fun <T> readNullableList(element: (elements: ResourceArgumentReader) -> T): List<T>?
+
+    public fun <T> readSet(element: (elements: ResourceArgumentReader) -> T): Set<T>
+
+    public fun <T> readNullableSet(element: (elements: ResourceArgumentReader) -> T): Set<T>?
+
+    // A map, which came whole as its entries, each a key then a value.
+    public fun <K, V> readMap(
+        key: (entries: ResourceArgumentReader) -> K,
+        value: (entries: ResourceArgumentReader) -> V
+    ): Map<K, V>
 }

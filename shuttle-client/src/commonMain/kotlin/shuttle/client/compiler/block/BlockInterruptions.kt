@@ -1,5 +1,6 @@
 package shuttle.client.compiler.block
 
+import shuttle.client.compiler.Label
 import shuttle.instruction.AbortRuntimeInstruction
 import shuttle.instruction.ThrowExceptionInstruction
 

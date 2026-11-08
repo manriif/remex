@@ -37,45 +37,25 @@ internal val KotlinBuiltins = listOf(
     StandardClassIds.primitiveArrayTypeByElementType.getValue(StandardClassIds.Byte),
 )
 
-// Imported as flows, so an existing model keeps its collections.
+// An existing model keeps its collections. Each travels whole, as the list of its elements.
 internal val KotlinCollections = setOf(
     StandardClassIds.List,
     StandardClassIds.Set,
     StandardClassIds.Array
 )
 
-internal class TwinTypes(
-    builtins: List<ClassId>,
-    val optional: ClassId,
-    val flow: ClassId,
-    val flowCollector: ClassId,
-    val resource: ClassId,
-    val composite: ClassId,
-) {
+// The reference of each Kotlin collection.
+private val Collections = mapOf(
+    StandardClassIds.List to Shuttle.Reference.list,
+    StandardClassIds.Set to Shuttle.Reference.set,
+    StandardClassIds.Array to Shuttle.Reference.array
+)
 
-    val builtins = KotlinBuiltins.zip(builtins).toMap()
+// The reference of each Kotlin builtin.
+private val Builtins = KotlinBuiltins.zip(Shuttle.Reference.builtins).toMap()
 
-    companion object {
-
-        val Primitives = TwinTypes(
-            builtins = Shuttle.Primitive.builtins,
-            optional = Shuttle.Primitive.optional,
-            flow = Shuttle.Primitive.flow,
-            flowCollector = Shuttle.Primitive.flowCollector,
-            resource = Shuttle.Primitive.resource,
-            composite = Shuttle.Primitive.composite,
-        )
-
-        val References = TwinTypes(
-            builtins = Shuttle.Client.Dsl.Reference.builtins,
-            optional = Shuttle.Client.Dsl.Reference.optional,
-            flow = Shuttle.Client.Dsl.Reference.flow,
-            flowCollector = Shuttle.Client.Dsl.Reference.flowCollector,
-            resource = Shuttle.Client.Dsl.Reference.resource,
-            composite = Shuttle.Client.Dsl.Reference.composite,
-        )
-    }
-}
+private fun optional(type: ConeClassLikeType): ConeClassLikeType =
+    Shuttle.Reference.optional.constructClassLikeType(arrayOf(type))
 
 private val Streams = setOf(Kotlinx.Coroutines.Flow.flow, Kotlinx.Coroutines.Flow.flowCollector)
 
@@ -109,7 +89,6 @@ internal sealed class Twin(
     val annotation: ClassId,
     val predicate: LookupPredicate,
     val parentPredicate: DeclarationPredicate,
-    protected val types: TwinTypes,
 ) {
 
     // Twins whose models may be nested in this twin's model.
@@ -186,30 +165,15 @@ internal sealed class Twin(
                 val mapped = (field(field, session) as? TwinField.Mapped)?.type
                     ?: return@mapNotNull null
 
-                val optional = if (defaulted && nullable) {
-                    types.optional.constructClassLikeType(arrayOf(mapped))
+                val twinType = if (defaulted && nullable) {
+                    optional(mapped)
                 } else {
                     mapped
                 }
 
-                parameter.name to optional
+                parameter.name to twinType
             }
             .toMap()
-
-    // The parameters of the companion invoke: the fields, but a nullable field of a program twin,
-    // which holds an optional reference, takes any optional, so a bare value or Null fits it.
-    fun invokeParameters(
-        model: FirClassSymbol<*>,
-        session: FirSession
-    ): Map<Name, ConeClassLikeType> = fields(model, session).mapValues { invokeType(it.value) }
-
-    private fun invokeType(type: ConeClassLikeType): ConeClassLikeType {
-        if (types !== TwinTypes.References || type.lookupTag.classId != types.optional) {
-            return type
-        }
-
-        return Shuttle.Primitive.optional.constructClassLikeType(type.typeArguments)
-    }
 
     fun field(type: ConeKotlinType, session: FirSession): TwinField {
         if (type !is ConeClassLikeType) {
@@ -227,40 +191,94 @@ internal sealed class Twin(
         if (mapper != null) {
             val value = expanded.classId.constructClassLikeType(expanded.typeArguments)
             val arguments = arrayOf(value, mapper.constructClassLikeType())
-            val composite = types.composite.constructClassLikeType(arguments)
+            val composite = Shuttle.Reference.composite.constructClassLikeType(arguments)
 
             if (!expanded.isMarkedNullable) {
                 return TwinField.Mapped(composite)
             }
 
-            return TwinField.Mapped(types.optional.constructClassLikeType(arrayOf(composite)))
+            return TwinField.Mapped(optional(composite))
         }
 
         // A resource handle travels as the resource's id, in both directions.
         // A nullable one travels like a nullable model, behind a presence leaf.
         if (expanded.classId == Shuttle.Resource.handle && argument != null) {
-            val resource = types.resource.constructClassLikeType(arrayOf(argument))
+            val resource = Shuttle.Reference.resource.constructClassLikeType(arrayOf(argument))
 
             if (!expanded.isMarkedNullable) {
                 return TwinField.Mapped(resource)
             }
 
-            return TwinField.Mapped(types.optional.constructClassLikeType(arrayOf(resource)))
+            return TwinField.Mapped(optional(resource))
+        }
+
+        // A map travels whole, as its entries. It is never nullable, nor an element.
+        if (expanded.classId == StandardClassIds.Map) {
+            return map(expanded, session)
         }
 
         // A nullable model has the twin of its model, behind a presence leaf.
-        if (expanded.isMarkedNullable && argument == null && expanded.classId !in types.builtins) {
+        if (expanded.isMarkedNullable && argument == null && expanded.classId !in Builtins) {
             val model = element(expanded.classId.constructClassLikeType(), session)
             val twin = (model as? TwinField.Mapped)?.type ?: return model
 
-            return TwinField.Mapped(types.optional.constructClassLikeType(arrayOf(twin)))
+            return TwinField.Mapped(optional(twin))
         }
 
-        if (expanded.isMarkedNullable || argument == null) {
+        if (argument == null) {
             return element(expanded, session)
         }
 
-        return stream(expanded, argument, session)
+        Collections[expanded.classId]?.let { reference ->
+            return collection(expanded, argument, reference, session)
+        }
+
+        // A nullable stream or collection travels like a nullable model, behind a presence leaf.
+        val stream = stream(expanded, argument, session)
+
+        if (!expanded.isMarkedNullable || stream !is TwinField.Mapped) {
+            return stream
+        }
+
+        return TwinField.Mapped(optional(stream.type))
+    }
+
+    // A collection travels whole in every twin, its elements like nested models.
+    // A nullable one travels behind a presence leaf, like a nullable model.
+    private fun collection(
+        type: ConeClassLikeType,
+        argument: ConeTypeProjection,
+        reference: ClassId,
+        session: FirSession
+    ): TwinField {
+        val element = element(argument, session)
+
+        if (element !is TwinField.Mapped) {
+            return element
+        }
+
+        val collection = reference.constructClassLikeType(arrayOf(element.type))
+
+        return TwinField.Mapped(if (type.isMarkedNullable) optional(collection) else collection)
+    }
+
+    private fun map(type: ConeClassLikeType, session: FirSession): TwinField {
+        if (type.isMarkedNullable) {
+            return Unsupported
+        }
+
+        val (key, value) = type.typeArguments.map { element(it, session) }
+
+        if (key !is TwinField.Mapped) {
+            return key
+        }
+
+        if (value !is TwinField.Mapped) {
+            return value
+        }
+
+        val map = Shuttle.Reference.map.constructClassLikeType(arrayOf(key.type, value.type))
+        return TwinField.Mapped(map)
     }
 
     // Flows and flow collectors. Only inputs may hold them.
@@ -276,16 +294,25 @@ internal sealed class Twin(
         }
 
         val expanded = type.fullyExpandedType(session)
+        val argument = expanded.typeArguments.singleOrNull()
+
+        // A collection may hold collections, each a leaf of its element. Like a model, an element
+        // collection is never nullable.
+        val reference = Collections[expanded.classId]
+
+        if (reference != null && argument != null && !expanded.isMarkedNullable) {
+            return collection(expanded, argument, reference, session)
+        }
 
         if (expanded.typeArguments.isNotEmpty()) {
             return Unsupported
         }
 
-        val builtin = types.builtins[expanded.classId]?.constructClassLikeType()
+        val builtin = Builtins[expanded.classId]?.constructClassLikeType()
 
         if (builtin != null) {
             val mapped = if (expanded.isMarkedNullable) {
-                types.optional.constructClassLikeType(arrayOf(builtin))
+                optional(builtin)
             } else {
                 builtin
             }
@@ -371,16 +398,12 @@ internal sealed class ImportTwin(
     annotation: ClassId,
     predicate: LookupPredicate,
     parentPredicate: DeclarationPredicate,
-    types: TwinTypes,
     private val adapter: ClassId,
     private val importer: ClassId,
-) : Twin(Shuttle.Adapter.importName, annotation, predicate, parentPredicate, types) {
+) : Twin(Shuttle.Adapter.importName, annotation, predicate, parentPredicate) {
 
     // The twin of the elements a flow collector field holds.
     protected abstract val collected: Twin
-
-    // The collections imported as flows. A function would have to buffer them on the server.
-    protected open val collections: Set<ClassId> get() = emptySet()
 
     // Collected elements flow out of the invocation.
     override fun stream(
@@ -389,12 +412,12 @@ internal sealed class ImportTwin(
         session: FirSession
     ): TwinField {
         val (wrapper, element) = when (type.classId) {
-            Kotlinx.Coroutines.Flow.flow, in collections -> {
-                types.flow to element(argument, session)
+            Kotlinx.Coroutines.Flow.flow -> {
+                Shuttle.Reference.flow to element(argument, session)
             }
 
             Kotlinx.Coroutines.Flow.flowCollector -> {
-                types.flowCollector to collected.element(argument, session)
+                Shuttle.Reference.flowCollector to collected.element(argument, session)
             }
 
             else -> return Unsupported
@@ -422,7 +445,6 @@ internal data object FunctionInputTwin : ImportTwin(
     annotation = Shuttle.Annotation.FunctionInput.classId,
     predicate = Shuttle.Annotation.FunctionInput.predicate,
     parentPredicate = Shuttle.Annotation.FunctionInput.parentPredicate,
-    types = TwinTypes.Primitives,
     adapter = Shuttle.Adapter.ImportAdapter.classId,
     importer = Shuttle.Adapter.Importer.classId,
 ) {
@@ -451,7 +473,6 @@ internal data object ProgramInputTwin : ImportTwin(
     annotation = Shuttle.Annotation.ProgramInput.classId,
     predicate = Shuttle.Annotation.ProgramInput.predicate,
     parentPredicate = Shuttle.Annotation.ProgramInput.parentPredicate,
-    types = TwinTypes.References,
     adapter = Shuttle.Client.Adapter.ReferenceImportAdapter.classId,
     importer = Shuttle.Client.Adapter.ReferenceImporter.classId,
 ) {
@@ -459,8 +480,6 @@ internal data object ProgramInputTwin : ImportTwin(
     override val nested: List<Twin> get() = listOf(ProgramInputTwin, ProgramTransferTwin)
 
     override val collected: Twin get() = ProgramOutputTwin
-
-    override val collections: Set<ClassId> get() = KotlinCollections
 
     override val isConstructible: Boolean get() = true
 }
@@ -473,7 +492,7 @@ internal sealed class ExportTwin(
     annotation: ClassId,
     predicate: LookupPredicate,
     parentPredicate: DeclarationPredicate,
-) : Twin(Shuttle.Adapter.exportName, annotation, predicate, parentPredicate, TwinTypes.Primitives) {
+) : Twin(Shuttle.Adapter.exportName, annotation, predicate, parentPredicate) {
 
     override val nested: List<Twin>
         get() = listOf(FunctionOutputTwin, ProgramOutputTwin, FunctionTransferTwin)
@@ -551,9 +570,8 @@ internal sealed class TransferTwin(
     annotation: ClassId,
     predicate: LookupPredicate,
     parentPredicate: DeclarationPredicate,
-    types: TwinTypes,
     private val adapter: ClassId,
-) : Twin(Shuttle.Adapter.transferName, annotation, predicate, parentPredicate, types) {
+) : Twin(Shuttle.Adapter.transferName, annotation, predicate, parentPredicate) {
 
     override val nested: List<Twin> get() = listOf(this)
 
@@ -569,7 +587,6 @@ internal data object FunctionTransferTwin : TransferTwin(
     annotation = Shuttle.Annotation.FunctionTransfer.classId,
     predicate = Shuttle.Annotation.FunctionTransfer.predicate,
     parentPredicate = Shuttle.Annotation.FunctionTransfer.parentPredicate,
-    types = TwinTypes.Primitives,
     adapter = Shuttle.Adapter.TransferAdapter.classId,
 ) {
 
@@ -585,7 +602,6 @@ internal data object ProgramTransferTwin : TransferTwin(
     annotation = Shuttle.Annotation.ProgramTransfer.classId,
     predicate = Shuttle.Annotation.ProgramTransfer.predicate,
     parentPredicate = Shuttle.Annotation.ProgramTransfer.parentPredicate,
-    types = TwinTypes.References,
     adapter = Shuttle.Client.Adapter.ReferenceTransferAdapter.classId,
 ) {
 

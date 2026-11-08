@@ -20,15 +20,15 @@ class CardExpired : PaymentRefused {
     get
 
   class Export : Twin<Export> {
-    val code: IntPrimitive
+    val code: IntReference
       field = code
       get
 
-    val expiry: LongPrimitive
+    val expiry: LongReference
       field = expiry
       get
 
-    constructor(code: IntPrimitive, expiry: LongPrimitive) /* primary */ {
+    constructor(code: IntReference, expiry: LongReference) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -36,7 +36,7 @@ class CardExpired : PaymentRefused {
 
     override fun layout(scope: TwinScope): Export {
       scope.model(name = "CardExpired")
-      return Export(code = scope.field<IntPrimitive>(name = "code", value = <this>.<get-code>()), expiry = scope.field<LongPrimitive>(name = "expiry", value = <this>.<get-expiry>()))
+      return Export(code = scope.field<IntReference>(name = "code", value = <this>.<get-code>()), expiry = scope.field<LongReference>(name = "expiry", value = <this>.<get-expiry>()))
     }
 
   }
@@ -173,11 +173,11 @@ abstract class OrderClientService : Faults {
 @Fault
 sealed class OrderFault : IllegalStateException {
   class Export : Twin<Export> {
-    val message: OptionalPrimitive<StringPrimitive>
+    val message: OptionalReference<StringReference>
       field = message
       get
 
-    constructor(message: OptionalPrimitive<StringPrimitive>) /* primary */ {
+    constructor(message: OptionalReference<StringReference>) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -185,7 +185,7 @@ sealed class OrderFault : IllegalStateException {
 
     override fun layout(scope: TwinScope): Export {
       scope.model(name = "OrderFault")
-      return Export(message = scope.optionalField<OptionalPrimitive<StringPrimitive>>(name = "message", value = <this>.<get-message>(), adapter = BuiltinAdapters.<get-NullableString>()))
+      return Export(message = scope.optionalField<OptionalReference<StringReference>>(name = "message", value = <this>.<get-message>(), adapter = BuiltinAdapters.<get-NullableString>()))
     }
 
   }
@@ -231,11 +231,11 @@ open class PaymentRefused : OrderFault {
     get
 
   class Export : Twin<Export> {
-    val code: IntPrimitive
+    val code: IntReference
       field = code
       get
 
-    constructor(code: IntPrimitive) /* primary */ {
+    constructor(code: IntReference) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -243,7 +243,7 @@ open class PaymentRefused : OrderFault {
 
     override fun layout(scope: TwinScope): Export {
       scope.model(name = "PaymentRefused")
-      return Export(code = scope.field<IntPrimitive>(name = "code", value = <this>.<get-code>()))
+      return Export(code = scope.field<IntReference>(name = "code", value = <this>.<get-code>()))
     }
 
   }

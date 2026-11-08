@@ -1,122 +1,129 @@
 package shuttle.client.compiler.reference
 
+import shuttle.client.dsl.reference.referenceToString
+import shuttle.client.dsl.reference.resolved
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.reference.operand.operation
 import shuttle.client.compiler.enumerable.FloatReferenceRangeImpl
-import shuttle.client.compiler.reference.capability.NumberOperationsImpl
+import shuttle.client.compiler.reference.capability.NumericImpl
 import shuttle.client.dsl.enumerable.FloatReferenceRange
-import shuttle.client.dsl.reference.ByteReference
-import shuttle.client.dsl.reference.DoubleReference
-import shuttle.client.dsl.reference.FloatReference
-import shuttle.client.dsl.reference.IntReference
-import shuttle.client.dsl.reference.LongReference
 import shuttle.client.dsl.reference.BuiltinReferenceInternal
-import shuttle.client.dsl.reference.ShortReference
-import shuttle.client.dsl.reference.capability.NumberOperations
+import shuttle.client.compiler.reference.capability.Numeric
 import shuttle.instruction.AddArithmeticOperationInstruction
 import shuttle.instruction.DivArithmeticOperationInstruction
 import shuttle.instruction.MulArithmeticOperationInstruction
 import shuttle.instruction.RemArithmeticOperationInstruction
 import shuttle.instruction.SubArithmeticOperationInstruction
+import shuttle.reference.ByteReference
+import shuttle.reference.ShortReference
+import shuttle.reference.IntReference
+import shuttle.reference.LongReference
+import shuttle.reference.FloatReference
+import shuttle.reference.DoubleReference
 
 internal class FloatReferenceImpl(operand: Operand) :
-    FloatReference(),
+    FloatReference,
     BuiltinReferenceInternal<FloatReference> by BuiltinReferenceImpl(BuiltinType.Float, operand),
-    NumberOperations<FloatReference> by NumberOperationsImpl(BuiltinType.Float, operand) {
+    Numeric<FloatReference> by NumericImpl(BuiltinType.Float, operand) {
 
-    override fun Plus(other: ByteReference): FloatReference =
+    fun Plus(other: ByteReference): FloatReference =
         BuiltinType.Float(operation(other, AddArithmeticOperationInstruction))
 
-    override fun Plus(other: ShortReference): FloatReference =
+    fun Plus(other: ShortReference): FloatReference =
         BuiltinType.Float(operation(other, AddArithmeticOperationInstruction))
 
-    override fun Plus(other: IntReference): FloatReference =
+    fun Plus(other: IntReference): FloatReference =
         BuiltinType.Float(operation(other, AddArithmeticOperationInstruction))
 
-    override fun Plus(other: LongReference): FloatReference =
+    fun Plus(other: LongReference): FloatReference =
         BuiltinType.Float(operation(other, AddArithmeticOperationInstruction))
 
-    override fun Plus(other: FloatReference): FloatReference =
+    fun Plus(other: FloatReference): FloatReference =
         BuiltinType.Float(operation(other, AddArithmeticOperationInstruction))
 
-    override fun Plus(other: DoubleReference): DoubleReference =
+    fun Plus(other: DoubleReference): DoubleReference =
         BuiltinType.Double(operation(other, AddArithmeticOperationInstruction))
 
-    override fun Minus(other: ByteReference): FloatReference =
+    fun Minus(other: ByteReference): FloatReference =
         BuiltinType.Float(operation(other, SubArithmeticOperationInstruction))
 
-    override fun Minus(other: ShortReference): FloatReference =
+    fun Minus(other: ShortReference): FloatReference =
         BuiltinType.Float(operation(other, SubArithmeticOperationInstruction))
 
-    override fun Minus(other: IntReference): FloatReference =
+    fun Minus(other: IntReference): FloatReference =
         BuiltinType.Float(operation(other, SubArithmeticOperationInstruction))
 
-    override fun Minus(other: LongReference): FloatReference =
+    fun Minus(other: LongReference): FloatReference =
         BuiltinType.Float(operation(other, SubArithmeticOperationInstruction))
 
-    override fun Minus(other: FloatReference): FloatReference =
+    fun Minus(other: FloatReference): FloatReference =
         BuiltinType.Float(operation(other, SubArithmeticOperationInstruction))
 
-    override fun Minus(other: DoubleReference): DoubleReference =
+    fun Minus(other: DoubleReference): DoubleReference =
         BuiltinType.Double(operation(other, SubArithmeticOperationInstruction))
 
-    override fun Times(other: ByteReference): FloatReference =
+    fun Times(other: ByteReference): FloatReference =
         BuiltinType.Float(operation(other, MulArithmeticOperationInstruction))
 
-    override fun Times(other: ShortReference): FloatReference =
+    fun Times(other: ShortReference): FloatReference =
         BuiltinType.Float(operation(other, MulArithmeticOperationInstruction))
 
-    override fun Times(other: IntReference): FloatReference =
+    fun Times(other: IntReference): FloatReference =
         BuiltinType.Float(operation(other, MulArithmeticOperationInstruction))
 
-    override fun Times(other: LongReference): FloatReference =
+    fun Times(other: LongReference): FloatReference =
         BuiltinType.Float(operation(other, MulArithmeticOperationInstruction))
 
-    override fun Times(other: FloatReference): FloatReference =
+    fun Times(other: FloatReference): FloatReference =
         BuiltinType.Float(operation(other, MulArithmeticOperationInstruction))
 
-    override fun Times(other: DoubleReference): DoubleReference =
+    fun Times(other: DoubleReference): DoubleReference =
         BuiltinType.Double(operation(other, MulArithmeticOperationInstruction))
 
-    override fun Div(other: ByteReference): FloatReference =
+    fun Div(other: ByteReference): FloatReference =
         BuiltinType.Float(operation(other, DivArithmeticOperationInstruction))
 
-    override fun Div(other: ShortReference): FloatReference =
+    fun Div(other: ShortReference): FloatReference =
         BuiltinType.Float(operation(other, DivArithmeticOperationInstruction))
 
-    override fun Div(other: IntReference): FloatReference =
+    fun Div(other: IntReference): FloatReference =
         BuiltinType.Float(operation(other, DivArithmeticOperationInstruction))
 
-    override fun Div(other: LongReference): FloatReference =
+    fun Div(other: LongReference): FloatReference =
         BuiltinType.Float(operation(other, DivArithmeticOperationInstruction))
 
-    override fun Div(other: FloatReference): FloatReference =
+    fun Div(other: FloatReference): FloatReference =
         BuiltinType.Float(operation(other, DivArithmeticOperationInstruction))
 
-    override fun Div(other: DoubleReference): DoubleReference =
+    fun Div(other: DoubleReference): DoubleReference =
         BuiltinType.Double(operation(other, DivArithmeticOperationInstruction))
 
-    override fun Rem(other: ByteReference): FloatReference =
+    fun Rem(other: ByteReference): FloatReference =
         BuiltinType.Float(operation(other, RemArithmeticOperationInstruction))
 
-    override fun Rem(other: ShortReference): FloatReference =
+    fun Rem(other: ShortReference): FloatReference =
         BuiltinType.Float(operation(other, RemArithmeticOperationInstruction))
 
-    override fun Rem(other: IntReference): FloatReference =
+    fun Rem(other: IntReference): FloatReference =
         BuiltinType.Float(operation(other, RemArithmeticOperationInstruction))
 
-    override fun Rem(other: LongReference): FloatReference =
+    fun Rem(other: LongReference): FloatReference =
         BuiltinType.Float(operation(other, RemArithmeticOperationInstruction))
 
-    override fun Rem(other: FloatReference): FloatReference =
+    fun Rem(other: FloatReference): FloatReference =
         BuiltinType.Float(operation(other, RemArithmeticOperationInstruction))
 
-    override fun Rem(other: DoubleReference): DoubleReference =
+    fun Rem(other: DoubleReference): DoubleReference =
         BuiltinType.Double(operation(other, RemArithmeticOperationInstruction))
 
-    override fun RangeTo(other: FloatReference): FloatReferenceRange =
+    fun RangeTo(other: FloatReference): FloatReferenceRange =
         FloatReferenceRangeImpl(this, other)
 
-    override fun RangeUntil(other: FloatReference): FloatReferenceRange =
+    fun RangeUntil(other: FloatReference): FloatReferenceRange =
         FloatReferenceRangeImpl(this, other, endExclusive = true)
+
+    override fun toString(): String = referenceToString()
 }
+
+internal val FloatReference.impl: FloatReferenceImpl
+    get() = resolved()

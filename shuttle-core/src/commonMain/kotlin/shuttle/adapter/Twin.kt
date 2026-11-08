@@ -1,11 +1,11 @@
 package shuttle.adapter
 
 import shuttle.annotation.ShuttleGeneratedApi
-import shuttle.primitive.OptionalPrimitive
+import shuttle.reference.OptionalReference
 
 // The twin of a model, which lays itself out in fields. Shuttle generates both.
 // A twin is its own optional, like a builtin, so it fills a nullable field as it is.
-public interface Twin<Self : Twin<Self>> : OptionalPrimitive<Self> {
+public interface Twin<Self : Twin<Self>> : OptionalReference<Self> {
 
     // Gives the model name, then each field in order, and builds a twin of what the scope returns.
     @ShuttleGeneratedApi

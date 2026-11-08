@@ -28,6 +28,45 @@ import shuttle.instruction.CharConversionInstruction
 import shuttle.instruction.CheckExceptionInstruction
 import shuttle.instruction.CloseResourceInstruction
 import shuttle.instruction.CloseStreamInstruction
+import shuttle.instruction.CopyListInstruction
+import shuttle.instruction.EqualsSetInstruction
+import shuttle.instruction.MinusElementListInstruction
+import shuttle.instruction.MinusListInstruction
+import shuttle.instruction.SetListInstruction
+import shuttle.instruction.AddAllListInstruction
+import shuttle.instruction.AddAllSetInstruction
+import shuttle.instruction.AddListInstruction
+import shuttle.instruction.AddSetInstruction
+import shuttle.instruction.ClearListInstruction
+import shuttle.instruction.SortByDescendingListInstruction
+import shuttle.instruction.SortByListInstruction
+import shuttle.instruction.CreateMapInstruction
+import shuttle.instruction.GetMapInstruction
+import shuttle.instruction.KeysMapInstruction
+import shuttle.instruction.ValuesMapInstruction
+import shuttle.instruction.PutAllMapInstruction
+import shuttle.instruction.PutMapInstruction
+import shuttle.instruction.RemoveMapInstruction
+import shuttle.instruction.InsertListInstruction
+import shuttle.instruction.RemoveAllListInstruction
+import shuttle.instruction.RemoveAtListInstruction
+import shuttle.instruction.RemoveListInstruction
+import shuttle.instruction.RetainAllListInstruction
+import shuttle.instruction.ToSetInstruction
+import shuttle.instruction.CreateListInstruction
+import shuttle.instruction.EqualsListInstruction
+import shuttle.instruction.FirstListInstruction
+import shuttle.instruction.FirstOrNullListInstruction
+import shuttle.instruction.GetOrNullListInstruction
+import shuttle.instruction.IndexOfListInstruction
+import shuttle.instruction.LastIndexOfListInstruction
+import shuttle.instruction.LastListInstruction
+import shuttle.instruction.LastOrNullListInstruction
+import shuttle.instruction.PlusElementListInstruction
+import shuttle.instruction.PlusListInstruction
+import shuttle.instruction.ReversedListInstruction
+import shuttle.instruction.SubListInstruction
+import shuttle.instruction.ToListInstruction
 import shuttle.instruction.ConstantLoadVariableInstruction
 import shuttle.instruction.ContainsComparisonOperationInstruction
 import shuttle.instruction.ContainsStringOperationInstruction
@@ -262,11 +301,11 @@ internal class Task(
             ProgressionOperationInstruction -> progression(To)
             ProgressionUntilOperationInstruction -> progression(Until)
             ProgressionDownToOperationInstruction -> progression(DownTo)
-            SizeOperationInstruction -> push(OfInt(pop().size()))
+            SizeOperationInstruction -> push(OfInt(size(pop())))
 
             GetOperationInstruction -> {
                 val index = pop().asInt()
-                push(pop().get(index))
+                push(get(pop(), index))
             }
 
             is ContainsStringOperationInstruction -> text { receiver, other ->
@@ -369,10 +408,170 @@ internal class Task(
             OpenStreamInstruction -> open()
             NextStreamInstruction -> next()
 
-            is PullStreamInstruction ->
-                push(invocation.resolve<Element>(pop()).leaves[instruction.field.toInt()])
-
+            is PullStreamInstruction -> pull(instruction)
             CloseStreamInstruction -> close()
+
+            // Lists
+            is CreateListInstruction -> createList(instruction)
+            ToListInstruction -> toList()
+            FirstListInstruction -> push(invocation.handle(list(pop()).first()))
+            LastListInstruction -> push(invocation.handle(list(pop()).last()))
+            FirstOrNullListInstruction -> push(handleOrNull(list(pop()).firstOrNull()))
+            LastOrNullListInstruction -> push(handleOrNull(list(pop()).lastOrNull()))
+
+            GetOrNullListInstruction -> {
+                val index = pop().asInt()
+                push(handleOrNull(list(pop()).getOrNull(index)))
+            }
+
+            is IndexOfListInstruction -> indexOf(instruction.fields, last = false)
+            is LastIndexOfListInstruction -> indexOf(instruction.fields, last = true)
+
+            SubListInstruction -> {
+                val end = pop().asInt()
+                val start = pop().asInt()
+                push(invocation.handle(list(pop()).subList(start, end)))
+            }
+
+            PlusListInstruction -> {
+                val other = list(pop())
+                push(invocation.handle(list(pop()) + other))
+            }
+
+            is PlusElementListInstruction -> {
+                val element = element(instruction.fields)
+                push(invocation.handle(list(pop()) + element))
+            }
+
+            ReversedListInstruction -> push(invocation.handle(list(pop()).reversed()))
+
+            EqualsListInstruction -> {
+                val other = list(pop())
+                push(OfBoolean(list(pop()) == other))
+            }
+
+            ToSetInstruction -> push(invocation.handle(list(pop()).toMutableSet().toMutableList()))
+
+            EqualsSetInstruction -> {
+                val other = list(pop()).toSet()
+                push(OfBoolean(list(pop()).toSet() == other))
+            }
+
+            MinusListInstruction -> {
+                val other = list(pop()).toSet()
+                push(invocation.handle(list(pop()) - other))
+            }
+
+            is MinusElementListInstruction -> {
+                val element = element(instruction.fields)
+                push(invocation.handle(list(pop()) - element))
+            }
+
+            CopyListInstruction -> push(invocation.handle(list(pop()).toMutableList()))
+
+            is SetListInstruction -> {
+                val element = element(instruction.fields)
+                val index = pop().asInt()
+                push(invocation.handle(invocation.mutableList(pop()).set(index, element)))
+            }
+
+            is AddListInstruction -> {
+                val element = element(instruction.fields)
+                invocation.mutableList(pop()).add(element)
+            }
+
+            is AddSetInstruction -> {
+                val element = element(instruction.fields)
+                val set = invocation.mutableList(pop())
+                push(OfBoolean(element !in set && set.add(element)))
+            }
+
+            is InsertListInstruction -> {
+                val element = element(instruction.fields)
+                val index = pop().asInt()
+                invocation.mutableList(pop()).add(index, element)
+            }
+
+            is RemoveListInstruction -> {
+                val element = element(instruction.fields)
+                push(OfBoolean(invocation.mutableList(pop()).remove(element)))
+            }
+
+            RemoveAtListInstruction -> {
+                val index = pop().asInt()
+                push(invocation.handle(invocation.mutableList(pop()).removeAt(index)))
+            }
+
+            // The elements are copied first, so a list may add itself.
+            AddAllListInstruction -> {
+                val other = list(pop()).toList()
+                push(OfBoolean(invocation.mutableList(pop()).addAll(other)))
+            }
+
+            AddAllSetInstruction -> {
+                val other = list(pop()).toList()
+                val set = invocation.mutableList(pop())
+                val present = set.toHashSet()
+                push(OfBoolean(set.addAll(other.filter(present::add))))
+            }
+
+            RemoveAllListInstruction -> {
+                val other = list(pop()).toHashSet()
+                push(OfBoolean(invocation.mutableList(pop()).removeAll(other)))
+            }
+
+            RetainAllListInstruction -> {
+                val other = list(pop()).toHashSet()
+                push(OfBoolean(invocation.mutableList(pop()).retainAll(other)))
+            }
+
+            ClearListInstruction -> invocation.mutableList(pop()).clear()
+            SortByListInstruction -> sortBy(descending = false)
+            SortByDescendingListInstruction -> sortBy(descending = true)
+
+            // Maps
+            is CreateMapInstruction -> createMap(instruction)
+
+            is GetMapInstruction -> {
+                val key = element(instruction.keyFields)
+                val fields = instruction.keyFields.toInt()
+                push(handleOrNull(list(pop()).firstOrNull { it.key(fields) == key }))
+            }
+
+            is KeysMapInstruction -> {
+                val fields = instruction.keyFields.toInt()
+                push(invocation.handle(list(pop()).mapTo(ArrayList()) { it.key(fields) }))
+            }
+
+            is PutMapInstruction -> {
+                val entry = element((instruction.keyFields + instruction.valueFields).toShort())
+                val entries = invocation.mutableList(pop())
+                push(handleOrNull(entries.put(entry, instruction.keyFields.toInt())))
+            }
+
+            is RemoveMapInstruction -> {
+                val key = element(instruction.keyFields)
+                val fields = instruction.keyFields.toInt()
+                val entries = invocation.mutableList(pop())
+                val index = entries.indexOfFirst { it.key(fields) == key }
+
+                push(handleOrNull(if (index < 0) null else entries.removeAt(index)))
+            }
+
+            // The entries are copied first, so a map may put itself.
+            is PutAllMapInstruction -> {
+                val other = list(pop()).toList()
+                val entries = invocation.mutableList(pop())
+
+                other.forEach { entry ->
+                    val _ = entries.put(entry, instruction.keyFields.toInt())
+                }
+            }
+
+            is ValuesMapInstruction -> {
+                val fields = instruction.keyFields.toInt()
+                push(invocation.handle(list(pop()).mapTo(ArrayList()) { it.value(fields) }))
+            }
         }
     }
 
@@ -444,8 +643,7 @@ internal class Task(
     }
 
     // Null equals only null.
-    private fun equal(left: RuntimeValue, right: RuntimeValue): Boolean =
-        if (left == Null || right == Null) left == right else left.equalTo(right)
+    private fun equal(left: RuntimeValue, right: RuntimeValue): Boolean = left.equalLeaf(right)
 
     // Pops the value, the end and the start.
     private fun contains(untilEnd: Boolean) {
@@ -568,7 +766,7 @@ internal class Task(
     }
 
     private suspend fun open() {
-        val source = invocation.resolve<FlowSource>(pop())
+        val source = invocation.source(pop())
         push(invocation.handle(invocation.open(source)))
     }
 
@@ -582,5 +780,114 @@ internal class Task(
 
     private suspend fun close() {
         invocation.close(invocation.resolve<Collection>(pop()))
+    }
+
+    // A null element is the element of an absent value, whose fields are null too.
+    private fun pull(instruction: PullStreamInstruction) {
+        val element = pop()
+
+        if (element == Null) {
+            push(Null)
+        } else {
+            push(invocation.resolve<Element>(element).leaves[instruction.field.toInt()])
+        }
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Lists
+    ///////////////////////////////////////////////////////////////////////////
+
+    private fun list(handle: RuntimeValue): List<Element> = invocation.list(handle)
+
+    private fun size(value: RuntimeValue): Int = when (value) {
+        is OfHandle -> list(value).size
+        else -> value.size()
+    }
+
+    private fun get(value: RuntimeValue, index: Int): RuntimeValue = when (value) {
+        is OfHandle -> invocation.handle(list(value)[index])
+        else -> value.get(index)
+    }
+
+    private fun handleOrNull(element: Element?): RuntimeValue =
+        element?.let(invocation::handle) ?: Null
+
+    // Pops an element given as an operand, its first field on top.
+    // A stable sort of the elements by the first field of their keys.
+    private fun sortBy(descending: Boolean) {
+        val keys = list(pop())
+        val elements = list(pop())
+        val ascending = Comparator<Int> { left, right -> keys[left].key.compareTo(keys[right].key) }
+        val order = elements.indices.sortedWith(if (descending) ascending.reversed() else ascending)
+
+        push(invocation.handle(order.mapTo(ArrayList(elements.size), elements::get)))
+    }
+
+    private val Element.key: RuntimeValue
+        get() = leaves.first()
+
+    // The entries were pushed in order, each a key then a value. A repeated key keeps its first
+    // place and takes the last value.
+    private fun createMap(instruction: CreateMapInstruction) {
+        val keyFields = instruction.keyFields.toInt()
+        val entryFields = (instruction.keyFields + instruction.valueFields).toShort()
+        val pushed = List(instruction.size.toInt()) { element(entryFields) }.asReversed()
+        val entries = LinkedHashMap<Element, Element>()
+
+        pushed.forEach { entry -> entries[entry.key(keyFields)] = entry }
+        push(invocation.handle(entries.values.toMutableList()))
+    }
+
+    // A present key keeps its place and takes the new value. Gives the entry it replaced.
+    private fun MutableList<Element>.put(entry: Element, keyFields: Int): Element? {
+        val key = entry.key(keyFields)
+        val index = indexOfFirst { it.key(keyFields) == key }
+
+        if (index < 0) {
+            add(entry)
+            return null
+        }
+
+        return set(index, entry)
+    }
+
+    private fun Element.key(fields: Int): Element = Element(read = { leaves.take(fields) })
+
+    private fun Element.value(fields: Int): Element = Element(read = { leaves.drop(fields) })
+
+    private fun element(fields: Short): Element = Element(List(fields.toInt()) { pop() })
+
+
+    // The elements were pushed in order, so the last one is on top.
+    // The list is mutable, as an array built by a program is.
+    private fun createList(instruction: CreateListInstruction) {
+        val elements = List(instruction.size.toInt()) { element(instruction.fields) }
+        push(invocation.handle(elements.asReversed().toMutableList()))
+    }
+
+    private fun indexOf(fields: Short, last: Boolean) {
+        val element = element(fields)
+        val elements = list(pop())
+
+        val index = if (last) elements.lastIndexOf(element) else elements.indexOf(element)
+
+        push(OfInt(index))
+    }
+
+    // Collects the whole flow, closing the collection on every way out.
+    private suspend fun toList() {
+        val collection = invocation.open(invocation.source(pop()))
+
+        val elements = try {
+            buildList {
+                while (true) {
+                    add(invocation.next(collection) ?: break)
+                }
+            }
+        } finally {
+            invocation.close(collection)
+        }
+
+        push(invocation.handle(elements))
     }
 }

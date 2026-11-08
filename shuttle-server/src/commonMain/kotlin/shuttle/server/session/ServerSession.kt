@@ -29,6 +29,9 @@ import shuttle.server.interpreter.ProgramException
 import shuttle.server.interpreter.RuntimeThrowable
 import shuttle.server.interpreter.RuntimeValue
 import shuttle.server.interpreter.StackArgumentReader
+import shuttle.server.interpreter.isList
+import shuttle.server.interpreter.listHandle
+import shuttle.server.interpreter.leaf
 import shuttle.server.interpreter.asLeafValue
 import shuttle.server.interpreter.StreamReply
 import shuttle.server.interpreter.invalid
@@ -263,6 +266,16 @@ internal class ServerSession private constructor(
                 return RuntimeValue.OfHandle(resources.resolve(value))
             }
 
+            // A list comes whole, as the typed leaves of its elements.
+            if (value != null && program.locals[index.toInt()].isList) {
+                @Suppress("UNCHECKED_CAST")
+                val elements = (value as List<List<Leaf?>>).map { leaves ->
+                    leaves.map { this@Host.value(it) }
+                }
+
+                return listHandle(elements)
+            }
+
             return RuntimeValue.of(program.locals[index.toInt()], value)
         }
 
@@ -330,7 +343,7 @@ internal class ServerSession private constructor(
 
         // Suspends until the client collector took the element.
         override suspend fun emit(collector: Short, leaves: List<RuntimeValue>) {
-            val encoded = leaves.map { leaf(it) }
+            val encoded = leaves.map { it.leaf(resources) }
 
             val failure = request(kind = CollectorEmit, decode = { decodeFailure() }) {
                 writeShort(collector)
@@ -340,22 +353,14 @@ internal class ServerSession private constructor(
             failure?.let { throw ProgramException(it) }
         }
 
-        // A resource leaves the invocation by the id the session keeps it under.
-        private suspend fun leaf(value: RuntimeValue): Leaf? = when (value) {
-            is RuntimeValue.OfHandle -> {
-                val resource = value.value as? AutoCloseable
-                    ?: invalid("A handle cannot leave the server")
-
-                Leaf.OfResource(resources.keep(resource))
-            }
-
-            else -> value.asLeafValue().leaf?.let(Leaf::OfValue)
-        }
-
         override suspend fun value(leaf: Leaf?): RuntimeValue = when (leaf) {
             null -> RuntimeValue.Null
             is Leaf.OfValue -> RuntimeValue.of(leaf.builtin)
             is Leaf.OfResource -> RuntimeValue.OfHandle(resources.resolve(leaf.id))
+
+            is Leaf.OfList -> listHandle(
+                leaf.elements.map { element -> element.map { value(it) } }
+            )
         }
 
         // The status, then the typed leaves of an element or the fault of the failure.
@@ -386,11 +391,12 @@ internal class ServerSession private constructor(
             return RuntimeThrowable.Fault(FaultMatch(fault, model), cause)
         }
 
-        // Faults hold no resources.
+        // Faults hold no resources nor collections.
         private fun faultValue(leaf: Leaf?): RuntimeValue = when (leaf) {
             null -> RuntimeValue.Null
             is Leaf.OfValue -> RuntimeValue.of(leaf.builtin)
             is Leaf.OfResource -> invalid("A fault cannot hold a resource")
+            is Leaf.OfList -> invalid("A fault cannot hold a collection")
         }
 
         private fun service(namespace: Short): ConnectedService =

@@ -6,7 +6,6 @@ import kotlinx.coroutines.test.runTest
 import shuttle.annotation.ProgramInput
 import shuttle.annotation.ProgramOutput
 import shuttle.client.ShuttleClient
-import shuttle.client.dsl.reference.asReference
 import shuttle.client.invocable.await
 import shuttle.client.service.dsl.IllegalStateException
 import shuttle.server.ShuttleServer
@@ -62,7 +61,7 @@ class InterpreterTest {
                 Throw(IllegalStateException(Literal("boom")))
             }.Catch(IllegalStateException) { throwable ->
                 val error by throwable
-                label = Literal("caught ") + error.data.message.asReference()
+                label = Literal("caught ") + error.data.message
             }.Finally {
                 label += Literal(", finally")
             }

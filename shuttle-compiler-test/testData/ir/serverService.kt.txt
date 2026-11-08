@@ -2,6 +2,77 @@
 @file:OptIn(markerClass = [ShuttleGeneratedApi::class])
 package test
 
+@FunctionInput
+class Batch {
+  val ranges: List<Range>
+    field = ranges
+    get
+
+  val tags: Set<String>
+    field = tags
+    get
+
+  val codes: Array<Int>
+    field = codes
+    get
+
+  class Import : Twin<Import> {
+    val ranges: ListReference<Import>
+      field = ranges
+      get
+
+    val tags: SetReference<StringReference>
+      field = tags
+      get
+
+    val codes: ArrayReference<IntReference>
+      field = codes
+      get
+
+    constructor(ranges: ListReference<Import>, tags: SetReference<StringReference>, codes: ArrayReference<IntReference>) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun layout(scope: TwinScope): Import {
+      scope.model(name = "Batch")
+      return Import(ranges = scope.field<ListReference<Import>>(name = "ranges", value = <this>.<get-ranges>()), tags = scope.field<SetReference<StringReference>>(name = "tags", value = <this>.<get-tags>()), codes = scope.field<ArrayReference<IntReference>>(name = "codes", value = <this>.<get-codes>()))
+    }
+
+  }
+
+  companion object Companion : Descriptor<Import>, ImportAdapter<Batch, Import> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Importer<Batch>.create(): Import {
+      return Import(ranges = <this>.importList<Range, Import>(property = Batch::ranges, adapter = Companion), tags = <this>.importSet<String, StringReference>(property = Batch::tags, adapter = BuiltinAdapters.<get-String>()), codes = <this>.importArray<Int, IntReference>(property = Batch::codes, adapter = BuiltinAdapters.<get-Int>()))
+    }
+
+    override fun DescriptorScope<Import>.describe() {
+      <this>.property(property = Import::ranges)
+      <this>.property(property = Import::tags)
+      <this>.property(property = Import::codes)
+    }
+
+    operator fun invoke(ranges: ListReference<Import>, tags: SetReference<StringReference>, codes: ArrayReference<IntReference>): Import {
+      return Import(ranges = ranges, tags = tags, codes = codes)
+    }
+
+  }
+
+  constructor(ranges: List<Range>, tags: Set<String>, codes: Array<Int>) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
 @Fault
 open class Failure : SearchFault {
   val code: Int
@@ -9,11 +80,11 @@ open class Failure : SearchFault {
     get
 
   class Export : Twin<Export> {
-    val code: IntPrimitive
+    val code: IntReference
       field = code
       get
 
-    constructor(code: IntPrimitive) /* primary */ {
+    constructor(code: IntReference) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -21,7 +92,7 @@ open class Failure : SearchFault {
 
     override fun layout(scope: TwinScope): Export {
       scope.model(name = "Failure")
-      return Export(code = scope.field<IntPrimitive>(name = "code", value = <this>.<get-code>()))
+      return Export(code = scope.field<IntReference>(name = "code", value = <this>.<get-code>()))
     }
 
   }
@@ -59,6 +130,68 @@ open class Failure : SearchFault {
 
 }
 
+@FunctionInput
+class MaybePages {
+  val pages: Pages?
+    field = pages
+    get
+
+  val batch: Batch?
+    field = batch
+    get
+
+  class Import : Twin<Import> {
+    val pages: OptionalReference<Import>
+      field = pages
+      get
+
+    val batch: OptionalReference<Import>
+      field = batch
+      get
+
+    constructor(pages: OptionalReference<Import>, batch: OptionalReference<Import>) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun layout(scope: TwinScope): Import {
+      scope.model(name = "MaybePages")
+      return Import(pages = scope.optionalField<OptionalReference<Import>>(name = "pages", value = <this>.<get-pages>(), adapter = Companion), batch = scope.optionalField<OptionalReference<Import>>(name = "batch", value = <this>.<get-batch>(), adapter = Companion))
+    }
+
+  }
+
+  companion object Companion : Descriptor<Import>, ImportAdapter<MaybePages, Import> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Importer<MaybePages>.create(): Import {
+      return Import(pages = <this>.importOptionalModel<Pages, Import>(property = MaybePages::pages, adapter = Companion), batch = <this>.importOptionalModel<Batch, Import>(property = MaybePages::batch, adapter = Companion))
+    }
+
+    override fun DescriptorScope<Import>.describe() {
+      <this>.optionalProperty<Import>(property = Import::pages, descriptor = Companion)
+      <this>.optionalProperty<Import>(property = Import::batch, descriptor = Companion)
+    }
+
+    operator fun invoke(pages: OptionalReference<Import>, batch: OptionalReference<Import>): Import {
+      return Import(pages = pages, batch = batch)
+    }
+
+  }
+
+  constructor(pages: Pages?, batch: Batch?) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
 @FunctionOutput
 class Page {
   val items: Int
@@ -70,15 +203,15 @@ class Page {
     get
 
   class Export : Twin<Export> {
-    val items: IntPrimitive
+    val items: IntReference
       field = items
       get
 
-    val last: BooleanPrimitive
+    val last: BooleanReference
       field = last
       get
 
-    constructor(items: IntPrimitive, last: BooleanPrimitive) /* primary */ {
+    constructor(items: IntReference, last: BooleanReference) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -86,7 +219,7 @@ class Page {
 
     override fun layout(scope: TwinScope): Export {
       scope.model(name = "Page")
-      return Export(items = scope.field<IntPrimitive>(name = "items", value = <this>.<get-items>()), last = scope.field<BooleanPrimitive>(name = "last", value = <this>.<get-last>()))
+      return Export(items = scope.field<IntReference>(name = "items", value = <this>.<get-items>()), last = scope.field<BooleanReference>(name = "last", value = <this>.<get-last>()))
     }
 
   }
@@ -127,15 +260,15 @@ class Pages {
     get
 
   class Import : Twin<Import> {
-    val pages: FlowPrimitive<Import>
+    val pages: FlowReference<Import>
       field = pages
       get
 
-    val sink: FlowCollectorPrimitive<Export>
+    val sink: FlowCollectorReference<Export>
       field = sink
       get
 
-    constructor(pages: FlowPrimitive<Import>, sink: FlowCollectorPrimitive<Export>) /* primary */ {
+    constructor(pages: FlowReference<Import>, sink: FlowCollectorReference<Export>) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -143,7 +276,7 @@ class Pages {
 
     override fun layout(scope: TwinScope): Import {
       scope.model(name = "Pages")
-      return Import(pages = scope.field<FlowPrimitive<Import>>(name = "pages", value = <this>.<get-pages>()), sink = scope.field<FlowCollectorPrimitive<Export>>(name = "sink", value = <this>.<get-sink>()))
+      return Import(pages = scope.field<FlowReference<Import>>(name = "pages", value = <this>.<get-pages>()), sink = scope.field<FlowCollectorReference<Export>>(name = "sink", value = <this>.<get-sink>()))
     }
 
   }
@@ -164,7 +297,7 @@ class Pages {
       <this>.property(property = Import::sink)
     }
 
-    operator fun invoke(pages: FlowPrimitive<Import>, sink: FlowCollectorPrimitive<Export>): Import {
+    operator fun invoke(pages: FlowReference<Import>, sink: FlowCollectorReference<Export>): Import {
       return Import(pages = pages, sink = sink)
     }
 
@@ -193,7 +326,7 @@ class Query {
     get
 
   class Import : Twin<Import> {
-    val text: StringPrimitive
+    val text: StringReference
       field = text
       get
 
@@ -201,11 +334,11 @@ class Query {
       field = range
       get
 
-    val limit: OptionalPrimitive<IntPrimitive>
+    val limit: OptionalReference<IntReference>
       field = limit
       get
 
-    constructor(text: StringPrimitive, range: Import, limit: OptionalPrimitive<IntPrimitive>) /* primary */ {
+    constructor(text: StringReference, range: Import, limit: OptionalReference<IntReference>) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -213,7 +346,7 @@ class Query {
 
     override fun layout(scope: TwinScope): Import {
       scope.model(name = "Query")
-      return Import(text = scope.field<StringPrimitive>(name = "text", value = <this>.<get-text>()), range = scope.field<Import>(name = "range", value = <this>.<get-range>()), limit = scope.optionalField<OptionalPrimitive<IntPrimitive>>(name = "limit", value = <this>.<get-limit>(), adapter = BuiltinAdapters.<get-NullableInt>()))
+      return Import(text = scope.field<StringReference>(name = "text", value = <this>.<get-text>()), range = scope.field<Import>(name = "range", value = <this>.<get-range>()), limit = scope.optionalField<OptionalReference<IntReference>>(name = "limit", value = <this>.<get-limit>(), adapter = BuiltinAdapters.<get-NullableInt>()))
     }
 
   }
@@ -235,7 +368,7 @@ class Query {
       <this>.property(property = Import::limit)
     }
 
-    operator fun invoke(text: StringPrimitive, range: Import, limit: OptionalPrimitive<IntPrimitive>): Import {
+    operator fun invoke(text: StringReference, range: Import, limit: OptionalReference<IntReference>): Import {
       return Import(text = text, range = range, limit = limit)
     }
 
@@ -260,15 +393,15 @@ class Range {
     get
 
   class Import : Twin<Import> {
-    val start: IntPrimitive
+    val start: IntReference
       field = start
       get
 
-    val end: IntPrimitive
+    val end: IntReference
       field = end
       get
 
-    constructor(start: IntPrimitive, end: IntPrimitive) /* primary */ {
+    constructor(start: IntReference, end: IntReference) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -276,7 +409,7 @@ class Range {
 
     override fun layout(scope: TwinScope): Import {
       scope.model(name = "Range")
-      return Import(start = scope.field<IntPrimitive>(name = "start", value = <this>.<get-start>()), end = scope.field<IntPrimitive>(name = "end", value = <this>.<get-end>()))
+      return Import(start = scope.field<IntReference>(name = "start", value = <this>.<get-start>()), end = scope.field<IntReference>(name = "end", value = <this>.<get-end>()))
     }
 
   }
@@ -297,7 +430,7 @@ class Range {
       <this>.property(property = Import::end)
     }
 
-    operator fun invoke(start: IntPrimitive, end: IntPrimitive): Import {
+    operator fun invoke(start: IntReference, end: IntReference): Import {
       return Import(start = start, end = end)
     }
 
@@ -314,11 +447,11 @@ class Range {
 @Fault
 sealed class SearchFault : IllegalStateException {
   class Export : Twin<Export> {
-    val message: OptionalPrimitive<StringPrimitive>
+    val message: OptionalReference<StringReference>
       field = message
       get
 
-    constructor(message: OptionalPrimitive<StringPrimitive>) /* primary */ {
+    constructor(message: OptionalReference<StringReference>) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -326,7 +459,7 @@ sealed class SearchFault : IllegalStateException {
 
     override fun layout(scope: TwinScope): Export {
       scope.model(name = "SearchFault")
-      return Export(message = scope.optionalField<OptionalPrimitive<StringPrimitive>>(name = "message", value = <this>.<get-message>(), adapter = BuiltinAdapters.<get-NullableString>()))
+      return Export(message = scope.optionalField<OptionalReference<StringReference>>(name = "message", value = <this>.<get-message>(), adapter = BuiltinAdapters.<get-NullableString>()))
     }
 
   }
@@ -392,10 +525,63 @@ class TestServerService : TestServerServiceFunctions, Faults {
 ))
       }
 )
+      registrars.<get-functions>().create(receiver = null, name = "count", signature = -7683106109405043636L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
+        writer.writeInt(value = service.count(ranges = reader.readList<Range>(element = local fun <anonymous>(elements: ResourceArgumentReader): Range {
+          return Range(start = elements.readInt(), end = elements.readInt())
+        }
+), tags = reader.readSet<String>(element = local fun <anonymous>(elements: ResourceArgumentReader): String {
+          return elements.readString()
+        }
+), codes = toTypedArray<Int>(/* <this> = reader.readList<Int>(element = local fun <anonymous>(elements: ResourceArgumentReader): Int {
+          return elements.readInt()
+        }
+) */)))
+      }
+)
+      registrars.<get-functions>().create(receiver = null, name = "paginateIfAny", signature = 751070073704450699L, call = local suspend fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
+        service.paginateIfAny(pages = { // BLOCK
+          val tmp_2: Boolean? = reader.readNullableBoolean()
+          val tmp_3: Flow<Range>? = reader.readNullableFlow<Range>(element = local fun <anonymous>(elements: ResourceArgumentReader): Range {
+            return Range(start = elements.readInt(), end = elements.readInt())
+          }
+)
+          val tmp_4: FlowCollector<Page>? = reader.readNullableFlowCollector<Page>(element = local fun <anonymous>(value: Page, results: FunctionResultWriter) {
+            { // BLOCK
+              val tmp_5: Page = value
+              results.writeInt(value = tmp_5.<get-items>())
+              results.writeBoolean(value = tmp_5.<get-last>())
+            }
+          }
+)
+          when {
+            EQEQ(arg0 = tmp_2, arg1 = null) -> null
+            else -> Pages(pages = CHECK_NOT_NULL<Flow<Range>>(arg0 = tmp_3), sink = CHECK_NOT_NULL<FlowCollector<Page>>(arg0 = tmp_4))
+          }
+        }, batch = { // BLOCK
+          val tmp_6: Boolean? = reader.readNullableBoolean()
+          val tmp_7: List<Range>? = reader.readNullableList<Range>(element = local fun <anonymous>(elements: ResourceArgumentReader): Range {
+            return Range(start = elements.readInt(), end = elements.readInt())
+          }
+)
+          val tmp_8: Set<String>? = reader.readNullableSet<String>(element = local fun <anonymous>(elements: ResourceArgumentReader): String {
+            return elements.readString()
+          }
+)
+          val tmp_9: List<Int>? = reader.readNullableList<Int>(element = local fun <anonymous>(elements: ResourceArgumentReader): Int {
+            return elements.readInt()
+          }
+)
+          when {
+            EQEQ(arg0 = tmp_6, arg1 = null) -> null
+            else -> Batch(ranges = CHECK_NOT_NULL<List<Range>>(arg0 = tmp_7), tags = CHECK_NOT_NULL<Set<String>>(arg0 = tmp_8), codes = toTypedArray<Int>(/* <this> = CHECK_NOT_NULL<List<Int>>(arg0 = tmp_9) */))
+          }
+        })
+      }
+)
       registrars.<get-faults>().createAbstract<SearchFault>(name = "searchFault", signature = 7739714717159714384L, model = SearchFault::class, parent = IllegalStateException::class, write = local fun <anonymous>(model: SearchFault, writer: ResultWriter) {
         { // BLOCK
-          val tmp_2: SearchFault = model
-          writer.writeNullableString(value = tmp_2.<get-message>())
+          val tmp_10: SearchFault = model
+          writer.writeNullableString(value = tmp_10.<get-message>())
         }
       }
 )
@@ -404,8 +590,8 @@ class TestServerService : TestServerServiceFunctions, Faults {
       }
 , write = local fun <anonymous>(model: Failure, writer: ResultWriter) {
         { // BLOCK
-          val tmp_3: Failure = model
-          writer.writeInt(value = tmp_3.<get-code>())
+          val tmp_11: Failure = model
+          writer.writeInt(value = tmp_11.<get-code>())
         }
       }
 , match = local fun <anonymous>(throwable: Throwable): Failure? {
@@ -420,9 +606,9 @@ class TestServerService : TestServerServiceFunctions, Faults {
       }
 , write = local fun <anonymous>(model: Timeout, writer: ResultWriter) {
         { // BLOCK
-          val tmp_4: Timeout = model
-          writer.writeInt(value = tmp_4.<get-code>())
-          writer.writeLong(value = tmp_4.<get-seconds>())
+          val tmp_12: Timeout = model
+          writer.writeInt(value = tmp_12.<get-code>())
+          writer.writeLong(value = tmp_12.<get-seconds>())
         }
       }
 , match = local fun <anonymous>(throwable: Throwable): Timeout? {
@@ -442,16 +628,20 @@ class TestServerService : TestServerServiceFunctions, Faults {
 
   }
 
+  override fun count(ranges: List<Range>, tags: Set<String>, codes: Array<Int>): Int {
+    return ranges.<get-size>().plus(other = tags.<get-size>()).plus(other = codes.<get-size>())
+  }
+
   override fun failure(model: Failure, cause: Throwable?): Throwable {
     return IllegalStateException(p0 = model.<get-message>(), p1 = cause)
   }
 
   override fun failure(throwable: Throwable): Failure? {
     return { // BLOCK
-      val tmp_5: Throwable = throwable
+      val tmp_13: Throwable = throwable
       when {
-        tmp_5 is IllegalStateException -> Failure(code = 1)
-        tmp_5 is ArithmeticException -> Failure(code = 2)
+        tmp_13 is IllegalStateException -> Failure(code = 1)
+        tmp_13 is ArithmeticException -> Failure(code = 2)
         else -> null
       }
     }
@@ -462,6 +652,19 @@ class TestServerService : TestServerServiceFunctions, Faults {
       sink.emit(value = Page(items = it.<get-end>().minus(other = it.<get-start>()), last = false))
     }
  /*-> FlowCollector<Range> */)
+  }
+
+  override suspend fun paginateIfAny(pages: Pages?, batch: Batch?) {
+    { // BLOCK
+      val tmp_14: Pages? = pages
+      when {
+        EQEQ(arg0 = tmp_14, arg1 = null) -> null
+        else -> let<Pages, Unit>(/* <this> = tmp_14 /*as Pages */, */ block = local fun <anonymous>(it: Pages) {
+          <this>.paginate(pages = it.<get-pages>(), sink = it.<get-sink>())
+        }
+)
+      }
+    } /*~> Unit */
   }
 
   override fun ping() {
@@ -492,15 +695,15 @@ class Timeout : Failure {
     get
 
   class Export : Twin<Export> {
-    val code: IntPrimitive
+    val code: IntReference
       field = code
       get
 
-    val seconds: LongPrimitive
+    val seconds: LongReference
       field = seconds
       get
 
-    constructor(code: IntPrimitive, seconds: LongPrimitive) /* primary */ {
+    constructor(code: IntReference, seconds: LongReference) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
@@ -508,7 +711,7 @@ class Timeout : Failure {
 
     override fun layout(scope: TwinScope): Export {
       scope.model(name = "Timeout")
-      return Export(code = scope.field<IntPrimitive>(name = "code", value = <this>.<get-code>()), seconds = scope.field<LongPrimitive>(name = "seconds", value = <this>.<get-seconds>()))
+      return Export(code = scope.field<IntReference>(name = "code", value = <this>.<get-code>()), seconds = scope.field<LongReference>(name = "seconds", value = <this>.<get-seconds>()))
     }
 
   }
@@ -547,7 +750,7 @@ class Timeout : Failure {
 
 }
 
-@Service(id = "test.TestService", functions = [Function(name = "ping", input = Unit::class, output = Unit::class), Function(name = "twice", input = Int::class, output = Int::class), Function(name = "search", input = Query::class, output = Page::class, suspend = true), Function(name = "paginate", input = Pages::class, output = Unit::class, suspend = true)], faults = [SearchFault::class, Failure::class, Timeout::class])
+@Service(id = "test.TestService", functions = [Function(name = "ping", input = Unit::class, output = Unit::class), Function(name = "twice", input = Int::class, output = Int::class), Function(name = "search", input = Query::class, output = Page::class, suspend = true), Function(name = "paginate", input = Pages::class, output = Unit::class, suspend = true), Function(name = "count", input = Batch::class, output = Int::class), Function(name = "paginateIfAny", input = MaybePages::class, output = Unit::class, suspend = true)], faults = [SearchFault::class, Failure::class, Timeout::class])
 interface TestService {
   interface Faults {
     abstract fun failure(model: Failure, cause: Throwable?): Throwable
@@ -570,7 +773,11 @@ fun factory(): ServerServiceFactory<TestServerService> {
 package test
 
 interface TestServerServiceFunctions {
+  abstract fun count(ranges: List<Range>, tags: Set<String>, codes: Array<Int>): Int
+
   abstract suspend fun paginate(pages: Flow<Range>, sink: FlowCollector<Page>)
+
+  abstract suspend fun paginateIfAny(pages: Pages?, batch: Batch?)
 
   abstract fun ping()
 

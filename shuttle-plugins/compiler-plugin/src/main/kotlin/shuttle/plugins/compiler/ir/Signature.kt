@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.name.StandardClassIds
 import shuttle.plugins.compiler.Kotlinx
 import shuttle.plugins.compiler.Shuttle
 import shuttle.plugins.compiler.fir.adapter.KotlinBuiltins
+import shuttle.plugins.compiler.fir.adapter.KotlinCollections
 import java.security.MessageDigest
 
 // The wire layout of a function or fault, hashed so that client and server compare one number.
@@ -36,18 +37,27 @@ internal object Signature {
             "${parameter.name}:${field(parameter.type)}"
         }
 
+    // A nullable field travels behind a presence, whatever it holds.
     private fun field(type: IrType): String {
         val owner = type.classOrNull?.owner ?: return "?"
         val nullable = if (type.isMarkedNullable()) "?" else ""
 
-        return when (owner.classId) {
-            in KotlinBuiltins -> "${owner.name}$nullable"
+        val field = when (owner.classId) {
+            in KotlinBuiltins -> owner.name.asString()
+            in KotlinCollections -> "${owner.name}<${field(type.argument)}>"
+            StandardClassIds.Map -> {
+                val (key, value) = (type as IrSimpleType).arguments.map { it.typeOrNull!! }
+                "Map<${field(key)}, ${field(value)}>"
+            }
+
             Kotlinx.Coroutines.Flow.flow -> "Flow<${field(type.argument)}>"
             Kotlinx.Coroutines.Flow.flowCollector -> "FlowCollector<${field(type.argument)}>"
             Shuttle.Resource.handle -> "Resource<${type.argument.classOrNull?.owner?.name}>"
             StandardClassIds.Unit -> "Unit"
             else -> model(owner)
         }
+
+        return field + nullable
     }
 
     private val IrType.argument: IrType

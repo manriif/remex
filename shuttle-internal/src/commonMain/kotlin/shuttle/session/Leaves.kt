@@ -13,7 +13,8 @@ import shuttle.value.ValueType
 // The server does not know whether a fault or element leaf is nullable.
 // Neither does it know the client element types.
 
-// A builtin value, or a resource by the id its session gives it.
+// A builtin value, a resource by the id its session gives it, or a collection as the leaves of its
+// elements, so an element may hold collections too.
 public sealed interface Leaf {
 
     public val value: Any
@@ -30,6 +31,13 @@ public sealed interface Leaf {
 
         override val value: Any
             get() = id
+    }
+
+    @JvmInline
+    public value class OfList(public val elements: List<List<Leaf?>>) : Leaf {
+
+        override val value: Any
+            get() = elements
     }
 }
 
@@ -51,6 +59,11 @@ public fun Writer.encodeLeaf(leaf: Leaf?) {
             ValueType.Codec.encode(this, ValueType.OfResource)
             ValueType.OfResource.encode(this, leaf.id)
         }
+
+        is Leaf.OfList -> {
+            ValueType.Codec.encode(this, ValueType.OfList)
+            ValueType.OfList.encode(this, leaf.elements)
+        }
     }
 }
 
@@ -62,6 +75,7 @@ public fun Reader.decodeLeaf(): Leaf? {
     return when (val type = ValueType.Codec.decode(this)) {
         is ValueType.Builtin<*> -> Leaf.OfValue(type.decodeValue(this))
         ValueType.OfResource -> Leaf.OfResource(ValueType.OfResource.decode(this))
+        ValueType.OfList -> Leaf.OfList(ValueType.OfList.decode(this))
         else -> error("A $type value is not a leaf")
     }
 }
@@ -79,6 +93,11 @@ public fun ValueType<*>.leaf(value: Any?): Leaf? {
 
     return when (type) {
         ValueType.OfResource -> Leaf.OfResource(value as ResourceId)
+
+        ValueType.OfList -> {
+            @Suppress("UNCHECKED_CAST")
+            Leaf.OfList(value as List<List<Leaf?>>)
+        }
 
         is ValueType.Builtin<*> -> {
             @Suppress("UNCHECKED_CAST")

@@ -9,7 +9,6 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.test.runTest
 import shuttle.annotation.ProgramOutput
 import shuttle.client.ShuttleClient
-import shuttle.client.dsl.reference.asReference
 import shuttle.client.invocable.await
 import shuttle.client.service.dsl.Literal
 import shuttle.client.service.dsl.RequireNotNull
@@ -58,7 +57,7 @@ class ValueTest {
                     text = bounds.ToString(),
                     model = bounds.OrElse(fallback).ToString(),
                     timeout = request.timeout.ToString(),
-                    low = bounds.Map { it.low },
+                    low = bounds.Let { it.low },
                     same = bounds Equals bounds,
                     fallback = bounds.OrElse(fallback).low
                 )
@@ -163,7 +162,7 @@ class ValueTest {
     @Test
     fun shaped() = values { client ->
         val shaped by client.programs.creating(Request, Answer) { request ->
-            val high = Span(Literal(1), Null).high.asReference()
+            val high = Span(Literal(1), Null).high
             var answer by Answer(high.IsNull(), Null, Null)
 
             If(request.bounds.IsNotNull()) {

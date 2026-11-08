@@ -33,16 +33,13 @@ import kotlin.jvm.JvmName
 import shuttle.`annotation`.ShuttleGeneratedApi
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.literal.LiteralScope
-import shuttle.client.dsl.reference.CompositeReference
-import shuttle.client.dsl.reference.IntReference
-import shuttle.client.dsl.reference.OptionalReference
 import shuttle.client.dsl.reference.ThrowableReference
-import shuttle.client.dsl.reference.asReference
 import shuttle.client.fault.ConcreteCatchable
-import shuttle.primitive.BuiltinAdapters
-import shuttle.primitive.IntPrimitive
-import shuttle.primitive.OptionalPrimitive
-import shuttle.primitive.StringPrimitive
+import shuttle.reference.BuiltinAdapters
+import shuttle.reference.CompositeReference
+import shuttle.reference.IntReference
+import shuttle.reference.OptionalReference
+import shuttle.reference.StringReference
 import test.ApiClientService
 import test.Dice
 import test.Failure
@@ -61,39 +58,39 @@ public fun Ping() {
 }
 
 context(provider: ApiClientService.Provider, scope: BlockScope<*>)
-public fun Twice(`value`: IntPrimitive): IntReference {
-  return with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`twice$1`(`value`).asReference() }
+public fun Twice(`value`: IntReference): IntReference {
+  return with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`twice$1`(`value`) }
 }
 
 context(provider: ApiClientService.Provider, scope: BlockScope<*>)
-public fun Search(text: StringPrimitive, limit: OptionalPrimitive<IntPrimitive>): Page.Export {
+public fun Search(text: StringReference, limit: OptionalReference<IntReference>): Page.Export {
   return with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`search$2`(Query.Import(text, limit)) }
 }
 
 context(provider: ApiClientService.Provider, scope: BlockScope<*>)
-public fun IntPrimitive.Size(end: IntPrimitive): IntReference {
-  return with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`size$3`(Range.Import(this@Size, end)).asReference() }
+public fun IntReference.Size(end: IntReference): IntReference {
+  return with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`size$3`(Range.Import(this@Size, end)) }
 }
 
 context(provider: ApiClientService.Provider, scope: BlockScope<*>)
-public fun IntPrimitive.Scaled(factor: IntPrimitive): CompositeReference<Level, LevelMapper> {
-  return with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`scaled$4`(Scale.Import(this@Scaled, factor)).asReference() }
+public fun IntReference.Scaled(factor: IntReference): CompositeReference<Level, LevelMapper> {
+  return with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`scaled$4`(Scale.Import(this@Scaled, factor)) }
 }
 
 context(provider: ApiClientService.Provider, scope: BlockScope<*>)
 public fun Dice.Roll(): IntReference {
-  return with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`roll$5`().asReference() }
+  return with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`roll$5`() }
 }
 
 context(provider: ApiClientService.Provider, scope: BlockScope<*>)
-public val IntPrimitive.Level: CompositeReference<Level, LevelMapper>
+public val IntReference.Level: CompositeReference<Level, LevelMapper>
   get() {
-    return with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`level$6`(this@Level).asReference() }
+    return with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`level$6`(this@Level) }
   }
 
 context(provider: ApiClientService.Provider, scope: BlockScope<*>)
-public fun Level.Companion.Of(`value`: IntPrimitive): CompositeReference<Level, LevelMapper> {
-  return with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`of$7`(`value`).asReference() }
+public fun Level.Companion.Of(`value`: IntReference): CompositeReference<Level, LevelMapper> {
+  return with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`of$7`(`value`) }
 }
 
 context(provider: ApiClientService.Provider)
@@ -109,7 +106,7 @@ public val SQLiteException: ConcreteCatchable<SQLiteException, SQLiteException.E
   get() = (provider[ApiClientService] as ApiClientService.Impl).`sqLiteException$2`
 
 context(provider: ApiClientService.Provider, scope: BlockScope<*>)
-public fun Failure(message: OptionalPrimitive<StringPrimitive>, cause: ThrowableReference<*>? = null): ThrowableReference<Failure.Export> = with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`failure$0`(test.Failure.Export(message), cause) }
+public fun Failure(message: OptionalReference<StringReference>, cause: ThrowableReference<*>? = null): ThrowableReference<Failure.Export> = with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`failure$0`(test.Failure.Export(message), cause) }
 
 @JvmName("ThrowTimeout")
 context(provider: ApiClientService.Provider, scope: BlockScope<*>)
@@ -118,7 +115,7 @@ public fun Throw(fault: ConcreteCatchable<Timeout, Timeout.Export>, cause: Throw
 }
 
 context(provider: ApiClientService.Provider, scope: BlockScope<*>)
-public fun SQLiteException(code: IntPrimitive, cause: ThrowableReference<*>? = null): ThrowableReference<SQLiteException.Export> = with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`sqLiteException$2`(test.SQLiteException.Export(code), cause) }
+public fun SQLiteException(code: IntReference, cause: ThrowableReference<*>? = null): ThrowableReference<SQLiteException.Export> = with(scope) { (provider[ApiClientService] as ApiClientService.Impl).`sqLiteException$2`(test.SQLiteException.Export(code), cause) }
 
 public typealias LevelReference = CompositeReference<Level, LevelMapper>
 

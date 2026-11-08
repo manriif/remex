@@ -1,19 +1,23 @@
 package shuttle.adapter
 
 import shuttle.annotation.ShuttleGeneratedApi
-import shuttle.primitive.BooleanPrimitive
-import shuttle.primitive.ByteArrayPrimitive
-import shuttle.primitive.BytePrimitive
-import shuttle.primitive.CharPrimitive
-import shuttle.primitive.CompositePrimitive
-import shuttle.primitive.DoublePrimitive
-import shuttle.primitive.FloatPrimitive
-import shuttle.primitive.IntPrimitive
-import shuttle.primitive.LongPrimitive
-import shuttle.primitive.OptionalPrimitive
-import shuttle.primitive.ResourcePrimitive
-import shuttle.primitive.ShortPrimitive
-import shuttle.primitive.StringPrimitive
+import shuttle.reference.BooleanReference
+import shuttle.reference.ByteArrayReference
+import shuttle.reference.ByteReference
+import shuttle.reference.CharReference
+import shuttle.reference.CompositeReference
+import shuttle.reference.DoubleReference
+import shuttle.reference.FloatReference
+import shuttle.reference.IntReference
+import shuttle.reference.ListReference
+import shuttle.reference.MapReference
+import shuttle.reference.ArrayReference
+import shuttle.reference.SetReference
+import shuttle.reference.LongReference
+import shuttle.reference.OptionalReference
+import shuttle.reference.ResourceReference
+import shuttle.reference.ShortReference
+import shuttle.reference.StringReference
 import shuttle.resource.ResourceHandle
 
 @ShuttleGeneratedApi
@@ -25,64 +29,76 @@ public interface Converter {
 
     public fun <T, O> T.modelValue(adapter: ExportAdapter<T, O>): O
 
-    public fun <T, O> OptionalPrimitive<T>.optionalModelValue(adapter: ExportAdapter<T, O>): O?
+    public fun <T, O> OptionalReference<T>.optionalModelValue(adapter: ExportAdapter<T, O>): O?
 
-    public val BooleanPrimitive.booleanValue: Boolean
+    public fun <T, O> ListReference<T>.listValue(adapter: ExportAdapter<T, O>): List<O>
 
-    public val BytePrimitive.byteValue: Byte
+    public fun <T, O> SetReference<T>.setValue(adapter: ExportAdapter<T, O>): Set<O>
 
-    public val ShortPrimitive.shortValue: Short
+    public fun <K, V, KO, VO> MapReference<K, V>.mapValue(
+        key: ExportAdapter<K, KO>,
+        value: ExportAdapter<V, VO>
+    ): Map<KO, VO>
 
-    public val IntPrimitive.intValue: Int
+    // The elements in order, which the caller turns into an array of their type.
+    public fun <T, O> ArrayReference<T>.arrayValue(adapter: ExportAdapter<T, O>): List<O>
 
-    public val LongPrimitive.longValue: Long
+    public val BooleanReference.booleanValue: Boolean
 
-    public val FloatPrimitive.floatValue: Float
+    public val ByteReference.byteValue: Byte
 
-    public val DoublePrimitive.doubleValue: Double
+    public val ShortReference.shortValue: Short
 
-    public val CharPrimitive.charValue: Char
+    public val IntReference.intValue: Int
 
-    public val StringPrimitive.stringValue: String
+    public val LongReference.longValue: Long
 
-    public val ByteArrayPrimitive.byteArrayValue: ByteArray
+    public val FloatReference.floatValue: Float
+
+    public val DoubleReference.doubleValue: Double
+
+    public val CharReference.charValue: Char
+
+    public val StringReference.stringValue: String
+
+    public val ByteArrayReference.byteArrayValue: ByteArray
 
     ///////////////////////////////////////////////////////////////////////////
     // Optional
     ///////////////////////////////////////////////////////////////////////////
 
-    public val OptionalPrimitive<BooleanPrimitive>.optionalBooleanValue: Boolean?
+    public val OptionalReference<BooleanReference>.optionalBooleanValue: Boolean?
 
-    public val OptionalPrimitive<BytePrimitive>.optionalByteValue: Byte?
+    public val OptionalReference<ByteReference>.optionalByteValue: Byte?
 
-    public val OptionalPrimitive<ShortPrimitive>.optionalShortValue: Short?
+    public val OptionalReference<ShortReference>.optionalShortValue: Short?
 
-    public val OptionalPrimitive<IntPrimitive>.optionalIntValue: Int?
+    public val OptionalReference<IntReference>.optionalIntValue: Int?
 
-    public val OptionalPrimitive<LongPrimitive>.optionalLongValue: Long?
+    public val OptionalReference<LongReference>.optionalLongValue: Long?
 
-    public val OptionalPrimitive<FloatPrimitive>.optionalFloatValue: Float?
+    public val OptionalReference<FloatReference>.optionalFloatValue: Float?
 
-    public val OptionalPrimitive<DoublePrimitive>.optionalDoubleValue: Double?
+    public val OptionalReference<DoubleReference>.optionalDoubleValue: Double?
 
-    public val OptionalPrimitive<CharPrimitive>.optionalCharValue: Char?
+    public val OptionalReference<CharReference>.optionalCharValue: Char?
 
-    public val OptionalPrimitive<StringPrimitive>.optionalStringValue: String?
+    public val OptionalReference<StringReference>.optionalStringValue: String?
 
-    public val OptionalPrimitive<ByteArrayPrimitive>.optionalByteArrayValue: ByteArray?
+    public val OptionalReference<ByteArrayReference>.optionalByteArrayValue: ByteArray?
 
     ///////////////////////////////////////////////////////////////////////////
     // Resource
     ///////////////////////////////////////////////////////////////////////////
 
-    public val <T> ResourcePrimitive<T>.resourceValue: ResourceHandle<T>
+    public val <T> ResourceReference<T>.resourceValue: ResourceHandle<T>
 
     ///////////////////////////////////////////////////////////////////////////
     // Composite
     ///////////////////////////////////////////////////////////////////////////
 
     // The transfer is converted, then unmapped.
-    public fun <T, M : Mapper<T, X>, X, P> CompositePrimitive<T, M>.compositeValue(
+    public fun <T, M : Mapper<T, X>, X, P> CompositeReference<T, M>.compositeValue(
         mapper: M,
         transfer: TransferAdapter<X, P>
     ): T

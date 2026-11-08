@@ -368,8 +368,8 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
     // Types
     ///////////////////////////////////////////////////////////////////////////
 
-    // A resource is held by its handle and passed as its primitive.
-    // A composite is held as itself and passed as its primitive, which carries its mapper.
+    // A resource is held by its handle and passed as its reference.
+    // A composite is held as itself and passed as its reference, which carries its mapper.
     private inner class FunctionTypes(
         function: IrServiceFunction,
         val resources: List<IrClass>,
@@ -396,22 +396,22 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
             else -> type.defaultType
         }
 
-        // The twin a builtin or model is transferred as: its primitive, or Import and Export.
+        // The twin a builtin or model is transferred as: its reference, or Import and Export.
         private fun twin(type: IrClass, finder: DeclarationFinder, export: Boolean): IrType {
             val builtin = KotlinBuiltins.indexOf(type.classId)
 
             if (builtin >= 0) {
-                return finder.findClass(Shuttle.Primitive.builtins[builtin])!!.owner.defaultType
+                return finder.findClass(Shuttle.Reference.builtins[builtin])!!.owner.defaultType
             }
 
             if (type in resources) {
-                return type.wrapped(Shuttle.Primitive.resource, finder)
+                return type.wrapped(Shuttle.Reference.resource, finder)
             }
 
             val mapper = composites[type]
 
             if (mapper != null) {
-                val composite = finder.findClass(Shuttle.Primitive.composite)!!
+                val composite = finder.findClass(Shuttle.Reference.composite)!!
                 return composite.typeWith(type.defaultType, mapper.defaultType)
             }
 
@@ -436,9 +436,9 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         }
 
         if (type in types.resources) {
-            val adapter = finder.findClass(Shuttle.Primitive.ResourceAdapter.classId)!!.owner
+            val adapter = finder.findClass(Shuttle.Reference.ResourceAdapter.classId)!!.owner
             val companion = adapter.companionObject()!!
-            val of = companion.functions.single { it.name == Shuttle.Primitive.ResourceAdapter.of }
+            val of = companion.functions.single { it.name == Shuttle.Reference.ResourceAdapter.of }
             val adapterType = adapter.symbol.typeWith(type.defaultType)
 
             return irCall(of.symbol, adapterType, 1).apply {
@@ -448,7 +448,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         }
 
         if (type.classId in KotlinBuiltins) {
-            val adapters = finder.findClass(Shuttle.Primitive.BuiltinAdapters.classId)!!.owner
+            val adapters = finder.findClass(Shuttle.Reference.BuiltinAdapters.classId)!!.owner
             val getter = adapters.getPropertyGetter(type.name.asString())!!
 
             return irCall(getter).apply {

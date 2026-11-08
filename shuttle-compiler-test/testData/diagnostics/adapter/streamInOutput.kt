@@ -16,3 +16,7 @@ class Program(val collector: <!STREAM_IN_OUTPUT!>FlowCollector<Int><!>)
 
 @FunctionTransfer
 class Both(val flow: <!STREAM_IN_OUTPUT!>Flow<Int><!>)
+
+// A nullable stream does not leave either.
+@FunctionOutput
+class MaybeResult(val flow: <!STREAM_IN_OUTPUT!>Flow<Int>?<!>)

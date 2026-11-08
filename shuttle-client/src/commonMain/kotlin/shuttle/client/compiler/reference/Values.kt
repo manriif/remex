@@ -11,26 +11,25 @@ import shuttle.adapter.ImportAdapter
 import shuttle.adapter.ExportAdapter
 import shuttle.adapter.Twin
 import shuttle.adapter.TwinScope
-import shuttle.primitive.CompositePrimitive
-import shuttle.primitive.OptionalAdapter
-import shuttle.primitive.OptionalPrimitive
+import shuttle.reference.CompositeReference
+import shuttle.reference.OptionalAdapter
+import shuttle.reference.OptionalReference
 import shuttle.annotation.ShuttleGeneratedApi
 import shuttle.client.compiler.block.HasOperand
 import shuttle.client.compiler.block.InstructionOperand.Companion.toOperand
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.literal.LiteralScopeImpl
 import shuttle.client.compiler.reference.operand.operation
-import shuttle.client.dsl.reference.BooleanReference
-import shuttle.client.dsl.reference.FlowCollectorReference
-import shuttle.client.dsl.reference.FlowReference
-import shuttle.client.dsl.reference.OptionalReference
 import shuttle.client.dsl.reference.OptionalReferenceInternal
 import shuttle.client.dsl.reference.ReferenceInternal
-import shuttle.client.dsl.reference.ResourceReference
-import shuttle.client.dsl.reference.StringReference
 import shuttle.instruction.EqComparisonOperationInstruction
 import shuttle.instruction.NullLiteralInstruction
 import shuttle.value.ValueType
+import shuttle.reference.BooleanReference
+import shuttle.reference.StringReference
+import shuttle.reference.FlowReference
+import shuttle.reference.FlowCollectorReference
+import shuttle.reference.ResourceReference
 
 // A program value as leaves. A builtin is one leaf. A nullable value of another kind is its
 // presence, then the leaves of its value. A composite has the leaves of its transfer, a twin
@@ -55,14 +54,25 @@ internal fun <T> T.zipLeaves(other: T?, combine: (Leaf, Leaf?) -> Operand): T =
 private fun zip(value: Any?, other: Any?, combine: (Leaf, Leaf?) -> Operand): Any? =
     when (value) {
         is OptionalReferenceInternal<*> -> value.zip(other?.let(::optional), combine)
-        is ReferenceInternal<*> -> value.withOperand(combine(value.leaf, other?.let(::leaf)))
+        is ReferenceInternal<*> -> {
+            val otherLeaf = other?.let(::leaf)
+            value.leaf.requireSameType(otherLeaf)
+            value.withOperand(combine(value.leaf, otherLeaf))
+        }
 
         is CompositeReferenceImpl<*, *> -> {
             val transfer = (other as CompositeReferenceImpl<*, *>?)?.transfer
             value.withTransfer(zip(value.transfer, transfer, combine))
         }
 
-        is Twin<*> -> value.layout(ZipScope(other?.let(::fieldsOf)?.iterator(), combine))
+        is Twin<*> -> {
+            require(other == null || other::class == value::class) {
+                "Two different models cannot be combined"
+            }
+
+            value.layout(ZipScope(other?.let(::fieldsOf)?.iterator(), combine))
+        }
+
         is NullLiterals -> error(SHAPELESS_NULL)
         else -> error("$value is not a program value")
     }
@@ -73,15 +83,18 @@ private fun zip(value: Any?, other: Any?, combine: (Leaf, Leaf?) -> Operand): An
 
 // Like Kotlin's toString. A twin reads like a data class, Range(start=1, end=null).
 // Resources and streams stay on the server, so only their kind is written.
+// A twin, a composite or a resource is its own optional, so it is read before optionals.
 @OptIn(ShuttleGeneratedApi::class)
 internal fun textOf(value: Any?): StringReference = when (value) {
-    is OptionalReference<*> -> value.ToString()
     is ResourceReference<*> -> LiteralScopeImpl.Literal("Resource")
     is FlowReference<*> -> LiteralScopeImpl.Literal("Flow")
     is FlowCollectorReference<*> -> LiteralScopeImpl.Literal("FlowCollector")
+    is CollectionReferenceImpl<*> -> value.text()
+    is Map.Entry<*, *> -> textOf(value.key).impl.Plus("=").impl.Plus(textOf(value.value))
     is CompositeReferenceImpl<*, *> -> textOf(value.transfer)
     is Twin<*> -> TextScope().apply { val _ = value.layout(this) }.text
     is NullLiterals -> error(SHAPELESS_NULL)
+    is OptionalReference<*> -> value.optional.ToString()
     else -> error("$value has no text")
 }
 
@@ -96,10 +109,11 @@ internal fun equalsOf(value: Any?, other: Any?): BooleanReference {
 
     val equalities = pairs.map { (leaf, otherLeaf) ->
         val right = otherLeaf ?: Leaf(Null, leaf.valueType)
-        BuiltinType.Boolean(leaf.operation(right, EqComparisonOperationInstruction))
+        BuiltinType.Boolean(leaf.operation(right.operand, EqComparisonOperationInstruction))
     }
 
-    return equalities.reduceOrNull(BooleanReference::And) ?: LiteralScopeImpl.Literal(true)
+    return equalities.reduceOrNull { all, next -> all.impl.And(next) }
+        ?: LiteralScopeImpl.Literal(true)
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -140,14 +154,14 @@ private class TextScope : TwinScope {
     private val fields = mutableListOf<StringReference>()
 
     val text: StringReference
-        get() {
-            val start = LiteralScopeImpl.Literal("$model(")
+        get() = with(LiteralScopeImpl) {
+            val start = Literal("$model(")
 
             val joined = fields.foldIndexed(start) { index, text, field ->
                 if (index == 0) text + field else text + ", " + field
             }
 
-            return joined + ")"
+            joined + ")"
         }
 
     override fun model(name: String) {
@@ -155,7 +169,7 @@ private class TextScope : TwinScope {
     }
 
     override fun <T> field(name: String, value: T): T = value.also {
-        fields += LiteralScopeImpl.Literal("$name=") + textOf(it)
+        fields += LiteralScopeImpl.Literal("$name=").impl.Plus(textOf(it))
     }
 
     override fun <T> optionalField(name: String, value: T, adapter: Any): T = value.also {
@@ -167,14 +181,15 @@ private class TextScope : TwinScope {
 // Absent values
 ///////////////////////////////////////////////////////////////////////////
 
-// Null takes the shape the adapter of its field gives. A twin, a composite or a resource, its
-// own optional, gets its presence. Any other value has its shape already, but the optional
-// value given to a defaulted nullable field.
+// Null takes the shape the adapter of its field gives. A twin, a composite, a resource or a
+// stream, its own optional, gets its presence. Any other value has its shape already, but the
+// optional value given to a defaulted nullable field.
 @Suppress("UNCHECKED_CAST")
 private fun <T> T.shaped(adapter: Any): T = when {
     this is NullLiterals -> absentOf(adapter) as T
-    adapter is OptionalAdapter<*, *> -> given(this as OptionalPrimitive<*>, adapter.adapter) as T
-    this is Twin<*> || this is CompositePrimitive<*, *> || this is ResourceReference<*> ->
+    adapter is OptionalAdapter<*, *> -> given(this as OptionalReference<*>, adapter.adapter) as T
+    this is Twin<*> || this is CompositeReference<*, *> || this is ResourceReference<*> ||
+        this is FlowReference<*> || this is FlowCollectorReference<*> ->
         OptionalReferenceImpl.present(this) as T
 
     else -> this
@@ -183,16 +198,16 @@ private fun <T> T.shaped(adapter: Any): T = when {
 // A presence, then the optional value, shaped by the adapter of what the field holds.
 // A builtin is its own optional, so a given one has no presence yet. A given Null has no shape.
 @Suppress("UNCHECKED_CAST")
-private fun given(value: OptionalPrimitive<*>, adapter: Any): OptionalReferenceInternal<*> {
-    val optional = optionalOf(value.reference)
+private fun given(value: OptionalReference<*>, adapter: Any): OptionalReferenceInternal<*> {
+    val optional = optionalOf(value)
 
     if (optional.checksItself) {
-        return OptionalReferenceImpl.presence(LiteralScopeImpl.Literal(true).operand, optional)
+        return OptionalReferenceImpl.presence(LiteralScopeImpl.Literal(true).impl.operand, optional)
     }
 
     val shaped = when (val inner = optional.value) {
         is NullLiterals -> absentOf(adapter)
-        else -> optionalOf((inner as OptionalPrimitive<*>).reference)
+        else -> optionalOf(inner as OptionalReference<*>)
     }
 
     return OptionalReferenceImpl.presence(optional.operand, shaped)
@@ -243,6 +258,20 @@ private fun nullImporter() = ReferenceImporterImpl(
 ///////////////////////////////////////////////////////////////////////////
 
 private val Null: Operand = NullLiteralInstruction.toOperand()
+
+// Kotlin types let two values of one kind widen, like an Int compared with a String. Their leaves
+// would not match, so the program is refused while it is built.
+internal fun Leaf.requireSameType(other: Leaf?) {
+    val type = valueType.nonNullable
+    val otherType = other?.valueType?.nonNullable
+
+    require(otherType == null || type == otherType) {
+        "$type cannot be combined with $otherType"
+    }
+}
+
+private val ValueType<*>.nonNullable: ValueType<*>
+    get() = (this as? ValueType.OfNullable<*>)?.inner ?: this
 
 private val ReferenceInternal<*>.leaf: Leaf
     get() = Leaf(operand, valueType)

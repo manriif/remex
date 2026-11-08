@@ -59,25 +59,23 @@ internal fun ServiceType.valueTypeNameOrNull(): TypeName? = when (this) {
 
 internal fun ServiceType.valueTypeName(): TypeName = valueTypeNameOrNull() ?: UNIT
 
-// A builtin or resource output is returned as its reference, a model output as its Export.
+// A builtin, resource or composite output is returned as its reference, a model output as its
+// Export.
 internal fun ServiceType.programOutput(): TypeName = when (this) {
     None -> UNIT
     is Builtin -> reference.className()
     is Model -> export.className()
-    is Resource -> Shuttle.Client.Dsl.Reference.resource.className()
-        .parameterizedBy(type.className())
-
-    is Composite -> Shuttle.Client.Dsl.Reference.composite.className()
-        .parameterizedBy(type.className(), mapper.className())
+    is Resource -> reference()
+    is Composite -> reference()
 }
 
-// The primitive a resource is passed as in programs.
-internal fun ServiceType.Resource.primitive(): TypeName =
-    Shuttle.Primitive.resource.className().parameterizedBy(type.className())
+// The reference of a resource in programs.
+internal fun ServiceType.Resource.reference(): TypeName =
+    Shuttle.Reference.resource.className().parameterizedBy(type.className())
 
-// The primitive a composite is passed as in programs.
-internal fun ServiceType.Composite.primitive(): TypeName =
-    Shuttle.Primitive.composite.className().parameterizedBy(type.className(), mapper.className())
+// The reference of a composite in programs.
+internal fun ServiceType.Composite.reference(): TypeName =
+    Shuttle.Reference.composite.className().parameterizedBy(type.className(), mapper.className())
 
 ///////////////////////////////////////////////////////////////////////////
 // Inline types
@@ -92,7 +90,7 @@ internal fun ServiceType.inlineParameters(
     val reference = value.type.inlineReference()!!
 
     val type = if (value.nullable) {
-        Shuttle.Client.Dsl.Reference.optional.className().parameterizedBy(reference)
+        Shuttle.Reference.optional.className().parameterizedBy(reference)
     } else {
         reference
     }

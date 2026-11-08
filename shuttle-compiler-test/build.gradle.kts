@@ -20,7 +20,7 @@
  * SOFTWARE.
  */
 plugins {
-    alias(libs.plugins.conventions.jvm)
+    alias(libs.plugins.conventions.jvm.base)
     `java-test-fixtures`
 }
 

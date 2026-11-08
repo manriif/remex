@@ -274,36 +274,38 @@ internal object Shuttle {
     }
 
     ///////////////////////////////////////////////////////////////////////////
-    // Primitive
+    // Reference
     ///////////////////////////////////////////////////////////////////////////
 
-    object Primitive {
+    object Reference {
 
-        val fqn = Shuttle.fqn.child(Name.identifier("primitive"))
+        val fqn = Shuttle.fqn.child(Name.identifier("reference"))
 
-        val primitive = ClassId(fqn, Name.identifier("Primitive"))
-        val builtin = ClassId(fqn, Name.identifier("BuiltinPrimitive"))
-        val optional = ClassId(fqn, Name.identifier("OptionalPrimitive"))
+        val optional = ClassId(fqn, Name.identifier("OptionalReference"))
 
-        val boolean = ClassId(fqn, Name.identifier("BooleanPrimitive"))
-        val byte = ClassId(fqn, Name.identifier("BytePrimitive"))
-        val short = ClassId(fqn, Name.identifier("ShortPrimitive"))
-        val int = ClassId(fqn, Name.identifier("IntPrimitive"))
-        val long = ClassId(fqn, Name.identifier("LongPrimitive"))
-        val float = ClassId(fqn, Name.identifier("FloatPrimitive"))
-        val double = ClassId(fqn, Name.identifier("DoublePrimitive"))
-        val char = ClassId(fqn, Name.identifier("CharPrimitive"))
-        val string = ClassId(fqn, Name.identifier("StringPrimitive"))
-        val byteArray = ClassId(fqn, Name.identifier("ByteArrayPrimitive"))
+        val boolean = ClassId(fqn, Name.identifier("BooleanReference"))
+        val byte = ClassId(fqn, Name.identifier("ByteReference"))
+        val short = ClassId(fqn, Name.identifier("ShortReference"))
+        val int = ClassId(fqn, Name.identifier("IntReference"))
+        val long = ClassId(fqn, Name.identifier("LongReference"))
+        val float = ClassId(fqn, Name.identifier("FloatReference"))
+        val double = ClassId(fqn, Name.identifier("DoubleReference"))
+        val char = ClassId(fqn, Name.identifier("CharReference"))
+        val string = ClassId(fqn, Name.identifier("StringReference"))
+        val byteArray = ClassId(fqn, Name.identifier("ByteArrayReference"))
 
         val builtins = listOf(
             boolean, byte, short, int, long, float, double, char, string, byteArray
         )
 
-        val flow = ClassId(fqn, Name.identifier("FlowPrimitive"))
-        val flowCollector = ClassId(fqn, Name.identifier("FlowCollectorPrimitive"))
-        val resource = ClassId(fqn, Name.identifier("ResourcePrimitive"))
-        val composite = ClassId(fqn, Name.identifier("CompositePrimitive"))
+        val flow = ClassId(fqn, Name.identifier("FlowReference"))
+        val flowCollector = ClassId(fqn, Name.identifier("FlowCollectorReference"))
+        val resource = ClassId(fqn, Name.identifier("ResourceReference"))
+        val composite = ClassId(fqn, Name.identifier("CompositeReference"))
+        val list = ClassId(fqn, Name.identifier("ListReference"))
+        val set = ClassId(fqn, Name.identifier("SetReference"))
+        val map = ClassId(fqn, Name.identifier("MapReference"))
+        val array = ClassId(fqn, Name.identifier("ArrayReference"))
 
         object CompositeAdapter {
 
@@ -324,6 +326,26 @@ internal object Shuttle {
         object BuiltinAdapters {
 
             val classId = ClassId(fqn, Name.identifier("BuiltinAdapters"))
+        }
+
+        object StreamAdapter {
+
+            val classId = ClassId(fqn, Name.identifier("StreamAdapter"))
+        }
+
+        object ListExportAdapter {
+
+            val classId = ClassId(fqn, Name.identifier("ListExportAdapter"))
+        }
+
+        object SetExportAdapter {
+
+            val classId = ClassId(fqn, Name.identifier("SetExportAdapter"))
+        }
+
+        object ArrayExportAdapter {
+
+            val classId = ClassId(fqn, Name.identifier("ArrayExportAdapter"))
         }
     }
 
@@ -393,15 +415,15 @@ internal object Shuttle {
             }
 
             val optionalField = CallableId(fqn, Name.identifier("optionalField"))
-        }
-
-        object Primitive {
-
-            val fqn = Client.fqn.child(Name.identifier("primitive"))
 
             object ReferenceBuiltinAdapter {
 
                 val classId = ClassId(fqn, Name.identifier("ReferenceBuiltinAdapter"))
+            }
+
+            object ReferenceStreamAdapter {
+
+                val classId = ClassId(fqn, Name.identifier("ReferenceStreamAdapter"))
             }
         }
 
@@ -413,27 +435,6 @@ internal object Shuttle {
 
                 val fqn = Dsl.fqn.child(Name.identifier("reference"))
 
-                val optional = ClassId(fqn, Name.identifier("OptionalReference"))
-
-                val boolean = ClassId(fqn, Name.identifier("BooleanReference"))
-                val byte = ClassId(fqn, Name.identifier("ByteReference"))
-                val short = ClassId(fqn, Name.identifier("ShortReference"))
-                val int = ClassId(fqn, Name.identifier("IntReference"))
-                val long = ClassId(fqn, Name.identifier("LongReference"))
-                val float = ClassId(fqn, Name.identifier("FloatReference"))
-                val double = ClassId(fqn, Name.identifier("DoubleReference"))
-                val char = ClassId(fqn, Name.identifier("CharReference"))
-                val string = ClassId(fqn, Name.identifier("StringReference"))
-                val byteArray = ClassId(fqn, Name.identifier("ByteArrayReference"))
-
-                val builtins = listOf(
-                    boolean, byte, short, int, long, float, double, char, string, byteArray
-                )
-
-                val flow = ClassId(fqn, Name.identifier("FlowReference"))
-                val flowCollector = ClassId(fqn, Name.identifier("FlowCollectorReference"))
-                val resource = ClassId(fqn, Name.identifier("ResourceReference"))
-                val composite = ClassId(fqn, Name.identifier("CompositeReference"))
                 val throwable = ClassId(fqn, Name.identifier("ThrowableReference"))
             }
         }

@@ -4,21 +4,25 @@ import kotlin.reflect.KProperty1
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import shuttle.annotation.ShuttleGeneratedApi
-import shuttle.primitive.BooleanPrimitive
-import shuttle.primitive.ByteArrayPrimitive
-import shuttle.primitive.BytePrimitive
-import shuttle.primitive.CharPrimitive
-import shuttle.primitive.CompositePrimitive
-import shuttle.primitive.DoublePrimitive
-import shuttle.primitive.FloatPrimitive
-import shuttle.primitive.FlowCollectorPrimitive
-import shuttle.primitive.FlowPrimitive
-import shuttle.primitive.IntPrimitive
-import shuttle.primitive.LongPrimitive
-import shuttle.primitive.OptionalPrimitive
-import shuttle.primitive.ResourcePrimitive
-import shuttle.primitive.ShortPrimitive
-import shuttle.primitive.StringPrimitive
+import shuttle.reference.BooleanReference
+import shuttle.reference.ByteArrayReference
+import shuttle.reference.ByteReference
+import shuttle.reference.CharReference
+import shuttle.reference.CompositeReference
+import shuttle.reference.DoubleReference
+import shuttle.reference.FloatReference
+import shuttle.reference.FlowCollectorReference
+import shuttle.reference.FlowReference
+import shuttle.reference.IntReference
+import shuttle.reference.ListReference
+import shuttle.reference.MapReference
+import shuttle.reference.ArrayReference
+import shuttle.reference.SetReference
+import shuttle.reference.LongReference
+import shuttle.reference.OptionalReference
+import shuttle.reference.ResourceReference
+import shuttle.reference.ShortReference
+import shuttle.reference.StringReference
 import shuttle.resource.ResourceHandle
 
 @ShuttleGeneratedApi
@@ -37,33 +41,33 @@ public interface Importer<Input> {
     public fun <T, I> importOptionalModel(
         property: KProperty1<Input, T?>,
         adapter: ImportAdapter<T, I>
-    ): OptionalPrimitive<I>
+    ): OptionalReference<I>
 
     // A defaulted nullable field, given even when null: a true presence, then its value.
     public fun <T, I> importDefaulted(
         property: KProperty1<Input, T>,
         adapter: ImportAdapter<T, I>
-    ): OptionalPrimitive<I>
+    ): OptionalReference<I>
 
-    public fun importBoolean(property: KProperty1<Input, Boolean>): BooleanPrimitive
+    public fun importBoolean(property: KProperty1<Input, Boolean>): BooleanReference
 
-    public fun importByte(property: KProperty1<Input, Byte>): BytePrimitive
+    public fun importByte(property: KProperty1<Input, Byte>): ByteReference
 
-    public fun importShort(property: KProperty1<Input, Short>): ShortPrimitive
+    public fun importShort(property: KProperty1<Input, Short>): ShortReference
 
-    public fun importInt(property: KProperty1<Input, Int>): IntPrimitive
+    public fun importInt(property: KProperty1<Input, Int>): IntReference
 
-    public fun importLong(property: KProperty1<Input, Long>): LongPrimitive
+    public fun importLong(property: KProperty1<Input, Long>): LongReference
 
-    public fun importFloat(property: KProperty1<Input, Float>): FloatPrimitive
+    public fun importFloat(property: KProperty1<Input, Float>): FloatReference
 
-    public fun importDouble(property: KProperty1<Input, Double>): DoublePrimitive
+    public fun importDouble(property: KProperty1<Input, Double>): DoubleReference
 
-    public fun importChar(property: KProperty1<Input, Char>): CharPrimitive
+    public fun importChar(property: KProperty1<Input, Char>): CharReference
 
-    public fun importString(property: KProperty1<Input, String>): StringPrimitive
+    public fun importString(property: KProperty1<Input, String>): StringReference
 
-    public fun importByteArray(property: KProperty1<Input, ByteArray>): ByteArrayPrimitive
+    public fun importByteArray(property: KProperty1<Input, ByteArray>): ByteArrayReference
 
     ///////////////////////////////////////////////////////////////////////////
     // Optional
@@ -71,41 +75,41 @@ public interface Importer<Input> {
 
     public fun importOptionalBoolean(
         property: KProperty1<Input, Boolean?>
-    ): OptionalPrimitive<BooleanPrimitive>
+    ): OptionalReference<BooleanReference>
 
     public fun importOptionalByte(
         property: KProperty1<Input, Byte?>
-    ): OptionalPrimitive<BytePrimitive>
+    ): OptionalReference<ByteReference>
 
     public fun importOptionalShort(
         property: KProperty1<Input, Short?>
-    ): OptionalPrimitive<ShortPrimitive>
+    ): OptionalReference<ShortReference>
 
-    public fun importOptionalInt(property: KProperty1<Input, Int?>): OptionalPrimitive<IntPrimitive>
+    public fun importOptionalInt(property: KProperty1<Input, Int?>): OptionalReference<IntReference>
 
     public fun importOptionalLong(
         property: KProperty1<Input, Long?>
-    ): OptionalPrimitive<LongPrimitive>
+    ): OptionalReference<LongReference>
 
     public fun importOptionalFloat(
         property: KProperty1<Input, Float?>
-    ): OptionalPrimitive<FloatPrimitive>
+    ): OptionalReference<FloatReference>
 
     public fun importOptionalDouble(
         property: KProperty1<Input, Double?>
-    ): OptionalPrimitive<DoublePrimitive>
+    ): OptionalReference<DoubleReference>
 
     public fun importOptionalChar(
         property: KProperty1<Input, Char?>
-    ): OptionalPrimitive<CharPrimitive>
+    ): OptionalReference<CharReference>
 
     public fun importOptionalString(
         property: KProperty1<Input, String?>
-    ): OptionalPrimitive<StringPrimitive>
+    ): OptionalReference<StringReference>
 
     public fun importOptionalByteArray(
         property: KProperty1<Input, ByteArray?>
-    ): OptionalPrimitive<ByteArrayPrimitive>
+    ): OptionalReference<ByteArrayReference>
 
     ///////////////////////////////////////////////////////////////////////////
     // Flow
@@ -114,7 +118,33 @@ public interface Importer<Input> {
     public fun <T, I> importFlow(
         property: KProperty1<Input, Flow<T>>,
         adapter: ImportAdapter<T, I>
-    ): FlowPrimitive<I>
+    ): FlowReference<I>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Collection
+    ///////////////////////////////////////////////////////////////////////////
+
+    // A collection travels whole, with the other inputs.
+    public fun <T, I> importList(
+        property: KProperty1<Input, List<T>>,
+        adapter: ImportAdapter<T, I>
+    ): ListReference<I>
+
+    public fun <T, I> importSet(
+        property: KProperty1<Input, Set<T>>,
+        adapter: ImportAdapter<T, I>
+    ): SetReference<I>
+
+    public fun <K, V, KI, VI> importMap(
+        property: KProperty1<Input, Map<K, V>>,
+        key: ImportAdapter<K, KI>,
+        value: ImportAdapter<V, VI>
+    ): MapReference<KI, VI>
+
+    public fun <T, I> importArray(
+        property: KProperty1<Input, Array<T>>,
+        adapter: ImportAdapter<T, I>
+    ): ArrayReference<I>
 
     ///////////////////////////////////////////////////////////////////////////
     // Flow collector
@@ -123,7 +153,7 @@ public interface Importer<Input> {
     public fun <T, E> importFlowCollector(
         property: KProperty1<Input, FlowCollector<T>>,
         adapter: ExportAdapter<E, T>
-    ): FlowCollectorPrimitive<E>
+    ): FlowCollectorReference<E>
 
     ///////////////////////////////////////////////////////////////////////////
     // Resource
@@ -131,7 +161,7 @@ public interface Importer<Input> {
 
     public fun <T> importResource(
         property: KProperty1<Input, ResourceHandle<T>>
-    ): ResourcePrimitive<T>
+    ): ResourceReference<T>
 
     ///////////////////////////////////////////////////////////////////////////
     // Composite
@@ -142,5 +172,5 @@ public interface Importer<Input> {
         property: KProperty1<Input, T>,
         mapper: M,
         transfer: TransferAdapter<X, P>
-    ): CompositePrimitive<T, M>
+    ): CompositeReference<T, M>
 }

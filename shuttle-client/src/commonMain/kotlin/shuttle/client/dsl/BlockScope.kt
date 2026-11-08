@@ -10,7 +10,7 @@ import shuttle.adapter.TransferAdapter
 import shuttle.adapter.Twin
 import shuttle.annotation.ShuttleGeneratedApi
 import shuttle.client.adapter.ReferenceTransferAdapter
-import shuttle.client.primitive.ReferenceBuiltinAdapter
+import shuttle.client.adapter.ReferenceBuiltinAdapter
 import shuttle.client.dsl.enumerable.Enumerable
 import shuttle.client.dsl.flow.Conditional
 import shuttle.client.dsl.flow.DoWhileCondition
@@ -20,38 +20,37 @@ import shuttle.client.dsl.flow.LoopControl
 import shuttle.client.dsl.flow.Try
 import shuttle.client.dsl.flow.WhenScope
 import shuttle.client.dsl.literal.LiteralScope
-import shuttle.client.dsl.reference.BooleanReference
-import shuttle.client.dsl.reference.BuiltinReference
-import shuttle.client.dsl.reference.ByteArrayReference
-import shuttle.client.dsl.reference.ByteReference
-import shuttle.client.dsl.reference.CompositeReference
-import shuttle.client.dsl.reference.CharReference
 import shuttle.client.dsl.reference.Condition
 import shuttle.client.dsl.reference.DeferredReference
-import shuttle.client.dsl.reference.DoubleReference
-import shuttle.client.dsl.reference.FloatReference
-import shuttle.client.dsl.reference.FlowCollectorReference
-import shuttle.client.dsl.reference.FlowReference
-import shuttle.client.dsl.reference.IntReference
 import shuttle.client.dsl.reference.JobReference
-import shuttle.client.dsl.reference.LongReference
 import shuttle.client.dsl.reference.MutexReference
-import shuttle.client.dsl.reference.OptionalReference
-import shuttle.client.dsl.reference.Reference
-import shuttle.client.dsl.reference.ResourceReference
-import shuttle.client.dsl.reference.ShortReference
-import shuttle.client.dsl.reference.StringReference
 import shuttle.client.dsl.reference.ThrowableReference
 import shuttle.client.fault.ConcreteCatchable
 import shuttle.client.invocable.Invocable
-import shuttle.primitive.BuiltinPrimitive
-import shuttle.primitive.CompositePrimitive
-import shuttle.primitive.IntPrimitive
-import shuttle.primitive.LongPrimitive
+import shuttle.reference.BuiltinReference
+import shuttle.reference.CompositeReference
+import shuttle.reference.IntReference
+import shuttle.reference.ArrayReference
+import shuttle.reference.CollectionReference
+import shuttle.reference.MapReference
+import shuttle.reference.LongReference
 import shuttle.service.DurationMapper
+import shuttle.reference.Reference
+import shuttle.reference.OptionalReference
+import shuttle.reference.BooleanReference
+import shuttle.reference.ByteReference
+import shuttle.reference.ShortReference
+import shuttle.reference.FloatReference
+import shuttle.reference.DoubleReference
+import shuttle.reference.CharReference
+import shuttle.reference.StringReference
+import shuttle.reference.ByteArrayReference
+import shuttle.reference.FlowReference
+import shuttle.reference.FlowCollectorReference
+import shuttle.reference.ResourceReference
 
 @BlockDsl
-public interface BlockScope<Return> : LiteralScope {
+public interface BlockScope<Return> : LiteralScope, CollectionScope<Return> {
 
     ///////////////////////////////////////////////////////////////////////////
     // Properties
@@ -209,8 +208,29 @@ public interface BlockScope<Return> : LiteralScope {
         body: @BlockDsl BlockScope<Return>.(control: LoopControl, value: T) -> Unit
     )
 
+    public fun <T> For(
+        flow: FlowReference<T>,
+        body: @BlockDsl BlockScope<Return>.(control: LoopControl, value: T) -> Unit
+    )
+
+    public fun <T> For(
+        collection: CollectionReference<T>,
+        body: @BlockDsl BlockScope<Return>.(control: LoopControl, value: T) -> Unit
+    )
+
+    // Over the entries in order, like Kotlin's for over a map.
+    public fun <K, V> For(
+        map: MapReference<K, V>,
+        body: @BlockDsl BlockScope<Return>.(control: LoopControl, entry: Map.Entry<K, V>) -> Unit
+    )
+
+    public fun <T> For(
+        array: ArrayReference<T>,
+        body: @BlockDsl BlockScope<Return>.(control: LoopControl, value: T) -> Unit
+    )
+
     public fun Repeat(
-        times: IntPrimitive,
+        times: IntReference,
         action: @BlockDsl BlockScope<Return>.(index: IntReference) -> Unit
     )
 
@@ -251,7 +271,7 @@ public interface BlockScope<Return> : LiteralScope {
     // Like Async, the body runs as a task and gives its result with Return.
     // When the timeout runs out first, the task is cancelled and the result is null.
     public fun <T : Any> WithTimeoutOrNull(
-        timeout: CompositePrimitive<Duration, DurationMapper>,
+        timeout: CompositeReference<Duration, DurationMapper>,
         body: @BlockDsl BlockScope<T>.() -> T
     ): OptionalReference<T>
 
@@ -268,9 +288,9 @@ public interface BlockScope<Return> : LiteralScope {
         body: @BlockDsl BlockScope<Return>.() -> T
     ): TimedValue<T>
 
-    public fun Delay(timeMillis: LongPrimitive)
+    public fun Delay(timeMillis: LongReference)
 
-    public fun Delay(duration: CompositePrimitive<Duration, DurationMapper>)
+    public fun Delay(duration: CompositeReference<Duration, DurationMapper>)
 
     ///////////////////////////////////////////////////////////////////////////
     // Resources
@@ -294,9 +314,9 @@ public interface BlockScope<Return> : LiteralScope {
     ): FlowReference<T>
 
     // A builtin flow gives references, like Produce(Int.adapter) giving IntReference elements.
-    public fun <V : Any, R : BuiltinReference<R>, P : BuiltinPrimitive> Produce(
-        adapter: ReferenceBuiltinAdapter<V, R, P>,
-        body: @BlockDsl BlockScope<Nothing>.(collector: FlowCollectorReference<P>) -> Unit
+    public fun <V : Any, R : BuiltinReference<R>> Produce(
+        adapter: ReferenceBuiltinAdapter<V, R>,
+        body: @BlockDsl BlockScope<Nothing>.(collector: FlowCollectorReference<R>) -> Unit
     ): FlowReference<R>
 
     public fun <E> FlowCollectorReference<E>.Emit(value: E)
@@ -315,9 +335,9 @@ public interface BlockScope<Return> : LiteralScope {
         transform: @BlockDsl BlockScope<Nothing>.(value: T) -> U
     ): FlowReference<U>
 
-    public fun <T, V : Any, R : BuiltinReference<R>, P : BuiltinPrimitive> FlowReference<T>.Map(
-        adapter: ReferenceBuiltinAdapter<V, R, P>,
-        transform: @BlockDsl BlockScope<Nothing>.(value: T) -> P
+    public fun <T, V : Any, R : BuiltinReference<R>> FlowReference<T>.Map(
+        adapter: ReferenceBuiltinAdapter<V, R>,
+        transform: @BlockDsl BlockScope<Nothing>.(value: T) -> R
     ): FlowReference<R>
 
     // Like Kotlin's filter and take, the elements keep their type.

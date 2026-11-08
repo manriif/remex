@@ -40,6 +40,13 @@ import org.jetbrains.kotlin.name.Name
 import shuttle.plugins.compiler.Kotlinx
 import shuttle.plugins.compiler.Shuttle
 import shuttle.plugins.compiler.fir.adapter.KotlinBuiltins
+import org.jetbrains.kotlin.ir.declarations.IrParameterKind.ExtensionReceiver
+import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
+import org.jetbrains.kotlin.ir.types.classOrNull
+import org.jetbrains.kotlin.ir.types.typeWith
+import org.jetbrains.kotlin.name.CallableId
+import org.jetbrains.kotlin.name.StandardClassIds
+import shuttle.plugins.compiler.fir.adapter.KotlinCollections
 
 // Reads and writes the leaves of a function value on the server, inline.
 // A model's leaves follow its primary constructor, the order the client adapters use.
@@ -64,6 +71,7 @@ internal class ServerCodec(
     private val functionResultWriter =
         finder.findClass(Shuttle.Server.Adapter.functionResultWriter)!!.owner
     private val streams = setOf(Kotlinx.Coroutines.Flow.flow, Kotlinx.Coroutines.Flow.flowCollector)
+    private val flowClass = finder.findClass(Kotlinx.Coroutines.Flow.flow)!!
 
     // reader.readInt(), or Model(reader.readInt(), Nested(reader.readNullableString()))
     // A handle is the resource itself when unwrapped, as a parameter of the server function,
@@ -81,15 +89,25 @@ internal class ServerCodec(
             }
         }
 
-        if (owner.classId in streams) {
+        val nullable = type.isMarkedNullable()
+
+        if (owner.classId in streams && !nullable) {
             return stream(type, reader)
+        }
+
+        if (owner.classId in KotlinCollections && !nullable) {
+            return collection(readCollection(type, reader), type)
+        }
+
+        if (owner.classId == StandardClassIds.Map && !nullable) {
+            return readMap(type, reader)
         }
 
         if (owner.classId == Shuttle.Resource.handle && !type.isMarkedNullable()) {
             return if (unwrapped) resource(type, reader) else handle(type, resource(type, reader))
         }
 
-        if (type.isMarkedNullable()) {
+        if (nullable) {
             val handle = owner.classId == Shuttle.Resource.handle
             val resultType = if (unwrapped && handle) unwrappedType(type).makeNullable() else type
 
@@ -232,6 +250,25 @@ internal class ServerCodec(
 
         if (owner.classId == Shuttle.Resource.handle) {
             return handle(value, type, writer, nullable)
+        }
+
+        if (owner.classId == StandardClassIds.Map) {
+            return writeMap(value, type, writer)
+        }
+
+        // A nullable collection writes its presence first, like a nullable model.
+        if (owner.classId in KotlinCollections) {
+            if (!type.isMarkedNullable()) {
+                return writeCollection(value, type, writer, nullable)
+            }
+
+            return irBlock {
+                val collection = irTemporary(value)
+                val booleanType = pluginContext.irBuiltIns.booleanType
+
+                +write(present(collection), booleanType, writer, nullable = true)
+                +writeCollection(irGet(collection), type, writer, nullable = true)
+            }
         }
 
         if (owner.classId in KotlinBuiltins) {
@@ -415,8 +452,26 @@ internal class ServerCodec(
             }
         }
 
-        if (owner.classId in streams) {
-            error("Unsupported type in a nullable model: ${owner.classId}")
+        // A collection comes whole, a stream is read without opening it.
+        // A nullable one reads its presence first, like a nullable model.
+        if (owner.classId in streams || owner.classId in KotlinCollections) {
+            val booleanType = pluginContext.irBuiltIns.booleanType.makeNullable()
+            val nullable = type.isMarkedNullable()
+            val presence = if (nullable) irTemporary(read(booleanType, reader)) else null
+            val valueType = type.makeNotNull()
+
+            val leaf = if (owner.classId in streams) {
+                irTemporary(stream(valueType, reader, nullable = true))
+            } else {
+                irTemporary(readCollection(valueType, reader, nullable = true))
+            }
+
+            return {
+                val value = notNull(irGet(leaf), leaf.type)
+                val read = if (owner.classId in streams) value else collection(value, valueType)
+
+                presence?.let { irIfNull(type, irGet(it), irNull(), read) } ?: read
+            }
         }
 
         val booleanType = pluginContext.irBuiltIns.booleanType.makeNullable()
@@ -534,15 +589,22 @@ internal class ServerCodec(
 
     // reader.readFlow { elements -> Element(elements.readInt(), ...) }
     // reader.readFlowCollector { value, results -> results.writeInt(value.field) ... }
-    private fun IrBuilderWithScope.stream(type: IrType, reader: IrValueDeclaration): IrExpression {
+    // A collection is read as a flow. A nullable read is null when the client gives no stream.
+    private fun IrBuilderWithScope.stream(
+        type: IrType,
+        reader: IrValueDeclaration,
+        nullable: Boolean = false
+    ): IrExpression {
         val element = (type as IrSimpleType).arguments.single().typeOrNull!!
-        val flow = type.classOrFail.owner.classId == Kotlinx.Coroutines.Flow.flow
-        val name = if (flow) "readFlow" else "readFlowCollector"
+        val collector = type.classOrFail.owner.classId == Kotlinx.Coroutines.Flow.flowCollector
+        val prefix = if (nullable) "readNullable" else "read"
+        val name = if (collector) "${prefix}FlowCollector" else "${prefix}Flow"
         val function = functionArgumentReader.functions.single { it.name.asString() == name }
+        val streamType = if (collector) type else flowClass.typeWith(element)
         val parent = scope.getLocalDeclarationParent()
         val unit = pluginContext.irBuiltIns.unitType
 
-        val conversion = if (flow) {
+        val conversion = if (!collector) {
             val elementReader = Name.identifier("elements") to resourceArgumentReader.defaultType
             val parameters = listOf(elementReader)
 
@@ -560,10 +622,148 @@ internal class ServerCodec(
             }
         }
 
-        return irCall(function.symbol, type, 1).apply {
+        val resultType = if (nullable) streamType.makeNullable() else streamType
+
+        return irCall(function.symbol, resultType, 1).apply {
             typeArguments[0] = element
             arguments[0] = irGet(reader)
             arguments[1] = conversion
+        }
+    }
+
+    // reader.readList { elements -> Element(elements.readInt(), ...) }, or readSet. An array is
+    // read as a list. A nullable read is null below an absent model.
+    private fun IrBuilderWithScope.readCollection(
+        type: IrType,
+        reader: IrValueDeclaration,
+        nullable: Boolean = false
+    ): IrExpression {
+        val element = (type as IrSimpleType).arguments.single().typeOrNull!!
+        val kind = if (type.classOrFail.owner.classId == StandardClassIds.Set) "Set" else "List"
+        val name = if (nullable) "readNullable$kind" else "read$kind"
+        val function = resourceArgumentReader.functions.single { it.name.asString() == name }
+        val elementReader = Name.identifier("elements") to resourceArgumentReader.defaultType
+        val parent = scope.getLocalDeclarationParent()
+
+        val parameters = listOf(elementReader)
+
+        val conversion = irLambda(pluginContext, parent, parameters, element, suspend = false) {
+            val (elements) = it
+            +irReturn(read(element, elements))
+        }
+
+        val readType = function.returnType.classOrFail.typeWith(element)
+        val resultType = if (nullable) readType.makeNullable() else readType
+
+        return irCall(function.symbol, resultType, 1).apply {
+            typeArguments[0] = element
+            arguments[0] = irGet(reader)
+            arguments[1] = conversion
+        }
+    }
+
+    // The collection the model declares, from what readCollection read: an array from its list.
+    private fun IrBuilderWithScope.collection(value: IrExpression, type: IrType): IrExpression {
+        if (type.classOrFail.owner.classId != StandardClassIds.Array) {
+            return value
+        }
+
+        val element = (type as IrSimpleType).arguments.single().typeOrNull!!
+        return irTypedArray(value, element, finder)
+    }
+
+    // writer.writeList(value) { element, results -> results.writeInt(element.field) ... }, or
+    // writeSet or writeArray. A list is kept, each element written when a program first reads it.
+    private fun IrBuilderWithScope.writeCollection(
+        value: IrExpression,
+        type: IrType,
+        writer: IrValueDeclaration,
+        nullable: Boolean
+    ): IrExpression {
+        val element = (type as IrSimpleType).arguments.single().typeOrNull!!
+        val kind = type.classOrFail.owner.name.asString()
+        val name = if (nullable) "writeNullable$kind" else "write$kind"
+        val function = functionResultWriter.functions.single { it.name.asString() == name }
+        val parent = scope.getLocalDeclarationParent()
+
+        val parameters = listOf(
+            Name.identifier("value") to element,
+            Name.identifier("results") to functionResultWriter.defaultType
+        )
+
+        val unit = pluginContext.irBuiltIns.unitType
+
+        val conversion = irLambda(pluginContext, parent, parameters, unit, suspend = false) {
+            val (item, results) = it
+            +write(irGet(item), element, results)
+        }
+
+        return irCall(function.symbol, pluginContext.irBuiltIns.unitType, 1).apply {
+            typeArguments[0] = element
+            arguments[0] = irGet(writer)
+            arguments[1] = value
+            arguments[2] = conversion
+        }
+    }
+
+    // reader.readMap({ entries -> entries.readString() }, { entries -> Value(...) })
+    private fun IrBuilderWithScope.readMap(
+        type: IrType,
+        reader: IrValueDeclaration
+    ): IrExpression {
+        val (key, value) = (type as IrSimpleType).arguments.map { it.typeOrNull!! }
+        val function = resourceArgumentReader.functions.single { it.name.asString() == "readMap" }
+        val parent = scope.getLocalDeclarationParent()
+        val entries = listOf(Name.identifier("entries") to resourceArgumentReader.defaultType)
+
+        // Reads one part of the entry, the key then the value, from the same reader.
+        val part = { partType: IrType ->
+            irLambda(pluginContext, parent, entries, partType, suspend = false) {
+                val (entryReader) = it
+                +irReturn(read(partType, entryReader))
+            }
+        }
+
+        return irCall(function.symbol, type, 2).apply {
+            typeArguments[0] = key
+            typeArguments[1] = value
+            arguments[0] = irGet(reader)
+            arguments[1] = part(key)
+            arguments[2] = part(value)
+        }
+    }
+
+    // writer.writeMap(map, { key, results -> ... }, { value, results -> ... })
+    private fun IrBuilderWithScope.writeMap(
+        map: IrExpression,
+        type: IrType,
+        writer: IrValueDeclaration
+    ): IrExpression {
+        val (key, value) = (type as IrSimpleType).arguments.map { it.typeOrNull!! }
+        val function = functionResultWriter.functions.single { it.name.asString() == "writeMap" }
+        val parent = scope.getLocalDeclarationParent()
+        val unit = pluginContext.irBuiltIns.unitType
+
+        // Writes one part of the entry, the key then the value, to the same writer.
+        val part = { partType: IrType ->
+            val parameters = listOf(
+                Name.identifier("value") to partType,
+                Name.identifier("results") to functionResultWriter.defaultType
+            )
+
+            irLambda(pluginContext, parent, parameters, unit, suspend = false) {
+                val (item, results) = it
+                +write(irGet(item), partType, results)
+            }
+        }
+
+        return irCall(function.symbol, unit, 2).apply {
+            typeArguments[0] = key
+            typeArguments[1] = value
+            arguments[0] = irGet(writer)
+            arguments[1] = map
+            arguments[2] = part(key)
+            arguments[3] = part(value)
         }
     }
 

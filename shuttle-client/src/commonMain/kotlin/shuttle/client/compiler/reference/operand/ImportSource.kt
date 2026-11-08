@@ -13,6 +13,7 @@ import shuttle.client.compiler.variable.VariableRegistry
 import shuttle.client.field.FieldEncoder
 import shuttle.client.field.FieldGetter
 import shuttle.client.field.ImportField
+import shuttle.client.field.ListEncoder
 import shuttle.client.field.ResourceEncoder
 import shuttle.client.field.resourceType
 import shuttle.client.field.ValueEncoder
@@ -46,6 +47,14 @@ internal sealed interface ImportSource<Root> {
 
     fun <T> stream(
         getter: FieldGetter<Root, StreamSource<T>>,
+        convertElement: (ImportSource<T>) -> Unit
+    ): Operand
+
+    // A list comes whole with the inputs. A nullable one is null below an absent model.
+    fun <T> list(
+        path: String,
+        getter: FieldGetter<Root, List<T>?>,
+        nullable: Boolean,
         convertElement: (ImportSource<T>) -> Unit
     ): Operand
 
@@ -94,6 +103,22 @@ internal class RootImportSource<Root>(
         return ImportStreamInstruction(identifier).toOperand()
     }
 
+    override fun <T> list(
+        path: String,
+        getter: FieldGetter<Root, List<T>?>,
+        nullable: Boolean,
+        convertElement: (ImportSource<T>) -> Unit
+    ): Operand {
+        val type = if (nullable) ValueType.nullable(ValueType.OfList) else ValueType.OfList
+        val variable = registry.createLocal(path, type)
+        val layout = layoutOf(convertElement)
+
+        check(layout.streams.isEmpty()) { "A collection element cannot hold a flow" }
+
+        imports.add(ImportField(variable, ListEncoder(getter, layout.encoders, nullable)))
+        return PullOperand(variable)
+    }
+
     override fun <T> collector(
         getter: FieldGetter<Root, FlowCollector<T>>,
         adapter: ExportAdapter<*, T>
@@ -110,7 +135,8 @@ internal class RootImportSource<Root>(
 // Element fields and nested streams are identified by their position in convert order.
 // Two flows converted by the same adapter share the same positions.
 // Reads the fields of a value known when the program is built, as constants.
-// It serves composite literals, whose transfers never hold streams.
+// It serves composite literals, whose transfers never hold streams, and the shapes of typed
+// nulls, whose absent models hold none.
 internal class ConstantImportSource<Root>(private val root: Root) : ImportSource<Root> {
 
     override fun <T> field(
@@ -122,6 +148,7 @@ internal class ConstantImportSource<Root>(private val root: Root) : ImportSource
             null -> NullLiteralInstruction.toOperand()
             is Leaf.OfValue -> LiteralOperand(leaf.builtin)
             is Leaf.OfResource -> error("A literal cannot hold a resource")
+            is Leaf.OfList -> error("A literal cannot hold a list")
         }
     }
 
@@ -131,21 +158,37 @@ internal class ConstantImportSource<Root>(private val root: Root) : ImportSource
         nullable: Boolean
     ): Operand = error("A literal cannot hold a resource")
 
+    // An absent model, the shape of a typed null, holds no stream.
     override fun <T> stream(
         getter: FieldGetter<Root, StreamSource<T>>,
         convertElement: (ImportSource<T>) -> Unit
-    ): Operand = error("A literal cannot hold a flow")
+    ): Operand = absent { "A literal cannot hold a flow" }
+
+    override fun <T> list(
+        path: String,
+        getter: FieldGetter<Root, List<T>?>,
+        nullable: Boolean,
+        convertElement: (ImportSource<T>) -> Unit
+    ): Operand = absent { "A literal cannot hold a list" }
 
     override fun <T> collector(
         getter: FieldGetter<Root, FlowCollector<T>>,
         adapter: ExportAdapter<*, T>
-    ): Operand = error("A literal cannot hold a flow collector")
+    ): Operand = absent { "A literal cannot hold a flow collector" }
+
+    private fun absent(message: () -> String): Operand {
+        check(root == null, message)
+        return NullLiteralInstruction.toOperand()
+    }
 }
 
-internal class ElementImportSource<Root>(private val iteration: StreamIteration) :
-    ImportSource<Root> {
+// A value of an entry starts after its key.
+internal class ElementImportSource<Root>(
+    private val iteration: ElementHandle,
+    firstField: Int = 0
+) : ImportSource<Root> {
 
-    private var fieldPosition = 0
+    private var fieldPosition = firstField
     private var streamPosition = 0
 
     private fun nextPosition(position: Int): Short = position.toShortChecking {
@@ -168,6 +211,14 @@ internal class ElementImportSource<Root>(private val iteration: StreamIteration)
         getter: FieldGetter<Root, StreamSource<T>>,
         convertElement: (ImportSource<T>) -> Unit
     ): Operand = ImportNestedStreamOperand(iteration, nextPosition(streamPosition++))
+
+    // A collection held by an element is one of its fields.
+    override fun <T> list(
+        path: String,
+        getter: FieldGetter<Root, List<T>?>,
+        nullable: Boolean,
+        convertElement: (ImportSource<T>) -> Unit
+    ): Operand = StreamPullOperand(iteration, nextPosition(fieldPosition++))
 
     override fun <T> collector(
         getter: FieldGetter<Root, FlowCollector<T>>,
@@ -207,6 +258,20 @@ private class RegistrationImportSource<Root> : ImportSource<Root> {
         return UnboundOperand
     }
 
+    override fun <T> list(
+        path: String,
+        getter: FieldGetter<Root, List<T>?>,
+        nullable: Boolean,
+        convertElement: (ImportSource<T>) -> Unit
+    ): Operand {
+        val layout = layoutOf(convertElement)
+
+        check(layout.streams.isEmpty()) { "A collection element cannot hold a flow" }
+
+        encoders.add(ListEncoder(getter, layout.encoders, nullable))
+        return UnboundOperand
+    }
+
     override fun <T> collector(
         getter: FieldGetter<Root, FlowCollector<T>>,
         adapter: ExportAdapter<*, T>
@@ -236,8 +301,12 @@ internal fun <T> ImportAdapter<T, *>.encoders(): List<FieldEncoder<T>> {
 private fun <Input, T> createStream(
     getter: FieldGetter<Input, StreamSource<T>>,
     convertElement: (ImportSource<T>) -> Unit
-): Stream<Input, T> = Stream(getter) {
+): Stream<Input, T> = Stream(getter) { layoutOf(convertElement) }
+
+// The encoders and nested streams of an element, in convert order.
+private fun <T> layoutOf(convertElement: (ImportSource<T>) -> Unit): StreamLayout<T> {
     val source = RegistrationImportSource<T>()
     convertElement(source)
-    StreamLayout(source.encoders, source.streams)
+    return StreamLayout(source.encoders, source.streams)
 }
+

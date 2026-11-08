@@ -1,18 +1,18 @@
 package shuttle.client.compiler.reference
 
 import shuttle.client.compiler.block.Operand
-import shuttle.client.dsl.reference.BooleanReference
-import shuttle.client.dsl.reference.ByteArrayReference
-import shuttle.client.dsl.reference.ByteReference
-import shuttle.client.dsl.reference.CharReference
-import shuttle.client.dsl.reference.DoubleReference
-import shuttle.client.dsl.reference.FloatReference
-import shuttle.client.dsl.reference.IntReference
-import shuttle.client.dsl.reference.LongReference
-import shuttle.client.dsl.reference.BuiltinReference
-import shuttle.client.dsl.reference.ShortReference
-import shuttle.client.dsl.reference.StringReference
 import shuttle.value.ValueType
+import shuttle.reference.BuiltinReference
+import shuttle.reference.BooleanReference
+import shuttle.reference.ByteReference
+import shuttle.reference.ShortReference
+import shuttle.reference.IntReference
+import shuttle.reference.LongReference
+import shuttle.reference.FloatReference
+import shuttle.reference.DoubleReference
+import shuttle.reference.CharReference
+import shuttle.reference.StringReference
+import shuttle.reference.ByteArrayReference
 
 internal class BuiltinType<T: Any, P : BuiltinReference<P>>(
     val valueType: ValueType.Builtin<T>,

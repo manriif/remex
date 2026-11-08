@@ -9,7 +9,7 @@ import shuttle.client.compiler.reference.operand.emitLeaf
 import shuttle.client.field.ExportField
 import shuttle.client.field.FieldGetter
 import shuttle.instruction.CallInstruction
-import shuttle.primitive.Primitive
+import shuttle.reference.Reference
 
 internal class InvocableFunction<Input, Import, Export : Any, Output>(
     invoker: Invoker,
@@ -26,7 +26,7 @@ internal class InvocableFunction<Input, Import, Export : Any, Output>(
     exportAdapter = exportAdapter
 ) {
 
-    private val getters: List<FieldGetter<Import, Primitive?>> by lazy {
+    private val getters: List<FieldGetter<Import, Reference?>> by lazy {
         buildList {
             DescriptorScopeImpl(FieldGetter.self(), this).use { scope ->
                 descriptor.run { scope.describe() }

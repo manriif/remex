@@ -2,9 +2,9 @@ package shuttle.adapter
 
 import kotlin.reflect.KProperty1
 import shuttle.annotation.ShuttleGeneratedApi
-import shuttle.primitive.CompositePrimitive
-import shuttle.primitive.OptionalPrimitive
-import shuttle.primitive.Primitive
+import shuttle.reference.CompositeReference
+import shuttle.reference.OptionalReference
+import shuttle.reference.Reference
 
 @ShuttleGeneratedApi
 public interface DescriptorScope<Model> {
@@ -14,17 +14,17 @@ public interface DescriptorScope<Model> {
         descriptor: Descriptor<T>
     )
 
-    public fun property(property: KProperty1<Model, Primitive>)
+    public fun property(property: KProperty1<Model, Reference>)
 
     // The presence leaf, then the leaves of the model.
     public fun <T> optionalProperty(
-        property: KProperty1<Model, OptionalPrimitive<T>>,
+        property: KProperty1<Model, OptionalReference<T>>,
         descriptor: Descriptor<T>
     )
 
     // The leaves of a composite are those of its transfer.
     public fun <T, M : Mapper<T, *>, P> composite(
-        property: KProperty1<Model, CompositePrimitive<T, M>>,
+        property: KProperty1<Model, CompositeReference<T, M>>,
         transfer: TransferAdapter<*, P>
     )
 }

@@ -7,23 +7,60 @@ import shuttle.adapter.TransferAdapter
 import shuttle.adapter.Twin
 import shuttle.annotation.ShuttleGeneratedApi
 import shuttle.client.dsl.BlockDsl
+import shuttle.client.dsl.reference.BooleanOperations
+import shuttle.client.dsl.reference.NumberOperations
+import shuttle.client.dsl.reference.ByteOperations
+import shuttle.client.dsl.reference.ShortOperations
+import shuttle.client.dsl.reference.IntOperations
+import shuttle.client.dsl.reference.LongOperations
+import shuttle.client.dsl.reference.FloatOperations
+import shuttle.client.dsl.reference.DoubleOperations
+import shuttle.client.dsl.reference.CharOperations
+import shuttle.client.dsl.reference.StringOperations
+import shuttle.client.dsl.reference.ByteArrayOperations
+import shuttle.client.dsl.reference.OptionalOperations
+import shuttle.client.dsl.reference.CompositeOperations
+import shuttle.client.dsl.reference.ArrayOperations
+import shuttle.client.dsl.reference.CollectionOperations
+import shuttle.client.dsl.reference.ListOperations
+import shuttle.client.dsl.reference.SetOperations
+import shuttle.client.dsl.reference.MapOperations
 import kotlin.reflect.KClass
-import shuttle.client.dsl.reference.BooleanReference
-import shuttle.client.dsl.reference.ByteArrayReference
-import shuttle.client.dsl.reference.ByteReference
-import shuttle.client.dsl.reference.CharReference
-import shuttle.client.dsl.reference.CompositeReference
-import shuttle.client.dsl.reference.DoubleReference
-import shuttle.client.dsl.reference.FloatReference
-import shuttle.client.dsl.reference.IntReference
-import shuttle.client.dsl.reference.LongReference
-import shuttle.client.dsl.reference.OptionalReference
-import shuttle.client.dsl.reference.ShortReference
-import shuttle.client.dsl.reference.StringReference
 import shuttle.adapter.Mapper
+import shuttle.reference.OptionalReference
+import shuttle.reference.BooleanReference
+import shuttle.reference.ByteReference
+import shuttle.reference.ShortReference
+import shuttle.reference.IntReference
+import shuttle.reference.LongReference
+import shuttle.reference.FloatReference
+import shuttle.reference.DoubleReference
+import shuttle.reference.CharReference
+import shuttle.reference.StringReference
+import shuttle.reference.ByteArrayReference
+import shuttle.reference.CompositeReference
 
+// Programs reach the operations of their references through it, like the operators of Kotlin.
 @BlockDsl
-public interface LiteralScope {
+public interface LiteralScope :
+    BooleanOperations,
+    NumberOperations,
+    ByteOperations,
+    ShortOperations,
+    IntOperations,
+    LongOperations,
+    FloatOperations,
+    DoubleOperations,
+    CharOperations,
+    StringOperations,
+    ByteArrayOperations,
+    OptionalOperations,
+    CompositeOperations,
+    CollectionOperations,
+    ListOperations,
+    SetOperations,
+    MapOperations,
+    ArrayOperations {
 
     public val Null: NullLiterals
 
