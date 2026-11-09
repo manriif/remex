@@ -46,9 +46,9 @@ dependencies {
     dokka(projects.shuttleServer)
     dokka(projects.shuttleUtils)
 
-    dokka(rootProject.libs.shuttle.annotations)
+    /*dokka(rootProject.libs.shuttle.annotations)
     dokka(rootProject.libs.shuttle.compilerPlugin)
-    dokka(rootProject.libs.shuttle.gradlePlugin)
+    dokka(rootProject.libs.shuttle.gradlePlugin)*/
 }
 
 dokka {

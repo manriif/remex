@@ -1,24 +1,15 @@
 package shuttle.client.compiler.block
 
-import shuttle.client.compiler.Label
-import shuttle.client.compiler.block.Operand
-import shuttle.client.compiler.reference.operand.ElementHandle
-import shuttle.reference.BuiltinReference
-import shuttle.client.adapter.ReferenceBuiltinAdapter
-import shuttle.instruction.NullLiteralInstruction
-import shuttle.client.compiler.reference.presentOf
-import shuttle.client.compiler.reference.mapLeaves
-import shuttle.client.compiler.reference.leavesOf
-import shuttle.adapter.Twin
-import shuttle.adapter.Mapper
-import kotlin.reflect.KMutableProperty
-import kotlin.reflect.KProperty
-import kotlin.time.Duration
 import shuttle.adapter.ExportAdapter
+import shuttle.adapter.Mapper
 import shuttle.adapter.TransferAdapter
+import shuttle.adapter.Twin
 import shuttle.client.adapter.ExporterImpl
+import shuttle.client.adapter.ReferenceBuiltinAdapter
+import shuttle.client.adapter.ReferenceImportAdapter
 import shuttle.client.adapter.ReferenceImporterImpl
 import shuttle.client.adapter.ReferenceTransferAdapter
+import shuttle.client.compiler.Label
 import shuttle.client.compiler.flow.DoWhileScopeImpl
 import shuttle.client.compiler.flow.IfImpl
 import shuttle.client.compiler.flow.IterationFlow
@@ -34,40 +25,36 @@ import shuttle.client.compiler.reference.JobReferenceImpl
 import shuttle.client.compiler.reference.MutexReferenceImpl
 import shuttle.client.compiler.reference.OptionalReferenceImpl
 import shuttle.client.compiler.reference.ThrowableReferenceImpl
-import shuttle.client.compiler.reference.impl
-import shuttle.client.compiler.reference.write
 import shuttle.client.compiler.reference.add
-import shuttle.client.compiler.reference.createdMap
-import shuttle.client.compiler.reference.emptyMap
-import shuttle.client.compiler.reference.mapOfEntries
-import shuttle.client.compiler.reference.put
-import shuttle.client.compiler.reference.putAll
-import shuttle.client.compiler.reference.toMutableMap
-import shuttle.client.dsl.reference.MutableMapReference
-import shuttle.client.compiler.reference.mutable
 import shuttle.client.compiler.reference.capability.numeric
-import shuttle.client.dsl.reference.MutableCollectionReference
-import shuttle.reference.CollectionReference
-import shuttle.reference.MapReference
-import shuttle.reference.NumberReference
-import kotlin.properties.PropertyDelegateProvider
 import shuttle.client.compiler.reference.clear
 import shuttle.client.compiler.reference.created
+import shuttle.client.compiler.reference.createdMap
 import shuttle.client.compiler.reference.emptyList
+import shuttle.client.compiler.reference.emptyMap
+import shuttle.client.compiler.reference.impl
+import shuttle.client.compiler.reference.leavesOf
 import shuttle.client.compiler.reference.listOfElements
+import shuttle.client.compiler.reference.mapLeaves
+import shuttle.client.compiler.reference.mapOfEntries
+import shuttle.client.compiler.reference.mutable
+import shuttle.client.compiler.reference.operand.CreateThrowableOperand
+import shuttle.client.compiler.reference.operand.ElementHandle
+import shuttle.client.compiler.reference.operand.ElementImportSource
+import shuttle.client.compiler.reference.presentOf
+import shuttle.client.compiler.reference.put
+import shuttle.client.compiler.reference.putAll
 import shuttle.client.compiler.reference.remove
 import shuttle.client.compiler.reference.removeAll
 import shuttle.client.compiler.reference.removeAt
 import shuttle.client.compiler.reference.replace
 import shuttle.client.compiler.reference.retainAll
 import shuttle.client.compiler.reference.toMutableList
+import shuttle.client.compiler.reference.toMutableMap
 import shuttle.client.compiler.reference.toMutableSet
-import shuttle.client.adapter.ReferenceImportAdapter
-import shuttle.client.dsl.reference.MutableListReference
-import shuttle.client.dsl.reference.MutableSetReference
-import shuttle.client.compiler.reference.operand.CreateThrowableOperand
-import shuttle.client.compiler.reference.operand.ElementImportSource
+import shuttle.client.compiler.reference.write
 import shuttle.client.compiler.variable.LocalVariable
+import shuttle.client.dsl.BlockDsl
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.BlockScope.MutableProperty
 import shuttle.client.dsl.Expression
@@ -83,10 +70,13 @@ import shuttle.client.dsl.flow.LoopControl
 import shuttle.client.dsl.flow.Try
 import shuttle.client.dsl.flow.WhenScope
 import shuttle.client.dsl.literal.LiteralScope
-import shuttle.client.dsl.reference.BuiltinReferenceInternal.Companion.impl
 import shuttle.client.dsl.reference.Condition
 import shuttle.client.dsl.reference.DeferredReference
 import shuttle.client.dsl.reference.JobReference
+import shuttle.client.dsl.reference.MutableCollectionReference
+import shuttle.client.dsl.reference.MutableListReference
+import shuttle.client.dsl.reference.MutableMapReference
+import shuttle.client.dsl.reference.MutableSetReference
 import shuttle.client.dsl.reference.MutexReference
 import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.client.dsl.reference.ThrowableReference
@@ -115,31 +105,40 @@ import shuttle.instruction.JoinTaskInstruction
 import shuttle.instruction.LaunchTaskInstruction
 import shuttle.instruction.LockMutexInstruction
 import shuttle.instruction.MarkTimeInstruction
+import shuttle.instruction.NullLiteralInstruction
 import shuttle.instruction.ProduceStreamInstruction
 import shuttle.instruction.ReturnTaskInstruction
 import shuttle.instruction.ToJumpInstruction
 import shuttle.instruction.UnlockMutexInstruction
 import shuttle.model.DurationParts
+import shuttle.reference.ArrayReference
+import shuttle.reference.BooleanReference
+import shuttle.reference.BuiltinReference
+import shuttle.reference.ByteArrayReference
+import shuttle.reference.ByteReference
+import shuttle.reference.CharReference
+import shuttle.reference.CollectionReference
 import shuttle.reference.CompositeReference
+import shuttle.reference.DoubleReference
+import shuttle.reference.FloatReference
+import shuttle.reference.FlowCollectorReference
+import shuttle.reference.FlowReference
 import shuttle.reference.IntReference
 import shuttle.reference.LongReference
+import shuttle.reference.MapReference
+import shuttle.reference.NumberReference
+import shuttle.reference.OptionalReference
+import shuttle.reference.Reference
+import shuttle.reference.ResourceReference
+import shuttle.reference.ShortReference
+import shuttle.reference.StringReference
 import shuttle.service.DurationMapper
 import shuttle.utils.closeable.UnsafeCloseableScope
 import shuttle.value.ValueType
-import shuttle.reference.Reference
-import shuttle.reference.OptionalReference
-import shuttle.reference.BooleanReference
-import shuttle.reference.ByteReference
-import shuttle.reference.ShortReference
-import shuttle.reference.FloatReference
-import shuttle.reference.DoubleReference
-import shuttle.reference.CharReference
-import shuttle.reference.StringReference
-import shuttle.reference.ByteArrayReference
-import shuttle.reference.FlowReference
-import shuttle.reference.ArrayReference
-import shuttle.reference.FlowCollectorReference
-import shuttle.reference.ResourceReference
+import kotlin.properties.PropertyDelegateProvider
+import kotlin.reflect.KMutableProperty
+import kotlin.reflect.KProperty
+import kotlin.time.Duration
 
 internal class BlockScopeImpl<R : Any>(
     private val scopeBlock: Block<R>,
@@ -209,7 +208,7 @@ internal class BlockScopeImpl<R : Any>(
     override fun Invocable<Unit, Unit, Unit, Unit>.invoke() = invoke(impl, Unit)
 
     ///////////////////////////////////////////////////////////////////////////
-    // Throwable references
+    // Throwable
     ///////////////////////////////////////////////////////////////////////////
 
     override fun <T> ConcreteCatchable<*, T>.invoke(
@@ -309,7 +308,7 @@ internal class BlockScopeImpl<R : Any>(
     }
 
     ///////////////////////////////////////////////////////////////////////////
-    // Reference references
+    // Snapshots
     ///////////////////////////////////////////////////////////////////////////
 
     override fun <R : Reference> R.provideDelegate(
@@ -492,10 +491,6 @@ internal class BlockScopeImpl<R : Any>(
         array.impl.asFlow().loop(scopeBlock.child("for"), body)
     }
 
-    // Kotlin's repeat, as a For over 0 until times.
-    override fun Repeat(times: IntReference, action: BlockScope<R>.(index: IntReference) -> Unit) =
-        For(Literal(0).RangeUntil(times)) { _, index -> action(index) }
-
     ///////////////////////////////////////////////////////////////////////////
     // Mutable collections
     ///////////////////////////////////////////////////////////////////////////
@@ -670,10 +665,10 @@ internal class BlockScopeImpl<R : Any>(
     ) = notClosed { foldLoop(this, initial, operation) }
 
     override fun <T> CollectionReference<T>.JoinToString(
-        separator: String,
-        prefix: String,
-        postfix: String,
-        transform: (BlockScope<R>.(value: T) -> StringReference)?
+        separator: StringReference,
+        prefix: StringReference,
+        postfix: StringReference,
+        transform: @BlockDsl (BlockScope<R>.(value: T) -> StringReference)?
     ) = notClosed { joinLoop(this, separator, prefix, postfix, transform) }
 
     override fun <T> CollectionReference<T>.Any(
@@ -696,7 +691,9 @@ internal class BlockScopeImpl<R : Any>(
         predicate: BlockScope<R>.(value: T) -> BooleanReference
     ) = notClosed { findLoop(this, predicate) }
 
-    override fun <N : NumberReference<N>> CollectionReference<N>.Sum() = notClosed { sumLoop(this) }
+    override fun <N : NumberReference<N>> CollectionReference<N>.Sum() = notClosed {
+        sumLoop(this)
+    }
 
     override fun <N : NumberReference<N>> CollectionReference<N>.Max() = notClosed {
         bestLoop(this) { value, best -> value.numeric.GreaterThan(best) }

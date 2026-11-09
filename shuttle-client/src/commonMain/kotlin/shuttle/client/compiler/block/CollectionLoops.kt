@@ -2,15 +2,15 @@ package shuttle.client.compiler.block
 
 import shuttle.client.compiler.reference.emptied
 import shuttle.client.compiler.reference.emptyShaped
+import shuttle.client.compiler.reference.first
 import shuttle.client.compiler.reference.getOrNull
 import shuttle.client.compiler.reference.impl
-import shuttle.client.compiler.reference.first
 import shuttle.client.compiler.reference.leavesOf
+import shuttle.client.compiler.reference.mapLeaves
+import shuttle.client.compiler.reference.operand.operation
 import shuttle.client.compiler.reference.sortedBy
 import shuttle.client.compiler.reference.textOf
 import shuttle.client.compiler.reference.zipLeaves
-import shuttle.client.compiler.reference.mapLeaves
-import shuttle.client.compiler.reference.operand.operation
 import shuttle.client.dsl.BlockScope
 import shuttle.instruction.AddArithmeticOperationInstruction
 import shuttle.reference.BooleanReference
@@ -76,9 +76,9 @@ internal fun <R : Any, T, A> BlockScopeImpl<R>.foldLoop(
 
 internal fun <R : Any, T> BlockScopeImpl<R>.joinLoop(
     collection: CollectionReference<T>,
-    separator: String,
-    prefix: String,
-    postfix: String,
+    separator: StringReference,
+    prefix: StringReference,
+    postfix: StringReference,
     transform: (BlockScope<R>.(value: T) -> StringReference)?
 ): StringReference {
     var text by prefix
@@ -153,7 +153,7 @@ internal fun <R : Any, T> BlockScopeImpl<R>.findLoop(
 internal fun <R : Any, N : NumberReference<N>> BlockScopeImpl<R>.sumLoop(
     collection: CollectionReference<N>
 ): N {
-    val sample = collection.impl.element(Operand { error("A sample element is never read") })
+    val sample = collection.impl.element { error("A sample element is never read") }
 
     val zero = when (leavesOf(sample).single().valueType) {
         ValueType.OfInt -> Literal(0)

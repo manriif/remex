@@ -18,6 +18,7 @@ import shuttle.client.service.dsl.AbsoluteValue
 import shuttle.client.service.dsl.CheckNotNull
 import shuttle.client.service.dsl.Literal
 import shuttle.client.service.dsl.Now
+import shuttle.client.service.dsl.Repeat
 import shuttle.client.service.dsl.Require
 import shuttle.server.ShuttleServer
 import shuttle.transport.memory.MemoryTransport

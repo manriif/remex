@@ -1,12 +1,5 @@
 package shuttle.service
 
-import kotlin.io.encoding.Base64
-import kotlin.random.Random
-import kotlin.time.Clock
-import kotlin.time.Duration
-import kotlin.time.DurationUnit
-import kotlin.time.Instant
-import kotlin.uuid.Uuid
 import shuttle.annotation.AnyValue
 import shuttle.annotation.Composite
 import shuttle.annotation.Function
@@ -92,6 +85,13 @@ import shuttle.model.StringRangeModel
 import shuttle.model.StringReplaceModel
 import shuttle.model.StringSplitModel
 import shuttle.model.UuidParts
+import kotlin.io.encoding.Base64
+import kotlin.random.Random
+import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.DurationUnit
+import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
 public const val CORE_SERVICE: String = "shuttle.builtin.CoreService"
 
@@ -506,6 +506,14 @@ public const val CORE_SERVICE: String = "shuttle.builtin.CoreService"
             NullableValue::class,
             AnyValue::class,
             [Lambda("lazyMessage", output = String::class)]
+        ),
+
+        // Loops
+        Inline(
+            "repeat",
+            Int::class,
+            Unit::class,
+            [Lambda("action", Int::class, Unit::class)]
         ),
 
         // String

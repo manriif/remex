@@ -116,36 +116,36 @@ FILE fqName:test fileName:/clientServiceFaults.kt
           RETURN type=kotlin.Nothing from='public final fun <get-expiry> (): kotlin.Long declared in test.CardExpired'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:expiry type:kotlin.Long visibility:private [final]' type=kotlin.Long origin=null
               receiver: GET_VAR '<this>: test.CardExpired declared in test.CardExpired.<get-expiry>' type=test.CardExpired origin=null
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.CardExpired.Export>]
+    CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.CardExpired.Export>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CardExpired.Export
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:code visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:code visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:code type:shuttle.reference.IntReference visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'code: shuttle.reference.IntReference declared in test.CardExpired.Export.<init>' type=shuttle.reference.IntReference origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-code> visibility:public modality:FINAL returnType:shuttle.reference.IntReference
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CardExpired.Export
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:code visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:code visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-code> (): shuttle.reference.IntReference declared in test.CardExpired.Export'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:code type:shuttle.reference.IntReference visibility:private [final]' type=shuttle.reference.IntReference origin=null
                 receiver: GET_VAR '<this>: test.CardExpired.Export declared in test.CardExpired.Export.<get-code>' type=test.CardExpired.Export origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:expiry visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:expiry visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:expiry type:shuttle.reference.LongReference visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'expiry: shuttle.reference.LongReference declared in test.CardExpired.Export.<init>' type=shuttle.reference.LongReference origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-expiry> visibility:public modality:FINAL returnType:shuttle.reference.LongReference
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CardExpired.Export
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:expiry visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:expiry visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-expiry> (): shuttle.reference.LongReference declared in test.CardExpired.Export'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:expiry type:shuttle.reference.LongReference visibility:private [final]' type=shuttle.reference.LongReference origin=null
                 receiver: GET_VAR '<this>: test.CardExpired.Export declared in test.CardExpired.Export.<get-expiry>' type=test.CardExpired.Export origin=null
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.CardExpired.Export [primary]
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:code index:0 type:shuttle.reference.IntReference
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:expiry index:1 type:shuttle.reference.LongReference
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.CardExpired.Export [primary]
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:code index:0 type:shuttle.reference.IntReference
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:expiry index:1 type:shuttle.reference.LongReference
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.CardExpired.Export>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.CardExpired.Export>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -159,9 +159,9 @@ FILE fqName:test fileName:/clientServiceFaults.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.adapter.Twin
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.CardExpired.Export
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.CardExpired.Export
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CardExpired.Export
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
         overridden:
           public abstract fun layout (scope: shuttle.adapter.TwinScope): Self of shuttle.adapter.Twin declared in shuttle.adapter.Twin
         BLOCK_BODY
@@ -182,12 +182,12 @@ FILE fqName:test fileName:/clientServiceFaults.kt
                 ARG name: CONST String type=kotlin.String value="expiry"
                 ARG value: CALL 'public final fun <get-expiry> (): shuttle.reference.LongReference declared in test.CardExpired.Export' type=shuttle.reference.LongReference origin=null
                   ARG <this>: GET_VAR '<this>: test.CardExpired.Export declared in test.CardExpired.Export.layout' type=test.CardExpired.Export origin=null
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.TransferAdapter<test.CardExpired, test.CardExpired.Export>]
+    CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.TransferAdapter<test.CardExpired, test.CardExpired.Export>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CardExpired.Companion
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.CardExpired.Companion [primary]
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.CardExpired.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.TransferAdapter<test.CardExpired, test.CardExpired.Export>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.TransferAdapter<test.CardExpired, test.CardExpired.Export>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -201,10 +201,10 @@ FILE fqName:test fileName:/clientServiceFaults.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.adapter.TransferAdapter
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:convert visibility:public modality:FINAL returnType:test.CardExpired
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:convert visibility:public modality:FINAL returnType:test.CardExpired
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CardExpired.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Converter
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:export index:2 type:test.CardExpired.Export
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:export index:2 type:test.CardExpired.Export
         overridden:
           public abstract fun convert (<this>: shuttle.adapter.Converter, export: Transfer of shuttle.adapter.TransferAdapter): Model of shuttle.adapter.TransferAdapter declared in shuttle.adapter.TransferAdapter
         BLOCK_BODY
@@ -218,7 +218,7 @@ FILE fqName:test fileName:/clientServiceFaults.kt
                 ARG <this>(index:0): GET_VAR '<this>(index:1): shuttle.adapter.Converter declared in test.CardExpired.Companion.convert' type=shuttle.adapter.Converter origin=null
                 ARG <this>(index:1): CALL 'public final fun <get-expiry> (): shuttle.reference.LongReference declared in test.CardExpired.Export' type=shuttle.reference.LongReference origin=null
                   ARG <this>: GET_VAR 'export: test.CardExpired.Export declared in test.CardExpired.Companion.convert' type=test.CardExpired.Export origin=null
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.CardExpired.Export
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.CardExpired.Export
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CardExpired.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Importer<test.CardExpired>
         overridden:
@@ -232,7 +232,7 @@ FILE fqName:test fileName:/clientServiceFaults.kt
               ARG expiry: CALL 'public abstract fun importLong (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, kotlin.Long>): shuttle.reference.LongReference declared in shuttle.adapter.Importer' type=shuttle.reference.LongReference origin=null
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Importer<test.CardExpired> declared in test.CardExpired.Companion.create' type=shuttle.adapter.Importer<test.CardExpired> origin=null
                 ARG property: PROPERTY_REFERENCE 'public final expiry: kotlin.Long declared in test.CardExpired' field=null getter='public final fun <get-expiry> (): kotlin.Long declared in test.CardExpired' setter=null type=kotlin.reflect.KProperty1<test.CardExpired, kotlin.Long> origin=null
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CardExpired.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.DescriptorScope<test.CardExpired.Export>
         overridden:
@@ -244,7 +244,7 @@ FILE fqName:test fileName:/clientServiceFaults.kt
           CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, shuttle.reference.Reference>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
             ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.DescriptorScope<test.CardExpired.Export> declared in test.CardExpired.Companion.describe' type=shuttle.adapter.DescriptorScope<test.CardExpired.Export> origin=null
             ARG property: PROPERTY_REFERENCE 'public final expiry: shuttle.reference.LongReference declared in test.CardExpired.Export' field=null getter='public final fun <get-expiry> (): shuttle.reference.LongReference declared in test.CardExpired.Export' setter=null type=kotlin.reflect.KProperty1<test.CardExpired.Export, shuttle.reference.LongReference> origin=null
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.CardExpired.Export
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.CardExpired.Export
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CardExpired.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Exporter<test.CardExpired.Export>
         overridden:
@@ -298,9 +298,9 @@ FILE fqName:test fileName:/clientServiceFaults.kt
     annotations:
       ClientService(service = OrderService::class, dependencies = <null>)
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.OrderClientService
-    CLASS GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] CLASS name:Impl modality:FINAL visibility:internal superTypes:[test.OrderClientService]
+    CLASS GENERATED[shuttle.compiler.fir.service.ClientServiceDeclarationExtension.Key] CLASS name:Impl modality:FINAL visibility:internal superTypes:[test.OrderClientService]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.OrderClientService.Impl
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:orderFault$0 visibility:internal modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:orderFault$0 visibility:internal modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:orderFault$0 type:shuttle.client.fault.Catchable<test.OrderFault, test.OrderFault.Export> visibility:private [final]
           EXPRESSION_BODY
             CALL 'public abstract fun createAbstract <Model, Export> (name: kotlin.String, signature: kotlin.Long, model: kotlin.reflect.KClass<Model of shuttle.client.fault.ClientFaultRegistrar.createAbstract>, parent: kotlin.reflect.KClass<*>?, exportDescriptor: shuttle.adapter.ExportDescriptor<Export of shuttle.client.fault.ClientFaultRegistrar.createAbstract>): shuttle.client.fault.Catchable<Model of shuttle.client.fault.ClientFaultRegistrar.createAbstract, Export of shuttle.client.fault.ClientFaultRegistrar.createAbstract> declared in shuttle.client.fault.ClientFaultRegistrar' type=shuttle.client.fault.Catchable<test.OrderFault, test.OrderFault.Export> origin=null
@@ -312,15 +312,15 @@ FILE fqName:test fileName:/clientServiceFaults.kt
               ARG signature: CONST Long type=kotlin.Long value=-7719174513543286661
               ARG model: CLASS_REFERENCE 'CLASS CLASS name:OrderFault modality:SEALED visibility:public superTypes:[shuttle.fault.IllegalStateException]' type=kotlin.reflect.KClass<test.OrderFault>
               ARG parent: CLASS_REFERENCE 'CLASS IR_EXTERNAL_DECLARATION_STUB CLASS name:IllegalStateException modality:OPEN visibility:public superTypes:[shuttle.fault.RuntimeException]' type=kotlin.reflect.KClass<shuttle.fault.IllegalStateException>
-              ARG exportDescriptor: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportDescriptor<test.OrderFault.Export>]' type=test.OrderFault.Companion
+              ARG exportDescriptor: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportDescriptor<test.OrderFault.Export>]' type=test.OrderFault.Companion
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-orderFault$0> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<test.OrderFault, test.OrderFault.Export>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.OrderClientService.Impl
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:orderFault$0 visibility:internal modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:orderFault$0 visibility:internal modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='internal final fun <get-orderFault$0> (): shuttle.client.fault.Catchable<test.OrderFault, test.OrderFault.Export> declared in test.OrderClientService.Impl'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:orderFault$0 type:shuttle.client.fault.Catchable<test.OrderFault, test.OrderFault.Export> visibility:private [final]' type=shuttle.client.fault.Catchable<test.OrderFault, test.OrderFault.Export> origin=null
                 receiver: GET_VAR '<this>: test.OrderClientService.Impl declared in test.OrderClientService.Impl.<get-orderFault$0>' type=test.OrderClientService.Impl origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:paymentRefused$1 visibility:internal modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:paymentRefused$1 visibility:internal modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:paymentRefused$1 type:shuttle.client.fault.ConcreteCatchable<test.PaymentRefused, test.PaymentRefused.Export> visibility:private [final]
           EXPRESSION_BODY
             CALL 'public abstract fun create <Model, Export> (name: kotlin.String, signature: kotlin.Long, model: kotlin.reflect.KClass<Model of shuttle.client.fault.ClientFaultRegistrar.create>, parent: kotlin.reflect.KClass<*>?, adapter: shuttle.adapter.TransferAdapter<Model of shuttle.client.fault.ClientFaultRegistrar.create, Export of shuttle.client.fault.ClientFaultRegistrar.create>, reconstructor: shuttle.client.fault.FaultReconstructor<Model of shuttle.client.fault.ClientFaultRegistrar.create>, match: kotlin.Function1<@[ParameterName(name = "throwable")] kotlin.Throwable, Model of shuttle.client.fault.ClientFaultRegistrar.create?>): shuttle.client.fault.ConcreteCatchable<Model of shuttle.client.fault.ClientFaultRegistrar.create, Export of shuttle.client.fault.ClientFaultRegistrar.create> declared in shuttle.client.fault.ClientFaultRegistrar' type=shuttle.client.fault.ConcreteCatchable<test.PaymentRefused, test.PaymentRefused.Export> origin=null
@@ -332,7 +332,7 @@ FILE fqName:test fileName:/clientServiceFaults.kt
               ARG signature: CONST Long type=kotlin.Long value=-8108192760817218913
               ARG model: CLASS_REFERENCE 'CLASS CLASS name:PaymentRefused modality:OPEN visibility:public superTypes:[test.OrderFault]' type=kotlin.reflect.KClass<test.PaymentRefused>
               ARG parent: CLASS_REFERENCE 'CLASS CLASS name:OrderFault modality:SEALED visibility:public superTypes:[shuttle.fault.IllegalStateException]' type=kotlin.reflect.KClass<test.OrderFault>
-              ARG adapter: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.TransferAdapter<test.PaymentRefused, test.PaymentRefused.Export>]' type=test.PaymentRefused.Companion
+              ARG adapter: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.TransferAdapter<test.PaymentRefused, test.PaymentRefused.Export>]' type=test.PaymentRefused.Companion
               ARG reconstructor: TYPE_OP type=shuttle.client.fault.FaultReconstructor<test.PaymentRefused> origin=SAM_CONVERSION typeOperand=shuttle.client.fault.FaultReconstructor<test.PaymentRefused>
                 FUN_EXPR type=kotlin.Function2<test.PaymentRefused, kotlin.Throwable?, kotlin.Throwable> origin=LAMBDA
                   FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Throwable
@@ -354,12 +354,12 @@ FILE fqName:test fileName:/clientServiceFaults.kt
                         ARG throwable: GET_VAR 'throwable: kotlin.Throwable declared in test.OrderClientService.Impl.paymentRefused$1.<anonymous>' type=kotlin.Throwable origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-paymentRefused$1> visibility:internal modality:FINAL returnType:shuttle.client.fault.ConcreteCatchable<test.PaymentRefused, test.PaymentRefused.Export>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.OrderClientService.Impl
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:paymentRefused$1 visibility:internal modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:paymentRefused$1 visibility:internal modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='internal final fun <get-paymentRefused$1> (): shuttle.client.fault.ConcreteCatchable<test.PaymentRefused, test.PaymentRefused.Export> declared in test.OrderClientService.Impl'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:paymentRefused$1 type:shuttle.client.fault.ConcreteCatchable<test.PaymentRefused, test.PaymentRefused.Export> visibility:private [final]' type=shuttle.client.fault.ConcreteCatchable<test.PaymentRefused, test.PaymentRefused.Export> origin=null
                 receiver: GET_VAR '<this>: test.OrderClientService.Impl declared in test.OrderClientService.Impl.<get-paymentRefused$1>' type=test.OrderClientService.Impl origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:cardExpired$2 visibility:internal modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:cardExpired$2 visibility:internal modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:cardExpired$2 type:shuttle.client.fault.ConcreteCatchable<test.CardExpired, test.CardExpired.Export> visibility:private [final]
           EXPRESSION_BODY
             CALL 'public abstract fun create <Model, Export> (name: kotlin.String, signature: kotlin.Long, model: kotlin.reflect.KClass<Model of shuttle.client.fault.ClientFaultRegistrar.create>, parent: kotlin.reflect.KClass<*>?, adapter: shuttle.adapter.TransferAdapter<Model of shuttle.client.fault.ClientFaultRegistrar.create, Export of shuttle.client.fault.ClientFaultRegistrar.create>, reconstructor: shuttle.client.fault.FaultReconstructor<Model of shuttle.client.fault.ClientFaultRegistrar.create>, match: kotlin.Function1<@[ParameterName(name = "throwable")] kotlin.Throwable, Model of shuttle.client.fault.ClientFaultRegistrar.create?>): shuttle.client.fault.ConcreteCatchable<Model of shuttle.client.fault.ClientFaultRegistrar.create, Export of shuttle.client.fault.ClientFaultRegistrar.create> declared in shuttle.client.fault.ClientFaultRegistrar' type=shuttle.client.fault.ConcreteCatchable<test.CardExpired, test.CardExpired.Export> origin=null
@@ -371,7 +371,7 @@ FILE fqName:test fileName:/clientServiceFaults.kt
               ARG signature: CONST Long type=kotlin.Long value=-615198889031504329
               ARG model: CLASS_REFERENCE 'CLASS CLASS name:CardExpired modality:FINAL visibility:public superTypes:[test.PaymentRefused]' type=kotlin.reflect.KClass<test.CardExpired>
               ARG parent: CLASS_REFERENCE 'CLASS CLASS name:PaymentRefused modality:OPEN visibility:public superTypes:[test.OrderFault]' type=kotlin.reflect.KClass<test.PaymentRefused>
-              ARG adapter: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.TransferAdapter<test.CardExpired, test.CardExpired.Export>]' type=test.CardExpired.Companion
+              ARG adapter: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.TransferAdapter<test.CardExpired, test.CardExpired.Export>]' type=test.CardExpired.Companion
               ARG reconstructor: TYPE_OP type=shuttle.client.fault.FaultReconstructor<test.CardExpired> origin=SAM_CONVERSION typeOperand=shuttle.client.fault.FaultReconstructor<test.CardExpired>
                 FUN_EXPR type=kotlin.Function2<test.CardExpired, kotlin.Throwable?, kotlin.Throwable> origin=LAMBDA
                   FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Throwable
@@ -393,16 +393,16 @@ FILE fqName:test fileName:/clientServiceFaults.kt
                         ARG throwable: GET_VAR 'throwable: kotlin.Throwable declared in test.OrderClientService.Impl.cardExpired$2.<anonymous>' type=kotlin.Throwable origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-cardExpired$2> visibility:internal modality:FINAL returnType:shuttle.client.fault.ConcreteCatchable<test.CardExpired, test.CardExpired.Export>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.OrderClientService.Impl
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:cardExpired$2 visibility:internal modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:cardExpired$2 visibility:internal modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='internal final fun <get-cardExpired$2> (): shuttle.client.fault.ConcreteCatchable<test.CardExpired, test.CardExpired.Export> declared in test.OrderClientService.Impl'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:cardExpired$2 type:shuttle.client.fault.ConcreteCatchable<test.CardExpired, test.CardExpired.Export> visibility:private [final]' type=shuttle.client.fault.ConcreteCatchable<test.CardExpired, test.CardExpired.Export> origin=null
                 receiver: GET_VAR '<this>: test.OrderClientService.Impl declared in test.OrderClientService.Impl.<get-cardExpired$2>' type=test.OrderClientService.Impl origin=null
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] visibility:public returnType:test.OrderClientService.Impl [primary]
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:registrars index:0 type:shuttle.client.service.ClientServiceRegistrars
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.service.ClientServiceDeclarationExtension.Key] visibility:public returnType:test.OrderClientService.Impl [primary]
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:registrars index:0 type:shuttle.client.service.ClientServiceRegistrars
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in test.OrderClientService'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] CLASS name:Impl modality:FINAL visibility:internal superTypes:[test.OrderClientService]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.service.ClientServiceDeclarationExtension.Key] CLASS name:Impl modality:FINAL visibility:internal superTypes:[test.OrderClientService]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:cardExpired visibility:public modality:OPEN returnType:test.CardException [fake_override]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.OrderClientService
         VALUE_PARAMETER kind:Regular name:model index:1 type:test.CardExpired
@@ -438,7 +438,7 @@ FILE fqName:test fileName:/clientServiceFaults.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in test.OrderClientService
-    CLASS GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] INTERFACE name:Provider modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    CLASS GENERATED[shuttle.compiler.fir.service.ClientServiceDeclarationExtension.Key] INTERFACE name:Provider modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.OrderClientService.Provider
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
@@ -453,15 +453,15 @@ FILE fqName:test fileName:/clientServiceFaults.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in kotlin.Any
-      FUN GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:get visibility:public modality:ABSTRACT returnType:test.OrderClientService [operator]
+      FUN GENERATED[shuttle.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:get visibility:public modality:ABSTRACT returnType:test.OrderClientService [operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.OrderClientService.Provider
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:key index:1 type:test.OrderClientService.Companion
-    CLASS GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.service.ClientServiceFactory<test.OrderClientService>]
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:key index:1 type:test.OrderClientService.Companion
+    CLASS GENERATED[shuttle.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.service.ClientServiceFactory<test.OrderClientService>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.OrderClientService.Companion
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] visibility:private returnType:test.OrderClientService.Companion [primary]
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.service.ClientServiceDeclarationExtension.Key] visibility:private returnType:test.OrderClientService.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.service.ClientServiceFactory<test.OrderClientService>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.service.ClientServiceFactory<test.OrderClientService>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -475,9 +475,9 @@ FILE fqName:test fileName:/clientServiceFaults.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.client.service.ClientServiceFactory
-      FUN GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.OrderClientService
+      FUN GENERATED[shuttle.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.OrderClientService
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.OrderClientService.Companion
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:registrars index:1 type:shuttle.client.service.ClientServiceRegistrars
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:registrars index:1 type:shuttle.client.service.ClientServiceRegistrars
         overridden:
           public abstract fun create (registrars: shuttle.client.service.ClientServiceRegistrars): Service of shuttle.client.service.ClientServiceFactory declared in shuttle.client.service.ClientServiceFactory
         BLOCK_BODY
@@ -600,24 +600,24 @@ FILE fqName:test fileName:/clientServiceFaults.kt
     sealedSubclasses:
       CLASS CLASS name:PaymentRefused modality:OPEN visibility:public superTypes:[test.OrderFault]
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.OrderFault
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.OrderFault.Export>]
+    CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.OrderFault.Export>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.OrderFault.Export
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:message visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:message visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:message type:shuttle.reference.OptionalReference<shuttle.reference.StringReference> visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'message: shuttle.reference.OptionalReference<shuttle.reference.StringReference> declared in test.OrderFault.Export.<init>' type=shuttle.reference.OptionalReference<shuttle.reference.StringReference> origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-message> visibility:public modality:FINAL returnType:shuttle.reference.OptionalReference<shuttle.reference.StringReference>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.OrderFault.Export
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:message visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:message visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-message> (): shuttle.reference.OptionalReference<shuttle.reference.StringReference> declared in test.OrderFault.Export'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:message type:shuttle.reference.OptionalReference<shuttle.reference.StringReference> visibility:private [final]' type=shuttle.reference.OptionalReference<shuttle.reference.StringReference> origin=null
                 receiver: GET_VAR '<this>: test.OrderFault.Export declared in test.OrderFault.Export.<get-message>' type=test.OrderFault.Export origin=null
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.OrderFault.Export [primary]
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:message index:0 type:shuttle.reference.OptionalReference<shuttle.reference.StringReference>
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.OrderFault.Export [primary]
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:message index:0 type:shuttle.reference.OptionalReference<shuttle.reference.StringReference>
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.OrderFault.Export>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.OrderFault.Export>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -631,9 +631,9 @@ FILE fqName:test fileName:/clientServiceFaults.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.adapter.Twin
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.OrderFault.Export
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.OrderFault.Export
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.OrderFault.Export
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
         overridden:
           public abstract fun layout (scope: shuttle.adapter.TwinScope): Self of shuttle.adapter.Twin declared in shuttle.adapter.Twin
         BLOCK_BODY
@@ -650,12 +650,12 @@ FILE fqName:test fileName:/clientServiceFaults.kt
                   ARG <this>: GET_VAR '<this>: test.OrderFault.Export declared in test.OrderFault.Export.layout' type=test.OrderFault.Export origin=null
                 ARG adapter: CALL 'public final fun <get-NullableString> (): shuttle.adapter.TransferAdapter<kotlin.String?, shuttle.reference.OptionalReference<shuttle.reference.StringReference>> declared in shuttle.reference.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.String?, shuttle.reference.OptionalReference<shuttle.reference.StringReference>> origin=null
                   ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.reference.BuiltinAdapters
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportDescriptor<test.OrderFault.Export>]
+    CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportDescriptor<test.OrderFault.Export>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.OrderFault.Companion
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.OrderFault.Companion [primary]
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.OrderFault.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportDescriptor<test.OrderFault.Export>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportDescriptor<test.OrderFault.Export>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -669,7 +669,7 @@ FILE fqName:test fileName:/clientServiceFaults.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.adapter.ExportDescriptor
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.OrderFault.Export
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.OrderFault.Export
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.OrderFault.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Exporter<test.OrderFault.Export>
         overridden:
@@ -815,24 +815,24 @@ FILE fqName:test fileName:/clientServiceFaults.kt
           RETURN type=kotlin.Nothing from='public final fun <get-code> (): kotlin.Int declared in test.PaymentRefused'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:code type:kotlin.Int visibility:private [final]' type=kotlin.Int origin=null
               receiver: GET_VAR '<this>: test.PaymentRefused declared in test.PaymentRefused.<get-code>' type=test.PaymentRefused origin=null
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.PaymentRefused.Export>]
+    CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.PaymentRefused.Export>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.PaymentRefused.Export
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:code visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:code visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:code type:shuttle.reference.IntReference visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'code: shuttle.reference.IntReference declared in test.PaymentRefused.Export.<init>' type=shuttle.reference.IntReference origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-code> visibility:public modality:FINAL returnType:shuttle.reference.IntReference
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.PaymentRefused.Export
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:code visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:code visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-code> (): shuttle.reference.IntReference declared in test.PaymentRefused.Export'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:code type:shuttle.reference.IntReference visibility:private [final]' type=shuttle.reference.IntReference origin=null
                 receiver: GET_VAR '<this>: test.PaymentRefused.Export declared in test.PaymentRefused.Export.<get-code>' type=test.PaymentRefused.Export origin=null
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.PaymentRefused.Export [primary]
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:code index:0 type:shuttle.reference.IntReference
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.PaymentRefused.Export [primary]
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:code index:0 type:shuttle.reference.IntReference
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.PaymentRefused.Export>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.PaymentRefused.Export>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -846,9 +846,9 @@ FILE fqName:test fileName:/clientServiceFaults.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.adapter.Twin
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.PaymentRefused.Export
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.PaymentRefused.Export
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.PaymentRefused.Export
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
         overridden:
           public abstract fun layout (scope: shuttle.adapter.TwinScope): Self of shuttle.adapter.Twin declared in shuttle.adapter.Twin
         BLOCK_BODY
@@ -863,12 +863,12 @@ FILE fqName:test fileName:/clientServiceFaults.kt
                 ARG name: CONST String type=kotlin.String value="code"
                 ARG value: CALL 'public final fun <get-code> (): shuttle.reference.IntReference declared in test.PaymentRefused.Export' type=shuttle.reference.IntReference origin=null
                   ARG <this>: GET_VAR '<this>: test.PaymentRefused.Export declared in test.PaymentRefused.Export.layout' type=test.PaymentRefused.Export origin=null
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.TransferAdapter<test.PaymentRefused, test.PaymentRefused.Export>]
+    CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.TransferAdapter<test.PaymentRefused, test.PaymentRefused.Export>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.PaymentRefused.Companion
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.PaymentRefused.Companion [primary]
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.PaymentRefused.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.TransferAdapter<test.PaymentRefused, test.PaymentRefused.Export>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.TransferAdapter<test.PaymentRefused, test.PaymentRefused.Export>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -882,10 +882,10 @@ FILE fqName:test fileName:/clientServiceFaults.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.adapter.TransferAdapter
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:convert visibility:public modality:FINAL returnType:test.PaymentRefused
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:convert visibility:public modality:FINAL returnType:test.PaymentRefused
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.PaymentRefused.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Converter
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:export index:2 type:test.PaymentRefused.Export
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:export index:2 type:test.PaymentRefused.Export
         overridden:
           public abstract fun convert (<this>: shuttle.adapter.Converter, export: Transfer of shuttle.adapter.TransferAdapter): Model of shuttle.adapter.TransferAdapter declared in shuttle.adapter.TransferAdapter
         BLOCK_BODY
@@ -895,7 +895,7 @@ FILE fqName:test fileName:/clientServiceFaults.kt
                 ARG <this>(index:0): GET_VAR '<this>(index:1): shuttle.adapter.Converter declared in test.PaymentRefused.Companion.convert' type=shuttle.adapter.Converter origin=null
                 ARG <this>(index:1): CALL 'public final fun <get-code> (): shuttle.reference.IntReference declared in test.PaymentRefused.Export' type=shuttle.reference.IntReference origin=null
                   ARG <this>: GET_VAR 'export: test.PaymentRefused.Export declared in test.PaymentRefused.Companion.convert' type=test.PaymentRefused.Export origin=null
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.PaymentRefused.Export
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.PaymentRefused.Export
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.PaymentRefused.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Importer<test.PaymentRefused>
         overridden:
@@ -906,7 +906,7 @@ FILE fqName:test fileName:/clientServiceFaults.kt
               ARG code: CALL 'public abstract fun importInt (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, kotlin.Int>): shuttle.reference.IntReference declared in shuttle.adapter.Importer' type=shuttle.reference.IntReference origin=null
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Importer<test.PaymentRefused> declared in test.PaymentRefused.Companion.create' type=shuttle.adapter.Importer<test.PaymentRefused> origin=null
                 ARG property: PROPERTY_REFERENCE 'public final code: kotlin.Int declared in test.PaymentRefused' field=null getter='public final fun <get-code> (): kotlin.Int declared in test.PaymentRefused' setter=null type=kotlin.reflect.KProperty1<test.PaymentRefused, kotlin.Int> origin=null
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.PaymentRefused.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.DescriptorScope<test.PaymentRefused.Export>
         overridden:
@@ -915,7 +915,7 @@ FILE fqName:test fileName:/clientServiceFaults.kt
           CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, shuttle.reference.Reference>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
             ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.DescriptorScope<test.PaymentRefused.Export> declared in test.PaymentRefused.Companion.describe' type=shuttle.adapter.DescriptorScope<test.PaymentRefused.Export> origin=null
             ARG property: PROPERTY_REFERENCE 'public final code: shuttle.reference.IntReference declared in test.PaymentRefused.Export' field=null getter='public final fun <get-code> (): shuttle.reference.IntReference declared in test.PaymentRefused.Export' setter=null type=kotlin.reflect.KProperty1<test.PaymentRefused.Export, shuttle.reference.IntReference> origin=null
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.PaymentRefused.Export
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.PaymentRefused.Export
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.PaymentRefused.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Exporter<test.PaymentRefused.Export>
         overridden:
@@ -957,7 +957,7 @@ FILE fqName:test fileName:/clientServiceFaults.kt
     annotations:
       Service(id = "test.OrderService", functions = <null>, extensions = <null>, properties = <null>, inlines = <null>, resources = <null>, composites = <null>, faults = [OrderFault::class, PaymentRefused::class, CardExpired::class] type=kotlin.Array<kotlin.reflect.KClass<*>> varargElementType=kotlin.reflect.KClass<*>, dependencies = <null>)
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.OrderService
-    CLASS GENERATED[shuttle.plugins.compiler.fir.service.ServiceDeclarationExtension.Key] INTERFACE name:Faults modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    CLASS GENERATED[shuttle.compiler.fir.service.ServiceDeclarationExtension.Key] INTERFACE name:Faults modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.OrderService.Faults
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
@@ -972,20 +972,20 @@ FILE fqName:test fileName:/clientServiceFaults.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in kotlin.Any
-      FUN GENERATED[shuttle.plugins.compiler.fir.service.ServiceDeclarationExtension.Key] name:cardExpired visibility:public modality:ABSTRACT returnType:kotlin.Throwable
+      FUN GENERATED[shuttle.compiler.fir.service.ServiceDeclarationExtension.Key] name:cardExpired visibility:public modality:ABSTRACT returnType:kotlin.Throwable
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.OrderService.Faults
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServiceDeclarationExtension.Key] kind:Regular name:model index:1 type:test.CardExpired
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServiceDeclarationExtension.Key] kind:Regular name:cause index:2 type:kotlin.Throwable?
-      FUN GENERATED[shuttle.plugins.compiler.fir.service.ServiceDeclarationExtension.Key] name:cardExpired visibility:public modality:ABSTRACT returnType:test.CardExpired?
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServiceDeclarationExtension.Key] kind:Regular name:model index:1 type:test.CardExpired
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServiceDeclarationExtension.Key] kind:Regular name:cause index:2 type:kotlin.Throwable?
+      FUN GENERATED[shuttle.compiler.fir.service.ServiceDeclarationExtension.Key] name:cardExpired visibility:public modality:ABSTRACT returnType:test.CardExpired?
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.OrderService.Faults
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServiceDeclarationExtension.Key] kind:Regular name:throwable index:1 type:kotlin.Throwable
-      FUN GENERATED[shuttle.plugins.compiler.fir.service.ServiceDeclarationExtension.Key] name:paymentRefused visibility:public modality:ABSTRACT returnType:kotlin.Throwable
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServiceDeclarationExtension.Key] kind:Regular name:throwable index:1 type:kotlin.Throwable
+      FUN GENERATED[shuttle.compiler.fir.service.ServiceDeclarationExtension.Key] name:paymentRefused visibility:public modality:ABSTRACT returnType:kotlin.Throwable
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.OrderService.Faults
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServiceDeclarationExtension.Key] kind:Regular name:model index:1 type:test.PaymentRefused
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServiceDeclarationExtension.Key] kind:Regular name:cause index:2 type:kotlin.Throwable?
-      FUN GENERATED[shuttle.plugins.compiler.fir.service.ServiceDeclarationExtension.Key] name:paymentRefused visibility:public modality:ABSTRACT returnType:test.PaymentRefused?
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServiceDeclarationExtension.Key] kind:Regular name:model index:1 type:test.PaymentRefused
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServiceDeclarationExtension.Key] kind:Regular name:cause index:2 type:kotlin.Throwable?
+      FUN GENERATED[shuttle.compiler.fir.service.ServiceDeclarationExtension.Key] name:paymentRefused visibility:public modality:ABSTRACT returnType:test.PaymentRefused?
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.OrderService.Faults
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServiceDeclarationExtension.Key] kind:Regular name:throwable index:1 type:kotlin.Throwable
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServiceDeclarationExtension.Key] kind:Regular name:throwable index:1 type:kotlin.Throwable
     FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -1007,4 +1007,4 @@ FILE fqName:test fileName:/clientServiceFaults.kt
           ARG <this>: TYPE_OP type=test.OrderClientService.Impl origin=CAST typeOperand=test.OrderClientService.Impl
             CALL 'public abstract fun get (key: test.OrderClientService.Companion): test.OrderClientService declared in test.OrderClientService.Provider' type=test.OrderClientService origin=GET_ARRAY_ELEMENT
               ARG <this>: GET_VAR 'provider: test.OrderClientService.Provider declared in test.catchable' type=test.OrderClientService.Provider origin=null
-              ARG key: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.service.ClientServiceFactory<test.OrderClientService>]' type=test.OrderClientService.Companion
+              ARG key: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.service.ClientServiceFactory<test.OrderClientService>]' type=test.OrderClientService.Companion

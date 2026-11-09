@@ -3,6 +3,7 @@
 package shuttle.client.dsl
 
 import shuttle.client.adapter.ReferenceImportAdapter
+import shuttle.client.compiler.literal.LiteralScopeImpl
 import shuttle.client.dsl.reference.MutableCollectionReference
 import shuttle.client.dsl.reference.MutableListReference
 import shuttle.client.dsl.reference.MutableMapReference
@@ -176,6 +177,19 @@ public interface CollectionScope<Return> {
         separator: String = ", ",
         prefix: String = "",
         postfix: String = "",
+        transform: (@BlockDsl BlockScope<Return>.(value: T) -> StringReference)? = null
+    ): StringReference = JoinToString(
+        separator = LiteralScopeImpl.Literal(separator),
+        prefix = LiteralScopeImpl.Literal(prefix),
+        postfix = LiteralScopeImpl.Literal(postfix),
+        transform = transform
+    )
+
+    // Each element is written like its ToString, unless the transform writes it.
+    public fun <T> CollectionReference<T>.JoinToString(
+        separator: StringReference = LiteralScopeImpl.Literal(", "),
+        prefix: StringReference = LiteralScopeImpl.Literal(""),
+        postfix: StringReference = LiteralScopeImpl.Literal(""),
         transform: (@BlockDsl BlockScope<Return>.(value: T) -> StringReference)? = null
     ): StringReference
 

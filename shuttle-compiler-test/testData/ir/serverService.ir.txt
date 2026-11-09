@@ -38,48 +38,48 @@ FILE fqName:test fileName:/serverService.kt
           RETURN type=kotlin.Nothing from='public final fun <get-codes> (): kotlin.Array<kotlin.Int> declared in test.Batch'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:codes type:kotlin.Array<kotlin.Int> visibility:private [final]' type=kotlin.Array<kotlin.Int> origin=null
               receiver: GET_VAR '<this>: test.Batch declared in test.Batch.<get-codes>' type=test.Batch origin=null
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Batch.Import>]
+    CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Batch.Import>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Batch.Import
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:ranges visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:ranges visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:ranges type:shuttle.reference.ListReference<test.Range.Import> visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'ranges: shuttle.reference.ListReference<test.Range.Import> declared in test.Batch.Import.<init>' type=shuttle.reference.ListReference<test.Range.Import> origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-ranges> visibility:public modality:FINAL returnType:shuttle.reference.ListReference<test.Range.Import>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Batch.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:ranges visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:ranges visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-ranges> (): shuttle.reference.ListReference<test.Range.Import> declared in test.Batch.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:ranges type:shuttle.reference.ListReference<test.Range.Import> visibility:private [final]' type=shuttle.reference.ListReference<test.Range.Import> origin=null
                 receiver: GET_VAR '<this>: test.Batch.Import declared in test.Batch.Import.<get-ranges>' type=test.Batch.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:tags visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:tags visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:tags type:shuttle.reference.SetReference<shuttle.reference.StringReference> visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'tags: shuttle.reference.SetReference<shuttle.reference.StringReference> declared in test.Batch.Import.<init>' type=shuttle.reference.SetReference<shuttle.reference.StringReference> origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-tags> visibility:public modality:FINAL returnType:shuttle.reference.SetReference<shuttle.reference.StringReference>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Batch.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:tags visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:tags visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-tags> (): shuttle.reference.SetReference<shuttle.reference.StringReference> declared in test.Batch.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:tags type:shuttle.reference.SetReference<shuttle.reference.StringReference> visibility:private [final]' type=shuttle.reference.SetReference<shuttle.reference.StringReference> origin=null
                 receiver: GET_VAR '<this>: test.Batch.Import declared in test.Batch.Import.<get-tags>' type=test.Batch.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:codes visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:codes visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:codes type:shuttle.reference.ArrayReference<shuttle.reference.IntReference> visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'codes: shuttle.reference.ArrayReference<shuttle.reference.IntReference> declared in test.Batch.Import.<init>' type=shuttle.reference.ArrayReference<shuttle.reference.IntReference> origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-codes> visibility:public modality:FINAL returnType:shuttle.reference.ArrayReference<shuttle.reference.IntReference>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Batch.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:codes visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:codes visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-codes> (): shuttle.reference.ArrayReference<shuttle.reference.IntReference> declared in test.Batch.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:codes type:shuttle.reference.ArrayReference<shuttle.reference.IntReference> visibility:private [final]' type=shuttle.reference.ArrayReference<shuttle.reference.IntReference> origin=null
                 receiver: GET_VAR '<this>: test.Batch.Import declared in test.Batch.Import.<get-codes>' type=test.Batch.Import origin=null
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Batch.Import [primary]
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:ranges index:0 type:shuttle.reference.ListReference<test.Range.Import>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:tags index:1 type:shuttle.reference.SetReference<shuttle.reference.StringReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:codes index:2 type:shuttle.reference.ArrayReference<shuttle.reference.IntReference>
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Batch.Import [primary]
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:ranges index:0 type:shuttle.reference.ListReference<test.Range.Import>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:tags index:1 type:shuttle.reference.SetReference<shuttle.reference.StringReference>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:codes index:2 type:shuttle.reference.ArrayReference<shuttle.reference.IntReference>
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Batch.Import>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Batch.Import>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -93,9 +93,9 @@ FILE fqName:test fileName:/serverService.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.adapter.Twin
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Batch.Import
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Batch.Import
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Batch.Import
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
         overridden:
           public abstract fun layout (scope: shuttle.adapter.TwinScope): Self of shuttle.adapter.Twin declared in shuttle.adapter.Twin
         BLOCK_BODY
@@ -122,12 +122,12 @@ FILE fqName:test fileName:/serverService.kt
                 ARG name: CONST String type=kotlin.String value="codes"
                 ARG value: CALL 'public final fun <get-codes> (): shuttle.reference.ArrayReference<shuttle.reference.IntReference> declared in test.Batch.Import' type=shuttle.reference.ArrayReference<shuttle.reference.IntReference> origin=null
                   ARG <this>: GET_VAR '<this>: test.Batch.Import declared in test.Batch.Import.layout' type=test.Batch.Import origin=null
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Batch, test.Batch.Import>; shuttle.adapter.Descriptor<test.Batch.Import>]
+    CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Batch, test.Batch.Import>; shuttle.adapter.Descriptor<test.Batch.Import>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Batch.Companion
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Batch.Companion [primary]
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Batch.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Batch, test.Batch.Import>; shuttle.adapter.Descriptor<test.Batch.Import>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Batch, test.Batch.Import>; shuttle.adapter.Descriptor<test.Batch.Import>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -144,7 +144,7 @@ FILE fqName:test fileName:/serverService.kt
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.adapter.ImportAdapter
           public open fun toString (): kotlin.String declared in shuttle.adapter.Descriptor
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.Batch.Import
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.Batch.Import
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Batch.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Importer<test.Batch>
         overridden:
@@ -157,7 +157,7 @@ FILE fqName:test fileName:/serverService.kt
                 TYPE_ARG I: test.Range.Import
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Importer<test.Batch> declared in test.Batch.Companion.create' type=shuttle.adapter.Importer<test.Batch> origin=null
                 ARG property: PROPERTY_REFERENCE 'public final ranges: kotlin.collections.List<test.Range> declared in test.Batch' field=null getter='public final fun <get-ranges> (): kotlin.collections.List<test.Range> declared in test.Batch' setter=null type=kotlin.reflect.KProperty1<test.Batch, kotlin.collections.List<test.Range>> origin=null
-                ARG adapter: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Range, test.Range.Import>; shuttle.adapter.Descriptor<test.Range.Import>]' type=test.Range.Companion
+                ARG adapter: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Range, test.Range.Import>; shuttle.adapter.Descriptor<test.Range.Import>]' type=test.Range.Companion
               ARG tags: CALL 'public abstract fun importSet <T, I> (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, kotlin.collections.Set<T of shuttle.adapter.Importer.importSet>>, adapter: shuttle.adapter.ImportAdapter<T of shuttle.adapter.Importer.importSet, I of shuttle.adapter.Importer.importSet>): shuttle.reference.SetReference<I of shuttle.adapter.Importer.importSet> declared in shuttle.adapter.Importer' type=shuttle.reference.SetReference<shuttle.reference.StringReference> origin=null
                 TYPE_ARG T: kotlin.String
                 TYPE_ARG I: shuttle.reference.StringReference
@@ -172,7 +172,7 @@ FILE fqName:test fileName:/serverService.kt
                 ARG property: PROPERTY_REFERENCE 'public final codes: kotlin.Array<kotlin.Int> declared in test.Batch' field=null getter='public final fun <get-codes> (): kotlin.Array<kotlin.Int> declared in test.Batch' setter=null type=kotlin.reflect.KProperty1<test.Batch, kotlin.Array<kotlin.Int>> origin=null
                 ARG adapter: CALL 'public final fun <get-Int> (): shuttle.reference.BuiltinAdapter<kotlin.Int, shuttle.reference.IntReference> declared in shuttle.reference.BuiltinAdapters' type=shuttle.reference.BuiltinAdapter<kotlin.Int, shuttle.reference.IntReference> origin=null
                   ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.reference.BuiltinAdapters
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Batch.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.DescriptorScope<test.Batch.Import>
         overridden:
@@ -187,11 +187,11 @@ FILE fqName:test fileName:/serverService.kt
           CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, shuttle.reference.Reference>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
             ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.DescriptorScope<test.Batch.Import> declared in test.Batch.Companion.describe' type=shuttle.adapter.DescriptorScope<test.Batch.Import> origin=null
             ARG property: PROPERTY_REFERENCE 'public final codes: shuttle.reference.ArrayReference<shuttle.reference.IntReference> declared in test.Batch.Import' field=null getter='public final fun <get-codes> (): shuttle.reference.ArrayReference<shuttle.reference.IntReference> declared in test.Batch.Import' setter=null type=kotlin.reflect.KProperty1<test.Batch.Import, shuttle.reference.ArrayReference<shuttle.reference.IntReference>> origin=null
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.Batch.Import [operator]
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.Batch.Import [operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Batch.Companion
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:ranges index:1 type:shuttle.reference.ListReference<test.Range.Import>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:tags index:2 type:shuttle.reference.SetReference<shuttle.reference.StringReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:codes index:3 type:shuttle.reference.ArrayReference<shuttle.reference.IntReference>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:ranges index:1 type:shuttle.reference.ListReference<test.Range.Import>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:tags index:2 type:shuttle.reference.SetReference<shuttle.reference.StringReference>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:codes index:3 type:shuttle.reference.ArrayReference<shuttle.reference.IntReference>
         BLOCK_BODY
           RETURN type=kotlin.Nothing from='public final fun invoke (ranges: shuttle.reference.ListReference<test.Range.Import>, tags: shuttle.reference.SetReference<shuttle.reference.StringReference>, codes: shuttle.reference.ArrayReference<shuttle.reference.IntReference>): test.Batch.Import declared in test.Batch.Companion'
             CONSTRUCTOR_CALL 'public constructor <init> (ranges: shuttle.reference.ListReference<test.Range.Import>, tags: shuttle.reference.SetReference<shuttle.reference.StringReference>, codes: shuttle.reference.ArrayReference<shuttle.reference.IntReference>) declared in test.Batch.Import' type=test.Batch.Import origin=null
@@ -233,24 +233,24 @@ FILE fqName:test fileName:/serverService.kt
           RETURN type=kotlin.Nothing from='public final fun <get-code> (): kotlin.Int declared in test.Failure'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:code type:kotlin.Int visibility:private [final]' type=kotlin.Int origin=null
               receiver: GET_VAR '<this>: test.Failure declared in test.Failure.<get-code>' type=test.Failure origin=null
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Failure.Export>]
+    CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Failure.Export>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Failure.Export
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:code visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:code visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:code type:shuttle.reference.IntReference visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'code: shuttle.reference.IntReference declared in test.Failure.Export.<init>' type=shuttle.reference.IntReference origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-code> visibility:public modality:FINAL returnType:shuttle.reference.IntReference
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Failure.Export
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:code visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:code visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-code> (): shuttle.reference.IntReference declared in test.Failure.Export'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:code type:shuttle.reference.IntReference visibility:private [final]' type=shuttle.reference.IntReference origin=null
                 receiver: GET_VAR '<this>: test.Failure.Export declared in test.Failure.Export.<get-code>' type=test.Failure.Export origin=null
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Failure.Export [primary]
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:code index:0 type:shuttle.reference.IntReference
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Failure.Export [primary]
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:code index:0 type:shuttle.reference.IntReference
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Failure.Export>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Failure.Export>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -264,9 +264,9 @@ FILE fqName:test fileName:/serverService.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.adapter.Twin
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Failure.Export
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Failure.Export
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Failure.Export
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
         overridden:
           public abstract fun layout (scope: shuttle.adapter.TwinScope): Self of shuttle.adapter.Twin declared in shuttle.adapter.Twin
         BLOCK_BODY
@@ -281,12 +281,12 @@ FILE fqName:test fileName:/serverService.kt
                 ARG name: CONST String type=kotlin.String value="code"
                 ARG value: CALL 'public final fun <get-code> (): shuttle.reference.IntReference declared in test.Failure.Export' type=shuttle.reference.IntReference origin=null
                   ARG <this>: GET_VAR '<this>: test.Failure.Export declared in test.Failure.Export.layout' type=test.Failure.Export origin=null
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.TransferAdapter<test.Failure, test.Failure.Export>]
+    CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.TransferAdapter<test.Failure, test.Failure.Export>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Failure.Companion
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Failure.Companion [primary]
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Failure.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.TransferAdapter<test.Failure, test.Failure.Export>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.TransferAdapter<test.Failure, test.Failure.Export>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -300,10 +300,10 @@ FILE fqName:test fileName:/serverService.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.adapter.TransferAdapter
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:convert visibility:public modality:FINAL returnType:test.Failure
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:convert visibility:public modality:FINAL returnType:test.Failure
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Failure.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Converter
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:export index:2 type:test.Failure.Export
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:export index:2 type:test.Failure.Export
         overridden:
           public abstract fun convert (<this>: shuttle.adapter.Converter, export: Transfer of shuttle.adapter.TransferAdapter): Model of shuttle.adapter.TransferAdapter declared in shuttle.adapter.TransferAdapter
         BLOCK_BODY
@@ -313,7 +313,7 @@ FILE fqName:test fileName:/serverService.kt
                 ARG <this>(index:0): GET_VAR '<this>(index:1): shuttle.adapter.Converter declared in test.Failure.Companion.convert' type=shuttle.adapter.Converter origin=null
                 ARG <this>(index:1): CALL 'public final fun <get-code> (): shuttle.reference.IntReference declared in test.Failure.Export' type=shuttle.reference.IntReference origin=null
                   ARG <this>: GET_VAR 'export: test.Failure.Export declared in test.Failure.Companion.convert' type=test.Failure.Export origin=null
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.Failure.Export
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.Failure.Export
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Failure.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Importer<test.Failure>
         overridden:
@@ -324,7 +324,7 @@ FILE fqName:test fileName:/serverService.kt
               ARG code: CALL 'public abstract fun importInt (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, kotlin.Int>): shuttle.reference.IntReference declared in shuttle.adapter.Importer' type=shuttle.reference.IntReference origin=null
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Importer<test.Failure> declared in test.Failure.Companion.create' type=shuttle.adapter.Importer<test.Failure> origin=null
                 ARG property: PROPERTY_REFERENCE 'public final code: kotlin.Int declared in test.Failure' field=null getter='public final fun <get-code> (): kotlin.Int declared in test.Failure' setter=null type=kotlin.reflect.KProperty1<test.Failure, kotlin.Int> origin=null
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Failure.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.DescriptorScope<test.Failure.Export>
         overridden:
@@ -333,7 +333,7 @@ FILE fqName:test fileName:/serverService.kt
           CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, shuttle.reference.Reference>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
             ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.DescriptorScope<test.Failure.Export> declared in test.Failure.Companion.describe' type=shuttle.adapter.DescriptorScope<test.Failure.Export> origin=null
             ARG property: PROPERTY_REFERENCE 'public final code: shuttle.reference.IntReference declared in test.Failure.Export' field=null getter='public final fun <get-code> (): shuttle.reference.IntReference declared in test.Failure.Export' setter=null type=kotlin.reflect.KProperty1<test.Failure.Export, shuttle.reference.IntReference> origin=null
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.Failure.Export
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.Failure.Export
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Failure.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Exporter<test.Failure.Export>
         overridden:
@@ -397,36 +397,36 @@ FILE fqName:test fileName:/serverService.kt
           RETURN type=kotlin.Nothing from='public final fun <get-batch> (): test.Batch? declared in test.MaybePages'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:batch type:test.Batch? visibility:private [final]' type=test.Batch? origin=null
               receiver: GET_VAR '<this>: test.MaybePages declared in test.MaybePages.<get-batch>' type=test.MaybePages origin=null
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.MaybePages.Import>]
+    CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.MaybePages.Import>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.MaybePages.Import
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:pages visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:pages visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:pages type:shuttle.reference.OptionalReference<test.Pages.Import> visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'pages: shuttle.reference.OptionalReference<test.Pages.Import> declared in test.MaybePages.Import.<init>' type=shuttle.reference.OptionalReference<test.Pages.Import> origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-pages> visibility:public modality:FINAL returnType:shuttle.reference.OptionalReference<test.Pages.Import>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.MaybePages.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:pages visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:pages visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-pages> (): shuttle.reference.OptionalReference<test.Pages.Import> declared in test.MaybePages.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:pages type:shuttle.reference.OptionalReference<test.Pages.Import> visibility:private [final]' type=shuttle.reference.OptionalReference<test.Pages.Import> origin=null
                 receiver: GET_VAR '<this>: test.MaybePages.Import declared in test.MaybePages.Import.<get-pages>' type=test.MaybePages.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:batch visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:batch visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:batch type:shuttle.reference.OptionalReference<test.Batch.Import> visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'batch: shuttle.reference.OptionalReference<test.Batch.Import> declared in test.MaybePages.Import.<init>' type=shuttle.reference.OptionalReference<test.Batch.Import> origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-batch> visibility:public modality:FINAL returnType:shuttle.reference.OptionalReference<test.Batch.Import>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.MaybePages.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:batch visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:batch visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-batch> (): shuttle.reference.OptionalReference<test.Batch.Import> declared in test.MaybePages.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:batch type:shuttle.reference.OptionalReference<test.Batch.Import> visibility:private [final]' type=shuttle.reference.OptionalReference<test.Batch.Import> origin=null
                 receiver: GET_VAR '<this>: test.MaybePages.Import declared in test.MaybePages.Import.<get-batch>' type=test.MaybePages.Import origin=null
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.MaybePages.Import [primary]
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:pages index:0 type:shuttle.reference.OptionalReference<test.Pages.Import>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:batch index:1 type:shuttle.reference.OptionalReference<test.Batch.Import>
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.MaybePages.Import [primary]
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:pages index:0 type:shuttle.reference.OptionalReference<test.Pages.Import>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:batch index:1 type:shuttle.reference.OptionalReference<test.Batch.Import>
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.MaybePages.Import>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.MaybePages.Import>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -440,9 +440,9 @@ FILE fqName:test fileName:/serverService.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.adapter.Twin
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.MaybePages.Import
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.MaybePages.Import
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.MaybePages.Import
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
         overridden:
           public abstract fun layout (scope: shuttle.adapter.TwinScope): Self of shuttle.adapter.Twin declared in shuttle.adapter.Twin
         BLOCK_BODY
@@ -457,20 +457,20 @@ FILE fqName:test fileName:/serverService.kt
                 ARG name: CONST String type=kotlin.String value="pages"
                 ARG value: CALL 'public final fun <get-pages> (): shuttle.reference.OptionalReference<test.Pages.Import> declared in test.MaybePages.Import' type=shuttle.reference.OptionalReference<test.Pages.Import> origin=null
                   ARG <this>: GET_VAR '<this>: test.MaybePages.Import declared in test.MaybePages.Import.layout' type=test.MaybePages.Import origin=null
-                ARG adapter: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Pages, test.Pages.Import>; shuttle.adapter.Descriptor<test.Pages.Import>]' type=test.Pages.Companion
+                ARG adapter: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Pages, test.Pages.Import>; shuttle.adapter.Descriptor<test.Pages.Import>]' type=test.Pages.Companion
               ARG batch: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of shuttle.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of shuttle.adapter.TwinScope.optionalField declared in shuttle.adapter.TwinScope' type=shuttle.reference.OptionalReference<test.Batch.Import> origin=null
                 TYPE_ARG T: shuttle.reference.OptionalReference<test.Batch.Import>
                 ARG <this>: GET_VAR 'scope: shuttle.adapter.TwinScope declared in test.MaybePages.Import.layout' type=shuttle.adapter.TwinScope origin=null
                 ARG name: CONST String type=kotlin.String value="batch"
                 ARG value: CALL 'public final fun <get-batch> (): shuttle.reference.OptionalReference<test.Batch.Import> declared in test.MaybePages.Import' type=shuttle.reference.OptionalReference<test.Batch.Import> origin=null
                   ARG <this>: GET_VAR '<this>: test.MaybePages.Import declared in test.MaybePages.Import.layout' type=test.MaybePages.Import origin=null
-                ARG adapter: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Batch, test.Batch.Import>; shuttle.adapter.Descriptor<test.Batch.Import>]' type=test.Batch.Companion
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.MaybePages, test.MaybePages.Import>; shuttle.adapter.Descriptor<test.MaybePages.Import>]
+                ARG adapter: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Batch, test.Batch.Import>; shuttle.adapter.Descriptor<test.Batch.Import>]' type=test.Batch.Companion
+    CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.MaybePages, test.MaybePages.Import>; shuttle.adapter.Descriptor<test.MaybePages.Import>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.MaybePages.Companion
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.MaybePages.Companion [primary]
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.MaybePages.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.MaybePages, test.MaybePages.Import>; shuttle.adapter.Descriptor<test.MaybePages.Import>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.MaybePages, test.MaybePages.Import>; shuttle.adapter.Descriptor<test.MaybePages.Import>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -487,7 +487,7 @@ FILE fqName:test fileName:/serverService.kt
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.adapter.ImportAdapter
           public open fun toString (): kotlin.String declared in shuttle.adapter.Descriptor
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.MaybePages.Import
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.MaybePages.Import
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.MaybePages.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Importer<test.MaybePages>
         overridden:
@@ -500,14 +500,14 @@ FILE fqName:test fileName:/serverService.kt
                 TYPE_ARG I: test.Pages.Import
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Importer<test.MaybePages> declared in test.MaybePages.Companion.create' type=shuttle.adapter.Importer<test.MaybePages> origin=null
                 ARG property: PROPERTY_REFERENCE 'public final pages: test.Pages? declared in test.MaybePages' field=null getter='public final fun <get-pages> (): test.Pages? declared in test.MaybePages' setter=null type=kotlin.reflect.KProperty1<test.MaybePages, test.Pages?> origin=null
-                ARG adapter: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Pages, test.Pages.Import>; shuttle.adapter.Descriptor<test.Pages.Import>]' type=test.Pages.Companion
+                ARG adapter: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Pages, test.Pages.Import>; shuttle.adapter.Descriptor<test.Pages.Import>]' type=test.Pages.Companion
               ARG batch: CALL 'public abstract fun importOptionalModel <T, I> (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, T of shuttle.adapter.Importer.importOptionalModel?>, adapter: shuttle.adapter.ImportAdapter<T of shuttle.adapter.Importer.importOptionalModel, I of shuttle.adapter.Importer.importOptionalModel>): shuttle.reference.OptionalReference<I of shuttle.adapter.Importer.importOptionalModel> declared in shuttle.adapter.Importer' type=shuttle.reference.OptionalReference<test.Batch.Import> origin=null
                 TYPE_ARG T: test.Batch
                 TYPE_ARG I: test.Batch.Import
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Importer<test.MaybePages> declared in test.MaybePages.Companion.create' type=shuttle.adapter.Importer<test.MaybePages> origin=null
                 ARG property: PROPERTY_REFERENCE 'public final batch: test.Batch? declared in test.MaybePages' field=null getter='public final fun <get-batch> (): test.Batch? declared in test.MaybePages' setter=null type=kotlin.reflect.KProperty1<test.MaybePages, test.Batch?> origin=null
-                ARG adapter: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Batch, test.Batch.Import>; shuttle.adapter.Descriptor<test.Batch.Import>]' type=test.Batch.Companion
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
+                ARG adapter: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Batch, test.Batch.Import>; shuttle.adapter.Descriptor<test.Batch.Import>]' type=test.Batch.Companion
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.MaybePages.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.DescriptorScope<test.MaybePages.Import>
         overridden:
@@ -517,16 +517,16 @@ FILE fqName:test fileName:/serverService.kt
             TYPE_ARG T: test.Pages.Import
             ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.DescriptorScope<test.MaybePages.Import> declared in test.MaybePages.Companion.describe' type=shuttle.adapter.DescriptorScope<test.MaybePages.Import> origin=null
             ARG property: PROPERTY_REFERENCE 'public final pages: shuttle.reference.OptionalReference<test.Pages.Import> declared in test.MaybePages.Import' field=null getter='public final fun <get-pages> (): shuttle.reference.OptionalReference<test.Pages.Import> declared in test.MaybePages.Import' setter=null type=kotlin.reflect.KProperty1<test.MaybePages.Import, shuttle.reference.OptionalReference<test.Pages.Import>> origin=null
-            ARG descriptor: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Pages, test.Pages.Import>; shuttle.adapter.Descriptor<test.Pages.Import>]' type=test.Pages.Companion
+            ARG descriptor: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Pages, test.Pages.Import>; shuttle.adapter.Descriptor<test.Pages.Import>]' type=test.Pages.Companion
           CALL 'public abstract fun optionalProperty <T> (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, shuttle.reference.OptionalReference<T of shuttle.adapter.DescriptorScope.optionalProperty>>, descriptor: shuttle.adapter.Descriptor<T of shuttle.adapter.DescriptorScope.optionalProperty>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
             TYPE_ARG T: test.Batch.Import
             ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.DescriptorScope<test.MaybePages.Import> declared in test.MaybePages.Companion.describe' type=shuttle.adapter.DescriptorScope<test.MaybePages.Import> origin=null
             ARG property: PROPERTY_REFERENCE 'public final batch: shuttle.reference.OptionalReference<test.Batch.Import> declared in test.MaybePages.Import' field=null getter='public final fun <get-batch> (): shuttle.reference.OptionalReference<test.Batch.Import> declared in test.MaybePages.Import' setter=null type=kotlin.reflect.KProperty1<test.MaybePages.Import, shuttle.reference.OptionalReference<test.Batch.Import>> origin=null
-            ARG descriptor: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Batch, test.Batch.Import>; shuttle.adapter.Descriptor<test.Batch.Import>]' type=test.Batch.Companion
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.MaybePages.Import [operator]
+            ARG descriptor: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Batch, test.Batch.Import>; shuttle.adapter.Descriptor<test.Batch.Import>]' type=test.Batch.Companion
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.MaybePages.Import [operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.MaybePages.Companion
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:pages index:1 type:shuttle.reference.OptionalReference<test.Pages.Import>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:batch index:2 type:shuttle.reference.OptionalReference<test.Batch.Import>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:pages index:1 type:shuttle.reference.OptionalReference<test.Pages.Import>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:batch index:2 type:shuttle.reference.OptionalReference<test.Batch.Import>
         BLOCK_BODY
           RETURN type=kotlin.Nothing from='public final fun invoke (pages: shuttle.reference.OptionalReference<test.Pages.Import>, batch: shuttle.reference.OptionalReference<test.Batch.Import>): test.MaybePages.Import declared in test.MaybePages.Companion'
             CONSTRUCTOR_CALL 'public constructor <init> (pages: shuttle.reference.OptionalReference<test.Pages.Import>, batch: shuttle.reference.OptionalReference<test.Batch.Import>) declared in test.MaybePages.Import' type=test.MaybePages.Import origin=null
@@ -577,36 +577,36 @@ FILE fqName:test fileName:/serverService.kt
           RETURN type=kotlin.Nothing from='public final fun <get-last> (): kotlin.Boolean declared in test.Page'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:last type:kotlin.Boolean visibility:private [final]' type=kotlin.Boolean origin=null
               receiver: GET_VAR '<this>: test.Page declared in test.Page.<get-last>' type=test.Page origin=null
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Page.Export>]
+    CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Page.Export>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Page.Export
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:items visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:items visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:items type:shuttle.reference.IntReference visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'items: shuttle.reference.IntReference declared in test.Page.Export.<init>' type=shuttle.reference.IntReference origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-items> visibility:public modality:FINAL returnType:shuttle.reference.IntReference
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Page.Export
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:items visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:items visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-items> (): shuttle.reference.IntReference declared in test.Page.Export'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:items type:shuttle.reference.IntReference visibility:private [final]' type=shuttle.reference.IntReference origin=null
                 receiver: GET_VAR '<this>: test.Page.Export declared in test.Page.Export.<get-items>' type=test.Page.Export origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:last visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:last visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:last type:shuttle.reference.BooleanReference visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'last: shuttle.reference.BooleanReference declared in test.Page.Export.<init>' type=shuttle.reference.BooleanReference origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-last> visibility:public modality:FINAL returnType:shuttle.reference.BooleanReference
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Page.Export
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:last visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:last visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-last> (): shuttle.reference.BooleanReference declared in test.Page.Export'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:last type:shuttle.reference.BooleanReference visibility:private [final]' type=shuttle.reference.BooleanReference origin=null
                 receiver: GET_VAR '<this>: test.Page.Export declared in test.Page.Export.<get-last>' type=test.Page.Export origin=null
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Page.Export [primary]
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:items index:0 type:shuttle.reference.IntReference
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:last index:1 type:shuttle.reference.BooleanReference
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Page.Export [primary]
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:items index:0 type:shuttle.reference.IntReference
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:last index:1 type:shuttle.reference.BooleanReference
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Page.Export>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Page.Export>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -620,9 +620,9 @@ FILE fqName:test fileName:/serverService.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.adapter.Twin
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Page.Export
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Page.Export
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Page.Export
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
         overridden:
           public abstract fun layout (scope: shuttle.adapter.TwinScope): Self of shuttle.adapter.Twin declared in shuttle.adapter.Twin
         BLOCK_BODY
@@ -643,12 +643,12 @@ FILE fqName:test fileName:/serverService.kt
                 ARG name: CONST String type=kotlin.String value="last"
                 ARG value: CALL 'public final fun <get-last> (): shuttle.reference.BooleanReference declared in test.Page.Export' type=shuttle.reference.BooleanReference origin=null
                   ARG <this>: GET_VAR '<this>: test.Page.Export declared in test.Page.Export.layout' type=test.Page.Export origin=null
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<test.Page.Export, test.Page>]
+    CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<test.Page.Export, test.Page>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Page.Companion
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Page.Companion [primary]
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Page.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<test.Page.Export, test.Page>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<test.Page.Export, test.Page>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -662,10 +662,10 @@ FILE fqName:test fileName:/serverService.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.adapter.ExportAdapter
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:convert visibility:public modality:FINAL returnType:test.Page
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:convert visibility:public modality:FINAL returnType:test.Page
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Page.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Converter
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:export index:2 type:test.Page.Export
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:export index:2 type:test.Page.Export
         overridden:
           public abstract fun convert (<this>: shuttle.adapter.Converter, export: Export of shuttle.adapter.ExportAdapter): Output of shuttle.adapter.ExportAdapter declared in shuttle.adapter.ExportAdapter
         BLOCK_BODY
@@ -679,7 +679,7 @@ FILE fqName:test fileName:/serverService.kt
                 ARG <this>(index:0): GET_VAR '<this>(index:1): shuttle.adapter.Converter declared in test.Page.Companion.convert' type=shuttle.adapter.Converter origin=null
                 ARG <this>(index:1): CALL 'public final fun <get-last> (): shuttle.reference.BooleanReference declared in test.Page.Export' type=shuttle.reference.BooleanReference origin=null
                   ARG <this>: GET_VAR 'export: test.Page.Export declared in test.Page.Companion.convert' type=test.Page.Export origin=null
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.Page.Export
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.Page.Export
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Page.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Exporter<test.Page.Export>
         overridden:
@@ -738,36 +738,36 @@ FILE fqName:test fileName:/serverService.kt
           RETURN type=kotlin.Nothing from='public final fun <get-sink> (): kotlinx.coroutines.flow.FlowCollector<test.Page> declared in test.Pages'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:sink type:kotlinx.coroutines.flow.FlowCollector<test.Page> visibility:private [final]' type=kotlinx.coroutines.flow.FlowCollector<test.Page> origin=null
               receiver: GET_VAR '<this>: test.Pages declared in test.Pages.<get-sink>' type=test.Pages origin=null
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Pages.Import>]
+    CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Pages.Import>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Pages.Import
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:pages visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:pages visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:pages type:shuttle.reference.FlowReference<test.Range.Import> visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'pages: shuttle.reference.FlowReference<test.Range.Import> declared in test.Pages.Import.<init>' type=shuttle.reference.FlowReference<test.Range.Import> origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-pages> visibility:public modality:FINAL returnType:shuttle.reference.FlowReference<test.Range.Import>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Pages.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:pages visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:pages visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-pages> (): shuttle.reference.FlowReference<test.Range.Import> declared in test.Pages.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:pages type:shuttle.reference.FlowReference<test.Range.Import> visibility:private [final]' type=shuttle.reference.FlowReference<test.Range.Import> origin=null
                 receiver: GET_VAR '<this>: test.Pages.Import declared in test.Pages.Import.<get-pages>' type=test.Pages.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:sink visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:sink visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:sink type:shuttle.reference.FlowCollectorReference<test.Page.Export> visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'sink: shuttle.reference.FlowCollectorReference<test.Page.Export> declared in test.Pages.Import.<init>' type=shuttle.reference.FlowCollectorReference<test.Page.Export> origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-sink> visibility:public modality:FINAL returnType:shuttle.reference.FlowCollectorReference<test.Page.Export>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Pages.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:sink visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:sink visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-sink> (): shuttle.reference.FlowCollectorReference<test.Page.Export> declared in test.Pages.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:sink type:shuttle.reference.FlowCollectorReference<test.Page.Export> visibility:private [final]' type=shuttle.reference.FlowCollectorReference<test.Page.Export> origin=null
                 receiver: GET_VAR '<this>: test.Pages.Import declared in test.Pages.Import.<get-sink>' type=test.Pages.Import origin=null
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Pages.Import [primary]
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:pages index:0 type:shuttle.reference.FlowReference<test.Range.Import>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:sink index:1 type:shuttle.reference.FlowCollectorReference<test.Page.Export>
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Pages.Import [primary]
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:pages index:0 type:shuttle.reference.FlowReference<test.Range.Import>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:sink index:1 type:shuttle.reference.FlowCollectorReference<test.Page.Export>
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Pages.Import>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Pages.Import>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -781,9 +781,9 @@ FILE fqName:test fileName:/serverService.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.adapter.Twin
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Pages.Import
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Pages.Import
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Pages.Import
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
         overridden:
           public abstract fun layout (scope: shuttle.adapter.TwinScope): Self of shuttle.adapter.Twin declared in shuttle.adapter.Twin
         BLOCK_BODY
@@ -804,12 +804,12 @@ FILE fqName:test fileName:/serverService.kt
                 ARG name: CONST String type=kotlin.String value="sink"
                 ARG value: CALL 'public final fun <get-sink> (): shuttle.reference.FlowCollectorReference<test.Page.Export> declared in test.Pages.Import' type=shuttle.reference.FlowCollectorReference<test.Page.Export> origin=null
                   ARG <this>: GET_VAR '<this>: test.Pages.Import declared in test.Pages.Import.layout' type=test.Pages.Import origin=null
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Pages, test.Pages.Import>; shuttle.adapter.Descriptor<test.Pages.Import>]
+    CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Pages, test.Pages.Import>; shuttle.adapter.Descriptor<test.Pages.Import>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Pages.Companion
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Pages.Companion [primary]
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Pages.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Pages, test.Pages.Import>; shuttle.adapter.Descriptor<test.Pages.Import>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Pages, test.Pages.Import>; shuttle.adapter.Descriptor<test.Pages.Import>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -826,7 +826,7 @@ FILE fqName:test fileName:/serverService.kt
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.adapter.ImportAdapter
           public open fun toString (): kotlin.String declared in shuttle.adapter.Descriptor
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.Pages.Import
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.Pages.Import
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Pages.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Importer<test.Pages>
         overridden:
@@ -839,14 +839,14 @@ FILE fqName:test fileName:/serverService.kt
                 TYPE_ARG I: test.Range.Import
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Importer<test.Pages> declared in test.Pages.Companion.create' type=shuttle.adapter.Importer<test.Pages> origin=null
                 ARG property: PROPERTY_REFERENCE 'public final pages: kotlinx.coroutines.flow.Flow<test.Range> declared in test.Pages' field=null getter='public final fun <get-pages> (): kotlinx.coroutines.flow.Flow<test.Range> declared in test.Pages' setter=null type=kotlin.reflect.KProperty1<test.Pages, kotlinx.coroutines.flow.Flow<test.Range>> origin=null
-                ARG adapter: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Range, test.Range.Import>; shuttle.adapter.Descriptor<test.Range.Import>]' type=test.Range.Companion
+                ARG adapter: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Range, test.Range.Import>; shuttle.adapter.Descriptor<test.Range.Import>]' type=test.Range.Companion
               ARG sink: CALL 'public abstract fun importFlowCollector <T, E> (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, kotlinx.coroutines.flow.FlowCollector<T of shuttle.adapter.Importer.importFlowCollector>>, adapter: shuttle.adapter.ExportAdapter<E of shuttle.adapter.Importer.importFlowCollector, T of shuttle.adapter.Importer.importFlowCollector>): shuttle.reference.FlowCollectorReference<E of shuttle.adapter.Importer.importFlowCollector> declared in shuttle.adapter.Importer' type=shuttle.reference.FlowCollectorReference<test.Page.Export> origin=null
                 TYPE_ARG T: test.Page
                 TYPE_ARG E: test.Page.Export
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Importer<test.Pages> declared in test.Pages.Companion.create' type=shuttle.adapter.Importer<test.Pages> origin=null
                 ARG property: PROPERTY_REFERENCE 'public final sink: kotlinx.coroutines.flow.FlowCollector<test.Page> declared in test.Pages' field=null getter='public final fun <get-sink> (): kotlinx.coroutines.flow.FlowCollector<test.Page> declared in test.Pages' setter=null type=kotlin.reflect.KProperty1<test.Pages, kotlinx.coroutines.flow.FlowCollector<test.Page>> origin=null
-                ARG adapter: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<test.Page.Export, test.Page>]' type=test.Page.Companion
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
+                ARG adapter: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<test.Page.Export, test.Page>]' type=test.Page.Companion
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Pages.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.DescriptorScope<test.Pages.Import>
         overridden:
@@ -858,10 +858,10 @@ FILE fqName:test fileName:/serverService.kt
           CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, shuttle.reference.Reference>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
             ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.DescriptorScope<test.Pages.Import> declared in test.Pages.Companion.describe' type=shuttle.adapter.DescriptorScope<test.Pages.Import> origin=null
             ARG property: PROPERTY_REFERENCE 'public final sink: shuttle.reference.FlowCollectorReference<test.Page.Export> declared in test.Pages.Import' field=null getter='public final fun <get-sink> (): shuttle.reference.FlowCollectorReference<test.Page.Export> declared in test.Pages.Import' setter=null type=kotlin.reflect.KProperty1<test.Pages.Import, shuttle.reference.FlowCollectorReference<test.Page.Export>> origin=null
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.Pages.Import [operator]
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.Pages.Import [operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Pages.Companion
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:pages index:1 type:shuttle.reference.FlowReference<test.Range.Import>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:sink index:2 type:shuttle.reference.FlowCollectorReference<test.Page.Export>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:pages index:1 type:shuttle.reference.FlowReference<test.Range.Import>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:sink index:2 type:shuttle.reference.FlowCollectorReference<test.Page.Export>
         BLOCK_BODY
           RETURN type=kotlin.Nothing from='public final fun invoke (pages: shuttle.reference.FlowReference<test.Range.Import>, sink: shuttle.reference.FlowCollectorReference<test.Page.Export>): test.Pages.Import declared in test.Pages.Companion'
             CONSTRUCTOR_CALL 'public constructor <init> (pages: shuttle.reference.FlowReference<test.Range.Import>, sink: shuttle.reference.FlowCollectorReference<test.Page.Export>) declared in test.Pages.Import' type=test.Pages.Import origin=null
@@ -923,48 +923,48 @@ FILE fqName:test fileName:/serverService.kt
           RETURN type=kotlin.Nothing from='public final fun <get-limit> (): kotlin.Int? declared in test.Query'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:limit type:kotlin.Int? visibility:private [final]' type=kotlin.Int? origin=null
               receiver: GET_VAR '<this>: test.Query declared in test.Query.<get-limit>' type=test.Query origin=null
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Query.Import>]
+    CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Query.Import>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Query.Import
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:text visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:text visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:text type:shuttle.reference.StringReference visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'text: shuttle.reference.StringReference declared in test.Query.Import.<init>' type=shuttle.reference.StringReference origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-text> visibility:public modality:FINAL returnType:shuttle.reference.StringReference
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Query.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:text visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:text visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-text> (): shuttle.reference.StringReference declared in test.Query.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:text type:shuttle.reference.StringReference visibility:private [final]' type=shuttle.reference.StringReference origin=null
                 receiver: GET_VAR '<this>: test.Query.Import declared in test.Query.Import.<get-text>' type=test.Query.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:range visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:range visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:range type:test.Range.Import visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'range: test.Range.Import declared in test.Query.Import.<init>' type=test.Range.Import origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-range> visibility:public modality:FINAL returnType:test.Range.Import
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Query.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:range visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:range visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-range> (): test.Range.Import declared in test.Query.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:range type:test.Range.Import visibility:private [final]' type=test.Range.Import origin=null
                 receiver: GET_VAR '<this>: test.Query.Import declared in test.Query.Import.<get-range>' type=test.Query.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:limit visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:limit visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:limit type:shuttle.reference.OptionalReference<shuttle.reference.IntReference> visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'limit: shuttle.reference.OptionalReference<shuttle.reference.IntReference> declared in test.Query.Import.<init>' type=shuttle.reference.OptionalReference<shuttle.reference.IntReference> origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-limit> visibility:public modality:FINAL returnType:shuttle.reference.OptionalReference<shuttle.reference.IntReference>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Query.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:limit visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:limit visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-limit> (): shuttle.reference.OptionalReference<shuttle.reference.IntReference> declared in test.Query.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:limit type:shuttle.reference.OptionalReference<shuttle.reference.IntReference> visibility:private [final]' type=shuttle.reference.OptionalReference<shuttle.reference.IntReference> origin=null
                 receiver: GET_VAR '<this>: test.Query.Import declared in test.Query.Import.<get-limit>' type=test.Query.Import origin=null
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Query.Import [primary]
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:text index:0 type:shuttle.reference.StringReference
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:range index:1 type:test.Range.Import
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:limit index:2 type:shuttle.reference.OptionalReference<shuttle.reference.IntReference>
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Query.Import [primary]
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:text index:0 type:shuttle.reference.StringReference
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:range index:1 type:test.Range.Import
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:limit index:2 type:shuttle.reference.OptionalReference<shuttle.reference.IntReference>
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Query.Import>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Query.Import>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -978,9 +978,9 @@ FILE fqName:test fileName:/serverService.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.adapter.Twin
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Query.Import
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Query.Import
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Query.Import
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
         overridden:
           public abstract fun layout (scope: shuttle.adapter.TwinScope): Self of shuttle.adapter.Twin declared in shuttle.adapter.Twin
         BLOCK_BODY
@@ -1009,12 +1009,12 @@ FILE fqName:test fileName:/serverService.kt
                   ARG <this>: GET_VAR '<this>: test.Query.Import declared in test.Query.Import.layout' type=test.Query.Import origin=null
                 ARG adapter: CALL 'public final fun <get-NullableInt> (): shuttle.adapter.TransferAdapter<kotlin.Int?, shuttle.reference.OptionalReference<shuttle.reference.IntReference>> declared in shuttle.reference.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.Int?, shuttle.reference.OptionalReference<shuttle.reference.IntReference>> origin=null
                   ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.reference.BuiltinAdapters
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Query, test.Query.Import>; shuttle.adapter.Descriptor<test.Query.Import>]
+    CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Query, test.Query.Import>; shuttle.adapter.Descriptor<test.Query.Import>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Query.Companion
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Query.Companion [primary]
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Query.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Query, test.Query.Import>; shuttle.adapter.Descriptor<test.Query.Import>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Query, test.Query.Import>; shuttle.adapter.Descriptor<test.Query.Import>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -1031,7 +1031,7 @@ FILE fqName:test fileName:/serverService.kt
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.adapter.ImportAdapter
           public open fun toString (): kotlin.String declared in shuttle.adapter.Descriptor
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.Query.Import
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.Query.Import
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Query.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Importer<test.Query>
         overridden:
@@ -1047,11 +1047,11 @@ FILE fqName:test fileName:/serverService.kt
                 TYPE_ARG I: test.Range.Import
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Importer<test.Query> declared in test.Query.Companion.create' type=shuttle.adapter.Importer<test.Query> origin=null
                 ARG property: PROPERTY_REFERENCE 'public final range: test.Range declared in test.Query' field=null getter='public final fun <get-range> (): test.Range declared in test.Query' setter=null type=kotlin.reflect.KProperty1<test.Query, test.Range> origin=null
-                ARG adapter: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Range, test.Range.Import>; shuttle.adapter.Descriptor<test.Range.Import>]' type=test.Range.Companion
+                ARG adapter: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Range, test.Range.Import>; shuttle.adapter.Descriptor<test.Range.Import>]' type=test.Range.Companion
               ARG limit: CALL 'public abstract fun importOptionalInt (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, kotlin.Int?>): shuttle.reference.OptionalReference<shuttle.reference.IntReference> declared in shuttle.adapter.Importer' type=shuttle.reference.OptionalReference<shuttle.reference.IntReference> origin=null
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Importer<test.Query> declared in test.Query.Companion.create' type=shuttle.adapter.Importer<test.Query> origin=null
                 ARG property: PROPERTY_REFERENCE 'public final limit: kotlin.Int? declared in test.Query' field=null getter='public final fun <get-limit> (): kotlin.Int? declared in test.Query' setter=null type=kotlin.reflect.KProperty1<test.Query, kotlin.Int?> origin=null
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Query.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.DescriptorScope<test.Query.Import>
         overridden:
@@ -1064,15 +1064,15 @@ FILE fqName:test fileName:/serverService.kt
             TYPE_ARG T: test.Range.Import
             ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.DescriptorScope<test.Query.Import> declared in test.Query.Companion.describe' type=shuttle.adapter.DescriptorScope<test.Query.Import> origin=null
             ARG property: PROPERTY_REFERENCE 'public final range: test.Range.Import declared in test.Query.Import' field=null getter='public final fun <get-range> (): test.Range.Import declared in test.Query.Import' setter=null type=kotlin.reflect.KProperty1<test.Query.Import, test.Range.Import> origin=null
-            ARG descriptor: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Range, test.Range.Import>; shuttle.adapter.Descriptor<test.Range.Import>]' type=test.Range.Companion
+            ARG descriptor: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Range, test.Range.Import>; shuttle.adapter.Descriptor<test.Range.Import>]' type=test.Range.Companion
           CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, shuttle.reference.Reference>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
             ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.DescriptorScope<test.Query.Import> declared in test.Query.Companion.describe' type=shuttle.adapter.DescriptorScope<test.Query.Import> origin=null
             ARG property: PROPERTY_REFERENCE 'public final limit: shuttle.reference.OptionalReference<shuttle.reference.IntReference> declared in test.Query.Import' field=null getter='public final fun <get-limit> (): shuttle.reference.OptionalReference<shuttle.reference.IntReference> declared in test.Query.Import' setter=null type=kotlin.reflect.KProperty1<test.Query.Import, shuttle.reference.OptionalReference<shuttle.reference.IntReference>> origin=null
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.Query.Import [operator]
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.Query.Import [operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Query.Companion
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:text index:1 type:shuttle.reference.StringReference
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:range index:2 type:test.Range.Import
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:limit index:3 type:shuttle.reference.OptionalReference<shuttle.reference.IntReference>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:text index:1 type:shuttle.reference.StringReference
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:range index:2 type:test.Range.Import
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:limit index:3 type:shuttle.reference.OptionalReference<shuttle.reference.IntReference>
         BLOCK_BODY
           RETURN type=kotlin.Nothing from='public final fun invoke (text: shuttle.reference.StringReference, range: test.Range.Import, limit: shuttle.reference.OptionalReference<shuttle.reference.IntReference>): test.Query.Import declared in test.Query.Companion'
             CONSTRUCTOR_CALL 'public constructor <init> (text: shuttle.reference.StringReference, range: test.Range.Import, limit: shuttle.reference.OptionalReference<shuttle.reference.IntReference>) declared in test.Query.Import' type=test.Query.Import origin=null
@@ -1125,36 +1125,36 @@ FILE fqName:test fileName:/serverService.kt
           RETURN type=kotlin.Nothing from='public final fun <get-end> (): kotlin.Int declared in test.Range'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:end type:kotlin.Int visibility:private [final]' type=kotlin.Int origin=null
               receiver: GET_VAR '<this>: test.Range declared in test.Range.<get-end>' type=test.Range origin=null
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Range.Import>]
+    CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Range.Import>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Range.Import
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:start visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:start visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:start type:shuttle.reference.IntReference visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'start: shuttle.reference.IntReference declared in test.Range.Import.<init>' type=shuttle.reference.IntReference origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-start> visibility:public modality:FINAL returnType:shuttle.reference.IntReference
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Range.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:start visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:start visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-start> (): shuttle.reference.IntReference declared in test.Range.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:start type:shuttle.reference.IntReference visibility:private [final]' type=shuttle.reference.IntReference origin=null
                 receiver: GET_VAR '<this>: test.Range.Import declared in test.Range.Import.<get-start>' type=test.Range.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:end visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:end visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:end type:shuttle.reference.IntReference visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'end: shuttle.reference.IntReference declared in test.Range.Import.<init>' type=shuttle.reference.IntReference origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-end> visibility:public modality:FINAL returnType:shuttle.reference.IntReference
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Range.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:end visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:end visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-end> (): shuttle.reference.IntReference declared in test.Range.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:end type:shuttle.reference.IntReference visibility:private [final]' type=shuttle.reference.IntReference origin=null
                 receiver: GET_VAR '<this>: test.Range.Import declared in test.Range.Import.<get-end>' type=test.Range.Import origin=null
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Range.Import [primary]
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:start index:0 type:shuttle.reference.IntReference
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:end index:1 type:shuttle.reference.IntReference
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Range.Import [primary]
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:start index:0 type:shuttle.reference.IntReference
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:end index:1 type:shuttle.reference.IntReference
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Range.Import>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Range.Import>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -1168,9 +1168,9 @@ FILE fqName:test fileName:/serverService.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.adapter.Twin
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Range.Import
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Range.Import
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Range.Import
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
         overridden:
           public abstract fun layout (scope: shuttle.adapter.TwinScope): Self of shuttle.adapter.Twin declared in shuttle.adapter.Twin
         BLOCK_BODY
@@ -1191,12 +1191,12 @@ FILE fqName:test fileName:/serverService.kt
                 ARG name: CONST String type=kotlin.String value="end"
                 ARG value: CALL 'public final fun <get-end> (): shuttle.reference.IntReference declared in test.Range.Import' type=shuttle.reference.IntReference origin=null
                   ARG <this>: GET_VAR '<this>: test.Range.Import declared in test.Range.Import.layout' type=test.Range.Import origin=null
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Range, test.Range.Import>; shuttle.adapter.Descriptor<test.Range.Import>]
+    CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Range, test.Range.Import>; shuttle.adapter.Descriptor<test.Range.Import>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Range.Companion
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Range.Companion [primary]
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Range.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Range, test.Range.Import>; shuttle.adapter.Descriptor<test.Range.Import>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.Range, test.Range.Import>; shuttle.adapter.Descriptor<test.Range.Import>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -1213,7 +1213,7 @@ FILE fqName:test fileName:/serverService.kt
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.adapter.ImportAdapter
           public open fun toString (): kotlin.String declared in shuttle.adapter.Descriptor
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.Range.Import
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.Range.Import
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Range.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Importer<test.Range>
         overridden:
@@ -1227,7 +1227,7 @@ FILE fqName:test fileName:/serverService.kt
               ARG end: CALL 'public abstract fun importInt (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, kotlin.Int>): shuttle.reference.IntReference declared in shuttle.adapter.Importer' type=shuttle.reference.IntReference origin=null
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Importer<test.Range> declared in test.Range.Companion.create' type=shuttle.adapter.Importer<test.Range> origin=null
                 ARG property: PROPERTY_REFERENCE 'public final end: kotlin.Int declared in test.Range' field=null getter='public final fun <get-end> (): kotlin.Int declared in test.Range' setter=null type=kotlin.reflect.KProperty1<test.Range, kotlin.Int> origin=null
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Range.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.DescriptorScope<test.Range.Import>
         overridden:
@@ -1239,10 +1239,10 @@ FILE fqName:test fileName:/serverService.kt
           CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, shuttle.reference.Reference>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
             ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.DescriptorScope<test.Range.Import> declared in test.Range.Companion.describe' type=shuttle.adapter.DescriptorScope<test.Range.Import> origin=null
             ARG property: PROPERTY_REFERENCE 'public final end: shuttle.reference.IntReference declared in test.Range.Import' field=null getter='public final fun <get-end> (): shuttle.reference.IntReference declared in test.Range.Import' setter=null type=kotlin.reflect.KProperty1<test.Range.Import, shuttle.reference.IntReference> origin=null
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.Range.Import [operator]
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.Range.Import [operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Range.Companion
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:start index:1 type:shuttle.reference.IntReference
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:end index:2 type:shuttle.reference.IntReference
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:start index:1 type:shuttle.reference.IntReference
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:end index:2 type:shuttle.reference.IntReference
         BLOCK_BODY
           RETURN type=kotlin.Nothing from='public final fun invoke (start: shuttle.reference.IntReference, end: shuttle.reference.IntReference): test.Range.Import declared in test.Range.Companion'
             CONSTRUCTOR_CALL 'public constructor <init> (start: shuttle.reference.IntReference, end: shuttle.reference.IntReference) declared in test.Range.Import' type=test.Range.Import origin=null
@@ -1273,24 +1273,24 @@ FILE fqName:test fileName:/serverService.kt
     sealedSubclasses:
       CLASS CLASS name:Failure modality:OPEN visibility:public superTypes:[test.SearchFault]
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.SearchFault
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.SearchFault.Export>]
+    CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.SearchFault.Export>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.SearchFault.Export
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:message visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:message visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:message type:shuttle.reference.OptionalReference<shuttle.reference.StringReference> visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'message: shuttle.reference.OptionalReference<shuttle.reference.StringReference> declared in test.SearchFault.Export.<init>' type=shuttle.reference.OptionalReference<shuttle.reference.StringReference> origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-message> visibility:public modality:FINAL returnType:shuttle.reference.OptionalReference<shuttle.reference.StringReference>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.SearchFault.Export
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:message visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:message visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-message> (): shuttle.reference.OptionalReference<shuttle.reference.StringReference> declared in test.SearchFault.Export'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:message type:shuttle.reference.OptionalReference<shuttle.reference.StringReference> visibility:private [final]' type=shuttle.reference.OptionalReference<shuttle.reference.StringReference> origin=null
                 receiver: GET_VAR '<this>: test.SearchFault.Export declared in test.SearchFault.Export.<get-message>' type=test.SearchFault.Export origin=null
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.SearchFault.Export [primary]
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:message index:0 type:shuttle.reference.OptionalReference<shuttle.reference.StringReference>
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.SearchFault.Export [primary]
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:message index:0 type:shuttle.reference.OptionalReference<shuttle.reference.StringReference>
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.SearchFault.Export>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.SearchFault.Export>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -1304,9 +1304,9 @@ FILE fqName:test fileName:/serverService.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.adapter.Twin
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.SearchFault.Export
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.SearchFault.Export
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.SearchFault.Export
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
         overridden:
           public abstract fun layout (scope: shuttle.adapter.TwinScope): Self of shuttle.adapter.Twin declared in shuttle.adapter.Twin
         BLOCK_BODY
@@ -1323,12 +1323,12 @@ FILE fqName:test fileName:/serverService.kt
                   ARG <this>: GET_VAR '<this>: test.SearchFault.Export declared in test.SearchFault.Export.layout' type=test.SearchFault.Export origin=null
                 ARG adapter: CALL 'public final fun <get-NullableString> (): shuttle.adapter.TransferAdapter<kotlin.String?, shuttle.reference.OptionalReference<shuttle.reference.StringReference>> declared in shuttle.reference.BuiltinAdapters' type=shuttle.adapter.TransferAdapter<kotlin.String?, shuttle.reference.OptionalReference<shuttle.reference.StringReference>> origin=null
                   ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=shuttle.reference.BuiltinAdapters
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportDescriptor<test.SearchFault.Export>]
+    CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportDescriptor<test.SearchFault.Export>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.SearchFault.Companion
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.SearchFault.Companion [primary]
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.SearchFault.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportDescriptor<test.SearchFault.Export>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportDescriptor<test.SearchFault.Export>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -1342,7 +1342,7 @@ FILE fqName:test fileName:/serverService.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.adapter.ExportDescriptor
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.SearchFault.Export
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.SearchFault.Export
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.SearchFault.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Exporter<test.SearchFault.Export>
         overridden:
@@ -1384,12 +1384,12 @@ FILE fqName:test fileName:/serverService.kt
     annotations:
       ServerService(service = TestService::class, dependencies = <null>, resources = <null>)
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestServerService
-    CLASS GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.server.service.ServerServiceFactory<test.TestServerService>]
+    CLASS GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.server.service.ServerServiceFactory<test.TestServerService>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestServerService.Companion
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] visibility:private returnType:test.TestServerService.Companion [primary]
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] visibility:private returnType:test.TestServerService.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.server.service.ServerServiceFactory<test.TestServerService>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.server.service.ServerServiceFactory<test.TestServerService>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -1403,10 +1403,10 @@ FILE fqName:test fileName:/serverService.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.server.service.ServerServiceFactory
-      FUN GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:install visibility:public modality:FINAL returnType:kotlin.Unit
+      FUN GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:install visibility:public modality:FINAL returnType:kotlin.Unit
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerService.Companion
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:registrars index:1 type:shuttle.server.service.ServerServiceRegistrars
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:service index:2 type:test.TestServerService
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:registrars index:1 type:shuttle.server.service.ServerServiceRegistrars
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:service index:2 type:test.TestServerService
         overridden:
           public abstract fun install (registrars: shuttle.server.service.ServerServiceRegistrars, service: Service of shuttle.server.service.ServerServiceFactory): kotlin.Unit declared in shuttle.server.service.ServerServiceFactory
         BLOCK_BODY
@@ -2012,36 +2012,36 @@ FILE fqName:test fileName:/serverService.kt
           RETURN type=kotlin.Nothing from='public final fun <get-seconds> (): kotlin.Long declared in test.Timeout'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:seconds type:kotlin.Long visibility:private [final]' type=kotlin.Long origin=null
               receiver: GET_VAR '<this>: test.Timeout declared in test.Timeout.<get-seconds>' type=test.Timeout origin=null
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Timeout.Export>]
+    CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Timeout.Export>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Timeout.Export
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:code visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:code visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:code type:shuttle.reference.IntReference visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'code: shuttle.reference.IntReference declared in test.Timeout.Export.<init>' type=shuttle.reference.IntReference origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-code> visibility:public modality:FINAL returnType:shuttle.reference.IntReference
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Timeout.Export
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:code visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:code visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-code> (): shuttle.reference.IntReference declared in test.Timeout.Export'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:code type:shuttle.reference.IntReference visibility:private [final]' type=shuttle.reference.IntReference origin=null
                 receiver: GET_VAR '<this>: test.Timeout.Export declared in test.Timeout.Export.<get-code>' type=test.Timeout.Export origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:seconds visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:seconds visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:seconds type:shuttle.reference.LongReference visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'seconds: shuttle.reference.LongReference declared in test.Timeout.Export.<init>' type=shuttle.reference.LongReference origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-seconds> visibility:public modality:FINAL returnType:shuttle.reference.LongReference
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Timeout.Export
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:seconds visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:seconds visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-seconds> (): shuttle.reference.LongReference declared in test.Timeout.Export'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:seconds type:shuttle.reference.LongReference visibility:private [final]' type=shuttle.reference.LongReference origin=null
                 receiver: GET_VAR '<this>: test.Timeout.Export declared in test.Timeout.Export.<get-seconds>' type=test.Timeout.Export origin=null
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Timeout.Export [primary]
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:code index:0 type:shuttle.reference.IntReference
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:seconds index:1 type:shuttle.reference.LongReference
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Timeout.Export [primary]
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:code index:0 type:shuttle.reference.IntReference
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:seconds index:1 type:shuttle.reference.LongReference
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Timeout.Export>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Timeout.Export>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -2055,9 +2055,9 @@ FILE fqName:test fileName:/serverService.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.adapter.Twin
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Timeout.Export
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Timeout.Export
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Timeout.Export
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
         overridden:
           public abstract fun layout (scope: shuttle.adapter.TwinScope): Self of shuttle.adapter.Twin declared in shuttle.adapter.Twin
         BLOCK_BODY
@@ -2078,12 +2078,12 @@ FILE fqName:test fileName:/serverService.kt
                 ARG name: CONST String type=kotlin.String value="seconds"
                 ARG value: CALL 'public final fun <get-seconds> (): shuttle.reference.LongReference declared in test.Timeout.Export' type=shuttle.reference.LongReference origin=null
                   ARG <this>: GET_VAR '<this>: test.Timeout.Export declared in test.Timeout.Export.layout' type=test.Timeout.Export origin=null
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.TransferAdapter<test.Timeout, test.Timeout.Export>]
+    CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.TransferAdapter<test.Timeout, test.Timeout.Export>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Timeout.Companion
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Timeout.Companion [primary]
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Timeout.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.TransferAdapter<test.Timeout, test.Timeout.Export>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.TransferAdapter<test.Timeout, test.Timeout.Export>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -2097,10 +2097,10 @@ FILE fqName:test fileName:/serverService.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.adapter.TransferAdapter
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:convert visibility:public modality:FINAL returnType:test.Timeout
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:convert visibility:public modality:FINAL returnType:test.Timeout
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Timeout.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Converter
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:export index:2 type:test.Timeout.Export
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:export index:2 type:test.Timeout.Export
         overridden:
           public abstract fun convert (<this>: shuttle.adapter.Converter, export: Transfer of shuttle.adapter.TransferAdapter): Model of shuttle.adapter.TransferAdapter declared in shuttle.adapter.TransferAdapter
         BLOCK_BODY
@@ -2114,7 +2114,7 @@ FILE fqName:test fileName:/serverService.kt
                 ARG <this>(index:0): GET_VAR '<this>(index:1): shuttle.adapter.Converter declared in test.Timeout.Companion.convert' type=shuttle.adapter.Converter origin=null
                 ARG <this>(index:1): CALL 'public final fun <get-seconds> (): shuttle.reference.LongReference declared in test.Timeout.Export' type=shuttle.reference.LongReference origin=null
                   ARG <this>: GET_VAR 'export: test.Timeout.Export declared in test.Timeout.Companion.convert' type=test.Timeout.Export origin=null
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.Timeout.Export
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.Timeout.Export
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Timeout.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Importer<test.Timeout>
         overridden:
@@ -2128,7 +2128,7 @@ FILE fqName:test fileName:/serverService.kt
               ARG seconds: CALL 'public abstract fun importLong (property: kotlin.reflect.KProperty1<Input of shuttle.adapter.Importer, kotlin.Long>): shuttle.reference.LongReference declared in shuttle.adapter.Importer' type=shuttle.reference.LongReference origin=null
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Importer<test.Timeout> declared in test.Timeout.Companion.create' type=shuttle.adapter.Importer<test.Timeout> origin=null
                 ARG property: PROPERTY_REFERENCE 'public final seconds: kotlin.Long declared in test.Timeout' field=null getter='public final fun <get-seconds> (): kotlin.Long declared in test.Timeout' setter=null type=kotlin.reflect.KProperty1<test.Timeout, kotlin.Long> origin=null
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Timeout.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.DescriptorScope<test.Timeout.Export>
         overridden:
@@ -2140,7 +2140,7 @@ FILE fqName:test fileName:/serverService.kt
           CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of shuttle.adapter.DescriptorScope, shuttle.reference.Reference>): kotlin.Unit declared in shuttle.adapter.DescriptorScope' type=kotlin.Unit origin=null
             ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.DescriptorScope<test.Timeout.Export> declared in test.Timeout.Companion.describe' type=shuttle.adapter.DescriptorScope<test.Timeout.Export> origin=null
             ARG property: PROPERTY_REFERENCE 'public final seconds: shuttle.reference.LongReference declared in test.Timeout.Export' field=null getter='public final fun <get-seconds> (): shuttle.reference.LongReference declared in test.Timeout.Export' setter=null type=kotlin.reflect.KProperty1<test.Timeout.Export, shuttle.reference.LongReference> origin=null
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.Timeout.Export
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.Timeout.Export
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Timeout.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Exporter<test.Timeout.Export>
         overridden:
@@ -2194,7 +2194,7 @@ FILE fqName:test fileName:/serverService.kt
     annotations:
       Service(id = "test.TestService", functions = [Function(name = "ping", input = Unit::class, output = Unit::class, suspend = <null>, operator = <null>, flow = <null>, receiver = <null>), Function(name = "twice", input = Int::class, output = Int::class, suspend = <null>, operator = <null>, flow = <null>, receiver = <null>), Function(name = "search", input = Query::class, output = Page::class, suspend = true, operator = <null>, flow = <null>, receiver = <null>), Function(name = "paginate", input = Pages::class, output = Unit::class, suspend = true, operator = <null>, flow = <null>, receiver = <null>), Function(name = "count", input = Batch::class, output = Int::class, suspend = <null>, operator = <null>, flow = <null>, receiver = <null>), Function(name = "paginateIfAny", input = MaybePages::class, output = Unit::class, suspend = true, operator = <null>, flow = <null>, receiver = <null>)] type=kotlin.Array<shuttle.annotation.Function> varargElementType=shuttle.annotation.Function, extensions = <null>, properties = <null>, inlines = <null>, resources = <null>, composites = <null>, faults = [SearchFault::class, Failure::class, Timeout::class] type=kotlin.Array<kotlin.reflect.KClass<*>> varargElementType=kotlin.reflect.KClass<*>, dependencies = <null>)
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestService
-    CLASS GENERATED[shuttle.plugins.compiler.fir.service.ServiceDeclarationExtension.Key] INTERFACE name:Faults modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    CLASS GENERATED[shuttle.compiler.fir.service.ServiceDeclarationExtension.Key] INTERFACE name:Faults modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestService.Faults
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
@@ -2209,20 +2209,20 @@ FILE fqName:test fileName:/serverService.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in kotlin.Any
-      FUN GENERATED[shuttle.plugins.compiler.fir.service.ServiceDeclarationExtension.Key] name:failure visibility:public modality:ABSTRACT returnType:kotlin.Throwable
+      FUN GENERATED[shuttle.compiler.fir.service.ServiceDeclarationExtension.Key] name:failure visibility:public modality:ABSTRACT returnType:kotlin.Throwable
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestService.Faults
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServiceDeclarationExtension.Key] kind:Regular name:model index:1 type:test.Failure
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServiceDeclarationExtension.Key] kind:Regular name:cause index:2 type:kotlin.Throwable?
-      FUN GENERATED[shuttle.plugins.compiler.fir.service.ServiceDeclarationExtension.Key] name:failure visibility:public modality:ABSTRACT returnType:test.Failure?
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServiceDeclarationExtension.Key] kind:Regular name:model index:1 type:test.Failure
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServiceDeclarationExtension.Key] kind:Regular name:cause index:2 type:kotlin.Throwable?
+      FUN GENERATED[shuttle.compiler.fir.service.ServiceDeclarationExtension.Key] name:failure visibility:public modality:ABSTRACT returnType:test.Failure?
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestService.Faults
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServiceDeclarationExtension.Key] kind:Regular name:throwable index:1 type:kotlin.Throwable
-      FUN GENERATED[shuttle.plugins.compiler.fir.service.ServiceDeclarationExtension.Key] name:timeout visibility:public modality:ABSTRACT returnType:kotlin.Throwable
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServiceDeclarationExtension.Key] kind:Regular name:throwable index:1 type:kotlin.Throwable
+      FUN GENERATED[shuttle.compiler.fir.service.ServiceDeclarationExtension.Key] name:timeout visibility:public modality:ABSTRACT returnType:kotlin.Throwable
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestService.Faults
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServiceDeclarationExtension.Key] kind:Regular name:model index:1 type:test.Timeout
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServiceDeclarationExtension.Key] kind:Regular name:cause index:2 type:kotlin.Throwable?
-      FUN GENERATED[shuttle.plugins.compiler.fir.service.ServiceDeclarationExtension.Key] name:timeout visibility:public modality:ABSTRACT returnType:test.Timeout?
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServiceDeclarationExtension.Key] kind:Regular name:model index:1 type:test.Timeout
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServiceDeclarationExtension.Key] kind:Regular name:cause index:2 type:kotlin.Throwable?
+      FUN GENERATED[shuttle.compiler.fir.service.ServiceDeclarationExtension.Key] name:timeout visibility:public modality:ABSTRACT returnType:test.Timeout?
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestService.Faults
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServiceDeclarationExtension.Key] kind:Regular name:throwable index:1 type:kotlin.Throwable
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServiceDeclarationExtension.Key] kind:Regular name:throwable index:1 type:kotlin.Throwable
     FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -2239,9 +2239,9 @@ FILE fqName:test fileName:/serverService.kt
   FUN name:factory visibility:public modality:FINAL returnType:shuttle.server.service.ServerServiceFactory<test.TestServerService>
     BLOCK_BODY
       RETURN type=kotlin.Nothing from='public final fun factory (): shuttle.server.service.ServerServiceFactory<test.TestServerService> declared in test'
-        GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.server.service.ServerServiceFactory<test.TestServerService>]' type=test.TestServerService.Companion
+        GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.server.service.ServerServiceFactory<test.TestServerService>]' type=test.TestServerService.Companion
 FILE fqName:test fileName:test/TestServerServiceFunctions.kt
-  CLASS GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] INTERFACE name:TestServerServiceFunctions modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+  CLASS GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] INTERFACE name:TestServerServiceFunctions modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.TestServerServiceFunctions
     FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
@@ -2256,26 +2256,26 @@ FILE fqName:test fileName:test/TestServerServiceFunctions.kt
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       overridden:
         public open fun toString (): kotlin.String declared in kotlin.Any
-    FUN GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:count visibility:public modality:ABSTRACT returnType:kotlin.Int
+    FUN GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:count visibility:public modality:ABSTRACT returnType:kotlin.Int
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerServiceFunctions
-      VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:ranges index:1 type:kotlin.collections.List<test.Range>
-      VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:tags index:2 type:kotlin.collections.Set<kotlin.String>
-      VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:codes index:3 type:kotlin.Array<kotlin.Int>
-    FUN GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:paginate visibility:public modality:ABSTRACT returnType:kotlin.Unit [suspend]
+      VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:ranges index:1 type:kotlin.collections.List<test.Range>
+      VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:tags index:2 type:kotlin.collections.Set<kotlin.String>
+      VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:codes index:3 type:kotlin.Array<kotlin.Int>
+    FUN GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:paginate visibility:public modality:ABSTRACT returnType:kotlin.Unit [suspend]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerServiceFunctions
-      VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:pages index:1 type:kotlinx.coroutines.flow.Flow<test.Range>
-      VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:sink index:2 type:kotlinx.coroutines.flow.FlowCollector<test.Page>
-    FUN GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:paginateIfAny visibility:public modality:ABSTRACT returnType:kotlin.Unit [suspend]
+      VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:pages index:1 type:kotlinx.coroutines.flow.Flow<test.Range>
+      VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:sink index:2 type:kotlinx.coroutines.flow.FlowCollector<test.Page>
+    FUN GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:paginateIfAny visibility:public modality:ABSTRACT returnType:kotlin.Unit [suspend]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerServiceFunctions
-      VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:pages index:1 type:test.Pages?
-      VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:batch index:2 type:test.Batch?
-    FUN GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:ping visibility:public modality:ABSTRACT returnType:kotlin.Unit
+      VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:pages index:1 type:test.Pages?
+      VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:batch index:2 type:test.Batch?
+    FUN GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:ping visibility:public modality:ABSTRACT returnType:kotlin.Unit
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerServiceFunctions
-    FUN GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:search visibility:public modality:ABSTRACT returnType:test.Page [suspend]
+    FUN GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:search visibility:public modality:ABSTRACT returnType:test.Page [suspend]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerServiceFunctions
-      VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:text index:1 type:kotlin.String
-      VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:range index:2 type:test.Range
-      VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:limit index:3 type:kotlin.Int?
-    FUN GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:twice visibility:public modality:ABSTRACT returnType:kotlin.Int
+      VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:text index:1 type:kotlin.String
+      VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:range index:2 type:test.Range
+      VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:limit index:3 type:kotlin.Int?
+    FUN GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:twice visibility:public modality:ABSTRACT returnType:kotlin.Int
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerServiceFunctions
-      VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:value index:1 type:kotlin.Int
+      VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:value index:1 type:kotlin.Int

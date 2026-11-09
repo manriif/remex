@@ -14,24 +14,24 @@ FILE fqName:test fileName:/programInput.kt
           RETURN type=kotlin.Nothing from='public final fun <get-value> (): kotlin.Int declared in test.Collected'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:value type:kotlin.Int visibility:private [final]' type=kotlin.Int origin=null
               receiver: GET_VAR '<this>: test.Collected declared in test.Collected.<get-value>' type=test.Collected origin=null
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Collected.Export>]
+    CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Collected.Export>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Collected.Export
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:value visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:value visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:value type:shuttle.reference.IntReference visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'value: shuttle.reference.IntReference declared in test.Collected.Export.<init>' type=shuttle.reference.IntReference origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-value> visibility:public modality:FINAL returnType:shuttle.reference.IntReference
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Collected.Export
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:value visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:value visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-value> (): shuttle.reference.IntReference declared in test.Collected.Export'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:value type:shuttle.reference.IntReference visibility:private [final]' type=shuttle.reference.IntReference origin=null
                 receiver: GET_VAR '<this>: test.Collected.Export declared in test.Collected.Export.<get-value>' type=test.Collected.Export origin=null
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Collected.Export [primary]
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:0 type:shuttle.reference.IntReference
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Collected.Export [primary]
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:0 type:shuttle.reference.IntReference
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Collected.Export>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Collected.Export>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -45,9 +45,9 @@ FILE fqName:test fileName:/programInput.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.adapter.Twin
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Collected.Export
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Collected.Export
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Collected.Export
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
         overridden:
           public abstract fun layout (scope: shuttle.adapter.TwinScope): Self of shuttle.adapter.Twin declared in shuttle.adapter.Twin
         BLOCK_BODY
@@ -62,12 +62,12 @@ FILE fqName:test fileName:/programInput.kt
                 ARG name: CONST String type=kotlin.String value="value"
                 ARG value: CALL 'public final fun <get-value> (): shuttle.reference.IntReference declared in test.Collected.Export' type=shuttle.reference.IntReference origin=null
                   ARG <this>: GET_VAR '<this>: test.Collected.Export declared in test.Collected.Export.layout' type=test.Collected.Export origin=null
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<test.Collected.Export, test.Collected>]
+    CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<test.Collected.Export, test.Collected>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Collected.Companion
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Collected.Companion [primary]
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Collected.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<test.Collected.Export, test.Collected>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<test.Collected.Export, test.Collected>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -81,10 +81,10 @@ FILE fqName:test fileName:/programInput.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.adapter.ExportAdapter
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:convert visibility:public modality:FINAL returnType:test.Collected
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:convert visibility:public modality:FINAL returnType:test.Collected
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Collected.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Converter
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:export index:2 type:test.Collected.Export
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:export index:2 type:test.Collected.Export
         overridden:
           public abstract fun convert (<this>: shuttle.adapter.Converter, export: Export of shuttle.adapter.ExportAdapter): Output of shuttle.adapter.ExportAdapter declared in shuttle.adapter.ExportAdapter
         BLOCK_BODY
@@ -94,7 +94,7 @@ FILE fqName:test fileName:/programInput.kt
                 ARG <this>(index:0): GET_VAR '<this>(index:1): shuttle.adapter.Converter declared in test.Collected.Companion.convert' type=shuttle.adapter.Converter origin=null
                 ARG <this>(index:1): CALL 'public final fun <get-value> (): shuttle.reference.IntReference declared in test.Collected.Export' type=shuttle.reference.IntReference origin=null
                   ARG <this>: GET_VAR 'export: test.Collected.Export declared in test.Collected.Companion.convert' type=test.Collected.Export origin=null
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.Collected.Export
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.Collected.Export
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Collected.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Exporter<test.Collected.Export>
         overridden:
@@ -424,336 +424,336 @@ FILE fqName:test fileName:/programInput.kt
           RETURN type=kotlin.Nothing from='public final fun <get-nestedFlowCollector> (): kotlinx.coroutines.flow.FlowCollector<test.Collected> declared in test.Model'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nestedFlowCollector type:kotlinx.coroutines.flow.FlowCollector<test.Collected> visibility:private [final]' type=kotlinx.coroutines.flow.FlowCollector<test.Collected> origin=null
               receiver: GET_VAR '<this>: test.Model declared in test.Model.<get-nestedFlowCollector>' type=test.Model origin=null
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Model.Import>]
+    CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Model.Import>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Model.Import
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:boolean visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:boolean visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:boolean type:shuttle.reference.BooleanReference visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'boolean: shuttle.reference.BooleanReference declared in test.Model.Import.<init>' type=shuttle.reference.BooleanReference origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-boolean> visibility:public modality:FINAL returnType:shuttle.reference.BooleanReference
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:boolean visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:boolean visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-boolean> (): shuttle.reference.BooleanReference declared in test.Model.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:boolean type:shuttle.reference.BooleanReference visibility:private [final]' type=shuttle.reference.BooleanReference origin=null
                 receiver: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.<get-boolean>' type=test.Model.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:byte visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:byte visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:byte type:shuttle.reference.ByteReference visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'byte: shuttle.reference.ByteReference declared in test.Model.Import.<init>' type=shuttle.reference.ByteReference origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-byte> visibility:public modality:FINAL returnType:shuttle.reference.ByteReference
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:byte visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:byte visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-byte> (): shuttle.reference.ByteReference declared in test.Model.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:byte type:shuttle.reference.ByteReference visibility:private [final]' type=shuttle.reference.ByteReference origin=null
                 receiver: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.<get-byte>' type=test.Model.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:short visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:short visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:short type:shuttle.reference.ShortReference visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'short: shuttle.reference.ShortReference declared in test.Model.Import.<init>' type=shuttle.reference.ShortReference origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-short> visibility:public modality:FINAL returnType:shuttle.reference.ShortReference
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:short visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:short visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-short> (): shuttle.reference.ShortReference declared in test.Model.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:short type:shuttle.reference.ShortReference visibility:private [final]' type=shuttle.reference.ShortReference origin=null
                 receiver: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.<get-short>' type=test.Model.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:int visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:int visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:int type:shuttle.reference.IntReference visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'int: shuttle.reference.IntReference declared in test.Model.Import.<init>' type=shuttle.reference.IntReference origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-int> visibility:public modality:FINAL returnType:shuttle.reference.IntReference
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:int visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:int visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-int> (): shuttle.reference.IntReference declared in test.Model.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:int type:shuttle.reference.IntReference visibility:private [final]' type=shuttle.reference.IntReference origin=null
                 receiver: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.<get-int>' type=test.Model.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:long visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:long visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:long type:shuttle.reference.LongReference visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'long: shuttle.reference.LongReference declared in test.Model.Import.<init>' type=shuttle.reference.LongReference origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-long> visibility:public modality:FINAL returnType:shuttle.reference.LongReference
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:long visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:long visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-long> (): shuttle.reference.LongReference declared in test.Model.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:long type:shuttle.reference.LongReference visibility:private [final]' type=shuttle.reference.LongReference origin=null
                 receiver: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.<get-long>' type=test.Model.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:float visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:float visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:float type:shuttle.reference.FloatReference visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'float: shuttle.reference.FloatReference declared in test.Model.Import.<init>' type=shuttle.reference.FloatReference origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-float> visibility:public modality:FINAL returnType:shuttle.reference.FloatReference
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:float visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:float visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-float> (): shuttle.reference.FloatReference declared in test.Model.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:float type:shuttle.reference.FloatReference visibility:private [final]' type=shuttle.reference.FloatReference origin=null
                 receiver: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.<get-float>' type=test.Model.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:double visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:double visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:double type:shuttle.reference.DoubleReference visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'double: shuttle.reference.DoubleReference declared in test.Model.Import.<init>' type=shuttle.reference.DoubleReference origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-double> visibility:public modality:FINAL returnType:shuttle.reference.DoubleReference
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:double visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:double visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-double> (): shuttle.reference.DoubleReference declared in test.Model.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:double type:shuttle.reference.DoubleReference visibility:private [final]' type=shuttle.reference.DoubleReference origin=null
                 receiver: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.<get-double>' type=test.Model.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:char visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:char visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:char type:shuttle.reference.CharReference visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'char: shuttle.reference.CharReference declared in test.Model.Import.<init>' type=shuttle.reference.CharReference origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-char> visibility:public modality:FINAL returnType:shuttle.reference.CharReference
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:char visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:char visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-char> (): shuttle.reference.CharReference declared in test.Model.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:char type:shuttle.reference.CharReference visibility:private [final]' type=shuttle.reference.CharReference origin=null
                 receiver: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.<get-char>' type=test.Model.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:string visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:string visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:string type:shuttle.reference.StringReference visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'string: shuttle.reference.StringReference declared in test.Model.Import.<init>' type=shuttle.reference.StringReference origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-string> visibility:public modality:FINAL returnType:shuttle.reference.StringReference
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:string visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:string visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-string> (): shuttle.reference.StringReference declared in test.Model.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:string type:shuttle.reference.StringReference visibility:private [final]' type=shuttle.reference.StringReference origin=null
                 receiver: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.<get-string>' type=test.Model.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:byteArray visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:byteArray visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:byteArray type:shuttle.reference.ByteArrayReference visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'byteArray: shuttle.reference.ByteArrayReference declared in test.Model.Import.<init>' type=shuttle.reference.ByteArrayReference origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-byteArray> visibility:public modality:FINAL returnType:shuttle.reference.ByteArrayReference
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:byteArray visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:byteArray visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-byteArray> (): shuttle.reference.ByteArrayReference declared in test.Model.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:byteArray type:shuttle.reference.ByteArrayReference visibility:private [final]' type=shuttle.reference.ByteArrayReference origin=null
                 receiver: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.<get-byteArray>' type=test.Model.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableBoolean visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableBoolean visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:nullableBoolean type:shuttle.reference.OptionalReference<shuttle.reference.BooleanReference> visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'nullableBoolean: shuttle.reference.OptionalReference<shuttle.reference.BooleanReference> declared in test.Model.Import.<init>' type=shuttle.reference.OptionalReference<shuttle.reference.BooleanReference> origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableBoolean> visibility:public modality:FINAL returnType:shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableBoolean visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableBoolean visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-nullableBoolean> (): shuttle.reference.OptionalReference<shuttle.reference.BooleanReference> declared in test.Model.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableBoolean type:shuttle.reference.OptionalReference<shuttle.reference.BooleanReference> visibility:private [final]' type=shuttle.reference.OptionalReference<shuttle.reference.BooleanReference> origin=null
                 receiver: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.<get-nullableBoolean>' type=test.Model.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableByte visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableByte visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:nullableByte type:shuttle.reference.OptionalReference<shuttle.reference.ByteReference> visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'nullableByte: shuttle.reference.OptionalReference<shuttle.reference.ByteReference> declared in test.Model.Import.<init>' type=shuttle.reference.OptionalReference<shuttle.reference.ByteReference> origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableByte> visibility:public modality:FINAL returnType:shuttle.reference.OptionalReference<shuttle.reference.ByteReference>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableByte visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableByte visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-nullableByte> (): shuttle.reference.OptionalReference<shuttle.reference.ByteReference> declared in test.Model.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableByte type:shuttle.reference.OptionalReference<shuttle.reference.ByteReference> visibility:private [final]' type=shuttle.reference.OptionalReference<shuttle.reference.ByteReference> origin=null
                 receiver: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.<get-nullableByte>' type=test.Model.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableShort visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableShort visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:nullableShort type:shuttle.reference.OptionalReference<shuttle.reference.ShortReference> visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'nullableShort: shuttle.reference.OptionalReference<shuttle.reference.ShortReference> declared in test.Model.Import.<init>' type=shuttle.reference.OptionalReference<shuttle.reference.ShortReference> origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableShort> visibility:public modality:FINAL returnType:shuttle.reference.OptionalReference<shuttle.reference.ShortReference>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableShort visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableShort visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-nullableShort> (): shuttle.reference.OptionalReference<shuttle.reference.ShortReference> declared in test.Model.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableShort type:shuttle.reference.OptionalReference<shuttle.reference.ShortReference> visibility:private [final]' type=shuttle.reference.OptionalReference<shuttle.reference.ShortReference> origin=null
                 receiver: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.<get-nullableShort>' type=test.Model.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableInt visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableInt visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:nullableInt type:shuttle.reference.OptionalReference<shuttle.reference.IntReference> visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'nullableInt: shuttle.reference.OptionalReference<shuttle.reference.IntReference> declared in test.Model.Import.<init>' type=shuttle.reference.OptionalReference<shuttle.reference.IntReference> origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableInt> visibility:public modality:FINAL returnType:shuttle.reference.OptionalReference<shuttle.reference.IntReference>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableInt visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableInt visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-nullableInt> (): shuttle.reference.OptionalReference<shuttle.reference.IntReference> declared in test.Model.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableInt type:shuttle.reference.OptionalReference<shuttle.reference.IntReference> visibility:private [final]' type=shuttle.reference.OptionalReference<shuttle.reference.IntReference> origin=null
                 receiver: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.<get-nullableInt>' type=test.Model.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableLong visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableLong visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:nullableLong type:shuttle.reference.OptionalReference<shuttle.reference.LongReference> visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'nullableLong: shuttle.reference.OptionalReference<shuttle.reference.LongReference> declared in test.Model.Import.<init>' type=shuttle.reference.OptionalReference<shuttle.reference.LongReference> origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableLong> visibility:public modality:FINAL returnType:shuttle.reference.OptionalReference<shuttle.reference.LongReference>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableLong visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableLong visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-nullableLong> (): shuttle.reference.OptionalReference<shuttle.reference.LongReference> declared in test.Model.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableLong type:shuttle.reference.OptionalReference<shuttle.reference.LongReference> visibility:private [final]' type=shuttle.reference.OptionalReference<shuttle.reference.LongReference> origin=null
                 receiver: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.<get-nullableLong>' type=test.Model.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableFloat visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableFloat visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:nullableFloat type:shuttle.reference.OptionalReference<shuttle.reference.FloatReference> visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'nullableFloat: shuttle.reference.OptionalReference<shuttle.reference.FloatReference> declared in test.Model.Import.<init>' type=shuttle.reference.OptionalReference<shuttle.reference.FloatReference> origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableFloat> visibility:public modality:FINAL returnType:shuttle.reference.OptionalReference<shuttle.reference.FloatReference>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableFloat visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableFloat visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-nullableFloat> (): shuttle.reference.OptionalReference<shuttle.reference.FloatReference> declared in test.Model.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableFloat type:shuttle.reference.OptionalReference<shuttle.reference.FloatReference> visibility:private [final]' type=shuttle.reference.OptionalReference<shuttle.reference.FloatReference> origin=null
                 receiver: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.<get-nullableFloat>' type=test.Model.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableDouble visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableDouble visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:nullableDouble type:shuttle.reference.OptionalReference<shuttle.reference.DoubleReference> visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'nullableDouble: shuttle.reference.OptionalReference<shuttle.reference.DoubleReference> declared in test.Model.Import.<init>' type=shuttle.reference.OptionalReference<shuttle.reference.DoubleReference> origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableDouble> visibility:public modality:FINAL returnType:shuttle.reference.OptionalReference<shuttle.reference.DoubleReference>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableDouble visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableDouble visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-nullableDouble> (): shuttle.reference.OptionalReference<shuttle.reference.DoubleReference> declared in test.Model.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableDouble type:shuttle.reference.OptionalReference<shuttle.reference.DoubleReference> visibility:private [final]' type=shuttle.reference.OptionalReference<shuttle.reference.DoubleReference> origin=null
                 receiver: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.<get-nullableDouble>' type=test.Model.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableChar visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableChar visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:nullableChar type:shuttle.reference.OptionalReference<shuttle.reference.CharReference> visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'nullableChar: shuttle.reference.OptionalReference<shuttle.reference.CharReference> declared in test.Model.Import.<init>' type=shuttle.reference.OptionalReference<shuttle.reference.CharReference> origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableChar> visibility:public modality:FINAL returnType:shuttle.reference.OptionalReference<shuttle.reference.CharReference>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableChar visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableChar visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-nullableChar> (): shuttle.reference.OptionalReference<shuttle.reference.CharReference> declared in test.Model.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableChar type:shuttle.reference.OptionalReference<shuttle.reference.CharReference> visibility:private [final]' type=shuttle.reference.OptionalReference<shuttle.reference.CharReference> origin=null
                 receiver: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.<get-nullableChar>' type=test.Model.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableString visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableString visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:nullableString type:shuttle.reference.OptionalReference<shuttle.reference.StringReference> visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'nullableString: shuttle.reference.OptionalReference<shuttle.reference.StringReference> declared in test.Model.Import.<init>' type=shuttle.reference.OptionalReference<shuttle.reference.StringReference> origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableString> visibility:public modality:FINAL returnType:shuttle.reference.OptionalReference<shuttle.reference.StringReference>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableString visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableString visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-nullableString> (): shuttle.reference.OptionalReference<shuttle.reference.StringReference> declared in test.Model.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableString type:shuttle.reference.OptionalReference<shuttle.reference.StringReference> visibility:private [final]' type=shuttle.reference.OptionalReference<shuttle.reference.StringReference> origin=null
                 receiver: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.<get-nullableString>' type=test.Model.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableByteArray visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableByteArray visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:nullableByteArray type:shuttle.reference.OptionalReference<shuttle.reference.ByteArrayReference> visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'nullableByteArray: shuttle.reference.OptionalReference<shuttle.reference.ByteArrayReference> declared in test.Model.Import.<init>' type=shuttle.reference.OptionalReference<shuttle.reference.ByteArrayReference> origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableByteArray> visibility:public modality:FINAL returnType:shuttle.reference.OptionalReference<shuttle.reference.ByteArrayReference>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableByteArray visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableByteArray visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-nullableByteArray> (): shuttle.reference.OptionalReference<shuttle.reference.ByteArrayReference> declared in test.Model.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableByteArray type:shuttle.reference.OptionalReference<shuttle.reference.ByteArrayReference> visibility:private [final]' type=shuttle.reference.OptionalReference<shuttle.reference.ByteArrayReference> origin=null
                 receiver: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.<get-nullableByteArray>' type=test.Model.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nested visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nested visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:nested type:test.Nested.Import visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'nested: test.Nested.Import declared in test.Model.Import.<init>' type=test.Nested.Import origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nested> visibility:public modality:FINAL returnType:test.Nested.Import
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nested visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nested visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-nested> (): test.Nested.Import declared in test.Model.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nested type:test.Nested.Import visibility:private [final]' type=test.Nested.Import origin=null
                 receiver: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.<get-nested>' type=test.Model.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:flow visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:flow visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:flow type:shuttle.reference.FlowReference<shuttle.reference.BooleanReference> visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'flow: shuttle.reference.FlowReference<shuttle.reference.BooleanReference> declared in test.Model.Import.<init>' type=shuttle.reference.FlowReference<shuttle.reference.BooleanReference> origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-flow> visibility:public modality:FINAL returnType:shuttle.reference.FlowReference<shuttle.reference.BooleanReference>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:flow visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:flow visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-flow> (): shuttle.reference.FlowReference<shuttle.reference.BooleanReference> declared in test.Model.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:flow type:shuttle.reference.FlowReference<shuttle.reference.BooleanReference> visibility:private [final]' type=shuttle.reference.FlowReference<shuttle.reference.BooleanReference> origin=null
                 receiver: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.<get-flow>' type=test.Model.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableFlow visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableFlow visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:nullableFlow type:shuttle.reference.FlowReference<shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>> visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'nullableFlow: shuttle.reference.FlowReference<shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>> declared in test.Model.Import.<init>' type=shuttle.reference.FlowReference<shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>> origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableFlow> visibility:public modality:FINAL returnType:shuttle.reference.FlowReference<shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableFlow visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableFlow visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-nullableFlow> (): shuttle.reference.FlowReference<shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>> declared in test.Model.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableFlow type:shuttle.reference.FlowReference<shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>> visibility:private [final]' type=shuttle.reference.FlowReference<shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>> origin=null
                 receiver: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.<get-nullableFlow>' type=test.Model.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nestedFlow visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nestedFlow visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:nestedFlow type:shuttle.reference.FlowReference<test.Nested.Import> visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'nestedFlow: shuttle.reference.FlowReference<test.Nested.Import> declared in test.Model.Import.<init>' type=shuttle.reference.FlowReference<test.Nested.Import> origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nestedFlow> visibility:public modality:FINAL returnType:shuttle.reference.FlowReference<test.Nested.Import>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nestedFlow visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nestedFlow visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-nestedFlow> (): shuttle.reference.FlowReference<test.Nested.Import> declared in test.Model.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nestedFlow type:shuttle.reference.FlowReference<test.Nested.Import> visibility:private [final]' type=shuttle.reference.FlowReference<test.Nested.Import> origin=null
                 receiver: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.<get-nestedFlow>' type=test.Model.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:flowCollector visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:flowCollector visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:flowCollector type:shuttle.reference.FlowCollectorReference<shuttle.reference.BooleanReference> visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'flowCollector: shuttle.reference.FlowCollectorReference<shuttle.reference.BooleanReference> declared in test.Model.Import.<init>' type=shuttle.reference.FlowCollectorReference<shuttle.reference.BooleanReference> origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-flowCollector> visibility:public modality:FINAL returnType:shuttle.reference.FlowCollectorReference<shuttle.reference.BooleanReference>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:flowCollector visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:flowCollector visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-flowCollector> (): shuttle.reference.FlowCollectorReference<shuttle.reference.BooleanReference> declared in test.Model.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:flowCollector type:shuttle.reference.FlowCollectorReference<shuttle.reference.BooleanReference> visibility:private [final]' type=shuttle.reference.FlowCollectorReference<shuttle.reference.BooleanReference> origin=null
                 receiver: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.<get-flowCollector>' type=test.Model.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableFlowCollector visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableFlowCollector visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:nullableFlowCollector type:shuttle.reference.FlowCollectorReference<shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>> visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'nullableFlowCollector: shuttle.reference.FlowCollectorReference<shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>> declared in test.Model.Import.<init>' type=shuttle.reference.FlowCollectorReference<shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>> origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableFlowCollector> visibility:public modality:FINAL returnType:shuttle.reference.FlowCollectorReference<shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableFlowCollector visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableFlowCollector visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-nullableFlowCollector> (): shuttle.reference.FlowCollectorReference<shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>> declared in test.Model.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableFlowCollector type:shuttle.reference.FlowCollectorReference<shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>> visibility:private [final]' type=shuttle.reference.FlowCollectorReference<shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>> origin=null
                 receiver: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.<get-nullableFlowCollector>' type=test.Model.Import origin=null
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nestedFlowCollector visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nestedFlowCollector visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:nestedFlowCollector type:shuttle.reference.FlowCollectorReference<test.Collected.Export> visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'nestedFlowCollector: shuttle.reference.FlowCollectorReference<test.Collected.Export> declared in test.Model.Import.<init>' type=shuttle.reference.FlowCollectorReference<test.Collected.Export> origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nestedFlowCollector> visibility:public modality:FINAL returnType:shuttle.reference.FlowCollectorReference<test.Collected.Export>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nestedFlowCollector visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nestedFlowCollector visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-nestedFlowCollector> (): shuttle.reference.FlowCollectorReference<test.Collected.Export> declared in test.Model.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nestedFlowCollector type:shuttle.reference.FlowCollectorReference<test.Collected.Export> visibility:private [final]' type=shuttle.reference.FlowCollectorReference<test.Collected.Export> origin=null
                 receiver: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.<get-nestedFlowCollector>' type=test.Model.Import origin=null
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Model.Import [primary]
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:boolean index:0 type:shuttle.reference.BooleanReference
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:byte index:1 type:shuttle.reference.ByteReference
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:short index:2 type:shuttle.reference.ShortReference
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:int index:3 type:shuttle.reference.IntReference
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:long index:4 type:shuttle.reference.LongReference
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:float index:5 type:shuttle.reference.FloatReference
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:double index:6 type:shuttle.reference.DoubleReference
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:char index:7 type:shuttle.reference.CharReference
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:string index:8 type:shuttle.reference.StringReference
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:byteArray index:9 type:shuttle.reference.ByteArrayReference
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableBoolean index:10 type:shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableByte index:11 type:shuttle.reference.OptionalReference<shuttle.reference.ByteReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableShort index:12 type:shuttle.reference.OptionalReference<shuttle.reference.ShortReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableInt index:13 type:shuttle.reference.OptionalReference<shuttle.reference.IntReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableLong index:14 type:shuttle.reference.OptionalReference<shuttle.reference.LongReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableFloat index:15 type:shuttle.reference.OptionalReference<shuttle.reference.FloatReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableDouble index:16 type:shuttle.reference.OptionalReference<shuttle.reference.DoubleReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableChar index:17 type:shuttle.reference.OptionalReference<shuttle.reference.CharReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableString index:18 type:shuttle.reference.OptionalReference<shuttle.reference.StringReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableByteArray index:19 type:shuttle.reference.OptionalReference<shuttle.reference.ByteArrayReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nested index:20 type:test.Nested.Import
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:flow index:21 type:shuttle.reference.FlowReference<shuttle.reference.BooleanReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableFlow index:22 type:shuttle.reference.FlowReference<shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nestedFlow index:23 type:shuttle.reference.FlowReference<test.Nested.Import>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:flowCollector index:24 type:shuttle.reference.FlowCollectorReference<shuttle.reference.BooleanReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableFlowCollector index:25 type:shuttle.reference.FlowCollectorReference<shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nestedFlowCollector index:26 type:shuttle.reference.FlowCollectorReference<test.Collected.Export>
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Model.Import [primary]
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:boolean index:0 type:shuttle.reference.BooleanReference
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:byte index:1 type:shuttle.reference.ByteReference
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:short index:2 type:shuttle.reference.ShortReference
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:int index:3 type:shuttle.reference.IntReference
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:long index:4 type:shuttle.reference.LongReference
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:float index:5 type:shuttle.reference.FloatReference
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:double index:6 type:shuttle.reference.DoubleReference
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:char index:7 type:shuttle.reference.CharReference
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:string index:8 type:shuttle.reference.StringReference
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:byteArray index:9 type:shuttle.reference.ByteArrayReference
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableBoolean index:10 type:shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableByte index:11 type:shuttle.reference.OptionalReference<shuttle.reference.ByteReference>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableShort index:12 type:shuttle.reference.OptionalReference<shuttle.reference.ShortReference>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableInt index:13 type:shuttle.reference.OptionalReference<shuttle.reference.IntReference>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableLong index:14 type:shuttle.reference.OptionalReference<shuttle.reference.LongReference>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableFloat index:15 type:shuttle.reference.OptionalReference<shuttle.reference.FloatReference>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableDouble index:16 type:shuttle.reference.OptionalReference<shuttle.reference.DoubleReference>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableChar index:17 type:shuttle.reference.OptionalReference<shuttle.reference.CharReference>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableString index:18 type:shuttle.reference.OptionalReference<shuttle.reference.StringReference>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableByteArray index:19 type:shuttle.reference.OptionalReference<shuttle.reference.ByteArrayReference>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nested index:20 type:test.Nested.Import
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:flow index:21 type:shuttle.reference.FlowReference<shuttle.reference.BooleanReference>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableFlow index:22 type:shuttle.reference.FlowReference<shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nestedFlow index:23 type:shuttle.reference.FlowReference<test.Nested.Import>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:flowCollector index:24 type:shuttle.reference.FlowCollectorReference<shuttle.reference.BooleanReference>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableFlowCollector index:25 type:shuttle.reference.FlowCollectorReference<shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nestedFlowCollector index:26 type:shuttle.reference.FlowCollectorReference<test.Collected.Export>
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Model.Import>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Model.Import>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -767,9 +767,9 @@ FILE fqName:test fileName:/programInput.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.adapter.Twin
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Model.Import
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Model.Import
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Import
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
         overridden:
           public abstract fun layout (scope: shuttle.adapter.TwinScope): Self of shuttle.adapter.Twin declared in shuttle.adapter.Twin
         BLOCK_BODY
@@ -960,12 +960,12 @@ FILE fqName:test fileName:/programInput.kt
                 ARG name: CONST String type=kotlin.String value="nestedFlowCollector"
                 ARG value: CALL 'public final fun <get-nestedFlowCollector> (): shuttle.reference.FlowCollectorReference<test.Collected.Export> declared in test.Model.Import' type=shuttle.reference.FlowCollectorReference<test.Collected.Export> origin=null
                   ARG <this>: GET_VAR '<this>: test.Model.Import declared in test.Model.Import.layout' type=test.Model.Import origin=null
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.adapter.ReferenceImportAdapter<test.Model, test.Model.Import>]
+    CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.adapter.ReferenceImportAdapter<test.Model, test.Model.Import>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Model.Companion
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Model.Companion [primary]
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Model.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.adapter.ReferenceImportAdapter<test.Model, test.Model.Import>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.adapter.ReferenceImportAdapter<test.Model, test.Model.Import>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -979,7 +979,7 @@ FILE fqName:test fileName:/programInput.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.client.adapter.ReferenceImportAdapter
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.Model.Import
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.Model.Import
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.client.adapter.ReferenceImporter<test.Model>
         overridden:
@@ -1052,7 +1052,7 @@ FILE fqName:test fileName:/programInput.kt
                 TYPE_ARG I: test.Nested.Import
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.client.adapter.ReferenceImporter<test.Model> declared in test.Model.Companion.create' type=shuttle.client.adapter.ReferenceImporter<test.Model> origin=null
                 ARG property: PROPERTY_REFERENCE 'public final nested: test.Nested declared in test.Model' field=null getter='public final fun <get-nested> (): test.Nested declared in test.Model' setter=null type=kotlin.reflect.KProperty1<test.Model, test.Nested> origin=null
-                ARG adapter: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.adapter.ReferenceImportAdapter<test.Nested, test.Nested.Import>]' type=test.Nested.Companion
+                ARG adapter: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.adapter.ReferenceImportAdapter<test.Nested, test.Nested.Import>]' type=test.Nested.Companion
               ARG flow: CALL 'public abstract fun importFlow <T, I> (property: kotlin.reflect.KProperty1<Input of shuttle.client.adapter.ReferenceImporter, kotlinx.coroutines.flow.Flow<T of shuttle.client.adapter.ReferenceImporter.importFlow>>, adapter: shuttle.client.adapter.ReferenceImportAdapter<T of shuttle.client.adapter.ReferenceImporter.importFlow, I of shuttle.client.adapter.ReferenceImporter.importFlow>): shuttle.reference.FlowReference<I of shuttle.client.adapter.ReferenceImporter.importFlow> declared in shuttle.client.adapter.ReferenceImporter' type=shuttle.reference.FlowReference<shuttle.reference.BooleanReference> origin=null
                 TYPE_ARG T: kotlin.Boolean
                 TYPE_ARG I: shuttle.reference.BooleanReference
@@ -1073,7 +1073,7 @@ FILE fqName:test fileName:/programInput.kt
                 TYPE_ARG I: test.Nested.Import
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.client.adapter.ReferenceImporter<test.Model> declared in test.Model.Companion.create' type=shuttle.client.adapter.ReferenceImporter<test.Model> origin=null
                 ARG property: PROPERTY_REFERENCE 'public final nestedFlow: kotlinx.coroutines.flow.Flow<test.Nested> declared in test.Model' field=null getter='public final fun <get-nestedFlow> (): kotlinx.coroutines.flow.Flow<test.Nested> declared in test.Model' setter=null type=kotlin.reflect.KProperty1<test.Model, kotlinx.coroutines.flow.Flow<test.Nested>> origin=null
-                ARG adapter: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.adapter.ReferenceImportAdapter<test.Nested, test.Nested.Import>]' type=test.Nested.Companion
+                ARG adapter: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.adapter.ReferenceImportAdapter<test.Nested, test.Nested.Import>]' type=test.Nested.Companion
               ARG flowCollector: CALL 'public abstract fun importFlowCollector <T, E> (property: kotlin.reflect.KProperty1<Input of shuttle.client.adapter.ReferenceImporter, kotlinx.coroutines.flow.FlowCollector<T of shuttle.client.adapter.ReferenceImporter.importFlowCollector>>, adapter: shuttle.adapter.ExportAdapter<E of shuttle.client.adapter.ReferenceImporter.importFlowCollector, T of shuttle.client.adapter.ReferenceImporter.importFlowCollector>): shuttle.reference.FlowCollectorReference<E of shuttle.client.adapter.ReferenceImporter.importFlowCollector> declared in shuttle.client.adapter.ReferenceImporter' type=shuttle.reference.FlowCollectorReference<shuttle.reference.BooleanReference> origin=null
                 TYPE_ARG T: kotlin.Boolean
                 TYPE_ARG E: shuttle.reference.BooleanReference
@@ -1094,36 +1094,36 @@ FILE fqName:test fileName:/programInput.kt
                 TYPE_ARG E: test.Collected.Export
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.client.adapter.ReferenceImporter<test.Model> declared in test.Model.Companion.create' type=shuttle.client.adapter.ReferenceImporter<test.Model> origin=null
                 ARG property: PROPERTY_REFERENCE 'public final nestedFlowCollector: kotlinx.coroutines.flow.FlowCollector<test.Collected> declared in test.Model' field=null getter='public final fun <get-nestedFlowCollector> (): kotlinx.coroutines.flow.FlowCollector<test.Collected> declared in test.Model' setter=null type=kotlin.reflect.KProperty1<test.Model, kotlinx.coroutines.flow.FlowCollector<test.Collected>> origin=null
-                ARG adapter: GET_OBJECT 'CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<test.Collected.Export, test.Collected>]' type=test.Collected.Companion
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.Model.Import [operator]
+                ARG adapter: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<test.Collected.Export, test.Collected>]' type=test.Collected.Companion
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.Model.Import [operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Companion
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:boolean index:1 type:shuttle.reference.BooleanReference
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:byte index:2 type:shuttle.reference.ByteReference
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:short index:3 type:shuttle.reference.ShortReference
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:int index:4 type:shuttle.reference.IntReference
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:long index:5 type:shuttle.reference.LongReference
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:float index:6 type:shuttle.reference.FloatReference
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:double index:7 type:shuttle.reference.DoubleReference
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:char index:8 type:shuttle.reference.CharReference
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:string index:9 type:shuttle.reference.StringReference
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:byteArray index:10 type:shuttle.reference.ByteArrayReference
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableBoolean index:11 type:shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableByte index:12 type:shuttle.reference.OptionalReference<shuttle.reference.ByteReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableShort index:13 type:shuttle.reference.OptionalReference<shuttle.reference.ShortReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableInt index:14 type:shuttle.reference.OptionalReference<shuttle.reference.IntReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableLong index:15 type:shuttle.reference.OptionalReference<shuttle.reference.LongReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableFloat index:16 type:shuttle.reference.OptionalReference<shuttle.reference.FloatReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableDouble index:17 type:shuttle.reference.OptionalReference<shuttle.reference.DoubleReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableChar index:18 type:shuttle.reference.OptionalReference<shuttle.reference.CharReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableString index:19 type:shuttle.reference.OptionalReference<shuttle.reference.StringReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableByteArray index:20 type:shuttle.reference.OptionalReference<shuttle.reference.ByteArrayReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nested index:21 type:test.Nested.Import
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:flow index:22 type:shuttle.reference.FlowReference<shuttle.reference.BooleanReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableFlow index:23 type:shuttle.reference.FlowReference<shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nestedFlow index:24 type:shuttle.reference.FlowReference<test.Nested.Import>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:flowCollector index:25 type:shuttle.reference.FlowCollectorReference<shuttle.reference.BooleanReference>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableFlowCollector index:26 type:shuttle.reference.FlowCollectorReference<shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>>
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nestedFlowCollector index:27 type:shuttle.reference.FlowCollectorReference<test.Collected.Export>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:boolean index:1 type:shuttle.reference.BooleanReference
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:byte index:2 type:shuttle.reference.ByteReference
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:short index:3 type:shuttle.reference.ShortReference
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:int index:4 type:shuttle.reference.IntReference
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:long index:5 type:shuttle.reference.LongReference
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:float index:6 type:shuttle.reference.FloatReference
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:double index:7 type:shuttle.reference.DoubleReference
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:char index:8 type:shuttle.reference.CharReference
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:string index:9 type:shuttle.reference.StringReference
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:byteArray index:10 type:shuttle.reference.ByteArrayReference
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableBoolean index:11 type:shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableByte index:12 type:shuttle.reference.OptionalReference<shuttle.reference.ByteReference>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableShort index:13 type:shuttle.reference.OptionalReference<shuttle.reference.ShortReference>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableInt index:14 type:shuttle.reference.OptionalReference<shuttle.reference.IntReference>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableLong index:15 type:shuttle.reference.OptionalReference<shuttle.reference.LongReference>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableFloat index:16 type:shuttle.reference.OptionalReference<shuttle.reference.FloatReference>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableDouble index:17 type:shuttle.reference.OptionalReference<shuttle.reference.DoubleReference>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableChar index:18 type:shuttle.reference.OptionalReference<shuttle.reference.CharReference>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableString index:19 type:shuttle.reference.OptionalReference<shuttle.reference.StringReference>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableByteArray index:20 type:shuttle.reference.OptionalReference<shuttle.reference.ByteArrayReference>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nested index:21 type:test.Nested.Import
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:flow index:22 type:shuttle.reference.FlowReference<shuttle.reference.BooleanReference>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableFlow index:23 type:shuttle.reference.FlowReference<shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nestedFlow index:24 type:shuttle.reference.FlowReference<test.Nested.Import>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:flowCollector index:25 type:shuttle.reference.FlowCollectorReference<shuttle.reference.BooleanReference>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableFlowCollector index:26 type:shuttle.reference.FlowCollectorReference<shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>>
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nestedFlowCollector index:27 type:shuttle.reference.FlowCollectorReference<test.Collected.Export>
         BLOCK_BODY
           RETURN type=kotlin.Nothing from='public final fun invoke (boolean: shuttle.reference.BooleanReference, byte: shuttle.reference.ByteReference, short: shuttle.reference.ShortReference, int: shuttle.reference.IntReference, long: shuttle.reference.LongReference, float: shuttle.reference.FloatReference, double: shuttle.reference.DoubleReference, char: shuttle.reference.CharReference, string: shuttle.reference.StringReference, byteArray: shuttle.reference.ByteArrayReference, nullableBoolean: shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>, nullableByte: shuttle.reference.OptionalReference<shuttle.reference.ByteReference>, nullableShort: shuttle.reference.OptionalReference<shuttle.reference.ShortReference>, nullableInt: shuttle.reference.OptionalReference<shuttle.reference.IntReference>, nullableLong: shuttle.reference.OptionalReference<shuttle.reference.LongReference>, nullableFloat: shuttle.reference.OptionalReference<shuttle.reference.FloatReference>, nullableDouble: shuttle.reference.OptionalReference<shuttle.reference.DoubleReference>, nullableChar: shuttle.reference.OptionalReference<shuttle.reference.CharReference>, nullableString: shuttle.reference.OptionalReference<shuttle.reference.StringReference>, nullableByteArray: shuttle.reference.OptionalReference<shuttle.reference.ByteArrayReference>, nested: test.Nested.Import, flow: shuttle.reference.FlowReference<shuttle.reference.BooleanReference>, nullableFlow: shuttle.reference.FlowReference<shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>>, nestedFlow: shuttle.reference.FlowReference<test.Nested.Import>, flowCollector: shuttle.reference.FlowCollectorReference<shuttle.reference.BooleanReference>, nullableFlowCollector: shuttle.reference.FlowCollectorReference<shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>>, nestedFlowCollector: shuttle.reference.FlowCollectorReference<test.Collected.Export>): test.Model.Import declared in test.Model.Companion'
             CONSTRUCTOR_CALL 'public constructor <init> (boolean: shuttle.reference.BooleanReference, byte: shuttle.reference.ByteReference, short: shuttle.reference.ShortReference, int: shuttle.reference.IntReference, long: shuttle.reference.LongReference, float: shuttle.reference.FloatReference, double: shuttle.reference.DoubleReference, char: shuttle.reference.CharReference, string: shuttle.reference.StringReference, byteArray: shuttle.reference.ByteArrayReference, nullableBoolean: shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>, nullableByte: shuttle.reference.OptionalReference<shuttle.reference.ByteReference>, nullableShort: shuttle.reference.OptionalReference<shuttle.reference.ShortReference>, nullableInt: shuttle.reference.OptionalReference<shuttle.reference.IntReference>, nullableLong: shuttle.reference.OptionalReference<shuttle.reference.LongReference>, nullableFloat: shuttle.reference.OptionalReference<shuttle.reference.FloatReference>, nullableDouble: shuttle.reference.OptionalReference<shuttle.reference.DoubleReference>, nullableChar: shuttle.reference.OptionalReference<shuttle.reference.CharReference>, nullableString: shuttle.reference.OptionalReference<shuttle.reference.StringReference>, nullableByteArray: shuttle.reference.OptionalReference<shuttle.reference.ByteArrayReference>, nested: test.Nested.Import, flow: shuttle.reference.FlowReference<shuttle.reference.BooleanReference>, nullableFlow: shuttle.reference.FlowReference<shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>>, nestedFlow: shuttle.reference.FlowReference<test.Nested.Import>, flowCollector: shuttle.reference.FlowCollectorReference<shuttle.reference.BooleanReference>, nullableFlowCollector: shuttle.reference.FlowCollectorReference<shuttle.reference.OptionalReference<shuttle.reference.BooleanReference>>, nestedFlowCollector: shuttle.reference.FlowCollectorReference<test.Collected.Export>) declared in test.Model.Import' type=test.Model.Import origin=null
@@ -1253,24 +1253,24 @@ FILE fqName:test fileName:/programInput.kt
           RETURN type=kotlin.Nothing from='public final fun <get-value> (): kotlin.Int declared in test.Nested'
             GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:value type:kotlin.Int visibility:private [final]' type=kotlin.Int origin=null
               receiver: GET_VAR '<this>: test.Nested declared in test.Nested.<get-value>' type=test.Nested origin=null
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Nested.Import>]
+    CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Nested.Import>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Nested.Import
-      PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:value visibility:public modality:FINAL [val]
+      PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:value visibility:public modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:value type:shuttle.reference.IntReference visibility:private [final]
           EXPRESSION_BODY
             GET_VAR 'value: shuttle.reference.IntReference declared in test.Nested.Import.<init>' type=shuttle.reference.IntReference origin=null
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-value> visibility:public modality:FINAL returnType:shuttle.reference.IntReference
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Nested.Import
-          correspondingProperty: PROPERTY GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:value visibility:public modality:FINAL [val]
+          correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:value visibility:public modality:FINAL [val]
           BLOCK_BODY
             RETURN type=kotlin.Nothing from='public final fun <get-value> (): shuttle.reference.IntReference declared in test.Nested.Import'
               GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:value type:shuttle.reference.IntReference visibility:private [final]' type=shuttle.reference.IntReference origin=null
                 receiver: GET_VAR '<this>: test.Nested.Import declared in test.Nested.Import.<get-value>' type=test.Nested.Import origin=null
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Nested.Import [primary]
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:0 type:shuttle.reference.IntReference
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Nested.Import [primary]
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:0 type:shuttle.reference.IntReference
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Nested.Import>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[shuttle.adapter.Twin<test.Nested.Import>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -1284,9 +1284,9 @@ FILE fqName:test fileName:/programInput.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.adapter.Twin
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Nested.Import
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Nested.Import
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Nested.Import
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:shuttle.adapter.TwinScope
         overridden:
           public abstract fun layout (scope: shuttle.adapter.TwinScope): Self of shuttle.adapter.Twin declared in shuttle.adapter.Twin
         BLOCK_BODY
@@ -1301,12 +1301,12 @@ FILE fqName:test fileName:/programInput.kt
                 ARG name: CONST String type=kotlin.String value="value"
                 ARG value: CALL 'public final fun <get-value> (): shuttle.reference.IntReference declared in test.Nested.Import' type=shuttle.reference.IntReference origin=null
                   ARG <this>: GET_VAR '<this>: test.Nested.Import declared in test.Nested.Import.layout' type=test.Nested.Import origin=null
-    CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.adapter.ReferenceImportAdapter<test.Nested, test.Nested.Import>]
+    CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.adapter.ReferenceImportAdapter<test.Nested, test.Nested.Import>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Nested.Companion
-      CONSTRUCTOR GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Nested.Companion [primary]
+      CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Nested.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.adapter.ReferenceImportAdapter<test.Nested, test.Nested.Import>]' type=kotlin.Unit
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.client.adapter.ReferenceImportAdapter<test.Nested, test.Nested.Import>]' type=kotlin.Unit
       FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -1320,7 +1320,7 @@ FILE fqName:test fileName:/programInput.kt
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
         overridden:
           public open fun toString (): kotlin.String declared in shuttle.client.adapter.ReferenceImportAdapter
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.Nested.Import
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.Nested.Import
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Nested.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.client.adapter.ReferenceImporter<test.Nested>
         overridden:
@@ -1331,9 +1331,9 @@ FILE fqName:test fileName:/programInput.kt
               ARG value: CALL 'public abstract fun importInt (property: kotlin.reflect.KProperty1<Input of shuttle.client.adapter.ReferenceImporter, kotlin.Int>): shuttle.reference.IntReference declared in shuttle.client.adapter.ReferenceImporter' type=shuttle.reference.IntReference origin=null
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.client.adapter.ReferenceImporter<test.Nested> declared in test.Nested.Companion.create' type=shuttle.client.adapter.ReferenceImporter<test.Nested> origin=null
                 ARG property: PROPERTY_REFERENCE 'public final value: kotlin.Int declared in test.Nested' field=null getter='public final fun <get-value> (): kotlin.Int declared in test.Nested' setter=null type=kotlin.reflect.KProperty1<test.Nested, kotlin.Int> origin=null
-      FUN GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.Nested.Import [operator]
+      FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.Nested.Import [operator]
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Nested.Companion
-        VALUE_PARAMETER GENERATED[shuttle.plugins.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:1 type:shuttle.reference.IntReference
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:1 type:shuttle.reference.IntReference
         BLOCK_BODY
           RETURN type=kotlin.Nothing from='public final fun invoke (value: shuttle.reference.IntReference): test.Nested.Import declared in test.Nested.Companion'
             CONSTRUCTOR_CALL 'public constructor <init> (value: shuttle.reference.IntReference) declared in test.Nested.Import' type=test.Nested.Import origin=null

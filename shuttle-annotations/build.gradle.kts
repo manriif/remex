@@ -24,7 +24,7 @@ plugins {
     alias(libs.plugins.conventions.kmp)
 }
 
-group = providers.gradleProperty("project.group").get()
+group = projectGroup
 version = libs.versions.shuttle.get()
 
 kotlin {
