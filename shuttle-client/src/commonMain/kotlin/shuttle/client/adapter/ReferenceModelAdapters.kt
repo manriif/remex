@@ -1,0 +1,56 @@
+package shuttle.client.adapter
+
+import kotlin.reflect.KProperty1
+import shuttle.adapter.ImportAdapter
+import shuttle.adapter.self
+import shuttle.reference.OptionalReference
+import shuttle.reference.PairReference
+import shuttle.reference.TripleReference
+
+// Adapt a Pair, a Triple or a nullable element of a program input from the adapters of what they
+// hold. Shuttle uses them like the companion of a model.
+
+public class ReferencePairAdapter<A, AI, B, BI>(
+    private val first: ReferenceImportAdapter<A, AI>,
+    private val second: ReferenceImportAdapter<B, BI>
+) : ReferenceImportAdapter<Pair<A, B>, PairReference<AI, BI>> {
+
+    override fun ReferenceImporter<Pair<A, B>>.create(): PairReference<AI, BI> =
+        importPair(self(), first, second)
+}
+
+public class ReferenceTripleAdapter<A, AI, B, BI, C, CI>(
+    private val first: ReferenceImportAdapter<A, AI>,
+    private val second: ReferenceImportAdapter<B, BI>,
+    private val third: ReferenceImportAdapter<C, CI>
+) : ReferenceImportAdapter<Triple<A, B, C>, TripleReference<AI, BI, CI>> {
+
+    override fun ReferenceImporter<Triple<A, B, C>>.create(): TripleReference<AI, BI, CI> =
+        importTriple(self(), first, second, third)
+}
+
+// Adapts a nullable element of a program input, behind its presence, from the adapter of what
+// it holds.
+public class ReferenceOptionalAdapter<T, I>(
+    private val adapter: ReferenceImportAdapter<T, I>
+) : ReferenceImportAdapter<T?, OptionalReference<I>> {
+
+    override fun ReferenceImporter<T?>.create(): OptionalReference<I> =
+        importOptionalModel(self(), adapter)
+}
+
+// Adapts a composite or a resource handle held by an element of a program input, from the adapter
+// functions use. A reference importer is an importer too.
+public class ReferenceFunctionAdapter<T, I>(
+    private val adapter: ImportAdapter<T, I>
+) : ReferenceImportAdapter<T, I> {
+
+    override fun ReferenceImporter<T>.create(): I {
+        val importer = this
+        return adapter.run { importer.create() }
+    }
+}
+
+// The value itself, for a type parameter that has no property reference of its own.
+@Suppress("UNCHECKED_CAST")
+private fun <T> self(): KProperty1<T, T> = Any?::self as KProperty1<T, T>

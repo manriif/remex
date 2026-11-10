@@ -158,19 +158,40 @@ internal class Invocation(
     inline fun <reified T> resolve(handle: RuntimeValue): T =
         handle.asHandle() as? T ?: invalid("The handle is not a ${T::class.simpleName}")
 
-    // The elements of a list handle. Every list of a program holds elements.
+    // Every collection of a program holds elements, every map key and value elements.
+    // A program may change an array, or a mutable list, set or map.
+
     @Suppress("UNCHECKED_CAST")
     fun list(handle: RuntimeValue): List<Element> = resolve<List<*>>(handle) as List<Element>
 
-    // The elements of an array or a mutable list or set handle, which a program may change.
     @Suppress("UNCHECKED_CAST")
     fun mutableList(handle: RuntimeValue): MutableList<Element> =
         resolve<MutableList<*>>(handle) as MutableList<Element>
 
-    // What a flow handle reads. A list reads as a flow too.
+    @Suppress("UNCHECKED_CAST")
+    fun mutableCollection(handle: RuntimeValue): MutableCollection<Element> =
+        resolve<MutableCollection<*>>(handle) as MutableCollection<Element>
+
+    @Suppress("UNCHECKED_CAST")
+    fun map(handle: RuntimeValue): Map<Element, Element> =
+        resolve<Map<*, *>>(handle) as Map<Element, Element>
+
+    @Suppress("UNCHECKED_CAST")
+    fun mutableMap(handle: RuntimeValue): MutableMap<Element, Element> =
+        resolve<MutableMap<*, *>>(handle) as MutableMap<Element, Element>
+
+    // The elements of a list or set, or the entries of a map.
+    @Suppress("UNCHECKED_CAST")
+    fun elements(handle: RuntimeValue): Elements = when (val value = handle.asHandle()) {
+        is kotlin.collections.Collection<*> -> value as Elements
+        is Map<*, *> -> EntryElements(value as Map<Element, Element>)
+        else -> invalid("The handle is not a collection")
+    }
+
+    // What a flow handle reads. A collection or a map reads as a flow too.
     fun source(handle: RuntimeValue): FlowSource = when (val value = handle.asHandle()) {
         is FlowSource -> value
-        is List<*> -> FlowSource.Listed(list(handle))
+        is kotlin.collections.Collection<*>, is Map<*, *> -> FlowSource.Listed(elements(handle))
         else -> invalid("The handle is not a flow")
     }
 
@@ -223,18 +244,23 @@ internal class Export(private val type: ValueType<*>, private val value: Any?) {
 
     // A resource leaves the invocation by the id the session keeps it under.
     // An absent nullable one leaves as null.
-    // A list leaves as the typed leaves of its elements.
+    // A collection leaves as the typed leaves of its elements, a map of its entries.
     suspend fun kept(resources: SessionResources): Export {
         val inner = (type as? ValueType.OfNullable<*>)?.inner ?: type
 
         return when {
             value == null -> this
+            inner == ValueType.OfServerHandle -> invalid("A handle never leaves the server")
             inner == ValueType.OfResource -> Export(type, resources.keep(value as AutoCloseable))
 
-            inner == ValueType.OfList -> {
+            inner is ValueType.Elements -> {
                 @Suppress("UNCHECKED_CAST")
-                val elements = value as List<Element>
-                Export(type, elements.map { element -> element.leaves.map { it.leaf(resources) } })
+                Export(type, (value as Elements).leaves(resources))
+            }
+
+            inner == ValueType.OfMap -> {
+                @Suppress("UNCHECKED_CAST")
+                Export(type, (value as Map<Element, Element>).leaves(resources))
             }
 
             else -> this
@@ -249,23 +275,57 @@ internal class Export(private val type: ValueType<*>, private val value: Any?) {
 
 // A leaf leaving the invocation. A resource leaves by the id the session keeps it under, a
 // collection as the leaves of its elements.
+@Suppress("UNCHECKED_CAST")
 internal suspend fun RuntimeValue.leaf(resources: SessionResources): Leaf? = when (this) {
     is RuntimeValue.OfHandle -> when (val handle = value) {
+        is HeldObject -> invalid("A handle never leaves the server")
         is AutoCloseable -> Leaf.OfResource(resources.keep(handle))
+        is Set<*> -> Leaf.OfSet((handle as Elements).leaves(resources))
+        is Map<*, *> -> Leaf.OfMap((handle as Map<Element, Element>).leaves(resources))
 
-        is List<*> -> Leaf.OfList(
-            handle.map { element -> (element as Element).leaves.map { it.leaf(resources) } }
-        )
-
+        // A list, an array, or a view like the values of a map.
+        is kotlin.collections.Collection<*> -> Leaf.OfList((handle as Elements).leaves(resources))
         else -> invalid("A handle cannot leave the server")
     }
 
     else -> asLeafValue().leaf?.let(Leaf::OfValue)
 }
 
-internal val ValueType<*>.isList: Boolean
-    get() = ((this as? ValueType.OfNullable<*>)?.inner ?: this) == ValueType.OfList
+private suspend fun Elements.leaves(resources: SessionResources): List<List<Leaf?>> =
+    map { element -> element.leaves(resources) }
 
-// A list of the elements, each given by its leaves.
-internal fun listHandle(elements: List<List<RuntimeValue>>): RuntimeValue =
-    RuntimeValue.OfHandle(elements.map(::Element))
+private suspend fun Map<Element, Element>.leaves(
+    resources: SessionResources
+): List<Pair<List<Leaf?>, List<Leaf?>>> = entries.map { (key, value) ->
+    key.leaves(resources) to value.leaves(resources)
+}
+
+private suspend fun Element.leaves(resources: SessionResources): List<Leaf?> =
+    leaves.map { it.leaf(resources) }
+
+// Whether the client sends a local whole, as the leaves of its elements or entries.
+internal val ValueType<*>.isCollection: Boolean
+    get() = when ((this as? ValueType.OfNullable<*>)?.inner ?: this) {
+        is ValueType.Elements, ValueType.OfMap -> true
+        else -> false
+    }
+
+// A collection of the kind, each element given by its leaves. A program may change it.
+internal fun collectionHandle(
+    type: ValueType<*>,
+    elements: List<List<RuntimeValue>>
+): RuntimeValue = RuntimeValue.OfHandle(
+    when ((type as? ValueType.OfNullable<*>)?.inner ?: type) {
+        ValueType.OfSet -> elements.mapTo(LinkedHashSet(elements.size), ::Element)
+        else -> elements.mapTo(ArrayList(elements.size), ::Element)
+    }
+)
+
+// A map of the entries, each given by the leaves of its key and of its value.
+internal fun mapHandle(
+    entries: List<Pair<List<RuntimeValue>, List<RuntimeValue>>>
+): RuntimeValue = RuntimeValue.OfHandle(
+    entries.associateTo(LinkedHashMap(entries.size)) { (key, value) ->
+        Element(key) to Element(value)
+    }
+)

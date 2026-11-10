@@ -55,7 +55,7 @@ internal fun unify(
 
 // Supertypes are substituted with the arguments of this type.
 // For example TransferAdapter<M, T> gives ImportAdapter<M, T>.
-private fun IrSimpleType.supertype(classifier: IrClassifierSymbol): IrSimpleType? {
+internal fun IrSimpleType.supertype(classifier: IrClassifierSymbol): IrSimpleType? {
     if (this.classifier == classifier) {
         return this
     }

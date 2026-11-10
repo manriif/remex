@@ -1,5 +1,7 @@
 package shuttle.adapter
 
+import shuttle.reference.HandleReference
+import shuttle.handle.ServerHandle
 import kotlin.reflect.KProperty1
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
@@ -20,6 +22,8 @@ import shuttle.reference.ArrayReference
 import shuttle.reference.SetReference
 import shuttle.reference.LongReference
 import shuttle.reference.OptionalReference
+import shuttle.reference.PairReference
+import shuttle.reference.TripleReference
 import shuttle.reference.ResourceReference
 import shuttle.reference.ShortReference
 import shuttle.reference.StringReference
@@ -146,6 +150,31 @@ public interface Importer<Input> {
         adapter: ImportAdapter<T, I>
     ): ArrayReference<I>
 
+    // An IntArray or another primitive array, read as the list of its elements.
+    public fun <P, T, I> importPrimitiveArray(
+        property: KProperty1<Input, P>,
+        elements: (P) -> List<T>,
+        adapter: ImportAdapter<T, I>
+    ): ArrayReference<I>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Pair and Triple
+    ///////////////////////////////////////////////////////////////////////////
+
+    // The leaves of each part, in order.
+    public fun <A, B, AI, BI> importPair(
+        property: KProperty1<Input, Pair<A, B>>,
+        first: ImportAdapter<A, AI>,
+        second: ImportAdapter<B, BI>
+    ): PairReference<AI, BI>
+
+    public fun <A, B, C, AI, BI, CI> importTriple(
+        property: KProperty1<Input, Triple<A, B, C>>,
+        first: ImportAdapter<A, AI>,
+        second: ImportAdapter<B, BI>,
+        third: ImportAdapter<C, CI>
+    ): TripleReference<AI, BI, CI>
+
     ///////////////////////////////////////////////////////////////////////////
     // Flow collector
     ///////////////////////////////////////////////////////////////////////////
@@ -162,6 +191,13 @@ public interface Importer<Input> {
     public fun <T> importResource(
         property: KProperty1<Input, ResourceHandle<T>>
     ): ResourceReference<T>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Handle
+    ///////////////////////////////////////////////////////////////////////////
+
+    // Only programs pass handles, the client never has one.
+    public fun <T> importHandle(property: KProperty1<Input, ServerHandle<T>>): HandleReference<T>
 
     ///////////////////////////////////////////////////////////////////////////
     // Composite

@@ -1,5 +1,6 @@
 package shuttle.compiler.ir
 
+import shuttle.compiler.fir.adapter.KotlinPrimitiveArrays
 import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.ir.builders.IrBlockBuilder
@@ -22,6 +23,7 @@ import org.jetbrains.kotlin.ir.declarations.IrValueParameter
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
 import org.jetbrains.kotlin.ir.types.IrSimpleType
+import org.jetbrains.kotlin.ir.types.typeOrFail
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.classOrFail
 import org.jetbrains.kotlin.ir.types.isMarkedNullable
@@ -37,11 +39,13 @@ import org.jetbrains.kotlin.ir.util.getPropertyGetter
 import org.jetbrains.kotlin.ir.util.hasAnnotation
 import org.jetbrains.kotlin.ir.util.primaryConstructor
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.StandardClassIds
 import shuttle.compiler.Kotlinx
 import shuttle.compiler.Shuttle
 import shuttle.compiler.fir.adapter.KotlinBuiltins
 import shuttle.compiler.fir.adapter.KotlinCollections
+import shuttle.compiler.fir.adapter.KotlinTuples
 
 // Reads and writes the leaves of a function value on the server, inline.
 // A model's leaves follow its primary constructor, the order the client adapters use.
@@ -98,12 +102,12 @@ internal class ServerCodec(
             return readMap(type, reader)
         }
 
-        if (owner.classId == Shuttle.Resource.handle && !type.isMarkedNullable()) {
+        if (owner.classId in HandleTypes && !type.isMarkedNullable()) {
             return if (unwrapped) resource(type, reader) else handle(type, resource(type, reader))
         }
 
         if (nullable) {
-            val handle = owner.classId == Shuttle.Resource.handle
+            val handle = owner.classId in HandleTypes
             val resultType = if (unwrapped && handle) unwrappedType(type).makeNullable() else type
 
             return irBlock(resultType = resultType) {
@@ -120,9 +124,9 @@ internal class ServerCodec(
         val constructor = owner.primaryConstructor!!
 
         if (owner.fieldKinds().all { it == Regular }) {
-            return irCallConstructor(constructor.symbol, emptyList()).apply {
-                constructor.parameters.forEachIndexed { index, parameter ->
-                    arguments[index] = read(parameter.type, reader)
+            return irCallConstructor(constructor.symbol, typeArguments(owner, type)).apply {
+                fieldTypes(owner, type).forEachIndexed { index, fieldType ->
+                    arguments[index] = read(fieldType, reader)
                 }
             }
         }
@@ -219,6 +223,21 @@ internal class ServerCodec(
         }
     }
 
+    // The types of the fields of a model. Those of a pair or a triple are its type arguments.
+    private fun fieldTypes(owner: IrClass, type: IrType): List<IrType> =
+        if (owner.classId in KotlinTuples) {
+            typeArguments(owner, type)
+        } else {
+            owner.primaryConstructor!!.parameters.map { it.type }
+        }
+
+    private fun typeArguments(owner: IrClass, type: IrType): List<IrType> =
+        if (owner.classId in KotlinTuples) {
+            (type as IrSimpleType).arguments.map { it.typeOrFail }
+        } else {
+            emptyList()
+        }
+
     // How each field travels. Only the fields of a function input may be left out.
     private fun IrClass.fieldKinds(): List<FieldKind> {
         val parameters = primaryConstructor!!.parameters
@@ -243,12 +262,23 @@ internal class ServerCodec(
     ): IrExpression {
         val owner = type.classOrFail.owner
 
-        if (owner.classId == Shuttle.Resource.handle) {
+        if (owner.classId in HandleTypes) {
             return handle(value, type, writer, nullable)
         }
 
+        // A nullable map writes its presence first, like a nullable model.
         if (owner.classId == StandardClassIds.Map) {
-            return writeMap(value, type, writer)
+            if (!type.isMarkedNullable()) {
+                return writeMap(value, type, writer, nullable)
+            }
+
+            return irBlock {
+                val map = irTemporary(value)
+                val booleanType = pluginContext.irBuiltIns.booleanType
+
+                +write(present(map), booleanType, writer, nullable = true)
+                +writeMap(irGet(map), type.makeNotNull(), writer, nullable = true)
+            }
         }
 
         // A nullable collection writes its presence first, like a nullable model.
@@ -299,9 +329,11 @@ internal class ServerCodec(
                 +write(present(model), booleanType, writer, nullable = true)
             }
 
-            owner.primaryConstructor!!.parameters.forEach { parameter ->
-                val property = property(owner, parameter.name, model, optional)
-                +write(property, parameter.type, writer, optional)
+            val fieldTypes = fieldTypes(owner, type)
+
+            owner.primaryConstructor!!.parameters.forEachIndexed { index, parameter ->
+                val property = property(owner, parameter.name, fieldTypes[index], model, optional)
+                +write(property, fieldTypes[index], writer, optional)
             }
         }
     }
@@ -315,7 +347,7 @@ internal class ServerCodec(
         nullable: Boolean
     ): IrExpression {
         if (!nullable && !type.isMarkedNullable()) {
-            return writeResource(resourceOf(value, type), writer)
+            return writeOwned(resourceOf(value, type), type, writer)
         }
 
         return irBlock {
@@ -333,7 +365,8 @@ internal class ServerCodec(
                 elsePart = resourceOf(notNullValue(handle), type)
             )
 
-            val function = functionResultWriter.function(Name.identifier("writeNullableResource"))
+            val name = "writeNullable${kindOf(type).name}"
+            val function = functionResultWriter.function(Name.identifier(name))
 
             +irCall(function).apply {
                 arguments[0] = irGet(writer)
@@ -373,16 +406,17 @@ internal class ServerCodec(
     private fun IrBuilderWithScope.property(
         owner: IrClass,
         name: Name,
+        type: IrType,
         model: IrValueDeclaration,
         optional: Boolean
     ): IrExpression {
         val getter = owner.getPropertyGetter(name.asString())!!
 
         if (!optional) {
-            return irCall(getter).apply { arguments[0] = irGet(model) }
+            return irCall(getter, type).apply { arguments[0] = irGet(model) }
         }
 
-        val property = irCall(getter).apply { arguments[0] = notNullValue(model) }
+        val property = irCall(getter, type).apply { arguments[0] = notNullValue(model) }
 
         return irIfNull(
             type = property.type.makeNullable(),
@@ -414,7 +448,7 @@ internal class ServerCodec(
         val owner = type.classOrFail.owner
 
         // A nullable handle reads its presence first, like a nullable model.
-        if (owner.classId == Shuttle.Resource.handle) {
+        if (owner.classId in HandleTypes) {
             val booleanType = pluginContext.irBuiltIns.booleanType.makeNullable()
             val nullable = type.isMarkedNullable()
             val presence = if (nullable) irTemporary(read(booleanType, reader)) else null
@@ -447,18 +481,20 @@ internal class ServerCodec(
             }
         }
 
-        // A collection comes whole, a stream is read without opening it.
+        // A collection or a map comes whole, a stream is read without opening it.
         // A nullable one reads its presence first, like a nullable model.
-        if (owner.classId in streams || owner.classId in KotlinCollections) {
+        val whole = owner.classId in KotlinCollections || owner.classId == StandardClassIds.Map
+
+        if (owner.classId in streams || whole) {
             val booleanType = pluginContext.irBuiltIns.booleanType.makeNullable()
             val nullable = type.isMarkedNullable()
             val presence = if (nullable) irTemporary(read(booleanType, reader)) else null
             val valueType = type.makeNotNull()
 
-            val leaf = if (owner.classId in streams) {
-                irTemporary(stream(valueType, reader, nullable = true))
-            } else {
-                irTemporary(readCollection(valueType, reader, nullable = true))
+            val leaf = when (owner.classId) {
+                in streams -> irTemporary(stream(valueType, reader, nullable = true))
+                StandardClassIds.Map -> irTemporary(readMap(valueType, reader, nullable = true))
+                else -> irTemporary(readCollection(valueType, reader, nullable = true))
             }
 
             return {
@@ -474,13 +510,13 @@ internal class ServerCodec(
         val constructor = owner.primaryConstructor!!
         val kinds = owner.fieldKinds()
 
-        val fields = constructor.parameters.mapIndexed { index, parameter ->
-            kinds[index].read(parameter.type) { optional(it, reader) }
+        val fields = fieldTypes(owner, type).mapIndexed { index, fieldType ->
+            kinds[index].read(fieldType) { optional(it, reader) }
         }
 
         return {
             val model = if (kinds.all { it == Regular }) {
-                irCallConstructor(constructor.symbol, emptyList()).apply {
+                irCallConstructor(constructor.symbol, typeArguments(owner, type)).apply {
                     fields.forEachIndexed { index, (_, field) -> arguments[index] = field() }
                 }
             } else {
@@ -512,8 +548,27 @@ internal class ServerCodec(
     fun IrBuilderWithScope.writeResource(
         value: IrExpression,
         writer: IrValueDeclaration
+    ): IrExpression = write("writeResource", value, writer)
+
+    // writer.writeHandle(value), the object stays on the server.
+    fun IrBuilderWithScope.writeHandle(
+        value: IrExpression,
+        writer: IrValueDeclaration
+    ): IrExpression = write("writeHandle", value, writer)
+
+    // The object of a resource or of a server handle, written by the kind of the handle type.
+    private fun IrBuilderWithScope.writeOwned(
+        value: IrExpression,
+        type: IrType,
+        writer: IrValueDeclaration
+    ): IrExpression = write("write${kindOf(type).name}", value, writer)
+
+    private fun IrBuilderWithScope.write(
+        name: String,
+        value: IrExpression,
+        writer: IrValueDeclaration
     ): IrExpression {
-        val function = functionResultWriter.function(Name.identifier("writeResource"))
+        val function = functionResultWriter.function(Name.identifier(name))
 
         return irCall(function).apply {
             arguments[0] = irGet(writer)
@@ -521,9 +576,32 @@ internal class ServerCodec(
         }
     }
 
+    // The reader and writer functions and the server helpers of a resource handle or of a server
+    // handle, by the handle type.
+    private class HandleKind(val name: String, val wrap: CallableId, val unwrap: CallableId)
+
+    private fun kindOf(type: IrType): HandleKind = when (type.classOrFail.owner.classId) {
+        Shuttle.Resource.handle -> ResourceKind
+        else -> ServerHandleKind
+    }
+
+    private val ResourceKind = HandleKind(
+        name = "Resource",
+        wrap = Shuttle.Server.Adapter.resourceHandle,
+        unwrap = Shuttle.Server.Adapter.resource
+    )
+
+    private val ServerHandleKind = HandleKind(
+        name = "Handle",
+        wrap = Shuttle.Server.Adapter.serverHandle,
+        unwrap = Shuttle.Server.Adapter.handleValue
+    )
+
+    private val HandleTypes = setOf(Shuttle.Resource.handle, Shuttle.Handle.serverHandle)
+
     // resourceHandle<Marker>(resource), the handle a model holds on the server.
     private fun IrBuilderWithScope.handle(type: IrType, resource: IrExpression): IrExpression {
-        val function = finder.findFunctions(Shuttle.Server.Adapter.resourceHandle).single()
+        val function = finder.findFunctions(kindOf(type).wrap).single()
         val marker = (type as IrSimpleType).arguments.single().typeOrNull!!
 
         return irCall(function, type, 1).apply {
@@ -534,7 +612,7 @@ internal class ServerCodec(
 
     // resource(handle, Concrete::class), the resource of a handle a model holds on the server.
     private fun IrBuilderWithScope.resourceOf(handle: IrExpression, type: IrType): IrExpression {
-        val function = finder.findFunctions(Shuttle.Server.Adapter.resource).single()
+        val function = finder.findFunctions(kindOf(type).unwrap).single()
         val marker = (type as IrSimpleType).arguments.single().typeOrNull!!
         val resource = bindings.getValue(marker.classOrFail.owner)
 
@@ -551,7 +629,8 @@ internal class ServerCodec(
         reader: IrValueDeclaration
     ): IrExpression {
         val resource = unwrappedType(type).classOrFail.owner
-        val function = resourceArgumentReader.function(Name.identifier("readNullableResource"))
+        val name = "readNullable${kindOf(type).name}"
+        val function = resourceArgumentReader.function(Name.identifier(name))
 
         return irCall(function, resource.defaultType.makeNullable(), 1).apply {
             typeArguments[0] = resource.defaultType
@@ -573,7 +652,7 @@ internal class ServerCodec(
     ): IrExpression {
         val marker = (type as IrSimpleType).arguments.single().typeOrNull!!
         val resource = bindings.getValue(marker.classOrFail.owner)
-        val function = resourceArgumentReader.function(Name.identifier("readResource"))
+        val function = resourceArgumentReader.function(Name.identifier("read${kindOf(type).name}"))
 
         return irCall(function, resource.defaultType, 1).apply {
             typeArguments[0] = resource.defaultType
@@ -633,7 +712,7 @@ internal class ServerCodec(
         reader: IrValueDeclaration,
         nullable: Boolean = false
     ): IrExpression {
-        val element = (type as IrSimpleType).arguments.single().typeOrNull!!
+        val element = elementOf(type)
         val kind = if (type.classOrFail.owner.classId == StandardClassIds.Set) "Set" else "List"
         val name = if (nullable) "readNullable$kind" else "read$kind"
         val function = resourceArgumentReader.functions.single { it.name.asString() == name }
@@ -658,13 +737,30 @@ internal class ServerCodec(
     }
 
     // The collection the model declares, from what readCollection read: an array from its list.
+    // A primitive array, like an IntArray, is built by list.toIntArray().
     private fun IrBuilderWithScope.collection(value: IrExpression, type: IrType): IrExpression {
-        if (type.classOrFail.owner.classId != StandardClassIds.Array) {
+        val owner = type.classOrFail.owner
+
+        if (owner.classId in KotlinPrimitiveArrays) {
+            val collection = pluginContext.irBuiltIns.collectionClass
+            val array = type.makeNotNull()
+
+            return irCollectionsCall("to${owner.name}", value, collection, array, finder)
+        }
+
+        if (owner.classId != StandardClassIds.Array) {
             return value
         }
 
-        val element = (type as IrSimpleType).arguments.single().typeOrNull!!
-        return irTypedArray(value, element, finder)
+        return irTypedArray(value, elementOf(type), finder)
+    }
+
+    // The element type of a collection: its type argument, or the builtin of a primitive array.
+    private fun elementOf(type: IrType): IrType {
+        val primitive = KotlinPrimitiveArrays[type.classOrFail.owner.classId]
+            ?: return (type as IrSimpleType).arguments.single().typeOrNull!!
+
+        return finder.findClass(primitive)!!.owner.defaultType
     }
 
     // writer.writeList(value) { element, results -> results.writeInt(element.field) ... }, or
@@ -675,8 +771,10 @@ internal class ServerCodec(
         writer: IrValueDeclaration,
         nullable: Boolean
     ): IrExpression {
-        val element = (type as IrSimpleType).arguments.single().typeOrNull!!
-        val kind = type.classOrFail.owner.name.asString()
+        val element = elementOf(type)
+        val owner = type.classOrFail.owner
+        val primitive = owner.classId in KotlinPrimitiveArrays
+        val kind = if (primitive) "Array" else owner.name.asString()
         val name = if (nullable) "writeNullable$kind" else "write$kind"
         val function = functionResultWriter.functions.single { it.name.asString() == name }
         val parent = scope.getLocalDeclarationParent()
@@ -693,21 +791,52 @@ internal class ServerCodec(
             +write(irGet(item), element, results)
         }
 
-        return irCall(function.symbol, pluginContext.irBuiltIns.unitType, 1).apply {
-            typeArguments[0] = element
-            arguments[0] = irGet(writer)
-            arguments[1] = value
-            arguments[2] = conversion
+        if (!primitive) {
+            return irCall(function.symbol, pluginContext.irBuiltIns.unitType, 1).apply {
+                typeArguments[0] = element
+                arguments[0] = irGet(writer)
+                arguments[1] = value
+                arguments[2] = conversion
+            }
+        }
+
+        // A primitive array is written as the typed array of its elements, null staying null.
+        return irBlock {
+            val array = irTemporary(value)
+            val typed = pluginContext.irBuiltIns.arrayClass.typeWith(element)
+
+            val elements = irIfNull(
+                type = typed.makeNullable(),
+                subject = irGet(array),
+                thenPart = irNull(),
+                elsePart = irCollectionsCall(
+                    name = "toTypedArray",
+                    receiver = irImplicitCast(irGet(array), type.makeNotNull()),
+                    extended = owner.symbol,
+                    type = typed,
+                    finder = finder
+                )
+            )
+
+            +irCall(function.symbol, pluginContext.irBuiltIns.unitType, 1).apply {
+                typeArguments[0] = element
+                arguments[0] = irGet(writer)
+                arguments[1] = elements
+                arguments[2] = conversion
+            }
         }
     }
 
     // reader.readMap({ entries -> entries.readString() }, { entries -> Value(...) })
+    // A nullable read is null below an absent model.
     private fun IrBuilderWithScope.readMap(
         type: IrType,
-        reader: IrValueDeclaration
+        reader: IrValueDeclaration,
+        nullable: Boolean = false
     ): IrExpression {
         val (key, value) = (type as IrSimpleType).arguments.map { it.typeOrNull!! }
-        val function = resourceArgumentReader.functions.single { it.name.asString() == "readMap" }
+        val name = if (nullable) "readNullableMap" else "readMap"
+        val function = resourceArgumentReader.functions.single { it.name.asString() == name }
         val parent = scope.getLocalDeclarationParent()
         val entries = listOf(Name.identifier("entries") to resourceArgumentReader.defaultType)
 
@@ -719,7 +848,7 @@ internal class ServerCodec(
             }
         }
 
-        return irCall(function.symbol, type, 2).apply {
+        return irCall(function.symbol, if (nullable) type.makeNullable() else type, 2).apply {
             typeArguments[0] = key
             typeArguments[1] = value
             arguments[0] = irGet(reader)
@@ -728,14 +857,17 @@ internal class ServerCodec(
         }
     }
 
-    // writer.writeMap(map, { key, results -> ... }, { value, results -> ... })
+    // writer.writeMap(map, { key, results -> ... }, { value, results -> ... }), or writeNullableMap
+    // for a nullable map or below a nullable model.
     private fun IrBuilderWithScope.writeMap(
         map: IrExpression,
         type: IrType,
-        writer: IrValueDeclaration
+        writer: IrValueDeclaration,
+        nullable: Boolean
     ): IrExpression {
         val (key, value) = (type as IrSimpleType).arguments.map { it.typeOrNull!! }
-        val function = functionResultWriter.functions.single { it.name.asString() == "writeMap" }
+        val name = if (nullable) "writeNullableMap" else "writeMap"
+        val function = functionResultWriter.functions.single { it.name.asString() == name }
         val parent = scope.getLocalDeclarationParent()
         val unit = pluginContext.irBuiltIns.unitType
 

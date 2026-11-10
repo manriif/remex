@@ -2,21 +2,20 @@
 
 package shuttle.client.dsl.reference
 
+import shuttle.client.compiler.reference.dropLast
+import shuttle.client.compiler.reference.takeLast
+import shuttle.client.compiler.reference.without
 import shuttle.client.adapter.ReferenceImportAdapter
 import shuttle.client.compiler.literal.LiteralScopeImpl
 import shuttle.client.compiler.reference.emptyList
 import shuttle.client.compiler.reference.equalTo
-import shuttle.client.compiler.reference.first
-import shuttle.client.compiler.reference.firstOrNull
 import shuttle.client.compiler.reference.elementAt
 import shuttle.client.compiler.reference.append
 import shuttle.client.compiler.reference.concat
 import shuttle.client.compiler.reference.getOrNull
 import shuttle.client.compiler.reference.impl
 import shuttle.client.compiler.reference.indexOf
-import shuttle.client.compiler.reference.last
 import shuttle.client.compiler.reference.lastIndexOf
-import shuttle.client.compiler.reference.lastOrNull
 import shuttle.client.compiler.reference.listOfElements
 import shuttle.client.compiler.reference.reversed
 import shuttle.client.compiler.reference.subList
@@ -58,14 +57,6 @@ public interface ListOperations {
     public fun <E> ListReference<E>.GetOrNull(index: IntReference): OptionalReference<E> =
         impl.getOrNull(index)
 
-    public fun <E> ListReference<E>.First(): E = impl.first()
-
-    public fun <E> ListReference<E>.Last(): E = impl.last()
-
-    public fun <E> ListReference<E>.FirstOrNull(): OptionalReference<E> = impl.firstOrNull()
-
-    public fun <E> ListReference<E>.LastOrNull(): OptionalReference<E> = impl.lastOrNull()
-
     ///////////////////////////////////////////////////////////////////////////
     // Search
     ///////////////////////////////////////////////////////////////////////////
@@ -96,7 +87,27 @@ public interface ListOperations {
 
     public operator fun <E> ListReference<E>.plus(element: E): ListReference<E> = Plus(element)
 
+    // The elements without those of the other collection, or without the first occurrence of the
+    // element, like Kotlin's minus.
+    public fun <E> ListReference<E>.Minus(other: CollectionReference<E>): ListReference<E> =
+        impl.without(other.impl)
+
+    public operator fun <E> ListReference<E>.minus(
+        other: CollectionReference<E>
+    ): ListReference<E> = Minus(other)
+
+    public fun <E> ListReference<E>.Minus(element: E): ListReference<E> =
+        impl.without(element)
+
+    public operator fun <E> ListReference<E>.minus(element: E): ListReference<E> = Minus(element)
+
     public fun <E> ListReference<E>.Reversed(): ListReference<E> = impl.reversed()
+
+    public fun <E> ListReference<E>.TakeLast(count: IntReference): ListReference<E> =
+        impl.takeLast(count)
+
+    public fun <E> ListReference<E>.DropLast(count: IntReference): ListReference<E> =
+        impl.dropLast(count)
 
     ///////////////////////////////////////////////////////////////////////////
     // Conversions

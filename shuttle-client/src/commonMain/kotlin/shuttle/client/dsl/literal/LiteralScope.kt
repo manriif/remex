@@ -25,6 +25,7 @@ import shuttle.client.dsl.reference.CollectionOperations
 import shuttle.client.dsl.reference.ListOperations
 import shuttle.client.dsl.reference.SetOperations
 import shuttle.client.dsl.reference.MapOperations
+import shuttle.client.dsl.reference.PairOperations
 import kotlin.reflect.KClass
 import shuttle.adapter.Mapper
 import shuttle.reference.OptionalReference
@@ -60,7 +61,8 @@ public interface LiteralScope :
     ListOperations,
     SetOperations,
     MapOperations,
-    ArrayOperations {
+    ArrayOperations,
+    PairOperations {
 
     public val Null: NullLiterals
 

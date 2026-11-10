@@ -2,6 +2,11 @@
 
 package shuttle.client.dsl.reference
 
+import shuttle.reference.ListReference
+import shuttle.client.compiler.literal.LiteralScopeImpl
+import shuttle.client.compiler.reference.chars
+import shuttle.client.compiler.reference.lines
+import shuttle.client.compiler.reference.split
 import shuttle.client.compiler.reference.impl
 import shuttle.reference.BooleanReference
 import shuttle.reference.CharReference
@@ -76,4 +81,19 @@ public interface StringOperations {
 
     public infix fun StringReference.GreaterThanOrEqual(other: StringReference): BooleanReference =
         impl.GreaterThanOrEqual(other)
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Lists
+    ///////////////////////////////////////////////////////////////////////////
+
+    // Like Kotlin's split. A limit of 0 splits at every delimiter.
+    public fun StringReference.Split(
+        delimiter: StringReference,
+        ignoreCase: BooleanReference = LiteralScopeImpl.Literal(false),
+        limit: IntReference = LiteralScopeImpl.Literal(0)
+    ): ListReference<StringReference> = split(delimiter, ignoreCase, limit)
+
+    public fun StringReference.Lines(): ListReference<StringReference> = lines()
+
+    public fun StringReference.ToList(): ListReference<CharReference> = chars()
 }

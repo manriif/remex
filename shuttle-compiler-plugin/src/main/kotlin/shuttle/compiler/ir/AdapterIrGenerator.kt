@@ -1,5 +1,6 @@
 package shuttle.compiler.ir
 
+import shuttle.compiler.fir.adapter.KotlinPrimitiveArrays
 import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
@@ -62,6 +63,7 @@ import shuttle.compiler.Kotlinx
 import shuttle.compiler.Shuttle
 import shuttle.compiler.fir.adapter.AdapterDeclarationExtension
 import shuttle.compiler.fir.adapter.KotlinBuiltins
+import shuttle.compiler.fir.adapter.KotlinTuples
 
 internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : IrVisitorVoid() {
 
@@ -217,12 +219,25 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
                 name = importName(fieldType),
                 type = parameter.type,
                 arguments = listOf(irPropertyReference(model, property, fieldType)) + when {
+                    modelType.isPrimitiveArray -> {
+                        val element = modelElementOf(modelType, finder)
+
+                        listOf(
+                            asListLambda(modelType, element, finder),
+                            builtinAdapter(element, reference = false, finder = finder)
+                        )
+                    }
+
                     parameter.type.isMap -> {
                         mapAdapters(parameter.type, modelType, reference, finder)
                     }
 
                     parameter.type.isStream -> {
                         listOf(elementAdapter(parameter.type, modelType, reference, finder))
+                    }
+
+                    parameter.type.isTuple -> {
+                        listOf(adapterOf(parameter.type, modelType, reference, finder, false))
                     }
 
                     else -> listOfNotNull(parameter.type.adapter(deep = true))
@@ -278,6 +293,10 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
             return irCollectionExportAdapter(inner, field.modelType, field.reference, finder)
         }
 
+        if (inner.isMap) {
+            return irMapAdapter(inner, field.modelType, field.reference, finder, export)
+        }
+
         if (inner.isStream) {
             return irStreamAdapter(inner, field.modelType, field.reference, finder)
         }
@@ -288,6 +307,14 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
 
         if (inner.isResource) {
             return resourceAdapter(inner.typeArgument, finder)
+        }
+
+        if (inner.isHandle) {
+            return handleAdapter(inner.typeArgument, finder)
+        }
+
+        if (inner.isTuple) {
+            return tupleAdapter(inner, field.modelType, field.reference, finder, export)
         }
 
         if (!inner.isComposite) {
@@ -313,6 +340,21 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
         }
     }
 
+    // HandleAdapter.of<Marker>()
+    private fun IrBuilderWithScope.handleAdapter(
+        marker: IrType,
+        finder: DeclarationFinder
+    ): IrExpression {
+        val adapter = finder.findClass(Shuttle.Reference.HandleAdapter.classId)!!.owner
+        val companion = adapter.companionObject()!!
+        val of = companion.functions.single { it.name.asString() == "of" }
+
+        return irCall(of.symbol, adapter.typeWith(marker), 1).apply {
+            typeArguments[0] = marker
+            arguments[0] = irGetObject(companion.symbol)
+        }
+    }
+
     // StreamAdapter.flow(BuiltinAdapters.Int), from the adapter of the elements: iterable for a
     // list or a set, array for an array, collector for a collector. A program twin takes
     // ReferenceStreamAdapter, but for a collector, whose elements always have an export adapter.
@@ -322,6 +364,10 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
         reference: Boolean,
         finder: DeclarationFinder
     ): IrExpression {
+        if (modelType.isPrimitiveArray) {
+            return irPrimitiveArrayAdapter(stream, modelType, finder)
+        }
+
         val element = modelType.makeNotNull().typeArgument
         val classId = modelType.classOrFail.owner.classId
         val collector = classId == Kotlinx.Coroutines.Flow.flowCollector
@@ -369,8 +415,9 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
         }
 
         val adapter = finder.findClass(adapterId)!!.owner
-        val element = modelType.makeNotNull().typeArgument
-        val arguments = listOf(element, collection.typeArgument)
+        val element = modelElementOf(modelType, finder)
+        val array = listOf(modelType.makeNotNull()).takeIf { adapterId == arrayExportAdapter }
+        val arguments = listOf(element, collection.typeArgument) + array.orEmpty()
         val constructor = adapter.primaryConstructor!!
 
         return irCallConstructor(constructor.symbol, arguments).apply {
@@ -384,24 +431,91 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
             )
 
             if (constructor.parameters.size > 1) {
-                this.arguments[1] = toArray(element, finder)
+                this.arguments[1] = toArray(element, modelType.makeNotNull(), finder)
             }
         }
     }
 
-    // { list -> list.toTypedArray() }
+    // { list -> list.toTypedArray() }, or { list -> list.toIntArray() } for an IntArray.
     private fun IrBuilderWithScope.toArray(
         element: IrType,
+        array: IrType,
         finder: DeclarationFinder
     ): IrExpression {
         val list = Name.identifier("list") to irBuiltIns.listClass.typeWith(element)
-        val array = irBuiltIns.arrayClass.typeWith(element)
         val parent = scope.getLocalDeclarationParent()
 
         return irLambda(pluginContext, parent, listOf(list), array, suspend = false) { (elements) ->
-            +irReturn(irTypedArray(irGet(elements), element, finder))
+            +irReturn(arrayOf(irGet(elements), element, array, finder))
         }
     }
+
+    // The array of the list's elements: list.toTypedArray(), or list.toIntArray() for an IntArray.
+    private fun IrBuilderWithScope.arrayOf(
+        list: IrExpression,
+        element: IrType,
+        array: IrType,
+        finder: DeclarationFinder
+    ): IrExpression {
+        if (!array.isPrimitiveArray) {
+            return irTypedArray(list, element, finder)
+        }
+
+        val name = "to${array.classOrFail.owner.name}"
+        return irCollectionsCall(name, list, irBuiltIns.collectionClass, array, finder)
+    }
+
+    // { array -> array.asList() }, the elements of a primitive array.
+    private fun IrBuilderWithScope.asListLambda(
+        array: IrType,
+        element: IrType,
+        finder: DeclarationFinder
+    ): IrExpression {
+        val parameters = listOf(Name.identifier("array") to array.makeNotNull())
+        val list = irBuiltIns.listClass.typeWith(element)
+        val parent = scope.getLocalDeclarationParent()
+
+        return irLambda(pluginContext, parent, parameters, list, suspend = false) { (value) ->
+            val extended = array.classOrFail
+            +irReturn(irCollectionsCall("asList", irGet(value), extended, list, finder))
+        }
+    }
+
+    // StreamAdapter.primitiveArray({ array -> array.asList() }, BuiltinAdapters.Int), for a
+    // nullable primitive array of an input. Its elements always have the adapter functions use.
+    private fun IrBuilderWithScope.irPrimitiveArrayAdapter(
+        stream: IrType,
+        modelType: IrType,
+        finder: DeclarationFinder
+    ): IrExpression {
+        val array = modelType.makeNotNull()
+        val element = modelElementOf(array, finder)
+        val adapter = finder.findClass(Shuttle.Reference.StreamAdapter.classId)!!.owner
+        val companion = adapter.companionObject()!!
+        val factory = companion.functions.single { it.name.asString() == "primitiveArray" }
+        val typeArguments = listOf(array, element, stream.typeArgument)
+
+        return irCall(factory.symbol, adapter.typeWith(array, stream), typeArguments.size).apply {
+            typeArguments.forEachIndexed { index, argument -> this.typeArguments[index] = argument }
+            arguments[0] = irGetObject(companion.symbol)
+            arguments[1] = asListLambda(array, element, finder)
+            arguments[2] = builtinAdapter(element, reference = false, finder = finder)
+        }
+    }
+
+    // The element type of a model collection: its type argument, or the builtin of a primitive
+    // array.
+    private fun modelElementOf(modelType: IrType, finder: DeclarationFinder): IrType {
+        val primitive = KotlinPrimitiveArrays[modelType.classOrNull?.owner?.classId]
+            ?: return modelType.makeNotNull().typeArgument
+
+        return finder.findClass(primitive)!!.owner.defaultType
+    }
+
+    private val IrType.isPrimitiveArray: Boolean
+        get() = classOrNull?.owner?.classId in KotlinPrimitiveArrays
+
+    private val arrayExportAdapter = Shuttle.Reference.ArrayExportAdapter.classId
 
     // The adapter of the elements of a stream: a model's companion, a builtin adapter, or the
     // adapter of a nested collection. Exported elements have export adapters.
@@ -413,7 +527,7 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
         export: Boolean = false
     ): IrExpression {
         val element = stream.typeArgument
-        val modelElement = modelType.makeNotNull().typeArgument
+        val modelElement = modelElementOf(modelType, finder)
 
         return adapterOf(element, modelElement, reference, finder, export)
     }
@@ -442,12 +556,167 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
         finder: DeclarationFinder,
         export: Boolean
     ): IrExpression = when {
+        element.isOptionalModel -> {
+            irOptionalElementAdapter(element, modelElement, reference, finder, export)
+        }
+
+        element.isTuple -> tupleAdapter(element, modelElement, reference, finder, export)
+        element.isMap -> irMapAdapter(element, modelElement, reference, finder, export)
+
+        element.isComposite -> {
+            val (value, mapper) = (element as IrSimpleType).arguments.map { it.typeOrFail }
+            val adapter = irCompositeAdapter(value, mapper.classOrFail.owner, finder)
+
+            if (reference && !export) irReferenceFunctionAdapter(adapter, finder) else adapter
+        }
+
+        element.isResource -> {
+            val adapter = resourceAdapter(element.typeArgument, finder)
+            if (reference && !export) irReferenceFunctionAdapter(adapter, finder) else adapter
+        }
+
+        element.isHandle -> {
+            val adapter = handleAdapter(element.typeArgument, finder)
+            if (reference && !export) irReferenceFunctionAdapter(adapter, finder) else adapter
+        }
+
         !element.isCollection -> {
             element.adapter(deep = true) ?: builtinAdapter(modelElement, reference, finder)
         }
 
         export -> irCollectionExportAdapter(element, modelElement, reference, finder)
         else -> irStreamAdapter(element, modelElement, reference, finder)
+    }
+
+    // StreamAdapter.map(key, value) from the adapters of the keys and values,
+    // ReferenceStreamAdapter for a program input, MapExportAdapter for an export.
+    private fun IrBuilderWithScope.irMapAdapter(
+        map: IrType,
+        modelType: IrType,
+        reference: Boolean,
+        finder: DeclarationFinder,
+        export: Boolean
+    ): IrExpression {
+        val (key, value) = (map as IrSimpleType).arguments.map { it.typeOrFail }
+        val modelMap = modelType.makeNotNull()
+        val (modelKey, modelValue) = (modelMap as IrSimpleType).arguments.map { it.typeOrFail }
+        val adapters = mapAdapters(map, modelMap, reference, finder, export)
+
+        if (export) {
+            val adapter = finder.findClass(Shuttle.Reference.MapExportAdapter.classId)!!.owner
+            val typeArguments = listOf(modelKey, key, modelValue, value)
+
+            return irCallConstructor(adapter.primaryConstructor!!.symbol, typeArguments).apply {
+                type = adapter.typeWith(typeArguments)
+                adapters.forEachIndexed { index, part -> arguments[index] = part }
+            }
+        }
+
+        val adapterId = if (reference) {
+            Shuttle.Client.Adapter.ReferenceStreamAdapter.classId
+        } else {
+            Shuttle.Reference.StreamAdapter.classId
+        }
+
+        val adapter = finder.findClass(adapterId)!!.owner
+        val companion = adapter.companionObject()!!
+        val factory = companion.functions.single { it.name.asString() == "map" }
+        val typeArguments = listOf(modelKey, modelValue, key, value)
+
+        return irCall(factory.symbol, adapter.typeWith(modelMap, map), typeArguments.size).apply {
+            typeArguments.forEachIndexed { index, argument -> this.typeArguments[index] = argument }
+            arguments[0] = irGetObject(companion.symbol)
+            adapters.forEachIndexed { index, part -> arguments[index + 1] = part }
+        }
+    }
+
+    // ReferenceFunctionAdapter(adapter), the adapter functions use for a composite or a resource
+    // handle, held by an element of a program input.
+    private fun IrBuilderWithScope.irReferenceFunctionAdapter(
+        adapter: IrExpression,
+        finder: DeclarationFinder
+    ): IrExpression {
+        val referenceId = Shuttle.Client.Adapter.ReferenceFunctionAdapter.classId
+        val reference = finder.findClass(referenceId)!!.owner
+        val importAdapter = finder.findClass(Shuttle.Adapter.ImportAdapter.classId)!!.owner
+        val supertype = (adapter.type as IrSimpleType).supertype(importAdapter.symbol)!!
+        val typeArguments = supertype.arguments.map { it.typeOrFail }
+
+        return irCallConstructor(reference.primaryConstructor!!.symbol, typeArguments).apply {
+            type = reference.typeWith(typeArguments)
+            arguments[0] = adapter
+        }
+    }
+
+    // The adapter of a nullable element, behind its presence, from the adapter of what it holds:
+    // OptionalAdapter(adapter, adapter), ReferenceOptionalAdapter for a program input,
+    // OptionalExportAdapter for an export.
+    private fun IrBuilderWithScope.irOptionalElementAdapter(
+        element: IrType,
+        modelElement: IrType,
+        reference: Boolean,
+        finder: DeclarationFinder,
+        export: Boolean
+    ): IrExpression {
+        val inner = element.typeArgument
+        val modelInner = modelElement.makeNotNull()
+        val adapter = { adapterOf(inner, modelInner, reference, finder, export) }
+
+        val adapterId = when {
+            export -> Shuttle.Reference.OptionalExportAdapter.classId
+            reference -> Shuttle.Client.Adapter.ReferenceOptionalAdapter.classId
+            else -> Shuttle.Reference.OptionalAdapter.classId
+        }
+
+        val adapterClass = finder.findClass(adapterId)!!.owner
+        val constructor = adapterClass.primaryConstructor!!
+        val typeArguments = listOf(modelInner, inner)
+
+        return irCallConstructor(constructor.symbol, typeArguments).apply {
+            type = adapterClass.typeWith(typeArguments)
+            constructor.parameters.indices.forEach { index -> arguments[index] = adapter() }
+        }
+    }
+
+    // PairInputAdapter(first, second) from the adapters of the parts, ReferencePairAdapter for a
+    // program input, PairOutputAdapter for an export. A Triple has the same with a third part.
+    private fun IrBuilderWithScope.tupleAdapter(
+        tuple: IrType,
+        modelType: IrType,
+        reference: Boolean,
+        finder: DeclarationFinder,
+        export: Boolean
+    ): IrExpression {
+        val parts = (tuple as IrSimpleType).arguments.map { it.typeOrFail }
+        val modelParts = (modelType.makeNotNull() as IrSimpleType).arguments.map { it.typeOrFail }
+        val pair = tuple.classOrFail.owner.classId == Shuttle.Reference.pair
+
+        val adapters = parts.zip(modelParts) { part, modelPart ->
+            adapterOf(part, modelPart, reference, finder, export)
+        }
+
+        val adapterId = when {
+            export && pair -> Shuttle.Reference.PairOutputAdapter.classId
+            export -> Shuttle.Reference.TripleOutputAdapter.classId
+            reference && pair -> Shuttle.Client.Adapter.ReferencePairAdapter.classId
+            reference -> Shuttle.Client.Adapter.ReferenceTripleAdapter.classId
+            pair -> Shuttle.Reference.PairInputAdapter.classId
+            else -> Shuttle.Reference.TripleInputAdapter.classId
+        }
+
+        // An export adapter takes each part, then its model. An import adapter takes each model,
+        // then its part, then the types of the adapters when they also describe.
+        val typeArguments = parts.zip(modelParts).flatMap { (part, modelPart) ->
+            if (export) listOf(part, modelPart) else listOf(modelPart, part)
+        } + if (export || reference) emptyList() else adapters.map { it.type }
+
+        val adapter = finder.findClass(adapterId)!!.owner
+        val constructor = adapter.primaryConstructor!!
+
+        return irCallConstructor(constructor.symbol, typeArguments).apply {
+            type = adapter.typeWith(typeArguments)
+            adapters.forEachIndexed { index, part -> arguments[index] = part }
+        }
     }
 
     // OptionalAdapter<Value, Reference>(adapter, adapter), from the adapter of what it holds.
@@ -512,6 +781,24 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
 
         if (type.isResource) {
             return finder.findClass(Shuttle.Resource.handle)!!.typeWith(type.typeArgument)
+        }
+
+        if (type.isHandle) {
+            return finder.findClass(Shuttle.Handle.serverHandle)!!.typeWith(type.typeArgument)
+        }
+
+        val collection = KotlinCollectionReferences[type.classOrFail.owner.classId]
+
+        if (collection != null) {
+            val parts = (type as IrSimpleType).arguments.map { kotlinType(it.typeOrFail, finder) }
+            return finder.findClass(collection)!!.typeWith(parts)
+        }
+
+        if (type.isTuple) {
+            val tuple = KotlinTuples.entries.single { it.value == type.classOrFail.owner.classId }
+            val parts = (type as IrSimpleType).arguments.map { kotlinType(it.typeOrFail, finder) }
+
+            return finder.findClass(tuple.key)!!.typeWith(parts)
         }
 
         val builtin = Shuttle.Reference.builtins.indexOf(type.classOrFail.owner.classId)
@@ -672,11 +959,16 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
                 Shuttle.Adapter.DescriptorScope.property.callableName
             }
 
-            val adapter = if (optional) {
-                val field = ModelField(twin, property.name)
-                optionalAdapter(property.type, field, finder, export = false)
-            } else {
-                property.type.adapter(deep = false)
+            val field = ModelField(twin, property.name)
+
+            val adapter = when {
+                optional -> optionalAdapter(property.type, field, finder, export = false)
+
+                property.type.isTuple -> {
+                    adapterOf(property.type, field.modelType, field.reference, finder, false)
+                }
+
+                else -> property.type.adapter(deep = false)
             }
 
             irResolvedCall(
@@ -723,6 +1015,10 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
                         finder = finder,
                         export = true
                     )
+                )
+
+                parameter.type.isTuple -> listOf(
+                    tupleAdapter(parameter.type, field.modelType, field.reference, finder, true)
                 )
 
                 else -> listOfNotNull(parameter.type.adapter(deep = false))
@@ -788,6 +1084,13 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
                     )
                 }
 
+                property.type.isTuple -> {
+                    val field = ModelField(twin, property.name)
+                    val type = property.type
+
+                    listOf(tupleAdapter(type, field.modelType, field.reference, finder, true))
+                }
+
                 else -> listOfNotNull(property.type.adapter(deep = false))
             }
 
@@ -795,17 +1098,18 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
 
             // An array is converted as the list of its elements, then built.
             val array = property.type.classOrNull?.owner?.classId == Shuttle.Reference.array
-            val element = (parameter.type as IrSimpleType).arguments.firstOrNull()?.typeOrFail
+            val element = if (array) modelElementOf(parameter.type, finder) else null
+            val list = element?.let { irBuiltIns.listClass.typeWith(it) }
 
             val converted = irResolvedCall(
                 receiver = converter,
                 name = convertName(property.type),
-                type = if (array) irBuiltIns.listClass.typeWith(element!!) else parameter.type,
+                type = list ?: parameter.type,
                 extension = value,
                 arguments = adapters
             )
 
-            if (array) irTypedArray(converted, element!!, finder) else converted
+            if (element != null) arrayOf(converted, element, parameter.type, finder) else converted
         }
     }
 
@@ -832,7 +1136,9 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
             StandardClassIds.Set -> "Set"
             StandardClassIds.Array -> "Array"
             StandardClassIds.Map -> "Map"
+            in KotlinPrimitiveArrays -> "PrimitiveArray"
             Shuttle.Resource.handle -> RESOURCE
+            Shuttle.Handle.serverHandle -> HANDLE
             else -> MODEL
         }
 
@@ -860,10 +1166,14 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
             return RESOURCE
         }
 
+        if (classId == Shuttle.Reference.handle) {
+            return HANDLE
+        }
+
         CollectionLeaves[classId]?.let { return it }
 
         if (classId == Shuttle.Reference.map) {
-            return "Map"
+            return MAP
         }
 
         if (isComposite) {
@@ -920,7 +1230,7 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
             val inner = innerType ?: return true
             val leaf = inner.leaf()
 
-            val held = setOf(COMPOSITE, RESOURCE) + CollectionLeaves.values
+            val held = setOf(COMPOSITE, RESOURCE, HANDLE, MAP) + CollectionLeaves.values
             return leaf == null || leaf in held || inner.isOptional
         }
 
@@ -945,8 +1255,14 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
     private val IrType.isResource: Boolean
         get() = classOrNull?.owner?.classId == Shuttle.Reference.resource
 
+    private val IrType.isHandle: Boolean
+        get() = classOrNull?.owner?.classId == Shuttle.Reference.handle
+
     private val IrType.isComposite: Boolean
         get() = classOrNull?.owner?.classId == Shuttle.Reference.composite
+
+    private val IrType.isTuple: Boolean
+        get() = classOrNull?.owner?.classId in KotlinTuples.values
 
     // From CompositeReference<Type, Mapper>.
     private fun IrBuilderWithScope.composite(type: IrType, finder: DeclarationFinder): IrComposite {
@@ -1024,6 +1340,8 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
         const val RESOURCE = "Resource"
         const val COMPOSITE = "Composite"
         const val OPTIONAL_MODEL = "OptionalModel"
+        const val MAP = "Map"
+        const val HANDLE = "Handle"
 
         // The leaf of each collection reference, which names its adapter functions.
         val CollectionLeaves = mapOf(
@@ -1032,6 +1350,14 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
             Shuttle.Reference.array to "Array"
         )
     }
+
+    // The Kotlin type of each collection reference.
+    private val KotlinCollectionReferences = mapOf(
+        Shuttle.Reference.list to StandardClassIds.List,
+        Shuttle.Reference.set to StandardClassIds.Set,
+        Shuttle.Reference.array to StandardClassIds.Array,
+        Shuttle.Reference.map to StandardClassIds.Map
+    )
 
     private val twinNames = setOf(
         Shuttle.Adapter.importName,

@@ -3,7 +3,7 @@
 package shuttle.client.dsl.reference
 
 import shuttle.client.adapter.ReferenceImportAdapter
-import shuttle.client.compiler.reference.emptyList
+import shuttle.client.compiler.reference.emptySet
 import shuttle.client.compiler.reference.excluding
 import shuttle.client.compiler.reference.impl
 import shuttle.client.compiler.reference.including
@@ -27,7 +27,7 @@ public interface SetOperations {
 
     // Like Kotlin's emptySet<T>(), the adapter giving the type of the elements.
     public fun <T, E> EmptySet(adapter: ReferenceImportAdapter<T, E>): SetReference<E> =
-        emptyList(adapter).let { it.set(it.operand) }
+        emptySet(adapter)
 
     ///////////////////////////////////////////////////////////////////////////
     // Sets

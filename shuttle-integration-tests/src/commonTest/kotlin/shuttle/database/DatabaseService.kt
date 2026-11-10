@@ -10,12 +10,15 @@ import shuttle.annotation.Function
 import shuttle.annotation.FunctionInput
 import shuttle.annotation.FunctionOutput
 import shuttle.annotation.FunctionTransfer
+import shuttle.annotation.HandleBinding
 import shuttle.annotation.ProgramInput
 import shuttle.annotation.ProgramOutput
+import shuttle.annotation.Property
 import shuttle.annotation.ResourceBinding
 import shuttle.annotation.ServerEnvironment
 import shuttle.annotation.ServerService
 import shuttle.annotation.Service
+import shuttle.handle.ServerHandle
 import shuttle.resource.ResourceHandle
 
 // The resource as shared code names it. Only the server knows its concrete type.
@@ -58,6 +61,41 @@ class Optionally(val query: Query?, val otherwise: Int)
 @FunctionOutput
 class Found(val connection: ResourceHandle<Connection>?)
 
+// Handles sit in collections and maps, nullable ones too.
+@FunctionInput
+class Pool(
+    val connections: List<ResourceHandle<Connection>>,
+    val spare: Map<String, ResourceHandle<Connection>?>
+)
+
+@FunctionOutput
+class Pooled(val names: List<String>, val connections: List<ResourceHandle<Connection>>)
+
+// A namespace, which crosses nothing, and handles, objects the server owns that never leave it.
+object Catalog
+
+interface Registry
+
+interface Volume
+
+// The concrete objects. A volume is closeable, but Shuttle never closes a handle.
+class DiskRegistry(val disks: List<Disk>)
+
+class Disk(val name: String, val size: Int) : AutoCloseable {
+
+    var closed = false
+
+    override fun close() {
+        closed = true
+    }
+}
+
+@FunctionInput
+class Lookup(val registry: ServerHandle<Registry>, val name: String)
+
+@FunctionOutput
+class Volumes(val all: List<ServerHandle<Volume>>, val largest: ServerHandle<Volume>?)
+
 @Service(
     id = "test.DatabaseService",
     functions = [
@@ -68,15 +106,27 @@ class Found(val connection: ResourceHandle<Connection>?)
         Function("names", Sessions::class, String::class, suspend = true),
         Function("nameOr", Maybe::class, String::class),
         Function("measure", Optionally::class, Int::class),
-        Function("find", String::class, Found::class)
+        Function("find", String::class, Found::class),
+        Function("poolAll", Pool::class, Pooled::class)
     ],
     extensions = [
         Function("name", Connection::class, String::class),
-        Function("query", Query::class, Int::class)
+        Function("query", Query::class, Int::class),
+        Function("find", Lookup::class, Volume::class),
+        Function("size", Volume::class, Int::class),
+        Function("volumes", Registry::class, Volumes::class)
     ],
-    resources = [Connection::class]
+    properties = [Property("registry", Catalog::class, Registry::class)],
+    resources = [Connection::class],
+    handles = [Registry::class, Volume::class]
 )
-interface DatabaseService
+interface DatabaseService {
+
+    // Experiment: functions declared in the service body, with Kotlin nullability and generics.
+    fun Registry.lookup(name: String): Volume?
+
+    suspend fun sizes(registry: Registry, names: List<String>): Map<String, Int>
+}
 
 @ProgramInput
 class Name(val value: String)
@@ -98,6 +148,12 @@ class Collect(val count: Int, val opened: FlowCollector<Opened>)
 class Uses(val uses: Flow<Use>)
 
 @ProgramInput
+class Handles(val connections: List<ResourceHandle<Connection>>)
+
+@ProgramOutput
+class Handled(val first: String, val connections: List<ResourceHandle<Connection>>)
+
+@ProgramInput
 class MaybeUse(val connection: ResourceHandle<Connection>?)
 
 @ProgramOutput
@@ -110,11 +166,34 @@ class MaybeOpened(val connection: ResourceHandle<Connection>?)
 // Keeps every connection it opens, so tests can see which ones are closed.
 @ServerService(
     DatabaseService::class,
-    resources = [ResourceBinding(Connection::class, DatabaseConnection::class)]
+    resources = [ResourceBinding(Connection::class, DatabaseConnection::class)],
+    handles = [
+        HandleBinding(Registry::class, DiskRegistry::class),
+        HandleBinding(Volume::class, Disk::class)
+    ]
 )
 class DatabaseServerService {
 
     val opened = mutableListOf<DatabaseConnection>()
+
+    val disks = DiskRegistry(listOf(Disk("a", 1), Disk("b", 3)))
+
+    override fun Catalog.registry(): DiskRegistry = disks
+
+    override fun find(registry: DiskRegistry, name: String): Disk =
+        registry.disks.first { it.name == name }
+
+    override fun size(value: Disk): Int = value.size
+
+    override fun DiskRegistry.lookup(name: String): Disk? = disks.firstOrNull { it.name == name }
+
+    override suspend fun sizes(registry: DiskRegistry, names: List<String>): Map<String, Int> =
+        names.associateWith { name -> registry.disks.first { it.name == name }.size }
+
+    override fun volumes(value: DiskRegistry): Volumes = Volumes(
+        all = value.disks.map { it.asHandle() },
+        largest = value.disks.maxByOrNull { it.size }?.asHandle()
+    )
 
     override fun open(value: String): DatabaseConnection =
         DatabaseConnection(value).also(opened::add)
@@ -131,6 +210,14 @@ class DatabaseServerService {
     override suspend fun connectAll(count: Int, sink: FlowCollector<Session>) {
         repeat(count) { sink.emit(connect("db$it")) }
     }
+
+    override fun poolAll(
+        connections: List<ResourceHandle<Connection>>,
+        spare: Map<String, ResourceHandle<Connection>?>
+    ): Pooled = Pooled(
+        names = (connections + spare.values).map { it?.resource?.name ?: "-" },
+        connections = connections.reversed()
+    )
 
     override fun nameOr(connection: DatabaseConnection?, fallback: String): String =
         connection?.name ?: fallback

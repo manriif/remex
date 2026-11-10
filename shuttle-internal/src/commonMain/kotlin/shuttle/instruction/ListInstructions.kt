@@ -4,9 +4,11 @@ import shuttle.bytecode.BufferReader
 import shuttle.bytecode.BufferWriter
 import shuttle.bytecode.Symbols
 
-// A list is a handle to its elements, each read like the element of a flow, with
-// PullStreamInstruction. Size and Get also apply to lists. An element given as an operand is
-// popped like call arguments, its first field on top.
+// A collection is a handle to its elements, each read like the element of a flow, with
+// PullStreamInstruction. A list or an array is a Kotlin list, a set a Kotlin set, so a set finds
+// an element by its hash. Size applies to every collection and map, Get to lists. An element given
+// as an operand is popped like call arguments, its first field on top. An instruction that reads
+// a list also reads a set, in its order, like Kotlin's Iterable functions.
 public sealed class ListInstruction : Instruction()
 
 /**
@@ -152,6 +154,28 @@ public class LastIndexOfListInstruction(public val fields: Short) : ListInstruct
 }
 
 /**
+ * Pops an element of the fields, then a collection, and pushes whether it holds the element. A set
+ * finds it by its hash, a list compares each element.
+ */
+public class ContainsListInstruction(public val fields: Short) : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ListContains
+
+    override fun toString(symbols: Symbols?): String = format("Look for the element", fields)
+
+    internal companion object Codec : InstructionCodec<ContainsListInstruction> {
+
+        override fun BufferWriter.write(value: ContainsListInstruction) {
+            writeShort(value.fields)
+        }
+
+        override fun BufferReader.read(): ContainsListInstruction =
+            ContainsListInstruction(fields = readShort())
+    }
+}
+
+/**
  * Pops the end and start indices, then a list, and pushes a view of the elements between them,
  * the end excluded.
  */
@@ -164,7 +188,8 @@ public data object SubListInstruction : ListInstruction() {
 }
 
 /**
- * Pops a list, then another, and pushes a list of the elements of both, in order.
+ * Pops a collection, then another, and pushes the elements of both, in order. A set gives a set,
+ * like Kotlin's plus.
  */
 public data object PlusListInstruction : ListInstruction() {
 
@@ -175,7 +200,8 @@ public data object PlusListInstruction : ListInstruction() {
 }
 
 /**
- * Pops an element of the fields, then a list, and pushes a list ending with the element.
+ * Pops an element of the fields, then a collection, and pushes its elements then the element.
+ * A set gives a set.
  */
 public class PlusElementListInstruction(public val fields: Short) : ListInstruction() {
 
@@ -208,19 +234,20 @@ public data object ReversedListInstruction : ListInstruction() {
 }
 
 /**
- * Pops a list, then another, and pushes whether they have equal elements in the same order.
+ * Pops a collection or a map, then another of the same kind, and pushes whether they are equal
+ * like Kotlin's: lists in order, sets and maps in any order.
  */
 public data object EqualsListInstruction : ListInstruction() {
 
     override val instructionId: InstructionId
         get() = ListEquals
 
-    override fun toString(symbols: Symbols?): String = format("Compare two lists")
+    override fun toString(symbols: Symbols?): String = format("Compare two collections")
 }
 
 /**
- * Pops a list and pushes a new list of its distinct elements, in order of first occurrence,
- * which a set holds. A mutable set may change it.
+ * Pops a collection and pushes a new set of its elements, in order of first occurrence. A mutable
+ * set may change it.
  */
 public data object ToSetInstruction : ListInstruction() {
 
@@ -231,19 +258,8 @@ public data object ToSetInstruction : ListInstruction() {
 }
 
 /**
- * Pops a list, then another, and pushes whether they hold equal elements, in any order, like
- * two sets.
- */
-public data object EqualsSetInstruction : ListInstruction() {
-
-    override val instructionId: InstructionId
-        get() = ListEqualsSet
-
-    override fun toString(symbols: Symbols?): String = format("Compare two sets")
-}
-
-/**
- * Pops a list, then another, and pushes the elements of the second not in the first.
+ * Pops a collection, then another, and pushes the elements of the second not in the first.
+ * A set gives a set.
  */
 public data object MinusListInstruction : ListInstruction() {
 
@@ -254,7 +270,8 @@ public data object MinusListInstruction : ListInstruction() {
 }
 
 /**
- * Pops an element of the fields, then a list, and pushes a list without its first occurrence.
+ * Pops an element of the fields, then a collection, and pushes its elements without the first
+ * occurrence. A set gives a set.
  */
 public class MinusElementListInstruction(public val fields: Short) : ListInstruction() {
 
@@ -276,7 +293,8 @@ public class MinusElementListInstruction(public val fields: Short) : ListInstruc
 }
 
 /**
- * Pops a list and pushes a copy of it, which a later change of either does not reach.
+ * Pops a collection or a map and pushes a list of its elements or entries, which a later change of
+ * either does not reach.
  */
 public data object CopyListInstruction : ListInstruction() {
 
@@ -333,8 +351,9 @@ public class AddListInstruction(public val fields: Short) : ListInstruction() {
 }
 
 /**
- * Pops an element of the fields, then a mutable list, adds the element at its end when absent,
- * like a set, and pushes whether it did.
+ * Pops an element of the fields, then a mutable set or collection view, adds the element and
+ * pushes whether it changed. A set adds it when absent, a view of a map throws
+ * UnsupportedOperationException, like Kotlin.
  */
 public class AddSetInstruction(public val fields: Short) : ListInstruction() {
 
@@ -379,8 +398,8 @@ public class InsertListInstruction(public val fields: Short) : ListInstruction()
 }
 
 /**
- * Pops an element of the fields, then a mutable list, removes its first occurrence and pushes
- * whether it did.
+ * Pops an element of the fields, then a mutable collection, removes its first occurrence and
+ * pushes whether it did.
  */
 public class RemoveListInstruction(public val fields: Short) : ListInstruction() {
 
@@ -413,8 +432,8 @@ public data object RemoveAtListInstruction : ListInstruction() {
 }
 
 /**
- * Pops a list, then a mutable list, adds the elements of the first at its end and pushes
- * whether it changed.
+ * Pops a collection, then a mutable collection, adds the elements of the first and pushes
+ * whether it changed. A set adds those it lacks.
  */
 public data object AddAllListInstruction : ListInstruction() {
 
@@ -425,20 +444,8 @@ public data object AddAllListInstruction : ListInstruction() {
 }
 
 /**
- * Pops a list, then a mutable list, adds the elements of the first it lacks at its end, like a
- * set, and pushes whether it changed.
- */
-public data object AddAllSetInstruction : ListInstruction() {
-
-    override val instructionId: InstructionId
-        get() = ListAddAllSet
-
-    override fun toString(symbols: Symbols?): String = format("Add the absent elements")
-}
-
-/**
- * Pops a list, then a mutable list, removes every element of the first and pushes whether it
- * changed.
+ * Pops a collection, then a mutable collection, removes every element of the first and pushes
+ * whether it changed.
  */
 public data object RemoveAllListInstruction : ListInstruction() {
 
@@ -449,8 +456,8 @@ public data object RemoveAllListInstruction : ListInstruction() {
 }
 
 /**
- * Pops a list, then a mutable list, keeps only the elements of the first and pushes whether it
- * changed.
+ * Pops a collection, then a mutable collection, keeps only the elements of the first and pushes
+ * whether it changed.
  */
 public data object RetainAllListInstruction : ListInstruction() {
 
@@ -461,7 +468,7 @@ public data object RetainAllListInstruction : ListInstruction() {
 }
 
 /**
- * Pops a mutable list and removes all its elements.
+ * Pops a mutable collection or map and removes all its elements or entries.
  */
 public data object ClearListInstruction : ListInstruction() {
 
@@ -472,8 +479,42 @@ public data object ClearListInstruction : ListInstruction() {
 }
 
 /**
- * Pops a list of keys, then a list, and pushes a new list of the elements of the second, in the
- * ascending order of the first field of their keys, at the same index. The sort is stable.
+ * Pops an element of the fields, then a mutable list, and replaces every element with it, like
+ * Kotlin's fill.
+ */
+public class FillListInstruction(public val fields: Short) : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ListFill
+
+    override fun toString(symbols: Symbols?): String = format("Fill with the element", fields)
+
+    internal companion object Codec : InstructionCodec<FillListInstruction> {
+
+        override fun BufferWriter.write(value: FillListInstruction) {
+            writeShort(value.fields)
+        }
+
+        override fun BufferReader.read(): FillListInstruction =
+            FillListInstruction(fields = readShort())
+    }
+}
+
+/**
+ * Pops a collection, then a mutable list of the same size, and replaces the elements of the list
+ * with those of the collection, in order. An in-place sort or reverse writes back its result so.
+ */
+public data object ReplaceAllListInstruction : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ListReplaceAll
+
+    override fun toString(symbols: Symbols?): String = format("Replace the elements in order")
+}
+
+/**
+ * Pops a list of keys, then a collection, and pushes a new list of the elements of the second, in
+ * the ascending order of the first field of their keys, at the same index. The sort is stable.
  */
 public data object SortByListInstruction : ListInstruction() {
 
@@ -495,11 +536,267 @@ public data object SortByDescendingListInstruction : ListInstruction() {
 }
 
 ///////////////////////////////////////////////////////////////////////////
+// Functions
+///////////////////////////////////////////////////////////////////////////
+
+// What Kotlin's collection functions do in one step, on any collection. A new collection is a
+// list unless told otherwise.
+
+/**
+ * Pops a String message, then a value, and pushes the value back. A null one throws
+ * NoSuchElementException with the message, like Kotlin's first { } with no match.
+ */
+public data object RequireElementListInstruction : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ListRequireElement
+
+    override fun toString(symbols: Symbols?): String = format("Require an element")
+}
+
+/**
+ * Pops a list of keys and pushes the index of the first greatest one, by its first field, or -1
+ * when it is empty.
+ */
+public data object MaxIndexListInstruction : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ListMaxIndex
+
+    override fun toString(symbols: Symbols?): String = format("Find the greatest key")
+}
+
+/**
+ * Like MaxIndexListInstruction, for the first least key.
+ */
+public data object MinIndexListInstruction : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ListMinIndex
+
+    override fun toString(symbols: Symbols?): String = format("Find the least key")
+}
+
+/**
+ * Pops a collection, then another, and pushes whether the second holds every element of the
+ * first.
+ */
+public data object ContainsAllListInstruction : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ListContainsAll
+
+    override fun toString(symbols: Symbols?): String = format("Look for every element")
+}
+
+/**
+ * Pops a list of keys, then a collection, and pushes a new list of the elements whose key, at the
+ * same index, is seen first, like Kotlin's distinctBy.
+ */
+public data object DistinctByListInstruction : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ListDistinctBy
+
+    override fun toString(symbols: Symbols?): String = format("Keep the distinct keys")
+}
+
+/**
+ * Pops a collection, then another, and pushes a new set of the elements of the second also in
+ * the first, like Kotlin's intersect.
+ */
+public data object IntersectListInstruction : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ListIntersect
+
+    override fun toString(symbols: Symbols?): String = format("Keep the common elements")
+}
+
+/**
+ * Pops a collection, then another, and pushes a new list of pairs, the fields of an element of
+ * the second then those of the first at the same index, as long as the shorter one.
+ */
+public data object ZipListInstruction : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ListZip
+
+    override fun toString(symbols: Symbols?): String = format("Pair the elements")
+}
+
+/**
+ * Pops an Int size, then a collection, and pushes a new list of lists of that size, the last one
+ * maybe shorter, each a field of its element.
+ */
+public data object ChunkedListInstruction : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ListChunked
+
+    override fun toString(symbols: Symbols?): String = format("Split into chunks")
+}
+
+/**
+ * Pops a Boolean for partial windows, an Int step, an Int size, then a collection, and pushes a
+ * new list of windows, each a list held by a field of its element, like Kotlin's windowed.
+ */
+public data object WindowedListInstruction : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ListWindowed
+
+    override fun toString(symbols: Symbols?): String = format("Slide a window")
+}
+
+/**
+ * Pops an Int count, then a collection, and pushes a new list of its first elements.
+ */
+public data object TakeListInstruction : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ListTake
+
+    override fun toString(symbols: Symbols?): String = format("Take the first elements")
+}
+
+/**
+ * Pops an Int count, then a collection, and pushes a new list of its last elements.
+ */
+public data object TakeLastListInstruction : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ListTakeLast
+
+    override fun toString(symbols: Symbols?): String = format("Take the last elements")
+}
+
+/**
+ * Pops an Int count, then a collection, and pushes a new list without its first elements.
+ */
+public data object DropListInstruction : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ListDrop
+
+    override fun toString(symbols: Symbols?): String = format("Drop the first elements")
+}
+
+/**
+ * Pops an Int count, then a collection, and pushes a new list without its last elements.
+ */
+public data object DropLastListInstruction : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ListDropLast
+
+    override fun toString(symbols: Symbols?): String = format("Drop the last elements")
+}
+
+/**
+ * Pops a collection and pushes a new list of its elements in a random order.
+ */
+public data object ShuffledListInstruction : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ListShuffled
+
+    override fun toString(symbols: Symbols?): String = format("Shuffle into a new list")
+}
+
+/**
+ * Pops a collection and pushes the handle of a random element. An empty one throws
+ * NoSuchElementException, like Kotlin.
+ */
+public data object RandomListInstruction : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ListRandom
+
+    override fun toString(symbols: Symbols?): String = format("Pick a random element")
+}
+
+/**
+ * Pops a mutable list and shuffles its elements in place.
+ */
+public data object ShuffleListInstruction : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ListShuffle
+
+    override fun toString(symbols: Symbols?): String = format("Shuffle in place")
+}
+
+/**
+ * Pops a collection, an Int index, then a mutable list, inserts the elements at the index and
+ * pushes whether it changed.
+ */
+public data object InsertAllListInstruction : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ListInsertAll
+
+    override fun toString(symbols: Symbols?): String = format("Insert the elements at the index")
+}
+
+///////////////////////////////////////////////////////////////////////////
+// Strings and byte arrays
+///////////////////////////////////////////////////////////////////////////
+
+// Each element of the new list is a single leaf.
+
+/**
+ * Pops an Int limit, a Boolean ignoring case, a delimiter String, then a String, and pushes a
+ * new list of its parts, like Kotlin's split.
+ */
+public data object SplitStringListInstruction : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = StringSplit
+
+    override fun toString(symbols: Symbols?): String = format("Split the string")
+}
+
+/**
+ * Pops a String and pushes a new list of its lines, like Kotlin's lines.
+ */
+public data object LinesStringListInstruction : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = StringLines
+
+    override fun toString(symbols: Symbols?): String = format("Split into lines")
+}
+
+/**
+ * Pops a String and pushes a new list of its characters.
+ */
+public data object CharsStringListInstruction : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = StringChars
+
+    override fun toString(symbols: Symbols?): String = format("List the characters")
+}
+
+/**
+ * Pops a ByteArray and pushes a new list of its bytes.
+ */
+public data object BytesListInstruction : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ByteArrayBytes
+
+    override fun toString(symbols: Symbols?): String = format("List the bytes")
+}
+
+///////////////////////////////////////////////////////////////////////////
 // Maps
 ///////////////////////////////////////////////////////////////////////////
 
-// A map is a list of entries, each the fields of its key, then those of its value. Keys are
-// distinct, compared field by field.
+// A map is a Kotlin map of keys to values, each an element, found by the hash of its key. It
+// keeps the order its keys were first put in. Read as a collection, its elements are its
+// entries, each the fields of its key, then those of its value.
 
 /**
  * Pops the entries, the last one on top, each a key then a value, and pushes a map of them.
@@ -534,14 +831,36 @@ public class CreateMapInstruction(
 }
 
 /**
- * Pops a key of the key fields, then a map, and pushes the handle of its entry, or null.
+ * Pops a collection whose elements are each a key of the key fields then a value, like pairs or
+ * entries, and pushes a map of them. A repeated key keeps its first place and its last value.
+ */
+public class ToMapInstruction(public val keyFields: Short) : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = MapOfCollection
+
+    override fun toString(symbols: Symbols?): String = format("Associate the pairs", keyFields)
+
+    internal companion object Codec : InstructionCodec<ToMapInstruction> {
+
+        override fun BufferWriter.write(value: ToMapInstruction) {
+            writeShort(value.keyFields)
+        }
+
+        override fun BufferReader.read(): ToMapInstruction =
+            ToMapInstruction(keyFields = readShort())
+    }
+}
+
+/**
+ * Pops a key of the key fields, then a map, and pushes the handle of its value, or null.
  */
 public class GetMapInstruction(public val keyFields: Short) : ListInstruction() {
 
     override val instructionId: InstructionId
         get() = MapGet
 
-    override fun toString(symbols: Symbols?): String = format("Get the entry of the key", keyFields)
+    override fun toString(symbols: Symbols?): String = format("Get the value of the key", keyFields)
 
     internal companion object Codec : InstructionCodec<GetMapInstruction> {
 
@@ -555,50 +874,180 @@ public class GetMapInstruction(public val keyFields: Short) : ListInstruction() 
 }
 
 /**
- * Pops a map and pushes a new list of its keys, in order.
+ * Pops a key of the key fields, then a map, and pushes whether the map has the key.
  */
-public class KeysMapInstruction(public val keyFields: Short) : ListInstruction() {
+public class ContainsKeyMapInstruction(public val keyFields: Short) : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = MapContainsKey
+
+    override fun toString(symbols: Symbols?): String = format("Look for the key", keyFields)
+
+    internal companion object Codec : InstructionCodec<ContainsKeyMapInstruction> {
+
+        override fun BufferWriter.write(value: ContainsKeyMapInstruction) {
+            writeShort(value.keyFields)
+        }
+
+        override fun BufferReader.read(): ContainsKeyMapInstruction =
+            ContainsKeyMapInstruction(keyFields = readShort())
+    }
+}
+
+/**
+ * Pops a value of the value fields, then a map, and pushes whether a key maps to it.
+ */
+public class ContainsValueMapInstruction(public val valueFields: Short) : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = MapContainsValue
+
+    override fun toString(symbols: Symbols?): String = format("Look for the value", valueFields)
+
+    internal companion object Codec : InstructionCodec<ContainsValueMapInstruction> {
+
+        override fun BufferWriter.write(value: ContainsValueMapInstruction) {
+            writeShort(value.valueFields)
+        }
+
+        override fun BufferReader.read(): ContainsValueMapInstruction =
+            ContainsValueMapInstruction(valueFields = readShort())
+    }
+}
+
+/**
+ * Pops a map and pushes a view of its keys, a set which later changes of the map reach. Removing
+ * a key from a mutable one removes its entry.
+ */
+public data object KeysMapInstruction : ListInstruction() {
 
     override val instructionId: InstructionId
         get() = MapKeys
 
-    override fun toString(symbols: Symbols?): String = format("Take the keys", keyFields)
-
-    internal companion object Codec : InstructionCodec<KeysMapInstruction> {
-
-        override fun BufferWriter.write(value: KeysMapInstruction) {
-            writeShort(value.keyFields)
-        }
-
-        override fun BufferReader.read(): KeysMapInstruction =
-            KeysMapInstruction(keyFields = readShort())
-    }
+    override fun toString(symbols: Symbols?): String = format("View the keys")
 }
 
 /**
- * Pops a map and pushes a new list of its values, in order.
+ * Pops a map and pushes a view of its values, a collection which later changes of the map reach.
  */
-public class ValuesMapInstruction(public val keyFields: Short) : ListInstruction() {
+public data object ValuesMapInstruction : ListInstruction() {
 
     override val instructionId: InstructionId
         get() = MapValues
 
-    override fun toString(symbols: Symbols?): String = format("Take the values", keyFields)
+    override fun toString(symbols: Symbols?): String = format("View the values")
+}
 
-    internal companion object Codec : InstructionCodec<ValuesMapInstruction> {
+/**
+ * Pops a map and pushes a view of its entries, a set of the key fields then the value fields of
+ * each, which later changes of the map reach.
+ */
+public class EntriesMapInstruction(public val keyFields: Short) : ListInstruction() {
 
-        override fun BufferWriter.write(value: ValuesMapInstruction) {
+    override val instructionId: InstructionId
+        get() = MapEntries
+
+    override fun toString(symbols: Symbols?): String = format("View the entries", keyFields)
+
+    internal companion object Codec : InstructionCodec<EntriesMapInstruction> {
+
+        override fun BufferWriter.write(value: EntriesMapInstruction) {
             writeShort(value.keyFields)
         }
 
-        override fun BufferReader.read(): ValuesMapInstruction =
-            ValuesMapInstruction(keyFields = readShort())
+        override fun BufferReader.read(): EntriesMapInstruction =
+            EntriesMapInstruction(keyFields = readShort())
     }
 }
 
 /**
+ * Pops a map and pushes a copy of it, which a later change of either does not reach.
+ */
+public data object CopyMapInstruction : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = MapCopy
+
+    override fun toString(symbols: Symbols?): String = format("Copy the map")
+}
+
+/**
+ * Pops a map, then another, and pushes a new map of the entries of both. The first one popped
+ * gives the value of a key both have, like Kotlin's plus.
+ */
+public data object PlusMapInstruction : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = MapPlus
+
+    override fun toString(symbols: Symbols?): String = format("Join two maps")
+}
+
+/**
+ * Pops an entry of the key fields and the value fields, then a map, and pushes a new map with the
+ * entry put.
+ */
+public class PlusEntryMapInstruction(
+    public val keyFields: Short,
+    public val valueFields: Short
+) : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = MapPlusEntry
+
+    override fun toString(symbols: Symbols?): String =
+        format("Put the entry in a new map", keyFields, valueFields)
+
+    internal companion object Codec : InstructionCodec<PlusEntryMapInstruction> {
+
+        override fun BufferWriter.write(value: PlusEntryMapInstruction) {
+            writeShort(value.keyFields)
+            writeShort(value.valueFields)
+        }
+
+        override fun BufferReader.read(): PlusEntryMapInstruction = PlusEntryMapInstruction(
+            keyFields = readShort(),
+            valueFields = readShort()
+        )
+    }
+}
+
+/**
+ * Pops a key of the key fields, then a map, and pushes a new map without the key.
+ */
+public class MinusKeyMapInstruction(public val keyFields: Short) : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = MapMinusKey
+
+    override fun toString(symbols: Symbols?): String =
+        format("Remove the key from a new map", keyFields)
+
+    internal companion object Codec : InstructionCodec<MinusKeyMapInstruction> {
+
+        override fun BufferWriter.write(value: MinusKeyMapInstruction) {
+            writeShort(value.keyFields)
+        }
+
+        override fun BufferReader.read(): MinusKeyMapInstruction =
+            MinusKeyMapInstruction(keyFields = readShort())
+    }
+}
+
+/**
+ * Pops a collection of keys, then a map, and pushes a new map without them.
+ */
+public data object MinusKeysMapInstruction : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = MapMinusKeys
+
+    override fun toString(symbols: Symbols?): String = format("Remove the keys from a new map")
+}
+
+/**
  * Pops an entry of the key fields and the value fields, then a mutable map, and puts the entry.
- * A present key keeps its place. Pushes the handle of the entry it replaced, or null.
+ * A present key keeps its place. Pushes the handle of the value it replaced, or null.
  */
 public class PutMapInstruction(
     public val keyFields: Short,
@@ -626,8 +1075,8 @@ public class PutMapInstruction(
 }
 
 /**
- * Pops a key of the key fields, then a mutable map, removes its entry and pushes its handle, or
- * null.
+ * Pops a key of the key fields, then a mutable map, removes its entry and pushes the handle of its
+ * value, or null.
  */
 public class RemoveMapInstruction(public val keyFields: Short) : ListInstruction() {
 
@@ -650,20 +1099,10 @@ public class RemoveMapInstruction(public val keyFields: Short) : ListInstruction
 /**
  * Pops a map, then a mutable map, and puts every entry of the first, in order.
  */
-public class PutAllMapInstruction(public val keyFields: Short) : ListInstruction() {
+public data object PutAllMapInstruction : ListInstruction() {
 
     override val instructionId: InstructionId
         get() = MapPutAll
 
-    override fun toString(symbols: Symbols?): String = format("Put the entries", keyFields)
-
-    internal companion object Codec : InstructionCodec<PutAllMapInstruction> {
-
-        override fun BufferWriter.write(value: PutAllMapInstruction) {
-            writeShort(value.keyFields)
-        }
-
-        override fun BufferReader.read(): PutAllMapInstruction =
-            PutAllMapInstruction(keyFields = readShort())
-    }
+    override fun toString(symbols: Symbols?): String = format("Put the entries")
 }

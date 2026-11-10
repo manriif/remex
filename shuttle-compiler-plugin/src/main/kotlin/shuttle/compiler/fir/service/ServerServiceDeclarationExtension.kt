@@ -140,10 +140,18 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
     ): Set<Name> {
         classSymbol.functionsOf?.let { serverService ->
             val names = serverService.implementedServiceNames(session) ?: return emptySet()
-            val bound = serverService.resourceBindings(session).isNotEmpty()
-            val handles = listOf(ServerServiceNames.asHandle, ServerServiceNames.resource)
+            val resources = serverService.resourceBindings(session).isNotEmpty()
+            val handles = serverService.handleBindings(session).isNotEmpty()
 
-            return (names.functions + handles.takeIf { bound }.orEmpty()).toSet()
+            val helpers = listOfNotNull(
+                ServerServiceNames.asHandle.takeIf { resources || handles },
+                ServerServiceNames.resource.takeIf { resources },
+                ServerServiceNames.value.takeIf { handles }
+            )
+
+            val signatures = serverService.serviceSymbol(session)?.signatureFunctions().orEmpty()
+
+            return (names.functions + helpers + signatures.map { it.name }).toSet()
         }
 
         if (!classSymbol.isCompanion || classSymbol.serverService == null) {
@@ -162,16 +170,32 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
 
         owner.functionsOf?.let { serverService ->
             val service = serverService.implementedService(session) ?: return emptyList()
-            val bindings = serverService.resourceBindings(session)
+            val resources = serverService.resourceBindings(session)
+            val handles = serverService.handleBindings(session)
+            val bindings = resources + handles
             val name = callableId.callableName
 
             if (name == ServerServiceNames.asHandle) {
-                return bindings.map { (marker, resource) -> asHandle(owner, marker, resource) }
+                val resourceHandles = resources.map { (marker, resource) ->
+                    asHandle(owner, marker, resource, Shuttle.Resource.handle)
+                }
+
+                val serverHandles = handles.map { (marker, type) ->
+                    asHandle(owner, marker, type, Shuttle.Handle.serverHandle)
+                }
+
+                return resourceHandles + serverHandles
             }
 
-            return service.functions.filter { it.name == name }.map { serviceFunction ->
+            val functions = service.functions.filter { it.name == name }.map { serviceFunction ->
                 function(owner, serviceFunction, bindings) ?: return emptyList()
             }
+
+            val signatures = serverService.serviceSymbol(session)?.signatureFunctions().orEmpty()
+                .filter { it.name == name }
+                .map { signature(owner, it, bindings) }
+
+            return functions + signatures
         }
 
         return listOfNotNull(install(owner, callableId))
@@ -185,12 +209,16 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
         val owner = context?.owner ?: return emptyList()
         val serverService = owner.functionsOf ?: return emptyList()
 
-        if (callableId.callableName != ServerServiceNames.resource) {
-            return emptyList()
-        }
+        return when (callableId.callableName) {
+            ServerServiceNames.resource -> serverService.resourceBindings(session).map {
+                (marker, resource) -> held(owner, marker, resource, Shuttle.Resource.handle)
+            }
 
-        return serverService.resourceBindings(session).map { (marker, resource) ->
-            resource(owner, marker, resource)
+            ServerServiceNames.value -> serverService.handleBindings(session).map {
+                (marker, type) -> held(owner, marker, type, Shuttle.Handle.serverHandle)
+            }
+
+            else -> emptyList()
         }
     }
 
@@ -198,9 +226,10 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
     private fun asHandle(
         owner: FirClassSymbol<*>,
         marker: ClassId,
-        resource: ClassId
+        resource: ClassId,
+        handleType: ClassId
     ): FirNamedFunctionSymbol {
-        val handle = Shuttle.Resource.handle.constructClassLikeType(arrayOf(marker.type()))
+        val handle = handleType.constructClassLikeType(arrayOf(marker.type()))
 
         return createMemberFunction(owner, Key, ServerServiceNames.asHandle, handle) {
             modality = OPEN
@@ -208,15 +237,18 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
         }.symbol
     }
 
-    // val ResourceHandle<Marker>.resource: Resource, for a nested input.
-    // Each getter has its own JVM name, the handles of every marker erase to the same type.
-    private fun resource(
+    // val ResourceHandle<Marker>.resource: Resource, or val ServerHandle<Marker>.value: Concrete,
+    // for a nested input. Each getter has its own JVM name, the handles of every marker erase to
+    // the same type.
+    private fun held(
         owner: FirClassSymbol<*>,
         marker: ClassId,
-        resource: ClassId
+        resource: ClassId,
+        handleType: ClassId
     ): FirPropertySymbol {
-        val handle = Shuttle.Resource.handle.constructClassLikeType(arrayOf(marker.type()))
-        val name = ServerServiceNames.resource
+        val handle = handleType.constructClassLikeType(arrayOf(marker.type()))
+        val server = handleType == Shuttle.Handle.serverHandle
+        val name = if (server) ServerServiceNames.value else ServerServiceNames.resource
 
         val property = createMemberProperty(
             owner = owner,
@@ -229,7 +261,8 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
             extensionReceiverType(handle)
         }
 
-        val jvmName = jvmName("getResourceOf${marker.shortClassName}")
+        val prefix = if (server) "getValueOf" else "getResourceOf"
+        val jvmName = jvmName("$prefix${marker.shortClassName}")
         property.getter?.replaceAnnotations(listOf(jvmName))
 
         return property.symbol
@@ -277,6 +310,7 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
 
         val output = when (val output = function.output) {
             is Resource -> bindings.bound(output.type)
+            is Handle -> bindings.bound(output.type)
             else -> output.value()
         }
 
@@ -291,6 +325,26 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
         }.symbol
     }
 
+    // fun Receiver.name(parameters): Output, abstract, from a function of the service body.
+    // Markers are bound to their concrete types, like those of annotated functions.
+    private fun signature(
+        owner: FirClassSymbol<*>,
+        function: SignatureFunction,
+        bindings: Map<ClassId, ClassId>
+    ): FirNamedFunctionSymbol {
+        val output = function.output?.cone(bindings) ?: StandardClassIds.Unit.type()
+
+        return createMemberFunction(owner, Key, function.name, output) {
+            modality = ABSTRACT
+            status { isSuspend = function.suspend }
+            function.receiver?.let { extensionReceiverType(it.cone(bindings)) }
+
+            function.parameters.forEach { (name, type) ->
+                valueParameter(name, type.cone(bindings))
+            }
+        }.symbol
+    }
+
     // Null when an input model cannot be read.
     private fun parameters(
         input: ServiceType,
@@ -299,6 +353,7 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
         None -> emptyList()
         is Builtin -> listOf(ServerServiceNames.value to input.value.type())
         is Resource -> listOf(ServerServiceNames.value to bindings.bound(input.type))
+        is Handle -> listOf(ServerServiceNames.value to bindings.bound(input.type))
         is Composite -> listOf(ServerServiceNames.value to input.type.type())
         is Model -> {
             val symbol = session.symbolProvider.getClassLikeSymbolByClassId(input.model)
@@ -310,11 +365,14 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
         }
     }
 
-    // The concrete resource a handle field stands for, nullable like it, or the type itself.
+    // The concrete type a resource or server handle field stands for, nullable like it, or the
+    // type itself.
     private fun ConeKotlinType.resource(bindings: Map<ClassId, ClassId>): ConeKotlinType {
         val type = this as? ConeClassLikeType ?: return this
 
-        if (type.classId != Shuttle.Resource.handle) {
+        val handles = setOf(Shuttle.Resource.handle, Shuttle.Handle.serverHandle)
+
+        if (type.classId !in handles) {
             return this
         }
 

@@ -7,8 +7,12 @@ import shuttle.client.ShuttleClient
 import shuttle.client.invocable.await
 import shuttle.database.dsl.ConnectAll
 import shuttle.database.dsl.Name
+import shuttle.database.dsl.Find
 import shuttle.database.dsl.Names
 import shuttle.database.dsl.Open
+import shuttle.database.dsl.Volumes
+import shuttle.database.dsl.Size
+import shuttle.database.dsl.Registry
 import shuttle.database.dsl.Query
 import shuttle.resource.ResourceHandle
 import shuttle.server.ShuttleServer
@@ -102,6 +106,54 @@ class ResourceTest {
 
         val found = client.find("other").await().connection
         assertEquals("other", client.name(found!!).await())
+    }
+
+    // Handles travel in collections and maps, both ways.
+    @Test
+    fun handleCollections() = database { client, _ ->
+        val first = client.exported("a")
+        val second = client.exported("b")
+
+        val pooled = client.poolAll(
+            Pool(listOf(first, second), mapOf("spare" to first, "none" to null))
+        ).await()
+
+        assertEquals(listOf("a", "b", "a", "-"), pooled.names)
+        assertEquals("b", client.name(pooled.connections.first()).await())
+
+        val handled by client.programs.creating(Handles, Handled) { handles ->
+            Return(
+                Handled(
+                    first = handles.connections.First().Name(),
+                    connections = handles.connections.Reversed()
+                )
+            )
+        }
+
+        val result = handled(Handles(listOf(first, second))).await()
+
+        assertEquals("a", result.first)
+        assertEquals("b", client.name(result.connections.first()).await())
+    }
+
+    // Handles stay on the server. Programs read them from a namespace, pass them to functions and
+    // hold them in collections. Shuttle never closes their objects.
+    @Test
+    fun serverHandles() = database { client, server ->
+        val sized by client.programs.creating(Name, Named) { input ->
+            val registry by Catalog.Registry
+            val volume = registry.Find(input.value)
+            val volumes by registry.Volumes()
+            val total by volumes.all.SumOf { it.Size() }
+
+            Named(
+                volume.Size().ToString() + "/" + total + "/" +
+                        volumes.largest.OrThrow().Size() + "/" + volume.ToString()
+            )
+        }
+
+        assertEquals("3/4/3/Handle", sized(Name("b")).await().name)
+        assertFalse(server.disks.disks.any { it.closed })
     }
 
     // A program reads a nullable handle and returns one.

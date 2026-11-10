@@ -13,6 +13,7 @@ import shuttle.reference.CompositeReference
 import shuttle.reference.FlowCollectorReference
 import shuttle.reference.FlowReference
 import shuttle.reference.OptionalReference
+import shuttle.reference.HandleReference
 import shuttle.reference.ResourceReference
 import shuttle.reference.StringReference
 
@@ -173,6 +174,39 @@ public interface OptionalOperations {
     public fun <T, R> ResourceReference<T>.Let(
         transform: @BlockDsl LiteralScope.(ResourceReference<T>) -> R
     ): OptionalReference<R> = optional.Let(transform)
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Handle
+    ///////////////////////////////////////////////////////////////////////////
+
+    public infix fun <T> OptionalReference<HandleReference<T>>.OrElse(
+        fallback: HandleReference<T>
+    ): HandleReference<T> = optional.OrElse(fallback)
+
+    @Deprecated(NON_NULL_MESSAGE, level = ERROR)
+    public fun <T> HandleReference<T>.IsNull(): BooleanReference = optional.IsNull()
+
+    @Deprecated(NON_NULL_MESSAGE, level = ERROR)
+    public fun <T> HandleReference<T>.IsNotNull(): BooleanReference = optional.IsNotNull()
+
+    @Deprecated(NON_NULL_MESSAGE, level = ERROR)
+    public infix fun <T> HandleReference<T>.OrElse(
+        fallback: HandleReference<T>
+    ): HandleReference<T> = optional.OrElse(fallback)
+
+    @Deprecated(NON_NULL_MESSAGE, level = ERROR)
+    public infix fun <T> HandleReference<T>.OrElse(
+        fallback: OptionalReference<HandleReference<T>>
+    ): OptionalReference<HandleReference<T>> = optional.OrElse(fallback)
+
+    @Deprecated(NON_NULL_MESSAGE, level = ERROR)
+    public fun <T> HandleReference<T>.OrThrow(): HandleReference<T> = optional.OrThrow()
+
+    @Deprecated(NON_NULL_MESSAGE, level = ERROR)
+    public fun <T, R> HandleReference<T>.Let(
+        transform: @BlockDsl LiteralScope.(HandleReference<T>) -> R
+    ): OptionalReference<R> = optional.Let(transform)
+
 
     ///////////////////////////////////////////////////////////////////////////
     // Flow

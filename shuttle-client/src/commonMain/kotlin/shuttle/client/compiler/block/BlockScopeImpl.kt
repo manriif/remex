@@ -1,5 +1,30 @@
 package shuttle.client.compiler.block
 
+import shuttle.client.compiler.reference.chars
+import shuttle.reference.ListReference
+import kotlin.jvm.JvmName
+import shuttle.value.ValueType.OfString
+import shuttle.reference.SetReference
+import shuttle.client.dsl.reference.StringBuilderReference
+import shuttle.client.compiler.reference.lookup
+import shuttle.client.compiler.reference.zip
+import shuttle.client.compiler.reference.shuffle
+import shuttle.client.compiler.reference.insertAll
+import shuttle.client.compiler.reference.StringBuilderImpl
+import shuttle.client.compiler.reference.PairReferenceImpl
+import shuttle.client.compiler.reference.optional
+import shuttle.client.dsl.reference.MutableEntryReference
+import shuttle.client.compiler.reference.CollectionReferenceImpl
+import shuttle.client.compiler.reference.reversed
+import shuttle.client.compiler.reference.sorted
+import shuttle.client.compiler.reference.replaceAll
+import shuttle.client.compiler.reference.fill
+import shuttle.client.compiler.reference.view
+import shuttle.client.compiler.reference.concat
+import shuttle.client.compiler.reference.append
+import shuttle.client.compiler.reference.copy
+import shuttle.client.compiler.reference.createdArray
+import shuttle.client.compiler.reference.entryView
 import shuttle.adapter.ExportAdapter
 import shuttle.adapter.Mapper
 import shuttle.adapter.TransferAdapter
@@ -29,6 +54,7 @@ import shuttle.client.compiler.reference.add
 import shuttle.client.compiler.reference.capability.numeric
 import shuttle.client.compiler.reference.clear
 import shuttle.client.compiler.reference.created
+import shuttle.client.compiler.reference.addAll
 import shuttle.client.compiler.reference.createdMap
 import shuttle.client.compiler.reference.emptyList
 import shuttle.client.compiler.reference.emptyMap
@@ -111,6 +137,7 @@ import shuttle.instruction.ReturnTaskInstruction
 import shuttle.instruction.ToJumpInstruction
 import shuttle.instruction.UnlockMutexInstruction
 import shuttle.model.DurationParts
+import shuttle.reference.PairReference
 import shuttle.reference.ArrayReference
 import shuttle.reference.BooleanReference
 import shuttle.reference.BuiltinReference
@@ -496,8 +523,39 @@ internal class BlockScopeImpl<R : Any>(
     ///////////////////////////////////////////////////////////////////////////
 
     override fun <E> ArrayOf(first: E, vararg rest: E): ArrayReference<E> = notClosed {
-        listOfElements(first, rest.toList()).impl.created(scopeBlock).let { it.array(it.operand) }
+        listOfElements(first, rest.toList()).impl.createdArray(scopeBlock)
     }
+
+    override fun <E> Array(
+        size: IntReference,
+        init: BlockScope<R>.(index: IntReference) -> E
+    ): ArrayReference<E> = notClosed { arrayLoop(size, init) }
+
+    override fun <T, E> ArrayOf(adapter: ReferenceImportAdapter<T, E>): ArrayReference<E> =
+        notClosed { emptyList(adapter).createdArray(scopeBlock) }
+
+    override fun <E> CollectionReference<E>.ToTypedArray(): ArrayReference<E> = notClosed {
+        impl.copy().impl.createdArray(scopeBlock)
+    }
+
+    override fun StringReference.ToCharArray(): ArrayReference<CharReference> = notClosed {
+        chars().impl.createdArray(scopeBlock)
+    }
+
+    override fun <E> ArrayReference<E>.CopyOf(): ArrayReference<E> = notClosed {
+        impl.copy().impl.createdArray(scopeBlock)
+    }
+
+    override fun <E> ArrayReference<E>.Plus(element: E): ArrayReference<E> = notClosed {
+        impl.append(element).impl.createdArray(scopeBlock)
+    }
+
+    override fun <E> ArrayReference<E>.Plus(
+        elements: CollectionReference<E>
+    ): ArrayReference<E> = notClosed { impl.concat(elements).impl.createdArray(scopeBlock) }
+
+    override fun <E> ArrayReference<E>.Plus(elements: ArrayReference<E>): ArrayReference<E> =
+        notClosed { impl.concat(elements.impl.view()).impl.createdArray(scopeBlock) }
 
     override fun <E> MutableListOf(first: E, vararg rest: E): MutableListReference<E> = notClosed {
         listOfElements(first, rest.toList()).impl.created(scopeBlock)
@@ -545,7 +603,7 @@ internal class BlockScopeImpl<R : Any>(
 
     override fun <E> MutableCollectionReference<E>.AddAll(
         elements: CollectionReference<E>
-    ): BooleanReference = notClosed { mutable.addAll(scopeBlock, elements.impl) }
+    ): BooleanReference = notClosed { impl.addAll(scopeBlock, elements.impl) }
 
     override fun <E> MutableCollectionReference<E>.Remove(element: E): BooleanReference =
         notClosed { impl.remove(scopeBlock, element) }
@@ -605,8 +663,8 @@ internal class BlockScopeImpl<R : Any>(
     ///////////////////////////////////////////////////////////////////////////
 
     override fun <K, V> MutableMapOf(
-        first: Pair<K, V>,
-        vararg rest: Pair<K, V>
+        first: PairReference<K, V>,
+        vararg rest: PairReference<K, V>
     ): MutableMapReference<K, V> = notClosed {
         mapOfEntries(listOf(first) + rest).impl.createdMap(scopeBlock)
     }
@@ -629,14 +687,19 @@ internal class BlockScopeImpl<R : Any>(
     override fun <K, V> MutableMapReference<K, V>.Remove(key: K): OptionalReference<V> =
         notClosed { impl.remove(scopeBlock, key) }
 
+    override fun <K, V> MutableEntryReference<K, V>.SetValue(value: V): V = notClosed {
+        val entry = impl
+        entry.map.put(scopeBlock, entry.key, value).optional.OrThrow()
+    }
+
     override fun <K, V> MutableMapReference<K, V>.PutAll(from: MapReference<K, V>) = notClosed {
         impl.putAll(scopeBlock, from.impl)
     }
 
     override fun <K, V> MutableMapReference<K, V>.Clear() = notClosed { impl.clear(scopeBlock) }
 
-    override fun <K, V> MutableMapReference<K, V>.plusAssign(pair: Pair<K, V>) {
-        val _ = Put(pair.first, pair.second)
+    override fun <K, V> MutableMapReference<K, V>.plusAssign(pair: PairReference<K, V>) {
+        val _ = Put(pair.First, pair.Second)
     }
 
     override fun <K, V> MutableMapReference<K, V>.plusAssign(map: MapReference<K, V>) = PutAll(map)
@@ -710,6 +773,373 @@ internal class BlockScopeImpl<R : Any>(
     override fun <T, K : BuiltinReference<K>> CollectionReference<T>.SortedByDescending(
         selector: BlockScope<R>.(value: T) -> K
     ) = notClosed { sortedByLoop(this, selector, descending = true) }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // In place
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun <E> ArrayReference<E>.Fill(element: E) = notClosed {
+        impl.fill(scopeBlock, element)
+    }
+
+    override fun <B : BuiltinReference<B>> ArrayReference<B>.Sort() = notClosed {
+        impl.replaceAll(scopeBlock, impl.sorted(descending = false).impl)
+    }
+
+    override fun <B : BuiltinReference<B>> ArrayReference<B>.SortDescending() = notClosed {
+        impl.replaceAll(scopeBlock, impl.sorted(descending = true).impl)
+    }
+
+    override fun <T, K : BuiltinReference<K>> ArrayReference<T>.SortBy(
+        selector: BlockScope<R>.(value: T) -> K
+    ) = notClosed { sortInPlace(impl, selector, descending = false) }
+
+    override fun <T, K : BuiltinReference<K>> ArrayReference<T>.SortByDescending(
+        selector: BlockScope<R>.(value: T) -> K
+    ) = notClosed { sortInPlace(impl, selector, descending = true) }
+
+    override fun <E> ArrayReference<E>.Reverse() = notClosed {
+        impl.replaceAll(scopeBlock, impl.reversed().impl)
+    }
+
+    override fun <E> MutableListReference<E>.Fill(element: E) = notClosed {
+        impl.fill(scopeBlock, element)
+    }
+
+    override fun <B : BuiltinReference<B>> MutableListReference<B>.Sort() = notClosed {
+        impl.replaceAll(scopeBlock, impl.sorted(descending = false).impl)
+    }
+
+    override fun <B : BuiltinReference<B>> MutableListReference<B>.SortDescending() = notClosed {
+        impl.replaceAll(scopeBlock, impl.sorted(descending = true).impl)
+    }
+
+    override fun <T, K : BuiltinReference<K>> MutableListReference<T>.SortBy(
+        selector: BlockScope<R>.(value: T) -> K
+    ) = notClosed { sortInPlace(impl, selector, descending = false) }
+
+    override fun <T, K : BuiltinReference<K>> MutableListReference<T>.SortByDescending(
+        selector: BlockScope<R>.(value: T) -> K
+    ) = notClosed { sortInPlace(impl, selector, descending = true) }
+
+    override fun <E> MutableListReference<E>.Reverse() = notClosed {
+        impl.replaceAll(scopeBlock, impl.reversed().impl)
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Maps
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun <K, V> MapReference<K, V>.GetOrElse(
+        key: K,
+        defaultValue: BlockScope<R>.() -> V
+    ) = notClosed { getOrElseLoop(this, key, put = null, defaultValue) }
+
+    override fun <K, V> MutableMapReference<K, V>.GetOrPut(
+        key: K,
+        defaultValue: BlockScope<R>.() -> V
+    ) = notClosed { getOrElseLoop(this, key, put = this, defaultValue) }
+
+    override fun <K, V> MapReference<K, V>.ForEach(
+        action: BlockScope<R>.(entry: Map.Entry<K, V>) -> Unit
+    ) = notClosed { For(this) { _, entry -> action(entry) } }
+
+    override fun <K, V, U> MapReference<K, V>.Map(
+        transform: BlockScope<R>.(entry: Map.Entry<K, V>) -> U
+    ) = notClosed { mapLoop(impl.entryView, transform) }
+
+    override fun <K, V, U> MapReference<K, V>.MapValues(
+        transform: BlockScope<R>.(entry: Map.Entry<K, V>) -> U
+    ) = notClosed { mapValuesLoop(this, transform) }
+
+    override fun <K, V, U> MapReference<K, V>.MapKeys(
+        transform: BlockScope<R>.(entry: Map.Entry<K, V>) -> U
+    ) = notClosed { mapKeysLoop(this, transform) }
+
+    override fun <K, V> MapReference<K, V>.Filter(
+        predicate: BlockScope<R>.(entry: Map.Entry<K, V>) -> BooleanReference
+    ) = notClosed { filterMapLoop(this, predicate) }
+
+    override fun <K, V> MapReference<K, V>.FilterNot(
+        predicate: BlockScope<R>.(entry: Map.Entry<K, V>) -> BooleanReference
+    ) = notClosed { filterMapLoop(this) { entry -> predicate(entry).Not() } }
+
+    override fun <K, V> MapReference<K, V>.FilterKeys(
+        predicate: BlockScope<R>.(key: K) -> BooleanReference
+    ) = notClosed { filterMapLoop(this) { entry -> predicate(entry.key) } }
+
+    override fun <K, V> MapReference<K, V>.FilterValues(
+        predicate: BlockScope<R>.(value: V) -> BooleanReference
+    ) = notClosed { filterMapLoop(this) { entry -> predicate(entry.value) } }
+
+    override fun <K, V> MapReference<K, V>.Any(
+        predicate: BlockScope<R>.(entry: Map.Entry<K, V>) -> BooleanReference
+    ) = notClosed { anyLoop(impl.entryView, predicate) }
+
+    override fun <K, V> MapReference<K, V>.All(
+        predicate: BlockScope<R>.(entry: Map.Entry<K, V>) -> BooleanReference
+    ) = notClosed { anyLoop(impl.entryView) { entry -> predicate(entry).Not() }.Not() }
+
+    override fun <K, V> MapReference<K, V>.None(
+        predicate: BlockScope<R>.(entry: Map.Entry<K, V>) -> BooleanReference
+    ) = notClosed { anyLoop(impl.entryView, predicate).Not() }
+
+    override fun <K, V> MapReference<K, V>.Count(
+        predicate: BlockScope<R>.(entry: Map.Entry<K, V>) -> BooleanReference
+    ) = notClosed { countLoop(impl.entryView, predicate) }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Searching
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun <T> CollectionReference<T>.First(
+        predicate: BlockScope<R>.(value: T) -> BooleanReference
+    ): T = notClosed { required(findLoop(this, predicate), NO_MATCH) }
+
+    override fun <T> CollectionReference<T>.FirstOrNull(
+        predicate: BlockScope<R>.(value: T) -> BooleanReference
+    ) = notClosed { findLoop(this, predicate) }
+
+    override fun <T> CollectionReference<T>.Last(
+        predicate: BlockScope<R>.(value: T) -> BooleanReference
+    ): T = notClosed { required(findLastLoop(this, predicate), NO_MATCH) }
+
+    override fun <T> CollectionReference<T>.LastOrNull(
+        predicate: BlockScope<R>.(value: T) -> BooleanReference
+    ) = notClosed { findLastLoop(this, predicate) }
+
+    override fun <T> CollectionReference<T>.IndexOfFirst(
+        predicate: BlockScope<R>.(value: T) -> BooleanReference
+    ) = notClosed { indexOfLoop(this, predicate, last = false) }
+
+    override fun <T> CollectionReference<T>.IndexOfLast(
+        predicate: BlockScope<R>.(value: T) -> BooleanReference
+    ) = notClosed { indexOfLoop(this, predicate, last = true) }
+
+    override fun <T, K : BuiltinReference<K>> CollectionReference<T>.MaxBy(
+        selector: BlockScope<R>.(value: T) -> K
+    ): T = notClosed { required(bestByLoop(this, selector, max = true), EMPTY) }
+
+    override fun <T, K : BuiltinReference<K>> CollectionReference<T>.MaxByOrNull(
+        selector: BlockScope<R>.(value: T) -> K
+    ) = notClosed { bestByLoop(this, selector, max = true) }
+
+    override fun <T, K : BuiltinReference<K>> CollectionReference<T>.MinBy(
+        selector: BlockScope<R>.(value: T) -> K
+    ): T = notClosed { required(bestByLoop(this, selector, max = false), EMPTY) }
+
+    override fun <T, K : BuiltinReference<K>> CollectionReference<T>.MinByOrNull(
+        selector: BlockScope<R>.(value: T) -> K
+    ) = notClosed { bestByLoop(this, selector, max = false) }
+
+    override fun <T, K : BuiltinReference<K>> CollectionReference<T>.MaxOf(
+        selector: BlockScope<R>.(value: T) -> K
+    ) = notClosed { bestOfLoop(this, selector, max = true) }
+
+    override fun <T, K : BuiltinReference<K>> CollectionReference<T>.MinOf(
+        selector: BlockScope<R>.(value: T) -> K
+    ) = notClosed { bestOfLoop(this, selector, max = false) }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Aggregates
+    ///////////////////////////////////////////////////////////////////////////
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("SumBytes")
+    override fun CollectionReference<ByteReference>.Sum(): IntReference = notClosed {
+        sumLoop(mapLoop(this) { it.ToInt() })
+    }
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("SumShorts")
+    override fun CollectionReference<ShortReference>.Sum(): IntReference = notClosed {
+        sumLoop(mapLoop(this) { it.ToInt() })
+    }
+
+    override fun <T, N : NumberReference<N>> CollectionReference<T>.SumOf(
+        selector: BlockScope<R>.(value: T) -> N
+    ) = notClosed { sumLoop(mapLoop(this, selector)) }
+
+    override fun <N : NumberReference<N>> CollectionReference<N>.Average() = notClosed {
+        averageLoop(this)
+    }
+
+    override fun <T> CollectionReference<T>.Reduce(
+        operation: BlockScope<R>.(accumulator: T, value: T) -> T
+    ) = notClosed { reduceLoop(this, operation) }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Transformations
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun <T, U> CollectionReference<T>.FlatMap(
+        transform: BlockScope<R>.(value: T) -> CollectionReference<U>
+    ) = notClosed { flatMapLoop(this, transform) }
+
+    override fun <T, U> CollectionReference<T>.MapNotNull(
+        transform: BlockScope<R>.(value: T) -> OptionalReference<U>
+    ) = notClosed { mapNotNullLoop(this, transform) }
+
+    override fun <T, U> CollectionReference<T>.MapIndexed(
+        transform: BlockScope<R>.(index: IntReference, value: T) -> U
+    ) = notClosed { mapIndexedLoop(this, transform) }
+
+    override fun <T> CollectionReference<T>.FilterIndexed(
+        predicate: BlockScope<R>.(index: IntReference, value: T) -> BooleanReference
+    ) = notClosed { filterIndexedLoop(this, predicate) }
+
+    override fun <T> CollectionReference<T>.ForEachIndexed(
+        action: BlockScope<R>.(index: IntReference, value: T) -> Unit
+    ) = notClosed { forEachIndexedLoop(this, action) }
+
+    override fun <T, K> CollectionReference<T>.DistinctBy(
+        selector: BlockScope<R>.(value: T) -> K
+    ) = notClosed { distinctByLoop(this, selector) }
+
+    override fun <T> CollectionReference<T>.TakeWhile(
+        predicate: BlockScope<R>.(value: T) -> BooleanReference
+    ) = notClosed { takeWhileLoop(this, predicate) }
+
+    override fun <T> CollectionReference<T>.DropWhile(
+        predicate: BlockScope<R>.(value: T) -> BooleanReference
+    ) = notClosed { dropWhileLoop(this, predicate) }
+
+    override fun <T> CollectionReference<T>.Partition(
+        predicate: BlockScope<R>.(value: T) -> BooleanReference
+    ) = notClosed { partitionLoop(this, predicate) }
+
+    override fun <T, U, V> CollectionReference<T>.Zip(
+        other: CollectionReference<U>,
+        transform: BlockScope<R>.(a: T, b: U) -> V
+    ) = notClosed {
+        mapLoop(impl.zip(other.impl)) { pair -> transform(pair.impl.first, pair.impl.second) }
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Grouping
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun <T, K> CollectionReference<T>.GroupBy(
+        keySelector: BlockScope<R>.(value: T) -> K
+    ) = notClosed { groupByLoop(this, keySelector) }
+
+    override fun <T, K, V> CollectionReference<T>.Associate(
+        transform: BlockScope<R>.(value: T) -> PairReference<K, V>
+    ) = notClosed { associateLoop(this, transform) }
+
+    override fun <T, K> CollectionReference<T>.AssociateBy(
+        keySelector: BlockScope<R>.(value: T) -> K
+    ) = notClosed { associateLoop(this) { value -> PairReferenceImpl(keySelector(value), value) } }
+
+    override fun <T, V> CollectionReference<T>.AssociateWith(
+        valueSelector: BlockScope<R>.(value: T) -> V
+    ) = notClosed {
+        associateLoop(this) { value -> PairReferenceImpl(value, valueSelector(value)) }
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Mutable collections by predicate
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun <E> MutableCollectionReference<E>.RemoveAll(
+        predicate: BlockScope<R>.(value: E) -> BooleanReference
+    ) = notClosed { RemoveAll(filterLoop(this, predicate)) }
+
+    override fun <E> MutableCollectionReference<E>.RetainAll(
+        predicate: BlockScope<R>.(value: E) -> BooleanReference
+    ) = notClosed { RetainAll(filterLoop(this, predicate)) }
+
+    override fun <E> MutableCollectionReference<E>.AddAll(
+        elements: ArrayReference<E>
+    ): BooleanReference = notClosed { AddAll(elements.impl.view()) }
+
+    override fun <E> MutableListReference<E>.AddAll(
+        index: IntReference,
+        elements: CollectionReference<E>
+    ) = notClosed { impl.insertAll(scopeBlock, index, elements.impl) }
+
+    override fun <E> MutableListReference<E>.Shuffle() = notClosed { impl.shuffle(scopeBlock) }
+
+    override fun <E> ArrayReference<E>.Shuffle() = notClosed { impl.shuffle(scopeBlock) }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Builders
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun <T, E> BuildList(
+        adapter: ReferenceImportAdapter<T, E>,
+        builder: BlockScope<R>.(list: MutableListReference<E>) -> Unit
+    ): ListReference<E> = notClosed { MutableListOf(adapter).also { builder(it) } }
+
+    override fun <T, E> BuildSet(
+        adapter: ReferenceImportAdapter<T, E>,
+        builder: BlockScope<R>.(set: MutableSetReference<E>) -> Unit
+    ): SetReference<E> = notClosed { MutableSetOf(adapter).also { builder(it) } }
+
+    override fun <KT, K, VT, V> BuildMap(
+        key: ReferenceImportAdapter<KT, K>,
+        value: ReferenceImportAdapter<VT, V>,
+        builder: BlockScope<R>.(map: MutableMapReference<K, V>) -> Unit
+    ): MapReference<K, V> = notClosed { MutableMapOf(key, value).also { builder(it) } }
+
+    override fun BuildString(
+        builder: BlockScope<R>.(text: StringBuilderReference) -> Unit
+    ): StringReference = notClosed {
+        val text = scopeBlock.variables.createLocal("text", OfString, temporary = true)
+
+        Literal("").impl.operand.emit(scopeBlock)
+        text.store(scopeBlock)
+        builder(StringBuilderImpl(text))
+
+        BuiltinType.String(text)
+    }
+
+    override fun StringBuilderReference.Append(value: OptionalReference<*>) = notClosed {
+        val text = impl.text
+
+        BuiltinType.String(text).impl.Plus(value).impl.operand.emit(scopeBlock)
+        text.store(scopeBlock)
+    }
+
+    override fun StringBuilderReference.Append(value: String) = Append(Literal(value))
+
+    ///////////////////////////////////////////////////////////////////////////
+    // More map functions
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun <K, V> MapReference<K, V>.GetValue(key: K): V = notClosed {
+        required(impl.lookup(key), "Key is missing in the map.")
+    }
+
+    override fun <K, V, U> MapReference<K, V>.MapNotNull(
+        transform: BlockScope<R>.(entry: Map.Entry<K, V>) -> OptionalReference<U>
+    ) = notClosed { mapNotNullLoop(impl.entryView, transform) }
+
+    override fun <K, V, U : BuiltinReference<U>> MapReference<K, V>.MaxBy(
+        selector: BlockScope<R>.(entry: Map.Entry<K, V>) -> U
+    ) = notClosed { required(bestByLoop(impl.entryView, selector, max = true), EMPTY) }
+
+    override fun <K, V, U : BuiltinReference<U>> MapReference<K, V>.MaxByOrNull(
+        selector: BlockScope<R>.(entry: Map.Entry<K, V>) -> U
+    ) = notClosed { bestByLoop(impl.entryView, selector, max = true) }
+
+    override fun <K, V, U : BuiltinReference<U>> MapReference<K, V>.MinBy(
+        selector: BlockScope<R>.(entry: Map.Entry<K, V>) -> U
+    ) = notClosed { required(bestByLoop(impl.entryView, selector, max = false), EMPTY) }
+
+    override fun <K, V, U : BuiltinReference<U>> MapReference<K, V>.MinByOrNull(
+        selector: BlockScope<R>.(entry: Map.Entry<K, V>) -> U
+    ) = notClosed { bestByLoop(impl.entryView, selector, max = false) }
+
+    // Sorts the elements by the keys the selector gives, then writes them back in that order.
+    private fun <T, K : BuiltinReference<K>> sortInPlace(
+        target: CollectionReferenceImpl<T>,
+        selector: BlockScope<R>.(value: T) -> K,
+        descending: Boolean
+    ) {
+        val sorted = sortedByLoop(target.list(target.operand), selector, descending)
+        target.replaceAll(scopeBlock, sorted.impl)
+    }
 
     // A var of any program value, for the loops written with this scope.
     internal fun <T> variableOf(value: T): PropertyDelegateProvider<Any?, MutableProperty<T>> =
@@ -1104,3 +1534,6 @@ internal class BlockScopeImpl<R : Any>(
             }
         }
 }
+
+private const val NO_MATCH = "Collection contains no element matching the predicate."
+private const val EMPTY = "Collection is empty."

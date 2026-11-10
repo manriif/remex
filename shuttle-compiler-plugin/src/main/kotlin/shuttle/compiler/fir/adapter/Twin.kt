@@ -37,11 +37,34 @@ internal val KotlinBuiltins = listOf(
     StandardClassIds.primitiveArrayTypeByElementType.getValue(StandardClassIds.Byte),
 )
 
+// The primitive arrays but ByteArray, a builtin, each with the builtin of its elements. Each is
+// an array of references, like Array<Int>.
+internal val KotlinPrimitiveArrays: Map<ClassId, ClassId> = listOf(
+    StandardClassIds.Boolean,
+    StandardClassIds.Short,
+    StandardClassIds.Int,
+    StandardClassIds.Long,
+    StandardClassIds.Float,
+    StandardClassIds.Double,
+    StandardClassIds.Char
+).associateBy { StandardClassIds.primitiveArrayTypeByElementType.getValue(it) }
+
 // An existing model keeps its collections. Each travels whole, as the list of its elements.
 internal val KotlinCollections = setOf(
     StandardClassIds.List,
     StandardClassIds.Set,
     StandardClassIds.Array
+) + KotlinPrimitiveArrays.keys
+
+// Kotlin's Pair and Triple, which travel as the leaves of their parts, like a model.
+internal val KotlinPair = ClassId(StandardClassIds.BASE_KOTLIN_PACKAGE, Name.identifier("Pair"))
+
+internal val KotlinTriple =
+    ClassId(StandardClassIds.BASE_KOTLIN_PACKAGE, Name.identifier("Triple"))
+
+internal val KotlinTuples = mapOf(
+    KotlinPair to Shuttle.Reference.pair,
+    KotlinTriple to Shuttle.Reference.triple
 )
 
 // The reference of each Kotlin collection.
@@ -97,6 +120,10 @@ internal sealed class Twin(
     // Twins a program builds, through an invoke operator on the model companion: those of
     // programs, and the inputs it passes to functions.
     open val isConstructible: Boolean get() = false
+
+    // Twins that never leave the server, so they may hold server handles: those of functions.
+    // AdapterChecker reports a handle in any other.
+    open val keepsHandles: Boolean get() = false
 
     protected abstract fun supertypes(
         model: ConeClassLikeType,
@@ -189,9 +216,7 @@ internal sealed class Twin(
         val mapper = session.visibleComposites()[expanded.classId]
 
         if (mapper != null) {
-            val value = expanded.classId.constructClassLikeType(expanded.typeArguments)
-            val arguments = arrayOf(value, mapper.constructClassLikeType())
-            val composite = Shuttle.Reference.composite.constructClassLikeType(arguments)
+            val composite = composite(expanded, mapper)
 
             if (!expanded.isMarkedNullable) {
                 return TwinField.Mapped(composite)
@@ -200,10 +225,16 @@ internal sealed class Twin(
             return TwinField.Mapped(optional(composite))
         }
 
+        // A server handle stays on the server. A nullable one travels behind a presence leaf.
+        if (expanded.classId == Shuttle.Handle.serverHandle && argument != null) {
+            val handle = Shuttle.Reference.handle.constructClassLikeType(arrayOf(argument))
+            return TwinField.Mapped(if (expanded.isMarkedNullable) optional(handle) else handle)
+        }
+
         // A resource handle travels as the resource's id, in both directions.
         // A nullable one travels like a nullable model, behind a presence leaf.
         if (expanded.classId == Shuttle.Resource.handle && argument != null) {
-            val resource = Shuttle.Reference.resource.constructClassLikeType(arrayOf(argument))
+            val resource = resource(argument)
 
             if (!expanded.isMarkedNullable) {
                 return TwinField.Mapped(resource)
@@ -212,9 +243,15 @@ internal sealed class Twin(
             return TwinField.Mapped(optional(resource))
         }
 
-        // A map travels whole, as its entries. It is never nullable, nor an element.
+        // A map travels whole, as its entries. A nullable one travels behind a presence leaf.
         if (expanded.classId == StandardClassIds.Map) {
             return map(expanded, session)
+        }
+
+        // A pair or a triple is like a model of its parts. A nullable one travels behind a
+        // presence leaf.
+        if (expanded.classId in KotlinTuples) {
+            return tuple(expanded, session)
         }
 
         // A nullable model has the twin of its model, behind a presence leaf.
@@ -262,11 +299,34 @@ internal sealed class Twin(
         return TwinField.Mapped(if (type.isMarkedNullable) optional(collection) else collection)
     }
 
-    private fun map(type: ConeClassLikeType, session: FirSession): TwinField {
-        if (type.isMarkedNullable) {
-            return Unsupported
+    // CompositeReference<Value, Mapper>, the transfer form of a composite.
+    private fun composite(type: ConeClassLikeType, mapper: ClassId): ConeClassLikeType {
+        val value = type.classId.constructClassLikeType(type.typeArguments)
+        val arguments = arrayOf(value, mapper.constructClassLikeType())
+
+        return Shuttle.Reference.composite.constructClassLikeType(arguments)
+    }
+
+    // ResourceReference<Marker>, which travels as the resource's id.
+    private fun resource(marker: ConeTypeProjection): ConeClassLikeType =
+        Shuttle.Reference.resource.constructClassLikeType(arrayOf(marker))
+
+    // The parts are mapped like the elements of a collection.
+    private fun tuple(type: ConeClassLikeType, session: FirSession): TwinField {
+        val parts = type.typeArguments.map { element(it, session) }
+        val mapped = parts.filterIsInstance<TwinField.Mapped>()
+
+        if (mapped.size < parts.size) {
+            return parts.first { it !is TwinField.Mapped }
         }
 
+        val arguments = mapped.map { it.type }.toTypedArray<ConeTypeProjection>()
+        val tuple = KotlinTuples.getValue(type.classId).constructClassLikeType(arguments)
+
+        return TwinField.Mapped(if (type.isMarkedNullable) optional(tuple) else tuple)
+    }
+
+    private fun map(type: ConeClassLikeType, session: FirSession): TwinField {
         val (key, value) = type.typeArguments.map { element(it, session) }
 
         if (key !is TwinField.Mapped) {
@@ -278,7 +338,7 @@ internal sealed class Twin(
         }
 
         val map = Shuttle.Reference.map.constructClassLikeType(arrayOf(key.type, value.type))
-        return TwinField.Mapped(map)
+        return TwinField.Mapped(if (type.isMarkedNullable) optional(map) else map)
     }
 
     // Flows and flow collectors. Only inputs may hold them.
@@ -296,12 +356,51 @@ internal sealed class Twin(
         val expanded = type.fullyExpandedType(session)
         val argument = expanded.typeArguments.singleOrNull()
 
-        // A collection may hold collections, each a leaf of its element. Like a model, an element
-        // collection is never nullable.
+        // A nullable element travels behind a presence leaf, like a nullable field. A nullable
+        // builtin is its own optional.
+        if (expanded.isMarkedNullable && expanded.classId !in Builtins) {
+            val nonNull = expanded.classId.constructClassLikeType(expanded.typeArguments)
+            val inner = element(nonNull, session)
+
+            return if (inner is TwinField.Mapped) TwinField.Mapped(optional(inner.type)) else inner
+        }
+
+        // A composite travels as its transfer, a resource handle as its id, like a field.
+        val mapper = session.visibleComposites()[expanded.classId]
+
+        if (mapper != null) {
+            return TwinField.Mapped(composite(expanded, mapper))
+        }
+
+        if (expanded.classId == Shuttle.Resource.handle && argument != null) {
+            return TwinField.Mapped(resource(argument))
+        }
+
+        if (expanded.classId == Shuttle.Handle.serverHandle && argument != null) {
+            val handle = Shuttle.Reference.handle.constructClassLikeType(arrayOf(argument))
+            return TwinField.Mapped(handle)
+        }
+
+        // A collection may hold collections and maps, each a leaf of its element.
         val reference = Collections[expanded.classId]
 
-        if (reference != null && argument != null && !expanded.isMarkedNullable) {
+        if (reference != null && argument != null) {
             return collection(expanded, argument, reference, session)
+        }
+
+        if (expanded.classId == StandardClassIds.Map) {
+            return map(expanded, session)
+        }
+
+        if (expanded.classId in KotlinTuples) {
+            return tuple(expanded, session)
+        }
+
+        KotlinPrimitiveArrays[expanded.classId]?.let { element ->
+            val builtin = Builtins.getValue(element).constructClassLikeType()
+            val array = Shuttle.Reference.array.constructClassLikeType(arrayOf(builtin))
+
+            return TwinField.Mapped(array)
         }
 
         if (expanded.typeArguments.isNotEmpty()) {
@@ -318,10 +417,6 @@ internal sealed class Twin(
             }
 
             return TwinField.Mapped(mapped)
-        }
-
-        if (expanded.isMarkedNullable) {
-            return Unsupported
         }
 
         val symbol = session.symbolProvider.getClassLikeSymbolByClassId(expanded.classId)
@@ -453,6 +548,8 @@ internal data object FunctionInputTwin : ImportTwin(
 
     override val isConstructible: Boolean get() = true
 
+    override val keepsHandles: Boolean get() = true
+
     override val defaultedOptional: Boolean get() = true
 
     override val collected: Twin get() = FunctionOutputTwin
@@ -512,7 +609,10 @@ internal data object FunctionOutputTwin : ExportTwin(
     annotation = Shuttle.Annotation.FunctionOutput.classId,
     predicate = Shuttle.Annotation.FunctionOutput.predicate,
     parentPredicate = Shuttle.Annotation.FunctionOutput.parentPredicate,
-)
+) {
+
+    override val keepsHandles: Boolean get() = true
+}
 
 internal data object ProgramOutputTwin : ExportTwin(
     annotation = Shuttle.Annotation.ProgramOutput.classId,
@@ -591,6 +691,8 @@ internal data object FunctionTransferTwin : TransferTwin(
 ) {
 
     override val isConstructible: Boolean get() = true
+
+    override val keepsHandles: Boolean get() = true
 
     override fun functions(model: ConeClassLikeType, twin: ConeClassLikeType): List<TwinFunction> {
         val create = createFunction(Shuttle.Adapter.Importer.classId, model, twin)

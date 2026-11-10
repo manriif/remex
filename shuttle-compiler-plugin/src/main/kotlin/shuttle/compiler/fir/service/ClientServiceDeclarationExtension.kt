@@ -279,6 +279,7 @@ private fun ServiceType.import(): ConeClassLikeType = when (this) {
     is Builtin -> reference.type()
     is Model -> import.type()
     is Resource -> Shuttle.Reference.resource.type(type.type())
+    is Handle -> Shuttle.Reference.handle.type(type.type())
     is Composite -> Shuttle.Reference.composite.type(type.type(), mapper.type())
 }
 
@@ -287,5 +288,6 @@ private fun ServiceType.export(): ConeClassLikeType = when (this) {
     is Builtin -> reference.type()
     is Model -> export.type()
     is Resource -> Shuttle.Reference.resource.type(type.type())
+    is Handle -> Shuttle.Reference.handle.type(type.type())
     is Composite -> Shuttle.Reference.composite.type(type.type(), mapper.type())
 }

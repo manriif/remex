@@ -159,7 +159,7 @@ FILE fqName:test fileName:/compositeService.kt
         public open fun toString (): kotlin.String declared in test.CompositeService.Faults
   CLASS CLASS name:CompositeServerService modality:FINAL visibility:public superTypes:[kotlin.Any; test.CompositeServerServiceFunctions; test.CompositeService.Faults]
     annotations:
-      ServerService(service = CompositeService::class, dependencies = <null>, resources = <null>)
+      ServerService(service = CompositeService::class, dependencies = <null>, resources = <null>, handles = <null>)
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CompositeServerService
     CLASS GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.server.service.ServerServiceFactory<test.CompositeServerService>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CompositeServerService.Companion
@@ -782,7 +782,7 @@ FILE fqName:test fileName:/compositeService.kt
           public final fun <get-ordinal> (): kotlin.Int declared in kotlin.Enum
   CLASS INTERFACE name:CompositeService modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
     annotations:
-      Service(id = "test.CompositeService", functions = [Function(name = "waitFor", input = Wait::class, output = Status::class, suspend = <null>, operator = <null>, flow = <null>, receiver = <null>)] type=kotlin.Array<shuttle.annotation.Function> varargElementType=shuttle.annotation.Function, extensions = [Function(name = "label", input = Status::class, output = String::class, suspend = <null>, operator = <null>, flow = <null>, receiver = <null>)] type=kotlin.Array<shuttle.annotation.Function> varargElementType=shuttle.annotation.Function, properties = <null>, inlines = <null>, resources = <null>, composites = [Composite(type = Status::class, mapper = StatusMapper::class, factories = <null>), Composite(type = Span::class, mapper = SpanMapper::class, factories = <null>)] type=kotlin.Array<shuttle.annotation.Composite> varargElementType=shuttle.annotation.Composite, faults = <null>, dependencies = <null>)
+      Service(id = "test.CompositeService", functions = [Function(name = "waitFor", input = Wait::class, output = Status::class, suspend = <null>, operator = <null>, flow = <null>, receiver = <null>)] type=kotlin.Array<shuttle.annotation.Function> varargElementType=shuttle.annotation.Function, extensions = [Function(name = "label", input = Status::class, output = String::class, suspend = <null>, operator = <null>, flow = <null>, receiver = <null>)] type=kotlin.Array<shuttle.annotation.Function> varargElementType=shuttle.annotation.Function, properties = <null>, inlines = <null>, resources = <null>, composites = [Composite(type = Status::class, mapper = StatusMapper::class, factories = <null>), Composite(type = Span::class, mapper = SpanMapper::class, factories = <null>)] type=kotlin.Array<shuttle.annotation.Composite> varargElementType=shuttle.annotation.Composite, faults = <null>, dependencies = <null>, handles = <null>)
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CompositeService
     CLASS GENERATED[shuttle.compiler.fir.service.ServiceDeclarationExtension.Key] INTERFACE name:Faults modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.CompositeService.Faults

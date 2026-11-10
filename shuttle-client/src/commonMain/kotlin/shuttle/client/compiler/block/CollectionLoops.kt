@@ -1,5 +1,22 @@
 package shuttle.client.compiler.block
 
+import shuttle.reference.PairReference
+import shuttle.reference.DoubleReference
+import shuttle.client.compiler.reference.PairReferenceImpl
+import shuttle.client.compiler.reference.toMap
+import shuttle.client.compiler.reference.required
+import shuttle.client.compiler.reference.firstOrNull
+import shuttle.client.compiler.reference.distinctBy
+import shuttle.client.compiler.reference.bestOrNull
+import shuttle.client.compiler.reference.bestIndex
+import shuttle.reference.ArrayReference
+import shuttle.reference.MapReference
+import shuttle.client.dsl.reference.MutableMapReference
+import shuttle.client.compiler.reference.readFrom
+import shuttle.client.compiler.reference.optionalOf
+import shuttle.client.dsl.reference.OptionalReferenceInternal
+import shuttle.client.compiler.reference.lookup
+import shuttle.client.compiler.reference.emptyShapedMap
 import shuttle.client.compiler.reference.emptied
 import shuttle.client.compiler.reference.emptyShaped
 import shuttle.client.compiler.reference.first
@@ -133,23 +150,54 @@ internal fun <R : Any, T> BlockScopeImpl<R>.findLoop(
     collection: CollectionReference<T>,
     predicate: BlockScope<R>.(value: T) -> BooleanReference
 ): OptionalReference<T> {
+    val element by collection.impl.getOrNull(indexOfLoop(collection, predicate, last = false))
+    return element
+}
+
+internal fun <R : Any, T> BlockScopeImpl<R>.findLastLoop(
+    collection: CollectionReference<T>,
+    predicate: BlockScope<R>.(value: T) -> BooleanReference
+): OptionalReference<T> {
+    val element by collection.impl.getOrNull(indexOfLoop(collection, predicate, last = true))
+    return element
+}
+
+// The index of the first or last element the predicate holds for, or -1. The search for the
+// first stops there.
+internal fun <R : Any, T> BlockScopeImpl<R>.indexOfLoop(
+    collection: CollectionReference<T>,
+    predicate: BlockScope<R>.(value: T) -> BooleanReference,
+    last: Boolean
+): IntReference {
     var index by 0
     var found by -1
 
     For(collection) { control, value ->
         If(predicate(value)) {
             found = index
-            control.Break()
+
+            if (!last) {
+                control.Break()
+            }
         }
 
         index++
     }
 
-    val element by collection.impl.getOrNull(found)
-    return element
+    return found
 }
 
-// Bytes and shorts would sum to an Int, which the type of the elements cannot hold.
+// The value, which NoSuchElementException replaces when it is null.
+internal fun <R : Any, T> BlockScopeImpl<R>.required(
+    value: OptionalReference<T>,
+    message: String
+): T {
+    val checked by variableOf(value.required(message))
+    return checked
+}
+
+// Bytes and shorts sum to an Int, which the type of the elements cannot hold, so their Sum maps
+// them first.
 internal fun <R : Any, N : NumberReference<N>> BlockScopeImpl<R>.sumLoop(
     collection: CollectionReference<N>
 ): N {
@@ -160,7 +208,7 @@ internal fun <R : Any, N : NumberReference<N>> BlockScopeImpl<R>.sumLoop(
         ValueType.OfLong -> Literal(0L)
         ValueType.OfFloat -> Literal(0f)
         ValueType.OfDouble -> Literal(0.0)
-        else -> error("Kotlin sums bytes and shorts to an Int. Convert them first, with Map.")
+        else -> error("Bytes and shorts sum to an Int, through their own Sum")
     }
 
     var total by variableOf(sample.mapLeaves { leavesOf(zero).single().operand })
@@ -201,3 +249,363 @@ internal fun <R : Any, T, K : BuiltinReference<K>> BlockScopeImpl<R>.sortedByLoo
 
     return sorted
 }
+
+///////////////////////////////////////////////////////////////////////////
+// Arrays and in place
+///////////////////////////////////////////////////////////////////////////
+
+// The elements are built like the first one the lambda gives. The array holds the list it fills.
+internal fun <R : Any, E> BlockScopeImpl<R>.arrayLoop(
+    size: IntReference,
+    init: BlockScope<R>.(index: IntReference) -> E
+): ArrayReference<E> {
+    var shape: E? = null
+    val elements = emptyShaped<E> { checkNotNull(shape) { NO_VALUE } }.ToMutableList()
+    var index by 0
+
+    While(index LessThan size) {
+        val element = init(index)
+
+        shape = element
+        elements += element
+        index++
+    }
+
+    return elements.impl.let { it.array(it.operand) }
+}
+
+///////////////////////////////////////////////////////////////////////////
+// Maps
+///////////////////////////////////////////////////////////////////////////
+
+// The value of the key, or the one the lambda gives, put in the map when it is given.
+// Like Kotlin, a nullable value that is null takes the default too.
+internal fun <R : Any, K, V> BlockScopeImpl<R>.getOrElseLoop(
+    map: MapReference<K, V>,
+    key: K,
+    put: MutableMapReference<K, V>?,
+    defaultValue: BlockScope<R>.() -> V
+): V {
+    val found by map.impl.lookup(key)
+    val stored = optionalOf(found).value
+    var value by variableOf(stored)
+
+    val missing = when (stored) {
+        is OptionalReferenceInternal<*> -> found.IsNull() Or stored.IsNull()
+        else -> found.IsNull()
+    }
+
+    If(missing) {
+        value = defaultValue()
+
+        if (put != null) {
+            put[key] = value
+        }
+    }
+
+    return value
+}
+
+internal fun <R : Any, K, V> BlockScopeImpl<R>.filterMapLoop(
+    map: MapReference<K, V>,
+    predicate: BlockScope<R>.(entry: Map.Entry<K, V>) -> BooleanReference
+): MapReference<K, V> {
+    val result = map.impl.emptied().ToMutableMap()
+
+    For(map) { _, entry ->
+        If(predicate(entry)) {
+            result[entry.key] = entry.value
+        }
+    }
+
+    return result
+}
+
+// The values are built like the first value the transform gives.
+internal fun <R : Any, K, V, U> BlockScopeImpl<R>.mapValuesLoop(
+    map: MapReference<K, V>,
+    transform: BlockScope<R>.(entry: Map.Entry<K, V>) -> U
+): MapReference<K, U> {
+    var shape: U? = null
+
+    val result = emptyShapedMap<K, U>(map.impl.key) { element, firstField ->
+        checkNotNull(shape) { NO_VALUE }.readFrom(element, firstField)
+    }.ToMutableMap()
+
+    For(map) { _, entry ->
+        val transformed = transform(entry)
+
+        shape = transformed
+        result[entry.key] = transformed
+    }
+
+    return result
+}
+
+// The keys are built like the first key the transform gives.
+internal fun <R : Any, K, V, U> BlockScopeImpl<R>.mapKeysLoop(
+    map: MapReference<K, V>,
+    transform: BlockScope<R>.(entry: Map.Entry<K, V>) -> U
+): MapReference<U, V> {
+    var shape: U? = null
+
+    val result = emptyShapedMap<U, V>(
+        key = { element -> checkNotNull(shape) { NO_VALUE }.readFrom(element) },
+        value = map.impl.value
+    ).ToMutableMap()
+
+    For(map) { _, entry ->
+        val transformed = transform(entry)
+
+        shape = transformed
+        result[transformed] = entry.value
+    }
+
+    return result
+}
+
+private const val NO_VALUE = "The transform never gave a value"
+
+///////////////////////////////////////////////////////////////////////////
+// More functions
+///////////////////////////////////////////////////////////////////////////
+
+// The first element whose key is the greatest or the least, the keys sorted on the server.
+internal fun <R : Any, T, K : BuiltinReference<K>> BlockScopeImpl<R>.bestByLoop(
+    collection: CollectionReference<T>,
+    selector: BlockScope<R>.(value: T) -> K,
+    max: Boolean
+): OptionalReference<T> {
+    val keys = mapLoop(collection, selector)
+    val best by collection.impl.getOrNull(keys.impl.bestIndex(max))
+
+    return best
+}
+
+internal fun <R : Any, T, K : BuiltinReference<K>> BlockScopeImpl<R>.bestOfLoop(
+    collection: CollectionReference<T>,
+    selector: BlockScope<R>.(value: T) -> K,
+    max: Boolean
+): K = required(mapLoop(collection, selector).impl.bestOrNull(max), EMPTY)
+
+internal fun <R : Any, N : NumberReference<N>> BlockScopeImpl<R>.averageLoop(
+    collection: CollectionReference<N>
+): DoubleReference {
+    var total by 0.0
+
+    For(collection) { _, value ->
+        total += value.ToDouble()
+    }
+
+    return total / collection.Size.ToDouble()
+}
+
+// The first element starts the accumulator, the others are folded into it.
+internal fun <R : Any, T> BlockScopeImpl<R>.reduceLoop(
+    collection: CollectionReference<T>,
+    operation: BlockScope<R>.(accumulator: T, value: T) -> T
+): T {
+    var accumulator by variableOf(required(collection.impl.firstOrNull(), EMPTY))
+    var index by 0
+
+    For(collection) { _, value ->
+        If(index GreaterThan Literal(0)) {
+            accumulator = operation(accumulator, value)
+        }
+
+        index++
+    }
+
+    return accumulator
+}
+
+// The elements are built like those of the first collection the transform gives.
+internal fun <R : Any, T, U> BlockScopeImpl<R>.flatMapLoop(
+    collection: CollectionReference<T>,
+    transform: BlockScope<R>.(value: T) -> CollectionReference<U>
+): ListReference<U> {
+    var shape: CollectionReference<U>? = null
+
+    val result = emptyShaped<U> {
+        checkNotNull(shape) { NO_VALUE }.impl.element { error("A sample element is never read") }
+    }.ToMutableList()
+
+    For(collection) { _, value ->
+        val transformed = transform(value)
+
+        shape = transformed
+        result.AddAll(transformed)
+    }
+
+    return result
+}
+
+// The elements are built like the first value the transform gives.
+internal fun <R : Any, T, U> BlockScopeImpl<R>.mapNotNullLoop(
+    collection: CollectionReference<T>,
+    transform: BlockScope<R>.(value: T) -> OptionalReference<U>
+): ListReference<U> {
+    var shape: U? = null
+    val result = emptyShaped<U> { checkNotNull(shape) { NO_VALUE } }.ToMutableList()
+
+    For(collection) { _, value ->
+        val transformed by transform(value)
+
+        shape = optionalOf(transformed).value
+
+        If(transformed.IsNotNull()) {
+            result += transformed.OrThrow()
+        }
+    }
+
+    return result
+}
+
+internal fun <R : Any, T> BlockScopeImpl<R>.forEachIndexedLoop(
+    collection: CollectionReference<T>,
+    action: BlockScope<R>.(index: IntReference, value: T) -> Unit
+) {
+    var index by 0
+
+    For(collection) { _, value ->
+        action(index, value)
+        index++
+    }
+}
+
+internal fun <R : Any, T, U> BlockScopeImpl<R>.mapIndexedLoop(
+    collection: CollectionReference<T>,
+    transform: BlockScope<R>.(index: IntReference, value: T) -> U
+): ListReference<U> {
+    var shape: U? = null
+    val result = emptyShaped<U> { checkNotNull(shape) { NO_VALUE } }.ToMutableList()
+
+    forEachIndexedLoop(collection) { index, value ->
+        val transformed = transform(index, value)
+
+        shape = transformed
+        result += transformed
+    }
+
+    return result
+}
+
+internal fun <R : Any, T> BlockScopeImpl<R>.filterIndexedLoop(
+    collection: CollectionReference<T>,
+    predicate: BlockScope<R>.(index: IntReference, value: T) -> BooleanReference
+): ListReference<T> {
+    val result = collection.impl.emptied().ToMutableList()
+
+    forEachIndexedLoop(collection) { index, value ->
+        If(predicate(index, value)) {
+            result += value
+        }
+    }
+
+    return result
+}
+
+internal fun <R : Any, T, K> BlockScopeImpl<R>.distinctByLoop(
+    collection: CollectionReference<T>,
+    selector: BlockScope<R>.(value: T) -> K
+): ListReference<T> {
+    val keys = mapLoop(collection, selector)
+    val distinct by collection.impl.distinctBy(keys.impl)
+
+    return distinct
+}
+
+// Stops at the first element the predicate does not hold for.
+internal fun <R : Any, T> BlockScopeImpl<R>.takeWhileLoop(
+    collection: CollectionReference<T>,
+    predicate: BlockScope<R>.(value: T) -> BooleanReference
+): ListReference<T> {
+    val result = collection.impl.emptied().ToMutableList()
+
+    For(collection) { control, value ->
+        If(predicate(value).Not()) {
+            control.Break()
+        }
+
+        result += value
+    }
+
+    return result
+}
+
+// The predicate is only read until it first fails.
+internal fun <R : Any, T> BlockScopeImpl<R>.dropWhileLoop(
+    collection: CollectionReference<T>,
+    predicate: BlockScope<R>.(value: T) -> BooleanReference
+): ListReference<T> {
+    val result = collection.impl.emptied().ToMutableList()
+    var dropping by true
+
+    For(collection) { _, value ->
+        If(dropping) {
+            dropping = predicate(value)
+        }
+
+        If(dropping.Not()) {
+            result += value
+        }
+    }
+
+    return result
+}
+
+internal fun <R : Any, T> BlockScopeImpl<R>.partitionLoop(
+    collection: CollectionReference<T>,
+    predicate: BlockScope<R>.(value: T) -> BooleanReference
+): PairReference<ListReference<T>, ListReference<T>> {
+    val matching = collection.impl.emptied().ToMutableList()
+    val others = collection.impl.emptied().ToMutableList()
+
+    For(collection) { _, value ->
+        val matched by predicate(value)
+
+        If(matched) {
+            matching += value
+        }
+
+        If(matched.Not()) {
+            others += value
+        }
+    }
+
+    return PairReferenceImpl(matching, others)
+}
+
+// Each group is a mutable list the map holds, which each element of its key is added to.
+internal fun <R : Any, T, K> BlockScopeImpl<R>.groupByLoop(
+    collection: CollectionReference<T>,
+    keySelector: BlockScope<R>.(value: T) -> K
+): MapReference<K, ListReference<T>> {
+    var shape: K? = null
+    val group = collection.impl.emptied()
+
+    val groups = emptyShapedMap<K, ListReference<T>>(
+        key = { element -> checkNotNull(shape) { NO_VALUE }.readFrom(element) },
+        value = { element, firstField -> group.readFrom(element, firstField) }
+    ).ToMutableMap()
+
+    For(collection) { _, value ->
+        val key = keySelector(value)
+        shape = key
+
+        val values = groups.GetOrPut(key) { group.ToMutableList() }
+        values.impl.mutableList(values.impl.operand).Add(value)
+    }
+
+    return groups
+}
+
+internal fun <R : Any, T, K, V> BlockScopeImpl<R>.associateLoop(
+    collection: CollectionReference<T>,
+    transform: BlockScope<R>.(value: T) -> PairReference<K, V>
+): MapReference<K, V> {
+    val associated by mapLoop(collection, transform).impl.toMap()
+    return associated
+}
+
+private const val EMPTY = "Collection is empty."

@@ -1,5 +1,11 @@
 package shuttle.client.field
 
+import shuttle.reference.HandleReference
+import shuttle.client.compiler.reference.TripleReferenceImpl
+import shuttle.client.compiler.reference.PairReferenceImpl
+import shuttle.client.compiler.reference.impl
+import shuttle.reference.TripleReference
+import shuttle.reference.PairReference
 import kotlin.reflect.KProperty1
 import shuttle.adapter.ExportAdapter
 import shuttle.adapter.ExportDescriptor
@@ -111,6 +117,41 @@ private class LeafExporter<Export>(
         return model
     }
 
+    override fun <A, B> exportPair(
+        property: KProperty1<Export, PairReference<A, B>>,
+        first: ExportAdapter<A, *>,
+        second: ExportAdapter<B, *>
+    ): PairReference<A, B> {
+        val pair = get(property)
+        val parts = partsOf(pair)
+
+        val _ = first.run { LeafExporter(parts?.first, leaves).describe() }
+        val _ = second.run { LeafExporter(parts?.second, leaves).describe() }
+        return pair
+    }
+
+    override fun <A, B, C> exportTriple(
+        property: KProperty1<Export, TripleReference<A, B, C>>,
+        first: ExportAdapter<A, *>,
+        second: ExportAdapter<B, *>,
+        third: ExportAdapter<C, *>
+    ): TripleReference<A, B, C> {
+        val triple = get(property)
+        val parts = partsOf(triple)
+
+        val _ = first.run { LeafExporter(parts?.first, leaves).describe() }
+        val _ = second.run { LeafExporter(parts?.second, leaves).describe() }
+        val _ = third.run { LeafExporter(parts?.third, leaves).describe() }
+        return triple
+    }
+
+    // Null below an absent nullable model.
+    private fun <A, B> partsOf(pair: PairReference<A, B>?): PairReferenceImpl<A, B>? = pair?.impl
+
+    private fun <A, B, C> partsOf(
+        triple: TripleReference<A, B, C>?
+    ): TripleReferenceImpl<A, B, C>? = triple?.impl
+
     ///////////////////////////////////////////////////////////////////////////
     // Regular
     ///////////////////////////////////////////////////////////////////////////
@@ -197,6 +238,10 @@ private class LeafExporter<Export>(
     override fun <T> exportResource(
         property: KProperty1<Export, ResourceReference<T>>
     ): ResourceReference<T> = leaf(property)
+
+    override fun <T> exportHandle(
+        property: KProperty1<Export, HandleReference<T>>
+    ): HandleReference<T> = leaf(property)
 
     ///////////////////////////////////////////////////////////////////////////
     // Composite

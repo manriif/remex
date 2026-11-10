@@ -215,6 +215,12 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "TimeMark"
     }
 
+    // An object the server owns, which never leaves it.
+    public object OfServerHandle : Handle(SERVER_HANDLE_ID) {
+
+        override fun toString(): String = "ServerHandle"
+    }
+
     public sealed class JobHandle(id: Byte): Handle(id)
 
     public object OfJob : JobHandle(JOB_ID) {
@@ -245,19 +251,44 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     }
 
     ///////////////////////////////////////////////////////////////////////////
-    // List
+    // Collections
     ///////////////////////////////////////////////////////////////////////////
 
-    // A list travels whole: the typed leaves of each element, in order.
-    // On the server it is a handle, like any value too large for a leaf.
-    public object OfList : NonNullable<List<List<Leaf?>>>(LIST_ID) {
+    // A collection travels whole: the typed leaves of each element, in order. Its kind tells the
+    // server how to hold it. On the server it is a handle, like any value too large for a leaf.
+    public sealed class Elements(id: Byte) : NonNullable<List<List<Leaf?>>>(id) {
 
         override fun Writer.encode(value: List<List<Leaf?>>): Unit =
-            encodeCollection(value) { element -> encodeCollection(element) { encodeLeaf(it) } }
+            encodeCollection(value) { element -> encodeLeaves(element) }
 
-        override fun Reader.decode(): List<List<Leaf?>> = decodeList { decodeList { decodeLeaf() } }
+        override fun Reader.decode(): List<List<Leaf?>> = decodeList { decodeLeaves() }
+    }
+
+    // A list or an array.
+    public object OfList : Elements(LIST_ID) {
 
         override fun toString(): String = "List"
+    }
+
+    // A set, whose elements are distinct.
+    public object OfSet : Elements(SET_ID) {
+
+        override fun toString(): String = "Set"
+    }
+
+    // A map travels as its entries, each the leaves of its key, then those of its value.
+    public object OfMap : NonNullable<List<Pair<List<Leaf?>, List<Leaf?>>>>(MAP_ID) {
+
+        override fun Writer.encode(value: List<Pair<List<Leaf?>, List<Leaf?>>>): Unit =
+            encodeCollection(value) { (key, entryValue) ->
+                encodeLeaves(key)
+                encodeLeaves(entryValue)
+            }
+
+        override fun Reader.decode(): List<Pair<List<Leaf?>, List<Leaf?>>> =
+            decodeList { decodeLeaves() to decodeLeaves() }
+
+        override fun toString(): String = "Map"
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -317,6 +348,9 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         private const val RESOURCE_ID: Byte = 18
         private const val TIME_MARK_ID: Byte = 19
         private const val LIST_ID: Byte = 20
+        private const val SET_ID: Byte = 21
+        private const val MAP_ID: Byte = 22
+        private const val SERVER_HANDLE_ID: Byte = 23
 
         private val BuiltinTypes: Map<Byte, Builtin<*>> by lazy {
             listOf(
@@ -345,7 +379,10 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
                 OfDeferred,
                 OfResource,
                 OfTimeMark,
-                OfList
+                OfServerHandle,
+                OfList,
+                OfSet,
+                OfMap
             ).associateBy(ValueType<*>::id)
         }
 
@@ -381,3 +418,8 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         public fun <T : Any> nullable(inner: NonNullable<T>): ValueType<T?> = OfNullable(inner)
     }
 }
+
+private fun Writer.encodeLeaves(leaves: List<Leaf?>): Unit =
+    encodeCollection(leaves) { encodeLeaf(it) }
+
+private fun Reader.decodeLeaves(): List<Leaf?> = decodeList { decodeLeaf() }

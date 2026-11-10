@@ -14,6 +14,13 @@ import shuttle.client.ShuttleClient
 import shuttle.client.invocable.await
 import shuttle.client.service.dsl.FromEpochSeconds
 import shuttle.client.service.dsl.Literal
+import shuttle.client.service.dsl.plus
+import shuttle.client.service.dsl.minus
+import shuttle.client.service.dsl.div
+import shuttle.client.service.dsl.ToUInt
+import shuttle.client.service.dsl.Shr
+import shuttle.client.service.dsl.LessThan
+import shuttle.client.service.dsl.And
 import shuttle.client.service.dsl.Parse
 import shuttle.client.service.dsl.Seconds
 import shuttle.client.service.dsl.ToDuration
@@ -55,6 +62,75 @@ class CompositeTest {
         assertEquals("Busy", response.label)
         assertEquals(8.seconds, response.timeout)
         assertEquals(Status.Error, response.status)
+    }
+
+    // Composites are elements of collections and keys of maps, in functions and programs.
+    @Test
+    fun collections() = composite { client ->
+        val waits = Waits(listOf(3.seconds, 1.seconds), mapOf(Status.Busy to null))
+        val timeline = client.timeline(waits).await()
+
+        assertEquals(listOf(1.seconds, 3.seconds), timeline.sorted)
+        assertEquals(setOf(Status.Busy), timeline.statuses)
+
+        val scheduled by client.programs.creating(Schedule, Scheduled) { schedule ->
+            Return(
+                Scheduled(
+                    timeouts = schedule.timeouts.Reversed(),
+                    busy = schedule.statuses Contains Literal(Status.Busy),
+                    first = schedule.timeouts.First()
+                )
+            )
+        }
+
+        val result = scheduled(
+            Schedule(listOf(2.seconds, 5.seconds), setOf(Status.Ok, Status.Busy))
+        ).await()
+
+        assertEquals(listOf(5.seconds, 2.seconds), result.timeouts)
+        assertEquals(true, result.busy)
+        assertEquals(2.seconds, result.first)
+    }
+
+    // Unsigned arithmetic, comparison and text follow Kotlin.
+    @Test
+    fun unsigned() = composite { client ->
+        val computed by client.programs.creating(Unsigned, UnsignedResult) { input ->
+            Return(
+                UnsignedResult(
+                    sum = input.count + Literal(5u),
+                    wrapped = Literal(0u) - Literal(1u),
+                    less = input.count LessThan Literal(4_000_000_000u),
+                    quotient = input.big / Literal(3uL),
+                    text = input.big.ToString(),
+                    values = input.values,
+                    fromInt = Literal(7).ToUInt(),
+                    widened = input.small + input.small,
+                    shifted = input.count.Shr(Literal(1)),
+                    masked = input.small.And(Literal(15.toUByte()))
+                )
+            )
+        }
+
+        val input = Unsigned(
+            small = 250.toUByte(),
+            count = 3_000_000_000u,
+            big = 18_000_000_000_000_000_000uL,
+            values = listOf(1u, UInt.MAX_VALUE)
+        )
+
+        val result = computed(input).await()
+
+        assertEquals(3_000_000_005u, result.sum)
+        assertEquals(UInt.MAX_VALUE, result.wrapped)
+        assertEquals(true, result.less)
+        assertEquals(6_000_000_000_000_000_000uL, result.quotient)
+        assertEquals("18000000000000000000", result.text)
+        assertEquals(listOf(1u, UInt.MAX_VALUE), result.values)
+        assertEquals(7u, result.fromInt)
+        assertEquals(500u, result.widened)
+        assertEquals(1_500_000_000u, result.shifted)
+        assertEquals(10.toUByte(), result.masked)
     }
 
     // Literals and equality, on a builtin transfer and on a model transfer.

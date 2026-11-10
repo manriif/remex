@@ -1,5 +1,14 @@
 package shuttle.client.compiler.reference
 
+import shuttle.client.dsl.reference.MutableEntryReference
+import shuttle.instruction.ReplaceAllListInstruction
+import shuttle.instruction.FillListInstruction
+import shuttle.instruction.MinusKeysMapInstruction
+import shuttle.instruction.MinusKeyMapInstruction
+import shuttle.instruction.PlusMapInstruction
+import shuttle.instruction.PlusEntryMapInstruction
+import shuttle.instruction.ToMapInstruction
+import shuttle.instruction.EntriesMapInstruction
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.literal.LiteralScopeImpl
@@ -27,13 +36,16 @@ import shuttle.instruction.ReversedListInstruction
 import shuttle.instruction.SizeOperationInstruction
 import shuttle.instruction.SetListInstruction
 import shuttle.instruction.CopyListInstruction
-import shuttle.instruction.EqualsSetInstruction
 import shuttle.instruction.MinusElementListInstruction
 import shuttle.instruction.MinusListInstruction
 import shuttle.instruction.ToSetInstruction
 import shuttle.instruction.SubListInstruction
 import shuttle.instruction.ToListInstruction
 import shuttle.instruction.CreateMapInstruction
+import shuttle.instruction.CopyMapInstruction
+import shuttle.instruction.ContainsValueMapInstruction
+import shuttle.instruction.ContainsKeyMapInstruction
+import shuttle.instruction.ContainsListInstruction
 import shuttle.instruction.GetMapInstruction
 import shuttle.instruction.KeysMapInstruction
 import shuttle.instruction.ValuesMapInstruction
@@ -41,9 +53,9 @@ import shuttle.instruction.PutAllMapInstruction
 import shuttle.instruction.PutMapInstruction
 import shuttle.instruction.RemoveMapInstruction
 import shuttle.client.compiler.reference.operand.ImportSource
+import shuttle.reference.PairReference
 import shuttle.reference.MapReference
 import shuttle.instruction.AddAllListInstruction
-import shuttle.instruction.AddAllSetInstruction
 import shuttle.instruction.AddListInstruction
 import shuttle.instruction.AddSetInstruction
 import shuttle.instruction.ClearListInstruction
@@ -112,8 +124,9 @@ internal fun <E> CollectionReferenceImpl<E>.indexOf(element: E): IntReference =
 internal fun <E> CollectionReferenceImpl<E>.lastIndexOf(element: E): IntReference =
     BuiltinType.Int(elementOperand(element, ::LastIndexOfListInstruction))
 
+// A set finds the element by its hash, a list compares each element.
 internal fun <E> CollectionReferenceImpl<E>.contains(element: E): BooleanReference =
-    indexOf(element).impl.GreaterThanOrEqual(LiteralScopeImpl.Literal(0))
+    BuiltinType.Boolean(elementOperand(element, ::ContainsListInstruction))
 
 ///////////////////////////////////////////////////////////////////////////
 // Lists
@@ -160,12 +173,23 @@ private fun sortBy(descending: Boolean): Instruction =
 internal fun <E> CollectionReferenceImpl<E>.toSet(): SetReference<E> =
     set(listOperand(ToSetInstruction))
 
+// The receiver is a list, so the server gives a list, like Kotlin's minus.
+
+internal fun <E> CollectionReferenceImpl<E>.without(
+    other: CollectionReferenceImpl<E>
+): ListReference<E> = list(listOperand(MinusListInstruction, other.operand))
+
+internal fun <E> CollectionReferenceImpl<E>.without(element: E): ListReference<E> =
+    list(elementOperand(element, ::MinusElementListInstruction))
+
+// The receiver is a set, so the server gives a set, like Kotlin's plus and minus.
+
 internal fun <E> CollectionReferenceImpl<E>.union(
     other: CollectionReferenceImpl<E>
-): SetReference<E> = list(listOperand(PlusListInstruction, other.operand)).impl.toSet()
+): SetReference<E> = set(listOperand(PlusListInstruction, other.operand))
 
 internal fun <E> CollectionReferenceImpl<E>.including(element: E): SetReference<E> =
-    append(element).impl.toSet()
+    set(elementOperand(element, ::PlusElementListInstruction))
 
 internal fun <E> CollectionReferenceImpl<E>.excluding(
     other: CollectionReferenceImpl<E>
@@ -174,10 +198,10 @@ internal fun <E> CollectionReferenceImpl<E>.excluding(
 internal fun <E> CollectionReferenceImpl<E>.excluding(element: E): SetReference<E> =
     set(elementOperand(element, ::MinusElementListInstruction))
 
-// Equal when they hold equal elements, in any order.
+// Equal like Kotlin's equals: lists in order, sets and maps in any order.
 internal fun <E> CollectionReferenceImpl<E>.sameElements(
     other: CollectionReferenceImpl<E>
-): BooleanReference = BuiltinType.Boolean(listOperand(EqualsSetInstruction, other.operand))
+): BooleanReference = equalTo(other)
 
 ///////////////////////////////////////////////////////////////////////////
 // Arrays
@@ -186,6 +210,27 @@ internal fun <E> CollectionReferenceImpl<E>.sameElements(
 // A copy, which later changes of the array do not reach.
 internal fun <E> CollectionReferenceImpl<E>.copy(): ListReference<E> =
     list(listOperand(CopyListInstruction))
+
+// The elements of the array read as a list, which later writes of the array reach.
+internal fun <E> ArrayReferenceImpl<E>.view(): ListReferenceImpl<E> = list(operand)
+
+// The array the operand makes anew, kept as it is.
+internal fun <E> CollectionReferenceImpl<E>.createdArray(block: Block<*>): ArrayReferenceImpl<E> =
+    array(operand.stored(block, "array", ValueType.OfList))
+
+// Replaces every element with this one, now.
+internal fun <E> CollectionReferenceImpl<E>.fill(block: Block<*>, element: E) {
+    elementOperand(element, ::FillListInstruction).emit(block)
+}
+
+// Replaces the elements with those of the other collection, in order, now. An in-place sort or
+// reverse writes back its result so.
+internal fun CollectionReferenceImpl<*>.replaceAll(
+    block: Block<*>,
+    other: CollectionReferenceImpl<*>
+) {
+    listOperand(ReplaceAllListInstruction, other.operand).emit(block)
+}
 
 // Replaces the element at the index, now. Unlike a list, an array gives nothing back.
 internal fun <E> ArrayReferenceImpl<E>.write(block: Block<*>, index: IntReference, element: E) {
@@ -216,7 +261,7 @@ internal fun <E> emptyShaped(shape: () -> E): ListReferenceImpl<E> =
 internal fun <E> CollectionReferenceImpl<E>.emptied(): ListReferenceImpl<E> = list(EmptyListOperand)
 
 // The element of the handle, read field by field like the shape.
-private fun <E> E.readFrom(element: ElementHandle, firstField: Int = 0): E {
+internal fun <E> E.readFrom(element: ElementHandle, firstField: Int = 0): E {
     var field = firstField
     return mapLeaves { StreamPullOperand(element, field++.toShortChecking { FIELD_LIMIT }) }
 }
@@ -244,12 +289,19 @@ internal fun <T, E> emptyList(adapter: ReferenceImportAdapter<T, E>): ListRefere
         adapter.importFrom(ElementImportSource(element))
     }
 
+internal fun <T, E> emptySet(adapter: ReferenceImportAdapter<T, E>): SetReferenceImpl<E> =
+    emptyList(adapter).let { it.set(it.listOperand(ToSetInstruction)) }
+
+private val EmptyMapOperand = Operand { block ->
+    block.addInstruction(CreateMapInstruction(0, 0, 0))
+}
+
 // No entries. The adapters build the keys and values a mutable copy may get later.
 internal fun <KT, K, VT, V> emptyMap(
     key: ReferenceImportAdapter<KT, K>,
     value: ReferenceImportAdapter<VT, V>
 ): MapReferenceImpl<K, V> = MapReferenceImpl(
-    operand = EmptyListOperand,
+    operand = EmptyMapOperand,
     key = { element -> key.importFrom(ElementImportSource(element)) },
     value = { element, firstField -> value.importFrom(ElementImportSource(element, firstField)) }
 )
@@ -276,11 +328,11 @@ internal fun <E> CollectionReferenceImpl<E>.toMutableList(
 ): MutableListReferenceImpl<E> =
     mutableList(listOperand(CopyListInstruction).stored(block, "list", ValueType.OfList))
 
-// The distinct elements, in a new list.
+// The distinct elements, in a new set.
 internal fun <E> CollectionReferenceImpl<E>.toMutableSet(
     block: Block<*>
 ): MutableSetReferenceImpl<E> =
-    mutableSet(listOperand(ToSetInstruction).stored(block, "set", ValueType.OfList))
+    mutableSet(listOperand(ToSetInstruction).stored(block, "set", ValueType.OfSet))
 
 // Always added, like a list.
 internal fun <E> CollectionReferenceImpl<E>.addLast(block: Block<*>, element: E): BooleanReference {
@@ -321,16 +373,11 @@ internal fun <E> MutableListReferenceImpl<E>.replace(
         .stored(block, "element", ValueType.OfFlowElement)
 )
 
-internal fun CollectionReferenceImpl<*>.addAllLast(
+// A set adds the elements it lacks.
+internal fun CollectionReferenceImpl<*>.addAll(
     block: Block<*>,
     other: CollectionReferenceImpl<*>
 ): BooleanReference = listOperand(AddAllListInstruction, other.operand).changed(block)
-
-// The elements it lacks, like a set.
-internal fun CollectionReferenceImpl<*>.addAllAbsent(
-    block: Block<*>,
-    other: CollectionReferenceImpl<*>
-): BooleanReference = listOperand(AddAllSetInstruction, other.operand).changed(block)
 
 internal fun CollectionReferenceImpl<*>.removeAll(
     block: Block<*>,
@@ -364,7 +411,8 @@ private fun <T> Operand.stored(block: Block<*>, name: String, type: ValueType<T>
 ///////////////////////////////////////////////////////////////////////////
 
 // The entries in order, each read from its own handle, so the map builds them like the first.
-internal fun <K, V> mapOfEntries(entries: List<Pair<K, V>>): MapReference<K, V> {
+internal fun <K, V> mapOfEntries(pairs: List<PairReference<K, V>>): MapReference<K, V> {
+    val entries = pairs.map { it.impl.first to it.impl.second }
     val (firstKey, firstValue) = entries.first()
     val keyFields = leavesOf(firstKey).size.toShortChecking { FIELD_LIMIT }
     val valueFields = leavesOf(firstValue).size.toShortChecking { FIELD_LIMIT }
@@ -386,26 +434,120 @@ internal fun <K, V> mapOfEntries(entries: List<Pair<K, V>>): MapReference<K, V> 
 }
 
 // The value of the key, or null when the map has none.
-internal fun <K, V> MapReferenceImpl<K, V>.lookup(key: K): OptionalReference<V> {
-    val keyFields = leavesOf(key).size
+internal fun <K, V> MapReferenceImpl<K, V>.lookup(key: K): OptionalReference<V> =
+    valueOf(keyOperand(key, ::GetMapInstruction))
 
-    val handle = Operand { block ->
+internal fun <K, V> MapReferenceImpl<K, V>.containsKey(key: K): BooleanReference =
+    BuiltinType.Boolean(keyOperand(key, ::ContainsKeyMapInstruction))
+
+internal fun <K, V> MapReferenceImpl<K, V>.containsValue(value: V): BooleanReference {
+    val valueFields = leavesOf(value).size.toShortChecking { FIELD_LIMIT }
+
+    return BuiltinType.Boolean(Operand { block ->
         operand.emit(block)
-        pushElement(block, key)
-        block.addInstruction(GetMapInstruction(keyFields.toShortChecking { FIELD_LIMIT }))
+        pushElement(block, value)
+        block.addInstruction(ContainsValueMapInstruction(valueFields))
+    })
+}
+
+// Views of the map, which later changes of the map reach. Each use views the same map, so a
+// mutable view needs no temporary local.
+
+internal fun <K, V> MapReferenceImpl<K, V>.entries(): SetReferenceImpl<Map.Entry<K, V>> {
+    val keyFields = leavesOf(key { error("A sample key is never read") }).size
+    return set(listOperand(EntriesMapInstruction(keyFields.toShortChecking { FIELD_LIMIT })))
+}
+
+// The entries read in place, for a loop that never stores them.
+internal val <K, V> MapReferenceImpl<K, V>.entryView: SetReference<Map.Entry<K, V>>
+    get() = set(operand)
+
+// A new list of the entries as pairs, like Kotlin's toList.
+internal fun <K, V> MapReferenceImpl<K, V>.pairs(): ListReference<PairReference<K, V>> =
+    ListReferenceImpl(listOperand(CopyListInstruction)) { element ->
+        val entry = entryOf(element, key, value)
+        PairReferenceImpl(entry.key, entry.value)
     }
 
-    return valueOf(handle, keyFields)
+// The pairs as a new map, like Kotlin's toMap.
+internal fun <K, V> CollectionReferenceImpl<PairReference<K, V>>.toMap(): MapReference<K, V> {
+    val sample = element { error("A sample pair is never read") }.impl
+    val keyFields = leavesOf(sample.first).size.toShortChecking { FIELD_LIMIT }
+
+    return MapReferenceImpl(
+        operand = listOperand(ToMapInstruction(keyFields)),
+        key = { element -> sample.first.readFrom(element) },
+        value = { element, firstField -> sample.second.readFrom(element, firstField) }
+    )
 }
 
-internal fun <K, V> MapReferenceImpl<K, V>.keys(): SetReference<K> {
-    val keyFields = keyFields()
-    return SetReferenceImpl(listOperand(KeysMapInstruction(keyFields)), key)
+// New maps, like Kotlin's plus and minus. Not named so, since the member operators of
+// MapOperations would win.
+
+internal fun <K, V> MapReferenceImpl<K, V>.withEntry(
+    pair: PairReference<K, V>
+): MapReference<K, V> =
+    reading(entryOperand(pair.impl.first, pair.impl.second, ::PlusEntryMapInstruction))
+
+internal fun <K, V> MapReferenceImpl<K, V>.merged(
+    other: MapReferenceImpl<K, V>
+): MapReference<K, V> = reading(listOperand(PlusMapInstruction, other.operand))
+
+internal fun <K, V> MapReferenceImpl<K, V>.withoutKey(key: K): MapReference<K, V> =
+    reading(keyOperand(key, ::MinusKeyMapInstruction))
+
+internal fun <K, V> MapReferenceImpl<K, V>.withoutKeys(
+    keys: CollectionReferenceImpl<K>
+): MapReference<K, V> = reading(listOperand(MinusKeysMapInstruction, keys.operand))
+
+// No entries, read like those of the map.
+internal fun <K, V> MapReferenceImpl<K, V>.emptied(): MapReferenceImpl<K, V> =
+    reading(EmptyMapOperand)
+
+// No entries yet. The keys and values are read like those the factories give, which may only be
+// known once the first entry is put.
+internal fun <K, V> emptyShapedMap(
+    key: (element: ElementHandle) -> K,
+    value: (element: ElementHandle, firstField: Int) -> V
+): MapReferenceImpl<K, V> = MapReferenceImpl(EmptyMapOperand, key, value)
+
+// Another map, read like this one.
+private fun <K, V> MapReferenceImpl<K, V>.reading(operand: Operand): MapReferenceImpl<K, V> =
+    MapReferenceImpl(operand, key, value)
+
+// The entries of a mutable map, each reading its value from the map.
+internal fun <K, V> MutableMapReferenceImpl<K, V>.mutableEntries(
+): MutableSetReferenceImpl<MutableEntryReference<K, V>> {
+    val entries = entries()
+    return MutableSetReferenceImpl(entries.operand) { element -> mutableEntryOf(element) }
 }
 
-internal fun <K, V> MapReferenceImpl<K, V>.values(): ListReference<V> {
-    val keyFields = keyFields()
-    return ListReferenceImpl(listOperand(ValuesMapInstruction(keyFields))) { value(it, 0) }
+// The key read from the entry, the value from the map.
+private fun <K, V> MutableMapReferenceImpl<K, V>.mutableEntryOf(
+    element: ElementHandle
+): MutableEntryReference<K, V> {
+    val entryKey = key(element)
+    return MutableEntryImpl(entryKey, lookup(entryKey).optional.OrThrow(), this)
+}
+
+internal fun <K, V> MapReferenceImpl<K, V>.keys(): SetReferenceImpl<K> =
+    SetReferenceImpl(listOperand(KeysMapInstruction), key)
+
+internal fun <K, V> MapReferenceImpl<K, V>.values(): CollectionViewImpl<V> =
+    CollectionViewImpl(listOperand(ValuesMapInstruction)) { value(it, 0) }
+
+// The map, the key, then the instruction made for the number of fields of the key.
+private fun <K> MapReferenceImpl<K, *>.keyOperand(
+    key: K,
+    instruction: (keyFields: Short) -> Instruction
+): Operand {
+    val keyFields = leavesOf(key).size.toShortChecking { FIELD_LIMIT }
+
+    return Operand { block ->
+        operand.emit(block)
+        pushElement(block, key)
+        block.addInstruction(instruction(keyFields))
+    }
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -415,13 +557,13 @@ internal fun <K, V> MapReferenceImpl<K, V>.values(): ListReference<V> {
 // The map the operand makes anew, kept as it is.
 internal fun <K, V> MapReferenceImpl<K, V>.createdMap(
     block: Block<*>
-): MutableMapReferenceImpl<K, V> = mutableMap(operand.stored(block, "map", ValueType.OfList))
+): MutableMapReferenceImpl<K, V> = mutableMap(operand.stored(block, "map", ValueType.OfMap))
 
 // A copy of the entries, not of the keys and values.
 internal fun <K, V> MapReferenceImpl<K, V>.toMutableMap(
     block: Block<*>
 ): MutableMapReferenceImpl<K, V> =
-    mutableMap(listOperand(CopyListInstruction).stored(block, "map", ValueType.OfList))
+    mutableMap(listOperand(CopyMapInstruction).stored(block, "map", ValueType.OfMap))
 
 // Gives the value it replaced, or null.
 internal fun <K, V> MutableMapReferenceImpl<K, V>.put(
@@ -429,19 +571,8 @@ internal fun <K, V> MutableMapReferenceImpl<K, V>.put(
     newKey: K,
     newValue: V
 ): OptionalReference<V> {
-    val keyFields = leavesOf(newKey).size
-    val valueFields = leavesOf(newValue).size.toShortChecking { FIELD_LIMIT }
-
-    val previous = Operand { inner ->
-        operand.emit(inner)
-        (leavesOf(newKey) + leavesOf(newValue)).asReversed().forEach { it.operand.emit(inner) }
-
-        inner.addInstruction(
-            PutMapInstruction(keyFields.toShortChecking { FIELD_LIMIT }, valueFields)
-        )
-    }
-
-    return valueOf(previous.stored(block, "previous", ValueType.OfFlowElement), keyFields)
+    val previous = entryOperand(newKey, newValue, ::PutMapInstruction)
+    return valueOf(previous.stored(block, "previous", ValueType.OfFlowElement))
 }
 
 // Gives the value it removed, or null.
@@ -449,48 +580,59 @@ internal fun <K, V> MutableMapReferenceImpl<K, V>.remove(
     block: Block<*>,
     oldKey: K
 ): OptionalReference<V> {
-    val keyFields = leavesOf(oldKey).size
-
-    val removed = Operand { inner ->
-        operand.emit(inner)
-        pushElement(inner, oldKey)
-        inner.addInstruction(RemoveMapInstruction(keyFields.toShortChecking { FIELD_LIMIT }))
-    }
-
-    return valueOf(removed.stored(block, "removed", ValueType.OfFlowElement), keyFields)
+    val removed = keyOperand(oldKey, ::RemoveMapInstruction)
+    return valueOf(removed.stored(block, "removed", ValueType.OfFlowElement))
 }
 
 internal fun MutableMapReferenceImpl<*, *>.putAll(block: Block<*>, other: MapReferenceImpl<*, *>) {
-    listOperand(PutAllMapInstruction(keyFields()), other.operand).emit(block)
+    listOperand(PutAllMapInstruction, other.operand).emit(block)
 }
 
-// The value of the entry the handle holds, or null when it is null.
-private fun <V> MapReferenceImpl<*, V>.valueOf(
-    entry: Operand,
-    keyFields: Int
-): OptionalReference<V> = presentOf(entry, value({ block -> entry.emit(block) }, keyFields))
+// The map, the entry, its key on top, then the instruction made for its numbers of fields.
+internal fun <K, V> MapReferenceImpl<K, V>.entryOperand(
+    key: K,
+    value: V,
+    instruction: (keyFields: Short, valueFields: Short) -> Instruction
+): Operand {
+    val keyFields = leavesOf(key).size.toShortChecking { FIELD_LIMIT }
+    val valueFields = leavesOf(value).size.toShortChecking { FIELD_LIMIT }
 
-// The fields of a key, counted on a key that is never read.
-private fun MapReferenceImpl<*, *>.keyFields(): Short =
-    leavesOf(key { error("A sample key is never read") }).size.toShortChecking { FIELD_LIMIT }
+    return Operand { block ->
+        operand.emit(block)
+        pushElement(block, value)
+        pushElement(block, key)
+        block.addInstruction(instruction(keyFields, valueFields))
+    }
+}
+
+// The value the handle holds, or null when it is null.
+private fun <V> MapReferenceImpl<*, V>.valueOf(handle: Operand): OptionalReference<V> =
+    presentOf(handle, value({ block -> handle.emit(block) }, 0))
 
 ///////////////////////////////////////////////////////////////////////////
 // Text
 ///////////////////////////////////////////////////////////////////////////
 
 // Like Kotlin's toString: [a, b], each element like its own text.
-// A map is written in braces, {a=1}.
+// A map is written in braces, {a=1}. A set or a map is read by index from a copy as a list.
 internal fun <E> CollectionReferenceImpl<E>.text(): StringReference {
-    val list = this
     val braced = this is MapReferenceImpl<*, *>
 
+    val listed = when (this) {
+        is ListReferenceImpl<*>, is ArrayReferenceImpl<*> -> this
+        else -> list(listOperand(CopyListInstruction))
+    }
+
     return BuiltinType.String(Operand { block ->
+        val list = block.variables.createLocal("list", ValueType.OfList, temporary = true)
         val index = block.variables.createLocal("index", ValueType.OfInt, temporary = true)
         val text = block.variables.createLocal("text", ValueType.OfString, temporary = true)
         val condition = block.label("list_text_condition")
         val separated = block.label("list_text_separated")
         val end = block.label("list_text_end")
 
+        listed.operand.emit(block)
+        list.store(block)
         LiteralScopeImpl.Literal(if (braced) "{" else "[").impl.operand.emit(block)
         text.store(block)
         LiteralScopeImpl.Literal(0).impl.operand.emit(block)
@@ -499,7 +641,8 @@ internal fun <E> CollectionReferenceImpl<E>.text(): StringReference {
         // While the index is below the size.
         condition.place()
         index.emit(block)
-        list.size.impl.operand.emit(block)
+        list.emit(block)
+        block.addInstruction(SizeOperationInstruction)
         block.addInstruction(LtComparisonOperationInstruction)
         block.addInstruction { IfFalseJumpInstruction(end.index) }
 
@@ -511,8 +654,8 @@ internal fun <E> CollectionReferenceImpl<E>.text(): StringReference {
         text.append(block, LiteralScopeImpl.Literal(", ").impl.operand)
         separated.place()
 
-        val element = list.element(Operand { inner ->
-            list.operand.emit(inner)
+        val element = listed.element(Operand { inner ->
+            list.emit(inner)
             index.emit(inner)
             inner.addInstruction(GetOperationInstruction)
         })
@@ -546,7 +689,7 @@ private fun LocalVariable<String>.append(
 ///////////////////////////////////////////////////////////////////////////
 
 // The list, the operands, then the instruction.
-private fun CollectionReferenceImpl<*>.listOperand(
+internal fun CollectionReferenceImpl<*>.listOperand(
     instruction: Instruction,
     vararg operands: Operand
 ): Operand = Operand { block ->
@@ -556,7 +699,7 @@ private fun CollectionReferenceImpl<*>.listOperand(
 }
 
 // The list, the element, then the instruction made for its number of fields.
-private fun <E> CollectionReferenceImpl<E>.elementOperand(
+internal fun <E> CollectionReferenceImpl<E>.elementOperand(
     element: E,
     instruction: (fields: Short) -> Instruction
 ): Operand {

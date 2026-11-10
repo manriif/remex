@@ -2,6 +2,8 @@
 
 package shuttle.client.dsl.reference
 
+import shuttle.reference.ListReference
+import shuttle.client.compiler.reference.bytes
 import shuttle.client.compiler.reference.impl
 import shuttle.reference.BooleanReference
 import shuttle.reference.ByteArrayReference
@@ -24,4 +26,6 @@ public interface ByteArrayOperations {
     public fun ByteArrayReference.IsEmpty(): BooleanReference = impl.IsEmpty()
 
     public fun ByteArrayReference.IsNotEmpty(): BooleanReference = impl.IsNotEmpty()
+
+    public fun ByteArrayReference.ToList(): ListReference<ByteReference> = bytes()
 }

@@ -182,6 +182,13 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
                 }
             }
 
+            // A server handle never leaves the server, nor do the models holding one.
+            twins.filter { !it.keepsHandles }.forEach { twin ->
+                if (type.holdsServerHandle(session, mutableSetOf())) {
+                    reporter.reportOn(source, AdapterErrors.HANDLE_LEAVES_SERVER, twin.annotation)
+                }
+            }
+
             // A flow element is read from the flow, it has nothing to emit into.
             val element = flowElement(type, session)
 
@@ -189,6 +196,35 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
                 reporter.reportOn(source, AdapterErrors.COLLECTOR_IN_FLOW_ELEMENT, element)
             }
         }
+    }
+
+    // Whether the type, its type arguments or its nested models hold a server handle.
+    private fun ConeKotlinType.holdsServerHandle(
+        session: FirSession,
+        visited: MutableSet<ClassId>
+    ): Boolean {
+        val type = fullyExpandedType(session) as? ConeClassLikeType ?: return false
+        val classId = type.classId
+
+        if (classId == Shuttle.Handle.serverHandle) {
+            return true
+        }
+
+        val arguments = type.typeArguments.mapNotNull { it.type }
+
+        if (arguments.any { it.holdsServerHandle(session, visited) }) {
+            return true
+        }
+
+        if (classId in KotlinBuiltins || !visited.add(classId)) {
+            return false
+        }
+
+        val symbol = session.symbolProvider.getClassLikeSymbolByClassId(classId)
+        val constructor = (symbol as? FirClassSymbol<*>)?.primaryConstructorIfAny(session)
+        val parameters = constructor?.valueParameterSymbols.orEmpty()
+
+        return parameters.any { it.resolvedReturnType.holdsServerHandle(session, visited) }
     }
 
     // Whether the model or its nested models hold one of the types.

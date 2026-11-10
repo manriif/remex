@@ -112,7 +112,13 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         val composites = finder.coreComposites() + service.composites
 
         service.functions.forEachIndexed { index, function ->
-            val types = FunctionTypes(function, service.resources, composites, finder)
+            val types = FunctionTypes(
+                function = function,
+                resources = service.resources,
+                handles = service.handles,
+                composites = composites,
+                finder = finder
+            )
 
             impl.initializeProperty(ClientServiceNames.property(function.name, index)) { field ->
                 builder(field.symbol).registerFunction(registrars, function, types, finder)
@@ -373,6 +379,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
     private inner class FunctionTypes(
         function: IrServiceFunction,
         val resources: List<IrClass>,
+        val handles: List<IrClass>,
         val composites: Map<IrClass, IrClass>,
         finder: DeclarationFinder
     ) {
@@ -393,6 +400,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
 
         private fun value(type: IrClass, finder: DeclarationFinder): IrType = when (type) {
             in resources -> type.wrapped(Shuttle.Resource.handle, finder)
+            in handles -> type.wrapped(Shuttle.Handle.serverHandle, finder)
             else -> type.defaultType
         }
 
@@ -406,6 +414,10 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
 
             if (type in resources) {
                 return type.wrapped(Shuttle.Reference.resource, finder)
+            }
+
+            if (type in handles) {
+                return type.wrapped(Shuttle.Reference.handle, finder)
             }
 
             val mapper = composites[type]
@@ -424,6 +436,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         finder.findClass(wrapper)!!.typeWith(defaultType)
 
     // BuiltinAdapters.Int for a builtin, ResourceAdapter.of<Type>() for a resource,
+    // HandleAdapter.of<Type>() for a handle,
     // CompositeAdapter(Mapper, transfer adapter) for a composite, the companion of a model
     // otherwise.
     private fun IrBuilderWithScope.adapter(
@@ -433,6 +446,18 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
     ): IrExpression {
         types.composites[type]?.let { mapper ->
             return irCompositeAdapter(type.defaultType, mapper, finder)
+        }
+
+        if (type in types.handles) {
+            val adapter = finder.findClass(Shuttle.Reference.HandleAdapter.classId)!!.owner
+            val companion = adapter.companionObject()!!
+            val of = companion.functions.single { it.name.asString() == "of" }
+            val adapterType = adapter.symbol.typeWith(type.defaultType)
+
+            return irCall(of.symbol, adapterType, 1).apply {
+                typeArguments[0] = type.defaultType
+                arguments[0] = irGetObjectValue(companion.defaultType, companion.symbol)
+            }
         }
 
         if (type in types.resources) {

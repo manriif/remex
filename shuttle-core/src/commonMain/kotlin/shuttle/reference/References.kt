@@ -56,10 +56,28 @@ public interface MapReference<K, out V> : OptionalReference<MapReference<K, V>>
 public interface ArrayReference<E> : OptionalReference<ArrayReference<E>>
 
 ///////////////////////////////////////////////////////////////////////////
+// Pair and Triple
+///////////////////////////////////////////////////////////////////////////
+
+// Like Kotlin's Pair and Triple, the leaves of each part in order. Each is its own optional, like
+// a twin, so a nullable one travels behind a presence leaf.
+public interface PairReference<out A, out B> : OptionalReference<PairReference<A, B>>
+
+public interface TripleReference<out A, out B, out C> :
+    OptionalReference<TripleReference<A, B, C>>
+
+///////////////////////////////////////////////////////////////////////////
 // Resource
 ///////////////////////////////////////////////////////////////////////////
 
 public interface ResourceReference<T> : OptionalReference<ResourceReference<T>>
+
+///////////////////////////////////////////////////////////////////////////
+// Handle
+///////////////////////////////////////////////////////////////////////////
+
+// An object the server owns, which never leaves it.
+public interface HandleReference<T> : OptionalReference<HandleReference<T>>
 
 ///////////////////////////////////////////////////////////////////////////
 // Composite

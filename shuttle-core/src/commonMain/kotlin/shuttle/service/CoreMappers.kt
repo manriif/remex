@@ -59,3 +59,34 @@ public object UuidMapper : Mapper<Uuid, UuidParts> {
     override fun unmap(transfer: UuidParts): Uuid =
         Uuid.fromLongs(transfer.mostSignificantBits, transfer.leastSignificantBits)
 }
+
+// An unsigned number travels as the smallest signed type that holds every value, or as its text
+// for an ULong, so its transfer reads and compares like it.
+
+public object UByteMapper : Mapper<UByte, Short> {
+
+    override fun map(value: UByte): Short = value.toShort()
+
+    override fun unmap(transfer: Short): UByte = transfer.toUByte()
+}
+
+public object UShortMapper : Mapper<UShort, Int> {
+
+    override fun map(value: UShort): Int = value.toInt()
+
+    override fun unmap(transfer: Int): UShort = transfer.toUShort()
+}
+
+public object UIntMapper : Mapper<UInt, Long> {
+
+    override fun map(value: UInt): Long = value.toLong()
+
+    override fun unmap(transfer: Long): UInt = transfer.toUInt()
+}
+
+public object ULongMapper : Mapper<ULong, String> {
+
+    override fun map(value: ULong): String = value.toString()
+
+    override fun unmap(transfer: String): ULong = transfer.toULong()
+}

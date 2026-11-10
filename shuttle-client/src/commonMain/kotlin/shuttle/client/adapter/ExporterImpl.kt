@@ -1,5 +1,13 @@
 package shuttle.client.adapter
 
+import shuttle.reference.HandleReference
+import shuttle.client.compiler.reference.HandleReferenceImpl
+import shuttle.client.field.part
+import shuttle.client.compiler.reference.impl
+import shuttle.client.compiler.reference.TripleReferenceImpl
+import shuttle.client.compiler.reference.PairReferenceImpl
+import shuttle.reference.TripleReference
+import shuttle.reference.PairReference
 import kotlin.reflect.KProperty1
 import shuttle.adapter.ExportAdapter
 import shuttle.adapter.Exporter
@@ -84,6 +92,44 @@ internal class ExporterImpl<Root, Export>(
         ).use { scope ->
             adapter.run { scope.describe() }
         }
+    }
+
+    // Each part is exported like a nested model, under the path of the field.
+    private fun <T> exportPart(
+        path: String,
+        name: String,
+        getter: FieldGetter<Root, T>,
+        adapter: ExportAdapter<T, *>
+    ): T = ExporterImpl(getter, fields, "$path.$name", nullable).use { scope ->
+        adapter.run { scope.describe() }
+    }
+
+    override fun <A, B> exportPair(
+        property: KProperty1<Export, PairReference<A, B>>,
+        first: ExportAdapter<A, *>,
+        second: ExportAdapter<B, *>
+    ): PairReference<A, B> = export(property) { path ->
+        val pair = getter.then(property)
+
+        PairReferenceImpl(
+            exportPart(path, "first", pair.part { it.impl.first }, first),
+            exportPart(path, "second", pair.part { it.impl.second }, second)
+        )
+    }
+
+    override fun <A, B, C> exportTriple(
+        property: KProperty1<Export, TripleReference<A, B, C>>,
+        first: ExportAdapter<A, *>,
+        second: ExportAdapter<B, *>,
+        third: ExportAdapter<C, *>
+    ): TripleReference<A, B, C> = export(property) { path ->
+        val triple = getter.then(property)
+
+        TripleReferenceImpl(
+            exportPart(path, "first", triple.part { it.impl.first }, first),
+            exportPart(path, "second", triple.part { it.impl.second }, second),
+            exportPart(path, "third", triple.part { it.impl.third }, third)
+        )
     }
 
     private fun <P : BuiltinReference<P>> exportRegular(
@@ -187,6 +233,12 @@ internal class ExporterImpl<Root, Export>(
         ResourceReferenceImpl<T>(add(path, ValueType.OfResource, getter.then(property)))
     }
 
+    override fun <T> exportHandle(
+        property: KProperty1<Export, HandleReference<T>>
+    ): HandleReference<T> = export(property) { path ->
+        HandleReferenceImpl<T>(add(path, ValueType.OfServerHandle, getter.then(property)))
+    }
+
     ///////////////////////////////////////////////////////////////////////////
     // Composite
     ///////////////////////////////////////////////////////////////////////////
@@ -241,26 +293,28 @@ internal class ExporterImpl<Root, Export>(
     private fun <T, C> exportCollection(
         property: KProperty1<Export, Reference>,
         adapter: ExportAdapter<T, *>,
+        valueType: ValueType.Elements,
         kind: (Operand, (ElementHandle) -> T) -> C
     ): C = export(property) { path ->
-        val operand = add(path, ValueType.OfList, getter.then(property))
+        val operand = add(path, valueType, getter.then(property))
         kind(operand) { element -> adapter.pulledFrom(element) }
     }
 
     override fun <T> exportList(
         property: KProperty1<Export, ListReference<T>>,
         adapter: ExportAdapter<T, *>
-    ): ListReference<T> = exportCollection(property, adapter, ::ListReferenceImpl)
+    ): ListReference<T> = exportCollection(property, adapter, ValueType.OfList, ::ListReferenceImpl)
 
     override fun <T> exportSet(
         property: KProperty1<Export, SetReference<T>>,
         adapter: ExportAdapter<T, *>
-    ): SetReference<T> = exportCollection(property, adapter, ::SetReferenceImpl)
+    ): SetReference<T> = exportCollection(property, adapter, ValueType.OfSet, ::SetReferenceImpl)
 
     override fun <T> exportArray(
         property: KProperty1<Export, ArrayReference<T>>,
         adapter: ExportAdapter<T, *>
-    ): ArrayReference<T> = exportCollection(property, adapter, ::ArrayReferenceImpl)
+    ): ArrayReference<T> =
+        exportCollection(property, adapter, ValueType.OfList, ::ArrayReferenceImpl)
 
     override fun <K, V> exportMap(
         property: KProperty1<Export, MapReference<K, V>>,
@@ -268,7 +322,7 @@ internal class ExporterImpl<Root, Export>(
         value: ExportAdapter<V, *>
     ): MapReference<K, V> = export(property) { path ->
         MapReferenceImpl(
-            operand = add(path, ValueType.OfList, getter.then(property)),
+            operand = add(path, ValueType.OfMap, getter.then(property)),
             key = { element -> key.pulledFrom(element) },
             value = { element, firstField -> value.pulledFrom(element, firstField) }
         )

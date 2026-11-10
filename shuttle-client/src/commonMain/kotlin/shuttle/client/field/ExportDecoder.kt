@@ -1,5 +1,12 @@
 package shuttle.client.field
 
+import shuttle.reference.HandleReference
+import shuttle.handle.ServerHandle
+import shuttle.client.compiler.reference.impl
+import shuttle.client.compiler.reference.TripleReferenceImpl
+import shuttle.client.compiler.reference.PairReferenceImpl
+import shuttle.reference.TripleReference
+import shuttle.reference.PairReference
 import kotlin.reflect.KProperty1
 import shuttle.adapter.Converter
 import shuttle.adapter.ExportAdapter
@@ -112,6 +119,26 @@ private class DecodingExporter<Export>(private val leaf: (ValueType<*>) -> Any?)
     override fun <T> exportModel(property: KProperty1<Export, T>, adapter: ExportAdapter<T, *>): T =
         adapter.run { DecodingExporter<T>(leaf).describe() }
 
+    override fun <A, B> exportPair(
+        property: KProperty1<Export, PairReference<A, B>>,
+        first: ExportAdapter<A, *>,
+        second: ExportAdapter<B, *>
+    ): PairReference<A, B> = PairReferenceImpl(
+        first.run { DecodingExporter<A>(leaf).describe() },
+        second.run { DecodingExporter<B>(leaf).describe() }
+    )
+
+    override fun <A, B, C> exportTriple(
+        property: KProperty1<Export, TripleReference<A, B, C>>,
+        first: ExportAdapter<A, *>,
+        second: ExportAdapter<B, *>,
+        third: ExportAdapter<C, *>
+    ): TripleReference<A, B, C> = TripleReferenceImpl(
+        first.run { DecodingExporter<A>(leaf).describe() },
+        second.run { DecodingExporter<B>(leaf).describe() },
+        third.run { DecodingExporter<C>(leaf).describe() }
+    )
+
     ///////////////////////////////////////////////////////////////////////////
     // Regular
     ///////////////////////////////////////////////////////////////////////////
@@ -200,6 +227,10 @@ private class DecodingExporter<Export>(private val leaf: (ValueType<*>) -> Any?)
         property: KProperty1<Export, ResourceReference<T>>
     ): ResourceReference<T> = ResourceReferenceImpl(DecodedOperand(leaf(ValueType.OfResource)))
 
+    override fun <T> exportHandle(
+        property: KProperty1<Export, HandleReference<T>>
+    ): HandleReference<T> = error(HANDLE_TO_CLIENT)
+
     ///////////////////////////////////////////////////////////////////////////
     // Composite
     ///////////////////////////////////////////////////////////////////////////
@@ -229,32 +260,34 @@ private class DecodingExporter<Export>(private val leaf: (ValueType<*>) -> Any?)
     }
 
     // The decoded elements, each the typed leaves of an element, converted with the collection.
-    private fun <T, C> decodedCollection(kind: (Operand, (ElementHandle) -> T) -> C): C =
-        kind(DecodedOperand(leaf(ValueType.OfList))) {
-            error("A decoded collection never enters a program")
-        }
+    private fun <T, C> decodedCollection(
+        valueType: ValueType.Elements,
+        kind: (Operand, (ElementHandle) -> T) -> C
+    ): C = kind(DecodedOperand(leaf(valueType))) {
+        error("A decoded collection never enters a program")
+    }
 
     override fun <T> exportList(
         property: KProperty1<Export, ListReference<T>>,
         adapter: ExportAdapter<T, *>
-    ): ListReference<T> = decodedCollection(::ListReferenceImpl)
+    ): ListReference<T> = decodedCollection(ValueType.OfList, ::ListReferenceImpl)
 
     override fun <T> exportSet(
         property: KProperty1<Export, SetReference<T>>,
         adapter: ExportAdapter<T, *>
-    ): SetReference<T> = decodedCollection(::SetReferenceImpl)
+    ): SetReference<T> = decodedCollection(ValueType.OfSet, ::SetReferenceImpl)
 
     override fun <T> exportArray(
         property: KProperty1<Export, ArrayReference<T>>,
         adapter: ExportAdapter<T, *>
-    ): ArrayReference<T> = decodedCollection(::ArrayReferenceImpl)
+    ): ArrayReference<T> = decodedCollection(ValueType.OfList, ::ArrayReferenceImpl)
 
     override fun <K, V> exportMap(
         property: KProperty1<Export, MapReference<K, V>>,
         key: ExportAdapter<K, *>,
         value: ExportAdapter<V, *>
     ): MapReference<K, V> = MapReferenceImpl(
-        operand = DecodedOperand(leaf(ValueType.OfList)),
+        operand = DecodedOperand(leaf(ValueType.OfMap)),
         key = { error("A decoded map never enters a program") },
         value = { _, _ -> error("A decoded map never enters a program") }
     )
@@ -274,6 +307,21 @@ private class DecodedConverter(private val handle: (ResourceId) -> ResourceHandl
 
     override fun <T, O> T.modelValue(adapter: ExportAdapter<T, O>): O =
         adapter.run { convert(this@modelValue) }
+
+    override fun <A, B, AO, BO> PairReference<A, B>.pairValue(
+        first: ExportAdapter<A, AO>,
+        second: ExportAdapter<B, BO>
+    ): Pair<AO, BO> = Pair(impl.first.modelValue(first), impl.second.modelValue(second))
+
+    override fun <A, B, C, AO, BO, CO> TripleReference<A, B, C>.tripleValue(
+        first: ExportAdapter<A, AO>,
+        second: ExportAdapter<B, BO>,
+        third: ExportAdapter<C, CO>
+    ): Triple<AO, BO, CO> = Triple(
+        impl.first.modelValue(first),
+        impl.second.modelValue(second),
+        impl.third.modelValue(third)
+    )
 
     override val BooleanReference.booleanValue: Boolean
         get() = decoded()
@@ -347,6 +395,9 @@ private class DecodedConverter(private val handle: (ResourceId) -> ResourceHandl
     override val <T> ResourceReference<T>.resourceValue: ResourceHandle<T>
         get() = handle(decoded()) as ResourceHandle<T>
 
+    override val <T> HandleReference<T>.handleValue: ServerHandle<T>
+        get() = error(HANDLE_TO_CLIENT)
+
     ///////////////////////////////////////////////////////////////////////////
     // Composite
     ///////////////////////////////////////////////////////////////////////////
@@ -387,20 +438,21 @@ private class DecodedConverter(private val handle: (ResourceId) -> ResourceHandl
     override fun <T, O> ArrayReference<T>.arrayValue(adapter: ExportAdapter<T, O>): List<O> =
         elements(adapter)
 
-    // Each entry is its key, then its value.
+    // Each entry is the leaves of its key, then those of its value.
     override fun <K, V, KO, VO> MapReference<K, V>.mapValue(
         key: ExportAdapter<K, KO>,
         value: ExportAdapter<V, VO>
-    ): Map<KO, VO> = decoded<List<List<Leaf?>>>().associate { entry ->
-        val leaves = entry.iterator()
-        val decodedKey = key.decodeOutput(handle) { leaves.next()?.value }
-
-        decodedKey to value.decodeOutput(handle) { leaves.next()?.value }
+    ): Map<KO, VO> = decoded<List<Pair<List<Leaf?>, List<Leaf?>>>>().associate { (keys, values) ->
+        key.decodedFrom(keys) to value.decodedFrom(values)
     }
 
     private fun <T, O> Reference.elements(adapter: ExportAdapter<T, O>): List<O> =
-        decoded<List<List<Leaf?>>>().map { element ->
-            val leaves = element.iterator()
-            adapter.decodeOutput(handle) { leaves.next()?.value }
-        }
+        decoded<List<List<Leaf?>>>().map { element -> adapter.decodedFrom(element) }
+
+    private fun <T, O> ExportAdapter<T, O>.decodedFrom(leaves: List<Leaf?>): O {
+        val next = leaves.iterator()
+        return decodeOutput(handle) { next.next()?.value }
+    }
 }
+
+private const val HANDLE_TO_CLIENT = "A handle never leaves the server"

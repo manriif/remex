@@ -1,5 +1,7 @@
 package shuttle.client.adapter
 
+import shuttle.reference.TripleReference
+import shuttle.reference.PairReference
 import kotlin.reflect.KProperty1
 import kotlinx.coroutines.flow.Flow
 import shuttle.adapter.Importer
@@ -54,6 +56,23 @@ public interface ReferenceImporter<Input> : Importer<Input> {
         property: KProperty1<Input, Array<T>>,
         adapter: ReferenceImportAdapter<T, I>
     ): ArrayReference<I>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Pair and Triple
+    ///////////////////////////////////////////////////////////////////////////
+
+    public fun <A, B, AI, BI> importPair(
+        property: KProperty1<Input, Pair<A, B>>,
+        first: ReferenceImportAdapter<A, AI>,
+        second: ReferenceImportAdapter<B, BI>
+    ): PairReference<AI, BI>
+
+    public fun <A, B, C, AI, BI, CI> importTriple(
+        property: KProperty1<Input, Triple<A, B, C>>,
+        first: ReferenceImportAdapter<A, AI>,
+        second: ReferenceImportAdapter<B, BI>,
+        third: ReferenceImportAdapter<C, CI>
+    ): TripleReference<AI, BI, CI>
 
     ///////////////////////////////////////////////////////////////////////////
     // Optional model

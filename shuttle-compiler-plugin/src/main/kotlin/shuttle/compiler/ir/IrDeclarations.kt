@@ -1,5 +1,6 @@
 package shuttle.compiler.ir
 
+import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.GeneratedDeclarationKey
 import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
@@ -173,4 +174,23 @@ internal fun IrBuilderWithScope.irTypedArray(
         typeArguments[0] = element
         arguments[0] = list
     }
+}
+
+// receiver.name(), a kotlin.collections extension chosen by the class it extends, like
+// Collection<Int>.toIntArray() or IntArray.asList().
+internal fun IrBuilderWithScope.irCollectionsCall(
+    name: String,
+    receiver: IrExpression,
+    extended: IrClassSymbol,
+    type: IrType,
+    finder: DeclarationFinder
+): IrExpression {
+    val id = CallableId(StandardClassIds.BASE_COLLECTIONS_PACKAGE, Name.identifier(name))
+
+    val function = finder.findFunctions(id).single { symbol ->
+        val extension = symbol.owner.parameters.firstOrNull { it.kind == ExtensionReceiver }
+        extension?.type?.classOrNull == extended && symbol.owner.typeParameters.isEmpty()
+    }
+
+    return irCall(function, type).apply { arguments[0] = receiver }
 }

@@ -89,6 +89,10 @@ internal open class StackResourceArgumentReader(stack: ArrayDeque<RuntimeValue>)
     override fun <T : AutoCloseable> readNullableResource(type: KClass<T>): T? =
         pop().orNull { resource(type) }
 
+    override fun <T : Any> readHandle(type: KClass<T>): T = pop().handled(type)
+
+    override fun <T : Any> readNullableHandle(type: KClass<T>): T? = pop().orNull { handled(type) }
+
     override fun <T> readList(element: (elements: ResourceArgumentReader) -> T): List<T> =
         list(pop(), element)
 
@@ -96,24 +100,56 @@ internal open class StackResourceArgumentReader(stack: ArrayDeque<RuntimeValue>)
         pop().orNull { list(this, element) }
 
     override fun <T> readSet(element: (elements: ResourceArgumentReader) -> T): Set<T> =
-        list(pop(), element).toSet()
+        set(pop(), element)
 
     override fun <T> readNullableSet(element: (elements: ResourceArgumentReader) -> T): Set<T>? =
-        pop().orNull { list(this, element).toSet() }
+        pop().orNull { set(this, element) }
 
-    // The key, then the value, read in order from the leaves of the entry.
     override fun <K, V> readMap(
         key: (entries: ResourceArgumentReader) -> K,
         value: (entries: ResourceArgumentReader) -> V
-    ): Map<K, V> = list(pop()) { entry -> key(entry) to value(entry) }.toMap()
+    ): Map<K, V> = map(pop(), key, value)
+
+    override fun <K, V> readNullableMap(
+        key: (entries: ResourceArgumentReader) -> K,
+        value: (entries: ResourceArgumentReader) -> V
+    ): Map<K, V>? = pop().orNull { map(this, key, value) }
 
     private fun <T> list(handle: RuntimeValue, element: (ResourceArgumentReader) -> T): List<T> =
-        list(handle).map { item ->
-            element(StackResourceArgumentReader(ArrayDeque(item.leaves.asReversed())))
+        handled<List<Element>>(handle).map { item -> item.read(element) }
+
+    private fun <T> set(handle: RuntimeValue, element: (ResourceArgumentReader) -> T): Set<T> =
+        handled<Set<Element>>(handle).mapTo(LinkedHashSet()) { item -> item.read(element) }
+
+    private fun <K, V> map(
+        handle: RuntimeValue,
+        key: (ResourceArgumentReader) -> K,
+        value: (ResourceArgumentReader) -> V
+    ): Map<K, V> {
+        val entries = handled<Map<Element, Element>>(handle).entries
+
+        return entries.associateTo(LinkedHashMap(entries.size)) { (entryKey, entryValue) ->
+            entryKey.read(key) to entryValue.read(value)
         }
+    }
+
+    private fun <T> Element.read(element: (ResourceArgumentReader) -> T): T =
+        element(StackResourceArgumentReader(ArrayDeque(leaves.asReversed())))
+
+    // The client types every collection, so a handle of another kind is invalid bytecode.
+    private inline fun <reified T> handled(handle: RuntimeValue): T =
+        handle.asHandle() as? T ?: invalid("The handle is not a ${T::class.simpleName}")
 
     @Suppress("UNCHECKED_CAST")
-    private fun list(handle: RuntimeValue): List<Element> = handle.asHandle() as List<Element>
+    private fun <T : Any> RuntimeValue.handled(type: KClass<T>): T {
+        val value = (asHandle() as? HeldObject)?.value ?: invalid("The value is not a handle")
+
+        require(type.isInstance(value)) {
+            "The handle does not hold a ${type.simpleName}"
+        }
+
+        return value as T
+    }
 
     @Suppress("UNCHECKED_CAST")
     private fun <T : AutoCloseable> RuntimeValue.resource(type: KClass<T>): T {
@@ -192,6 +228,18 @@ internal class StackFunctionResultWriter(
         stack += RuntimeValue.OfHandle(value)
     }
 
+    override fun writeHandle(value: Any) {
+        stack += RuntimeValue.OfHandle(HeldObject(value))
+    }
+
+    override fun writeNullableHandle(value: Any?) {
+        if (value == null) {
+            stack += RuntimeValue.Null
+        } else {
+            writeHandle(value)
+        }
+    }
+
     override fun writeNullableResource(value: AutoCloseable?) {
         if (value == null) {
             stack += RuntimeValue.Null
@@ -211,20 +259,41 @@ internal class StackFunctionResultWriter(
         map: Map<K, V>,
         key: (key: K, results: FunctionResultWriter) -> Unit,
         value: (value: V, results: FunctionResultWriter) -> Unit
-    ) = writeList(map.entries.toList()) { entry, results ->
-        key(entry.key, results)
-        value(entry.value, results)
+    ) {
+        stack += RuntimeValue.OfHandle(
+            ReturnedMap(map, key = { leaves(it, key) }, value = { leaves(it, value) })
+        )
+    }
+
+    override fun <K, V> writeNullableMap(
+        map: Map<K, V>?,
+        key: (key: K, results: FunctionResultWriter) -> Unit,
+        value: (value: V, results: FunctionResultWriter) -> Unit
+    ) {
+        if (map == null) {
+            stack += RuntimeValue.Null
+        } else {
+            writeMap(map, key, value)
+        }
     }
 
     override fun <T> writeSet(
         value: Set<T>,
         element: (value: T, results: FunctionResultWriter) -> Unit
-    ) = writeList(value.toList(), element)
+    ) {
+        stack += RuntimeValue.OfHandle(ReturnedSet(value) { leaves(it, element) })
+    }
 
     override fun <T> writeNullableSet(
         value: Set<T>?,
         element: (value: T, results: FunctionResultWriter) -> Unit
-    ) = writeNullableList(value?.toList(), element)
+    ) {
+        if (value == null) {
+            stack += RuntimeValue.Null
+        } else {
+            writeSet(value, element)
+        }
+    }
 
     override fun <T> writeArray(
         value: Array<T>,
@@ -268,20 +337,4 @@ internal class StackFunctionResultWriter(
             writeList(value, element)
         }
     }
-}
-
-// The elements of a list a function returned, each converted to leaves when first read.
-// The list is kept as it is, so it is never copied. Its size is the one it had when returned.
-private class ReturnedElements<T>(
-    private val list: List<T>,
-    private val leaves: (T) -> List<RuntimeValue>
-) : AbstractList<Element>() {
-
-    private val elements = arrayOfNulls<Element>(list.size)
-
-    override val size: Int
-        get() = elements.size
-
-    override fun get(index: Int): Element =
-        elements[index] ?: Element({ leaves(list[index]) }).also { elements[index] = it }
 }

@@ -13,7 +13,8 @@ import shuttle.client.compiler.variable.VariableRegistry
 import shuttle.client.field.FieldEncoder
 import shuttle.client.field.FieldGetter
 import shuttle.client.field.ImportField
-import shuttle.client.field.ListEncoder
+import shuttle.client.field.CollectionEncoder
+import shuttle.client.field.MapEncoder
 import shuttle.client.field.ResourceEncoder
 import shuttle.client.field.resourceType
 import shuttle.client.field.ValueEncoder
@@ -45,17 +46,30 @@ internal sealed interface ImportSource<Root> {
         nullable: Boolean
     ): Operand
 
+    // A handle never comes from the client, only from the elements of a server collection.
+    fun handle(path: String): Operand
+
     fun <T> stream(
         getter: FieldGetter<Root, StreamSource<T>>,
         convertElement: (ImportSource<T>) -> Unit
     ): Operand
 
-    // A list comes whole with the inputs. A nullable one is null below an absent model.
+    // A collection comes whole with the inputs, as the list of its elements. A nullable one is
+    // null for a nullable collection, or below an absent model.
     fun <T> list(
         path: String,
+        kind: ValueType.Elements,
         getter: FieldGetter<Root, List<T>?>,
         nullable: Boolean,
         convertElement: (ImportSource<T>) -> Unit
+    ): Operand
+
+    fun <K, V> map(
+        path: String,
+        getter: FieldGetter<Root, Map<K, V>?>,
+        nullable: Boolean,
+        convertKey: (ImportSource<K>) -> Unit,
+        convertValue: (ImportSource<V>) -> Unit
     ): Operand
 
     fun <T> collector(
@@ -91,6 +105,8 @@ internal class RootImportSource<Root>(
         return PullOperand(variable)
     }
 
+    override fun handle(path: String): Operand = error(HANDLE_FROM_CLIENT)
+
     override fun <T> stream(
         getter: FieldGetter<Root, StreamSource<T>>,
         convertElement: (ImportSource<T>) -> Unit
@@ -105,17 +121,32 @@ internal class RootImportSource<Root>(
 
     override fun <T> list(
         path: String,
+        kind: ValueType.Elements,
         getter: FieldGetter<Root, List<T>?>,
         nullable: Boolean,
         convertElement: (ImportSource<T>) -> Unit
     ): Operand {
-        val type = if (nullable) ValueType.nullable(ValueType.OfList) else ValueType.OfList
+        val encoder = CollectionEncoder(getter, kind, leafEncoders(convertElement), nullable)
+        return imported(path, if (nullable) ValueType.nullable(kind) else kind, encoder)
+    }
+
+    override fun <K, V> map(
+        path: String,
+        getter: FieldGetter<Root, Map<K, V>?>,
+        nullable: Boolean,
+        convertKey: (ImportSource<K>) -> Unit,
+        convertValue: (ImportSource<V>) -> Unit
+    ): Operand {
+        val keys = leafEncoders(convertKey)
+        val values = leafEncoders(convertValue)
+        val type = if (nullable) ValueType.nullable(ValueType.OfMap) else ValueType.OfMap
+
+        return imported(path, type, MapEncoder(getter, keys, values, nullable))
+    }
+
+    private fun imported(path: String, type: ValueType<*>, encoder: FieldEncoder<Root>): Operand {
         val variable = registry.createLocal(path, type)
-        val layout = layoutOf(convertElement)
-
-        check(layout.streams.isEmpty()) { "A collection element cannot hold a flow" }
-
-        imports.add(ImportField(variable, ListEncoder(getter, layout.encoders, nullable)))
+        imports.add(ImportField(variable, encoder))
         return PullOperand(variable)
     }
 
@@ -148,7 +179,9 @@ internal class ConstantImportSource<Root>(private val root: Root) : ImportSource
             null -> NullLiteralInstruction.toOperand()
             is Leaf.OfValue -> LiteralOperand(leaf.builtin)
             is Leaf.OfResource -> error("A literal cannot hold a resource")
-            is Leaf.OfList -> error("A literal cannot hold a list")
+            is Leaf.OfList, is Leaf.OfSet, is Leaf.OfMap -> {
+                error("A literal cannot hold a collection")
+            }
         }
     }
 
@@ -158,6 +191,9 @@ internal class ConstantImportSource<Root>(private val root: Root) : ImportSource
         nullable: Boolean
     ): Operand = error("A literal cannot hold a resource")
 
+    // An absent model, the shape of a typed null, holds no handle.
+    override fun handle(path: String): Operand = absent { "A literal cannot hold a handle" }
+
     // An absent model, the shape of a typed null, holds no stream.
     override fun <T> stream(
         getter: FieldGetter<Root, StreamSource<T>>,
@@ -166,10 +202,19 @@ internal class ConstantImportSource<Root>(private val root: Root) : ImportSource
 
     override fun <T> list(
         path: String,
+        kind: ValueType.Elements,
         getter: FieldGetter<Root, List<T>?>,
         nullable: Boolean,
         convertElement: (ImportSource<T>) -> Unit
-    ): Operand = absent { "A literal cannot hold a list" }
+    ): Operand = absent { "A literal cannot hold a collection" }
+
+    override fun <K, V> map(
+        path: String,
+        getter: FieldGetter<Root, Map<K, V>?>,
+        nullable: Boolean,
+        convertKey: (ImportSource<K>) -> Unit,
+        convertValue: (ImportSource<V>) -> Unit
+    ): Operand = absent { "A literal cannot hold a map" }
 
     override fun <T> collector(
         getter: FieldGetter<Root, FlowCollector<T>>,
@@ -207,17 +252,29 @@ internal class ElementImportSource<Root>(
         nullable: Boolean
     ): Operand = StreamPullOperand(iteration, nextPosition(fieldPosition++))
 
+    override fun handle(path: String): Operand =
+        StreamPullOperand(iteration, nextPosition(fieldPosition++))
+
     override fun <T> stream(
         getter: FieldGetter<Root, StreamSource<T>>,
         convertElement: (ImportSource<T>) -> Unit
     ): Operand = ImportNestedStreamOperand(iteration, nextPosition(streamPosition++))
 
-    // A collection held by an element is one of its fields.
+    // A collection or a map held by an element is one of its fields.
     override fun <T> list(
         path: String,
+        kind: ValueType.Elements,
         getter: FieldGetter<Root, List<T>?>,
         nullable: Boolean,
         convertElement: (ImportSource<T>) -> Unit
+    ): Operand = StreamPullOperand(iteration, nextPosition(fieldPosition++))
+
+    override fun <K, V> map(
+        path: String,
+        getter: FieldGetter<Root, Map<K, V>?>,
+        nullable: Boolean,
+        convertKey: (ImportSource<K>) -> Unit,
+        convertValue: (ImportSource<V>) -> Unit
     ): Operand = StreamPullOperand(iteration, nextPosition(fieldPosition++))
 
     override fun <T> collector(
@@ -250,6 +307,8 @@ private class RegistrationImportSource<Root> : ImportSource<Root> {
         return UnboundOperand
     }
 
+    override fun handle(path: String): Operand = error(HANDLE_FROM_CLIENT)
+
     override fun <T> stream(
         getter: FieldGetter<Root, StreamSource<T>>,
         convertElement: (ImportSource<T>) -> Unit
@@ -260,15 +319,26 @@ private class RegistrationImportSource<Root> : ImportSource<Root> {
 
     override fun <T> list(
         path: String,
+        kind: ValueType.Elements,
         getter: FieldGetter<Root, List<T>?>,
         nullable: Boolean,
         convertElement: (ImportSource<T>) -> Unit
     ): Operand {
-        val layout = layoutOf(convertElement)
+        encoders.add(CollectionEncoder(getter, kind, leafEncoders(convertElement), nullable))
+        return UnboundOperand
+    }
 
-        check(layout.streams.isEmpty()) { "A collection element cannot hold a flow" }
+    override fun <K, V> map(
+        path: String,
+        getter: FieldGetter<Root, Map<K, V>?>,
+        nullable: Boolean,
+        convertKey: (ImportSource<K>) -> Unit,
+        convertValue: (ImportSource<V>) -> Unit
+    ): Operand {
+        val keys = leafEncoders(convertKey)
+        val values = leafEncoders(convertValue)
 
-        encoders.add(ListEncoder(getter, layout.encoders, nullable))
+        encoders.add(MapEncoder(getter, keys, values, nullable))
         return UnboundOperand
     }
 
@@ -277,6 +347,8 @@ private class RegistrationImportSource<Root> : ImportSource<Root> {
         adapter: ExportAdapter<*, T>
     ): Operand = error("A flow element cannot hold a flow collector")
 }
+
+private const val HANDLE_FROM_CLIENT = "A handle never comes from the client"
 
 private object UnboundOperand : Operand {
 
@@ -302,6 +374,15 @@ private fun <Input, T> createStream(
     getter: FieldGetter<Input, StreamSource<T>>,
     convertElement: (ImportSource<T>) -> Unit
 ): Stream<Input, T> = Stream(getter) { layoutOf(convertElement) }
+
+// The encoders of the leaves of a collection element or a map key or value, which holds no flow.
+private fun <T> leafEncoders(convert: (ImportSource<T>) -> Unit): List<FieldEncoder<T>> {
+    val layout = layoutOf(convert)
+
+    check(layout.streams.isEmpty()) { "A collection element cannot hold a flow" }
+
+    return layout.encoders
+}
 
 // The encoders and nested streams of an element, in convert order.
 private fun <T> layoutOf(convertElement: (ImportSource<T>) -> Unit): StreamLayout<T> {

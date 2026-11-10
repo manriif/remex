@@ -101,10 +101,14 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         }
     }
 
-    // fun Resource.asHandle(): ResourceHandle<Marker> = resourceHandle(this)
+    // fun Resource.asHandle(): ResourceHandle<Marker> = resourceHandle(this), or
+    // fun Concrete.asHandle(): ServerHandle<Marker> = serverHandle(this) for a handle.
     private fun asHandle(function: IrSimpleFunction) {
         val finder = pluginContext.finderForSource(function.file)
-        val helper = finder.findFunctions(Shuttle.Server.Adapter.resourceHandle).single()
+        val server = function.returnType.classOrFail.owner.classId == Shuttle.Handle.serverHandle
+        val adapter = Shuttle.Server.Adapter
+        val id = if (server) adapter.serverHandle else adapter.resourceHandle
+        val helper = finder.findFunctions(id).single()
         val marker = (function.returnType as IrSimpleType).arguments.single().typeOrNull!!
         val receiver = function.parameters.single { it.kind == ExtensionReceiver }
 
@@ -118,16 +122,19 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         }
     }
 
-    // val ResourceHandle<Marker>.resource: Resource get() = resource(this, Resource::class)
-    // An interface holds no field, the getter computes the resource.
+    // val ResourceHandle<Marker>.resource: Resource get() = resource(this, Resource::class), or
+    // val ServerHandle<Marker>.value: Concrete get() = handleValue(this, Concrete::class).
+    // An interface holds no field, the getter computes the object.
     private fun resource(property: IrProperty) {
         val getter = property.getter ?: return
         property.backingField = null
 
         val finder = pluginContext.finderForSource(getter.file)
-        val helper = finder.findFunctions(Shuttle.Server.Adapter.resource).single()
         val type = getter.returnType
         val receiver = getter.parameters.single { it.kind == ExtensionReceiver }
+        val server = receiver.type.classOrFail.owner.classId == Shuttle.Handle.serverHandle
+        val id = if (server) Shuttle.Server.Adapter.handleValue else Shuttle.Server.Adapter.resource
+        val helper = finder.findFunctions(id).single()
 
         getter.body = builder(getter.symbol).irBlockBody {
             val resource = irCall(helper, type, 1).apply {
@@ -154,7 +161,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         val parameters = function.parameters.filter { it.kind == Regular }
         val (registrars, instance) = parameters
         val finder = pluginContext.finderForSource(function.file)
-        val bindings = serverService.resourceBindings()
+        val bindings = serverService.bindings()
         val composites = finder.coreComposites() + service.composites
         val codec = ServerCodec(pluginContext, finder, composites, bindings)
 
@@ -164,7 +171,9 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
             functionWriter = finder.type(Shuttle.Server.Adapter.functionResultWriter),
             writer = finder.type(Shuttle.Server.Adapter.resultWriter),
             handle = finder.findClass(Shuttle.Resource.handle)!!,
+            serverHandle = finder.findClass(Shuttle.Handle.serverHandle)!!,
             resources = service.resources,
+            handles = service.handles,
             bindings = bindings,
             composites = composites
         )
@@ -301,6 +310,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
             when (val output = function.output) {
                 null -> +called
                 in adapterTypes.resources -> +with(codec) { writeResource(called, results) }
+                in adapterTypes.handles -> +with(codec) { writeHandle(called, results) }
                 else -> +with(codec) { write(called, output.defaultType, results) }
             }
         }
@@ -309,7 +319,8 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
     // The input when it is a model, whose constructor parameters are the function parameters.
     private fun IrClass?.model(types: AdapterTypes): IrClass? = when {
         this == null -> null
-        classId in KotlinBuiltins || this in types.resources || this in types.composites -> null
+        classId in KotlinBuiltins || this in types.resources || this in types.handles -> null
+        this in types.composites -> null
         else -> this
     }
 
@@ -319,6 +330,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         this == null -> emptyList()
         classId in KotlinBuiltins -> listOf(defaultType)
         this in types.resources -> listOf(types.handle.typeWith(defaultType))
+        this in types.handles -> listOf(types.serverHandle.typeWith(defaultType))
         this in types.composites -> listOf(defaultType)
         else -> primaryConstructor!!.parameters.map { it.type }
     }
@@ -446,14 +458,16 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         val functionWriter: IrType,
         val writer: IrType,
         val handle: IrClassSymbol,
+        val serverHandle: IrClassSymbol,
         val resources: List<IrClass>,
+        val handles: List<IrClass>,
         val bindings: Map<IrClass, IrClass>,
         val composites: Map<IrClass, IrClass>
     ) {
 
-        // The server implementation takes the concrete resource bound to the handle's marker.
+        // The server implementation takes the concrete type bound to the handle's marker.
         fun unwrapped(type: IrType): IrType = when (type.classifierOrNull) {
-            handle -> {
+            handle, serverHandle -> {
                 val marker = (type as IrSimpleType).arguments.single().typeOrNull!!
                 val resource = bindings.getValue(marker.classOrFail.owner).defaultType
 

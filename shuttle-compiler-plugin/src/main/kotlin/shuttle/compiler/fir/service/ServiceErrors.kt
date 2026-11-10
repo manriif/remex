@@ -27,11 +27,15 @@ internal object ServiceErrors : KtDiagnosticsContainer() {
     val CONFLICTING_IMPLEMENTATIONS by error3<KtElement, ClassId, ClassId, ClassId>()
     val UNDECLARED_COMPOSITE by error3<KtElement, Name, ClassId, ClassId>()
     val UNDECLARED_RESOURCE by error2<KtElement, Name, ClassId>()
+    val UNDECLARED_HANDLE by error2<KtElement, Name, ClassId>()
     val INVALID_FACTORY_OUTPUT by error2<KtElement, Name, ClassId>()
     val MISSING_COMPANION by error1<KtElement, ClassId>()
     val MISSING_RESOURCE_BINDING by error1<KtElement, ClassId>()
     val UNKNOWN_RESOURCE_BINDING by error1<KtElement, ClassId>()
     val DUPLICATE_RESOURCE_BINDING by error1<KtElement, ClassId>()
+    val MISSING_HANDLE_BINDING by error1<KtElement, ClassId>()
+    val UNKNOWN_HANDLE_BINDING by error1<KtElement, ClassId>()
+    val DUPLICATE_HANDLE_BINDING by error1<KtElement, ClassId>()
     val INVALID_OPERATOR by error2<KtElement, Name, String>()
     val INVALID_FLOW by error2<KtElement, Name, String>()
     val UNSUPPORTED_INLINE_TYPE by error1<KtElement, Name>()
@@ -152,6 +156,14 @@ private object ServiceErrorMessages : BaseDiagnosticRendererFactory() {
         )
 
         map.put(
+            ServiceErrors.UNDECLARED_HANDLE,
+            "Function ''{0}'' holds a server handle of ''{1}'', which is not a handle of the " +
+                    "service or of its dependencies.",
+            CommonRenderers.NAME,
+            CLASS
+        )
+
+        map.put(
             ServiceErrors.MISSING_RESOURCE_BINDING,
             "The resource ''{0}'' of the service must be bound to the type the server keeps.",
             CLASS
@@ -167,6 +179,25 @@ private object ServiceErrorMessages : BaseDiagnosticRendererFactory() {
         map.put(
             ServiceErrors.DUPLICATE_RESOURCE_BINDING,
             "The resource ''{0}'' is bound more than once.",
+            CLASS
+        )
+
+        map.put(
+            ServiceErrors.MISSING_HANDLE_BINDING,
+            "The handle ''{0}'' of the service must be bound to the type of its objects.",
+            CLASS
+        )
+
+        map.put(
+            ServiceErrors.UNKNOWN_HANDLE_BINDING,
+            "''{0}'' is not a handle of the service. A dependency''s handles are bound by its " +
+                    "own server service.",
+            CLASS
+        )
+
+        map.put(
+            ServiceErrors.DUPLICATE_HANDLE_BINDING,
+            "The handle ''{0}'' is bound more than once.",
             CLASS
         )
 

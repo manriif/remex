@@ -29,18 +29,49 @@ import shuttle.instruction.CheckExceptionInstruction
 import shuttle.instruction.CloseResourceInstruction
 import shuttle.instruction.CloseStreamInstruction
 import shuttle.instruction.CopyListInstruction
-import shuttle.instruction.EqualsSetInstruction
 import shuttle.instruction.MinusElementListInstruction
 import shuttle.instruction.MinusListInstruction
 import shuttle.instruction.SetListInstruction
 import shuttle.instruction.AddAllListInstruction
-import shuttle.instruction.AddAllSetInstruction
 import shuttle.instruction.AddListInstruction
 import shuttle.instruction.AddSetInstruction
 import shuttle.instruction.ClearListInstruction
 import shuttle.instruction.SortByDescendingListInstruction
 import shuttle.instruction.SortByListInstruction
 import shuttle.instruction.CreateMapInstruction
+import shuttle.instruction.RequireElementListInstruction
+import shuttle.instruction.MaxIndexListInstruction
+import shuttle.instruction.MinIndexListInstruction
+import shuttle.instruction.ContainsAllListInstruction
+import shuttle.instruction.DistinctByListInstruction
+import shuttle.instruction.IntersectListInstruction
+import shuttle.instruction.ZipListInstruction
+import shuttle.instruction.ChunkedListInstruction
+import shuttle.instruction.WindowedListInstruction
+import shuttle.instruction.TakeListInstruction
+import shuttle.instruction.TakeLastListInstruction
+import shuttle.instruction.DropListInstruction
+import shuttle.instruction.DropLastListInstruction
+import shuttle.instruction.ShuffledListInstruction
+import shuttle.instruction.RandomListInstruction
+import shuttle.instruction.ShuffleListInstruction
+import shuttle.instruction.InsertAllListInstruction
+import shuttle.instruction.SplitStringListInstruction
+import shuttle.instruction.LinesStringListInstruction
+import shuttle.instruction.CharsStringListInstruction
+import shuttle.instruction.BytesListInstruction
+import shuttle.instruction.FillListInstruction
+import shuttle.instruction.ReplaceAllListInstruction
+import shuttle.instruction.MinusKeysMapInstruction
+import shuttle.instruction.MinusKeyMapInstruction
+import shuttle.instruction.PlusEntryMapInstruction
+import shuttle.instruction.PlusMapInstruction
+import shuttle.instruction.CopyMapInstruction
+import shuttle.instruction.EntriesMapInstruction
+import shuttle.instruction.ContainsValueMapInstruction
+import shuttle.instruction.ContainsKeyMapInstruction
+import shuttle.instruction.ToMapInstruction
+import shuttle.instruction.ContainsListInstruction
 import shuttle.instruction.GetMapInstruction
 import shuttle.instruction.KeysMapInstruction
 import shuttle.instruction.ValuesMapInstruction
@@ -411,21 +442,26 @@ internal class Task(
             is PullStreamInstruction -> pull(instruction)
             CloseStreamInstruction -> close()
 
-            // Lists
+            // Collections
             is CreateListInstruction -> createList(instruction)
             ToListInstruction -> toList()
-            FirstListInstruction -> push(invocation.handle(list(pop()).first()))
-            LastListInstruction -> push(invocation.handle(list(pop()).last()))
-            FirstOrNullListInstruction -> push(handleOrNull(list(pop()).firstOrNull()))
-            LastOrNullListInstruction -> push(handleOrNull(list(pop()).lastOrNull()))
+            FirstListInstruction -> push(invocation.handle(elements(pop()).first()))
+            LastListInstruction -> push(invocation.handle(elements(pop()).last()))
+            FirstOrNullListInstruction -> push(handleOrNull(elements(pop()).firstOrNull()))
+            LastOrNullListInstruction -> push(handleOrNull(elements(pop()).lastOrNull()))
 
             GetOrNullListInstruction -> {
                 val index = pop().asInt()
-                push(handleOrNull(list(pop()).getOrNull(index)))
+                push(handleOrNull(elements(pop()).elementAtOrNull(index)))
             }
 
             is IndexOfListInstruction -> indexOf(instruction.fields, last = false)
             is LastIndexOfListInstruction -> indexOf(instruction.fields, last = true)
+
+            is ContainsListInstruction -> {
+                val element = element(instruction.fields)
+                push(OfBoolean(element in elements(pop())))
+            }
 
             SubListInstruction -> {
                 val end = pop().asInt()
@@ -434,40 +470,34 @@ internal class Task(
             }
 
             PlusListInstruction -> {
-                val other = list(pop())
-                push(invocation.handle(list(pop()) + other))
+                val other = elements(pop())
+                push(invocation.handle(collection(pop()) { it + other }))
             }
 
             is PlusElementListInstruction -> {
                 val element = element(instruction.fields)
-                push(invocation.handle(list(pop()) + element))
-            }
-
-            ReversedListInstruction -> push(invocation.handle(list(pop()).reversed()))
-
-            EqualsListInstruction -> {
-                val other = list(pop())
-                push(OfBoolean(list(pop()) == other))
-            }
-
-            ToSetInstruction -> push(invocation.handle(list(pop()).toMutableSet().toMutableList()))
-
-            EqualsSetInstruction -> {
-                val other = list(pop()).toSet()
-                push(OfBoolean(list(pop()).toSet() == other))
+                push(invocation.handle(collection(pop()) { it + element }))
             }
 
             MinusListInstruction -> {
-                val other = list(pop()).toSet()
-                push(invocation.handle(list(pop()) - other))
+                val other = elements(pop())
+                push(invocation.handle(collection(pop()) { it - other.toSet() }))
             }
 
             is MinusElementListInstruction -> {
                 val element = element(instruction.fields)
-                push(invocation.handle(list(pop()) - element))
+                push(invocation.handle(collection(pop()) { it - element }))
             }
 
-            CopyListInstruction -> push(invocation.handle(list(pop()).toMutableList()))
+            ReversedListInstruction -> push(invocation.handle(elements(pop()).reversed()))
+
+            EqualsListInstruction -> {
+                val other = pop().asHandle()
+                push(OfBoolean(pop().asHandle() == other))
+            }
+
+            ToSetInstruction -> push(invocation.handle(LinkedHashSet(elements(pop()))))
+            CopyListInstruction -> push(invocation.handle(ArrayList(elements(pop()))))
 
             is SetListInstruction -> {
                 val element = element(instruction.fields)
@@ -482,8 +512,7 @@ internal class Task(
 
             is AddSetInstruction -> {
                 val element = element(instruction.fields)
-                val set = invocation.mutableList(pop())
-                push(OfBoolean(element !in set && set.add(element)))
+                push(OfBoolean(invocation.mutableCollection(pop()).add(element)))
             }
 
             is InsertListInstruction -> {
@@ -494,7 +523,7 @@ internal class Task(
 
             is RemoveListInstruction -> {
                 val element = element(instruction.fields)
-                push(OfBoolean(invocation.mutableList(pop()).remove(element)))
+                push(OfBoolean(invocation.mutableCollection(pop()).remove(element)))
             }
 
             RemoveAtListInstruction -> {
@@ -502,75 +531,247 @@ internal class Task(
                 push(invocation.handle(invocation.mutableList(pop()).removeAt(index)))
             }
 
-            // The elements are copied first, so a list may add itself.
+            // The elements are copied first, so a collection may add itself.
             AddAllListInstruction -> {
-                val other = list(pop()).toList()
-                push(OfBoolean(invocation.mutableList(pop()).addAll(other)))
-            }
-
-            AddAllSetInstruction -> {
-                val other = list(pop()).toList()
-                val set = invocation.mutableList(pop())
-                val present = set.toHashSet()
-                push(OfBoolean(set.addAll(other.filter(present::add))))
+                val other = elements(pop()).toList()
+                push(OfBoolean(invocation.mutableCollection(pop()).addAll(other)))
             }
 
             RemoveAllListInstruction -> {
-                val other = list(pop()).toHashSet()
-                push(OfBoolean(invocation.mutableList(pop()).removeAll(other)))
+                val other = elements(pop()).toHashSet()
+                push(OfBoolean(invocation.mutableCollection(pop()).removeAll(other)))
             }
 
             RetainAllListInstruction -> {
-                val other = list(pop()).toHashSet()
-                push(OfBoolean(invocation.mutableList(pop()).retainAll(other)))
+                val other = elements(pop()).toHashSet()
+                push(OfBoolean(invocation.mutableCollection(pop()).retainAll(other)))
             }
 
-            ClearListInstruction -> invocation.mutableList(pop()).clear()
+            ClearListInstruction -> when (val handle = pop().asHandle()) {
+                is MutableMap<*, *> -> handle.clear()
+                is MutableCollection<*> -> handle.clear()
+                else -> invalid("The handle is not a mutable collection")
+            }
+
+            is FillListInstruction -> {
+                val element = element(instruction.fields)
+                invocation.mutableList(pop()).fill(element)
+            }
+
+            // The elements are copied first, so a list may replace itself.
+            ReplaceAllListInstruction -> {
+                val other = elements(pop()).toList()
+                val list = invocation.mutableList(pop())
+
+                if (other.size != list.size) {
+                    invalid("A list is replaced by as many elements as it holds")
+                }
+
+                other.forEachIndexed { index, element -> list[index] = element }
+            }
+
             SortByListInstruction -> sortBy(descending = false)
             SortByDescendingListInstruction -> sortBy(descending = true)
+
+            // Functions
+            RequireElementListInstruction -> {
+                val message = pop().asString()
+                val value = pop()
+
+                if (value == Null) {
+                    throw NoSuchElementException(message)
+                }
+
+                push(value)
+            }
+
+            MaxIndexListInstruction -> push(OfInt(bestIndex(elements(pop()).toList(), max = true)))
+            MinIndexListInstruction -> push(OfInt(bestIndex(elements(pop()).toList(), max = false)))
+
+            ContainsAllListInstruction -> {
+                val other = elements(pop())
+                push(OfBoolean(elements(pop()).containsAll(other)))
+            }
+
+            DistinctByListInstruction -> {
+                val keys = list(pop())
+                val seen = HashSet<Element>()
+                val elements = elements(pop()).filterIndexedTo(ArrayList()) { index, _ ->
+                    seen.add(keys[index])
+                }
+
+                push(invocation.handle(elements))
+            }
+
+            IntersectListInstruction -> {
+                val other = elements(pop()).toHashSet()
+                push(invocation.handle(elements(pop()).filterTo(LinkedHashSet()) { it in other }))
+            }
+
+            ZipListInstruction -> {
+                val other = elements(pop())
+                push(invocation.handle(elements(pop()).zip(other, ::entryOf)))
+            }
+
+            ChunkedListInstruction -> {
+                val size = pop().asInt()
+                push(invocation.handle(elements(pop()).chunked(size) { nested(it.toList()) }))
+            }
+
+            WindowedListInstruction -> {
+                val partial = pop().asBoolean()
+                val step = pop().asInt()
+                val size = pop().asInt()
+                val windows = elements(pop()).windowed(size, step, partial) { nested(it.toList()) }
+
+                push(invocation.handle(windows))
+            }
+
+            TakeListInstruction -> {
+                val count = pop().asInt()
+                push(invocation.handle(elements(pop()).take(count)))
+            }
+
+            TakeLastListInstruction -> {
+                val count = pop().asInt()
+                push(invocation.handle(elements(pop()).toList().takeLast(count)))
+            }
+
+            DropListInstruction -> {
+                val count = pop().asInt()
+                push(invocation.handle(elements(pop()).drop(count)))
+            }
+
+            DropLastListInstruction -> {
+                val count = pop().asInt()
+                push(invocation.handle(elements(pop()).toList().dropLast(count)))
+            }
+
+            ShuffledListInstruction -> push(invocation.handle(elements(pop()).shuffled()))
+            RandomListInstruction -> push(invocation.handle(elements(pop()).random()))
+            ShuffleListInstruction -> invocation.mutableList(pop()).shuffle()
+
+            // The elements are copied first, so a list may insert itself.
+            InsertAllListInstruction -> {
+                val other = elements(pop()).toList()
+                val index = pop().asInt()
+
+                push(OfBoolean(invocation.mutableList(pop()).addAll(index, other)))
+            }
+
+            // Strings and byte arrays
+            SplitStringListInstruction -> {
+                val limit = pop().asInt()
+                val ignoreCase = pop().asBoolean()
+                val delimiter = pop().asString()
+                val text = pop().asString()
+                val parts = text.split(delimiter, ignoreCase = ignoreCase, limit = limit)
+
+                push(invocation.handle(parts.mapTo(ArrayList()) { leafElement(OfString(it)) }))
+            }
+
+            LinesStringListInstruction -> {
+                val lines = pop().asString().lines()
+                push(invocation.handle(lines.mapTo(ArrayList()) { leafElement(OfString(it)) }))
+            }
+
+            CharsStringListInstruction -> {
+                val chars = pop().asString().toList()
+                push(invocation.handle(chars.mapTo(ArrayList()) { leafElement(OfChar(it)) }))
+            }
+
+            BytesListInstruction -> {
+                val bytes = pop().asByteArray().toList()
+                push(invocation.handle(bytes.mapTo(ArrayList()) { leafElement(OfByte(it)) }))
+            }
 
             // Maps
             is CreateMapInstruction -> createMap(instruction)
 
-            is GetMapInstruction -> {
-                val key = element(instruction.keyFields)
+            is ToMapInstruction -> {
                 val fields = instruction.keyFields.toInt()
-                push(handleOrNull(list(pop()).firstOrNull { it.key(fields) == key }))
+                push(invocation.handle(elements(pop()).toElementMap(fields)))
             }
 
-            is KeysMapInstruction -> {
+            is GetMapInstruction -> {
+                val key = element(instruction.keyFields)
+                push(handleOrNull(map(pop())[key]))
+            }
+
+            is ContainsKeyMapInstruction -> {
+                val key = element(instruction.keyFields)
+                push(OfBoolean(map(pop()).containsKey(key)))
+            }
+
+            is ContainsValueMapInstruction -> {
+                val value = element(instruction.valueFields)
+                push(OfBoolean(map(pop()).containsValue(value)))
+            }
+
+            KeysMapInstruction -> push(invocation.handle(map(pop()).keys))
+            ValuesMapInstruction -> push(invocation.handle(map(pop()).values))
+
+            is EntriesMapInstruction -> {
                 val fields = instruction.keyFields.toInt()
-                push(invocation.handle(list(pop()).mapTo(ArrayList()) { it.key(fields) }))
+
+                val entries = when (val map = map(pop())) {
+                    is MutableMap<Element, Element> -> MutableEntrySet(map, fields)
+                    else -> EntrySet(map, fields)
+                }
+
+                push(invocation.handle(entries))
+            }
+            CopyMapInstruction -> push(invocation.handle(LinkedHashMap(map(pop()))))
+
+            PlusMapInstruction -> {
+                val other = map(pop())
+                val entries = LinkedHashMap(map(pop()))
+
+                entries.putAll(other)
+                push(invocation.handle(entries))
+            }
+
+            // The key was pushed last, so it is on top.
+            is PlusEntryMapInstruction -> {
+                val key = element(instruction.keyFields)
+                val value = element(instruction.valueFields)
+                val entries = LinkedHashMap(map(pop()))
+
+                entries[key] = value
+                push(invocation.handle(entries))
+            }
+
+            is MinusKeyMapInstruction -> {
+                val key = element(instruction.keyFields)
+                val entries = LinkedHashMap(map(pop()))
+
+                entries.remove(key)
+                push(invocation.handle(entries))
+            }
+
+            MinusKeysMapInstruction -> {
+                val keys = elements(pop()).toHashSet()
+                val entries = LinkedHashMap(map(pop()))
+
+                entries.keys.removeAll(keys)
+                push(invocation.handle(entries))
             }
 
             is PutMapInstruction -> {
-                val entry = element((instruction.keyFields + instruction.valueFields).toShort())
-                val entries = invocation.mutableList(pop())
-                push(handleOrNull(entries.put(entry, instruction.keyFields.toInt())))
+                val key = element(instruction.keyFields)
+                val value = element(instruction.valueFields)
+                push(handleOrNull(invocation.mutableMap(pop()).put(key, value)))
             }
 
             is RemoveMapInstruction -> {
                 val key = element(instruction.keyFields)
-                val fields = instruction.keyFields.toInt()
-                val entries = invocation.mutableList(pop())
-                val index = entries.indexOfFirst { it.key(fields) == key }
-
-                push(handleOrNull(if (index < 0) null else entries.removeAt(index)))
+                push(handleOrNull(invocation.mutableMap(pop()).remove(key)))
             }
 
             // The entries are copied first, so a map may put itself.
-            is PutAllMapInstruction -> {
-                val other = list(pop()).toList()
-                val entries = invocation.mutableList(pop())
-
-                other.forEach { entry ->
-                    val _ = entries.put(entry, instruction.keyFields.toInt())
-                }
-            }
-
-            is ValuesMapInstruction -> {
-                val fields = instruction.keyFields.toInt()
-                push(invocation.handle(list(pop()).mapTo(ArrayList()) { it.value(fields) }))
+            PutAllMapInstruction -> {
+                val other = LinkedHashMap(map(pop()))
+                invocation.mutableMap(pop()).putAll(other)
             }
         }
     }
@@ -799,13 +1000,31 @@ internal class Task(
 
     private fun list(handle: RuntimeValue): List<Element> = invocation.list(handle)
 
+    private fun elements(handle: RuntimeValue): Elements = invocation.elements(handle)
+
+    private fun map(handle: RuntimeValue): Map<Element, Element> = invocation.map(handle)
+
+    // The result of an operation on a collection, a set for a set like Kotlin's, a list otherwise.
+    private fun collection(
+        handle: RuntimeValue,
+        operation: (Iterable<Element>) -> Iterable<Element>
+    ): Elements = when (val elements = elements(handle)) {
+        is Set<Element> -> LinkedHashSet<Element>().apply { addAll(operation(elements)) }
+        else -> operation(elements).toCollection(ArrayList())
+    }
+
     private fun size(value: RuntimeValue): Int = when (value) {
-        is OfHandle -> list(value).size
+        is OfHandle -> when (val handle = value.value) {
+            is Map<*, *> -> handle.size
+            else -> elements(value).size
+        }
+
         else -> value.size()
     }
 
+    // A list reads its element directly, a set walks to it, like Kotlin's elementAt.
     private fun get(value: RuntimeValue, index: Int): RuntimeValue = when (value) {
-        is OfHandle -> invocation.handle(list(value)[index])
+        is OfHandle -> invocation.handle(elements(value).elementAt(index))
         else -> value.get(index)
     }
 
@@ -816,7 +1035,7 @@ internal class Task(
     // A stable sort of the elements by the first field of their keys.
     private fun sortBy(descending: Boolean) {
         val keys = list(pop())
-        val elements = list(pop())
+        val elements = elements(pop()).toList()
         val ascending = Comparator<Int> { left, right -> keys[left].key.compareTo(keys[right].key) }
         val order = elements.indices.sortedWith(if (descending) ascending.reversed() else ascending)
 
@@ -826,37 +1045,37 @@ internal class Task(
     private val Element.key: RuntimeValue
         get() = leaves.first()
 
+    // The index of the first greatest or least key, by its first field, or -1 without keys.
+    private fun bestIndex(keys: List<Element>, max: Boolean): Int {
+        var best = if (keys.isEmpty()) -1 else 0
+
+        for (index in 1 until keys.size) {
+            val order = keys[index].key.compareTo(keys[best].key)
+
+            if (if (max) order > 0 else order < 0) {
+                best = index
+            }
+        }
+
+        return best
+    }
+
+    // An element of a single leaf, like a String of a split.
+    private fun leafElement(value: RuntimeValue): Element = Element(listOf(value))
+
+    // An element holding a list, like a chunk.
+    private fun nested(elements: List<Element>): Element = leafElement(invocation.handle(elements))
+
     // The entries were pushed in order, each a key then a value. A repeated key keeps its first
     // place and takes the last value.
     private fun createMap(instruction: CreateMapInstruction) {
-        val keyFields = instruction.keyFields.toInt()
         val entryFields = (instruction.keyFields + instruction.valueFields).toShort()
         val pushed = List(instruction.size.toInt()) { element(entryFields) }.asReversed()
-        val entries = LinkedHashMap<Element, Element>()
 
-        pushed.forEach { entry -> entries[entry.key(keyFields)] = entry }
-        push(invocation.handle(entries.values.toMutableList()))
+        push(invocation.handle(pushed.toElementMap(instruction.keyFields.toInt())))
     }
-
-    // A present key keeps its place and takes the new value. Gives the entry it replaced.
-    private fun MutableList<Element>.put(entry: Element, keyFields: Int): Element? {
-        val key = entry.key(keyFields)
-        val index = indexOfFirst { it.key(keyFields) == key }
-
-        if (index < 0) {
-            add(entry)
-            return null
-        }
-
-        return set(index, entry)
-    }
-
-    private fun Element.key(fields: Int): Element = Element(read = { leaves.take(fields) })
-
-    private fun Element.value(fields: Int): Element = Element(read = { leaves.drop(fields) })
 
     private fun element(fields: Short): Element = Element(List(fields.toInt()) { pop() })
-
 
     // The elements were pushed in order, so the last one is on top.
     // The list is mutable, as an array built by a program is.

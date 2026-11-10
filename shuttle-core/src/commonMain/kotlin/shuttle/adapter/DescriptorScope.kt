@@ -4,6 +4,8 @@ import kotlin.reflect.KProperty1
 import shuttle.annotation.ShuttleGeneratedApi
 import shuttle.reference.CompositeReference
 import shuttle.reference.OptionalReference
+import shuttle.reference.PairReference
+import shuttle.reference.TripleReference
 import shuttle.reference.Reference
 
 @ShuttleGeneratedApi
@@ -20,6 +22,20 @@ public interface DescriptorScope<Model> {
     public fun <T> optionalProperty(
         property: KProperty1<Model, OptionalReference<T>>,
         descriptor: Descriptor<T>
+    )
+
+    // The leaves of each part, in order.
+    public fun <A, B> pair(
+        property: KProperty1<Model, PairReference<A, B>>,
+        first: Descriptor<A>,
+        second: Descriptor<B>
+    )
+
+    public fun <A, B, C> triple(
+        property: KProperty1<Model, TripleReference<A, B, C>>,
+        first: Descriptor<A>,
+        second: Descriptor<B>,
+        third: Descriptor<C>
     )
 
     // The leaves of a composite are those of its transfer.

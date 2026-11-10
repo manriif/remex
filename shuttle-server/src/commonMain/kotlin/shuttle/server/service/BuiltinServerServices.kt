@@ -562,6 +562,154 @@ internal class CoreServerService : CoreFaults {
     override fun contentToString(value: ByteArray): String = value.contentToString()
 
     ///////////////////////////////////////////////////////////////////////////
+    // Unsigned numbers
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun plus(value: UByte, other: UByte): UInt = value + other
+
+    override fun minus(value: UByte, other: UByte): UInt = value - other
+
+    override fun times(value: UByte, other: UByte): UInt = value * other
+
+    override fun div(value: UByte, other: UByte): UInt = value / other
+
+    override fun rem(value: UByte, other: UByte): UInt = value % other
+
+    override fun compareTo(value: UByte, other: UByte): Int = value.compareTo(other)
+
+    override fun and(value: UByte, other: UByte): UByte = value and other
+
+    override fun or(value: UByte, other: UByte): UByte = value or other
+
+    override fun xor(value: UByte, other: UByte): UByte = value xor other
+
+    override fun inv(value: UByte): UByte = value.inv()
+
+    override fun toByte(value: UByte): Byte = value.toByte()
+
+    override fun toShort(value: UByte): Short = value.toShort()
+
+    override fun toInt(value: UByte): Int = value.toInt()
+
+    override fun toLong(value: UByte): Long = value.toLong()
+
+    override fun toDouble(value: UByte): Double = value.toDouble()
+
+    override fun plus(value: UShort, other: UShort): UInt = value + other
+
+    override fun minus(value: UShort, other: UShort): UInt = value - other
+
+    override fun times(value: UShort, other: UShort): UInt = value * other
+
+    override fun div(value: UShort, other: UShort): UInt = value / other
+
+    override fun rem(value: UShort, other: UShort): UInt = value % other
+
+    override fun compareTo(value: UShort, other: UShort): Int = value.compareTo(other)
+
+    override fun and(value: UShort, other: UShort): UShort = value and other
+
+    override fun or(value: UShort, other: UShort): UShort = value or other
+
+    override fun xor(value: UShort, other: UShort): UShort = value xor other
+
+    override fun inv(value: UShort): UShort = value.inv()
+
+    override fun toByte(value: UShort): Byte = value.toByte()
+
+    override fun toShort(value: UShort): Short = value.toShort()
+
+    override fun toInt(value: UShort): Int = value.toInt()
+
+    override fun toLong(value: UShort): Long = value.toLong()
+
+    override fun toDouble(value: UShort): Double = value.toDouble()
+
+    override fun plus(value: UInt, other: UInt): UInt = value + other
+
+    override fun minus(value: UInt, other: UInt): UInt = value - other
+
+    override fun times(value: UInt, other: UInt): UInt = value * other
+
+    override fun div(value: UInt, other: UInt): UInt = value / other
+
+    override fun rem(value: UInt, other: UInt): UInt = value % other
+
+    override fun compareTo(value: UInt, other: UInt): Int = value.compareTo(other)
+
+    override fun and(value: UInt, other: UInt): UInt = value and other
+
+    override fun or(value: UInt, other: UInt): UInt = value or other
+
+    override fun xor(value: UInt, other: UInt): UInt = value xor other
+
+    override fun inv(value: UInt): UInt = value.inv()
+
+    override fun shl(value: UInt, bitCount: Int): UInt = value shl bitCount
+
+    override fun shr(value: UInt, bitCount: Int): UInt = value shr bitCount
+
+    override fun toByte(value: UInt): Byte = value.toByte()
+
+    override fun toShort(value: UInt): Short = value.toShort()
+
+    override fun toInt(value: UInt): Int = value.toInt()
+
+    override fun toLong(value: UInt): Long = value.toLong()
+
+    override fun toDouble(value: UInt): Double = value.toDouble()
+
+    override fun plus(value: ULong, other: ULong): ULong = value + other
+
+    override fun minus(value: ULong, other: ULong): ULong = value - other
+
+    override fun times(value: ULong, other: ULong): ULong = value * other
+
+    override fun div(value: ULong, other: ULong): ULong = value / other
+
+    override fun rem(value: ULong, other: ULong): ULong = value % other
+
+    override fun compareTo(value: ULong, other: ULong): Int = value.compareTo(other)
+
+    override fun and(value: ULong, other: ULong): ULong = value and other
+
+    override fun or(value: ULong, other: ULong): ULong = value or other
+
+    override fun xor(value: ULong, other: ULong): ULong = value xor other
+
+    override fun inv(value: ULong): ULong = value.inv()
+
+    override fun shl(value: ULong, bitCount: Int): ULong = value shl bitCount
+
+    override fun shr(value: ULong, bitCount: Int): ULong = value shr bitCount
+
+    override fun toByte(value: ULong): Byte = value.toByte()
+
+    override fun toShort(value: ULong): Short = value.toShort()
+
+    override fun toInt(value: ULong): Int = value.toInt()
+
+    override fun toLong(value: ULong): Long = value.toLong()
+
+    override fun toDouble(value: ULong): Double = value.toDouble()
+
+    override fun toUByte(value: Int): UByte = value.toUByte()
+
+    override fun toUShort(value: Int): UShort = value.toUShort()
+
+    override fun toUInt(value: Int): UInt = value.toUInt()
+
+    override fun toULong(value: Int): ULong = value.toULong()
+
+    override fun toUByte(value: Long): UByte = value.toUByte()
+
+    override fun toUShort(value: Long): UShort = value.toUShort()
+
+    override fun toUInt(value: Long): UInt = value.toUInt()
+
+    override fun toULong(value: Long): ULong = value.toULong()
+
+    ///////////////////////////////////////////////////////////////////////////
     // Duration
     ///////////////////////////////////////////////////////////////////////////
 

@@ -11,9 +11,9 @@ import shuttle.annotation.ProgramTransfer
 @ProgramInput
 class Numbers(val values: List<Int>, val tags: Set<String>, val words: Array<String>)
 
-// A collection may hold collections, never nullable ones, like models.
+// A collection may hold collections, nullable ones behind their presence, like models.
 @ProgramInput
-class Grid(val rows: List<List<Int>>, val maybe: <!UNSUPPORTED_TYPE!>List<List<Int>?><!>)
+class Grid(val rows: List<List<Int>>, val maybe: List<List<Int>?>)
 
 @ProgramOutput
 class Listed(val values: List<Int>, val tags: Set<String>, val rows: Array<Set<Int>>)

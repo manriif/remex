@@ -13,6 +13,8 @@ import shuttle.compiler.Kotlinx
 import shuttle.compiler.Shuttle
 import shuttle.compiler.fir.adapter.KotlinBuiltins
 import shuttle.compiler.fir.adapter.KotlinCollections
+import shuttle.compiler.fir.adapter.KotlinPrimitiveArrays
+import shuttle.compiler.fir.adapter.KotlinTuples
 import java.security.MessageDigest
 
 // The wire layout of a function or fault, hashed so that client and server compare one number.
@@ -44,6 +46,7 @@ internal object Signature {
 
         val field = when (owner.classId) {
             in KotlinBuiltins -> owner.name.asString()
+            in KotlinPrimitiveArrays -> owner.name.asString()
             in KotlinCollections -> "${owner.name}<${field(type.argument)}>"
 
             StandardClassIds.Map -> {
@@ -51,9 +54,15 @@ internal object Signature {
                 "Map<${field(key)}, ${field(value)}>"
             }
 
+            in KotlinTuples -> {
+                val parts = (type as IrSimpleType).arguments.map { field(it.typeOrNull!!) }
+                "${owner.name}<${parts.joinToString(", ")}>"
+            }
+
             Kotlinx.Coroutines.Flow.flow -> "Flow<${field(type.argument)}>"
             Kotlinx.Coroutines.Flow.flowCollector -> "FlowCollector<${field(type.argument)}>"
             Shuttle.Resource.handle -> "Resource<${type.argument.classOrNull?.owner?.name}>"
+            Shuttle.Handle.serverHandle -> "Handle<${type.argument.classOrNull?.owner?.name}>"
             StandardClassIds.Unit -> "Unit"
             else -> model(owner)
         }

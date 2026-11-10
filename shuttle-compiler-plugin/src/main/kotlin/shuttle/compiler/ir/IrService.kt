@@ -50,6 +50,7 @@ internal class IrService(
     val functions: List<IrServiceFunction>,
     val faults: List<IrServiceFault>,
     val resources: List<IrClass>,
+    val handles: List<IrClass>,
     val composites: Map<IrClass, IrClass>
 )
 
@@ -88,6 +89,7 @@ private fun IrClass.service(visited: Set<IrClass> = emptySet()): IrService? {
         ?: return null
 
     val ownResources = annotation.classes(Shuttle.Annotation.Service.resources)
+    val ownHandles = annotation.classes(Shuttle.Annotation.Service.handles)
     val dependencies = annotation.classes(Shuttle.Annotation.Service.dependencies)
 
     val compositeEntries = annotation.annotations(Shuttle.Annotation.Service.composites)
@@ -104,6 +106,7 @@ private fun IrClass.service(visited: Set<IrClass> = emptySet()): IrService? {
     }
 
     val resources = ownResources + dependencyServices.flatMap { it.resources }
+    val handles = ownHandles + dependencyServices.flatMap { it.handles }
 
     val composites = dependencyServices.fold(ownComposites) { all, service ->
         all + service.composites
@@ -158,27 +161,36 @@ private fun IrClass.service(visited: Set<IrClass> = emptySet()): IrService? {
         functions = functions,
         faults = faults,
         resources = resources,
+        handles = handles,
         composites = composites
     )
 }
 
-// The concrete types a server service binds resource markers to, its dependencies' included.
-// A dependency cycle stops at the server service seen first.
-internal fun IrClass.resourceBindings(visited: Set<IrClass> = emptySet()): Map<IrClass, IrClass> {
+// The concrete types a server service binds resource and handle markers to, its dependencies'
+// included. A dependency cycle stops at the server service seen first.
+internal fun IrClass.bindings(visited: Set<IrClass> = emptySet()): Map<IrClass, IrClass> {
     val annotation = getAnnotation(Shuttle.Annotation.ServerService.classId.asSingleFqName())
         ?: return emptyMap()
 
-    val own = annotation.annotations(Shuttle.Annotation.ServerService.resources).mapNotNull {
+    val resources = annotation.annotations(Shuttle.Annotation.ServerService.resources).mapNotNull {
         val resource = it.type(Shuttle.Annotation.ResourceBinding.resource)
         val type = it.type(Shuttle.Annotation.ResourceBinding.type)
 
         if (resource == null || type == null) null else resource to type
-    }.toMap()
+    }
+
+    val handles = annotation.annotations(Shuttle.Annotation.ServerService.handles).mapNotNull {
+        val handle = it.type(Shuttle.Annotation.HandleBinding.handle)
+        val type = it.type(Shuttle.Annotation.HandleBinding.type)
+
+        if (handle == null || type == null) null else handle to type
+    }
 
     val dependencies = annotation.classes(Shuttle.Annotation.ServerService.dependencies)
+    val own = (resources + handles).toMap()
 
     return dependencies.filter { it !in visited }.fold(own) { all, dependency ->
-        dependency.resourceBindings(visited + this) + all
+        dependency.bindings(visited + this) + all
     }
 }
 

@@ -48,8 +48,8 @@ internal sealed interface FlowSource {
     // The channel of a Produce, fed by its producer task.
     class Produced(val channel: Channel<Element>) : FlowSource
 
-    // A list read as a flow, from its start at each collection.
-    class Listed(val elements: List<Element>) : FlowSource
+    // A collection or a map read as a flow, from its start at each collection.
+    class Listed(val elements: Elements) : FlowSource
 
     // The element of a client collection that holds a nested flow, by its sequence.
     class Parent(val collection: Long, val element: Int)

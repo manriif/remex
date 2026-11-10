@@ -16,3 +16,10 @@ public interface MutableSetReference<E> : SetReference<E>, MutableCollectionRefe
 
 // Like Kotlin's MutableMap, not a collection.
 public interface MutableMapReference<K, V> : MapReference<K, V>
+
+// An entry of the entries of a mutable map, like Kotlin's MutableEntry. Its value is read from
+// the map, so it sees a value set later.
+public interface MutableEntryReference<K, V> : Map.Entry<K, V>
+
+// The text a BuildString builder appends to, like Kotlin's StringBuilder.
+public interface StringBuilderReference

@@ -42,6 +42,12 @@ import shuttle.model.DurationBoundsModel
 import shuttle.model.DurationDoubleModel
 import shuttle.model.DurationIntModel
 import shuttle.model.DurationPairModel
+import shuttle.model.UBytePairModel
+import shuttle.model.UShortPairModel
+import shuttle.model.UIntPairModel
+import shuttle.model.ULongPairModel
+import shuttle.model.UIntShiftModel
+import shuttle.model.ULongShiftModel
 import shuttle.model.DurationUnitModel
 import shuttle.model.FloatBoundsModel
 import shuttle.model.FloatIntModel
@@ -338,6 +344,89 @@ public const val CORE_SERVICE: String = "shuttle.builtin.CoreService"
         Function("toHexString", ByteArray::class, String::class),
         Function("contentToString", ByteArray::class, String::class),
 
+        // UByte and UShort arithmetic gives an UInt, like Kotlin.
+        // UByte
+        Function("plus", UBytePairModel::class, UInt::class, operator = true),
+        Function("minus", UBytePairModel::class, UInt::class, operator = true),
+        Function("times", UBytePairModel::class, UInt::class, operator = true),
+        Function("div", UBytePairModel::class, UInt::class, operator = true),
+        Function("rem", UBytePairModel::class, UInt::class, operator = true),
+        Function("compareTo", UBytePairModel::class, Int::class, operator = true),
+        Function("and", UBytePairModel::class, UByte::class),
+        Function("or", UBytePairModel::class, UByte::class),
+        Function("xor", UBytePairModel::class, UByte::class),
+        Function("inv", UByte::class, UByte::class),
+        Function("toByte", UByte::class, Byte::class),
+        Function("toShort", UByte::class, Short::class),
+        Function("toInt", UByte::class, Int::class),
+        Function("toLong", UByte::class, Long::class),
+        Function("toDouble", UByte::class, Double::class),
+
+        // UShort
+        Function("plus", UShortPairModel::class, UInt::class, operator = true),
+        Function("minus", UShortPairModel::class, UInt::class, operator = true),
+        Function("times", UShortPairModel::class, UInt::class, operator = true),
+        Function("div", UShortPairModel::class, UInt::class, operator = true),
+        Function("rem", UShortPairModel::class, UInt::class, operator = true),
+        Function("compareTo", UShortPairModel::class, Int::class, operator = true),
+        Function("and", UShortPairModel::class, UShort::class),
+        Function("or", UShortPairModel::class, UShort::class),
+        Function("xor", UShortPairModel::class, UShort::class),
+        Function("inv", UShort::class, UShort::class),
+        Function("toByte", UShort::class, Byte::class),
+        Function("toShort", UShort::class, Short::class),
+        Function("toInt", UShort::class, Int::class),
+        Function("toLong", UShort::class, Long::class),
+        Function("toDouble", UShort::class, Double::class),
+
+        // UInt
+        Function("plus", UIntPairModel::class, UInt::class, operator = true),
+        Function("minus", UIntPairModel::class, UInt::class, operator = true),
+        Function("times", UIntPairModel::class, UInt::class, operator = true),
+        Function("div", UIntPairModel::class, UInt::class, operator = true),
+        Function("rem", UIntPairModel::class, UInt::class, operator = true),
+        Function("compareTo", UIntPairModel::class, Int::class, operator = true),
+        Function("and", UIntPairModel::class, UInt::class),
+        Function("or", UIntPairModel::class, UInt::class),
+        Function("xor", UIntPairModel::class, UInt::class),
+        Function("inv", UInt::class, UInt::class),
+        Function("shl", UIntShiftModel::class, UInt::class),
+        Function("shr", UIntShiftModel::class, UInt::class),
+        Function("toByte", UInt::class, Byte::class),
+        Function("toShort", UInt::class, Short::class),
+        Function("toInt", UInt::class, Int::class),
+        Function("toLong", UInt::class, Long::class),
+        Function("toDouble", UInt::class, Double::class),
+
+        // ULong
+        Function("plus", ULongPairModel::class, ULong::class, operator = true),
+        Function("minus", ULongPairModel::class, ULong::class, operator = true),
+        Function("times", ULongPairModel::class, ULong::class, operator = true),
+        Function("div", ULongPairModel::class, ULong::class, operator = true),
+        Function("rem", ULongPairModel::class, ULong::class, operator = true),
+        Function("compareTo", ULongPairModel::class, Int::class, operator = true),
+        Function("and", ULongPairModel::class, ULong::class),
+        Function("or", ULongPairModel::class, ULong::class),
+        Function("xor", ULongPairModel::class, ULong::class),
+        Function("inv", ULong::class, ULong::class),
+        Function("shl", ULongShiftModel::class, ULong::class),
+        Function("shr", ULongShiftModel::class, ULong::class),
+        Function("toByte", ULong::class, Byte::class),
+        Function("toShort", ULong::class, Short::class),
+        Function("toInt", ULong::class, Int::class),
+        Function("toLong", ULong::class, Long::class),
+        Function("toDouble", ULong::class, Double::class),
+
+        // Unsigned numbers from signed ones, like Kotlin's 5.toUInt().
+        Function("toUByte", Int::class, UByte::class),
+        Function("toUShort", Int::class, UShort::class),
+        Function("toUInt", Int::class, UInt::class),
+        Function("toULong", Int::class, ULong::class),
+        Function("toUByte", Long::class, UByte::class),
+        Function("toUShort", Long::class, UShort::class),
+        Function("toUInt", Long::class, UInt::class),
+        Function("toULong", Long::class, ULong::class),
+
         // Created like in Kotlin: 2.5.toDuration(DurationUnit.HOURS).
         Function("toDuration", IntDurationModel::class, Duration::class),
         Function("toDuration", LongDurationModel::class, Duration::class),
@@ -612,6 +701,10 @@ public const val CORE_SERVICE: String = "shuttle.builtin.CoreService"
             ]
         ),
         Composite(DurationUnit::class, DurationUnitMapper::class),
+        Composite(UByte::class, UByteMapper::class),
+        Composite(UShort::class, UShortMapper::class),
+        Composite(UInt::class, UIntMapper::class),
+        Composite(ULong::class, ULongMapper::class),
         Composite(
             Instant::class,
             InstantMapper::class,

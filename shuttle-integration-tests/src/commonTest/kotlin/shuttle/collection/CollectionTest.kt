@@ -5,12 +5,14 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import shuttle.client.adapter.adapter
 import shuttle.client.ShuttleClient
+import shuttle.client.service.dsl.NoSuchElementException
 import shuttle.client.invocable.await
 import shuttle.collection.dsl.Square
 import shuttle.collection.dsl.GridSum
 import shuttle.collection.dsl.Rank
 import shuttle.collection.dsl.ScoreSum
 import shuttle.collection.dsl.Measure
+import shuttle.collection.dsl.PairUp
 import shuttle.collection.dsl.Sum
 import shuttle.collection.dsl.SumIfAny
 import shuttle.collection.dsl.SumOrNull
@@ -18,6 +20,7 @@ import shuttle.collection.dsl.Table
 import shuttle.server.ShuttleServer
 import shuttle.transport.memory.MemoryTransport
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
@@ -503,12 +506,12 @@ class CollectionTest {
         val mapped by client.programs.creating(Lookup, Mapped) { lookup ->
             val prices = lookup.prices
             val built = MapOf(
-                Literal("a") to Literal(1),
-                Literal("b") to Literal(2),
-                Literal("a") to Literal(3)
+                Literal("a") To Literal(1),
+                Literal("b") To Literal(2),
+                Literal("a") To Literal(3)
             )
 
-            val reordered = MapOf(Literal("b") to Literal(2), Literal("a") to Literal(3))
+            val reordered = MapOf(Literal("b") To Literal(2), Literal("a") To Literal(3))
             val ranked = Rank(Literal(2))
             var sum by 0
 
@@ -521,7 +524,7 @@ class CollectionTest {
                     missing = prices[Literal("z")],
                     has = prices ContainsKey Literal("y"),
                     keys = prices.Keys,
-                    values = prices.Values,
+                    values = prices.Values.ToList(),
                     text = built.ToString(),
                     equal = built Equals reordered,
                     built = built,
@@ -551,6 +554,553 @@ class CollectionTest {
         assertEquals(12, result.sum)
     }
 
+    // Pairs and triples travel like models, and programs build, read and compare them.
+    @Test
+    fun pairsAndTriples() = collection { client ->
+        val direct = client.pairUp(
+            Pairs(
+                pair = "a" to 1,
+                triples = listOf(Triple(2, "b", Spot(3, 4))),
+                maybe = null
+            )
+        ).await()
+
+        assertEquals(1 to "a", direct.swapped)
+        assertEquals(listOf("b" to 5), direct.pairs)
+        assertNull(direct.absent)
+        assertEquals(1, direct.nested.first.x)
+        assertEquals(listOf(1), direct.nested.second)
+
+        val tupled by client.programs.creating(Couples, Tuples) { couples ->
+            val (name, count) = couples.couple
+            val built = Literal(1) To Literal("one")
+            var sum by 0
+
+            For(couples.couples) { _, couple ->
+                sum += couple.Second
+            }
+
+            val paired = PairUp(
+                couples.couple,
+                ListOf(Triple(count, name, Spot(Literal(5), Literal(6)))),
+                Pair(count, sum)
+            )
+
+            Return(
+                Tuples(
+                    couple = couples.couple,
+                    text = couples.couple.ToString(),
+                    first = name,
+                    equal = couples.couple Equals (Literal("x") To Literal(2)),
+                    built = built,
+                    triple = Triple(count, name, Literal(true)),
+                    sum = sum,
+                    listed = Pair(count, count + Literal(1)).ToList(),
+                    maybe = couples.maybe,
+                    found = couples.couples Contains couples.couple,
+                    paired = paired
+                )
+            )
+        }
+
+        val couples = Couples(
+            couple = "x" to 2,
+            couples = listOf("x" to 2, "y" to 3),
+            maybe = Triple(1, 2, 3)
+        )
+
+        val result = tupled(couples).await()
+
+        assertEquals("x" to 2, result.couple)
+        assertEquals("(x, 2)", result.text)
+        assertEquals("x", result.first)
+        assertEquals(true, result.equal)
+        assertEquals(1 to "one", result.built)
+        assertEquals(Triple(2, "x", true), result.triple)
+        assertEquals(5, result.sum)
+        assertEquals(listOf(2, 3), result.listed)
+        assertEquals(Triple(1, 2, 3), result.maybe)
+        assertEquals(true, result.found)
+        assertEquals(2 to "x", result.paired.swapped)
+        assertEquals(listOf("x" to 7), result.paired.pairs)
+        assertEquals(2 to 5, result.paired.absent)
+    }
+
+    // Maps have Kotlin's read functions, new maps and lambdas, compiled to loops.
+    @Test
+    fun mapFunctions() = collection { client ->
+        val functions by client.programs.creating(Lookup, MapFunctions) { lookup ->
+            val prices = lookup.prices
+            val cache = MutableMapOf(String.adapter, Int.adapter)
+            val got = cache.GetOrPut(Literal("k")) { Literal(4) }
+            val again = cache.GetOrPut(Literal("k")) { Literal(8) }
+
+            Return(
+                MapFunctions(
+                    orDefault = prices.GetOrDefault(Literal("z"), Literal(1)),
+                    orElse = prices.GetOrElse(Literal("x")) { Literal(0) },
+                    containsValue = prices ContainsValue Literal(7),
+                    entries = prices.Entries.Size,
+                    pairs = prices.ToList(),
+                    plus = prices + (Literal("z") To Literal(9)),
+                    minus = prices - Literal("x"),
+                    minusKeys = prices - SetOf(Literal("x"), Literal("y")),
+                    filtered = prices.Filter { it.value GreaterThan Literal(5) },
+                    filteredKeys = prices.FilterKeys { it Equals Literal("x") },
+                    doubled = prices.MapValues { it.value * Literal(2) },
+                    renamed = prices.MapKeys { it.key + "!" },
+                    texts = prices.Map { it.key + it.value },
+                    any = prices.Any { it.value GreaterThan Literal(6) },
+                    all = prices.All { it.value GreaterThan Literal(6) },
+                    count = prices.Count { it.value LessThan Literal(10) },
+                    cache = cache,
+                    got = got + again,
+                    associated = ListOf(Literal("a") To Literal(1), Literal("b") To Literal(2))
+                        .ToMap(),
+                    first = prices.Keys.First(),
+                    without = ListOf(Literal(1), Literal(2), Literal(1)) - Literal(1)
+                )
+            )
+        }
+
+        val result = functions(Lookup(mapOf("x" to 5, "y" to 7))).await()
+
+        assertEquals(1, result.orDefault)
+        assertEquals(5, result.orElse)
+        assertEquals(true, result.containsValue)
+        assertEquals(2, result.entries)
+        assertEquals(listOf("x" to 5, "y" to 7), result.pairs)
+        assertEquals(mapOf("x" to 5, "y" to 7, "z" to 9), result.plus)
+        assertEquals(mapOf("y" to 7), result.minus)
+        assertEquals(emptyMap(), result.minusKeys)
+        assertEquals(mapOf("y" to 7), result.filtered)
+        assertEquals(mapOf("x" to 5), result.filteredKeys)
+        assertEquals(mapOf("x" to 10, "y" to 14), result.doubled)
+        assertEquals(mapOf("x!" to 5, "y!" to 7), result.renamed)
+        assertEquals(listOf("x5", "y7"), result.texts)
+        assertEquals(true, result.any)
+        assertEquals(false, result.all)
+        assertEquals(2, result.count)
+        assertEquals(mapOf("k" to 4), result.cache)
+        assertEquals(8, result.got)
+        assertEquals(mapOf("a" to 1, "b" to 2), result.associated)
+        assertEquals("x", result.first)
+        assertEquals(listOf(2, 1), result.without)
+    }
+
+    // Maps and elements may be nullable, and maps sit in collections and other maps.
+    @Test
+    fun optionalPlacements() = collection { client ->
+        val input = Optionals(
+            labels = mapOf("k" to 1),
+            maps = listOf(mapOf("a" to 2), emptyMap()),
+            spots = listOf(Spot(1, 2), null),
+            rows = listOf(listOf(3), null),
+            pairs = listOf(null, 4 to "d"),
+            labeled = Labeled(mapOf("l" to 5))
+        )
+
+        val echoed = client.echoOptionals(input).await()
+
+        assertEquals(mapOf("k" to 1), echoed.labels)
+        assertEquals(listOf(mapOf("a" to 2), emptyMap()), echoed.maps)
+        assertEquals(2, echoed.spots.first()?.y)
+        assertNull(echoed.spots[1])
+        assertEquals(listOf(listOf(3), null), echoed.rows)
+        assertEquals(listOf(null, 4 to "d"), echoed.pairs)
+        assertEquals(mapOf("l" to 5), echoed.labeled?.labels)
+        assertEquals(mapOf("a" to mapOf(1 to "x")), echoed.nested)
+
+        val empty = client.echoOptionals(
+            Optionals(null, emptyList(), emptyList(), emptyList(), emptyList(), null)
+        ).await()
+
+        assertNull(empty.labels)
+        assertNull(empty.labeled)
+
+        val gathered by client.programs.creating(Sparse, Gathered) { sparse ->
+            var present by 0
+
+            For(sparse.points) { _, point ->
+                If(point.IsNotNull()) {
+                    present++
+                }
+            }
+
+            Return(
+                Gathered(
+                    labels = sparse.labels,
+                    hasLabels = sparse.labels.IsNotNull(),
+                    present = present,
+                    groups = sparse.groups,
+                    first = sparse.groups[0][Literal("a")],
+                    rows = sparse.rows,
+                    absentRow = sparse.rows[1].IsNull()
+                )
+            )
+        }
+
+        val result = gathered(
+            Sparse(
+                labels = null,
+                points = listOf(Point(1, 2), null, Point(3, 4)),
+                groups = listOf(mapOf("a" to 5)),
+                rows = listOf(listOf(1), null)
+            )
+        ).await()
+
+        assertNull(result.labels)
+        assertEquals(false, result.hasLabels)
+        assertEquals(2, result.present)
+        assertEquals(listOf(mapOf("a" to 5)), result.groups)
+        assertEquals(5, result.first)
+        assertEquals(listOf(listOf(1), null), result.rows)
+        assertEquals(true, result.absentRow)
+    }
+
+    // Primitive arrays travel and change like arrays of their builtins.
+    @Test
+    fun primitiveArrays() = collection { client ->
+        val primitived = client.primitiveArrays(
+            Primitives(
+                ints = intArrayOf(1, 2, 3),
+                flags = booleanArrayOf(true, false),
+                grid = listOf(doubleArrayOf(0.5, 1.0), doubleArrayOf(2.0)),
+                letters = charArrayOf('a', 'b')
+            )
+        ).await()
+
+        assertContentEquals(intArrayOf(3, 2, 1), primitived.ints)
+        assertContentEquals(longArrayOf(6), primitived.longs)
+        assertContentEquals(booleanArrayOf(true, false), primitived.flags)
+        assertEquals(3.5, primitived.total)
+        assertContentEquals(charArrayOf('a', 'b'), primitived.letters)
+
+        val cooked by client.programs.creating(Raw, Cooked) { raw ->
+            val sorted = raw.ints.CopyOf()
+
+            sorted.Sort()
+
+            Return(
+                Cooked(
+                    sorted = sorted,
+                    doubled = raw.ints.Map { it * Literal(2) },
+                    chars = Literal("hey").ToCharArray(),
+                    typed = ListOf(Literal(1), Literal(2)).ToTypedArray(),
+                    shorts = raw.shorts,
+                    sum = raw.ints.Sum()
+                )
+            )
+        }
+
+        val result = cooked(Raw(intArrayOf(3, 1, 2), null)).await()
+
+        assertContentEquals(intArrayOf(1, 2, 3), result.sorted)
+        assertEquals(listOf(6, 2, 4), result.doubled)
+        assertContentEquals("hey".toCharArray(), result.chars)
+        assertContentEquals(intArrayOf(1, 2), result.typed)
+        assertNull(result.shorts)
+        assertEquals(6, result.sum)
+    }
+
+    // Arrays have the functions of collections, and change in place like Kotlin's.
+    @Test
+    fun arrayFunctions() = collection { client ->
+        val graded by client.programs.creating(Grades, Graded) { grades ->
+            val values = grades.values
+            val sorted = values.CopyOf()
+            val reversed = values.CopyOf()
+            val filled = values.CopyOf()
+            val view = filled.AsList()
+            val descending = MutableListOf(Literal(1), Literal(3), Literal(2))
+
+            sorted.Sort()
+            reversed.Reverse()
+            filled.Fill(Literal(7))
+            filled[0] = Literal(9)
+            descending.SortDescending()
+
+            Return(
+                Graded(
+                    last = values.Last(),
+                    lastIndex = values.LastIndex,
+                    missing = values.GetOrNull(Literal(5)),
+                    doubled = values.Map { it * Literal(2) },
+                    large = values.Filter { it GreaterThan Literal(1) },
+                    sum = values.Sum(),
+                    max = values.Max(),
+                    joined = values.JoinToString("-"),
+                    any = values.Any { it Equals Literal(2) },
+                    count = values.Count { it LessThan Literal(3) },
+                    sorted = sorted,
+                    reversed = reversed,
+                    filled = filled,
+                    squares = Array(Literal(3)) { it * it },
+                    plus = values + Literal(4),
+                    view = view,
+                    descending = descending,
+                    empty = ArrayOf(Int.adapter).Size
+                )
+            )
+        }
+
+        val result = graded(Grades(arrayOf(3, 1, 2))).await()
+
+        assertEquals(2, result.last)
+        assertEquals(2, result.lastIndex)
+        assertNull(result.missing)
+        assertEquals(listOf(6, 2, 4), result.doubled)
+        assertEquals(listOf(3, 2), result.large)
+        assertEquals(6, result.sum)
+        assertEquals(3, result.max)
+        assertEquals("3-1-2", result.joined)
+        assertEquals(true, result.any)
+        assertEquals(2, result.count)
+        assertContentEquals(arrayOf(1, 2, 3), result.sorted)
+        assertContentEquals(arrayOf(2, 1, 3), result.reversed)
+        assertContentEquals(arrayOf(9, 7, 7), result.filled)
+        assertContentEquals(arrayOf(0, 1, 4), result.squares)
+        assertContentEquals(arrayOf(3, 1, 2, 4), result.plus)
+        assertEquals(listOf(9, 7, 7), result.view)
+        assertEquals(listOf(3, 2, 1), result.descending)
+        assertEquals(0, result.empty)
+    }
+
+    // Kotlin's other collection functions, string splits and builders.
+    @Test
+    fun moreFunctions() = collection { client ->
+        val computed by client.programs.creating(Words, Computed) { input ->
+            val words = input.words
+            val numbers = input.numbers
+            val known = MapOf(Literal("bob") To Literal(3))
+            val lengths by words.AssociateWith { it.Length }
+            var indexSum by 0
+            var missing by "none"
+
+            numbers.ForEachIndexed { index, _ ->
+                indexSum += index
+            }
+
+            val changed = numbers.ToMutableList()
+
+            changed.RemoveAll { it Equals Literal(1) }
+            changed.RetainAll { it GreaterThan Literal(3) }
+            changed.AddAll(Literal(0), ListOf(Literal(9)))
+            changed.AddAll(ArrayOf(Literal(7)))
+
+            val shuffled = MutableListOf(Literal(1), Literal(2), Literal(3))
+
+            shuffled.Shuffle()
+            shuffled.Sort()
+
+            Try<Unit> {
+                val _ = known.GetValue(Literal("zed"))
+            }.Catch(NoSuchElementException) { _ ->
+                missing = Literal("caught")
+            }
+
+            Return(
+                Computed(
+                    max = numbers.MaxOrNull(),
+                    min = numbers.MinOrNull(),
+                    longest = words.MaxBy { it.Length },
+                    shortest = words.MinByOrNull { it.Length },
+                    maxLength = words.MaxOf { it.Length },
+                    lengthSum = words.SumOf { it.Length },
+                    average = numbers.Average(),
+                    reduced = numbers.Reduce { total, value -> total + value },
+                    byteSum = input.bytes.Sum(),
+                    firstA = words.First { it.StartsWith("a") },
+                    lastA = words.Last { it.StartsWith("a") },
+                    noZ = words.FirstOrNull { it.StartsWith("z") },
+                    firstBob = words.IndexOfFirst { it Equals Literal("bob") },
+                    lastBob = words.IndexOfLast { it Equals Literal("bob") },
+                    containsAll = numbers ContainsAll ListOf(Literal(1), Literal(5)),
+                    count = numbers.Count(),
+                    any = numbers.Any(),
+                    distinct = numbers.Distinct(),
+                    distinctBy = words.DistinctBy { it.Length },
+                    flat = words.Take(Literal(2)).FlatMap { it.ToList() },
+                    known = words.MapNotNull { known[it] },
+                    indexed = numbers.MapIndexed { index, value -> index * value },
+                    early = numbers.FilterIndexed { index, _ -> index LessThan Literal(2) },
+                    indexSum = indexSum,
+                    taken = numbers.TakeWhile { it LessThan Literal(4) },
+                    dropped = numbers.DropWhile { it LessThan Literal(4) },
+                    partition = numbers.Partition { it GreaterThan Literal(2) },
+                    zipped = numbers.Take(Literal(2)) Zip words,
+                    zipText = numbers.Take(Literal(2)).Zip(words) { number, word ->
+                        word + number
+                    },
+                    grouped = words.GroupBy { it.Length },
+                    lengths = lengths,
+                    byLength = words.AssociateBy { it.Length },
+                    chunks = numbers.Chunked(Literal(2)),
+                    windows = numbers.Windowed(Literal(3)),
+                    tail = numbers.Drop(Literal(3)),
+                    lastTwo = numbers.TakeLast(Literal(2)),
+                    head = numbers.DropLast(Literal(4)),
+                    intersect = numbers Intersect ListOf(Literal(1), Literal(5), Literal(9)),
+                    union = numbers Union ListOf(Literal(9)),
+                    subtract = numbers Subtract ListOf(Literal(1)),
+                    shuffledSize = numbers.Shuffled().Size,
+                    randomFound = numbers Contains numbers.Random(),
+                    changed = changed,
+                    shuffled = shuffled,
+                    parts = input.text.Split(Literal(",")),
+                    lines = input.text.Lines(),
+                    bytesList = input.data.ToList(),
+                    built = BuildList(Int.adapter) { list ->
+                        list += Literal(1)
+                        list += Literal(2)
+                    },
+                    builtSet = BuildSet(Int.adapter) { set -> set += Literal(4) },
+                    builtMap = BuildMap(String.adapter, Int.adapter) { map ->
+                        map[Literal("k")] = Literal(1)
+                    },
+                    builtText = BuildString { text ->
+                        text.Append("x")
+                        text.Append(Literal(2))
+                    },
+                    value = known.GetValue(Literal("bob")),
+                    longestEntry = lengths.MaxBy { it.value }.key,
+                    missing = missing
+                )
+            )
+        }
+
+        val words = listOf("apple", "bob", "cat", "apricot", "bob")
+        val input = Words(
+            words = words,
+            numbers = listOf(3, 1, 4, 1, 5),
+            bytes = listOf(1, 2, 3),
+            text = "a,b,,c\nd",
+            data = byteArrayOf(7, 8)
+        )
+
+        val result = computed(input).await()
+
+        assertEquals(5, result.max)
+        assertEquals(1, result.min)
+        assertEquals("apricot", result.longest)
+        assertEquals("bob", result.shortest)
+        assertEquals(7, result.maxLength)
+        assertEquals(21, result.lengthSum)
+        assertEquals(2.8, result.average)
+        assertEquals(14, result.reduced)
+        assertEquals(6, result.byteSum)
+        assertEquals("apple", result.firstA)
+        assertEquals("apricot", result.lastA)
+        assertNull(result.noZ)
+        assertEquals(1, result.firstBob)
+        assertEquals(4, result.lastBob)
+        assertEquals(true, result.containsAll)
+        assertEquals(5, result.count)
+        assertEquals(true, result.any)
+        assertEquals(listOf(3, 1, 4, 5), result.distinct)
+        assertEquals(listOf("apple", "bob", "apricot"), result.distinctBy)
+        assertEquals("applebob".toList(), result.flat)
+        assertEquals(listOf(3, 3), result.known)
+        assertEquals(listOf(0, 1, 8, 3, 20), result.indexed)
+        assertEquals(listOf(3, 1), result.early)
+        assertEquals(10, result.indexSum)
+        assertEquals(listOf(3, 1), result.taken)
+        assertEquals(listOf(4, 1, 5), result.dropped)
+        assertEquals(listOf(3, 4, 5) to listOf(1, 1), result.partition)
+        assertEquals(listOf(3 to "apple", 1 to "bob"), result.zipped)
+        assertEquals(listOf("apple3", "bob1"), result.zipText)
+
+        val grouped = mapOf(
+            5 to listOf("apple"),
+            3 to listOf("bob", "cat", "bob"),
+            7 to listOf("apricot")
+        )
+
+        assertEquals(grouped, result.grouped)
+
+        assertEquals(mapOf("apple" to 5, "bob" to 3, "cat" to 3, "apricot" to 7), result.lengths)
+        assertEquals(mapOf(5 to "apple", 3 to "bob", 7 to "apricot"), result.byLength)
+        assertEquals(listOf(listOf(3, 1), listOf(4, 1), listOf(5)), result.chunks)
+        assertEquals(listOf(listOf(3, 1, 4), listOf(1, 4, 1), listOf(4, 1, 5)), result.windows)
+        assertEquals(listOf(1, 5), result.tail)
+        assertEquals(listOf(1, 5), result.lastTwo)
+        assertEquals(listOf(3), result.head)
+        assertEquals(setOf(1, 5), result.intersect)
+        assertEquals(setOf(3, 1, 4, 5, 9), result.union)
+        assertEquals(setOf(3, 4, 5), result.subtract)
+        assertEquals(5, result.shuffledSize)
+        assertEquals(true, result.randomFound)
+        assertEquals(listOf(9, 4, 5, 7), result.changed)
+        assertEquals(listOf(1, 2, 3), result.shuffled)
+        assertEquals(listOf("a", "b", "", "c\nd"), result.parts)
+        assertEquals(listOf("a,b,,c", "d"), result.lines)
+        assertEquals(listOf<Byte>(7, 8), result.bytesList)
+        assertEquals(listOf(1, 2), result.built)
+        assertEquals(setOf(4), result.builtSet)
+        assertEquals(mapOf("k" to 1), result.builtMap)
+        assertEquals("x2", result.builtText)
+        assertEquals(3, result.value)
+        assertEquals("apricot", result.longestEntry)
+        assertEquals("caught", result.missing)
+    }
+
+    // Keys, values and entries are views, which change a mutable map. A null value takes the
+    // default, like Kotlin's getOrElse.
+    @Test
+    fun mapViews() = collection { client ->
+        val viewed by client.programs.creating(Readings, Viewed) { readings ->
+            val counts = MutableMapOf(Literal("a") To Literal(1), Literal("b") To Literal(2))
+            val keys by counts.Keys
+
+            counts[Literal("c")] = Literal(3)
+
+            val sizeAfterPut by keys.Size
+
+            counts.Keys.Remove(Literal("a"))
+            counts.Values.Remove(Literal(2))
+
+            val cache = readings.values.ToMutableMap()
+            val got = cache.GetOrPut(Literal("n")) { Literal(5) }
+
+            val scaled = MutableMapOf(Literal("a") To Literal(1), Literal("b") To Literal(2))
+            var previous by 0
+            var seen by 0
+
+            For(scaled.Entries) { _, entry ->
+                previous += entry.SetValue(entry.value * Literal(10))
+                seen += entry.value
+            }
+
+            scaled.Entries.RemoveAll(scaled.Entries.Filter { it.value GreaterThan Literal(15) })
+
+            Return(
+                Viewed(
+                    sizeAfterPut = sizeAfterPut,
+                    remaining = counts,
+                    values = counts.Values.ToList(),
+                    orElse = readings.values.GetOrElse(Literal("n")) { Literal(7) },
+                    cache = cache,
+                    got = got,
+                    scaled = scaled,
+                    previous = previous,
+                    seen = seen
+                )
+            )
+        }
+
+        val result = viewed(Readings(mapOf("x" to 1, "n" to null))).await()
+
+        assertEquals(3, result.sizeAfterPut)
+        assertEquals(mapOf("c" to 3), result.remaining)
+        assertEquals(listOf(3), result.values)
+        assertEquals(7, result.orElse)
+        assertEquals(mapOf("x" to 1, "n" to 5), result.cache)
+        assertEquals(5, result.got)
+        assertEquals(mapOf("a" to 10), result.scaled)
+        assertEquals(3, result.previous)
+        assertEquals(30, result.seen)
+    }
+
     // A program changes a mutable map in place, with Kotlin's names and results.
     @Test
     fun mutableMaps() = collection { client ->
@@ -564,15 +1114,15 @@ class CollectionTest {
             val removed = counts.Remove(Literal("y"))
             val missing = counts.Remove(Literal("q"))
 
-            counts += Literal("x") to Literal(9)
-            counts += MapOf(Literal("v") to Literal(3))
+            counts += Literal("x") To Literal(9)
+            counts += MapOf(Literal("v") To Literal(3))
             counts -= Literal("z")
 
             val names = MutableMapOf(Int.adapter, String.adapter)
             names[Literal(1)] = Literal("one")
-            names += Literal(2) to Literal("two")
+            names += Literal(2) To Literal("two")
 
-            val cleared = MutableMapOf(Literal("a") to Literal(1))
+            val cleared = MutableMapOf(Literal("a") To Literal(1))
             cleared.Clear()
 
             Return(

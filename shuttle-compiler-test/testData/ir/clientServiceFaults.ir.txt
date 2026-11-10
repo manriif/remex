@@ -955,7 +955,7 @@ FILE fqName:test fileName:/clientServiceFaults.kt
           public final fun <get-message> (): kotlin.String? declared in test.OrderFault
   CLASS INTERFACE name:OrderService modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
     annotations:
-      Service(id = "test.OrderService", functions = <null>, extensions = <null>, properties = <null>, inlines = <null>, resources = <null>, composites = <null>, faults = [OrderFault::class, PaymentRefused::class, CardExpired::class] type=kotlin.Array<kotlin.reflect.KClass<*>> varargElementType=kotlin.reflect.KClass<*>, dependencies = <null>)
+      Service(id = "test.OrderService", functions = <null>, extensions = <null>, properties = <null>, inlines = <null>, resources = <null>, composites = <null>, faults = [OrderFault::class, PaymentRefused::class, CardExpired::class] type=kotlin.Array<kotlin.reflect.KClass<*>> varargElementType=kotlin.reflect.KClass<*>, dependencies = <null>, handles = <null>)
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.OrderService
     CLASS GENERATED[shuttle.compiler.fir.service.ServiceDeclarationExtension.Key] INTERFACE name:Faults modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.OrderService.Faults

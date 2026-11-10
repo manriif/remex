@@ -55,34 +55,63 @@ internal class ResourceEncoder<Input>(
         getter.get(input)?.idIn(session)
 }
 
-// A list travels whole: the typed leaves of each element, in the order of its layout.
-// A nullable one is null for a nullable list, or below an absent model.
-internal class ListEncoder<Input, T>(
+// A list, a set or an array travels whole: the typed leaves of each element, in the order of its
+// layout. Its kind tells the server which collection to make.
+// A nullable one is null for a nullable collection, or below an absent model.
+internal class CollectionEncoder<Input, T>(
     private val getter: FieldGetter<Input, List<T>?>,
+    private val kind: ValueType.Elements,
     private val encoders: List<FieldEncoder<T>>,
     nullable: Boolean
 ) : FieldEncoder<Input> {
 
-    @Suppress("UNCHECKED_CAST")
-    private val type = if (nullable) {
-        ValueType.nullable(ValueType.OfList)
-    } else {
-        ValueType.OfList as ValueType<List<List<Leaf?>>?>
-    }
+    private val type = nullableType(kind, nullable)
 
     override fun encode(input: Input, writer: Writer, session: ClientSession) {
         type.encode(writer, elements(input, session))
     }
 
-    // A list held by an element is one of its leaves.
+    // A collection held by an element is one of its leaves.
     override fun leaf(input: Input, session: ClientSession): Leaf? =
-        elements(input, session)?.let(Leaf::OfList)
+        type.leaf(elements(input, session))
 
     private fun elements(input: Input, session: ClientSession): List<List<Leaf?>>? =
-        getter.get(input)?.map { element ->
-            encoders.map { it.leaf(element, session) }
-        }
+        getter.get(input)?.map { element -> encoders.leaves(element, session) }
 }
+
+// A map travels whole: the typed leaves of the key, then of the value, of each entry.
+internal class MapEncoder<Input, K, V>(
+    private val getter: FieldGetter<Input, Map<K, V>?>,
+    private val keys: List<FieldEncoder<K>>,
+    private val values: List<FieldEncoder<V>>,
+    nullable: Boolean
+) : FieldEncoder<Input> {
+
+    private val type = nullableType(ValueType.OfMap, nullable)
+
+    override fun encode(input: Input, writer: Writer, session: ClientSession) {
+        type.encode(writer, entries(input, session))
+    }
+
+    override fun leaf(input: Input, session: ClientSession): Leaf? =
+        type.leaf(entries(input, session))
+
+    private fun entries(
+        input: Input,
+        session: ClientSession
+    ): List<Pair<List<Leaf?>, List<Leaf?>>>? = getter.get(input)?.map { (key, value) ->
+        keys.leaves(key, session) to values.leaves(value, session)
+    }
+}
+
+private fun <T> List<FieldEncoder<T>>.leaves(value: T, session: ClientSession): List<Leaf?> =
+    map { it.leaf(value, session) }
+
+@Suppress("UNCHECKED_CAST")
+private fun <T : Any> nullableType(
+    type: ValueType.NonNullable<T>,
+    nullable: Boolean
+): ValueType<T?> = if (nullable) ValueType.nullable(type) else type as ValueType<T?>
 
 // The type of a resource leaf, which a nullable one widens.
 @Suppress("UNCHECKED_CAST")

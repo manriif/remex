@@ -1,5 +1,6 @@
 package shuttle.client.adapter
 
+import shuttle.reference.MapReference
 import kotlin.reflect.KProperty1
 import kotlinx.coroutines.flow.Flow
 import shuttle.adapter.self
@@ -36,6 +37,12 @@ public class ReferenceStreamAdapter<Value, Stream> private constructor(
         ): ReferenceStreamAdapter<Set<T>, SetReference<I>> = ReferenceStreamAdapter { self ->
             importSet(self, element)
         }
+
+        public fun <K, V, KI, VI> map(
+            key: ReferenceImportAdapter<K, KI>,
+            value: ReferenceImportAdapter<V, VI>
+        ): ReferenceStreamAdapter<Map<K, V>, MapReference<KI, VI>> =
+            ReferenceStreamAdapter { self -> importMap(self, key, value) }
 
         public fun <T, I> array(
             element: ReferenceImportAdapter<T, I>

@@ -1,5 +1,7 @@
 package shuttle.adapter
 
+import shuttle.reference.HandleReference
+import shuttle.handle.ServerHandle
 import shuttle.annotation.ShuttleGeneratedApi
 import shuttle.reference.BooleanReference
 import shuttle.reference.ByteArrayReference
@@ -15,6 +17,8 @@ import shuttle.reference.ArrayReference
 import shuttle.reference.SetReference
 import shuttle.reference.LongReference
 import shuttle.reference.OptionalReference
+import shuttle.reference.PairReference
+import shuttle.reference.TripleReference
 import shuttle.reference.ResourceReference
 import shuttle.reference.ShortReference
 import shuttle.reference.StringReference
@@ -42,6 +46,17 @@ public interface Converter {
 
     // The elements in order, which the caller turns into an array of their type.
     public fun <T, O> ArrayReference<T>.arrayValue(adapter: ExportAdapter<T, O>): List<O>
+
+    public fun <A, B, AO, BO> PairReference<A, B>.pairValue(
+        first: ExportAdapter<A, AO>,
+        second: ExportAdapter<B, BO>
+    ): Pair<AO, BO>
+
+    public fun <A, B, C, AO, BO, CO> TripleReference<A, B, C>.tripleValue(
+        first: ExportAdapter<A, AO>,
+        second: ExportAdapter<B, BO>,
+        third: ExportAdapter<C, CO>
+    ): Triple<AO, BO, CO>
 
     public val BooleanReference.booleanValue: Boolean
 
@@ -92,6 +107,13 @@ public interface Converter {
     ///////////////////////////////////////////////////////////////////////////
 
     public val <T> ResourceReference<T>.resourceValue: ResourceHandle<T>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Handle
+    ///////////////////////////////////////////////////////////////////////////
+
+    // Only the server converts a handle, the client never receives one.
+    public val <T> HandleReference<T>.handleValue: ServerHandle<T>
 
     ///////////////////////////////////////////////////////////////////////////
     // Composite

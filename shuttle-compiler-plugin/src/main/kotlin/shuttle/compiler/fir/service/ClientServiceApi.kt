@@ -61,7 +61,8 @@ internal class ClientServiceApi(
     fun files(): List<FileSpec> = listOfNotNull(api(), dsl(), inlines())
 
     // The direct calls. A function called on an object, like Instant.parse, is only called by
-    // programs: a container has no object to call it on.
+    // programs: a container has no object to call it on. Neither is a function passing a handle,
+    // which never leaves the server.
     private fun api(): FileSpec {
         val file = FileSpec.builder(
             clientService.packageFqName.asString(),
@@ -69,7 +70,9 @@ internal class ClientServiceApi(
         )
 
         service.functions.forEachIndexed { index, function ->
-            if (function.objectReceiver == null) {
+            val handled = listOf(function.input, function.output).any { it.holdsHandle(session) }
+
+            if (function.objectReceiver == null && !handled) {
                 file.addFunction(direct(function, index))
             }
         }
@@ -208,6 +211,10 @@ internal class ClientServiceApi(
                 program(ParameterSpec.unnamed(input.reference()), emptyList(), self)
             )
 
+            is Handle -> listOf(
+                program(ParameterSpec.unnamed(input.reference()), emptyList(), self)
+            )
+
             is Composite -> listOf(
                 program(ParameterSpec.unnamed(input.reference()), emptyList(), self)
             )
@@ -255,6 +262,7 @@ internal class ClientServiceApi(
             None -> listOf(program(receiver, emptyList(), null))
             is Builtin -> single(input.reference.className())
             is Resource -> single(input.reference())
+            is Handle -> single(input.reference())
             is Composite -> single(input.reference())
             is Model -> {
                 val import = input.import.className()
@@ -305,6 +313,7 @@ internal class ClientServiceApi(
             None -> null
             is Builtin -> ExtensionCall(input.reference.className(), emptyList(), self)
             is Resource -> ExtensionCall(input.reference(), emptyList(), self)
+            is Handle -> ExtensionCall(input.reference(), emptyList(), self)
             is Composite -> ExtensionCall(input.reference(), emptyList(), self)
             is Model -> {
                 val fields = fields(input.import)?.takeIf { it.isNotEmpty() } ?: return null

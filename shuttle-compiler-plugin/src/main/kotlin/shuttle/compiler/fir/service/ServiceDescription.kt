@@ -1,5 +1,6 @@
 package shuttle.compiler.fir.service
 
+import shuttle.compiler.Shuttle.Annotation.HandleBinding as HandleBindingAnnotation
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.FirClassLikeDeclaration
@@ -82,6 +83,9 @@ internal sealed interface ServiceType {
     // The client holds a handle, the server the resource itself.
     data class Resource(val type: ClassId) : ServiceType
 
+    // An object the server owns. Only programs hold it, it never leaves the server.
+    data class Handle(val type: ClassId) : ServiceType
+
     // Both sides hold the value itself, its mapper turns it into a transfer and back.
     data class Composite(val type: ClassId, val mapper: ClassId) : ServiceType
 
@@ -95,11 +99,13 @@ internal sealed interface ServiceType {
         fun of(
             classId: ClassId,
             resources: List<ClassId>,
+            handles: List<ClassId>,
             composites: Map<ClassId, ClassId>,
             session: FirSession
         ): ServiceType = when (classId) {
             StandardClassIds.Unit -> None
             in resources -> Resource(classId)
+            in handles -> Handle(classId)
             in composites -> Composite(classId, composites.getValue(classId))
             else -> Builtins[classId] ?: model(classId, session)
         }
@@ -178,14 +184,16 @@ internal class ServiceFault(
         if (abstract) Shuttle.Client.Fault.catchable else Shuttle.Client.Fault.concreteCatchable
 }
 
-// The resources and composites, by type with their mapper, are those of the service and of the
-// services it depends on. The declared resources and composites are the service's own.
+// The resources, handles and composites, by type with their mapper, are those of the service and
+// of the services it depends on. The declared ones are the service's own.
 internal class ServiceDescription(
     val functions: List<ServiceFunction>,
     val inlines: List<ServiceInline>,
     val faults: List<ServiceFault>,
     val resources: List<ClassId>,
     val declaredResources: List<ClassId>,
+    val handles: List<ClassId>,
+    val declaredHandles: List<ClassId>,
     val composites: Map<ClassId, ClassId>,
     val declaredComposites: Map<ClassId, ClassId>,
     val dependencies: List<ClassId>
@@ -246,7 +254,7 @@ internal fun TypeResolveService.faults(
 }
 
 // The service a client or server service names in its annotation.
-private fun FirClassSymbol<*>.serviceSymbol(session: FirSession): FirClassLikeSymbol<*>? {
+internal fun FirClassSymbol<*>.serviceSymbol(session: FirSession): FirClassLikeSymbol<*>? {
     val service = implementedServiceId(session) ?: return null
 
     return session.symbolProvider.getClassLikeSymbolByClassId(service)
@@ -297,6 +305,9 @@ internal fun FirClassLikeSymbol<*>.serviceDescription(
     val ownResources = service.elements(ServiceAnnotation.resources, position = 5)
         .mapNotNull { it.classIdIn(file) }
 
+    val ownHandles = service.elements(ServiceAnnotation.handles, position = 9)
+        .mapNotNull { it.classIdIn(file) }
+
     val compositeTypes = service.compositeTypes()
 
     val ownComposites = compositeTypes.mapNotNull { composite ->
@@ -320,13 +331,14 @@ internal fun FirClassLikeSymbol<*>.serviceDescription(
     }
 
     val resources = ownResources + dependencyDescriptions.flatMap { it.resources }
+    val handles = ownHandles + dependencyDescriptions.flatMap { it.handles }
 
     val serviceComposites = dependencyDescriptions.fold(ownComposites) { all, description ->
         all + description.composites
     }
 
     val composites = coreComposites + serviceComposites
-    val types = ServiceTypes(session, resources, composites)
+    val types = ServiceTypes(session, resources, handles, composites)
 
     val functions = service.elements(ServiceAnnotation.functions, position = 1)
         .mapNotNull { it.serviceFunction(Regular, file, types) }
@@ -363,6 +375,8 @@ internal fun FirClassLikeSymbol<*>.serviceDescription(
         faults = faults,
         resources = resources,
         declaredResources = ownResources,
+        handles = handles,
+        declaredHandles = ownHandles,
         composites = composites,
         declaredComposites = ownComposites,
         dependencies = dependencies
@@ -375,14 +389,20 @@ internal fun FirClassLikeSymbol<*>.serviceDescription(
 
 // The concrete types a server service binds resource markers to, its dependencies' included.
 // A dependency cycle stops at the server service seen first.
-internal fun FirClassLikeSymbol<*>.resourceBindings(
+internal fun FirClassLikeSymbol<*>.resourceBindings(session: FirSession): Map<ClassId, ClassId> =
+    bindings(session, emptySet(), ::ownResourceBindings)
+
+// The concrete types a server service binds handle markers to, its dependencies' included.
+internal fun FirClassLikeSymbol<*>.handleBindings(session: FirSession): Map<ClassId, ClassId> =
+    bindings(session, emptySet(), ::ownHandleBindings)
+
+private fun FirClassLikeSymbol<*>.bindings(
     session: FirSession,
-    visited: Set<ClassId> = emptySet()
+    visited: Set<ClassId>,
+    listed: (FirExpression, FirFile?) -> List<Pair<ClassId, ClassId>>
 ): Map<ClassId, ClassId> {
     val serverService = annotation(ServerServiceAnnotation.classId, session) ?: return emptyMap()
-    val file = declaringFile()
-
-    val own = ownResourceBindings(serverService, file).toMap()
+    val own = listed(serverService, declaringFile()).toMap()
 
     val dependencies = annotationClasses(
         annotation = ServerServiceAnnotation.classId,
@@ -393,7 +413,7 @@ internal fun FirClassLikeSymbol<*>.resourceBindings(
 
     return dependencies.filter { it !in visited }.fold(own) { all, dependency ->
         val symbol = session.symbolProvider.getClassLikeSymbolByClassId(dependency)
-        symbol?.resourceBindings(session, visited + classId).orEmpty() + all
+        symbol?.bindings(session, visited + classId, listed).orEmpty() + all
     }
 }
 
@@ -404,6 +424,26 @@ internal fun FirClassLikeSymbol<*>.listedResourceBindings(
     val serverService = annotation(ServerServiceAnnotation.classId, session) ?: return emptyList()
     return ownResourceBindings(serverService, declaringFile())
 }
+
+// The handle bindings a server service lists itself, in order, duplicates included.
+internal fun FirClassLikeSymbol<*>.listedHandleBindings(
+    session: FirSession
+): List<Pair<ClassId, ClassId>> {
+    val serverService = annotation(ServerServiceAnnotation.classId, session) ?: return emptyList()
+    return ownHandleBindings(serverService, declaringFile())
+}
+
+private fun ownHandleBindings(
+    serverService: FirExpression,
+    file: FirFile?
+): List<Pair<ClassId, ClassId>> = serverService
+    .elements(ServerServiceAnnotation.handles, position = 3)
+    .mapNotNull { binding ->
+        val handle = binding.classLiteral(HandleBindingAnnotation.handle, 0, file)
+        val type = binding.classLiteral(HandleBindingAnnotation.type, 1, file)
+
+        if (handle == null || type == null) null else handle to type
+    }
 
 private fun ownResourceBindings(
     serverService: FirExpression,
@@ -488,11 +528,15 @@ private val ImplementationDependencies = Shuttle.Annotation.ClientService.depend
 private class ServiceTypes(
     val session: FirSession,
     private val resources: List<ClassId>,
+    private val handles: List<ClassId>,
     private val composites: Map<ClassId, ClassId>
 ) {
 
-    fun of(classId: ClassId): ServiceType =
-        if (isObject(classId)) None else ServiceType.of(classId, resources, composites, session)
+    fun of(classId: ClassId): ServiceType = if (isObject(classId)) {
+        None
+    } else {
+        ServiceType.of(classId, resources, handles, composites, session)
+    }
 
     fun isObject(classId: ClassId): Boolean {
         val symbol = session.symbolProvider.getClassLikeSymbolByClassId(classId)
@@ -630,13 +674,24 @@ internal fun ServiceType.inlineValues(
             ?: return null
 
         val classId = type.lookupTag.classId
-        val handled = classId == Shuttle.Resource.handle
+        val handled = classId == Shuttle.Resource.handle || classId == Shuttle.Handle.serverHandle
         val marker = type.typeArguments.singleOrNull()?.type?.classId
 
         val value = when {
-            handled && marker != null -> ServiceType.Resource(marker)
+            handled && marker != null && classId == Shuttle.Resource.handle -> {
+                ServiceType.Resource(marker)
+            }
+
+            handled && marker != null -> ServiceType.Handle(marker)
             handled -> return null
-            else -> ServiceType.of(classId, service.resources, service.composites, session)
+
+            else -> ServiceType.of(
+                classId = classId,
+                resources = service.resources,
+                handles = service.handles,
+                composites = service.composites,
+                session = session
+            )
         }
 
         val supported = value.isInlineOutput && value != None &&
@@ -668,11 +723,13 @@ internal fun ServiceInline.isGeneric(service: ServiceDescription, session: FirSe
 }
 
 // The input itself, or the class of the first field of an input model, nullable like Kotlin's
-// String?.isNullOrEmpty(). A resource handle field stands for its marker, never nullable.
+// String?.isNullOrEmpty(). A resource or server handle field stands for its marker, never
+// nullable.
 private fun ServiceType.leading(session: FirSession): ClassId? = when (this) {
     None -> null
     is Builtin -> value
     is Resource -> type
+    is Handle -> type
     is Composite -> type
     is Model -> {
         val symbol = session.symbolProvider.getClassLikeSymbolByClassId(model)
@@ -682,7 +739,7 @@ private fun ServiceType.leading(session: FirSession): ClassId? = when (this) {
 
         when {
             type == null -> null
-            type.classId != Shuttle.Resource.handle -> type.classId
+            type.classId !in HandleTypes -> type.classId
             type.isMarkedNullable -> null
             else -> type.typeArguments.single().type?.classId
         }
@@ -802,8 +859,12 @@ internal fun ServiceType.value(): ConeClassLikeType = when (this) {
     is Builtin -> value.type()
     is Model -> model.type()
     is Resource -> Shuttle.Resource.handle.type(type.type())
+    is Handle -> Shuttle.Handle.serverHandle.type(type.type())
     is Composite -> type.type()
 }
+
+// What a model holds of a resource or of a handle, which stands for its marker.
+private val HandleTypes = setOf(Shuttle.Resource.handle, Shuttle.Handle.serverHandle)
 
 ///////////////////////////////////////////////////////////////////////////
 // Composites
@@ -888,4 +949,41 @@ internal fun ClassId.mapperTransfer(session: FirSession): ClassId? {
     }
 
     return supertype?.typeArguments?.getOrNull(1)?.type?.classId
+}
+
+///////////////////////////////////////////////////////////////////////////
+// Handles
+///////////////////////////////////////////////////////////////////////////
+
+// Whether a value of the type holds a handle, anywhere in its models, collections and maps.
+// Only programs pass it, since it never leaves the server.
+internal fun ServiceType.holdsHandle(session: FirSession): Boolean = when (this) {
+    is Handle -> true
+    is Model -> model.holdsHandle(session, emptySet())
+    else -> false
+}
+
+private fun ClassId.holdsHandle(session: FirSession, visited: Set<ClassId>): Boolean {
+    if (this == Shuttle.Handle.serverHandle) {
+        return true
+    }
+
+    if (this in visited) {
+        return false
+    }
+
+    val symbol = session.symbolProvider.getClassLikeSymbolByClassId(this) as? FirClassSymbol<*>
+    val parameters = symbol?.primaryConstructorIfAny(session)?.valueParameterSymbols.orEmpty()
+
+    return parameters.any { parameter ->
+        parameter.resolvedReturnType.fullyExpandedType(session).holdsHandle(session, visited + this)
+    }
+}
+
+private fun ConeKotlinType.holdsHandle(session: FirSession, visited: Set<ClassId>): Boolean {
+    val classId = classId ?: return false
+    val arguments = typeArguments.mapNotNull { it.type }
+
+    return classId.holdsHandle(session, visited) ||
+            arguments.any { it.fullyExpandedType(session).holdsHandle(session, visited) }
 }

@@ -12,6 +12,12 @@ public interface FunctionResultWriter : ResultWriter {
     // Null for a nullable handle, or below an absent model.
     public fun writeNullableResource(value: AutoCloseable?)
 
+    // The object of a handle, which stays on the server. Shuttle never closes it.
+    public fun writeHandle(value: Any)
+
+    // Null for a nullable handle, or below an absent model.
+    public fun writeNullableHandle(value: Any?)
+
     // The list itself is kept, each element written when a program first reads it.
     public fun <T> writeList(
         value: List<T>,
@@ -23,14 +29,22 @@ public interface FunctionResultWriter : ResultWriter {
         element: (value: T, results: FunctionResultWriter) -> Unit
     )
 
-    // A map is written as the list of its entries, each a key then a value, in its order.
+    // A map is kept, each key written once a program first reads the map, each value when a
+    // program first reads it.
     public fun <K, V> writeMap(
         map: Map<K, V>,
         key: (key: K, results: FunctionResultWriter) -> Unit,
         value: (value: V, results: FunctionResultWriter) -> Unit
     )
 
-    // A set is written as the list of its elements, in its order.
+    public fun <K, V> writeNullableMap(
+        map: Map<K, V>?,
+        key: (key: K, results: FunctionResultWriter) -> Unit,
+        value: (value: V, results: FunctionResultWriter) -> Unit
+    )
+
+    // A set is kept, each element written once a program first reads it, since a set finds an
+    // element by its hash.
     public fun <T> writeSet(
         value: Set<T>,
         element: (value: T, results: FunctionResultWriter) -> Unit

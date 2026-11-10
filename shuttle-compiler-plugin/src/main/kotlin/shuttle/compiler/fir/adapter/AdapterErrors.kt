@@ -26,6 +26,8 @@ internal object AdapterErrors : KtDiagnosticsContainer() {
     val MISSING_MODEL_ANNOTATION by error2<KtElement, ClassId, List<ClassId>>()
     val STREAM_IN_OUTPUT by error1<KtElement, ClassId>()
 
+    val HANDLE_LEAVES_SERVER by error1<KtElement, ClassId>()
+
     val MISSING_FAULT_PARENT by error0<KtElement>(
         SourceElementPositioningStrategies.DECLARATION_NAME
     )
@@ -124,6 +126,12 @@ private object AdapterErrorMessages : BaseDiagnosticRendererFactory() {
         map.put(
             AdapterErrors.STREAM_IN_OUTPUT,
             "{0} models cannot hold streams. Emit into a FlowCollector input instead.",
+            ANNOTATION
+        )
+
+        map.put(
+            AdapterErrors.HANDLE_LEAVES_SERVER,
+            "{0} models cannot hold server handles, which never leave the server.",
             ANNOTATION
         )
     }

@@ -1,5 +1,6 @@
 package shuttle.adapter
 
+import shuttle.reference.HandleReference
 import kotlin.reflect.KProperty1
 import shuttle.annotation.ShuttleGeneratedApi
 import shuttle.reference.BooleanReference
@@ -16,6 +17,8 @@ import shuttle.reference.ArrayReference
 import shuttle.reference.SetReference
 import shuttle.reference.LongReference
 import shuttle.reference.OptionalReference
+import shuttle.reference.PairReference
+import shuttle.reference.TripleReference
 import shuttle.reference.ResourceReference
 import shuttle.reference.ShortReference
 import shuttle.reference.StringReference
@@ -58,6 +61,19 @@ public interface Exporter<Export> {
         property: KProperty1<Export, ArrayReference<T>>,
         adapter: ExportAdapter<T, *>
     ): ArrayReference<T>
+
+    public fun <A, B> exportPair(
+        property: KProperty1<Export, PairReference<A, B>>,
+        first: ExportAdapter<A, *>,
+        second: ExportAdapter<B, *>
+    ): PairReference<A, B>
+
+    public fun <A, B, C> exportTriple(
+        property: KProperty1<Export, TripleReference<A, B, C>>,
+        first: ExportAdapter<A, *>,
+        second: ExportAdapter<B, *>,
+        third: ExportAdapter<C, *>
+    ): TripleReference<A, B, C>
 
     public fun exportBoolean(property: KProperty1<Export, BooleanReference>): BooleanReference
 
@@ -130,6 +146,14 @@ public interface Exporter<Export> {
     public fun <T> exportResource(
         property: KProperty1<Export, ResourceReference<T>>
     ): ResourceReference<T>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Handle
+    ///////////////////////////////////////////////////////////////////////////
+
+    public fun <T> exportHandle(
+        property: KProperty1<Export, HandleReference<T>>
+    ): HandleReference<T>
 
     ///////////////////////////////////////////////////////////////////////////
     // Composite

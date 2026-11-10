@@ -1,5 +1,12 @@
 package shuttle.client.adapter
 
+import shuttle.reference.HandleReference
+import shuttle.handle.ServerHandle
+import shuttle.client.compiler.reference.HandleReferenceImpl
+import shuttle.client.compiler.reference.TripleReferenceImpl
+import shuttle.client.compiler.reference.PairReferenceImpl
+import shuttle.reference.TripleReference
+import shuttle.reference.PairReference
 import kotlin.reflect.KProperty1
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
@@ -251,6 +258,7 @@ internal class ReferenceImporterImpl<Root, Input>(
     private fun <T, E, C> importCollection(
         property: KProperty1<Input, *>,
         elements: FieldGetter<Root, List<T>?>,
+        valueType: ValueType.Elements,
         kind: (Operand, (ElementHandle) -> E) -> C,
         convertElement: (ReferenceImporterImpl<T, T>) -> E
     ): C = import(property) { path ->
@@ -262,39 +270,34 @@ internal class ReferenceImporterImpl<Root, Input>(
             ).use(convertElement)
         }
 
-        val handle = source.list(path, elements, nullable) { elementSource ->
+        val handle = source.list(path, valueType, elements, nullable) { elementSource ->
             val _ = convert(elementSource)
         }
 
         kind(handle) { element -> convert(ElementImportSource(element)) }
     }
 
-    // A map comes whole as the list of its entries, each a key then a value.
+    // A map comes whole as its entries, each a key then a value.
     private fun <K, V, KI, VI> importEntries(
         property: KProperty1<Input, Map<K, V>>,
-        convertKey: (ReferenceImporterImpl<Map.Entry<K, V>, K>) -> KI,
-        convertValue: (ReferenceImporterImpl<Map.Entry<K, V>, V>) -> VI
+        convertKey: (ReferenceImporterImpl<K, K>) -> KI,
+        convertValue: (ReferenceImporterImpl<V, V>) -> VI
     ): MapReference<KI, VI> = import(property) { path ->
-        val keyOf = { entrySource: ImportSource<Map.Entry<K, V>> ->
-            val entry = FieldGetter.self<Map.Entry<K, V>>()
-
-            ReferenceImporterImpl(entrySource, entry.then(Map.Entry<K, V>::key), path)
-                .use(convertKey)
+        val keyOf = { keySource: ImportSource<K> ->
+            ReferenceImporterImpl(keySource, FieldGetter.self<K>(), path).use(convertKey)
         }
 
-        val valueOf = { entrySource: ImportSource<Map.Entry<K, V>> ->
-            val entry = FieldGetter.self<Map.Entry<K, V>>()
-
-            ReferenceImporterImpl(entrySource, entry.then(Map.Entry<K, V>::value), path)
-                .use(convertValue)
+        val valueOf = { valueSource: ImportSource<V> ->
+            ReferenceImporterImpl(valueSource, FieldGetter.self<V>(), path).use(convertValue)
         }
 
-        val entries = getter.then<Map<K, V>?>(property).map { it?.entries?.toList() }
-
-        val handle = source.list(path, entries, nullable) { entrySource ->
-            val _ = keyOf(entrySource)
-            val _ = valueOf(entrySource)
-        }
+        val handle = source.map(
+            path = path,
+            getter = getter.then<Map<K, V>?>(property),
+            nullable = nullable,
+            convertKey = { keySource -> val _ = keyOf(keySource) },
+            convertValue = { valueSource -> val _ = valueOf(valueSource) }
+        )
 
         MapReferenceImpl(
             operand = handle,
@@ -323,57 +326,164 @@ internal class ReferenceImporterImpl<Root, Input>(
         convertValue = { scope -> value.run { scope.create() } }
     )
 
-    private fun <T> list(property: KProperty1<Input, List<T>>) = getter.then<List<T>?>(property)
+    private fun <T, E> importedList(
+        property: KProperty1<Input, List<T>>,
+        convert: (ReferenceImporterImpl<T, T>) -> E
+    ): ListReference<E> = importCollection(
+        property = property,
+        elements = getter.then<List<T>?>(property),
+        valueType = ValueType.OfList,
+        kind = ::ListReferenceImpl,
+        convertElement = convert
+    )
 
-    private fun <T> set(property: KProperty1<Input, Set<T>>) =
-        getter.then<Set<T>?>(property).map { it?.toList() }
+    private fun <T, E> importedSet(
+        property: KProperty1<Input, Set<T>>,
+        convert: (ReferenceImporterImpl<T, T>) -> E
+    ): SetReference<E> = importCollection(
+        property = property,
+        elements = getter.then<Set<T>?>(property).map { it?.toList() },
+        valueType = ValueType.OfSet,
+        kind = ::SetReferenceImpl,
+        convertElement = convert
+    )
 
-    private fun <T> array(property: KProperty1<Input, Array<T>>) =
-        getter.then<Array<T>?>(property).map { it?.asList() }
+    private fun <T, E> importedArray(
+        property: KProperty1<Input, Array<T>>,
+        convert: (ReferenceImporterImpl<T, T>) -> E
+    ): ArrayReference<E> = importCollection(
+        property = property,
+        elements = getter.then<Array<T>?>(property).map { it?.asList() },
+        valueType = ValueType.OfList,
+        kind = ::ArrayReferenceImpl,
+        convertElement = convert
+    )
 
     override fun <T, E> importList(
         property: KProperty1<Input, List<T>>,
         adapter: ImportAdapter<T, E>
-    ): ListReference<E> = importCollection(property, list(property), ::ListReferenceImpl) { scope ->
-        adapter.run { scope.create() }
-    }
+    ): ListReference<E> = importedList(property) { scope -> adapter.run { scope.create() } }
 
     override fun <T, E> importList(
         property: KProperty1<Input, List<T>>,
         adapter: ReferenceImportAdapter<T, E>
-    ): ListReference<E> = importCollection(property, list(property), ::ListReferenceImpl) { scope ->
-        adapter.run { scope.create() }
-    }
+    ): ListReference<E> = importedList(property) { scope -> adapter.run { scope.create() } }
 
     override fun <T, E> importSet(
         property: KProperty1<Input, Set<T>>,
         adapter: ImportAdapter<T, E>
-    ): SetReference<E> = importCollection(property, set(property), ::SetReferenceImpl) { scope ->
-        adapter.run { scope.create() }
-    }
+    ): SetReference<E> = importedSet(property) { scope -> adapter.run { scope.create() } }
 
     override fun <T, E> importSet(
         property: KProperty1<Input, Set<T>>,
         adapter: ReferenceImportAdapter<T, E>
-    ): SetReference<E> = importCollection(property, set(property), ::SetReferenceImpl) { scope ->
-        adapter.run { scope.create() }
-    }
+    ): SetReference<E> = importedSet(property) { scope -> adapter.run { scope.create() } }
 
     override fun <T, E> importArray(
         property: KProperty1<Input, Array<T>>,
         adapter: ImportAdapter<T, E>
-    ): ArrayReference<E> =
-        importCollection(property, array(property), ::ArrayReferenceImpl) { scope ->
-            adapter.run { scope.create() }
-        }
+    ): ArrayReference<E> = importedArray(property) { scope -> adapter.run { scope.create() } }
+
+    override fun <P, T, E> importPrimitiveArray(
+        property: KProperty1<Input, P>,
+        elements: (P) -> List<T>,
+        adapter: ImportAdapter<T, E>
+    ): ArrayReference<E> = importCollection(
+        property = property,
+        elements = getter.then<P?>(property).map { it?.let(elements) },
+        valueType = ValueType.OfList,
+        kind = ::ArrayReferenceImpl,
+        convertElement = { scope -> adapter.run { scope.create() } }
+    )
 
     override fun <T, E> importArray(
         property: KProperty1<Input, Array<T>>,
         adapter: ReferenceImportAdapter<T, E>
-    ): ArrayReference<E> =
-        importCollection(property, array(property), ::ArrayReferenceImpl) { scope ->
-            adapter.run { scope.create() }
-        }
+    ): ArrayReference<E> = importedArray(property) { scope -> adapter.run { scope.create() } }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Pair and Triple
+    ///////////////////////////////////////////////////////////////////////////
+
+    // Each part is imported like a nested model, under the path of the field.
+    private fun <T, I> importPart(
+        path: String,
+        name: String,
+        getter: FieldGetter<Root, T>,
+        create: (ReferenceImporterImpl<Root, T>) -> I
+    ): I = ReferenceImporterImpl(source, getter, "$path.$name", nullable).use(create)
+
+    private fun <A, B, AI, BI> importedPair(
+        property: KProperty1<Input, Pair<A, B>>,
+        first: (ReferenceImporterImpl<Root, A>) -> AI,
+        second: (ReferenceImporterImpl<Root, B>) -> BI
+    ): PairReference<AI, BI> = import(property) { path ->
+        val pair = getter.then(property)
+
+        PairReferenceImpl(
+            importPart(path, "first", pair.then(Pair<A, B>::first), first),
+            importPart(path, "second", pair.then(Pair<A, B>::second), second)
+        )
+    }
+
+    private fun <A, B, C, AI, BI, CI> importedTriple(
+        property: KProperty1<Input, Triple<A, B, C>>,
+        first: (ReferenceImporterImpl<Root, A>) -> AI,
+        second: (ReferenceImporterImpl<Root, B>) -> BI,
+        third: (ReferenceImporterImpl<Root, C>) -> CI
+    ): TripleReference<AI, BI, CI> = import(property) { path ->
+        val triple = getter.then(property)
+
+        TripleReferenceImpl(
+            importPart(path, "first", triple.then(Triple<A, B, C>::first), first),
+            importPart(path, "second", triple.then(Triple<A, B, C>::second), second),
+            importPart(path, "third", triple.then(Triple<A, B, C>::third), third)
+        )
+    }
+
+    override fun <A, B, AI, BI> importPair(
+        property: KProperty1<Input, Pair<A, B>>,
+        first: ImportAdapter<A, AI>,
+        second: ImportAdapter<B, BI>
+    ): PairReference<AI, BI> = importedPair(
+        property = property,
+        first = { scope -> first.run { scope.create() } },
+        second = { scope -> second.run { scope.create() } }
+    )
+
+    override fun <A, B, AI, BI> importPair(
+        property: KProperty1<Input, Pair<A, B>>,
+        first: ReferenceImportAdapter<A, AI>,
+        second: ReferenceImportAdapter<B, BI>
+    ): PairReference<AI, BI> = importedPair(
+        property = property,
+        first = { scope -> first.run { scope.create() } },
+        second = { scope -> second.run { scope.create() } }
+    )
+
+    override fun <A, B, C, AI, BI, CI> importTriple(
+        property: KProperty1<Input, Triple<A, B, C>>,
+        first: ImportAdapter<A, AI>,
+        second: ImportAdapter<B, BI>,
+        third: ImportAdapter<C, CI>
+    ): TripleReference<AI, BI, CI> = importedTriple(
+        property = property,
+        first = { scope -> first.run { scope.create() } },
+        second = { scope -> second.run { scope.create() } },
+        third = { scope -> third.run { scope.create() } }
+    )
+
+    override fun <A, B, C, AI, BI, CI> importTriple(
+        property: KProperty1<Input, Triple<A, B, C>>,
+        first: ReferenceImportAdapter<A, AI>,
+        second: ReferenceImportAdapter<B, BI>,
+        third: ReferenceImportAdapter<C, CI>
+    ): TripleReference<AI, BI, CI> = importedTriple(
+        property = property,
+        first = { scope -> first.run { scope.create() } },
+        second = { scope -> second.run { scope.create() } },
+        third = { scope -> third.run { scope.create() } }
+    )
 
     ///////////////////////////////////////////////////////////////////////////
     // Flow collector
@@ -396,6 +506,10 @@ internal class ReferenceImporterImpl<Root, Input>(
     ): ResourceReference<T> = import(property) { path ->
         ResourceReferenceImpl(source.resource(path, getter.then(property), nullable))
     }
+
+    override fun <T> importHandle(
+        property: KProperty1<Input, ServerHandle<T>>
+    ): HandleReference<T> = import(property) { path -> HandleReferenceImpl(source.handle(path)) }
 
     ///////////////////////////////////////////////////////////////////////////
     // Composite

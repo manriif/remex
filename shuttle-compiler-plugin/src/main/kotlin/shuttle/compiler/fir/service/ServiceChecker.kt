@@ -82,6 +82,7 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             checkStreams(function, annotation.source, session)
             checkComposites(function, service.composites, annotation.source, session)
             checkHandles(function, service.resources, annotation.source, session)
+            checkServerHandles(function, service.handles, annotation.source, session)
         }
 
         checkReceivers(service, annotation.source, session)
@@ -479,10 +480,32 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         }
     }
 
-    // The markers of the handles a model and its nested models hold, in flows too.
+    // Every server handle a function passes in a model stands for a handle of the service.
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    private fun checkServerHandles(
+        function: ServiceFunction,
+        handles: List<ClassId>,
+        source: KtSourceElement?,
+        session: FirSession
+    ) {
+        val visited = mutableSetOf<ClassId>()
+
+        val markers = listOf(function.input, function.output)
+            .filterIsInstance<ServiceType.Model>()
+            .flatMap { it.model.handledResources(session, visited, Shuttle.Handle.serverHandle) }
+            .distinct()
+
+        markers.filter { it !in handles }.forEach { marker ->
+            reporter.reportOn(source, ServiceErrors.UNDECLARED_HANDLE, function.name, marker)
+        }
+    }
+
+    // The markers of the resource handles, or of the server handles, a model and its nested
+    // models hold, in flows too.
     private fun ClassId.handledResources(
         session: FirSession,
-        visited: MutableSet<ClassId>
+        visited: MutableSet<ClassId>,
+        handle: ClassId = Shuttle.Resource.handle
     ): List<ClassId> {
         if (this in KotlinBuiltins || !visited.add(this)) {
             return emptyList()
@@ -491,22 +514,25 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         val symbol = session.symbolProvider.getClassLikeSymbolByClassId(this) as? FirClassSymbol<*>
         val parameters = symbol?.primaryConstructorIfAny(session)?.valueParameterSymbols.orEmpty()
 
-        return parameters.flatMap { it.resolvedReturnType.handledResources(session, visited) }
+        return parameters.flatMap {
+            it.resolvedReturnType.handledResources(session, visited, handle)
+        }
     }
 
     private fun ConeKotlinType.handledResources(
         session: FirSession,
-        visited: MutableSet<ClassId>
+        visited: MutableSet<ClassId>,
+        handle: ClassId
     ): List<ClassId> {
         val type = fullyExpandedType(session) as? ConeClassLikeType ?: return emptyList()
         val arguments = type.typeArguments.mapNotNull { it.type }
 
-        if (type.classId == Shuttle.Resource.handle) {
+        if (type.classId == handle) {
             return arguments.mapNotNull { it.classId }
         }
 
-        return type.classId.handledResources(session, visited) +
-                arguments.flatMap { it.handledResources(session, visited) }
+        return type.classId.handledResources(session, visited, handle) +
+                arguments.flatMap { it.handledResources(session, visited, handle) }
     }
 
     // The composites the twins of a model and of its nested models map, with their mapper.

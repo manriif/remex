@@ -81,6 +81,65 @@ class Scores(val scores: Map<String, Int>)
 @FunctionOutput
 class Ranking(val ranks: Map<String, List<Int>>, val points: Map<Int, Tagged>)
 
+// A pair or a triple travels as its parts, like a model, in any position.
+@FunctionInput
+class Pairs(
+    val pair: Pair<String, Int>,
+    val triples: List<Triple<Int, String, Spot>>,
+    val maybe: Pair<Int, Int>?
+)
+
+@FunctionOutput
+class Paired(
+    val swapped: Pair<Int, String>,
+    val pairs: List<Pair<String, Int>>,
+    val absent: Pair<Int, Int>?,
+    val nested: Pair<Spot, List<Int>>
+)
+
+// Maps may be nullable and sit in collections, elements may be nullable, at any depth.
+@FunctionTransfer
+class Labeled(val labels: Map<String, Int>)
+
+@FunctionInput
+class Optionals(
+    val labels: Map<String, Int>?,
+    val maps: List<Map<String, Int>>,
+    val spots: List<Spot?>,
+    val rows: List<List<Int>?>,
+    val pairs: List<Pair<Int, String>?>,
+    val labeled: Labeled?
+)
+
+@FunctionOutput
+class Optioned(
+    val labels: Map<String, Int>?,
+    val maps: List<Map<String, Int>>,
+    val spots: List<Spot?>,
+    val rows: List<List<Int>?>,
+    val pairs: List<Pair<Int, String>?>,
+    val labeled: Labeled?,
+    val nested: Map<String, Map<Int, String>>
+)
+
+// Primitive arrays travel like arrays of their builtins.
+@FunctionInput
+class Primitives(
+    val ints: IntArray,
+    val flags: BooleanArray?,
+    val grid: List<DoubleArray>,
+    val letters: CharArray
+)
+
+@FunctionOutput
+class Primitived(
+    val ints: IntArray,
+    val longs: LongArray,
+    val flags: BooleanArray?,
+    val total: Double,
+    val letters: CharArray
+)
+
 @Service(
     id = "test.CollectionService",
     functions = [
@@ -96,7 +155,10 @@ class Ranking(val ranks: Map<String, List<Int>>, val points: Map<Int, Tagged>)
         Function("square", Int::class, Matrix::class),
         Function("countItems", Bags::class, Int::class, suspend = true),
         Function("scoreSum", Scores::class, Int::class),
-        Function("rank", Int::class, Ranking::class)
+        Function("rank", Int::class, Ranking::class),
+        Function("pairUp", Pairs::class, Paired::class),
+        Function("echoOptionals", Optionals::class, Optioned::class),
+        Function("primitiveArrays", Primitives::class, Primitived::class)
     ]
 )
 interface CollectionService
@@ -180,6 +242,171 @@ class Mapped(
 )
 
 @ProgramOutput
+class MapFunctions(
+    val orDefault: Int,
+    val orElse: Int,
+    val containsValue: Boolean,
+    val entries: Int,
+    val pairs: List<Pair<String, Int>>,
+    val plus: Map<String, Int>,
+    val minus: Map<String, Int>,
+    val minusKeys: Map<String, Int>,
+    val filtered: Map<String, Int>,
+    val filteredKeys: Map<String, Int>,
+    val doubled: Map<String, Int>,
+    val renamed: Map<String, Int>,
+    val texts: List<String>,
+    val any: Boolean,
+    val all: Boolean,
+    val count: Int,
+    val cache: Map<String, Int>,
+    val got: Int,
+    val associated: Map<String, Int>,
+    val first: String,
+    val without: List<Int>
+)
+
+@ProgramInput
+class Sparse(
+    val labels: Map<String, Int>?,
+    val points: List<Point?>,
+    val groups: List<Map<String, Int>>,
+    val rows: List<List<Int>?>
+)
+
+@ProgramOutput
+class Gathered(
+    val labels: Map<String, Int>?,
+    val hasLabels: Boolean,
+    val present: Int,
+    val groups: List<Map<String, Int>>,
+    val first: Int?,
+    val rows: List<List<Int>?>,
+    val absentRow: Boolean
+)
+
+@ProgramInput
+class Raw(val ints: IntArray, val shorts: ShortArray?)
+
+@ProgramOutput
+class Cooked(
+    val sorted: IntArray,
+    val doubled: List<Int>,
+    val chars: CharArray,
+    val typed: IntArray,
+    val shorts: ShortArray?,
+    val sum: Int
+)
+
+@ProgramInput
+class Grades(val values: Array<Int>)
+
+@ProgramOutput
+class Graded(
+    val last: Int,
+    val lastIndex: Int,
+    val missing: Int?,
+    val doubled: List<Int>,
+    val large: List<Int>,
+    val sum: Int,
+    val max: Int,
+    val joined: String,
+    val any: Boolean,
+    val count: Int,
+    val sorted: Array<Int>,
+    val reversed: Array<Int>,
+    val filled: Array<Int>,
+    val squares: Array<Int>,
+    val plus: Array<Int>,
+    val view: List<Int>,
+    val descending: List<Int>,
+    val empty: Int
+)
+
+@ProgramInput
+class Words(
+    val words: List<String>,
+    val numbers: List<Int>,
+    val bytes: List<Byte>,
+    val text: String,
+    val data: ByteArray
+)
+
+@ProgramOutput
+class Computed(
+    val max: Int?,
+    val min: Int?,
+    val longest: String,
+    val shortest: String?,
+    val maxLength: Int,
+    val lengthSum: Int,
+    val average: Double,
+    val reduced: Int,
+    val byteSum: Int,
+    val firstA: String,
+    val lastA: String,
+    val noZ: String?,
+    val firstBob: Int,
+    val lastBob: Int,
+    val containsAll: Boolean,
+    val count: Int,
+    val any: Boolean,
+    val distinct: List<Int>,
+    val distinctBy: List<String>,
+    val flat: List<Char>,
+    val known: List<Int>,
+    val indexed: List<Int>,
+    val early: List<Int>,
+    val indexSum: Int,
+    val taken: List<Int>,
+    val dropped: List<Int>,
+    val partition: Pair<List<Int>, List<Int>>,
+    val zipped: List<Pair<Int, String>>,
+    val zipText: List<String>,
+    val grouped: Map<Int, List<String>>,
+    val lengths: Map<String, Int>,
+    val byLength: Map<Int, String>,
+    val chunks: List<List<Int>>,
+    val windows: List<List<Int>>,
+    val tail: List<Int>,
+    val lastTwo: List<Int>,
+    val head: List<Int>,
+    val intersect: Set<Int>,
+    val union: Set<Int>,
+    val subtract: Set<Int>,
+    val shuffledSize: Int,
+    val randomFound: Boolean,
+    val changed: List<Int>,
+    val shuffled: List<Int>,
+    val parts: List<String>,
+    val lines: List<String>,
+    val bytesList: List<Byte>,
+    val built: List<Int>,
+    val builtSet: Set<Int>,
+    val builtMap: Map<String, Int>,
+    val builtText: String,
+    val value: Int,
+    val longestEntry: String,
+    val missing: String
+)
+
+@ProgramInput
+class Readings(val values: Map<String, Int?>)
+
+@ProgramOutput
+class Viewed(
+    val sizeAfterPut: Int,
+    val remaining: Map<String, Int>,
+    val values: List<Int>,
+    val orElse: Int?,
+    val cache: Map<String, Int?>,
+    val got: Int?,
+    val scaled: Map<String, Int>,
+    val previous: Int,
+    val seen: Int
+)
+
+@ProgramOutput
 class Changes(
     val counts: Map<String, Int>,
     val original: Map<String, Int>,
@@ -190,6 +417,28 @@ class Changes(
     val names: Map<Int, String>,
     val text: String,
     val cleared: Boolean
+)
+
+@ProgramInput
+class Couples(
+    val couple: Pair<String, Int>,
+    val couples: List<Pair<String, Int>>,
+    val maybe: Triple<Int, Int, Int>?
+)
+
+@ProgramOutput
+class Tuples(
+    val couple: Pair<String, Int>,
+    val text: String,
+    val first: String,
+    val equal: Boolean,
+    val built: Pair<Int, String>,
+    val triple: Triple<Int, String, Boolean>,
+    val sum: Int,
+    val listed: List<Int>,
+    val maybe: Triple<Int, Int, Int>?,
+    val found: Boolean,
+    val paired: Paired
 )
 
 @ProgramInput
@@ -297,6 +546,47 @@ class CollectionServerService {
         bags.fold(0) { count, bag -> count + bag.items.size }
 
     // True when a collector is given, which receives 0 until the count.
+    override fun pairUp(
+        pair: Pair<String, Int>,
+        triples: List<Triple<Int, String, Spot>>,
+        maybe: Pair<Int, Int>?
+    ): Paired = Paired(
+        swapped = pair.second to pair.first,
+        pairs = triples.map { (number, name, spot) -> name to number + spot.x },
+        absent = maybe,
+        nested = Spot(1, 2) to listOf(pair.second)
+    )
+
+    override fun primitiveArrays(
+        ints: IntArray,
+        flags: BooleanArray?,
+        grid: List<DoubleArray>,
+        letters: CharArray
+    ): Primitived = Primitived(
+        ints = ints.reversedArray(),
+        longs = longArrayOf(ints.sum().toLong()),
+        flags = flags,
+        total = grid.sumOf { it.sum() },
+        letters = letters
+    )
+
+    override fun echoOptionals(
+        labels: Map<String, Int>?,
+        maps: List<Map<String, Int>>,
+        spots: List<Spot?>,
+        rows: List<List<Int>?>,
+        pairs: List<Pair<Int, String>?>,
+        labeled: Labeled?
+    ): Optioned = Optioned(
+        labels = labels,
+        maps = maps,
+        spots = spots,
+        rows = rows,
+        pairs = pairs,
+        labeled = labeled,
+        nested = mapOf("a" to mapOf(1 to "x"))
+    )
+
     override suspend fun echoed(count: Int, sink: FlowCollector<Int>?): Boolean {
         val collector = sink ?: return false
         repeat(count) { collector.emit(it) }

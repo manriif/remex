@@ -43,10 +43,24 @@ public class StreamAdapter<Value, Stream : Reference> private constructor(
             importSet(self, element)
         }
 
+        public fun <K, V, KI, VI> map(
+            key: ImportAdapter<K, KI>,
+            value: ImportAdapter<V, VI>
+        ): StreamAdapter<Map<K, V>, MapReference<KI, VI>> = StreamAdapter { self ->
+            importMap(self, key, value)
+        }
+
         public fun <T, I> array(
             element: ImportAdapter<T, I>
         ): StreamAdapter<Array<T>, ArrayReference<I>> = StreamAdapter { self ->
             importArray(self, element)
+        }
+
+        public fun <P, T, I> primitiveArray(
+            elements: (P) -> List<T>,
+            element: ImportAdapter<T, I>
+        ): StreamAdapter<P, ArrayReference<I>> = StreamAdapter { self ->
+            importPrimitiveArray(self, elements, element)
         }
 
         public fun <T, E> collector(

@@ -29,8 +29,9 @@ import shuttle.server.interpreter.ProgramException
 import shuttle.server.interpreter.RuntimeThrowable
 import shuttle.server.interpreter.RuntimeValue
 import shuttle.server.interpreter.StackArgumentReader
-import shuttle.server.interpreter.isList
-import shuttle.server.interpreter.listHandle
+import shuttle.server.interpreter.collectionHandle
+import shuttle.server.interpreter.isCollection
+import shuttle.server.interpreter.mapHandle
 import shuttle.server.interpreter.leaf
 import shuttle.server.interpreter.asLeafValue
 import shuttle.server.interpreter.StreamReply
@@ -46,10 +47,12 @@ import shuttle.session.MessageKind
 import shuttle.session.StreamStatus
 import shuttle.session.decodeLeaf
 import shuttle.session.encodeLeaf
+import shuttle.session.leaf
 import shuttle.transport.Connection
 import shuttle.transport.Reader
 import shuttle.transport.Writer
 import shuttle.value.ResourceId
+import shuttle.value.ValueType
 
 // One connection after its handshake: installs programs and runs their invocations.
 internal class ServerSession private constructor(
@@ -266,17 +269,14 @@ internal class ServerSession private constructor(
                 return RuntimeValue.OfHandle(resources.resolve(value))
             }
 
-            // A list comes whole, as the typed leaves of its elements.
-            if (value != null && program.locals[index.toInt()].isList) {
-                @Suppress("UNCHECKED_CAST")
-                val elements = (value as List<List<Leaf?>>).map { leaves ->
-                    leaves.map { this@Host.value(it) }
-                }
+            val type = program.locals[index.toInt()]
 
-                return listHandle(elements)
+            // A collection comes whole, as the typed leaves of its elements or entries.
+            if (value != null && type.isCollection) {
+                return value(type.leaf(value))
             }
 
-            return RuntimeValue.of(program.locals[index.toInt()], value)
+            return RuntimeValue.of(type, value)
         }
 
         override suspend fun forget(resource: AutoCloseable) = resources.forget(resource)
@@ -358,10 +358,19 @@ internal class ServerSession private constructor(
             is Leaf.OfValue -> RuntimeValue.of(leaf.builtin)
             is Leaf.OfResource -> RuntimeValue.OfHandle(resources.resolve(leaf.id))
 
-            is Leaf.OfList -> listHandle(
-                leaf.elements.map { element -> element.map { value(it) } }
+            is Leaf.OfList -> collectionHandle(ValueType.OfList, elements(leaf.elements))
+            is Leaf.OfSet -> collectionHandle(ValueType.OfSet, elements(leaf.elements))
+
+            is Leaf.OfMap -> mapHandle(
+                leaf.entries.map { (key, entryValue) -> values(key) to values(entryValue) }
             )
         }
+
+        private suspend fun elements(elements: List<List<Leaf?>>): List<List<RuntimeValue>> =
+            elements.map { values(it) }
+
+        private suspend fun values(leaves: List<Leaf?>): List<RuntimeValue> =
+            leaves.map { value(it) }
 
         // The status, then the typed leaves of an element or the fault of the failure.
         private fun Reader.decodeStreamReply(): StreamReply =
@@ -396,7 +405,8 @@ internal class ServerSession private constructor(
             null -> RuntimeValue.Null
             is Leaf.OfValue -> RuntimeValue.of(leaf.builtin)
             is Leaf.OfResource -> invalid("A fault cannot hold a resource")
-            is Leaf.OfList -> invalid("A fault cannot hold a collection")
+            is Leaf.OfList, is Leaf.OfSet, is Leaf.OfMap ->
+                invalid("A fault cannot hold a collection")
         }
 
         private fun service(namespace: Short): ConnectedService =

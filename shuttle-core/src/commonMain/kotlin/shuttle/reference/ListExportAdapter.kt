@@ -6,7 +6,7 @@ import shuttle.adapter.ExportAdapter
 import shuttle.adapter.Exporter
 import shuttle.adapter.self
 
-// Adapt a nullable collection of an output, behind its presence, from the adapter of its
+// Adapt a nullable collection or map of an output, behind its presence, from the adapter of its
 // elements. Shuttle uses them like the companion of a nullable model. StreamAdapter imports one.
 
 public class ListExportAdapter<T, E>(
@@ -29,16 +29,41 @@ public class SetExportAdapter<T, E>(
     override fun Converter.convert(export: SetReference<E>): Set<T> = export.setValue(element)
 }
 
-// An array of the element type needs its class, which the generated code gives through toArray.
-public class ArrayExportAdapter<T, E>(
+public class MapExportAdapter<K, KE, V, VE>(
+    private val key: ExportAdapter<KE, K>,
+    private val value: ExportAdapter<VE, V>
+) : ExportAdapter<MapReference<KE, VE>, Map<K, V>> {
+
+    override fun Exporter<MapReference<KE, VE>>.describe(): MapReference<KE, VE> =
+        exportMap(self(), key, value)
+
+    override fun Converter.convert(export: MapReference<KE, VE>): Map<K, V> =
+        export.mapValue(key, value)
+}
+
+// A nullable element of an output, behind its presence, from the adapter of what it holds.
+public class OptionalExportAdapter<T, E>(
+    private val adapter: ExportAdapter<E, T>
+) : ExportAdapter<OptionalReference<E>, T?> {
+
+    override fun Exporter<OptionalReference<E>>.describe(): OptionalReference<E> =
+        exportOptionalModel(self(), adapter)
+
+    override fun Converter.convert(export: OptionalReference<E>): T? =
+        export.optionalModelValue(adapter)
+}
+
+// An array of the element type needs its class, or is a primitive array like IntArray, which the
+// generated code builds through toArray.
+public class ArrayExportAdapter<T, E, A>(
     private val element: ExportAdapter<E, T>,
-    private val toArray: (List<T>) -> Array<T>
-) : ExportAdapter<ArrayReference<E>, Array<T>> {
+    private val toArray: (List<T>) -> A
+) : ExportAdapter<ArrayReference<E>, A> {
 
     override fun Exporter<ArrayReference<E>>.describe(): ArrayReference<E> =
         exportArray(self(), element)
 
-    override fun Converter.convert(export: ArrayReference<E>): Array<T> =
+    override fun Converter.convert(export: ArrayReference<E>): A =
         toArray(export.arrayValue(element))
 }
 

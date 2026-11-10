@@ -44,6 +44,14 @@ internal object Shuttle {
             val composites = Name.identifier("composites")
             val faults = Name.identifier("faults")
             val dependencies = Name.identifier("dependencies")
+            val handles = Name.identifier("handles")
+        }
+
+        object HandleBinding {
+
+            val classId = ClassId(fqn, Name.identifier("HandleBinding"))
+            val handle = Name.identifier("handle")
+            val type = Name.identifier("type")
         }
 
         object Composite {
@@ -129,6 +137,7 @@ internal object Shuttle {
             val service = Name.identifier("service")
             val dependencies = Name.identifier("dependencies")
             val resources = Name.identifier("resources")
+            val handles = Name.identifier("handles")
         }
 
         object ClientEnvironment {
@@ -301,11 +310,14 @@ internal object Shuttle {
         val flow = ClassId(fqn, Name.identifier("FlowReference"))
         val flowCollector = ClassId(fqn, Name.identifier("FlowCollectorReference"))
         val resource = ClassId(fqn, Name.identifier("ResourceReference"))
+        val handle = ClassId(fqn, Name.identifier("HandleReference"))
         val composite = ClassId(fqn, Name.identifier("CompositeReference"))
         val list = ClassId(fqn, Name.identifier("ListReference"))
         val set = ClassId(fqn, Name.identifier("SetReference"))
         val map = ClassId(fqn, Name.identifier("MapReference"))
         val array = ClassId(fqn, Name.identifier("ArrayReference"))
+        val pair = ClassId(fqn, Name.identifier("PairReference"))
+        val triple = ClassId(fqn, Name.identifier("TripleReference"))
 
         object CompositeAdapter {
 
@@ -321,6 +333,11 @@ internal object Shuttle {
 
             val classId = ClassId(fqn, Name.identifier("ResourceAdapter"))
             val of = Name.identifier("of")
+        }
+
+        object HandleAdapter {
+
+            val classId = ClassId(fqn, Name.identifier("HandleAdapter"))
         }
 
         object BuiltinAdapters {
@@ -347,6 +364,36 @@ internal object Shuttle {
 
             val classId = ClassId(fqn, Name.identifier("ArrayExportAdapter"))
         }
+
+        object MapExportAdapter {
+
+            val classId = ClassId(fqn, Name.identifier("MapExportAdapter"))
+        }
+
+        object OptionalExportAdapter {
+
+            val classId = ClassId(fqn, Name.identifier("OptionalExportAdapter"))
+        }
+
+        object PairInputAdapter {
+
+            val classId = ClassId(fqn, Name.identifier("PairInputAdapter"))
+        }
+
+        object PairOutputAdapter {
+
+            val classId = ClassId(fqn, Name.identifier("PairOutputAdapter"))
+        }
+
+        object TripleInputAdapter {
+
+            val classId = ClassId(fqn, Name.identifier("TripleInputAdapter"))
+        }
+
+        object TripleOutputAdapter {
+
+            val classId = ClassId(fqn, Name.identifier("TripleOutputAdapter"))
+        }
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -372,6 +419,14 @@ internal object Shuttle {
 
         // What clients hold of a resource the server keeps.
         val handle = ClassId(fqn, Name.identifier("ResourceHandle"))
+    }
+
+    object Handle {
+
+        val fqn = Shuttle.fqn.child(Name.identifier("handle"))
+
+        // What server models hold of an object the server owns.
+        val serverHandle = ClassId(fqn, Name.identifier("ServerHandle"))
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -424,6 +479,26 @@ internal object Shuttle {
             object ReferenceStreamAdapter {
 
                 val classId = ClassId(fqn, Name.identifier("ReferenceStreamAdapter"))
+            }
+
+            object ReferenceFunctionAdapter {
+
+                val classId = ClassId(fqn, Name.identifier("ReferenceFunctionAdapter"))
+            }
+
+            object ReferenceOptionalAdapter {
+
+                val classId = ClassId(fqn, Name.identifier("ReferenceOptionalAdapter"))
+            }
+
+            object ReferencePairAdapter {
+
+                val classId = ClassId(fqn, Name.identifier("ReferencePairAdapter"))
+            }
+
+            object ReferenceTripleAdapter {
+
+                val classId = ClassId(fqn, Name.identifier("ReferenceTripleAdapter"))
             }
         }
 
@@ -549,6 +624,8 @@ internal object Shuttle {
             val functionResultWriter = ClassId(fqn, Name.identifier("FunctionResultWriter"))
             val resourceHandle = CallableId(fqn, Name.identifier("resourceHandle"))
             val resource = CallableId(fqn, Name.identifier("resource"))
+            val serverHandle = CallableId(fqn, Name.identifier("serverHandle"))
+            val handleValue = CallableId(fqn, Name.identifier("handleValue"))
         }
 
         object ServerEnvironmentFactory {

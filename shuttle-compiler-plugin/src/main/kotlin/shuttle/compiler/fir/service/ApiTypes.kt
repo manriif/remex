@@ -54,24 +54,30 @@ internal fun ServiceType.valueTypeNameOrNull(): TypeName? = when (this) {
     is Builtin -> value.className()
     is Model -> model.className()
     is Resource -> Shuttle.Resource.handle.className().parameterizedBy(type.className())
+    is Handle -> Shuttle.Handle.serverHandle.className().parameterizedBy(type.className())
     is Composite -> type.className()
 }
 
 internal fun ServiceType.valueTypeName(): TypeName = valueTypeNameOrNull() ?: UNIT
 
-// A builtin, resource or composite output is returned as its reference, a model output as its
-// Export.
+// A builtin, resource, handle or composite output is returned as its reference, a model output
+// as its Export.
 internal fun ServiceType.programOutput(): TypeName = when (this) {
     None -> UNIT
     is Builtin -> reference.className()
     is Model -> export.className()
     is Resource -> reference()
+    is Handle -> reference()
     is Composite -> reference()
 }
 
 // The reference of a resource in programs.
 internal fun ServiceType.Resource.reference(): TypeName =
     Shuttle.Reference.resource.className().parameterizedBy(type.className())
+
+// The reference of a handle in programs.
+internal fun ServiceType.Handle.reference(): TypeName =
+    Shuttle.Reference.handle.className().parameterizedBy(type.className())
 
 // The reference of a composite in programs.
 internal fun ServiceType.Composite.reference(): TypeName =

@@ -14,7 +14,7 @@ import shuttle.value.ValueType
 // Neither does it know the client element types.
 
 // A builtin value, a resource by the id its session gives it, or a collection as the leaves of its
-// elements, so an element may hold collections too.
+// elements, so an element may hold collections too. A map is the leaves of its entries.
 public sealed interface Leaf {
 
     public val value: Any
@@ -38,6 +38,20 @@ public sealed interface Leaf {
 
         override val value: Any
             get() = elements
+    }
+
+    @JvmInline
+    public value class OfSet(public val elements: List<List<Leaf?>>) : Leaf {
+
+        override val value: Any
+            get() = elements
+    }
+
+    @JvmInline
+    public value class OfMap(public val entries: List<Pair<List<Leaf?>, List<Leaf?>>>) : Leaf {
+
+        override val value: Any
+            get() = entries
     }
 }
 
@@ -64,6 +78,16 @@ public fun Writer.encodeLeaf(leaf: Leaf?) {
             ValueType.Codec.encode(this, ValueType.OfList)
             ValueType.OfList.encode(this, leaf.elements)
         }
+
+        is Leaf.OfSet -> {
+            ValueType.Codec.encode(this, ValueType.OfSet)
+            ValueType.OfSet.encode(this, leaf.elements)
+        }
+
+        is Leaf.OfMap -> {
+            ValueType.Codec.encode(this, ValueType.OfMap)
+            ValueType.OfMap.encode(this, leaf.entries)
+        }
     }
 }
 
@@ -76,11 +100,13 @@ public fun Reader.decodeLeaf(): Leaf? {
         is ValueType.Builtin<*> -> Leaf.OfValue(type.decodeValue(this))
         ValueType.OfResource -> Leaf.OfResource(ValueType.OfResource.decode(this))
         ValueType.OfList -> Leaf.OfList(ValueType.OfList.decode(this))
+        ValueType.OfSet -> Leaf.OfSet(ValueType.OfSet.decode(this))
+        ValueType.OfMap -> Leaf.OfMap(ValueType.OfMap.decode(this))
         else -> error("A $type value is not a leaf")
     }
 }
 
-// The leaf of a value typed with a builtin or resource type, nullable or not.
+// The leaf of a value typed with a builtin, resource or collection type, nullable or not.
 public fun ValueType<*>.leaf(value: Any?): Leaf? {
     if (value == null) {
         return null
@@ -97,6 +123,16 @@ public fun ValueType<*>.leaf(value: Any?): Leaf? {
         ValueType.OfList -> {
             @Suppress("UNCHECKED_CAST")
             Leaf.OfList(value as List<List<Leaf?>>)
+        }
+
+        ValueType.OfSet -> {
+            @Suppress("UNCHECKED_CAST")
+            Leaf.OfSet(value as List<List<Leaf?>>)
+        }
+
+        ValueType.OfMap -> {
+            @Suppress("UNCHECKED_CAST")
+            Leaf.OfMap(value as List<Pair<List<Leaf?>, List<Leaf?>>>)
         }
 
         is ValueType.Builtin<*> -> {

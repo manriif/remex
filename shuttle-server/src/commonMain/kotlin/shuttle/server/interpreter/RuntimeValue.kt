@@ -429,7 +429,8 @@ internal sealed class RuntimeValue {
             ValueType.OfByteArray -> OfByteArray(value as ByteArray)
             is Handle -> invalid("A handle cannot come from the client")
             ValueType.OfResource -> invalid("A resource comes from the client by its id")
-            ValueType.OfList -> invalid("A list comes from the client as its leaves")
+            is ValueType.Elements, ValueType.OfMap ->
+                invalid("A collection comes from the client as its leaves")
         }
 
         fun of(leaf: Value<*>?): RuntimeValue =

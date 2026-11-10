@@ -1,5 +1,6 @@
 package shuttle.client.compiler.reference
 
+import shuttle.reference.HandleReference
 import shuttle.client.field.FieldGetter
 import shuttle.client.field.ExportFields
 import shuttle.client.dsl.literal.NullLiterals
@@ -30,10 +31,12 @@ import shuttle.reference.StringReference
 import shuttle.reference.FlowReference
 import shuttle.reference.FlowCollectorReference
 import shuttle.reference.ResourceReference
+import shuttle.reference.PairReference
+import shuttle.reference.TripleReference
 
 // A program value as leaves. A builtin is one leaf. A nullable value of another kind is its
 // presence, then the leaves of its value. A composite has the leaves of its transfer, a twin
-// those of its fields in order.
+// those of its fields in order, a pair, a triple or a map entry those of its parts in order.
 
 internal class Leaf(override val operand: Operand, val valueType: ValueType<*>) : HasOperand
 
@@ -65,6 +68,45 @@ private fun zip(value: Any?, other: Any?, combine: (Leaf, Leaf?) -> Operand): An
             value.withTransfer(zip(value.transfer, transfer, combine))
         }
 
+        is PairReferenceImpl<*, *> -> {
+            val otherPair = other as PairReferenceImpl<*, *>?
+
+            PairReferenceImpl(
+                zip(value.first, otherPair?.first, combine),
+                zip(value.second, otherPair?.second, combine)
+            )
+        }
+
+        is TripleReferenceImpl<*, *, *> -> {
+            val otherTriple = other as TripleReferenceImpl<*, *, *>?
+
+            TripleReferenceImpl(
+                zip(value.first, otherTriple?.first, combine),
+                zip(value.second, otherTriple?.second, combine),
+                zip(value.third, otherTriple?.third, combine)
+            )
+        }
+
+        is MutableEntryImpl<*, *> -> {
+            val otherEntry = other as MutableEntryImpl<*, *>?
+
+            @Suppress("UNCHECKED_CAST")
+            MutableEntryImpl(
+                zip(value.key, otherEntry?.key, combine),
+                zip(value.value, otherEntry?.value, combine),
+                value.map as MutableMapReferenceImpl<Any?, Any?>
+            )
+        }
+
+        is EntryImpl<*, *> -> {
+            val otherEntry = other as EntryImpl<*, *>?
+
+            EntryImpl(
+                zip(value.key, otherEntry?.key, combine),
+                zip(value.value, otherEntry?.value, combine)
+            )
+        }
+
         is Twin<*> -> {
             require(other == null || other::class == value::class) {
                 "Two different models cannot be combined"
@@ -87,15 +129,24 @@ private fun zip(value: Any?, other: Any?, combine: (Leaf, Leaf?) -> Operand): An
 @OptIn(ShuttleGeneratedApi::class)
 internal fun textOf(value: Any?): StringReference = when (value) {
     is ResourceReference<*> -> LiteralScopeImpl.Literal("Resource")
+    is HandleReference<*> -> LiteralScopeImpl.Literal("Handle")
     is FlowReference<*> -> LiteralScopeImpl.Literal("Flow")
     is FlowCollectorReference<*> -> LiteralScopeImpl.Literal("FlowCollector")
     is CollectionReferenceImpl<*> -> value.text()
     is Map.Entry<*, *> -> textOf(value.key).impl.Plus("=").impl.Plus(textOf(value.value))
+    is PairReferenceImpl<*, *> -> textOfParts(value.first, value.second)
+    is TripleReferenceImpl<*, *, *> -> textOfParts(value.first, value.second, value.third)
     is CompositeReferenceImpl<*, *> -> textOf(value.transfer)
     is Twin<*> -> TextScope().apply { val _ = value.layout(this) }.text
     is NullLiterals -> error(SHAPELESS_NULL)
     is OptionalReference<*> -> value.optional.ToString()
     else -> error("$value has no text")
+}
+
+// Like Kotlin's Pair and Triple: (a, b).
+private fun textOfParts(vararg parts: Any?): StringReference = with(LiteralScopeImpl) {
+    val joined = parts.map(::textOf).reduce { text, part -> text + ", " + part }
+    Literal("(") + joined + ")"
 }
 
 // Equal when every leaf is. Two absent values are equal, their leaves are all null.
@@ -189,7 +240,9 @@ private fun <T> T.shaped(adapter: Any): T = when {
     this is NullLiterals -> absentOf(adapter) as T
     adapter is OptionalAdapter<*, *> -> given(this as OptionalReference<*>, adapter.adapter) as T
     this is Twin<*> || this is CompositeReference<*, *> || this is ResourceReference<*> ||
-        this is FlowReference<*> || this is FlowCollectorReference<*> ->
+        this is FlowReference<*> || this is FlowCollectorReference<*> ||
+        this is PairReference<*, *> || this is TripleReference<*, *, *> ||
+        this is HandleReference<*> ->
         OptionalReferenceImpl.present(this) as T
 
     else -> this
