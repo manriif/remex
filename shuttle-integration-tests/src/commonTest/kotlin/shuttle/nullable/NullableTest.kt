@@ -13,6 +13,8 @@ import shuttle.client.invocable.await
 import shuttle.client.service.dsl.Literal
 import shuttle.client.service.dsl.Null
 import shuttle.client.service.dsl.plus
+import shuttle.nullable.dsl.OrCompute
+import shuttle.nullable.dsl.OrFail
 import shuttle.nullable.dsl.OrZero
 import shuttle.nullable.dsl.Paged
 import shuttle.server.ShuttleServer
@@ -23,21 +25,21 @@ class NullableTest {
     // Present and absent models cross both ways, nested ones and nullable leaves included.
     @Test
     fun function() = nullable { client ->
-        val absent = client.find(Query("a", null, null)).await()
+        val absent = client.find("a", null, null).await()
 
         assertEquals("a", absent.name)
         assertNull(absent.window)
 
-        val bounded = client.find(Query("b", Range(1, 5, null, 2.seconds), null)).await()
+        val bounded = client.find("b", Range(1, 5, null, 2.seconds), null).await()
 
         assertEquals(1, bounded.window?.start)
         assertEquals(5, bounded.window?.end)
 
-        val limited = client.find(Query("c", Range(2, null, Limit(3), 4.seconds), null)).await()
+        val limited = client.find("c", Range(2, null, Limit(3), 4.seconds), null).await()
 
         assertEquals(7, limited.window?.end)
 
-        val open = client.find(Query("d", Range(3, null, null, 1.seconds), null)).await()
+        val open = client.find("d", Range(3, null, null, 1.seconds), null).await()
 
         assertEquals(3, open.window?.start)
         assertNull(open.window?.end)
@@ -99,8 +101,8 @@ class NullableTest {
     fun composite() = nullable { client ->
         val deadline = Instant.fromEpochSeconds(100, 7)
 
-        assertEquals(deadline, client.find(Query("a", null, deadline)).await().deadline)
-        assertNull(client.find(Query("b", null, null)).await().deadline)
+        assertEquals(deadline, client.find("a", null, deadline).await().deadline)
+        assertNull(client.find("b", null, null).await().deadline)
     }
 
     // A defaulted nullable field given as null stays null, a left out one takes its default.
@@ -128,7 +130,7 @@ class NullableTest {
         assertEquals("abc null 0 1", result.earlier)
 
         // A direct call passes the Kotlin model, its defaults already applied.
-        assertEquals("abc null 0 1", client.paged(Page("abc", number = null)).await())
+        assertEquals("abc null 0 1", client.paged("abc", number = null).await())
     }
 
     // A function input built by hand is a program value. A given field keeps its presence,
@@ -252,7 +254,10 @@ class NullableTest {
                 fallback = timeout.OrElse(Null).OrElse(Literal(1.seconds)),
                 zero = OrZero(Null),
                 three = OrZero(Literal(3)),
-                typedZero = OrZero(Null(Int))
+                typedZero = OrZero(Null(Int)),
+                computed = Null(Int).OrCompute { Literal(5) },
+                given = Optional(Literal(7)).OrCompute { Literal(0) },
+                generic = Optional(Literal(3)).OrFail()
             )
         }
 
@@ -265,6 +270,9 @@ class NullableTest {
         assertEquals(0, given.zero)
         assertEquals(3, given.three)
         assertEquals(0, given.typedZero)
+        assertEquals(5, given.computed)
+        assertEquals(7, given.given)
+        assertEquals(3, given.generic)
 
         val missing = checked(Request("b", null, null)).await()
 
@@ -305,18 +313,41 @@ class NullableTest {
         assertEquals("Int cannot be combined with String", failure.message)
     }
 
-    private fun nullable(block: suspend (ShuttleClient<NullableClientEnvironment>) -> Unit) =
-        runTest {
-            val transport = MemoryTransport()
-            val server = ShuttleServer(NullableServerEnvironment(), transport)
-            val client = ShuttleClient(NullableClientEnvironment, transport)
-
-            try {
-                block(client)
-            } finally {
-                client.close()
-                server.close()
-                transport.close()
-            }
+    // A client service built with an argument, which its inline functions read.
+    @Test
+    fun clientServiceArgument() = nullable(NullableClientService(zero = 7)) { client ->
+        val checked by client.programs.creating(Request, Checks) { request ->
+            Checks(
+                bare = Literal(true),
+                absent = Literal(false),
+                typed = Literal(false),
+                fallback = request.timeout.OrElse(Literal(1.seconds)),
+                zero = OrZero(Null),
+                three = OrZero(Literal(3)),
+                typedZero = OrZero(Null(Int)),
+                computed = Literal(0),
+                given = Literal(0),
+                generic = Literal(0)
+            )
         }
+
+        assertEquals(7, checked(Request("a", null, null)).await().zero)
+    }
+
+    private fun nullable(
+        service: NullableClientService = NullableClientService(),
+        block: suspend (ShuttleClient<NullableClientEnvironment>) -> Unit
+    ) = runTest {
+        val transport = MemoryTransport()
+        val server = ShuttleServer(NullableServerEnvironment(), transport)
+        val client = ShuttleClient(NullableClientEnvironment(service), transport)
+
+        try {
+            block(client)
+        } finally {
+            client.close()
+            server.close()
+            transport.close()
+        }
+    }
 }

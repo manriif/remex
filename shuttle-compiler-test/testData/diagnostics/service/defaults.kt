@@ -2,27 +2,28 @@
 
 package test
 
-import shuttle.annotation.Function
-import shuttle.annotation.FunctionInput
 import shuttle.annotation.Inline
 import shuttle.annotation.Service
 
-@FunctionInput
-class Shift(val value: Int = 0, val by: Int)
+interface Connection
 
-@FunctionInput
-class Scaled(val value: Int, val by: Int = 2)
+// Defaults read the receiver and the earlier parameters. They run on the side leaving them out,
+// which holds neither the service nor a resource as declared. Only inline functions are generic.
+@Service(id = "test.DefaultsService", resources = [Connection::class])
+interface DefaultsService {
 
-class Padded(val value: Int, val step: Int = 1)
+    fun Int.shifted(by: Int = this, again: Int = by + 1): Int
 
-// An extension is called on its first field, so only the fields after it may have defaults.
-// An inline function runs as program code, where no Kotlin default applies.
-<!DEFAULTED_INLINE_FIELD, DEFAULTED_RECEIVER!>@Service(
-    id = "test.DefaultsService",
-    extensions = [
-        Function("shifted", Shift::class, Int::class),
-        Function("scaled", Scaled::class, Int::class)
-    ],
-    inlines = [Inline("pad", Padded::class, Int::class)]
-)<!>
-interface DefaultsService
+    val Int.base: Int
+
+    fun Int.scaled(<!DEFAULT_READS_HANDLE!>by: Int = base<!>): Int
+
+    fun Connection.query(sql: String, <!DEFAULT_READS_HANDLE!>limit: Int = this.hashCode()<!>): Int
+
+    fun open(<!DEFAULTED_HANDLE!>connection: Connection? = null<!>): Int
+
+    <!GENERIC_OUTSIDE_INLINE!>fun <T> echo(value: T): T<!>
+
+    @Inline
+    fun <T> echoed(value: T): T
+}

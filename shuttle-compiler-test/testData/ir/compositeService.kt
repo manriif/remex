@@ -3,7 +3,6 @@ package test
 import shuttle.adapter.Mapper
 import shuttle.annotation.ClientService
 import shuttle.annotation.Composite
-import shuttle.annotation.Function
 import shuttle.annotation.FunctionInput
 import shuttle.annotation.FunctionTransfer
 import shuttle.annotation.ServerService
@@ -30,19 +29,19 @@ object SpanMapper : Mapper<Span, SpanParts> {
     override fun unmap(transfer: SpanParts): Span = Span(transfer.start, transfer.end)
 }
 
-@FunctionInput
-class Wait(val span: Span, val status: Status)
-
 @Service(
     id = "test.CompositeService",
-    functions = [Function("waitFor", Wait::class, Status::class)],
-    extensions = [Function("label", Status::class, String::class)],
     composites = [
         Composite(Status::class, StatusMapper::class),
         Composite(Span::class, SpanMapper::class)
     ]
 )
-interface CompositeService
+interface CompositeService {
+
+    fun waitFor(span: Span, status: Status): Status
+
+    fun Status.label(): String
+}
 
 // Both sides hold the composites themselves.
 @ServerService(CompositeService::class)
@@ -50,8 +49,15 @@ class CompositeServerService {
 
     override fun waitFor(span: Span, status: Status): Status = status
 
-    override fun label(value: Status): String = value.name
+    override fun Status.label(): String = this.name
 }
 
 @ClientService(CompositeService::class)
-abstract class CompositeClientService
+class CompositeClientService
+
+// What the API writer generates for the inputs crossing through models.
+internal object CompositeClientServiceSignatures {
+
+    @FunctionInput
+    class WaitFord9844d34Input(val span: Span, val status: Status)
+}

@@ -1,7 +1,6 @@
 package shuttle.dependency.clock
 
 import shuttle.annotation.ClientService
-import shuttle.annotation.Function
 import shuttle.annotation.ResourceBinding
 import shuttle.annotation.ServerService
 import shuttle.annotation.Service
@@ -16,13 +15,14 @@ class ClockTimer(val ticks: Long) : AutoCloseable {
 
 @Service(
     id = "test.ClockService",
-    functions = [
-        Function("now", Unit::class, Long::class),
-        Function("start", Unit::class, Timer::class)
-    ],
     resources = [Timer::class]
 )
-interface ClockService
+interface ClockService {
+
+    fun now(): Long
+
+    fun start(): Timer
+}
 
 // Built without arguments, so environments get it by default.
 // It binds the timer for the services depending on it too.
@@ -35,4 +35,4 @@ class ClockServerService {
 }
 
 @ClientService(ClockService::class)
-abstract class ClockClientService
+class ClockClientService

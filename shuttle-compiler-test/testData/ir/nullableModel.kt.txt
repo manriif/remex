@@ -112,14 +112,18 @@ class Limit {
 }
 
 @ClientService(service = NullableService::class)
-abstract class NullableClientService : Faults {
-  internal class Impl : NullableClientService {
-    internal val find$0: Invocable<Query, Import, Export, Found>
-      field = registrars.<get-functions>().create<Query, Import, Export, Found>(receiver = null, name = "find", signature = 9212340041731722592L, importAdapter = Companion, descriptor = Companion, exportAdapter = Companion)
+class NullableClientService : NullableClientServiceInlines, Faults {
+  class Stub {
+    val service: NullableClientService
+      field = service
+      get
+
+    internal val find$16388a8b: Invocable<Find16388a8bInput, Import, Export, Found>
+      field = registrars.<get-functions>().create<Find16388a8bInput, Import, Export, Found>(receiver = null, name = "find", signature = -4616937412894726325L, importAdapter = Companion, descriptor = Companion, exportAdapter = Companion)
       internal get
 
-    constructor(registrars: ClientServiceRegistrars) /* primary */ {
-      super/*NullableClientService*/()
+    internal constructor(service: NullableClientService, registrars: ClientServiceRegistrars) /* primary */ {
+      super/*Any*/()
       /* <init>() */
 
     }
@@ -127,19 +131,19 @@ abstract class NullableClientService : Faults {
   }
 
   interface Provider {
-    abstract operator fun get(key: Companion): NullableClientService
+    abstract operator fun get(key: Companion): Stub
 
   }
 
-  companion object Companion : ClientServiceFactory<NullableClientService> {
+  companion object Companion : ClientServiceFactory<NullableClientService, Stub> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun create(registrars: ClientServiceRegistrars): NullableClientService {
-      return Impl(registrars = registrars)
+    override fun create(service: NullableClientService, registrars: ClientServiceRegistrars): Stub {
+      return Stub(service = service, registrars = registrars)
     }
 
   }
@@ -162,38 +166,40 @@ class NullableServerService : NullableServerServiceFunctions, Faults {
     }
 
     override fun install(registrars: ServerServiceRegistrars, service: NullableServerService) {
-      registrars.<get-functions>().create(receiver = null, name = "find", signature = 9212340041731722592L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
+      registrars.<get-functions>().create(receiver = null, name = "find", signature = -4616937412894726325L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
+        val tmp_0: String = reader.readString()
+        val tmp_1: Range? = { // BLOCK
+          val tmp_2: Boolean? = reader.readNullableBoolean()
+          val tmp_3: Int? = reader.readNullableInt()
+          val tmp_4: Int? = reader.readNullableInt()
+          val tmp_5: Boolean? = reader.readNullableBoolean()
+          val tmp_6: Int? = reader.readNullableInt()
+          val tmp_7: Long? = reader.readNullableLong()
+          val tmp_8: Long? = reader.readNullableLong()
+          when {
+            EQEQ(arg0 = tmp_2, arg1 = null) -> null
+            else -> Range(start = CHECK_NOT_NULL<Int>(arg0 = tmp_3), end = tmp_4, limit = when {
+              EQEQ(arg0 = tmp_5, arg1 = null) -> null
+              else -> Limit(value = CHECK_NOT_NULL<Int>(arg0 = tmp_6))
+            }, span = SpanMapper.unmap(transfer = SpanParts(start = CHECK_NOT_NULL<Long>(arg0 = tmp_7), end = CHECK_NOT_NULL<Long>(arg0 = tmp_8))))
+          }
+        }
         { // BLOCK
-          val tmp_0: Found = service.find(name = reader.readString(), range = { // BLOCK
-            val tmp_1: Boolean? = reader.readNullableBoolean()
-            val tmp_2: Int? = reader.readNullableInt()
-            val tmp_3: Int? = reader.readNullableInt()
-            val tmp_4: Boolean? = reader.readNullableBoolean()
-            val tmp_5: Int? = reader.readNullableInt()
-            val tmp_6: Long? = reader.readNullableLong()
-            val tmp_7: Long? = reader.readNullableLong()
-            when {
-              EQEQ(arg0 = tmp_1, arg1 = null) -> null
-              else -> Range(start = CHECK_NOT_NULL<Int>(arg0 = tmp_2), end = tmp_3, limit = when {
-                EQEQ(arg0 = tmp_4, arg1 = null) -> null
-                else -> Limit(value = CHECK_NOT_NULL<Int>(arg0 = tmp_5))
-              }, span = SpanMapper.unmap(transfer = SpanParts(start = CHECK_NOT_NULL<Long>(arg0 = tmp_6), end = CHECK_NOT_NULL<Long>(arg0 = tmp_7))))
-            }
-          })
-          writer.writeString(value = tmp_0.<get-name>())
+          val tmp_9: Found = service.find(name = tmp_0, range = tmp_1)
+          writer.writeString(value = tmp_9.<get-name>())
           { // BLOCK
-            val tmp_8: Window? = tmp_0.<get-window>()
+            val tmp_10: Window? = tmp_9.<get-window>()
             writer.writeNullableBoolean(value = when {
-              EQEQ(arg0 = tmp_8, arg1 = null) -> null
+              EQEQ(arg0 = tmp_10, arg1 = null) -> null
               else -> true
             })
             writer.writeNullableInt(value = when {
-              EQEQ(arg0 = tmp_8, arg1 = null) -> null
-              else -> tmp_8 /*as Window */.<get-start>()
+              EQEQ(arg0 = tmp_10, arg1 = null) -> null
+              else -> tmp_10 /*as Window */.<get-start>()
             })
             writer.writeNullableInt(value = when {
-              EQEQ(arg0 = tmp_8, arg1 = null) -> null
-              else -> tmp_8 /*as Window */.<get-end>()
+              EQEQ(arg0 = tmp_10, arg1 = null) -> null
+              else -> tmp_10 /*as Window */.<get-end>()
             })
           }
         }
@@ -211,68 +217,6 @@ class NullableServerService : NullableServerServiceFunctions, Faults {
 
   override fun find(name: String, range: Range?): Found {
     return Found(name = name, window = null)
-  }
-
-}
-
-@FunctionInput
-class Query {
-  val name: String
-    field = name
-    get
-
-  val range: Range?
-    field = range
-    get
-
-  class Import : Twin<Import> {
-    val name: StringReference
-      field = name
-      get
-
-    val range: OptionalReference<Import>
-      field = range
-      get
-
-    constructor(name: StringReference, range: OptionalReference<Import>) /* primary */ {
-      super/*Any*/()
-      /* <init>() */
-
-    }
-
-    override fun layout(scope: TwinScope): Import {
-      scope.model(name = "Query")
-      return Import(name = scope.field<StringReference>(name = "name", value = <this>.<get-name>()), range = scope.optionalField<OptionalReference<Import>>(name = "range", value = <this>.<get-range>(), adapter = Companion))
-    }
-
-  }
-
-  companion object Companion : Descriptor<Import>, ImportAdapter<Query, Import> {
-    private constructor() /* primary */ {
-      super/*Any*/()
-      /* <init>() */
-
-    }
-
-    override fun Importer<Query>.create(): Import {
-      return Import(name = <this>.importString(property = Query::name), range = <this>.importOptionalModel<Range, Import>(property = Query::range, adapter = Companion))
-    }
-
-    override fun DescriptorScope<Import>.describe() {
-      <this>.property(property = Import::name)
-      <this>.optionalProperty<Import>(property = Import::range, descriptor = Companion)
-    }
-
-    operator fun invoke(name: StringReference, range: OptionalReference<Import>): Import {
-      return Import(name = name, range = range)
-    }
-
-  }
-
-  constructor(name: String, range: Range?) /* primary */ {
-    super/*Any*/()
-    /* <init>() */
-
   }
 
 }
@@ -501,9 +445,82 @@ class Window {
 
 }
 
-@Service(id = "test.NullableService", functions = [Function(name = "find", input = Query::class, output = Found::class)], composites = [Composite(type = Span::class, mapper = SpanMapper::class)])
+@Service(id = "test.NullableService", composites = [Composite(type = Span::class, mapper = SpanMapper::class)])
 interface NullableService {
   interface Faults {
+  }
+
+  abstract fun find(name: String, range: Range?): Found
+
+}
+
+internal object NullableClientServiceSignatures {
+  @FunctionInput
+  class Find16388a8bInput {
+    val name: String
+      field = name
+      get
+
+    val range: Range?
+      field = range
+      get
+
+    class Import : Twin<Import> {
+      val name: StringReference
+        field = name
+        get
+
+      val range: OptionalReference<Import>
+        field = range
+        get
+
+      constructor(name: StringReference, range: OptionalReference<Import>) /* primary */ {
+        super/*Any*/()
+        /* <init>() */
+
+      }
+
+      override fun layout(scope: TwinScope): Import {
+        scope.model(name = "Find16388a8bInput")
+        return Import(name = scope.field<StringReference>(name = "name", value = <this>.<get-name>()), range = scope.optionalField<OptionalReference<Import>>(name = "range", value = <this>.<get-range>(), adapter = Companion))
+      }
+
+    }
+
+    companion object Companion : Descriptor<Import>, ImportAdapter<Find16388a8bInput, Import> {
+      private constructor() /* primary */ {
+        super/*Any*/()
+        /* <init>() */
+
+      }
+
+      override fun Importer<Find16388a8bInput>.create(): Import {
+        return Import(name = <this>.importString(property = Find16388a8bInput::name), range = <this>.importOptionalModel<Range, Import>(property = Find16388a8bInput::range, adapter = Companion))
+      }
+
+      override fun DescriptorScope<Import>.describe() {
+        <this>.property(property = Import::name)
+        <this>.optionalProperty<Import>(property = Import::range, descriptor = Companion)
+      }
+
+      operator fun invoke(name: StringReference, range: OptionalReference<Import>): Import {
+        return Import(name = name, range = range)
+      }
+
+    }
+
+    constructor(name: String, range: Range?) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  private constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
   }
 
 }
@@ -525,6 +542,12 @@ object SpanMapper : Mapper<Span, SpanParts> {
 
 }
 
+// FILE: NullableClientServiceInlines.kt
+package test
+
+interface NullableClientServiceInlines {
+}
+
 // FILE: NullableServerServiceFunctions.kt
 package test
 
@@ -532,3 +555,4 @@ interface NullableServerServiceFunctions {
   abstract fun find(name: String, range: Range?): Found
 
 }
+

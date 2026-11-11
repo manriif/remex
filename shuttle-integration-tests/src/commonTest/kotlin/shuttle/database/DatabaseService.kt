@@ -6,14 +6,12 @@ import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.fold
 import shuttle.annotation.ClientEnvironment
 import shuttle.annotation.ClientService
-import shuttle.annotation.Function
 import shuttle.annotation.FunctionInput
 import shuttle.annotation.FunctionOutput
 import shuttle.annotation.FunctionTransfer
 import shuttle.annotation.HandleBinding
 import shuttle.annotation.ProgramInput
 import shuttle.annotation.ProgramOutput
-import shuttle.annotation.Property
 import shuttle.annotation.ResourceBinding
 import shuttle.annotation.ServerEnvironment
 import shuttle.annotation.ServerService
@@ -44,29 +42,8 @@ class Statement(val query: Query, val times: Int)
 @FunctionTransfer
 class Session(val connection: ResourceHandle<Connection>, val name: String)
 
-// Handles in flow elements, emitted by a server function and read by another.
-@FunctionInput
-class Connecting(val count: Int, val sink: FlowCollector<Session>)
-
-@FunctionInput
-class Sessions(val sessions: Flow<Session>)
-
-// Nullable handles: a field, a nested nullable model holding one, and an output field.
-@FunctionInput
-class Maybe(val connection: ResourceHandle<Connection>?, val fallback: String)
-
-@FunctionInput
-class Optionally(val query: Query?, val otherwise: Int)
-
 @FunctionOutput
 class Found(val connection: ResourceHandle<Connection>?)
-
-// Handles sit in collections and maps, nullable ones too.
-@FunctionInput
-class Pool(
-    val connections: List<ResourceHandle<Connection>>,
-    val spare: Map<String, ResourceHandle<Connection>?>
-)
 
 @FunctionOutput
 class Pooled(val names: List<String>, val connections: List<ResourceHandle<Connection>>)
@@ -74,9 +51,16 @@ class Pooled(val names: List<String>, val connections: List<ResourceHandle<Conne
 // A namespace, which crosses nothing, and handles, objects the server owns that never leave it.
 object Catalog
 
-interface Registry
+// Members of markers are called on them, like extensions.
+interface Registry {
 
-interface Volume
+    fun count(): Int
+}
+
+interface Volume {
+
+    val label: String
+}
 
 // The concrete objects. A volume is closeable, but Shuttle never closes a handle.
 class DiskRegistry(val disks: List<Disk>)
@@ -98,31 +82,45 @@ class Volumes(val all: List<ServerHandle<Volume>>, val largest: ServerHandle<Vol
 
 @Service(
     id = "test.DatabaseService",
-    functions = [
-        Function("open", String::class, Connection::class),
-        Function("connect", String::class, Session::class),
-        Function("run", Statement::class, Int::class),
-        Function("connectAll", Connecting::class, Unit::class, suspend = true),
-        Function("names", Sessions::class, String::class, suspend = true),
-        Function("nameOr", Maybe::class, String::class),
-        Function("measure", Optionally::class, Int::class),
-        Function("find", String::class, Found::class),
-        Function("poolAll", Pool::class, Pooled::class)
-    ],
-    extensions = [
-        Function("name", Connection::class, String::class),
-        Function("query", Query::class, Int::class),
-        Function("find", Lookup::class, Volume::class),
-        Function("size", Volume::class, Int::class),
-        Function("volumes", Registry::class, Volumes::class)
-    ],
-    properties = [Property("registry", Catalog::class, Registry::class)],
     resources = [Connection::class],
     handles = [Registry::class, Volume::class]
 )
 interface DatabaseService {
 
-    // Experiment: functions declared in the service body, with Kotlin nullability and generics.
+    fun connect(value: String): Session
+
+    fun run(query: Query, times: Int): Int
+
+    suspend fun connectAll(count: Int, sink: FlowCollector<Session>)
+
+    suspend fun names(sessions: Flow<Session>): String
+
+    fun measure(query: Query?, otherwise: Int): Int
+
+    fun find(value: String): Found
+
+    fun poolAll(
+        connections: List<Connection>,
+        spare: Map<String, Connection?>
+    ): Pooled
+
+    fun Registry.find(name: String): Volume
+
+    fun Registry.volumes(): Volumes
+
+    val Catalog.registry: Registry
+
+    fun open(name: String): Connection
+
+    fun Connection.name(): String
+
+    fun Volume.size(): Int
+
+    // Synthesized models: a receiver beside a parameter, nullable and generic types.
+    fun Connection.query(sql: String): Int
+
+    fun nameOr(connection: Connection?, fallback: String): String
+
     fun Registry.lookup(name: String): Volume?
 
     suspend fun sizes(registry: Registry, names: List<String>): Map<String, Int>
@@ -178,29 +176,35 @@ class DatabaseServerService {
 
     val disks = DiskRegistry(listOf(Disk("a", 1), Disk("b", 3)))
 
-    override fun Catalog.registry(): DiskRegistry = disks
+    override val Catalog.registry: DiskRegistry
+        get() = disks
 
-    override fun find(registry: DiskRegistry, name: String): Disk =
-        registry.disks.first { it.name == name }
+    override fun DiskRegistry.count(): Int = disks.size
 
-    override fun size(value: Disk): Int = value.size
+    override val Disk.label: String
+        get() = "disk $name"
+
+    override fun DiskRegistry.find(name: String): Disk =
+        this.disks.first { it.name == name }
+
+    override fun Disk.size(): Int = size
 
     override fun DiskRegistry.lookup(name: String): Disk? = disks.firstOrNull { it.name == name }
 
     override suspend fun sizes(registry: DiskRegistry, names: List<String>): Map<String, Int> =
         names.associateWith { name -> registry.disks.first { it.name == name }.size }
 
-    override fun volumes(value: DiskRegistry): Volumes = Volumes(
-        all = value.disks.map { it.asHandle() },
-        largest = value.disks.maxByOrNull { it.size }?.asHandle()
+    override fun DiskRegistry.volumes(): Volumes = Volumes(
+        all = this.disks.map { it.asHandle() },
+        largest = this.disks.maxByOrNull { it.size }?.asHandle()
     )
 
-    override fun open(value: String): DatabaseConnection =
-        DatabaseConnection(value).also(opened::add)
+    override fun open(name: String): DatabaseConnection =
+        DatabaseConnection(name).also(opened::add)
 
-    override fun name(value: DatabaseConnection): String = value.name
+    override fun DatabaseConnection.name(): String = name
 
-    override fun query(connection: DatabaseConnection, sql: String): Int = sql.length
+    override fun DatabaseConnection.query(sql: String): Int = sql.length
 
     override fun connect(value: String): Session = Session(open(value).asHandle(), value)
 
@@ -243,7 +247,7 @@ interface DatabaseServerEnvironment
 ///////////////////////////////////////////////////////////////////////////
 
 @ClientService(DatabaseService::class)
-abstract class DatabaseClientService
+class DatabaseClientService
 
 @ClientEnvironment(DatabaseClientService::class)
 interface DatabaseClientEnvironment

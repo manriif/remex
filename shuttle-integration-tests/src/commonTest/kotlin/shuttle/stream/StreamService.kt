@@ -9,7 +9,6 @@ import kotlinx.coroutines.withContext
 import shuttle.annotation.ClientEnvironment
 import shuttle.annotation.ClientService
 import shuttle.annotation.Fault
-import shuttle.annotation.Function
 import shuttle.annotation.FunctionInput
 import shuttle.annotation.ProgramInput
 import shuttle.annotation.ProgramOutput
@@ -21,24 +20,25 @@ import shuttle.fault.IllegalArgumentException
 @FunctionInput
 class Numbers(val values: Flow<Int>)
 
-@FunctionInput
-class Counter(val count: Int, val sink: FlowCollector<Int>)
-
 @Fault
 class ElementRejected(val element: Int) : IllegalArgumentException("Rejected $element")
 
 @Service(
     id = "test.StreamService",
-    functions = [
-        Function("sum", Numbers::class, Int::class, suspend = true),
-        Function("sumFirstTwo", Numbers::class, Int::class, suspend = true),
-        Function("countTo", Counter::class, Unit::class, suspend = true),
-        Function("sumOrRejected", Numbers::class, Int::class, suspend = true),
-        Function("sumOnDefault", Numbers::class, Int::class, suspend = true)
-    ],
     faults = [ElementRejected::class]
 )
-interface StreamService
+interface StreamService {
+
+    suspend fun sum(values: Flow<Int>): Int
+
+    suspend fun sumFirstTwo(values: Flow<Int>): Int
+
+    suspend fun countTo(count: Int, sink: FlowCollector<Int>)
+
+    suspend fun sumOrRejected(values: Flow<Int>): Int
+
+    suspend fun sumOnDefault(values: Flow<Int>): Int
+}
 
 @ProgramInput
 class Batch(val values: Flow<Int>)
@@ -102,7 +102,7 @@ interface StreamServerEnvironment
 ///////////////////////////////////////////////////////////////////////////
 
 @ClientService(StreamService::class)
-abstract class StreamClientService : StreamFaults
+class StreamClientService : StreamFaults
 
 @ClientEnvironment(StreamClientService::class)
 interface StreamClientEnvironment

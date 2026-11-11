@@ -3,38 +3,99 @@ package shuttle.compiler.ir
 import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
 import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.declarations.IrClass
+import org.jetbrains.kotlin.ir.declarations.IrParameterKind.ExtensionReceiver
 import org.jetbrains.kotlin.ir.declarations.IrParameterKind.Regular
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
+import org.jetbrains.kotlin.ir.declarations.IrProperty
 import org.jetbrains.kotlin.ir.expressions.IrClassReference
 import org.jetbrains.kotlin.ir.expressions.IrConst
 import org.jetbrains.kotlin.ir.expressions.IrConstructorCall
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.IrVararg
 import org.jetbrains.kotlin.ir.types.IrSimpleType
+import org.jetbrains.kotlin.ir.types.IrType
+import org.jetbrains.kotlin.ir.types.isUnit
+import org.jetbrains.kotlin.ir.types.makeNullable
+import org.jetbrains.kotlin.ir.types.typeWith
 import org.jetbrains.kotlin.ir.types.classOrFail
 import org.jetbrains.kotlin.ir.types.classOrNull
+import org.jetbrains.kotlin.ir.types.isMarkedNullable
 import org.jetbrains.kotlin.ir.types.typeOrNull
 import org.jetbrains.kotlin.ir.util.classId
 import org.jetbrains.kotlin.ir.util.companionObject
+import org.jetbrains.kotlin.ir.util.defaultType
 import org.jetbrains.kotlin.ir.util.functions
 import org.jetbrains.kotlin.ir.util.getAnnotation
 import org.jetbrains.kotlin.ir.util.hasAnnotation
+import org.jetbrains.kotlin.ir.util.parentAsClass
 import org.jetbrains.kotlin.ir.util.primaryConstructor
+import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
+import shuttle.compiler.Kotlinx
 import shuttle.compiler.Shuttle
+import shuttle.compiler.fir.service.ClientServiceNames
+import shuttle.compiler.fir.service.ServiceNames
 import shuttle.compiler.fir.service.faultName
 
 // The @Service of a client service, read from IR. Unit inputs and outputs are null.
 // An extension or a property has the type it is called on as receiver.
 // The object receiver crosses nothing, the server function is called on it.
+// A function declared in the service body keeps its declaration. Its input or output may be a
+// model synthesized for it, found only by a client service, and a wrapped output gives the value
+// it wraps.
 internal class IrServiceFunction(
     val receiver: IrClass?,
     val name: Name,
     val input: IrClass?,
     val output: IrClass?,
-    val objectReceiver: IrClass?
+    val objectReceiver: IrClass?,
+    val declared: IrDeclaredFunction,
+    val wrapsOutput: Boolean,
+    val key: String
 )
+
+// A function or property of the service body, or a member of one of its markers, by its declared
+// types. Its inputs are named like the fields of its synthesized input: the receiver unless it is
+// an object, then the parameters. A flow function returns no output, its server function emits
+// the elements into a collector it takes last. The server implements a property as one.
+// A defaulted parameter left out takes the default its generated function computes from the
+// earlier inputs that function takes.
+internal class IrDeclaredFunction(
+    val function: IrSimpleFunction,
+    val inputReceiver: Boolean,
+    val inputs: List<Pair<Name, IrType>>,
+    val output: IrType?,
+    val flowElement: IrType?,
+    val property: Boolean,
+    val defaults: Map<Name, IrSimpleFunction>
+) {
+
+    // The inputs as they cross the wire, the collector of a flow last.
+    fun wireInputs(service: IrService, finder: DeclarationFinder): List<Pair<Name, IrType>> {
+        val collector = flowElement?.let { element ->
+            val type = finder.findClass(Kotlinx.Coroutines.Flow.flowCollector)!!
+                .typeWith(element.wire(service, finder))
+
+            ServiceNames.collector to type
+        }
+
+        return inputs.map { (name, type) -> name to type.wire(service, finder) } +
+                listOfNotNull(collector)
+    }
+
+    fun wireOutput(service: IrService, finder: DeclarationFinder): IrType? =
+        output?.wire(service, finder)
+
+    // A defaulted input is marked, it travels behind a presence.
+    fun signature(name: Name, service: IrService, finder: DeclarationFinder): Long {
+        val inputs = wireInputs(service, finder).map { (field, type) ->
+            type to (field in defaults)
+        }
+
+        return Signature.function(name.asString(), inputs, wireOutput(service, finder))
+    }
+}
 
 // A fault model, its parent fault, and whether it is an abstract group.
 internal class IrServiceFault(
@@ -53,6 +114,9 @@ internal class IrService(
     val handles: List<IrClass>,
     val composites: Map<IrClass, IrClass>
 )
+
+// The service a class declares, for the code generated in its own module.
+internal fun IrClass.declaredService(): IrService? = service()
 
 // Every service may use the core composites, every environment holds the core service.
 internal fun DeclarationFinder.coreComposites(): Map<IrClass, IrClass> =
@@ -73,18 +137,26 @@ internal fun IrClass.reconstruction(name: Name): IrSimpleFunction = functions.si
     candidate.name == name && candidate.parameters.count { it.kind == Regular } == 2
 }
 
-// The service a client or server service names in its annotation.
-internal fun IrClass.implementedService(): IrService? {
+// The service a client or server service names in its annotation. A client service finds the
+// models synthesized for the functions of the service body with the finder.
+internal fun IrClass.implementedService(finder: DeclarationFinder? = null): IrService? {
     val annotation = getAnnotation(Shuttle.Annotation.ServerService.classId.asSingleFqName())
         ?: getAnnotation(Shuttle.Annotation.ClientService.classId.asSingleFqName())
         ?: return null
 
-    return annotation.type(Shuttle.Annotation.ServerService.service)?.service()
+    val signatures = classId?.let(ClientServiceNames::signatures)
+    val service = annotation.type(Shuttle.Annotation.ServerService.service)
+
+    return service?.service(signatures = signatures, finder = finder)
 }
 
 // The resources are those of the service and of the services it depends on.
 // A dependency cycle stops at the service seen first.
-private fun IrClass.service(visited: Set<IrClass> = emptySet()): IrService? {
+private fun IrClass.service(
+    visited: Set<IrClass> = emptySet(),
+    signatures: ClassId? = null,
+    finder: DeclarationFinder? = null
+): IrService? {
     val annotation = getAnnotation(Shuttle.Annotation.Service.classId.asSingleFqName())
         ?: return null
 
@@ -112,40 +184,8 @@ private fun IrClass.service(visited: Set<IrClass> = emptySet()): IrService? {
         all + service.composites
     }
 
-    val serviceFunctions = annotation.annotations(Shuttle.Annotation.Service.functions)
-        .map { it.function(receiver = null) }
-
-    // An extension is called on the object it names, on its input, or on the first field of its
-    // input model.
-    val extensions = annotation.annotations(Shuttle.Annotation.Service.extensions).map {
-        val named = it.type(Shuttle.Annotation.Function.receiver)
-        it.function(named ?: it.type(Shuttle.Annotation.Function.input)?.leading())
-    }
-
-    val properties = annotation.annotations(Shuttle.Annotation.Service.properties).map {
-        it.function(
-            receiver = it.type(Shuttle.Annotation.Property.receiver),
-            name = Shuttle.Annotation.Property.name,
-            input = Shuttle.Annotation.Property.receiver,
-            output = Shuttle.Annotation.Property.output
-        )
-    }
-
-    // Factories have their composite as receiver, and are called on its companion.
-    val factories = compositeEntries.flatMap { composite ->
-        val receiver = composite.type(Shuttle.Annotation.Composite.type)
-
-        composite.annotations(Shuttle.Annotation.Composite.factories).map {
-            it.function(receiver, objectReceiver = receiver?.companionObject())
-        }
-    }
-
-    val functions = buildList {
-        addAll(serviceFunctions)
-        addAll(extensions)
-        addAll(properties)
-        addAll(factories)
-    }
+    val synthesized = SynthesizedModels(signatures, finder)
+    val functions = declaredFunctions(ownResources + ownHandles, synthesized)
 
     val faults = annotation.classes(Shuttle.Annotation.Service.faults).map { model ->
         IrServiceFault(
@@ -194,40 +234,198 @@ internal fun IrClass.bindings(visited: Set<IrClass> = emptySet()): Map<IrClass, 
     }
 }
 
-// The input itself, or the class of the first field of an input model.
-// A resource handle field stands for its marker.
-private fun IrClass.leading(): IrClass {
-    val model = Shuttle.Annotation.FunctionInput.classId.asSingleFqName()
-    val transfer = Shuttle.Annotation.FunctionTransfer.classId.asSingleFqName()
+// The functions and properties of the service body, in declaration order, then the members of
+// its resource and handle markers, read like the FIR description reads them. An input that is
+// not a single plain type crosses as a synthesized model, and so does an output that is not.
+private fun IrClass.declaredFunctions(
+    markers: List<IrClass>,
+    synthesized: SynthesizedModels
+): List<IrServiceFunction> {
+    val members = members(memberOf = null) + markers.flatMap { it.members(memberOf = it) }
 
-    if (!hasAnnotation(model) && !hasAnnotation(transfer)) {
-        return this
+    val defaults = declarations.filterIsInstance<IrClass>().firstOrNull {
+        it.classId == classId?.let(ServiceNames::defaults)
     }
 
-    val first = primaryConstructor?.parameters?.firstOrNull()?.type as? IrSimpleType ?: return this
-    val owner = first.classOrFail.owner
-
-    if (owner.classId == Shuttle.Resource.handle) {
-        return first.arguments.single().typeOrNull!!.classOrFail.owner
-    }
-
-    return owner
+    return members.map { it.serviceFunction(synthesized, defaults) }
 }
 
-// An object input, like Clock.System, crosses nothing. It is only the receiver.
-private fun IrConstructorCall.function(
-    receiver: IrClass?,
-    name: Name = Shuttle.Annotation.Function.name,
-    input: Name = Shuttle.Annotation.Function.input,
-    output: Name = Shuttle.Annotation.Function.output,
-    objectReceiver: IrClass? = receiver?.takeIf { it.kind == OBJECT }
-): IrServiceFunction = IrServiceFunction(
-    receiver = receiver,
-    name = Name.identifier(string(name)),
-    input = type(input)?.takeIf { it.kind != OBJECT },
-    output = type(output),
-    objectReceiver = objectReceiver
+// An abstract function, or the getter of an abstract property, with the marker it is a member
+// of. A member extension of a marker is not read, nor an inline function, which never crosses.
+private class DeclaredMember(
+    val name: Name,
+    val function: IrSimpleFunction,
+    val memberOf: IrClass?,
+    val property: Boolean
 )
+
+private fun IrClass.members(memberOf: IrClass?): List<DeclaredMember> =
+    declarations.mapNotNull { declaration ->
+        val member = when (declaration) {
+            is IrSimpleFunction -> {
+                DeclaredMember(declaration.name, declaration, memberOf, property = false)
+            }
+
+            is IrProperty -> declaration.getter
+                ?.takeIf { !declaration.isVar }
+                ?.let { DeclaredMember(declaration.name, it, memberOf, property = true) }
+
+            else -> null
+        }
+
+        val function = member?.function
+        val abstract = function?.modality == ABSTRACT && !function.isFakeOverride
+        val generic = function?.typeParameters?.isNotEmpty() == true
+        val extension = function?.parameters?.any { it.kind == ExtensionReceiver } == true
+        val inline = function?.hasAnnotation(Shuttle.Annotation.Inline.classId.asSingleFqName())
+
+        val memberExtension = memberOf != null && extension
+
+        member?.takeIf { abstract && !generic && inline != true && !memberExtension }
+    }
+
+// What tells it apart from its overloads, as the FIR description computes it from the declaration.
+private val DeclaredMember.key: String
+    get() {
+        val extension = function.parameters.firstOrNull { it.kind == ExtensionReceiver }
+        val receiverType = memberOf?.defaultType ?: extension?.type
+        val regular = function.parameters.filter { it.kind == Regular }
+
+        val prefix = if (property) "val " else ""
+        val receiver = receiverType?.let { "${it.canonical}." }.orEmpty()
+        val types = regular.joinToString(",", "(", ")") { it.type.canonical }
+
+        return ServiceNames.key("$prefix$receiver$name$types")
+    }
+
+// The type as written, like kotlin/collections/List<kotlin/Int>?.
+private val IrType.canonical: String
+    get() {
+        val type = this as IrSimpleType
+
+        val arguments = type.arguments.takeIf { it.isNotEmpty() }
+            ?.joinToString(",", "<", ">") { it.typeOrNull!!.canonical }
+            .orEmpty()
+
+        val nullable = if (type.isMarkedNullable()) "?" else ""
+        return type.classOrFail.owner.classId!!.asString() + arguments + nullable
+    }
+
+private fun DeclaredMember.serviceFunction(
+    synthesized: SynthesizedModels,
+    defaults: IrClass?
+): IrServiceFunction {
+    val extension = function.parameters.firstOrNull { it.kind == ExtensionReceiver }
+    val regular = function.parameters.filter { it.kind == Regular }
+    val receiverType = memberOf?.defaultType ?: extension?.type
+    val written = receiverType?.classOrFail?.owner
+    val objectReceiver = written?.takeIf { it.kind == OBJECT }
+    val composite = objectReceiver?.takeIf { it.isCompanion }?.parentAsClass
+    val returnType = function.returnType
+    val flow = !returnType.isMarkedNullable() && returnType.classOrNull?.owner?.classId == Flow
+    val inputTypes = listOfNotNull(receiverType) + regular.map { it.type }
+
+    val plainInput = !flow && regular.none { it.defaultValue != null } &&
+            inputTypes.all { it.isPlain() && !it.classOrFail.owner.isModel() } &&
+            regular.size <= 1 &&
+            (written == null || regular.isEmpty() || objectReceiver != null)
+
+    val plainOutput = flow || returnType.isPlain()
+
+    val input = if (plainInput) {
+        val plain = regular.singleOrNull()?.type ?: receiverType
+        plain?.classOrFail?.owner?.takeIf { it.kind != OBJECT }
+    } else {
+        synthesized.input(name, key)
+    }
+
+    val output = when {
+        flow -> null
+        plainOutput -> returnType.classOrFail.owner.takeIf { it.classId != StandardClassIds.Unit }
+        else -> synthesized.output(name, key)
+    }
+
+    val receiverInput = receiverType?.takeIf { objectReceiver == null }
+
+    val defaultFunctions = regular.filter { it.defaultValue != null }.associate { parameter ->
+        val defaultName = ServiceNames.default(name, key, parameter.name)
+        val default = defaults?.functions?.firstOrNull { it.name == defaultName }
+
+        parameter.name to (default ?: error("No default function $defaultName for $name"))
+    }
+
+    val declared = IrDeclaredFunction(
+        function = function,
+        inputReceiver = receiverInput != null,
+        inputs = listOfNotNull(receiverInput?.let { ServiceNames.receiver to it }) +
+                regular.map { it.name to it.type },
+        output = returnType.takeIf { !flow && !it.isUnit() },
+        flowElement = (returnType as IrSimpleType).arguments.singleOrNull()?.typeOrNull
+            ?.takeIf { flow },
+        property = property,
+        defaults = defaultFunctions
+    )
+
+    return IrServiceFunction(
+        receiver = composite ?: written,
+        name = name,
+        input = input,
+        output = output,
+        objectReceiver = objectReceiver,
+        declared = declared,
+        wrapsOutput = !plainOutput,
+        key = key
+    )
+}
+
+private fun IrType.isPlain(): Boolean =
+    this is IrSimpleType && !isMarkedNullable() && arguments.isEmpty()
+
+private val Flow = Kotlinx.Coroutines.Flow.flow
+
+// The models a client service synthesizes, named by function and key.
+private class SynthesizedModels(
+    private val signatures: ClassId?,
+    private val finder: DeclarationFinder?
+) {
+
+    fun input(name: Name, key: String): IrClass? =
+        find { ClientServiceNames.signatureInput(it, name, key) }
+
+    fun output(name: Name, key: String): IrClass? =
+        find { ClientServiceNames.signatureOutput(it, name, key) }
+
+    private fun find(model: (ClassId) -> ClassId): IrClass? {
+        val signatures = signatures ?: return null
+        return finder?.findClass(model(signatures))?.owner
+    }
+}
+
+// The type as it crosses the wire, a resource or handle marker held through its handle.
+internal fun IrType.wire(service: IrService, finder: DeclarationFinder): IrType {
+    val type = this as IrSimpleType
+    val owner = type.classOrFail.owner
+
+    val handle = when (owner) {
+        in service.resources -> Shuttle.Resource.handle
+        in service.handles -> Shuttle.Handle.serverHandle
+        else -> null
+    }
+
+    val wired = if (handle != null) {
+        finder.findClass(handle)!!.typeWith(owner.defaultType)
+    } else {
+        owner.symbol.typeWith(type.arguments.map { it.typeOrNull!!.wire(service, finder) })
+    }
+
+    return if (type.isMarkedNullable()) wired.makeNullable() else wired
+}
+
+private fun IrClass.isModel(): Boolean = listOf(
+    Shuttle.Annotation.FunctionInput.classId,
+    Shuttle.Annotation.FunctionOutput.classId,
+    Shuttle.Annotation.FunctionTransfer.classId
+).any { hasAnnotation(it.asSingleFqName()) }
 
 private fun IrConstructorCall.argument(name: Name): IrExpression? {
     val index = symbol.owner.parameters.indexOfFirst { it.name == name }

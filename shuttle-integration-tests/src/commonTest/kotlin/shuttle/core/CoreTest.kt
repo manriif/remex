@@ -211,7 +211,7 @@ class CoreTest {
         runTest {
             val transport = MemoryTransport()
             val server = ShuttleServer(RoundTripServerEnvironment(), transport)
-            val client = ShuttleClient(RoundTripClientEnvironment, transport)
+            val client = ShuttleClient(RoundTripClientEnvironment(), transport)
 
             try {
                 block(client)

@@ -25,7 +25,6 @@ import org.jetbrains.kotlin.ir.declarations.IrConstructor
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
 import org.jetbrains.kotlin.ir.declarations.IrField
-import org.jetbrains.kotlin.ir.declarations.IrFunction
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.declarations.IrValueParameter
@@ -37,7 +36,6 @@ import org.jetbrains.kotlin.ir.expressions.impl.IrTypeOperatorCallImpl
 import org.jetbrains.kotlin.ir.symbols.IrSymbol
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.classOrFail
-import org.jetbrains.kotlin.ir.types.classOrNull
 import org.jetbrains.kotlin.ir.types.makeNullable
 import org.jetbrains.kotlin.ir.types.typeWith
 import org.jetbrains.kotlin.ir.util.classId
@@ -63,12 +61,12 @@ import shuttle.compiler.fir.service.ClientServiceNames
 import shuttle.compiler.fir.service.ServiceNames
 
 // Implements what ClientServiceDeclarationExtension declares.
-// The generated API sources read the Invocable and Catchable properties of each Impl.
+// The generated API sources read the Invocable and Catchable properties of each Stub.
 internal class ClientServiceIrGenerator(private val pluginContext: IrPluginContext) {
 
     private val irBuiltIns = pluginContext.irBuiltIns
 
-    private val implementations = mutableListOf<IrClass>()
+    private val stubs = mutableListOf<IrClass>()
 
     fun generate(moduleFragment: IrModuleFragment) {
         val declarations = mutableListOf<IrDeclaration>()
@@ -85,10 +83,10 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         })
 
         declarations.filterIsInstance<IrClass>()
-            .filter { it.name == ClientServiceNames.impl }
-            .forEach { impl ->
-                implementations += impl
-                properties(impl)
+            .filter { it.name == ClientServiceNames.stub }
+            .forEach { stub ->
+                stubs += stub
+                properties(stub)
             }
 
         declarations.forEach { declaration ->
@@ -101,39 +99,49 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
     }
 
     ///////////////////////////////////////////////////////////////////////////
-    // Impl
+    // Stub
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun properties(impl: IrClass) {
-        val clientService = impl.parentAsClass
-        val service = clientService.implementedService() ?: return
-        val registrars = impl.primaryConstructor!!.regularParameter
-        val finder = pluginContext.finderForSource(impl.file)
+    // The client service instance, then the invocables and catchables registered for it.
+    private fun properties(stub: IrClass) {
+        val clientService = stub.parentAsClass
+        val finder = pluginContext.finderForSource(stub.file)
+        val service = clientService.implementedService(finder) ?: return
+        val parameters = stub.primaryConstructor!!.parameters.filter { it.kind == Regular }
+        val (instance, registrars) = parameters
         val composites = finder.coreComposites() + service.composites
 
-        service.functions.forEachIndexed { index, function ->
+        stub.initializeProperty(ClientServiceNames.service) { field ->
+            builder(field.symbol).irGet(instance)
+        }
+
+        service.functions.forEach { function ->
             val types = FunctionTypes(
                 function = function,
-                resources = service.resources,
-                handles = service.handles,
+                service = service,
                 composites = composites,
                 finder = finder
             )
 
-            impl.initializeProperty(ClientServiceNames.property(function.name, index)) { field ->
-                builder(field.symbol).registerFunction(registrars, function, types, finder)
+            val property = ClientServiceNames.property(function.name, function.key)
+
+            stub.initializeProperty(property) { field ->
+                builder(field.symbol).registerFunction(field, registrars, function, types, finder)
             }
         }
 
         service.faults.forEachIndexed { index, fault ->
-            impl.initializeProperty(ClientServiceNames.property(fault.name, index)) { field ->
-                builder(field.symbol).registerFault(field, impl, registrars, fault, finder)
+            val property = ClientServiceNames.property(fault.name, index.toString())
+
+            stub.initializeProperty(property) { field ->
+                builder(field.symbol).registerFault(field, stub, registrars, fault, finder)
             }
         }
     }
 
     // registrars.functions.create(receiver, name, signature, adapters...)
     private fun IrBuilderWithScope.registerFunction(
+        field: IrField,
         registrars: IrValueParameter,
         function: IrServiceFunction,
         types: FunctionTypes,
@@ -141,10 +149,18 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
     ): IrExpression {
         val functionsRegistrar = registrar(registrars, ClientServiceRegistrars.functions)
 
+        val output = function.output?.let { output ->
+            if (function.wrapsOutput) {
+                valueAdapter(field, output, types, finder)
+            } else {
+                adapter(output, types, finder)
+            }
+        }
+
         val adapters = listOfNotNull(
             function.input?.let { adapter(it, types, finder) },
             function.input?.let { adapter(it, types, finder) },
-            function.output?.let { adapter(it, types, finder) }
+            output
         )
 
         // The overload taking the adapters of the function. Only a function with an input imports.
@@ -167,7 +183,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
 
         val receiver = function.receiver?.name?.asString()
         val name = function.name.asString()
-        val signature = Signature.function(name, function.input, function.output)
+        val signature = function.declared.signature(function.name, types.service, finder)
 
         return irCall(create.symbol, types.invocable(finder), typeArguments.size).apply {
             typeArguments.forEachIndexed { index, type ->
@@ -185,12 +201,43 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         }
     }
 
+    // ValueExportAdapter(Wrapper, { wrapper -> wrapper.value }), for the output model of a function
+    // of the service body, which wraps the value it returns.
+    private fun IrBuilderWithScope.valueAdapter(
+        field: IrField,
+        wrapper: IrClass,
+        types: FunctionTypes,
+        finder: DeclarationFinder
+    ): IrExpression {
+        val adapter = finder.findClass(Shuttle.Client.Adapter.ValueExportAdapter.classId)!!
+        val value = types.output
+        val getter = wrapper.getPropertyGetter(ClientServiceNames.value.asString())!!
+        val companion = wrapper.companionObject()!!
+
+        val unwrap = irLambda(
+            pluginContext = pluginContext,
+            parent = field,
+            parameters = listOf(ClientServiceNames.model to wrapper.defaultType),
+            returnType = value,
+            suspend = false
+        ) { (model) ->
+            +irReturn(irCall(getter).apply { arguments[0] = irGet(model) })
+        }
+
+        val typeArguments = listOf(types.export, wrapper.defaultType, value)
+
+        return irCallConstructor(adapter.owner.primaryConstructor!!.symbol, typeArguments).apply {
+            arguments[0] = irGetObjectValue(companion.defaultType, companion.symbol)
+            arguments[1] = unwrap
+        }
+    }
+
     // registrars.faults.create(name, signature, Model::class, Parent::class, Model, reconstructor,
     // matcher). An abstract fault is never sent either way, so createAbstract takes neither
     // an adapter, a reconstruction nor a matcher.
     private fun IrBuilderWithScope.registerFault(
         field: IrField,
-        impl: IrClass,
+        stub: IrClass,
         registrars: IrValueParameter,
         fault: IrServiceFault,
         finder: DeclarationFinder
@@ -220,17 +267,17 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
             arguments[5] = irGetObjectValue(companion.defaultType, companion.symbol)
 
             if (!fault.abstract) {
-                val reconstruction = impl.reconstruction(fault.name)
-                arguments[6] = reconstructor(field, impl, model, reconstruction, finder)
-                arguments[7] = matcher(field, impl, fault)
+                val reconstruction = stub.parentAsClass.reconstruction(fault.name)
+                arguments[6] = reconstructor(field, stub, model, reconstruction, finder)
+                arguments[7] = matcher(field, stub, fault)
             }
         }
     }
 
-    // FaultReconstructor { model, cause -> this@Impl.fault(model, cause) }
+    // FaultReconstructor { model, cause -> this@Stub.service.fault(model, cause) }
     private fun IrBuilderWithScope.reconstructor(
         field: IrField,
-        impl: IrClass,
+        stub: IrClass,
         model: IrClass,
         reconstruction: IrSimpleFunction,
         finder: DeclarationFinder
@@ -252,7 +299,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
 
             body = DeclarationIrBuilder(pluginContext, symbol).irBlockBody {
                 val rebuilt = irCall(reconstruction.symbol).apply {
-                    arguments[0] = irGet(impl.thisReceiver!!)
+                    arguments[0] = service(stub)
                     arguments[1] = irGet(modelParameter)
                     arguments[2] = irGet(causeParameter)
                 }
@@ -280,14 +327,14 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         )
     }
 
-    // { throwable -> this@Impl.fault(throwable) }
+    // { throwable -> this@Stub.service.fault(throwable) }
     private fun IrBuilderWithScope.matcher(
         field: IrField,
-        impl: IrClass,
+        stub: IrClass,
         fault: IrServiceFault
     ): IrExpression {
         val throwable = irBuiltIns.throwableType
-        val matcher = impl.matcher(fault.name, irBuiltIns)
+        val matcher = stub.parentAsClass.matcher(fault.name, irBuiltIns)
 
         return irLambda(
             pluginContext = pluginContext,
@@ -297,7 +344,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
             suspend = false
         ) { (parameter) ->
             val matched = irCall(matcher.symbol).apply {
-                arguments[0] = irGet(impl.thisReceiver!!)
+                arguments[0] = service(stub)
                 arguments[1] = irGet(parameter)
             }
 
@@ -309,21 +356,20 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
     // Constructors
     ///////////////////////////////////////////////////////////////////////////
 
-    // Impl delegates to the client service, the generated companion to Any.
+    // The stub and the generated companion delegate to Any.
     private fun constructor(constructor: IrConstructor) {
         val owner = constructor.parentAsClass
 
-        val superClass = owner.superTypes
-            .mapNotNull { it.classOrNull?.owner }
-            .firstOrNull { it.kind == CLASS }
-
-        val delegate = superClass?.primaryConstructor
-            ?: irBuiltIns.anyClass.owner.primaryConstructor!!
-
         constructor.body = builder(constructor.symbol).irBlockBody {
-            +irDelegatingConstructorCall(delegate)
+            +irDelegatingConstructorCall(irBuiltIns.anyClass.owner.primaryConstructor!!)
             +irInstanceInitializerCall(owner)
         }
+    }
+
+    // this@Stub.service, the client service instance
+    private fun IrBuilderWithScope.service(stub: IrClass): IrExpression {
+        val getter = stub.getPropertyGetter(ClientServiceNames.service.asString())!!
+        return irCall(getter).apply { arguments[0] = irGet(stub.thisReceiver!!) }
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -343,21 +389,22 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         }
     }
 
-    // override fun create(registrars) = Impl(registrars)
+    // override fun create(service, registrars) = Stub(service, registrars)
     private fun create(function: IrSimpleFunction, companion: IrClass) {
-        val impl = implementations.single { it.parentAsClass == companion.parentAsClass }
-        val registrars = function.regularParameter
+        val stub = stubs.single { it.parentAsClass == companion.parentAsClass }
+        val (service, registrars) = function.parameters.filter { it.kind == Regular }
 
         function.body = builder(function.symbol).irBlockBody {
-            val created = irCallConstructor(impl.primaryConstructor!!.symbol, emptyList()).apply {
-                arguments[0] = irGet(registrars)
+            val created = irCallConstructor(stub.primaryConstructor!!.symbol, emptyList()).apply {
+                arguments[0] = irGet(service)
+                arguments[1] = irGet(registrars)
             }
 
             +irReturn(created)
         }
     }
 
-    // The FIR-declared Impl property, initialized here and read through a default getter.
+    // The FIR-declared Stub property, initialized here and read through a default getter.
     private fun IrClass.initializeProperty(name: Name, initializer: (IrField) -> IrExpression) {
         val property = properties.single { it.name == name }
         val field = property.backingField!!
@@ -376,16 +423,24 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
 
     // A resource is held by its handle and passed as its reference.
     // A composite is held as itself and passed as its reference, which carries its mapper.
+    // A function of the service body outputs the wire type of its declared output, which its
+    // synthesized output wraps.
     private inner class FunctionTypes(
         function: IrServiceFunction,
-        val resources: List<IrClass>,
-        val handles: List<IrClass>,
+        val service: IrService,
         val composites: Map<IrClass, IrClass>,
         finder: DeclarationFinder
     ) {
 
+        val resources: List<IrClass> = service.resources
+        val handles: List<IrClass> = service.handles
+
         val input: IrType = function.input?.let { value(it, finder) } ?: irBuiltIns.unitType
-        val output: IrType = function.output?.let { value(it, finder) } ?: irBuiltIns.unitType
+
+        val output: IrType = function.declared.wireOutput(service, finder)
+            ?.takeIf { function.wrapsOutput }
+            ?: function.output?.let { value(it, finder) }
+            ?: irBuiltIns.unitType
 
         val import: IrType =
             function.input?.let { twin(it, finder, export = false) } ?: irBuiltIns.unitType
@@ -507,9 +562,6 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
 
     private val IrDeclaration.isGenerated: Boolean
         get() = isGeneratedBy(ClientServiceDeclarationExtension.Key)
-
-    private val IrFunction.regularParameter: IrValueParameter
-        get() = parameters.single { it.kind == Regular }
 
     // registrars.functions or registrars.faults
     private fun IrBuilderWithScope.registrar(

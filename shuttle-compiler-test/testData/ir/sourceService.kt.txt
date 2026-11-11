@@ -1,3 +1,4 @@
+// FILE: sourceService.kt
 package test
 
 @Fault
@@ -54,24 +55,28 @@ class Failure : IllegalStateException {
 }
 
 @ClientService(service = LocalService::class)
-abstract class LocalClientService : Faults {
-  internal class Impl : LocalClientService {
-    internal val twice$0: Invocable<Int, IntReference, IntReference, Int>
-      field = registrars.<get-functions>().create<Int, IntReference, IntReference, Int>(receiver = null, name = "twice", signature = 3554105100775532955L, importAdapter = BuiltinAdapters.<get-Int>(), descriptor = BuiltinAdapters.<get-Int>(), exportAdapter = BuiltinAdapters.<get-Int>())
+class LocalClientService : LocalClientServiceInlines, Faults {
+  class Stub {
+    val service: LocalClientService
+      field = service
+      get
+
+    internal val twice$72109b6f: Invocable<Int, IntReference, IntReference, Int>
+      field = registrars.<get-functions>().create<Int, IntReference, IntReference, Int>(receiver = null, name = "twice", signature = -8857848578108606258L, importAdapter = BuiltinAdapters.<get-Int>(), descriptor = BuiltinAdapters.<get-Int>(), exportAdapter = BuiltinAdapters.<get-Int>())
       internal get
 
     internal val failure$0: ConcreteCatchable<Failure, Export>
       field = registrars.<get-faults>().create<Failure, Export>(name = "failure", signature = -958133212022953586L, model = Failure::class, parent = IllegalStateException::class, adapter = Companion, reconstructor = local fun <anonymous>(model: Failure, cause: Throwable?): Throwable {
-        return <this>.failure(model = model, cause = cause)
+        return <this>.<get-service>().failure(model = model, cause = cause)
       }
  /*-> FaultReconstructor<Failure> */, match = local fun <anonymous>(throwable: Throwable): Failure? {
-        return <this>.failure(throwable = throwable)
+        return <this>.<get-service>().failure(throwable = throwable)
       }
 )
       internal get
 
-    constructor(registrars: ClientServiceRegistrars) /* primary */ {
-      super/*LocalClientService*/()
+    internal constructor(service: LocalClientService, registrars: ClientServiceRegistrars) /* primary */ {
+      super/*Any*/()
       /* <init>() */
 
     }
@@ -79,19 +84,19 @@ abstract class LocalClientService : Faults {
   }
 
   interface Provider {
-    abstract operator fun get(key: Companion): LocalClientService
+    abstract operator fun get(key: Companion): Stub
 
   }
 
-  companion object Companion : ClientServiceFactory<LocalClientService> {
+  companion object Companion : ClientServiceFactory<LocalClientService, Stub> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun create(registrars: ClientServiceRegistrars): LocalClientService {
-      return Impl(registrars = registrars)
+    override fun create(service: LocalClientService, registrars: ClientServiceRegistrars): Stub {
+      return Stub(service = service, registrars = registrars)
     }
 
   }
@@ -112,7 +117,7 @@ abstract class LocalClientService : Faults {
 
 }
 
-@Service(id = "test.LocalService", functions = [Function(name = "twice", input = Int::class, output = Int::class)], faults = [Failure::class])
+@Service(id = "test.LocalService", faults = [Failure::class])
 interface LocalService {
   interface Faults {
     abstract fun failure(model: Failure, cause: Throwable?): Throwable
@@ -121,8 +126,17 @@ interface LocalService {
 
   }
 
+  abstract fun twice(value: Int): Int
+
 }
 
 fun direct(client: ServiceContainer<out Provider>): Invocation<Int> {
-  return client.<get-services>().get(key = Companion) as Impl.<get-twice$0>().invoke(input = 2)
+  return client.<get-services>().get(key = Companion).<get-twice$72109b6f>().invoke(input = 2)
 }
+
+// FILE: LocalClientServiceInlines.kt
+package test
+
+interface LocalClientServiceInlines {
+}
+

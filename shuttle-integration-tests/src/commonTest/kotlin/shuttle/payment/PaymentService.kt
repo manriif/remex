@@ -4,7 +4,6 @@ import kotlinx.coroutines.yield
 import shuttle.annotation.ClientEnvironment
 import shuttle.annotation.ClientService
 import shuttle.annotation.Fault
-import shuttle.annotation.Function
 import shuttle.annotation.ProgramInput
 import shuttle.annotation.ProgramOutput
 import shuttle.annotation.ServerEnvironment
@@ -32,13 +31,14 @@ class Declined : PaymentFault("Declined")
 
 @Service(
     id = "test.PaymentService",
-    functions = [
-        Function("charge", Int::class, Int::class),
-        Function("refund", Int::class, Int::class, suspend = true)
-    ],
     faults = [PaymentFault::class, PaymentRefused::class, CardExpired::class, Declined::class]
 )
-interface PaymentService
+interface PaymentService {
+
+    fun charge(value: Int): Int
+
+    suspend fun refund(value: Int): Int
+}
 
 @ProgramInput
 class Payment(val amount: Int)
@@ -111,7 +111,7 @@ interface PaymentServerEnvironment
 ///////////////////////////////////////////////////////////////////////////
 
 @ClientService(PaymentService::class)
-abstract class PaymentClientService : PaymentFaults
+class PaymentClientService : PaymentFaults
 
 @ClientEnvironment(PaymentClientService::class)
 interface PaymentClientEnvironment

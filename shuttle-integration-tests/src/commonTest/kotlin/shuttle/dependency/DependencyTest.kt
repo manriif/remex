@@ -39,7 +39,7 @@ class DependencyTest {
         runTest {
             val transport = MemoryTransport()
             val server = ShuttleServer(CalendarServerEnvironment(CalendarServerService()), transport)
-            val client = ShuttleClient(CalendarClientEnvironment, transport)
+            val client = ShuttleClient(CalendarClientEnvironment(), transport)
 
             try {
                 block(client)

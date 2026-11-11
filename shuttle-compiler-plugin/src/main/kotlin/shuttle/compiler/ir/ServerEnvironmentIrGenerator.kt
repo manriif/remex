@@ -19,7 +19,6 @@ import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.types.classOrFail
 import org.jetbrains.kotlin.ir.util.companionObject
-import org.jetbrains.kotlin.ir.util.constructors
 import org.jetbrains.kotlin.ir.util.defaultType
 import org.jetbrains.kotlin.ir.util.file
 import org.jetbrains.kotlin.ir.util.functions
@@ -82,9 +81,7 @@ internal class ServerEnvironmentIrGenerator(private val pluginContext: IrPluginC
 
         // A defaulted service is built with its constructor without arguments.
         services.filter { it.defaultValue != null }.forEach { service ->
-            val constructor = service.type.classOrFail.owner.constructors.first {
-                it.parameters.none { parameter -> parameter.kind == Regular }
-            }
+            val constructor = service.type.classOrFail.owner.defaultConstructor()
 
             service.defaultValue = DeclarationIrBuilder(pluginContext, service.symbol).run {
                 irExprBody(irCallConstructor(constructor.symbol, emptyList()))

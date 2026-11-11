@@ -3,7 +3,6 @@ package test
 import shuttle.adapter.Mapper
 import shuttle.annotation.ClientService
 import shuttle.annotation.Composite
-import shuttle.annotation.Function
 import shuttle.annotation.FunctionInput
 import shuttle.annotation.FunctionOutput
 import shuttle.annotation.FunctionTransfer
@@ -29,9 +28,6 @@ class Limit(val value: Int)
 @FunctionInput
 class Range(val start: Int, val end: Int?, val limit: Limit?, val span: Span)
 
-@FunctionInput
-class Query(val name: String, val range: Range?)
-
 @FunctionOutput
 class Window(val start: Int, val end: Int?)
 
@@ -40,10 +36,12 @@ class Found(val name: String, val window: Window?)
 
 @Service(
     id = "test.NullableService",
-    functions = [Function("find", Query::class, Found::class)],
     composites = [Composite(Span::class, SpanMapper::class)]
 )
-interface NullableService
+interface NullableService {
+
+    fun find(name: String, range: Range?): Found
+}
 
 @ServerService(NullableService::class)
 class NullableServerService {
@@ -52,4 +50,11 @@ class NullableServerService {
 }
 
 @ClientService(NullableService::class)
-abstract class NullableClientService
+class NullableClientService
+
+// What the API writer generates for the inputs crossing through models.
+internal object NullableClientServiceSignatures {
+
+    @FunctionInput
+    class Find16388a8bInput(val name: String, val range: Range?)
+}

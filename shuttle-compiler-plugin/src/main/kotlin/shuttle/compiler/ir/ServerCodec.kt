@@ -21,7 +21,10 @@ import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrValueDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrValueParameter
 import org.jetbrains.kotlin.ir.expressions.IrExpression
+import org.jetbrains.kotlin.ir.declarations.IrParameterKind
+import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
+import org.jetbrains.kotlin.ir.util.parentAsClass
 import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.typeOrFail
 import org.jetbrains.kotlin.ir.types.IrType
@@ -160,6 +163,64 @@ internal class ServerCodec(
         }
 
         return resolve(owner, fields).map(::irGet)
+    }
+
+    // The inputs of a function of the service body, read in order, a handle on top as its
+    // object. A left out defaulted one takes the default its generated function computes from
+    // the earlier inputs it names.
+    fun IrStatementsBuilder<*>.declaredArguments(
+        inputs: List<Pair<Name, IrType>>,
+        defaults: Map<Name, IrSimpleFunction>,
+        reader: IrValueDeclaration
+    ): List<IrExpression> {
+        val resolved = mutableMapOf<Name, IrValueDeclaration>()
+
+        return inputs.map { (name, type) ->
+            val default = defaults[name]
+
+            val kind: FieldKind = when {
+                default == null -> Regular
+                type.isMarkedNullable() -> DefaultedNullable
+                else -> Defaulted
+            }
+
+            val (read, value) = kind.read(type) { read(it, reader, unwrapped = true) }
+            val presence = read?.let { irTemporary(it) }
+            val field = irTemporary(value)
+
+            val input = if (default == null) {
+                field
+            } else {
+                val computed = defaultOf(default, resolved)
+
+                val resolution = if (presence != null) {
+                    irIfNull(type, irGet(presence), computed, irGet(field))
+                } else {
+                    irIfNull(type, irGet(field), computed, notNullValue(field))
+                }
+
+                irTemporary(resolution)
+            }
+
+            resolved[name] = input
+            irGet(input)
+        }
+    }
+
+    // Defaults.name3Parameter(earlier inputs), by the names of its parameters.
+    private fun IrBuilderWithScope.defaultOf(
+        function: IrSimpleFunction,
+        inputs: Map<Name, IrValueDeclaration>
+    ): IrExpression {
+        val defaults = function.parentAsClass
+
+        return irCall(function.symbol).apply {
+            arguments[0] = irGetObjectValue(defaults.defaultType, defaults.symbol)
+
+            function.parameters.filter { it.kind == IrParameterKind.Regular }.forEach {
+                arguments[it.indexInParameters] = irGet(inputs.getValue(it.name))
+            }
+        }
     }
 
     // Reads the leaves of a field: the presence of a defaulted nullable one, then its value.
@@ -541,6 +602,30 @@ internal class ServerCodec(
         return irCall(pluginContext.irBuiltIns.checkNotNullSymbol, notNullType, 1).apply {
             typeArguments[0] = notNullType
             arguments[0] = value
+        }
+    }
+
+    // What a server function returns, by its wire type. The function returns the object of a
+    // handle on top, which the writer owns or keeps, behind a presence when nullable.
+    fun IrBuilderWithScope.writeReturned(
+        value: IrExpression,
+        type: IrType,
+        writer: IrValueDeclaration
+    ): IrExpression {
+        if (type.classOrFail.owner.classId !in HandleTypes) {
+            return write(value, type, writer)
+        }
+
+        if (!type.isMarkedNullable()) {
+            return writeOwned(value, type, writer)
+        }
+
+        return irBlock {
+            val returned = irTemporary(value)
+            val booleanType = pluginContext.irBuiltIns.booleanType
+
+            +write(present(returned), booleanType, writer, nullable = true)
+            +write("writeNullable${kindOf(type).name}", irGet(returned), writer)
         }
     }
 

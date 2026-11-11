@@ -87,12 +87,8 @@ internal fun ServiceType.Composite.reference(): TypeName =
 // Inline types
 ///////////////////////////////////////////////////////////////////////////
 
-// The parameters of an inline input or of a lambda input, as the references programs hold.
-// Null when one of them has no reference.
-internal fun ServiceType.inlineParameters(
-    service: ServiceDescription,
-    session: FirSession
-): List<ParameterSpec>? = inlineValues(service, session)?.map { value ->
+// The parameters of an inline function or of a lambda, as the references programs hold.
+internal fun List<InlineValue>.parameters(): List<ParameterSpec> = map { value ->
     val reference = value.type.inlineReference()!!
 
     val type = if (value.nullable) {

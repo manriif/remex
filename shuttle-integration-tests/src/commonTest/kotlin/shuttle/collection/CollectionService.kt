@@ -5,7 +5,6 @@ import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.fold
 import shuttle.annotation.ClientEnvironment
 import shuttle.annotation.ClientService
-import shuttle.annotation.Function
 import shuttle.annotation.FunctionInput
 import shuttle.annotation.FunctionOutput
 import shuttle.annotation.FunctionTransfer
@@ -36,13 +35,6 @@ class Tally(
 class MaybeNumbers(val numbers: Numbers?)
 
 @FunctionInput
-class MaybeTally(val tally: Tally?)
-
-// A nullable stream or collection travels behind its presence, like a nullable model.
-@FunctionInput
-class NullableNumbers(val values: Flow<Int>?)
-
-@FunctionInput
 class Counts(val tags: List<String>?, val codes: Array<Int>?, val extra: Set<Int> = setOf(100))
 
 @FunctionInput
@@ -71,13 +63,6 @@ class Matrix(val rows: List<List<Int>>, val tagged: List<Tagged>)
 @FunctionInput
 class Bag(val items: List<Int>)
 
-@FunctionInput
-class Bags(val bags: Flow<Bag>)
-
-// A map travels whole, as its entries, its values may be collections or models.
-@FunctionInput
-class Scores(val scores: Map<String, Int>)
-
 @FunctionOutput
 class Ranking(val ranks: Map<String, List<Int>>, val points: Map<Int, Tagged>)
 
@@ -101,16 +86,6 @@ class Paired(
 @FunctionTransfer
 class Labeled(val labels: Map<String, Int>)
 
-@FunctionInput
-class Optionals(
-    val labels: Map<String, Int>?,
-    val maps: List<Map<String, Int>>,
-    val spots: List<Spot?>,
-    val rows: List<List<Int>?>,
-    val pairs: List<Pair<Int, String>?>,
-    val labeled: Labeled?
-)
-
 @FunctionOutput
 class Optioned(
     val labels: Map<String, Int>?,
@@ -122,15 +97,6 @@ class Optioned(
     val nested: Map<String, Map<Int, String>>
 )
 
-// Primitive arrays travel like arrays of their builtins.
-@FunctionInput
-class Primitives(
-    val ints: IntArray,
-    val flags: BooleanArray?,
-    val grid: List<DoubleArray>,
-    val letters: CharArray
-)
-
 @FunctionOutput
 class Primitived(
     val ints: IntArray,
@@ -140,28 +106,57 @@ class Primitived(
     val letters: CharArray
 )
 
-@Service(
-    id = "test.CollectionService",
-    functions = [
-        Function("sum", Numbers::class, Int::class, suspend = true),
-        Function("measure", Tally::class, Int::class),
-        Function("sumIfAny", MaybeNumbers::class, Int::class, suspend = true),
-        Function("measureIfAny", MaybeTally::class, Int::class),
-        Function("sumOrNull", NullableNumbers::class, Int::class, suspend = true),
-        Function("countAll", Counts::class, Int::class),
-        Function("echoed", Echo::class, Boolean::class, suspend = true),
-        Function("table", Int::class, Rows::class),
-        Function("gridSum", Grid::class, Int::class),
-        Function("square", Int::class, Matrix::class),
-        Function("countItems", Bags::class, Int::class, suspend = true),
-        Function("scoreSum", Scores::class, Int::class),
-        Function("rank", Int::class, Ranking::class),
-        Function("pairUp", Pairs::class, Paired::class),
-        Function("echoOptionals", Optionals::class, Optioned::class),
-        Function("primitiveArrays", Primitives::class, Primitived::class)
-    ]
-)
-interface CollectionService
+@Service(id = "test.CollectionService")
+interface CollectionService {
+
+    suspend fun sum(values: Flow<Int>): Int
+
+    fun measure(values: List<Int>, names: Set<String>, codes: Array<Int>, spots: List<Spot>): Int
+
+    suspend fun sumIfAny(numbers: Numbers?): Int
+
+    fun measureIfAny(tally: Tally?): Int
+
+    suspend fun sumOrNull(values: Flow<Int>?): Int
+
+    fun countAll(tags: List<String>?, codes: Array<Int>?, extra: Set<Int> = setOf(100)): Int
+
+    suspend fun echoed(count: Int, sink: FlowCollector<Int>?): Boolean
+
+    fun table(value: Int): Rows
+
+    fun gridSum(rows: List<List<Int>>): Int
+
+    fun square(value: Int): Matrix
+
+    suspend fun countItems(bags: Flow<Bag>): Int
+
+    fun scoreSum(scores: Map<String, Int>): Int
+
+    fun rank(value: Int): Ranking
+
+    fun pairUp(
+        pair: Pair<String, Int>,
+        triples: List<Triple<Int, String, Spot>>,
+        maybe: Pair<Int, Int>?
+    ): Paired
+
+    fun echoOptionals(
+        labels: Map<String, Int>?,
+        maps: List<Map<String, Int>>,
+        spots: List<Spot?>,
+        rows: List<List<Int>?>,
+        pairs: List<Pair<Int, String>?>,
+        labeled: Labeled?
+    ): Optioned
+
+    fun primitiveArrays(
+        ints: IntArray,
+        flags: BooleanArray?,
+        grid: List<DoubleArray>,
+        letters: CharArray
+    ): Primitived
+}
 
 // Plain collections, as an existing app model has them. Programs read them as flows.
 @ProgramInput
@@ -602,7 +597,7 @@ interface CollectionServerEnvironment
 ///////////////////////////////////////////////////////////////////////////
 
 @ClientService(CollectionService::class)
-abstract class CollectionClientService
+class CollectionClientService
 
 @ClientEnvironment(CollectionClientService::class)
 interface CollectionClientEnvironment

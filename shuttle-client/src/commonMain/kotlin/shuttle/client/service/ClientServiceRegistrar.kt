@@ -5,8 +5,9 @@ import shuttle.annotation.ShuttleGeneratedApi
 @ShuttleGeneratedApi
 public interface ClientServiceRegistrar {
 
-    public fun <Service> register(
+    public fun <Service, Stub> register(
         id: String,
-        factory: ClientServiceFactory<Service>
-    ): Service
+        service: Service,
+        factory: ClientServiceFactory<Service, Stub>
+    ): Stub
 }

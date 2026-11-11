@@ -1,14 +1,19 @@
+// FILE: clientEnvironment.kt
 package test
 
 @ClientService(service = TestService::class)
-abstract class TestClientService : Faults {
-  internal class Impl : TestClientService {
-    internal val twice$0: Invocable<Int, IntReference, IntReference, Int>
-      field = registrars.<get-functions>().create<Int, IntReference, IntReference, Int>(receiver = null, name = "twice", signature = 3554105100775532955L, importAdapter = BuiltinAdapters.<get-Int>(), descriptor = BuiltinAdapters.<get-Int>(), exportAdapter = BuiltinAdapters.<get-Int>())
+class TestClientService : TestClientServiceInlines, Faults {
+  class Stub {
+    val service: TestClientService
+      field = service
+      get
+
+    internal val twice$72109b6f: Invocable<Int, IntReference, IntReference, Int>
+      field = registrars.<get-functions>().create<Int, IntReference, IntReference, Int>(receiver = null, name = "twice", signature = -8857848578108606258L, importAdapter = BuiltinAdapters.<get-Int>(), descriptor = BuiltinAdapters.<get-Int>(), exportAdapter = BuiltinAdapters.<get-Int>())
       internal get
 
-    constructor(registrars: ClientServiceRegistrars) /* primary */ {
-      super/*TestClientService*/()
+    internal constructor(service: TestClientService, registrars: ClientServiceRegistrars) /* primary */ {
+      super/*Any*/()
       /* <init>() */
 
     }
@@ -16,19 +21,19 @@ abstract class TestClientService : Faults {
   }
 
   interface Provider {
-    abstract operator fun get(key: Companion): TestClientService
+    abstract operator fun get(key: Companion): Stub
 
   }
 
-  companion object Companion : ClientServiceFactory<TestClientService> {
+  companion object Companion : ClientServiceFactory<TestClientService, Stub> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun create(registrars: ClientServiceRegistrars): TestClientService {
-      return Impl(registrars = registrars)
+    override fun create(service: TestClientService, registrars: ClientServiceRegistrars): Stub {
+      return Stub(service = service, registrars = registrars)
     }
 
   }
@@ -44,49 +49,54 @@ abstract class TestClientService : Faults {
 @ClientEnvironment(services = [TestClientService::class])
 interface TestEnvironment : Provider, Provider {
   internal class Impl : TestEnvironment {
-    internal val service0: CoreClientService
+    internal val service0: Stub
       field = service0
       get
 
-    internal val service1: TestClientService
+    internal val service1: Stub
       field = service1
       get
 
-    constructor(service0: CoreClientService, service1: TestClientService) /* primary */ {
+    constructor(service0: Stub, service1: Stub) /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override operator fun get(key: Companion): CoreClientService {
+    override operator fun get(key: Companion): Stub {
       return <this>.<get-service0>()
     }
 
-    override operator fun get(key: Companion): TestClientService {
+    override operator fun get(key: Companion): Stub {
       return <this>.<get-service1>()
     }
 
   }
 
-  companion object Companion : ClientEnvironmentFactory<TestEnvironment> {
+  companion object Companion {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun ClientServiceRegistrar.create(): TestEnvironment {
-      return Impl(service0 = <this>.register<CoreClientService>(id = "shuttle.builtin.CoreService", factory = Companion), service1 = <this>.register<TestClientService>(id = "test.TestService", factory = Companion))
+    operator fun invoke(testClientService: TestClientService = TestClientService()): ClientEnvironmentFactory<TestEnvironment> {
+      return local fun <anonymous>(registrar: ClientServiceRegistrar): TestEnvironment {
+        return Impl(service0 = registrar.register<CoreClientService, Stub>(id = "shuttle.builtin.CoreService", service = CoreClientService(), factory = Companion), service1 = registrar.register<TestClientService, Stub>(id = "test.TestService", service = testClientService, factory = Companion))
+      }
+ /*-> ClientEnvironmentFactory<TestEnvironment> */
     }
 
   }
 
 }
 
-@Service(id = "test.TestService", functions = [Function(name = "twice", input = Int::class, output = Int::class)])
+@Service(id = "test.TestService")
 interface TestService {
   interface Faults {
   }
+
+  abstract fun twice(value: Int): Int
 
 }
 
@@ -95,10 +105,20 @@ fun direct(client: ShuttleClient<TestEnvironment>, value: Int): Invocation<Int> 
 }
 
 fun factory(): ClientEnvironmentFactory<TestEnvironment> {
-  return Companion
+  return Companion.invoke()
 }
 
 context(environment: TestEnvironment, scope: BlockScope<*>)
 fun program(value: IntReference): IntReference {
   return CountOneBits(/* provider = environment, scope = scope, <this> = value */)
+}
+
+fun shared(service: TestClientService): ClientEnvironmentFactory<TestEnvironment> {
+  return Companion.invoke(testClientService = service)
+}
+
+// FILE: TestClientServiceInlines.kt
+package test
+
+interface TestClientServiceInlines {
 }

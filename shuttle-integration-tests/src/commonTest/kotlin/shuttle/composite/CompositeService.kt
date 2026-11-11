@@ -1,13 +1,15 @@
 package shuttle.composite
 
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.FlowCollector
 import shuttle.adapter.Mapper
 import shuttle.annotation.ClientEnvironment
 import shuttle.annotation.ClientService
 import shuttle.annotation.Composite
-import shuttle.annotation.Function
 import shuttle.annotation.FunctionInput
 import shuttle.annotation.FunctionOutput
 import shuttle.annotation.ProgramInput
@@ -29,25 +31,37 @@ object StatusMapper : Mapper<Status, Int> {
 @FunctionInput
 class Wait(val timeout: Duration, val status: Status)
 
-// Composites sit in collections and maps, as their transfers.
-@FunctionInput
-class Waits(val timeouts: List<Duration>, val statuses: Map<Status, Duration?>)
-
 @FunctionOutput
 class Timeline(val sorted: List<Duration>, val statuses: Set<Status>)
 
 @Service(
     id = "test.CompositeService",
-    functions = [
-        Function("status", Int::class, Status::class),
-        Function("waitFor", Wait::class, Duration::class),
-        Function("doubled", Duration::class, Duration::class),
-        Function("timeline", Waits::class, Timeline::class)
-    ],
-    extensions = [Function("label", Status::class, String::class)],
     composites = [Composite(Status::class, StatusMapper::class)]
 )
-interface CompositeService
+interface CompositeService {
+
+    fun status(value: Int): Status
+
+    fun waitFor(timeout: Duration, status: Status): Duration
+
+    fun doubled(value: Duration): Duration
+
+    fun timeline(timeouts: List<Duration>, statuses: Map<Status, Duration?>): Timeline
+
+    fun Status.label(): String
+
+    // A factory called on the companion, operators and a flow, declared in the service body.
+    fun Duration.Companion.ofMinutes(count: Int): Duration
+
+    operator fun Status.plus(other: Status): Status
+
+    operator fun Status.contains(other: Status): Boolean
+
+    fun Status.repeated(times: Int): Flow<String>
+
+    // Defaults reading the receiver and an earlier parameter.
+    fun Status.describe(prefix: String = name, times: Int = prefix.length): String
+}
 
 @ProgramInput
 class Request(val timeout: Duration, val status: Status)
@@ -96,9 +110,22 @@ class CompositeServerService {
     override fun waitFor(timeout: Duration, status: Status): Duration =
         if (status == Status.Busy) timeout * 2 else timeout
 
-    override fun label(value: Status): String = value.name
+    override fun Status.label(): String = this.name
 
     override fun doubled(value: Duration): Duration = value * 2
+
+    override fun Duration.Companion.ofMinutes(count: Int): Duration = count.minutes
+
+    // The status with the higher code.
+    override fun Status.plus(other: Status): Status = if (code >= other.code) this else other
+
+    override fun Status.contains(other: Status): Boolean = code >= other.code
+
+    override suspend fun Status.repeated(times: Int, collector: FlowCollector<String>) {
+        repeat(times) { collector.emit(name) }
+    }
+
+    override fun Status.describe(prefix: String, times: Int): String = "$prefix x$times"
 
     override fun timeline(timeouts: List<Duration>, statuses: Map<Status, Duration?>): Timeline =
         Timeline(timeouts.sorted(), statuses.keys)
@@ -112,7 +139,7 @@ interface CompositeServerEnvironment
 ///////////////////////////////////////////////////////////////////////////
 
 @ClientService(CompositeService::class)
-abstract class CompositeClientService
+class CompositeClientService
 
 @ClientEnvironment(CompositeClientService::class)
 interface CompositeClientEnvironment

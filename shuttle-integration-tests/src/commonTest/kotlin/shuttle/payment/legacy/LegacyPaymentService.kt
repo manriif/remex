@@ -3,14 +3,14 @@ package shuttle.payment.legacy
 import shuttle.annotation.ClientEnvironment
 import shuttle.annotation.ClientService
 import shuttle.annotation.Fault
-import shuttle.annotation.Function
 import shuttle.annotation.ServerEnvironment
 import shuttle.annotation.ServerService
 import shuttle.annotation.Service
 import shuttle.fault.IllegalStateException
 
 // The payment service as it was when PaymentRefused did not extend PaymentFault yet.
-// The entries match by name and signature, only the hierarchy differs.
+// The entries match by name and signature, only the hierarchy differs. Its functions are declared
+// in another order than today's, which the handshake accepts.
 
 @Fault
 sealed class PaymentFault(message: String?) : IllegalStateException(message)
@@ -26,13 +26,14 @@ class Declined : PaymentFault("Declined")
 
 @Service(
     id = "test.PaymentService",
-    functions = [
-        Function("charge", Int::class, Int::class),
-        Function("refund", Int::class, Int::class, suspend = true)
-    ],
     faults = [PaymentFault::class, PaymentRefused::class, CardExpired::class, Declined::class]
 )
-interface LegacyPaymentService
+interface LegacyPaymentService {
+
+    suspend fun refund(value: Int): Int
+
+    fun charge(value: Int): Int
+}
 
 class LegacyRefusedException(val code: Int) : kotlin.IllegalStateException("Legacy refused $code")
 
@@ -59,16 +60,16 @@ interface LegacyPaymentFaults : LegacyPaymentService.Faults {
 @ServerService(LegacyPaymentService::class)
 class LegacyPaymentServerService : LegacyPaymentFaults {
 
-    override fun charge(value: Int): Int = value
-
     override suspend fun refund(value: Int): Int = value
+
+    override fun charge(value: Int): Int = value
 }
 
 @ServerEnvironment(LegacyPaymentServerService::class)
 interface LegacyPaymentServerEnvironment
 
 @ClientService(LegacyPaymentService::class)
-abstract class LegacyPaymentClientService : LegacyPaymentFaults
+class LegacyPaymentClientService : LegacyPaymentFaults
 
 @ClientEnvironment(LegacyPaymentClientService::class)
 interface LegacyPaymentClientEnvironment

@@ -7,7 +7,6 @@ import org.jetbrains.kotlin.fir.declarations.utils.isCompanion
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationPredicateRegistrar
 import org.jetbrains.kotlin.fir.extensions.FirSupertypeGenerationExtension
 import org.jetbrains.kotlin.fir.extensions.predicateBasedProvider
-import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.FirResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.classId
@@ -38,13 +37,9 @@ internal class ClientServiceSupertypeExtension(session: FirSession) :
         val existing = resolvedSupertypes.mapNotNull { it.coneType.classId }
 
         val supertypes = if (classLikeDeclaration.isClientService) {
-            // The inline functions interface is a generated source, missing until generated.
-            val inlines = ClientServiceNames.inlines(classId)
-                .takeIf { session.symbolProvider.getClassLikeSymbolByClassId(it) != null }
-
             listOfNotNull(
                 typeResolver.faults(classLikeDeclaration, ClientService.classId, session),
-                inlines?.constructClassLikeType()
+                ClientServiceNames.inlines(classId).constructClassLikeType()
             )
         } else {
             val service = classId.outerClassId ?: return emptyList()

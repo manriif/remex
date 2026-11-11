@@ -26,14 +26,6 @@ import kotlin.uuid.Uuid
 import kotlinx.coroutines.flow.FlowCollector
 import shuttle.annotation.ServerEnvironment
 import shuttle.annotation.ServerService
-import shuttle.model.NullableBooleanModel
-import shuttle.model.NullableCharModel
-import shuttle.model.NullableDoubleModel
-import shuttle.model.NullableDurationModel
-import shuttle.model.NullableFloatModel
-import shuttle.model.NullableInstantModel
-import shuttle.model.NullableIntModel
-import shuttle.model.NullableLongModel
 import shuttle.server.service.ServerServiceRegistrarImpl.Companion.install
 import shuttle.service.CORE_SERVICE
 import shuttle.service.CoreFaults
@@ -167,670 +159,689 @@ internal class CoreServerService : CoreFaults {
     // Int
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun countOneBits(value: Int): Int = value.countOneBits()
+    override fun Int.countOneBits(): Int = CoreFunctions.countOneBits(this)
 
-    override fun countLeadingZeroBits(value: Int): Int = value.countLeadingZeroBits()
+    override fun Int.countLeadingZeroBits(): Int = CoreFunctions.countLeadingZeroBits(this)
 
-    override fun countTrailingZeroBits(value: Int): Int = value.countTrailingZeroBits()
+    override fun Int.countTrailingZeroBits(): Int = CoreFunctions.countTrailingZeroBits(this)
 
-    override fun takeHighestOneBit(value: Int): Int = value.takeHighestOneBit()
+    override fun Int.takeHighestOneBit(): Int = CoreFunctions.takeHighestOneBit(this)
 
-    override fun takeLowestOneBit(value: Int): Int = value.takeLowestOneBit()
+    override fun Int.takeLowestOneBit(): Int = CoreFunctions.takeLowestOneBit(this)
 
-    override fun absoluteValue(value: Int): Int = value.absoluteValue
+    override val Int.absoluteValue: Int
+        get() = CoreFunctions.absoluteValue(this)
 
-    override fun sign(value: Int): Int = value.sign
+    override val Int.sign: Int
+        get() = CoreFunctions.sign(this)
 
-    override fun coerceAtLeast(value: Int, other: Int): Int = value.coerceAtLeast(other)
+    override fun Int.coerceAtLeast(other: Int): Int = CoreFunctions.coerceAtLeast(this, other)
 
-    override fun coerceAtMost(value: Int, other: Int): Int = value.coerceAtMost(other)
+    override fun Int.coerceAtMost(other: Int): Int = CoreFunctions.coerceAtMost(this, other)
 
-    override fun coerceIn(value: Int, minimumValue: Int, maximumValue: Int): Int =
-        value.coerceIn(minimumValue, maximumValue)
+    override fun Int.coerceIn(minimumValue: Int, maximumValue: Int): Int =
+        CoreFunctions.coerceIn(this, minimumValue, maximumValue)
 
-    override fun mod(value: Int, other: Int): Int = value.mod(other)
+    override fun Int.mod(other: Int): Int = CoreFunctions.mod(this, other)
 
-    override fun floorDiv(value: Int, other: Int): Int = value.floorDiv(other)
+    override fun Int.floorDiv(other: Int): Int = CoreFunctions.floorDiv(this, other)
 
-    override fun rotateLeft(value: Int, other: Int): Int = value.rotateLeft(other)
+    override fun Int.rotateLeft(other: Int): Int = CoreFunctions.rotateLeft(this, other)
 
-    override fun rotateRight(value: Int, other: Int): Int = value.rotateRight(other)
+    override fun Int.rotateRight(other: Int): Int = CoreFunctions.rotateRight(this, other)
 
-    override fun toString(value: Int, other: Int): String = value.toString(other)
+    override fun Int.toString(other: Int): String = CoreFunctions.toString(this, other)
 
-    override fun toHexString(value: Int): String = value.toHexString()
+    override fun Int.toHexString(): String = CoreFunctions.toHexString(this)
 
-    override fun digitToChar(value: Int): Char = value.digitToChar()
+    override fun Int.digitToChar(): Char = CoreFunctions.digitToChar(this)
 
     ///////////////////////////////////////////////////////////////////////////
     // Long
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun countOneBits(value: Long): Int = value.countOneBits()
+    override fun Long.countOneBits(): Int = CoreFunctions.countOneBits(this)
 
-    override fun countLeadingZeroBits(value: Long): Int = value.countLeadingZeroBits()
+    override fun Long.countLeadingZeroBits(): Int = CoreFunctions.countLeadingZeroBits(this)
 
-    override fun countTrailingZeroBits(value: Long): Int = value.countTrailingZeroBits()
+    override fun Long.countTrailingZeroBits(): Int = CoreFunctions.countTrailingZeroBits(this)
 
-    override fun takeHighestOneBit(value: Long): Long = value.takeHighestOneBit()
+    override fun Long.takeHighestOneBit(): Long = CoreFunctions.takeHighestOneBit(this)
 
-    override fun takeLowestOneBit(value: Long): Long = value.takeLowestOneBit()
+    override fun Long.takeLowestOneBit(): Long = CoreFunctions.takeLowestOneBit(this)
 
-    override fun absoluteValue(value: Long): Long = value.absoluteValue
+    override val Long.absoluteValue: Long
+        get() = CoreFunctions.absoluteValue(this)
 
-    override fun sign(value: Long): Int = value.sign
+    override val Long.sign: Int
+        get() = CoreFunctions.sign(this)
 
-    override fun coerceAtLeast(value: Long, other: Long): Long = value.coerceAtLeast(other)
+    override fun Long.coerceAtLeast(other: Long): Long = CoreFunctions.coerceAtLeast(this, other)
 
-    override fun coerceAtMost(value: Long, other: Long): Long = value.coerceAtMost(other)
+    override fun Long.coerceAtMost(other: Long): Long = CoreFunctions.coerceAtMost(this, other)
 
-    override fun coerceIn(value: Long, minimumValue: Long, maximumValue: Long): Long =
-        value.coerceIn(minimumValue, maximumValue)
+    override fun Long.coerceIn(minimumValue: Long, maximumValue: Long): Long =
+        CoreFunctions.coerceIn(this, minimumValue, maximumValue)
 
-    override fun mod(value: Long, other: Long): Long = value.mod(other)
+    override fun Long.mod(other: Long): Long = CoreFunctions.mod(this, other)
 
-    override fun floorDiv(value: Long, other: Long): Long = value.floorDiv(other)
+    override fun Long.floorDiv(other: Long): Long = CoreFunctions.floorDiv(this, other)
 
-    override fun rotateLeft(value: Long, other: Int): Long = value.rotateLeft(other)
+    override fun Long.rotateLeft(other: Int): Long = CoreFunctions.rotateLeft(this, other)
 
-    override fun rotateRight(value: Long, other: Int): Long = value.rotateRight(other)
+    override fun Long.rotateRight(other: Int): Long = CoreFunctions.rotateRight(this, other)
 
-    override fun toString(value: Long, other: Int): String = value.toString(other)
+    override fun Long.toString(other: Int): String = CoreFunctions.toString(this, other)
 
-    override fun toHexString(value: Long): String = value.toHexString()
+    override fun Long.toHexString(): String = CoreFunctions.toHexString(this)
 
     ///////////////////////////////////////////////////////////////////////////
     // Float
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun absoluteValue(value: Float): Float = value.absoluteValue
+    override val Float.absoluteValue: Float
+        get() = CoreFunctions.absoluteValue(this)
 
-    override fun sign(value: Float): Float = value.sign
+    override val Float.sign: Float
+        get() = CoreFunctions.sign(this)
 
-    override fun isNaN(value: Float): Boolean = value.isNaN()
+    override fun Float.isNaN(): Boolean = CoreFunctions.isNaN(this)
 
-    override fun isInfinite(value: Float): Boolean = value.isInfinite()
+    override fun Float.isInfinite(): Boolean = CoreFunctions.isInfinite(this)
 
-    override fun isFinite(value: Float): Boolean = value.isFinite()
+    override fun Float.isFinite(): Boolean = CoreFunctions.isFinite(this)
 
-    override fun roundToInt(value: Float): Int = value.roundToInt()
+    override fun Float.roundToInt(): Int = CoreFunctions.roundToInt(this)
 
-    override fun roundToLong(value: Float): Long = value.roundToLong()
+    override fun Float.roundToLong(): Long = CoreFunctions.roundToLong(this)
 
-    override fun pow(value: Float, other: Float): Float = value.pow(other)
+    override fun Float.pow(other: Float): Float = CoreFunctions.pow(this, other)
 
-    override fun pow(value: Float, other: Int): Float = value.pow(other)
+    override fun Float.pow(other: Int): Float = CoreFunctions.pow(this, other)
 
-    override fun withSign(value: Float, other: Float): Float = value.withSign(other)
+    override fun Float.withSign(other: Float): Float = CoreFunctions.withSign(this, other)
 
-    override fun withSign(value: Float, other: Int): Float = value.withSign(other)
+    override fun Float.withSign(other: Int): Float = CoreFunctions.withSign(this, other)
 
-    override fun coerceAtLeast(value: Float, other: Float): Float = value.coerceAtLeast(other)
+    override fun Float.coerceAtLeast(other: Float): Float = CoreFunctions.coerceAtLeast(this, other)
 
-    override fun coerceAtMost(value: Float, other: Float): Float = value.coerceAtMost(other)
+    override fun Float.coerceAtMost(other: Float): Float = CoreFunctions.coerceAtMost(this, other)
 
-    override fun coerceIn(value: Float, minimumValue: Float, maximumValue: Float): Float =
-        value.coerceIn(minimumValue, maximumValue)
+    override fun Float.coerceIn(minimumValue: Float, maximumValue: Float): Float =
+        CoreFunctions.coerceIn(this, minimumValue, maximumValue)
 
     ///////////////////////////////////////////////////////////////////////////
     // Double
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun absoluteValue(value: Double): Double = value.absoluteValue
+    override val Double.absoluteValue: Double
+        get() = CoreFunctions.absoluteValue(this)
 
-    override fun sign(value: Double): Double = value.sign
+    override val Double.sign: Double
+        get() = CoreFunctions.sign(this)
 
-    override fun isNaN(value: Double): Boolean = value.isNaN()
+    override fun Double.isNaN(): Boolean = CoreFunctions.isNaN(this)
 
-    override fun isInfinite(value: Double): Boolean = value.isInfinite()
+    override fun Double.isInfinite(): Boolean = CoreFunctions.isInfinite(this)
 
-    override fun isFinite(value: Double): Boolean = value.isFinite()
+    override fun Double.isFinite(): Boolean = CoreFunctions.isFinite(this)
 
-    override fun roundToInt(value: Double): Int = value.roundToInt()
+    override fun Double.roundToInt(): Int = CoreFunctions.roundToInt(this)
 
-    override fun roundToLong(value: Double): Long = value.roundToLong()
+    override fun Double.roundToLong(): Long = CoreFunctions.roundToLong(this)
 
-    override fun pow(value: Double, other: Double): Double = value.pow(other)
+    override fun Double.pow(other: Double): Double = CoreFunctions.pow(this, other)
 
-    override fun pow(value: Double, other: Int): Double = value.pow(other)
+    override fun Double.pow(other: Int): Double = CoreFunctions.pow(this, other)
 
-    override fun withSign(value: Double, other: Double): Double = value.withSign(other)
+    override fun Double.withSign(other: Double): Double = CoreFunctions.withSign(this, other)
 
-    override fun withSign(value: Double, other: Int): Double = value.withSign(other)
+    override fun Double.withSign(other: Int): Double = CoreFunctions.withSign(this, other)
 
-    override fun coerceAtLeast(value: Double, other: Double): Double = value.coerceAtLeast(other)
+    override fun Double.coerceAtLeast(other: Double): Double =
+        CoreFunctions.coerceAtLeast(this, other)
 
-    override fun coerceAtMost(value: Double, other: Double): Double = value.coerceAtMost(other)
+    override fun Double.coerceAtMost(other: Double): Double =
+        CoreFunctions.coerceAtMost(this, other)
 
-    override fun coerceIn(value: Double, minimumValue: Double, maximumValue: Double): Double =
-        value.coerceIn(minimumValue, maximumValue)
+    override fun Double.coerceIn(minimumValue: Double, maximumValue: Double): Double =
+        CoreFunctions.coerceIn(this, minimumValue, maximumValue)
 
     ///////////////////////////////////////////////////////////////////////////
     // Char
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun isDigit(value: Char): Boolean = value.isDigit()
+    override fun Char.isDigit(): Boolean = CoreFunctions.isDigit(this)
 
-    override fun isLetter(value: Char): Boolean = value.isLetter()
+    override fun Char.isLetter(): Boolean = CoreFunctions.isLetter(this)
 
-    override fun isLetterOrDigit(value: Char): Boolean = value.isLetterOrDigit()
+    override fun Char.isLetterOrDigit(): Boolean = CoreFunctions.isLetterOrDigit(this)
 
-    override fun isWhitespace(value: Char): Boolean = value.isWhitespace()
+    override fun Char.isWhitespace(): Boolean = CoreFunctions.isWhitespace(this)
 
-    override fun isUpperCase(value: Char): Boolean = value.isUpperCase()
+    override fun Char.isUpperCase(): Boolean = CoreFunctions.isUpperCase(this)
 
-    override fun isLowerCase(value: Char): Boolean = value.isLowerCase()
+    override fun Char.isLowerCase(): Boolean = CoreFunctions.isLowerCase(this)
 
-    override fun uppercaseChar(value: Char): Char = value.uppercaseChar()
+    override fun Char.uppercaseChar(): Char = CoreFunctions.uppercaseChar(this)
 
-    override fun lowercaseChar(value: Char): Char = value.lowercaseChar()
+    override fun Char.lowercaseChar(): Char = CoreFunctions.lowercaseChar(this)
 
-    override fun uppercase(value: Char): String = value.uppercase()
+    override fun Char.uppercase(): String = CoreFunctions.uppercase(this)
 
-    override fun lowercase(value: Char): String = value.lowercase()
+    override fun Char.lowercase(): String = CoreFunctions.lowercase(this)
 
-    override fun digitToInt(value: Char): Int = value.digitToInt()
+    override fun Char.digitToInt(): Int = CoreFunctions.digitToInt(this)
 
-    override fun digitToIntOrNull(value: Char): NullableIntModel =
-        NullableIntModel(value.digitToIntOrNull())
+    override fun Char.digitToIntOrNull(): Int? = CoreFunctions.digitToIntOrNull(this)
 
-    override fun digitToInt(value: Char, radix: Int): Int = value.digitToInt(radix)
+    override fun Char.digitToInt(radix: Int): Int = CoreFunctions.digitToInt(this, radix)
 
-    override fun digitToIntOrNull(value: Char, radix: Int): NullableIntModel =
-        NullableIntModel(value.digitToIntOrNull(radix))
+    override fun Char.digitToIntOrNull(radix: Int): Int? =
+        CoreFunctions.digitToIntOrNull(this, radix)
 
-    override fun equals(value: Char, other: Char, ignoreCase: Boolean): Boolean =
-        value.equals(other, ignoreCase)
+    override fun Char.equals(other: Char, ignoreCase: Boolean): Boolean =
+        CoreFunctions.equals(this, other, ignoreCase)
 
-    override fun titlecase(value: Char): String = value.titlecase()
+    override fun Char.titlecase(): String = CoreFunctions.titlecase(this)
 
     ///////////////////////////////////////////////////////////////////////////
     // String
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun lowercase(value: String): String = value.lowercase()
+    override fun String.lowercase(): String = CoreFunctions.lowercase(this)
 
-    override fun uppercase(value: String): String = value.uppercase()
+    override fun String.uppercase(): String = CoreFunctions.uppercase(this)
 
-    override fun trim(value: String): String = value.trim()
+    override fun String.trim(): String = CoreFunctions.trim(this)
 
-    override fun trimStart(value: String): String = value.trimStart()
+    override fun String.trimStart(): String = CoreFunctions.trimStart(this)
 
-    override fun trimEnd(value: String): String = value.trimEnd()
+    override fun String.trimEnd(): String = CoreFunctions.trimEnd(this)
 
-    override fun reversed(value: String): String = value.reversed()
+    override fun String.reversed(): String = CoreFunctions.reversed(this)
 
-    override fun isBlank(value: String): Boolean = value.isBlank()
+    override fun String.isBlank(): Boolean = CoreFunctions.isBlank(this)
 
-    override fun isNotBlank(value: String): Boolean = value.isNotBlank()
+    override fun String.isNotBlank(): Boolean = CoreFunctions.isNotBlank(this)
 
-    override fun first(value: String): Char = value.first()
+    override fun String.first(): Char = CoreFunctions.first(this)
 
-    override fun last(value: String): Char = value.last()
+    override fun String.last(): Char = CoreFunctions.last(this)
 
-    override fun firstOrNull(value: String): NullableCharModel =
-        NullableCharModel(value.firstOrNull())
+    override fun String.firstOrNull(): Char? = CoreFunctions.firstOrNull(this)
 
-    override fun lastOrNull(value: String): NullableCharModel =
-        NullableCharModel(value.lastOrNull())
+    override fun String.lastOrNull(): Char? = CoreFunctions.lastOrNull(this)
 
-    override fun substring(value: String, other: Int): String = value.substring(other)
+    override fun String.substring(other: Int): String = CoreFunctions.substring(this, other)
 
-    override fun substring(value: String, startIndex: Int, endIndex: Int): String =
-        value.substring(startIndex, endIndex)
+    override fun String.substring(startIndex: Int, endIndex: Int): String =
+        CoreFunctions.substring(this, startIndex, endIndex)
 
-    override fun take(value: String, other: Int): String = value.take(other)
+    override fun String.take(other: Int): String = CoreFunctions.take(this, other)
 
-    override fun drop(value: String, other: Int): String = value.drop(other)
+    override fun String.drop(other: Int): String = CoreFunctions.drop(this, other)
 
-    override fun takeLast(value: String, other: Int): String = value.takeLast(other)
+    override fun String.takeLast(other: Int): String = CoreFunctions.takeLast(this, other)
 
-    override fun dropLast(value: String, other: Int): String = value.dropLast(other)
+    override fun String.dropLast(other: Int): String = CoreFunctions.dropLast(this, other)
 
-    override fun repeat(value: String, other: Int): String = value.repeat(other)
+    override fun String.repeat(other: Int): String = CoreFunctions.repeat(this, other)
 
-    override fun indexOf(value: String, string: String, startIndex: Int, ignoreCase: Boolean): Int =
-        value.indexOf(string, startIndex, ignoreCase)
+    override fun String.indexOf(string: String, startIndex: Int, ignoreCase: Boolean): Int =
+        CoreFunctions.indexOf(this, string, startIndex, ignoreCase)
 
-    override fun indexOf(value: String, char: Char, startIndex: Int, ignoreCase: Boolean): Int =
-        value.indexOf(char, startIndex, ignoreCase)
+    override fun String.indexOf(char: Char, startIndex: Int, ignoreCase: Boolean): Int =
+        CoreFunctions.indexOf(this, char, startIndex, ignoreCase)
 
-    override fun lastIndexOf(
-        value: String,
-        string: String,
-        startIndex: Int,
-        ignoreCase: Boolean
-    ): Int = value.lastIndexOf(string, startIndex, ignoreCase)
+    override fun String.lastIndexOf(string: String, startIndex: Int, ignoreCase: Boolean): Int =
+        CoreFunctions.lastIndexOf(this, string, startIndex, ignoreCase)
 
-    override fun lastIndexOf(value: String, char: Char, startIndex: Int, ignoreCase: Boolean): Int =
-        value.lastIndexOf(char, startIndex, ignoreCase)
+    override fun String.lastIndexOf(char: Char, startIndex: Int, ignoreCase: Boolean): Int =
+        CoreFunctions.lastIndexOf(this, char, startIndex, ignoreCase)
 
-    override fun removePrefix(value: String, other: String): String = value.removePrefix(other)
+    override fun String.removePrefix(other: String): String =
+        CoreFunctions.removePrefix(this, other)
 
-    override fun removeSuffix(value: String, other: String): String = value.removeSuffix(other)
+    override fun String.removeSuffix(other: String): String =
+        CoreFunctions.removeSuffix(this, other)
 
-    override fun replace(value: String, oldValue: String, newValue: String): String =
-        value.replace(oldValue, newValue)
+    override fun String.replace(oldValue: String, newValue: String): String =
+        CoreFunctions.replace(this, oldValue, newValue)
 
-    override fun padStart(value: String, length: Int, padChar: Char): String =
-        value.padStart(length, padChar)
+    override fun String.padStart(length: Int, padChar: Char): String =
+        CoreFunctions.padStart(this, length, padChar)
 
-    override fun padEnd(value: String, length: Int, padChar: Char): String =
-        value.padEnd(length, padChar)
+    override fun String.padEnd(length: Int, padChar: Char): String =
+        CoreFunctions.padEnd(this, length, padChar)
 
-    override fun toIntOrNull(value: String): NullableIntModel =
-        NullableIntModel(value.toIntOrNull())
+    override fun String.toIntOrNull(): Int? = CoreFunctions.toIntOrNull(this)
 
-    override fun toLongOrNull(value: String): NullableLongModel =
-        NullableLongModel(value.toLongOrNull())
+    override fun String.toLongOrNull(): Long? = CoreFunctions.toLongOrNull(this)
 
-    override fun toDoubleOrNull(value: String): NullableDoubleModel =
-        NullableDoubleModel(value.toDoubleOrNull())
+    override fun String.toDoubleOrNull(): Double? = CoreFunctions.toDoubleOrNull(this)
 
-    override fun encodeToByteArray(value: String): ByteArray = value.encodeToByteArray()
+    override fun String.encodeToByteArray(): ByteArray = CoreFunctions.encodeToByteArray(this)
 
-    override fun encodeToByteArray(
-        value: String,
+    override fun String.encodeToByteArray(
         startIndex: Int,
         endIndex: Int,
         throwOnInvalidSequence: Boolean
-    ): ByteArray = value.encodeToByteArray(startIndex, endIndex, throwOnInvalidSequence)
+    ): ByteArray =
+        CoreFunctions.encodeToByteArray(this, startIndex, endIndex, throwOnInvalidSequence)
 
-    override fun equals(value: String, other: String, ignoreCase: Boolean): Boolean =
-        value.equals(other, ignoreCase)
+    override fun String.equals(other: String, ignoreCase: Boolean): Boolean =
+        CoreFunctions.equals(this, other, ignoreCase)
 
-    override fun compareTo(value: String, other: String, ignoreCase: Boolean): Int =
-        value.compareTo(other, ignoreCase)
+    override fun String.compareTo(other: String, ignoreCase: Boolean): Int =
+        CoreFunctions.compareTo(this, other, ignoreCase)
 
-    override fun substringBefore(value: String, delimiter: String): String =
-        value.substringBefore(delimiter)
+    override fun String.substringBefore(delimiter: String): String =
+        CoreFunctions.substringBefore(this, delimiter)
 
-    override fun substringAfter(value: String, delimiter: String): String =
-        value.substringAfter(delimiter)
+    override fun String.substringAfter(delimiter: String): String =
+        CoreFunctions.substringAfter(this, delimiter)
 
-    override fun substringBeforeLast(value: String, delimiter: String): String =
-        value.substringBeforeLast(delimiter)
+    override fun String.substringBeforeLast(delimiter: String): String =
+        CoreFunctions.substringBeforeLast(this, delimiter)
 
-    override fun substringAfterLast(value: String, delimiter: String): String =
-        value.substringAfterLast(delimiter)
+    override fun String.substringAfterLast(delimiter: String): String =
+        CoreFunctions.substringAfterLast(this, delimiter)
 
-    override fun removeSurrounding(value: String, delimiter: String): String =
-        value.removeSurrounding(delimiter)
+    override fun String.removeSurrounding(delimiter: String): String =
+        CoreFunctions.removeSurrounding(this, delimiter)
 
-    override fun replace(value: String, oldChar: Char, newChar: Char): String =
-        value.replace(oldChar, newChar)
+    override fun String.replace(oldChar: Char, newChar: Char): String =
+        CoreFunctions.replace(this, oldChar, newChar)
 
-    override fun replaceFirst(value: String, oldValue: String, newValue: String): String =
-        value.replaceFirst(oldValue, newValue)
+    override fun String.replaceFirst(oldValue: String, newValue: String): String =
+        CoreFunctions.replaceFirst(this, oldValue, newValue)
 
-    override fun getOrNull(value: String, other: Int): NullableCharModel =
-        NullableCharModel(value.getOrNull(other))
+    override fun String.getOrNull(other: Int): Char? = CoreFunctions.getOrNull(this, other)
 
-    override fun toInt(value: String): Int = value.toInt()
+    override fun String.toInt(): Int = CoreFunctions.toInt(this)
 
-    override fun toLong(value: String): Long = value.toLong()
+    override fun String.toLong(): Long = CoreFunctions.toLong(this)
 
-    override fun toFloat(value: String): Float = value.toFloat()
+    override fun String.toFloat(): Float = CoreFunctions.toFloat(this)
 
-    override fun toDouble(value: String): Double = value.toDouble()
+    override fun String.toDouble(): Double = CoreFunctions.toDouble(this)
 
-    override fun toFloatOrNull(value: String): NullableFloatModel =
-        NullableFloatModel(value.toFloatOrNull())
+    override fun String.toFloatOrNull(): Float? = CoreFunctions.toFloatOrNull(this)
 
-    override fun toInt(value: String, radix: Int): Int = value.toInt(radix)
+    override fun String.toInt(radix: Int): Int = CoreFunctions.toInt(this, radix)
 
-    override fun toIntOrNull(value: String, radix: Int): NullableIntModel =
-        NullableIntModel(value.toIntOrNull(radix))
+    override fun String.toIntOrNull(radix: Int): Int? = CoreFunctions.toIntOrNull(this, radix)
 
-    override fun toLong(value: String, radix: Int): Long = value.toLong(radix)
+    override fun String.toLong(radix: Int): Long = CoreFunctions.toLong(this, radix)
 
-    override fun toLongOrNull(value: String, radix: Int): NullableLongModel =
-        NullableLongModel(value.toLongOrNull(radix))
+    override fun String.toLongOrNull(radix: Int): Long? = CoreFunctions.toLongOrNull(this, radix)
 
-    override fun toBoolean(value: String): Boolean = value.toBoolean()
+    override fun String.toBoolean(): Boolean = CoreFunctions.toBoolean(this)
 
-    override fun toBooleanStrict(value: String): Boolean = value.toBooleanStrict()
+    override fun String.toBooleanStrict(): Boolean = CoreFunctions.toBooleanStrict(this)
 
-    override fun toBooleanStrictOrNull(value: String): NullableBooleanModel =
-        NullableBooleanModel(value.toBooleanStrictOrNull())
+    override fun String.toBooleanStrictOrNull(): Boolean? =
+        CoreFunctions.toBooleanStrictOrNull(this)
 
-    override fun hexToInt(value: String): Int = value.hexToInt()
+    override fun String.hexToInt(): Int = CoreFunctions.hexToInt(this)
 
-    override fun hexToLong(value: String): Long = value.hexToLong()
+    override fun String.hexToLong(): Long = CoreFunctions.hexToLong(this)
 
-    override fun hexToByteArray(value: String): ByteArray = value.hexToByteArray()
+    override fun String.hexToByteArray(): ByteArray = CoreFunctions.hexToByteArray(this)
 
-    override fun lastIndex(value: String): Int = value.lastIndex
+    override val String.lastIndex: Int
+        get() = CoreFunctions.lastIndex(this)
 
-    override fun isNullOrEmpty(value: String?): Boolean = value.isNullOrEmpty()
+    override fun String?.isNullOrEmpty(): Boolean = CoreFunctions.isNullOrEmpty(this)
 
-    override fun isNullOrBlank(value: String?): Boolean = value.isNullOrBlank()
+    override fun String?.isNullOrBlank(): Boolean = CoreFunctions.isNullOrBlank(this)
 
-    override fun orEmpty(value: String?): String = value.orEmpty()
+    override fun String?.orEmpty(): String = CoreFunctions.orEmpty(this)
 
-    override suspend fun splitToSequence(
-        value: String,
+    override suspend fun String.splitToSequence(
         delimiter: String,
         collector: FlowCollector<String>
-    ) {
-        value.splitToSequence(delimiter).forEach { collector.emit(it) }
-    }
+    ) =
+        CoreFunctions.splitToSequence(this, delimiter, collector)
 
-    override suspend fun lineSequence(value: String, collector: FlowCollector<String>) {
-        value.lineSequence().forEach { collector.emit(it) }
-    }
+    override suspend fun String.lineSequence(collector: FlowCollector<String>) =
+        CoreFunctions.lineSequence(this, collector)
 
-    override suspend fun chunkedSequence(
-        value: String,
-        size: Int,
-        collector: FlowCollector<String>
-    ) {
-        value.chunkedSequence(size).forEach { collector.emit(it) }
-    }
+    override suspend fun String.chunkedSequence(size: Int, collector: FlowCollector<String>) =
+        CoreFunctions.chunkedSequence(this, size, collector)
 
     ///////////////////////////////////////////////////////////////////////////
     // ByteArray
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun copyOfRange(value: ByteArray, fromIndex: Int, toIndex: Int): ByteArray =
-        value.copyOfRange(fromIndex, toIndex)
+    override fun ByteArray.copyOfRange(fromIndex: Int, toIndex: Int): ByteArray =
+        CoreFunctions.copyOfRange(this, fromIndex, toIndex)
 
-    override fun contentEquals(value: ByteArray, other: ByteArray): Boolean =
-        value.contentEquals(other)
+    override fun ByteArray.contentEquals(other: ByteArray): Boolean =
+        CoreFunctions.contentEquals(this, other)
 
-    override fun plus(value: ByteArray, other: ByteArray): ByteArray = value + other
+    override fun ByteArray.plus(other: ByteArray): ByteArray = CoreFunctions.plus(this, other)
 
-    override fun decodeToString(value: ByteArray): String = value.decodeToString()
+    override fun ByteArray.decodeToString(): String = CoreFunctions.decodeToString(this)
 
-    override fun decodeToString(
-        value: ByteArray,
+    override fun ByteArray.decodeToString(
         startIndex: Int,
         endIndex: Int,
         throwOnInvalidSequence: Boolean
-    ): String = value.decodeToString(startIndex, endIndex, throwOnInvalidSequence)
+    ): String =
+        CoreFunctions.decodeToString(this, startIndex, endIndex, throwOnInvalidSequence)
 
-    override fun copyOf(value: ByteArray): ByteArray = value.copyOf()
+    override fun ByteArray.copyOf(): ByteArray = CoreFunctions.copyOf(this)
 
-    override fun copyOf(value: ByteArray, newSize: Int): ByteArray = value.copyOf(newSize)
+    override fun ByteArray.copyOf(newSize: Int): ByteArray = CoreFunctions.copyOf(this, newSize)
 
-    override fun indexOf(value: ByteArray, element: Byte): Int = value.indexOf(element)
+    override fun ByteArray.indexOf(element: Byte): Int = CoreFunctions.indexOf(this, element)
 
-    override fun contains(value: ByteArray, element: Byte): Boolean = element in value
+    override fun ByteArray.contains(element: Byte): Boolean = CoreFunctions.contains(this, element)
 
-    override fun toHexString(value: ByteArray): String = value.toHexString()
+    override fun ByteArray.toHexString(): String = CoreFunctions.toHexString(this)
 
-    override fun contentToString(value: ByteArray): String = value.contentToString()
+    override fun ByteArray.contentToString(): String = CoreFunctions.contentToString(this)
 
     ///////////////////////////////////////////////////////////////////////////
     // Unsigned numbers
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun plus(value: UByte, other: UByte): UInt = value + other
+    override fun UByte.plus(other: UByte): UInt = CoreFunctions.plus(this, other)
 
-    override fun minus(value: UByte, other: UByte): UInt = value - other
+    override fun UByte.minus(other: UByte): UInt = CoreFunctions.minus(this, other)
 
-    override fun times(value: UByte, other: UByte): UInt = value * other
+    override fun UByte.times(other: UByte): UInt = CoreFunctions.times(this, other)
 
-    override fun div(value: UByte, other: UByte): UInt = value / other
+    override fun UByte.div(other: UByte): UInt = CoreFunctions.div(this, other)
 
-    override fun rem(value: UByte, other: UByte): UInt = value % other
+    override fun UByte.rem(other: UByte): UInt = CoreFunctions.rem(this, other)
 
-    override fun compareTo(value: UByte, other: UByte): Int = value.compareTo(other)
+    override fun UByte.compareTo(other: UByte): Int = CoreFunctions.compareTo(this, other)
 
-    override fun and(value: UByte, other: UByte): UByte = value and other
+    override fun UByte.and(other: UByte): UByte = CoreFunctions.and(this, other)
 
-    override fun or(value: UByte, other: UByte): UByte = value or other
+    override fun UByte.or(other: UByte): UByte = CoreFunctions.or(this, other)
 
-    override fun xor(value: UByte, other: UByte): UByte = value xor other
+    override fun UByte.xor(other: UByte): UByte = CoreFunctions.xor(this, other)
 
-    override fun inv(value: UByte): UByte = value.inv()
+    override fun UByte.inv(): UByte = CoreFunctions.inv(this)
 
-    override fun toByte(value: UByte): Byte = value.toByte()
+    override fun UByte.toByte(): Byte = CoreFunctions.toByte(this)
 
-    override fun toShort(value: UByte): Short = value.toShort()
+    override fun UByte.toShort(): Short = CoreFunctions.toShort(this)
 
-    override fun toInt(value: UByte): Int = value.toInt()
+    override fun UByte.toInt(): Int = CoreFunctions.toInt(this)
 
-    override fun toLong(value: UByte): Long = value.toLong()
+    override fun UByte.toLong(): Long = CoreFunctions.toLong(this)
 
-    override fun toDouble(value: UByte): Double = value.toDouble()
+    override fun UByte.toDouble(): Double = CoreFunctions.toDouble(this)
 
-    override fun plus(value: UShort, other: UShort): UInt = value + other
+    override fun UShort.plus(other: UShort): UInt = CoreFunctions.plus(this, other)
 
-    override fun minus(value: UShort, other: UShort): UInt = value - other
+    override fun UShort.minus(other: UShort): UInt = CoreFunctions.minus(this, other)
 
-    override fun times(value: UShort, other: UShort): UInt = value * other
+    override fun UShort.times(other: UShort): UInt = CoreFunctions.times(this, other)
 
-    override fun div(value: UShort, other: UShort): UInt = value / other
+    override fun UShort.div(other: UShort): UInt = CoreFunctions.div(this, other)
 
-    override fun rem(value: UShort, other: UShort): UInt = value % other
+    override fun UShort.rem(other: UShort): UInt = CoreFunctions.rem(this, other)
 
-    override fun compareTo(value: UShort, other: UShort): Int = value.compareTo(other)
+    override fun UShort.compareTo(other: UShort): Int = CoreFunctions.compareTo(this, other)
 
-    override fun and(value: UShort, other: UShort): UShort = value and other
+    override fun UShort.and(other: UShort): UShort = CoreFunctions.and(this, other)
 
-    override fun or(value: UShort, other: UShort): UShort = value or other
+    override fun UShort.or(other: UShort): UShort = CoreFunctions.or(this, other)
 
-    override fun xor(value: UShort, other: UShort): UShort = value xor other
+    override fun UShort.xor(other: UShort): UShort = CoreFunctions.xor(this, other)
 
-    override fun inv(value: UShort): UShort = value.inv()
+    override fun UShort.inv(): UShort = CoreFunctions.inv(this)
 
-    override fun toByte(value: UShort): Byte = value.toByte()
+    override fun UShort.toByte(): Byte = CoreFunctions.toByte(this)
 
-    override fun toShort(value: UShort): Short = value.toShort()
+    override fun UShort.toShort(): Short = CoreFunctions.toShort(this)
 
-    override fun toInt(value: UShort): Int = value.toInt()
+    override fun UShort.toInt(): Int = CoreFunctions.toInt(this)
 
-    override fun toLong(value: UShort): Long = value.toLong()
+    override fun UShort.toLong(): Long = CoreFunctions.toLong(this)
 
-    override fun toDouble(value: UShort): Double = value.toDouble()
+    override fun UShort.toDouble(): Double = CoreFunctions.toDouble(this)
 
-    override fun plus(value: UInt, other: UInt): UInt = value + other
+    override fun UInt.plus(other: UInt): UInt = CoreFunctions.plus(this, other)
 
-    override fun minus(value: UInt, other: UInt): UInt = value - other
+    override fun UInt.minus(other: UInt): UInt = CoreFunctions.minus(this, other)
 
-    override fun times(value: UInt, other: UInt): UInt = value * other
+    override fun UInt.times(other: UInt): UInt = CoreFunctions.times(this, other)
 
-    override fun div(value: UInt, other: UInt): UInt = value / other
+    override fun UInt.div(other: UInt): UInt = CoreFunctions.div(this, other)
 
-    override fun rem(value: UInt, other: UInt): UInt = value % other
+    override fun UInt.rem(other: UInt): UInt = CoreFunctions.rem(this, other)
 
-    override fun compareTo(value: UInt, other: UInt): Int = value.compareTo(other)
+    override fun UInt.compareTo(other: UInt): Int = CoreFunctions.compareTo(this, other)
 
-    override fun and(value: UInt, other: UInt): UInt = value and other
+    override fun UInt.and(other: UInt): UInt = CoreFunctions.and(this, other)
 
-    override fun or(value: UInt, other: UInt): UInt = value or other
+    override fun UInt.or(other: UInt): UInt = CoreFunctions.or(this, other)
 
-    override fun xor(value: UInt, other: UInt): UInt = value xor other
+    override fun UInt.xor(other: UInt): UInt = CoreFunctions.xor(this, other)
 
-    override fun inv(value: UInt): UInt = value.inv()
+    override fun UInt.inv(): UInt = CoreFunctions.inv(this)
 
-    override fun shl(value: UInt, bitCount: Int): UInt = value shl bitCount
+    override fun UInt.shl(bitCount: Int): UInt = CoreFunctions.shl(this, bitCount)
 
-    override fun shr(value: UInt, bitCount: Int): UInt = value shr bitCount
+    override fun UInt.shr(bitCount: Int): UInt = CoreFunctions.shr(this, bitCount)
 
-    override fun toByte(value: UInt): Byte = value.toByte()
+    override fun UInt.toByte(): Byte = CoreFunctions.toByte(this)
 
-    override fun toShort(value: UInt): Short = value.toShort()
+    override fun UInt.toShort(): Short = CoreFunctions.toShort(this)
 
-    override fun toInt(value: UInt): Int = value.toInt()
+    override fun UInt.toInt(): Int = CoreFunctions.toInt(this)
 
-    override fun toLong(value: UInt): Long = value.toLong()
+    override fun UInt.toLong(): Long = CoreFunctions.toLong(this)
 
-    override fun toDouble(value: UInt): Double = value.toDouble()
+    override fun UInt.toDouble(): Double = CoreFunctions.toDouble(this)
 
-    override fun plus(value: ULong, other: ULong): ULong = value + other
+    override fun ULong.plus(other: ULong): ULong = CoreFunctions.plus(this, other)
 
-    override fun minus(value: ULong, other: ULong): ULong = value - other
+    override fun ULong.minus(other: ULong): ULong = CoreFunctions.minus(this, other)
 
-    override fun times(value: ULong, other: ULong): ULong = value * other
+    override fun ULong.times(other: ULong): ULong = CoreFunctions.times(this, other)
 
-    override fun div(value: ULong, other: ULong): ULong = value / other
+    override fun ULong.div(other: ULong): ULong = CoreFunctions.div(this, other)
 
-    override fun rem(value: ULong, other: ULong): ULong = value % other
+    override fun ULong.rem(other: ULong): ULong = CoreFunctions.rem(this, other)
 
-    override fun compareTo(value: ULong, other: ULong): Int = value.compareTo(other)
+    override fun ULong.compareTo(other: ULong): Int = CoreFunctions.compareTo(this, other)
 
-    override fun and(value: ULong, other: ULong): ULong = value and other
+    override fun ULong.and(other: ULong): ULong = CoreFunctions.and(this, other)
 
-    override fun or(value: ULong, other: ULong): ULong = value or other
+    override fun ULong.or(other: ULong): ULong = CoreFunctions.or(this, other)
 
-    override fun xor(value: ULong, other: ULong): ULong = value xor other
+    override fun ULong.xor(other: ULong): ULong = CoreFunctions.xor(this, other)
 
-    override fun inv(value: ULong): ULong = value.inv()
+    override fun ULong.inv(): ULong = CoreFunctions.inv(this)
 
-    override fun shl(value: ULong, bitCount: Int): ULong = value shl bitCount
+    override fun ULong.shl(bitCount: Int): ULong = CoreFunctions.shl(this, bitCount)
 
-    override fun shr(value: ULong, bitCount: Int): ULong = value shr bitCount
+    override fun ULong.shr(bitCount: Int): ULong = CoreFunctions.shr(this, bitCount)
 
-    override fun toByte(value: ULong): Byte = value.toByte()
+    override fun ULong.toByte(): Byte = CoreFunctions.toByte(this)
 
-    override fun toShort(value: ULong): Short = value.toShort()
+    override fun ULong.toShort(): Short = CoreFunctions.toShort(this)
 
-    override fun toInt(value: ULong): Int = value.toInt()
+    override fun ULong.toInt(): Int = CoreFunctions.toInt(this)
 
-    override fun toLong(value: ULong): Long = value.toLong()
+    override fun ULong.toLong(): Long = CoreFunctions.toLong(this)
 
-    override fun toDouble(value: ULong): Double = value.toDouble()
+    override fun ULong.toDouble(): Double = CoreFunctions.toDouble(this)
 
-    override fun toUByte(value: Int): UByte = value.toUByte()
+    override fun Int.toUByte(): UByte = CoreFunctions.toUByte(this)
 
-    override fun toUShort(value: Int): UShort = value.toUShort()
+    override fun Int.toUShort(): UShort = CoreFunctions.toUShort(this)
 
-    override fun toUInt(value: Int): UInt = value.toUInt()
+    override fun Int.toUInt(): UInt = CoreFunctions.toUInt(this)
 
-    override fun toULong(value: Int): ULong = value.toULong()
+    override fun Int.toULong(): ULong = CoreFunctions.toULong(this)
 
-    override fun toUByte(value: Long): UByte = value.toUByte()
+    override fun Long.toUByte(): UByte = CoreFunctions.toUByte(this)
 
-    override fun toUShort(value: Long): UShort = value.toUShort()
+    override fun Long.toUShort(): UShort = CoreFunctions.toUShort(this)
 
-    override fun toUInt(value: Long): UInt = value.toUInt()
+    override fun Long.toUInt(): UInt = CoreFunctions.toUInt(this)
 
-    override fun toULong(value: Long): ULong = value.toULong()
+    override fun Long.toULong(): ULong = CoreFunctions.toULong(this)
 
     ///////////////////////////////////////////////////////////////////////////
     // Duration
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun nanoseconds(value: Int): Duration = value.nanoseconds
+    override val Int.nanoseconds: Duration
+        get() = CoreFunctions.nanoseconds(this)
 
-    override fun microseconds(value: Int): Duration = value.microseconds
+    override val Int.microseconds: Duration
+        get() = CoreFunctions.microseconds(this)
 
-    override fun milliseconds(value: Int): Duration = value.milliseconds
+    override val Int.milliseconds: Duration
+        get() = CoreFunctions.milliseconds(this)
 
-    override fun seconds(value: Int): Duration = value.seconds
+    override val Int.seconds: Duration
+        get() = CoreFunctions.seconds(this)
 
-    override fun minutes(value: Int): Duration = value.minutes
+    override val Int.minutes: Duration
+        get() = CoreFunctions.minutes(this)
 
-    override fun hours(value: Int): Duration = value.hours
+    override val Int.hours: Duration
+        get() = CoreFunctions.hours(this)
 
-    override fun days(value: Int): Duration = value.days
+    override val Int.days: Duration
+        get() = CoreFunctions.days(this)
 
-    override fun toDuration(value: Int, unit: DurationUnit): Duration = value.toDuration(unit)
+    override fun Int.toDuration(unit: DurationUnit): Duration = CoreFunctions.toDuration(this, unit)
 
-    override fun nanoseconds(value: Long): Duration = value.nanoseconds
+    override val Long.nanoseconds: Duration
+        get() = CoreFunctions.nanoseconds(this)
 
-    override fun microseconds(value: Long): Duration = value.microseconds
+    override val Long.microseconds: Duration
+        get() = CoreFunctions.microseconds(this)
 
-    override fun milliseconds(value: Long): Duration = value.milliseconds
+    override val Long.milliseconds: Duration
+        get() = CoreFunctions.milliseconds(this)
 
-    override fun seconds(value: Long): Duration = value.seconds
+    override val Long.seconds: Duration
+        get() = CoreFunctions.seconds(this)
 
-    override fun minutes(value: Long): Duration = value.minutes
+    override val Long.minutes: Duration
+        get() = CoreFunctions.minutes(this)
 
-    override fun hours(value: Long): Duration = value.hours
+    override val Long.hours: Duration
+        get() = CoreFunctions.hours(this)
 
-    override fun days(value: Long): Duration = value.days
+    override val Long.days: Duration
+        get() = CoreFunctions.days(this)
 
-    override fun toDuration(value: Long, unit: DurationUnit): Duration = value.toDuration(unit)
+    override fun Long.toDuration(unit: DurationUnit): Duration =
+        CoreFunctions.toDuration(this, unit)
 
-    override fun nanoseconds(value: Double): Duration = value.nanoseconds
+    override val Double.nanoseconds: Duration
+        get() = CoreFunctions.nanoseconds(this)
 
-    override fun microseconds(value: Double): Duration = value.microseconds
+    override val Double.microseconds: Duration
+        get() = CoreFunctions.microseconds(this)
 
-    override fun milliseconds(value: Double): Duration = value.milliseconds
+    override val Double.milliseconds: Duration
+        get() = CoreFunctions.milliseconds(this)
 
-    override fun seconds(value: Double): Duration = value.seconds
+    override val Double.seconds: Duration
+        get() = CoreFunctions.seconds(this)
 
-    override fun minutes(value: Double): Duration = value.minutes
+    override val Double.minutes: Duration
+        get() = CoreFunctions.minutes(this)
 
-    override fun hours(value: Double): Duration = value.hours
+    override val Double.hours: Duration
+        get() = CoreFunctions.hours(this)
 
-    override fun days(value: Double): Duration = value.days
+    override val Double.days: Duration
+        get() = CoreFunctions.days(this)
 
-    override fun toDuration(value: Double, unit: DurationUnit): Duration = value.toDuration(unit)
+    override fun Double.toDuration(unit: DurationUnit): Duration =
+        CoreFunctions.toDuration(this, unit)
 
-    override fun plus(value: Duration, other: Duration): Duration = value + other
+    override fun Duration.plus(other: Duration): Duration = CoreFunctions.plus(this, other)
 
-    override fun minus(value: Duration, other: Duration): Duration = value - other
+    override fun Duration.minus(other: Duration): Duration = CoreFunctions.minus(this, other)
 
-    override fun times(value: Duration, other: Int): Duration = value * other
+    override fun Duration.times(other: Int): Duration = CoreFunctions.times(this, other)
 
-    override fun times(value: Duration, other: Double): Duration = value * other
+    override fun Duration.times(other: Double): Duration = CoreFunctions.times(this, other)
 
-    override fun div(value: Duration, other: Int): Duration = value / other
+    override fun Duration.div(other: Int): Duration = CoreFunctions.div(this, other)
 
-    override fun div(value: Duration, other: Double): Duration = value / other
+    override fun Duration.div(other: Double): Duration = CoreFunctions.div(this, other)
 
-    override fun div(value: Duration, other: Duration): Double = value / other
+    override fun Duration.div(other: Duration): Double = CoreFunctions.div(this, other)
 
-    override fun unaryMinus(value: Duration): Duration = -value
+    override fun Duration.unaryMinus(): Duration = CoreFunctions.unaryMinus(this)
 
-    override fun compareTo(value: Duration, other: Duration): Int = value.compareTo(other)
+    override fun Duration.compareTo(other: Duration): Int = CoreFunctions.compareTo(this, other)
 
-    override fun coerceAtLeast(value: Duration, other: Duration): Duration =
-        value.coerceAtLeast(other)
+    override fun Duration.coerceAtLeast(other: Duration): Duration =
+        CoreFunctions.coerceAtLeast(this, other)
 
-    override fun coerceAtMost(value: Duration, other: Duration): Duration =
-        value.coerceAtMost(other)
+    override fun Duration.coerceAtMost(other: Duration): Duration =
+        CoreFunctions.coerceAtMost(this, other)
 
-    override fun coerceIn(
-        value: Duration,
-        minimumValue: Duration,
-        maximumValue: Duration
-    ): Duration = value.coerceIn(minimumValue, maximumValue)
+    override fun Duration.coerceIn(minimumValue: Duration, maximumValue: Duration): Duration =
+        CoreFunctions.coerceIn(this, minimumValue, maximumValue)
 
-    override fun isNegative(value: Duration): Boolean = value.isNegative()
+    override fun Duration.isNegative(): Boolean = CoreFunctions.isNegative(this)
 
-    override fun isPositive(value: Duration): Boolean = value.isPositive()
+    override fun Duration.isPositive(): Boolean = CoreFunctions.isPositive(this)
 
-    override fun isInfinite(value: Duration): Boolean = value.isInfinite()
+    override fun Duration.isInfinite(): Boolean = CoreFunctions.isInfinite(this)
 
-    override fun isFinite(value: Duration): Boolean = value.isFinite()
+    override fun Duration.isFinite(): Boolean = CoreFunctions.isFinite(this)
 
-    override fun toDouble(value: Duration, unit: DurationUnit): Double = value.toDouble(unit)
+    override fun Duration.toDouble(unit: DurationUnit): Double = CoreFunctions.toDouble(this, unit)
 
-    override fun toLong(value: Duration, unit: DurationUnit): Long = value.toLong(unit)
+    override fun Duration.toLong(unit: DurationUnit): Long = CoreFunctions.toLong(this, unit)
 
-    override fun toIsoString(value: Duration): String = value.toIsoString()
+    override fun Duration.toIsoString(): String = CoreFunctions.toIsoString(this)
 
-    override fun absoluteValue(value: Duration): Duration = value.absoluteValue
+    override val Duration.absoluteValue: Duration
+        get() = CoreFunctions.absoluteValue(this)
 
-    override fun inWholeNanoseconds(value: Duration): Long = value.inWholeNanoseconds
+    override val Duration.inWholeNanoseconds: Long
+        get() = CoreFunctions.inWholeNanoseconds(this)
 
-    override fun inWholeMicroseconds(value: Duration): Long = value.inWholeMicroseconds
+    override val Duration.inWholeMicroseconds: Long
+        get() = CoreFunctions.inWholeMicroseconds(this)
 
-    override fun inWholeMilliseconds(value: Duration): Long = value.inWholeMilliseconds
+    override val Duration.inWholeMilliseconds: Long
+        get() = CoreFunctions.inWholeMilliseconds(this)
 
-    override fun inWholeSeconds(value: Duration): Long = value.inWholeSeconds
+    override val Duration.inWholeSeconds: Long
+        get() = CoreFunctions.inWholeSeconds(this)
 
-    override fun inWholeMinutes(value: Duration): Long = value.inWholeMinutes
+    override val Duration.inWholeMinutes: Long
+        get() = CoreFunctions.inWholeMinutes(this)
 
-    override fun inWholeHours(value: Duration): Long = value.inWholeHours
+    override val Duration.inWholeHours: Long
+        get() = CoreFunctions.inWholeHours(this)
 
-    override fun inWholeDays(value: Duration): Long = value.inWholeDays
+    override val Duration.inWholeDays: Long
+        get() = CoreFunctions.inWholeDays(this)
 
     override fun Duration.Companion.parse(value: String): Duration = Duration.parse(value)
 
     override fun Duration.Companion.parseIsoString(value: String): Duration =
         Duration.parseIsoString(value)
 
-    override fun Duration.Companion.parseOrNull(value: String): NullableDurationModel =
-        NullableDurationModel(Duration.parseOrNull(value))
+    override fun Duration.Companion.parseOrNull(value: String): Duration? =
+        Duration.parseOrNull(value)
 
-    override fun Duration.Companion.parseIsoStringOrNull(value: String): NullableDurationModel =
-        NullableDurationModel(Duration.parseIsoStringOrNull(value))
+    override fun Duration.Companion.parseIsoStringOrNull(value: String): Duration? =
+        Duration.parseIsoStringOrNull(value)
 
     ///////////////////////////////////////////////////////////////////////////
     // Instant
@@ -846,26 +857,30 @@ internal class CoreServerService : CoreFaults {
 
     override fun Instant.Companion.parse(value: String): Instant = Instant.parse(value)
 
-    override fun Instant.Companion.parseOrNull(value: String): NullableInstantModel =
-        NullableInstantModel(Instant.parseOrNull(value))
+    override fun Instant.Companion.parseOrNull(value: String): Instant? =
+        Instant.parseOrNull(value)
 
-    override fun toEpochMilliseconds(value: Instant): Long = value.toEpochMilliseconds()
+    override fun Instant.toEpochMilliseconds(): Long = CoreFunctions.toEpochMilliseconds(this)
 
-    override fun epochSeconds(value: Instant): Long = value.epochSeconds
+    override val Instant.epochSeconds: Long
+        get() = CoreFunctions.epochSeconds(this)
 
-    override fun nanosecondsOfSecond(value: Instant): Int = value.nanosecondsOfSecond
+    override val Instant.nanosecondsOfSecond: Int
+        get() = CoreFunctions.nanosecondsOfSecond(this)
 
-    override fun isDistantPast(value: Instant): Boolean = value.isDistantPast
+    override val Instant.isDistantPast: Boolean
+        get() = CoreFunctions.isDistantPast(this)
 
-    override fun isDistantFuture(value: Instant): Boolean = value.isDistantFuture
+    override val Instant.isDistantFuture: Boolean
+        get() = CoreFunctions.isDistantFuture(this)
 
-    override fun plus(value: Instant, other: Duration): Instant = value + other
+    override fun Instant.plus(other: Duration): Instant = CoreFunctions.plus(this, other)
 
-    override fun minus(value: Instant, other: Duration): Instant = value - other
+    override fun Instant.minus(other: Duration): Instant = CoreFunctions.minus(this, other)
 
-    override fun minus(value: Instant, other: Instant): Duration = value - other
+    override fun Instant.minus(other: Instant): Duration = CoreFunctions.minus(this, other)
 
-    override fun compareTo(value: Instant, other: Instant): Int = value.compareTo(other)
+    override fun Instant.compareTo(other: Instant): Int = CoreFunctions.compareTo(this, other)
 
     override fun Clock.System.now(): Instant = Clock.System.now()
 
@@ -886,9 +901,9 @@ internal class CoreServerService : CoreFaults {
 
     override fun Uuid.Companion.fromByteArray(value: ByteArray): Uuid = Uuid.fromByteArray(value)
 
-    override fun toHexString(value: Uuid): String = value.toHexString()
+    override fun Uuid.toHexString(): String = CoreFunctions.toHexString(this)
 
-    override fun toByteArray(value: Uuid): ByteArray = value.toByteArray()
+    override fun Uuid.toByteArray(): ByteArray = CoreFunctions.toByteArray(this)
 
     ///////////////////////////////////////////////////////////////////////////
     // Random
@@ -925,4 +940,657 @@ internal class CoreServerService : CoreFaults {
     override fun Base64.Default.encode(value: ByteArray): String = Base64.encode(value)
 
     override fun Base64.Default.decode(value: String): ByteArray = Base64.decode(value)
+}
+
+///////////////////////////////////////////////////////////////////////////
+// Functions
+///////////////////////////////////////////////////////////////////////////
+
+// The bodies of the extensions and properties of the core service, outside the server service.
+// There, a call like value.trim() would resolve to its own member extension.
+private object CoreFunctions {
+
+    fun countOneBits(value: Int): Int = value.countOneBits()
+
+    fun countLeadingZeroBits(value: Int): Int = value.countLeadingZeroBits()
+
+    fun countTrailingZeroBits(value: Int): Int = value.countTrailingZeroBits()
+
+    fun takeHighestOneBit(value: Int): Int = value.takeHighestOneBit()
+
+    fun takeLowestOneBit(value: Int): Int = value.takeLowestOneBit()
+
+    fun absoluteValue(value: Int): Int = value.absoluteValue
+
+    fun sign(value: Int): Int = value.sign
+
+    fun coerceAtLeast(value: Int, other: Int): Int = value.coerceAtLeast(other)
+
+    fun coerceAtMost(value: Int, other: Int): Int = value.coerceAtMost(other)
+
+    fun coerceIn(value: Int, minimumValue: Int, maximumValue: Int): Int =
+        value.coerceIn(minimumValue, maximumValue)
+
+    fun mod(value: Int, other: Int): Int = value.mod(other)
+
+    fun floorDiv(value: Int, other: Int): Int = value.floorDiv(other)
+
+    fun rotateLeft(value: Int, other: Int): Int = value.rotateLeft(other)
+
+    fun rotateRight(value: Int, other: Int): Int = value.rotateRight(other)
+
+    fun toString(value: Int, other: Int): String = value.toString(other)
+
+    fun toHexString(value: Int): String = value.toHexString()
+
+    fun digitToChar(value: Int): Char = value.digitToChar()
+
+    fun countOneBits(value: Long): Int = value.countOneBits()
+
+    fun countLeadingZeroBits(value: Long): Int = value.countLeadingZeroBits()
+
+    fun countTrailingZeroBits(value: Long): Int = value.countTrailingZeroBits()
+
+    fun takeHighestOneBit(value: Long): Long = value.takeHighestOneBit()
+
+    fun takeLowestOneBit(value: Long): Long = value.takeLowestOneBit()
+
+    fun absoluteValue(value: Long): Long = value.absoluteValue
+
+    fun sign(value: Long): Int = value.sign
+
+    fun coerceAtLeast(value: Long, other: Long): Long = value.coerceAtLeast(other)
+
+    fun coerceAtMost(value: Long, other: Long): Long = value.coerceAtMost(other)
+
+    fun coerceIn(value: Long, minimumValue: Long, maximumValue: Long): Long =
+        value.coerceIn(minimumValue, maximumValue)
+
+    fun mod(value: Long, other: Long): Long = value.mod(other)
+
+    fun floorDiv(value: Long, other: Long): Long = value.floorDiv(other)
+
+    fun rotateLeft(value: Long, other: Int): Long = value.rotateLeft(other)
+
+    fun rotateRight(value: Long, other: Int): Long = value.rotateRight(other)
+
+    fun toString(value: Long, other: Int): String = value.toString(other)
+
+    fun toHexString(value: Long): String = value.toHexString()
+
+    fun absoluteValue(value: Float): Float = value.absoluteValue
+
+    fun sign(value: Float): Float = value.sign
+
+    fun isNaN(value: Float): Boolean = value.isNaN()
+
+    fun isInfinite(value: Float): Boolean = value.isInfinite()
+
+    fun isFinite(value: Float): Boolean = value.isFinite()
+
+    fun roundToInt(value: Float): Int = value.roundToInt()
+
+    fun roundToLong(value: Float): Long = value.roundToLong()
+
+    fun pow(value: Float, other: Float): Float = value.pow(other)
+
+    fun pow(value: Float, other: Int): Float = value.pow(other)
+
+    fun withSign(value: Float, other: Float): Float = value.withSign(other)
+
+    fun withSign(value: Float, other: Int): Float = value.withSign(other)
+
+    fun coerceAtLeast(value: Float, other: Float): Float = value.coerceAtLeast(other)
+
+    fun coerceAtMost(value: Float, other: Float): Float = value.coerceAtMost(other)
+
+    fun coerceIn(value: Float, minimumValue: Float, maximumValue: Float): Float =
+        value.coerceIn(minimumValue, maximumValue)
+
+    fun absoluteValue(value: Double): Double = value.absoluteValue
+
+    fun sign(value: Double): Double = value.sign
+
+    fun isNaN(value: Double): Boolean = value.isNaN()
+
+    fun isInfinite(value: Double): Boolean = value.isInfinite()
+
+    fun isFinite(value: Double): Boolean = value.isFinite()
+
+    fun roundToInt(value: Double): Int = value.roundToInt()
+
+    fun roundToLong(value: Double): Long = value.roundToLong()
+
+    fun pow(value: Double, other: Double): Double = value.pow(other)
+
+    fun pow(value: Double, other: Int): Double = value.pow(other)
+
+    fun withSign(value: Double, other: Double): Double = value.withSign(other)
+
+    fun withSign(value: Double, other: Int): Double = value.withSign(other)
+
+    fun coerceAtLeast(value: Double, other: Double): Double = value.coerceAtLeast(other)
+
+    fun coerceAtMost(value: Double, other: Double): Double = value.coerceAtMost(other)
+
+    fun coerceIn(value: Double, minimumValue: Double, maximumValue: Double): Double =
+        value.coerceIn(minimumValue, maximumValue)
+
+    fun isDigit(value: Char): Boolean = value.isDigit()
+
+    fun isLetter(value: Char): Boolean = value.isLetter()
+
+    fun isLetterOrDigit(value: Char): Boolean = value.isLetterOrDigit()
+
+    fun isWhitespace(value: Char): Boolean = value.isWhitespace()
+
+    fun isUpperCase(value: Char): Boolean = value.isUpperCase()
+
+    fun isLowerCase(value: Char): Boolean = value.isLowerCase()
+
+    fun uppercaseChar(value: Char): Char = value.uppercaseChar()
+
+    fun lowercaseChar(value: Char): Char = value.lowercaseChar()
+
+    fun uppercase(value: Char): String = value.uppercase()
+
+    fun lowercase(value: Char): String = value.lowercase()
+
+    fun digitToInt(value: Char): Int = value.digitToInt()
+
+    fun digitToIntOrNull(value: Char): Int? =
+        value.digitToIntOrNull()
+
+    fun digitToInt(value: Char, radix: Int): Int = value.digitToInt(radix)
+
+    fun digitToIntOrNull(value: Char, radix: Int): Int? =
+        value.digitToIntOrNull(radix)
+
+    fun equals(value: Char, other: Char, ignoreCase: Boolean): Boolean =
+        value.equals(other, ignoreCase)
+
+    fun titlecase(value: Char): String = value.titlecase()
+
+    fun lowercase(value: String): String = value.lowercase()
+
+    fun uppercase(value: String): String = value.uppercase()
+
+    fun trim(value: String): String = value.trim()
+
+    fun trimStart(value: String): String = value.trimStart()
+
+    fun trimEnd(value: String): String = value.trimEnd()
+
+    fun reversed(value: String): String = value.reversed()
+
+    fun isBlank(value: String): Boolean = value.isBlank()
+
+    fun isNotBlank(value: String): Boolean = value.isNotBlank()
+
+    fun first(value: String): Char = value.first()
+
+    fun last(value: String): Char = value.last()
+
+    fun firstOrNull(value: String): Char? =
+        value.firstOrNull()
+
+    fun lastOrNull(value: String): Char? =
+        value.lastOrNull()
+
+    fun substring(value: String, other: Int): String = value.substring(other)
+
+    fun substring(value: String, startIndex: Int, endIndex: Int): String =
+        value.substring(startIndex, endIndex)
+
+    fun take(value: String, other: Int): String = value.take(other)
+
+    fun drop(value: String, other: Int): String = value.drop(other)
+
+    fun takeLast(value: String, other: Int): String = value.takeLast(other)
+
+    fun dropLast(value: String, other: Int): String = value.dropLast(other)
+
+    fun repeat(value: String, other: Int): String = value.repeat(other)
+
+    fun indexOf(value: String, string: String, startIndex: Int, ignoreCase: Boolean): Int =
+        value.indexOf(string, startIndex, ignoreCase)
+
+    fun indexOf(value: String, char: Char, startIndex: Int, ignoreCase: Boolean): Int =
+        value.indexOf(char, startIndex, ignoreCase)
+
+    fun lastIndexOf(
+        value: String,
+        string: String,
+        startIndex: Int,
+        ignoreCase: Boolean
+    ): Int = value.lastIndexOf(string, startIndex, ignoreCase)
+
+    fun lastIndexOf(value: String, char: Char, startIndex: Int, ignoreCase: Boolean): Int =
+        value.lastIndexOf(char, startIndex, ignoreCase)
+
+    fun removePrefix(value: String, other: String): String = value.removePrefix(other)
+
+    fun removeSuffix(value: String, other: String): String = value.removeSuffix(other)
+
+    fun replace(value: String, oldValue: String, newValue: String): String =
+        value.replace(oldValue, newValue)
+
+    fun padStart(value: String, length: Int, padChar: Char): String =
+        value.padStart(length, padChar)
+
+    fun padEnd(value: String, length: Int, padChar: Char): String =
+        value.padEnd(length, padChar)
+
+    fun toIntOrNull(value: String): Int? =
+        value.toIntOrNull()
+
+    fun toLongOrNull(value: String): Long? =
+        value.toLongOrNull()
+
+    fun toDoubleOrNull(value: String): Double? =
+        value.toDoubleOrNull()
+
+    fun encodeToByteArray(value: String): ByteArray = value.encodeToByteArray()
+
+    fun encodeToByteArray(
+        value: String,
+        startIndex: Int,
+        endIndex: Int,
+        throwOnInvalidSequence: Boolean
+    ): ByteArray = value.encodeToByteArray(startIndex, endIndex, throwOnInvalidSequence)
+
+    fun equals(value: String, other: String, ignoreCase: Boolean): Boolean =
+        value.equals(other, ignoreCase)
+
+    fun compareTo(value: String, other: String, ignoreCase: Boolean): Int =
+        value.compareTo(other, ignoreCase)
+
+    fun substringBefore(value: String, delimiter: String): String =
+        value.substringBefore(delimiter)
+
+    fun substringAfter(value: String, delimiter: String): String =
+        value.substringAfter(delimiter)
+
+    fun substringBeforeLast(value: String, delimiter: String): String =
+        value.substringBeforeLast(delimiter)
+
+    fun substringAfterLast(value: String, delimiter: String): String =
+        value.substringAfterLast(delimiter)
+
+    fun removeSurrounding(value: String, delimiter: String): String =
+        value.removeSurrounding(delimiter)
+
+    fun replace(value: String, oldChar: Char, newChar: Char): String =
+        value.replace(oldChar, newChar)
+
+    fun replaceFirst(value: String, oldValue: String, newValue: String): String =
+        value.replaceFirst(oldValue, newValue)
+
+    fun getOrNull(value: String, other: Int): Char? =
+        value.getOrNull(other)
+
+    fun toInt(value: String): Int = value.toInt()
+
+    fun toLong(value: String): Long = value.toLong()
+
+    fun toFloat(value: String): Float = value.toFloat()
+
+    fun toDouble(value: String): Double = value.toDouble()
+
+    fun toFloatOrNull(value: String): Float? =
+        value.toFloatOrNull()
+
+    fun toInt(value: String, radix: Int): Int = value.toInt(radix)
+
+    fun toIntOrNull(value: String, radix: Int): Int? =
+        value.toIntOrNull(radix)
+
+    fun toLong(value: String, radix: Int): Long = value.toLong(radix)
+
+    fun toLongOrNull(value: String, radix: Int): Long? =
+        value.toLongOrNull(radix)
+
+    fun toBoolean(value: String): Boolean = value.toBoolean()
+
+    fun toBooleanStrict(value: String): Boolean = value.toBooleanStrict()
+
+    fun toBooleanStrictOrNull(value: String): Boolean? =
+        value.toBooleanStrictOrNull()
+
+    fun hexToInt(value: String): Int = value.hexToInt()
+
+    fun hexToLong(value: String): Long = value.hexToLong()
+
+    fun hexToByteArray(value: String): ByteArray = value.hexToByteArray()
+
+    fun lastIndex(value: String): Int = value.lastIndex
+
+    fun isNullOrEmpty(value: String?): Boolean = value.isNullOrEmpty()
+
+    fun isNullOrBlank(value: String?): Boolean = value.isNullOrBlank()
+
+    fun orEmpty(value: String?): String = value.orEmpty()
+
+    suspend fun splitToSequence(
+        value: String,
+        delimiter: String,
+        collector: FlowCollector<String>
+    ) {
+        value.splitToSequence(delimiter).forEach { collector.emit(it) }
+    }
+
+    suspend fun lineSequence(value: String, collector: FlowCollector<String>) {
+        value.lineSequence().forEach { collector.emit(it) }
+    }
+
+    suspend fun chunkedSequence(
+        value: String,
+        size: Int,
+        collector: FlowCollector<String>
+    ) {
+        value.chunkedSequence(size).forEach { collector.emit(it) }
+    }
+
+    fun copyOfRange(value: ByteArray, fromIndex: Int, toIndex: Int): ByteArray =
+        value.copyOfRange(fromIndex, toIndex)
+
+    fun contentEquals(value: ByteArray, other: ByteArray): Boolean =
+        value.contentEquals(other)
+
+    fun plus(value: ByteArray, other: ByteArray): ByteArray = value + other
+
+    fun decodeToString(value: ByteArray): String = value.decodeToString()
+
+    fun decodeToString(
+        value: ByteArray,
+        startIndex: Int,
+        endIndex: Int,
+        throwOnInvalidSequence: Boolean
+    ): String = value.decodeToString(startIndex, endIndex, throwOnInvalidSequence)
+
+    fun copyOf(value: ByteArray): ByteArray = value.copyOf()
+
+    fun copyOf(value: ByteArray, newSize: Int): ByteArray = value.copyOf(newSize)
+
+    fun indexOf(value: ByteArray, element: Byte): Int = value.indexOf(element)
+
+    fun contains(value: ByteArray, element: Byte): Boolean = element in value
+
+    fun toHexString(value: ByteArray): String = value.toHexString()
+
+    fun contentToString(value: ByteArray): String = value.contentToString()
+
+    fun plus(value: UByte, other: UByte): UInt = value + other
+
+    fun minus(value: UByte, other: UByte): UInt = value - other
+
+    fun times(value: UByte, other: UByte): UInt = value * other
+
+    fun div(value: UByte, other: UByte): UInt = value / other
+
+    fun rem(value: UByte, other: UByte): UInt = value % other
+
+    fun compareTo(value: UByte, other: UByte): Int = value.compareTo(other)
+
+    fun and(value: UByte, other: UByte): UByte = value and other
+
+    fun or(value: UByte, other: UByte): UByte = value or other
+
+    fun xor(value: UByte, other: UByte): UByte = value xor other
+
+    fun inv(value: UByte): UByte = value.inv()
+
+    fun toByte(value: UByte): Byte = value.toByte()
+
+    fun toShort(value: UByte): Short = value.toShort()
+
+    fun toInt(value: UByte): Int = value.toInt()
+
+    fun toLong(value: UByte): Long = value.toLong()
+
+    fun toDouble(value: UByte): Double = value.toDouble()
+
+    fun plus(value: UShort, other: UShort): UInt = value + other
+
+    fun minus(value: UShort, other: UShort): UInt = value - other
+
+    fun times(value: UShort, other: UShort): UInt = value * other
+
+    fun div(value: UShort, other: UShort): UInt = value / other
+
+    fun rem(value: UShort, other: UShort): UInt = value % other
+
+    fun compareTo(value: UShort, other: UShort): Int = value.compareTo(other)
+
+    fun and(value: UShort, other: UShort): UShort = value and other
+
+    fun or(value: UShort, other: UShort): UShort = value or other
+
+    fun xor(value: UShort, other: UShort): UShort = value xor other
+
+    fun inv(value: UShort): UShort = value.inv()
+
+    fun toByte(value: UShort): Byte = value.toByte()
+
+    fun toShort(value: UShort): Short = value.toShort()
+
+    fun toInt(value: UShort): Int = value.toInt()
+
+    fun toLong(value: UShort): Long = value.toLong()
+
+    fun toDouble(value: UShort): Double = value.toDouble()
+
+    fun plus(value: UInt, other: UInt): UInt = value + other
+
+    fun minus(value: UInt, other: UInt): UInt = value - other
+
+    fun times(value: UInt, other: UInt): UInt = value * other
+
+    fun div(value: UInt, other: UInt): UInt = value / other
+
+    fun rem(value: UInt, other: UInt): UInt = value % other
+
+    fun compareTo(value: UInt, other: UInt): Int = value.compareTo(other)
+
+    fun and(value: UInt, other: UInt): UInt = value and other
+
+    fun or(value: UInt, other: UInt): UInt = value or other
+
+    fun xor(value: UInt, other: UInt): UInt = value xor other
+
+    fun inv(value: UInt): UInt = value.inv()
+
+    fun shl(value: UInt, bitCount: Int): UInt = value shl bitCount
+
+    fun shr(value: UInt, bitCount: Int): UInt = value shr bitCount
+
+    fun toByte(value: UInt): Byte = value.toByte()
+
+    fun toShort(value: UInt): Short = value.toShort()
+
+    fun toInt(value: UInt): Int = value.toInt()
+
+    fun toLong(value: UInt): Long = value.toLong()
+
+    fun toDouble(value: UInt): Double = value.toDouble()
+
+    fun plus(value: ULong, other: ULong): ULong = value + other
+
+    fun minus(value: ULong, other: ULong): ULong = value - other
+
+    fun times(value: ULong, other: ULong): ULong = value * other
+
+    fun div(value: ULong, other: ULong): ULong = value / other
+
+    fun rem(value: ULong, other: ULong): ULong = value % other
+
+    fun compareTo(value: ULong, other: ULong): Int = value.compareTo(other)
+
+    fun and(value: ULong, other: ULong): ULong = value and other
+
+    fun or(value: ULong, other: ULong): ULong = value or other
+
+    fun xor(value: ULong, other: ULong): ULong = value xor other
+
+    fun inv(value: ULong): ULong = value.inv()
+
+    fun shl(value: ULong, bitCount: Int): ULong = value shl bitCount
+
+    fun shr(value: ULong, bitCount: Int): ULong = value shr bitCount
+
+    fun toByte(value: ULong): Byte = value.toByte()
+
+    fun toShort(value: ULong): Short = value.toShort()
+
+    fun toInt(value: ULong): Int = value.toInt()
+
+    fun toLong(value: ULong): Long = value.toLong()
+
+    fun toDouble(value: ULong): Double = value.toDouble()
+
+    fun toUByte(value: Int): UByte = value.toUByte()
+
+    fun toUShort(value: Int): UShort = value.toUShort()
+
+    fun toUInt(value: Int): UInt = value.toUInt()
+
+    fun toULong(value: Int): ULong = value.toULong()
+
+    fun toUByte(value: Long): UByte = value.toUByte()
+
+    fun toUShort(value: Long): UShort = value.toUShort()
+
+    fun toUInt(value: Long): UInt = value.toUInt()
+
+    fun toULong(value: Long): ULong = value.toULong()
+
+    fun nanoseconds(value: Int): Duration = value.nanoseconds
+
+    fun microseconds(value: Int): Duration = value.microseconds
+
+    fun milliseconds(value: Int): Duration = value.milliseconds
+
+    fun seconds(value: Int): Duration = value.seconds
+
+    fun minutes(value: Int): Duration = value.minutes
+
+    fun hours(value: Int): Duration = value.hours
+
+    fun days(value: Int): Duration = value.days
+
+    fun toDuration(value: Int, unit: DurationUnit): Duration = value.toDuration(unit)
+
+    fun nanoseconds(value: Long): Duration = value.nanoseconds
+
+    fun microseconds(value: Long): Duration = value.microseconds
+
+    fun milliseconds(value: Long): Duration = value.milliseconds
+
+    fun seconds(value: Long): Duration = value.seconds
+
+    fun minutes(value: Long): Duration = value.minutes
+
+    fun hours(value: Long): Duration = value.hours
+
+    fun days(value: Long): Duration = value.days
+
+    fun toDuration(value: Long, unit: DurationUnit): Duration = value.toDuration(unit)
+
+    fun nanoseconds(value: Double): Duration = value.nanoseconds
+
+    fun microseconds(value: Double): Duration = value.microseconds
+
+    fun milliseconds(value: Double): Duration = value.milliseconds
+
+    fun seconds(value: Double): Duration = value.seconds
+
+    fun minutes(value: Double): Duration = value.minutes
+
+    fun hours(value: Double): Duration = value.hours
+
+    fun days(value: Double): Duration = value.days
+
+    fun toDuration(value: Double, unit: DurationUnit): Duration = value.toDuration(unit)
+
+    fun plus(value: Duration, other: Duration): Duration = value + other
+
+    fun minus(value: Duration, other: Duration): Duration = value - other
+
+    fun times(value: Duration, other: Int): Duration = value * other
+
+    fun times(value: Duration, other: Double): Duration = value * other
+
+    fun div(value: Duration, other: Int): Duration = value / other
+
+    fun div(value: Duration, other: Double): Duration = value / other
+
+    fun div(value: Duration, other: Duration): Double = value / other
+
+    fun unaryMinus(value: Duration): Duration = -value
+
+    fun compareTo(value: Duration, other: Duration): Int = value.compareTo(other)
+
+    fun coerceAtLeast(value: Duration, other: Duration): Duration =
+        value.coerceAtLeast(other)
+
+    fun coerceAtMost(value: Duration, other: Duration): Duration =
+        value.coerceAtMost(other)
+
+    fun coerceIn(
+        value: Duration,
+        minimumValue: Duration,
+        maximumValue: Duration
+    ): Duration = value.coerceIn(minimumValue, maximumValue)
+
+    fun isNegative(value: Duration): Boolean = value.isNegative()
+
+    fun isPositive(value: Duration): Boolean = value.isPositive()
+
+    fun isInfinite(value: Duration): Boolean = value.isInfinite()
+
+    fun isFinite(value: Duration): Boolean = value.isFinite()
+
+    fun toDouble(value: Duration, unit: DurationUnit): Double = value.toDouble(unit)
+
+    fun toLong(value: Duration, unit: DurationUnit): Long = value.toLong(unit)
+
+    fun toIsoString(value: Duration): String = value.toIsoString()
+
+    fun absoluteValue(value: Duration): Duration = value.absoluteValue
+
+    fun inWholeNanoseconds(value: Duration): Long = value.inWholeNanoseconds
+
+    fun inWholeMicroseconds(value: Duration): Long = value.inWholeMicroseconds
+
+    fun inWholeMilliseconds(value: Duration): Long = value.inWholeMilliseconds
+
+    fun inWholeSeconds(value: Duration): Long = value.inWholeSeconds
+
+    fun inWholeMinutes(value: Duration): Long = value.inWholeMinutes
+
+    fun inWholeHours(value: Duration): Long = value.inWholeHours
+
+    fun inWholeDays(value: Duration): Long = value.inWholeDays
+
+    fun toEpochMilliseconds(value: Instant): Long = value.toEpochMilliseconds()
+
+    fun epochSeconds(value: Instant): Long = value.epochSeconds
+
+    fun nanosecondsOfSecond(value: Instant): Int = value.nanosecondsOfSecond
+
+    fun isDistantPast(value: Instant): Boolean = value.isDistantPast
+
+    fun isDistantFuture(value: Instant): Boolean = value.isDistantFuture
+
+    fun plus(value: Instant, other: Duration): Instant = value + other
+
+    fun minus(value: Instant, other: Duration): Instant = value - other
+
+    fun minus(value: Instant, other: Instant): Duration = value - other
+
+    fun compareTo(value: Instant, other: Instant): Int = value.compareTo(other)
+
+    fun toHexString(value: Uuid): String = value.toHexString()
+
+    fun toByteArray(value: Uuid): ByteArray = value.toByteArray()
 }

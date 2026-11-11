@@ -495,93 +495,104 @@ class TestServerService : TestServerServiceFunctions, Faults {
     }
 
     override fun install(registrars: ServerServiceRegistrars, service: TestServerService) {
-      registrars.<get-functions>().create(receiver = null, name = "ping", signature = -8738666879713302827L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
+      registrars.<get-functions>().create(receiver = null, name = "ping", signature = 1723162355480751964L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
         service.ping()
       }
 )
-      registrars.<get-functions>().create(receiver = null, name = "twice", signature = 3554105100775532955L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
-        writer.writeInt(value = service.twice(value = reader.readInt()))
+      registrars.<get-functions>().create(receiver = null, name = "twice", signature = -8857848578108606258L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
+        val tmp_0: Int = reader.readInt()
+        writer.writeInt(value = service.twice(value = tmp_0))
       }
 )
-      registrars.<get-functions>().create(receiver = null, name = "search", signature = 4853173922835181193L, call = local suspend fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
+      registrars.<get-functions>().create(receiver = null, name = "search", signature = 6567670232800341477L, call = local suspend fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
+        val tmp_1: String = reader.readString()
+        val tmp_2: Range = Range(start = reader.readInt(), end = reader.readInt())
+        val tmp_3: Int? = reader.readNullableInt()
         { // BLOCK
-          val tmp_0: Page = service.search(text = reader.readString(), range = Range(start = reader.readInt(), end = reader.readInt()), limit = reader.readNullableInt())
-          writer.writeInt(value = tmp_0.<get-items>())
-          writer.writeBoolean(value = tmp_0.<get-last>())
+          val tmp_4: Page = service.search(text = tmp_1, range = tmp_2, limit = tmp_3)
+          writer.writeInt(value = tmp_4.<get-items>())
+          writer.writeBoolean(value = tmp_4.<get-last>())
         }
       }
 )
-      registrars.<get-functions>().create(receiver = null, name = "paginate", signature = 6196112818312622569L, call = local suspend fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
-        service.paginate(pages = reader.readFlow<Range>(element = local fun <anonymous>(elements: ResourceArgumentReader): Range {
+      registrars.<get-functions>().create(receiver = null, name = "paginate", signature = -4482100081306618439L, call = local suspend fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
+        val tmp_5: Flow<Range> = reader.readFlow<Range>(element = local fun <anonymous>(elements: ResourceArgumentReader): Range {
           return Range(start = elements.readInt(), end = elements.readInt())
         }
-), sink = reader.readFlowCollector<Page>(element = local fun <anonymous>(value: Page, results: FunctionResultWriter) {
+)
+        val tmp_6: FlowCollector<Page> = reader.readFlowCollector<Page>(element = local fun <anonymous>(value: Page, results: FunctionResultWriter) {
           { // BLOCK
-            val tmp_1: Page = value
-            results.writeInt(value = tmp_1.<get-items>())
-            results.writeBoolean(value = tmp_1.<get-last>())
+            val tmp_7: Page = value
+            results.writeInt(value = tmp_7.<get-items>())
+            results.writeBoolean(value = tmp_7.<get-last>())
           }
         }
-))
+)
+        service.paginate(pages = tmp_5, sink = tmp_6)
       }
 )
-      registrars.<get-functions>().create(receiver = null, name = "count", signature = -7683106109405043636L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
-        writer.writeInt(value = service.count(ranges = reader.readList<Range>(element = local fun <anonymous>(elements: ResourceArgumentReader): Range {
+      registrars.<get-functions>().create(receiver = null, name = "count", signature = 8622624234749028898L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
+        val tmp_8: List<Range> = reader.readList<Range>(element = local fun <anonymous>(elements: ResourceArgumentReader): Range {
           return Range(start = elements.readInt(), end = elements.readInt())
         }
-), tags = reader.readSet<String>(element = local fun <anonymous>(elements: ResourceArgumentReader): String {
+)
+        val tmp_9: Set<String> = reader.readSet<String>(element = local fun <anonymous>(elements: ResourceArgumentReader): String {
           return elements.readString()
         }
-), codes = toTypedArray<Int>(/* <this> = reader.readList<Int>(element = local fun <anonymous>(elements: ResourceArgumentReader): Int {
+)
+        val tmp_10: Array<Int> = toTypedArray<Int>(/* <this> = reader.readList<Int>(element = local fun <anonymous>(elements: ResourceArgumentReader): Int {
           return elements.readInt()
         }
-) */)))
+) */)
+        writer.writeInt(value = service.count(ranges = tmp_8, tags = tmp_9, codes = tmp_10))
       }
 )
-      registrars.<get-functions>().create(receiver = null, name = "paginateIfAny", signature = 751070073704450699L, call = local suspend fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
-        service.paginateIfAny(pages = { // BLOCK
-          val tmp_2: Boolean? = reader.readNullableBoolean()
-          val tmp_3: Flow<Range>? = reader.readNullableFlow<Range>(element = local fun <anonymous>(elements: ResourceArgumentReader): Range {
+      registrars.<get-functions>().create(receiver = null, name = "paginateIfAny", signature = -6323297389688436434L, call = local suspend fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
+        val tmp_11: Pages? = { // BLOCK
+          val tmp_12: Boolean? = reader.readNullableBoolean()
+          val tmp_13: Flow<Range>? = reader.readNullableFlow<Range>(element = local fun <anonymous>(elements: ResourceArgumentReader): Range {
             return Range(start = elements.readInt(), end = elements.readInt())
           }
 )
-          val tmp_4: FlowCollector<Page>? = reader.readNullableFlowCollector<Page>(element = local fun <anonymous>(value: Page, results: FunctionResultWriter) {
+          val tmp_14: FlowCollector<Page>? = reader.readNullableFlowCollector<Page>(element = local fun <anonymous>(value: Page, results: FunctionResultWriter) {
             { // BLOCK
-              val tmp_5: Page = value
-              results.writeInt(value = tmp_5.<get-items>())
-              results.writeBoolean(value = tmp_5.<get-last>())
+              val tmp_15: Page = value
+              results.writeInt(value = tmp_15.<get-items>())
+              results.writeBoolean(value = tmp_15.<get-last>())
             }
           }
 )
           when {
-            EQEQ(arg0 = tmp_2, arg1 = null) -> null
-            else -> Pages(pages = CHECK_NOT_NULL<Flow<Range>>(arg0 = tmp_3), sink = CHECK_NOT_NULL<FlowCollector<Page>>(arg0 = tmp_4))
+            EQEQ(arg0 = tmp_12, arg1 = null) -> null
+            else -> Pages(pages = CHECK_NOT_NULL<Flow<Range>>(arg0 = tmp_13), sink = CHECK_NOT_NULL<FlowCollector<Page>>(arg0 = tmp_14))
           }
-        }, batch = { // BLOCK
-          val tmp_6: Boolean? = reader.readNullableBoolean()
-          val tmp_7: List<Range>? = reader.readNullableList<Range>(element = local fun <anonymous>(elements: ResourceArgumentReader): Range {
+        }
+        val tmp_16: Batch? = { // BLOCK
+          val tmp_17: Boolean? = reader.readNullableBoolean()
+          val tmp_18: List<Range>? = reader.readNullableList<Range>(element = local fun <anonymous>(elements: ResourceArgumentReader): Range {
             return Range(start = elements.readInt(), end = elements.readInt())
           }
 )
-          val tmp_8: Set<String>? = reader.readNullableSet<String>(element = local fun <anonymous>(elements: ResourceArgumentReader): String {
+          val tmp_19: Set<String>? = reader.readNullableSet<String>(element = local fun <anonymous>(elements: ResourceArgumentReader): String {
             return elements.readString()
           }
 )
-          val tmp_9: List<Int>? = reader.readNullableList<Int>(element = local fun <anonymous>(elements: ResourceArgumentReader): Int {
+          val tmp_20: List<Int>? = reader.readNullableList<Int>(element = local fun <anonymous>(elements: ResourceArgumentReader): Int {
             return elements.readInt()
           }
 )
           when {
-            EQEQ(arg0 = tmp_6, arg1 = null) -> null
-            else -> Batch(ranges = CHECK_NOT_NULL<List<Range>>(arg0 = tmp_7), tags = CHECK_NOT_NULL<Set<String>>(arg0 = tmp_8), codes = toTypedArray<Int>(/* <this> = CHECK_NOT_NULL<List<Int>>(arg0 = tmp_9) */))
+            EQEQ(arg0 = tmp_17, arg1 = null) -> null
+            else -> Batch(ranges = CHECK_NOT_NULL<List<Range>>(arg0 = tmp_18), tags = CHECK_NOT_NULL<Set<String>>(arg0 = tmp_19), codes = toTypedArray<Int>(/* <this> = CHECK_NOT_NULL<List<Int>>(arg0 = tmp_20) */))
           }
-        })
+        }
+        service.paginateIfAny(pages = tmp_11, batch = tmp_16)
       }
 )
       registrars.<get-faults>().createAbstract<SearchFault>(name = "searchFault", signature = 7739714717159714384L, model = SearchFault::class, parent = IllegalStateException::class, write = local fun <anonymous>(model: SearchFault, writer: ResultWriter) {
         { // BLOCK
-          val tmp_10: SearchFault = model
-          writer.writeNullableString(value = tmp_10.<get-message>())
+          val tmp_21: SearchFault = model
+          writer.writeNullableString(value = tmp_21.<get-message>())
         }
       }
 )
@@ -590,8 +601,8 @@ class TestServerService : TestServerServiceFunctions, Faults {
       }
 , write = local fun <anonymous>(model: Failure, writer: ResultWriter) {
         { // BLOCK
-          val tmp_11: Failure = model
-          writer.writeInt(value = tmp_11.<get-code>())
+          val tmp_22: Failure = model
+          writer.writeInt(value = tmp_22.<get-code>())
         }
       }
 , match = local fun <anonymous>(throwable: Throwable): Failure? {
@@ -606,9 +617,9 @@ class TestServerService : TestServerServiceFunctions, Faults {
       }
 , write = local fun <anonymous>(model: Timeout, writer: ResultWriter) {
         { // BLOCK
-          val tmp_12: Timeout = model
-          writer.writeInt(value = tmp_12.<get-code>())
-          writer.writeLong(value = tmp_12.<get-seconds>())
+          val tmp_23: Timeout = model
+          writer.writeInt(value = tmp_23.<get-code>())
+          writer.writeLong(value = tmp_23.<get-seconds>())
         }
       }
 , match = local fun <anonymous>(throwable: Throwable): Timeout? {
@@ -638,10 +649,10 @@ class TestServerService : TestServerServiceFunctions, Faults {
 
   override fun failure(throwable: Throwable): Failure? {
     return { // BLOCK
-      val tmp_13: Throwable = throwable
+      val tmp_24: Throwable = throwable
       when {
-        tmp_13 is IllegalStateException -> Failure(code = 1)
-        tmp_13 is ArithmeticException -> Failure(code = 2)
+        tmp_24 is IllegalStateException -> Failure(code = 1)
+        tmp_24 is ArithmeticException -> Failure(code = 2)
         else -> null
       }
     }
@@ -656,10 +667,10 @@ class TestServerService : TestServerServiceFunctions, Faults {
 
   override suspend fun paginateIfAny(pages: Pages?, batch: Batch?) {
     { // BLOCK
-      val tmp_14: Pages? = pages
+      val tmp_25: Pages? = pages
       when {
-        EQEQ(arg0 = tmp_14, arg1 = null) -> null
-        else -> let<Pages, Unit>(/* <this> = tmp_14 /*as Pages */, */ block = local fun <anonymous>(it: Pages) {
+        EQEQ(arg0 = tmp_25, arg1 = null) -> null
+        else -> let<Pages, Unit>(/* <this> = tmp_25 /*as Pages */, */ block = local fun <anonymous>(it: Pages) {
           <this>.paginate(pages = it.<get-pages>(), sink = it.<get-sink>())
         }
 )
@@ -750,7 +761,7 @@ class Timeout : Failure {
 
 }
 
-@Service(id = "test.TestService", functions = [Function(name = "ping", input = Unit::class, output = Unit::class), Function(name = "twice", input = Int::class, output = Int::class), Function(name = "search", input = Query::class, output = Page::class, suspend = true), Function(name = "paginate", input = Pages::class, output = Unit::class, suspend = true), Function(name = "count", input = Batch::class, output = Int::class), Function(name = "paginateIfAny", input = MaybePages::class, output = Unit::class, suspend = true)], faults = [SearchFault::class, Failure::class, Timeout::class])
+@Service(id = "test.TestService", faults = [SearchFault::class, Failure::class, Timeout::class])
 interface TestService {
   interface Faults {
     abstract fun failure(model: Failure, cause: Throwable?): Throwable
@@ -762,6 +773,18 @@ interface TestService {
     abstract fun timeout(throwable: Throwable): Timeout?
 
   }
+
+  abstract fun count(ranges: List<Range>, tags: Set<String>, codes: Array<Int>): Int
+
+  abstract suspend fun paginate(pages: Flow<Range>, sink: FlowCollector<Page>)
+
+  abstract suspend fun paginateIfAny(pages: Pages?, batch: Batch?)
+
+  abstract fun ping()
+
+  abstract suspend fun search(text: String, range: Range, limit: Int?): Page
+
+  abstract fun twice(value: Int): Int
 
 }
 
@@ -786,3 +809,4 @@ interface TestServerServiceFunctions {
   abstract fun twice(value: Int): Int
 
 }
+

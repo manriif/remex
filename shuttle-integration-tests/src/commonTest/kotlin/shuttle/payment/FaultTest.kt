@@ -16,6 +16,8 @@ import shuttle.payment.legacy.LegacyPaymentServerEnvironment
 import shuttle.payment.legacy.LegacyPaymentServerService
 import shuttle.payment.legacy.LegacyRefusedException
 import shuttle.payment.v1.PaymentClientEnvironmentV1
+import shuttle.payment.v1.PaymentServerEnvironmentV1
+import shuttle.payment.v1.PaymentServerServiceV1
 import shuttle.payment.v1.charge
 import shuttle.server.ServerEnvironmentFactory
 import shuttle.server.ShuttleServer
@@ -34,7 +36,7 @@ class FaultTest {
 
     // A service fault is caught as one of its builtin ancestors, like a Kotlin subclass.
     @Test
-    fun ancestorCatch() = payment(PaymentClientEnvironment) { client ->
+    fun ancestorCatch() = payment(PaymentClientEnvironment()) { client ->
         val charged by client.programs.creating(Payment, Outcome) { payment ->
             var label by "none"
             var total by 0
@@ -54,7 +56,7 @@ class FaultTest {
 
     // An abstract fault groups its subclasses.
     @Test
-    fun groupCatch() = payment(PaymentClientEnvironment) { client ->
+    fun groupCatch() = payment(PaymentClientEnvironment()) { client ->
         val charged by client.programs.creating(Payment, Outcome) { payment ->
             var label by "none"
             var total by 0
@@ -73,7 +75,7 @@ class FaultTest {
 
     // Caught as its parent, a fault exposes the fields of the parent.
     @Test
-    fun parentFields() = payment(PaymentClientEnvironment) { client ->
+    fun parentFields() = payment(PaymentClientEnvironment()) { client ->
         val charged by client.programs.creating(Payment, Outcome) { payment ->
             var code by 0
 
@@ -92,7 +94,7 @@ class FaultTest {
 
     // A fault the program throws is matched by its ancestors too.
     @Test
-    fun thrownFault() = payment(PaymentClientEnvironment) { client ->
+    fun thrownFault() = payment(PaymentClientEnvironment()) { client ->
         val charged by client.programs.creating(Payment, Outcome) { payment ->
             var label by "none"
 
@@ -111,7 +113,7 @@ class FaultTest {
 
     // A fault without fields is thrown through its class, like it is caught.
     @Test
-    fun thrownWithoutFields() = payment(PaymentClientEnvironment) { client ->
+    fun thrownWithoutFields() = payment(PaymentClientEnvironment()) { client ->
         val charged by client.programs.creating(Payment, Outcome) { payment ->
             var label by "none"
 
@@ -134,7 +136,7 @@ class FaultTest {
 
     // The runtime class of the model picks the most specific fault.
     @Test
-    fun polymorphicMatch() = payment(PaymentClientEnvironment) { client ->
+    fun polymorphicMatch() = payment(PaymentClientEnvironment()) { client ->
         val failure = assertFailsWith<CardExpiredException> {
             client.charge(0).await()
         }
@@ -144,7 +146,7 @@ class FaultTest {
 
     // A client that does not know CardExpired receives its nearest known ancestor.
     @Test
-    fun olderClient() = payment(PaymentClientEnvironmentV1) { client ->
+    fun olderClient() = payment(PaymentClientEnvironmentV1()) { client ->
         val failure = assertFailsWith<PaymentRefusedException> {
             client.charge(0).await()
         }
@@ -154,7 +156,7 @@ class FaultTest {
 
     // A server may insert an ancestor, PaymentFault here, like Kotlin binary compatibility.
     @Test
-    fun insertedAncestor() = payment(LegacyPaymentClientEnvironment) { client ->
+    fun insertedAncestor() = payment(LegacyPaymentClientEnvironment()) { client ->
         val failure = assertFailsWith<LegacyRefusedException> {
             client.legacyCharge(-2).await()
         }
@@ -165,7 +167,7 @@ class FaultTest {
     // A server that lost an ancestor refuses the client.
     @Test
     fun removedAncestor() = payment(
-        factory = PaymentClientEnvironment,
+        factory = PaymentClientEnvironment(),
         environment = LegacyPaymentServerEnvironment(LegacyPaymentServerService())
     ) { client ->
         val failure = assertFailsWith<IllegalStateException> {
@@ -175,9 +177,22 @@ class FaultTest {
         assertTrue("ancestors" in failure.message.orEmpty(), failure.message)
     }
 
+    // A client knowing a function the server does not offer is refused, the function named.
+    @Test
+    fun missingFunction() = payment(
+        factory = PaymentClientEnvironment(),
+        environment = PaymentServerEnvironmentV1(PaymentServerServiceV1())
+    ) { client ->
+        val failure = assertFailsWith<IllegalStateException> {
+            client.charge(1).await()
+        }
+
+        assertTrue("refund" in failure.message.orEmpty(), failure.message)
+    }
+
     // A suspend server function registers through its own overload, on every target.
     @Test
-    fun suspendFunction() = payment(PaymentClientEnvironment) { client ->
+    fun suspendFunction() = payment(PaymentClientEnvironment()) { client ->
         assertEquals(4, client.refund(4).await())
     }
 

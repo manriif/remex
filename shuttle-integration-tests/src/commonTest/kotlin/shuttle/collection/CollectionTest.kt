@@ -77,9 +77,14 @@ class CollectionTest {
     // A function receives lists, sets and arrays collected, nested models included.
     @Test
     fun functionCollections() = collection { client ->
-        val tally = Tally(listOf(1, 2), setOf("a", "b", "a"), arrayOf(3), listOf(Spot(2, 3)))
+        val measured = client.measure(
+            values = listOf(1, 2),
+            names = setOf("a", "b", "a"),
+            codes = arrayOf(3),
+            spots = listOf(Spot(2, 3))
+        )
 
-        assertEquals(14, client.measure(tally).await())
+        assertEquals(14, measured.await())
     }
 
     // A program passes a list, flows for a set and an array, and collects a flow into a list.
@@ -104,13 +109,13 @@ class CollectionTest {
     // A nullable model may hold streams and collections. When it is absent, they are never read.
     @Test
     fun nullableFunctionModels() = collection { client ->
-        assertEquals(6, client.sumIfAny(MaybeNumbers(Numbers(flowOf(1, 2, 3)))).await())
-        assertEquals(-1, client.sumIfAny(MaybeNumbers(null)).await())
+        assertEquals(6, client.sumIfAny(Numbers(flowOf(1, 2, 3))).await())
+        assertEquals(-1, client.sumIfAny(null).await())
 
         val tally = Tally(listOf(1), emptySet(), emptyArray(), emptyList())
 
-        assertEquals(1, client.measureIfAny(MaybeTally(tally)).await())
-        assertEquals(-1, client.measureIfAny(MaybeTally(null)).await())
+        assertEquals(1, client.measureIfAny(tally).await())
+        assertEquals(-1, client.measureIfAny(null).await())
     }
 
     // A program reads the streams of a nullable model once it knows the model is present, and
@@ -143,17 +148,17 @@ class CollectionTest {
     // default.
     @Test
     fun nullableStreams() = collection { client ->
-        assertEquals(3, client.sumOrNull(NullableNumbers(flowOf(1, 2))).await())
-        assertEquals(-1, client.sumOrNull(NullableNumbers(null)).await())
+        assertEquals(3, client.sumOrNull(flowOf(1, 2)).await())
+        assertEquals(-1, client.sumOrNull(null).await())
 
-        assertEquals(105, client.countAll(Counts(listOf("a", "b"), arrayOf(3))).await())
-        assertEquals(100, client.countAll(Counts(null, null)).await())
-        assertEquals(1, client.countAll(Counts(null, null, setOf(1))).await())
+        assertEquals(105, client.countAll(listOf("a", "b"), arrayOf(3)).await())
+        assertEquals(100, client.countAll(null, null).await())
+        assertEquals(1, client.countAll(null, null, setOf(1)).await())
 
         val received = mutableListOf<Int>()
 
-        assertEquals(true, client.echoed(Echo(2, FlowCollector { received += it })).await())
-        assertEquals(false, client.echoed(Echo(2, null)).await())
+        assertEquals(true, client.echoed(2, FlowCollector { received += it }).await())
+        assertEquals(false, client.echoed(2, null).await())
         assertEquals(listOf(0, 1), received)
     }
 
@@ -303,12 +308,12 @@ class CollectionTest {
     // Collections nest in models and in the elements of flows, both ways.
     @Test
     fun nestedCollections() = collection { client ->
-        assertEquals(6, client.gridSum(Grid(listOf(listOf(1, 2), listOf(3)))).await())
+        assertEquals(6, client.gridSum(listOf(listOf(1, 2), listOf(3))).await())
         assertEquals(listOf(listOf(0, 1), listOf(2, 3)), client.square(2).await().rows)
         assertEquals(setOf("x", "y"), client.square(1).await().tagged.single().tags)
 
         val bags = flowOf(Bag(listOf(1, 2)), Bag(emptyList()), Bag(listOf(3)))
-        assertEquals(3, client.countItems(Bags(bags)).await())
+        assertEquals(3, client.countItems(bags).await())
 
         val nested by client.programs.creating(Batch, Nested) { batch ->
             val matrix = Square(Literal(3))
@@ -497,7 +502,7 @@ class CollectionTest {
     // with MapOf and go over its entries.
     @Test
     fun maps() = collection { client ->
-        assertEquals(3, client.scoreSum(Scores(mapOf("x" to 1, "y" to 2))).await())
+        assertEquals(3, client.scoreSum(mapOf("x" to 1, "y" to 2)).await())
 
         val ranking = client.rank(2).await()
         assertEquals(mapOf("low" to listOf(0, 1), "high" to listOf(10, 11)), ranking.ranks)
@@ -558,11 +563,9 @@ class CollectionTest {
     @Test
     fun pairsAndTriples() = collection { client ->
         val direct = client.pairUp(
-            Pairs(
-                pair = "a" to 1,
-                triples = listOf(Triple(2, "b", Spot(3, 4))),
-                maybe = null
-            )
+            pair = "a" to 1,
+            triples = listOf(Triple(2, "b", Spot(3, 4))),
+            maybe = null
         ).await()
 
         assertEquals(1 to "a", direct.swapped)
@@ -691,16 +694,14 @@ class CollectionTest {
     // Maps and elements may be nullable, and maps sit in collections and other maps.
     @Test
     fun optionalPlacements() = collection { client ->
-        val input = Optionals(
+        val echoed = client.echoOptionals(
             labels = mapOf("k" to 1),
             maps = listOf(mapOf("a" to 2), emptyMap()),
             spots = listOf(Spot(1, 2), null),
             rows = listOf(listOf(3), null),
             pairs = listOf(null, 4 to "d"),
             labeled = Labeled(mapOf("l" to 5))
-        )
-
-        val echoed = client.echoOptionals(input).await()
+        ).await()
 
         assertEquals(mapOf("k" to 1), echoed.labels)
         assertEquals(listOf(mapOf("a" to 2), emptyMap()), echoed.maps)
@@ -712,7 +713,12 @@ class CollectionTest {
         assertEquals(mapOf("a" to mapOf(1 to "x")), echoed.nested)
 
         val empty = client.echoOptionals(
-            Optionals(null, emptyList(), emptyList(), emptyList(), emptyList(), null)
+            labels = null,
+            maps = emptyList(),
+            spots = emptyList(),
+            rows = emptyList(),
+            pairs = emptyList(),
+            labeled = null
         ).await()
 
         assertNull(empty.labels)
@@ -762,12 +768,10 @@ class CollectionTest {
     @Test
     fun primitiveArrays() = collection { client ->
         val primitived = client.primitiveArrays(
-            Primitives(
-                ints = intArrayOf(1, 2, 3),
-                flags = booleanArrayOf(true, false),
-                grid = listOf(doubleArrayOf(0.5, 1.0), doubleArrayOf(2.0)),
-                letters = charArrayOf('a', 'b')
-            )
+            ints = intArrayOf(1, 2, 3),
+            flags = booleanArrayOf(true, false),
+            grid = listOf(doubleArrayOf(0.5, 1.0), doubleArrayOf(2.0)),
+            letters = charArrayOf('a', 'b')
         ).await()
 
         assertContentEquals(intArrayOf(3, 2, 1), primitived.ints)
@@ -1157,7 +1161,7 @@ class CollectionTest {
         runTest {
             val transport = MemoryTransport()
             val server = ShuttleServer(CollectionServerEnvironment(), transport)
-            val client = ShuttleClient(CollectionClientEnvironment, transport)
+            val client = ShuttleClient(CollectionClientEnvironment(), transport)
 
             try {
                 block(client)

@@ -167,6 +167,9 @@ import kotlin.reflect.KMutableProperty
 import kotlin.reflect.KProperty
 import kotlin.time.Duration
 
+private const val NO_MATCH = "Collection contains no element matching the predicate."
+private const val EMPTY = "Collection is empty."
+
 internal class BlockScopeImpl<R : Any>(
     private val scopeBlock: Block<R>,
     private val scopeInterceptor: ReturnInterceptor<R>,
@@ -1534,6 +1537,3 @@ internal class BlockScopeImpl<R : Any>(
             }
         }
 }
-
-private const val NO_MATCH = "Collection contains no element matching the predicate."
-private const val EMPTY = "Collection is empty."

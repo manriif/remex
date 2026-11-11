@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import shuttle.annotation.ClientEnvironment
 import shuttle.annotation.ClientService
-import shuttle.annotation.Function
 import shuttle.annotation.ServerEnvironment
 import shuttle.annotation.Service
 import shuttle.client.ClientEnvironmentFactory
@@ -28,14 +27,14 @@ interface RoundTripClientEnvironment
 interface RoundTripServerEnvironment
 
 // A service the server does not offer.
-@Service(
-    id = "test.MissingService",
-    functions = [Function("ping", Unit::class, Unit::class)]
-)
-interface MissingService
+@Service(id = "test.MissingService")
+interface MissingService {
+
+    fun ping()
+}
 
 @ClientService(MissingService::class)
-abstract class MissingClientService
+class MissingClientService
 
 @ClientEnvironment(MissingClientService::class)
 interface MissingClientEnvironment
@@ -43,20 +42,20 @@ interface MissingClientEnvironment
 class RoundTripTest {
 
     @Test
-    fun call() = roundTrip(RoundTripClientEnvironment) { client ->
+    fun call() = roundTrip(RoundTripClientEnvironment()) { client ->
         val value: Int = 5
         assertEquals(2, client.countOneBits(value).await())
     }
 
     @Test
-    fun fault() = roundTrip(RoundTripClientEnvironment) { client ->
+    fun fault() = roundTrip(RoundTripClientEnvironment()) { client ->
         assertFailsWith<NoSuchElementException> {
             client.first("").await()
         }
     }
 
     @Test
-    fun echo() = roundTrip(RoundTripClientEnvironment) { client ->
+    fun echo() = roundTrip(RoundTripClientEnvironment()) { client ->
         val greet by client.programs.creating {
             Echo("hello")
         }
@@ -72,7 +71,7 @@ class RoundTripTest {
     }
 
     @Test
-    fun refusal() = roundTrip(MissingClientEnvironment) { client ->
+    fun refusal() = roundTrip(MissingClientEnvironment()) { client ->
         val failure = assertFailsWith<IllegalStateException> {
             client.ping().await()
         }

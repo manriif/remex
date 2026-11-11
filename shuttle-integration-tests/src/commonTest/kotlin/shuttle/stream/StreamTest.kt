@@ -22,7 +22,7 @@ class StreamTest {
     // The function collects the client flow.
     @Test
     fun flowArgument() = stream { client ->
-        assertEquals(6, client.sum(Numbers(flowOf(1, 2, 3))).await())
+        assertEquals(6, client.sum(flowOf(1, 2, 3)).await())
     }
 
     // Stopping early closes the client flow, which never ends on its own.
@@ -36,7 +36,7 @@ class StreamTest {
             }
         }
 
-        assertEquals(3, client.sumFirstTwo(Numbers(endless)).await())
+        assertEquals(3, client.sumFirstTwo(endless).await())
     }
 
     // The function emits into the client collector, each element waiting until it is taken.
@@ -45,7 +45,7 @@ class StreamTest {
         val received = mutableListOf<Int>()
         val sink = FlowCollector<Int> { received += it }
 
-        client.countTo(Counter(3, sink)).await()
+        client.countTo(3, sink).await()
 
         assertEquals(listOf(0, 1, 2), received)
     }
@@ -60,7 +60,7 @@ class StreamTest {
         }
 
         val failure = assertFailsWith<IllegalStateException> {
-            client.sum(Numbers(broken)).await()
+            client.sum(broken).await()
         }
 
         assertEquals("broken", failure.message)
@@ -70,7 +70,7 @@ class StreamTest {
     @Test
     fun serviceFaultFlow() = stream { client ->
         val failure = assertFailsWith<ElementRejectedException> {
-            client.sum(Numbers(rejecting(4))).await()
+            client.sum(rejecting(4)).await()
         }
 
         assertEquals(4, failure.element)
@@ -79,7 +79,7 @@ class StreamTest {
     // The server rebuilds the fault, so the function catches it like a Kotlin exception.
     @Test
     fun serverCatch() = stream { client ->
-        assertEquals(-5, client.sumOrRejected(Numbers(rejecting(5))).await())
+        assertEquals(-5, client.sumOrRejected(rejecting(5)).await())
     }
 
     // The cause of a flow failure travels with it, down to the root cause.
@@ -90,7 +90,7 @@ class StreamTest {
         }
 
         val failure = assertFailsWith<IllegalStateException> {
-            client.sum(Numbers(broken)).await()
+            client.sum(broken).await()
         }
 
         assertEquals("outer", failure.message)
@@ -106,7 +106,7 @@ class StreamTest {
         }
 
         val failure = assertFailsWith<IllegalStateException> {
-            client.sumOnDefault(Numbers(broken)).await()
+            client.sumOnDefault(broken).await()
         }
 
         assertEquals("outer", failure.message)
@@ -146,7 +146,7 @@ class StreamTest {
         }
 
         val failure = assertFailsWith<ElementRejectedException> {
-            client.countTo(Counter(3, sink)).await()
+            client.countTo(3, sink).await()
         }
 
         assertEquals(1, failure.element)
@@ -222,7 +222,7 @@ class StreamTest {
         runTest {
             val transport = MemoryTransport()
             val server = ShuttleServer(StreamServerEnvironment(StreamServerService()), transport)
-            val client = ShuttleClient(StreamClientEnvironment, transport)
+            val client = ShuttleClient(StreamClientEnvironment(), transport)
 
             try {
                 block(client)

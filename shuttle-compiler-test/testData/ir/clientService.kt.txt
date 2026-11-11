@@ -1,15 +1,20 @@
+// FILE: clientService.kt
 @file:OptIn(markerClass = [ShuttleGeneratedApi::class])
 package test
 
 @ClientService(service = TestService::class)
-abstract class TestClientService : Faults {
-  internal class Impl : TestClientService {
-    internal val twice$0: Invocable<Int, IntReference, IntReference, Int>
-      field = registrars.<get-functions>().create<Int, IntReference, IntReference, Int>(receiver = null, name = "twice", signature = 3554105100775532955L, importAdapter = BuiltinAdapters.<get-Int>(), descriptor = BuiltinAdapters.<get-Int>(), exportAdapter = BuiltinAdapters.<get-Int>())
+class TestClientService : TestClientServiceInlines, Faults {
+  class Stub {
+    val service: TestClientService
+      field = service
+      get
+
+    internal val twice$72109b6f: Invocable<Int, IntReference, IntReference, Int>
+      field = registrars.<get-functions>().create<Int, IntReference, IntReference, Int>(receiver = null, name = "twice", signature = -8857848578108606258L, importAdapter = BuiltinAdapters.<get-Int>(), descriptor = BuiltinAdapters.<get-Int>(), exportAdapter = BuiltinAdapters.<get-Int>())
       internal get
 
-    constructor(registrars: ClientServiceRegistrars) /* primary */ {
-      super/*TestClientService*/()
+    internal constructor(service: TestClientService, registrars: ClientServiceRegistrars) /* primary */ {
+      super/*Any*/()
       /* <init>() */
 
     }
@@ -17,19 +22,19 @@ abstract class TestClientService : Faults {
   }
 
   interface Provider {
-    abstract operator fun get(key: Companion): TestClientService
+    abstract operator fun get(key: Companion): Stub
 
   }
 
-  companion object Companion : ClientServiceFactory<TestClientService> {
+  companion object Companion : ClientServiceFactory<TestClientService, Stub> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun create(registrars: ClientServiceRegistrars): TestClientService {
-      return Impl(registrars = registrars)
+    override fun create(service: TestClientService, registrars: ClientServiceRegistrars): Stub {
+      return Stub(service = service, registrars = registrars)
     }
 
   }
@@ -40,23 +45,42 @@ abstract class TestClientService : Faults {
 
   }
 
-}
-
-@Service(id = "test.TestService", functions = [Function(name = "twice", input = Int::class, output = Int::class)])
-interface TestService {
-  interface Faults {
+  context(provider: Provider)
+  override fun <R : Any?> BlockScope<R>.orZero(receiver: IntReference, fallback: @ExtensionFunctionType Function1<BlockScope<R>, IntReference>): IntReference {
+    return fallback.invoke(p1 = <this>)
   }
 
 }
 
-fun direct(client: ServiceContainer<out Provider>): Invocation<Int> {
-  return client.<get-services>().get(key = Companion) as Impl.<get-twice$0>().invoke(input = 5)
+@Service(id = "test.TestService")
+interface TestService {
+  interface Faults {
+  }
+
+  @Inline
+  abstract fun Int.orZero(fallback: Function0<Int>): Int
+
+  abstract fun twice(value: Int): Int
+
 }
 
-fun factory(): ClientServiceFactory<TestClientService> {
+fun direct(client: ServiceContainer<out Provider>): Invocation<Int> {
+  return client.<get-services>().get(key = Companion).<get-twice$72109b6f>().invoke(input = 5)
+}
+
+fun factory(): ClientServiceFactory<TestClientService, Stub> {
   return Companion
 }
 
 fun service(provider: Provider): TestClientService {
-  return provider.get(key = Companion)
+  return provider.get(key = Companion).<get-service>()
+}
+
+// FILE: TestClientServiceInlines.kt
+package test
+
+interface TestClientServiceInlines {
+  context(provider: Provider)
+  abstract fun <R : Any?> BlockScope<R>.orZero(receiver: IntReference, fallback: @ExtensionFunctionType Function1<BlockScope<R>, IntReference>): IntReference
+
 }

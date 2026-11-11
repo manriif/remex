@@ -19,7 +19,6 @@ internal object ServiceErrors : KtDiagnosticsContainer() {
     val FAULT_PARENT_NOT_LISTED by error2<KtElement, ClassId, ClassId>()
     val STREAM_INPUT_NOT_SUSPEND by error1<KtElement, Name>()
     val NESTED_STREAM_INPUT by error1<KtElement, Name>()
-    val MISSING_RECEIVER by error1<KtElement, Name>()
     val RESOURCE_CLOSE_FUNCTION by error1<KtElement, ClassId>()
     val INVALID_MAPPER by error2<KtElement, ClassId, ClassId>()
     val MISSING_DEPENDENCY by error1<KtElement, ClassId>()
@@ -28,8 +27,6 @@ internal object ServiceErrors : KtDiagnosticsContainer() {
     val UNDECLARED_COMPOSITE by error3<KtElement, Name, ClassId, ClassId>()
     val UNDECLARED_RESOURCE by error2<KtElement, Name, ClassId>()
     val UNDECLARED_HANDLE by error2<KtElement, Name, ClassId>()
-    val INVALID_FACTORY_OUTPUT by error2<KtElement, Name, ClassId>()
-    val MISSING_COMPANION by error1<KtElement, ClassId>()
     val MISSING_RESOURCE_BINDING by error1<KtElement, ClassId>()
     val UNKNOWN_RESOURCE_BINDING by error1<KtElement, ClassId>()
     val DUPLICATE_RESOURCE_BINDING by error1<KtElement, ClassId>()
@@ -40,10 +37,9 @@ internal object ServiceErrors : KtDiagnosticsContainer() {
     val INVALID_FLOW by error2<KtElement, Name, String>()
     val UNSUPPORTED_INLINE_TYPE by error1<KtElement, Name>()
     val GENERIC_OUTSIDE_INLINE by error1<KtElement, Name>()
-    val INVALID_RECEIVER by error1<KtElement, Name>()
     val HIDDEN_MODEL by error2<KtElement, Name, ClassId>()
-    val DEFAULTED_RECEIVER by error1<KtElement, Name>()
-    val DEFAULTED_INLINE_FIELD by error2<KtElement, Name, Name>()
+    val DEFAULTED_HANDLE by error2<KtElement, Name, Name>()
+    val DEFAULT_READS_HANDLE by error2<KtElement, Name, Name>()
 
     override fun getRendererFactory(): BaseDiagnosticRendererFactory = ServiceErrorMessages
 }
@@ -79,13 +75,6 @@ private object ServiceErrorMessages : BaseDiagnosticRendererFactory() {
             ServiceErrors.STREAM_INPUT_NOT_SUSPEND,
             "Function ''{0}'' takes a Flow or FlowCollector, so it must be declared with " +
                     "suspend = true.",
-            CommonRenderers.NAME
-        )
-
-        map.put(
-            ServiceErrors.MISSING_RECEIVER,
-            "''{0}'' is called on its input, or on the first field of its input model, so it " +
-                    "needs one. A resource handle receiver cannot be nullable.",
             CommonRenderers.NAME
         )
 
@@ -131,19 +120,6 @@ private object ServiceErrorMessages : BaseDiagnosticRendererFactory() {
                     "service nor its dependencies declare it with that mapper.",
             CommonRenderers.NAME,
             CLASS,
-            CLASS
-        )
-
-        map.put(
-            ServiceErrors.INVALID_FACTORY_OUTPUT,
-            "The factory ''{0}'' creates ''{1}'', so it must output it.",
-            CommonRenderers.NAME,
-            CLASS
-        )
-
-        map.put(
-            ServiceErrors.MISSING_COMPANION,
-            "Programs call the factories of ''{0}'' on its companion, so it must have one.",
             CLASS
         )
 
@@ -224,15 +200,8 @@ private object ServiceErrorMessages : BaseDiagnosticRendererFactory() {
         )
 
         map.put(
-            ServiceErrors.INVALID_RECEIVER,
-            "Function ''{0}'' names its receiver, so it must be an extension called on an " +
-                    "object, like Random.Default.",
-            CommonRenderers.NAME
-        )
-
-        map.put(
             ServiceErrors.GENERIC_OUTSIDE_INLINE,
-            "Function ''{0}'' crosses the wire, so it cannot take or return AnyValue. Only " +
+            "Function ''{0}'' crosses the wire, so it cannot have a type parameter. Only " +
                     "inline functions can.",
             CommonRenderers.NAME
         )
@@ -246,16 +215,17 @@ private object ServiceErrorMessages : BaseDiagnosticRendererFactory() {
         )
 
         map.put(
-            ServiceErrors.DEFAULTED_RECEIVER,
-            "Extension ''{0}'' is called on the first field of its input, which cannot have a " +
-                    "default.",
+            ServiceErrors.DEFAULTED_HANDLE,
+            "Parameter ''{1}'' of ''{0}'' holds a resource or handle, so it cannot have a " +
+                    "default. Neither side holds it as declared.",
+            CommonRenderers.NAME,
             CommonRenderers.NAME
         )
 
         map.put(
-            ServiceErrors.DEFAULTED_INLINE_FIELD,
-            "Inline function ''{0}'' runs as program code, where the default of field ''{1}'' " +
-                    "cannot apply. Remove the default.",
+            ServiceErrors.DEFAULT_READS_HANDLE,
+            "The default of parameter ''{1}'' of ''{0}'' runs on the side leaving it out, so it " +
+                    "cannot read the service, nor an input holding a resource or handle.",
             CommonRenderers.NAME,
             CommonRenderers.NAME
         )

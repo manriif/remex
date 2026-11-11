@@ -17,10 +17,11 @@ internal class ClientServiceRegistrarImpl(
     private val registeredServiceIds = mutableSetOf<String>()
     private var nextNamespaceId: Short = 0
 
-    override fun <Service> register(
+    override fun <Service, Stub> register(
         id: String,
-        factory: ClientServiceFactory<Service>
-    ): Service = notClosed({ "Registrar is closed" }) {
+        service: Service,
+        factory: ClientServiceFactory<Service, Stub>
+    ): Stub = notClosed({ "Registrar is closed" }) {
         check(registeredServiceIds.add(id)) {
             "Service $id is already registered"
         }
@@ -32,8 +33,9 @@ internal class ClientServiceRegistrarImpl(
         val functionSignatures = mutableListOf<FunctionSignature>()
         val faults = mutableListOf<CatchableImpl<*, *>>()
 
-        val service = UnsafeCloseableScope().use { scope ->
+        val stub = UnsafeCloseableScope().use { scope ->
             factory.create(
+                service,
                 ClientServiceRegistrarsImpl(
                     functions = ClientFunctionRegistrarImpl(
                         invoker = invoker,
@@ -58,7 +60,7 @@ internal class ClientServiceRegistrarImpl(
             )
         )
 
-        return service
+        return stub
     }
 
     ///////////////////////////////////////////////////////////////////////////

@@ -17,6 +17,7 @@ import shuttle.annotation.ProgramOutput
 import shuttle.client.ShuttleClient
 import shuttle.client.invocable.await
 import shuttle.client.service.indexOf
+import shuttle.client.service.lastIndexOf
 import shuttle.client.service.dsl.Abs
 import shuttle.client.service.dsl.ByteArray
 import shuttle.client.service.dsl.Contains
@@ -59,7 +60,6 @@ import shuttle.client.service.dsl.ToInt
 import shuttle.client.service.dsl.ToIntOrNull
 import shuttle.client.service.dsl.ToIsoString
 import shuttle.client.service.dsl.unaryMinus
-import shuttle.model.StringIndexModel
 import shuttle.server.ShuttleServer
 import shuttle.transport.memory.MemoryTransport
 
@@ -197,7 +197,7 @@ class StdlibTest {
                     seconds = duration.InWholeSeconds,
                     iso = duration.ToIsoString(),
                     parsed = Duration.ParseIsoString(Literal("PT2S")),
-                    missing = Duration.ParseOrNull(Literal("nope")).value,
+                    missing = Duration.ParseOrNull(Literal("nope")),
                     negative = (-duration).IsNegative(),
                     instant = instant,
                     epoch = instant.EpochSeconds,
@@ -229,11 +229,11 @@ class StdlibTest {
                     after = path.SubstringAfterLast(Literal("/")),
                     number = Literal("42").ToInt(),
                     hex = Literal("ff").ToInt(Literal(16)),
-                    missing = Literal("x").ToIntOrNull(Literal(10)).value,
+                    missing = Literal("x").ToIntOrNull(Literal(10)),
                     same = Literal("ABC").Equals(Literal("abc"), Literal(true)),
                     letter = Literal('A').Equals(Literal('a'), Literal(true)),
                     digit = Literal('f').DigitToInt(Literal(16)),
-                    strict = Literal("true").ToBooleanStrictOrNull().value,
+                    strict = Literal("true").ToBooleanStrictOrNull(),
                     replaced = path.Replace(Literal('/'), Literal('.')),
                     last = path.LastIndex,
                     nullOrEmpty = Null(String).IsNullOrEmpty(),
@@ -270,15 +270,16 @@ class StdlibTest {
         assertEquals(3, result.lastSlash)
         assertEquals(1, result.lastBefore)
 
-        // A direct call passes the Kotlin model, its defaults already applied.
-        assertEquals(3, client.indexOf(StringIndexModel("a/b/c", "/", startIndex = 2)).await())
+        // A direct call computes the defaults it leaves out, like Kotlin.
+        assertEquals(3, client.indexOf("a/b/c", "/", startIndex = 2).await())
+        assertEquals(3, client.lastIndexOf("a/b/c", '/').await())
     }
 
     private fun run(block: suspend (ShuttleClient<RoundTripClientEnvironment>) -> Unit) =
         runTest {
             val transport = MemoryTransport()
             val server = ShuttleServer(RoundTripServerEnvironment(), transport)
-            val client = ShuttleClient(RoundTripClientEnvironment, transport)
+            val client = ShuttleClient(RoundTripClientEnvironment(), transport)
 
             try {
                 block(client)

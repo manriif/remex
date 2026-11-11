@@ -7,7 +7,17 @@ import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirDeclarationChecker
+import org.jetbrains.kotlin.fir.FirElement
+import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
+import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
+import org.jetbrains.kotlin.fir.expressions.FirExpression
+import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
+import org.jetbrains.kotlin.fir.expressions.FirThisReceiverExpression
+import org.jetbrains.kotlin.fir.references.toResolvedSymbol
+import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
+import org.jetbrains.kotlin.fir.types.coneType
+import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.fir.declarations.getAnnotationByClassId
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.fir.declarations.primaryConstructorIfAny
@@ -86,18 +96,108 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         }
 
         checkReceivers(service, annotation.source, session)
-        checkFactories(service, annotation.source, session)
         checkOperators(service, annotation.source, session)
         checkFlows(service, annotation.source, session)
         checkInlines(service, annotation.source, session)
-        checkGenerics(service, annotation.source, session)
         checkHiddenModels(service, declaration.symbol.classId, annotation.source, session)
+        checkDefaults(declaration, service)
 
         service.declaredComposites.forEach { (type, mapper) ->
             if (!mapper.maps(type, session)) {
                 reporter.reportOn(annotation.source, ServiceErrors.INVALID_MAPPER, type, mapper)
             }
         }
+    }
+
+    // Only an inline function may be generic, nothing else crosses the wire without a concrete
+    // type. A default runs on the side leaving its parameter out: the client of a direct call, or
+    // the server of a program. Neither holds the service, nor a resource or handle as declared.
+    @OptIn(DirectDeclarationsAccess::class)
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    private fun checkDefaults(declaration: FirRegularClass, service: ServiceDescription) {
+        val markers = service.resources + service.handles
+        val functions = declaration.declarations.filterIsInstance<FirNamedFunction>()
+
+        functions.forEach { function ->
+            val inline = function.hasAnnotation(Shuttle.Annotation.Inline.classId, context.session)
+
+            if (function.typeParameters.isNotEmpty() && !inline) {
+                reporter.reportOn(
+                    function.source,
+                    ServiceErrors.GENERIC_OUTSIDE_INLINE,
+                    function.name
+                )
+            }
+
+            val receiver = function.receiverParameter
+                ?.takeIf { it.typeRef.coneType.holdsMarker(markers) }
+                ?.symbol
+
+            val handled = function.valueParameters
+                .filter { it.returnTypeRef.coneType.holdsMarker(markers) }
+                .map { it.symbol }
+                .toSet()
+
+            function.valueParameters.filter { it.defaultValue != null }.forEach { parameter ->
+                if (parameter.symbol in handled) {
+                    reporter.reportOn(
+                        parameter.source,
+                        ServiceErrors.DEFAULTED_HANDLE,
+                        function.name,
+                        parameter.name
+                    )
+                }
+
+                val reads = parameter.defaultValue!!.reads(declaration.symbol, receiver, handled)
+
+                if (reads) {
+                    reporter.reportOn(
+                        parameter.source,
+                        ServiceErrors.DEFAULT_READS_HANDLE,
+                        function.name,
+                        parameter.name
+                    )
+                }
+            }
+        }
+    }
+
+    // Whether the expression reads the service, the receiver or one of the parameters.
+    private fun FirExpression.reads(
+        service: FirBasedSymbol<*>,
+        receiver: FirBasedSymbol<*>?,
+        parameters: Set<FirBasedSymbol<*>>
+    ): Boolean {
+        var reads = false
+
+        accept(object : FirVisitorVoid() {
+
+            override fun visitElement(element: FirElement) {
+                val symbol = when (element) {
+                    is FirThisReceiverExpression -> element.calleeReference.boundSymbol
+                    is FirQualifiedAccessExpression -> {
+                        element.calleeReference.toResolvedSymbol<FirBasedSymbol<*>>()
+                    }
+
+                    else -> null
+                }
+
+                val read = symbol == service || symbol == receiver || symbol in parameters
+
+                if (symbol != null && read) {
+                    reads = true
+                }
+
+                element.acceptChildren(this)
+            }
+        })
+
+        return reads
+    }
+
+    private fun ConeKotlinType.holdsMarker(markers: List<ClassId>): Boolean {
+        val arguments = (this as? ConeClassLikeType)?.typeArguments.orEmpty().mapNotNull { it.type }
+        return classId in markers || arguments.any { it.holdsMarker(markers) }
     }
 
     // An object mapping the composite to a builtin or to a @FunctionTransfer model.
@@ -131,23 +231,6 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
 
         service.functions.forEach { function ->
             val receiver = function.receiver
-            val first = function.input.fields(session).firstOrNull()
-            val extension = function.kind == Extension && function.objectReceiver == null
-
-            if (extension && first?.hasDefaultValue == true) {
-                reporter.reportOn(source, ServiceErrors.DEFAULTED_RECEIVER, function.name)
-            }
-
-            if (receiver == null && (function.kind == Extension || function.kind == Property)) {
-                reporter.reportOn(source, ServiceErrors.MISSING_RECEIVER, function.name)
-            }
-
-            val named = function.namedReceiver
-
-            if (named != null && (function.kind != Extension || function.objectReceiver != named)) {
-                reporter.reportOn(source, ServiceErrors.INVALID_RECEIVER, function.name)
-            }
-
             if (receiver != null && receiver in service.resources && function.name == close) {
                 reporter.reportOn(source, ServiceErrors.RESOURCE_CLOSE_FUNCTION, receiver)
             }
@@ -193,15 +276,27 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             val functions = service.functions.flatMap { listOf(it.input, it.output) }
 
             val inlines = service.inlines.flatMap { inline ->
-                listOf(inline.input, inline.output) +
-                        inline.lambdas.flatMap { listOf(it.input, it.output) }
+                val lambdas = inline.lambdas.flatMap { it.values.orEmpty() }
+                val values = inline.values.orEmpty() + lambdas
+
+                values.map { it.type } + inline.output + inline.lambdas.map { it.output }
             }
 
             functions + inlines
         }
 
+        // A synthesized model is written in the client module, its fields are read from the
+        // signature.
+        val synthesized = (dependencies + this).flatMap { service ->
+            service.functions.flatMap { function ->
+                val models = listOfNotNull(function.models?.input, function.models?.output)
+                models.flatMap { model -> model.fields.map { it.second } }
+            }
+        }
+
         val reached = mutableSetOf<ClassId>()
         types.filterIsInstance<ServiceType.Model>().forEach { it.model.reach(session, reached) }
+        synthesized.forEach { it.reach(session, reached) }
 
         return reached
     }
@@ -228,33 +323,6 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         return Twin.All.any { it.isConstructible && symbol.hasAnnotation(it.annotation, session) }
     }
 
-    // Factories are called on the companion of the composite they create, so they output it.
-    context(context: CheckerContext, reporter: DiagnosticReporter)
-    private fun checkFactories(
-        service: ServiceDescription,
-        source: KtSourceElement?,
-        session: FirSession
-    ) {
-        val factories = service.functions.mapNotNull { function ->
-            (function.kind as? Factory)?.let { function to it.composite }
-        }
-
-        factories.map { it.second }.distinct().filter { !it.hasCompanion(session) }.forEach {
-            reporter.reportOn(source, ServiceErrors.MISSING_COMPANION, it)
-        }
-
-        factories.forEach { (function, composite) ->
-            if ((function.output as? ServiceType.Composite)?.type != composite) {
-                reporter.reportOn(
-                    source,
-                    ServiceErrors.INVALID_FACTORY_OUTPUT,
-                    function.name,
-                    composite
-                )
-            }
-        }
-    }
-
     // An operator extension follows the Kotlin operator of its name.
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun checkOperators(
@@ -264,7 +332,7 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
     ) {
         service.functions.filter { it.operator }.forEach { function ->
             val name = function.name.asString()
-            val arguments = function.input.arguments(session)
+            val arguments = function.arguments(session)
 
             val problem = when {
                 function.kind != Extension -> "must be listed in extensions"
@@ -295,8 +363,7 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         session: FirSession
     ) {
         service.functions.filter { it.flow }.forEach { function ->
-            val input = function.input as? ServiceType.Model
-            val fields = input?.model?.fieldTypes(session).orEmpty()
+            val fields = function.inputFields(session)
             val collector = fields.lastOrNull()?.takeIf { !it.isMarkedNullable }
 
             val element = collector?.takeIf { it.classId == Kotlinx.Coroutines.Flow.flowCollector }
@@ -331,29 +398,12 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         session: FirSession
     ) {
         service.inlines.forEach { inline ->
-            if (inline.extension && inline.receiver == null) {
-                reporter.reportOn(source, ServiceErrors.MISSING_RECEIVER, inline.name)
-            }
-
-            val supported = inline.input.inlineValues(service, session) != null &&
+            val supported = inline.values != null &&
                     inline.output.isInlineOutput &&
-                    inline.lambdas.all { lambda ->
-                        lambda.input.inlineValues(service, session) != null &&
-                                lambda.output.isInlineOutput
-                    }
+                    inline.lambdas.all { it.values != null && it.output.isInlineOutput }
 
             if (!supported) {
                 reporter.reportOn(source, ServiceErrors.UNSUPPORTED_INLINE_TYPE, inline.name)
-            }
-
-            // An inline function runs as program code, where a Kotlin default cannot apply.
-            inline.input.fields(session).filter { it.hasDefaultValue }.forEach { field ->
-                reporter.reportOn(
-                    source,
-                    ServiceErrors.DEFAULTED_INLINE_FIELD,
-                    inline.name,
-                    field.name
-                )
             }
         }
     }
@@ -366,32 +416,22 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         return symbol?.primaryConstructorIfAny(session)?.valueParameterSymbols.orEmpty()
     }
 
-    // A function crosses the wire, which needs concrete types.
-    context(context: CheckerContext, reporter: DiagnosticReporter)
-    private fun checkGenerics(
-        service: ServiceDescription,
-        source: KtSourceElement?,
-        session: FirSession
-    ) {
-        service.functions.forEach { function ->
-            val types = listOf(function.input, function.output)
-
-            val generic = types.any { type ->
-                val fields = (type as? ServiceType.Model)?.model?.fieldTypes(session).orEmpty()
-                type.isGeneric || fields.any { it.classId == Shuttle.Annotation.AnyValue.classId }
-            }
-
-            if (generic) {
-                reporter.reportOn(source, ServiceErrors.GENERIC_OUTSIDE_INLINE, function.name)
-            }
-        }
-    }
-
     // The arguments an extension takes after its receiver, the first field of its input model.
-    private fun ServiceType.arguments(session: FirSession): Int = when (this) {
-        is ServiceType.Model -> (model.fieldTypes(session).size - 1).coerceAtLeast(0)
+    private fun ServiceFunction.arguments(session: FirSession): Int = when (input) {
+        is ServiceType.Model -> (inputFields(session).size - 1).coerceAtLeast(0)
         else -> 0
     }
+
+    // The field types of a model input or output. A synthesized model is read from the signature,
+    // since it is written in the client module.
+    private fun ServiceFunction.inputFields(session: FirSession): List<ConeClassLikeType> =
+        models?.input?.fields?.map { it.second } ?: input.fieldTypes(session)
+
+    private fun ServiceFunction.outputFields(session: FirSession): List<ConeClassLikeType> =
+        models?.output?.fields?.map { it.second } ?: output.fieldTypes(session)
+
+    private fun ServiceType.fieldTypes(session: FirSession): List<ConeClassLikeType> =
+        (this as? ServiceType.Model)?.model?.fieldTypes(session).orEmpty()
 
     private val ServiceType.builtin: ClassId?
         get() = (this as? ServiceType.Builtin)?.value
@@ -403,11 +443,6 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             .mapNotNull { it.resolvedReturnType.fullyExpandedType(session) as? ConeClassLikeType }
     }
 
-    private fun ClassId.hasCompanion(session: FirSession): Boolean {
-        val symbol = session.symbolProvider.getClassLikeSymbolByClassId(this)
-        return (symbol as? FirRegularClassSymbol)?.resolvedCompanionObjectSymbol != null
-    }
-
     // Streams in an input are collected or emitted to, which suspends.
     // A stream cannot be held by the element of a stream or a collection, while a collection can.
     context(context: CheckerContext, reporter: DiagnosticReporter)
@@ -416,14 +451,14 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         source: KtSourceElement?,
         session: FirSession
     ) {
-        val input = function.input as? ServiceType.Model ?: return
-        val streams = input.model.streams(session)
+        val fields = function.inputFields(session)
+        val streams = fields.streams(session)
 
         if (streams.isNotEmpty() && !function.suspend) {
             reporter.reportOn(source, ServiceErrors.STREAM_INPUT_NOT_SUSPEND, function.name)
         }
 
-        val streamed = input.model.streams(session, Streamed)
+        val streamed = fields.streams(session, Streamed)
         val nested = streamed.any { it.classId.streams(session).isNotEmpty() }
 
         if (nested) {
@@ -440,7 +475,10 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         source: KtSourceElement?,
         session: FirSession
     ) {
-        val models = listOf(function.input, function.output)
+        val models = function.models?.let { models ->
+            val fields = listOfNotNull(models.input, models.output).flatMap { it.fields }
+            fields.flatMap { it.second.classIds() }
+        } ?: listOf(function.input, function.output)
             .filterIsInstance<ServiceType.Model>()
             .map { it.model }
 
@@ -470,9 +508,8 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
     ) {
         val visited = mutableSetOf<ClassId>()
 
-        val markers = listOf(function.input, function.output)
-            .filterIsInstance<ServiceType.Model>()
-            .flatMap { it.model.handledResources(session, visited) }
+        val markers = (function.inputFields(session) + function.outputFields(session))
+            .flatMap { it.handledResources(session, visited, Shuttle.Resource.handle) }
             .distinct()
 
         markers.filter { it !in resources }.forEach { marker ->
@@ -490,9 +527,8 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
     ) {
         val visited = mutableSetOf<ClassId>()
 
-        val markers = listOf(function.input, function.output)
-            .filterIsInstance<ServiceType.Model>()
-            .flatMap { it.model.handledResources(session, visited, Shuttle.Handle.serverHandle) }
+        val markers = (function.inputFields(session) + function.outputFields(session))
+            .flatMap { it.handledResources(session, visited, Shuttle.Handle.serverHandle) }
             .distinct()
 
         markers.filter { it !in handles }.forEach { marker ->
@@ -593,13 +629,15 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             return emptyList()
         }
 
-        val symbol = session.symbolProvider.getClassLikeSymbolByClassId(this) as? FirClassSymbol<*>
-            ?: return emptyList()
+        return fieldTypes(session).streams(session, kinds, visited)
+    }
 
-        val types = symbol.primaryConstructorIfAny(session)?.valueParameterSymbols.orEmpty()
-            .mapNotNull { it.resolvedReturnType.fullyExpandedType(session) as? ConeClassLikeType }
-
-        return types.flatMap { type ->
+    private fun List<ConeClassLikeType>.streams(
+        session: FirSession,
+        kinds: Set<ClassId> = Streams,
+        visited: MutableSet<ClassId> = mutableSetOf()
+    ): List<ConeClassLikeType> {
+        return flatMap { type ->
             val element = type.typeArguments.singleOrNull()?.type as? ConeClassLikeType
 
             when (type.classId) {

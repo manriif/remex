@@ -2,37 +2,23 @@
 
 package test
 
-import shuttle.annotation.Function
-import shuttle.annotation.FunctionInput
 import shuttle.annotation.Service
 
-@FunctionInput
-class Operands(val value: Int, val other: Int)
+class Money(val cents: Int)
 
-@Service(
-    id = "test.ValidOperators",
-    extensions = [
-        Function("plus", Operands::class, Int::class, operator = true),
-        Function("unaryMinus", Int::class, Int::class, operator = true),
-        Function("get", Operands::class, Int::class, operator = true),
-        Function("compareTo", Operands::class, Int::class, operator = true),
-        Function("contains", Operands::class, Boolean::class, operator = true)
-    ]
-)
-interface ValidOperators
+// Operators programs use like Kotlin ones. A range is not one of them.
+<!INVALID_OPERATOR!>@Service(id = "test.OperatorService")<!>
+interface OperatorService {
 
-// Not called on a receiver.
-<!INVALID_OPERATOR!>@Service(id = "test.RegularOperator", functions = [Function("plus", Operands::class, Int::class, operator = true)])<!>
-interface RegularOperator
+    operator fun Money.plus(other: Money): Money
 
-<!INVALID_OPERATOR!>@Service(id = "test.UnknownOperator", extensions = [Function("rangeTo", Operands::class, Int::class, operator = true)])<!>
-interface UnknownOperator
+    operator fun Money.unaryMinus(): Money
 
-<!INVALID_OPERATOR!>@Service(id = "test.UnaryArgument", extensions = [Function("unaryMinus", Operands::class, Int::class, operator = true)])<!>
-interface UnaryArgument
+    operator fun Money.get(index: Int): Int
 
-<!INVALID_OPERATOR!>@Service(id = "test.BinaryReceiverOnly", extensions = [Function("plus", Int::class, Int::class, operator = true)])<!>
-interface BinaryReceiverOnly
+    operator fun Money.compareTo(other: Money): Int
 
-<!INVALID_OPERATOR!>@Service(id = "test.ComparisonOutput", extensions = [Function("compareTo", Operands::class, Boolean::class, operator = true)])<!>
-interface ComparisonOutput
+    operator fun Money.contains(other: Money): Boolean
+
+    operator fun Money.rangeTo(other: Money): Int
+}

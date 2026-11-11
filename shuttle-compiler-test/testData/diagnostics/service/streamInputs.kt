@@ -4,7 +4,6 @@ package test
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
-import shuttle.annotation.Function
 import shuttle.annotation.FunctionInput
 import shuttle.annotation.FunctionOutput
 import shuttle.annotation.Service
@@ -16,58 +15,31 @@ class Numbers(val values: Flow<Int>)
 class Size(val value: Int)
 
 @FunctionInput
-class Sink(val sizes: FlowCollector<Size>)
-
-// A stream nested in a model input still needs a suspend function.
-@FunctionInput
-class Request(val numbers: Numbers)
-
-@FunctionInput
 class Box(val sizes: Flow<Int>)
 
 @FunctionInput
-class Shelf(val boxes: Flow<Box>)
-
-// A collection comes whole before the call, so the function needs no suspend.
-@FunctionInput
 class Tags(val tags: List<String>, val codes: Set<Int>, val names: Array<String>)
 
-// A collection comes whole, so its elements hold no streams either.
-@FunctionInput
-class Rack(val boxes: List<Box>)
+// A stream needs a suspend function, nested in a model or nullable too. A stream element or a
+// collection element holds no stream, while a collection comes whole with it.
+<!NESTED_STREAM_INPUT, NESTED_STREAM_INPUT, STREAM_INPUT_NOT_SUSPEND, STREAM_INPUT_NOT_SUSPEND, STREAM_INPUT_NOT_SUSPEND!>@Service(id = "test.StreamService")<!>
+interface StreamService {
 
-// A flow element may hold collections, which come whole with it.
-@FunctionInput
-class Stack(val tags: Flow<Tags>)
+    fun sum(values: Flow<Int>): Int
 
-// A nullable stream is collected or emitted to as well.
-@FunctionInput
-class MaybeNumbers(val values: Flow<Int>?)
+    fun sumNested(numbers: Numbers): Int
 
-<!STREAM_INPUT_NOT_SUSPEND!>@Service(id = "test.Regular", functions = [Function("sum", Numbers::class, Int::class)])<!>
-interface RegularService
+    suspend fun count(boxes: Flow<Box>): Int
 
-<!STREAM_INPUT_NOT_SUSPEND!>@Service(id = "test.Inner", functions = [Function("sum", Request::class, Int::class)])<!>
-interface InnerService
+    fun sumOrNull(values: Flow<Int>?): Int
 
-<!NESTED_STREAM_INPUT!>@Service(id = "test.Nested", functions = [Function("count", Shelf::class, Int::class, suspend = true)])<!>
-interface NestedService
+    fun countRack(boxes: List<Box>): Int
 
-<!STREAM_INPUT_NOT_SUSPEND!>@Service(id = "test.Maybe", functions = [Function("sum", MaybeNumbers::class, Int::class)])<!>
-interface MaybeService
+    suspend fun countStack(tags: Flow<Tags>): Int
 
-<!NESTED_STREAM_INPUT!>@Service(id = "test.Rack", functions = [Function("count", Rack::class, Int::class)])<!>
-interface RackService
+    suspend fun sumValid(values: Flow<Int>): Int
 
-@Service(id = "test.Stack", functions = [Function("count", Stack::class, Int::class, suspend = true)])
-interface StackService
+    suspend fun fill(sizes: FlowCollector<Size>)
 
-@Service(
-    id = "test.Valid",
-    functions = [
-        Function("sum", Numbers::class, Int::class, suspend = true),
-        Function("fill", Sink::class, Unit::class, suspend = true),
-        Function("count", Tags::class, Int::class)
-    ]
-)
-interface ValidService
+    fun countTags(tags: List<String>, codes: Set<Int>, names: Array<String>): Int
+}

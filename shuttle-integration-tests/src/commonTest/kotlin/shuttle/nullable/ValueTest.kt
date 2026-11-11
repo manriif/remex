@@ -189,7 +189,7 @@ class ValueTest {
         runTest {
             val transport = MemoryTransport()
             val server = ShuttleServer(NullableServerEnvironment(), transport)
-            val client = ShuttleClient(NullableClientEnvironment, transport)
+            val client = ShuttleClient(NullableClientEnvironment(), transport)
 
             try {
                 block(client)

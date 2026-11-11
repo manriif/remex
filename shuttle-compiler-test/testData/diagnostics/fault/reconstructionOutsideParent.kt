@@ -21,7 +21,7 @@ class CardExpired(code: Int) : PaymentRefused(code)
 interface OrderService
 
 @ClientService(OrderService::class)
-abstract class OrderClientService {
+class OrderClientService {
 
     override fun paymentRefused(throwable: Throwable): PaymentRefused? = null
 
@@ -45,7 +45,7 @@ interface SharedOrderFaults : OrderService.Faults {
 }
 
 @ClientService(OrderService::class)
-abstract class SharedOrderClientService : SharedOrderFaults {
+class SharedOrderClientService : SharedOrderFaults {
 
     override fun paymentRefused(throwable: Throwable): PaymentRefused? = null
 

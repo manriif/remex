@@ -2,22 +2,25 @@ package shuttle.payment.v1
 
 import shuttle.annotation.ClientEnvironment
 import shuttle.annotation.ClientService
-import shuttle.annotation.Function
+import shuttle.annotation.ServerEnvironment
+import shuttle.annotation.ServerService
 import shuttle.annotation.Service
 import shuttle.payment.PaymentFault
 import shuttle.payment.PaymentRefused
 import shuttle.payment.PaymentRefusedException
 
-// An older client of the payment service, before CardExpired was appended.
+// An older version of the payment service, before CardExpired and refund were added.
 @Service(
     id = "test.PaymentService",
-    functions = [Function("charge", Int::class, Int::class)],
     faults = [PaymentFault::class, PaymentRefused::class]
 )
-interface PaymentServiceV1
+interface PaymentServiceV1 {
+
+    fun charge(value: Int): Int
+}
 
 @ClientService(PaymentServiceV1::class)
-abstract class PaymentClientServiceV1 {
+class PaymentClientServiceV1 {
 
     override fun paymentRefused(throwable: Throwable): PaymentRefused? =
         (throwable as? PaymentRefusedException)?.let { PaymentRefused(it.code) }
@@ -28,3 +31,19 @@ abstract class PaymentClientServiceV1 {
 
 @ClientEnvironment(PaymentClientServiceV1::class)
 interface PaymentClientEnvironmentV1
+
+// The server of the first version, which does not offer refund yet.
+@ServerService(PaymentServiceV1::class)
+class PaymentServerServiceV1 {
+
+    override fun charge(value: Int): Int = value
+
+    override fun paymentRefused(throwable: Throwable): PaymentRefused? =
+        (throwable as? PaymentRefusedException)?.let { PaymentRefused(it.code) }
+
+    override fun paymentRefused(model: PaymentRefused, cause: Throwable?): Throwable =
+        PaymentRefusedException(model.code)
+}
+
+@ServerEnvironment(PaymentServerServiceV1::class)
+interface PaymentServerEnvironmentV1

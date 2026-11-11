@@ -7,7 +7,6 @@ import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirDeclarationChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.unsubstitutedScope
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
-import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
 import org.jetbrains.kotlin.fir.resolve.lookupSuperTypes
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
@@ -19,12 +18,11 @@ import org.jetbrains.kotlin.fir.types.isSubtypeOf
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
-import shuttle.compiler.Shuttle
 
 // A client or server service implements both directions of every concrete fault, which the
-// Faults interface of its service declares. A client service is abstract, so Kotlin does not
-// report a missing one there. Reconstructions are checked wherever they are written, in a service
-// or in an interface that implements the Faults interface, like one shared by both sides.
+// Faults interface of its service declares, and Kotlin reports a missing one. Reconstructions
+// are checked wherever they are written, in a service or in an interface that implements the
+// Faults interface, like one shared by both sides.
 internal object ServiceFaultsChecker :
     FirDeclarationChecker<FirRegularClass>(Common) {
 
@@ -37,18 +35,11 @@ internal object ServiceFaultsChecker :
             return
         }
 
-        val client = declaration.hasAnnotation(Shuttle.Annotation.ClientService.classId, session)
         val scope = declaration.symbol.unsubstitutedScope()
 
         services.forEach { service ->
             // An abstract fault is never sent either way, so it is neither matched nor rebuilt.
-            val faults = service.faults.filter { !it.abstract }
-
-            if (client) {
-                checkMissing(declaration, faults, scope)
-            }
-
-            checkParents(declaration, faults, scope)
+            checkParents(declaration, service.faults.filter { !it.abstract }, scope)
         }
     }
 
@@ -68,33 +59,6 @@ internal object ServiceFaultsChecker :
 
             session.symbolProvider.getClassLikeSymbolByClassId(service)
                 ?.serviceDescription(session)
-        }
-    }
-
-    context(context: CheckerContext, reporter: DiagnosticReporter)
-    private fun checkMissing(
-        declaration: FirRegularClass,
-        faults: List<ServiceFault>,
-        scope: FirTypeScope
-    ) {
-        faults.forEach { fault ->
-            if (scope.matcher(fault) == null) {
-                reporter.reportOn(
-                    declaration.source,
-                    ServiceFaultsErrors.MISSING_FAULT_MATCHER,
-                    fault.name,
-                    fault.model
-                )
-            }
-
-            if (scope.reconstruction(fault) == null) {
-                reporter.reportOn(
-                    declaration.source,
-                    ServiceFaultsErrors.MISSING_FAULT_RECONSTRUCTION,
-                    fault.name,
-                    fault.model
-                )
-            }
         }
     }
 
@@ -144,10 +108,6 @@ internal object ServiceFaultsChecker :
             )
         }
     }
-
-    // fun fault(throwable: Throwable): Model?
-    private fun FirTypeScope.matcher(fault: ServiceFault): FirNamedFunctionSymbol? =
-        implemented(fault.name, StandardClassIds.Throwable)
 
     // fun fault(model: Model, cause: Throwable?): Throwable
     private fun FirTypeScope.reconstruction(fault: ServiceFault): FirNamedFunctionSymbol? =

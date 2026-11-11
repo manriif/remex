@@ -3,45 +3,31 @@
 package test
 
 import kotlinx.coroutines.flow.Flow
-import shuttle.annotation.AnyValue
-import shuttle.annotation.Function
 import shuttle.annotation.Inline
-import shuttle.annotation.Lambda
 import shuttle.annotation.Service
 
 class Indexed(val index: Int, val value: Char?)
 
-class Streaming(val values: Flow<Int>)
+// Inline functions take and return references programs hold, their lambdas too. A stream or a
+// model has none.
+<!UNSUPPORTED_INLINE_TYPE, UNSUPPORTED_INLINE_TYPE, UNSUPPORTED_INLINE_TYPE!>@Service(id = "test.InlineService")<!>
+interface InlineService {
 
-class Nullable(val value: AnyValue?)
+    @Inline
+    fun ensure(value: Boolean)
 
-@Service(
-    id = "test.ValidInlines",
-    inlines = [
-        Inline("ensure", Boolean::class, Unit::class),
-        Inline("orFail", Nullable::class, AnyValue::class),
-        Inline(
-            "visit",
-            String::class,
-            Unit::class,
-            [Lambda("action", Indexed::class)],
-            extension = true
-        )
-    ]
-)
-interface ValidInlines
+    @Inline
+    fun <T> T?.orFail(): T
 
-<!MISSING_RECEIVER!>@Service(id = "test.NoReceiver", inlines = [Inline("run", Unit::class, Unit::class, extension = true)])<!>
-interface NoReceiver
+    @Inline
+    fun String.visit(action: (Int, Char) -> Unit)
 
-<!UNSUPPORTED_INLINE_TYPE!>@Service(id = "test.StreamInput", inlines = [Inline("sum", Streaming::class, Int::class)])<!>
-interface StreamInput
+    @Inline
+    fun sum(values: Flow<Int>): Int
 
-<!UNSUPPORTED_INLINE_TYPE!>@Service(id = "test.ModelOutput", inlines = [Inline("index", Int::class, Indexed::class)])<!>
-interface ModelOutput
+    @Inline
+    fun index(value: Int): Indexed
 
-<!UNSUPPORTED_INLINE_TYPE!>@Service(id = "test.LambdaModelOutput", inlines = [Inline("each", String::class, Unit::class, [Lambda("action", output = Indexed::class)])])<!>
-interface LambdaModelOutput
-
-<!GENERIC_OUTSIDE_INLINE!>@Service(id = "test.GenericFunction", functions = [Function("echo", AnyValue::class, Unit::class)])<!>
-interface GenericFunction
+    @Inline
+    fun String.each(action: (Char) -> Indexed)
+}

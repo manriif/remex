@@ -13,12 +13,12 @@ class Failure(message: String?) : IllegalStateException(message)
 @Service(id = "test.FaultService", faults = [Failure::class])
 interface FaultService
 
-// A client service is abstract, so the plugin reports what Kotlin would not.
+// A client service is concrete, so Kotlin reports a missing direction.
 @ClientService(FaultService::class)
-abstract <!MISSING_FAULT_MATCHER, MISSING_FAULT_RECONSTRUCTION!>class MissingClientService<!>
+<!ABSTRACT_MEMBER_NOT_IMPLEMENTED!>class MissingClientService<!>
 
 @ClientService(FaultService::class)
-abstract <!MISSING_FAULT_RECONSTRUCTION!>class WrongClientService<!> {
+<!ABSTRACT_MEMBER_NOT_IMPLEMENTED!>class WrongClientService<!> {
 
     override fun failure(throwable: Throwable): Failure? = null
 
@@ -26,14 +26,14 @@ abstract <!MISSING_FAULT_RECONSTRUCTION!>class WrongClientService<!> {
 }
 
 @ClientService(FaultService::class)
-abstract <!MISSING_FAULT_MATCHER!>class UnmatchedClientService<!> {
+<!ABSTRACT_MEMBER_NOT_IMPLEMENTED!>class UnmatchedClientService<!> {
 
     override fun failure(model: Failure, cause: Throwable?): Throwable =
         kotlin.IllegalStateException(model.message, cause)
 }
 
 @ClientService(FaultService::class)
-abstract class ValidClientService {
+class ValidClientService {
 
     override fun failure(throwable: Throwable): Failure? = null
 
@@ -52,4 +52,4 @@ interface SharedFaults : FaultService.Faults {
 }
 
 @ClientService(FaultService::class)
-abstract class SharedClientService : SharedFaults
+class SharedClientService : SharedFaults

@@ -13,9 +13,8 @@ class Limit(val value: Int)
 package test
 
 import other.Limit
-import shuttle.annotation.Function
-import shuttle.annotation.FunctionInput
 import shuttle.annotation.FunctionOutput
+import shuttle.annotation.FunctionInput
 import shuttle.annotation.ProgramOutput
 import shuttle.annotation.Service
 
@@ -34,15 +33,18 @@ class Search(val text: String, val limit: Limit)
 // A program builds Page, Summary and Limit through their companion invoke, which Page(...),
 // Summary(...) and Limit(...) would hide. Found is never built by a program, and paged does not
 // clash.
-<!HIDDEN_MODEL, HIDDEN_MODEL, HIDDEN_MODEL!>@Service(
-    id = "test.HiddenService",
-    functions = [
-        Function("page", Page::class, String::class),
-        Function("summary", String::class, Int::class),
-        Function("found", String::class, Found::class),
-        Function("paged", Page::class, String::class),
-        Function("lookup", Search::class, String::class),
-        Function("limit", Int::class, Int::class)
-    ]
-)<!>
-interface HiddenService
+<!HIDDEN_MODEL, HIDDEN_MODEL, HIDDEN_MODEL!>@Service(id = "test.HiddenService")<!>
+interface HiddenService {
+
+    fun page(page: Page): String
+
+    fun summary(value: String): Int
+
+    fun found(value: String): Found
+
+    fun paged(page: Page): String
+
+    fun lookup(search: Search): String
+
+    fun limit(value: Int): Int
+}

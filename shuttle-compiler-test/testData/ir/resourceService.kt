@@ -1,7 +1,6 @@
 package test
 
 import shuttle.annotation.ClientService
-import shuttle.annotation.Function
 import shuttle.annotation.FunctionInput
 import shuttle.annotation.ResourceBinding
 import shuttle.annotation.ServerService
@@ -16,19 +15,18 @@ class DatabaseConnection(val name: String) : AutoCloseable {
     override fun close() {}
 }
 
-@FunctionInput
-class Query(val connection: ResourceHandle<Connection>, val sql: String)
-
 @Service(
     id = "test.DatabaseService",
-    functions = [Function("open", String::class, Connection::class)],
-    extensions = [
-        Function("name", Connection::class, String::class),
-        Function("query", Query::class, Int::class)
-    ],
     resources = [Connection::class]
 )
-interface DatabaseService
+interface DatabaseService {
+
+    fun open(value: String): Connection
+
+    fun Connection.name(): String
+
+    fun Connection.query(sql: String): Int
+}
 
 // The server takes and returns the concrete resources.
 @ServerService(
@@ -39,11 +37,18 @@ class DatabaseServerService {
 
     override fun open(value: String): DatabaseConnection = DatabaseConnection(value)
 
-    override fun name(value: DatabaseConnection): String = value.name
+    override fun DatabaseConnection.name(): String = this.name
 
-    override fun query(connection: DatabaseConnection, sql: String): Int = sql.length
+    override fun DatabaseConnection.query(sql: String): Int = sql.length
 }
 
 // The client holds their handles.
 @ClientService(DatabaseService::class)
-abstract class DatabaseClientService
+class DatabaseClientService
+
+// What the API writer generates for the inputs crossing through models.
+internal object DatabaseClientServiceSignatures {
+
+    @FunctionInput
+    class Queryad99b496Input(val receiver: ResourceHandle<Connection>, val sql: String)
+}

@@ -60,7 +60,7 @@ class ShuttleTest {
     fun test() = runTest {
         val transport = MemoryTransport()
         val server = ShuttleServer(MyServerEnvironment(), transport)
-        val client = ShuttleClient(MyClientEnvironment, transport)
+        val client = ShuttleClient(MyClientEnvironment(), transport)
 
         // Inlined into the main program, so its variables show the call site in their scope.
         val report by client.programs.creating {

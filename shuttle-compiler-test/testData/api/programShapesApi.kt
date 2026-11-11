@@ -2,14 +2,11 @@
 
 package test
 
-import kotlinx.coroutines.flow.FlowCollector
+import kotlinx.coroutines.flow.Flow
 import shuttle.adapter.Mapper
 import shuttle.annotation.ClientService
 import shuttle.annotation.Composite
-import shuttle.annotation.Function
-import shuttle.annotation.FunctionInput
 import shuttle.annotation.Inline
-import shuttle.annotation.Lambda
 import shuttle.annotation.Service
 
 // A composite with operators.
@@ -22,37 +19,25 @@ object MoneyMapper : Mapper<Money, Int> {
     override fun unmap(transfer: Int): Money = Money(transfer)
 }
 
-@FunctionInput
-class MoneyPair(val value: Money, val other: Money)
+@Service(id = "test.ShapesService", composites = [Composite(Money::class, MoneyMapper::class)])
+interface ShapesService {
 
-@FunctionInput
-class Words(val text: String, val words: FlowCollector<String>)
+    fun splitWords(text: String): Flow<String>
 
-// The parameters of an indexed lambda.
-class Indexed(val index: Int, val value: Char)
+    operator fun Money.plus(other: Money): Money
 
-@Service(
-    id = "test.ShapesService",
-    functions = [Function("splitWords", Words::class, Unit::class, suspend = true, flow = true)],
-    extensions = [
-        Function("plus", MoneyPair::class, Money::class, operator = true),
-        Function("unaryMinus", Money::class, Money::class, operator = true),
-        Function("compareTo", MoneyPair::class, Int::class, operator = true),
-        Function("wordsOf", Words::class, Unit::class, suspend = true, flow = true)
-    ],
-    inlines = [
-        Inline("ensure", Boolean::class, Unit::class),
-        Inline(
-            "visit",
-            String::class,
-            Int::class,
-            [Lambda("action", Indexed::class, Boolean::class)],
-            extension = true
-        )
-    ],
-    composites = [Composite(Money::class, MoneyMapper::class)]
-)
-interface ShapesService
+    operator fun Money.unaryMinus(): Money
+
+    operator fun Money.compareTo(other: Money): Int
+
+    fun String.wordsOf(): Flow<String>
+
+    @Inline
+    fun ensure(value: Boolean)
+
+    @Inline
+    fun String.visit(action: (Int, Char) -> Boolean): Int
+}
 
 @ClientService(ShapesService::class)
-abstract class ShapesClientService
+<!ABSTRACT_MEMBER_NOT_IMPLEMENTED!>class ShapesClientService<!>

@@ -4,7 +4,6 @@ import kotlin.time.Duration
 import kotlin.time.Instant
 import shuttle.annotation.ClientEnvironment
 import shuttle.annotation.ClientService
-import shuttle.annotation.Function
 import shuttle.annotation.Inline
 import shuttle.annotation.FunctionInput
 import shuttle.annotation.FunctionOutput
@@ -43,20 +42,28 @@ class Page(
     val deadline: Instant? = Instant.fromEpochSeconds(1)
 )
 
-// The input of an inline function with a nullable builtin.
-class Maybe(val value: Int?)
+@Service(id = "test.NullableService")
+interface NullableService {
 
-@Service(
-    id = "test.NullableService",
-    functions = [
-        Function("find", Query::class, Found::class),
-        Function("paged", Page::class, String::class)
-    ],
-    inlines = [
-        Inline("orZero", Maybe::class, Int::class)
-    ]
-)
-interface NullableService
+    fun find(name: String, range: Range?, deadline: Instant?): Found
+
+    fun paged(
+        text: String,
+        number: Int? = text.length,
+        limit: Limit? = Limit(number ?: 0),
+        deadline: Instant? = Instant.fromEpochSeconds(1)
+    ): String
+
+    // Inline functions: a nullable builtin, a receiver with a lambda, and a type parameter.
+    @Inline
+    fun orZero(value: Int?): Int
+
+    @Inline
+    fun Int?.orCompute(fallback: () -> Int): Int
+
+    @Inline
+    fun <T> T?.orFail(): T
+}
 
 @ProgramInput
 class Bounds(val low: Int, val high: Int?)
@@ -101,7 +108,10 @@ class Checks(
     val fallback: Duration,
     val zero: Int,
     val three: Int,
-    val typedZero: Int
+    val typedZero: Int,
+    val computed: Int,
+    val given: Int,
+    val generic: Int
 )
 
 ///////////////////////////////////////////////////////////////////////////
@@ -134,11 +144,28 @@ interface NullableServerEnvironment
 ///////////////////////////////////////////////////////////////////////////
 
 @ClientService(NullableService::class)
-abstract class NullableClientService {
+// The zero inline functions fall back to, set when the client is created.
+class NullableClientService(private val zero: Int = 0) {
 
     context(provider: Provider)
     override fun <R> BlockScope<R>.orZero(value: OptionalReference<IntReference>): IntReference =
-        value.OrElse(Literal(0))
+        value.OrElse(Literal(zero))
+
+    // The fallback runs only for a null receiver.
+    context(provider: Provider)
+    override fun <R> BlockScope<R>.orCompute(
+        receiver: OptionalReference<IntReference>,
+        fallback: BlockScope<R>.() -> IntReference
+    ): IntReference {
+        var result by receiver.OrElse(Literal(0))
+        If(receiver.IsNull()) { result = fallback() }
+
+        return result
+    }
+
+    context(provider: Provider)
+    override fun <R, T> BlockScope<R>.orFail(receiver: OptionalReference<T>): T =
+        receiver.OrThrow()
 }
 
 @ClientEnvironment(NullableClientService::class)

@@ -4,7 +4,6 @@ package test
 
 import shuttle.adapter.Mapper
 import shuttle.annotation.Composite
-import shuttle.annotation.Function
 import shuttle.annotation.FunctionInput
 import shuttle.annotation.FunctionOutput
 import shuttle.annotation.Service
@@ -21,34 +20,28 @@ object StatusMapper : Mapper<Status, Int> {
 @FunctionInput
 class Check(val status: Status)
 
-@FunctionInput
-class Nested(val check: Check?)
-
 @FunctionOutput
 class Report(val status: Status)
 
 // Declares the composite, so the twins of the module map it.
-@Service(
-    id = "test.StatusService",
-    functions = [Function("checkStatus", Check::class, Int::class)],
-    composites = [Composite(Status::class, StatusMapper::class)]
-)
-interface StatusService
+@Service(id = "test.StatusService", composites = [Composite(Status::class, StatusMapper::class)])
+interface StatusService {
+
+    fun checkStatus(check: Check): Int
+}
 
 // Depends on the service declaring it.
-@Service(
-    id = "test.DependentService",
-    functions = [Function("checkStatus", Nested::class, Report::class)],
-    dependencies = [StatusService::class]
-)
-interface DependentService
+@Service(id = "test.DependentService", dependencies = [StatusService::class])
+interface DependentService {
 
-// Uses it without declaring it, in an input nested below a nullable model and in an output.
-<!UNDECLARED_COMPOSITE, UNDECLARED_COMPOSITE!>@Service(
-    id = "test.UndeclaredService",
-    functions = [
-        Function("checkNested", Nested::class, Int::class),
-        Function("report", Int::class, Report::class)
-    ]
-)<!>
-interface UndeclaredService
+    fun checkStatus(check: Check?): Report
+}
+
+// Uses it without declaring it, in an input below a nullable model and in an output.
+<!UNDECLARED_COMPOSITE, UNDECLARED_COMPOSITE!>@Service(id = "test.UndeclaredService")<!>
+interface UndeclaredService {
+
+    fun checkNested(check: Check?): Int
+
+    fun report(value: Int): Report
+}

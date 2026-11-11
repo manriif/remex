@@ -1,3 +1,4 @@
+// FILE: clientServiceFaults.kt
 package test
 
 class CardException : PaymentException {
@@ -76,34 +77,38 @@ class CardExpired : PaymentRefused {
 }
 
 @ClientService(service = OrderService::class)
-abstract class OrderClientService : Faults {
-  internal class Impl : OrderClientService {
+class OrderClientService : OrderClientServiceInlines, Faults {
+  class Stub {
+    val service: OrderClientService
+      field = service
+      get
+
     internal val orderFault$0: Catchable<OrderFault, Export>
       field = registrars.<get-faults>().createAbstract<OrderFault, Export>(name = "orderFault", signature = -7719174513543286661L, model = OrderFault::class, parent = IllegalStateException::class, exportDescriptor = Companion)
       internal get
 
     internal val paymentRefused$1: ConcreteCatchable<PaymentRefused, Export>
       field = registrars.<get-faults>().create<PaymentRefused, Export>(name = "paymentRefused", signature = -8108192760817218913L, model = PaymentRefused::class, parent = OrderFault::class, adapter = Companion, reconstructor = local fun <anonymous>(model: PaymentRefused, cause: Throwable?): Throwable {
-        return <this>.paymentRefused(model = model, cause = cause)
+        return <this>.<get-service>().paymentRefused(model = model, cause = cause)
       }
  /*-> FaultReconstructor<PaymentRefused> */, match = local fun <anonymous>(throwable: Throwable): PaymentRefused? {
-        return <this>.paymentRefused(throwable = throwable)
+        return <this>.<get-service>().paymentRefused(throwable = throwable)
       }
 )
       internal get
 
     internal val cardExpired$2: ConcreteCatchable<CardExpired, Export>
       field = registrars.<get-faults>().create<CardExpired, Export>(name = "cardExpired", signature = -615198889031504329L, model = CardExpired::class, parent = PaymentRefused::class, adapter = Companion, reconstructor = local fun <anonymous>(model: CardExpired, cause: Throwable?): Throwable {
-        return <this>.cardExpired(model = model, cause = cause)
+        return <this>.<get-service>().cardExpired(model = model, cause = cause)
       }
  /*-> FaultReconstructor<CardExpired> */, match = local fun <anonymous>(throwable: Throwable): CardExpired? {
-        return <this>.cardExpired(throwable = throwable)
+        return <this>.<get-service>().cardExpired(throwable = throwable)
       }
 )
       internal get
 
-    constructor(registrars: ClientServiceRegistrars) /* primary */ {
-      super/*OrderClientService*/()
+    internal constructor(service: OrderClientService, registrars: ClientServiceRegistrars) /* primary */ {
+      super/*Any*/()
       /* <init>() */
 
     }
@@ -111,19 +116,19 @@ abstract class OrderClientService : Faults {
   }
 
   interface Provider {
-    abstract operator fun get(key: Companion): OrderClientService
+    abstract operator fun get(key: Companion): Stub
 
   }
 
-  companion object Companion : ClientServiceFactory<OrderClientService> {
+  companion object Companion : ClientServiceFactory<OrderClientService, Stub> {
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
 
     }
 
-    override fun create(registrars: ClientServiceRegistrars): OrderClientService {
-      return Impl(registrars = registrars)
+    override fun create(service: OrderClientService, registrars: ClientServiceRegistrars): Stub {
+      return Stub(service = service, registrars = registrars)
     }
 
   }
@@ -298,5 +303,12 @@ interface OrderService {
 
 context(provider: Provider)
 fun catchable(): Catchable<CardExpired, Export> {
-  return provider.get(key = Companion) as Impl.<get-cardExpired$2>()
+  return provider.get(key = Companion).<get-cardExpired$2>()
 }
+
+// FILE: OrderClientServiceInlines.kt
+package test
+
+interface OrderClientServiceInlines {
+}
+

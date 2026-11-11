@@ -3,7 +3,9 @@ package shuttle.composite
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.nanoseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.DurationUnit
@@ -24,7 +26,12 @@ import shuttle.client.service.dsl.And
 import shuttle.client.service.dsl.Parse
 import shuttle.client.service.dsl.Seconds
 import shuttle.client.service.dsl.ToDuration
+import shuttle.composite.dsl.Contains
+import shuttle.composite.dsl.Describe
 import shuttle.composite.dsl.Doubled
+import shuttle.composite.dsl.OfMinutes
+import shuttle.composite.dsl.Repeated
+import shuttle.composite.dsl.plus
 import shuttle.composite.dsl.Label
 import shuttle.composite.dsl.Literal
 import shuttle.composite.dsl.Null
@@ -40,7 +47,7 @@ class CompositeTest {
         assertEquals(Status.Busy, client.status(5).await())
         assertEquals("Error", client.label(Status.Error).await())
         assertEquals(3.seconds, client.doubled(1500.milliseconds).await())
-        assertEquals(6.seconds, client.waitFor(Wait(3.seconds, Status.Busy)).await())
+        assertEquals(6.seconds, client.waitFor(3.seconds, Status.Busy).await())
     }
 
     // A model transfer keeps every leaf, nanoseconds included.
@@ -67,8 +74,10 @@ class CompositeTest {
     // Composites are elements of collections and keys of maps, in functions and programs.
     @Test
     fun collections() = composite { client ->
-        val waits = Waits(listOf(3.seconds, 1.seconds), mapOf(Status.Busy to null))
-        val timeline = client.timeline(waits).await()
+        val timeline = client.timeline(
+            timeouts = listOf(3.seconds, 1.seconds),
+            statuses = mapOf(Status.Busy to null)
+        ).await()
 
         assertEquals(listOf(1.seconds, 3.seconds), timeline.sorted)
         assertEquals(setOf(Status.Busy), timeline.statuses)
@@ -191,11 +200,53 @@ class CompositeTest {
         assertEquals(Status.Busy, response.status)
     }
 
+    // Functions of the service body: a factory on the companion, operators and a flow.
+    @Test
+    fun declaredFunctions() = composite { client ->
+        val respond by client.programs.creating(Request, Response) { request ->
+            val status by Status(Literal(1)) + request.status
+            var label by ""
+
+            For(status.Repeated(Literal(2))) { _, part -> label += part }
+
+            If(request.status Contains status) {
+                label += Literal("!")
+            }
+
+            Return(Response(label, Duration.OfMinutes(Literal(2)), status))
+        }
+
+        val busy = respond(Request(4.seconds, Status.Busy)).await()
+
+        assertEquals("BusyBusy!", busy.label)
+        assertEquals(2.minutes, busy.timeout)
+        assertEquals(Status.Busy, busy.status)
+
+        val ok = respond(Request(4.seconds, Status.Ok)).await()
+
+        assertEquals("ErrorError", ok.label)
+        assertEquals(Status.Error, ok.status)
+    }
+
+    // A left out default is computed by the side calling: the server for a program, the client
+    // for a direct call.
+    @Test
+    fun defaults() = composite { client ->
+        val described by client.programs.creating(Request, Response) { request ->
+            val label by request.status.Describe() + "/" + request.status.Describe(Literal("s"))
+            Return(Response(label, request.timeout, request.status))
+        }
+
+        assertEquals("Busy x4/s x1", described(Request(1.seconds, Status.Busy)).await().label)
+        assertEquals("Ok x2", client.describe(Status.Ok).await())
+        assertEquals("a x5", client.describe(Status.Ok, "a", 5).await())
+    }
+
     private fun composite(block: suspend (ShuttleClient<CompositeClientEnvironment>) -> Unit) =
         runTest {
             val transport = MemoryTransport()
             val server = ShuttleServer(CompositeServerEnvironment(), transport)
-            val client = ShuttleClient(CompositeClientEnvironment, transport)
+            val client = ShuttleClient(CompositeClientEnvironment(), transport)
 
             try {
                 block(client)

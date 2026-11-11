@@ -11,8 +11,9 @@ class TestServerService : TestServerServiceFunctions, Faults {
     }
 
     override fun install(registrars: ServerServiceRegistrars, service: TestServerService) {
-      registrars.<get-functions>().create(receiver = null, name = "twice", signature = 3554105100775532955L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
-        writer.writeInt(value = service.twice(value = reader.readInt()))
+      registrars.<get-functions>().create(receiver = null, name = "twice", signature = -8857848578108606258L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
+        val tmp_0: Int = reader.readInt()
+        writer.writeInt(value = service.twice(value = tmp_0))
       }
 )
     }
@@ -51,10 +52,12 @@ interface TestEnvironment {
 
 }
 
-@Service(id = "test.TestService", functions = [Function(name = "twice", input = Int::class, output = Int::class)])
+@Service(id = "test.TestService")
 interface TestService {
   interface Faults {
   }
+
+  abstract fun twice(value: Int): Int
 
 }
 
@@ -69,3 +72,4 @@ interface TestServerServiceFunctions {
   abstract fun twice(value: Int): Int
 
 }
+

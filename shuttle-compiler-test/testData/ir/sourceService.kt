@@ -2,7 +2,6 @@ package test
 
 import shuttle.annotation.ClientService
 import shuttle.annotation.Fault
-import shuttle.annotation.Function
 import shuttle.annotation.Service
 import shuttle.client.invocable.Invocation
 import shuttle.client.service.ServiceContainer
@@ -13,13 +12,15 @@ class Failure(message: String?) : IllegalStateException(message)
 
 @Service(
     id = "test.LocalService",
-    functions = [Function("twice", Int::class, Int::class)],
     faults = [Failure::class]
 )
-interface LocalService
+interface LocalService {
+
+    fun twice(value: Int): Int
+}
 
 @ClientService(LocalService::class)
-abstract class LocalClientService {
+class LocalClientService {
 
     override fun failure(throwable: Throwable): Failure? = null
 
@@ -28,4 +29,4 @@ abstract class LocalClientService {
 }
 
 fun direct(client: ServiceContainer<out LocalClientService.Provider>): Invocation<Int> =
-    (client.services[LocalClientService] as LocalClientService.Impl).`twice$0`(2)
+    client.services[LocalClientService].`twice$72109b6f`(2)

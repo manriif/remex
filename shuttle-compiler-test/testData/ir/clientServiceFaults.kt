@@ -27,7 +27,7 @@ class CardExpired(code: Int, val expiry: Long) : PaymentRefused(code)
 interface OrderService
 
 @ClientService(OrderService::class)
-abstract class OrderClientService {
+class OrderClientService {
 
     override fun paymentRefused(throwable: Throwable): PaymentRefused? =
         (throwable as? PaymentException)?.let { PaymentRefused(it.code) }
@@ -44,4 +44,4 @@ abstract class OrderClientService {
 
 context(provider: OrderClientService.Provider)
 fun catchable(): Catchable<CardExpired, CardExpired.Export> =
-    (provider[OrderClientService] as OrderClientService.Impl).`cardExpired$2`
+    provider[OrderClientService].`cardExpired$2`

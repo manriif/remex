@@ -16,7 +16,7 @@ import shuttle.reference.CharReference
 import shuttle.reference.StringReference
 
 @ClientService(CoreService::class)
-public abstract class CoreClientService : CoreFaults {
+public class CoreClientService : CoreFaults {
 
     ///////////////////////////////////////////////////////////////////////////
     // Preconditions
@@ -93,42 +93,42 @@ public abstract class CoreClientService : CoreFaults {
 
     context(provider: Provider)
     override fun <R> BlockScope<R>.any(
-        value: StringReference,
+        receiver: StringReference,
         predicate: BlockScope<R>.(CharReference) -> BooleanReference
-    ): BooleanReference = indexOfFirst(value, predicate) GreaterThanOrEqual Literal(0)
+    ): BooleanReference = indexOfFirst(receiver, predicate) GreaterThanOrEqual Literal(0)
 
     context(provider: Provider)
     override fun <R> BlockScope<R>.all(
-        value: StringReference,
+        receiver: StringReference,
         predicate: BlockScope<R>.(CharReference) -> BooleanReference
-    ): BooleanReference = indexOfFirst(value) { predicate(it).Not() } LessThan Literal(0)
+    ): BooleanReference = indexOfFirst(receiver) { predicate(it).Not() } LessThan Literal(0)
 
     context(provider: Provider)
     override fun <R> BlockScope<R>.none(
-        value: StringReference,
+        receiver: StringReference,
         predicate: BlockScope<R>.(CharReference) -> BooleanReference
-    ): BooleanReference = indexOfFirst(value, predicate) LessThan Literal(0)
+    ): BooleanReference = indexOfFirst(receiver, predicate) LessThan Literal(0)
 
     context(provider: Provider)
     override fun <R> BlockScope<R>.count(
-        value: StringReference,
+        receiver: StringReference,
         predicate: BlockScope<R>.(CharReference) -> BooleanReference
     ): IntReference {
         var count by 0
 
-        forEach(value) { If(predicate(it)) { count += Literal(1) } }
+        forEach(receiver) { If(predicate(it)) { count += Literal(1) } }
         return count
     }
 
     context(provider: Provider)
     override fun <R> BlockScope<R>.indexOfFirst(
-        value: StringReference,
+        receiver: StringReference,
         predicate: BlockScope<R>.(CharReference) -> BooleanReference
     ): IntReference {
         var found by -1
 
-        For(Literal(0) ..< value.Length) { control, index ->
-            If(predicate(value[index])) {
+        For(Literal(0) ..< receiver.Length) { control, index ->
+            If(predicate(receiver[index])) {
                 found = index
                 control.Break()
             }
@@ -139,13 +139,13 @@ public abstract class CoreClientService : CoreFaults {
 
     context(provider: Provider)
     override fun <R> BlockScope<R>.indexOfLast(
-        value: StringReference,
+        receiver: StringReference,
         predicate: BlockScope<R>.(CharReference) -> BooleanReference
     ): IntReference {
         var found by -1
 
-        For((value.Length - Literal(1)) DownTo Literal(0)) { control, index ->
-            If(predicate(value[index])) {
+        For((receiver.Length - Literal(1)) DownTo Literal(0)) { control, index ->
+            If(predicate(receiver[index])) {
                 found = index
                 control.Break()
             }
@@ -156,31 +156,31 @@ public abstract class CoreClientService : CoreFaults {
 
     context(provider: Provider)
     override fun <R> BlockScope<R>.filter(
-        value: StringReference,
+        receiver: StringReference,
         predicate: BlockScope<R>.(CharReference) -> BooleanReference
     ): StringReference {
         var filtered by ""
 
-        forEach(value) { If(predicate(it)) { filtered += it } }
+        forEach(receiver) { If(predicate(it)) { filtered += it } }
         return filtered
     }
 
     context(provider: Provider)
     override fun <R> BlockScope<R>.filterNot(
-        value: StringReference,
+        receiver: StringReference,
         predicate: BlockScope<R>.(CharReference) -> BooleanReference
-    ): StringReference = filter(value) { predicate(it).Not() }
+    ): StringReference = filter(receiver) { predicate(it).Not() }
 
     context(provider: Provider)
     override fun <R> BlockScope<R>.takeWhile(
-        value: StringReference,
+        receiver: StringReference,
         predicate: BlockScope<R>.(CharReference) -> BooleanReference
     ): StringReference {
-        var taken by value
+        var taken by receiver
 
-        For(Literal(0) ..< value.Length) { control, index ->
-            If(predicate(value[index]).Not()) {
-                taken = value.Take(index)
+        For(Literal(0) ..< receiver.Length) { control, index ->
+            If(predicate(receiver[index]).Not()) {
+                taken = receiver.Take(index)
                 control.Break()
             }
         }
@@ -190,14 +190,14 @@ public abstract class CoreClientService : CoreFaults {
 
     context(provider: Provider)
     override fun <R> BlockScope<R>.dropWhile(
-        value: StringReference,
+        receiver: StringReference,
         predicate: BlockScope<R>.(CharReference) -> BooleanReference
     ): StringReference {
         var rest by ""
 
-        For(Literal(0) ..< value.Length) { control, index ->
-            If(predicate(value[index]).Not()) {
-                rest = value.Drop(index)
+        For(Literal(0) ..< receiver.Length) { control, index ->
+            If(predicate(receiver[index]).Not()) {
+                rest = receiver.Drop(index)
                 control.Break()
             }
         }
@@ -207,17 +207,17 @@ public abstract class CoreClientService : CoreFaults {
 
     context(provider: Provider)
     override fun <R> BlockScope<R>.forEach(
-        value: StringReference,
+        receiver: StringReference,
         action: BlockScope<R>.(CharReference) -> Unit
     ) {
-        For(Literal(0) ..< value.Length) { _, index -> action(value[index]) }
+        For(Literal(0) ..< receiver.Length) { _, index -> action(receiver[index]) }
     }
 
     context(provider: Provider)
     override fun <R> BlockScope<R>.forEachIndexed(
-        value: StringReference,
+        receiver: StringReference,
         action: BlockScope<R>.(index: IntReference, value: CharReference) -> Unit
     ) {
-        For(Literal(0) ..< value.Length) { _, index -> action(index, value[index]) }
+        For(Literal(0) ..< receiver.Length) { _, index -> action(index, receiver[index]) }
     }
 }

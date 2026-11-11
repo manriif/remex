@@ -5,7 +5,6 @@ package test
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import shuttle.annotation.Fault
-import shuttle.annotation.Function
 import shuttle.annotation.FunctionInput
 import shuttle.annotation.FunctionOutput
 import shuttle.annotation.ServerService
@@ -45,17 +44,22 @@ class Timeout(code: Int, val seconds: Long) : Failure(code)
 
 @Service(
     id = "test.TestService",
-    functions = [
-        Function("ping", Unit::class, Unit::class),
-        Function("twice", Int::class, Int::class),
-        Function("search", Query::class, Page::class, suspend = true),
-        Function("paginate", Pages::class, Unit::class, suspend = true),
-        Function("count", Batch::class, Int::class),
-        Function("paginateIfAny", MaybePages::class, Unit::class, suspend = true)
-    ],
     faults = [SearchFault::class, Failure::class, Timeout::class]
 )
-interface TestService
+interface TestService {
+
+    fun ping()
+
+    fun twice(value: Int): Int
+
+    suspend fun search(text: String, range: Range, limit: Int?): Page
+
+    suspend fun paginate(pages: Flow<Range>, sink: FlowCollector<Page>)
+
+    fun count(ranges: List<Range>, tags: Set<String>, codes: Array<Int>): Int
+
+    suspend fun paginateIfAny(pages: Pages?, batch: Batch?)
+}
 
 @ServerService(TestService::class)
 class TestServerService {

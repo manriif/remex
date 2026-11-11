@@ -13,6 +13,7 @@ import shuttle.compiler.fir.environment.ServerEnvironmentSupertypeExtension
 import shuttle.compiler.fir.service.ApiGeneration
 import shuttle.compiler.fir.service.ClientServiceApiExtension
 import shuttle.compiler.fir.service.ClientServiceDeclarationExtension
+import shuttle.compiler.fir.service.ClientServiceInlinesExtension
 import shuttle.compiler.fir.service.ClientServiceSupertypeExtension
 import shuttle.compiler.fir.service.ServerServiceDeclarationExtension
 import shuttle.compiler.fir.service.ServerServiceSupertypeExtension
@@ -50,6 +51,7 @@ internal class ShuttleFirExtensionRegistrar(private val generation: ApiGeneratio
         +::AdapterCheckersExtension
         +::ServiceDeclarationExtension
         +::ClientServiceDeclarationExtension
+        +::ClientServiceInlinesExtension
         +::ClientServiceSupertypeExtension
         +::ClientEnvironmentDeclarationExtension
         +::ClientEnvironmentSupertypeExtension

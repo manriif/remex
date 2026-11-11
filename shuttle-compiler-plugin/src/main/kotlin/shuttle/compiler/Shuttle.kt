@@ -36,10 +36,6 @@ internal object Shuttle {
             val classId = ClassId(fqn, Name.identifier("Service"))
             val predicate = predicateFor(classId)
             val id = Name.identifier("id")
-            val functions = Name.identifier("functions")
-            val extensions = Name.identifier("extensions")
-            val properties = Name.identifier("properties")
-            val inlines = Name.identifier("inlines")
             val resources = Name.identifier("resources")
             val composites = Name.identifier("composites")
             val faults = Name.identifier("faults")
@@ -59,7 +55,6 @@ internal object Shuttle {
             val classId = ClassId(fqn, Name.identifier("Composite"))
             val type = Name.identifier("type")
             val mapper = Name.identifier("mapper")
-            val factories = Name.identifier("factories")
         }
 
         object ResourceBinding {
@@ -69,48 +64,15 @@ internal object Shuttle {
             val type = Name.identifier("type")
         }
 
-        object Function {
-
-            val classId = ClassId(fqn, Name.identifier("Function"))
-            val name = Name.identifier("name")
-            val input = Name.identifier("input")
-            val output = Name.identifier("output")
-            val suspend = Name.identifier("suspend")
-            val operator = Name.identifier("operator")
-            val flow = Name.identifier("flow")
-            val receiver = Name.identifier("receiver")
-        }
-
         object Inline {
 
             val classId = ClassId(fqn, Name.identifier("Inline"))
-            val name = Name.identifier("name")
-            val input = Name.identifier("input")
-            val output = Name.identifier("output")
-            val lambdas = Name.identifier("lambdas")
-            val extension = Name.identifier("extension")
         }
 
-        // The type parameter of an inline function.
-        object AnyValue {
+        // Stands for the type parameter of an inline function. No such class exists.
+        object TypeParameter {
 
-            val classId = ClassId(fqn, Name.identifier("AnyValue"))
-        }
-
-        object Lambda {
-
-            val classId = ClassId(fqn, Name.identifier("Lambda"))
-            val name = Name.identifier("name")
-            val input = Name.identifier("input")
-            val output = Name.identifier("output")
-        }
-
-        object Property {
-
-            val classId = ClassId(fqn, Name.identifier("Property"))
-            val name = Name.identifier("name")
-            val receiver = Name.identifier("receiver")
-            val output = Name.identifier("output")
+            val classId = ClassId(fqn, Name.identifier("TypeParameter"))
         }
 
         object Fault {
@@ -462,6 +424,11 @@ internal object Shuttle {
             object ReferenceTransferAdapter {
 
                 val classId = ClassId(fqn, Name.identifier("ReferenceTransferAdapter"))
+            }
+
+            object ValueExportAdapter {
+
+                val classId = ClassId(fqn, Name.identifier("ValueExportAdapter"))
             }
 
             object ReferenceImporter {

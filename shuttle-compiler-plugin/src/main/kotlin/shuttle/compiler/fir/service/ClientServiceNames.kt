@@ -7,7 +7,8 @@ import org.jetbrains.kotlin.name.Name
 internal object ClientServiceNames {
 
     val provider = Name.identifier("Provider")
-    val impl = Name.identifier("Impl")
+    val stub = Name.identifier("Stub")
+    val service = Name.identifier("service")
     val get = Name.identifier("get")
     val key = Name.identifier("key")
     val registrars = Name.identifier("registrars")
@@ -30,10 +31,23 @@ internal object ClientServiceNames {
         topLevelName = Name.identifier("${clientService.shortClassName}Inlines")
     )
 
+    // The generated object holding the models synthesized for functions of the service body.
+    fun signatures(clientService: ClassId): ClassId = ClassId(
+        packageFqName = clientService.packageFqName,
+        topLevelName = Name.identifier("${clientService.shortClassName}Signatures")
+    )
+
+    // The synthesized input and output models of a function, by its key, like Lookup3fa94c21Input.
+    fun signatureInput(signatures: ClassId, name: Name, key: String): ClassId =
+        signatures.createNestedClassId(Name.identifier("${program(name)}${key}Input"))
+
+    fun signatureOutput(signatures: ClassId, name: Name, key: String): ClassId =
+        signatures.createNestedClassId(Name.identifier("${program(name)}${key}Output"))
+
     // The package of the program DSL of a client service.
     fun dsl(clientService: ClassId): FqName =
         clientService.packageFqName.child(Name.identifier("dsl"))
 
-    // The Impl property of a function or fault, by its position in the service.
-    fun property(name: Name, index: Int): Name = Name.identifier("$name$$index")
+    // The Impl property of a function, by its key, or of a fault, by its position.
+    fun property(name: Name, key: String): Name = Name.identifier("$name$$key")
 }

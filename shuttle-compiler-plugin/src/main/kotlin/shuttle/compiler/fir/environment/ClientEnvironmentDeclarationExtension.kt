@@ -29,15 +29,17 @@ import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames.DEFAULT_NAME_FOR_COMPANION_OBJECT
 import org.jetbrains.kotlin.name.SpecialNames.INIT
+import org.jetbrains.kotlin.util.OperatorNameConventions
 import shuttle.compiler.Shuttle
 import shuttle.compiler.Shuttle.Annotation.ClientEnvironment
 import shuttle.compiler.Shuttle.Client.ClientEnvironmentFactory
-import shuttle.compiler.Shuttle.Client.Service.ClientServiceRegistrar
 import shuttle.compiler.fir.isCompanion
 import shuttle.compiler.fir.isGeneratedBy
 import shuttle.compiler.fir.service.ClientServiceNames
 
-// Declares the Impl of an environment, with one get per client service, and its factory companion.
+// Declares the Impl of an environment, with one get per client service stub, and on its companion
+// operator fun invoke(clientService, ...): ClientEnvironmentFactory, with one parameter per listed
+// client service, like a server environment. The builtin ones are created without arguments.
 internal class ClientEnvironmentDeclarationExtension(session: FirSession) :
     FirDeclarationGenerationExtension(session) {
 
@@ -82,10 +84,7 @@ internal class ClientEnvironmentDeclarationExtension(session: FirSession) :
                 superType(environment)
             }
 
-            DEFAULT_NAME_FOR_COMPANION_OBJECT -> createCompanionObject(owner, Key) {
-                val factory = ClientEnvironmentFactory.classId
-                superType(factory.constructClassLikeType(arrayOf(environment)))
-            }
+            DEFAULT_NAME_FOR_COMPANION_OBJECT -> createCompanionObject(owner, Key)
 
             else -> return null
         }
@@ -106,7 +105,7 @@ internal class ClientEnvironmentDeclarationExtension(session: FirSession) :
         return when {
             classSymbol.isCompanion -> {
                 val constructor = INIT.takeIf { classSymbol.isGenerated }
-                setOfNotNull(constructor, ClientEnvironmentFactory.create)
+                setOfNotNull(constructor, OperatorNameConventions.INVOKE)
             }
 
             isImpl -> setOf(INIT, ClientServiceNames.get)
@@ -129,8 +128,7 @@ internal class ClientEnvironmentDeclarationExtension(session: FirSession) :
                 generateDelegatedNoArgConstructorCall = true
             ) {
                 environment.clientServices().forEachIndexed { index, clientService ->
-                    val type = clientService.constructClassLikeType()
-                    valueParameter(ClientEnvironmentNames.service(index), type)
+                    valueParameter(ClientEnvironmentNames.service(index), clientService.stub)
                 }
             }
 
@@ -148,30 +146,37 @@ internal class ClientEnvironmentDeclarationExtension(session: FirSession) :
         val environment = owner.environment ?: return emptyList()
         val environmentType = environment.classId.constructClassLikeType()
 
-        val isCreate = callableId.callableName == ClientEnvironmentFactory.create
+        val isInvoke = callableId.callableName == OperatorNameConventions.INVOKE
 
-        // override fun ClientServiceRegistrar.create(): Environment
-        if (owner.isCompanion && isCreate) {
-            val name = callableId.callableName
+        // operator fun invoke(clientService, ...): ClientEnvironmentFactory<Environment>
+        if (owner.isCompanion && isInvoke) {
+            val returnType = ClientEnvironmentFactory.classId
+                .constructClassLikeType(arrayOf(environmentType))
 
-            val create = createMemberFunction(owner, Key, name, environmentType) {
-                status { isOverride = true }
-                extensionReceiverType(ClientServiceRegistrar.classId.constructClassLikeType())
+            val invoke = createMemberFunction(owner, Key, callableId.callableName, returnType) {
+                status { isOperator = true }
+
+                environment.listedClientServices().forEach { clientService ->
+                    valueParameter(
+                        name = environmentParameter(clientService),
+                        type = clientService.constructClassLikeType(),
+                        hasDefaultValue = session.isConstructible(clientService)
+                    )
+                }
             }
 
-            return listOf(create.symbol)
+            return listOf(invoke.symbol)
         }
 
-        // override operator fun get(key: Service.Companion): Service, once per client service
+        // override operator fun get(key: Service.Companion): Service.Stub, once per client service
         if (!owner.isGenerated || callableId.callableName != ClientServiceNames.get) {
             return emptyList()
         }
 
         return environment.clientServices().map { clientService ->
-            val type = clientService.constructClassLikeType()
             val companion = clientService.createNestedClassId(DEFAULT_NAME_FOR_COMPANION_OBJECT)
 
-            createMemberFunction(owner, Key, ClientServiceNames.get, type) {
+            createMemberFunction(owner, Key, ClientServiceNames.get, clientService.stub) {
                 status {
                     isOverride = true
                     isOperator = true
@@ -199,6 +204,13 @@ internal class ClientEnvironmentDeclarationExtension(session: FirSession) :
                         symbol.hasAnnotation(Shuttle.Annotation.ClientService.classId, session)
             }
         }
+
+    // The client services the environment lists, which its invoke takes.
+    private fun FirRegularClassSymbol.listedClientServices(): List<ClassId> =
+        clientServices() - Shuttle.Client.Service.builtinClientServices.toSet()
+
+    private val ClassId.stub: ConeClassLikeType
+        get() = createNestedClassId(ClientServiceNames.stub).constructClassLikeType()
 
     private val FirClassSymbol<*>.isEnvironment: Boolean
         get() = session.predicateBasedProvider.matches(ClientEnvironment.predicate, this)

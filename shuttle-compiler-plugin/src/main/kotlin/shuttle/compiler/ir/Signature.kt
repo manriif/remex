@@ -22,8 +22,15 @@ import java.security.MessageDigest
 // A resource handle field is named by its marker.
 internal object Signature {
 
-    fun function(name: String, input: IrClass?, output: IrClass?): Long =
-        hash("function $name(${root(input)}):${root(output)}")
+    // A function by the wire types of its inputs, a defaulted one marked, and of its output. Like
+    // Kotlin, renaming a parameter changes nothing.
+    fun function(name: String, inputs: List<Pair<IrType, Boolean>>, output: IrType?): Long {
+        val types = inputs.joinToString(",", "(", ")") { (type, defaulted) ->
+            field(type) + if (defaulted) "=" else ""
+        }
+
+        return hash("function $name$types:${output?.let(::field) ?: "Unit"}")
+    }
 
     fun fault(name: String, model: IrClass): Long =
         hash("fault $name(${root(model)})")

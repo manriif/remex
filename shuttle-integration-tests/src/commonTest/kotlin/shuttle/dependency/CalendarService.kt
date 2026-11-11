@@ -2,7 +2,6 @@ package shuttle.dependency
 
 import shuttle.annotation.ClientEnvironment
 import shuttle.annotation.ClientService
-import shuttle.annotation.Function
 import shuttle.annotation.ProgramOutput
 import shuttle.annotation.ServerEnvironment
 import shuttle.annotation.ServerService
@@ -15,13 +14,14 @@ import shuttle.dependency.clock.Timer
 
 @Service(
     id = "test.CalendarService",
-    functions = [
-        Function("label", Long::class, String::class),
-        Function("elapsed", Timer::class, Long::class)
-    ],
     dependencies = [ClockService::class]
 )
-interface CalendarService
+interface CalendarService {
+
+    fun label(value: Long): String
+
+    fun elapsed(value: Timer): Long
+}
 
 @ProgramOutput
 class Moment(val label: String, val elapsed: Long)
@@ -47,7 +47,7 @@ interface CalendarServerEnvironment
 ///////////////////////////////////////////////////////////////////////////
 
 @ClientService(CalendarService::class, dependencies = [ClockClientService::class])
-abstract class CalendarClientService
+class CalendarClientService
 
 @ClientEnvironment(CalendarClientService::class)
 interface CalendarClientEnvironment

@@ -1,15 +1,14 @@
 package test
 
-import shuttle.annotation.Function
 import shuttle.annotation.ServerEnvironment
 import shuttle.annotation.ServerService
 import shuttle.annotation.Service
 
-@Service(
-    id = "test.TestService",
-    functions = [Function("twice", Int::class, Int::class)]
-)
-interface TestService
+@Service(id = "test.TestService")
+interface TestService {
+
+    fun twice(value: Int): Int
+}
 
 @ServerService(TestService::class)
 class TestServerService {

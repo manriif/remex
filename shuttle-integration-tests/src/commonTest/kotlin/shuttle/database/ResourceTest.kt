@@ -7,7 +7,11 @@ import shuttle.client.ShuttleClient
 import shuttle.client.invocable.await
 import shuttle.database.dsl.ConnectAll
 import shuttle.database.dsl.Name
+import shuttle.database.dsl.Count
 import shuttle.database.dsl.Find
+import shuttle.database.dsl.Label
+import shuttle.database.dsl.Lookup
+import shuttle.database.dsl.Sizes
 import shuttle.database.dsl.Names
 import shuttle.database.dsl.Open
 import shuttle.database.dsl.Volumes
@@ -32,7 +36,7 @@ class ResourceTest {
 
         assertEquals("main", session.name)
         assertEquals("main", client.name(session.connection).await())
-        assertEquals(3 * 2 + 4, client.run(Statement(Query(session.connection, "abc"), 2)).await())
+        assertEquals(3 * 2 + 4, client.run(Query(session.connection, "abc"), 2).await())
         assertFalse(server.opened.single().closed.isCompleted)
     }
 
@@ -98,10 +102,10 @@ class ResourceTest {
     fun nullableHandles() = database { client, _ ->
         val connection = client.exported("main")
 
-        assertEquals("main", client.nameOr(Maybe(connection, "none")).await())
-        assertEquals("none", client.nameOr(Maybe(null, "none")).await())
-        assertEquals(3 + 4, client.measure(Optionally(Query(connection, "abc"), 0)).await())
-        assertEquals(9, client.measure(Optionally(null, 9)).await())
+        assertEquals("main", client.nameOr(connection, "none").await())
+        assertEquals("none", client.nameOr(null, "none").await())
+        assertEquals(3 + 4, client.measure(Query(connection, "abc"), 0).await())
+        assertEquals(9, client.measure(null, 9).await())
         assertEquals(null, client.find("").await().connection)
 
         val found = client.find("other").await().connection
@@ -115,7 +119,8 @@ class ResourceTest {
         val second = client.exported("b")
 
         val pooled = client.poolAll(
-            Pool(listOf(first, second), mapOf("spare" to first, "none" to null))
+            connections = listOf(first, second),
+            spare = mapOf("spare" to first, "none" to null)
         ).await()
 
         assertEquals(listOf("a", "b", "a", "-"), pooled.names)
@@ -154,6 +159,31 @@ class ResourceTest {
 
         assertEquals("3/4/3/Handle", sized(Name("b")).await().name)
         assertFalse(server.disks.disks.any { it.closed })
+    }
+
+    // Functions of the service body cross through synthesized models: a nullable handle output,
+    // and a handle beside a list giving a map.
+    @Test
+    fun declaredFunctions() = database { client, _ ->
+        val found by client.programs.creating(Name, Named) { input ->
+            val registry by Catalog.Registry
+            val volume = registry.Lookup(input.value)
+
+            If(volume.IsNull()) {
+                Return(Named(Literal("none")))
+            }
+
+            val sizes by Sizes(registry, MutableListOf(Literal("a"), input.value))
+            val found by volume.OrThrow()
+
+            Named(
+                found.Size().ToString() + "/" + sizes.GetValue(Literal("a")) + "/" +
+                        registry.Count() + "/" + found.Label
+            )
+        }
+
+        assertEquals("3/1/2/disk b", found(Name("b")).await().name)
+        assertEquals("none", found(Name("c")).await().name)
     }
 
     // A program reads a nullable handle and returns one.
@@ -248,7 +278,7 @@ class ResourceTest {
         val connection = client.open("direct").await()
 
         assertEquals("direct", client.name(connection).await())
-        assertEquals(3, client.query(Query(connection, "abc")).await())
+        assertEquals(3, client.query(connection, "abc").await())
     }
 
     // The resources a client holds are closed when its connection ends.
@@ -264,7 +294,7 @@ class ResourceTest {
     @Test
     fun foreignConnection() = database { client, server ->
         val connection = client.exported("foreign")
-        val other = ShuttleClient(DatabaseClientEnvironment, transport)
+        val other = ShuttleClient(DatabaseClientEnvironment(), transport)
 
         try {
             val name by other.programs.creating(Use, Named) { input ->
@@ -308,7 +338,7 @@ class ResourceTest {
         transport = MemoryTransport()
         val service = DatabaseServerService()
         val server = ShuttleServer(DatabaseServerEnvironment(service), transport)
-        val client = ShuttleClient(DatabaseClientEnvironment, transport)
+        val client = ShuttleClient(DatabaseClientEnvironment(), transport)
 
         try {
             block(client, service)

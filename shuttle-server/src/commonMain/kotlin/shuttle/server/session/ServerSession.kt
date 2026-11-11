@@ -40,6 +40,7 @@ import shuttle.server.interpreter.match
 import shuttle.server.resource.ResourceCounter
 import shuttle.server.resource.SessionResources
 import shuttle.server.service.BuiltinCoreService
+import shuttle.server.service.FunctionKey
 import shuttle.server.service.ServerService
 import shuttle.server.service.ServiceComponent
 import shuttle.session.Leaf
@@ -483,14 +484,14 @@ internal class ServerSession private constructor(
         private fun Reader.resolve(services: Map<String, ServerService>): ConnectedService {
             val id = readString()
             val service = services[id] ?: refuse("Service $id is not offered")
-            val functions = functions(id, service.functions)
+            val functions = functions(service)
             val faults = check("Fault", id, service.faults) { ancestors(it) }
 
             return ConnectedService(service, functions, faults)
         }
 
-        // A service only grows by appending, so the client lists a prefix of the server entries.
-        // Removing or reordering an entry needs a new service, the new major.
+        // Faults only grow by appending, so the client lists a prefix of the server faults.
+        // Removing or reordering one needs a new service, the new major.
         private fun <T : ServiceComponent> Reader.check(
             kind: String,
             service: String,
@@ -509,30 +510,17 @@ internal class ServerSession private constructor(
             entry
         }
 
-        // A type grows by appending too, so each type's functions are matched as a prefix.
-        // Entries keep the client order, the order its calls refer to.
-        private fun Reader.functions(
-            service: String,
-            entries: List<ServerFunction>
-        ): List<ServerFunction> {
-            val groups = entries.groupBy { it.receiver }
-            val positions = mutableMapOf<String?, Int>()
+        // A function is matched by receiver, name and signature, like Kotlin binary compatibility
+        // where members have no order. Entries keep the client order, the order its calls refer
+        // to.
+        private fun Reader.functions(service: ServerService): List<ServerFunction> = decodeList {
+            val receiver = if (readBoolean()) readString() else null
+            val name = readString()
+            val signature = readLong()
+            val qualified = receiver?.let { "$it.$name" } ?: name
 
-            return decodeList {
-                val receiver = if (readBoolean()) readString() else null
-                val name = readString()
-                val signature = readLong()
-                val position = positions[receiver] ?: 0
-                val entry = groups[receiver]?.getOrNull(position)
-                val qualified = receiver?.let { "$it.$name" } ?: name
-
-                if (entry == null || entry.name != name || entry.signature != signature) {
-                    refuse("Function $qualified at $position of service $service does not match")
-                }
-
-                positions[receiver] = position + 1
-                entry
-            }
+            service.functionsByKey[FunctionKey(receiver, name, signature)]
+                ?: refuse("Function $qualified of service ${service.id} is not offered")
         }
 
         // Like Kotlin binary compatibility, a server may insert ancestors but never remove one.
