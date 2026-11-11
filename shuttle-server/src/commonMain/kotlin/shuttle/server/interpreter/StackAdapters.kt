@@ -63,7 +63,7 @@ internal class StackFunctionArgumentReader(
 ) : StackResourceArgumentReader(stack),
     FunctionArgumentReader {
 
-    override fun <T> readFlow(element: (elements: ResourceArgumentReader) -> T): Flow<T> =
+    override fun <T> readFlow(element: (elements: FunctionArgumentReader) -> T): Flow<T> =
         streams.flow(pop(), element)
 
     override fun <T> readFlowCollector(
@@ -71,12 +71,44 @@ internal class StackFunctionArgumentReader(
     ): FlowCollector<T> = streams.collector(pop(), element)
 
     override fun <T> readNullableFlow(
-        element: (elements: ResourceArgumentReader) -> T
+        element: (elements: FunctionArgumentReader) -> T
     ): Flow<T>? = pop().orNull { streams.flow(this, element) }
 
     override fun <T> readNullableFlowCollector(
         element: (value: T, results: FunctionResultWriter) -> Unit
     ): FlowCollector<T>? = pop().orNull { streams.collector(this, element) }
+}
+
+// Pops the leaves of an element of a flow a service function reads.
+// A flow of the element has no leaf. The client lays it out after the others, in field order, and
+// the server opens it from the element. A nullable one is read whatever its presence, which
+// decides whether it is used.
+internal class ElementArgumentReader(
+    leaves: List<RuntimeValue>,
+    private val parent: FlowSource.Parent?,
+    private val streams: CallStreams
+) : StackResourceArgumentReader(ArrayDeque(leaves.asReversed())),
+    FunctionArgumentReader {
+
+    private var nextStream = 0
+
+    override fun <T> readFlow(element: (elements: FunctionArgumentReader) -> T): Flow<T> {
+        val parent = parent ?: invalid("Only an element of a client flow holds flows")
+        val stream = (nextStream++).toShort()
+
+        return streams.flow(FlowSource.Client(stream, parent), element)
+    }
+
+    override fun <T> readNullableFlow(element: (elements: FunctionArgumentReader) -> T): Flow<T> =
+        readFlow(element)
+
+    override fun <T> readFlowCollector(
+        element: (value: T, results: FunctionResultWriter) -> Unit
+    ): FlowCollector<T> = invalid("An element of a flow holds no collector")
+
+    override fun <T> readNullableFlowCollector(
+        element: (value: T, results: FunctionResultWriter) -> Unit
+    ): FlowCollector<T> = invalid("An element of a flow holds no collector")
 }
 
 // Pops a value that may hold resources: a function input or a flow element.

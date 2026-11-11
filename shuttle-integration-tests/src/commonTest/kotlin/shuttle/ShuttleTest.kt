@@ -177,15 +177,15 @@ class ShuttleTest {
             receipts = FlowCollector(receipts::add)
         )
 
-        val invocation = processOrder(order)
+        val call = processOrder.call(order)
 
         val echoes = mutableListOf<String>()
 
         val echoing = launch(start = UNDISPATCHED) {
-            invocation.echoes.collect(echoes::add)
+            call.echoes.collect(echoes::add)
         }
 
-        val summary = invocation.await()
+        val summary = call.await()
 
         assertEquals(7, summary.id)
         assertEquals("alice", summary.customer)

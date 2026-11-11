@@ -186,7 +186,7 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
             }
 
             val functions = service.functions.filter {
-                it.name == name && !it.signature.property
+                it.name == name && !it.signature.serverProperty
             }
 
             return functions.map { signature(owner, it.signature, bindings, service) }
@@ -220,13 +220,13 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
                 serverService.handleBindings(session)
 
         val properties = service.functions.mapNotNull { function ->
-            function.signature.takeIf { it.property && it.name == callableId.callableName }
+            function.signature.takeIf { it.serverProperty && it.name == callableId.callableName }
         }
 
         return helpers + properties.map { property(owner, it, bindings, service) }
     }
 
-    // val Receiver.name: Output, abstract, from a property of the service body.
+    // val name: Output, abstract, from a property of the service body without a receiver.
     private fun property(
         owner: FirClassSymbol<*>,
         property: SignatureFunction,
@@ -243,7 +243,6 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
             hasBackingField = false
         ) {
             modality = ABSTRACT
-            property.receiver?.let { extensionReceiverType(it.bound()) }
         }.symbol
     }
 
@@ -321,10 +320,12 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
         }.symbol
     }
 
-    // fun Receiver.name(parameters): Output, abstract, from a function of the service body.
-    // A marker on top is bound to its concrete type, like in annotated functions, and is held
-    // through its handle below. A flow function emits into a collector it takes last, so it
-    // suspends and returns nothing.
+    // fun name(receiver: Receiver, parameters): Output, abstract, from a function of the service
+    // body or a property with a receiver. Taking the receiver as a parameter keeps the
+    // implementation from shadowing the function it mirrors, like String.trim(). A marker on top
+    // is bound to its concrete type, like in annotated functions, and is held through its handle
+    // below. A flow function emits into a collector it takes last, so it suspends and returns
+    // nothing.
     private fun signature(
         owner: FirClassSymbol<*>,
         function: SignatureFunction,
@@ -338,12 +339,9 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
         return createMemberFunction(owner, Key, function.name, output) {
             modality = ABSTRACT
 
-            status {
-                isSuspend = function.suspend || function.flow
-                isOperator = function.operator
-            }
+            status { isSuspend = function.suspend || function.flow }
 
-            function.receiver?.let { extensionReceiverType(it.bound()) }
+            function.receiver?.let { valueParameter(ServiceNames.receiver, it.bound()) }
 
             function.parameters.forEach { (name, type) ->
                 valueParameter(name, type.bound())
@@ -392,3 +390,11 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
 
     companion object Key : GeneratedDeclarationKey()
 }
+
+///////////////////////////////////////////////////////////////////////////
+// Signatures
+///////////////////////////////////////////////////////////////////////////
+
+// A property with a receiver is implemented as a function taking it.
+private val SignatureFunction.serverProperty: Boolean
+    get() = property && receiver == null

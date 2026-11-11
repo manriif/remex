@@ -2,6 +2,7 @@ package shuttle.composite
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -11,8 +12,11 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.DurationUnit
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import shuttle.client.ShuttleClient
+import shuttle.client.adapter.adapter
 import shuttle.client.invocable.await
 import shuttle.client.service.dsl.FromEpochSeconds
 import shuttle.client.service.dsl.Literal
@@ -27,6 +31,8 @@ import shuttle.client.service.dsl.Parse
 import shuttle.client.service.dsl.Seconds
 import shuttle.client.service.dsl.ToDuration
 import shuttle.composite.dsl.Contains
+import shuttle.composite.dsl.Cycle
+import shuttle.composite.dsl.Spans
 import shuttle.composite.dsl.Describe
 import shuttle.composite.dsl.Doubled
 import shuttle.composite.dsl.OfMinutes
@@ -44,17 +50,51 @@ class CompositeTest {
     // Composites cross as their transfer, both sides hold them as themselves.
     @Test
     fun directCalls() = composite { client ->
-        assertEquals(Status.Busy, client.status(5).await())
-        assertEquals("Error", client.label(Status.Error).await())
-        assertEquals(3.seconds, client.doubled(1500.milliseconds).await())
-        assertEquals(6.seconds, client.waitFor(3.seconds, Status.Busy).await())
+        assertEquals(Status.Busy, client.status(5))
+        assertEquals("Error", client.label(Status.Error))
+        assertEquals(3.seconds, client.doubled(1500.milliseconds))
+        assertEquals(6.seconds, client.waitFor(3.seconds, Status.Busy))
+    }
+
+    // A direct flow call runs one invocation per collection, stopped when collection stops.
+    @Test
+    fun directFlow() = composite { client ->
+        val repeated = client.repeated(Status.Busy, 3)
+
+        assertEquals(listOf("Busy", "Busy", "Busy"), repeated.toList())
+        assertEquals(listOf("Busy", "Busy", "Busy"), repeated.toList())
+        assertEquals("Busy", repeated.first())
+    }
+
+    // A flow function emits composites, nullable ones included, directly and in programs.
+    @Test
+    fun compositeFlows() = composite { client ->
+        assertEquals(listOf(Status.Busy, Status.Ok), client.cycle(Status.Busy, 2).toList())
+        assertEquals(listOf(null, 1.seconds), client.spans(2).toList())
+
+        val counted by client.programs.creating(Int.adapter, Int.adapter) { count ->
+            Spans(count).Count() + Literal(Status.Ok).Cycle(count).Count()
+        }
+
+        assertEquals(6, counted(3))
+    }
+
+    // A failing collector fails its collection with its own exception, like a Kotlin flow.
+    @Test
+    fun directFlowFailure() = composite { client ->
+        val failure = assertFailsWith<IllegalStateException> {
+            client.repeated(Status.Ok, 3).collect { error("stop at $it") }
+        }
+
+        assertEquals("stop at Ok", failure.message)
+        assertEquals(Status.Busy, client.status(5))
     }
 
     // A model transfer keeps every leaf, nanoseconds included.
     @Test
     fun lossless() = composite { client ->
         val duration = 2.seconds + 7.nanoseconds
-        assertEquals(duration * 2, client.doubled(duration).await())
+        assertEquals(duration * 2, client.doubled(duration))
     }
 
     // Programs read composites from their input, call their functions and export them.
@@ -64,7 +104,7 @@ class CompositeTest {
             Return(Response(request.status.Label(), Doubled(request.timeout), Status(Literal(1))))
         }
 
-        val response = respond(Request(4.seconds, Status.Busy)).await()
+        val response = respond(Request(4.seconds, Status.Busy))
 
         assertEquals("Busy", response.label)
         assertEquals(8.seconds, response.timeout)
@@ -77,7 +117,7 @@ class CompositeTest {
         val timeline = client.timeline(
             timeouts = listOf(3.seconds, 1.seconds),
             statuses = mapOf(Status.Busy to null)
-        ).await()
+        )
 
         assertEquals(listOf(1.seconds, 3.seconds), timeline.sorted)
         assertEquals(setOf(Status.Busy), timeline.statuses)
@@ -94,7 +134,7 @@ class CompositeTest {
 
         val result = scheduled(
             Schedule(listOf(2.seconds, 5.seconds), setOf(Status.Ok, Status.Busy))
-        ).await()
+        )
 
         assertEquals(listOf(5.seconds, 2.seconds), result.timeouts)
         assertEquals(true, result.busy)
@@ -128,7 +168,7 @@ class CompositeTest {
             values = listOf(1u, UInt.MAX_VALUE)
         )
 
-        val result = computed(input).await()
+        val result = computed(input)
 
         assertEquals(3_000_000_005u, result.sum)
         assertEquals(UInt.MAX_VALUE, result.wrapped)
@@ -157,7 +197,7 @@ class CompositeTest {
             Return(Response(label, Literal(2.seconds + 5.nanoseconds), Literal(Status.Ok)))
         }
 
-        val response = compare(Request(3.seconds, Status.Busy)).await()
+        val response = compare(Request(3.seconds, Status.Busy))
 
         assertEquals("busy and long", response.label)
         assertEquals(2.seconds + 5.nanoseconds, response.timeout)
@@ -178,7 +218,7 @@ class CompositeTest {
             )
         }
 
-        val created = create(Request(1.seconds, Status.Ok)).await()
+        val created = create(Request(1.seconds, Status.Ok))
 
         assertEquals(5.seconds, created.duration)
         assertEquals(2.5.hours, created.scaled)
@@ -194,7 +234,7 @@ class CompositeTest {
             Return(Response(status.ToString(), request.timeout, status.OrElse(request.status)))
         }
 
-        val response = described(Request(1.seconds, Status.Busy)).await()
+        val response = described(Request(1.seconds, Status.Busy))
 
         assertEquals("null", response.label)
         assertEquals(Status.Busy, response.status)
@@ -216,13 +256,13 @@ class CompositeTest {
             Return(Response(label, Duration.OfMinutes(Literal(2)), status))
         }
 
-        val busy = respond(Request(4.seconds, Status.Busy)).await()
+        val busy = respond(Request(4.seconds, Status.Busy))
 
         assertEquals("BusyBusy!", busy.label)
         assertEquals(2.minutes, busy.timeout)
         assertEquals(Status.Busy, busy.status)
 
-        val ok = respond(Request(4.seconds, Status.Ok)).await()
+        val ok = respond(Request(4.seconds, Status.Ok))
 
         assertEquals("ErrorError", ok.label)
         assertEquals(Status.Error, ok.status)
@@ -237,9 +277,9 @@ class CompositeTest {
             Return(Response(label, request.timeout, request.status))
         }
 
-        assertEquals("Busy x4/s x1", described(Request(1.seconds, Status.Busy)).await().label)
-        assertEquals("Ok x2", client.describe(Status.Ok).await())
-        assertEquals("a x5", client.describe(Status.Ok, "a", 5).await())
+        assertEquals("Busy x4/s x1", described(Request(1.seconds, Status.Busy)).label)
+        assertEquals("Ok x2", client.describe(Status.Ok))
+        assertEquals("a x5", client.describe(Status.Ok, "a", 5))
     }
 
     private fun composite(block: suspend (ShuttleClient<CompositeClientEnvironment>) -> Unit) =

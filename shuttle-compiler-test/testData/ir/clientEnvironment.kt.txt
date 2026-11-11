@@ -100,7 +100,7 @@ interface TestService {
 
 }
 
-fun direct(client: ShuttleClient<TestEnvironment>, value: Int): Invocation<Int> {
+suspend fun direct(client: ShuttleClient<TestEnvironment>, value: Int): Int {
   return countOneBits(/* <this> = client, */ input = value)
 }
 
@@ -122,3 +122,4 @@ package test
 
 interface TestClientServiceInlines {
 }
+

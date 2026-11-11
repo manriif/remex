@@ -64,7 +64,7 @@ interface TestService {
 
 }
 
-fun direct(client: ServiceContainer<out Provider>): Invocation<Int> {
+suspend fun direct(client: ServiceContainer<out Provider>): Int {
   return client.<get-services>().get(key = Companion).<get-twice$72109b6f>().invoke(input = 5)
 }
 
@@ -84,3 +84,4 @@ interface TestClientServiceInlines {
   abstract fun <R : Any?> BlockScope<R>.orZero(receiver: IntReference, fallback: @ExtensionFunctionType Function1<BlockScope<R>, IntReference>): IntReference
 
 }
+

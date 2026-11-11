@@ -7,7 +7,9 @@ import shuttle.codec.encode
 import shuttle.codec.encodeCollection
 import shuttle.session.Leaf
 import shuttle.session.decodeLeaf
+import shuttle.session.decodePresentLeaf
 import shuttle.session.encodeLeaf
+import shuttle.session.encodePresentLeaf
 import shuttle.transport.Reader
 import shuttle.transport.Writer
 
@@ -185,11 +187,6 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "Throwable"
     }
 
-    public object OfFlow : Handle(FLOW_ID) {
-
-        override fun toString(): String = "Flow"
-    }
-
     public object OfFlowCollector : Handle(FLOW_COLLECTOR_ID) {
 
         override fun toString(): String = "FlowCollector"
@@ -289,6 +286,20 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
             decodeList { decodeLeaves() to decodeLeaves() }
 
         override fun toString(): String = "Map"
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Flow
+    ///////////////////////////////////////////////////////////////////////////
+
+    // A flow travels as a leaf: the closure of its producer, or the collection it reads.
+    public object OfFlow : NonNullable<Leaf>(FLOW_ID) {
+
+        override fun Writer.encode(value: Leaf): Unit = encodePresentLeaf(value)
+
+        override fun Reader.decode(): Leaf = decodePresentLeaf()
+
+        override fun toString(): String = "Flow"
     }
 
     ///////////////////////////////////////////////////////////////////////////

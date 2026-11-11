@@ -55,7 +55,7 @@ class CollectionTest {
             points = listOf(Point(2, 3), Point(4, 2))
         )
 
-        val result = total(batch).await()
+        val result = total(batch)
 
         assertEquals(15, result.sum)
         assertEquals(3, result.count)
@@ -71,7 +71,7 @@ class CollectionTest {
 
         val batch = Batch(emptyList(), emptySet(), emptyArray(), emptyList())
 
-        assertEquals(0, total(batch).await().sum)
+        assertEquals(0, total(batch).sum)
     }
 
     // A function receives lists, sets and arrays collected, nested models included.
@@ -84,7 +84,7 @@ class CollectionTest {
             spots = listOf(Spot(2, 3))
         )
 
-        assertEquals(14, measured.await())
+        assertEquals(14, measured)
     }
 
     // A program passes a list, flows for a set and an array, and collects a flow into a list.
@@ -103,19 +103,19 @@ class CollectionTest {
 
         val batch = Batch(listOf(4, 5, 6), setOf("a", "b"), emptyArray(), emptyList())
 
-        assertEquals(42, measured(batch).await().sum)
+        assertEquals(42, measured(batch).sum)
     }
 
     // A nullable model may hold streams and collections. When it is absent, they are never read.
     @Test
     fun nullableFunctionModels() = collection { client ->
-        assertEquals(6, client.sumIfAny(Numbers(flowOf(1, 2, 3))).await())
-        assertEquals(-1, client.sumIfAny(null).await())
+        assertEquals(6, client.sumIfAny(Numbers(flowOf(1, 2, 3))))
+        assertEquals(-1, client.sumIfAny(null))
 
         val tally = Tally(listOf(1), emptySet(), emptyArray(), emptyList())
 
-        assertEquals(1, client.measureIfAny(tally).await())
-        assertEquals(-1, client.measureIfAny(null).await())
+        assertEquals(1, client.measureIfAny(tally))
+        assertEquals(-1, client.measureIfAny(null))
     }
 
     // A program reads the streams of a nullable model once it knows the model is present, and
@@ -136,29 +136,28 @@ class CollectionTest {
         }
 
         val present = shelved(Shelf(Batch(listOf(4, 5), emptySet(), emptyArray(), emptyList())))
-            .await()
 
         assertEquals(9, present.sum)
         assertEquals(7, present.count)
         assertEquals(-1, present.area)
-        assertEquals(-1, shelved(Shelf(null)).await().sum)
+        assertEquals(-1, shelved(Shelf(null)).sum)
     }
 
     // A nullable flow, collection or collector is null when not given, a defaulted one takes its
     // default.
     @Test
     fun nullableStreams() = collection { client ->
-        assertEquals(3, client.sumOrNull(flowOf(1, 2)).await())
-        assertEquals(-1, client.sumOrNull(null).await())
+        assertEquals(3, client.sumOrNull(flowOf(1, 2)))
+        assertEquals(-1, client.sumOrNull(null))
 
-        assertEquals(105, client.countAll(listOf("a", "b"), arrayOf(3)).await())
-        assertEquals(100, client.countAll(null, null).await())
-        assertEquals(1, client.countAll(null, null, setOf(1)).await())
+        assertEquals(105, client.countAll(listOf("a", "b"), arrayOf(3)))
+        assertEquals(100, client.countAll(null, null))
+        assertEquals(1, client.countAll(null, null, setOf(1)))
 
         val received = mutableListOf<Int>()
 
-        assertEquals(true, client.echoed(2, FlowCollector { received += it }).await())
-        assertEquals(false, client.echoed(2, null).await())
+        assertEquals(true, client.echoed(2, FlowCollector { received += it }))
+        assertEquals(false, client.echoed(2, null))
         assertEquals(listOf(0, 1), received)
     }
 
@@ -189,7 +188,7 @@ class CollectionTest {
 
         val received = mutableListOf<Int>()
         val given = Feed(listOf(1, 2), flowOf(4), FlowCollector { received += it })
-        val present = summed(given).await()
+        val present = summed(given)
 
         assertEquals(3, present.values)
         assertEquals(4, present.events)
@@ -197,7 +196,7 @@ class CollectionTest {
         assertEquals(-1, present.absent)
         assertEquals(listOf(1), received)
 
-        val absent = summed(Feed(null, null, null)).await()
+        val absent = summed(Feed(null, null, null))
 
         assertEquals(-1, absent.values)
         assertEquals(-1, absent.events)
@@ -206,14 +205,14 @@ class CollectionTest {
     // A returned list comes back whole to the caller.
     @Test
     fun returnedList() = collection { client ->
-        val rows = client.table(3).await()
+        val rows = client.table(3)
 
         assertEquals(listOf(0, 10, 20), rows.values)
         assertEquals(listOf(1, 2, 3), rows.spots.map { it.y })
         assertEquals(listOf("many"), rows.tags)
         assertEquals(setOf("a", "b"), rows.names)
         assertEquals(listOf(1, 2, 3), rows.codes.toList())
-        assertNull(client.table(1).await().tags)
+        assertNull(client.table(1).tags)
     }
 
     // Sets keep distinct elements and compare in any order. An array changes in place, and a list
@@ -241,7 +240,7 @@ class CollectionTest {
             )
         }
 
-        val result = shaped(Batch(emptyList(), setOf("b", "z"), emptyArray(), emptyList())).await()
+        val result = shaped(Batch(emptyList(), setOf("b", "z"), emptyArray(), emptyList()))
 
         assertEquals(setOf("a", "b", "z"), result.names)
         assertEquals(listOf(9, 2, 3), result.codes.toList())
@@ -286,7 +285,7 @@ class CollectionTest {
             )
         }
 
-        val result = listed(Batch(listOf(7, 8), emptySet(), emptyArray(), emptyList())).await()
+        val result = listed(Batch(listOf(7, 8), emptySet(), emptyArray(), emptyList()))
 
         assertEquals(listOf(10, 20, 99, 7, 8), result.values)
         assertEquals(4, result.size)
@@ -308,12 +307,12 @@ class CollectionTest {
     // Collections nest in models and in the elements of flows, both ways.
     @Test
     fun nestedCollections() = collection { client ->
-        assertEquals(6, client.gridSum(listOf(listOf(1, 2), listOf(3))).await())
-        assertEquals(listOf(listOf(0, 1), listOf(2, 3)), client.square(2).await().rows)
-        assertEquals(setOf("x", "y"), client.square(1).await().tagged.single().tags)
+        assertEquals(6, client.gridSum(listOf(listOf(1, 2), listOf(3))))
+        assertEquals(listOf(listOf(0, 1), listOf(2, 3)), client.square(2).rows)
+        assertEquals(setOf("x", "y"), client.square(1).tagged.single().tags)
 
         val bags = flowOf(Bag(listOf(1, 2)), Bag(emptyList()), Bag(listOf(3)))
-        assertEquals(3, client.countItems(bags).await())
+        assertEquals(3, client.countItems(bags))
 
         val nested by client.programs.creating(Batch, Nested) { batch ->
             val matrix = Square(Literal(3))
@@ -330,7 +329,7 @@ class CollectionTest {
             )
         }
 
-        val result = nested(Batch(listOf(9), emptySet(), emptyArray(), emptyList())).await()
+        val result = nested(Batch(listOf(9), emptySet(), emptyArray(), emptyList()))
 
         val rows = listOf(listOf(0, 1, 2), listOf(3, 4, 5), listOf(6, 7, 8), listOf(9))
         assertEquals(rows, result.rows)
@@ -352,14 +351,14 @@ class CollectionTest {
         }
 
         val layers = listOf(listOf(1), listOf(2, 3))
-        val absent = layered(Layers(layers, null)).await()
+        val absent = layered(Layers(layers, null))
 
         assertEquals(layers, absent.rows)
         assertEquals("[[1], [2, 3]]", absent.text)
         assertEquals(6, absent.sum)
         assertEquals(2, absent.cell)
         assertEquals(true, absent.tag)
-        assertEquals(false, layered(Layers(layers, arrayOf(setOf("a")))).await().tag)
+        assertEquals(false, layered(Layers(layers, arrayOf(setOf("a")))).tag)
     }
 
     // A program changes mutable lists and sets in place, with Kotlin's names and results. A
@@ -419,7 +418,7 @@ class CollectionTest {
         }
 
         val points = listOf(Point(1, 2), Point(3, 4))
-        val result = changed(Batch(listOf(1, 2, 3), setOf("b", "a"), emptyArray(), points)).await()
+        val result = changed(Batch(listOf(1, 2, 3), setOf("b", "a"), emptyArray(), points))
 
         assertEquals(listOf(5, 3, 7, 8), result.values)
         assertEquals(listOf(1, 2, 3), result.before)
@@ -475,7 +474,7 @@ class CollectionTest {
 
         val points = listOf(Point(1, 2), Point(3, 4))
         val batch = Batch(listOf(3, 1, 2), setOf("b", "a"), emptyArray(), points)
-        val result = functions(batch).await()
+        val result = functions(batch)
 
         assertEquals(listOf(6, 2, 4), result.doubled)
         assertEquals(listOf(3, 2), result.large)
@@ -502,9 +501,9 @@ class CollectionTest {
     // with MapOf and go over its entries.
     @Test
     fun maps() = collection { client ->
-        assertEquals(3, client.scoreSum(mapOf("x" to 1, "y" to 2)).await())
+        assertEquals(3, client.scoreSum(mapOf("x" to 1, "y" to 2)))
 
-        val ranking = client.rank(2).await()
+        val ranking = client.rank(2)
         assertEquals(mapOf("low" to listOf(0, 1), "high" to listOf(10, 11)), ranking.ranks)
         assertEquals(setOf("x"), ranking.points.getValue(1).tags)
 
@@ -542,7 +541,7 @@ class CollectionTest {
         }
 
         val prices = mapOf("x" to 5, "y" to 7)
-        val result = mapped(Lookup(prices)).await()
+        val result = mapped(Lookup(prices))
 
         assertEquals(prices, result.prices)
         assertEquals(5, result.price)
@@ -566,7 +565,7 @@ class CollectionTest {
             pair = "a" to 1,
             triples = listOf(Triple(2, "b", Spot(3, 4))),
             maybe = null
-        ).await()
+        )
 
         assertEquals(1 to "a", direct.swapped)
         assertEquals(listOf("b" to 5), direct.pairs)
@@ -612,7 +611,7 @@ class CollectionTest {
             maybe = Triple(1, 2, 3)
         )
 
-        val result = tupled(couples).await()
+        val result = tupled(couples)
 
         assertEquals("x" to 2, result.couple)
         assertEquals("(x, 2)", result.text)
@@ -666,7 +665,7 @@ class CollectionTest {
             )
         }
 
-        val result = functions(Lookup(mapOf("x" to 5, "y" to 7))).await()
+        val result = functions(Lookup(mapOf("x" to 5, "y" to 7)))
 
         assertEquals(1, result.orDefault)
         assertEquals(5, result.orElse)
@@ -701,7 +700,7 @@ class CollectionTest {
             rows = listOf(listOf(3), null),
             pairs = listOf(null, 4 to "d"),
             labeled = Labeled(mapOf("l" to 5))
-        ).await()
+        )
 
         assertEquals(mapOf("k" to 1), echoed.labels)
         assertEquals(listOf(mapOf("a" to 2), emptyMap()), echoed.maps)
@@ -719,7 +718,7 @@ class CollectionTest {
             rows = emptyList(),
             pairs = emptyList(),
             labeled = null
-        ).await()
+        )
 
         assertNull(empty.labels)
         assertNull(empty.labeled)
@@ -753,7 +752,7 @@ class CollectionTest {
                 groups = listOf(mapOf("a" to 5)),
                 rows = listOf(listOf(1), null)
             )
-        ).await()
+        )
 
         assertNull(result.labels)
         assertEquals(false, result.hasLabels)
@@ -772,7 +771,7 @@ class CollectionTest {
             flags = booleanArrayOf(true, false),
             grid = listOf(doubleArrayOf(0.5, 1.0), doubleArrayOf(2.0)),
             letters = charArrayOf('a', 'b')
-        ).await()
+        )
 
         assertContentEquals(intArrayOf(3, 2, 1), primitived.ints)
         assertContentEquals(longArrayOf(6), primitived.longs)
@@ -797,7 +796,7 @@ class CollectionTest {
             )
         }
 
-        val result = cooked(Raw(intArrayOf(3, 1, 2), null)).await()
+        val result = cooked(Raw(intArrayOf(3, 1, 2), null))
 
         assertContentEquals(intArrayOf(1, 2, 3), result.sorted)
         assertEquals(listOf(6, 2, 4), result.doubled)
@@ -848,7 +847,7 @@ class CollectionTest {
             )
         }
 
-        val result = graded(Grades(arrayOf(3, 1, 2))).await()
+        val result = graded(Grades(arrayOf(3, 1, 2)))
 
         assertEquals(2, result.last)
         assertEquals(2, result.lastIndex)
@@ -982,7 +981,7 @@ class CollectionTest {
             data = byteArrayOf(7, 8)
         )
 
-        val result = computed(input).await()
+        val result = computed(input)
 
         assertEquals(5, result.max)
         assertEquals(1, result.min)
@@ -1092,7 +1091,7 @@ class CollectionTest {
             )
         }
 
-        val result = viewed(Readings(mapOf("x" to 1, "n" to null))).await()
+        val result = viewed(Readings(mapOf("x" to 1, "n" to null)))
 
         assertEquals(3, result.sizeAfterPut)
         assertEquals(mapOf("c" to 3), result.remaining)
@@ -1144,7 +1143,7 @@ class CollectionTest {
             )
         }
 
-        val result = changed(Lookup(mapOf("x" to 5, "y" to 7))).await()
+        val result = changed(Lookup(mapOf("x" to 5, "y" to 7)))
 
         assertEquals(listOf("x" to 9, "w" to 2, "v" to 3), result.counts.toList())
         assertEquals(mapOf("x" to 5, "y" to 7), result.original)

@@ -182,6 +182,8 @@ internal class ConstantImportSource<Root>(private val root: Root) : ImportSource
             is Leaf.OfList, is Leaf.OfSet, is Leaf.OfMap -> {
                 error("A literal cannot hold a collection")
             }
+
+            is Leaf.OfFlow -> error("A literal cannot hold a flow")
         }
     }
 

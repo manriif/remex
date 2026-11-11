@@ -317,6 +317,11 @@ internal object Shuttle {
             val classId = ClassId(fqn, Name.identifier("ListExportAdapter"))
         }
 
+        object FlowExportAdapter {
+
+            val classId = ClassId(fqn, Name.identifier("FlowExportAdapter"))
+        }
+
         object SetExportAdapter {
 
             val classId = ClassId(fqn, Name.identifier("SetExportAdapter"))
@@ -510,8 +515,14 @@ internal object Shuttle {
             val fqn = Client.fqn.child(Name.identifier("invocable"))
 
             val classId = ClassId(fqn, Name.identifier("Invocable"))
-            val invocation = ClassId(fqn, Name.identifier("Invocation"))
             val invoke = Name.identifier("invoke")
+        }
+
+        object Stream {
+
+            val fqn = Client.fqn.child(Name.identifier("stream"))
+
+            val invocationFlow = CallableId(fqn, Name.identifier("invocationFlow"))
         }
 
         object Service {

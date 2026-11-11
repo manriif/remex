@@ -20,9 +20,10 @@ class Box(val sizes: Flow<Int>)
 @FunctionInput
 class Tags(val tags: List<String>, val codes: Set<Int>, val names: Array<String>)
 
-// A stream needs a suspend function, nested in a model or nullable too. A stream element or a
-// collection element holds no stream, while a collection comes whole with it.
-<!NESTED_STREAM_INPUT, NESTED_STREAM_INPUT, STREAM_INPUT_NOT_SUSPEND, STREAM_INPUT_NOT_SUSPEND, STREAM_INPUT_NOT_SUSPEND!>@Service(id = "test.StreamService")<!>
+// A stream needs a suspend function, nested in a model or nullable too. A flow element may hold
+// flows. A collection element holds no stream, since a collection comes whole, while a flow
+// element may hold a collection.
+<!NESTED_STREAM_INPUT, STREAM_INPUT_NOT_SUSPEND, STREAM_INPUT_NOT_SUSPEND, STREAM_INPUT_NOT_SUSPEND!>@Service(id = "test.StreamService")<!>
 interface StreamService {
 
     fun sum(values: Flow<Int>): Int

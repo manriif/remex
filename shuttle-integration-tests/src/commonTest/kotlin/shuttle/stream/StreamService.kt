@@ -4,14 +4,18 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.fold
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.withContext
 import shuttle.annotation.ClientEnvironment
 import shuttle.annotation.ClientService
 import shuttle.annotation.Fault
 import shuttle.annotation.FunctionInput
+import shuttle.annotation.FunctionOutput
 import shuttle.annotation.ProgramInput
 import shuttle.annotation.ProgramOutput
+import shuttle.annotation.ProgramTransfer
 import shuttle.annotation.ServerEnvironment
 import shuttle.annotation.ServerService
 import shuttle.annotation.Service
@@ -19,6 +23,12 @@ import shuttle.fault.IllegalArgumentException
 
 @FunctionInput
 class Numbers(val values: Flow<Int>)
+
+@FunctionOutput
+class Tick(val index: Int, val label: String?)
+
+@FunctionInput
+class Chunk(val label: String, val values: Flow<Int>, val extra: Flow<Int>?)
 
 @Fault
 class ElementRejected(val element: Int) : IllegalArgumentException("Rejected $element")
@@ -34,6 +44,18 @@ interface StreamService {
     suspend fun sumFirstTwo(values: Flow<Int>): Int
 
     suspend fun countTo(count: Int, sink: FlowCollector<Int>)
+
+    // Flow functions emitting models, nullable values and collections.
+    fun ticks(count: Int): Flow<Tick>
+
+    fun gaps(count: Int): Flow<Int?>
+
+    fun batches(count: Int): Flow<List<Int>>
+
+    // The elements of an input flow hold flows.
+    suspend fun chunkTotals(chunks: Flow<Chunk>): List<String>
+
+    suspend fun lateTotal(chunks: Flow<Chunk>): Int
 
     suspend fun sumOrRejected(values: Flow<Int>): Int
 
@@ -51,6 +73,20 @@ class Sink(val sink: FlowCollector<Int>)
 
 @ProgramOutput
 class Rejections(val count: Int, val last: Int)
+
+@ProgramOutput
+class Counts(
+    val count: Int,
+    val counted: Flow<Int>,
+    val shifted: Flow<Int>?,
+    val steps: Flow<Step>
+)
+
+@ProgramTransfer
+class Step(val index: Int, val label: String)
+
+@ProgramOutput
+class Rounds(val rounds: List<Counts>)
 
 // The exception both sides know, matched and rebuilt once for the client and the server.
 class ElementRejectedException(val element: Int) : kotlin.IllegalArgumentException("$element")
@@ -81,6 +117,26 @@ class StreamServerService : StreamFaults {
     override suspend fun countTo(count: Int, sink: FlowCollector<Int>) {
         repeat(count) { sink.emit(it) }
     }
+
+    override suspend fun ticks(count: Int, collector: FlowCollector<Tick>) {
+        repeat(count) { collector.emit(Tick(it, if (it % 2 == 0) "even" else null)) }
+    }
+
+    override suspend fun gaps(count: Int, collector: FlowCollector<Int?>) {
+        repeat(count) { collector.emit(it.takeIf { it % 2 == 0 }) }
+    }
+
+    override suspend fun batches(count: Int, collector: FlowCollector<List<Int>>) {
+        repeat(count) { collector.emit(List(it) { index -> index }) }
+    }
+
+    override suspend fun chunkTotals(chunks: Flow<Chunk>): List<String> = chunks.map { chunk ->
+        val extra = chunk.extra?.let { sum(it) }
+        "${chunk.label}=${sum(chunk.values)}" + extra?.let { "+$it" }.orEmpty()
+    }.toList()
+
+    // Reads a flow of an element after moving past it.
+    override suspend fun lateTotal(chunks: Flow<Chunk>): Int = sum(chunks.toList().first().values)
 
     // A rejected element gives its negation, caught as the exception the server rebuilds.
     override suspend fun sumOrRejected(values: Flow<Int>): Int = try {

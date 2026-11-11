@@ -20,6 +20,7 @@ import shuttle.codec.encode
 import shuttle.server.fault.ServerFault
 import shuttle.server.function.ServerFunction
 import shuttle.server.interpreter.AbortException
+import shuttle.server.interpreter.Export
 import shuttle.server.interpreter.FaultMatch
 import shuttle.server.interpreter.FlowSource
 import shuttle.server.interpreter.InstalledProgram
@@ -43,8 +44,10 @@ import shuttle.server.service.BuiltinCoreService
 import shuttle.server.service.FunctionKey
 import shuttle.server.service.ServerService
 import shuttle.server.service.ServiceComponent
+import shuttle.session.FlowClosure
 import shuttle.session.Leaf
 import shuttle.session.MessageKind
+import shuttle.session.decodeClosure
 import shuttle.session.StreamStatus
 import shuttle.session.decodeLeaf
 import shuttle.session.encodeLeaf
@@ -118,6 +121,7 @@ internal class ServerSession private constructor(
             when (val kind = MessageKind.decode(message)) {
                 Install -> install(message)
                 Invoke -> invoke(message)
+                Collect -> collect(message)
                 Cancel -> cancel(message)
                 Release -> resources.release(message.readLong())
                 Reply -> reply(message)
@@ -139,11 +143,7 @@ internal class ServerSession private constructor(
     // They are read once, when the client starts the invocation.
     private suspend fun CoroutineScope.invoke(message: Reader) {
         val id = message.readLong()
-        val identifier = message.readShort()
-
-        val program = checkNotNull(programs[identifier]) {
-            "Program $identifier is not installed"
-        }
+        val program = program(message.readShort())
 
         val inputs = message.decodeList {
             val index = readShort()
@@ -154,9 +154,27 @@ internal class ServerSession private constructor(
             index to type.decode(this)
         }.toMap()
 
-        val job = launch(start = LAZY) {
-            execute(id, program, inputs)
+        start(id) {
+            execute(id, program, inputs) { run() }
         }
+    }
+
+    // A flow a program returned, run again from its closure. The inputs it read come with it.
+    private suspend fun CoroutineScope.collect(message: Reader) {
+        val id = message.readLong()
+        val program = program(message.readShort())
+        val closure = message.decodeClosure()
+
+        start(id) {
+            execute(id, program, closure.inputs()) {
+                collect(closure)
+                emptyList()
+            }
+        }
+    }
+
+    private suspend fun CoroutineScope.start(id: Long, block: suspend () -> Unit) {
+        val job = launch(start = LAZY) { block() }
 
         mutex.withLock {
             check(invocations.put(id, job) == null) {
@@ -165,6 +183,10 @@ internal class ServerSession private constructor(
         }
 
         job.start()
+    }
+
+    private fun program(identifier: Short): InstalledProgram = checkNotNull(programs[identifier]) {
+        "Program $identifier is not installed"
     }
 
     // Best effort, the invocation may have ended meanwhile.
@@ -190,12 +212,23 @@ internal class ServerSession private constructor(
 
     // A cancelled invocation replies nothing, the client no longer listens.
     // The resources it created and did not export are closed when it ends.
-    private suspend fun execute(id: Long, program: InstalledProgram, inputs: Map<Short, Any?>) {
+    private suspend fun execute(
+        id: Long,
+        program: InstalledProgram,
+        inputs: Map<Short, Any?>,
+        execution: suspend Invocation.() -> List<Export>
+    ) {
         val host = Host(id, program, inputs)
         val invocation = Invocation(program, host)
 
         try {
-            val exports = invocation.run().map { it.kept(resources) }
+            val exports = invocation.execution().toMutableList()
+
+            // Flows last, so a resource the output returns is kept before a flow captures it.
+            exports.indices.sortedBy { exports[it].isFlow }.forEach { index ->
+                exports[index] = exports[index].kept(resources)
+            }
+
             send(Executed, id) { exports.forEach { it.encode(this) } }
         } catch (cause: CancellationException) {
             currentCoroutineContext().ensureActive()
@@ -216,6 +249,16 @@ internal class ServerSession private constructor(
                 }
             }
         }
+    }
+
+    // The inputs the closure and the flows it reads pulled, decoded like those of an invocation.
+    private fun FlowClosure.inputs(): Map<Short, Any?> = buildMap {
+        fun add(closure: FlowClosure) {
+            closure.inputs.forEach { put(it.index, it.leaf?.value) }
+            closure.locals.forEach { (it.leaf as? Leaf.OfFlow)?.let { flow -> add(flow.closure) } }
+        }
+
+        add(this@inputs)
     }
 
     private suspend fun crash(id: Long, cause: Throwable) =
@@ -365,6 +408,8 @@ internal class ServerSession private constructor(
             is Leaf.OfMap -> mapHandle(
                 leaf.entries.map { (key, entryValue) -> values(key) to values(entryValue) }
             )
+
+            is Leaf.OfFlow -> invalid("A flow comes from the client only as a captured local")
         }
 
         private suspend fun elements(elements: List<List<Leaf?>>): List<List<RuntimeValue>> =
@@ -408,6 +453,8 @@ internal class ServerSession private constructor(
             is Leaf.OfResource -> invalid("A fault cannot hold a resource")
             is Leaf.OfList, is Leaf.OfSet, is Leaf.OfMap ->
                 invalid("A fault cannot hold a collection")
+
+            is Leaf.OfFlow -> invalid("A fault cannot hold a flow")
         }
 
         private fun service(namespace: Short): ConnectedService =

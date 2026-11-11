@@ -21,10 +21,18 @@ internal class InvokerImpl(
         }
     }
 
-    override fun <Input, Export, Output> invoke(
+    override suspend fun <Input, Export, Output> invoke(
         lazyProgram: Lazy<CompiledProgram<Input, Export, Output>>,
         input: Input
-    ): Invocation<Output> = notClosed({ "Invoker is closed" }) {
-        InvocationImpl(lazyProgram, input, sessions(), coroutineScope)
+    ): Output {
+        val sessions = notClosed({ "Invoker is closed" }) { sessions() }
+        return InvokeExecution(lazyProgram, sessions, input).run()
+    }
+
+    override fun <Input, Export, Output> call(
+        lazyProgram: Lazy<CompiledProgram<Input, Export, Output>>,
+        input: Input
+    ): Call<Output> = notClosed({ "Invoker is closed" }) {
+        CallImpl(lazyProgram, input, sessions(), coroutineScope)
     }
 }

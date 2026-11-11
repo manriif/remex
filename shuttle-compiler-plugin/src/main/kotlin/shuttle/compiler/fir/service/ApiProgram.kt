@@ -93,5 +93,7 @@ private fun TypeName.erased(): String = when (this) {
     else -> toString()
 }
 
+// Written as a plain literal. A name and its index hold no quote, and $ before a digit starts no
+// template. Escaped like %S does, the template would not be a literal the compiler can read early.
 private fun jvmNameAnnotation(name: String): AnnotationSpec =
-    AnnotationSpec.builder(JvmName::class).addMember("%S", name).build()
+    AnnotationSpec.builder(JvmName::class).addMember("\"%L\"", name).build()

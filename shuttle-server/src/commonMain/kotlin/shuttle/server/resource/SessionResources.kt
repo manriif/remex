@@ -30,6 +30,11 @@ internal class SessionResources(private val counter: ResourceCounter) {
         ResourceId(session, id)
     }
 
+    // The id of a resource the session keeps already, which the client holds.
+    suspend fun kept(resource: AutoCloseable): ResourceId? = mutex.withLock {
+        ids[ResourceKey(resource)]?.let { ResourceId(session, it) }
+    }
+
     // The resource a client handle stands for.
     suspend fun resolve(id: ResourceId): AutoCloseable {
         check(id.session == session) {

@@ -10,8 +10,10 @@ import shuttle.annotation.ServerEnvironment
 import shuttle.annotation.Service
 import shuttle.client.ClientEnvironmentFactory
 import shuttle.client.ShuttleClient
+import shuttle.client.adapter.adapter
 import shuttle.client.invocable.await
 import shuttle.client.service.countOneBits
+import shuttle.client.service.dsl.CountOneBits
 import shuttle.client.service.first
 import shuttle.server.ShuttleServer
 import shuttle.transport.memory.MemoryTransport
@@ -44,13 +46,13 @@ class RoundTripTest {
     @Test
     fun call() = roundTrip(RoundTripClientEnvironment()) { client ->
         val value: Int = 5
-        assertEquals(2, client.countOneBits(value).await())
+        assertEquals(2, client.countOneBits(value))
     }
 
     @Test
     fun fault() = roundTrip(RoundTripClientEnvironment()) { client ->
         assertFailsWith<NoSuchElementException> {
-            client.first("").await()
+            client.first("")
         }
     }
 
@@ -60,20 +62,30 @@ class RoundTripTest {
             Echo("hello")
         }
 
-        val invocation = greet(Unit)
+        val call = greet.call(Unit)
 
         val echo = async(start = UNDISPATCHED) {
-            invocation.echoes.first()
+            call.echoes.first()
         }
 
-        invocation.await()
+        call.await()
         assertEquals("hello", echo.await())
+    }
+
+    // A program invoked from a coroutine runs in it and gives its output.
+    @Test
+    fun programInvoke() = roundTrip(RoundTripClientEnvironment()) { client ->
+        val count by client.programs.creating(Int.adapter, Int.adapter) { value ->
+            value.CountOneBits()
+        }
+
+        assertEquals(3, count(7))
     }
 
     @Test
     fun refusal() = roundTrip(MissingClientEnvironment()) { client ->
         val failure = assertFailsWith<IllegalStateException> {
-            client.ping().await()
+            client.ping()
         }
 
         assertTrue("test.MissingService" in failure.message.orEmpty())

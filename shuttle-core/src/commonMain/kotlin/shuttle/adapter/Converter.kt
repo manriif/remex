@@ -9,7 +9,9 @@ import shuttle.reference.ByteReference
 import shuttle.reference.CharReference
 import shuttle.reference.CompositeReference
 import shuttle.reference.DoubleReference
+import kotlinx.coroutines.flow.Flow
 import shuttle.reference.FloatReference
+import shuttle.reference.FlowReference
 import shuttle.reference.IntReference
 import shuttle.reference.ListReference
 import shuttle.reference.MapReference
@@ -51,6 +53,9 @@ public interface Converter {
         first: ExportAdapter<A, AO>,
         second: ExportAdapter<B, BO>
     ): Pair<AO, BO>
+
+    // A cold flow. Each collection runs it again on the server.
+    public fun <T, O> FlowReference<T>.flowValue(adapter: ExportAdapter<T, O>): Flow<O>
 
     public fun <A, B, C, AO, BO, CO> TripleReference<A, B, C>.tripleValue(
         first: ExportAdapter<A, AO>,

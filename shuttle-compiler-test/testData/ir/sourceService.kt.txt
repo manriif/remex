@@ -130,7 +130,7 @@ interface LocalService {
 
 }
 
-fun direct(client: ServiceContainer<out Provider>): Invocation<Int> {
+suspend fun direct(client: ServiceContainer<out Provider>): Int {
   return client.<get-services>().get(key = Companion).<get-twice$72109b6f>().invoke(input = 2)
 }
 

@@ -80,7 +80,7 @@ private val Builtins = KotlinBuiltins.zip(Shuttle.Reference.builtins).toMap()
 private fun optional(type: ConeClassLikeType): ConeClassLikeType =
     Shuttle.Reference.optional.constructClassLikeType(arrayOf(type))
 
-private val Streams = setOf(Kotlinx.Coroutines.Flow.flow, Kotlinx.Coroutines.Flow.flowCollector)
+private val Streams = Kotlinx.Coroutines.Flow.streams
 
 internal class TwinFunction(
     val name: Name,
@@ -98,6 +98,9 @@ internal sealed interface TwinField {
 
     // A stream in a twin that cannot hold one.
     data object Stream : TwinField
+
+    // A StateFlow or a SharedFlow, which no twin holds.
+    data object HotFlow : TwinField
 
     // A model without one of the annotations its position allows.
     data class Unannotated(val model: ClassId, val allowed: List<Twin>) : TwinField
@@ -124,6 +127,10 @@ internal sealed class Twin(
     // Twins that never leave the server, so they may hold server handles: those of functions.
     // AdapterChecker reports a handle in any other.
     open val keepsHandles: Boolean get() = false
+
+    // Twins whose models may hold flows, through their nested models too: inputs and program
+    // outputs. AdapterChecker reports a flow in any other.
+    open val holdsFlows: Boolean get() = false
 
     protected abstract fun supertypes(
         model: ConeClassLikeType,
@@ -341,12 +348,16 @@ internal sealed class Twin(
         return TwinField.Mapped(if (type.isMarkedNullable) optional(map) else map)
     }
 
-    // Flows and flow collectors. Only inputs may hold them.
+    // Flows and flow collectors. Only inputs may hold them, and program outputs flows.
     protected open fun stream(
         type: ConeClassLikeType,
         argument: ConeTypeProjection,
         session: FirSession
-    ): TwinField = if (type.classId in Streams) Stream else Unsupported
+    ): TwinField = when (type.classId) {
+        in Streams -> Stream
+        in Kotlinx.Coroutines.Flow.hot -> HotFlow
+        else -> Unsupported
+    }
 
     internal fun element(type: ConeTypeProjection, session: FirSession): TwinField {
         if (type !is ConeClassLikeType) {
@@ -500,6 +511,8 @@ internal sealed class ImportTwin(
     // The twin of the elements a flow collector field holds.
     protected abstract val collected: Twin
 
+    override val holdsFlows: Boolean get() = true
+
     // Collected elements flow out of the invocation.
     override fun stream(
         type: ConeClassLikeType,
@@ -515,7 +528,7 @@ internal sealed class ImportTwin(
                 Shuttle.Reference.flowCollector to collected.element(argument, session)
             }
 
-            else -> return Unsupported
+            else -> return super.stream(type, argument, session)
         }
 
         if (element !is Mapped) {
@@ -623,6 +636,28 @@ internal data object ProgramOutputTwin : ExportTwin(
     override val nested: List<Twin> get() = super.nested + ProgramTransferTwin
 
     override val isConstructible: Boolean get() = true
+
+    override val holdsFlows: Boolean get() = true
+
+    // A program returns flows, which the server runs again at each collection.
+    override fun stream(
+        type: ConeClassLikeType,
+        argument: ConeTypeProjection,
+        session: FirSession
+    ): TwinField {
+        if (type.classId != Kotlinx.Coroutines.Flow.flow) {
+            return super.stream(type, argument, session)
+        }
+
+        val element = element(argument, session)
+
+        if (element !is TwinField.Mapped) {
+            return element
+        }
+
+        val flow = Shuttle.Reference.flow.constructClassLikeType(arrayOf(element.type))
+        return TwinField.Mapped(flow)
+    }
 }
 
 // A fault model. It may be abstract, as a group that programs catch but never create.

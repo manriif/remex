@@ -7,6 +7,7 @@ internal enum class InstructionId(val codec: InstructionCodec<*>) {
     // V0
     Abort(AbortRuntimeInstruction),
     RequireNotNull(RequireNotNullRuntimeInstruction),
+    Require(RequireRuntimeInstruction),
     Echo(EchoRuntimeInstruction),
     Call(CallInstruction.Codec),
     Drop(DropStackInstruction),

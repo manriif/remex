@@ -35,6 +35,8 @@ import org.jetbrains.kotlin.name.StandardClassIds
 import shuttle.compiler.Kotlinx
 import shuttle.compiler.Shuttle
 import shuttle.compiler.fir.adapter.KotlinBuiltins
+import shuttle.compiler.fir.adapter.TwinField
+import shuttle.compiler.fir.adapter.FunctionOutputTwin
 import shuttle.compiler.fir.adapter.KotlinCollections
 import shuttle.compiler.fir.adapter.Twin
 import shuttle.compiler.Shuttle.Annotation.Service as ServiceAnnotation
@@ -42,14 +44,10 @@ import shuttle.compiler.Shuttle.Annotation.Service as ServiceAnnotation
 // The faults a service lists form a tree rooted in shuttle.fault.Throwable.
 internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) {
 
-    private val Streams = setOf(
-        Kotlinx.Coroutines.Flow.flow,
-        Kotlinx.Coroutines.Flow.flowCollector
-    )
+    private val Streams = Kotlinx.Coroutines.Flow.streams
 
     // A collection travels whole, its elements read like those of a flow.
-    private val Streamed = buildSet {
-        addAll(this@ServiceChecker.Streams)
+    private val Collected = buildSet {
         addAll(KotlinCollections)
         add(StandardClassIds.Map)
     }
@@ -98,6 +96,7 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         checkReceivers(service, annotation.source, session)
         checkOperators(service, annotation.source, session)
         checkFlows(service, annotation.source, session)
+        checkFlowSignatures(declaration.symbol, annotation.source, session)
         checkInlines(service, annotation.source, session)
         checkHiddenModels(service, declaration.symbol.classId, annotation.source, session)
         checkDefaults(declaration, service)
@@ -220,7 +219,8 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
     }
 
     // Extensions and properties need a receiver, which cannot be left out. Shuttle closes
-    // resources itself.
+    // resources itself. The server takes the receiver as a first parameter named receiver, so a
+    // declaration cannot use that name, nor take the same parameters as another of its name.
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun checkReceivers(
         service: ServiceDescription,
@@ -231,11 +231,34 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
 
         service.functions.forEach { function ->
             val receiver = function.receiver
+            val signature = function.signature
+
             if (receiver != null && receiver in service.resources && function.name == close) {
                 reporter.reportOn(source, ServiceErrors.RESOURCE_CLOSE_FUNCTION, receiver)
             }
+
+            val named = signature.parameters.any { (name, _) -> name == ServiceNames.receiver }
+
+            if (signature.receiver != null && named) {
+                reporter.reportOn(source, ServiceErrors.RECEIVER_PARAMETER, function.name)
+            }
         }
+
+        service.functions
+            .filter { it.signature.receiver != null || !it.signature.property }
+            .groupBy { it.signature.serverParameters }
+            .filterValues { it.size > 1 }
+            .forEach { (_, functions) ->
+                val name = functions.first().name
+                reporter.reportOn(source, ServiceErrors.SERVER_SIGNATURE_CLASH, name)
+            }
     }
+
+    // The name and parameter types the server implements a function with, its receiver first.
+    private val SignatureFunction.serverParameters: List<String>
+        get() = listOf(name.asString()) +
+                listOfNotNull(receiver?.canonical) +
+                parameters.map { (_, type) -> type.canonical }
 
     // A top-level program function hides a model of the same name, which programs build through
     // its companion invoke: the explicitly imported function wins. The models it is likely
@@ -375,8 +398,10 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
 
                 function.operator -> "cannot be an operator"
                 function.output != None -> "must output Unit, programs get the flow it emits"
-                element == null || element.classId !in KotlinBuiltins || element.isMarkedNullable ->
-                    "must take an input model ending with a FlowCollector of a builtin"
+                element == null -> "must take an input model ending with a FlowCollector"
+
+                FunctionOutputTwin.element(element, session) !is TwinField.Mapped ->
+                    "must emit a type a function can output"
 
                 function.kind == Extension && fields.size < 2 ->
                     "must take its receiver before its collector"
@@ -386,6 +411,41 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
 
             if (problem != null) {
                 reporter.reportOn(source, ServiceErrors.INVALID_FLOW, function.name, problem)
+            }
+        }
+    }
+
+    // A function returning a flow runs it when collected, so it does not suspend, like in Kotlin.
+    // An absent flow is an empty one. Flows are cold, so a hot one is never declared.
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    private fun checkFlowSignatures(
+        service: FirRegularClassSymbol,
+        source: KtSourceElement?,
+        session: FirSession
+    ) {
+        service.signatureFunctions(session, markers = emptyList()).forEach { function ->
+            val output = function.output
+
+            val problem = when {
+                output.classId == Kotlinx.Coroutines.Flow.flow && output.nullable ->
+                    "cannot return a nullable Flow, an empty one stands for no element"
+
+                function.flow && function.suspend ->
+                    "must not suspend, its flow runs when it is collected"
+
+                else -> null
+            }
+
+            if (problem != null) {
+                reporter.reportOn(source, ServiceErrors.INVALID_FLOW, function.name, problem)
+            }
+
+            val parameters = function.parameters.map { it.second }
+            val types = listOfNotNull(function.receiver, output) + parameters
+            val hot = Kotlinx.Coroutines.Flow.hot.toList()
+
+            if (types.any { it.holdsMarker(hot) }) {
+                reporter.reportOn(source, ServiceErrors.HOT_FLOW, function.name)
             }
         }
     }
@@ -444,7 +504,8 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
     }
 
     // Streams in an input are collected or emitted to, which suspends.
-    // A stream cannot be held by the element of a stream or a collection, while a collection can.
+    // A collection comes whole, so its elements hold no stream. The element of a flow may hold
+    // flows, opened from it.
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun checkStreams(
         function: ServiceFunction,
@@ -458,8 +519,8 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             reporter.reportOn(source, ServiceErrors.STREAM_INPUT_NOT_SUSPEND, function.name)
         }
 
-        val streamed = fields.streams(session, Streamed)
-        val nested = streamed.any { it.classId.streams(session).isNotEmpty() }
+        val collected = fields.streams(session, Collected)
+        val nested = collected.any { it.classId.streams(session).isNotEmpty() }
 
         if (nested) {
             reporter.reportOn(source, ServiceErrors.NESTED_STREAM_INPUT, function.name)
@@ -643,6 +704,12 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             when (type.classId) {
                 in kinds -> listOfNotNull(element)
                 in KotlinBuiltins -> emptyList()
+
+                // The elements of a flow are searched like its fields.
+                Kotlinx.Coroutines.Flow.flow -> {
+                    listOfNotNull(element).streams(session, kinds, visited)
+                }
+
                 else -> type.classId.streams(session, kinds, visited)
             }
         }

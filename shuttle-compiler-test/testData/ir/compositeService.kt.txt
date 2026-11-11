@@ -68,7 +68,7 @@ class CompositeServerService : CompositeServerServiceFunctions, Faults {
 )
       registrars.<get-functions>().create(receiver = "Status", name = "label", signature = -7346929695804374570L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
         val tmp_2: Status = StatusMapper.unmap(transfer = reader.readInt())
-        writer.writeString(value = service.label(/* <this> = tmp_2 */))
+        writer.writeString(value = service.label(receiver = tmp_2))
       }
 )
     }
@@ -81,8 +81,8 @@ class CompositeServerService : CompositeServerServiceFunctions, Faults {
 
   }
 
-  override fun Status.label(): String {
-    return <this>.<get-name>()
+  override fun label(receiver: Status): String {
+    return receiver.<get-name>()
   }
 
   override fun waitFor(span: Span, status: Status): Status {
@@ -331,7 +331,7 @@ interface CompositeClientServiceInlines {
 package test
 
 interface CompositeServerServiceFunctions {
-  abstract fun Status.label(): String
+  abstract fun label(receiver: Status): String
 
   abstract fun waitFor(span: Span, status: Status): Status
 

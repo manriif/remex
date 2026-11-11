@@ -49,7 +49,7 @@ class CompositeServerService {
 
     override fun waitFor(span: Span, status: Status): Status = status
 
-    override fun Status.label(): String = this.name
+    override fun label(receiver: Status): String = receiver.name
 }
 
 @ClientService(CompositeService::class)

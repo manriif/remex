@@ -2,6 +2,7 @@ package shuttle.composite
 
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
@@ -59,6 +60,11 @@ interface CompositeService {
 
     fun Status.repeated(times: Int): Flow<String>
 
+    // Flows of composites.
+    fun Status.cycle(times: Int): Flow<Status>
+
+    fun spans(count: Int): Flow<Duration?>
+
     // Defaults reading the receiver and an earlier parameter.
     fun Status.describe(prefix: String = name, times: Int = prefix.length): String
 }
@@ -110,22 +116,34 @@ class CompositeServerService {
     override fun waitFor(timeout: Duration, status: Status): Duration =
         if (status == Status.Busy) timeout * 2 else timeout
 
-    override fun Status.label(): String = this.name
+    override fun label(receiver: Status): String = receiver.name
 
     override fun doubled(value: Duration): Duration = value * 2
 
-    override fun Duration.Companion.ofMinutes(count: Int): Duration = count.minutes
+    override fun ofMinutes(receiver: Duration.Companion, count: Int): Duration = count.minutes
 
     // The status with the higher code.
-    override fun Status.plus(other: Status): Status = if (code >= other.code) this else other
+    override fun plus(receiver: Status, other: Status): Status =
+        if (receiver.code >= other.code) receiver else other
 
-    override fun Status.contains(other: Status): Boolean = code >= other.code
+    override fun contains(receiver: Status, other: Status): Boolean = receiver.code >= other.code
 
-    override suspend fun Status.repeated(times: Int, collector: FlowCollector<String>) {
-        repeat(times) { collector.emit(name) }
+    override suspend fun repeated(receiver: Status, times: Int, collector: FlowCollector<String>) {
+        repeat(times) { collector.emit(receiver.name) }
     }
 
-    override fun Status.describe(prefix: String, times: Int): String = "$prefix x$times"
+    // From the receiver, through every status in order.
+    override suspend fun cycle(receiver: Status, times: Int, collector: FlowCollector<Status>) {
+        repeat(times) { index ->
+            collector.emit(Status.entries[(receiver.ordinal + index) % Status.entries.size])
+        }
+    }
+
+    override suspend fun spans(count: Int, collector: FlowCollector<Duration?>) {
+        repeat(count) { collector.emit(if (it == 0) null else it.seconds) }
+    }
+
+    override fun describe(receiver: Status, prefix: String, times: Int): String = "$prefix x$times"
 
     override fun timeline(timeouts: List<Duration>, statuses: Map<Status, Duration?>): Timeline =
         Timeline(timeouts.sorted(), statuses.keys)

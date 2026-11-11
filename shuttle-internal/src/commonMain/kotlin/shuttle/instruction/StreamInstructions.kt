@@ -85,7 +85,7 @@ public class ProduceStreamInstruction(public val endIndex: Short) : StreamInstru
 
     override fun toString(symbols: Symbols?): String {
         val end = symbols.labelName(endIndex)
-        return format("Produce a flow in a new task, then continue at $end", endIndex)
+        return format("Create a flow of the next instructions, then continue at $end", endIndex)
     }
 
     internal companion object Codec : InstructionCodec<ProduceStreamInstruction> {

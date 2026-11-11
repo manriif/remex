@@ -3,17 +3,18 @@ package shuttle.client.stream
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.channels.ReceiveChannel
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.FlowCollector
-import kotlinx.coroutines.flow.produceIn
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import shuttle.adapter.ExportAdapter
 import shuttle.client.field.decodeElement
+import shuttle.client.invocable.ReturnedFlows
 import shuttle.client.program.CompiledProgram
 import shuttle.client.session.ClientSession
 import shuttle.codec.encode
@@ -30,8 +31,10 @@ internal class InvocationStreams<Input>(
     private val input: Input,
     private val session: ClientSession,
     private val id: Long,
+    private val flows: ReturnedFlows,
     private val scope: CoroutineScope
-) : AutoCloseable {
+) : ExecutionStreams,
+    AutoCloseable {
 
     private val collections = mutableMapOf<Long, Collection>()
     private val mutex = Mutex()
@@ -41,7 +44,7 @@ internal class InvocationStreams<Input>(
     }
 
     // The collection, the stream, then the parent collection and element of a nested flow.
-    suspend fun open(message: Reader) = mutex.withLock {
+    override suspend fun open(message: Reader) = mutex.withLock {
         val collection = message.readLong()
         val streamIndex = message.readShort().toInt()
 
@@ -65,7 +68,7 @@ internal class InvocationStreams<Input>(
         }
 
         val elements = when (source) {
-            is StreamSource.OfFlow -> FlowElements(source.flow.produceIn(scope))
+            is StreamSource.OfFlow -> FlowElements(source.flow, scope)
             is StreamSource.OfIterator -> IteratorElements(source.iterator)
         }
 
@@ -73,7 +76,7 @@ internal class InvocationStreams<Input>(
     }
 
     // Answers in its own coroutine, so a slow flow does not hold the other messages.
-    suspend fun next(message: Reader) {
+    override suspend fun next(message: Reader) {
         val request = message.readInt()
         val collection = message.readLong()
         val open = mutex.withLock { collections[collection] }
@@ -89,7 +92,7 @@ internal class InvocationStreams<Input>(
         }
     }
 
-    suspend fun close(message: Reader) {
+    override suspend fun close(message: Reader) {
         val collection = message.readLong()
         mutex.withLock { collections.remove(collection) }?.elements?.cancel()
     }
@@ -97,17 +100,28 @@ internal class InvocationStreams<Input>(
     // Emits in order, before the next message is read, then replies.
     // The server waits for it, like FlowCollector.emit suspends until the element is taken.
     // A failing collector fails the emit of the program, like FlowCollector.emit throws.
-    suspend fun emit(message: Reader) {
+    override suspend fun emit(message: Reader) {
         val request = message.readInt()
+        emit(request, message.readShort(), message)
+    }
+
+    // The request and the collector, then the element.
+    suspend fun emit(request: Int, index: Short, message: Reader) {
+        @Suppress("UNCHECKED_CAST")
+        val target = program.collectors[index.toInt()] as StreamCollector<Input, Any?>
 
         @Suppress("UNCHECKED_CAST")
-        val target =
-            program.collectors[message.readShort().toInt()] as StreamCollector<Input, Any?>
-
-        @Suppress("UNCHECKED_CAST")
-        val value = (target.adapter as ExportAdapter<Any?, Any?>).decodeElement(message, session)
+        val adapter = target.adapter as ExportAdapter<Any?, Any?>
+        val value = adapter.decodeElement(message, session, flows)
 
         val collector: FlowCollector<Any?> = target.collector(input)
+
+        // The flow returned to the caller fails its own collection, like a Kotlin flow.
+        if (collector is DownstreamCollector) {
+            collector.emit(value)
+            session.reply(id, request) { writeBoolean(false) }
+            return
+        }
 
         val failure = try {
             collector.emit(value)
@@ -187,12 +201,38 @@ internal class InvocationStreams<Input>(
         fun cancel()
     }
 
-    // A flow, collected ahead into a channel.
-    private class FlowElements(private val channel: ReceiveChannel<Any?>) : Elements {
+    // A flow, collected one element per request. Like a Kotlin emit, its emit returns only once
+    // the server asks for the next element.
+    private class FlowElements(flow: Flow<Any?>, scope: CoroutineScope) : Elements {
+
+        private val elements = Channel<Any?>()
+        private val resumes = Channel<Unit>(Channel.CONFLATED)
+        private var taken = false
+
+        private val collection = scope.launch {
+            val failure = try {
+                flow.collect { value ->
+                    elements.send(value)
+                    resumes.receive()
+                }
+
+                null
+            } catch (cause: Throwable) {
+                currentCoroutineContext().ensureActive()
+                cause
+            }
+
+            val _ = elements.close(failure)
+        }
 
         override suspend fun next(): Pulled {
-            val result = channel.receiveCatching()
+            if (taken) {
+                val _ = resumes.trySend(Unit)
+            }
+
+            val result = elements.receiveCatching()
             val failure = result.exceptionOrNull()
+            taken = result.isSuccess
 
             return when {
                 result.isSuccess -> Pulled.Element(result.getOrNull())
@@ -201,7 +241,11 @@ internal class InvocationStreams<Input>(
             }
         }
 
-        override fun cancel() = channel.cancel()
+        override fun cancel() {
+            collection.cancel()
+            elements.cancel()
+            resumes.cancel()
+        }
     }
 
     // A collection, read in place.
@@ -227,10 +271,11 @@ internal class InvocationStreams<Input>(
             program: CompiledProgram<Input, *, *>,
             input: Input,
             session: ClientSession,
-            id: Long
+            id: Long,
+            flows: ReturnedFlows
         ): InvocationStreams<Input> {
             val scope = CoroutineScope(SupervisorJob(currentCoroutineContext().job))
-            return InvocationStreams(program, input, session, id, scope)
+            return InvocationStreams(program, input, session, id, flows, scope)
         }
     }
 }

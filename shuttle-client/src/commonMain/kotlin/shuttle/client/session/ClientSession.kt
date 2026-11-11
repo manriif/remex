@@ -1,6 +1,5 @@
 package shuttle.client.session
 
-import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
@@ -98,13 +97,14 @@ internal class ClientSession private constructor(
     }
 
     // Gives the block an invocation id and the messages the server sends for it.
-    // A cancelled block cancels the invocation on the server, without any guarantee.
+    // A block leaving early, cancelled or failing, cancels the invocation on the server, without
+    // any guarantee. The server ignores it for an invocation that already ended.
     suspend fun <R> exchange(block: suspend (id: Long, inbox: ReceiveChannel<Incoming>) -> R): R {
         val (id, inbox) = register()
 
         try {
             return block(id, inbox)
-        } catch (cause: CancellationException) {
+        } catch (cause: Throwable) {
             withContext(NonCancellable) {
                 cancel(id)
             }

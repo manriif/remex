@@ -46,5 +46,5 @@ interface DatabaseService {
 )<!>
 class DatabaseServerService {
 
-    override fun DatabaseConnection.query(sql: String): Int = sql.length
+    override fun query(receiver: DatabaseConnection, sql: String): Int = sql.length
 }

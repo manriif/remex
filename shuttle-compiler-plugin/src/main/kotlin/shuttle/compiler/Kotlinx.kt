@@ -18,6 +18,11 @@ internal object Kotlinx {
 
             val flow = ClassId(fqn, Name.identifier("Flow"))
             val flowCollector = ClassId(fqn, Name.identifier("FlowCollector"))
+            val streams = setOf(flow, flowCollector)
+
+            // The hot flows, which live apart from their collectors.
+            val hot = setOf("StateFlow", "MutableStateFlow", "SharedFlow", "MutableSharedFlow")
+                .mapTo(mutableSetOf()) { ClassId(fqn, Name.identifier(it)) }
         }
     }
 }

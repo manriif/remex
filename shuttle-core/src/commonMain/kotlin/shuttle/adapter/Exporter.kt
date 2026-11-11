@@ -10,6 +10,7 @@ import shuttle.reference.CharReference
 import shuttle.reference.CompositeReference
 import shuttle.reference.DoubleReference
 import shuttle.reference.FloatReference
+import shuttle.reference.FlowReference
 import shuttle.reference.IntReference
 import shuttle.reference.ListReference
 import shuttle.reference.MapReference
@@ -74,6 +75,12 @@ public interface Exporter<Export> {
         second: ExportAdapter<B, *>,
         third: ExportAdapter<C, *>
     ): TripleReference<A, B, C>
+
+    // A flow leaves as the closure the server runs at each collection.
+    public fun <T> exportFlow(
+        property: KProperty1<Export, FlowReference<T>>,
+        adapter: ExportAdapter<T, *>
+    ): FlowReference<T>
 
     public fun exportBoolean(property: KProperty1<Export, BooleanReference>): BooleanReference
 

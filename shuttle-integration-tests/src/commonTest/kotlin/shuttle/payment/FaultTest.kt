@@ -51,7 +51,7 @@ class FaultTest {
             Return(Outcome(label, total))
         }
 
-        assertEquals("caught Payment refused with -3", charged(Payment(-3)).await().label)
+        assertEquals("caught Payment refused with -3", charged(Payment(-3)).label)
     }
 
     // An abstract fault groups its subclasses.
@@ -70,7 +70,7 @@ class FaultTest {
             Return(Outcome(label, total))
         }
 
-        assertEquals("payment fault", charged(Payment(0)).await().label)
+        assertEquals("payment fault", charged(Payment(0)).label)
     }
 
     // Caught as its parent, a fault exposes the fields of the parent.
@@ -89,7 +89,7 @@ class FaultTest {
             Return(Outcome(Literal("done"), code))
         }
 
-        assertEquals(7, charged(Payment(0)).await().code)
+        assertEquals(7, charged(Payment(0)).code)
     }
 
     // A fault the program throws is matched by its ancestors too.
@@ -108,7 +108,7 @@ class FaultTest {
             Return(Outcome(label, payment.amount))
         }
 
-        assertEquals("refused 5", charged(Payment(5)).await().label)
+        assertEquals("refused 5", charged(Payment(5)).label)
     }
 
     // A fault without fields is thrown through its class, like it is caught.
@@ -127,7 +127,7 @@ class FaultTest {
             Return(Outcome(label, payment.amount))
         }
 
-        assertEquals("caught Declined", charged(Payment(1)).await().label)
+        assertEquals("caught Declined", charged(Payment(1)).label)
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -138,7 +138,7 @@ class FaultTest {
     @Test
     fun polymorphicMatch() = payment(PaymentClientEnvironment()) { client ->
         val failure = assertFailsWith<CardExpiredException> {
-            client.charge(0).await()
+            client.charge(0)
         }
 
         assertEquals(12, failure.month)
@@ -148,7 +148,7 @@ class FaultTest {
     @Test
     fun olderClient() = payment(PaymentClientEnvironmentV1()) { client ->
         val failure = assertFailsWith<PaymentRefusedException> {
-            client.charge(0).await()
+            client.charge(0)
         }
 
         assertEquals(7, failure.code)
@@ -158,7 +158,7 @@ class FaultTest {
     @Test
     fun insertedAncestor() = payment(LegacyPaymentClientEnvironment()) { client ->
         val failure = assertFailsWith<LegacyRefusedException> {
-            client.legacyCharge(-2).await()
+            client.legacyCharge(-2)
         }
 
         assertEquals(-2, failure.code)
@@ -171,7 +171,7 @@ class FaultTest {
         environment = LegacyPaymentServerEnvironment(LegacyPaymentServerService())
     ) { client ->
         val failure = assertFailsWith<IllegalStateException> {
-            client.charge(1).await()
+            client.charge(1)
         }
 
         assertTrue("ancestors" in failure.message.orEmpty(), failure.message)
@@ -184,7 +184,7 @@ class FaultTest {
         environment = PaymentServerEnvironmentV1(PaymentServerServiceV1())
     ) { client ->
         val failure = assertFailsWith<IllegalStateException> {
-            client.charge(1).await()
+            client.charge(1)
         }
 
         assertTrue("refund" in failure.message.orEmpty(), failure.message)
@@ -193,7 +193,7 @@ class FaultTest {
     // A suspend server function registers through its own overload, on every target.
     @Test
     fun suspendFunction() = payment(PaymentClientEnvironment()) { client ->
-        assertEquals(4, client.refund(4).await())
+        assertEquals(4, client.refund(4))
     }
 
     ///////////////////////////////////////////////////////////////////////////

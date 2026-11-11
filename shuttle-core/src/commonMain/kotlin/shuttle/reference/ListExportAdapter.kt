@@ -1,13 +1,15 @@
 package shuttle.reference
 
 import kotlin.reflect.KProperty1
+import kotlinx.coroutines.flow.Flow
 import shuttle.adapter.Converter
 import shuttle.adapter.ExportAdapter
 import shuttle.adapter.Exporter
 import shuttle.adapter.self
 
-// Adapt a nullable collection or map of an output, behind its presence, from the adapter of its
-// elements. Shuttle uses them like the companion of a nullable model. StreamAdapter imports one.
+// Adapt a nullable collection, map or flow of an output, behind its presence, from the adapter of
+// its elements. Shuttle uses them like the companion of a nullable model. StreamAdapter imports
+// one.
 
 public class ListExportAdapter<T, E>(
     private val element: ExportAdapter<E, T>
@@ -39,6 +41,16 @@ public class MapExportAdapter<K, KE, V, VE>(
 
     override fun Converter.convert(export: MapReference<KE, VE>): Map<K, V> =
         export.mapValue(key, value)
+}
+
+public class FlowExportAdapter<T, E>(
+    private val element: ExportAdapter<E, T>
+) : ExportAdapter<FlowReference<E>, Flow<T>> {
+
+    override fun Exporter<FlowReference<E>>.describe(): FlowReference<E> =
+        exportFlow(self(), element)
+
+    override fun Converter.convert(export: FlowReference<E>): Flow<T> = export.flowValue(element)
 }
 
 // A nullable element of an output, behind its presence, from the adapter of what it holds.

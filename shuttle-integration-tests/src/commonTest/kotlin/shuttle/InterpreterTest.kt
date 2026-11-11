@@ -47,7 +47,7 @@ class InterpreterTest {
             Return(Stats(sum, label))
         }
 
-        val result = stats(Limit(10)).await()
+        val result = stats(Limit(10))
         assertEquals(55, result.sum)
         assertEquals("large", result.label)
     }
@@ -69,7 +69,7 @@ class InterpreterTest {
             Return(Stats(limit.value, label))
         }
 
-        assertEquals("caught boom, finally", caught(Limit(1)).await().label)
+        assertEquals("caught boom, finally", caught(Limit(1)).label)
     }
 
     @Test
@@ -83,7 +83,7 @@ class InterpreterTest {
         }
 
         val failure = assertFailsWith<IllegalStateException> {
-            failing(Limit(1)).await()
+            failing(Limit(1))
         }
 
         assertEquals("boom", failure.message)
@@ -119,7 +119,7 @@ class InterpreterTest {
             Return(Stats(counter, answer.Await().ToString()))
         }
 
-        val result = counted(Limit(100)).await()
+        val result = counted(Limit(100))
         assertEquals(200, result.sum)
         assertEquals("42", result.label)
     }
@@ -142,7 +142,7 @@ class InterpreterTest {
         }
 
         val shelf = Shelf(flowOf(Box("a", flowOf(1, 2)), Box("b", flowOf(3))))
-        val result = packed(shelf).await()
+        val result = packed(shelf)
 
         assertEquals(6, result.sum)
         assertEquals("ab", result.label)
@@ -155,7 +155,7 @@ class InterpreterTest {
         }
 
         val failure = assertFailsWith<IllegalStateException> {
-            aborting(Limit(3)).await()
+            aborting(Limit(3))
         }
 
         assertTrue(failure.message.orEmpty().endsWith("exit code 3"), failure.message)

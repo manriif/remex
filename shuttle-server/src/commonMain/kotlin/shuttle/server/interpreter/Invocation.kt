@@ -8,15 +8,16 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.job
 import kotlinx.coroutines.withContext
 import shuttle.codec.encode
+import shuttle.instruction.ProduceStreamInstruction
 import shuttle.server.fault.ServerFault
 import shuttle.server.function.ServerFunction
 import shuttle.server.resource.ResourceKey
-import shuttle.session.Leaf
 import shuttle.server.resource.SessionResources
+import shuttle.session.FlowClosure
+import shuttle.session.Leaf
 import shuttle.transport.Writer
 import shuttle.value.ValueType
 
@@ -33,6 +34,13 @@ internal class Invocation(
     private val exports = mutableListOf<Export>()
     private var nextCollection = 0L
 
+    // The open collections of client flows, whose current elements open nested flows.
+    private val clientCollections = mutableMapOf<Long, Collection.Client>()
+    private var nextVariable = 0
+
+    // The variables a collected closure restored, by the id they had when it was captured.
+    private val restored = mutableMapOf<Int, Task.Cell>()
+
     // The resources functions returned during this run, by identity.
     private val owned = mutableSetOf<ResourceKey>()
 
@@ -42,22 +50,36 @@ internal class Invocation(
     private lateinit var scope: CoroutineScope
     private lateinit var supervisor: CompletableJob
 
-    // The exports, in push order. Remaining tasks are awaited first.
-    // An unsupervised failure cancels every task and fails the invocation.
+    // The exports, in push order.
     suspend fun run(): List<Export> {
+        execute { Task(this, 0, arrayOfNulls(program.locals.size)) }
+        return exports
+    }
+
+    // Runs a flow the program returned, from its closure, like a collection of it.
+    // Its elements go to the collector of the closure on the client.
+    suspend fun collect(closure: FlowClosure) {
+        val flow = produced(closure)
+        val collector = handle(CollectorTarget.Client(FlowClosure.COLLECTOR))
+
+        execute { Task(this, flow.entry, flow.locals.copyOf(), listOf(collector)) }
+    }
+
+    // Remaining tasks are awaited after the root one.
+    // An unsupervised failure cancels every task and fails the invocation.
+    private suspend fun execute(root: suspend () -> Task) {
         withContext(dispatcher) {
             scope = this
             supervisor = SupervisorJob(coroutineContext.job)
 
-            val root = Task(this@Invocation, 0, arrayOfNulls(program.locals.size))
-            val _ = root.run()
+            val _ = root().run()
 
             supervisor.complete()
             supervisor.join()
         }
-
-        return exports
     }
+
+    fun variable(value: RuntimeValue): Task.Cell = Task.Cell(nextVariable++, value)
 
     fun export(index: Short, value: RuntimeValue) {
         exports += Export(program.locals[index.toInt()], value.value)
@@ -91,27 +113,91 @@ internal class Invocation(
         return handle(deferred)
     }
 
-    // The producer closes the channel when it ends, with its failure if it failed.
-    fun produce(task: Task, channel: Channel<Element>) {
-        val deferred = scope.async { task.run() }
+    ///////////////////////////////////////////////////////////////////////////
+    // Flows
+    ///////////////////////////////////////////////////////////////////////////
 
-        deferred.invokeOnCompletion { cause ->
-            val _ = channel.close(cause?.takeUnless { it is CancellationException })
+    // The producer starts with the collector on its stack.
+    // It ends the handoff when it ends, with its failure if it failed.
+    private fun produce(source: FlowSource.Produced): Collection.Produced {
+        val handoff = Handoff()
+        val collector = handle(CollectorTarget.Produced(handoff))
+        val task = Task(this, source.entry, source.locals.copyOf(), listOf(collector))
+        val producer = scope.async { task.run() }
+
+        producer.invokeOnCompletion { cause ->
+            handoff.close(cause?.takeUnless { it is CancellationException })
         }
+
+        return Collection.Produced(handoff, producer)
     }
+
+    // The flow of a closure, with its captured locals. A flow among them is a closure too.
+    // The closures sharing a variable share it again.
+    private suspend fun produced(closure: FlowClosure): FlowSource.Produced {
+        val produce = program.instructions.getOrNull(closure.entry - 1)
+            as? ProduceStreamInstruction
+            ?: invalid("Instruction ${closure.entry} does not start a flow")
+
+        val locals = arrayOfNulls<Any?>(program.locals.size)
+
+        closure.locals.forEach { capture ->
+            val index = capture.index.toInt()
+
+            if (index !in locals.indices) {
+                invalid("Local $index does not exist")
+            }
+
+            val id = capture.variable
+
+            locals[index] = if (id == null) {
+                restore(capture.leaf)
+            } else {
+                restored.getOrPut(id) { variable(restore(capture.leaf)) }
+            }
+        }
+
+        return FlowSource.Produced(this, closure.entry, produce.endIndex.toInt(), locals)
+    }
+
+    // A captured value. A flow becomes a producer again, inside a collection too.
+    private suspend fun restore(leaf: Leaf?): RuntimeValue = when (leaf) {
+        is Leaf.OfFlow -> handle(produced(leaf.closure))
+        is Leaf.OfList -> collectionHandle(ValueType.OfList, leaf.elements.map { restore(it) })
+        is Leaf.OfSet -> collectionHandle(ValueType.OfSet, leaf.elements.map { restore(it) })
+
+        is Leaf.OfMap -> mapHandle(
+            leaf.entries.map { (key, value) -> restore(key) to restore(value) }
+        )
+
+        else -> host.value(leaf)
+    }
+
+    private suspend fun restore(leaves: List<Leaf?>): List<RuntimeValue> =
+        leaves.map { restore(it) }
 
     ///////////////////////////////////////////////////////////////////////////
     // Streams
     ///////////////////////////////////////////////////////////////////////////
 
+    // A nested flow opens from the current element of its collection only, like the client keeps
+    // only that element.
     suspend fun open(source: FlowSource): Collection = when (source) {
         is Client -> {
+            source.parent?.let { parent ->
+                val collection = clientCollections[parent.collection]
+
+                check(collection?.sequence == parent.element + 1) {
+                    "A nested flow is read only while its element is the current one"
+                }
+            }
+
             val id = nextCollection++
             host.open(id, source)
-            Collection.Client(id)
+            Collection.Client(id).also { clientCollections[id] = it }
         }
 
-        is Produced -> Collection.Produced(source.channel)
+        is Produced -> produce(source)
         is FlowSource.Listed -> Collection.Listed(source.elements.iterator())
     }
 
@@ -128,25 +214,28 @@ internal class Invocation(
             is Failed -> throw ProgramException(reply.throwable)
         }
 
-        is Produced -> {
-            val received = collection.channel.receiveCatching()
-            received.exceptionOrNull()?.let { throw it }
-            received.getOrNull()
-        }
+        is Produced -> collection.handoff.next()
 
         is Collection.Listed -> collection.elements.takeIf { it.hasNext() }?.next()
     }
 
     // Closing a channel before its end cancels its producer.
     suspend fun close(collection: Collection) = when (collection) {
-        is Client -> host.close(collection.id)
-        is Produced -> collection.channel.cancel()
+        is Client -> {
+            clientCollections -= collection.id
+            host.close(collection.id)
+        }
+        is Produced -> {
+            collection.handoff.cancel()
+            collection.producer.cancel()
+        }
+
         is Collection.Listed -> Unit
     }
 
     suspend fun emit(target: CollectorTarget, leaves: List<RuntimeValue>) = when (target) {
         is Client -> host.emit(target.collector, leaves)
-        is Produced -> target.channel.send(Element(leaves))
+        is Produced -> target.handoff.emit(Element(leaves))
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -263,9 +352,15 @@ internal class Export(private val type: ValueType<*>, private val value: Any?) {
                 Export(type, (value as Map<Element, Element>).leaves(resources))
             }
 
+            // A flow leaves as a closure, or as the collection it reads.
+            inner == ValueType.OfFlow -> Export(type, RuntimeValue.OfHandle(value).leaf(resources))
+
             else -> this
         }
     }
+
+    val isFlow: Boolean
+        get() = ((type as? ValueType.OfNullable<*>)?.inner ?: type) == ValueType.OfFlow
 
     @Suppress("UNCHECKED_CAST")
     fun encode(writer: Writer) {
@@ -274,11 +369,13 @@ internal class Export(private val type: ValueType<*>, private val value: Any?) {
 }
 
 // A leaf leaving the invocation. A resource leaves by the id the session keeps it under, a
-// collection as the leaves of its elements.
+// collection as the leaves of its elements, a flow as its closure.
 @Suppress("UNCHECKED_CAST")
 internal suspend fun RuntimeValue.leaf(resources: SessionResources): Leaf? = when (this) {
     is RuntimeValue.OfHandle -> when (val handle = value) {
         is HeldObject -> invalid("A handle never leaves the server")
+        is FlowSource.Produced -> Leaf.OfFlow(handle.closure(resources))
+        is FlowSource.Client -> invalid("A flow of the client cannot leave the server")
         is AutoCloseable -> Leaf.OfResource(resources.keep(handle))
         is Set<*> -> Leaf.OfSet((handle as Elements).leaves(resources))
         is Map<*, *> -> Leaf.OfMap((handle as Map<Element, Element>).leaves(resources))

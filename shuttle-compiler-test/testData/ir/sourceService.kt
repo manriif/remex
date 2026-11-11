@@ -3,7 +3,6 @@ package test
 import shuttle.annotation.ClientService
 import shuttle.annotation.Fault
 import shuttle.annotation.Service
-import shuttle.client.invocable.Invocation
 import shuttle.client.service.ServiceContainer
 import shuttle.fault.IllegalStateException
 
@@ -28,5 +27,5 @@ class LocalClientService {
         kotlin.IllegalStateException(model.message)
 }
 
-fun direct(client: ServiceContainer<out LocalClientService.Provider>): Invocation<Int> =
+suspend fun direct(client: ServiceContainer<out LocalClientService.Provider>): Int =
     client.services[LocalClientService].`twice$72109b6f`(2)

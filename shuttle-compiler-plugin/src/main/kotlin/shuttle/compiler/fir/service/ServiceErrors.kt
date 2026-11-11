@@ -35,11 +35,14 @@ internal object ServiceErrors : KtDiagnosticsContainer() {
     val DUPLICATE_HANDLE_BINDING by error1<KtElement, ClassId>()
     val INVALID_OPERATOR by error2<KtElement, Name, String>()
     val INVALID_FLOW by error2<KtElement, Name, String>()
+    val HOT_FLOW by error1<KtElement, Name>()
     val UNSUPPORTED_INLINE_TYPE by error1<KtElement, Name>()
     val GENERIC_OUTSIDE_INLINE by error1<KtElement, Name>()
     val HIDDEN_MODEL by error2<KtElement, Name, ClassId>()
     val DEFAULTED_HANDLE by error2<KtElement, Name, Name>()
     val DEFAULT_READS_HANDLE by error2<KtElement, Name, Name>()
+    val RECEIVER_PARAMETER by error1<KtElement, Name>()
+    val SERVER_SIGNATURE_CLASH by error1<KtElement, Name>()
 
     override fun getRendererFactory(): BaseDiagnosticRendererFactory = ServiceErrorMessages
 }
@@ -192,6 +195,13 @@ private object ServiceErrorMessages : BaseDiagnosticRendererFactory() {
         )
 
         map.put(
+            ServiceErrors.HOT_FLOW,
+            "Function ''{0}'' uses a hot flow. Shuttle flows are cold. Declare a Flow, then make " +
+                    "it hot on the client with stateIn or shareIn.",
+            CommonRenderers.NAME
+        )
+
+        map.put(
             ServiceErrors.UNSUPPORTED_INLINE_TYPE,
             "Inline function ''{0}'' and its lambdas take Unit, a builtin, a composite, a " +
                     "resource or a model of them, and return Unit, a builtin, a composite or a " +
@@ -231,9 +241,23 @@ private object ServiceErrorMessages : BaseDiagnosticRendererFactory() {
         )
 
         map.put(
+            ServiceErrors.RECEIVER_PARAMETER,
+            "Function ''{0}'' has a receiver, so it cannot have a parameter named receiver. The " +
+                    "server takes the receiver under that name.",
+            CommonRenderers.NAME
+        )
+
+        map.put(
+            ServiceErrors.SERVER_SIGNATURE_CLASH,
+            "Several declarations named ''{0}'' take the same parameters once the server takes " +
+                    "their receiver as the first one. Rename one of them.",
+            CommonRenderers.NAME
+        )
+
+        map.put(
             ServiceErrors.NESTED_STREAM_INPUT,
-            "Function ''{0}'' takes a stream whose elements hold streams, which is not " +
-                    "supported yet.",
+            "Function ''{0}'' takes a collection whose elements hold streams. A collection " +
+                    "comes whole, so it cannot hold one.",
             CommonRenderers.NAME
         )
     }

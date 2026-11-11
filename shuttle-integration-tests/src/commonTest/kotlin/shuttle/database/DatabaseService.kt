@@ -176,35 +176,34 @@ class DatabaseServerService {
 
     val disks = DiskRegistry(listOf(Disk("a", 1), Disk("b", 3)))
 
-    override val Catalog.registry: DiskRegistry
-        get() = disks
+    override fun registry(receiver: Catalog): DiskRegistry = disks
 
-    override fun DiskRegistry.count(): Int = disks.size
+    override fun count(receiver: DiskRegistry): Int = receiver.disks.size
 
-    override val Disk.label: String
-        get() = "disk $name"
+    override fun label(receiver: Disk): String = "disk ${receiver.name}"
 
-    override fun DiskRegistry.find(name: String): Disk =
-        this.disks.first { it.name == name }
+    override fun find(receiver: DiskRegistry, name: String): Disk =
+        receiver.disks.first { it.name == name }
 
-    override fun Disk.size(): Int = size
+    override fun size(receiver: Disk): Int = receiver.size
 
-    override fun DiskRegistry.lookup(name: String): Disk? = disks.firstOrNull { it.name == name }
+    override fun lookup(receiver: DiskRegistry, name: String): Disk? =
+        receiver.disks.firstOrNull { it.name == name }
 
     override suspend fun sizes(registry: DiskRegistry, names: List<String>): Map<String, Int> =
         names.associateWith { name -> registry.disks.first { it.name == name }.size }
 
-    override fun DiskRegistry.volumes(): Volumes = Volumes(
-        all = this.disks.map { it.asHandle() },
-        largest = this.disks.maxByOrNull { it.size }?.asHandle()
+    override fun volumes(receiver: DiskRegistry): Volumes = Volumes(
+        all = receiver.disks.map { it.asHandle() },
+        largest = receiver.disks.maxByOrNull { it.size }?.asHandle()
     )
 
     override fun open(name: String): DatabaseConnection =
         DatabaseConnection(name).also(opened::add)
 
-    override fun DatabaseConnection.name(): String = name
+    override fun name(receiver: DatabaseConnection): String = receiver.name
 
-    override fun DatabaseConnection.query(sql: String): Int = sql.length
+    override fun query(receiver: DatabaseConnection, sql: String): Int = sql.length
 
     override fun connect(value: String): Session = Session(open(value).asHandle(), value)
 

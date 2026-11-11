@@ -18,7 +18,7 @@ class DependencyTest {
     // The environment reaches the clock through the calendar.
     @Test
     fun directCall() = calendar { client ->
-        assertEquals(42, client.now().await())
+        assertEquals(42, client.now())
     }
 
     // A program mixes both services, and passes a clock resource to the calendar.
@@ -28,7 +28,7 @@ class DependencyTest {
             Return(Moment(Label(Now()), Elapsed(Start())))
         }
 
-        val result = moment(Unit).await()
+        val result = moment(Unit)
 
         assertEquals("at 42", result.label)
         assertEquals(7, result.elapsed)

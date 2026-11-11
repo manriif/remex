@@ -48,7 +48,7 @@ class StandardTest {
             Return(Timed(sum.AbsoluteValue, Literal(Duration.ZERO), Literal(Duration.ZERO)))
         }
 
-        assertEquals(10, sum(Count(5)).await().value)
+        assertEquals(10, sum(Count(5)).value)
     }
 
     @Test
@@ -65,16 +65,16 @@ class StandardTest {
             Return(Timed(CheckNotNull(Literal(missing)), zero, zero))
         }
 
-        assertEquals(1, required(Count(1)).await().value)
+        assertEquals(1, required(Count(1)).value)
 
         val requirement = assertFailsWith<IllegalArgumentException> {
-            required(Count(0)).await()
+            required(Count(0))
         }
 
         assertEquals("Failed requirement.", requirement.message)
 
         val check = assertFailsWith<IllegalStateException> {
-            checked(Count(0)).await()
+            checked(Count(0))
         }
 
         assertEquals("Required value was null.", check.message)
@@ -93,7 +93,7 @@ class StandardTest {
             Return(Timed(value, measured, elapsed))
         }
 
-        val result = measured(Count(7)).await()
+        val result = measured(Count(7))
         assertEquals(7, result.value)
         assertTrue(result.measured >= 20.milliseconds, "measured ${result.measured}")
         assertTrue(result.elapsed >= 20.milliseconds, "elapsed ${result.elapsed}")
@@ -112,7 +112,7 @@ class StandardTest {
             Return(Outcome(fast, slow))
         }
 
-        val outcome = raced(Count(3)).await()
+        val outcome = raced(Count(3))
         assertEquals(3, outcome.fast)
         assertNull(outcome.slow)
     }
@@ -124,7 +124,7 @@ class StandardTest {
         }
 
         val before = Clock.System.now()
-        val moment = now(Count(0)).await().now
+        val moment = now(Count(0)).now
 
         assertTrue(moment >= before && moment <= Clock.System.now(), "moment $moment")
     }

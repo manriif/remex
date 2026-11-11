@@ -1,15 +1,19 @@
 package shuttle.server.interpreter
 
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withContext
+import shuttle.instruction.LocalLoadVariableInstruction
+import shuttle.instruction.LocalPullVariableInstruction
 import shuttle.server.adapter.FunctionResultWriter
+import shuttle.server.adapter.FunctionArgumentReader
+import shuttle.server.resource.SessionResources
+import shuttle.session.FlowClosure
 import shuttle.session.Leaf
-import shuttle.server.adapter.ResourceArgumentReader
 
 // An element of a flow or a collection, its leaves in field order.
 // An element of a client flow knows where it comes from, to open its nested flows.
@@ -45,8 +49,58 @@ internal sealed interface FlowSource {
     // A flow of the client input, or a flow field of an element of a client flow.
     class Client(val stream: Short, val parent: Parent?) : FlowSource
 
-    // The channel of a Produce, fed by its producer task.
-    class Produced(val channel: Channel<Element>) : FlowSource
+    // A Produce. Each collection runs its producer in a new task, from a copy of the locals it
+    // was created with. Variables stay shared, like the ones a Kotlin flow builder captures.
+    class Produced(
+        private val invocation: Invocation,
+        val entry: Int,
+        private val end: Int,
+        val locals: Array<Any?>
+    ) : FlowSource {
+
+        // What the code of the producer reads: the locals that held a value, and the inputs.
+        // A flow among them leaves as its own closure. The flows and collectors of the input
+        // need nothing, the client serves them again at each collection.
+        suspend fun closure(resources: SessionResources): FlowClosure {
+            val code = invocation.program.instructions.subList(entry, end)
+
+            val loaded = code.filterIsInstance<LocalLoadVariableInstruction>()
+                .mapTo(linkedSetOf()) { it.index }
+
+            val pulled = code.filterIsInstance<LocalPullVariableInstruction>()
+                .mapTo(linkedSetOf()) { it.index }
+
+            val captured = loaded.mapNotNull { index ->
+                when (val local = locals.getOrNull(index.toInt())) {
+                    is Task.Cell -> {
+                        FlowClosure.Capture(index, capture(local.value, resources), local.id)
+                    }
+
+                    is RuntimeValue -> FlowClosure.Capture(index, capture(local, resources))
+                    else -> null
+                }
+            }
+
+            val inputs = pulled.map { index ->
+                FlowClosure.Capture(index, capture(invocation.host.import(index), resources))
+            }
+
+            return FlowClosure(entry, captured, inputs)
+        }
+
+        // A resource the flow reads must be one the client holds, so the client can release it.
+        private suspend fun capture(value: RuntimeValue, resources: SessionResources): Leaf? {
+            val resource = (value as? RuntimeValue.OfHandle)?.value as? AutoCloseable
+                ?: return value.leaf(resources)
+
+            val id = resources.kept(resource) ?: invalid(
+                "A returned flow reads a resource the client does not hold. " +
+                        "Return the resource too, or open it inside the flow."
+            )
+
+            return Leaf.OfResource(id)
+        }
+    }
 
     // A collection or a map read as a flow, from its start at each collection.
     class Listed(val elements: Elements) : FlowSource
@@ -60,7 +114,7 @@ internal sealed interface CollectorTarget {
 
     class Client(val collector: Short) : CollectorTarget
 
-    class Produced(val channel: Channel<Element>) : CollectorTarget
+    class Produced(val handoff: Handoff) : CollectorTarget
 }
 
 // An open collection of a flow. Elements are read one at a time.
@@ -72,9 +126,47 @@ internal sealed interface Collection {
         var sequence = 0
     }
 
-    class Produced(val channel: ReceiveChannel<Element>) : Collection
+    class Produced(val handoff: Handoff, val producer: Job) : Collection
 
     class Listed(val elements: Iterator<Element>) : Collection
+}
+
+// Hands each element of a producer to its collection. Like a Kotlin emit, the emit of the
+// producer returns only once the collection is done with the element and asks for the next one.
+// The producer and its collection run on the invocation dispatcher, one at a time.
+internal class Handoff {
+
+    private val elements = Channel<Element>()
+    private val resumes = Channel<Unit>(Channel.CONFLATED)
+    private var taken = false
+
+    suspend fun emit(element: Element) {
+        elements.send(element)
+        resumes.receive()
+    }
+
+    // The next element, or null at the end. A failed producer rethrows its failure.
+    suspend fun next(): Element? {
+        if (taken) {
+            val _ = resumes.trySend(Unit)
+        }
+
+        val received = elements.receiveCatching()
+        received.exceptionOrNull()?.let { throw it }
+        taken = received.isSuccess
+
+        return received.getOrNull()
+    }
+
+    // The producer ended, with its failure if it failed.
+    fun close(cause: Throwable?) {
+        val _ = elements.close(cause)
+    }
+
+    fun cancel() {
+        elements.cancel()
+        resumes.cancel()
+    }
 }
 
 // What the client answers to a request for the next element.
@@ -118,27 +210,23 @@ internal class CallStreams(private val invocation: Invocation) {
                 throwable.message == original.message
     }
 
-    // Like a program loop, the collection closes on every way out, after its end included.
-    fun <T> flow(
-        handle: RuntimeValue,
-        element: (elements: ResourceArgumentReader) -> T
-    ): Flow<T> {
-        val source = invocation.source(handle)
+    fun <T> flow(handle: RuntimeValue, element: (elements: FunctionArgumentReader) -> T): Flow<T> =
+        flow(invocation.source(handle), element)
 
-        return flow {
+    // Like a program loop, the collection closes on every way out, after its end included.
+    fun <T> flow(source: FlowSource, element: (elements: FunctionArgumentReader) -> T): Flow<T> =
+        flow {
             val collection = onInvocation { invocation.open(source) }
 
             try {
                 while (true) {
                     val next = onInvocation { invocation.next(collection) } ?: break
-                    val leaves = ArrayDeque(next.leaves.asReversed())
-                    emit(element(StackResourceArgumentReader(leaves)))
+                    emit(element(ElementArgumentReader(next.leaves, next.parent, this@CallStreams)))
                 }
             } finally {
                 withContext(NonCancellable) { onInvocation { invocation.close(collection) } }
             }
         }
-    }
 
     fun <T> collector(
         handle: RuntimeValue,

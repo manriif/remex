@@ -15,6 +15,7 @@ import shuttle.value.ValueType
 
 // A builtin value, a resource by the id its session gives it, or a collection as the leaves of its
 // elements, so an element may hold collections too. A map is the leaves of its entries.
+// A flow leaves the server as the closure of its producer.
 public sealed interface Leaf {
 
     public val value: Any
@@ -53,15 +54,27 @@ public sealed interface Leaf {
         override val value: Any
             get() = entries
     }
+
+    // The flow type decodes to its leaf, so the leaf is its own value.
+    @JvmInline
+    public value class OfFlow(public val closure: FlowClosure) : Leaf {
+
+        override val value: Any
+            get() = this
+    }
 }
 
 // A presence flag, then the type and the value when present.
 public fun Writer.encodeLeaf(leaf: Leaf?) {
     writeBoolean(leaf != null)
 
-    when (leaf) {
-        null -> Unit
+    if (leaf != null) {
+        encodePresentLeaf(leaf)
+    }
+}
 
+internal fun Writer.encodePresentLeaf(leaf: Leaf) {
+    when (leaf) {
         is Leaf.OfValue -> {
             ValueType.Codec.encode(this, leaf.builtin.type)
 
@@ -88,25 +101,28 @@ public fun Writer.encodeLeaf(leaf: Leaf?) {
             ValueType.Codec.encode(this, ValueType.OfMap)
             ValueType.OfMap.encode(this, leaf.entries)
         }
+
+        is Leaf.OfFlow -> {
+            ValueType.Codec.encode(this, ValueType.OfFlow)
+            encodeClosure(leaf.closure)
+        }
     }
 }
 
-public fun Reader.decodeLeaf(): Leaf? {
-    if (!readBoolean()) {
-        return null
-    }
+public fun Reader.decodeLeaf(): Leaf? = if (readBoolean()) decodePresentLeaf() else null
 
-    return when (val type = ValueType.Codec.decode(this)) {
+internal fun Reader.decodePresentLeaf(): Leaf =
+    when (val type = ValueType.Codec.decode(this)) {
         is ValueType.Builtin<*> -> Leaf.OfValue(type.decodeValue(this))
         ValueType.OfResource -> Leaf.OfResource(ValueType.OfResource.decode(this))
         ValueType.OfList -> Leaf.OfList(ValueType.OfList.decode(this))
         ValueType.OfSet -> Leaf.OfSet(ValueType.OfSet.decode(this))
         ValueType.OfMap -> Leaf.OfMap(ValueType.OfMap.decode(this))
+        ValueType.OfFlow -> Leaf.OfFlow(decodeClosure())
         else -> error("A $type value is not a leaf")
     }
-}
 
-// The leaf of a value typed with a builtin, resource or collection type, nullable or not.
+// The leaf of a value typed with a builtin, resource, collection or flow type, nullable or not.
 public fun ValueType<*>.leaf(value: Any?): Leaf? {
     if (value == null) {
         return null
@@ -134,6 +150,8 @@ public fun ValueType<*>.leaf(value: Any?): Leaf? {
             @Suppress("UNCHECKED_CAST")
             Leaf.OfMap(value as List<Pair<List<Leaf?>, List<Leaf?>>>)
         }
+
+        ValueType.OfFlow -> value as Leaf
 
         is ValueType.Builtin<*> -> {
             @Suppress("UNCHECKED_CAST")

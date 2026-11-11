@@ -232,9 +232,16 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
                         mapAdapters(parameter.type, modelType, reference, finder)
                     }
 
-                    parameter.type.isStream -> {
-                        listOf(elementAdapter(parameter.type, modelType, reference, finder))
-                    }
+                    // The elements of a collector go out, so they have export adapters.
+                    parameter.type.isStream -> listOf(
+                        elementAdapter(
+                            stream = parameter.type,
+                            modelType = modelType,
+                            reference = reference,
+                            finder = finder,
+                            export = parameter.type.isCollector
+                        )
+                    )
 
                     parameter.type.isTuple -> {
                         listOf(adapterOf(parameter.type, modelType, reference, finder, false))
@@ -289,7 +296,7 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
             return irOptionalAdapter(inner, field, finder)
         }
 
-        if (inner.isCollection && export) {
+        if ((inner.isCollection || inner.isFlow) && export) {
             return irCollectionExportAdapter(inner, field.modelType, field.reference, finder)
         }
 
@@ -401,7 +408,7 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
     }
 
     // ListExportAdapter(elements), the export adapter of a nullable collection, or the one of a
-    // set or an array. An array is built from its list with { it.toTypedArray() }.
+    // set, an array or a flow. An array is built from its list with { it.toTypedArray() }.
     private fun IrBuilderWithScope.irCollectionExportAdapter(
         collection: IrType,
         modelType: IrType,
@@ -411,6 +418,7 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
         val adapterId = when (collection.classOrFail.owner.classId) {
             Shuttle.Reference.set -> Shuttle.Reference.SetExportAdapter.classId
             Shuttle.Reference.array -> Shuttle.Reference.ArrayExportAdapter.classId
+            Shuttle.Reference.flow -> Shuttle.Reference.FlowExportAdapter.classId
             else -> Shuttle.Reference.ListExportAdapter.classId
         }
 
@@ -1007,7 +1015,7 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
                     export = true
                 )
 
-                parameter.type.isCollection -> listOf(
+                parameter.type.isCollection || parameter.type.isFlow -> listOf(
                     elementAdapter(
                         stream = parameter.type,
                         modelType = field.modelType,
@@ -1070,7 +1078,7 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
                     )
                 }
 
-                property.type.isCollection -> {
+                property.type.isCollection || property.type.isFlow -> {
                     val field = ModelField(twin, property.name)
 
                     listOf(
@@ -1176,6 +1184,10 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
             return MAP
         }
 
+        if (classId == Shuttle.Reference.flow) {
+            return FLOW
+        }
+
         if (isComposite) {
             return COMPOSITE
         }
@@ -1230,7 +1242,7 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
             val inner = innerType ?: return true
             val leaf = inner.leaf()
 
-            val held = setOf(COMPOSITE, RESOURCE, HANDLE, MAP) + CollectionLeaves.values
+            val held = setOf(COMPOSITE, RESOURCE, HANDLE, MAP, FLOW) + CollectionLeaves.values
             return leaf == null || leaf in held || inner.isOptional
         }
 
@@ -1251,6 +1263,12 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
 
     private val IrType.isMap: Boolean
         get() = classOrNull?.owner?.classId == Shuttle.Reference.map
+
+    private val IrType.isFlow: Boolean
+        get() = classOrNull?.owner?.classId == Shuttle.Reference.flow
+
+    private val IrType.isCollector: Boolean
+        get() = classOrNull?.owner?.classId == Shuttle.Reference.flowCollector
 
     private val IrType.isResource: Boolean
         get() = classOrNull?.owner?.classId == Shuttle.Reference.resource
@@ -1342,6 +1360,7 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
         const val OPTIONAL_MODEL = "OptionalModel"
         const val MAP = "Map"
         const val HANDLE = "Handle"
+        const val FLOW = "Flow"
 
         // The leaf of each collection reference, which names its adapter functions.
         val CollectionLeaves = mapOf(

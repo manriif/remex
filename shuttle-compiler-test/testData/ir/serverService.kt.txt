@@ -516,7 +516,7 @@ class TestServerService : TestServerServiceFunctions, Faults {
       }
 )
       registrars.<get-functions>().create(receiver = null, name = "paginate", signature = -4482100081306618439L, call = local suspend fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
-        val tmp_5: Flow<Range> = reader.readFlow<Range>(element = local fun <anonymous>(elements: ResourceArgumentReader): Range {
+        val tmp_5: Flow<Range> = reader.readFlow<Range>(element = local fun <anonymous>(elements: FunctionArgumentReader): Range {
           return Range(start = elements.readInt(), end = elements.readInt())
         }
 )
@@ -550,7 +550,7 @@ class TestServerService : TestServerServiceFunctions, Faults {
       registrars.<get-functions>().create(receiver = null, name = "paginateIfAny", signature = -6323297389688436434L, call = local suspend fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
         val tmp_11: Pages? = { // BLOCK
           val tmp_12: Boolean? = reader.readNullableBoolean()
-          val tmp_13: Flow<Range>? = reader.readNullableFlow<Range>(element = local fun <anonymous>(elements: ResourceArgumentReader): Range {
+          val tmp_13: Flow<Range>? = reader.readNullableFlow<Range>(element = local fun <anonymous>(elements: FunctionArgumentReader): Range {
             return Range(start = elements.readInt(), end = elements.readInt())
           }
 )

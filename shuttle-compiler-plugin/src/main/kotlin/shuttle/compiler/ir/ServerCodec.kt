@@ -746,7 +746,7 @@ internal class ServerCodec(
         }
     }
 
-    // reader.readFlow { elements -> Element(elements.readInt(), ...) }
+    // reader.readFlow { elements -> Element(elements.readInt(), elements.readFlow { ... }) }
     // reader.readFlowCollector { value, results -> results.writeInt(value.field) ... }
     // A collection is read as a flow. A nullable read is null when the client gives no stream.
     private fun IrBuilderWithScope.stream(
@@ -763,8 +763,9 @@ internal class ServerCodec(
         val parent = scope.getLocalDeclarationParent()
         val unit = pluginContext.irBuiltIns.unitType
 
+        // The element of a flow may hold flows, opened from it, so it reads like an input.
         val conversion = if (!collector) {
-            val elementReader = Name.identifier("elements") to resourceArgumentReader.defaultType
+            val elementReader = Name.identifier("elements") to functionArgumentReader.defaultType
             val parameters = listOf(elementReader)
 
             irLambda(pluginContext, parent, parameters, element, suspend = false) { (elements) ->

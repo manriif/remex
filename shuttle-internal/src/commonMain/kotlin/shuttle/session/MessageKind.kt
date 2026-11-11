@@ -10,6 +10,7 @@ public enum class MessageKind {
     // Client to server
     Install,
     Invoke,
+    Collect,
     Cancel,
     Release,
 

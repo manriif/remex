@@ -37,9 +37,9 @@ class DatabaseServerService {
 
     override fun open(value: String): DatabaseConnection = DatabaseConnection(value)
 
-    override fun DatabaseConnection.name(): String = this.name
+    override fun name(receiver: DatabaseConnection): String = receiver.name
 
-    override fun DatabaseConnection.query(sql: String): Int = sql.length
+    override fun query(receiver: DatabaseConnection, sql: String): Int = sql.length
 }
 
 // The client holds their handles.

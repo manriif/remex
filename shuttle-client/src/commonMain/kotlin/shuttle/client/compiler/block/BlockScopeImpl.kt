@@ -27,13 +27,9 @@ import shuttle.client.compiler.reference.createdArray
 import shuttle.client.compiler.reference.entryView
 import shuttle.adapter.ExportAdapter
 import shuttle.adapter.Mapper
-import shuttle.adapter.TransferAdapter
 import shuttle.adapter.Twin
 import shuttle.client.adapter.ExporterImpl
-import shuttle.client.adapter.ReferenceBuiltinAdapter
 import shuttle.client.adapter.ReferenceImportAdapter
-import shuttle.client.adapter.ReferenceImporterImpl
-import shuttle.client.adapter.ReferenceTransferAdapter
 import shuttle.client.compiler.Label
 import shuttle.client.compiler.flow.DoWhileScopeImpl
 import shuttle.client.compiler.flow.IfImpl
@@ -66,7 +62,6 @@ import shuttle.client.compiler.reference.mapOfEntries
 import shuttle.client.compiler.reference.mutable
 import shuttle.client.compiler.reference.operand.CreateThrowableOperand
 import shuttle.client.compiler.reference.operand.ElementHandle
-import shuttle.client.compiler.reference.operand.ElementImportSource
 import shuttle.client.compiler.reference.presentOf
 import shuttle.client.compiler.reference.put
 import shuttle.client.compiler.reference.putAll
@@ -109,12 +104,14 @@ import shuttle.client.dsl.reference.ThrowableReference
 import shuttle.client.fault.CatchableImpl.Companion.impl
 import shuttle.client.fault.ConcreteCatchable
 import shuttle.client.field.ExportField
+import shuttle.client.field.pulledFrom
 import shuttle.client.field.ExportFields
 import shuttle.client.field.FieldGetter
 import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.InvocableImpl.Companion.impl
 import shuttle.instruction.AwaitTaskInstruction
+import shuttle.instruction.RequireRuntimeInstruction
 import shuttle.instruction.AwaitTimeoutTaskInstruction
 import shuttle.instruction.CancelTaskInstruction
 import shuttle.instruction.CloseResourceInstruction
@@ -1411,20 +1408,6 @@ internal class BlockScopeImpl<R : Any>(
         FlowReferenceImpl(flow, element)
     }
 
-    // The collector takes what the adapter exports, the elements are what it imports.
-    private fun <M, E, T> produce(
-        adapter: ExportAdapter<E, M>,
-        createElement: (importer: ReferenceImporterImpl<M, M>) -> T,
-        body: BlockScope<Nothing>.(collector: FlowCollectorReference<E>) -> Unit
-    ): FlowReference<T> = produce(
-        collector = { FlowCollectorReferenceImpl.of(it, adapter) },
-        element = { iteration ->
-            ReferenceImporterImpl<M, M>(ElementImportSource(iteration), FieldGetter.self())
-                .use(createElement)
-        },
-        body = body
-    )
-
     // A flow of the same elements, emitted by their leaves and built like the source ones.
     private fun <T> FlowReference<T>.derived(
         body: BlockScope<Nothing>.(collector: FlowCollectorReference<T>) -> Unit
@@ -1434,20 +1417,15 @@ internal class BlockScopeImpl<R : Any>(
         body = body
     )
 
-    override fun <M, T> Produce(
-        adapter: TransferAdapter<M, T>,
+    // The collector takes what the adapter exports, the elements are read like an output.
+    override fun <T, M> Produce(
+        adapter: ExportAdapter<T, M>,
         body: BlockScope<Nothing>.(collector: FlowCollectorReference<T>) -> Unit
-    ): FlowReference<T> = produce(adapter, { importer -> adapter.run { importer.create() } }, body)
-
-    override fun <M, T> Produce(
-        adapter: ReferenceTransferAdapter<M, T>,
-        body: BlockScope<Nothing>.(collector: FlowCollectorReference<T>) -> Unit
-    ): FlowReference<T> = produce(adapter, { importer -> adapter.run { importer.create() } }, body)
-
-    override fun <V : Any, R : BuiltinReference<R>> Produce(
-        adapter: ReferenceBuiltinAdapter<V, R>,
-        body: BlockScope<Nothing>.(collector: FlowCollectorReference<R>) -> Unit
-    ): FlowReference<R> = produce(adapter, { importer -> adapter.run { importer.create() } }, body)
+    ): FlowReference<T> = produce(
+        collector = { FlowCollectorReferenceImpl.of(it, adapter) },
+        element = { element -> adapter.pulledFrom(element) },
+        body = body
+    )
 
     override fun <E> FlowCollectorReference<E>.Emit(value: E) = notClosed {
         impl.emit(scopeBlock, value)
@@ -1481,32 +1459,13 @@ internal class BlockScopeImpl<R : Any>(
     // Streams operators
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <T, U> FlowReference<T>.map(
-        transform: BlockScope<Nothing>.(value: T) -> U,
-        produce: (
-            BlockScope<Nothing>.(collector: FlowCollectorReference<U>) -> Unit
-        ) -> FlowReference<U>
-    ): FlowReference<U> = produce { collector ->
-        For(this@map) { _, value ->
+    override fun <T, U, M> FlowReference<T>.Map(
+        adapter: ExportAdapter<U, M>,
+        transform: BlockScope<Nothing>.(value: T) -> U
+    ): FlowReference<U> = Produce(adapter) { collector ->
+        For(this@Map) { _, value ->
             collector.Emit(transform(value))
         }
-    }
-
-    override fun <T, M, U> FlowReference<T>.Map(
-        adapter: TransferAdapter<M, U>,
-        transform: BlockScope<Nothing>.(value: T) -> U
-    ): FlowReference<U> = map(transform) { Produce(adapter, it) }
-
-    override fun <T, M, U> FlowReference<T>.Map(
-        adapter: ReferenceTransferAdapter<M, U>,
-        transform: BlockScope<Nothing>.(value: T) -> U
-    ): FlowReference<U> = map(transform) { Produce(adapter, it) }
-
-    override fun <T, V : Any, R : BuiltinReference<R>> FlowReference<T>.Map(
-        adapter: ReferenceBuiltinAdapter<V, R>,
-        transform: BlockScope<Nothing>.(value: T) -> R
-    ): FlowReference<R> = Produce(adapter) { collector ->
-        For(this@Map) { _, value -> collector.Emit(transform(value)) }
     }
 
     override fun <T> FlowReference<T>.Filter(
@@ -1519,21 +1478,97 @@ internal class BlockScopeImpl<R : Any>(
         }
     }
 
-    override fun <T> FlowReference<T>.Take(count: IntReference): FlowReference<T> =
-        derived { collector ->
-            val limit by count
+    // Like Kotlin, a count that is not positive throws IllegalArgumentException right away.
+    override fun <T> FlowReference<T>.Take(count: IntReference): FlowReference<T> {
+        val limit by count
+        val message = Literal("Requested element count ") + limit + " should be positive"
 
-            If(limit GreaterThan Literal(0)) {
-                var taken by Literal(0)
+        require(limit GreaterThan Literal(0), message)
 
-                For(this@Take) { loop, value ->
-                    collector.Emit(value)
-                    taken += Literal(1)
+        return derived { collector ->
+            var taken by Literal(0)
 
-                    If(taken GreaterThanOrEqual limit) {
-                        loop.Break()
-                    }
+            For(this@Take) { loop, value ->
+                collector.Emit(value)
+                taken += Literal(1)
+
+                If(taken GreaterThanOrEqual limit) {
+                    loop.Break()
                 }
             }
         }
+    }
+
+    override fun <T> FlowReference<T>.FilterNot(
+        predicate: BlockScope<Nothing>.(value: T) -> BooleanReference
+    ): FlowReference<T> = Filter { predicate(it).Not() }
+
+    override fun <T> FlowReference<T>.TakeWhile(
+        predicate: BlockScope<Nothing>.(value: T) -> BooleanReference
+    ): FlowReference<T> = derived { collector ->
+        For(this@TakeWhile) { loop, value ->
+            If(predicate(value).Not()) {
+                loop.Break()
+            }
+
+            collector.Emit(value)
+        }
+    }
+
+    // Like Kotlin, a negative count throws IllegalArgumentException right away.
+    override fun <T> FlowReference<T>.Drop(count: IntReference): FlowReference<T> {
+        val limit by count
+        val message = Literal("Drop count should be non-negative, but had ") + limit
+
+        require(limit GreaterThanOrEqual Literal(0), message)
+
+        return derived { collector ->
+            var dropped by Literal(0)
+
+            For(this@Drop) { _, value ->
+                If(dropped GreaterThanOrEqual limit) {
+                    collector.Emit(value)
+                }.Else {
+                    dropped += Literal(1)
+                }
+            }
+        }
+    }
+
+    // Like Kotlin's require, throws IllegalArgumentException with the message when false.
+    private fun require(value: BooleanReference, message: StringReference) = notClosed {
+        value.referenceImpl.operand.emit(scopeBlock)
+        message.referenceImpl.operand.emit(scopeBlock)
+        scopeBlock.addInstruction(RequireRuntimeInstruction)
+    }
+
+    override fun <T> FlowReference<T>.DropWhile(
+        predicate: BlockScope<Nothing>.(value: T) -> BooleanReference
+    ): FlowReference<T> = derived { collector ->
+        var dropping by Literal(true)
+
+        For(this@DropWhile) { _, value ->
+            If(dropping) {
+                dropping = predicate(value)
+            }
+
+            If(dropping.Not()) {
+                collector.Emit(value)
+            }
+        }
+    }
+
+    override fun <T> FlowReference<T>.OnEach(
+        action: BlockScope<Nothing>.(value: T) -> Unit
+    ): FlowReference<T> = derived { collector ->
+        For(this@OnEach) { _, value ->
+            action(value)
+            collector.Emit(value)
+        }
+    }
+
+    override fun <T> FlowReference<T>.First(): T = Take(Literal(1)).ToList().First()
+
+    override fun <T> FlowReference<T>.FirstOrNull(): OptionalReference<T> =
+        Take(Literal(1)).ToList().FirstOrNull()
 }

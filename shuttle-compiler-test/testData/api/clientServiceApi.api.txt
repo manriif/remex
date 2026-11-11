@@ -4,22 +4,22 @@ package test
 
 import kotlin.Int
 import kotlin.String
-import kotlin.Unit
 import shuttle.`annotation`.FunctionInput
-import shuttle.client.invocable.Invocation
 import shuttle.client.service.ServiceContainer
 
-public fun ServiceContainer<out ApiClientService.Provider>.ping(): Invocation<Unit> = services[ApiClientService].`ping$ccc7282a`(Unit)
+public suspend fun ServiceContainer<out ApiClientService.Provider>.ping() {
+  services[ApiClientService].`ping$ccc7282a`(Unit)
+}
 
-public fun ServiceContainer<out ApiClientService.Provider>.twice(`value`: Int): Invocation<Int> = services[ApiClientService].`twice$72109b6f`(`value`)
+public suspend fun ServiceContainer<out ApiClientService.Provider>.twice(`value`: Int): Int = services[ApiClientService].`twice$72109b6f`(`value`)
 
-public fun ServiceContainer<out ApiClientService.Provider>.search(text: String, limit: Int?): Invocation<Page> = services[ApiClientService].`search$81fa06ac`(ApiClientServiceSignatures.Search81fa06acInput(text, limit))
+public suspend fun ServiceContainer<out ApiClientService.Provider>.search(text: String, limit: Int?): Page = services[ApiClientService].`search$81fa06ac`(ApiClientServiceSignatures.Search81fa06acInput(text, limit))
 
-public fun ServiceContainer<out ApiClientService.Provider>.size(`receiver`: Int, end: Int): Invocation<Int> = services[ApiClientService].`size$b725bdf6`(ApiClientServiceSignatures.Sizeb725bdf6Input(`receiver`, end))
+public suspend fun ServiceContainer<out ApiClientService.Provider>.size(`receiver`: Int, end: Int): Int = services[ApiClientService].`size$b725bdf6`(ApiClientServiceSignatures.Sizeb725bdf6Input(`receiver`, end))
 
-public fun ServiceContainer<out ApiClientService.Provider>.scaled(`receiver`: Int, factor: Int): Invocation<Level> = services[ApiClientService].`scaled$8e2e4271`(ApiClientServiceSignatures.Scaled8e2e4271Input(`receiver`, factor))
+public suspend fun ServiceContainer<out ApiClientService.Provider>.scaled(`receiver`: Int, factor: Int): Level = services[ApiClientService].`scaled$8e2e4271`(ApiClientServiceSignatures.Scaled8e2e4271Input(`receiver`, factor))
 
-public fun ServiceContainer<out ApiClientService.Provider>.level(input: Int): Invocation<Level> = services[ApiClientService].`level$02be8653`(input)
+public suspend fun ServiceContainer<out ApiClientService.Provider>.level(input: Int): Level = services[ApiClientService].`level$02be8653`(input)
 
 internal object ApiClientServiceSignatures {
   @FunctionInput

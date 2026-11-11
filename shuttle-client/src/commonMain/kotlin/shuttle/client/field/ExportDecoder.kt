@@ -8,6 +8,8 @@ import shuttle.client.compiler.reference.PairReferenceImpl
 import shuttle.reference.TripleReference
 import shuttle.reference.PairReference
 import kotlin.reflect.KProperty1
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.asFlow
 import shuttle.adapter.Converter
 import shuttle.adapter.ExportAdapter
 import shuttle.adapter.Exporter
@@ -18,6 +20,8 @@ import shuttle.client.compiler.block.HasOperand
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.reference.BuiltinType
 import shuttle.client.compiler.reference.CompositeReferenceImpl
+import shuttle.client.compiler.reference.FlowReferenceImpl
+import shuttle.client.invocable.ReturnedFlows
 import shuttle.client.compiler.reference.ArrayReferenceImpl
 import shuttle.client.compiler.reference.ListReferenceImpl
 import shuttle.client.compiler.reference.SetReferenceImpl
@@ -36,6 +40,7 @@ import shuttle.reference.CharReference
 import shuttle.reference.CompositeReference
 import shuttle.reference.DoubleReference
 import shuttle.reference.FloatReference
+import shuttle.reference.FlowReference
 import shuttle.reference.IntReference
 import shuttle.reference.ArrayReference
 import shuttle.reference.ListReference
@@ -49,6 +54,7 @@ import shuttle.reference.ResourceReference
 import shuttle.reference.ShortReference
 import shuttle.reference.StringReference
 import shuttle.resource.ResourceHandle
+import shuttle.session.FlowClosure
 import shuttle.session.Leaf
 import shuttle.session.decodeLeaf
 import shuttle.transport.Reader
@@ -58,32 +64,48 @@ import shuttle.reference.BuiltinReference
 
 private fun <Export, Output> ExportAdapter<Export, Output>.decodeOutput(
     handle: (ResourceId) -> ResourceHandle<*>,
+    flows: ReturnedFlows,
     leaf: (ValueType<*>) -> Any?
 ): Output {
     val export = DecodingExporter<Export>(leaf).describe()
-    return with(DecodedConverter(handle)) { convert(export) }
+    return with(DecodedConverter(handle, flows)) { convert(export) }
 }
 
 // Decodes the leaves of an export in the adapter order, then converts the export.
 // A resource becomes a handle of the session, which only accepts its own.
+// A flow collects through the program that returned it.
 internal fun <Export, Output> ExportAdapter<Export, Output>.decode(
     reader: Reader,
-    session: ClientSession
-): Output = decodeOutput(handle = session::handle, leaf = { it.decode(reader) })
+    session: ClientSession,
+    flows: ReturnedFlows
+): Output = decodeOutput(handle = session::handle, flows = flows, leaf = { it.decode(reader) })
 
 // Same, for a collected element, whose leaves carry their type.
 internal fun <Export, Output> ExportAdapter<Export, Output>.decodeElement(
     reader: Reader,
-    session: ClientSession
-): Output = decodeOutput(handle = session::handle, leaf = { reader.decodeLeaf()?.value })
+    session: ClientSession,
+    flows: ReturnedFlows
+): Output = decodeOutput(
+    handle = session::handle,
+    flows = flows,
+    leaf = { reader.decodeLeaf()?.value }
+)
 
 // Same, for fault data, which never holds resources.
 internal fun <Export, Output> ExportAdapter<Export, Output>.decodeLeaves(
     reader: Reader
 ): Output = decodeOutput(
     handle = { error("A fault cannot hold a resource") },
+    flows = NoFlows,
     leaf = { reader.decodeLeaf()?.value }
 )
+
+// Faults hold no flows.
+private object NoFlows : ReturnedFlows {
+
+    override fun <T, O> flow(closure: FlowClosure, element: ExportAdapter<T, O>): Flow<O> =
+        error("A fault cannot hold a flow")
+}
 
 private fun ClientSession.handle(id: ResourceId): ResourceHandle<*> {
     check(id.session == resourceSession) {
@@ -138,6 +160,13 @@ private class DecodingExporter<Export>(private val leaf: (ValueType<*>) -> Any?)
         second.run { DecodingExporter<B>(leaf).describe() },
         third.run { DecodingExporter<C>(leaf).describe() }
     )
+
+    override fun <T> exportFlow(
+        property: KProperty1<Export, FlowReference<T>>,
+        adapter: ExportAdapter<T, *>
+    ): FlowReference<T> = FlowReferenceImpl(DecodedOperand(leaf(ValueType.OfFlow))) {
+        error("A decoded flow never enters a program")
+    }
 
     ///////////////////////////////////////////////////////////////////////////
     // Regular
@@ -293,7 +322,10 @@ private class DecodingExporter<Export>(private val leaf: (ValueType<*>) -> Any?)
     )
 }
 
-private class DecodedConverter(private val handle: (ResourceId) -> ResourceHandle<*>) : Converter {
+private class DecodedConverter(
+    private val handle: (ResourceId) -> ResourceHandle<*>,
+    private val flows: ReturnedFlows
+) : Converter {
 
     @Suppress("UNCHECKED_CAST")
     private fun <T> Reference.decoded(): T {
@@ -312,6 +344,15 @@ private class DecodedConverter(private val handle: (ResourceId) -> ResourceHandl
         first: ExportAdapter<A, AO>,
         second: ExportAdapter<B, BO>
     ): Pair<AO, BO> = Pair(impl.first.modelValue(first), impl.second.modelValue(second))
+
+    // A collection read as a flow came whole, its elements are known already.
+    override fun <T, O> FlowReference<T>.flowValue(adapter: ExportAdapter<T, O>): Flow<O> =
+        when (val leaf = decoded<Leaf>()) {
+            is Leaf.OfFlow -> flows.flow(leaf.closure, adapter)
+            is Leaf.OfList -> leaf.elements.map { adapter.decodedFrom(it) }.asFlow()
+            is Leaf.OfSet -> leaf.elements.map { adapter.decodedFrom(it) }.asFlow()
+            else -> error("The server sent a ${leaf::class.simpleName} leaf for a flow")
+        }
 
     override fun <A, B, C, AO, BO, CO> TripleReference<A, B, C>.tripleValue(
         first: ExportAdapter<A, AO>,
@@ -451,7 +492,7 @@ private class DecodedConverter(private val handle: (ResourceId) -> ResourceHandl
 
     private fun <T, O> ExportAdapter<T, O>.decodedFrom(leaves: List<Leaf?>): O {
         val next = leaves.iterator()
-        return decodeOutput(handle) { next.next()?.value }
+        return decodeOutput(handle, flows) { next.next()?.value }
     }
 }
 

@@ -87,13 +87,13 @@ class DatabaseServerService : DatabaseServerServiceFunctions, Faults {
 )
       registrars.<get-functions>().create(receiver = "Connection", name = "name", signature = -929764353306366631L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
         val tmp_1: DatabaseConnection = reader.readResource<DatabaseConnection>(type = DatabaseConnection::class)
-        writer.writeString(value = service.name(/* <this> = tmp_1 */))
+        writer.writeString(value = service.name(receiver = tmp_1))
       }
 )
       registrars.<get-functions>().create(receiver = "Connection", name = "query", signature = -1882075946134826760L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
         val tmp_2: DatabaseConnection = reader.readResource<DatabaseConnection>(type = DatabaseConnection::class)
         val tmp_3: String = reader.readString()
-        writer.writeInt(value = service.query(/* <this> = tmp_2, */ sql = tmp_3))
+        writer.writeInt(value = service.query(receiver = tmp_2, sql = tmp_3))
       }
 )
     }
@@ -106,15 +106,15 @@ class DatabaseServerService : DatabaseServerServiceFunctions, Faults {
 
   }
 
-  override fun DatabaseConnection.name(): String {
-    return <this>.<get-name>()
+  override fun name(receiver: DatabaseConnection): String {
+    return receiver.<get-name>()
   }
 
   override fun open(value: String): DatabaseConnection {
     return DatabaseConnection(name = value)
   }
 
-  override fun DatabaseConnection.query(sql: String): Int {
+  override fun query(receiver: DatabaseConnection, sql: String): Int {
     return sql.<get-length>()
   }
 
@@ -221,11 +221,11 @@ interface DatabaseServerServiceFunctions {
     return resourceHandle<Connection>(resource = <this>)
   }
 
-  abstract fun DatabaseConnection.name(): String
+  abstract fun name(receiver: DatabaseConnection): String
 
   abstract fun open(value: String): DatabaseConnection
 
-  abstract fun DatabaseConnection.query(sql: String): Int
+  abstract fun query(receiver: DatabaseConnection, sql: String): Int
 
   val ResourceHandle<Connection>.resource: DatabaseConnection
     @JvmName(name = "getResourceOfConnection")

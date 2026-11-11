@@ -107,7 +107,7 @@ class CoreTest {
             )
         }
 
-        val result = computed(Text("", 3)).await()
+        val result = computed(Text("", 3))
 
         assertEquals(1.5.seconds, result.sum)
         assertEquals(3.seconds, result.scaled)
@@ -140,7 +140,7 @@ class CoreTest {
             Return(Pieces(parts, lines, chunks))
         }
 
-        val result = split(Text("x,y,,z", 0)).await()
+        val result = split(Text("x,y,,z", 0))
 
         assertEquals("x|y||z|", result.parts)
         assertEquals(3, result.lines)
@@ -175,7 +175,7 @@ class CoreTest {
             )
         }
 
-        val result = scanned(Text("ab12c3", 0)).await()
+        val result = scanned(Text("ab12c3", 0))
 
         assertEquals(true, result.any)
         assertEquals(true, result.all)
@@ -198,10 +198,10 @@ class CoreTest {
             Return(Checked(text.number))
         }
 
-        assertEquals(1, checked(Text("one", 1)).await().value)
+        assertEquals(1, checked(Text("one", 1)).value)
 
         val failure = assertFailsWith<IllegalStateException> {
-            checked(Text("zero", 0)).await()
+            checked(Text("zero", 0))
         }
 
         assertEquals("Not positive: zero", failure.message)

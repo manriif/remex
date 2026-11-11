@@ -7,7 +7,6 @@ import shuttle.client.ClientEnvironmentFactory
 import shuttle.client.ShuttleClient
 import shuttle.client.dsl.BlockScope
 import shuttle.reference.IntReference
-import shuttle.client.invocable.Invocation
 import shuttle.client.service.countOneBits
 import shuttle.client.service.dsl.CountOneBits
 
@@ -30,7 +29,8 @@ fun shared(service: TestClientService): ClientEnvironmentFactory<TestEnvironment
     TestEnvironment(testClientService = service)
 
 // The core service is injected, its builtin types come with it.
-fun direct(client: ShuttleClient<TestEnvironment>, value: Int): Invocation<Int> = client.countOneBits(value)
+suspend fun direct(client: ShuttleClient<TestEnvironment>, value: Int): Int =
+    client.countOneBits(value)
 
 context(environment: TestEnvironment, scope: BlockScope<*>)
 fun program(value: IntReference): IntReference = value.CountOneBits()

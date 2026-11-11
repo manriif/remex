@@ -83,7 +83,9 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
         exports: List<ExportField<*>>
     )
 
-    final override fun invoke(input: Input): Invocation<Output> = invoker(program, input)
+    final override suspend fun invoke(input: Input): Output = invoker(program, input)
+
+    final override fun call(input: Input): Call<Output> = invoker.call(program, input)
 
     final override fun toString(): String = program.value.toString()
 

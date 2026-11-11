@@ -3,14 +3,18 @@ package shuttle.stream
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import shuttle.client.ShuttleClient
 import shuttle.client.invocable.await
 import shuttle.client.adapter.adapter
 import shuttle.server.ShuttleServer
+import shuttle.stream.dsl.Batches
 import shuttle.stream.dsl.CountTo
 import shuttle.stream.dsl.ElementRejected
+import shuttle.stream.dsl.Gaps
 import shuttle.stream.dsl.Sum
+import shuttle.stream.dsl.Ticks
 import shuttle.transport.memory.MemoryTransport
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -22,21 +26,23 @@ class StreamTest {
     // The function collects the client flow.
     @Test
     fun flowArgument() = stream { client ->
-        assertEquals(6, client.sum(flowOf(1, 2, 3)).await())
+        assertEquals(6, client.sum(flowOf(1, 2, 3)))
     }
 
     // Stopping early closes the client flow, which never ends on its own.
+    // Like a Kotlin flow, it computes an element only when the server asks for it.
     @Test
     fun earlyStop() = stream { client ->
-        val endless = flow {
-            var value = 1
+        var computed = 0
 
+        val endless = flow {
             while (true) {
-                emit(value++)
+                emit(++computed)
             }
         }
 
-        assertEquals(3, client.sumFirstTwo(endless).await())
+        assertEquals(3, client.sumFirstTwo(endless))
+        assertEquals(2, computed)
     }
 
     // The function emits into the client collector, each element waiting until it is taken.
@@ -45,7 +51,7 @@ class StreamTest {
         val received = mutableListOf<Int>()
         val sink = FlowCollector<Int> { received += it }
 
-        client.countTo(3, sink).await()
+        client.countTo(3, sink)
 
         assertEquals(listOf(0, 1, 2), received)
     }
@@ -60,7 +66,7 @@ class StreamTest {
         }
 
         val failure = assertFailsWith<IllegalStateException> {
-            client.sum(broken).await()
+            client.sum(broken)
         }
 
         assertEquals("broken", failure.message)
@@ -70,7 +76,7 @@ class StreamTest {
     @Test
     fun serviceFaultFlow() = stream { client ->
         val failure = assertFailsWith<ElementRejectedException> {
-            client.sum(rejecting(4)).await()
+            client.sum(rejecting(4))
         }
 
         assertEquals(4, failure.element)
@@ -79,7 +85,7 @@ class StreamTest {
     // The server rebuilds the fault, so the function catches it like a Kotlin exception.
     @Test
     fun serverCatch() = stream { client ->
-        assertEquals(-5, client.sumOrRejected(rejecting(5)).await())
+        assertEquals(-5, client.sumOrRejected(rejecting(5)))
     }
 
     // The cause of a flow failure travels with it, down to the root cause.
@@ -90,7 +96,7 @@ class StreamTest {
         }
 
         val failure = assertFailsWith<IllegalStateException> {
-            client.sum(broken).await()
+            client.sum(broken)
         }
 
         assertEquals("outer", failure.message)
@@ -106,7 +112,7 @@ class StreamTest {
         }
 
         val failure = assertFailsWith<IllegalStateException> {
-            client.sumOnDefault(broken).await()
+            client.sumOnDefault(broken)
         }
 
         assertEquals("outer", failure.message)
@@ -130,7 +136,7 @@ class StreamTest {
             Rejections(count, last)
         }
 
-        val result = read(Batch(rejecting(3))).await()
+        val result = read(Batch(rejecting(3)))
 
         assertEquals(2, result.count)
         assertEquals(3, result.last)
@@ -146,7 +152,7 @@ class StreamTest {
         }
 
         val failure = assertFailsWith<ElementRejectedException> {
-            client.countTo(3, sink).await()
+            client.countTo(3, sink)
         }
 
         assertEquals(1, failure.element)
@@ -182,7 +188,7 @@ class StreamTest {
             Rejections(count, last)
         }
 
-        val result = emitted(Sink(sink)).await()
+        val result = emitted(Sink(sink))
 
         assertEquals(listOf(1, 3), received)
         assertEquals(1, result.count)
@@ -205,11 +211,57 @@ class StreamTest {
             Return(Totals(Sum(batch.values), Sum(produced), Sum(counted)))
         }
 
-        val result = totals(Batch(flowOf(1, 2, 3))).await()
+        val result = totals(Batch(flowOf(1, 2, 3)))
 
         assertEquals(6, result.input)
         assertEquals(30, result.produced)
         assertEquals(6, result.counted)
+    }
+
+    // A flow function emits models, nullable values and collections.
+    @Test
+    fun elementFlows() = stream { client ->
+        val ticks = client.ticks(3).toList().map { it.index to it.label }
+
+        assertEquals(listOf(0 to "even", 1 to null, 2 to "even"), ticks)
+        assertEquals(listOf(0, null, 2), client.gaps(3).toList())
+        assertEquals(listOf(emptyList(), listOf(0), listOf(0, 1)), client.batches(3).toList())
+    }
+
+    // A function reads the flows of the elements of its input flow, nullable ones included.
+    @Test
+    fun nestedFlows() = stream { client ->
+        val chunks = flowOf(Chunk("a", flowOf(1, 2), null), Chunk("b", flowOf(3), flowOf(10)))
+
+        assertEquals(listOf("a=3", "b=3+10"), client.chunkTotals(chunks))
+    }
+
+    // A flow of an element is read while its element is the current one, like the client keeps it.
+    @Test
+    fun lateNestedFlow() = stream { client ->
+        val chunks = flowOf(Chunk("a", flowOf(1, 2), null), Chunk("b", flowOf(3), null))
+
+        val failure = assertFailsWith<IllegalStateException> {
+            client.lateTotal(chunks)
+        }
+
+        val message = "A nested flow is read only while its element is the current one"
+        assertEquals(message, failure.message)
+    }
+
+    // Programs read the elements of those flows like function outputs.
+    @Test
+    fun elementFlowPrograms() = stream { client ->
+        val scaled by client.programs.creating(Int.adapter, Int.adapter.flow) { count ->
+            Ticks(count).Map(Int.adapter) { it.index * Literal(10) }
+        }
+
+        val counted by client.programs.creating(Int.adapter, Int.adapter) { count ->
+            Gaps(count).Count() + Batches(count).Count()
+        }
+
+        assertEquals(listOf(0, 10, 20), scaled(3).toList())
+        assertEquals(6, counted(3))
     }
 
     // Emits up to the element it rejects.

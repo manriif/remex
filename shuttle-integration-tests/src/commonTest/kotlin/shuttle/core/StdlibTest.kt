@@ -143,7 +143,7 @@ class StdlibTest {
             )
         }
 
-        val result = computed(Text("", -4)).await()
+        val result = computed(Text("", -4))
 
         assertEquals(4.0, result.root)
         assertEquals(3.0, result.rounded)
@@ -174,7 +174,7 @@ class StdlibTest {
             )
         }
 
-        val result = encoded(Text("hi", 0)).await()
+        val result = encoded(Text("hi", 0))
 
         assertEquals("aGk=", result.base64)
         assertEquals("hi", result.decoded)
@@ -206,7 +206,7 @@ class StdlibTest {
             )
         }
 
-        val result = parsed(Text("1m 30s", 0)).await()
+        val result = parsed(Text("1m 30s", 0))
 
         assertEquals(90L, result.seconds)
         assertEquals("PT1M30S", result.iso)
@@ -248,7 +248,7 @@ class StdlibTest {
             )
         }
 
-        val result = read(Text("a/b/c", 0)).await()
+        val result = read(Text("a/b/c", 0))
 
         assertEquals("a", result.before)
         assertEquals("c", result.after)
@@ -271,8 +271,8 @@ class StdlibTest {
         assertEquals(1, result.lastBefore)
 
         // A direct call computes the defaults it leaves out, like Kotlin.
-        assertEquals(3, client.indexOf("a/b/c", "/", startIndex = 2).await())
-        assertEquals(3, client.lastIndexOf("a/b/c", '/').await())
+        assertEquals(3, client.indexOf("a/b/c", "/", startIndex = 2))
+        assertEquals(3, client.lastIndexOf("a/b/c", '/'))
     }
 
     private fun run(block: suspend (ShuttleClient<RoundTripClientEnvironment>) -> Unit) =

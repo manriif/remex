@@ -2,7 +2,9 @@ package shuttle.database
 
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
+import shuttle.client.adapter.adapter
 import shuttle.client.ShuttleClient
 import shuttle.client.invocable.await
 import shuttle.database.dsl.ConnectAll
@@ -32,11 +34,11 @@ class ResourceTest {
     // A handle crosses inside models: in an output, and below the top of an input.
     @Test
     fun nestedHandles() = database { client, server ->
-        val session = client.connect("main").await()
+        val session = client.connect("main")
 
         assertEquals("main", session.name)
-        assertEquals("main", client.name(session.connection).await())
-        assertEquals(3 * 2 + 4, client.run(Query(session.connection, "abc"), 2).await())
+        assertEquals("main", client.name(session.connection))
+        assertEquals(3 * 2 + 4, client.run(Query(session.connection, "abc"), 2))
         assertFalse(server.opened.single().closed.isCompleted)
     }
 
@@ -52,7 +54,7 @@ class ResourceTest {
             Named(Names(sessions))
         }
 
-        assertEquals("db0db1", joined(Name("")).await().name)
+        assertEquals("db0db1", joined(Name("")).name)
         server.opened.forEach { it.closed.await() }
     }
 
@@ -72,9 +74,9 @@ class ResourceTest {
         }
 
         val handles = mutableListOf<ResourceHandle<Connection>>()
-        val _ = collect(Collect(2, FlowCollector { handles += it.connection })).await()
+        val _ = collect(Collect(2, FlowCollector { handles += it.connection }))
 
-        assertEquals(listOf("db0", "db1"), handles.map { client.name(it).await() })
+        assertEquals(listOf("db0", "db1"), handles.map { client.name(it) })
         assertTrue(server.opened.none { it.closed.isCompleted })
     }
 
@@ -94,7 +96,7 @@ class ResourceTest {
             Named(names)
         }
 
-        assertEquals("firstsecond", named(Uses(flowOf(Use(first), Use(second)))).await().name)
+        assertEquals("firstsecond", named(Uses(flowOf(Use(first), Use(second)))).name)
     }
 
     // A nullable handle is null or a handle, as a field, below a nullable model and in outputs.
@@ -102,14 +104,14 @@ class ResourceTest {
     fun nullableHandles() = database { client, _ ->
         val connection = client.exported("main")
 
-        assertEquals("main", client.nameOr(connection, "none").await())
-        assertEquals("none", client.nameOr(null, "none").await())
-        assertEquals(3 + 4, client.measure(Query(connection, "abc"), 0).await())
-        assertEquals(9, client.measure(null, 9).await())
-        assertEquals(null, client.find("").await().connection)
+        assertEquals("main", client.nameOr(connection, "none"))
+        assertEquals("none", client.nameOr(null, "none"))
+        assertEquals(3 + 4, client.measure(Query(connection, "abc"), 0))
+        assertEquals(9, client.measure(null, 9))
+        assertEquals(null, client.find("").connection)
 
-        val found = client.find("other").await().connection
-        assertEquals("other", client.name(found!!).await())
+        val found = client.find("other").connection
+        assertEquals("other", client.name(found!!))
     }
 
     // Handles travel in collections and maps, both ways.
@@ -121,10 +123,10 @@ class ResourceTest {
         val pooled = client.poolAll(
             connections = listOf(first, second),
             spare = mapOf("spare" to first, "none" to null)
-        ).await()
+        )
 
         assertEquals(listOf("a", "b", "a", "-"), pooled.names)
-        assertEquals("b", client.name(pooled.connections.first()).await())
+        assertEquals("b", client.name(pooled.connections.first()))
 
         val handled by client.programs.creating(Handles, Handled) { handles ->
             Return(
@@ -135,10 +137,10 @@ class ResourceTest {
             )
         }
 
-        val result = handled(Handles(listOf(first, second))).await()
+        val result = handled(Handles(listOf(first, second)))
 
         assertEquals("a", result.first)
-        assertEquals("b", client.name(result.connections.first()).await())
+        assertEquals("b", client.name(result.connections.first()))
     }
 
     // Handles stay on the server. Programs read them from a namespace, pass them to functions and
@@ -157,7 +159,7 @@ class ResourceTest {
             )
         }
 
-        assertEquals("3/4/3/Handle", sized(Name("b")).await().name)
+        assertEquals("3/4/3/Handle", sized(Name("b")).name)
         assertFalse(server.disks.disks.any { it.closed })
     }
 
@@ -182,8 +184,8 @@ class ResourceTest {
             )
         }
 
-        assertEquals("3/1/2/disk b", found(Name("b")).await().name)
-        assertEquals("none", found(Name("c")).await().name)
+        assertEquals("3/1/2/disk b", found(Name("b")).name)
+        assertEquals("none", found(Name("c")).name)
     }
 
     // A program reads a nullable handle and returns one.
@@ -209,10 +211,10 @@ class ResourceTest {
             MaybeOpened(Open(input.value))
         }
 
-        assertEquals("main", named(MaybeUse(connection)).await().name)
-        assertEquals("none", named(MaybeUse(null)).await().name)
-        assertEquals(null, opened(Name("")).await().connection)
-        assertEquals("kept", client.name(opened(Name("kept")).await().connection!!).await())
+        assertEquals("main", named(MaybeUse(connection)).name)
+        assertEquals("none", named(MaybeUse(null)).name)
+        assertEquals(null, opened(Name("")).connection)
+        assertEquals("kept", client.name(opened(Name("kept")).connection!!))
     }
 
     // A resource the invocation did not export is closed when it ends.
@@ -222,7 +224,7 @@ class ResourceTest {
             Return(Named(Open(input.value).Name()))
         }
 
-        assertEquals("local", name(Name("local")).await().name)
+        assertEquals("local", name(Name("local")).name)
         server.opened.single().closed.await()
     }
 
@@ -235,8 +237,41 @@ class ResourceTest {
             Return(Named(input.connection.Name()))
         }
 
-        assertEquals("kept", query(Use(connection)).await().name)
+        assertEquals("kept", query(Use(connection)).name)
         assertFalse(server.opened.single().closed.isCompleted)
+    }
+
+    // A returned flow reads a resource the client holds, at each collection.
+    @Test
+    fun flowReadsHeld() = database { client, _ ->
+        val connection = client.exported("held")
+
+        val names by client.programs.creating(Use, String.adapter.flow) { input ->
+            Produce(String.adapter) { collector ->
+                collector.Emit(input.connection.Name())
+            }
+        }
+
+        val flow = names(Use(connection))
+
+        assertEquals(listOf("held"), flow.toList())
+        assertEquals(listOf("held"), flow.toList())
+    }
+
+    // The client could never release a resource only a returned flow holds, so it is refused.
+    @Test
+    fun flowReadsUnheld() = database { client, _ ->
+        val names by client.programs.creating(Name, String.adapter.flow) { input ->
+            val connection by Open(input.value)
+
+            Produce(String.adapter) { collector ->
+                collector.Emit(connection.Name())
+            }
+        }
+
+        assertFailsWith<IllegalStateException> {
+            names(Name("local"))
+        }
     }
 
     // The client closes a resource through its handle.
@@ -262,11 +297,11 @@ class ResourceTest {
             Return(Named(input.connection.Name()))
         }
 
-        val _ = close(Use(connection)).await()
+        val _ = close(Use(connection))
         server.opened.single().closed.await()
 
         val failure = assertFailsWith<IllegalStateException> {
-            name(Use(connection)).await()
+            name(Use(connection))
         }
 
         assertTrue("closed" in failure.message.orEmpty(), failure.message)
@@ -275,10 +310,10 @@ class ResourceTest {
     // A direct call returns a handle, other direct calls take it.
     @Test
     fun directCalls() = database { client, _ ->
-        val connection = client.open("direct").await()
+        val connection = client.open("direct")
 
-        assertEquals("direct", client.name(connection).await())
-        assertEquals(3, client.query(connection, "abc").await())
+        assertEquals("direct", client.name(connection))
+        assertEquals(3, client.query(connection, "abc"))
     }
 
     // The resources a client holds are closed when its connection ends.
@@ -302,7 +337,7 @@ class ResourceTest {
             }
 
             val failure = assertFailsWith<IllegalStateException> {
-                name(Use(connection)).await()
+                name(Use(connection))
             }
 
             assertTrue("another connection" in failure.message.orEmpty(), failure.message)
@@ -326,7 +361,7 @@ class ResourceTest {
             Return(Opened(Open(input.value)))
         }
 
-        return open(Name(name)).await().connection
+        return open(Name(name)).connection
     }
 
     private fun database(

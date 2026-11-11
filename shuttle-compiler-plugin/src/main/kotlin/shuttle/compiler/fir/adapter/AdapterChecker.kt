@@ -171,6 +171,8 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
                         twin.annotation
                     )
 
+                    HotFlow -> reporter.reportOn(source, AdapterErrors.HOT_FLOW)
+
                     is Unannotated -> reporter.reportOn(
                         source,
                         AdapterErrors.MISSING_MODEL_ANNOTATION,
@@ -186,6 +188,14 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             twins.filter { !it.keepsHandles }.forEach { twin ->
                 if (type.holdsServerHandle(session, mutableSetOf())) {
                     reporter.reportOn(source, AdapterErrors.HANDLE_LEAVES_SERVER, twin.annotation)
+                }
+            }
+
+            // Nor does a flow, which only inputs and program outputs hold. A flow field is reported
+            // above, a flow of a nested model here.
+            twins.filter { !it.holdsFlows }.forEach { twin ->
+                if (type.nestsFlow(session, mutableSetOf())) {
+                    reporter.reportOn(source, AdapterErrors.STREAM_IN_OUTPUT, twin.annotation)
                 }
             }
 
@@ -225,6 +235,39 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         val parameters = constructor?.valueParameterSymbols.orEmpty()
 
         return parameters.any { it.resolvedReturnType.holdsServerHandle(session, visited) }
+    }
+
+    // Whether a model the type holds, or one of its nested models, holds a flow.
+    private fun ConeKotlinType.nestsFlow(
+        session: FirSession,
+        visited: MutableSet<ClassId>
+    ): Boolean {
+        val type = fullyExpandedType(session) as? ConeClassLikeType ?: return false
+        val classId = type.classId
+
+        if (classId in Kotlinx.Coroutines.Flow.streams) {
+            return false
+        }
+
+        val arguments = type.typeArguments.mapNotNull { it.type }
+
+        if (arguments.any { it.nestsFlow(session, visited) }) {
+            return true
+        }
+
+        if (classId in KotlinBuiltins || !visited.add(classId)) {
+            return false
+        }
+
+        val symbol = session.symbolProvider.getClassLikeSymbolByClassId(classId)
+        val constructor = (symbol as? FirClassSymbol<*>)?.primaryConstructorIfAny(session)
+        val parameters = constructor?.valueParameterSymbols.orEmpty()
+
+        return parameters.any { parameter ->
+            val field = parameter.resolvedReturnType.fullyExpandedType(session)
+            (field as? ConeClassLikeType)?.classId == Kotlinx.Coroutines.Flow.flow ||
+                    field.nestsFlow(session, visited)
+        }
     }
 
     // Whether the model or its nested models hold one of the types.

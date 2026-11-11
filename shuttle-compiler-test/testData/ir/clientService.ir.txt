@@ -189,11 +189,11 @@ FILE fqName:test fileName:/clientService.kt
     FUN name:twice visibility:public modality:ABSTRACT returnType:kotlin.Int
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestService
       VALUE_PARAMETER kind:Regular name:value index:1 type:kotlin.Int
-  FUN name:direct visibility:public modality:FINAL returnType:shuttle.client.invocable.Invocation<kotlin.Int>
+  FUN name:direct visibility:public modality:FINAL returnType:kotlin.Int [suspend]
     VALUE_PARAMETER kind:Regular name:client index:0 type:shuttle.client.service.ServiceContainer<out test.TestClientService.Provider>
     BLOCK_BODY
-      RETURN type=kotlin.Nothing from='public final fun direct (client: shuttle.client.service.ServiceContainer<out test.TestClientService.Provider>): shuttle.client.invocable.Invocation<kotlin.Int> declared in test'
-        CALL 'public abstract fun invoke (input: Input of shuttle.client.invocable.Invocable): shuttle.client.invocable.Invocation<Output of shuttle.client.invocable.Invocable> declared in shuttle.client.invocable.Invocable' type=shuttle.client.invocable.Invocation<kotlin.Int> origin=null
+      RETURN type=kotlin.Nothing from='public final fun direct (client: shuttle.client.service.ServiceContainer<out test.TestClientService.Provider>): kotlin.Int declared in test'
+        CALL 'public abstract fun invoke (input: Input of shuttle.client.invocable.Invocable): Output of shuttle.client.invocable.Invocable declared in shuttle.client.invocable.Invocable' type=kotlin.Int origin=null
           ARG <this>: CALL 'internal final fun <get-twice$72109b6f> (): shuttle.client.invocable.Invocable<kotlin.Int, shuttle.reference.IntReference, shuttle.reference.IntReference, kotlin.Int> declared in test.TestClientService.Stub' type=shuttle.client.invocable.Invocable<kotlin.Int, shuttle.reference.IntReference, shuttle.reference.IntReference, kotlin.Int> origin=GET_PROPERTY
             ARG <this>: CALL 'public abstract fun get (key: test.TestClientService.Companion): test.TestClientService.Stub declared in test.TestClientService.Provider' type=test.TestClientService.Stub origin=GET_ARRAY_ELEMENT
               ARG <this>: CALL 'public abstract fun <get-services> (): Services of shuttle.client.service.ServiceContainer declared in shuttle.client.service.ServiceContainer' type=test.TestClientService.Provider origin=GET_PROPERTY

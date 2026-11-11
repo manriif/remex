@@ -15,6 +15,7 @@ import shuttle.adapter.TransferAdapter
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.reference.BuiltinType
 import shuttle.client.compiler.reference.CompositeReferenceImpl
+import shuttle.client.compiler.reference.FlowReferenceImpl
 import shuttle.client.compiler.reference.ArrayReferenceImpl
 import shuttle.client.compiler.reference.ListReferenceImpl
 import shuttle.client.compiler.reference.SetReferenceImpl
@@ -42,6 +43,7 @@ import shuttle.reference.CharReference
 import shuttle.reference.CompositeReference
 import shuttle.reference.DoubleReference
 import shuttle.reference.FloatReference
+import shuttle.reference.FlowReference
 import shuttle.reference.IntReference
 import shuttle.reference.LongReference
 import shuttle.reference.OptionalReference
@@ -130,6 +132,15 @@ internal class ExporterImpl<Root, Export>(
             exportPart(path, "second", triple.part { it.impl.second }, second),
             exportPart(path, "third", triple.part { it.impl.third }, third)
         )
+    }
+
+    // One leaf, the closure of the flow. An element is read from its own handle.
+    override fun <T> exportFlow(
+        property: KProperty1<Export, FlowReference<T>>,
+        adapter: ExportAdapter<T, *>
+    ): FlowReference<T> = export(property) { path ->
+        val operand = add(path, ValueType.OfFlow, getter.then(property))
+        FlowReferenceImpl(operand) { element -> adapter.pulledFrom(element) }
     }
 
     private fun <P : BuiltinReference<P>> exportRegular(

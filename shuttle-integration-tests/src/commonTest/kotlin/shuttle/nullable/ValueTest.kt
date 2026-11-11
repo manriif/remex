@@ -64,7 +64,7 @@ class ValueTest {
             )
         }
 
-        val present = described(Request("a", Bounds(1, null), 3.seconds)).await()
+        val present = described(Request("a", Bounds(1, null), 3.seconds))
 
         assertEquals("Bounds(low=1, high=null)", present.text)
         assertEquals("Bounds(low=1, high=null)", present.model)
@@ -73,7 +73,7 @@ class ValueTest {
         assertEquals(true, present.same)
         assertEquals(1, present.fallback)
 
-        val absent = described(Request("b", null, null)).await()
+        val absent = described(Request("b", null, null))
 
         assertEquals("null", absent.text)
         assertEquals("Bounds(low=9, high=null)", absent.model)
@@ -105,7 +105,7 @@ class ValueTest {
             Return(Held(awaited, timed, measured, span, timeout))
         }
 
-        val result = held(Request("a", Bounds(4, null), 3.seconds)).await()
+        val result = held(Request("a", Bounds(4, null), 3.seconds))
 
         assertEquals(4, result.awaited.low)
         assertNull(result.awaited.high)
@@ -116,7 +116,7 @@ class ValueTest {
         assertEquals(1.seconds, result.span)
 
         assertFailsWith<IllegalArgumentException> {
-            held(Request("b", null, 3.seconds)).await()
+            held(Request("b", null, 3.seconds))
         }
     }
 
@@ -143,7 +143,7 @@ class ValueTest {
             )
         }
 
-        val absent = nulls(Request("a", null, null)).await()
+        val absent = nulls(Request("a", null, null))
 
         assertNull(absent.span)
         assertNull(absent.later)
@@ -151,7 +151,7 @@ class ValueTest {
         assertNull(absent.high)
         assertEquals("null", absent.text)
 
-        val present = nulls(Request("b", Bounds(1, null), null)).await()
+        val present = nulls(Request("b", Bounds(1, null), null))
 
         assertEquals(1, present.later?.low)
         assertEquals("Span(low=1, high=null)", present.text)
@@ -173,13 +173,13 @@ class ValueTest {
             Return(Async { answer }.Await())
         }
 
-        val absent = shaped(Request("a", null, null)).await()
+        val absent = shaped(Request("a", null, null))
 
         assertEquals(true, absent.missing)
         assertNull(absent.span)
         assertNull(absent.timeout)
 
-        val present = shaped(Request("b", Bounds(2, null), null)).await()
+        val present = shaped(Request("b", Bounds(2, null), null))
 
         assertEquals(false, present.missing)
         assertEquals(2, present.span?.low)

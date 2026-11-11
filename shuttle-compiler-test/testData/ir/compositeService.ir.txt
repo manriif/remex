@@ -254,9 +254,9 @@ FILE fqName:test fileName:/compositeService.kt
                         ARG <this>: GET_VAR 'reader: shuttle.server.adapter.FunctionArgumentReader declared in test.CompositeServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionArgumentReader origin=null
                   CALL 'public abstract fun writeString (value: kotlin.String): kotlin.Unit declared in shuttle.server.adapter.ResultWriter' type=kotlin.Unit origin=null
                     ARG <this>: GET_VAR 'writer: shuttle.server.adapter.FunctionResultWriter declared in test.CompositeServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionResultWriter origin=null
-                    ARG value: CALL 'public open fun label (<this>: test.Status): kotlin.String declared in test.CompositeServerService' type=kotlin.String origin=null
-                      ARG <this>(index:0): GET_VAR 'service: test.CompositeServerService declared in test.CompositeServerService.Companion.install' type=test.CompositeServerService origin=null
-                      ARG <this>(index:1): GET_VAR 'val tmp_2: test.Status declared in test.CompositeServerService.Companion.install.<anonymous>' type=test.Status origin=null
+                    ARG value: CALL 'public open fun label (receiver: test.Status): kotlin.String declared in test.CompositeServerService' type=kotlin.String origin=null
+                      ARG <this>: GET_VAR 'service: test.CompositeServerService declared in test.CompositeServerService.Companion.install' type=test.CompositeServerService origin=null
+                      ARG receiver: GET_VAR 'val tmp_2: test.Status declared in test.CompositeServerService.Companion.install.<anonymous>' type=test.Status origin=null
     CONSTRUCTOR visibility:public returnType:test.CompositeServerService [primary]
       BLOCK_BODY
         DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
@@ -282,13 +282,13 @@ FILE fqName:test fileName:/compositeService.kt
         public open fun toString (): kotlin.String declared in test.CompositeService.Faults
     FUN name:label visibility:public modality:OPEN returnType:kotlin.String
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CompositeServerService
-      VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:test.Status
+      VALUE_PARAMETER kind:Regular name:receiver index:1 type:test.Status
       overridden:
-        public abstract fun label (<this>: test.Status): kotlin.String declared in test.CompositeServerServiceFunctions
+        public abstract fun label (receiver: test.Status): kotlin.String declared in test.CompositeServerServiceFunctions
       BLOCK_BODY
-        RETURN type=kotlin.Nothing from='public open fun label (<this>: test.Status): kotlin.String declared in test.CompositeServerService'
+        RETURN type=kotlin.Nothing from='public open fun label (receiver: test.Status): kotlin.String declared in test.CompositeServerService'
           CALL 'public final fun <get-name> (): kotlin.String declared in test.Status' type=kotlin.String origin=GET_PROPERTY
-            ARG <this>: GET_VAR '<this>(index:1): test.Status declared in test.CompositeServerService.label' type=test.Status origin=null
+            ARG <this>: GET_VAR 'receiver: test.Status declared in test.CompositeServerService.label' type=test.Status origin=null
     FUN name:waitFor visibility:public modality:OPEN returnType:test.Status
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CompositeServerService
       VALUE_PARAMETER kind:Regular name:span index:1 type:test.Span
@@ -985,7 +985,7 @@ FILE fqName:test fileName:test/CompositeServerServiceFunctions.kt
         public open fun toString (): kotlin.String declared in kotlin.Any
     FUN GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:label visibility:public modality:ABSTRACT returnType:kotlin.String
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CompositeServerServiceFunctions
-      VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:test.Status
+      VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:receiver index:1 type:test.Status
     FUN GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:waitFor visibility:public modality:ABSTRACT returnType:test.Status
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.CompositeServerServiceFunctions
       VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:span index:1 type:test.Span

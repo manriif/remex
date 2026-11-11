@@ -431,6 +431,8 @@ internal sealed class RuntimeValue {
             ValueType.OfResource -> invalid("A resource comes from the client by its id")
             is ValueType.Elements, ValueType.OfMap ->
                 invalid("A collection comes from the client as its leaves")
+
+            ValueType.OfFlow -> invalid("A flow comes from the client as a closure")
         }
 
         fun of(leaf: Value<*>?): RuntimeValue =

@@ -18,6 +18,7 @@ import shuttle.reference.OptionalReference
 import shuttle.reference.ShortReference
 import shuttle.reference.StringReference
 import shuttle.reference.Reference
+import shuttle.reference.FlowExportAdapter
 import shuttle.reference.FlowReference
 import shuttle.reference.FlowCollectorReference
 
@@ -26,9 +27,8 @@ public sealed interface ReferenceValueAdapter<Value, Reference> :
     ReferenceImportAdapter<Value, Reference>,
     ExportAdapter<Reference, Value> {
 
-    // Seen as a reference adapter only, so the reference import is picked.
-    public val flow: ReferenceImportAdapter<Flow<Value>, FlowReference<Reference>>
-        get() = ReferenceImportAdapter { importFlow(Flow<Value>::self, this@ReferenceValueAdapter) }
+    public val flow: ReferenceFlowAdapter<Value, Reference>
+        get() = ReferenceFlowAdapterImpl(this)
 
     public val collector:
         ReferenceImportAdapter<FlowCollector<Value>, FlowCollectorReference<Reference>>
@@ -36,6 +36,11 @@ public sealed interface ReferenceValueAdapter<Value, Reference> :
             importFlowCollector(FlowCollector<Value>::self, this@ReferenceValueAdapter)
         }
 }
+
+// Adapts a flow of builtin values to program inputs and outputs.
+public sealed interface ReferenceFlowAdapter<Value, Reference> :
+    ReferenceImportAdapter<Flow<Value>, FlowReference<Reference>>,
+    ExportAdapter<FlowReference<Reference>, Flow<Value>>
 
 public sealed interface ReferenceBuiltinAdapter<
         Value : Any,
@@ -78,3 +83,17 @@ public val String.Companion.adapter: ReferenceBuiltinAdapter<String, StringRefer
 
 public val ByteArrayAdapter: ReferenceBuiltinAdapter<ByteArray, ByteArrayReference>
     get() = ByteArrayReferenceAdapter
+
+///////////////////////////////////////////////////////////////////////////
+// Flow
+///////////////////////////////////////////////////////////////////////////
+
+// Seen as a reference adapter only, so the reference import is picked.
+private class ReferenceFlowAdapterImpl<Value, Reference>(
+    private val element: ReferenceValueAdapter<Value, Reference>
+) : ReferenceFlowAdapter<Value, Reference>,
+    ExportAdapter<FlowReference<Reference>, Flow<Value>> by FlowExportAdapter(element) {
+
+    override fun ReferenceImporter<Flow<Value>>.create(): FlowReference<Reference> =
+        importFlow(Flow<Value>::self, element)
+}

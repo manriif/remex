@@ -25,21 +25,21 @@ class NullableTest {
     // Present and absent models cross both ways, nested ones and nullable leaves included.
     @Test
     fun function() = nullable { client ->
-        val absent = client.find("a", null, null).await()
+        val absent = client.find("a", null, null)
 
         assertEquals("a", absent.name)
         assertNull(absent.window)
 
-        val bounded = client.find("b", Range(1, 5, null, 2.seconds), null).await()
+        val bounded = client.find("b", Range(1, 5, null, 2.seconds), null)
 
         assertEquals(1, bounded.window?.start)
         assertEquals(5, bounded.window?.end)
 
-        val limited = client.find("c", Range(2, null, Limit(3), 4.seconds), null).await()
+        val limited = client.find("c", Range(2, null, Limit(3), 4.seconds), null)
 
         assertEquals(7, limited.window?.end)
 
-        val open = client.find("d", Range(3, null, null, 1.seconds), null).await()
+        val open = client.find("d", Range(3, null, null, 1.seconds), null)
 
         assertEquals(3, open.window?.start)
         assertNull(open.window?.end)
@@ -60,12 +60,12 @@ class NullableTest {
             Answer(bounds.IsNull(), Null, request.timeout)
         }
 
-        val absent = span(Request("a", null, null)).await()
+        val absent = span(Request("a", null, null))
 
         assertEquals(true, absent.missing)
         assertNull(absent.span)
 
-        val present = span(Request("b", Bounds(1, null), 3.seconds)).await()
+        val present = span(Request("b", Bounds(1, null), 3.seconds))
 
         assertEquals(false, present.missing)
         assertEquals(1, present.span?.low)
@@ -86,13 +86,13 @@ class NullableTest {
             Return(answer)
         }
 
-        val answer = low(Request("a", Bounds(4, 6), null)).await()
+        val answer = low(Request("a", Bounds(4, 6), null))
 
         assertEquals(4, answer.span?.low)
         assertEquals(2.seconds, answer.timeout)
 
         assertFailsWith<NullPointerException> {
-            low(Request("b", null, null)).await()
+            low(Request("b", null, null))
         }
     }
 
@@ -101,8 +101,8 @@ class NullableTest {
     fun composite() = nullable { client ->
         val deadline = Instant.fromEpochSeconds(100, 7)
 
-        assertEquals(deadline, client.find("a", null, deadline).await().deadline)
-        assertNull(client.find("b", null, null).await().deadline)
+        assertEquals(deadline, client.find("a", null, deadline).deadline)
+        assertNull(client.find("b", null, null).deadline)
     }
 
     // A defaulted nullable field given as null stays null, a left out one takes its default.
@@ -122,7 +122,7 @@ class NullableTest {
             )
         }
 
-        val result = paged(Request("abc", null, null)).await()
+        val result = paged(Request("abc", null, null))
 
         assertEquals("abc 3 3 1", result.left)
         assertEquals("abc null null null", result.given)
@@ -130,7 +130,7 @@ class NullableTest {
         assertEquals("abc null 0 1", result.earlier)
 
         // A direct call passes the Kotlin model, its defaults already applied.
-        assertEquals("abc null 0 1", client.paged("abc", number = null).await())
+        assertEquals("abc null 0 1", client.paged("abc", number = null))
     }
 
     // A function input built by hand is a program value. A given field keeps its presence,
@@ -152,7 +152,7 @@ class NullableTest {
             )
         }
 
-        val result = compared(Request("abc", null, null)).await()
+        val result = compared(Request("abc", null, null))
 
         assertEquals("Page(text=abc, number=null, limit=null, deadline=null)", result.text)
         assertEquals(true, result.given)
@@ -168,9 +168,9 @@ class NullableTest {
             Levels(Level(Null, Literal(3.seconds)))
         }
 
-        assertNull(absent(Request("a", null, null)).await().level)
+        assertNull(absent(Request("a", null, null)).level)
 
-        val level = present(Request("b", null, null)).await().level
+        val level = present(Request("b", null, null)).level
 
         assertNull(level?.depth)
         assertEquals(3.seconds, level?.timeout)
@@ -203,7 +203,7 @@ class NullableTest {
             Timings(total, missing)
         }
 
-        val result = timings(Request("a", null, null)).await()
+        val result = timings(Request("a", null, null))
 
         assertEquals(5.seconds, result.total)
         assertEquals(1, result.missing)
@@ -216,11 +216,11 @@ class NullableTest {
             Timed(timed.name, timed.timeout)
         }
 
-        val present = echo(Timed("a", 2.seconds)).await()
+        val present = echo(Timed("a", 2.seconds))
 
         assertEquals("a", present.name)
         assertEquals(2.seconds, present.timeout)
-        assertNull(echo(Timed("b", null)).await().timeout)
+        assertNull(echo(Timed("b", null)).timeout)
     }
 
     // A program model built in a program takes bare values and Null in its nullable fields.
@@ -233,7 +233,7 @@ class NullableTest {
             Answer(copy.timeout.IsNull(), Span(bounds.low, bounds.high), Null)
         }
 
-        val result = built(Request("a", null, null)).await()
+        val result = built(Request("a", null, null))
 
         assertEquals(true, result.missing)
         assertEquals(1, result.span?.low)
@@ -261,7 +261,7 @@ class NullableTest {
             )
         }
 
-        val given = checked(Request("a", null, 2.seconds)).await()
+        val given = checked(Request("a", null, 2.seconds))
 
         assertEquals(true, given.bare)
         assertEquals(false, given.absent)
@@ -274,7 +274,7 @@ class NullableTest {
         assertEquals(7, given.given)
         assertEquals(3, given.generic)
 
-        val missing = checked(Request("b", null, null)).await()
+        val missing = checked(Request("b", null, null))
 
         assertEquals(false, missing.bare)
         assertEquals(true, missing.absent)
@@ -291,7 +291,7 @@ class NullableTest {
         }
 
         val failure = assertFailsWith<IllegalStateException> {
-            shapeless(Request("a", null, null)).await()
+            shapeless(Request("a", null, null))
         }
 
         assertEquals(true, failure.message?.startsWith("Null has no shape here"))
@@ -307,7 +307,7 @@ class NullableTest {
         }
 
         val failure = assertFailsWith<IllegalArgumentException> {
-            widened(Request("a", Bounds(1, 2), null)).await()
+            widened(Request("a", Bounds(1, 2), null))
         }
 
         assertEquals("Int cannot be combined with String", failure.message)
@@ -331,7 +331,7 @@ class NullableTest {
             )
         }
 
-        assertEquals(7, checked(Request("a", null, null)).await().zero)
+        assertEquals(7, checked(Request("a", null, null)).zero)
     }
 
     private fun nullable(

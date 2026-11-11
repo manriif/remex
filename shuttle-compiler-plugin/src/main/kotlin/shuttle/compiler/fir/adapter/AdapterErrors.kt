@@ -25,6 +25,7 @@ internal object AdapterErrors : KtDiagnosticsContainer() {
     val UNSUPPORTED_TYPE by error1<KtElement, ConeKotlinType>()
     val MISSING_MODEL_ANNOTATION by error2<KtElement, ClassId, List<ClassId>>()
     val STREAM_IN_OUTPUT by error1<KtElement, ClassId>()
+    val HOT_FLOW by error0<KtElement>()
 
     val HANDLE_LEAVES_SERVER by error1<KtElement, ClassId>()
 
@@ -125,8 +126,16 @@ private object AdapterErrorMessages : BaseDiagnosticRendererFactory() {
 
         map.put(
             AdapterErrors.STREAM_IN_OUTPUT,
-            "{0} models cannot hold streams. Emit into a FlowCollector input instead.",
+            "{0} models cannot hold this stream. Only @ProgramOutput models hold flows, and no " +
+                    "output holds a FlowCollector. To return a model with a flow, write a " +
+                    "program whose @ProgramOutput model holds the flow of a flow function.",
             ANNOTATION
+        )
+
+        map.put(
+            AdapterErrors.HOT_FLOW,
+            "Shuttle flows are cold. Declare a Flow, then make it hot on the client with stateIn " +
+                    "or shareIn."
         )
 
         map.put(

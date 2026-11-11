@@ -6,7 +6,6 @@ import shuttle.annotation.ClientService
 import shuttle.annotation.Inline
 import shuttle.annotation.Service
 import shuttle.annotation.ShuttleGeneratedApi
-import shuttle.client.invocable.Invocation
 import shuttle.client.service.ClientServiceFactory
 import shuttle.client.dsl.BlockScope
 import shuttle.client.service.ServiceContainer
@@ -32,7 +31,7 @@ class TestClientService {
     ): IntReference = fallback()
 }
 
-fun direct(client: ServiceContainer<out TestClientService.Provider>): Invocation<Int> =
+suspend fun direct(client: ServiceContainer<out TestClientService.Provider>): Int =
     client.services[TestClientService].`twice$72109b6f`(5)
 
 fun factory(): ClientServiceFactory<TestClientService, TestClientService.Stub> =

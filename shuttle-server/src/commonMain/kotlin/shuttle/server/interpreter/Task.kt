@@ -7,13 +7,13 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withTimeoutOrNull
 import shuttle.instruction.AbortRuntimeInstruction
+import shuttle.instruction.RequireRuntimeInstruction
 import shuttle.instruction.AddArithmeticOperationInstruction
 import shuttle.instruction.AndBitwiseOperationInstruction
 import shuttle.instruction.AndLogicalOperationInstruction
@@ -213,7 +213,8 @@ internal class Task(
     private class Handler(val index: Int, val depth: Int)
 
     // A mutable variable shared with the tasks launched after its declaration.
-    private class Cell(var value: RuntimeValue)
+    // Its id tells the flows sharing it apart from those having their own.
+    class Cell(val id: Int, var value: RuntimeValue)
 
     // Runs until the task ends or returns, or until the end of the program.
     suspend fun run(): RuntimeValue? {
@@ -263,7 +264,8 @@ internal class Task(
             is ConstantLoadVariableInstruction -> push(program.constants[instruction.index.toInt()])
             is LocalLoadVariableInstruction -> push(load(instruction.index))
             is LocalStoreVariableInstruction -> store(instruction.index, pop())
-            is LocalDeclareVariableInstruction -> locals[instruction.index.toInt()] = Cell(pop())
+            is LocalDeclareVariableInstruction ->
+                locals[instruction.index.toInt()] = invocation.variable(pop())
 
             is LocalPullVariableInstruction ->
                 store(instruction.index, host.import(instruction.index))
@@ -285,6 +287,11 @@ internal class Task(
 
             RequireNotNullRuntimeInstruction -> if (peek() == Null) {
                 throw NullPointerException()
+            }
+
+            RequireRuntimeInstruction -> {
+                val message = pop().asString()
+                require(pop().asBoolean()) { message }
             }
 
             EchoRuntimeInstruction -> host.echo(pop().asString())
@@ -949,15 +956,12 @@ internal class Task(
         push(invocation.handle(FlowSource.Client(instruction.stream, parent)))
     }
 
-    // The producer starts with the collector on its stack. Rendezvous, like kotlinx produce.
+    // The flow is cold. Its producer runs only when it is collected.
     private fun produce(instruction: ProduceStreamInstruction) {
-        val channel = Channel<Element>()
-        val collector = invocation.handle(CollectorTarget.Produced(channel))
-        val producer = Task(invocation, next, locals.copyOf(), listOf(collector))
+        val end = instruction.endIndex.toInt()
 
-        invocation.produce(producer, channel)
-        push(invocation.handle(FlowSource.Produced(channel)))
-        next = instruction.endIndex.toInt()
+        push(invocation.handle(FlowSource.Produced(invocation, next, end, locals.copyOf())))
+        next = end
     }
 
     // Pops the fields, the first one on top, then the collector.

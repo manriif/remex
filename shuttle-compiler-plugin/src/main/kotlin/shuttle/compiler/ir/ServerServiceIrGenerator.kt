@@ -272,28 +272,15 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         val inputs = declared.wireInputs(service, finder)
         val unwrapped = inputs.map { types.unwrapped(it.second) }
 
-        val implementation = when {
-            function.objectReceiver != null -> implementation(
-                name = function.name,
-                receiver = function.objectReceiver.defaultType,
-                types = unwrapped,
-                property = declared.property
-            )
+        // An object receiver is not read, the call passes the object.
+        val receiver = function.objectReceiver?.defaultType
+        val receives = receiver != null || declared.inputReceiver
 
-            declared.inputReceiver -> implementation(
-                name = function.name,
-                receiver = unwrapped.first(),
-                types = unwrapped.drop(1),
-                property = declared.property
-            )
-
-            else -> implementation(
-                name = function.name,
-                receiver = null,
-                types = unwrapped,
-                property = declared.property
-            )
-        }
+        val implementation = implementation(
+            name = function.name,
+            types = listOfNotNull(receiver) + unwrapped,
+            property = declared.property && !receives
+        )
 
         return CalledFunction(
             implementation = implementation,
@@ -349,26 +336,18 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         }
     }
 
-    // The function of the server service, or of its functions interface, taking these types.
-    // A function called on an object has it as receiver.
-    // A property is implemented as one, and read through its getter.
+    // The function of the server service, or of its functions interface, taking these types,
+    // its receiver first. A property without a receiver is read through its getter.
     private fun IrClass.implementation(
         name: Name,
-        receiver: IrType?,
         types: List<IrType>,
-        property: Boolean = false
+        property: Boolean
     ): IrSimpleFunction = allFunctions(property).firstOrNull { (candidateName, candidate) ->
         val parameters = candidate.parameters.filter { it.kind == Regular }
-        val extension = candidate.parameters.firstOrNull { it.kind == ExtensionReceiver }
-
-        val receives = if (receiver == null) {
-            extension == null
-        } else {
-            extension != null && extension.type.sameAs(receiver)
-        }
+        val extension = candidate.parameters.any { it.kind == ExtensionReceiver }
 
         candidateName == name &&
-                receives &&
+                !extension &&
                 parameters.size == types.size &&
                 parameters.zip(types).all { (parameter, type) -> parameter.type.sameAs(type) }
     }?.second ?: error("${this.name} does not implement $name")

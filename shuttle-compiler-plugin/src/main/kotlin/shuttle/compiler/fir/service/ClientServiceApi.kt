@@ -19,6 +19,7 @@ import com.squareup.kotlinpoet.TypeAliasSpec
 import com.squareup.kotlinpoet.TypeName
 import com.squareup.kotlinpoet.TypeSpec
 import com.squareup.kotlinpoet.TypeVariableName
+import com.squareup.kotlinpoet.UNIT
 import com.squareup.kotlinpoet.WildcardTypeName.Companion.producerOf
 import com.squareup.kotlinpoet.asClassName
 import com.squareup.kotlinpoet.joinToCode
@@ -33,10 +34,13 @@ import org.jetbrains.kotlin.fir.types.isMarkedNullable
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.StandardClassIds
+import shuttle.compiler.Kotlinx
 import shuttle.compiler.Shuttle
 import shuttle.compiler.fir.adapter.FunctionInputTwin
 import shuttle.compiler.fir.adapter.FunctionOutputTwin
 import shuttle.compiler.fir.adapter.KotlinBuiltins
+import shuttle.compiler.fir.adapter.KotlinPrimitiveArrays
 import shuttle.compiler.fir.adapter.TwinField
 import kotlin.reflect.KClass
 
@@ -52,6 +56,14 @@ internal class ClientServiceApi(
         clientService.createNestedClassId(ClientServiceNames.provider).className()
 
     private val scope = Shuttle.Client.BlockScope.classId.className().parameterizedBy(STAR)
+
+    private val container = Shuttle.Client.Service.ServiceContainer.classId.className()
+        .parameterizedBy(producerOf(provider))
+
+    // @file:OptIn(ShuttleGeneratedApi::class), for the helpers generated code calls.
+    private val optIn = AnnotationSpec.builder(ClassName("kotlin", "OptIn")).useSiteTarget(FILE)
+        .addMember("%T::class", Shuttle.Annotation.ShuttleGeneratedApi.classId.className())
+        .build()
 
     // The Import fields of the synthesized input models, which programs pass. They are read from
     // the signature, since the models are written with this API and do not exist yet.
@@ -116,11 +128,16 @@ internal class ClientServiceApi(
             "${clientService.shortClassName}Api"
         )
 
-        service.functions.forEach { function ->
-            if (function.objectReceiver == null && !function.holdsHandle()) {
-                file.addFunction(direct(function))
-            }
+        val functions = service.functions.filter { function ->
+            function.objectReceiver == null && !function.holdsHandle()
         }
+
+        // A flow function calls the generated API helper.
+        if (functions.any { it.flow }) {
+            file.addAnnotation(optIn)
+        }
+
+        functions.forEach { file.addFunction(direct(it)) }
 
         signatures()?.let(file::addType)
 
@@ -202,11 +219,7 @@ internal class ClientServiceApi(
         ).addAnnotation(
             AnnotationSpec.builder(Suppress::class).useSiteTarget(FILE)
                 .addMember("%S", "FunctionName").build()
-        ).addAnnotation(
-            AnnotationSpec.builder(ClassName("kotlin", "OptIn")).useSiteTarget(FILE)
-                .addMember("%T::class", Shuttle.Annotation.ShuttleGeneratedApi.classId.className())
-                .build()
-        )
+        ).addAnnotation(optIn)
 
         val functionPrograms = service.functions.flatMap(::programs)
 
@@ -241,17 +254,17 @@ internal class ClientServiceApi(
     // Direct
     ///////////////////////////////////////////////////////////////////////////
 
-    // fun ServiceContainer<out Provider>.name(input: Input): Invocation<Output>
+    // suspend fun ServiceContainer<out Provider>.name(input: Input): Output
     // A function of the service body takes its parameters, and its receiver first, like the
-    // fields of its synthesized input.
+    // fields of its synthesized input. The call runs in the calling coroutine.
     private fun direct(function: ServiceFunction): FunSpec {
-        val container = Shuttle.Client.Service.ServiceContainer.classId.className()
-            .parameterizedBy(producerOf(provider))
+        if (function.flow) {
+            return directFlow(function)
+        }
 
         val value = function.models?.output?.value?.typeName(session)
             ?: function.output.valueTypeName()
 
-        val output = Shuttle.Client.Invocable.invocation.className().parameterizedBy(value)
         val input = function.models?.input
 
         val parameters = input?.fields?.map { (name, type) ->
@@ -274,18 +287,68 @@ internal class ClientServiceApi(
             else -> CodeBlock.of("%N", parameters.single())
         }
 
+        val direct = FunSpec.builder(function.name.asString())
+            .addModifiers(KModifier.SUSPEND)
+            .receiver(container)
+            .addParameters(parameters)
+
+        return if (value == UNIT) {
+            direct.addStatement("%L", directCall(function, argument)).build()
+        } else {
+            direct.returns(value).addStatement("return %L", directCall(function, argument)).build()
+        }
+    }
+
+    // fun ServiceContainer<out Provider>.name(parameters): Flow<Element>
+    // Each collection runs one invocation, emitting into the collector its input ends with.
+    private fun directFlow(function: ServiceFunction): FunSpec {
+        val input = function.models!!.input!!
+        val (collector, collectorType) = input.fields.last()
+
+        val parameters = input.fields.dropLast(1).map { (name, type) ->
+            input.parameter(name, type.typeName(session))
+        }
+
+        val element = (collectorType.typeName(session) as ParameterizedTypeName).typeArguments
+            .single()
+
+        val arguments = parameters.map { CodeBlock.of("%N", it) } +
+                CodeBlock.of("%N", collector.asString())
+
+        val argument = CodeBlock.of(
+            "%T(%L)",
+            input.model.className(),
+            arguments.joinToCode()
+        )
+
+        val invocationFlow = Shuttle.Client.Stream.invocationFlow
+
+        val flow = MemberName(
+            invocationFlow.packageName.asString(),
+            invocationFlow.callableName.asString()
+        )
+
         return FunSpec.builder(function.name.asString())
             .receiver(container)
             .addParameters(parameters)
-            .returns(output)
+            .returns(Kotlinx.Coroutines.Flow.flow.className().parameterizedBy(element))
             .addStatement(
-                "return %L.%N(%L)",
-                implementation("services"),
-                ClientServiceNames.property(function.name, function.key).asString(),
-                argument
+                "return %M { %N -> %L }",
+                flow,
+                collector.asString(),
+                directCall(function, argument)
             )
             .build()
     }
+
+    // services[ClientService].name$key(argument)
+    private fun directCall(function: ServiceFunction, argument: CodeBlock): CodeBlock =
+        CodeBlock.of(
+            "%L.%N(%L)",
+            implementation("services"),
+            ClientServiceNames.property(function.name, function.key).asString(),
+            argument
+        )
 
     ///////////////////////////////////////////////////////////////////////////
     // Programs
@@ -503,11 +566,10 @@ internal class ClientServiceApi(
         val collector = fields.lastOrNull() ?: return emptyList()
 
         val element = (collector.type as? ParameterizedTypeName)?.typeArguments?.singleOrNull()
-        val builtin = Shuttle.Reference.builtins.indexOfFirst { it.className() == element }
+            ?: return emptyList()
 
-        if (element == null || builtin < 0) {
-            return emptyList()
-        }
+        val adapter = function.signature.output.arguments.singleOrNull()?.let(::exportAdapter)
+            ?: return emptyList()
 
         val name = ClientServiceNames.program(function.name).asString()
         val property = ClientServiceNames.property(function.name, function.key).asString()
@@ -526,18 +588,6 @@ internal class ClientServiceApi(
             arguments.joinToCode()
         )
 
-        // The reference adapter of the builtin, so the flow gives references.
-        val adapters = Shuttle.Client.Adapter.fqn.asString()
-
-        val value = KotlinBuiltins[builtin]
-
-        // A ByteArray has no companion to extend.
-        val adapter = if (element == Shuttle.Reference.byteArray.className()) {
-            CodeBlock.of("%M", MemberName(adapters, "ByteArrayAdapter"))
-        } else {
-            CodeBlock.of("%T.%M", value.className(), MemberName(adapters, "adapter"))
-        }
-
         val body = CodeBlock.of(
             "return with(%N) { Produce(%L) { %N -> %L } }\n",
             ClientServiceNames.scopeContext.asString(),
@@ -546,18 +596,121 @@ internal class ClientServiceApi(
             call
         )
 
-        val flow = Shuttle.Reference.flow.className()
-        val reference = Shuttle.Reference.builtins[builtin].className()
-
         val program = ApiProgram(
             name = name,
             receiver = receiver?.let { ParameterSpec.unnamed(it.type) },
             parameters = parameters,
-            returns = flow.parameterizedBy(reference),
+            returns = Shuttle.Reference.flow.className().parameterizedBy(element),
             body = body
         )
 
         return listOf(program)
+    }
+
+    // The adapter programs read the elements of a flow with, like a function output: the
+    // reference adapter of a builtin, the companion of a model, or one built for the type.
+    // Null for a handle, which never leaves the server, or a composite whose mapper is unreadable.
+    private fun exportAdapter(type: SignatureType): CodeBlock? {
+        val classId = type.classId
+        val builtin = KotlinBuiltins.indexOf(classId)
+
+        if (builtin >= 0) {
+            val adapters = Shuttle.Client.Adapter.fqn.asString()
+
+            // A ByteArray has no companion to extend.
+            val byteArray = StandardClassIds.primitiveArrayTypeByElementType[StandardClassIds.Byte]
+
+            val adapter = if (classId == byteArray) {
+                CodeBlock.of("%M", MemberName(adapters, "ByteArrayAdapter"))
+            } else {
+                CodeBlock.of("%T.%M", classId.className(), MemberName(adapters, "adapter"))
+            }
+
+            return if (type.nullable) CodeBlock.of("%L.nullable", adapter) else adapter
+        }
+
+        val adapter = when (classId) {
+            in service.handles -> return null
+
+            in service.resources -> CodeBlock.of(
+                "%T.of<%T>()",
+                Shuttle.Reference.ResourceAdapter.classId.className(),
+                classId.className()
+            )
+
+            in service.composites -> {
+                val mapper = service.composites.getValue(classId)
+                val transfer = mapper.mapperTransfer(session) ?: return null
+                val adapters = Shuttle.Reference.BuiltinAdapters.classId.className()
+
+                val transferAdapter = if (transfer in KotlinBuiltins) {
+                    CodeBlock.of("%T.%N", adapters, transfer.shortClassName.asString())
+                } else {
+                    CodeBlock.of("%T", transfer.className())
+                }
+
+                CodeBlock.of(
+                    "%T(%T, %L)",
+                    Shuttle.Reference.CompositeAdapter.classId.className(),
+                    mapper.className(),
+                    transferAdapter
+                )
+            }
+
+            StandardClassIds.List -> {
+                collectionAdapter(Shuttle.Reference.ListExportAdapter.classId, type) ?: return null
+            }
+
+            StandardClassIds.Set -> {
+                collectionAdapter(Shuttle.Reference.SetExportAdapter.classId, type) ?: return null
+            }
+
+            // An array is built from the list of its elements.
+            StandardClassIds.Array -> {
+                arrayAdapter(type.arguments.single(), "toTypedArray") ?: return null
+            }
+
+            in KotlinPrimitiveArrays -> {
+                val builtin = KotlinPrimitiveArrays.getValue(classId)
+                val element = SignatureType(builtin, nullable = false, arguments = emptyList())
+
+                arrayAdapter(element, "to${classId.shortClassName}") ?: return null
+            }
+
+            StandardClassIds.Map -> {
+                val (key, value) = type.arguments.map { exportAdapter(it) ?: return null }
+
+                CodeBlock.of(
+                    "%T(%L, %L)",
+                    Shuttle.Reference.MapExportAdapter.classId.className(),
+                    key,
+                    value
+                )
+            }
+
+            else -> CodeBlock.of("%T", classId.className())
+        }
+
+        val optional = Shuttle.Reference.OptionalExportAdapter.classId.className()
+        return if (type.nullable) CodeBlock.of("%T(%L)", optional, adapter) else adapter
+    }
+
+    // ListExportAdapter(element), from the adapter of its elements.
+    private fun collectionAdapter(adapter: ClassId, type: SignatureType): CodeBlock? {
+        val element = exportAdapter(type.arguments.single()) ?: return null
+        return CodeBlock.of("%T(%L)", adapter.className(), element)
+    }
+
+    // ArrayExportAdapter(element) { it.toTypedArray() }, or toIntArray() for an IntArray.
+    private fun arrayAdapter(element: SignatureType, toArray: String): CodeBlock? {
+        val adapter = exportAdapter(element) ?: return null
+
+        return CodeBlock.of(
+            "%T(%L) { it.%N() }",
+            Shuttle.Reference.ArrayExportAdapter.classId.className(),
+            adapter,
+            toArray
+        )
     }
 
     // with(scope) { service.name$index(argument) }

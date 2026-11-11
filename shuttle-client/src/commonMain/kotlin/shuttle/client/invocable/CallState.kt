@@ -2,13 +2,13 @@ package shuttle.client.invocable
 
 import kotlin.jvm.JvmInline
 
-public sealed interface InvocationState<out T> {
+public sealed interface CallState<out T> {
 
-    public data object Queued : InvocationState<Nothing>
+    public data object Queued : CallState<Nothing>
 
-    public data object Running : InvocationState<Nothing>
+    public data object Running : CallState<Nothing>
 
-    public sealed interface Completed<out T> : InvocationState<T>
+    public sealed interface Completed<out T> : CallState<T>
 
     @JvmInline
     public value class Executed<T>(public val value: T) : Completed<T>

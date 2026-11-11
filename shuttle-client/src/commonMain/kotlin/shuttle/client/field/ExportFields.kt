@@ -1,5 +1,6 @@
 package shuttle.client.field
 
+import shuttle.reference.FlowReference
 import shuttle.reference.HandleReference
 import shuttle.client.compiler.reference.TripleReferenceImpl
 import shuttle.client.compiler.reference.PairReferenceImpl
@@ -144,6 +145,11 @@ private class LeafExporter<Export>(
         val _ = third.run { LeafExporter(parts?.third, leaves).describe() }
         return triple
     }
+
+    override fun <T> exportFlow(
+        property: KProperty1<Export, FlowReference<T>>,
+        adapter: ExportAdapter<T, *>
+    ): FlowReference<T> = leaf(property)
 
     // Null below an absent nullable model.
     private fun <A, B> partsOf(pair: PairReference<A, B>?): PairReferenceImpl<A, B>? = pair?.impl

@@ -1,24 +1,28 @@
 // FILE: test/ShapesClientServiceApi.kt
 
+@file:OptIn(ShuttleGeneratedApi::class)
+
 package test
 
 import kotlin.Int
+import kotlin.OptIn
 import kotlin.String
-import kotlin.Unit
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import shuttle.`annotation`.FunctionInput
-import shuttle.client.invocable.Invocation
+import shuttle.`annotation`.ShuttleGeneratedApi
 import shuttle.client.service.ServiceContainer
+import shuttle.client.stream.invocationFlow
 
-public fun ServiceContainer<out ShapesClientService.Provider>.splitWords(text: String, collector: FlowCollector<String>): Invocation<Unit> = services[ShapesClientService].`splitWords$4cab4259`(ShapesClientServiceSignatures.SplitWords4cab4259Input(text, collector))
+public fun ServiceContainer<out ShapesClientService.Provider>.splitWords(text: String): Flow<String> = invocationFlow { collector -> services[ShapesClientService].`splitWords$4cab4259`(ShapesClientServiceSignatures.SplitWords4cab4259Input(text, collector)) }
 
-public fun ServiceContainer<out ShapesClientService.Provider>.plus(`receiver`: Money, other: Money): Invocation<Money> = services[ShapesClientService].`plus$d8e1ac17`(ShapesClientServiceSignatures.Plusd8e1ac17Input(`receiver`, other))
+public suspend fun ServiceContainer<out ShapesClientService.Provider>.plus(`receiver`: Money, other: Money): Money = services[ShapesClientService].`plus$d8e1ac17`(ShapesClientServiceSignatures.Plusd8e1ac17Input(`receiver`, other))
 
-public fun ServiceContainer<out ShapesClientService.Provider>.unaryMinus(input: Money): Invocation<Money> = services[ShapesClientService].`unaryMinus$dce9876a`(input)
+public suspend fun ServiceContainer<out ShapesClientService.Provider>.unaryMinus(input: Money): Money = services[ShapesClientService].`unaryMinus$dce9876a`(input)
 
-public fun ServiceContainer<out ShapesClientService.Provider>.compareTo(`receiver`: Money, other: Money): Invocation<Int> = services[ShapesClientService].`compareTo$c021bc47`(ShapesClientServiceSignatures.CompareToc021bc47Input(`receiver`, other))
+public suspend fun ServiceContainer<out ShapesClientService.Provider>.compareTo(`receiver`: Money, other: Money): Int = services[ShapesClientService].`compareTo$c021bc47`(ShapesClientServiceSignatures.CompareToc021bc47Input(`receiver`, other))
 
-public fun ServiceContainer<out ShapesClientService.Provider>.wordsOf(`receiver`: String, collector: FlowCollector<String>): Invocation<Unit> = services[ShapesClientService].`wordsOf$2e3ab424`(ShapesClientServiceSignatures.WordsOf2e3ab424Input(`receiver`, collector))
+public fun ServiceContainer<out ShapesClientService.Provider>.wordsOf(`receiver`: String): Flow<String> = invocationFlow { collector -> services[ShapesClientService].`wordsOf$2e3ab424`(ShapesClientServiceSignatures.WordsOf2e3ab424Input(`receiver`, collector)) }
 
 internal object ShapesClientServiceSignatures {
   @FunctionInput
