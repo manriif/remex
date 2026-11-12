@@ -15,7 +15,8 @@ import shuttle.value.ValueType
 
 // A builtin value, a resource by the id its session gives it, or a collection as the leaves of its
 // elements, so an element may hold collections too. A map is the leaves of its entries.
-// A flow leaves the server as the closure of its producer.
+// A flow leaves the server as the closure of its producer, a sealed value as its case and the
+// leaves of its fields.
 public sealed interface Leaf {
 
     public val value: Any
@@ -58,6 +59,13 @@ public sealed interface Leaf {
     // The flow type decodes to its leaf, so the leaf is its own value.
     @JvmInline
     public value class OfFlow(public val closure: FlowClosure) : Leaf {
+
+        override val value: Any
+            get() = this
+    }
+
+    // Like a flow, the sealed type decodes to its leaf.
+    public class OfSealed(public val case: Short, public val leaves: List<Leaf?>) : Leaf {
 
         override val value: Any
             get() = this
@@ -106,6 +114,11 @@ internal fun Writer.encodePresentLeaf(leaf: Leaf) {
             ValueType.Codec.encode(this, ValueType.OfFlow)
             encodeClosure(leaf.closure)
         }
+
+        is Leaf.OfSealed -> {
+            ValueType.Codec.encode(this, ValueType.OfSealed)
+            ValueType.OfSealed.encode(this, leaf)
+        }
     }
 }
 
@@ -119,10 +132,12 @@ internal fun Reader.decodePresentLeaf(): Leaf =
         ValueType.OfSet -> Leaf.OfSet(ValueType.OfSet.decode(this))
         ValueType.OfMap -> Leaf.OfMap(ValueType.OfMap.decode(this))
         ValueType.OfFlow -> Leaf.OfFlow(decodeClosure())
+        ValueType.OfSealed -> ValueType.OfSealed.decode(this)
         else -> error("A $type value is not a leaf")
     }
 
-// The leaf of a value typed with a builtin, resource, collection or flow type, nullable or not.
+// The leaf of a value typed with a builtin, resource, collection, flow or sealed type, nullable or
+// not.
 public fun ValueType<*>.leaf(value: Any?): Leaf? {
     if (value == null) {
         return null
@@ -151,7 +166,7 @@ public fun ValueType<*>.leaf(value: Any?): Leaf? {
             Leaf.OfMap(value as List<Pair<List<Leaf?>, List<Leaf?>>>)
         }
 
-        ValueType.OfFlow -> value as Leaf
+        ValueType.OfFlow, ValueType.OfSealed -> value as Leaf
 
         is ValueType.Builtin<*> -> {
             @Suppress("UNCHECKED_CAST")

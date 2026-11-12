@@ -5,6 +5,7 @@ import org.jetbrains.kotlin.fir.analysis.checkers.declaration.DeclarationChecker
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirDeclarationChecker
 import org.jetbrains.kotlin.fir.analysis.extensions.FirAdditionalCheckersExtension
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
+import shuttle.compiler.fir.service.BlockingChecker
 import shuttle.compiler.fir.service.DependencyChecker
 import shuttle.compiler.fir.service.ResourceBindingChecker
 import shuttle.compiler.fir.service.ServiceChecker
@@ -19,7 +20,8 @@ internal class AdapterCheckersExtension(session: FirSession) :
             ServiceChecker,
             ServiceFaultsChecker,
             DependencyChecker,
-            ResourceBindingChecker
+            ResourceBindingChecker,
+            BlockingChecker
         )
     }
 }

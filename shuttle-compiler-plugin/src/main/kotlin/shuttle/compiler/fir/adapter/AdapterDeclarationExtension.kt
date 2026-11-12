@@ -1,5 +1,11 @@
 package shuttle.compiler.fir.adapter
 
+import org.jetbrains.kotlin.name.StandardClassIds
+import org.jetbrains.kotlin.fir.types.ConeTypeProjection
+import shuttle.compiler.fir.getsCompanion
+import shuttle.compiler.fir.isObjectModel
+import shuttle.compiler.fir.isSealedModel
+import shuttle.compiler.fir.isSealedCase
 import org.jetbrains.kotlin.GeneratedDeclarationKey
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.primaryConstructorIfAny
@@ -18,7 +24,6 @@ import org.jetbrains.kotlin.fir.plugin.createMemberFunction
 import org.jetbrains.kotlin.fir.plugin.createMemberProperty
 import org.jetbrains.kotlin.fir.plugin.createNestedClass
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
-import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
@@ -47,9 +52,6 @@ internal class AdapterDeclarationExtension(session: FirSession) :
         register(Shuttle.Annotation.Service.predicate)
     }
 
-    // Reads the declared companion directly.
-    // Resolving it would re-enter the companion generation phase.
-    @OptIn(SymbolInternals::class)
     override fun getNestedClassifiersNames(
         classSymbol: FirClassSymbol<*>,
         context: NestedClassGenerationContext
@@ -58,9 +60,20 @@ internal class AdapterDeclarationExtension(session: FirSession) :
             return emptySet()
         }
 
-        val names = classSymbol.twins.mapTo(mutableSetOf()) { it.name }
+        val twins = classSymbol.twins
 
-        if (names.isNotEmpty() && classSymbol.companionObjectSymbol == null) {
+        if (twins.isEmpty()) {
+            return emptySet()
+        }
+
+        // A sealed model has no twin, an object model adapts itself.
+        val names = mutableSetOf<Name>()
+
+        if (!classSymbol.isSealedModel(session)) {
+            twins.mapTo(names) { it.name }
+        }
+
+        if (!classSymbol.isObjectModel && classSymbol.getsCompanion(Key)) {
             names += DEFAULT_NAME_FOR_COMPANION_OBJECT
         }
 
@@ -71,27 +84,39 @@ internal class AdapterDeclarationExtension(session: FirSession) :
         classSymbol: FirClassSymbol<*>,
         context: MemberGenerationContext
     ): Set<Name> {
-        val model = classSymbol.companionModel
+        val model = classSymbol.adaptedModel
 
         return when {
             model != null -> buildSet {
+                val sealed = model.isSealedModel(session)
+
                 model.twins
-                    .flatMap { it.functions(model.classId, model.isAbstractModel) }
+                    .flatMap { it.functions(model.classId, model.isAbstractModel, sealed) }
                     .mapTo(this) { it.name }
 
-                if (model.constructibleTwin != null) {
+                if (model.constructibleTwin != null && !sealed) {
                     add(OperatorNameConventions.INVOKE)
                 }
 
                 model.defaultedFields().mapTo(this) { Shuttle.Adapter.defaultName(it.name) }
+
+                if (sealed || model.isSealedCase(session)) {
+                    add(Shuttle.Adapter.Sealed.cases)
+                }
 
                 if (classSymbol.isGenerated) {
                     add(INIT)
                 }
             }
 
-            classSymbol.isGenerated -> {
-                setOf(INIT, Shuttle.Adapter.Twin.layout) + classSymbol.fields.keys
+            classSymbol.isGenerated -> buildSet {
+                add(INIT)
+                add(Shuttle.Adapter.Twin.layout)
+                addAll(classSymbol.fields.keys)
+
+                if (classSymbol.outerClass?.isSealedCase(session) == true) {
+                    add(Shuttle.Adapter.Sealed.caseTypeFunction)
+                }
             }
 
             else -> emptySet()
@@ -105,13 +130,28 @@ internal class AdapterDeclarationExtension(session: FirSession) :
     ): FirClassLikeSymbol<*>? {
         val classLike = when (name) {
             DEFAULT_NAME_FOR_COMPANION_OBJECT -> createCompanionObject(owner, Key) {
-                val abstract = owner.isAbstractModel
-                owner.twins.flatMap { it.supertypes(owner.classId, abstract) }.forEach(::superType)
+                val twins = owner.twins
+                val sealed = owner.isSealedModel(session)
+                val case = owner.isSealedCase(session)
+
+                twins.flatMap { it.supertypes(owner.classId, owner.isAbstractModel, sealed) }
+                    .forEach(::superType)
+
+                sealedSupertypes(owner.classId, twins, sealed, case).forEach(::superType)
             }
 
+            // The twin of a case is a value of its sealed classes.
             in owner.twins.map { it.name } -> createNestedClass(owner, name, Key) {
                 val twin = owner.classId.createNestedClassId(name).constructClassLikeType()
-                superType(Shuttle.Adapter.Twin.classId.constructClassLikeType(arrayOf(twin)))
+
+                if (owner.isSealedCase(session)) {
+                    val model = owner.classId.constructClassLikeType()
+                    val arguments = arrayOf<ConeTypeProjection>(twin, model)
+
+                    superType(Shuttle.Adapter.Sealed.twin.constructClassLikeType(arguments))
+                } else {
+                    superType(Shuttle.Adapter.Twin.classId.constructClassLikeType(arrayOf(twin)))
+                }
             }
 
             else -> return null
@@ -153,10 +193,17 @@ internal class AdapterDeclarationExtension(session: FirSession) :
             return listOf(createLayout(owner))
         }
 
-        val model = owner.companionModel ?: return emptyList()
+        val caseType = callableId.callableName == Shuttle.Adapter.Sealed.caseTypeFunction
+
+        if (owner.isGenerated && caseType) {
+            return listOfNotNull(createCaseType(owner))
+        }
+
+        val model = owner.adaptedModel ?: return emptyList()
+        val sealed = model.isSealedModel(session)
 
         if (callableId.callableName == OperatorNameConventions.INVOKE) {
-            return listOfNotNull(createInvoke(owner, model))
+            return listOfNotNull(createInvoke(owner, model).takeIf { !sealed })
         }
 
         val defaulted = model.defaultedFields().firstOrNull {
@@ -168,7 +215,7 @@ internal class AdapterDeclarationExtension(session: FirSession) :
         }
 
         return model.twins
-            .flatMap { it.functions(model.classId, model.isAbstractModel) }
+            .flatMap { it.functions(model.classId, model.isAbstractModel, sealed) }
             .filter { it.name == callableId.callableName }
             .map { function ->
                 createMemberFunction(owner, Key, function.name, function.returnType) {
@@ -186,10 +233,44 @@ internal class AdapterDeclarationExtension(session: FirSession) :
         callableId: CallableId,
         context: MemberGenerationContext?
     ): List<FirPropertySymbol> {
-        val owner = context?.owner?.takeIf { it.isGenerated } ?: return emptyList()
-        val returnType = owner.fields[callableId.callableName] ?: return emptyList()
+        val owner = context?.owner ?: return emptyList()
+
+        // override val cases: List<SealedCase>
+        if (callableId.callableName == Shuttle.Adapter.Sealed.cases && owner.adaptedModel != null) {
+            val case = Shuttle.Adapter.Sealed.case.constructClassLikeType()
+            val type = StandardClassIds.List.constructClassLikeType(arrayOf(case))
+
+            val property = createMemberProperty(owner, Key, callableId.callableName, type) {
+                status { isOverride = true }
+            }
+
+            property.replaceAnnotations(listOf(generatedApi()))
+            return listOf(property.symbol)
+        }
+
+        val returnType = owner.takeIf { it.isGenerated }?.fields?.get(callableId.callableName)
+            ?: return emptyList()
 
         return listOf(createMemberProperty(owner, Key, callableId.callableName, returnType).symbol)
+    }
+
+    // override fun caseType(): SealedCaseType<Model, Twin>
+    private fun createCaseType(twin: FirClassSymbol<*>): FirNamedFunctionSymbol? {
+        val model = twin.outerClass?.takeIf { it.isSealedCase(session) } ?: return null
+        val arguments = arrayOf<ConeTypeProjection>(
+            model.classId.constructClassLikeType(),
+            twin.classId.constructClassLikeType()
+        )
+
+        val type = Shuttle.Adapter.Sealed.caseType.constructClassLikeType(arguments)
+        val name = Shuttle.Adapter.Sealed.caseTypeFunction
+
+        val function = createMemberFunction(twin, Key, name, type) {
+            status { isOverride = true }
+        }
+
+        function.replaceAnnotations(listOf(generatedApi()))
+        return function.symbol
     }
 
     // override fun layout(scope: TwinScope): Twin
@@ -234,8 +315,9 @@ internal class AdapterDeclarationExtension(session: FirSession) :
     }
 
     // The defaulted fields of a function input, which a program may leave out.
+    // An object has no fields, and reading its constructor would ask for its own members.
     private fun FirRegularClassSymbol.defaultedFields(): List<FirValueParameterSymbol> {
-        if (FunctionInputTwin !in twins) {
+        if (FunctionInputTwin !in twins || isObjectModel) {
             return emptyList()
         }
 
@@ -291,6 +373,13 @@ internal class AdapterDeclarationExtension(session: FirSession) :
 
     private val FirClassSymbol<*>.companionModel: FirRegularClassSymbol?
         get() = if (this is FirRegularClassSymbol && rawStatus.isCompanion) outerClass else null
+
+    // The model whose adapter functions a class holds: the model of a companion, or an object
+    // model, which adapts itself.
+    private val FirClassSymbol<*>.adaptedModel: FirRegularClassSymbol?
+        get() = companionModel ?: (this as? FirRegularClassSymbol)?.takeIf {
+            it.isObjectModel && !it.rawStatus.isCompanion && it.twins.isNotEmpty()
+        }
 
     private val FirClassSymbol<*>.fields: Map<Name, ConeClassLikeType>
         get() {

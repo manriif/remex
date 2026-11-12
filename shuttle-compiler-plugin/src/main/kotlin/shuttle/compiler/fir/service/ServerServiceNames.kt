@@ -10,6 +10,7 @@ internal object ServerServiceNames {
     val service = Name.identifier("service")
     val reader = Name.identifier("reader")
     val writer = Name.identifier("writer")
+    val blocking = Name.identifier("blocking")
     val model = Name.identifier("model")
     val asHandle = Name.identifier("asHandle")
     val resource = Name.identifier("resource")

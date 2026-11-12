@@ -13,6 +13,10 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withTimeoutOrNull
 import shuttle.instruction.AbortRuntimeInstruction
+import shuttle.instruction.CaseSealedInstruction
+import shuttle.instruction.CreateSealedInstruction
+import shuttle.instruction.SwitchJumpInstruction
+import shuttle.instruction.SwitchSealedInstruction
 import shuttle.instruction.RequireRuntimeInstruction
 import shuttle.instruction.AddArithmeticOperationInstruction
 import shuttle.instruction.AndBitwiseOperationInstruction
@@ -103,6 +107,7 @@ import shuttle.instruction.ContainsComparisonOperationInstruction
 import shuttle.instruction.ContainsStringOperationInstruction
 import shuttle.instruction.ContainsUntilComparisonOperationInstruction
 import shuttle.instruction.CreateExceptionInstruction
+import shuttle.instruction.CreateLambdaInstruction
 import shuttle.instruction.CreateMutexInstruction
 import shuttle.instruction.DecArithmeticOperationInstruction
 import shuttle.instruction.DelayDurationTimeInstruction
@@ -209,6 +214,10 @@ internal class Task(
     private var ended = false
     private var result: RuntimeValue? = null
 
+    // What the task left on its stack once it ended, like the result fields of a lambda.
+    val remaining: ArrayDeque<RuntimeValue>
+        get() = stack
+
     // A handler jumps to its index with the stack truncated to its depth.
     private class Handler(val index: Int, val depth: Int)
 
@@ -283,6 +292,7 @@ internal class Task(
 
             // Control flow
             is JumpInstruction -> jump(instruction)
+            is SwitchJumpInstruction -> switch(instruction)
             AbortRuntimeInstruction -> throw AbortException(pop().asInt())
 
             RequireNotNullRuntimeInstruction -> if (peek() == Null) {
@@ -442,12 +452,23 @@ internal class Task(
                 push(invocation.handle(CollectorTarget.Client(instruction.collector)))
 
             is ProduceStreamInstruction -> produce(instruction)
+
+            // Lambdas
+            is CreateLambdaInstruction -> lambda(instruction)
             is EmitStreamInstruction -> emit(instruction)
             OpenStreamInstruction -> open()
             NextStreamInstruction -> next()
 
             is PullStreamInstruction -> pull(instruction)
             CloseStreamInstruction -> close()
+
+            // Sealed values
+            is CreateSealedInstruction ->
+                push(invocation.handle(SealedValue(instruction.case, element(instruction.fields))))
+
+            is CaseSealedInstruction -> case(instruction)
+
+            is SwitchSealedInstruction -> switch(instruction)
 
             // Collections
             is CreateListInstruction -> createList(instruction)
@@ -891,20 +912,27 @@ internal class Task(
     private suspend fun call(instruction: CallInstruction) {
         val function = host.function(instruction.namespace, instruction.identifier)
         val streams = CallStreams(invocation)
-        val arguments = StackFunctionArgumentReader(stack, streams)
+        val blocking = BlockingCallImpl(invocation.blockingDispatcher)
+        val arguments = StackFunctionArgumentReader(stack, streams, invocation, blocking)
         val results = StackFunctionResultWriter(stack, invocation)
 
         try {
-            when (function) {
-                is Regular -> function.call(arguments, results)
-                is Suspend -> function.call(arguments, results)
+            invocation.calling {
+                when (function) {
+                    is Regular -> function.call(arguments, results)
+                    is Suspend -> function.call(arguments, results)
+                    is Blocking -> function.call(arguments, results, blocking)
+                }
             }
         } catch (cause: CancellationException) {
             throw cause
         } catch (cause: InvalidBytecode) {
             throw cause
+        } catch (cause: AbortException) {
+            throw cause
         } catch (cause: Throwable) {
             val throwable = streams.failure(cause)
+                ?: invocation.lambdaFailure(cause)
                 ?: RuntimeThrowable.Kotlin(cause, instruction.namespace)
 
             throw ProgramException(throwable)
@@ -942,6 +970,16 @@ internal class Task(
         }
 
         throw ProgramException(throwable)
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Lambdas
+    ///////////////////////////////////////////////////////////////////////////
+
+    // The body runs only when a service function calls the lambda.
+    private fun lambda(instruction: CreateLambdaInstruction) {
+        push(invocation.handle(Lambda(invocation, next, locals.copyOf())))
+        next = instruction.endIndex.toInt()
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -988,14 +1026,66 @@ internal class Task(
     }
 
     // A null element is the element of an absent value, whose fields are null too.
+    // A sealed value reads the fields of its case like an element.
     private fun pull(instruction: PullStreamInstruction) {
-        val element = pop()
+        val value = pop()
 
-        if (element == Null) {
+        if (value == Null) {
             push(Null)
-        } else {
-            push(invocation.resolve<Element>(element).leaves[instruction.field.toInt()])
+            return
         }
+
+        val element = sealed(value)?.fields ?: invocation.resolve<Element>(value)
+        push(element.leaves[instruction.field.toInt()])
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Sealed values
+    ///////////////////////////////////////////////////////////////////////////
+
+    // Like as? or, when strict, like as.
+    private fun case(instruction: CaseSealedInstruction) {
+        val value = pop()
+        val case = if (value == Null) null else invocation.resolve<SealedValue>(value).case
+
+        if (case != null && case in instruction.first..instruction.last) {
+            push(value)
+            return
+        }
+
+        if (!instruction.strict) {
+            push(Null)
+            return
+        }
+
+        if (case == null) {
+            throw NullPointerException("A null value cannot be cast to a case")
+        }
+
+        throw ClassCastException("Case $case is not one of the cases of the type")
+    }
+
+    // Null for null, or for a handle of another kind.
+    private fun sealed(value: RuntimeValue): SealedValue? =
+        (value as? RuntimeValue.OfHandle)?.value as? SealedValue
+
+    // Like a jump, a loop through it still stops when cancelled.
+    private suspend fun switch(instruction: SwitchJumpInstruction) {
+        val value = pop().asInt()
+        val target = instruction.targets.getOrNull(value - instruction.first)
+
+        currentCoroutineContext().ensureActive()
+        next = (target ?: instruction.default).toInt()
+    }
+
+    // A loop without suspension point still stops when cancelled, like a jump.
+    private suspend fun switch(instruction: SwitchSealedInstruction) {
+        val value = pop()
+        val case = if (value == Null) null else invocation.resolve<SealedValue>(value).case
+        val target = case?.let { instruction.targets.getOrNull(it - instruction.first) }
+
+        currentCoroutineContext().ensureActive()
+        next = (target ?: instruction.default).toInt()
     }
 
     ///////////////////////////////////////////////////////////////////////////

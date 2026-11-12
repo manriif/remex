@@ -95,3 +95,44 @@ public class IfNotNullJumpInstruction(index: Short) : JumpInstruction(index) {
     internal companion object Codec :
         JumpInstruction.Codec<IfNotNullJumpInstruction>(::IfNotNullJumpInstruction)
 }
+/**
+ * Pops an Int and continues at its target, the first target being the one of the first value.
+ * A value without target continues at the default index.
+ */
+public class SwitchJumpInstruction(
+    public val first: Int,
+    public val targets: List<Short>,
+    public val default: Short
+) : Instruction() {
+
+    override val instructionId: InstructionId
+        get() = JumpSwitch
+
+    override fun toString(symbols: Symbols?): String {
+        val cases = targets.mapIndexed { index, target ->
+            "${first + index} to ${symbols.labelName(target)}"
+        }
+
+        val description = "Jump by the value: ${cases.joinToString()}, " +
+                "else to ${symbols.labelName(default)}"
+
+        return format(description, first, targets, default)
+    }
+
+    internal companion object Codec : InstructionCodec<SwitchJumpInstruction> {
+
+        override fun BufferWriter.write(value: SwitchJumpInstruction) {
+            writeInt(value.first)
+            writeShort(value.targets.size.toShort())
+            value.targets.forEach(::writeShort)
+            writeShort(value.default)
+        }
+
+        override fun BufferReader.read(): SwitchJumpInstruction {
+            val first = readInt()
+            val targets = List(readShort().toInt()) { readShort() }
+
+            return SwitchJumpInstruction(first, targets, default = readShort())
+        }
+    }
+}

@@ -1,0 +1,58 @@
+// FILE: test/TextClientServiceApi.kt
+
+package test
+
+import kotlin.String
+import shuttle.client.service.ServiceContainer
+import shuttle.resource.ResourceHandle
+
+public suspend fun ServiceContainer<out TextClientService.Provider>.version(): String = services[TextClientService].`version$85b19fde`(Unit)
+
+public suspend fun ServiceContainer<out TextClientService.Provider>.close(`receiver`: ResourceHandle<Connection>) {
+  services[TextClientService].`close$ff3fd62f`(`receiver`)
+}
+
+// FILE: test/dsl/TextClientServiceDsl.kt
+
+@file:Suppress("FunctionName")
+@file:OptIn(ShuttleGeneratedApi::class)
+
+package test.dsl
+
+import kotlin.OptIn
+import kotlin.Suppress
+import shuttle.`annotation`.ShuttleGeneratedApi
+import shuttle.client.dsl.BlockScope
+import shuttle.reference.BooleanReference
+import shuttle.reference.IntReference
+import shuttle.reference.ResourceReference
+import shuttle.reference.StringReference
+import test.Connection
+import test.Statement
+import test.TextClientService
+
+context(provider: TextClientService.Provider, scope: BlockScope<*>)
+public fun StringReference.Trim(): StringReference {
+  return with(scope) { provider[TextClientService].`trim$db2df33b`(this@Trim) }
+}
+
+context(provider: TextClientService.Provider, scope: BlockScope<*>)
+public val StringReference.Size: IntReference
+  get() {
+    return with(scope) { provider[TextClientService].`size$2afee80c`(this@Size) }
+  }
+
+context(provider: TextClientService.Provider, scope: BlockScope<*>)
+public fun Version(): StringReference {
+  return with(scope) { provider[TextClientService].`version$85b19fde`() }
+}
+
+context(provider: TextClientService.Provider, scope: BlockScope<*>)
+public fun ResourceReference<Connection>.Close() {
+  with(scope) { provider[TextClientService].`close$ff3fd62f`(this@Close) }
+}
+
+context(provider: TextClientService.Provider, scope: BlockScope<*>)
+public fun ResourceReference<Statement>.Step(): BooleanReference {
+  return with(scope) { provider[TextClientService].`step$e38e1dea`(this@Step) }
+}

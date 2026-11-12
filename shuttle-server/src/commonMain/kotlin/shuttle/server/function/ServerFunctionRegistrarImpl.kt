@@ -1,6 +1,6 @@
 package shuttle.server.function
 
-import shuttle.server.adapter.FunctionArgumentReader
+import shuttle.server.adapter.CallArgumentReader
 import shuttle.server.adapter.FunctionResultWriter
 import shuttle.utils.closeable.CloseableScope
 
@@ -28,7 +28,7 @@ internal class ServerFunctionRegistrarImpl(
         receiver: String?,
         name: String,
         signature: Long,
-        call: (arguments: FunctionArgumentReader, results: FunctionResultWriter) -> Unit
+        call: (arguments: CallArgumentReader, results: FunctionResultWriter) -> Unit
     ) {
         add(ServerFunction.Regular(receiver, name, signature, call))
     }
@@ -37,8 +37,21 @@ internal class ServerFunctionRegistrarImpl(
         receiver: String?,
         name: String,
         signature: Long,
-        call: suspend (arguments: FunctionArgumentReader, results: FunctionResultWriter) -> Unit
+        call: suspend (arguments: CallArgumentReader, results: FunctionResultWriter) -> Unit
     ) {
         add(ServerFunction.Suspend(receiver, name, signature, call))
+    }
+
+    override fun createBlocking(
+        receiver: String?,
+        name: String,
+        signature: Long,
+        call: suspend (
+            arguments: CallArgumentReader,
+            results: FunctionResultWriter,
+            blocking: BlockingCall
+        ) -> Unit
+    ) {
+        add(ServerFunction.Blocking(receiver, name, signature, call))
     }
 }

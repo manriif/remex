@@ -2,6 +2,10 @@
 
 package shuttle.client.dsl
 
+import shuttle.client.dsl.flow.EnumWhenScope
+import shuttle.reference.EnumReference
+import shuttle.reference.SealedReference
+import shuttle.client.dsl.flow.SealedWhenScope
 import shuttle.adapter.Mapper
 import shuttle.adapter.Twin
 import shuttle.annotation.ShuttleGeneratedApi
@@ -83,6 +87,14 @@ public interface BlockScope<Return> :
     public operator fun <I> Invocable<*, I, Unit, Unit>.invoke(import: I)
 
     public operator fun Invocable<Unit, Unit, Unit, Unit>.invoke()
+
+    // A service function taking lambdas, which the server calls while it runs. A nullable one
+    // the program leaves out is null.
+    @ShuttleGeneratedApi
+    public operator fun <I, E : Any> Invocable<*, I, E, *>.invoke(
+        import: I,
+        lambdas: List<ServiceLambda?>
+    ): E
 
     ///////////////////////////////////////////////////////////////////////////
     // Throwable
@@ -202,6 +214,20 @@ public interface BlockScope<Return> :
 
     @IgnorableReturnValue
     public fun <T> When(body: @BlockDsl WhenScope<Return, T>.() -> Unit): Conditional<Return, T>
+
+    // Like Kotlin's when on a sealed value, by its case. Null takes Else.
+    @IgnorableReturnValue
+    public fun <M : Any, T> When(
+        value: SealedReference<M?>,
+        body: @BlockDsl SealedWhenScope<Return, M, T>.() -> Unit
+    ): Conditional<Return, T>
+
+    // Like Kotlin's when on an enum, by its entry, in one jump.
+    @IgnorableReturnValue
+    public fun <E : Enum<E>, T> When(
+        value: EnumReference<E>,
+        body: @BlockDsl EnumWhenScope<Return, E, T>.() -> Unit
+    ): Conditional<Return, T>
 
     public fun Do(body: @BlockDsl DoWhileScope<Return>.(LoopControl) -> DoWhileCondition)
 

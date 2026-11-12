@@ -16,8 +16,6 @@ import shuttle.RoundTripServerEnvironment
 import shuttle.annotation.ProgramOutput
 import shuttle.client.ShuttleClient
 import shuttle.client.invocable.await
-import shuttle.client.service.indexOf
-import shuttle.client.service.lastIndexOf
 import shuttle.client.service.dsl.Abs
 import shuttle.client.service.dsl.ByteArray
 import shuttle.client.service.dsl.Contains
@@ -269,10 +267,6 @@ class StdlibTest {
         assertEquals(1, result.insensitive)
         assertEquals(3, result.lastSlash)
         assertEquals(1, result.lastBefore)
-
-        // A direct call computes the defaults it leaves out, like Kotlin.
-        assertEquals(3, client.indexOf("a/b/c", "/", startIndex = 2))
-        assertEquals(3, client.lastIndexOf("a/b/c", '/'))
     }
 
     private fun run(block: suspend (ShuttleClient<RoundTripClientEnvironment>) -> Unit) =

@@ -19,7 +19,9 @@ internal abstract class ConditionalFlow<R, T>(protected val block: Block<R>) :
 
     private val branches = mutableListOf<Pair<Label, Result<T>>>()
     private val endLabel = block.label("conditional_end")
-    private var currentBranchLabel: Label? = null
+
+    // Where the flow goes when no branch so far is taken: the next branch, else the end.
+    protected var currentBranchLabel: Label? = null
 
     protected val isElseSet: Boolean
         get() = currentBranchLabel == null
@@ -54,7 +56,7 @@ internal abstract class ConditionalFlow<R, T>(protected val block: Block<R>) :
         }
     }
 
-    private fun applyBranchBody(body: @BlockDsl (BlockScope<R>.() -> T)) {
+    protected fun applyBranchBody(body: @BlockDsl (BlockScope<R>.() -> T)) {
         // Label for the return of the branch
         val branchId = branches.size
         val returnLabel = block.label("conditional_branch_return_$branchId")

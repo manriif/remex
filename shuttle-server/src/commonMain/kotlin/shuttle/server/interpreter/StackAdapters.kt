@@ -4,6 +4,7 @@ import kotlin.reflect.KClass
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import shuttle.server.adapter.ArgumentReader
+import shuttle.server.adapter.CallArgumentReader
 import shuttle.server.adapter.FunctionArgumentReader
 import shuttle.server.adapter.FunctionResultWriter
 import shuttle.server.adapter.ResourceArgumentReader
@@ -54,14 +55,19 @@ internal open class StackArgumentReader(private val stack: ArrayDeque<RuntimeVal
     override fun readNullableByteArray(): ByteArray? = pop().orNull { asByteArray() }
 
     protected fun pop(): RuntimeValue = stack.removeLast()
+
+    protected fun peek(): RuntimeValue = stack.last()
 }
 
-// Pops the arguments of a service function, whose streams live as long as the call.
+// Pops the arguments of a service function, whose streams live as long as the call. The lambdas
+// a blocking implementation calls run back on the program thread.
 internal class StackFunctionArgumentReader(
     stack: ArrayDeque<RuntimeValue>,
-    private val streams: CallStreams
+    private val streams: CallStreams,
+    private val invocation: Invocation,
+    private val blocking: BlockingCallImpl? = null
 ) : StackResourceArgumentReader(stack),
-    FunctionArgumentReader {
+    CallArgumentReader {
 
     override fun <T> readFlow(element: (elements: FunctionArgumentReader) -> T): Flow<T> =
         streams.flow(pop(), element)
@@ -77,6 +83,127 @@ internal class StackFunctionArgumentReader(
     override fun <T> readNullableFlowCollector(
         element: (value: T, results: FunctionResultWriter) -> Unit
     ): FlowCollector<T>? = pop().orNull { streams.collector(this, element) }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Lambdas
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun <F : Function<*>> readNullableLambda(read: () -> F): F? {
+        if (peek() != RuntimeValue.Null) {
+            return read()
+        }
+
+        val _ = pop()
+        return null
+    }
+
+    override fun <R> readLambda(result: (arguments: FunctionArgumentReader) -> R): () -> R {
+        val lambda = lambda()
+        return { lambda.call({}, result, blocking) }
+    }
+
+    override fun <A, R> readLambda(
+        a: (value: A, results: FunctionResultWriter) -> Unit,
+        result: (arguments: FunctionArgumentReader) -> R
+    ): (A) -> R {
+        val lambda = lambda()
+
+        return { first ->
+            lambda.call({ results -> a(first, results) }, result, blocking)
+        }
+    }
+
+    override fun <A, B, R> readLambda(
+        a: (value: A, results: FunctionResultWriter) -> Unit,
+        b: (value: B, results: FunctionResultWriter) -> Unit,
+        result: (arguments: FunctionArgumentReader) -> R
+    ): (A, B) -> R {
+        val lambda = lambda()
+
+        return { first, second ->
+            val arguments = { results: FunctionResultWriter ->
+                a(first, results)
+                b(second, results)
+            }
+
+            lambda.call(arguments, result, blocking)
+        }
+    }
+
+    override fun <A, B, C, R> readLambda(
+        a: (value: A, results: FunctionResultWriter) -> Unit,
+        b: (value: B, results: FunctionResultWriter) -> Unit,
+        c: (value: C, results: FunctionResultWriter) -> Unit,
+        result: (arguments: FunctionArgumentReader) -> R
+    ): (A, B, C) -> R {
+        val lambda = lambda()
+
+        return { first, second, third ->
+            val arguments = { results: FunctionResultWriter ->
+                a(first, results)
+                b(second, results)
+                c(third, results)
+            }
+
+            lambda.call(arguments, result, blocking)
+        }
+    }
+
+    override fun <R> readSuspendLambda(
+        result: (arguments: FunctionArgumentReader) -> R
+    ): suspend () -> R {
+        val lambda = lambda()
+        return { lambda.callSuspend({}, result) }
+    }
+
+    override fun <A, R> readSuspendLambda(
+        a: (value: A, results: FunctionResultWriter) -> Unit,
+        result: (arguments: FunctionArgumentReader) -> R
+    ): suspend (A) -> R {
+        val lambda = lambda()
+
+        return { first ->
+            lambda.callSuspend({ results -> a(first, results) }, result)
+        }
+    }
+
+    override fun <A, B, R> readSuspendLambda(
+        a: (value: A, results: FunctionResultWriter) -> Unit,
+        b: (value: B, results: FunctionResultWriter) -> Unit,
+        result: (arguments: FunctionArgumentReader) -> R
+    ): suspend (A, B) -> R {
+        val lambda = lambda()
+
+        return { first, second ->
+            val arguments = { results: FunctionResultWriter ->
+                a(first, results)
+                b(second, results)
+            }
+
+            lambda.callSuspend(arguments, result)
+        }
+    }
+
+    override fun <A, B, C, R> readSuspendLambda(
+        a: (value: A, results: FunctionResultWriter) -> Unit,
+        b: (value: B, results: FunctionResultWriter) -> Unit,
+        c: (value: C, results: FunctionResultWriter) -> Unit,
+        result: (arguments: FunctionArgumentReader) -> R
+    ): suspend (A, B, C) -> R {
+        val lambda = lambda()
+
+        return { first, second, third ->
+            val arguments = { results: FunctionResultWriter ->
+                a(first, results)
+                b(second, results)
+                c(third, results)
+            }
+
+            lambda.callSuspend(arguments, result)
+        }
+    }
+
+    private fun lambda(): Lambda = invocation.resolve(pop())
 }
 
 // Pops the leaves of an element of a flow a service function reads.
@@ -146,6 +273,29 @@ internal open class StackResourceArgumentReader(stack: ArrayDeque<RuntimeValue>)
         key: (entries: ResourceArgumentReader) -> K,
         value: (entries: ResourceArgumentReader) -> V
     ): Map<K, V>? = pop().orNull { map(this, key, value) }
+
+    override fun <T> readSealed(
+        first: Short,
+        cases: List<(fields: ResourceArgumentReader) -> T>
+    ): T = sealed(pop(), first, cases)
+
+    override fun <T> readNullableSealed(
+        first: Short,
+        cases: List<(fields: ResourceArgumentReader) -> T>
+    ): T? = pop().orNull { sealed(this, first, cases) }
+
+    private fun <T> sealed(
+        handle: RuntimeValue,
+        first: Short,
+        cases: List<(ResourceArgumentReader) -> T>
+    ): T {
+        val value = handled<SealedValue>(handle)
+
+        val case = cases.getOrNull(value.case - first)
+            ?: invalid("Case ${value.case} is not one of the sealed class")
+
+        return value.fields.read(case)
+    }
 
     private fun <T> list(handle: RuntimeValue, element: (ResourceArgumentReader) -> T): List<T> =
         handled<List<Element>>(handle).map { item -> item.read(element) }
@@ -347,6 +497,18 @@ internal class StackFunctionResultWriter(
         } else {
             writeArray(value, element)
         }
+    }
+
+    override fun <T> writeSealed(
+        case: Short,
+        value: T,
+        fields: (value: T, results: FunctionResultWriter) -> Unit
+    ) {
+        stack += RuntimeValue.OfHandle(SealedValue(case, Element({ leaves(value, fields) })))
+    }
+
+    override fun writeNullSealed() {
+        stack += RuntimeValue.Null
     }
 
     // The leaves an element writes, which the invocation owns.

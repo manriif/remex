@@ -12,6 +12,7 @@ import shuttle.client.compiler.block.InstructionResolver
 import shuttle.client.compiler.block.NothingInterceptor
 import shuttle.client.compiler.block.ReturnInterceptor
 import shuttle.client.compiler.block.Task
+import shuttle.client.compiler.block.suspends
 import shuttle.client.compiler.variable.ConstantVariable
 import shuttle.client.compiler.variable.LocalVariable
 import shuttle.client.compiler.variable.Variable
@@ -130,8 +131,10 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
         override fun child(name: String, exitHandler: ExitHandler?): Block<R> =
             child(name, task, interceptor, returnLabel, exitHandler)
 
-        override fun task(name: String): Block<Nothing> =
-            child(name, null, NothingInterceptor, returnLabel, null)
+        override fun task(name: String, suspending: Boolean): Block<Nothing> {
+            val task = Task(childName(name), suspending)
+            return child(name, task, NothingInterceptor, returnLabel, null)
+        }
 
         private fun addInstruction(instructionNode: InstructionNode): Unit = notClosed {
             check(state.instructionNodes.size <= Short.MAX_VALUE) {
@@ -142,8 +145,15 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
             state.instructionNodes.add(instructionNode)
         }
 
-        override fun addInstruction(instruction: Instruction) =
+        override fun addInstruction(instruction: Instruction) {
+            if (instruction.suspends) {
+                task.checkSuspending {
+                    "A lambda that is not suspend cannot suspend: ${instruction.toString(null)}"
+                }
+            }
+
             addInstruction(InstructionNode.Resolved(instruction))
+        }
 
         override fun addInstruction(provider: InstructionResolver.() -> Instruction) =
             addInstruction(InstructionNode.Resolvable(provider))

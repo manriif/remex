@@ -25,6 +25,7 @@ import org.jetbrains.kotlin.name.SpecialNames.INIT
 import org.jetbrains.kotlin.util.OperatorNameConventions
 import shuttle.compiler.Shuttle
 import shuttle.compiler.Shuttle.Annotation.ServerEnvironment
+import shuttle.compiler.fir.getsCompanion
 import shuttle.compiler.fir.isCompanion
 import shuttle.compiler.fir.isGeneratedBy
 
@@ -37,16 +38,13 @@ internal class ServerEnvironmentDeclarationExtension(session: FirSession) :
         register(ServerEnvironment.predicate)
     }
 
-    // Reads the declared companion directly.
-    // Resolving it would re-enter the companion generation phase.
-    @OptIn(SymbolInternals::class)
     override fun getNestedClassifiersNames(
         classSymbol: FirClassSymbol<*>,
         context: NestedClassGenerationContext
     ): Set<Name> {
         val needsCompanion = classSymbol is FirRegularClassSymbol &&
                 classSymbol.isEnvironment &&
-                classSymbol.companionObjectSymbol == null
+                classSymbol.getsCompanion(Key)
 
         return if (needsCompanion) setOf(DEFAULT_NAME_FOR_COMPANION_OBJECT) else emptySet()
     }

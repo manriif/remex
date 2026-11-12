@@ -15,7 +15,6 @@ import org.jetbrains.kotlin.fir.plugin.createDefaultPrivateConstructor
 import org.jetbrains.kotlin.fir.plugin.createMemberFunction
 import org.jetbrains.kotlin.fir.plugin.createNestedClass
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
-import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
@@ -33,6 +32,7 @@ import org.jetbrains.kotlin.util.OperatorNameConventions
 import shuttle.compiler.Shuttle
 import shuttle.compiler.Shuttle.Annotation.ClientEnvironment
 import shuttle.compiler.Shuttle.Client.ClientEnvironmentFactory
+import shuttle.compiler.fir.getsCompanion
 import shuttle.compiler.fir.isCompanion
 import shuttle.compiler.fir.isGeneratedBy
 import shuttle.compiler.fir.service.ClientServiceNames
@@ -47,9 +47,6 @@ internal class ClientEnvironmentDeclarationExtension(session: FirSession) :
         register(ClientEnvironment.predicate)
     }
 
-    // Reads the declared companion directly.
-    // Resolving it would re-enter the companion generation phase.
-    @OptIn(SymbolInternals::class)
     override fun getNestedClassifiersNames(
         classSymbol: FirClassSymbol<*>,
         context: NestedClassGenerationContext
@@ -60,7 +57,7 @@ internal class ClientEnvironmentDeclarationExtension(session: FirSession) :
 
         val names = mutableSetOf(ClientEnvironmentNames.impl)
 
-        if (classSymbol.companionObjectSymbol == null) {
+        if (classSymbol.getsCompanion(Key)) {
             names += DEFAULT_NAME_FOR_COMPANION_OBJECT
         }
 

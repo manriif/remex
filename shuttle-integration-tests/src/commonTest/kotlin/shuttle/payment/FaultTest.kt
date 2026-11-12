@@ -10,6 +10,7 @@ import shuttle.payment.dsl.Charge
 import shuttle.payment.dsl.Declined
 import shuttle.payment.dsl.PaymentFault
 import shuttle.payment.dsl.PaymentRefused
+import shuttle.payment.dsl.Rejected
 import shuttle.payment.dsl.Throw
 import shuttle.payment.legacy.LegacyPaymentClientEnvironment
 import shuttle.payment.legacy.LegacyPaymentServerEnvironment
@@ -90,6 +91,30 @@ class FaultTest {
         }
 
         assertEquals(7, charged(Payment(0)).code)
+    }
+
+    // A fault parameter passed to its parent travels, read back through the inherited property.
+    @Test
+    fun parentParameter() = payment(PaymentClientEnvironment()) { client ->
+        val charged by client.programs.creating(Payment, Outcome) { payment ->
+            var label by "none"
+            var code by 0
+
+            Try<Unit> {
+                code = Charge(payment.amount)
+            }.Catch(Rejected) { throwable ->
+                val error by throwable
+                label = error.data.message
+                code = error.data.code
+            }
+
+            Return(Outcome(label, code))
+        }
+
+        val outcome = charged(Payment(LIMIT + 1))
+
+        assertEquals("Over the limit", outcome.label)
+        assertEquals(9, outcome.code)
     }
 
     // A fault the program throws is matched by its ancestors too.
@@ -188,6 +213,15 @@ class FaultTest {
         }
 
         assertTrue("refund" in failure.message.orEmpty(), failure.message)
+    }
+
+    // A direct call rebuilds the fault with the parameter passed to its parent.
+    @Test
+    fun directParentParameter() = payment(PaymentClientEnvironment()) { client ->
+        val failure = assertFailsWith<RejectedException> { client.charge(LIMIT + 1) }
+
+        assertEquals(9, failure.code)
+        assertEquals("Over the limit", failure.message)
     }
 
     // A suspend server function registers through its own overload, on every target.

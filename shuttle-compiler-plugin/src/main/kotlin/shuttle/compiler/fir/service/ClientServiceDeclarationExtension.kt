@@ -15,7 +15,6 @@ import org.jetbrains.kotlin.fir.plugin.createMemberFunction
 import org.jetbrains.kotlin.fir.plugin.createMemberProperty
 import org.jetbrains.kotlin.fir.plugin.createNestedClass
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
-import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
@@ -34,6 +33,7 @@ import shuttle.compiler.Shuttle
 import shuttle.compiler.Shuttle.Annotation.ClientService
 import shuttle.compiler.Shuttle.Client.Service.ClientServiceFactory
 import shuttle.compiler.Shuttle.Client.Service.ClientServiceRegistrars
+import shuttle.compiler.fir.getsCompanion
 import shuttle.compiler.fir.isCompanion
 import shuttle.compiler.fir.isGeneratedBy
 
@@ -48,9 +48,6 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
     // Nested declarations
     ///////////////////////////////////////////////////////////////////////////
 
-    // Reads the declared companion directly.
-    // Resolving it would re-enter the companion generation phase.
-    @OptIn(SymbolInternals::class)
     override fun getNestedClassifiersNames(
         classSymbol: FirClassSymbol<*>,
         context: NestedClassGenerationContext
@@ -61,7 +58,7 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
 
         val names = mutableSetOf(ClientServiceNames.provider, ClientServiceNames.stub)
 
-        if (classSymbol.companionObjectSymbol == null) {
+        if (classSymbol.getsCompanion(Key)) {
             names += DEFAULT_NAME_FOR_COMPANION_OBJECT
         }
 
@@ -299,8 +296,12 @@ private fun ServiceType.import(): ConeClassLikeType = when (this) {
     is Model -> import.type()
     is Resource -> Shuttle.Reference.resource.type(type.type())
     is Handle -> Shuttle.Reference.handle.type(type.type())
-    is Composite -> Shuttle.Reference.composite.type(type.type(), mapper.type())
+    is Composite -> Shuttle.Reference.composite.type(type.type(), mapperType())
 }
+
+// The mapper of an enum is generic, like EnumMapper<Status>.
+private fun ServiceType.Composite.mapperType(): ConeClassLikeType =
+    if (mapper == Shuttle.Adapter.EnumMapper.classId) mapper.type(type.type()) else mapper.type()
 
 private fun ServiceType.export(): ConeClassLikeType = when (this) {
     None -> StandardClassIds.Unit.type()
@@ -308,5 +309,5 @@ private fun ServiceType.export(): ConeClassLikeType = when (this) {
     is Model -> export.type()
     is Resource -> Shuttle.Reference.resource.type(type.type())
     is Handle -> Shuttle.Reference.handle.type(type.type())
-    is Composite -> Shuttle.Reference.composite.type(type.type(), mapper.type())
+    is Composite -> Shuttle.Reference.composite.type(type.type(), mapperType())
 }

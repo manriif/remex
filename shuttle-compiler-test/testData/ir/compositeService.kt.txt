@@ -9,11 +9,11 @@ class CompositeClientService : CompositeClientServiceInlines, Faults {
       get
 
     internal val waitFor$d9844d34: Invocable<WaitFord9844d34Input, Import, CompositeReference<Status, StatusMapper>, Status>
-      field = registrars.<get-functions>().create<WaitFord9844d34Input, Import, CompositeReference<Status, StatusMapper>, Status>(receiver = null, name = "waitFor", signature = -2831194490900866011L, importAdapter = Companion, descriptor = Companion, exportAdapter = CompositeAdapter<Status, StatusMapper, Int, IntReference>(mapper = StatusMapper, transfer = BuiltinAdapters.<get-Int>()))
+      field = registrars.<get-functions>().create<WaitFord9844d34Input, Import, CompositeReference<Status, StatusMapper>, Status>(receiver = null, name = "waitFor", signature = 5555046525772516549L, suspend = false, importAdapter = Companion, descriptor = Companion, exportAdapter = CompositeAdapter<Status, StatusMapper, Int, IntReference>(mapper = StatusMapper, transfer = BuiltinAdapters.<get-Int>()))
       internal get
 
     internal val label$7499f21e: Invocable<Status, CompositeReference<Status, StatusMapper>, StringReference, String>
-      field = registrars.<get-functions>().create<Status, CompositeReference<Status, StatusMapper>, StringReference, String>(receiver = "Status", name = "label", signature = -7346929695804374570L, importAdapter = CompositeAdapter<Status, StatusMapper, Int, IntReference>(mapper = StatusMapper, transfer = BuiltinAdapters.<get-Int>()), descriptor = CompositeAdapter<Status, StatusMapper, Int, IntReference>(mapper = StatusMapper, transfer = BuiltinAdapters.<get-Int>()), exportAdapter = BuiltinAdapters.<get-String>())
+      field = registrars.<get-functions>().create<Status, CompositeReference<Status, StatusMapper>, StringReference, String>(receiver = "Status", name = "label", signature = -1749505800448271642L, suspend = false, importAdapter = CompositeAdapter<Status, StatusMapper, Int, IntReference>(mapper = StatusMapper, transfer = BuiltinAdapters.<get-Int>()), descriptor = CompositeAdapter<Status, StatusMapper, Int, IntReference>(mapper = StatusMapper, transfer = BuiltinAdapters.<get-Int>()), exportAdapter = BuiltinAdapters.<get-String>())
       internal get
 
     internal constructor(service: CompositeClientService, registrars: ClientServiceRegistrars) /* primary */ {
@@ -60,13 +60,13 @@ class CompositeServerService : CompositeServerServiceFunctions, Faults {
     }
 
     override fun install(registrars: ServerServiceRegistrars, service: CompositeServerService) {
-      registrars.<get-functions>().create(receiver = null, name = "waitFor", signature = -2831194490900866011L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
+      registrars.<get-functions>().create(receiver = null, name = "waitFor", signature = 5555046525772516549L, call = local fun <anonymous>(reader: CallArgumentReader, writer: FunctionResultWriter) {
         val tmp_0: Span = SpanMapper.unmap(transfer = SpanParts(start = reader.readLong(), end = reader.readLong()))
         val tmp_1: Status = StatusMapper.unmap(transfer = reader.readInt())
         writer.writeInt(value = StatusMapper.map(value = service.waitFor(span = tmp_0, status = tmp_1)))
       }
 )
-      registrars.<get-functions>().create(receiver = "Status", name = "label", signature = -7346929695804374570L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
+      registrars.<get-functions>().create(receiver = "Status", name = "label", signature = -1749505800448271642L, call = local fun <anonymous>(reader: CallArgumentReader, writer: FunctionResultWriter) {
         val tmp_2: Status = StatusMapper.unmap(transfer = reader.readInt())
         writer.writeString(value = service.label(receiver = tmp_2))
       }

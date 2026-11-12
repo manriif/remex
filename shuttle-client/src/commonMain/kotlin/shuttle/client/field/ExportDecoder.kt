@@ -1,5 +1,9 @@
 package shuttle.client.field
 
+import shuttle.client.compiler.reference.SealedReferenceImpl
+import shuttle.client.compiler.reference.namesOf
+import shuttle.reference.SealedReference
+import shuttle.adapter.SealedType
 import shuttle.reference.HandleReference
 import shuttle.handle.ServerHandle
 import shuttle.client.compiler.reference.impl
@@ -168,6 +172,22 @@ private class DecodingExporter<Export>(private val leaf: (ValueType<*>) -> Any?)
         error("A decoded flow never enters a program")
     }
 
+    override fun <M> exportSealed(
+        property: KProperty1<Export, SealedReference<M>>,
+        type: SealedType<M>
+    ): SealedReference<M> {
+        val value = leaf(ValueType.OfSealed)
+        return SealedReferenceImpl(DecodedOperand(value), nullable = false, type)
+    }
+
+    override fun <M> exportOptionalSealed(
+        property: KProperty1<Export, SealedReference<M?>>,
+        type: SealedType<M>
+    ): SealedReference<M?> {
+        val value = leaf(ValueType.nullable(ValueType.OfSealed))
+        return SealedReferenceImpl(DecodedOperand(value), nullable = true, type)
+    }
+
     ///////////////////////////////////////////////////////////////////////////
     // Regular
     ///////////////////////////////////////////////////////////////////////////
@@ -266,10 +286,11 @@ private class DecodingExporter<Export>(private val leaf: (ValueType<*>) -> Any?)
 
     override fun <T, M : Mapper<T, *>, P> exportComposite(
         property: KProperty1<Export, CompositeReference<T, M>>,
+        mapper: M,
         transfer: TransferAdapter<*, P>
     ): CompositeReference<T, M> {
         val inner = transfer.run { DecodingExporter<P>(leaf).describe() }
-        return CompositeReferenceImpl(inner)
+        return CompositeReferenceImpl(inner, namesOf(mapper))
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -344,6 +365,24 @@ private class DecodedConverter(
         first: ExportAdapter<A, AO>,
         second: ExportAdapter<B, BO>
     ): Pair<AO, BO> = Pair(impl.first.modelValue(first), impl.second.modelValue(second))
+
+    // The adapter of its case converts the leaves of that case.
+    override fun <M> SealedReference<M>.sealedValue(type: SealedType<M>): M =
+        caseValue(type, decoded())
+
+    override fun <M> SealedReference<M?>.optionalSealedValue(type: SealedType<M>): M? =
+        decoded<Leaf.OfSealed?>()?.let { caseValue(type, it) }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun <M> caseValue(type: SealedType<M>, leaf: Leaf.OfSealed): M {
+        val case = type.cases.firstOrNull { it.index == leaf.case }
+            ?: error("The server sent case ${leaf.case}, which is not one of the sealed class")
+
+        val adapter = case.adapter as? ExportAdapter<Any?, *>
+            ?: error("${case.type.simpleName} is not received from the server")
+
+        return adapter.decodedFrom(leaf.leaves) as M
+    }
 
     // A collection read as a flow came whole, its elements are known already.
     override fun <T, O> FlowReference<T>.flowValue(adapter: ExportAdapter<T, O>): Flow<O> =

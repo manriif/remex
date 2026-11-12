@@ -5,7 +5,7 @@ import shuttle.annotation.ShuttleGeneratedApi
 // A resource the server keeps for a client, typed by the marker its service declares.
 // It is valid while the connection that opened it lives. Only Shuttle creates handles.
 @SubclassOptInRequired(ShuttleGeneratedApi::class)
-public interface ResourceHandle<T> {
+public interface ResourceHandle<out T> {
 
     // Closes the resource on the server, which no longer keeps it.
     // A resource of a lost connection is already closed.

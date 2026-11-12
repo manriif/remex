@@ -24,7 +24,7 @@ public class CompositeAdapter<T, M : Mapper<T, X>, X, P>(
     }
 
     override fun Exporter<CompositeReference<T, M>>.describe(): CompositeReference<T, M> =
-        exportComposite(CompositeReference<T, M>::self, transfer)
+        exportComposite(CompositeReference<T, M>::self, mapper, transfer)
 
     override fun Converter.convert(export: CompositeReference<T, M>): T =
         export.compositeValue(mapper, transfer)

@@ -18,7 +18,7 @@ public fun ServiceContainer<out ShapesClientService.Provider>.splitWords(text: S
 
 public suspend fun ServiceContainer<out ShapesClientService.Provider>.plus(`receiver`: Money, other: Money): Money = services[ShapesClientService].`plus$d8e1ac17`(ShapesClientServiceSignatures.Plusd8e1ac17Input(`receiver`, other))
 
-public suspend fun ServiceContainer<out ShapesClientService.Provider>.unaryMinus(input: Money): Money = services[ShapesClientService].`unaryMinus$dce9876a`(input)
+public suspend fun ServiceContainer<out ShapesClientService.Provider>.unaryMinus(`receiver`: Money): Money = services[ShapesClientService].`unaryMinus$dce9876a`(`receiver`)
 
 public suspend fun ServiceContainer<out ShapesClientService.Provider>.compareTo(`receiver`: Money, other: Money): Int = services[ShapesClientService].`compareTo$c021bc47`(ShapesClientServiceSignatures.CompareToc021bc47Input(`receiver`, other))
 

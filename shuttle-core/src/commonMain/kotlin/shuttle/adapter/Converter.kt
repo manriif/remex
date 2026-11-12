@@ -22,6 +22,7 @@ import shuttle.reference.OptionalReference
 import shuttle.reference.PairReference
 import shuttle.reference.TripleReference
 import shuttle.reference.ResourceReference
+import shuttle.reference.SealedReference
 import shuttle.reference.ShortReference
 import shuttle.reference.StringReference
 import shuttle.resource.ResourceHandle
@@ -123,6 +124,11 @@ public interface Converter {
     ///////////////////////////////////////////////////////////////////////////
     // Composite
     ///////////////////////////////////////////////////////////////////////////
+
+    // The case of the value, converted by its adapter.
+    public fun <M> SealedReference<M>.sealedValue(type: SealedType<M>): M
+
+    public fun <M> SealedReference<M?>.optionalSealedValue(type: SealedType<M>): M?
 
     // The transfer is converted, then unmapped.
     public fun <T, M : Mapper<T, X>, X, P> CompositeReference<T, M>.compositeValue(

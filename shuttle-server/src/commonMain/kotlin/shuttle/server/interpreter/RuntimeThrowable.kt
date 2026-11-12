@@ -110,3 +110,16 @@ internal class ProgramException(val throwable: RuntimeThrowable) : Exception()
 
 // The program aborted with an exit code. Programs cannot catch it.
 internal class AbortException(val code: Int) : Exception()
+
+// The program throwable a service function rethrows, as it saw it. Across a coroutine boundary of
+// the function, coroutines may recover the throwable as a copy of the same class and message,
+// caused by the original. The copy stands for it too.
+internal fun List<RuntimeThrowable>.standingFor(throwable: Throwable): RuntimeThrowable? =
+    firstOrNull { failure ->
+        val original = failure.throwable
+
+        throwable === original ||
+                throwable.cause === original &&
+                throwable::class == original::class &&
+                throwable.message == original.message
+    }

@@ -69,6 +69,16 @@ internal object Shuttle {
             val classId = ClassId(fqn, Name.identifier("Inline"))
         }
 
+        object Blocking {
+
+            val classId = ClassId(fqn, Name.identifier("Blocking"))
+        }
+
+        object ProgramOnly {
+
+            val classId = ClassId(fqn, Name.identifier("ProgramOnly"))
+        }
+
         // Stands for the type parameter of an inline function. No such class exists.
         object TypeParameter {
 
@@ -209,6 +219,12 @@ internal object Shuttle {
             val classId = ClassId(fqn, Name.identifier("Mapper"))
         }
 
+        // The mapper of an enum no composite maps, built from its entries.
+        object EnumMapper {
+
+            val classId = ClassId(fqn, Name.identifier("EnumMapper"))
+        }
+
         object Exporter {
 
             val classId = ClassId(fqn, Name.identifier("Exporter"))
@@ -217,6 +233,21 @@ internal object Shuttle {
         object Converter {
 
             val classId = ClassId(fqn, Name.identifier("Converter"))
+        }
+
+        // A sealed model is one leaf of its case. Its classes are types programs narrow to.
+        object Sealed {
+
+            val twin = ClassId(fqn, Name.identifier("SealedTwin"))
+            val type = ClassId(fqn, Name.identifier("SealedType"))
+            val caseType = ClassId(fqn, Name.identifier("SealedCaseType"))
+            val case = ClassId(fqn, Name.identifier("SealedCase"))
+            val cases = Name.identifier("cases")
+            val caseTypeFunction = Name.identifier("caseType")
+            val describe = CallableId(fqn, Name.identifier("describeSealed"))
+            val convert = CallableId(fqn, Name.identifier("convertSealed"))
+            val create = CallableId(fqn, Name.identifier("createSealed"))
+            val describeProperty = CallableId(fqn, Name.identifier("describeSealedProperty"))
         }
 
         // A twin lays itself out through a scope.
@@ -228,6 +259,7 @@ internal object Shuttle {
             val scopeClassId = ClassId(fqn, Name.identifier("TwinScope"))
             val model = Name.identifier("model")
             val field = Name.identifier("field")
+            val sealedField = Name.identifier("sealedField")
             val optionalField = Name.identifier("optionalField")
         }
 
@@ -253,6 +285,7 @@ internal object Shuttle {
         val fqn = Shuttle.fqn.child(Name.identifier("reference"))
 
         val optional = ClassId(fqn, Name.identifier("OptionalReference"))
+        val sealed = ClassId(fqn, Name.identifier("SealedReference"))
 
         val boolean = ClassId(fqn, Name.identifier("BooleanReference"))
         val byte = ClassId(fqn, Name.identifier("ByteReference"))
@@ -478,6 +511,8 @@ internal object Shuttle {
 
             val fqn = Client.fqn.child(Name.identifier("dsl"))
 
+            val serviceLambda = CallableId(fqn, Name.identifier("ServiceLambda"))
+
             object Reference {
 
                 val fqn = Dsl.fqn.child(Name.identifier("reference"))
@@ -598,6 +633,7 @@ internal object Shuttle {
             val argumentReader = ClassId(fqn, Name.identifier("ArgumentReader"))
             val resourceArgumentReader = ClassId(fqn, Name.identifier("ResourceArgumentReader"))
             val functionArgumentReader = ClassId(fqn, Name.identifier("FunctionArgumentReader"))
+            val callArgumentReader = ClassId(fqn, Name.identifier("CallArgumentReader"))
             val resultWriter = ClassId(fqn, Name.identifier("ResultWriter"))
             val functionResultWriter = ClassId(fqn, Name.identifier("FunctionResultWriter"))
             val resourceHandle = CallableId(fqn, Name.identifier("resourceHandle"))
@@ -638,5 +674,14 @@ internal object Shuttle {
         // The create function of ServerFunctionRegistrar and ServerFaultRegistrar.
         val create = Name.identifier("create")
         val createAbstract = Name.identifier("createAbstract")
+        val createBlocking = Name.identifier("createBlocking")
+
+        object Function {
+
+            val fqn = Server.fqn.child(Name.identifier("function"))
+
+            val blockingCall = ClassId(fqn, Name.identifier("BlockingCall"))
+            val run = Name.identifier("run")
+        }
     }
 }

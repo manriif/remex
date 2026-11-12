@@ -1,6 +1,6 @@
 package shuttle.server.function
 
-import shuttle.server.adapter.FunctionArgumentReader
+import shuttle.server.adapter.CallArgumentReader
 import shuttle.server.adapter.FunctionResultWriter
 import shuttle.server.service.ServiceComponent
 
@@ -16,13 +16,25 @@ internal sealed class ServerFunction(
         receiver: String?,
         name: String,
         signature: Long,
-        val call: (arguments: FunctionArgumentReader, results: FunctionResultWriter) -> Unit
+        val call: (arguments: CallArgumentReader, results: FunctionResultWriter) -> Unit
     ) : ServerFunction(receiver, name, signature)
 
     class Suspend(
         receiver: String?,
         name: String,
         signature: Long,
-        val call: suspend (arguments: FunctionArgumentReader, results: FunctionResultWriter) -> Unit
+        val call: suspend (arguments: CallArgumentReader, results: FunctionResultWriter) -> Unit
+    ) : ServerFunction(receiver, name, signature)
+
+    // Runs its implementation through the blocking call, off the program thread.
+    class Blocking(
+        receiver: String?,
+        name: String,
+        signature: Long,
+        val call: suspend (
+            arguments: CallArgumentReader,
+            results: FunctionResultWriter,
+            blocking: BlockingCall
+        ) -> Unit
     ) : ServerFunction(receiver, name, signature)
 }

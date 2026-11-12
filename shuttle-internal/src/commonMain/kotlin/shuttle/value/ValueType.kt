@@ -218,6 +218,12 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "ServerHandle"
     }
 
+    // A lambda a program passes to a service function, which never leaves the server.
+    public object OfLambda : Handle(LAMBDA_ID) {
+
+        override fun toString(): String = "Lambda"
+    }
+
     public sealed class JobHandle(id: Byte): Handle(id)
 
     public object OfJob : JobHandle(JOB_ID) {
@@ -303,6 +309,23 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     }
 
     ///////////////////////////////////////////////////////////////////////////
+    // Sealed
+    ///////////////////////////////////////////////////////////////////////////
+
+    // A value of a sealed hierarchy travels as its case, then the typed leaves of that case only.
+    public object OfSealed : NonNullable<Leaf.OfSealed>(SEALED_ID) {
+
+        override fun Writer.encode(value: Leaf.OfSealed) {
+            writeShort(value.case)
+            encodeLeaves(value.leaves)
+        }
+
+        override fun Reader.decode(): Leaf.OfSealed = Leaf.OfSealed(readShort(), decodeLeaves())
+
+        override fun toString(): String = "Sealed"
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
     // Nullable
     ///////////////////////////////////////////////////////////////////////////
 
@@ -362,6 +385,8 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         private const val SET_ID: Byte = 21
         private const val MAP_ID: Byte = 22
         private const val SERVER_HANDLE_ID: Byte = 23
+        private const val SEALED_ID: Byte = 24
+        private const val LAMBDA_ID: Byte = 25
 
         private val BuiltinTypes: Map<Byte, Builtin<*>> by lazy {
             listOf(
@@ -393,7 +418,9 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
                 OfServerHandle,
                 OfList,
                 OfSet,
-                OfMap
+                OfMap,
+                OfSealed,
+                OfLambda
             ).associateBy(ValueType<*>::id)
         }
 

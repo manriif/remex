@@ -14,6 +14,7 @@ public interface ClientFunctionRegistrar {
         receiver: String?,
         name: String,
         signature: Long,
+        suspend: Boolean,
         importAdapter: ImportAdapter<Input, Import>,
         descriptor: Descriptor<Import>,
         exportAdapter: ExportAdapter<Export, Output>,
@@ -23,6 +24,7 @@ public interface ClientFunctionRegistrar {
         receiver: String?,
         name: String,
         signature: Long,
+        suspend: Boolean,
         exportAdapter: ExportAdapter<Export, Output>,
     ): Invocable<Unit, Unit, Export, Output>
 
@@ -30,6 +32,7 @@ public interface ClientFunctionRegistrar {
         receiver: String?,
         name: String,
         signature: Long,
+        suspend: Boolean,
         importAdapter: ImportAdapter<Input, Import>,
         descriptor: Descriptor<Import>,
     ): Invocable<Input, Import, Unit, Unit>
@@ -37,6 +40,7 @@ public interface ClientFunctionRegistrar {
     public fun create(
         receiver: String?,
         name: String,
-        signature: Long
+        signature: Long,
+        suspend: Boolean
     ): Invocable<Unit, Unit, Unit, Unit>
 }

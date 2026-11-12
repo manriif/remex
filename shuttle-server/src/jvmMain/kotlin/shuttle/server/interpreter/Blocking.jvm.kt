@@ -1,0 +1,11 @@
+package shuttle.server.interpreter
+
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+
+internal actual val DefaultBlockingDispatcher: CoroutineDispatcher
+    get() = Dispatchers.IO
+
+internal actual fun <T> runBlockingOn(dispatcher: CoroutineDispatcher, block: () -> T): T =
+    runBlocking(dispatcher) { block() }

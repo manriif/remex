@@ -1,5 +1,8 @@
 package shuttle.client.compiler.reference
 
+import shuttle.adapter.SealedTwin
+import shuttle.client.dsl.literal.NullLiterals
+import shuttle.reference.SealedReference
 import shuttle.client.dsl.reference.MutableEntryReference
 import shuttle.instruction.ReplaceAllListInstruction
 import shuttle.instruction.FillListInstruction
@@ -240,9 +243,15 @@ internal fun <E> ArrayReferenceImpl<E>.write(block: Block<*>, index: IntReferenc
 
 // The elements in order, each read from its own handle, so the list builds them like the
 // first one.
+// A value of a sealed hierarchy is one leaf, a case given by its twin a value of its case. Read
+// back, elements of one case are twins of it again.
 internal fun <E> listOfElements(first: E, rest: List<E>): ListReference<E> {
-    val elements = listOf(first) + rest
-    val fields = leavesOf(first).size.toShortChecking { "Reached the maximum number of fields" }
+    val given = listOf(first) + rest
+    val elements = given.map { element ->
+        if (element is SealedReference<*> && element !is NullLiterals) element.sealed() else element
+    }
+    val shape = elements.first()
+    val fields = leavesOf(shape).size.toShortChecking { "Reached the maximum number of fields" }
     val size = elements.size.toShortChecking { "Reached the maximum number of elements" }
 
     val operand = Operand { block ->
@@ -250,7 +259,21 @@ internal fun <E> listOfElements(first: E, rest: List<E>): ListReference<E> {
         block.addInstruction(CreateListInstruction(size, fields))
     }
 
-    return ListReferenceImpl(operand) { element -> first.readFrom(element) }
+    val case = (first as? SealedTwin<*, *>)?.takeIf { given.all { it!!::class == first::class } }
+
+    @Suppress("UNCHECKED_CAST")
+    return ListReferenceImpl(operand) { element ->
+        val value = shape.readFrom(element)
+        val twin = case?.let { twinOf(it.caseType().cases.single().adapter, value.elementOf()) }
+
+        (twin ?: value) as E
+    }
+}
+
+// The handle of a sealed value read from an element, for its twin to read the fields of its case.
+private fun Any?.elementOf(): ElementHandle {
+    val operand = (this as SealedReferenceImpl<*>).operand
+    return ElementHandle(operand::emit)
 }
 
 // No elements yet. Each is built like the shape, which is known once the first one is added.

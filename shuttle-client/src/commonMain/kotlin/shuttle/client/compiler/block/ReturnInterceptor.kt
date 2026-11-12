@@ -1,5 +1,11 @@
 package shuttle.client.compiler.block
 
+import shuttle.client.compiler.reference.operand.ElementHandle
+import shuttle.client.compiler.reference.twinOf
+import shuttle.client.compiler.reference.sealed
+import shuttle.client.compiler.reference.SealedReferenceImpl
+import shuttle.reference.SealedReference
+import shuttle.adapter.SealedTwin
 import shuttle.client.compiler.reference.leavesOf
 import shuttle.client.compiler.reference.mapLeaves
 import shuttle.client.compiler.reference.operand.emitLeaf
@@ -31,23 +37,37 @@ internal class ExportInterceptor<R>(private val exports: List<ExportField<R>>) :
 
 // Stores the leaves of every returned value into cells, one per leaf, created by the first
 // Return in the registry of the scope that awaits the task.
+// A value of a sealed hierarchy is stored as one leaf, read back as a twin when every Return
+// gives the same case.
 internal class ResultInterceptor<T>(private val registry: VariableRegistry) : ReturnInterceptor<T> {
 
     var cells: List<LocalVariable<*>> = emptyList()
         private set
 
-    // The first returned value, its leaves read from the cells.
-    var result: T? = null
-        private set
+    private var shape: Any? = null
+    private val cases = mutableSetOf<Any?>()
+
+    // The returned value, its leaves read from the cells.
+    @Suppress("UNCHECKED_CAST")
+    val result: T?
+        get() {
+            val remaining = cells.iterator()
+            val read = shape?.mapLeaves { remaining.next() } ?: return null
+            val case = cases.singleOrNull()?.let { (read as SealedReferenceImpl<*>).type }
+            val element = ElementHandle(cells.first()::emit)
+            val twin = case?.let { twinOf(it.cases.single().adapter, element) }
+
+            return (twin ?: read) as T
+        }
 
     override fun intercept(block: Block<T>, value: T) {
-        val leaves = leavesOf(value)
+        cases += (value as? SealedTwin<*, *>)?.let { it::class }
+        val stored = if (value is SealedTwin<*, *>) value.sealed() else value
+        val leaves = leavesOf(stored)
 
-        if (result == null) {
+        if (shape == null) {
             cells = leaves.map { registry.createLocal("async", it.valueType, temporary = true) }
-
-            val remaining = cells.iterator()
-            result = value.mapLeaves { remaining.next() }
+            shape = stored
         }
 
         check(leaves.size == cells.size) {

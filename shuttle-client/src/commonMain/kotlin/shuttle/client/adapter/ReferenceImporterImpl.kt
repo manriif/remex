@@ -1,5 +1,9 @@
 package shuttle.client.adapter
 
+import shuttle.client.compiler.reference.SealedReferenceImpl
+import shuttle.client.compiler.reference.namesOf
+import shuttle.reference.SealedReference
+import shuttle.adapter.SealedType
 import shuttle.reference.HandleReference
 import shuttle.handle.ServerHandle
 import shuttle.client.compiler.reference.HandleReferenceImpl
@@ -512,6 +516,29 @@ internal class ReferenceImporterImpl<Root, Input>(
     ): HandleReference<T> = import(property) { path -> HandleReferenceImpl(source.handle(path)) }
 
     ///////////////////////////////////////////////////////////////////////////
+    // Sealed
+    ///////////////////////////////////////////////////////////////////////////
+
+    private fun <M> importedSealed(
+        property: KProperty1<Input, M?>,
+        type: SealedType<*>,
+        optional: Boolean
+    ): SealedReference<M> = import(property) { path ->
+        val held = optional || nullable
+        SealedReferenceImpl(source.sealed(path, getter.then(property), type, held), held, type)
+    }
+
+    override fun <M : Any> importSealed(
+        property: KProperty1<Input, M>,
+        type: SealedType<M>
+    ): SealedReference<M> = importedSealed(property, type, optional = false)
+
+    override fun <M : Any> importOptionalSealed(
+        property: KProperty1<Input, M?>,
+        type: SealedType<M>
+    ): SealedReference<M?> = importedSealed(property, type, optional = true)
+
+    ///////////////////////////////////////////////////////////////////////////
     // Composite
     ///////////////////////////////////////////////////////////////////////////
 
@@ -531,7 +558,7 @@ internal class ReferenceImporterImpl<Root, Input>(
             transfer.run { scope.create() }
         }
 
-        CompositeReferenceImpl(inner)
+        CompositeReferenceImpl(inner, namesOf(mapper))
     }
 
     ///////////////////////////////////////////////////////////////////////////

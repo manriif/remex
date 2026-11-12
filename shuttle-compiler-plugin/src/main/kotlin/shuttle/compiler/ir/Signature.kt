@@ -1,12 +1,15 @@
 package shuttle.compiler.ir
 
+import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.ir.declarations.IrClass
+import org.jetbrains.kotlin.ir.declarations.IrEnumEntry
 import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.classOrNull
 import org.jetbrains.kotlin.ir.types.isMarkedNullable
 import org.jetbrains.kotlin.ir.types.typeOrNull
 import org.jetbrains.kotlin.ir.util.classId
+import org.jetbrains.kotlin.ir.util.isSuspendFunction
 import org.jetbrains.kotlin.ir.util.primaryConstructor
 import org.jetbrains.kotlin.name.StandardClassIds
 import shuttle.compiler.Kotlinx
@@ -41,40 +44,81 @@ internal object Signature {
         else -> model(type)
     }
 
-    private fun model(model: IrClass): String =
+    private fun model(model: IrClass, sealed: Set<IrClass> = emptySet()): String =
         model.primaryConstructor?.parameters.orEmpty().joinToString(",", "{", "}") { parameter ->
-            "${parameter.name}:${field(parameter.type)}"
+            "${parameter.name}:${field(parameter.type, sealed)}"
         }
 
+    // A sealed model by its cases, each by its index, name and fields. A sealed model met again
+    // below itself is only named, so a recursive hierarchy ends.
+    private fun sealed(model: IrClass, sealed: Set<IrClass>): String {
+        if (model in sealed) {
+            return "sealed ${model.name}"
+        }
+
+        val cases = model.sealedCases().joinToString(",", "{", "}") { (index, case) ->
+            "$index:${case.name}${model(case, sealed + model)}"
+        }
+
+        return "sealed ${model.name}$cases"
+    }
+
     // A nullable field travels behind a presence, whatever it holds.
-    private fun field(type: IrType): String {
+    private fun field(type: IrType, sealed: Set<IrClass> = emptySet()): String {
         val owner = type.classOrNull?.owner ?: return "?"
         val nullable = if (type.isMarkedNullable()) "?" else ""
+
+        if (type.isLambda) {
+            return lambda(type)
+        }
 
         val field = when (owner.classId) {
             in KotlinBuiltins -> owner.name.asString()
             in KotlinPrimitiveArrays -> owner.name.asString()
-            in KotlinCollections -> "${owner.name}<${field(type.argument)}>"
+            in KotlinCollections -> "${owner.name}<${field(type.argument, sealed)}>"
 
             StandardClassIds.Map -> {
                 val (key, value) = (type as IrSimpleType).arguments.map { it.typeOrNull!! }
-                "Map<${field(key)}, ${field(value)}>"
+                "Map<${field(key, sealed)}, ${field(value, sealed)}>"
             }
 
             in KotlinTuples -> {
-                val parts = (type as IrSimpleType).arguments.map { field(it.typeOrNull!!) }
+                val parts = (type as IrSimpleType).arguments.map { field(it.typeOrNull!!, sealed) }
                 "${owner.name}<${parts.joinToString(", ")}>"
             }
 
-            Kotlinx.Coroutines.Flow.flow -> "Flow<${field(type.argument)}>"
-            Kotlinx.Coroutines.Flow.flowCollector -> "FlowCollector<${field(type.argument)}>"
+            Kotlinx.Coroutines.Flow.flow -> "Flow<${field(type.argument, sealed)}>"
+            Kotlinx.Coroutines.Flow.flowCollector -> {
+                "FlowCollector<${field(type.argument, sealed)}>"
+            }
+
             Shuttle.Resource.handle -> "Resource<${type.argument.classOrNull?.owner?.name}>"
             Shuttle.Handle.serverHandle -> "Handle<${type.argument.classOrNull?.owner?.name}>"
             StandardClassIds.Unit -> "Unit"
-            else -> model(owner)
+
+            else -> when {
+                owner.kind == ClassKind.ENUM_CLASS -> enum(owner)
+                owner.isSealedModel -> sealed(owner, sealed)
+                else -> model(owner, sealed)
+            }
         }
 
         return field + nullable
+    }
+
+    // An enum by its entries in order, whose positions cross the wire.
+    private fun enum(owner: IrClass): String {
+        val entries = owner.declarations.filterIsInstance<IrEnumEntry>()
+        return "enum ${owner.name}${entries.joinToString(",", "{", "}") { it.name.asString() }}"
+    }
+
+    // A lambda by its values, then its result, like (Int)->Boolean.
+    private fun lambda(type: IrType): String {
+        val types = (type as IrSimpleType).arguments.map { field(it.typeOrNull!!) }
+        val suspend = if (type.isSuspendFunction()) "suspend " else ""
+
+        val lambda = "$suspend${types.dropLast(1).joinToString(",", "(", ")")}->${types.last()}"
+        return if (type.isMarkedNullable()) "($lambda)?" else lambda
     }
 
     private val IrType.argument: IrType

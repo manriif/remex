@@ -27,9 +27,13 @@ import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.fir.declarations.primaryConstructorIfAny
+import org.jetbrains.kotlin.fir.resolve.ScopeSession
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
+import org.jetbrains.kotlin.fir.scopes.unsubstitutedScope
+import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.fir.types.isMarkedNullable
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.name.ClassId
@@ -114,14 +118,25 @@ internal class ClientServiceApi(
     private val inlineScope = Shuttle.Client.BlockScope.classId.className()
         .parameterizedBy(returnType)
 
+    // Enums no composite maps, which cross through EnumMapper.
+    private val enums = object {
+
+        operator fun contains(classId: ClassId): Boolean = session.isEnum(classId)
+    }
+
+    // The scope of a lambda body, which returns nothing from the program.
+    private val lambdaScope = Shuttle.Client.BlockScope.classId.className()
+        .parameterizedBy(NOTHING)
+
     // The service API for regular code, and the DSL for programs in a dsl subpackage.
     // Apart, a fault property never conflicts with the fault class it is named after.
     // The interface of the inline functions the client service writes comes from FIR.
     fun files(): List<FileSpec> = listOf(api(), dsl())
 
-    // The direct calls. A function called on an object, like Instant.parse, is only called by
-    // programs: a container has no object to call it on. Neither is a function passing a handle,
-    // which never leaves the server.
+    // The direct calls. A function passing a handle, which never leaves the server, is only
+    // called by programs, like one taking lambdas, which only programs write, one called on an
+    // object with a member of its name, like Clock.System.now, which the member would shadow,
+    // and one marked program-only.
     private fun api(): FileSpec {
         val file = FileSpec.builder(
             clientService.packageFqName.asString(),
@@ -129,7 +144,10 @@ internal class ClientServiceApi(
         )
 
         val functions = service.functions.filter { function ->
-            function.objectReceiver == null && !function.holdsHandle()
+            !function.holdsHandle() &&
+                    !function.signature.programOnly &&
+                    function.signature.lambdas.isEmpty() &&
+                    !function.isShadowed()
         }
 
         // A flow function calls the generated API helper.
@@ -271,8 +289,7 @@ internal class ClientServiceApi(
             input.parameter(name, type.typeName(session))
         } ?: listOfNotNull(
             function.input.valueTypeNameOrNull()?.let {
-                val name = function.signature.parameters.singleOrNull()?.first
-                ParameterSpec((name ?: ClientServiceNames.input).asString(), it)
+                ParameterSpec(function.directParameter.asString(), it)
             }
         )
 
@@ -287,9 +304,16 @@ internal class ClientServiceApi(
             else -> CodeBlock.of("%N", parameters.single())
         }
 
-        val direct = FunSpec.builder(function.name.asString())
+        // A setter is named like Kotlin's, setName.
+        val name = if (function.signature.setter) {
+            "set${function.name.asString().replaceFirstChar(Char::uppercaseChar)}"
+        } else {
+            function.name.asString()
+        }
+
+        val direct = FunSpec.builder(name)
             .addModifiers(KModifier.SUSPEND)
-            .receiver(container)
+            .directReceiver(function)
             .addParameters(parameters)
 
         return if (value == UNIT) {
@@ -329,7 +353,7 @@ internal class ClientServiceApi(
         )
 
         return FunSpec.builder(function.name.asString())
-            .receiver(container)
+            .directReceiver(function)
             .addParameters(parameters)
             .returns(Kotlinx.Coroutines.Flow.flow.className().parameterizedBy(element))
             .addStatement(
@@ -341,25 +365,85 @@ internal class ClientServiceApi(
             .build()
     }
 
-    // services[ClientService].name$key(argument)
-    private fun directCall(function: ServiceFunction, argument: CodeBlock): CodeBlock =
-        CodeBlock.of(
-            "%L.%N(%L)",
-            implementation("services"),
+    // services[ClientService].name$key(argument), or container.services for a function called on
+    // an object.
+    private fun directCall(function: ServiceFunction, argument: CodeBlock): CodeBlock {
+        val services = if (function.objectReceiver == null) {
+            CodeBlock.of("services")
+        } else {
+            CodeBlock.of("%N.services", ClientServiceNames.container.asString())
+        }
+
+        return CodeBlock.of(
+            "%L[%T].%N(%L)",
+            services,
+            serviceName,
             ClientServiceNames.property(function.name, function.key).asString(),
             argument
         )
+    }
+
+    // The container is the receiver. A function called on an object has the object instead, the
+    // container as context, like SQLite.open(name) in with(client), so the object only names it.
+    private fun FunSpec.Builder.directReceiver(function: ServiceFunction): FunSpec.Builder {
+        val namespace = function.objectReceiver ?: return receiver(container)
+        val context = ContextParameter(ClientServiceNames.container.asString(), container)
+
+        return contextParameters(listOf(context)).receiver(namespace.className())
+    }
+
+    // Whether its object has a member of its name, which a direct call on the object would call.
+    @OptIn(SymbolInternals::class)
+    private fun ServiceFunction.isShadowed(): Boolean {
+        val namespace = objectReceiver ?: return false
+        val symbol = session.symbolProvider.getClassLikeSymbolByClassId(namespace)
+        val owner = (symbol as? FirClassSymbol<*>)?.fir ?: return false
+        val scope = owner.unsubstitutedScope(session, ScopeSession(), false, null)
+        var shadowed = false
+
+        scope.processFunctionsByName(name) { shadowed = true }
+        scope.processPropertiesByName(name) { shadowed = true }
+
+        return shadowed
+    }
+
+    // The single parameter of a plain input: as declared, or the receiver it is called on.
+    private val ServiceFunction.directParameter: Name
+        get() = signature.values.singleOrNull()?.first
+            ?: ServiceNames.receiver.takeIf { signature.receiver != null && objectReceiver == null }
+            ?: ClientServiceNames.input
 
     ///////////////////////////////////////////////////////////////////////////
     // Programs
     ///////////////////////////////////////////////////////////////////////////
 
-    // The program functions of a service function.
+    // The program functions of a service function. The setter of a var sets the property of its
+    // getter, or is SetName for a property without receiver, read by a function.
+    private fun programs(function: ServiceFunction): List<ApiProgram> {
+        if (function.signature.setter) {
+            return accessPrograms(function).filter { !it.property }.map { setter ->
+                setter.renamed("Set${setter.name}")
+            }
+        }
+
+        val setter = service.functions.firstOrNull { other ->
+            other.signature.setter &&
+                    other.name == function.name &&
+                    other.signature.receiver?.canonical == function.signature.receiver?.canonical
+        }
+
+        val setterBody = setter?.let { accessPrograms(it).singleOrNull()?.body }
+
+        return accessPrograms(function).map { program ->
+            if (program.property && setterBody != null) program.withSetter(setterBody) else program
+        }
+    }
+
     // A model input is flattened into the fields of its Import.
     // An extension takes the first field as receiver, an object input is only the receiver.
     // A function called on an object, a factory on its composite's companion included, takes
     // every input as a parameter.
-    private fun programs(function: ServiceFunction): List<ApiProgram> {
+    private fun accessPrograms(function: ServiceFunction): List<ApiProgram> {
         if (function.operator) {
             return operatorPrograms(function)
         }
@@ -374,6 +458,7 @@ internal class ClientServiceApi(
 
         val returns = programReturn(function) ?: return emptyList()
         val wrapped = function.models?.output != null
+        val lambdas = function.signature.lambdas.map { programLambda(it) ?: return emptyList() }
 
         fun program(
             receiver: ParameterSpec?,
@@ -382,9 +467,15 @@ internal class ClientServiceApi(
         ) = ApiProgram(
             name = name,
             receiver = receiver,
-            parameters = parameters,
+            parameters = parameters + lambdas.map { it.first },
             returns = returns,
-            body = programBody(property, argument, function.output, wrapped = wrapped),
+            body = programBody(
+                property = property,
+                argument = argument,
+                output = function.output,
+                wrapped = wrapped,
+                lambdas = lambdas.map { it.second }
+            ),
             property = function.kind == FunctionKind.Property && receiver != null
         )
 
@@ -481,7 +572,7 @@ internal class ClientServiceApi(
 
     // The name of the single parameter a program passes, as declared in the service body.
     private val ServiceFunction.parameterName: Name
-        get() = signature.parameters.singleOrNull()?.first ?: ClientServiceNames.value
+        get() = signature.values.singleOrNull()?.first ?: ClientServiceNames.value
 
     // What a program gets from a function: the reference of its output, or the field of the value
     // a wrapped output holds. Null when that field has no reference.
@@ -609,8 +700,9 @@ internal class ClientServiceApi(
 
     // The adapter programs read the elements of a flow with, like a function output: the
     // reference adapter of a builtin, the companion of a model, or one built for the type.
-    // Null for a handle, which never leaves the server, or a composite whose mapper is unreadable.
-    private fun exportAdapter(type: SignatureType): CodeBlock? {
+    // Null for a composite whose mapper is unreadable, or for a handle, which never leaves the
+    // server, unless it is the value of a lambda the server calls.
+    private fun exportAdapter(type: SignatureType, handles: Boolean = false): CodeBlock? {
         val classId = type.classId
         val builtin = KotlinBuiltins.indexOf(classId)
 
@@ -630,7 +722,7 @@ internal class ClientServiceApi(
         }
 
         val adapter = when (classId) {
-            in service.handles -> return null
+            in service.handles -> if (handles) handleAdapter(classId) else return null
 
             in service.resources -> CodeBlock.of(
                 "%T.of<%T>()",
@@ -656,6 +748,15 @@ internal class ClientServiceApi(
                     transferAdapter
                 )
             }
+
+            // An enum no composite maps crosses as the position of its entry.
+            in enums -> CodeBlock.of(
+                "%T(%T(%T.entries), %T.Int)",
+                Shuttle.Reference.CompositeAdapter.classId.className(),
+                Shuttle.Adapter.EnumMapper.classId.className(),
+                classId.className(),
+                Shuttle.Reference.BuiltinAdapters.classId.className()
+            )
 
             StandardClassIds.List -> {
                 collectionAdapter(Shuttle.Reference.ListExportAdapter.classId, type) ?: return null
@@ -715,19 +816,26 @@ internal class ClientServiceApi(
 
     // with(scope) { service.name$index(argument) }
     // A comparison compares the result of compareTo with 0, like LessThan(Literal(0)).
-    // A wrapped output gives the value it wraps.
+    // A wrapped output gives the value it wraps. Lambdas follow the argument, Unit without one.
     private fun programBody(
         property: String,
         argument: CodeBlock?,
         output: ServiceType,
         comparison: String? = null,
-        wrapped: Boolean = false
+        wrapped: Boolean = false,
+        lambdas: List<CodeBlock> = emptyList()
     ): CodeBlock {
+        val arguments = if (lambdas.isEmpty()) {
+            argument ?: CodeBlock.of("")
+        } else {
+            CodeBlock.of("%L, listOf(%L)", argument ?: "Unit", lambdas.joinToCode())
+        }
+
         val call = CodeBlock.of(
             "%L.%N(%L)%L",
             implementation(ClientServiceNames.providerContext.asString()),
             property,
-            argument ?: "",
+            arguments,
             if (wrapped) ".${ClientServiceNames.value}" else ""
         )
 
@@ -746,6 +854,90 @@ internal class ClientServiceApi(
             compared
         )
     }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Lambdas
+    ///////////////////////////////////////////////////////////////////////////
+
+    // name: @BlockDsl BlockScope<Nothing>.(values) -> Result, passed on as
+    // ServiceLambda(suspend, adapters of the values, descriptor of the result, name).
+    // The values read like a function output, the result passes like a function input.
+    private fun programLambda(lambda: Pair<Name, SignatureType>): Pair<ParameterSpec, CodeBlock>? {
+        val (name, type) = lambda
+        val values = type.arguments.dropLast(1)
+        val result = type.arguments.last()
+
+        val valueTypes = values.map { value ->
+            val field = FunctionOutputTwin.field(value.wire(), session) as? TwinField.Mapped
+            field?.type?.typeName(session) ?: return null
+        }
+
+        val adapters = values.map { exportAdapter(it, handles = true) ?: return null }
+        val (resultType, descriptor) = lambdaResult(result) ?: return null
+
+        val dsl = AnnotationSpec.builder(Shuttle.Client.BlockDsl.classId.className()).build()
+
+        val unnamed = valueTypes.map(ParameterSpec::unnamed)
+
+        val lambdaType = LambdaTypeName.get(lambdaScope, unnamed, resultType)
+            .copy(nullable = type.nullable, annotations = listOf(dsl))
+
+        val factory = MemberName(
+            Shuttle.Client.Dsl.serviceLambda.packageName.asString(),
+            Shuttle.Client.Dsl.serviceLambda.callableName.asString()
+        )
+
+        val arguments = listOf(CodeBlock.of("%L", type.isSuspendLambda)) + adapters + descriptor
+
+        // A nullable lambda passes null when the program leaves it out, its only default.
+        val argument = if (type.nullable) {
+            CodeBlock.of("%N?.let { %M(%L, it) }", name.asString(), factory, arguments.joinToCode())
+        } else {
+            CodeBlock.of("%M(%L, %N)", factory, arguments.joinToCode(), name.asString())
+        }
+
+        val parameter = ParameterSpec.builder(name.asString(), lambdaType)
+            .apply { if (type.nullable) defaultValue("null") }
+            .build()
+
+        return parameter to argument
+    }
+
+    // The reference a lambda gives and the descriptor of what crosses: Unit without one, a
+    // builtin, handle or composite by its adapter, a model by its companion.
+    private fun lambdaResult(result: SignatureType): Pair<TypeName, CodeBlock>? {
+        if (result.classId == StandardClassIds.Unit) {
+            return UNIT to CodeBlock.of("null")
+        }
+
+        if (result.nullable || result.arguments.isNotEmpty()) {
+            return null
+        }
+
+        val field = FunctionInputTwin.field(result.wire(), session) as? TwinField.Mapped
+        val type = field?.type?.typeName(session) ?: return null
+
+        val descriptor = when (result.classId) {
+            in service.handles -> handleAdapter(result.classId)
+            in KotlinBuiltins, in service.composites, in enums -> {
+                exportAdapter(result) ?: return null
+            }
+
+            in service.resources -> return null
+            else -> CodeBlock.of("%T", result.classId.className())
+        }
+
+        return type to descriptor
+    }
+
+    private fun SignatureType.wire(): ConeClassLikeType = wire(service.resources, service.handles)
+
+    // HandleAdapter.of<Marker>()
+    private fun handleAdapter(marker: ClassId): CodeBlock = CodeBlock.of(
+        "%T.of<%T>()",
+        Shuttle.Reference.HandleAdapter.classId.className(),
+        marker.className()
+    )
 
     ///////////////////////////////////////////////////////////////////////////
     // Inline functions

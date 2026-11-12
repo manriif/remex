@@ -39,4 +39,13 @@ public interface ResourceArgumentReader : ArgumentReader {
         key: (entries: ResourceArgumentReader) -> K,
         value: (entries: ResourceArgumentReader) -> V
     ): Map<K, V>?
+
+    // A value of a sealed hierarchy, read by the reader of its case. The first reader is that of
+    // case first, the others follow.
+    public fun <T> readSealed(first: Short, cases: List<(fields: ResourceArgumentReader) -> T>): T
+
+    public fun <T> readNullableSealed(
+        first: Short,
+        cases: List<(fields: ResourceArgumentReader) -> T>
+    ): T?
 }

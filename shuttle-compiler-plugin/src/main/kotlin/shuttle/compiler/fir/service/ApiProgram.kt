@@ -25,8 +25,36 @@ internal class ApiProgram(
     val property: Boolean = false,
     val modifiers: List<KModifier> = emptyList(),
     val typeVariables: List<TypeVariableName> = emptyList(),
-    val contexts: List<ContextParameter>? = null
+    val contexts: List<ContextParameter>? = null,
+    val setter: CodeBlock? = null
 ) {
+
+    // The property of a var, its setter taking a value of its type.
+    fun withSetter(setter: CodeBlock): ApiProgram = ApiProgram(
+        name = name,
+        receiver = receiver,
+        parameters = parameters,
+        returns = returns,
+        body = body,
+        property = property,
+        modifiers = modifiers,
+        typeVariables = typeVariables,
+        contexts = contexts,
+        setter = setter
+    )
+
+    fun renamed(name: String): ApiProgram = ApiProgram(
+        name = name,
+        receiver = receiver,
+        parameters = parameters,
+        returns = returns,
+        body = body,
+        property = property,
+        modifiers = modifiers,
+        typeVariables = typeVariables,
+        contexts = contexts,
+        setter = setter
+    )
 
     val erasure: String
         get() = (listOfNotNull(receiver) + parameters).joinToString(
@@ -52,6 +80,18 @@ internal class ApiProgram(
             .contextParameters(this.contexts ?: contexts)
             .apply { receiver?.let { receiver(it.type) } }
             .getter(getter)
+            .apply {
+                setter?.let { body ->
+                    mutable(true)
+
+                    val setter = FunSpec.setterBuilder()
+                        .addParameter(SETTER_VALUE, returns)
+                        .addCode(body)
+                        .build()
+
+                    setter(setter)
+                }
+            }
             .build()
     }
 
@@ -71,6 +111,9 @@ internal class ApiProgram(
         .addCode(body)
         .build()
 }
+
+// The parameter of a setter, named like the field of the value it sets.
+private const val SETTER_VALUE = "value"
 
 ///////////////////////////////////////////////////////////////////////////
 // JVM names

@@ -19,7 +19,7 @@ FILE fqName:test fileName:/compositeService.kt
       PROPERTY GENERATED[shuttle.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:waitFor$d9844d34 visibility:internal modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:waitFor$d9844d34 type:shuttle.client.invocable.Invocable<test.CompositeClientServiceSignatures.WaitFord9844d34Input, test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import, shuttle.reference.CompositeReference<test.Status, test.StatusMapper>, test.Status> visibility:private [final]
           EXPRESSION_BODY
-            CALL 'public abstract fun create <Input, Import, Export, Output> (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, importAdapter: shuttle.adapter.ImportAdapter<Input of shuttle.client.function.ClientFunctionRegistrar.create, Import of shuttle.client.function.ClientFunctionRegistrar.create>, descriptor: shuttle.adapter.Descriptor<Import of shuttle.client.function.ClientFunctionRegistrar.create>, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.function.ClientFunctionRegistrar.create, Output of shuttle.client.function.ClientFunctionRegistrar.create>): shuttle.client.invocable.Invocable<Input of shuttle.client.function.ClientFunctionRegistrar.create, Import of shuttle.client.function.ClientFunctionRegistrar.create, Export of shuttle.client.function.ClientFunctionRegistrar.create, Output of shuttle.client.function.ClientFunctionRegistrar.create> declared in shuttle.client.function.ClientFunctionRegistrar' type=shuttle.client.invocable.Invocable<test.CompositeClientServiceSignatures.WaitFord9844d34Input, test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import, shuttle.reference.CompositeReference<test.Status, test.StatusMapper>, test.Status> origin=null
+            CALL 'public abstract fun create <Input, Import, Export, Output> (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, suspend: kotlin.Boolean, importAdapter: shuttle.adapter.ImportAdapter<Input of shuttle.client.function.ClientFunctionRegistrar.create, Import of shuttle.client.function.ClientFunctionRegistrar.create>, descriptor: shuttle.adapter.Descriptor<Import of shuttle.client.function.ClientFunctionRegistrar.create>, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.function.ClientFunctionRegistrar.create, Output of shuttle.client.function.ClientFunctionRegistrar.create>): shuttle.client.invocable.Invocable<Input of shuttle.client.function.ClientFunctionRegistrar.create, Import of shuttle.client.function.ClientFunctionRegistrar.create, Export of shuttle.client.function.ClientFunctionRegistrar.create, Output of shuttle.client.function.ClientFunctionRegistrar.create> declared in shuttle.client.function.ClientFunctionRegistrar' type=shuttle.client.invocable.Invocable<test.CompositeClientServiceSignatures.WaitFord9844d34Input, test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import, shuttle.reference.CompositeReference<test.Status, test.StatusMapper>, test.Status> origin=null
               TYPE_ARG Input: test.CompositeClientServiceSignatures.WaitFord9844d34Input
               TYPE_ARG Import: test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import
               TYPE_ARG Export: shuttle.reference.CompositeReference<test.Status, test.StatusMapper>
@@ -28,7 +28,8 @@ FILE fqName:test fileName:/compositeService.kt
                 ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.CompositeClientService.Stub.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
               ARG receiver: CONST Null type=kotlin.Nothing? value=null
               ARG name: CONST String type=kotlin.String value="waitFor"
-              ARG signature: CONST Long type=kotlin.Long value=-2831194490900866011
+              ARG signature: CONST Long type=kotlin.Long value=5555046525772516549
+              ARG suspend: CONST Boolean type=kotlin.Boolean value=false
               ARG importAdapter: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.CompositeClientServiceSignatures.WaitFord9844d34Input, test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import>; shuttle.adapter.Descriptor<test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import>]' type=test.CompositeClientServiceSignatures.WaitFord9844d34Input.Companion
               ARG descriptor: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.CompositeClientServiceSignatures.WaitFord9844d34Input, test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import>; shuttle.adapter.Descriptor<test.CompositeClientServiceSignatures.WaitFord9844d34Input.Import>]' type=test.CompositeClientServiceSignatures.WaitFord9844d34Input.Companion
               ARG exportAdapter: CONSTRUCTOR_CALL 'public constructor <init> (mapper: M of shuttle.reference.CompositeAdapter, transfer: shuttle.adapter.TransferAdapter<X of shuttle.reference.CompositeAdapter, P of shuttle.reference.CompositeAdapter>) declared in shuttle.reference.CompositeAdapter' type=shuttle.reference.CompositeAdapter<test.Status, test.StatusMapper, kotlin.Int, shuttle.reference.IntReference> origin=null
@@ -49,7 +50,7 @@ FILE fqName:test fileName:/compositeService.kt
       PROPERTY GENERATED[shuttle.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:label$7499f21e visibility:internal modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:label$7499f21e type:shuttle.client.invocable.Invocable<test.Status, shuttle.reference.CompositeReference<test.Status, test.StatusMapper>, shuttle.reference.StringReference, kotlin.String> visibility:private [final]
           EXPRESSION_BODY
-            CALL 'public abstract fun create <Input, Import, Export, Output> (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, importAdapter: shuttle.adapter.ImportAdapter<Input of shuttle.client.function.ClientFunctionRegistrar.create, Import of shuttle.client.function.ClientFunctionRegistrar.create>, descriptor: shuttle.adapter.Descriptor<Import of shuttle.client.function.ClientFunctionRegistrar.create>, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.function.ClientFunctionRegistrar.create, Output of shuttle.client.function.ClientFunctionRegistrar.create>): shuttle.client.invocable.Invocable<Input of shuttle.client.function.ClientFunctionRegistrar.create, Import of shuttle.client.function.ClientFunctionRegistrar.create, Export of shuttle.client.function.ClientFunctionRegistrar.create, Output of shuttle.client.function.ClientFunctionRegistrar.create> declared in shuttle.client.function.ClientFunctionRegistrar' type=shuttle.client.invocable.Invocable<test.Status, shuttle.reference.CompositeReference<test.Status, test.StatusMapper>, shuttle.reference.StringReference, kotlin.String> origin=null
+            CALL 'public abstract fun create <Input, Import, Export, Output> (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, suspend: kotlin.Boolean, importAdapter: shuttle.adapter.ImportAdapter<Input of shuttle.client.function.ClientFunctionRegistrar.create, Import of shuttle.client.function.ClientFunctionRegistrar.create>, descriptor: shuttle.adapter.Descriptor<Import of shuttle.client.function.ClientFunctionRegistrar.create>, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.function.ClientFunctionRegistrar.create, Output of shuttle.client.function.ClientFunctionRegistrar.create>): shuttle.client.invocable.Invocable<Input of shuttle.client.function.ClientFunctionRegistrar.create, Import of shuttle.client.function.ClientFunctionRegistrar.create, Export of shuttle.client.function.ClientFunctionRegistrar.create, Output of shuttle.client.function.ClientFunctionRegistrar.create> declared in shuttle.client.function.ClientFunctionRegistrar' type=shuttle.client.invocable.Invocable<test.Status, shuttle.reference.CompositeReference<test.Status, test.StatusMapper>, shuttle.reference.StringReference, kotlin.String> origin=null
               TYPE_ARG Input: test.Status
               TYPE_ARG Import: shuttle.reference.CompositeReference<test.Status, test.StatusMapper>
               TYPE_ARG Export: shuttle.reference.StringReference
@@ -58,7 +59,8 @@ FILE fqName:test fileName:/compositeService.kt
                 ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.CompositeClientService.Stub.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
               ARG receiver: CONST String type=kotlin.String value="Status"
               ARG name: CONST String type=kotlin.String value="label"
-              ARG signature: CONST Long type=kotlin.Long value=-7346929695804374570
+              ARG signature: CONST Long type=kotlin.Long value=-1749505800448271642
+              ARG suspend: CONST Boolean type=kotlin.Boolean value=false
               ARG importAdapter: CONSTRUCTOR_CALL 'public constructor <init> (mapper: M of shuttle.reference.CompositeAdapter, transfer: shuttle.adapter.TransferAdapter<X of shuttle.reference.CompositeAdapter, P of shuttle.reference.CompositeAdapter>) declared in shuttle.reference.CompositeAdapter' type=shuttle.reference.CompositeAdapter<test.Status, test.StatusMapper, kotlin.Int, shuttle.reference.IntReference> origin=null
                 TYPE_ARG (of class) T: test.Status
                 TYPE_ARG (of class) M: test.StatusMapper
@@ -204,15 +206,15 @@ FILE fqName:test fileName:/compositeService.kt
         overridden:
           public abstract fun install (registrars: shuttle.server.service.ServerServiceRegistrars, service: Service of shuttle.server.service.ServerServiceFactory): kotlin.Unit declared in shuttle.server.service.ServerServiceFactory
         BLOCK_BODY
-          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function2<@[ParameterName(name = "arguments")] shuttle.server.adapter.FunctionArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
+          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function2<@[ParameterName(name = "arguments")] shuttle.server.adapter.CallArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
             ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.server.function.ServerFunctionRegistrar declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.function.ServerFunctionRegistrar origin=null
               ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars declared in test.CompositeServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars origin=null
             ARG receiver: CONST Null type=kotlin.Nothing? value=null
             ARG name: CONST String type=kotlin.String value="waitFor"
-            ARG signature: CONST Long type=kotlin.Long value=-2831194490900866011
-            ARG call: FUN_EXPR type=kotlin.Function2<shuttle.server.adapter.FunctionArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
+            ARG signature: CONST Long type=kotlin.Long value=5555046525772516549
+            ARG call: FUN_EXPR type=kotlin.Function2<shuttle.server.adapter.CallArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
-                VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.FunctionArgumentReader
+                VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.CallArgumentReader
                 VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.FunctionResultWriter
                 BLOCK_BODY
                   VAR IR_TEMPORARY_VARIABLE name:tmp_0 type:test.Span [val]
@@ -220,14 +222,14 @@ FILE fqName:test fileName:/compositeService.kt
                       ARG <this>: GET_OBJECT 'CLASS OBJECT name:SpanMapper modality:FINAL visibility:public superTypes:[shuttle.adapter.Mapper<test.Span, test.SpanParts>]' type=test.SpanMapper
                       ARG transfer: CONSTRUCTOR_CALL 'public constructor <init> (start: kotlin.Long, end: kotlin.Long) declared in test.SpanParts' type=test.SpanParts origin=null
                         ARG start: CALL 'public abstract fun readLong (): kotlin.Long declared in shuttle.server.adapter.ArgumentReader' type=kotlin.Long origin=null
-                          ARG <this>: GET_VAR 'reader: shuttle.server.adapter.FunctionArgumentReader declared in test.CompositeServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionArgumentReader origin=null
+                          ARG <this>: GET_VAR 'reader: shuttle.server.adapter.CallArgumentReader declared in test.CompositeServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.CallArgumentReader origin=null
                         ARG end: CALL 'public abstract fun readLong (): kotlin.Long declared in shuttle.server.adapter.ArgumentReader' type=kotlin.Long origin=null
-                          ARG <this>: GET_VAR 'reader: shuttle.server.adapter.FunctionArgumentReader declared in test.CompositeServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionArgumentReader origin=null
+                          ARG <this>: GET_VAR 'reader: shuttle.server.adapter.CallArgumentReader declared in test.CompositeServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.CallArgumentReader origin=null
                   VAR IR_TEMPORARY_VARIABLE name:tmp_1 type:test.Status [val]
                     CALL 'public open fun unmap (transfer: kotlin.Int): test.Status declared in test.StatusMapper' type=test.Status origin=null
                       ARG <this>: GET_OBJECT 'CLASS OBJECT name:StatusMapper modality:FINAL visibility:public superTypes:[shuttle.adapter.Mapper<test.Status, kotlin.Int>]' type=test.StatusMapper
                       ARG transfer: CALL 'public abstract fun readInt (): kotlin.Int declared in shuttle.server.adapter.ArgumentReader' type=kotlin.Int origin=null
-                        ARG <this>: GET_VAR 'reader: shuttle.server.adapter.FunctionArgumentReader declared in test.CompositeServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionArgumentReader origin=null
+                        ARG <this>: GET_VAR 'reader: shuttle.server.adapter.CallArgumentReader declared in test.CompositeServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.CallArgumentReader origin=null
                   CALL 'public abstract fun writeInt (value: kotlin.Int): kotlin.Unit declared in shuttle.server.adapter.ResultWriter' type=kotlin.Unit origin=null
                     ARG <this>: GET_VAR 'writer: shuttle.server.adapter.FunctionResultWriter declared in test.CompositeServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionResultWriter origin=null
                     ARG value: CALL 'public open fun map (value: test.Status): kotlin.Int declared in test.StatusMapper' type=kotlin.Int origin=null
@@ -236,22 +238,22 @@ FILE fqName:test fileName:/compositeService.kt
                         ARG <this>: GET_VAR 'service: test.CompositeServerService declared in test.CompositeServerService.Companion.install' type=test.CompositeServerService origin=null
                         ARG span: GET_VAR 'val tmp_0: test.Span declared in test.CompositeServerService.Companion.install.<anonymous>' type=test.Span origin=null
                         ARG status: GET_VAR 'val tmp_1: test.Status declared in test.CompositeServerService.Companion.install.<anonymous>' type=test.Status origin=null
-          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function2<@[ParameterName(name = "arguments")] shuttle.server.adapter.FunctionArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
+          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function2<@[ParameterName(name = "arguments")] shuttle.server.adapter.CallArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
             ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.server.function.ServerFunctionRegistrar declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.function.ServerFunctionRegistrar origin=null
               ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars declared in test.CompositeServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars origin=null
             ARG receiver: CONST String type=kotlin.String value="Status"
             ARG name: CONST String type=kotlin.String value="label"
-            ARG signature: CONST Long type=kotlin.Long value=-7346929695804374570
-            ARG call: FUN_EXPR type=kotlin.Function2<shuttle.server.adapter.FunctionArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
+            ARG signature: CONST Long type=kotlin.Long value=-1749505800448271642
+            ARG call: FUN_EXPR type=kotlin.Function2<shuttle.server.adapter.CallArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
-                VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.FunctionArgumentReader
+                VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.CallArgumentReader
                 VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.FunctionResultWriter
                 BLOCK_BODY
                   VAR IR_TEMPORARY_VARIABLE name:tmp_2 type:test.Status [val]
                     CALL 'public open fun unmap (transfer: kotlin.Int): test.Status declared in test.StatusMapper' type=test.Status origin=null
                       ARG <this>: GET_OBJECT 'CLASS OBJECT name:StatusMapper modality:FINAL visibility:public superTypes:[shuttle.adapter.Mapper<test.Status, kotlin.Int>]' type=test.StatusMapper
                       ARG transfer: CALL 'public abstract fun readInt (): kotlin.Int declared in shuttle.server.adapter.ArgumentReader' type=kotlin.Int origin=null
-                        ARG <this>: GET_VAR 'reader: shuttle.server.adapter.FunctionArgumentReader declared in test.CompositeServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionArgumentReader origin=null
+                        ARG <this>: GET_VAR 'reader: shuttle.server.adapter.CallArgumentReader declared in test.CompositeServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.CallArgumentReader origin=null
                   CALL 'public abstract fun writeString (value: kotlin.String): kotlin.Unit declared in shuttle.server.adapter.ResultWriter' type=kotlin.Unit origin=null
                     ARG <this>: GET_VAR 'writer: shuttle.server.adapter.FunctionResultWriter declared in test.CompositeServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionResultWriter origin=null
                     ARG value: CALL 'public open fun label (receiver: test.Status): kotlin.String declared in test.CompositeServerService' type=kotlin.String origin=null

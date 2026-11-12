@@ -21,6 +21,7 @@ import shuttle.reference.OptionalReference
 import shuttle.reference.PairReference
 import shuttle.reference.TripleReference
 import shuttle.reference.ResourceReference
+import shuttle.reference.SealedReference
 import shuttle.reference.ShortReference
 import shuttle.reference.StringReference
 
@@ -163,11 +164,27 @@ public interface Exporter<Export> {
     ): HandleReference<T>
 
     ///////////////////////////////////////////////////////////////////////////
+    // Sealed
+    ///////////////////////////////////////////////////////////////////////////
+
+    // One leaf, its case then the leaves of that case.
+    public fun <M> exportSealed(
+        property: KProperty1<Export, SealedReference<M>>,
+        type: SealedType<M>
+    ): SealedReference<M>
+
+    public fun <M> exportOptionalSealed(
+        property: KProperty1<Export, SealedReference<M?>>,
+        type: SealedType<M>
+    ): SealedReference<M?>
+
+    ///////////////////////////////////////////////////////////////////////////
     // Composite
     ///////////////////////////////////////////////////////////////////////////
 
     public fun <T, M : Mapper<T, *>, P> exportComposite(
         property: KProperty1<Export, CompositeReference<T, M>>,
+        mapper: M,
         transfer: TransferAdapter<*, P>
     ): CompositeReference<T, M>
 }

@@ -29,9 +29,19 @@ class CardExpired(code: Int, val month: Int) : PaymentRefused(code)
 @Fault
 class Declined : PaymentFault("Declined")
 
+// A parameter passed to the parent is read back through the inherited message, which is wider.
+@Fault
+class Rejected(val code: Int, message: String) : PaymentFault(message)
+
 @Service(
     id = "test.PaymentService",
-    faults = [PaymentFault::class, PaymentRefused::class, CardExpired::class, Declined::class]
+    faults = [
+        PaymentFault::class,
+        PaymentRefused::class,
+        CardExpired::class,
+        Declined::class,
+        Rejected::class
+    ]
 )
 interface PaymentService {
 
@@ -50,6 +60,8 @@ open class PaymentRefusedException(val code: Int) : kotlin.IllegalStateException
 
 class CardExpiredException(code: Int, val month: Int) : PaymentRefusedException(code)
 
+class RejectedException(val code: Int, message: String) : kotlin.IllegalStateException(message)
+
 // Both directions of the faults, written once for the client and the server.
 interface PaymentFaults : PaymentService.Faults {
 
@@ -61,6 +73,9 @@ interface PaymentFaults : PaymentService.Faults {
 
     override fun declined(throwable: Throwable): Declined? = null
 
+    override fun rejected(throwable: Throwable): Rejected? =
+        (throwable as? RejectedException)?.let { Rejected(it.code, it.message.orEmpty()) }
+
     override fun paymentRefused(model: PaymentRefused, cause: Throwable?): PaymentRefusedException =
         PaymentRefusedException(model.code)
 
@@ -69,6 +84,9 @@ interface PaymentFaults : PaymentService.Faults {
 
     override fun declined(model: Declined, cause: Throwable?): Throwable =
         kotlin.IllegalStateException(model.message, cause)
+
+    override fun rejected(model: Rejected, cause: Throwable?): RejectedException =
+        RejectedException(model.code, model.message.orEmpty())
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -78,13 +96,14 @@ interface PaymentFaults : PaymentService.Faults {
 // A server-only exception, which the server maps to the shared faults.
 class GatewayException(val code: Int, val month: Int?) : Exception("Gateway refused $code")
 
-// A negative amount is refused, zero means an expired card.
+// A negative amount is refused, zero means an expired card, above the limit is rejected.
 @ServerService(PaymentService::class)
 class PaymentServerService : PaymentFaults {
 
     override fun charge(value: Int): Int = when {
         value < 0 -> throw GatewayException(value, null)
         value == 0 -> throw GatewayException(7, 12)
+        value > LIMIT -> throw RejectedException(9, "Over the limit")
         else -> value
     }
 
@@ -105,6 +124,8 @@ class PaymentServerService : PaymentFaults {
 
 @ServerEnvironment(PaymentServerService::class)
 interface PaymentServerEnvironment
+
+const val LIMIT = 1_000
 
 ///////////////////////////////////////////////////////////////////////////
 // Client

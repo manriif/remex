@@ -9,6 +9,7 @@ import org.jetbrains.kotlin.ir.builders.IrBuilderWithScope
 import org.jetbrains.kotlin.ir.builders.declarations.addValueParameter
 import org.jetbrains.kotlin.ir.builders.declarations.buildFun
 import org.jetbrains.kotlin.ir.builders.irBlockBody
+import org.jetbrains.kotlin.ir.builders.irBoolean
 import org.jetbrains.kotlin.ir.builders.irCall
 import org.jetbrains.kotlin.ir.builders.irCallConstructor
 import org.jetbrains.kotlin.ir.builders.irDelegatingConstructorCall
@@ -170,7 +171,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
             val imports = parameters.any { it.name.asString() == "importAdapter" }
 
             candidate.name == Shuttle.Client.FunctionRegistrar.create &&
-                    regular == 3 + adapters.size &&
+                    regular == 4 + adapters.size &&
                     imports == (function.input != null)
         }
 
@@ -183,7 +184,8 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
 
         val receiver = function.receiver?.name?.asString()
         val name = function.name.asString()
-        val signature = function.declared.signature(function.name, types.service, finder)
+        val declared = function.declared
+        val signature = declared.signature(function.name, types.service, finder)
 
         return irCall(create.symbol, types.invocable(finder), typeArguments.size).apply {
             typeArguments.forEachIndexed { index, type ->
@@ -194,9 +196,10 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
             arguments[1] = receiver?.let { irString(it) } ?: irNull()
             arguments[2] = irString(name)
             arguments[3] = irLong(signature)
+            arguments[4] = irBoolean(declared.function.isSuspend || declared.flowElement != null)
 
             adapters.forEachIndexed { index, adapter ->
-                arguments[4 + index] = adapter
+                arguments[5 + index] = adapter
             }
         }
     }
@@ -475,11 +478,11 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
                 return type.wrapped(Shuttle.Reference.handle, finder)
             }
 
-            val mapper = composites[type]
+            val mapper = composites.mapperOf(type, finder)
 
             if (mapper != null) {
                 val composite = finder.findClass(Shuttle.Reference.composite)!!
-                return composite.typeWith(type.defaultType, mapper.defaultType)
+                return composite.typeWith(type.defaultType, mapper.mapperType(type.defaultType))
             }
 
             return if (export) type.export(finder).defaultType else type.import(finder).defaultType
@@ -499,7 +502,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         types: FunctionTypes,
         finder: DeclarationFinder
     ): IrExpression {
-        types.composites[type]?.let { mapper ->
+        types.composites.mapperOf(type, finder)?.let { mapper ->
             return irCompositeAdapter(type.defaultType, mapper, finder)
         }
 

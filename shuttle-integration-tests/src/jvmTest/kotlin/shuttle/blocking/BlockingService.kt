@@ -1,0 +1,63 @@
+package shuttle.blocking
+
+import shuttle.annotation.Blocking
+import shuttle.annotation.ClientEnvironment
+import shuttle.annotation.ClientService
+import shuttle.annotation.ServerEnvironment
+import shuttle.annotation.ServerService
+import shuttle.annotation.Service
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+
+@Service(id = "test.BlockingService")
+interface BlockingService {
+
+    // Blocks until released, then gives the thread it ran on.
+    fun hold(): String
+
+    fun release()
+
+    fun threadName(): String
+
+    // Calls the action with each number below the count, then gives the thread it ran on.
+    fun each(count: Int, action: (Int) -> Unit): String
+
+    fun weight(value: Int): Int
+}
+
+// Only the functions that block are marked, the others run on the program thread.
+@ServerService(BlockingService::class)
+class BlockingServerService {
+
+    private val released = CountDownLatch(1)
+
+    @Blocking
+    override fun hold(): String {
+        val released = released.await(5, TimeUnit.SECONDS)
+        return if (released) Thread.currentThread().name else "never released"
+    }
+
+    override fun release() {
+        released.countDown()
+    }
+
+    override fun threadName(): String = Thread.currentThread().name
+
+    @Blocking
+    override fun each(count: Int, action: (Int) -> Unit): String {
+        repeat(count, action)
+        return Thread.currentThread().name
+    }
+
+    @Blocking
+    override fun weight(value: Int): Int = value * 10
+}
+
+@ServerEnvironment(BlockingServerService::class)
+interface BlockingServerEnvironment
+
+@ClientService(BlockingService::class)
+class BlockingClientService
+
+@ClientEnvironment(BlockingClientService::class)
+interface BlockingClientEnvironment

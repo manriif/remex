@@ -119,7 +119,7 @@ class NullableClientService : NullableClientServiceInlines, Faults {
       get
 
     internal val find$16388a8b: Invocable<Find16388a8bInput, Import, Export, Found>
-      field = registrars.<get-functions>().create<Find16388a8bInput, Import, Export, Found>(receiver = null, name = "find", signature = -4616937412894726325L, importAdapter = Companion, descriptor = Companion, exportAdapter = Companion)
+      field = registrars.<get-functions>().create<Find16388a8bInput, Import, Export, Found>(receiver = null, name = "find", signature = -4616937412894726325L, suspend = false, importAdapter = Companion, descriptor = Companion, exportAdapter = Companion)
       internal get
 
     internal constructor(service: NullableClientService, registrars: ClientServiceRegistrars) /* primary */ {
@@ -166,7 +166,7 @@ class NullableServerService : NullableServerServiceFunctions, Faults {
     }
 
     override fun install(registrars: ServerServiceRegistrars, service: NullableServerService) {
-      registrars.<get-functions>().create(receiver = null, name = "find", signature = -4616937412894726325L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
+      registrars.<get-functions>().create(receiver = null, name = "find", signature = -4616937412894726325L, call = local fun <anonymous>(reader: CallArgumentReader, writer: FunctionResultWriter) {
         val tmp_0: String = reader.readString()
         val tmp_1: Range? = { // BLOCK
           val tmp_2: Boolean? = reader.readNullableBoolean()

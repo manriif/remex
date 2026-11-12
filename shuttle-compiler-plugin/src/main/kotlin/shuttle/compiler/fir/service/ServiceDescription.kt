@@ -1,13 +1,16 @@
 package shuttle.compiler.fir.service
 
+import org.jetbrains.kotlin.fir.declarations.toAnnotationClassIdSafe
+import org.jetbrains.kotlin.fir.moduleData
+import org.jetbrains.kotlin.fir.types.FirUserTypeRef
+import shuttle.compiler.fir.heldFields
+import shuttle.compiler.fir.isSealedModel
 import shuttle.compiler.Shuttle.Annotation.HandleBinding as HandleBindingAnnotation
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.FirClassLikeDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirFile
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
-import org.jetbrains.kotlin.fir.declarations.primaryConstructorIfAny
-import org.jetbrains.kotlin.fir.declarations.toAnnotationClassId
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
 import org.jetbrains.kotlin.fir.expressions.FirCall
 import org.jetbrains.kotlin.fir.expressions.FirCollectionLiteral
@@ -47,6 +50,8 @@ import shuttle.compiler.fir.declaringFile
 import shuttle.compiler.fir.faultParent
 import shuttle.compiler.fir.isCompanion
 import shuttle.compiler.fir.isAbstractModel
+import shuttle.compiler.fir.namedClassId
+import shuttle.compiler.fir.resolveIn
 import shuttle.compiler.fir.service.FunctionKind.Factory
 import shuttle.compiler.Shuttle.Annotation.Composite as CompositeAnnotation
 import shuttle.compiler.Shuttle.Annotation.FunctionTransfer as FunctionTransferAnnotation
@@ -106,7 +111,13 @@ internal sealed interface ServiceType {
             in resources -> Resource(classId)
             in handles -> Handle(classId)
             in composites -> Composite(classId, composites.getValue(classId))
-            else -> Builtins[classId] ?: model(classId, session)
+            else -> Builtins[classId] ?: enum(classId, session) ?: model(classId, session)
+        }
+
+        // An enum no composite maps crosses through EnumMapper.
+        private fun enum(classId: ClassId, session: FirSession): Composite? {
+            val composite = Composite(classId, Shuttle.Adapter.EnumMapper.classId)
+            return composite.takeIf { session.isEnum(classId) }
         }
 
         fun model(classId: ClassId, session: FirSession): Model {
@@ -258,10 +269,11 @@ internal class ServiceNames(val functions: List<Pair<Name, String>>, val faults:
                 .take(4)
                 .joinToString("") { byte -> (byte.toInt() and 0xFF).toString(16).padStart(2, '0') }
 
-        // The input fields of the receiver of a function declared in the service body, and of
-        // the collector of a flow function.
+        // The input fields of the receiver of a function declared in the service body, of the
+        // collector of a flow function, and of the value a var property sets.
         val receiver = Name.identifier("receiver")
         val collector = Name.identifier("collector")
+        val value = Name.identifier("value")
 
         val throwable = Name.identifier("throwable")
         val model = Name.identifier("model")
@@ -632,7 +644,11 @@ private fun SignatureFunction.serviceFunction(
         )
     }
 
-    val outputModel = if (isPlainOutput || flow) {
+    // A sealed output is one leaf of its case, a field of the synthesized model.
+    val outputSymbol = session.symbolProvider.getClassLikeSymbolByClassId(output.classId)
+    val sealedOutput = (outputSymbol as? FirClassSymbol<*>)?.isSealedModel(session) == true
+
+    val outputModel = if (isPlainOutput && !sealedOutput || flow) {
         null
     } else {
         SignatureModel(
@@ -646,7 +662,7 @@ private fun SignatureFunction.serviceFunction(
     val composite = objectReceiver?.takeIf { types.isCompanion(it) }?.outerClassId
         ?.takeIf { it in types.composites }
     val receiver = composite ?: written
-    val plainInput = parameters.singleOrNull()?.second?.classId ?: written
+    val plainInput = values.singleOrNull()?.second?.classId ?: written
 
     val input = inputModel?.let { ServiceType.Model(it.model, transfer = false) }
         ?: plainInput?.let(types::of)
@@ -658,7 +674,9 @@ private fun SignatureFunction.serviceFunction(
         else -> types.of(output.classId)
     }
 
+    // The setter of a property without receiver takes the value like a regular function.
     val kind: FunctionKind = when {
+        setter && receiver == null -> Regular
         property -> Property
         composite != null -> Factory(composite)
         receiver != null -> Extension
@@ -795,7 +813,7 @@ private fun FirExpression.className(): Name? {
     val argument = (this as? FirGetClassCall)?.argument ?: return null
 
     return when (argument) {
-        is FirResolvedQualifier -> argument.qualifierSymbol?.classId?.shortClassName
+        is FirResolvedQualifier -> argument.namedClassId?.shortClassName
         is FirQualifiedAccessExpression -> (argument.calleeReference as? FirNamedReference)?.name
         else -> classLiteral()?.shortClassName
     }
@@ -807,7 +825,22 @@ private fun FirClassLikeSymbol<*>.annotation(
     classId: ClassId,
     session: FirSession
 ): FirAnnotation? = resolvedCompilerAnnotationsWithClassIds.firstOrNull { annotation ->
-    annotation.toAnnotationClassId(session) == classId
+    annotation.classIdOn(this, session) == classId
+}
+
+// The class of an annotation. The IDE may leave an annotation unresolved at this phase.
+// Its written name is then resolved through the imports of the declaring file.
+private fun FirAnnotation.classIdOn(
+    declaration: FirClassLikeSymbol<*>,
+    session: FirSession
+): ClassId? {
+    toAnnotationClassIdSafe(session)?.let { return it }
+
+    val names = (annotationTypeRef as? FirUserTypeRef)?.qualifier?.map { it.name }
+        ?: return null
+
+    val file = declaration.declaringFile() ?: return null
+    return names.resolveIn(file, file.moduleData.session)
 }
 
 // The Composite entries of a service.
@@ -857,7 +890,7 @@ private fun FirExpression.classLiteral(
 private fun FirExpression.classLiteral(): ClassId? {
     val call = this as? FirGetClassCall ?: return null
 
-    (call.argument as? FirResolvedQualifier)?.qualifierSymbol?.classId?.let { return it }
+    (call.argument as? FirResolvedQualifier)?.namedClassId?.let { return it }
 
     val kClass = call.coneTypeOrNull as? ConeClassLikeType ?: return null
     return (kClass.typeArguments.singleOrNull()?.type as? ConeClassLikeType)?.classId
@@ -953,6 +986,16 @@ internal fun FirSession.visibleComposites(): Map<ClassId, ClassId> {
     }
 }
 
+// The mapper of a composite the module sees, or EnumMapper for an enum no composite maps.
+internal fun FirSession.compositeMapper(classId: ClassId): ClassId? =
+    visibleComposites()[classId] ?: Shuttle.Adapter.EnumMapper.classId.takeIf { isEnum(classId) }
+
+// Read from its raw kind, which needs no resolution.
+internal fun FirSession.isEnum(classId: ClassId): Boolean {
+    val symbol = symbolProvider.getClassLikeSymbolByClassId(classId)
+    return (symbol as? FirRegularClassSymbol)?.classKind == ClassKind.ENUM_CLASS
+}
+
 // The transfer of a mapper implementing Mapper<Type, Transfer>.
 internal fun ClassId.mapperTransfer(session: FirSession): ClassId? {
     val mapper = session.symbolProvider.getClassLikeSymbolByClassId(this) as? FirClassSymbol<*>
@@ -968,8 +1011,8 @@ internal fun ClassId.mapperTransfer(session: FirSession): ClassId? {
 // Handles
 ///////////////////////////////////////////////////////////////////////////
 
-// Whether a value of the type holds a handle, anywhere in its models, collections and maps.
-// Only programs pass it, since it never leaves the server.
+// Whether a value of the type holds a handle, anywhere in its models, sealed cases, collections
+// and maps. Only programs pass it, since it never leaves the server.
 internal fun ServiceType.holdsHandle(session: FirSession): Boolean = when (this) {
     is Handle -> true
     is Model -> model.holdsHandle(session, emptySet())
@@ -985,10 +1028,7 @@ private fun ClassId.holdsHandle(session: FirSession, visited: Set<ClassId>): Boo
         return false
     }
 
-    val symbol = session.symbolProvider.getClassLikeSymbolByClassId(this) as? FirClassSymbol<*>
-    val parameters = symbol?.primaryConstructorIfAny(session)?.valueParameterSymbols.orEmpty()
-
-    return parameters.any { parameter ->
+    return heldFields(session).any { parameter ->
         parameter.resolvedReturnType.fullyExpandedType(session).holdsHandle(session, visited + this)
     }
 }

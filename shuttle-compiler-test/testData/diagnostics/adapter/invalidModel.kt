@@ -7,7 +7,8 @@ import shuttle.annotation.FunctionInput
 <!INVALID_MODEL!>@FunctionInput<!>
 interface Interface
 
-<!INVALID_MODEL!>@FunctionInput<!>
+// An object is a model without fields.
+@FunctionInput
 object Object
 
 <!INVALID_MODEL!>@FunctionInput<!>

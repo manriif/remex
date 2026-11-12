@@ -19,7 +19,13 @@ public suspend fun ServiceContainer<out ApiClientService.Provider>.size(`receive
 
 public suspend fun ServiceContainer<out ApiClientService.Provider>.scaled(`receiver`: Int, factor: Int): Level = services[ApiClientService].`scaled$8e2e4271`(ApiClientServiceSignatures.Scaled8e2e4271Input(`receiver`, factor))
 
-public suspend fun ServiceContainer<out ApiClientService.Provider>.level(input: Int): Level = services[ApiClientService].`level$02be8653`(input)
+context(container: ServiceContainer<out ApiClientService.Provider>)
+public suspend fun Dice.roll(): Int = container.services[ApiClientService].`roll$659aa8b7`(Unit)
+
+public suspend fun ServiceContainer<out ApiClientService.Provider>.level(`receiver`: Int): Level = services[ApiClientService].`level$02be8653`(`receiver`)
+
+context(container: ServiceContainer<out ApiClientService.Provider>)
+public suspend fun Level.Companion.of(`value`: Int): Level = container.services[ApiClientService].`of$93ed6916`(`value`)
 
 internal object ApiClientServiceSignatures {
   @FunctionInput

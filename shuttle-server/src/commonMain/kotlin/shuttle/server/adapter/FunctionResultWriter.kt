@@ -65,4 +65,15 @@ public interface FunctionResultWriter : ResultWriter {
         value: Array<T>?,
         element: (value: T, results: FunctionResultWriter) -> Unit
     )
+
+    // A value of a sealed hierarchy, by its case. Its fields are written when a program first
+    // reads them.
+    public fun <T> writeSealed(
+        case: Short,
+        value: T,
+        fields: (value: T, results: FunctionResultWriter) -> Unit
+    )
+
+    // Null for a nullable sealed value, or below an absent model.
+    public fun writeNullSealed()
 }

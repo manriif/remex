@@ -433,6 +433,7 @@ internal sealed class RuntimeValue {
                 invalid("A collection comes from the client as its leaves")
 
             ValueType.OfFlow -> invalid("A flow comes from the client as a closure")
+            ValueType.OfSealed -> invalid("A sealed value comes from the client as its leaves")
         }
 
         fun of(leaf: Value<*>?): RuntimeValue =

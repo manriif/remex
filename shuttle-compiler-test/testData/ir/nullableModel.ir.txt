@@ -316,7 +316,7 @@ FILE fqName:test fileName:/nullableModel.kt
       PROPERTY GENERATED[shuttle.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:find$16388a8b visibility:internal modality:FINAL [val]
         FIELD PROPERTY_BACKING_FIELD name:find$16388a8b type:shuttle.client.invocable.Invocable<test.NullableClientServiceSignatures.Find16388a8bInput, test.NullableClientServiceSignatures.Find16388a8bInput.Import, test.Found.Export, test.Found> visibility:private [final]
           EXPRESSION_BODY
-            CALL 'public abstract fun create <Input, Import, Export, Output> (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, importAdapter: shuttle.adapter.ImportAdapter<Input of shuttle.client.function.ClientFunctionRegistrar.create, Import of shuttle.client.function.ClientFunctionRegistrar.create>, descriptor: shuttle.adapter.Descriptor<Import of shuttle.client.function.ClientFunctionRegistrar.create>, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.function.ClientFunctionRegistrar.create, Output of shuttle.client.function.ClientFunctionRegistrar.create>): shuttle.client.invocable.Invocable<Input of shuttle.client.function.ClientFunctionRegistrar.create, Import of shuttle.client.function.ClientFunctionRegistrar.create, Export of shuttle.client.function.ClientFunctionRegistrar.create, Output of shuttle.client.function.ClientFunctionRegistrar.create> declared in shuttle.client.function.ClientFunctionRegistrar' type=shuttle.client.invocable.Invocable<test.NullableClientServiceSignatures.Find16388a8bInput, test.NullableClientServiceSignatures.Find16388a8bInput.Import, test.Found.Export, test.Found> origin=null
+            CALL 'public abstract fun create <Input, Import, Export, Output> (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, suspend: kotlin.Boolean, importAdapter: shuttle.adapter.ImportAdapter<Input of shuttle.client.function.ClientFunctionRegistrar.create, Import of shuttle.client.function.ClientFunctionRegistrar.create>, descriptor: shuttle.adapter.Descriptor<Import of shuttle.client.function.ClientFunctionRegistrar.create>, exportAdapter: shuttle.adapter.ExportAdapter<Export of shuttle.client.function.ClientFunctionRegistrar.create, Output of shuttle.client.function.ClientFunctionRegistrar.create>): shuttle.client.invocable.Invocable<Input of shuttle.client.function.ClientFunctionRegistrar.create, Import of shuttle.client.function.ClientFunctionRegistrar.create, Export of shuttle.client.function.ClientFunctionRegistrar.create, Output of shuttle.client.function.ClientFunctionRegistrar.create> declared in shuttle.client.function.ClientFunctionRegistrar' type=shuttle.client.invocable.Invocable<test.NullableClientServiceSignatures.Find16388a8bInput, test.NullableClientServiceSignatures.Find16388a8bInput.Import, test.Found.Export, test.Found> origin=null
               TYPE_ARG Input: test.NullableClientServiceSignatures.Find16388a8bInput
               TYPE_ARG Import: test.NullableClientServiceSignatures.Find16388a8bInput.Import
               TYPE_ARG Export: test.Found.Export
@@ -326,6 +326,7 @@ FILE fqName:test fileName:/nullableModel.kt
               ARG receiver: CONST Null type=kotlin.Nothing? value=null
               ARG name: CONST String type=kotlin.String value="find"
               ARG signature: CONST Long type=kotlin.Long value=-4616937412894726325
+              ARG suspend: CONST Boolean type=kotlin.Boolean value=false
               ARG importAdapter: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.NullableClientServiceSignatures.Find16388a8bInput, test.NullableClientServiceSignatures.Find16388a8bInput.Import>; shuttle.adapter.Descriptor<test.NullableClientServiceSignatures.Find16388a8bInput.Import>]' type=test.NullableClientServiceSignatures.Find16388a8bInput.Companion
               ARG descriptor: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.NullableClientServiceSignatures.Find16388a8bInput, test.NullableClientServiceSignatures.Find16388a8bInput.Import>; shuttle.adapter.Descriptor<test.NullableClientServiceSignatures.Find16388a8bInput.Import>]' type=test.NullableClientServiceSignatures.Find16388a8bInput.Companion
               ARG exportAdapter: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<test.Found.Export, test.Found>]' type=test.Found.Companion
@@ -456,43 +457,43 @@ FILE fqName:test fileName:/nullableModel.kt
         overridden:
           public abstract fun install (registrars: shuttle.server.service.ServerServiceRegistrars, service: Service of shuttle.server.service.ServerServiceFactory): kotlin.Unit declared in shuttle.server.service.ServerServiceFactory
         BLOCK_BODY
-          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function2<@[ParameterName(name = "arguments")] shuttle.server.adapter.FunctionArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
+          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function2<@[ParameterName(name = "arguments")] shuttle.server.adapter.CallArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
             ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.server.function.ServerFunctionRegistrar declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.function.ServerFunctionRegistrar origin=null
               ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars declared in test.NullableServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars origin=null
             ARG receiver: CONST Null type=kotlin.Nothing? value=null
             ARG name: CONST String type=kotlin.String value="find"
             ARG signature: CONST Long type=kotlin.Long value=-4616937412894726325
-            ARG call: FUN_EXPR type=kotlin.Function2<shuttle.server.adapter.FunctionArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
+            ARG call: FUN_EXPR type=kotlin.Function2<shuttle.server.adapter.CallArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
-                VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.FunctionArgumentReader
+                VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.CallArgumentReader
                 VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.FunctionResultWriter
                 BLOCK_BODY
                   VAR IR_TEMPORARY_VARIABLE name:tmp_0 type:kotlin.String [val]
                     CALL 'public abstract fun readString (): kotlin.String declared in shuttle.server.adapter.ArgumentReader' type=kotlin.String origin=null
-                      ARG <this>: GET_VAR 'reader: shuttle.server.adapter.FunctionArgumentReader declared in test.NullableServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionArgumentReader origin=null
+                      ARG <this>: GET_VAR 'reader: shuttle.server.adapter.CallArgumentReader declared in test.NullableServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.CallArgumentReader origin=null
                   VAR IR_TEMPORARY_VARIABLE name:tmp_1 type:test.Range? [val]
                     BLOCK type=test.Range? origin=null
                       VAR IR_TEMPORARY_VARIABLE name:tmp_2 type:kotlin.Boolean? [val]
                         CALL 'public abstract fun readNullableBoolean (): kotlin.Boolean? declared in shuttle.server.adapter.ArgumentReader' type=kotlin.Boolean? origin=null
-                          ARG <this>: GET_VAR 'reader: shuttle.server.adapter.FunctionArgumentReader declared in test.NullableServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionArgumentReader origin=null
+                          ARG <this>: GET_VAR 'reader: shuttle.server.adapter.CallArgumentReader declared in test.NullableServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.CallArgumentReader origin=null
                       VAR IR_TEMPORARY_VARIABLE name:tmp_3 type:kotlin.Int? [val]
                         CALL 'public abstract fun readNullableInt (): kotlin.Int? declared in shuttle.server.adapter.ArgumentReader' type=kotlin.Int? origin=null
-                          ARG <this>: GET_VAR 'reader: shuttle.server.adapter.FunctionArgumentReader declared in test.NullableServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionArgumentReader origin=null
+                          ARG <this>: GET_VAR 'reader: shuttle.server.adapter.CallArgumentReader declared in test.NullableServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.CallArgumentReader origin=null
                       VAR IR_TEMPORARY_VARIABLE name:tmp_4 type:kotlin.Int? [val]
                         CALL 'public abstract fun readNullableInt (): kotlin.Int? declared in shuttle.server.adapter.ArgumentReader' type=kotlin.Int? origin=null
-                          ARG <this>: GET_VAR 'reader: shuttle.server.adapter.FunctionArgumentReader declared in test.NullableServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionArgumentReader origin=null
+                          ARG <this>: GET_VAR 'reader: shuttle.server.adapter.CallArgumentReader declared in test.NullableServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.CallArgumentReader origin=null
                       VAR IR_TEMPORARY_VARIABLE name:tmp_5 type:kotlin.Boolean? [val]
                         CALL 'public abstract fun readNullableBoolean (): kotlin.Boolean? declared in shuttle.server.adapter.ArgumentReader' type=kotlin.Boolean? origin=null
-                          ARG <this>: GET_VAR 'reader: shuttle.server.adapter.FunctionArgumentReader declared in test.NullableServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionArgumentReader origin=null
+                          ARG <this>: GET_VAR 'reader: shuttle.server.adapter.CallArgumentReader declared in test.NullableServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.CallArgumentReader origin=null
                       VAR IR_TEMPORARY_VARIABLE name:tmp_6 type:kotlin.Int? [val]
                         CALL 'public abstract fun readNullableInt (): kotlin.Int? declared in shuttle.server.adapter.ArgumentReader' type=kotlin.Int? origin=null
-                          ARG <this>: GET_VAR 'reader: shuttle.server.adapter.FunctionArgumentReader declared in test.NullableServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionArgumentReader origin=null
+                          ARG <this>: GET_VAR 'reader: shuttle.server.adapter.CallArgumentReader declared in test.NullableServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.CallArgumentReader origin=null
                       VAR IR_TEMPORARY_VARIABLE name:tmp_7 type:kotlin.Long? [val]
                         CALL 'public abstract fun readNullableLong (): kotlin.Long? declared in shuttle.server.adapter.ArgumentReader' type=kotlin.Long? origin=null
-                          ARG <this>: GET_VAR 'reader: shuttle.server.adapter.FunctionArgumentReader declared in test.NullableServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionArgumentReader origin=null
+                          ARG <this>: GET_VAR 'reader: shuttle.server.adapter.CallArgumentReader declared in test.NullableServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.CallArgumentReader origin=null
                       VAR IR_TEMPORARY_VARIABLE name:tmp_8 type:kotlin.Long? [val]
                         CALL 'public abstract fun readNullableLong (): kotlin.Long? declared in shuttle.server.adapter.ArgumentReader' type=kotlin.Long? origin=null
-                          ARG <this>: GET_VAR 'reader: shuttle.server.adapter.FunctionArgumentReader declared in test.NullableServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionArgumentReader origin=null
+                          ARG <this>: GET_VAR 'reader: shuttle.server.adapter.CallArgumentReader declared in test.NullableServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.CallArgumentReader origin=null
                       WHEN type=test.Range? origin=null
                         BRANCH
                           if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ

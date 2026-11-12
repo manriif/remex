@@ -1,5 +1,9 @@
 package shuttle.client.adapter
 
+import shuttle.client.compiler.reference.SealedReferenceImpl
+import shuttle.client.compiler.reference.namesOf
+import shuttle.reference.SealedReference
+import shuttle.adapter.SealedType
 import shuttle.reference.HandleReference
 import shuttle.client.compiler.reference.HandleReferenceImpl
 import shuttle.client.field.part
@@ -251,11 +255,38 @@ internal class ExporterImpl<Root, Export>(
     }
 
     ///////////////////////////////////////////////////////////////////////////
+    // Sealed
+    ///////////////////////////////////////////////////////////////////////////
+
+    // One leaf, the sealed value. A case given by its twin becomes one when the leaf is written.
+    private fun <M> exportedSealed(
+        property: KProperty1<Export, Reference?>,
+        type: SealedType<*>,
+        optional: Boolean
+    ): SealedReference<M> = export(property) { path ->
+        val held = optional || nullable
+        val valueType = if (optional) ValueType.nullable(ValueType.OfSealed) else ValueType.OfSealed
+
+        SealedReferenceImpl(add(path, valueType, getter.then(property)), held, type)
+    }
+
+    override fun <M> exportSealed(
+        property: KProperty1<Export, SealedReference<M>>,
+        type: SealedType<M>
+    ): SealedReference<M> = exportedSealed(property, type, optional = false)
+
+    override fun <M> exportOptionalSealed(
+        property: KProperty1<Export, SealedReference<M?>>,
+        type: SealedType<M>
+    ): SealedReference<M?> = exportedSealed(property, type, optional = true)
+
+    ///////////////////////////////////////////////////////////////////////////
     // Composite
     ///////////////////////////////////////////////////////////////////////////
 
     override fun <T, M : Mapper<T, *>, P> exportComposite(
         property: KProperty1<Export, CompositeReference<T, M>>,
+        mapper: M,
         transfer: TransferAdapter<*, P>
     ): CompositeReference<T, M> = export(property) { path ->
         @Suppress("UNCHECKED_CAST")
@@ -268,7 +299,7 @@ internal class ExporterImpl<Root, Export>(
             transfer.run { scope.describe() }
         }
 
-        CompositeReferenceImpl<T, M>(inner)
+        CompositeReferenceImpl<T, M>(inner, namesOf(mapper))
     }
 
     ///////////////////////////////////////////////////////////////////////////

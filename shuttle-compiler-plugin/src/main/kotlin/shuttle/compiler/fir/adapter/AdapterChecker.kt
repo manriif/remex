@@ -1,5 +1,19 @@
 package shuttle.compiler.fir.adapter
 
+import org.jetbrains.kotlin.KtSourceElement
+import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
+import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
+import org.jetbrains.kotlin.fir.expressions.unwrapArgument
+import org.jetbrains.kotlin.fir.references.FirResolvedNamedReference
+import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.fir.declarations.getSealedClassInheritors
+import org.jetbrains.kotlin.descriptors.ClassKind.OBJECT
+import org.jetbrains.kotlin.fir.types.isSubtypeOf
+import shuttle.compiler.fir.heldFields
+import shuttle.compiler.fir.isSealedModel
+import shuttle.compiler.fir.isSealedCase
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.FirSession
@@ -95,10 +109,29 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             reporter.reportOn(annotationSource(FaultTwin), AdapterErrors.RESOURCE_IN_FAULT)
         }
 
-        // A fault may be abstract, as a group of faults.
+        // A fault travels as plain leaves, which a sealed value is not.
+        if (fault && declaration.symbol.classId.holdsSealed(session, mutableSetOf())) {
+            reporter.reportOn(annotationSource(FaultTwin), AdapterErrors.SEALED_IN_FAULT)
+        }
+
+        val sealed = declaration.symbol.isSealedModel(session)
+
+        // A sealed model is checked through its cases.
+        if (sealed && !declaration.isInner && declaration.typeParameters.isEmpty()) {
+            checkSealed(declaration, annotationSource(twins.first()), twins, session)
+            return
+        }
+
+        if (declaration.symbol.isSealedCase(session)) {
+            checkCase(declaration, annotationSource(twins.first()), session)
+        }
+
+        // A fault may be abstract, as a group of faults. An object is a model without fields.
+        val objectModel = declaration.classKind == OBJECT
+
         if (
-            constructor == null ||
-            declaration.classKind != CLASS ||
+            constructor == null && !objectModel ||
+            declaration.classKind != CLASS && !objectModel ||
             (declaration.isAbstract || declaration.isSealed) && !fault ||
             declaration.isInner ||
             declaration.typeParameters.isNotEmpty()
@@ -127,12 +160,18 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             )
         }
 
-        // A fault parameter may be passed to a parent, which then holds the property.
+        // A fault parameter may be passed unchanged to the parent parameter of its name, which
+        // the parent holds as a property. It is read back through it, so its type may be wider.
         val inherited = if (fault) declaration.symbol.inheritedProperties(session) else emptyMap()
+        val passed = constructor?.passedToParent().orEmpty()
 
-        for (parameter in constructor.valueParameterSymbols) {
+        for (parameter in constructor?.valueParameterSymbols.orEmpty()) {
+            val inheritedType = inherited[parameter.name]
+
             val property = parameter in properties ||
-                    inherited[parameter.name] == parameter.resolvedReturnType
+                    passed[parameter] == parameter.name &&
+                    inheritedType != null &&
+                    parameter.resolvedReturnType.isSubtypeOf(inheritedType, session)
 
             if (!property) {
                 reporter.reportOn(
@@ -173,6 +212,10 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
 
                     HotFlow -> reporter.reportOn(source, AdapterErrors.HOT_FLOW)
 
+                    is Case -> {
+                        reporter.reportOn(source, AdapterErrors.SEALED_CASE_FIELD, field.model)
+                    }
+
                     is Unannotated -> reporter.reportOn(
                         source,
                         AdapterErrors.MISSING_MODEL_ANNOTATION,
@@ -208,6 +251,67 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         }
     }
 
+    // Every class below a sealed model holds the annotations of the model, so each twin has its
+    // cases. A sealed class below it is checked like it.
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    private fun checkSealed(
+        declaration: FirRegularClass,
+        source: KtSourceElement?,
+        twins: List<Twin>,
+        session: FirSession
+    ) {
+        val inheritors = declaration.getSealedClassInheritors(session)
+
+        inheritors.forEach { inheritor ->
+            val symbol = session.symbolProvider.getClassLikeSymbolByClassId(inheritor)
+                ?: return@forEach
+
+            val missing = twins.filter { !symbol.hasAnnotation(it.annotation, session) }
+
+            if (missing.isNotEmpty()) {
+                reporter.reportOn(
+                    source,
+                    AdapterErrors.MISSING_CASE_ANNOTATION,
+                    inheritor,
+                    missing.map { it.annotation }
+                )
+            }
+        }
+    }
+
+    // A case belongs to a single sealed model, which numbers it among its cases.
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    private fun checkCase(
+        declaration: FirRegularClass,
+        source: KtSourceElement?,
+        session: FirSession
+    ) {
+        val parents = declaration.symbol.resolvedSuperTypes.mapNotNull { supertype ->
+            (supertype as? ConeClassLikeType)?.toRegularClassSymbol(session)
+                ?.takeIf { it.isSealedModel(session) }
+        }
+
+        val roots = parents.map { it.sealedRoot(session) }.distinct()
+
+        if (roots.size > 1) {
+            reporter.reportOn(
+                source,
+                AdapterErrors.SEALED_CASE_OF_MANY,
+                roots.map { it.classId }
+            )
+        }
+    }
+
+    // The topmost sealed model above a sealed model, or itself.
+    private fun FirRegularClassSymbol.sealedRoot(session: FirSession): FirRegularClassSymbol {
+        val parent = resolvedSuperTypes.firstNotNullOfOrNull { supertype ->
+            (supertype as? ConeClassLikeType)?.toRegularClassSymbol(session)
+                ?.takeIf { it.isSealedModel(session) }
+        }
+
+        return parent?.sealedRoot(session) ?: this
+    }
+
     // Whether the type, its type arguments or its nested models hold a server handle.
     private fun ConeKotlinType.holdsServerHandle(
         session: FirSession,
@@ -230,11 +334,9 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             return false
         }
 
-        val symbol = session.symbolProvider.getClassLikeSymbolByClassId(classId)
-        val constructor = (symbol as? FirClassSymbol<*>)?.primaryConstructorIfAny(session)
-        val parameters = constructor?.valueParameterSymbols.orEmpty()
-
-        return parameters.any { it.resolvedReturnType.holdsServerHandle(session, visited) }
+        return classId.heldFields(session).any {
+            it.resolvedReturnType.holdsServerHandle(session, visited)
+        }
     }
 
     // Whether a model the type holds, or one of its nested models, holds a flow.
@@ -259,14 +361,32 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             return false
         }
 
-        val symbol = session.symbolProvider.getClassLikeSymbolByClassId(classId)
-        val constructor = (symbol as? FirClassSymbol<*>)?.primaryConstructorIfAny(session)
-        val parameters = constructor?.valueParameterSymbols.orEmpty()
-
-        return parameters.any { parameter ->
+        return classId.heldFields(session).any { parameter ->
             val field = parameter.resolvedReturnType.fullyExpandedType(session)
             (field as? ConeClassLikeType)?.classId == Kotlinx.Coroutines.Flow.flow ||
                     field.nestsFlow(session, visited)
+        }
+    }
+
+    // Whether the model or its nested models hold a sealed value.
+    private fun ClassId.holdsSealed(session: FirSession, visited: MutableSet<ClassId>): Boolean {
+        if (!visited.add(this)) {
+            return false
+        }
+
+        return heldFields(session).any { parameter ->
+            val type = parameter.resolvedReturnType.fullyExpandedType(session) as? ConeClassLikeType
+            val types = listOfNotNull(type) + type?.typeArguments?.mapNotNull { it.type }.orEmpty()
+
+            types.filterIsInstance<ConeClassLikeType>().any { field ->
+                val fieldSymbol = session.symbolProvider.getClassLikeSymbolByClassId(field.classId)
+                    as? FirClassSymbol<*>
+
+                val nested = field.classId !in KotlinBuiltins &&
+                        field.classId.holdsSealed(session, visited)
+
+                fieldSymbol?.isSealedModel(session) == true || nested
+            }
         }
     }
 
@@ -280,10 +400,7 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             return false
         }
 
-        val symbol = session.symbolProvider.getClassLikeSymbolByClassId(this) as? FirClassSymbol<*>
-        val parameters = symbol?.primaryConstructorIfAny(session)?.valueParameterSymbols.orEmpty()
-
-        return parameters.any { parameter ->
+        return heldFields(session).any { parameter ->
             val type = parameter.resolvedReturnType.fullyExpandedType(session) as? ConeClassLikeType
 
             when (val nested = type?.classId) {
@@ -318,10 +435,7 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             return false
         }
 
-        val symbol = session.symbolProvider.getClassLikeSymbolByClassId(this) as? FirClassSymbol<*>
-        val parameters = symbol?.primaryConstructorIfAny(session)?.valueParameterSymbols.orEmpty()
-
-        return parameters.any { parameter ->
+        return heldFields(session).any { parameter ->
             val type = parameter.resolvedReturnType.fullyExpandedType(session) as? ConeClassLikeType
             val nested = flowElement(parameter.resolvedReturnType, session) ?: type?.classId
 
@@ -355,6 +469,21 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         } else {
             reporter.reportOn(declaration.source, AdapterErrors.MISSING_FAULT_PARENT)
         }
+    }
+
+    // The parameters passed unchanged to the superclass constructor, with the name of the parent
+    // parameter each one fills.
+    private fun FirConstructorSymbol.passedToParent(): Map<FirValueParameterSymbol, Name> {
+        val mapping = resolvedDelegatedConstructorCall?.resolvedArgumentMapping
+            ?: return emptyMap()
+
+        return mapping.entries.mapNotNull { (argument, parent) ->
+            val access = argument.unwrapArgument() as? FirPropertyAccessExpression
+            val reference = access?.calleeReference as? FirResolvedNamedReference
+            val parameter = reference?.resolvedSymbol as? FirValueParameterSymbol
+
+            parameter?.let { it to parent.name }
+        }.toMap()
     }
 
     // The properties of the superclasses, by name.

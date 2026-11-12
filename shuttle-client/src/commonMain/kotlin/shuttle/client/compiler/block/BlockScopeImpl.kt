@@ -1,5 +1,19 @@
 package shuttle.client.compiler.block
 
+import shuttle.client.compiler.flow.EnumWhenImpl
+import shuttle.client.compiler.reference.twinOf
+import shuttle.client.compiler.reference.sealed
+import shuttle.client.compiler.reference.SealedReferenceImpl
+import shuttle.adapter.SealedTwin
+import shuttle.client.dsl.ServiceLambda
+import shuttle.client.dsl.flow.Conditional
+import shuttle.client.dsl.flow.EnumWhenScope
+import shuttle.client.invocable.InvocableFunction
+import shuttle.client.invocable.InvocableProgram
+import shuttle.reference.EnumReference
+import shuttle.reference.SealedReference
+import shuttle.client.compiler.flow.SealedWhenImpl
+import shuttle.client.dsl.flow.SealedWhenScope
 import shuttle.client.compiler.reference.chars
 import shuttle.reference.ListReference
 import kotlin.jvm.JvmName
@@ -205,7 +219,8 @@ internal class BlockScopeImpl<R : Any>(
 
     private fun <In, Im, E : Any> invoke(
         invocable: InvocableImpl<In, Im, E, *>,
-        import: Im
+        import: Im,
+        lambdas: List<ServiceLambda?> = emptyList()
     ): E = notClosed {
         val exports = mutableListOf<ExportField<E>>()
         val interceptor = ExportInterceptor(exports)
@@ -220,7 +235,15 @@ internal class BlockScopeImpl<R : Any>(
         val returnLabel = scopeBlock.label("${invocable.name}_return")
         val block = scopeBlock.child(invocable.name, interceptor, returnLabel)
 
-        invocable.expandInPlace(block, import, exports)
+        when (invocable) {
+            is InvocableFunction -> invocable.expandInPlace(block, import, exports, lambdas)
+
+            is InvocableProgram<*, *, *, *, *> -> {
+                check(lambdas.isEmpty()) { "A program takes no lambda" }
+                invocable.expandInPlace(block, import, exports)
+            }
+        }
+
         returnLabel.place()
 
         return export
@@ -233,6 +256,11 @@ internal class BlockScopeImpl<R : Any>(
     override fun <I> Invocable<*, I, Unit, Unit>.invoke(import: I) = invoke(impl, import)
 
     override fun Invocable<Unit, Unit, Unit, Unit>.invoke() = invoke(impl, Unit)
+
+    override fun <I, E : Any> Invocable<*, I, E, *>.invoke(
+        import: I,
+        lambdas: List<ServiceLambda?>
+    ): E = invoke(impl, import, lambdas)
 
     ///////////////////////////////////////////////////////////////////////////
     // Throwable
@@ -379,14 +407,19 @@ internal class BlockScopeImpl<R : Any>(
     }
 
     // Every branch stores its leaves into the locals the first branch creates.
+    // A value of a sealed hierarchy is stored as one leaf, read back as a twin when every branch
+    // gives the same case.
     override fun <T> Expression<T>.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
     ): MutableProperty<T> = notClosed {
         var variables: List<LocalVariable<*>>? = null
-        var shape: T? = null
+        var shape: Any? = null
+        val cases = mutableSetOf<Any?>()
 
-        impl.handleBranches { contextBlock, value ->
+        impl.handleBranches { contextBlock, given ->
+            cases += (given as? SealedTwin<*, *>)?.let { it::class }
+            val value = if (given is SealedTwin<*, *>) given.sealed() else given
             val leaves = leavesOf(value)
 
             val locals = variables ?: leaves
@@ -410,10 +443,14 @@ internal class BlockScopeImpl<R : Any>(
             "Expression never yields a value: every branch returns, aborts or throws"
         }
 
-        @Suppress("UNCHECKED_CAST")
-        val read = (shape as T).readFrom(locals)
+        val read = shape.readFrom(locals)
+        val case = cases.singleOrNull()?.let { (read as SealedReferenceImpl<*>).type }
 
-        LocalVariable.Property(currentBlock, locals, read)
+        @Suppress("UNCHECKED_CAST")
+        val value = case?.let { twinOf(it.cases.single().adapter, ElementHandle(locals[0]::emit)) }
+
+        @Suppress("UNCHECKED_CAST")
+        LocalVariable.Property(currentBlock, locals, (value ?: read) as T)
     }
 
     // The same value, its leaves read from the variables in order.
@@ -439,6 +476,20 @@ internal class BlockScopeImpl<R : Any>(
 
     override fun <T> When(body: WhenScope<R, T>.() -> Unit) = notClosed {
         WhenScopeImpl<R, T>(scopeBlock.child("when")).apply(body)
+    }
+
+    override fun <M : Any, T> When(
+        value: SealedReference<M?>,
+        body: SealedWhenScope<R, M, T>.() -> Unit
+    ): Conditional<R, T> = notClosed {
+        SealedWhenImpl<R, M, T>(scopeBlock.child("when"), value).apply(body)
+    }
+
+    override fun <E : Enum<E>, T> When(
+        value: EnumReference<E>,
+        body: EnumWhenScope<R, E, T>.() -> Unit
+    ): Conditional<R, T> = notClosed {
+        EnumWhenImpl<R, E, T>(scopeBlock.child("when"), value).apply(body)
     }
 
     override fun Do(body: DoWhileScope<R>.(LoopControl) -> DoWhileCondition) = notClosed {

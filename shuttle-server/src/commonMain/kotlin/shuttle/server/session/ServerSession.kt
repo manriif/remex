@@ -17,6 +17,7 @@ import shuttle.ShuttleBinary
 import shuttle.codec.decode
 import shuttle.codec.decodeList
 import shuttle.codec.encode
+import shuttle.server.ServerOptions
 import shuttle.server.fault.ServerFault
 import shuttle.server.function.ServerFunction
 import shuttle.server.interpreter.AbortException
@@ -29,9 +30,10 @@ import shuttle.server.interpreter.InvocationHost
 import shuttle.server.interpreter.ProgramException
 import shuttle.server.interpreter.RuntimeThrowable
 import shuttle.server.interpreter.RuntimeValue
+import shuttle.server.interpreter.sealedHandle
 import shuttle.server.interpreter.StackArgumentReader
 import shuttle.server.interpreter.collectionHandle
-import shuttle.server.interpreter.isCollection
+import shuttle.server.interpreter.isWhole
 import shuttle.server.interpreter.mapHandle
 import shuttle.server.interpreter.leaf
 import shuttle.server.interpreter.asLeafValue
@@ -63,7 +65,8 @@ internal class ServerSession private constructor(
     private val connection: Connection,
     private val services: List<ConnectedService>,
     private val core: Short,
-    counter: ResourceCounter
+    counter: ResourceCounter,
+    private val options: ServerOptions
 ) {
 
     // Where the client numbers each fault it knows, by namespace and identifier.
@@ -80,7 +83,7 @@ internal class ServerSession private constructor(
     private val mutex = Mutex()
 
     // The resources exported to the client, closed when the connection ends.
-    private val resources = SessionResources(counter)
+    private val resources = SessionResources(counter, options.onCloseFailure)
 
     // The requests waiting for their reply, by invocation id and request id.
     private val requests = mutableMapOf<RequestIds, PendingRequest<*>>()
@@ -219,7 +222,7 @@ internal class ServerSession private constructor(
         execution: suspend Invocation.() -> List<Export>
     ) {
         val host = Host(id, program, inputs)
-        val invocation = Invocation(program, host)
+        val invocation = Invocation(program, host, options.blockingDispatcher)
 
         try {
             val exports = invocation.execution().toMutableList()
@@ -315,8 +318,9 @@ internal class ServerSession private constructor(
 
             val type = program.locals[index.toInt()]
 
-            // A collection comes whole, as the typed leaves of its elements or entries.
-            if (value != null && type.isCollection) {
+            // A collection comes whole, as the typed leaves of its elements or entries, a sealed
+            // value as those of its case.
+            if (value != null && type.isWhole) {
                 return value(type.leaf(value))
             }
 
@@ -410,6 +414,8 @@ internal class ServerSession private constructor(
             )
 
             is Leaf.OfFlow -> invalid("A flow comes from the client only as a captured local")
+
+            is Leaf.OfSealed -> sealedHandle(leaf.case, values(leaf.leaves))
         }
 
         private suspend fun elements(elements: List<List<Leaf?>>): List<List<RuntimeValue>> =
@@ -455,6 +461,7 @@ internal class ServerSession private constructor(
                 invalid("A fault cannot hold a collection")
 
             is Leaf.OfFlow -> invalid("A fault cannot hold a flow")
+            is Leaf.OfSealed -> invalid("A fault cannot hold a sealed value")
         }
 
         private fun service(namespace: Short): ConnectedService =
@@ -471,12 +478,13 @@ internal class ServerSession private constructor(
         suspend fun open(
             connection: Connection,
             services: Map<String, ServerService>,
-            counter: ResourceCounter
+            counter: ResourceCounter,
+            options: ServerOptions
         ): ServerSession? {
             val message = connection.receive()
 
             val session = try {
-                message.handshake(connection, services, counter)
+                message.handshake(connection, services, counter, options)
             } catch (refusal: HandshakeRefusal) {
                 connection.send {
                     writeBoolean(false)
@@ -506,7 +514,8 @@ internal class ServerSession private constructor(
         private fun Reader.handshake(
             connection: Connection,
             services: Map<String, ServerService>,
-            counter: ResourceCounter
+            counter: ResourceCounter,
+            options: ServerOptions
         ): ServerSession {
             val version = readShort()
 
@@ -524,7 +533,7 @@ internal class ServerSession private constructor(
                 .takeIf { it >= 0 }
                 ?: refuse("The client does not declare the core service")
 
-            return ServerSession(connection, services, core.toShort(), counter)
+            return ServerSession(connection, services, core.toShort(), counter, options)
         }
 
         // The service as the client knows it, with only the entries it lists.

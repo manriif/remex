@@ -1,5 +1,22 @@
 package shuttle.compiler.ir
 
+import org.jetbrains.kotlin.ir.builders.irBlockBody
+import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
+import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
+import org.jetbrains.kotlin.ir.builders.declarations.addValueParameter
+import org.jetbrains.kotlin.ir.builders.declarations.buildFun
+import org.jetbrains.kotlin.ir.builders.irUnit
+import org.jetbrains.kotlin.ir.declarations.IrFile
+import org.jetbrains.kotlin.ir.builders.irEqualsNull
+import org.jetbrains.kotlin.ir.builders.irIs
+import org.jetbrains.kotlin.ir.builders.irWhen
+import org.jetbrains.kotlin.ir.builders.irBranch
+import org.jetbrains.kotlin.ir.builders.irShort
+import org.jetbrains.kotlin.ir.builders.irGetObject
+import org.jetbrains.kotlin.descriptors.ClassKind
+import org.jetbrains.kotlin.ir.types.classOrNull
+import org.jetbrains.kotlin.ir.types.isUnit
+import org.jetbrains.kotlin.ir.util.isSuspendFunction
 import shuttle.compiler.fir.adapter.KotlinPrimitiveArrays
 import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
@@ -54,12 +71,20 @@ import shuttle.compiler.fir.adapter.KotlinTuples
 // A model's leaves follow its primary constructor, the order the client adapters use.
 // A composite, given by type with its mapper object, crosses as its transfer.
 // A resource handle stands for the concrete type its marker is bound to.
+// A sealed value is read and written by a function of the file per sealed class, so a recursive
+// hierarchy calls it again instead of expanding forever.
 internal class ServerCodec(
     private val pluginContext: IrPluginContext,
     private val finder: DeclarationFinder,
     private val composites: Map<IrClass, IrClass>,
-    private val bindings: Map<IrClass, IrClass>
+    private val bindings: Map<IrClass, IrClass>,
+    private val file: IrFile,
+    private val prefix: String
 ) {
+
+    private val sealedReaders = mutableMapOf<Pair<IrClass, Boolean>, IrSimpleFunction>()
+    private val sealedWriters = mutableMapOf<IrClass, IrSimpleFunction>()
+
 
     private val argumentReader = finder.findClass(Shuttle.Server.Adapter.argumentReader)!!.owner
 
@@ -68,6 +93,9 @@ internal class ServerCodec(
 
     private val functionArgumentReader =
         finder.findClass(Shuttle.Server.Adapter.functionArgumentReader)!!.owner
+
+    private val callArgumentReader =
+        finder.findClass(Shuttle.Server.Adapter.callArgumentReader)!!.owner
     private val resultWriter = finder.findClass(Shuttle.Server.Adapter.resultWriter)!!.owner
 
     private val functionResultWriter =
@@ -92,6 +120,15 @@ internal class ServerCodec(
         }
 
         val nullable = type.isMarkedNullable()
+
+        if (owner.isSealedModel) {
+            return irCall(sealedReader(owner, nullable)).apply { arguments[0] = irGet(reader) }
+        }
+
+        // An object model is the object itself.
+        if (owner.kind == ClassKind.OBJECT) {
+            return irGetObject(owner.symbol)
+        }
 
         if (owner.classId in streams && !nullable) {
             return stream(type, reader)
@@ -119,9 +156,9 @@ internal class ServerCodec(
             }
         }
 
-        composites[owner]?.let { mapper ->
+        composites.mapperOf(owner, finder)?.let { mapper ->
             val transfer = read(mapper.mapperTransfer.defaultType, reader)
-            return mapped(mapper, "unmap", transfer)
+            return unmapped(mapper, owner.defaultType, transfer)
         }
 
         val constructor = owner.primaryConstructor!!
@@ -327,6 +364,13 @@ internal class ServerCodec(
             return handle(value, type, writer, nullable)
         }
 
+        if (owner.isSealedModel) {
+            return irCall(sealedWriter(owner)).apply {
+                arguments[0] = value
+                arguments[1] = irGet(writer)
+            }
+        }
+
         // A nullable map writes its presence first, like a nullable model.
         if (owner.classId == StandardClassIds.Map) {
             if (!type.isMarkedNullable()) {
@@ -366,7 +410,7 @@ internal class ServerCodec(
             }
         }
 
-        composites[owner]?.let { mapper ->
+        composites.mapperOf(owner, finder)?.let { mapper ->
             if (!type.isMarkedNullable()) {
                 return composite(mapper, value, writer, nullable)
             }
@@ -444,9 +488,10 @@ internal class ServerCodec(
         nullable: Boolean
     ): IrExpression {
         val transferType = mapper.mapperTransfer.defaultType
+        val type = value.type.makeNotNull()
 
         if (!nullable) {
-            return write(mapped(mapper, "map", value), transferType, writer)
+            return write(mapped(mapper, type, value), transferType, writer)
         }
 
         return irBlock {
@@ -456,7 +501,7 @@ internal class ServerCodec(
                 type = transferType.makeNullable(),
                 subject = irGet(composite),
                 thenPart = irNull(),
-                elsePart = mapped(mapper, "map", notNullValue(composite))
+                elsePart = mapped(mapper, type, notNullValue(composite))
             )
 
             +write(transfer, transferType, writer, nullable = true)
@@ -524,20 +569,21 @@ internal class ServerCodec(
             }
         }
 
-        if (owner.classId in KotlinBuiltins) {
+        // A builtin or a sealed value is one leaf, null below an absent model.
+        if (owner.classId in KotlinBuiltins || owner.isSealedModel) {
             val leaf = irTemporary(read(type.makeNullable(), reader))
             return { if (type.isMarkedNullable()) irGet(leaf) else notNull(irGet(leaf), type) }
         }
 
         // A nullable composite reads its presence first, like a nullable model.
-        composites[owner]?.let { mapper ->
+        composites.mapperOf(owner, finder)?.let { mapper ->
             val booleanType = pluginContext.irBuiltIns.booleanType.makeNullable()
             val nullable = type.isMarkedNullable()
             val presence = if (nullable) irTemporary(read(booleanType, reader)) else null
             val transfer = optional(mapper.mapperTransfer.defaultType, reader)
 
             return {
-                val value = mapped(mapper, "unmap", transfer())
+                val value = unmapped(mapper, owner.defaultType, transfer())
                 presence?.let { irIfNull(type, irGet(it), irNull(), value) } ?: value
             }
         }
@@ -744,6 +790,106 @@ internal class ServerCodec(
             arguments[0] = irGet(reader)
             arguments[1] = irKClass(pluginContext, resource)
         }
+    }
+
+    // reader.readNullableLambda { reader.readLambda(...) }, null when the program passes none.
+    fun IrBuilderWithScope.readLambda(type: IrType, reader: IrValueDeclaration): IrExpression {
+        if (!type.isMarkedNullable()) {
+            return readPresentLambda(type, reader)
+        }
+
+        val present = type.makeNotNull()
+        val lambdaType = serverLambda(present)
+        val parent = scope.getLocalDeclarationParent()
+        val function = callArgumentReader.functions.single {
+            it.name.asString() == "readNullableLambda"
+        }
+
+        val read = irLambda(pluginContext, parent, emptyList(), lambdaType, suspend = false) {
+            +irReturn(readPresentLambda(present, reader))
+        }
+
+        return irCall(function.symbol, lambdaType.makeNullable(), 1).apply {
+            typeArguments[0] = lambdaType
+            arguments[0] = irGet(reader)
+            arguments[1] = read
+        }
+    }
+
+    // The function type the server takes, like (Row) -> Unit, its markers bound.
+    private fun serverLambda(type: IrType): IrType {
+        val arguments = (type as IrSimpleType).arguments.map { bound(it.typeOrNull!!) }
+        val arity = arguments.size - 1
+        val builtIns = pluginContext.irBuiltIns
+        val suspend = type.isSuspendFunction()
+        val lambda = if (suspend) builtIns.suspendFunctionN(arity) else builtIns.functionN(arity)
+
+        return lambda.typeWith(arguments)
+    }
+
+    // reader.readLambda({ value, results -> results.writeInt(value) }, { it.readBoolean() })
+    // A lambda takes its values like the function returns its output, and gives its result like
+    // the function takes an input. A marker on top is its bound type, like for a parameter.
+    private fun IrBuilderWithScope.readPresentLambda(
+        type: IrType,
+        reader: IrValueDeclaration
+    ): IrExpression {
+        val arguments = (type as IrSimpleType).arguments.map { it.typeOrNull!! }
+        val values = arguments.dropLast(1)
+        val result = arguments.last()
+        val suspend = type.isSuspendFunction()
+        val name = if (suspend) "readSuspendLambda" else "readLambda"
+        val parent = scope.getLocalDeclarationParent()
+        val builtIns = pluginContext.irBuiltIns
+
+        val function = callArgumentReader.functions.single { candidate ->
+            val regular = candidate.parameters.count { it.kind == IrParameterKind.Regular }
+            candidate.name.asString() == name && regular == values.size + 1
+        }
+
+        val writers = values.map { value ->
+            val parameters = listOf(
+                Name.identifier("value") to bound(value),
+                Name.identifier("results") to functionResultWriter.defaultType
+            )
+
+            irLambda(pluginContext, parent, parameters, builtIns.unitType, suspend = false) {
+                val (argument, results) = it
+                +writeReturned(irGet(argument), value, results)
+            }
+        }
+
+        val resultType = bound(result)
+        val resultReader = Name.identifier("arguments") to functionArgumentReader.defaultType
+
+        val read = irLambda(pluginContext, parent, listOf(resultReader), resultType, false) {
+            val (arguments) = it
+            val value = if (result.isUnit()) irUnit() else read(result, arguments, unwrapped = true)
+
+            +irReturn(value)
+        }
+
+        val types = values.map(::bound) + resultType
+        val arity = values.size
+
+        return irCall(function.symbol, serverLambda(type), types.size).apply {
+            types.forEachIndexed { index, typeArgument -> typeArguments[index] = typeArgument }
+            this.arguments[0] = irGet(reader)
+            writers.forEachIndexed { index, writer -> this.arguments[index + 1] = writer }
+            this.arguments[arity + 1] = read
+        }
+    }
+
+    // The type the server implementation takes: a marker on top is the type bound to it.
+    private fun bound(type: IrType): IrType {
+        if (type.classOrNull?.owner?.classId !in HandleTypes) {
+            return type
+        }
+
+        val marker = (type as IrSimpleType).arguments.single().typeOrNull!!
+        val bound = bindings.getValue(marker.classOrFail.owner).defaultType
+
+        return if (type.isMarkedNullable()) bound.makeNullable() else bound
     }
 
     // reader.readFlow { elements -> Element(elements.readInt(), elements.readFlow { ... }) }
@@ -980,19 +1126,163 @@ internal class ServerCodec(
         }
     }
 
+    // private fun readSqlValue(reader): SqlValue, created once, before its body may call it.
+    private fun sealedReader(model: IrClass, nullable: Boolean): IrSimpleFunction {
+        sealedReaders[model to nullable]?.let { return it }
+
+        val type = if (nullable) model.defaultType.makeNullable() else model.defaultType
+        val suffix = if (nullable) "OrNull" else ""
+        val function = sealedFunction("read${model.name}$suffix", type)
+        val reader = function.addValueParameter("reader", resourceArgumentReader.defaultType)
+
+        sealedReaders[model to nullable] = function
+
+        function.body = DeclarationIrBuilder(pluginContext, function.symbol).irBlockBody {
+            +irReturn(readSealed(model.defaultType, reader, nullable))
+        }
+
+        return function
+    }
+
+    // private fun writeSqlValue(value: SqlValue?, writer), created once, before its body may call
+    // it.
+    private fun sealedWriter(model: IrClass): IrSimpleFunction {
+        sealedWriters[model]?.let { return it }
+
+        val function = sealedFunction("write${model.name}", pluginContext.irBuiltIns.unitType)
+        val value = function.addValueParameter("value", model.defaultType.makeNullable())
+        val writer = function.addValueParameter("writer", functionResultWriter.defaultType)
+
+        sealedWriters[model] = function
+
+        function.body = DeclarationIrBuilder(pluginContext, function.symbol).irBlockBody {
+            +writeSealed(irGet(value), model.defaultType, writer)
+        }
+
+        return function
+    }
+
+    private fun sealedFunction(name: String, returnType: IrType): IrSimpleFunction {
+        val function = pluginContext.irFactory.buildFun {
+            this.name = Name.identifier("$prefix${name}Sealed")
+            this.returnType = returnType
+            visibility = DescriptorVisibilities.PRIVATE
+        }
+
+        function.parent = file
+        file.declarations += function
+
+        return function
+    }
+
+    // reader.readSealed(first, listOf({ fields -> Integer(fields.readLong()) }, ...)), one reader
+    // per case in the order of their indexes. A nullable read is null below an absent model too.
+    private fun IrBuilderWithScope.readSealed(
+        type: IrType,
+        reader: IrValueDeclaration,
+        nullable: Boolean
+    ): IrExpression {
+        val model = type.classOrFail.owner
+        val modelType = model.defaultType
+        val cases = model.sealedCases()
+        val name = if (nullable) "readNullableSealed" else "readSealed"
+        val function = resourceArgumentReader.functions.single { it.name.asString() == name }
+        val parent = scope.getLocalDeclarationParent()
+        val fields = listOf(Name.identifier("fields") to resourceArgumentReader.defaultType)
+
+        val readers = cases.map { (_, case) ->
+            irLambda(pluginContext, parent, fields, modelType, suspend = false) { (caseReader) ->
+                +irReturn(read(case.defaultType, caseReader))
+            }
+        }
+
+        val readerType = pluginContext.irBuiltIns.functionN(1)
+            .typeWith(resourceArgumentReader.defaultType, modelType)
+
+        return irCall(function.symbol, if (nullable) type.makeNullable() else type, 1).apply {
+            typeArguments[0] = modelType
+            arguments[0] = irGet(reader)
+            arguments[1] = irShort(cases.first().first)
+            arguments[2] = irList(readerType, readers, finder)
+        }
+    }
+
+    // when (value) { is Integer -> writer.writeSealed(0, value) { case, results -> ... } ... }
+    // Null writes a null leaf, for a nullable value or below an absent model.
+    private fun IrBuilderWithScope.writeSealed(
+        value: IrExpression,
+        type: IrType,
+        writer: IrValueDeclaration
+    ): IrExpression = irBlock {
+        val sealed = irTemporary(value)
+        val unit = pluginContext.irBuiltIns.unitType
+        val parent = scope.getLocalDeclarationParent()
+        val write = functionResultWriter.functions.single { it.name.asString() == "writeSealed" }
+        val writeNull = functionResultWriter.functions.single {
+            it.name.asString() == "writeNullSealed"
+        }
+
+        val absent = irBranch(
+            irEqualsNull(irGet(sealed)),
+            irCall(writeNull.symbol).apply { arguments[0] = irGet(writer) }
+        )
+
+        val cases = type.classOrFail.owner.sealedCases().map { (index, case) ->
+            val caseType = case.defaultType
+
+            val parameters = listOf(
+                Name.identifier("value") to caseType,
+                Name.identifier("results") to functionResultWriter.defaultType
+            )
+
+            val fields = irLambda(pluginContext, parent, parameters, unit, suspend = false) {
+                val (item, results) = it
+                +write(irGet(item), caseType, results)
+            }
+
+            irBranch(
+                irIs(irGet(sealed), caseType),
+                irCall(write.symbol, unit, 1).apply {
+                    typeArguments[0] = caseType
+                    arguments[0] = irGet(writer)
+                    arguments[1] = irShort(index)
+                    arguments[2] = irImplicitCast(irGet(sealed), caseType)
+                    arguments[3] = fields
+                }
+            )
+        }
+
+        +irWhen(unit, listOf(absent) + cases)
+    }
+
     private fun IrClass.function(name: Name): IrSimpleFunctionSymbol =
         functions.single { it.name == name }.symbol
 
-    // Mapper.map(value) or Mapper.unmap(transfer)
+    // Mapper.map(value), a composite of the type.
     private fun IrBuilderWithScope.mapped(
         mapper: IrClass,
-        name: String,
+        type: IrType,
         value: IrExpression
+    ): IrExpression = mapperCall(mapper, type, "map", value, mapper.mapperTransfer.defaultType)
+
+    // Mapper.unmap(transfer), a composite of the type.
+    private fun IrBuilderWithScope.unmapped(
+        mapper: IrClass,
+        type: IrType,
+        transfer: IrExpression
+    ): IrExpression = mapperCall(mapper, type, "unmap", transfer, type)
+
+    private fun IrBuilderWithScope.mapperCall(
+        mapper: IrClass,
+        type: IrType,
+        name: String,
+        value: IrExpression,
+        resultType: IrType
     ): IrExpression {
         val function = mapper.functions.single { it.name.asString() == name && !it.isFakeOverride }
 
-        return irCall(function.symbol).apply {
-            arguments[0] = irGetObjectValue(mapper.defaultType, mapper.symbol)
+        return irCall(function.symbol, resultType).apply {
+            arguments[0] = irMapper(mapper, type)
             arguments[1] = value
         }
     }

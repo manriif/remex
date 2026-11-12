@@ -48,7 +48,7 @@ internal class ServiceDeclarationExtension(session: FirSession) :
 
         val faults = ServiceNames.faults(classSymbol.classId).shortClassName
         val defaulted = classSymbol.signatureFunctions(session, markers = emptyList())
-            .any { it.defaulted.isNotEmpty() }
+            .any { it.defaultedValues.isNotEmpty() }
 
         val defaults = ServiceNames.defaults(classSymbol.classId).shortClassName
         return setOfNotNull(faults, defaults.takeIf { defaulted })

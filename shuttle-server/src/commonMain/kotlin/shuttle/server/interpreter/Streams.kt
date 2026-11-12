@@ -33,6 +33,16 @@ internal class Element(read: () -> List<RuntimeValue>, val parent: FlowSource.Pa
     override fun hashCode(): Int = leaves.fold(1) { hash, leaf -> 31 * hash + leaf.leafHash() }
 }
 
+// A value of a sealed hierarchy: its case and the fields of that case. Equal when both are, like
+// two data classes of the same class.
+internal class SealedValue(val case: Short, val fields: Element) {
+
+    override fun equals(other: Any?): Boolean =
+        other is SealedValue && case == other.case && fields == other.fields
+
+    override fun hashCode(): Int = 31 * case + fields.hashCode()
+}
+
 // Null equals only null. Numbers of any type are equal by value, so they hash by it.
 internal fun RuntimeValue.equalLeaf(other: RuntimeValue): Boolean =
     if (this == RuntimeValue.Null || other == RuntimeValue.Null) this == other else equalTo(other)
@@ -199,16 +209,7 @@ internal class CallStreams(private val invocation: Invocation) {
     }
 
     // The program throwable a stream failed with, when the function rethrows its throwable.
-    // Across a coroutine boundary of the function, coroutines may recover the throwable as a copy
-    // of the same class and message, caused by the original. The copy stands for it too.
-    fun failure(throwable: Throwable): RuntimeThrowable? = failures.firstOrNull { failure ->
-        val original = failure.throwable
-
-        throwable === original ||
-                throwable.cause === original &&
-                throwable::class == original::class &&
-                throwable.message == original.message
-    }
+    fun failure(throwable: Throwable): RuntimeThrowable? = failures.standingFor(throwable)
 
     fun <T> flow(handle: RuntimeValue, element: (elements: FunctionArgumentReader) -> T): Flow<T> =
         flow(invocation.source(handle), element)

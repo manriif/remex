@@ -495,16 +495,16 @@ class TestServerService : TestServerServiceFunctions, Faults {
     }
 
     override fun install(registrars: ServerServiceRegistrars, service: TestServerService) {
-      registrars.<get-functions>().create(receiver = null, name = "ping", signature = 1723162355480751964L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
+      registrars.<get-functions>().create(receiver = null, name = "ping", signature = 1723162355480751964L, call = local fun <anonymous>(reader: CallArgumentReader, writer: FunctionResultWriter) {
         service.ping()
       }
 )
-      registrars.<get-functions>().create(receiver = null, name = "twice", signature = -8857848578108606258L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
+      registrars.<get-functions>().create(receiver = null, name = "twice", signature = -8857848578108606258L, call = local fun <anonymous>(reader: CallArgumentReader, writer: FunctionResultWriter) {
         val tmp_0: Int = reader.readInt()
         writer.writeInt(value = service.twice(value = tmp_0))
       }
 )
-      registrars.<get-functions>().create(receiver = null, name = "search", signature = 6567670232800341477L, call = local suspend fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
+      registrars.<get-functions>().create(receiver = null, name = "search", signature = 6567670232800341477L, call = local suspend fun <anonymous>(reader: CallArgumentReader, writer: FunctionResultWriter) {
         val tmp_1: String = reader.readString()
         val tmp_2: Range = Range(start = reader.readInt(), end = reader.readInt())
         val tmp_3: Int? = reader.readNullableInt()
@@ -515,7 +515,7 @@ class TestServerService : TestServerServiceFunctions, Faults {
         }
       }
 )
-      registrars.<get-functions>().create(receiver = null, name = "paginate", signature = -4482100081306618439L, call = local suspend fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
+      registrars.<get-functions>().create(receiver = null, name = "paginate", signature = -4482100081306618439L, call = local suspend fun <anonymous>(reader: CallArgumentReader, writer: FunctionResultWriter) {
         val tmp_5: Flow<Range> = reader.readFlow<Range>(element = local fun <anonymous>(elements: FunctionArgumentReader): Range {
           return Range(start = elements.readInt(), end = elements.readInt())
         }
@@ -531,7 +531,7 @@ class TestServerService : TestServerServiceFunctions, Faults {
         service.paginate(pages = tmp_5, sink = tmp_6)
       }
 )
-      registrars.<get-functions>().create(receiver = null, name = "count", signature = 8622624234749028898L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
+      registrars.<get-functions>().create(receiver = null, name = "count", signature = 8622624234749028898L, call = local fun <anonymous>(reader: CallArgumentReader, writer: FunctionResultWriter) {
         val tmp_8: List<Range> = reader.readList<Range>(element = local fun <anonymous>(elements: ResourceArgumentReader): Range {
           return Range(start = elements.readInt(), end = elements.readInt())
         }
@@ -547,7 +547,7 @@ class TestServerService : TestServerServiceFunctions, Faults {
         writer.writeInt(value = service.count(ranges = tmp_8, tags = tmp_9, codes = tmp_10))
       }
 )
-      registrars.<get-functions>().create(receiver = null, name = "paginateIfAny", signature = -6323297389688436434L, call = local suspend fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
+      registrars.<get-functions>().create(receiver = null, name = "paginateIfAny", signature = -6323297389688436434L, call = local suspend fun <anonymous>(reader: CallArgumentReader, writer: FunctionResultWriter) {
         val tmp_11: Pages? = { // BLOCK
           val tmp_12: Boolean? = reader.readNullableBoolean()
           val tmp_13: Flow<Range>? = reader.readNullableFlow<Range>(element = local fun <anonymous>(elements: FunctionArgumentReader): Range {

@@ -3,6 +3,7 @@ package shuttle.server.interpreter
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CompletableJob
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -25,7 +26,8 @@ import shuttle.value.ValueType
 // Tasks run concurrently on a single thread, so they share their state without locks.
 internal class Invocation(
     val program: InstalledProgram,
-    val host: InvocationHost
+    val host: InvocationHost,
+    val blockingDispatcher: CoroutineDispatcher
 ) {
 
     // Tasks run on it, and so do the streams a service function reads or writes.
@@ -114,6 +116,43 @@ internal class Invocation(
     }
 
     ///////////////////////////////////////////////////////////////////////////
+    // Lambdas
+    ///////////////////////////////////////////////////////////////////////////
+
+    // The service function calls in progress. A lambda runs only during one of them, so never
+    // once the program left its functions.
+    private var calls = 0
+
+    // The program throwables lambdas failed with, as service functions saw them.
+    private val lambdaFailures = mutableListOf<RuntimeThrowable>()
+
+    suspend fun <T> calling(call: suspend () -> T): T {
+        calls++
+
+        try {
+            return call()
+        } finally {
+            calls--
+        }
+    }
+
+    fun calledLambda() {
+        check(calls > 0) {
+            "A lambda can only be called while its program calls a service function"
+        }
+    }
+
+    // The throwable the service function sees, rebuilt here once.
+    fun lambdaFailed(throwable: RuntimeThrowable): Throwable {
+        lambdaFailures += throwable
+        return throwable.throwable
+    }
+
+    // The program throwable a lambda failed with, when the function rethrows its throwable.
+    fun lambdaFailure(throwable: Throwable): RuntimeThrowable? =
+        lambdaFailures.standingFor(throwable)
+
+    ///////////////////////////////////////////////////////////////////////////
     // Flows
     ///////////////////////////////////////////////////////////////////////////
 
@@ -163,6 +202,7 @@ internal class Invocation(
     // A captured value. A flow becomes a producer again, inside a collection too.
     private suspend fun restore(leaf: Leaf?): RuntimeValue = when (leaf) {
         is Leaf.OfFlow -> handle(produced(leaf.closure))
+        is Leaf.OfSealed -> sealedHandle(leaf.case, restore(leaf.leaves))
         is Leaf.OfList -> collectionHandle(ValueType.OfList, leaf.elements.map { restore(it) })
         is Leaf.OfSet -> collectionHandle(ValueType.OfSet, leaf.elements.map { restore(it) })
 
@@ -340,6 +380,7 @@ internal class Export(private val type: ValueType<*>, private val value: Any?) {
         return when {
             value == null -> this
             inner == ValueType.OfServerHandle -> invalid("A handle never leaves the server")
+            inner == ValueType.OfLambda -> invalid("A lambda never leaves the server")
             inner == ValueType.OfResource -> Export(type, resources.keep(value as AutoCloseable))
 
             inner is ValueType.Elements -> {
@@ -353,7 +394,8 @@ internal class Export(private val type: ValueType<*>, private val value: Any?) {
             }
 
             // A flow leaves as a closure, or as the collection it reads.
-            inner == ValueType.OfFlow -> Export(type, RuntimeValue.OfHandle(value).leaf(resources))
+            inner == ValueType.OfFlow || inner == ValueType.OfSealed ->
+                Export(type, RuntimeValue.OfHandle(value).leaf(resources))
 
             else -> this
         }
@@ -369,12 +411,14 @@ internal class Export(private val type: ValueType<*>, private val value: Any?) {
 }
 
 // A leaf leaving the invocation. A resource leaves by the id the session keeps it under, a
-// collection as the leaves of its elements, a flow as its closure.
+// collection as the leaves of its elements, a flow as its closure, a sealed value as its case and
+// the leaves of its fields.
 @Suppress("UNCHECKED_CAST")
 internal suspend fun RuntimeValue.leaf(resources: SessionResources): Leaf? = when (this) {
     is RuntimeValue.OfHandle -> when (val handle = value) {
         is HeldObject -> invalid("A handle never leaves the server")
         is FlowSource.Produced -> Leaf.OfFlow(handle.closure(resources))
+        is SealedValue -> Leaf.OfSealed(handle.case, handle.fields.leaves(resources))
         is FlowSource.Client -> invalid("A flow of the client cannot leave the server")
         is AutoCloseable -> Leaf.OfResource(resources.keep(handle))
         is Set<*> -> Leaf.OfSet((handle as Elements).leaves(resources))
@@ -400,10 +444,11 @@ private suspend fun Map<Element, Element>.leaves(
 private suspend fun Element.leaves(resources: SessionResources): List<Leaf?> =
     leaves.map { it.leaf(resources) }
 
-// Whether the client sends a local whole, as the leaves of its elements or entries.
-internal val ValueType<*>.isCollection: Boolean
+// Whether the client sends a local as typed leaves: a collection as those of its elements or
+// entries, a sealed value as those of its case.
+internal val ValueType<*>.isWhole: Boolean
     get() = when ((this as? ValueType.OfNullable<*>)?.inner ?: this) {
-        is ValueType.Elements, ValueType.OfMap -> true
+        is ValueType.Elements, ValueType.OfMap, ValueType.OfSealed -> true
         else -> false
     }
 
@@ -426,3 +471,7 @@ internal fun mapHandle(
         Element(key) to Element(value)
     }
 )
+
+// A value of a sealed hierarchy, its case given by the leaves of its fields.
+internal fun sealedHandle(case: Short, fields: List<RuntimeValue>): RuntimeValue =
+    RuntimeValue.OfHandle(SealedValue(case, Element(fields)))

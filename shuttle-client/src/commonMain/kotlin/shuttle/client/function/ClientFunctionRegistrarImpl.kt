@@ -24,6 +24,7 @@ internal class ClientFunctionRegistrarImpl(
         receiver: String?,
         name: String,
         signature: Long,
+        suspend: Boolean,
         importAdapter: ReferenceImportAdapter<Input, Import>,
         descriptor: Descriptor<Import>,
         exportAdapter: ExportAdapter<Export, Output>
@@ -36,6 +37,7 @@ internal class ClientFunctionRegistrarImpl(
             name = name,
             namespace = namespace,
             identifier = identifier,
+            suspend = suspend,
             importAdapter = importAdapter,
             descriptor = descriptor,
             exportAdapter = exportAdapter
@@ -46,6 +48,7 @@ internal class ClientFunctionRegistrarImpl(
         receiver: String?,
         name: String,
         signature: Long,
+        suspend: Boolean,
         importAdapter: ImportAdapter<Input, Import>,
         descriptor: Descriptor<Import>,
         exportAdapter: ExportAdapter<Export, Output>
@@ -53,6 +56,7 @@ internal class ClientFunctionRegistrarImpl(
         receiver = receiver,
         name = name,
         signature = signature,
+        suspend = suspend,
         importAdapter = FunctionReferenceImportAdapter(importAdapter),
         descriptor = descriptor,
         exportAdapter = exportAdapter
@@ -62,11 +66,13 @@ internal class ClientFunctionRegistrarImpl(
         receiver: String?,
         name: String,
         signature: Long,
+        suspend: Boolean,
         exportAdapter: ExportAdapter<Export, Output>
     ): Invocable<Unit, Unit, Export, Output> = createInvocable(
         receiver = receiver,
         name = name,
         signature = signature,
+        suspend = suspend,
         importAdapter = UnitReferenceAdapter,
         descriptor = UnitReferenceAdapter,
         exportAdapter = exportAdapter
@@ -76,12 +82,14 @@ internal class ClientFunctionRegistrarImpl(
         receiver: String?,
         name: String,
         signature: Long,
+        suspend: Boolean,
         importAdapter: ImportAdapter<Input, Import>,
         descriptor: Descriptor<Import>
     ): Invocable<Input, Import, Unit, Unit> = createInvocable(
         receiver = receiver,
         name = name,
         signature = signature,
+        suspend = suspend,
         importAdapter = FunctionReferenceImportAdapter(importAdapter),
         descriptor = descriptor,
         exportAdapter = UnitReferenceAdapter
@@ -90,11 +98,13 @@ internal class ClientFunctionRegistrarImpl(
     override fun create(
         receiver: String?,
         name: String,
-        signature: Long
+        signature: Long,
+        suspend: Boolean
     ): Invocable<Unit, Unit, Unit, Unit> = createInvocable(
         receiver = receiver,
         name = name,
         signature = signature,
+        suspend = suspend,
         importAdapter = UnitReferenceAdapter,
         descriptor = UnitReferenceAdapter,
         exportAdapter = UnitReferenceAdapter

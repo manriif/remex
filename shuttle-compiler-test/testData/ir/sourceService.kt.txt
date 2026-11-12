@@ -62,7 +62,7 @@ class LocalClientService : LocalClientServiceInlines, Faults {
       get
 
     internal val twice$72109b6f: Invocable<Int, IntReference, IntReference, Int>
-      field = registrars.<get-functions>().create<Int, IntReference, IntReference, Int>(receiver = null, name = "twice", signature = -8857848578108606258L, importAdapter = BuiltinAdapters.<get-Int>(), descriptor = BuiltinAdapters.<get-Int>(), exportAdapter = BuiltinAdapters.<get-Int>())
+      field = registrars.<get-functions>().create<Int, IntReference, IntReference, Int>(receiver = null, name = "twice", signature = -8857848578108606258L, suspend = false, importAdapter = BuiltinAdapters.<get-Int>(), descriptor = BuiltinAdapters.<get-Int>(), exportAdapter = BuiltinAdapters.<get-Int>())
       internal get
 
     internal val failure$0: ConcreteCatchable<Failure, Export>

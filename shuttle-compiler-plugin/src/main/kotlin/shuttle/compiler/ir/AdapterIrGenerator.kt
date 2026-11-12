@@ -1,5 +1,8 @@
 package shuttle.compiler.ir
 
+import org.jetbrains.kotlin.ir.types.isUnit
+import org.jetbrains.kotlin.ir.builders.irShort
+import org.jetbrains.kotlin.descriptors.ClassKind
 import shuttle.compiler.fir.adapter.KotlinPrimitiveArrays
 import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
@@ -98,13 +101,50 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
         }
     }
 
-    // Adapter functions of companion objects.
+    // Adapter functions of companion objects, or of object models, which adapt themselves.
     override fun visitSimpleFunction(declaration: IrSimpleFunction) {
-        if (!declaration.isGenerated || declaration.body != null) {
+        val property = declaration.correspondingPropertySymbol?.owner
+        val cases = property?.name == Shuttle.Adapter.Sealed.cases && property.isGenerated
+
+        // The getter of cases has the default body of a property, which reads no field here.
+        if (!cases && (!declaration.isGenerated || declaration.body != null)) {
             return
         }
 
-        val model = declaration.parentAsClass.parentAsClass
+        val owner = declaration.parentAsClass
+        val finder = pluginContext.finderForSource(declaration.file)
+
+        // override val cases: the cases of a sealed model, or the case itself.
+        if (cases) {
+            property.backingField = null
+
+            val model = if (owner.isCompanion) owner.parentAsClass else owner
+
+            declaration.body = DeclarationIrBuilder(pluginContext, declaration.symbol).irBlockBody {
+                +irReturn(cases(model, finder))
+            }
+
+            return
+        }
+
+        // override fun caseType(), the adapter of the case of a twin.
+        if (declaration.name == Shuttle.Adapter.Sealed.caseTypeFunction) {
+            val adapter = owner.parentAsClass.adapterObject!!
+
+            declaration.body = DeclarationIrBuilder(pluginContext, declaration.symbol).irBlockBody {
+                +irReturn(irGetObject(adapter.symbol))
+            }
+
+            return
+        }
+
+        val model = when {
+            owner.isCompanion || declaration.name == Shuttle.Adapter.Twin.layout -> {
+                owner.parentAsClass
+            }
+
+            else -> owner
+        }
 
         if (declaration.name == OperatorNameConventions.INVOKE) {
             declaration.body = DeclarationIrBuilder(pluginContext, declaration.symbol).irBlockBody {
@@ -139,7 +179,14 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
         }
 
         val receiver = declaration.parameters.single { it.kind == ExtensionReceiver }
-        val finder = pluginContext.finderForSource(declaration.file)
+
+        if (model.isSealedModel) {
+            declaration.body = DeclarationIrBuilder(pluginContext, declaration.symbol).irBlockBody {
+                +sealedAdapter(model, declaration, receiver, finder)
+            }
+
+            return
+        }
 
         declaration.body = DeclarationIrBuilder(pluginContext, declaration.symbol).irBlockBody {
             when (receiver.type.classOrFail.owner.classId) {
@@ -166,6 +213,79 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
     }
 
     ///////////////////////////////////////////////////////////////////////////
+    // Sealed models
+    ///////////////////////////////////////////////////////////////////////////
+
+    // The adapter function of a sealed model, which calls the generated helper of its kind with
+    // the companion as the type: describeSealed(this), createSealed(this)...
+    private fun IrBuilderWithScope.sealedAdapter(
+        model: IrClass,
+        function: IrSimpleFunction,
+        receiver: IrValueParameter,
+        finder: DeclarationFinder
+    ): IrExpression {
+        val self = irGet(function.dispatchReceiverParameter!!)
+
+        val (helper, values) = when (receiver.type.classOrFail.owner.classId) {
+            Shuttle.Adapter.Importer.classId,
+            Shuttle.Client.Adapter.ReferenceImporter.classId -> {
+                Shuttle.Adapter.Sealed.create to listOf(irGet(receiver), self)
+            }
+
+            Shuttle.Adapter.DescriptorScope.classId -> {
+                Shuttle.Adapter.Sealed.describeProperty to listOf(irGet(receiver))
+            }
+
+            Shuttle.Adapter.Exporter.classId -> {
+                Shuttle.Adapter.Sealed.describe to listOf(irGet(receiver), self)
+            }
+
+            Shuttle.Adapter.Converter.classId -> {
+                val export = irGet(function.parameters.last())
+                Shuttle.Adapter.Sealed.convert to listOf(irGet(receiver), export, self)
+            }
+
+            else -> error("Unexpected adapter function ${function.name}")
+        }
+
+        val symbol = finder.findFunctions(helper).single()
+
+        val call = irCall(symbol, function.returnType, 1).apply {
+            typeArguments[0] = model.defaultType
+            values.forEachIndexed { index, value -> arguments[index] = value }
+        }
+
+        return if (function.returnType.isUnit()) call else irReturn(call)
+    }
+
+    // listOf(SealedCase(index, Case::class, Case), ...)
+    private fun IrBuilderWithScope.cases(model: IrClass, finder: DeclarationFinder): IrExpression {
+        val case = finder.findClass(Shuttle.Adapter.Sealed.case)!!.owner
+        val constructor = case.primaryConstructor!!
+
+        val cases = model.sealedCases().map { (index, caseClass) ->
+            irCallConstructor(constructor.symbol, emptyList()).apply {
+                arguments[0] = irShort(index)
+                arguments[1] = irKClass(pluginContext, caseClass)
+                arguments[2] = irGetObject(caseClass.adapterObject!!.symbol)
+            }
+        }
+
+        return irList(case.defaultType, cases, finder)
+    }
+
+    // The model a sealed reference holds, and whether it may be null.
+    private val IrType.sealedModel: Pair<IrClass, Boolean>?
+        get() {
+            if (classOrNull?.owner?.classId != Shuttle.Reference.sealed) {
+                return null
+            }
+
+            val model = (this as IrSimpleType).arguments.single().typeOrFail
+            return model.classOrFail.owner to model.isMarkedNullable()
+        }
+
+    ///////////////////////////////////////////////////////////////////////////
     // Bodies
     ///////////////////////////////////////////////////////////////////////////
 
@@ -182,6 +302,21 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
         return irConstruct(twin.classOrFail.owner) { parameter ->
             val property = model.properties.single { it.name == parameter.name }
 
+            parameter.type.sealedModel?.let { (sealed, nullable) ->
+                val name = if (nullable) "importOptionalSealed" else "importSealed"
+                val modelType = model.fieldType(parameter.name)
+
+                return@irConstruct irResolvedCall(
+                    receiver = importer,
+                    name = Name.identifier(name),
+                    type = parameter.type,
+                    arguments = listOf(
+                        irPropertyReference(model, property, modelType),
+                        irGetObject(sealed.adapterObject!!.symbol)
+                    )
+                )
+            }
+
             if (parameter.type.isComposite) {
                 val composite = composite(parameter.type, finder)
 
@@ -190,7 +325,7 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
                     name = Name.identifier("import$COMPOSITE"),
                     type = parameter.type,
                     arguments = listOf(
-                        irPropertyReference(model, property),
+                        irPropertyReference(model, property, model.fieldType(parameter.name)),
                         composite.mapper,
                         composite.transfer
                     )
@@ -198,7 +333,7 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
             }
 
             // A defaulted field travels nullable, absent when a program leaves it out.
-            val modelType = property.getter!!.returnType
+            val modelType = model.fieldType(parameter.name)
             val defaulted = parameter.type.isOptional && !modelType.isMarkedNullable()
             val fieldType = if (defaulted) modelType.makeNullable() else modelType
 
@@ -564,6 +699,11 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
         finder: DeclarationFinder,
         export: Boolean
     ): IrExpression = when {
+        // A sealed element is one leaf, adapted by the companion of its sealed class.
+        element.sealedModel != null -> {
+            irGetObject(element.sealedModel!!.first.adapterObject!!.symbol)
+        }
+
         element.isOptionalModel -> {
             irOptionalElementAdapter(element, modelElement, reference, finder, export)
         }
@@ -855,10 +995,10 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
                 else -> null
             }
 
-            val field = if (adapter == null) {
-                Shuttle.Adapter.Twin.field
-            } else {
-                Shuttle.Adapter.Twin.optionalField
+            val field = when {
+                parameter.type.sealedModel != null -> Shuttle.Adapter.Twin.sealedField
+                adapter == null -> Shuttle.Adapter.Twin.field
+                else -> Shuttle.Adapter.Twin.optionalField
             }
 
             irResolvedCall(
@@ -999,10 +1139,28 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
         return irConstruct(twinClass) { parameter ->
             val property = twinClass.properties.single { it.name == parameter.name }
 
+            parameter.type.sealedModel?.let { (sealed, nullable) ->
+                return@irConstruct irResolvedCall(
+                    receiver = exporter,
+                    name = Name.identifier(
+                        if (nullable) "exportOptionalSealed" else "exportSealed"
+                    ),
+                    type = parameter.type,
+                    arguments = listOf(
+                        irPropertyReference(twinClass, property, parameter.type),
+                        irGetObject(sealed.adapterObject!!.symbol)
+                    )
+                )
+            }
+
             val field = ModelField(twinClass, parameter.name)
 
             val adapters = when {
-                parameter.type.isComposite -> listOf(composite(parameter.type, finder).transfer)
+                parameter.type.isComposite -> {
+                    val composite = composite(parameter.type, finder)
+                    listOf(composite.mapper, composite.transfer)
+                }
+
                 parameter.type.isOptionalModel -> {
                     listOf(optionalAdapter(parameter.type, field, finder, export = true))
                 }
@@ -1051,9 +1209,27 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
     ): IrExpression {
         val twin = export.type.classOrFail.owner
 
+        // An object model is the object itself.
+        if (model.kind == ClassKind.OBJECT) {
+            return irGetObject(model.symbol)
+        }
+
         return irConstruct(model) { parameter ->
             val property = twin.properties.singleOrNull { it.name == parameter.name }
                 ?: error("${model.name}.${parameter.name} has no transferable type")
+
+            property.type.sealedModel?.let { (sealed, nullable) ->
+                val value = irCall(property.getter!!.symbol).apply { arguments[0] = irGet(export) }
+                val name = if (nullable) "optionalSealedValue" else "sealedValue"
+
+                return@irConstruct irResolvedCall(
+                    receiver = converter,
+                    name = Name.identifier(name),
+                    type = parameter.type,
+                    extension = value,
+                    arguments = listOf(irGetObject(sealed.adapterObject!!.symbol))
+                )
+            }
 
             val adapters = when {
                 property.type.isComposite -> {
@@ -1205,6 +1381,11 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
     private val IrProperty.type: IrType
         get() = getter!!.returnType
 
+    // A model field is typed by its constructor parameter. A fault parameter passed to its parent
+    // is read through the inherited property, whose type may be wider.
+    private fun IrClass.fieldType(name: Name): IrType =
+        primaryConstructor!!.parameters.single { it.name == name }.type
+
     private val IrType.typeArgument: IrType
         get() = (this as IrSimpleType).arguments.single().typeOrFail
 
@@ -1218,7 +1399,7 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
             return null
         }
 
-        val companion = (twin.parent as? IrClass)?.companionObject() ?: return null
+        val companion = (twin.parent as? IrClass)?.adapterObject ?: return null
 
         return DeclarationIrBuilder(pluginContext, companion.symbol)
             .irGetObjectValue(companion.defaultType, companion.symbol)
@@ -1284,8 +1465,8 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
 
     // From CompositeReference<Type, Mapper>.
     private fun IrBuilderWithScope.composite(type: IrType, finder: DeclarationFinder): IrComposite {
-        val mapper = (type as IrSimpleType).arguments[1].typeOrFail.classOrFail.owner
-        return irComposite(mapper, finder)
+        val (value, mapper) = (type as IrSimpleType).arguments.map { it.typeOrFail }
+        return irComposite(value, mapper.classOrFail.owner, finder)
     }
 
     // The adapter of builtin stream elements.

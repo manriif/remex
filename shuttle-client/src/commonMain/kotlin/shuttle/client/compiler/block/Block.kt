@@ -25,8 +25,9 @@ internal interface Block<R> {
 
     fun child(name: String, exitHandler: ExitHandler? = null): Block<R>
 
-    // Creates a child block that runs in a new task.
-    fun task(name: String): Block<Nothing>
+    // Creates a child block that runs in a new task, which may suspend unless it is the body of a
+    // lambda that is not suspend.
+    fun task(name: String, suspending: Boolean = true): Block<Nothing>
 
     fun label(name: String, place: Boolean = false): Label
 

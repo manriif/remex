@@ -11,7 +11,7 @@ class TestServerService : TestServerServiceFunctions, Faults {
     }
 
     override fun install(registrars: ServerServiceRegistrars, service: TestServerService) {
-      registrars.<get-functions>().create(receiver = null, name = "twice", signature = -8857848578108606258L, call = local fun <anonymous>(reader: FunctionArgumentReader, writer: FunctionResultWriter) {
+      registrars.<get-functions>().create(receiver = null, name = "twice", signature = -8857848578108606258L, call = local fun <anonymous>(reader: CallArgumentReader, writer: FunctionResultWriter) {
         val tmp_0: Int = reader.readInt()
         writer.writeInt(value = service.twice(value = tmp_0))
       }

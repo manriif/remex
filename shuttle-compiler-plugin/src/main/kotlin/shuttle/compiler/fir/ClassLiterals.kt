@@ -3,7 +3,7 @@ package shuttle.compiler.fir
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.FirClassLikeDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirFile
-import org.jetbrains.kotlin.fir.declarations.toAnnotationClassId
+import org.jetbrains.kotlin.fir.declarations.toAnnotationClassIdSafe
 import org.jetbrains.kotlin.fir.expressions.FirAnnotationCall
 import org.jetbrains.kotlin.fir.expressions.FirCall
 import org.jetbrains.kotlin.fir.expressions.FirCollectionLiteral
@@ -32,7 +32,8 @@ import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 
 // Annotation arguments are not resolved yet when supertypes are computed, so class literals
-// are resolved here through the type resolver the supertype phase provides.
+// are resolved here through the type resolver the supertype phase provides. An annotation the
+// plugin does not register is not resolved yet either, so it is skipped, like @Blocking.
 internal fun TypeResolveService.classLiterals(
     declaration: FirClassLikeDeclaration,
     annotation: ClassId,
@@ -51,7 +52,7 @@ internal fun TypeResolveService.classLiteral(
 ): ConeKotlinType? {
     val call = declaration.annotations
         .filterIsInstance<FirAnnotationCall>()
-        .firstOrNull { it.toAnnotationClassId(session) == annotation }
+        .firstOrNull { it.toAnnotationClassIdSafe(session) == annotation }
         ?: return null
 
     val arguments = call.argumentList.arguments
@@ -71,7 +72,7 @@ private fun getClassCalls(
 ): Sequence<FirExpression> = declaration.annotations
     .asSequence()
     .filterIsInstance<FirAnnotationCall>()
-    .filter { it.toAnnotationClassId(session) == annotation }
+    .filter { it.toAnnotationClassIdSafe(session) == annotation }
     .flatMap { it.argumentList.arguments }
     .flatMap { it.unwrapped() }
 
@@ -87,7 +88,7 @@ private fun TypeResolveService.classLiteral(expression: FirExpression): ConeKotl
     val target = (expression as? FirGetClassCall)?.argument ?: return null
 
     if (target is FirResolvedQualifier) {
-        return target.qualifierSymbol?.classId?.constructClassLikeType()
+        return target.namedClassId?.constructClassLikeType()
     }
 
     val names = target.qualifier() ?: return null
@@ -128,7 +129,7 @@ internal fun FirExpression.classIdIn(file: FirFile?): ClassId? {
     val argument = call.argument
 
     if (argument is FirResolvedQualifier) {
-        return argument.qualifierSymbol?.classId
+        return argument.namedClassId
     }
 
     val type = (call.coneTypeOrNull as? ConeClassLikeType)?.typeArguments?.singleOrNull()?.type
@@ -137,6 +138,11 @@ internal fun FirExpression.classIdIn(file: FirFile?): ClassId? {
     val names = argument.qualifier() ?: return null
     return file?.let { names.resolveIn(it, it.moduleData.session) }
 }
+
+// The class a qualifier names. Read from its names, which every compiler version exposes, since
+// the IDE may bundle a compiler whose symbol accessor differs.
+internal val FirResolvedQualifier.namedClassId: ClassId?
+    get() = relativeClassFqName?.let { ClassId(packageFqName, it, isLocal = false) }
 
 // The first name is a classifier the file sees, or the start of a package.
 // The importing scopes go from the lowest priority to the highest, so an explicit import beats

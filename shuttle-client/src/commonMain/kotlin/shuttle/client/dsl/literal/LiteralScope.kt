@@ -19,7 +19,9 @@ import shuttle.client.dsl.reference.CharOperations
 import shuttle.client.dsl.reference.StringOperations
 import shuttle.client.dsl.reference.ByteArrayOperations
 import shuttle.client.dsl.reference.OptionalOperations
+import shuttle.client.dsl.reference.SealedOperations
 import shuttle.client.dsl.reference.CompositeOperations
+import shuttle.client.dsl.reference.EnumOperations
 import shuttle.client.dsl.reference.ArrayOperations
 import shuttle.client.dsl.reference.CollectionOperations
 import shuttle.client.dsl.reference.ListOperations
@@ -56,7 +58,9 @@ public interface LiteralScope :
     StringOperations,
     ByteArrayOperations,
     OptionalOperations,
+    SealedOperations,
     CompositeOperations,
+    EnumOperations,
     CollectionOperations,
     ListOperations,
     SetOperations,

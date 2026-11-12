@@ -17,6 +17,7 @@ import org.jetbrains.kotlin.fir.expressions.FirThisReceiverExpression
 import org.jetbrains.kotlin.fir.references.toResolvedSymbol
 import org.jetbrains.kotlin.fir.symbols.FirBasedSymbol
 import org.jetbrains.kotlin.fir.types.coneType
+import org.jetbrains.kotlin.fir.types.isSomeFunctionType
 import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.fir.declarations.getAnnotationByClassId
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
@@ -35,6 +36,8 @@ import org.jetbrains.kotlin.name.StandardClassIds
 import shuttle.compiler.Kotlinx
 import shuttle.compiler.Shuttle
 import shuttle.compiler.fir.adapter.KotlinBuiltins
+import shuttle.compiler.fir.heldFields
+import shuttle.compiler.fir.sealedInheritors
 import shuttle.compiler.fir.adapter.TwinField
 import shuttle.compiler.fir.adapter.FunctionOutputTwin
 import shuttle.compiler.fir.adapter.KotlinCollections
@@ -96,6 +99,7 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         checkReceivers(service, annotation.source, session)
         checkOperators(service, annotation.source, session)
         checkFlows(service, annotation.source, session)
+        checkLambdas(service, annotation.source, session)
         checkFlowSignatures(declaration.symbol, annotation.source, session)
         checkInlines(service, annotation.source, session)
         checkHiddenModels(service, declaration.symbol.classId, annotation.source, session)
@@ -132,8 +136,10 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
                 ?.takeIf { it.typeRef.coneType.holdsMarker(markers) }
                 ?.symbol
 
+            // A lambda holding a marker defaults to null, which reads nothing.
             val handled = function.valueParameters
                 .filter { it.returnTypeRef.coneType.holdsMarker(markers) }
+                .filter { !it.returnTypeRef.coneType.isSomeFunctionType(context.session) }
                 .map { it.symbol }
                 .toSet()
 
@@ -330,7 +336,7 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             return
         }
 
-        fieldTypes(session).forEach { it.reach(session, reached) }
+        heldTypes(session).forEach { it.reach(session, reached) }
     }
 
     private fun ConeClassLikeType.reach(session: FirSession, reached: MutableSet<ClassId>) {
@@ -415,6 +421,65 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         }
     }
 
+    // A lambda is a trailing parameter of a function, like a Kotlin trailing lambda. The server
+    // calls it while the function runs, so it takes values the function could return, at most
+    // three, and gives a result the function could take. Only programs pass lambdas.
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    private fun checkLambdas(
+        service: ServiceDescription,
+        source: KtSourceElement?,
+        session: FirSession
+    ) {
+        service.functions.forEach { function ->
+            val signature = function.signature
+            val lambdas = signature.lambdas.map { it.second }
+            val values = lambdas.flatMap { it.arguments.dropLast(1) }
+            val results = lambdas.map { it.arguments.last() }
+
+            fun crosses(type: SignatureType) = FunctionOutputTwin.field(
+                type.wire(service.resources, service.handles),
+                session
+            ) is TwinField.Mapped
+
+            val problem = when {
+                signature.values.any { it.second.holdsLambda } ->
+                    "takes a lambda before a value, a lambda comes last like a trailing one"
+
+                lambdas.isEmpty() -> null
+                function.flow -> "returns a flow, which runs once it returned, so takes no lambda"
+                function.operator -> "is an operator, which takes no lambda"
+                signature.lambdas.any { (name, _) ->
+                    name in signature.defaulted && name !in signature.nullDefaulted
+                } -> "defaults a lambda to something else than null"
+
+                lambdas.any { it.arguments.size > 4 } -> "takes a lambda of more than three values"
+
+                (values + results).any { it.holdsLambda } ->
+                    "takes a lambda taking or giving another one"
+
+                !values.all(::crosses) -> "takes a lambda of a value no function could return"
+
+                results.any { !it.isLambdaResult(service) } ->
+                    "takes a lambda whose result is a resource, nullable or generic"
+
+                else -> null
+            }
+
+            if (problem != null) {
+                reporter.reportOn(source, ServiceErrors.UNSUPPORTED_LAMBDA, function.name, problem)
+            }
+        }
+    }
+
+    // What a program passes back as is: nothing, or a value that is not nullable nor generic.
+    // A resource is not supported yet.
+    private fun SignatureType.isLambdaResult(service: ServiceDescription): Boolean = when {
+        classId == StandardClassIds.Unit -> true
+        nullable || arguments.isNotEmpty() -> false
+        classId in service.resources -> false
+        else -> true
+    }
+
     // A function returning a flow runs it when collected, so it does not suspend, like in Kotlin.
     // An absent flow is an empty one. Flows are cold, so a hot one is never declared.
     context(context: CheckerContext, reporter: DiagnosticReporter)
@@ -482,13 +547,24 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         else -> 0
     }
 
-    // The field types of a model input or output. A synthesized model is read from the signature,
+    // The field types of a model input, in order. A synthesized model is read from the signature,
     // since it is written in the client module.
     private fun ServiceFunction.inputFields(session: FirSession): List<ConeClassLikeType> =
         models?.input?.fields?.map { it.second } ?: input.fieldTypes(session)
 
-    private fun ServiceFunction.outputFields(session: FirSession): List<ConeClassLikeType> =
-        models?.output?.fields?.map { it.second } ?: output.fieldTypes(session)
+    // The types a value of the input or output may hold, the fields of every sealed case included.
+    private fun ServiceFunction.heldInputTypes(session: FirSession): List<ConeClassLikeType> =
+        models?.input?.fields?.map { it.second } ?: input.heldTypes(session)
+
+    private fun ServiceFunction.heldOutputTypes(session: FirSession): List<ConeClassLikeType> =
+        models?.output?.fields?.map { it.second } ?: output.heldTypes(session)
+
+    private fun ServiceType.heldTypes(session: FirSession): List<ConeClassLikeType> =
+        (this as? ServiceType.Model)?.model?.heldTypes(session).orEmpty()
+
+    private fun ClassId.heldTypes(session: FirSession): List<ConeClassLikeType> =
+        heldFields(session)
+            .mapNotNull { it.resolvedReturnType.fullyExpandedType(session) as? ConeClassLikeType }
 
     private fun ServiceType.fieldTypes(session: FirSession): List<ConeClassLikeType> =
         (this as? ServiceType.Model)?.model?.fieldTypes(session).orEmpty()
@@ -512,7 +588,7 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         source: KtSourceElement?,
         session: FirSession
     ) {
-        val fields = function.inputFields(session)
+        val fields = function.heldInputTypes(session)
         val streams = fields.streams(session)
 
         if (streams.isNotEmpty() && !function.suspend) {
@@ -546,7 +622,10 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         val visited = mutableSetOf<ClassId>()
         val mapped = models.flatMap { it.mappedComposites(session, visited) }.distinct()
 
-        val undeclared = mapped.filter { (type, mapper) -> composites[type] != mapper }
+        // An enum no composite maps needs no declaration.
+        val undeclared = mapped.filter { (type, mapper) ->
+            mapper != Shuttle.Adapter.EnumMapper.classId && composites[type] != mapper
+        }
 
         undeclared.forEach { (type, mapper) ->
             reporter.reportOn(
@@ -569,7 +648,7 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
     ) {
         val visited = mutableSetOf<ClassId>()
 
-        val markers = (function.inputFields(session) + function.outputFields(session))
+        val markers = (function.heldInputTypes(session) + function.heldOutputTypes(session))
             .flatMap { it.handledResources(session, visited, Shuttle.Resource.handle) }
             .distinct()
 
@@ -588,7 +667,7 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
     ) {
         val visited = mutableSetOf<ClassId>()
 
-        val markers = (function.inputFields(session) + function.outputFields(session))
+        val markers = (function.heldInputTypes(session) + function.heldOutputTypes(session))
             .flatMap { it.handledResources(session, visited, Shuttle.Handle.serverHandle) }
             .distinct()
 
@@ -608,10 +687,7 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             return emptyList()
         }
 
-        val symbol = session.symbolProvider.getClassLikeSymbolByClassId(this) as? FirClassSymbol<*>
-        val parameters = symbol?.primaryConstructorIfAny(session)?.valueParameterSymbols.orEmpty()
-
-        return parameters.flatMap {
+        return heldFields(session).flatMap {
             it.resolvedReturnType.handledResources(session, visited, handle)
         }
     }
@@ -653,6 +729,7 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
 
         val nested = model?.primaryConstructorIfAny(session)?.valueParameterSymbols.orEmpty()
             .flatMap { it.resolvedReturnType.fullyExpandedType(session).classIds() }
+            .plus(model?.sealedInheritors(session).orEmpty())
             .flatMap { it.mappedComposites(session, visited) }
 
         return own + nested
@@ -690,7 +767,7 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             return emptyList()
         }
 
-        return fieldTypes(session).streams(session, kinds, visited)
+        return heldTypes(session).streams(session, kinds, visited)
     }
 
     private fun List<ConeClassLikeType>.streams(

@@ -27,6 +27,8 @@ import org.jetbrains.kotlin.ir.util.defaultType
 import org.jetbrains.kotlin.ir.util.functions
 import org.jetbrains.kotlin.ir.util.getAnnotation
 import org.jetbrains.kotlin.ir.util.hasAnnotation
+import org.jetbrains.kotlin.ir.util.isFunction
+import org.jetbrains.kotlin.ir.util.isSuspendFunction
 import org.jetbrains.kotlin.ir.util.parentAsClass
 import org.jetbrains.kotlin.ir.util.primaryConstructor
 import org.jetbrains.kotlin.name.ClassId
@@ -60,14 +62,17 @@ internal class IrServiceFunction(
 // an object, then the parameters. A flow function returns no output, its server function emits
 // the elements into a collector it takes last. The server implements a property as one.
 // A defaulted parameter left out takes the default its generated function computes from the
-// earlier inputs that function takes.
+// earlier inputs that function takes. Its trailing function-typed parameters take the lambdas of
+// programs, which cross no wire and come after the inputs.
 internal class IrDeclaredFunction(
     val function: IrSimpleFunction,
     val inputReceiver: Boolean,
     val inputs: List<Pair<Name, IrType>>,
+    val lambdas: List<IrType>,
     val output: IrType?,
     val flowElement: IrType?,
     val property: Boolean,
+    val setter: Boolean,
     val defaults: Map<Name, IrSimpleFunction>
 ) {
 
@@ -87,11 +92,15 @@ internal class IrDeclaredFunction(
     fun wireOutput(service: IrService, finder: DeclarationFinder): IrType? =
         output?.wire(service, finder)
 
-    // A defaulted input is marked, it travels behind a presence.
+    // The lambdas by the wire types of their values and results.
+    fun wireLambdas(service: IrService, finder: DeclarationFinder): List<IrType> =
+        lambdas.map { it.wire(service, finder) }
+
+    // A defaulted input is marked, it travels behind a presence. The lambdas follow the inputs.
     fun signature(name: Name, service: IrService, finder: DeclarationFinder): Long {
         val inputs = wireInputs(service, finder).map { (field, type) ->
             type to (field in defaults)
-        }
+        } + wireLambdas(service, finder).map { it to false }
 
         return Signature.function(name.asString(), inputs, wireOutput(service, finder))
     }
@@ -250,38 +259,47 @@ private fun IrClass.declaredFunctions(
     return members.map { it.serviceFunction(synthesized, defaults) }
 }
 
-// An abstract function, or the getter of an abstract property, with the marker it is a member
-// of. A member extension of a marker is not read, nor an inline function, which never crosses.
+// An abstract function, or the getter of an abstract property, then the setter of a var, with
+// the marker it is a member of. A member extension of a marker is not read, nor an inline
+// function, which never crosses.
 private class DeclaredMember(
     val name: Name,
     val function: IrSimpleFunction,
     val memberOf: IrClass?,
-    val property: Boolean
+    val property: Boolean,
+    val setter: Boolean = false
 )
 
 private fun IrClass.members(memberOf: IrClass?): List<DeclaredMember> =
-    declarations.mapNotNull { declaration ->
-        val member = when (declaration) {
+    declarations.flatMap { declaration ->
+        val members = when (declaration) {
             is IrSimpleFunction -> {
-                DeclaredMember(declaration.name, declaration, memberOf, property = false)
+                listOf(DeclaredMember(declaration.name, declaration, memberOf, property = false))
             }
 
-            is IrProperty -> declaration.getter
-                ?.takeIf { !declaration.isVar }
-                ?.let { DeclaredMember(declaration.name, it, memberOf, property = true) }
+            is IrProperty -> listOfNotNull(
+                declaration.getter?.let { getter ->
+                    DeclaredMember(declaration.name, getter, memberOf, property = true)
+                },
+                declaration.setter?.takeIf { declaration.isVar }?.let { setter ->
+                    DeclaredMember(declaration.name, setter, memberOf, true, setter = true)
+                }
+            )
 
-            else -> null
+            else -> emptyList()
         }
 
-        val function = member?.function
-        val abstract = function?.modality == ABSTRACT && !function.isFakeOverride
-        val generic = function?.typeParameters?.isNotEmpty() == true
-        val extension = function?.parameters?.any { it.kind == ExtensionReceiver } == true
-        val inline = function?.hasAnnotation(Shuttle.Annotation.Inline.classId.asSingleFqName())
+        members.filter { member ->
+            val function = member.function
+            val abstract = function.modality == ABSTRACT && !function.isFakeOverride
+            val generic = function.typeParameters.isNotEmpty()
+            val extension = function.parameters.any { it.kind == ExtensionReceiver }
+            val inline = function.hasAnnotation(Shuttle.Annotation.Inline.classId.asSingleFqName())
 
-        val memberExtension = memberOf != null && extension
+            val memberExtension = memberOf != null && extension
 
-        member?.takeIf { abstract && !generic && inline != true && !memberExtension }
+            abstract && !generic && !inline && !memberExtension
+        }
     }
 
 // What tells it apart from its overloads, as the FIR description computes it from the declaration.
@@ -291,7 +309,12 @@ private val DeclaredMember.key: String
         val receiverType = memberOf?.defaultType ?: extension?.type
         val regular = function.parameters.filter { it.kind == Regular }
 
-        val prefix = if (property) "val " else ""
+        val prefix = when {
+            setter -> "set "
+            property -> "val "
+            else -> ""
+        }
+
         val receiver = receiverType?.let { "${it.canonical}." }.orEmpty()
         val types = regular.joinToString(",", "(", ")") { it.type.canonical }
 
@@ -316,7 +339,9 @@ private fun DeclaredMember.serviceFunction(
     defaults: IrClass?
 ): IrServiceFunction {
     val extension = function.parameters.firstOrNull { it.kind == ExtensionReceiver }
-    val regular = function.parameters.filter { it.kind == Regular }
+    val parameters = function.parameters.filter { it.kind == Regular }
+    val lambdas = parameters.takeLastWhile { it.type.isLambda }
+    val regular = parameters.dropLast(lambdas.size)
     val receiverType = memberOf?.defaultType ?: extension?.type
     val written = receiverType?.classOrFail?.owner
     val objectReceiver = written?.takeIf { it.kind == OBJECT }
@@ -358,11 +383,13 @@ private fun DeclaredMember.serviceFunction(
         function = function,
         inputReceiver = receiverInput != null,
         inputs = listOfNotNull(receiverInput?.let { ServiceNames.receiver to it }) +
-                regular.map { it.name to it.type },
+                regular.map { (if (setter) ServiceNames.value else it.name) to it.type },
+        lambdas = lambdas.map { it.type },
         output = returnType.takeIf { !flow && !it.isUnit() },
         flowElement = (returnType as IrSimpleType).arguments.singleOrNull()?.typeOrNull
             ?.takeIf { flow },
         property = property,
+        setter = setter,
         defaults = defaultFunctions
     )
 
@@ -378,10 +405,16 @@ private fun DeclaredMember.serviceFunction(
     )
 }
 
+// A sealed output is one leaf of its case, a field of the synthesized model.
 private fun IrType.isPlain(): Boolean =
-    this is IrSimpleType && !isMarkedNullable() && arguments.isEmpty()
+    this is IrSimpleType && !isMarkedNullable() && arguments.isEmpty() &&
+            classOrNull?.owner?.isSealedModel != true
 
 private val Flow = Kotlinx.Coroutines.Flow.flow
+
+// A function type, suspend or not, which a trailing parameter takes a lambda with.
+internal val IrType.isLambda: Boolean
+    get() = isFunction() || isSuspendFunction()
 
 // The models a client service synthesizes, named by function and key.
 private class SynthesizedModels(

@@ -1,0 +1,42 @@
+// FILE: test/SerializeClientServiceApi.kt
+
+package test
+
+import kotlin.Long
+import shuttle.`annotation`.FunctionOutput
+import shuttle.client.service.ServiceContainer
+
+public suspend fun ServiceContainer<out SerializeClientService.Provider>.size(): Long = services[SerializeClientService].`size$cdab9a66`(Unit)
+
+internal object SerializeClientServiceSignatures {
+  @FunctionOutput
+  public class Serializec4141606Output(
+    public val `value`: Serialized,
+  )
+}
+
+// FILE: test/dsl/SerializeClientServiceDsl.kt
+
+@file:Suppress("FunctionName")
+@file:OptIn(ShuttleGeneratedApi::class)
+
+package test.dsl
+
+import kotlin.OptIn
+import kotlin.Suppress
+import shuttle.`annotation`.ShuttleGeneratedApi
+import shuttle.client.dsl.BlockScope
+import shuttle.reference.LongReference
+import shuttle.reference.SealedReference
+import test.SerializeClientService
+import test.Serialized
+
+context(provider: SerializeClientService.Provider, scope: BlockScope<*>)
+public fun Serialize(): SealedReference<Serialized> {
+  return with(scope) { provider[SerializeClientService].`serialize$c4141606`().value }
+}
+
+context(provider: SerializeClientService.Provider, scope: BlockScope<*>)
+public fun Size(): LongReference {
+  return with(scope) { provider[SerializeClientService].`size$cdab9a66`() }
+}

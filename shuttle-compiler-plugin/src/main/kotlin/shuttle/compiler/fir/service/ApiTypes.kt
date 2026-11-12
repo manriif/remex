@@ -79,9 +79,16 @@ internal fun ServiceType.Resource.reference(): TypeName =
 internal fun ServiceType.Handle.reference(): TypeName =
     Shuttle.Reference.handle.className().parameterizedBy(type.className())
 
-// The reference of a composite in programs.
-internal fun ServiceType.Composite.reference(): TypeName =
-    Shuttle.Reference.composite.className().parameterizedBy(type.className(), mapper.className())
+// The reference of a composite in programs. The mapper of an enum is generic.
+internal fun ServiceType.Composite.reference(): TypeName {
+    val mapperType = if (mapper == Shuttle.Adapter.EnumMapper.classId) {
+        mapper.className().parameterizedBy(type.className())
+    } else {
+        mapper.className()
+    }
+
+    return Shuttle.Reference.composite.className().parameterizedBy(type.className(), mapperType)
+}
 
 ///////////////////////////////////////////////////////////////////////////
 // Inline types

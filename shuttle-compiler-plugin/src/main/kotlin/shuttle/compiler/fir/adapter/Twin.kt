@@ -1,5 +1,8 @@
 package shuttle.compiler.fir.adapter
 
+import shuttle.compiler.fir.isObjectModel
+import shuttle.compiler.fir.isSealedModel
+import shuttle.compiler.fir.isSealedCase
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.fir.declarations.primaryConstructorIfAny
@@ -18,7 +21,7 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import shuttle.compiler.Kotlinx
 import shuttle.compiler.Shuttle
-import shuttle.compiler.fir.service.visibleComposites
+import shuttle.compiler.fir.service.compositeMapper
 
 ///////////////////////////////////////////////////////////////////////////
 // Types
@@ -102,6 +105,9 @@ internal sealed interface TwinField {
     // A StateFlow or a SharedFlow, which no twin holds.
     data object HotFlow : TwinField
 
+    // A case of a sealed model, which travels only as a value of its sealed class.
+    data class Case(val model: ClassId) : TwinField
+
     // A model without one of the annotations its position allows.
     data class Unannotated(val model: ClassId, val allowed: List<Twin>) : TwinField
 }
@@ -154,35 +160,48 @@ internal sealed class Twin(
         twin: ConeClassLikeType
     ): List<TwinFunction> = functions(model, twin)
 
-    fun supertypes(model: ClassId, abstract: Boolean): List<ConeClassLikeType> {
-        val (modelType, twinType) = types(model)
+    // A sealed model has no twin of its own, its values are sealed references.
+    fun supertypes(model: ClassId, abstract: Boolean, sealed: Boolean): List<ConeClassLikeType> {
+        val (modelType, twinType) = types(model, sealed)
 
-        return if (abstract) {
+        return if (abstract && !sealed) {
             abstractSupertypes(modelType, twinType)
         } else {
             supertypes(modelType, twinType)
         }
     }
 
-    fun functions(model: ClassId, abstract: Boolean): List<TwinFunction> {
-        val (modelType, twinType) = types(model)
+    fun functions(model: ClassId, abstract: Boolean, sealed: Boolean): List<TwinFunction> {
+        val (modelType, twinType) = types(model, sealed)
 
-        return if (abstract) {
+        return if (abstract && !sealed) {
             abstractFunctions(modelType, twinType)
         } else {
             functions(modelType, twinType)
         }
     }
 
-    private fun types(model: ClassId): Pair<ConeClassLikeType, ConeClassLikeType> =
-        model.constructClassLikeType() to model.createNestedClassId(name).constructClassLikeType()
+    // The twin of a model, the sealed reference of a sealed one.
+    fun twinType(model: ClassId, sealed: Boolean): ConeClassLikeType = types(model, sealed).second
+
+    private fun types(model: ClassId, sealed: Boolean): Pair<ConeClassLikeType, ConeClassLikeType> {
+        val modelType = model.constructClassLikeType()
+
+        if (sealed) {
+            return modelType to Shuttle.Reference.sealed.constructClassLikeType(arrayOf(modelType))
+        }
+
+        return modelType to model.createNestedClassId(name).constructClassLikeType()
+    }
 
     // A defaulted field of a function input may be left out, so it travels like a nullable one.
     // A nullable one may also be given as null, so its optional value sits behind a presence.
     protected open val defaultedOptional: Boolean get() = false
 
+    // An object has no fields, and reading its constructor would ask for its own members.
     fun fields(model: FirClassSymbol<*>, session: FirSession): Map<Name, ConeClassLikeType> =
-        model.primaryConstructorIfAny(session)?.valueParameterSymbols.orEmpty()
+        model.takeIf { !it.isObjectModel }?.primaryConstructorIfAny(session)
+            ?.valueParameterSymbols.orEmpty()
             .mapNotNull { parameter ->
                 val type = parameter.resolvedReturnType as? ConeClassLikeType
                     ?: return@mapNotNull null
@@ -220,7 +239,7 @@ internal sealed class Twin(
 
         // A composite travels as its transfer, through the mapper its type carries.
         // A nullable one travels like a nullable model, behind a presence leaf.
-        val mapper = session.visibleComposites()[expanded.classId]
+        val mapper = session.compositeMapper(expanded.classId)
 
         if (mapper != null) {
             val composite = composite(expanded, mapper)
@@ -231,6 +250,8 @@ internal sealed class Twin(
 
             return TwinField.Mapped(optional(composite))
         }
+
+        sealed(expanded, session)?.let { return it }
 
         // A server handle stays on the server. A nullable one travels behind a presence leaf.
         if (expanded.classId == Shuttle.Handle.serverHandle && argument != null) {
@@ -307,9 +328,17 @@ internal sealed class Twin(
     }
 
     // CompositeReference<Value, Mapper>, the transfer form of a composite.
+    // The mapper of an enum is generic, like EnumMapper<Status>.
     private fun composite(type: ConeClassLikeType, mapper: ClassId): ConeClassLikeType {
         val value = type.classId.constructClassLikeType(type.typeArguments)
-        val arguments = arrayOf(value, mapper.constructClassLikeType())
+
+        val mapperType = if (mapper == Shuttle.Adapter.EnumMapper.classId) {
+            mapper.constructClassLikeType(arrayOf(value))
+        } else {
+            mapper.constructClassLikeType()
+        }
+
+        val arguments = arrayOf(value, mapperType)
 
         return Shuttle.Reference.composite.constructClassLikeType(arguments)
     }
@@ -367,6 +396,12 @@ internal sealed class Twin(
         val expanded = type.fullyExpandedType(session)
         val argument = expanded.typeArguments.singleOrNull()
 
+        // A sealed element is never null.
+        sealed(expanded, session)?.let { field ->
+            val nullable = field is TwinField.Mapped && expanded.isMarkedNullable
+            return if (nullable) Unsupported else field
+        }
+
         // A nullable element travels behind a presence leaf, like a nullable field. A nullable
         // builtin is its own optional.
         if (expanded.isMarkedNullable && expanded.classId !in Builtins) {
@@ -377,7 +412,7 @@ internal sealed class Twin(
         }
 
         // A composite travels as its transfer, a resource handle as its id, like a field.
-        val mapper = session.visibleComposites()[expanded.classId]
+        val mapper = session.compositeMapper(expanded.classId)
 
         if (mapper != null) {
             return TwinField.Mapped(composite(expanded, mapper))
@@ -441,6 +476,28 @@ internal sealed class Twin(
         )
     }
 
+    // A sealed model is one leaf, nullable or not, like SealedReference<SqlValue?>. A case of one
+    // travels only as a value of its sealed class. Null for any other type.
+    private fun sealed(type: ConeClassLikeType, session: FirSession): TwinField? {
+        val symbol = session.symbolProvider.getClassLikeSymbolByClassId(type.classId)
+            as? FirClassSymbol<*> ?: return null
+
+        if (symbol.isSealedCase(session)) {
+            return TwinField.Case(type.classId)
+        }
+
+        if (!symbol.isSealedModel(session)) {
+            return null
+        }
+
+        if (nested.none { symbol.hasAnnotation(it.annotation, session) }) {
+            return TwinField.Unannotated(type.classId, nested)
+        }
+
+        val model = type.classId.constructClassLikeType(isMarkedNullable = type.isMarkedNullable)
+        return TwinField.Mapped(Shuttle.Reference.sealed.constructClassLikeType(arrayOf(model)))
+    }
+
     companion object {
 
         val All: List<Twin>
@@ -453,6 +510,44 @@ internal sealed class Twin(
                 FunctionTransferTwin,
                 ProgramTransferTwin
             )
+    }
+}
+
+///////////////////////////////////////////////////////////////////////////
+// Primary twin
+///////////////////////////////////////////////////////////////////////////
+
+// The twin programs build and read a model as: that of a program, else the input a function takes,
+// else the first. A case of a sealed model narrows to it.
+internal fun primaryTwin(twins: List<Twin>): Twin? {
+    val constructible = twins.filter { it.isConstructible }
+    val functions = setOf(FunctionInputTwin, FunctionTransferTwin)
+
+    return constructible.firstOrNull { it !in functions } ?: constructible.firstOrNull()
+        ?: twins.firstOrNull()
+}
+
+// The sealed types a model companion implements: SealedType for a sealed model, SealedCaseType of
+// its primary twin for a case.
+internal fun sealedSupertypes(
+    model: ClassId,
+    twins: List<Twin>,
+    sealed: Boolean,
+    case: Boolean
+): List<ConeClassLikeType> {
+    val modelType = model.constructClassLikeType()
+
+    return when {
+        sealed -> listOf(Shuttle.Adapter.Sealed.type.constructClassLikeType(arrayOf(modelType)))
+
+        case -> {
+            val twin = primaryTwin(twins)?.twinType(model, sealed = false) ?: return emptyList()
+            val arguments = arrayOf<ConeTypeProjection>(modelType, twin)
+
+            listOf(Shuttle.Adapter.Sealed.caseType.constructClassLikeType(arguments))
+        }
+
+        else -> emptyList()
     }
 }
 

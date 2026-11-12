@@ -170,7 +170,12 @@ internal enum class InstructionId(val codec: InstructionCodec<*>) {
     MapMinusKeys(MinusKeysMapInstruction),
     MapPut(PutMapInstruction.Codec),
     MapRemove(RemoveMapInstruction.Codec),
-    MapPutAll(PutAllMapInstruction);
+    MapPutAll(PutAllMapInstruction),
+    SealedCreate(CreateSealedInstruction.Codec),
+    SealedCase(CaseSealedInstruction.Codec),
+    SealedSwitch(SwitchSealedInstruction.Codec),
+    LambdaCreate(CreateLambdaInstruction.Codec),
+    JumpSwitch(SwitchJumpInstruction.Codec);
 
     // An instruction without operands is its own encoding.
     constructor(instruction: Instruction) : this(SelfInstructionCodec(instruction))

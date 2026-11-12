@@ -1,5 +1,7 @@
 package shuttle.client.field
 
+import shuttle.reference.SealedReference
+import shuttle.adapter.SealedType
 import shuttle.reference.FlowReference
 import shuttle.reference.HandleReference
 import shuttle.client.compiler.reference.TripleReferenceImpl
@@ -151,6 +153,16 @@ private class LeafExporter<Export>(
         adapter: ExportAdapter<T, *>
     ): FlowReference<T> = leaf(property)
 
+    override fun <M> exportSealed(
+        property: KProperty1<Export, SealedReference<M>>,
+        type: SealedType<M>
+    ): SealedReference<M> = leaf(property)
+
+    override fun <M> exportOptionalSealed(
+        property: KProperty1<Export, SealedReference<M?>>,
+        type: SealedType<M>
+    ): SealedReference<M?> = leaf(property)
+
     // Null below an absent nullable model.
     private fun <A, B> partsOf(pair: PairReference<A, B>?): PairReferenceImpl<A, B>? = pair?.impl
 
@@ -257,6 +269,7 @@ private class LeafExporter<Export>(
     @Suppress("UNCHECKED_CAST")
     override fun <T, M : Mapper<T, *>, P> exportComposite(
         property: KProperty1<Export, CompositeReference<T, M>>,
+        mapper: M,
         transfer: TransferAdapter<*, P>
     ): CompositeReference<T, M> {
         val composite = get(property)

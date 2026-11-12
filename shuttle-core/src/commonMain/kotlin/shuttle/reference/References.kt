@@ -1,5 +1,6 @@
 package shuttle.reference
 
+import shuttle.adapter.EnumMapper
 import shuttle.adapter.Mapper
 
 // A value as an invocable holds it. The client gives programs its API.
@@ -70,14 +71,23 @@ public interface TripleReference<out A, out B, out C> :
 // Resource
 ///////////////////////////////////////////////////////////////////////////
 
-public interface ResourceReference<T> : OptionalReference<ResourceReference<T>>
+public interface ResourceReference<out T> : OptionalReference<ResourceReference<T>>
 
 ///////////////////////////////////////////////////////////////////////////
 // Handle
 ///////////////////////////////////////////////////////////////////////////
 
 // An object the server owns, which never leaves it.
-public interface HandleReference<T> : OptionalReference<HandleReference<T>>
+public interface HandleReference<out T> : OptionalReference<HandleReference<T>>
+
+///////////////////////////////////////////////////////////////////////////
+// Sealed
+///////////////////////////////////////////////////////////////////////////
+
+// A value of a sealed hierarchy, of any of its cases. Covariant like the hierarchy, so a case
+// fills a field of any sealed class above it. A nullable one holds null, like SqlValue?, so null
+// fills only a nullable one.
+public interface SealedReference<out M> : Reference
 
 ///////////////////////////////////////////////////////////////////////////
 // Composite
@@ -86,3 +96,6 @@ public interface HandleReference<T> : OptionalReference<HandleReference<T>>
 // A composite in its transfer form. Its mapper is part of its type.
 public interface CompositeReference<T, M : Mapper<T, *>> :
     OptionalReference<CompositeReference<T, M>>
+
+// An enum no composite maps, which crosses as the position of its entry.
+public typealias EnumReference<E> = CompositeReference<E, EnumMapper<E>>

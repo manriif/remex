@@ -1,5 +1,6 @@
 package shuttle.server
 
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -17,7 +18,8 @@ import kotlin.coroutines.cancellation.CancellationException
 internal class ShuttleServerImpl(
     factory: ServerEnvironmentFactory,
     transport: ServerTransport,
-    coroutineContext: CoroutineContext
+    coroutineContext: CoroutineContext,
+    private val options: ServerOptions
 ) : ShuttleServer,
     AtomicCloseableScope() {
 
@@ -41,7 +43,7 @@ internal class ShuttleServerImpl(
     // The client sees the connection close.
     private suspend fun serve(connection: Connection) {
         try {
-            ServerSession.open(connection, services, counter)?.run()
+            ServerSession.open(connection, services, counter, options)?.run()
         } catch (cause: CancellationException) {
             throw cause
         } catch (_: Exception) {
@@ -51,3 +53,9 @@ internal class ShuttleServerImpl(
         }
     }
 }
+
+// What the server passes on to each of its sessions.
+internal class ServerOptions(
+    val blockingDispatcher: CoroutineDispatcher,
+    val onCloseFailure: (resource: AutoCloseable, cause: Throwable) -> Unit
+)

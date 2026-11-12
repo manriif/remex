@@ -5,6 +5,7 @@ package shuttle.service
 
 import shuttle.annotation.Composite
 import shuttle.annotation.Inline
+import shuttle.annotation.ProgramOnly
 import shuttle.annotation.Service
 import shuttle.fault.ArithmeticException
 import shuttle.fault.AssertionError
@@ -66,6 +67,7 @@ public const val CORE_SERVICE: String = "shuttle.builtin.CoreService"
         UnsupportedOperationException::class
     ]
 )
+@ProgramOnly
 public interface CoreService {
 
     // kotlin.math, on Double

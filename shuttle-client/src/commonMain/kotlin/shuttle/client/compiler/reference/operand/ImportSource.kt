@@ -1,5 +1,8 @@
 package shuttle.client.compiler.reference.operand
 
+import shuttle.client.adapter.ReferenceImportAdapter
+import shuttle.client.field.SealedEncoder
+import shuttle.adapter.SealedType
 import kotlinx.coroutines.flow.FlowCollector
 import shuttle.adapter.ExportAdapter
 import shuttle.adapter.ImportAdapter
@@ -75,6 +78,15 @@ internal sealed interface ImportSource<Root> {
     fun <T> collector(
         getter: FieldGetter<Root, FlowCollector<T>>,
         adapter: ExportAdapter<*, T>
+    ): Operand
+
+    // A sealed value comes with the inputs, as its case and the leaves of that case. A nullable
+    // one is null for a nullable value, or below an absent model.
+    fun <T> sealed(
+        path: String,
+        getter: FieldGetter<Root, T?>,
+        type: SealedType<*>,
+        nullable: Boolean
     ): Operand
 }
 
@@ -161,6 +173,16 @@ internal class RootImportSource<Root>(
         collectors.add(StreamCollector(getter, adapter))
         return ImportCollectorStreamInstruction(identifier).toOperand()
     }
+
+    override fun <T> sealed(
+        path: String,
+        getter: FieldGetter<Root, T?>,
+        type: SealedType<*>,
+        nullable: Boolean
+    ): Operand {
+        val valueType = if (nullable) ValueType.nullable(ValueType.OfSealed) else ValueType.OfSealed
+        return imported(path, valueType, SealedEncoder(getter, type, nullable))
+    }
 }
 
 // Element fields and nested streams are identified by their position in convert order.
@@ -184,6 +206,7 @@ internal class ConstantImportSource<Root>(private val root: Root) : ImportSource
             }
 
             is Leaf.OfFlow -> error("A literal cannot hold a flow")
+            is Leaf.OfSealed -> error("A literal cannot hold a sealed value")
         }
     }
 
@@ -222,6 +245,13 @@ internal class ConstantImportSource<Root>(private val root: Root) : ImportSource
         getter: FieldGetter<Root, FlowCollector<T>>,
         adapter: ExportAdapter<*, T>
     ): Operand = absent { "A literal cannot hold a flow collector" }
+
+    override fun <T> sealed(
+        path: String,
+        getter: FieldGetter<Root, T?>,
+        type: SealedType<*>,
+        nullable: Boolean
+    ): Operand = absent { "A literal cannot hold a sealed value" }
 
     private fun absent(message: () -> String): Operand {
         check(root == null, message)
@@ -283,6 +313,14 @@ internal class ElementImportSource<Root>(
         getter: FieldGetter<Root, FlowCollector<T>>,
         adapter: ExportAdapter<*, T>
     ): Operand = error("A flow element cannot hold a flow collector")
+
+    // A sealed value held by an element is one of its fields.
+    override fun <T> sealed(
+        path: String,
+        getter: FieldGetter<Root, T?>,
+        type: SealedType<*>,
+        nullable: Boolean
+    ): Operand = StreamPullOperand(iteration, nextPosition(fieldPosition++))
 }
 
 // Collects what the client needs to serve an element, in the same order as ElementImportSource.
@@ -348,6 +386,16 @@ private class RegistrationImportSource<Root> : ImportSource<Root> {
         getter: FieldGetter<Root, FlowCollector<T>>,
         adapter: ExportAdapter<*, T>
     ): Operand = error("A flow element cannot hold a flow collector")
+
+    override fun <T> sealed(
+        path: String,
+        getter: FieldGetter<Root, T?>,
+        type: SealedType<*>,
+        nullable: Boolean
+    ): Operand {
+        encoders.add(SealedEncoder(getter, type, nullable))
+        return UnboundOperand
+    }
 }
 
 private const val HANDLE_FROM_CLIENT = "A handle never comes from the client"
@@ -360,12 +408,29 @@ private object UnboundOperand : Operand {
 }
 
 // The encoders of the leaves of a model, which holds no streams, in the order of its adapter.
-internal fun <T> ImportAdapter<T, *>.encoders(): List<FieldEncoder<T>> {
+internal fun <T> ImportAdapter<T, *>.encoders(): List<FieldEncoder<T>> = encoders { importer ->
+    val _ = importer.create()
+}
+
+// Same, for the adapter of a case of a sealed hierarchy, which imports its value for a function or
+// for a program.
+@Suppress("UNCHECKED_CAST")
+internal fun caseEncoders(adapter: Any): List<FieldEncoder<Any?>> = when (adapter) {
+    is ReferenceImportAdapter<*, *> -> encoders { importer ->
+        val _ = (adapter as ReferenceImportAdapter<Any?, *>).run { importer.create() }
+    }
+
+    is ImportAdapter<*, *> -> encoders { importer ->
+        val _ = (adapter as ImportAdapter<Any?, *>).run { importer.create() }
+    }
+
+    else -> error("$adapter does not import a case")
+}
+
+private fun <T> encoders(create: (ReferenceImporterImpl<T, T>) -> Unit): List<FieldEncoder<T>> {
     val source = RegistrationImportSource<T>()
 
-    ReferenceImporterImpl(source = source, getter = FieldGetter.self<T>()).use { importer ->
-        val _ = importer.create()
-    }
+    ReferenceImporterImpl(source = source, getter = FieldGetter.self<T>()).use(create)
 
     check(source.streams.isEmpty()) { "A model of leaves only holds no stream" }
 

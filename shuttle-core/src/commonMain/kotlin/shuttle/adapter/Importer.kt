@@ -25,6 +25,7 @@ import shuttle.reference.OptionalReference
 import shuttle.reference.PairReference
 import shuttle.reference.TripleReference
 import shuttle.reference.ResourceReference
+import shuttle.reference.SealedReference
 import shuttle.reference.ShortReference
 import shuttle.reference.StringReference
 import shuttle.resource.ResourceHandle
@@ -198,6 +199,21 @@ public interface Importer<Input> {
 
     // Only programs pass handles, the client never has one.
     public fun <T> importHandle(property: KProperty1<Input, ServerHandle<T>>): HandleReference<T>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Sealed
+    ///////////////////////////////////////////////////////////////////////////
+
+    // One leaf, the case of the value then the leaves of that case.
+    public fun <M : Any> importSealed(
+        property: KProperty1<Input, M>,
+        type: SealedType<M>
+    ): SealedReference<M>
+
+    public fun <M : Any> importOptionalSealed(
+        property: KProperty1<Input, M?>,
+        type: SealedType<M>
+    ): SealedReference<M?>
 
     ///////////////////////////////////////////////////////////////////////////
     // Composite

@@ -9,13 +9,20 @@ import kotlin.random.Random
 // They live until the client closes them or the connection ends.
 // Ids are unique in the server. The random session id tells apart the handles of a connection
 // to a previous run of the server.
-internal class SessionResources(private val counter: ResourceCounter) {
+internal class SessionResources(
+    private val counter: ResourceCounter,
+    private val onCloseFailure: (resource: AutoCloseable, cause: Throwable) -> Unit
+) {
 
     val session = Random.nextLong()
 
     private val mutex = Mutex()
     private val resources = mutableMapOf<Long, ResourceKey>()
     private val ids = mutableMapOf<ResourceKey, Long>()
+
+    // The resources that refused to close, with their last failure, like a buffer a statement the
+    // session keeps still references. Each close of the session tries them again.
+    private val refused = mutableMapOf<ResourceKey, Throwable>()
 
     // The id of a resource leaving its invocation. The session keeps it from now on.
     suspend fun keep(resource: AutoCloseable): ResourceId = mutex.withLock {
@@ -64,7 +71,7 @@ internal class SessionResources(private val counter: ResourceCounter) {
             key
         }
 
-        key.resource.closeQuietly()
+        close(listOf(key.resource))
     }
 
     // The resources of an ended invocation that the session does not keep.
@@ -73,10 +80,10 @@ internal class SessionResources(private val counter: ResourceCounter) {
             resources.filter { ResourceKey(it) !in ids }
         }
 
-        unkept.forEach { it.closeQuietly() }
+        close(unkept)
     }
 
-    // Every resource, once the connection ends.
+    // Every resource, once the connection ends. One still refusing is reported.
     suspend fun closeAll() {
         val all = mutex.withLock {
             val all = resources.values.map { it.resource }
@@ -85,6 +92,32 @@ internal class SessionResources(private val counter: ResourceCounter) {
             all
         }
 
-        all.forEach { it.closeQuietly() }
+        close(all)
+
+        val failures = mutex.withLock {
+            val failures = refused.toMap()
+            refused.clear()
+            failures
+        }
+
+        failures.forEach { (key, cause) -> onCloseFailure(key.resource, cause) }
+    }
+
+    // Closes the resources, then tries again those that refused before. One refusing is kept.
+    private suspend fun close(resources: List<AutoCloseable>) {
+        val earlier = mutex.withLock { refused.keys.map { it.resource } }
+
+        (resources + earlier).distinctBy(::ResourceKey).forEach { resource ->
+            val cause = runCatching { resource.close() }.exceptionOrNull()
+            val key = ResourceKey(resource)
+
+            mutex.withLock {
+                if (cause == null) {
+                    val _ = refused.remove(key)
+                } else {
+                    refused[key] = cause
+                }
+            }
+        }
     }
 }

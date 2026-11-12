@@ -1,0 +1,174 @@
+package test
+
+@Fault
+class Named : Parent {
+  class Export : Twin<Export> {
+    val code: IntReference
+      field = code
+      get
+
+    constructor(code: IntReference) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun layout(scope: TwinScope): Export {
+      scope.model(name = "Named")
+      return Export(code = scope.field<IntReference>(name = "code", value = <this>.<get-code>()))
+    }
+
+  }
+
+  companion object Companion : TransferAdapter<Named, Export> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Converter.convert(export: Export): Named {
+      return Named(code = <this>.<get-intValue>(/* <this> = export.<get-code>() */))
+    }
+
+    override fun Importer<Named>.create(): Export {
+      return Export(code = <this>.importInt(property = Named::code))
+    }
+
+    override fun DescriptorScope<Export>.describe() {
+      <this>.property(property = Export::code)
+    }
+
+    override fun Exporter<Export>.describe(): Export {
+      return Export(code = <this>.exportInt(property = Export::code))
+    }
+
+  }
+
+  constructor(code: Int) /* primary */ {
+    super/*Parent*/(code = code)
+    /* <init>() */
+
+  }
+
+}
+
+@Fault
+open class Parent : Exception {
+  val code: Int
+    field = code
+    get
+
+  class Export : Twin<Export> {
+    val code: IntReference
+      field = code
+      get
+
+    constructor(code: IntReference) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun layout(scope: TwinScope): Export {
+      scope.model(name = "Parent")
+      return Export(code = scope.field<IntReference>(name = "code", value = <this>.<get-code>()))
+    }
+
+  }
+
+  companion object Companion : TransferAdapter<Parent, Export> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Converter.convert(export: Export): Parent {
+      return Parent(code = <this>.<get-intValue>(/* <this> = export.<get-code>() */))
+    }
+
+    override fun Importer<Parent>.create(): Export {
+      return Export(code = <this>.importInt(property = Parent::code))
+    }
+
+    override fun DescriptorScope<Export>.describe() {
+      <this>.property(property = Export::code)
+    }
+
+    override fun Exporter<Export>.describe(): Export {
+      return Export(code = <this>.exportInt(property = Export::code))
+    }
+
+  }
+
+  constructor(code: Int) /* primary */ {
+    super/*Exception*/(message = "parent")
+    /* <init>() */
+
+  }
+
+}
+
+@Fault
+class Rejected : RuntimeException {
+  val code: Int
+    field = code
+    get
+
+  class Export : Twin<Export> {
+    val code: IntReference
+      field = code
+      get
+
+    val message: StringReference
+      field = message
+      get
+
+    constructor(code: IntReference, message: StringReference) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun layout(scope: TwinScope): Export {
+      scope.model(name = "Rejected")
+      return Export(code = scope.field<IntReference>(name = "code", value = <this>.<get-code>()), message = scope.field<StringReference>(name = "message", value = <this>.<get-message>()))
+    }
+
+  }
+
+  companion object Companion : TransferAdapter<Rejected, Export> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Converter.convert(export: Export): Rejected {
+      return Rejected(code = <this>.<get-intValue>(/* <this> = export.<get-code>() */), message = <this>.<get-stringValue>(/* <this> = export.<get-message>() */))
+    }
+
+    override fun Importer<Rejected>.create(): Export {
+      return Export(code = <this>.importInt(property = Rejected::code), message = <this>.importString(property = Rejected::message))
+    }
+
+    override fun DescriptorScope<Export>.describe() {
+      <this>.property(property = Export::code)
+      <this>.property(property = Export::message)
+    }
+
+    override fun Exporter<Export>.describe(): Export {
+      return Export(code = <this>.exportInt(property = Export::code), message = <this>.exportString(property = Export::message))
+    }
+
+  }
+
+  constructor(code: Int, message: String) /* primary */ {
+    super/*RuntimeException*/(message = message)
+    /* <init>() */
+
+  }
+
+}
+

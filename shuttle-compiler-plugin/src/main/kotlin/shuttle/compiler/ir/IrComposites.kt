@@ -1,6 +1,7 @@
 package shuttle.compiler.ir
 
 import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
+import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.ir.builders.IrBuilderWithScope
 import org.jetbrains.kotlin.ir.builders.irCall
 import org.jetbrains.kotlin.ir.builders.irCallConstructor
@@ -30,8 +31,33 @@ internal val IrClass.mapperTransfer: IrClass
         .single { it.classOrNull?.owner?.classId == Shuttle.Adapter.Mapper.classId }
         .let { (it as IrSimpleType).arguments[1].typeOrFail.classOrFail.owner }
 
+// The mapper of a composite, or EnumMapper for an enum no composite maps.
+internal fun Map<IrClass, IrClass>.mapperOf(type: IrClass, finder: DeclarationFinder): IrClass? {
+    val enumMapper = finder.findClass(Shuttle.Adapter.EnumMapper.classId)?.owner
+    return this[type] ?: enumMapper?.takeIf { type.kind == ClassKind.ENUM_CLASS }
+}
+
+// The type of a mapper, which is generic for an enum, like EnumMapper<Status>.
+internal fun IrClass.mapperType(type: IrType): IrType =
+    if (classId == Shuttle.Adapter.EnumMapper.classId) typeWith(type) else defaultType
+
+// The mapper object, or EnumMapper(Type.entries) for an enum.
+internal fun IrBuilderWithScope.irMapper(mapper: IrClass, type: IrType): IrExpression {
+    if (mapper.classId != Shuttle.Adapter.EnumMapper.classId) {
+        return irGetObjectValue(mapper.defaultType, mapper.symbol)
+    }
+
+    val entries = type.classOrFail.owner.getPropertyGetter("entries")!!
+
+    return irCallConstructor(mapper.primaryConstructor!!.symbol, listOf(type)).apply {
+        this.type = mapper.typeWith(type)
+        arguments[0] = irCall(entries)
+    }
+}
+
 // A builtin transfer is adapted by BuiltinAdapters, a model transfer by its companion.
 internal fun IrBuilderWithScope.irComposite(
+    type: IrType,
     mapper: IrClass,
     finder: DeclarationFinder
 ): IrComposite {
@@ -48,7 +74,7 @@ internal fun IrBuilderWithScope.irComposite(
         irGetObjectValue(companion.defaultType, companion.symbol)
     }
 
-    return IrComposite(irGetObjectValue(mapper.defaultType, mapper.symbol), adapter)
+    return IrComposite(irMapper(mapper, type), adapter)
 }
 
 // CompositeAdapter<Type, Mapper, Transfer, Reference>(Mapper, transfer adapter)
@@ -69,8 +95,9 @@ internal fun IrBuilderWithScope.irCompositeAdapter(
         finder.findClass(twin)!!.owner
     }
 
-    val arguments = listOf(type, mapper.defaultType, transfer.defaultType, reference.defaultType)
-    val composite = irComposite(mapper, finder)
+    val mapperType = mapper.mapperType(type)
+    val arguments = listOf(type, mapperType, transfer.defaultType, reference.defaultType)
+    val composite = irComposite(type, mapper, finder)
     val constructor = adapter.primaryConstructor!!
 
     return irCallConstructor(constructor.symbol, arguments).apply {

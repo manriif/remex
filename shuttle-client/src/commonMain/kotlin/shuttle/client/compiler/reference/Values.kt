@@ -1,5 +1,7 @@
 package shuttle.client.compiler.reference
 
+import shuttle.reference.SealedReference
+import shuttle.adapter.SealedTwin
 import shuttle.reference.HandleReference
 import shuttle.client.field.FieldGetter
 import shuttle.client.field.ExportFields
@@ -56,6 +58,20 @@ internal fun <T> T.zipLeaves(other: T?, combine: (Leaf, Leaf?) -> Operand): T =
 @OptIn(ShuttleGeneratedApi::class)
 private fun zip(value: Any?, other: Any?, combine: (Leaf, Leaf?) -> Operand): Any? =
     when (value) {
+        // Values of two cases, or a case and a sealed value, combine as sealed values. Two
+        // values of one case stay twins.
+        is SealedReference<*> if other is SealedReference<*> && value.sealedWith(other) -> {
+            zip(value.sealed(), other.sealed(), combine)
+        }
+
+        is SealedReferenceImpl<*> -> {
+            val otherValue = (other as SealedReference<*>?)?.sealed()
+            val otherLeaf = otherValue?.let(::leaf)
+
+            value.leaf.requireSameType(otherLeaf)
+            value.merged(combine(value.leaf, otherLeaf), otherValue)
+        }
+
         is OptionalReferenceInternal<*> -> value.zip(other?.let(::optional), combine)
         is ReferenceInternal<*> -> {
             val otherLeaf = other?.let(::leaf)
@@ -123,6 +139,11 @@ private fun zip(value: Any?, other: Any?, combine: (Leaf, Leaf?) -> Operand): An
 // Text and equality
 ///////////////////////////////////////////////////////////////////////////
 
+// Whether two values of a sealed hierarchy combine as sealed values: when one is not the twin of
+// a case, or when they are of different cases.
+private fun SealedReference<*>.sealedWith(other: SealedReference<*>): Boolean =
+    (this is SealedTwin<*, *> || other is SealedTwin<*, *>) && this::class != other::class
+
 // Like Kotlin's toString. A twin reads like a data class, Range(start=1, end=null).
 // Resources and streams stay on the server, so only their kind is written.
 // A twin, a composite or a resource is its own optional, so it is read before optionals.
@@ -136,7 +157,8 @@ internal fun textOf(value: Any?): StringReference = when (value) {
     is Map.Entry<*, *> -> textOf(value.key).impl.Plus("=").impl.Plus(textOf(value.value))
     is PairReferenceImpl<*, *> -> textOfParts(value.first, value.second)
     is TripleReferenceImpl<*, *, *> -> textOfParts(value.first, value.second, value.third)
-    is CompositeReferenceImpl<*, *> -> textOf(value.transfer)
+    is CompositeReferenceImpl<*, *> -> value.ToString()
+    is SealedReferenceImpl<*> -> value.text()
     is Twin<*> -> TextScope().apply { val _ = value.layout(this) }.text
     is NullLiterals -> error(SHAPELESS_NULL)
     is OptionalReference<*> -> value.optional.ToString()
@@ -184,6 +206,10 @@ private class ZipScope(
 
     override fun <T> optionalField(name: String, value: T, adapter: Any): T =
         field(name, value.shaped(adapter))
+
+    @Suppress("UNCHECKED_CAST")
+    override fun <T> sealedField(name: String, value: T): T =
+        field(name, (value as SealedReference<*>).sealed() as T)
 }
 
 // The fields of the other side of a zip, Null shaped like the field it fills.
@@ -196,6 +222,9 @@ private class FieldScope(private val fields: MutableList<Any?>) : TwinScope {
 
     override fun <T> optionalField(name: String, value: T, adapter: Any): T =
         value.also { fields += it.shaped(adapter) }
+
+    override fun <T> sealedField(name: String, value: T): T =
+        value.also { fields += (it as SealedReference<*>).sealed() }
 }
 
 @OptIn(ShuttleGeneratedApi::class)
@@ -226,6 +255,9 @@ private class TextScope : TwinScope {
     override fun <T> optionalField(name: String, value: T, adapter: Any): T = value.also {
         val _ = field(name, it.shaped(adapter))
     }
+
+    // A case reads as its own twin, a sealed value as the text of its case.
+    override fun <T> sealedField(name: String, value: T): T = field(name, value)
 }
 
 ///////////////////////////////////////////////////////////////////////////

@@ -33,8 +33,11 @@ internal object ServiceErrors : KtDiagnosticsContainer() {
     val MISSING_HANDLE_BINDING by error1<KtElement, ClassId>()
     val UNKNOWN_HANDLE_BINDING by error1<KtElement, ClassId>()
     val DUPLICATE_HANDLE_BINDING by error1<KtElement, ClassId>()
+    val BINDING_INHERITANCE by error2<KtElement, ClassId, ClassId>()
     val INVALID_OPERATOR by error2<KtElement, Name, String>()
     val INVALID_FLOW by error2<KtElement, Name, String>()
+    val UNSUPPORTED_LAMBDA by error2<KtElement, Name, String>()
+    val BLOCKING_SUSPEND by error1<KtElement, Name>()
     val HOT_FLOW by error1<KtElement, Name>()
     val UNSUPPORTED_INLINE_TYPE by error1<KtElement, Name>()
     val GENERIC_OUTSIDE_INLINE by error1<KtElement, Name>()
@@ -181,6 +184,14 @@ private object ServiceErrorMessages : BaseDiagnosticRendererFactory() {
         )
 
         map.put(
+            ServiceErrors.BINDING_INHERITANCE,
+            "''{0}'' extends ''{1}'', so the type bound to it must extend the one bound to " +
+                    "''{1}''.",
+            CLASS,
+            CLASS
+        )
+
+        map.put(
             ServiceErrors.INVALID_OPERATOR,
             "Operator ''{0}'' {1}.",
             CommonRenderers.NAME,
@@ -190,6 +201,19 @@ private object ServiceErrorMessages : BaseDiagnosticRendererFactory() {
         map.put(
             ServiceErrors.INVALID_FLOW,
             "Flow function ''{0}'' {1}.",
+            CommonRenderers.NAME,
+            CommonRenderers.STRING
+        )
+
+        map.put(
+            ServiceErrors.BLOCKING_SUSPEND,
+            "Function ''{0}'' is suspend, so it chooses its own context and is never @Blocking.",
+            CommonRenderers.NAME
+        )
+
+        map.put(
+            ServiceErrors.UNSUPPORTED_LAMBDA,
+            "Function ''{0}'' {1}.",
             CommonRenderers.NAME,
             CommonRenderers.STRING
         )

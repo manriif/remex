@@ -20,7 +20,6 @@ import org.jetbrains.kotlin.fir.plugin.createMemberFunction
 import org.jetbrains.kotlin.fir.plugin.createMemberProperty
 import org.jetbrains.kotlin.fir.plugin.createTopLevelClass
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
-import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
@@ -45,6 +44,7 @@ import shuttle.compiler.Shuttle
 import shuttle.compiler.Shuttle.Annotation.ServerService
 import shuttle.compiler.Shuttle.Server.Service.ServerServiceFactory
 import shuttle.compiler.Shuttle.Server.Service.ServerServiceRegistrars
+import shuttle.compiler.fir.getsCompanion
 import shuttle.compiler.fir.isCompanion
 import shuttle.compiler.fir.isGeneratedBy
 
@@ -83,16 +83,13 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
     // Companion
     ///////////////////////////////////////////////////////////////////////////
 
-    // Reads the declared companion directly.
-    // Resolving it would re-enter the companion generation phase.
-    @OptIn(SymbolInternals::class)
     override fun getNestedClassifiersNames(
         classSymbol: FirClassSymbol<*>,
         context: NestedClassGenerationContext
     ): Set<Name> {
         val needsCompanion = classSymbol is FirRegularClassSymbol &&
                 classSymbol.isServerService &&
-                classSymbol.companionObjectSymbol == null
+                classSymbol.getsCompanion(Key)
 
         return if (needsCompanion) setOf(DEFAULT_NAME_FOR_COMPANION_OBJECT) else emptySet()
     }
@@ -219,17 +216,24 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
         val bindings = serverService.resourceBindings(session) +
                 serverService.handleBindings(session)
 
-        val properties = service.functions.mapNotNull { function ->
-            function.signature.takeIf { it.serverProperty && it.name == callableId.callableName }
+        val accessors = service.functions.map { it.signature }.filter {
+            it.serverProperty && it.name == callableId.callableName
         }
 
-        return helpers + properties.map { property(owner, it, bindings, service) }
+        val properties = accessors.filter { !it.setter }.map { getter ->
+            val variable = accessors.any { it.setter }
+            property(owner, getter, variable, bindings, service)
+        }
+
+        return helpers + properties
     }
 
-    // val name: Output, abstract, from a property of the service body without a receiver.
+    // val name: Output, abstract, from a property of the service body without a receiver, or a
+    // var when the service declares it so.
     private fun property(
         owner: FirClassSymbol<*>,
         property: SignatureFunction,
+        variable: Boolean,
         bindings: Map<ClassId, ClassId>,
         service: ServiceDescription
     ): FirPropertySymbol {
@@ -240,6 +244,7 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
             key = Key,
             name = property.name,
             returnType = property.output.bound(),
+            isVal = !variable,
             hasBackingField = false
         ) {
             modality = ABSTRACT

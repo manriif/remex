@@ -8,8 +8,3 @@ internal class ResourceKey(val resource: AutoCloseable) {
 
     override fun hashCode(): Int = resource.hashCode()
 }
-
-// Shuttle closes resources nobody waits on, so a failure to close has no one to reach.
-internal fun AutoCloseable.closeQuietly() {
-    val _ = runCatching { close() }
-}

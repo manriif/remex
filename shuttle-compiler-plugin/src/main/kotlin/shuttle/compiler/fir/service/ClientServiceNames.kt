@@ -21,6 +21,9 @@ internal object ClientServiceNames {
     val providerContext = Name.identifier("provider")
     val scopeContext = Name.identifier("scope")
 
+    // The container a direct call on an object takes as context.
+    val container = Name.identifier("container")
+
     // The program-side name of a function or fault, like `Self` for `self`.
     fun program(name: Name): Name =
         Name.identifier(name.asString().replaceFirstChar(Char::uppercaseChar))

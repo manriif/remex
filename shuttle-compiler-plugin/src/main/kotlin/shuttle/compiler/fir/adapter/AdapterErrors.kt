@@ -26,6 +26,10 @@ internal object AdapterErrors : KtDiagnosticsContainer() {
     val MISSING_MODEL_ANNOTATION by error2<KtElement, ClassId, List<ClassId>>()
     val STREAM_IN_OUTPUT by error1<KtElement, ClassId>()
     val HOT_FLOW by error0<KtElement>()
+    val SEALED_CASE_FIELD by error1<KtElement, ClassId>()
+    val MISSING_CASE_ANNOTATION by error2<KtElement, ClassId, List<ClassId>>()
+    val SEALED_CASE_OF_MANY by error1<KtElement, List<ClassId>>()
+    val SEALED_IN_FAULT by error0<KtElement>()
 
     val HANDLE_LEAVES_SERVER by error1<KtElement, ClassId>()
 
@@ -54,8 +58,18 @@ private object AdapterErrorMessages : BaseDiagnosticRendererFactory() {
             obj.joinToString(" or ", transform = ANNOTATION::render)
     }
 
+    private val REQUIRED_ANNOTATIONS = object : ContextIndependentParameterRenderer<List<ClassId>> {
+        override fun render(obj: List<ClassId>): String =
+            obj.joinToString(" and ", transform = ANNOTATION::render)
+    }
+
     private val CLASS = object : ContextIndependentParameterRenderer<ClassId> {
         override fun render(obj: ClassId): String = obj.relativeClassName.asString()
+    }
+
+    private val CLASSES = object : ContextIndependentParameterRenderer<List<ClassId>> {
+        override fun render(obj: List<ClassId>): String =
+            obj.joinToString(" and ") { it.relativeClassName.asString() }
     }
 
     override val MAP by KtDiagnosticFactoryToRendererMap("Shuttle") { map ->
@@ -83,7 +97,8 @@ private object AdapterErrorMessages : BaseDiagnosticRendererFactory() {
 
         map.put(
             AdapterErrors.NON_PROPERTY_PARAMETER,
-            "Constructor parameter ''{0}'' of a {1} model must be a property.",
+            "Constructor parameter ''{0}'' of a {1} model must be a property. A fault parameter " +
+                    "may instead be passed unchanged to the parent parameter of the same name.",
             CommonRenderers.NAME,
             ANNOTATION
         )
@@ -136,6 +151,31 @@ private object AdapterErrorMessages : BaseDiagnosticRendererFactory() {
             AdapterErrors.HOT_FLOW,
             "Shuttle flows are cold. Declare a Flow, then make it hot on the client with stateIn " +
                     "or shareIn."
+        )
+
+        map.put(
+            AdapterErrors.SEALED_CASE_FIELD,
+            "''{0}'' is a case of a sealed model, which travels only as a value of its sealed " +
+                    "class. Declare the field with the sealed class, and narrow it with As.",
+            CLASS
+        )
+
+        map.put(
+            AdapterErrors.MISSING_CASE_ANNOTATION,
+            "''{0}'' must be annotated with {1}, like every class of its sealed model.",
+            CLASS,
+            REQUIRED_ANNOTATIONS
+        )
+
+        map.put(
+            AdapterErrors.SEALED_CASE_OF_MANY,
+            "A case belongs to a single sealed model, which numbers it. It is below {0}.",
+            CLASSES
+        )
+
+        map.put(
+            AdapterErrors.SEALED_IN_FAULT,
+            "A fault cannot hold a sealed value, it travels as plain values."
         )
 
         map.put(

@@ -7,14 +7,13 @@ import kotlinx.coroutines.test.runTest
 import shuttle.annotation.ClientEnvironment
 import shuttle.annotation.ClientService
 import shuttle.annotation.ServerEnvironment
+import shuttle.annotation.ServerService
 import shuttle.annotation.Service
 import shuttle.client.ClientEnvironmentFactory
 import shuttle.client.ShuttleClient
 import shuttle.client.adapter.adapter
 import shuttle.client.invocable.await
-import shuttle.client.service.countOneBits
 import shuttle.client.service.dsl.CountOneBits
-import shuttle.client.service.first
 import shuttle.server.ShuttleServer
 import shuttle.transport.memory.MemoryTransport
 import kotlin.test.Test
@@ -22,10 +21,30 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
-@ClientEnvironment
+// A service called directly, the core service being program-only.
+@Service(id = "test.DirectService")
+interface DirectService {
+
+    fun bits(value: Int): Int
+
+    fun first(text: String): Char
+}
+
+@ClientService(DirectService::class)
+class DirectClientService
+
+@ServerService(DirectService::class)
+class DirectServerService {
+
+    override fun bits(value: Int): Int = value.countOneBits()
+
+    override fun first(text: String): Char = text.first()
+}
+
+@ClientEnvironment(DirectClientService::class)
 interface RoundTripClientEnvironment
 
-@ServerEnvironment
+@ServerEnvironment(DirectServerService::class)
 interface RoundTripServerEnvironment
 
 // A service the server does not offer.
@@ -46,7 +65,7 @@ class RoundTripTest {
     @Test
     fun call() = roundTrip(RoundTripClientEnvironment()) { client ->
         val value: Int = 5
-        assertEquals(2, client.countOneBits(value))
+        assertEquals(2, client.bits(value))
     }
 
     @Test

@@ -1,5 +1,7 @@
 package shuttle.client.field
 
+import shuttle.client.compiler.reference.operand.caseEncoders
+import shuttle.adapter.SealedType
 import shuttle.session.Leaf
 import shuttle.client.resource.idIn
 import shuttle.client.session.ClientSession
@@ -101,6 +103,34 @@ internal class MapEncoder<Input, K, V>(
         session: ClientSession
     ): List<Pair<List<Leaf?>, List<Leaf?>>>? = getter.get(input)?.map { (key, value) ->
         keys.leaves(key, session) to values.leaves(value, session)
+    }
+}
+
+// A sealed value travels as its case, then the typed leaves of that case only. The encoders of a
+// case are found once, when a value of it is first sent.
+internal class SealedEncoder<Input, T>(
+    private val getter: FieldGetter<Input, T?>,
+    type: SealedType<*>,
+    nullable: Boolean
+) : FieldEncoder<Input> {
+
+    private val type = nullableType(ValueType.OfSealed, nullable)
+    private val cases = type.cases.map { case -> case to lazy { caseEncoders(case.adapter) } }
+
+    override fun encode(input: Input, writer: Writer, session: ClientSession) {
+        type.encode(writer, sealed(input, session))
+    }
+
+    override fun leaf(input: Input, session: ClientSession): Leaf? =
+        type.leaf(sealed(input, session))
+
+    private fun sealed(input: Input, session: ClientSession): Leaf.OfSealed? {
+        val value = getter.get(input) ?: return null
+
+        val (case, encoders) = cases.firstOrNull { (case, _) -> case.type.isInstance(value) }
+            ?: error("${value::class.simpleName} is not a case of its sealed class")
+
+        return Leaf.OfSealed(case.index, encoders.value.leaves(value, session))
     }
 }
 
