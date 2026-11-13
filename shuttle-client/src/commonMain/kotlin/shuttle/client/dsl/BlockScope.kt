@@ -3,6 +3,11 @@
 package shuttle.client.dsl
 
 import shuttle.client.dsl.flow.EnumWhenScope
+import shuttle.client.dsl.flow.RangeWhenScope
+import shuttle.client.dsl.flow.SealedObjectWhenScope
+import shuttle.client.dsl.flow.SubjectWhenScope
+import shuttle.adapter.SealedObjectMapper
+import shuttle.reference.SealedObjectReference
 import shuttle.reference.EnumReference
 import shuttle.reference.SealedReference
 import shuttle.client.dsl.flow.SealedWhenScope
@@ -227,6 +232,93 @@ public interface BlockScope<Return> :
     public fun <E : Enum<E>, T> When(
         value: EnumReference<E>,
         body: @BlockDsl EnumWhenScope<Return, E, T>.() -> Unit
+    ): Conditional<Return, T>
+
+    // Like Kotlin's when with a subject, read once, each branch taking the values it equals or
+    // the collections holding it. All but a Boolean also take ranges, like Kotlin's in a..b ->.
+    @IgnorableReturnValue
+    public fun <T> When(
+        value: BooleanReference,
+        body: @BlockDsl SubjectWhenScope<Return, BooleanReference, Boolean, T>.() -> Unit
+    ): Conditional<Return, T>
+
+    @IgnorableReturnValue
+    public fun <T> When(
+        value: ByteReference,
+        body: @BlockDsl RangeWhenScope<Return, ByteReference, Byte, T>.() -> Unit
+    ): Conditional<Return, T>
+
+    @IgnorableReturnValue
+    public fun <T> When(
+        value: ShortReference,
+        body: @BlockDsl RangeWhenScope<Return, ShortReference, Short, T>.() -> Unit
+    ): Conditional<Return, T>
+
+    @IgnorableReturnValue
+    public fun <T> When(
+        value: IntReference,
+        body: @BlockDsl RangeWhenScope<Return, IntReference, Int, T>.() -> Unit
+    ): Conditional<Return, T>
+
+    @IgnorableReturnValue
+    public fun <T> When(
+        value: LongReference,
+        body: @BlockDsl RangeWhenScope<Return, LongReference, Long, T>.() -> Unit
+    ): Conditional<Return, T>
+
+    @IgnorableReturnValue
+    public fun <T> When(
+        value: FloatReference,
+        body: @BlockDsl RangeWhenScope<Return, FloatReference, Float, T>.() -> Unit
+    ): Conditional<Return, T>
+
+    @IgnorableReturnValue
+    public fun <T> When(
+        value: DoubleReference,
+        body: @BlockDsl RangeWhenScope<Return, DoubleReference, Double, T>.() -> Unit
+    ): Conditional<Return, T>
+
+    @IgnorableReturnValue
+    public fun <T> When(
+        value: CharReference,
+        body: @BlockDsl RangeWhenScope<Return, CharReference, Char, T>.() -> Unit
+    ): Conditional<Return, T>
+
+    @IgnorableReturnValue
+    public fun <T> When(
+        value: StringReference,
+        body: @BlockDsl RangeWhenScope<Return, StringReference, String, T>.() -> Unit
+    ): Conditional<Return, T>
+
+    // Like Kotlin's when on a composite, its Kotlin values made literals the way its generated
+    // When passes.
+    @ShuttleGeneratedApi
+    @IgnorableReturnValue
+    public fun <V : Reference, K, T> When(
+        value: V,
+        literal: (K) -> V,
+        body: @BlockDsl SubjectWhenScope<Return, V, K, T>.() -> Unit
+    ): Conditional<Return, T>
+
+    // Like Kotlin's when on a sealed hierarchy of objects a composite maps, comparing what the
+    // composite maps each object to. Its generated When passes the objects and the literal.
+    @ShuttleGeneratedApi
+    @IgnorableReturnValue
+    public fun <M : Any, P : Mapper<M, *>, T> When(
+        value: CompositeReference<M, P>,
+        objects: SealedObjectMapper<M>,
+        literal: (M) -> CompositeReference<M, P>,
+        body: @BlockDsl SealedObjectWhenScope<Return, M, T>.() -> Unit
+    ): Conditional<Return, T>
+
+    // Like Kotlin's when on a sealed hierarchy of objects, by its object, in one jump. Its
+    // generated When passes the objects.
+    @ShuttleGeneratedApi
+    @IgnorableReturnValue
+    public fun <M : Any, T> When(
+        value: SealedObjectReference<M>,
+        objects: SealedObjectMapper<M>,
+        body: @BlockDsl SealedObjectWhenScope<Return, M, T>.() -> Unit
     ): Conditional<Return, T>
 
     public fun Do(body: @BlockDsl DoWhileScope<Return>.(LoopControl) -> DoWhileCondition)

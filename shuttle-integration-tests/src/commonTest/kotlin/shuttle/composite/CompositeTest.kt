@@ -42,12 +42,41 @@ import shuttle.composite.dsl.Label
 import shuttle.composite.dsl.Literal
 import shuttle.composite.dsl.Null
 import shuttle.composite.dsl.Status
+import shuttle.composite.dsl.When
+import shuttle.client.service.dsl.When
 import shuttle.server.ShuttleServer
 import shuttle.transport.memory.MemoryTransport
 
 class CompositeTest {
 
     // Composites cross as their transfer, both sides hold them as themselves.
+    // A when on a composite takes its Kotlin values, a Duration of the core service too.
+    @Test
+    fun subjectWhen() = composite { client ->
+        val labels by client.programs.creating(Int.adapter, String.adapter) { value ->
+            val status by Status(value)
+            val doubled by Doubled(Literal(5.seconds))
+
+            val statusLabel by When(status) {
+                Equals(Status.Ok) { Literal("ok") }
+                Equals(Status.Error, Status.Busy) { Literal("failing") }
+            }.Else {
+                Literal("other")
+            }
+
+            val timeoutLabel by When(doubled) {
+                Equals(10.seconds) { Literal("ten") }
+            }.Else {
+                Literal("other")
+            }
+
+            Return(statusLabel + Literal(" ") + timeoutLabel)
+        }
+
+        assertEquals("ok ten", labels(0))
+        assertEquals("failing ten", labels(5))
+    }
+
     @Test
     fun directCalls() = composite { client ->
         assertEquals(Status.Busy, client.status(5))

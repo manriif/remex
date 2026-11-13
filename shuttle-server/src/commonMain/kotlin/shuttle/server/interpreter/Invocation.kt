@@ -7,12 +7,17 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import shuttle.codec.encode
 import shuttle.instruction.ProduceStreamInstruction
+import shuttle.server.ExpiredLambdaException
 import shuttle.server.fault.ServerFault
 import shuttle.server.function.ServerFunction
 import shuttle.server.resource.ResourceKey
@@ -139,6 +144,68 @@ internal class Invocation(
     fun calledLambda() {
         check(calls > 0) {
             "A lambda can only be called while its program calls a service function"
+        }
+    }
+
+    // One event at a time, so the variables lambdas share never race.
+    private val events = Mutex()
+
+    // A lambda called once its program ended runs as an event: alone, in a scope of its own on
+    // the program dispatcher. The resources functions return during it are closed after it,
+    // since nothing exports them. Once the session ended, the lambda expired.
+    suspend fun <T> event(run: suspend () -> T): T = events.withLock {
+        if (host.expired) {
+            throw ExpiredLambdaException()
+        }
+
+        val before = owned.toSet()
+
+        try {
+            withContext(dispatcher) {
+                scope = this
+                supervisor = SupervisorJob(coroutineContext.job)
+
+                val value = run()
+
+                supervisor.complete()
+                supervisor.join()
+                value
+            }
+        } finally {
+            val created = owned.filter { it !in before }
+            owned.removeAll(created.toSet())
+
+            withContext(NonCancellable) { host.closeUnkept(created.map { it.resource }) }
+        }
+    }
+
+    // On a platform without threads nothing may wait, so an event of a lambda that never
+    // suspends runs in place, alone since the thread is. Its tasks run on afterwards, then the
+    // resources it created and nothing kept are closed.
+    fun <T> eventInPlace(run: () -> T): T {
+        if (host.expired) {
+            throw ExpiredLambdaException()
+        }
+
+        val before = owned.toSet()
+        val job = SupervisorJob()
+
+        scope = CoroutineScope(dispatcher + job)
+        supervisor = SupervisorJob(job)
+
+        try {
+            return run()
+        } finally {
+            scope.launch {
+                supervisor.complete()
+                supervisor.join()
+
+                val created = owned.filter { it !in before }
+                owned.removeAll(created.toSet())
+
+                withContext(NonCancellable) { host.closeUnkept(created.map { it.resource }) }
+                job.complete()
+            }
         }
     }
 
@@ -366,6 +433,16 @@ internal interface InvocationHost {
 
     // A resource closed by the program, which the session may keep.
     suspend fun forget(resource: AutoCloseable)
+
+    // Whether the invocation ended. A lambda it passed then runs as an event, and the client no
+    // longer answers its requests.
+    val ended: Boolean
+
+    // Whether the session ended, which expires the lambdas of its programs.
+    val expired: Boolean
+
+    // Closes the resources an event created and nothing kept.
+    suspend fun closeUnkept(resources: List<AutoCloseable>)
 }
 
 // A pushed export, encoded with the type of its local.

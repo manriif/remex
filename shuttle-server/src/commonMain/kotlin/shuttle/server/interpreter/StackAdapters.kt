@@ -8,6 +8,7 @@ import shuttle.server.adapter.CallArgumentReader
 import shuttle.server.adapter.FunctionArgumentReader
 import shuttle.server.adapter.FunctionResultWriter
 import shuttle.server.adapter.ResourceArgumentReader
+import shuttle.server.adapter.ServiceLambdaCall
 import shuttle.server.adapter.ResultWriter
 
 // Pops the arguments of a call. The client pushes them in reverse, so the first one is on top.
@@ -97,109 +98,21 @@ internal class StackFunctionArgumentReader(
         return null
     }
 
-    override fun <R> readLambda(result: (arguments: FunctionArgumentReader) -> R): () -> R {
+    override fun readLambda(): ServiceLambdaCall {
         val lambda = lambda()
-        return { lambda.call({}, result, blocking) }
-    }
+        val blocking = blocking
 
-    override fun <A, R> readLambda(
-        a: (value: A, results: FunctionResultWriter) -> Unit,
-        result: (arguments: FunctionArgumentReader) -> R
-    ): (A) -> R {
-        val lambda = lambda()
+        return object : ServiceLambdaCall {
 
-        return { first ->
-            lambda.call({ results -> a(first, results) }, result, blocking)
-        }
-    }
+            override fun <R> call(
+                values: (results: FunctionResultWriter) -> Unit,
+                result: (arguments: FunctionArgumentReader) -> R
+            ): R = lambda.call(values, result, blocking)
 
-    override fun <A, B, R> readLambda(
-        a: (value: A, results: FunctionResultWriter) -> Unit,
-        b: (value: B, results: FunctionResultWriter) -> Unit,
-        result: (arguments: FunctionArgumentReader) -> R
-    ): (A, B) -> R {
-        val lambda = lambda()
-
-        return { first, second ->
-            val arguments = { results: FunctionResultWriter ->
-                a(first, results)
-                b(second, results)
-            }
-
-            lambda.call(arguments, result, blocking)
-        }
-    }
-
-    override fun <A, B, C, R> readLambda(
-        a: (value: A, results: FunctionResultWriter) -> Unit,
-        b: (value: B, results: FunctionResultWriter) -> Unit,
-        c: (value: C, results: FunctionResultWriter) -> Unit,
-        result: (arguments: FunctionArgumentReader) -> R
-    ): (A, B, C) -> R {
-        val lambda = lambda()
-
-        return { first, second, third ->
-            val arguments = { results: FunctionResultWriter ->
-                a(first, results)
-                b(second, results)
-                c(third, results)
-            }
-
-            lambda.call(arguments, result, blocking)
-        }
-    }
-
-    override fun <R> readSuspendLambda(
-        result: (arguments: FunctionArgumentReader) -> R
-    ): suspend () -> R {
-        val lambda = lambda()
-        return { lambda.callSuspend({}, result) }
-    }
-
-    override fun <A, R> readSuspendLambda(
-        a: (value: A, results: FunctionResultWriter) -> Unit,
-        result: (arguments: FunctionArgumentReader) -> R
-    ): suspend (A) -> R {
-        val lambda = lambda()
-
-        return { first ->
-            lambda.callSuspend({ results -> a(first, results) }, result)
-        }
-    }
-
-    override fun <A, B, R> readSuspendLambda(
-        a: (value: A, results: FunctionResultWriter) -> Unit,
-        b: (value: B, results: FunctionResultWriter) -> Unit,
-        result: (arguments: FunctionArgumentReader) -> R
-    ): suspend (A, B) -> R {
-        val lambda = lambda()
-
-        return { first, second ->
-            val arguments = { results: FunctionResultWriter ->
-                a(first, results)
-                b(second, results)
-            }
-
-            lambda.callSuspend(arguments, result)
-        }
-    }
-
-    override fun <A, B, C, R> readSuspendLambda(
-        a: (value: A, results: FunctionResultWriter) -> Unit,
-        b: (value: B, results: FunctionResultWriter) -> Unit,
-        c: (value: C, results: FunctionResultWriter) -> Unit,
-        result: (arguments: FunctionArgumentReader) -> R
-    ): suspend (A, B, C) -> R {
-        val lambda = lambda()
-
-        return { first, second, third ->
-            val arguments = { results: FunctionResultWriter ->
-                a(first, results)
-                b(second, results)
-                c(third, results)
-            }
-
-            lambda.callSuspend(arguments, result)
+            override suspend fun <R> callSuspend(
+                values: (results: FunctionResultWriter) -> Unit,
+                result: (arguments: FunctionArgumentReader) -> R
+            ): R = lambda.callSuspend(values, result)
         }
     }
 
@@ -322,9 +235,12 @@ internal open class StackResourceArgumentReader(stack: ArrayDeque<RuntimeValue>)
     private inline fun <reified T> handled(handle: RuntimeValue): T =
         handle.asHandle() as? T ?: invalid("The handle is not a ${T::class.simpleName}")
 
+    // A resource is a handle of every marker it extends, held as itself.
     @Suppress("UNCHECKED_CAST")
     private fun <T : Any> RuntimeValue.handled(type: KClass<T>): T {
-        val value = (asHandle() as? HeldObject)?.value ?: invalid("The value is not a handle")
+        val held = asHandle()
+        val value = (held as? HeldObject)?.value ?: held.takeIf { it is AutoCloseable }
+            ?: invalid("The value is not a handle")
 
         require(type.isInstance(value)) {
             "The handle does not hold a ${type.simpleName}"

@@ -28,12 +28,16 @@ import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.fir.declarations.primaryConstructorIfAny
 import org.jetbrains.kotlin.fir.resolve.ScopeSession
+import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
+import org.jetbrains.kotlin.fir.resolve.lookupSuperTypes
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.scopes.unsubstitutedScope
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
+import org.jetbrains.kotlin.fir.types.ConeKotlinType
+import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.fir.types.isMarkedNullable
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.name.ClassId
@@ -42,6 +46,8 @@ import org.jetbrains.kotlin.name.StandardClassIds
 import shuttle.compiler.Kotlinx
 import shuttle.compiler.Shuttle
 import shuttle.compiler.fir.adapter.FunctionInputTwin
+import shuttle.compiler.fir.heldFields
+import shuttle.compiler.fir.sealedObjects
 import shuttle.compiler.fir.adapter.FunctionOutputTwin
 import shuttle.compiler.fir.adapter.KotlinBuiltins
 import shuttle.compiler.fir.adapter.KotlinPrimitiveArrays
@@ -138,9 +144,14 @@ internal class ClientServiceApi(
     // object with a member of its name, like Clock.System.now, which the member would shadow,
     // and one marked program-only.
     private fun api(): FileSpec {
+        // Generated code may use what the service deprecates, the declarations exposing it carry
+        // the deprecation instead.
         val file = FileSpec.builder(
             clientService.packageFqName.asString(),
             "${clientService.shortClassName}Api"
+        ).addAnnotation(
+            AnnotationSpec.builder(Suppress::class).useSiteTarget(FILE)
+                .addMember("%S", "DEPRECATION").build()
         )
 
         val functions = service.functions.filter { function ->
@@ -155,7 +166,11 @@ internal class ClientServiceApi(
             file.addAnnotation(optIn)
         }
 
-        functions.forEach { file.addFunction(direct(it)) }
+        functions.forEach { function ->
+            val direct = direct(function).toBuilder()
+            deprecation(function)?.let(direct::addAnnotation)
+            file.addFunction(direct.build())
+        }
 
         signatures()?.let(file::addType)
 
@@ -236,14 +251,22 @@ internal class ClientServiceApi(
             "${clientService.shortClassName}Dsl"
         ).addAnnotation(
             AnnotationSpec.builder(Suppress::class).useSiteTarget(FILE)
-                .addMember("%S", "FunctionName").build()
+                .addMember("%S", "FunctionName")
+                .addMember("%S", "DEPRECATION")
+                .build()
         ).addAnnotation(optIn)
 
-        val functionPrograms = service.functions.flatMap(::programs)
+        val functionPrograms = service.functions.flatMap { function ->
+            programs(function).map { it.deprecated(deprecation(function)) }
+        }
+        val inherited = inheritedPrograms(functionPrograms)
+        val receivers = receiverPrograms(functionPrograms)
 
-        val programs = functionPrograms + service.inlines.mapNotNull(::inline)
+        val programs = functionPrograms + inherited + receivers +
+                service.inlines.mapNotNull(::inline)
 
-        val jvmNames = programs.jvmNames()
+        // A context variant compiles like the extension it calls, its context then its receiver.
+        val jvmNames = programs.jvmNames() + receivers.associateWith { "${it.name}_receiver" }
         val contexts = contexts(scoped = true)
 
         programs.forEach { it.addTo(file, contexts, jvmNames[it]) }
@@ -262,8 +285,20 @@ internal class ClientServiceApi(
             val aliased = ServiceType.Composite(type, mapper).programOutput()
             file.addTypeAlias(TypeAliasSpec.builder(reference.simpleName, aliased).build())
 
-            literals(type, mapper, reference).forEach(file::addFunction)
+            val transfer = mapper.mapperTransfer(session) ?: return@forEach
+            val mapperCode = CodeBlock.of("%T", mapper.className())
+
+            literals(type, mapperCode, transfer, reference).forEach(file::addFunction)
+
+            // A hierarchy of objects keeps its narrowing, compared through its mapper.
+            if (session.sealedObjects(type) != null) {
+                sealedObjects(file, type, mapped = true)
+            } else {
+                file.addFunction(compositeWhen(type, reference))
+            }
         }
+
+        sealedObjectTypes.forEach { type -> sealedObjects(file, type, mapped = false) }
 
         return file.build()
     }
@@ -540,6 +575,145 @@ internal class ClientServiceApi(
         }
     }
 
+    // The members a resource inherits from a handle marker it extends, like Buffer from
+    // ReadableBuffer, called on its handle: buffer.ReadBytes() is buffer.AsHandle().ReadBytes().
+    // A member the resource declares itself wins, like an override.
+    private fun inheritedPrograms(programs: List<ApiProgram>): List<ApiProgram> {
+        val handle = Shuttle.Reference.handle.className()
+        val resource = Shuttle.Reference.resource.className()
+
+        fun ApiProgram.on(wrapper: ClassName): TypeName? {
+            val type = receiver?.type as? ParameterizedTypeName ?: return null
+            return type.typeArguments.singleOrNull()?.takeIf { type.rawType == wrapper }
+        }
+
+        fun ApiProgram.signature() = name to parameters.map { it.type }
+
+        return service.resources.flatMap { marker ->
+            val parents = handleParents(marker).map { it.className() }
+            val markerType = marker.className()
+            val own = programs.filter { it.on(resource) == markerType }.map { it.signature() }
+
+            programs
+                .filter { it.on(handle) in parents && it.signature() !in own }
+                .map { it.inheritedBy(resource.parameterizedBy(markerType)) }
+        }
+    }
+
+    // The members of a marker some lambda takes as receiver, callable through the context its body
+    // gets: Index() is receiver.Index(), like a call on the receiver of a Kotlin lambda.
+    private fun receiverPrograms(programs: List<ApiProgram>): List<ApiProgram> {
+        val markers = service.functions
+            .flatMap { it.signature.lambdas }
+            .filter { it.second.extension }
+            .map { it.second.arguments.first().classId }
+            .toSet()
+
+        val references = markers.associateBy { marker ->
+            val wrapper = if (marker in service.resources) {
+                Shuttle.Reference.resource
+            } else {
+                Shuttle.Reference.handle
+            }
+
+            wrapper.className().parameterizedBy(marker.className())
+        }
+
+        val receiver = Name.identifier("receiver").asString()
+
+        return programs.filter { it.receiver?.type in references }.map { program ->
+            val context = ContextParameter(receiver, program.receiver!!.type)
+
+            val body = if (program.property) {
+                CodeBlock.of("return %N.%N\n", receiver, program.name)
+            } else {
+                val arguments = program.parameters.map { CodeBlock.of("%N", it) }.joinToCode()
+                CodeBlock.of("return %N.%N(%L)\n", receiver, program.name, arguments)
+            }
+
+            val setter = program.setter?.let {
+                CodeBlock.of("%N.%N = value\n", receiver, program.name)
+            }
+
+            ApiProgram(
+                name = program.name,
+                receiver = null,
+                parameters = program.parameters,
+                returns = program.returns,
+                body = body,
+                property = program.property,
+                modifiers = program.modifiers,
+                typeVariables = program.typeVariables,
+                contexts = contexts(scoped = true) + context,
+                setter = setter,
+                deprecation = program.deprecation
+            )
+        }
+    }
+
+    // The handle markers a resource marker extends.
+    private fun handleParents(marker: ClassId): List<ClassId> {
+        val symbol = session.symbolProvider.getClassLikeSymbolByClassId(marker)
+            as? FirClassSymbol<*> ?: return emptyList()
+
+        val supertypes = lookupSuperTypes(symbol, lookupInterfaces = true, deep = true, session)
+        return supertypes.map { it.lookupTag.classId }.filter { it in service.handles }
+    }
+
+    private fun ApiProgram.inheritedBy(receiver: TypeName): ApiProgram {
+        val callable = Shuttle.Client.Dsl.Reference.asHandle
+        val asHandle = MemberName(callable.packageName.asString(), callable.callableName.asString())
+
+        val body = if (property) {
+            CodeBlock.of("return %M().%N\n", asHandle, name)
+        } else {
+            val arguments = parameters.map { CodeBlock.of("%N", it) }.joinToCode()
+            CodeBlock.of("return %M().%N(%L)\n", asHandle, name, arguments)
+        }
+
+        val setter = setter?.let { CodeBlock.of("%M().%N = value\n", asHandle, name) }
+
+        return ApiProgram(
+            name = name,
+            receiver = ParameterSpec.unnamed(receiver),
+            parameters = parameters,
+            returns = returns,
+            body = body,
+            property = property,
+            modifiers = modifiers,
+            typeVariables = typeVariables,
+            contexts = contexts,
+            setter = setter,
+            deprecation = deprecation
+        )
+    }
+
+    // @Deprecated(message, level = DeprecationLevel.LEVEL), copied from the function, its marker,
+    // or a type it passes, so users of the generated code get the warning the declaration gives.
+    private fun deprecation(function: ServiceFunction): AnnotationSpec? {
+        val signature = function.signature
+
+        val types = generateSequence(
+            listOfNotNull(signature.receiver, signature.output) + signature.parameters.map {
+                it.second
+            }
+        ) { types -> types.flatMap { it.arguments }.takeIf { it.isNotEmpty() } }.flatten()
+
+        val deprecation = signature.deprecation ?: types.firstNotNullOfOrNull { type ->
+            val symbol = session.symbolProvider.getClassLikeSymbolByClassId(type.classId)
+            symbol?.resolvedAnnotationsWithArguments?.deprecation(file = null)
+        } ?: return null
+
+        return AnnotationSpec.builder(Deprecated::class)
+            .addMember("%S", deprecation.message)
+            .apply {
+                deprecation.level?.let { level ->
+                    addMember("level = %T.%L", DeprecationLevel::class, level)
+                }
+            }
+            .build()
+    }
+
     // Every input is a parameter, the object is only the receiver, like Instant.Parse(text).
     // Without an object, the function is top-level, like Sqrt(value).
     private fun parameterPrograms(
@@ -665,7 +839,12 @@ internal class ClientServiceApi(
         val name = ClientServiceNames.program(function.name).asString()
         val property = ClientServiceNames.property(function.name, function.key).asString()
 
-        val receiver = fields.first().takeIf { function.kind == FunctionKind.Extension }
+        // An object is only the receiver, its input holds no field for it, like SQLite.Logs().
+        val objectReceiver = function.objectReceiver?.let { ParameterSpec.unnamed(it.className()) }
+
+        val receiver = fields.first()
+            .takeIf { function.kind == FunctionKind.Extension && objectReceiver == null }
+
         val parameters = fields.dropLast(1).drop(if (receiver != null) 1 else 0)
 
         val arguments = listOfNotNull(receiver?.let { CodeBlock.of("this@%N", name) }) +
@@ -689,7 +868,7 @@ internal class ClientServiceApi(
 
         val program = ApiProgram(
             name = name,
-            receiver = receiver?.let { ParameterSpec.unnamed(it.type) },
+            receiver = objectReceiver ?: receiver?.let { ParameterSpec.unnamed(it.type) },
             parameters = parameters,
             returns = Shuttle.Reference.flow.className().parameterizedBy(element),
             body = body
@@ -748,6 +927,15 @@ internal class ClientServiceApi(
                     transferAdapter
                 )
             }
+
+            // A sealed hierarchy of objects no composite maps crosses as the position of its
+            // object.
+            in sealedObjectTypes -> CodeBlock.of(
+                "%T(%M, %T.Int)",
+                Shuttle.Reference.CompositeAdapter.classId.className(),
+                sealedObjectsName(classId),
+                Shuttle.Reference.BuiltinAdapters.classId.className()
+            )
 
             // An enum no composite maps crosses as the position of its entry.
             in enums -> CodeBlock.of(
@@ -859,8 +1047,7 @@ internal class ClientServiceApi(
     // Lambdas
     ///////////////////////////////////////////////////////////////////////////
 
-    // name: @BlockDsl BlockScope<Nothing>.(values) -> Result, passed on as
-    // ServiceLambda(suspend, adapters of the values, descriptor of the result, name).
+    // name: @BlockDsl BlockScope<Nothing>.(values) -> Result, passed on through lambdaBody.
     // The values read like a function output, the result passes like a function input.
     private fun programLambda(lambda: Pair<Name, SignatureType>): Pair<ParameterSpec, CodeBlock>? {
         val (name, type) = lambda
@@ -877,23 +1064,40 @@ internal class ClientServiceApi(
 
         val dsl = AnnotationSpec.builder(Shuttle.Client.BlockDsl.classId.className()).build()
 
-        val unnamed = valueTypes.map(ParameterSpec::unnamed)
+        // A receiver is a context of the body, whose receiver stays the block scope, so the
+        // members of its marker are called on it like in Kotlin. Annotated, a function type with
+        // a context would hide its block scope: the class of the scope carries the marker.
+        val receiver = valueTypes.firstOrNull()?.takeIf { type.extension }
+        val unnamed = valueTypes.drop(if (receiver != null) 1 else 0).map(ParameterSpec::unnamed)
+        val annotations = if (receiver == null) listOf(dsl) else emptyList()
 
-        val lambdaType = LambdaTypeName.get(lambdaScope, unnamed, resultType)
-            .copy(nullable = type.nullable, annotations = listOf(dsl))
+        val lambdaType = LambdaTypeName.get(
+            receiver = lambdaScope,
+            parameters = unnamed,
+            returnType = resultType,
+            contextParameters = listOfNotNull(receiver)
+        ).copy(nullable = type.nullable, annotations = annotations)
 
         val factory = MemberName(
             Shuttle.Client.Dsl.serviceLambda.packageName.asString(),
             Shuttle.Client.Dsl.serviceLambda.callableName.asString()
         )
 
-        val arguments = listOf(CodeBlock.of("%L", type.isSuspendLambda)) + adapters + descriptor
-
         // A nullable lambda passes null when the program leaves it out, its only default.
+        val body = if (type.nullable) "lambda" else name.asString()
+        val read = lambdaBody(
+            suspend = type.isSuspendLambda,
+            adapters = adapters,
+            descriptor = descriptor,
+            body = body,
+            factory = factory,
+            extension = type.extension
+        )
+
         val argument = if (type.nullable) {
-            CodeBlock.of("%N?.let { %M(%L, it) }", name.asString(), factory, arguments.joinToCode())
+            CodeBlock.of("%N?.let { lambda -> %L }", name.asString(), read)
         } else {
-            CodeBlock.of("%M(%L, %N)", factory, arguments.joinToCode(), name.asString())
+            read
         }
 
         val parameter = ParameterSpec.builder(name.asString(), lambdaType)
@@ -901,6 +1105,35 @@ internal class ClientServiceApi(
             .build()
 
         return parameter to argument
+    }
+
+    // ServiceLambda(suspend) { values in order, then returning(descriptor) { body(values) } }, of
+    // any arity.
+    // The receiver of a body with one comes first, as its context, then the block scope.
+    private fun lambdaBody(
+        suspend: Boolean,
+        adapters: List<CodeBlock>,
+        descriptor: CodeBlock,
+        body: String,
+        factory: MemberName,
+        extension: Boolean
+    ): CodeBlock {
+        val names = adapters.indices.map { "value$it" }
+        val code = CodeBlock.builder().add("%M(%L) {\n", factory, suspend).indent()
+
+        names.zip(adapters).forEach { (name, adapter) ->
+            code.addStatement("val %N = value(%L)", name, adapter)
+        }
+
+        val arguments = names.map { CodeBlock.of("%N", it) }.toMutableList()
+
+        if (extension) {
+            arguments.add(1, CodeBlock.of("this"))
+        }
+
+        code.addStatement("returning(%L) { %N(%L) }", descriptor, body, arguments.joinToCode())
+
+        return code.unindent().add("}").build()
     }
 
     // The reference a lambda gives and the descriptor of what crosses: Unit without one, a
@@ -1144,9 +1377,12 @@ internal class ClientServiceApi(
     // context(scope: LiteralScope) fun Literal(value: Type): TypeReference
     // context(scope: LiteralScope) fun Literal(value: Type?): OptionalReference<TypeReference>
     // The JVM name tells the nullable one apart. Empty when the mapper transfer cannot be read.
-    private fun literals(type: ClassId, mapper: ClassId, reference: ClassName): List<FunSpec> {
-        val transfer = mapper.mapperTransfer(session) ?: return emptyList()
-
+    private fun literals(
+        type: ClassId,
+        mapper: CodeBlock,
+        transfer: ClassId,
+        reference: ClassName
+    ): List<FunSpec> {
         val adapters = Shuttle.Reference.BuiltinAdapters.classId.className()
 
         val adapter = if (transfer in KotlinBuiltins) {
@@ -1165,11 +1401,11 @@ internal class ClientServiceApi(
                 .addParameter(value, type.className().copy(nullable = nullable))
                 .returns(returns)
                 .addStatement(
-                    "return %N.%N(%N, %T, %L)",
+                    "return %N.%N(%N, %L, %L)",
                     scope,
                     factory,
                     value,
-                    mapper.className(),
+                    mapper,
                     adapter
                 )
 
@@ -1193,7 +1429,7 @@ internal class ClientServiceApi(
     // Null(Status::class) for a type without one. Their JVM names differ by type.
     private fun typedNull(
         type: ClassId,
-        mapper: ClassId,
+        mapper: CodeBlock,
         optional: TypeName,
         adapter: CodeBlock
     ): FunSpec {
@@ -1219,13 +1455,231 @@ internal class ClientServiceApi(
             .addParameter("type", parameter)
             .returns(optional)
             .addStatement(
-                "return %N.OptionalCompositeLiteral(null, %T, %L)",
+                "return %N.OptionalCompositeLiteral(null, %L, %L)",
                 scope,
-                mapper.className(),
+                mapper,
                 adapter
             )
             .build()
     }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Sealed hierarchies of objects
+    ///////////////////////////////////////////////////////////////////////////
+
+    // The sealed hierarchies of objects no composite maps that the service passes, its models
+    // and faults included. Each gets its objects, literals and branches, since only the plugin
+    // can list them.
+    private val sealedObjectTypes: Set<ClassId> by lazy {
+        val found = linkedSetOf<ClassId>()
+        val visited = mutableSetOf<ClassId>()
+
+        fun visitClass(classId: ClassId) {
+            if (!visited.add(classId)) {
+                return
+            }
+
+            if (session.automaticMapper(classId) == Shuttle.Adapter.SealedObjectMapper.classId &&
+                classId !in service.composites
+            ) {
+                found += classId
+                return
+            }
+
+            classId.heldFields(session).forEach { field ->
+                visitType(field.resolvedReturnType.fullyExpandedType(session), ::visitClass)
+            }
+        }
+
+        fun visitSignature(type: SignatureType) {
+            visitClass(type.classId)
+            type.arguments.forEach(::visitSignature)
+        }
+
+        service.functions.forEach { function ->
+            val signature = function.signature
+            val types = listOfNotNull(signature.receiver, signature.output) +
+                    signature.parameters.map { it.second }
+
+            types.forEach(::visitSignature)
+        }
+
+        service.faults.forEach { visitClass(it.model) }
+        found
+    }
+
+    private fun visitType(type: ConeKotlinType, visitClass: (ClassId) -> Unit) {
+        val classLike = type as? ConeClassLikeType ?: return
+
+        visitClass(classLike.lookupTag.classId)
+        classLike.typeArguments.mapNotNull { it.type }.forEach { visitType(it, visitClass) }
+    }
+
+    // internal val TypeObjects = SealedObjectMapper(listOf(objects), listOf(sizes))
+    // typealias TypeReference, its literals, infix Is and When. A hierarchy a composite maps has
+    // its alias and literals already, its Is and When compare through its mapper.
+    private fun sealedObjects(file: FileSpec.Builder, type: ClassId, mapped: Boolean) {
+        val objects = session.sealedObjects(type) ?: return
+        val mapperId = Shuttle.Adapter.SealedObjectMapper.classId
+        val mapperType = mapperId.className().parameterizedBy(type.className())
+        val reference = compositeReference(type)
+        val name = sealedObjectsName(type)
+
+        val list = objects.map { CodeBlock.of("%T", it.classId.className()) }.joinToCode()
+        val sizes = objects.map { CodeBlock.of("%L", it.size) }.joinToCode()
+
+        file.addProperty(
+            PropertySpec.builder(name.simpleName, mapperType, KModifier.INTERNAL)
+                .initializer("%T(listOf(%L), listOf(%L))", mapperId.className(), list, sizes)
+                .build()
+        )
+
+        if (!mapped) {
+            val composite = ServiceType.Composite(type, mapperId)
+            val alias = TypeAliasSpec.builder(reference.simpleName, composite.reference()).build()
+
+            file.addTypeAlias(alias)
+
+            val mapper = CodeBlock.of("%N", name.simpleName)
+            literals(type, mapper, StandardClassIds.Int, reference).forEach(file::addFunction)
+        }
+
+        file.addFunction(sealedObjectIs(type, reference, name, mapped))
+        file.addFunction(sealedObjectWhen(type, reference, name, mapped))
+    }
+
+    // context(scope: LiteralScope) infix fun TypeReference.Is(value: Type): BooleanReference,
+    // like Kotlin's is: the object, or the whole class of a companion.
+    private fun sealedObjectIs(
+        type: ClassId,
+        reference: ClassName,
+        objects: MemberName,
+        mapped: Boolean
+    ): FunSpec {
+        val value = ClientServiceNames.value.asString()
+        val dsl = Shuttle.Client.Dsl.fqn.asString()
+        val function = FunSpec.builder("Is")
+
+        if (mapped) {
+            val scope = ClientServiceNames.scopeContext.asString()
+            val literalScope = Shuttle.Client.LiteralScope.classId.className()
+
+            function.contextParameters(listOf(ContextParameter(scope, literalScope)))
+                .addStatement(
+                    "return %M(this, %N, %N) { Literal(it) }",
+                    MemberName(dsl, "mappedObjectIs"),
+                    objects.simpleName,
+                    value
+                )
+        } else {
+            function.addStatement(
+                "return %M(this, %N, %N)",
+                MemberName(dsl, "sealedObjectIs"),
+                objects.simpleName,
+                value
+            )
+        }
+
+        return function
+            .addModifiers(KModifier.INFIX)
+            .receiver(reference)
+            .addParameter(value, type.className())
+            .returns(Shuttle.Reference.boolean.className())
+            .build()
+    }
+
+    // fun <R, T> BlockScope<R>.When(value: TypeReference, body): Conditional<R, T>, like
+    // Kotlin's when on the object, in one jump.
+    private fun sealedObjectWhen(
+        type: ClassId,
+        reference: ClassName,
+        objects: MemberName,
+        mapped: Boolean
+    ): FunSpec {
+        val returnType = TypeVariableName("R")
+        val result = TypeVariableName("T")
+        val scope = Shuttle.Client.BlockScope.classId.className().parameterizedBy(returnType)
+
+        val whenScope = ClassName(
+            Shuttle.Client.Dsl.fqn.child(Name.identifier("flow")).asString(),
+            "SealedObjectWhenScope"
+        ).parameterizedBy(returnType, type.className(), result)
+
+        val conditional = ClassName(
+            Shuttle.Client.Dsl.fqn.child(Name.identifier("flow")).asString(),
+            "Conditional"
+        ).parameterizedBy(returnType, result)
+
+        val body = LambdaTypeName.get(receiver = whenScope, returnType = UNIT)
+        val value = ClientServiceNames.value.asString()
+
+        // Every When erases to the same JVM signature, whatever its hierarchy.
+        val jvmName = AnnotationSpec.builder(JvmName::class)
+            .addMember("%S", "When${objects.simpleName.removeSuffix("Objects")}")
+            .build()
+
+        return FunSpec.builder("When")
+            .addAnnotation(jvmName)
+            .addTypeVariables(listOf(returnType, result))
+            .receiver(scope)
+            .addParameter(value, reference)
+            .addParameter("body", body)
+            .returns(conditional)
+            .apply {
+                if (mapped) {
+                    addStatement(
+                        "return When(%N, %N, { Literal(it) }, body)",
+                        value,
+                        objects.simpleName
+                    )
+                } else {
+                    addStatement("return When(%N, %N, body)", value, objects.simpleName)
+                }
+            }
+            .build()
+    }
+
+    // fun <R, T> BlockScope<R>.When(value: TypeReference, body): Conditional<R, T>, like Kotlin's
+    // when on the composite, its branches taking Kotlin values through the Literal of the type.
+    private fun compositeWhen(type: ClassId, reference: ClassName): FunSpec {
+        val returnType = TypeVariableName("R")
+        val result = TypeVariableName("T")
+        val scope = Shuttle.Client.BlockScope.classId.className().parameterizedBy(returnType)
+        val flow = Shuttle.Client.Dsl.fqn.child(Name.identifier("flow")).asString()
+
+        val whenScope = ClassName(flow, "SubjectWhenScope")
+            .parameterizedBy(returnType, reference, type.className(), result)
+
+        val conditional = ClassName(flow, "Conditional").parameterizedBy(returnType, result)
+        val body = LambdaTypeName.get(receiver = whenScope, returnType = UNIT)
+        val value = ClientServiceNames.value.asString()
+        val name = type.relativeClassName.pathSegments().joinToString("") { it.asString() }
+
+        // Every When of a composite erases to the same JVM signature.
+        val jvmName = AnnotationSpec.builder(JvmName::class)
+            .addMember("%S", "When$name")
+            .build()
+
+        return FunSpec.builder("When")
+            .addAnnotation(jvmName)
+            .addTypeVariables(listOf(returnType, result))
+            .receiver(scope)
+            .addParameter(value, reference)
+            .addParameter("body", body)
+            .returns(conditional)
+            .addStatement(
+                "return When(%N, { constant: %T -> Literal(constant) }, body)",
+                value,
+                type.className()
+            )
+            .build()
+    }
+
+    // TypeObjects, the objects of a hierarchy in the DSL package.
+    private fun sealedObjectsName(type: ClassId): MemberName = MemberName(
+        ClientServiceNames.dsl(clientService).asString(),
+        type.relativeClassName.pathSegments().joinToString("") { it.asString() } + "Objects"
+    )
 
     ///////////////////////////////////////////////////////////////////////////
     // Utilities

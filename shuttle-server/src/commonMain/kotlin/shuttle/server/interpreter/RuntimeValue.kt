@@ -402,9 +402,16 @@ internal sealed class RuntimeValue {
 
     // A task, mutex, throwable, flow, collector or collection, held directly.
     // Handles never leave the server, so the program drops them like any other value.
+    // Handles compare like Kotlin's ==, by the objects they hold, so a resource passed as a handle
+    // equals the resource.
     class OfHandle(override val value: Any) : RuntimeValue() {
 
         override fun asHandle(): Any = value
+
+        override fun equalTo(other: RuntimeValue): Boolean =
+            other is OfHandle && held(value) == held(other.value)
+
+        private fun held(value: Any): Any = (value as? HeldObject)?.value ?: value
     }
 
     ///////////////////////////////////////////////////////////////////////////

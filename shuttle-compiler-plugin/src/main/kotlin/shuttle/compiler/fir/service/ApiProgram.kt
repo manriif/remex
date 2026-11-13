@@ -26,7 +26,8 @@ internal class ApiProgram(
     val modifiers: List<KModifier> = emptyList(),
     val typeVariables: List<TypeVariableName> = emptyList(),
     val contexts: List<ContextParameter>? = null,
-    val setter: CodeBlock? = null
+    val setter: CodeBlock? = null,
+    val deprecation: AnnotationSpec? = null
 ) {
 
     // The property of a var, its setter taking a value of its type.
@@ -40,7 +41,23 @@ internal class ApiProgram(
         modifiers = modifiers,
         typeVariables = typeVariables,
         contexts = contexts,
-        setter = setter
+        setter = setter,
+        deprecation = deprecation
+    )
+
+    // Deprecated like the declaration it calls.
+    fun deprecated(deprecation: AnnotationSpec?): ApiProgram = ApiProgram(
+        name = name,
+        receiver = receiver,
+        parameters = parameters,
+        returns = returns,
+        body = body,
+        property = property,
+        modifiers = modifiers,
+        typeVariables = typeVariables,
+        contexts = contexts,
+        setter = setter,
+        deprecation = deprecation
     )
 
     fun renamed(name: String): ApiProgram = ApiProgram(
@@ -53,7 +70,8 @@ internal class ApiProgram(
         modifiers = modifiers,
         typeVariables = typeVariables,
         contexts = contexts,
-        setter = setter
+        setter = setter,
+        deprecation = deprecation
     )
 
     val erasure: String
@@ -77,6 +95,7 @@ internal class ApiProgram(
             .build()
 
         return PropertySpec.builder(name, returns)
+            .apply { deprecation?.let(::addAnnotation) }
             .contextParameters(this.contexts ?: contexts)
             .apply { receiver?.let { receiver(it.type) } }
             .getter(getter)
@@ -99,6 +118,7 @@ internal class ApiProgram(
         contexts: List<ContextParameter>,
         jvmName: String?
     ): FunSpec = FunSpec.builder(name)
+        .apply { deprecation?.let(::addAnnotation) }
         .addModifiers(modifiers)
         .addTypeVariables(typeVariables)
         .contextParameters(this.contexts ?: contexts)

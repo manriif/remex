@@ -10,52 +10,18 @@ import shuttle.annotation.ShuttleGeneratedApi
 @ShuttleGeneratedApi
 public sealed interface ServiceLambda
 
+// The values are read in order, then the result is returned, like
+// ServiceLambda(suspend) { val a = value(Int.adapter); returning(result) { body(a) } }.
 @ShuttleGeneratedApi
-public fun <R> ServiceLambda(
-    suspend: Boolean,
-    result: Descriptor<R>?,
-    body: @BlockDsl BlockScope<Nothing>.() -> R
-): ServiceLambda = ServiceLambdaImpl(suspend) {
-    returning(result) { body() }
-}
+public fun ServiceLambda(suspend: Boolean, body: ServiceLambdaScope.() -> Unit): ServiceLambda =
+    ServiceLambdaImpl(suspend, body)
 
+// Builds the body of a lambda: its values, then its result.
 @ShuttleGeneratedApi
-public fun <A, R> ServiceLambda(
-    suspend: Boolean,
-    a: ExportAdapter<A, *>,
-    result: Descriptor<R>?,
-    body: @BlockDsl BlockScope<Nothing>.(a: A) -> R
-): ServiceLambda = ServiceLambdaImpl(suspend) {
-    val first = value(a)
-    returning(result) { body(first) }
-}
+public sealed interface ServiceLambdaScope {
 
-@ShuttleGeneratedApi
-public fun <A, B, R> ServiceLambda(
-    suspend: Boolean,
-    a: ExportAdapter<A, *>,
-    b: ExportAdapter<B, *>,
-    result: Descriptor<R>?,
-    body: @BlockDsl BlockScope<Nothing>.(a: A, b: B) -> R
-): ServiceLambda = ServiceLambdaImpl(suspend) {
-    val first = value(a)
-    val second = value(b)
+    public fun <A> value(adapter: ExportAdapter<A, *>): A
 
-    returning(result) { body(first, second) }
-}
-
-@ShuttleGeneratedApi
-public fun <A, B, C, R> ServiceLambda(
-    suspend: Boolean,
-    a: ExportAdapter<A, *>,
-    b: ExportAdapter<B, *>,
-    c: ExportAdapter<C, *>,
-    result: Descriptor<R>?,
-    body: @BlockDsl BlockScope<Nothing>.(a: A, b: B, c: C) -> R
-): ServiceLambda = ServiceLambdaImpl(suspend) {
-    val first = value(a)
-    val second = value(b)
-    val third = value(c)
-
-    returning(result) { body(first, second, third) }
+    // A body that never ends normally, like one throwing, pushes no result.
+    public fun <R> returning(result: Descriptor<R>?, body: @BlockDsl BlockScope<Nothing>.() -> R)
 }

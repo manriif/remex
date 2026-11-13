@@ -99,7 +99,17 @@ internal sealed interface FlowSource {
         }
 
         // A resource the flow reads must be one the client holds, so the client can release it.
+        // A handle never leaves the server, so the flow must get it again at each collection.
         private suspend fun capture(value: RuntimeValue, resources: SessionResources): Leaf? {
+            if ((value as? RuntimeValue.OfHandle)?.value is HeldObject) {
+                invalid(
+                    "A returned flow reads a handle the program got before it, which never " +
+                            "leaves the server. Get the handle inside the flow, like " +
+                            "Produce(adapter) { collector -> For(resource.Handle.Flow()) { _, " +
+                            "element -> collector.Emit(element) } }."
+                )
+            }
+
             val resource = (value as? RuntimeValue.OfHandle)?.value as? AutoCloseable
                 ?: return value.leaf(resources)
 

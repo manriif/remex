@@ -49,6 +49,46 @@ private fun IrClass.flattened(): List<IrClass> {
         .flatMap { it.flattened() }
 }
 
+// An object of a sealed hierarchy whose concrete cases are all objects, with how many positions
+// it stands for: one, or every object of its class for the companion of a sealed class.
+internal class IrSealedObject(val objectClass: IrClass, val size: Int)
+
+// The objects of a sealed hierarchy whose concrete cases are all objects, depth-first, the
+// companion of a sealed class first, then its other cases by name, like the client reads them.
+// Null for any other class, or for a model.
+internal fun IrClass.sealedObjects(): List<IrSealedObject>? {
+    val model = (ModelAnnotations + FaultAnnotation).any { hasAnnotation(it) }
+
+    if (modality != Modality.SEALED || model) {
+        return null
+    }
+
+    return objectsBelow()?.takeIf { it.isNotEmpty() }
+}
+
+private fun IrClass.objectsBelow(): List<IrSealedObject>? {
+    val inheritors = sealedSubclasses.map { it.owner }
+        .sortedWith(compareBy({ !it.isCompanion }, { it.classIdOrFail.asString() }))
+
+    val objects = inheritors.map { inheritor ->
+        when {
+            inheritor.kind == ClassKind.OBJECT -> listOf(IrSealedObject(inheritor, 1))
+            inheritor.modality == Modality.SEALED -> inheritor.objectsBelow() ?: return null
+            else -> return null
+        }
+    }.flatten()
+
+    // The companion of this class stands for all of them.
+    return objects.map { sealedObject ->
+        val owner = sealedObject.objectClass
+        val companion = owner.isCompanion && owner.parent == this
+
+        if (companion) IrSealedObject(owner, objects.size) else sealedObject
+    }
+}
+
+private val FaultAnnotation = Shuttle.Annotation.Fault.classId.asSingleFqName()
+
 private val ModelAnnotations = listOf(
     Shuttle.Annotation.FunctionInput.classId,
     Shuttle.Annotation.FunctionOutput.classId,

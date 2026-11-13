@@ -19,23 +19,25 @@ import org.jetbrains.kotlin.ir.builders.irTemporary
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrConstructor
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
+import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationParent
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.IrProperty
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.declarations.IrValueDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrValueParameter
+import org.jetbrains.kotlin.ir.expressions.IrCall
 import org.jetbrains.kotlin.ir.expressions.IrExpression
+import org.jetbrains.kotlin.ir.expressions.IrGetField
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrSymbol
 import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.classOrFail
-import org.jetbrains.kotlin.ir.types.isUnit
-import org.jetbrains.kotlin.ir.types.typeWith
 import org.jetbrains.kotlin.ir.types.classOrNull
 import org.jetbrains.kotlin.ir.types.classifierOrNull
 import org.jetbrains.kotlin.ir.types.isMarkedNullable
+import org.jetbrains.kotlin.ir.types.isUnit
 import org.jetbrains.kotlin.ir.types.makeNullable
 import org.jetbrains.kotlin.ir.types.typeOrNull
 import org.jetbrains.kotlin.ir.types.typeWith
@@ -43,11 +45,13 @@ import org.jetbrains.kotlin.ir.util.classId
 import org.jetbrains.kotlin.ir.util.defaultType
 import org.jetbrains.kotlin.ir.util.file
 import org.jetbrains.kotlin.ir.util.functions
-import org.jetbrains.kotlin.ir.util.hasAnnotation
-import org.jetbrains.kotlin.ir.util.properties
 import org.jetbrains.kotlin.ir.util.getPropertyGetter
+import org.jetbrains.kotlin.ir.util.hasAnnotation
+import org.jetbrains.kotlin.ir.util.overrides
 import org.jetbrains.kotlin.ir.util.parentAsClass
 import org.jetbrains.kotlin.ir.util.primaryConstructor
+import org.jetbrains.kotlin.ir.util.properties
+import org.jetbrains.kotlin.ir.util.resolveFakeOverride
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
@@ -254,7 +258,9 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
                     typeArguments[0] = model
                     arguments[0] = faults
                     arguments[1] = irString(fault.name.asString())
-                    arguments[2] = irLong(Signature.fault(fault.name.asString(), fault.model))
+                    arguments[2] = irLong(
+                        Signature(service.composites).fault(fault.name.asString(), fault.model)
+                    )
                     arguments[3] = irKClass(pluginContext, fault.model)
                     arguments[4] = fault.parent?.let { irKClass(pluginContext, it) } ?: irNull()
 
@@ -403,10 +409,45 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         }
     }
 
-    // A function marked blocking, or one of a server service marked blocking.
+    // A function marked blocking, or one of a server service marked blocking. A member the
+    // service delegates is blocking too when the declared class of its delegate marks it.
     private fun IrClass.isBlocking(implementation: IrSimpleFunction): Boolean {
         val annotation = Shuttle.Annotation.Blocking.classId.asSingleFqName()
-        return hasAnnotation(annotation) || implementation.hasAnnotation(annotation)
+        val delegated = implementation.delegated()
+
+        return hasAnnotation(annotation) ||
+                implementation.hasAnnotation(annotation) ||
+                delegated?.hasAnnotation(annotation) == true ||
+                delegated?.parentAsClass?.hasAnnotation(annotation) == true
+    }
+
+    // The function a delegated member calls, found in the declared class of its delegate.
+    private fun IrSimpleFunction.delegated(): IrSimpleFunction? {
+        if (origin != IrDeclarationOrigin.DELEGATED_MEMBER) {
+            return null
+        }
+
+        var call: IrCall? = null
+
+        body?.acceptVoid(object : IrVisitorVoid() {
+
+            override fun visitElement(element: IrElement) {
+                if (call == null) {
+                    element.acceptChildrenVoid(this)
+                }
+            }
+
+            override fun visitCall(expression: IrCall) {
+                call = call ?: expression
+            }
+        })
+
+        val called = call ?: return null
+        val field = called.arguments[0] as? IrGetField ?: return null
+        val delegate = field.symbol.owner.type.classOrNull?.owner ?: return null
+        val function = delegate.functions.firstOrNull { it.overrides(called.symbol.owner) }
+
+        return function?.resolveFakeOverride() ?: function
     }
 
     // The function of the server service, or of its functions interface, taking these types,

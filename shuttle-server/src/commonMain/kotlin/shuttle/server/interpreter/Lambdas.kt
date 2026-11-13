@@ -18,11 +18,16 @@ internal class Lambda(
 
     // The caller does not suspend, so neither may the body. Called by a blocking implementation,
     // off the program thread, the body runs back on it, so program code keeps a single thread.
+    // Once the program ended, the caller waits for the event the call runs as.
     fun <R> call(
         arguments: (results: FunctionResultWriter) -> Unit,
         result: (arguments: FunctionArgumentReader) -> R,
         caller: BlockingCallImpl?
     ): R {
+        if (invocation.host.ended) {
+            return invocation.runEvent { run(arguments, result, event = true) }
+        }
+
         if (caller?.running == true) {
             return runBlockingOn(invocation.dispatcher) { run(arguments, result) }
         }
@@ -33,13 +38,16 @@ internal class Lambda(
     // The client compiler refuses a body that suspends, the server never trusts it.
     private fun <R> run(
         arguments: (results: FunctionResultWriter) -> Unit,
-        result: (arguments: FunctionArgumentReader) -> R
+        result: (arguments: FunctionArgumentReader) -> R,
+        event: Boolean = false
     ): R {
         val task = task(arguments)
         val job = Job()
         var outcome: Result<RuntimeValue?>? = null
 
-        invocation.calledLambda()
+        if (!event) {
+            invocation.calledLambda()
+        }
 
         val body: suspend () -> RuntimeValue? = { task.run() }
         body.startCoroutine(Continuation(job + InPlace) { outcome = it })
@@ -55,16 +63,31 @@ internal class Lambda(
 
     // The body runs on the invocation dispatcher, like every task of the program, whatever the
     // context the service function calls it from.
+    // Once the program ended, the call runs as an event.
     suspend fun <R> callSuspend(
         arguments: (results: FunctionResultWriter) -> Unit,
         result: (arguments: FunctionArgumentReader) -> R
+    ): R {
+        if (invocation.host.ended) {
+            return invocation.event { suspending(arguments, result, event = true) }
+        }
+
+        return suspending(arguments, result)
+    }
+
+    private suspend fun <R> suspending(
+        arguments: (results: FunctionResultWriter) -> Unit,
+        result: (arguments: FunctionArgumentReader) -> R,
+        event: Boolean = false
     ): R {
         val task = task(arguments)
 
         // The throwable is rebuilt on the invocation dispatcher, then thrown here. Thrown out of
         // withContext, coroutines could recover it as a copy, which is not the throwable kept.
         val failure = withContext(invocation.dispatcher) {
-            invocation.calledLambda()
+            if (!event) {
+                invocation.calledLambda()
+            }
 
             try {
                 val _ = task.run()

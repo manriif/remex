@@ -11,17 +11,22 @@ import org.jetbrains.kotlin.fir.extensions.predicate.LookupPredicate
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirTypeParameterSymbol
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
+import org.jetbrains.kotlin.fir.types.ConeTypeParameterType
 import org.jetbrains.kotlin.fir.types.ConeTypeProjection
 import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
+import org.jetbrains.kotlin.fir.types.isMarkedNullable
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import shuttle.compiler.Kotlinx
 import shuttle.compiler.Shuttle
 import shuttle.compiler.fir.service.compositeMapper
+import shuttle.compiler.fir.service.isAutomaticMapper
 
 ///////////////////////////////////////////////////////////////////////////
 // Types
@@ -80,10 +85,22 @@ private val Collections = mapOf(
 // The reference of each Kotlin builtin.
 private val Builtins = KotlinBuiltins.zip(Shuttle.Reference.builtins).toMap()
 
-private fun optional(type: ConeClassLikeType): ConeClassLikeType =
+private fun optional(type: ConeKotlinType): ConeClassLikeType =
     Shuttle.Reference.optional.constructClassLikeType(arrayOf(type))
 
 private val Streams = Kotlinx.Coroutines.Flow.streams
+
+// The type a twin gives each type parameter of a generic model.
+internal typealias TypeParameters = Map<FirTypeParameterSymbol, ConeKotlinType>
+
+// A model with type parameters, like Page<T>. Each use gives them their type.
+internal fun FirSession.isGenericModel(classId: ClassId): Boolean {
+    val symbol = symbolProvider.getClassLikeSymbolByClassId(classId) as? FirRegularClassSymbol
+        ?: return false
+
+    return symbol.typeParameterSymbols.isNotEmpty() &&
+            Twin.All.any { symbol.hasAnnotation(it.annotation, this) }
+}
 
 internal class TwinFunction(
     val name: Name,
@@ -95,7 +112,7 @@ internal class TwinFunction(
 // How a model field maps to a twin field. Anything but Mapped is reported by AdapterChecker.
 internal sealed interface TwinField {
 
-    data class Mapped(val type: ConeClassLikeType) : TwinField
+    data class Mapped(val type: ConeKotlinType) : TwinField
 
     data object Unsupported : TwinField
 
@@ -184,6 +201,18 @@ internal sealed class Twin(
     // The twin of a model, the sealed reference of a sealed one.
     fun twinType(model: ClassId, sealed: Boolean): ConeClassLikeType = types(model, sealed).second
 
+    // The supertypes and functions of the adapter of a generic model, whose model and twin types
+    // carry the type parameters of the adapter.
+    fun genericSupertypes(model: ConeClassLikeType, twin: ConeClassLikeType) =
+        supertypes(model, twin)
+
+    fun genericFunctions(model: ConeClassLikeType, twin: ConeClassLikeType) =
+        functions(model, twin)
+
+    // The adapter the adapter of a generic model takes for a type argument, from its model and
+    // twin types.
+    abstract fun argumentAdapter(model: ConeKotlinType, twin: ConeKotlinType): ConeClassLikeType
+
     private fun types(model: ClassId, sealed: Boolean): Pair<ConeClassLikeType, ConeClassLikeType> {
         val modelType = model.constructClassLikeType()
 
@@ -199,23 +228,26 @@ internal sealed class Twin(
     protected open val defaultedOptional: Boolean get() = false
 
     // An object has no fields, and reading its constructor would ask for its own members.
-    fun fields(model: FirClassSymbol<*>, session: FirSession): Map<Name, ConeClassLikeType> =
+    // The type parameters of a generic model are the types its twin gives them.
+    fun fields(
+        model: FirClassSymbol<*>,
+        session: FirSession,
+        parameters: TypeParameters = emptyMap()
+    ): Map<Name, ConeKotlinType> =
         model.takeIf { !it.isObjectModel }?.primaryConstructorIfAny(session)
             ?.valueParameterSymbols.orEmpty()
             .mapNotNull { parameter ->
-                val type = parameter.resolvedReturnType as? ConeClassLikeType
-                    ?: return@mapNotNull null
-
+                val type = parameter.resolvedReturnType
                 val defaulted = defaultedOptional && parameter.hasDefaultValue
                 val nullable = type.isMarkedNullable
 
-                val field = if (defaulted && !nullable) {
+                val field = if (defaulted && !nullable && type is ConeClassLikeType) {
                     type.lookupTag.classId.constructClassLikeType(type.typeArguments, true)
                 } else {
                     type
                 }
 
-                val mapped = (field(field, session) as? TwinField.Mapped)?.type
+                val mapped = (field(field, session, parameters) as? TwinField.Mapped)?.type
                     ?: return@mapNotNull null
 
                 val twinType = if (defaulted && nullable) {
@@ -228,7 +260,13 @@ internal sealed class Twin(
             }
             .toMap()
 
-    fun field(type: ConeKotlinType, session: FirSession): TwinField {
+    fun field(
+        type: ConeKotlinType,
+        session: FirSession,
+        parameters: TypeParameters = emptyMap()
+    ): TwinField {
+        typeParameter(type, parameters)?.let { return it }
+
         if (type !is ConeClassLikeType) {
             return Unsupported
         }
@@ -273,33 +311,43 @@ internal sealed class Twin(
 
         // A map travels whole, as its entries. A nullable one travels behind a presence leaf.
         if (expanded.classId == StandardClassIds.Map) {
-            return map(expanded, session)
+            return map(expanded, session, parameters)
         }
 
         // A pair or a triple is like a model of its parts. A nullable one travels behind a
         // presence leaf.
         if (expanded.classId in KotlinTuples) {
-            return tuple(expanded, session)
+            return tuple(expanded, session, parameters)
+        }
+
+        // A generic model has the twin of its type arguments. A nullable one travels behind a
+        // presence leaf.
+        if (session.isGenericModel(expanded.classId)) {
+            val nonNull = expanded.classId.constructClassLikeType(expanded.typeArguments)
+            val model = element(nonNull, session, parameters)
+            val twin = (model as? TwinField.Mapped)?.type ?: return model
+
+            return TwinField.Mapped(if (expanded.isMarkedNullable) optional(twin) else twin)
         }
 
         // A nullable model has the twin of its model, behind a presence leaf.
         if (expanded.isMarkedNullable && argument == null && expanded.classId !in Builtins) {
-            val model = element(expanded.classId.constructClassLikeType(), session)
+            val model = element(expanded.classId.constructClassLikeType(), session, parameters)
             val twin = (model as? TwinField.Mapped)?.type ?: return model
 
             return TwinField.Mapped(optional(twin))
         }
 
         if (argument == null) {
-            return element(expanded, session)
+            return element(expanded, session, parameters)
         }
 
         Collections[expanded.classId]?.let { reference ->
-            return collection(expanded, argument, reference, session)
+            return collection(expanded, argument, reference, session, parameters)
         }
 
         // A nullable stream or collection travels like a nullable model, behind a presence leaf.
-        val stream = stream(expanded, argument, session)
+        val stream = stream(expanded, argument, session, parameters)
 
         if (!expanded.isMarkedNullable || stream !is TwinField.Mapped) {
             return stream
@@ -314,9 +362,10 @@ internal sealed class Twin(
         type: ConeClassLikeType,
         argument: ConeTypeProjection,
         reference: ClassId,
-        session: FirSession
+        session: FirSession,
+        parameters: TypeParameters
     ): TwinField {
-        val element = element(argument, session)
+        val element = element(argument, session, parameters)
 
         if (element !is TwinField.Mapped) {
             return element
@@ -328,11 +377,12 @@ internal sealed class Twin(
     }
 
     // CompositeReference<Value, Mapper>, the transfer form of a composite.
-    // The mapper of an enum is generic, like EnumMapper<Status>.
+    // The mapper of an enum or of a sealed hierarchy of objects is generic, like
+    // EnumMapper<Status>.
     private fun composite(type: ConeClassLikeType, mapper: ClassId): ConeClassLikeType {
         val value = type.classId.constructClassLikeType(type.typeArguments)
 
-        val mapperType = if (mapper == Shuttle.Adapter.EnumMapper.classId) {
+        val mapperType = if (mapper.isAutomaticMapper) {
             mapper.constructClassLikeType(arrayOf(value))
         } else {
             mapper.constructClassLikeType()
@@ -348,8 +398,12 @@ internal sealed class Twin(
         Shuttle.Reference.resource.constructClassLikeType(arrayOf(marker))
 
     // The parts are mapped like the elements of a collection.
-    private fun tuple(type: ConeClassLikeType, session: FirSession): TwinField {
-        val parts = type.typeArguments.map { element(it, session) }
+    private fun tuple(
+        type: ConeClassLikeType,
+        session: FirSession,
+        parameters: TypeParameters
+    ): TwinField {
+        val parts = type.typeArguments.map { element(it, session, parameters) }
         val mapped = parts.filterIsInstance<TwinField.Mapped>()
 
         if (mapped.size < parts.size) {
@@ -362,8 +416,12 @@ internal sealed class Twin(
         return TwinField.Mapped(if (type.isMarkedNullable) optional(tuple) else tuple)
     }
 
-    private fun map(type: ConeClassLikeType, session: FirSession): TwinField {
-        val (key, value) = type.typeArguments.map { element(it, session) }
+    private fun map(
+        type: ConeClassLikeType,
+        session: FirSession,
+        parameters: TypeParameters
+    ): TwinField {
+        val (key, value) = type.typeArguments.map { element(it, session, parameters) }
 
         if (key !is TwinField.Mapped) {
             return key
@@ -381,14 +439,23 @@ internal sealed class Twin(
     protected open fun stream(
         type: ConeClassLikeType,
         argument: ConeTypeProjection,
-        session: FirSession
+        session: FirSession,
+        parameters: TypeParameters
     ): TwinField = when (type.classId) {
         in Streams -> Stream
         in Kotlinx.Coroutines.Flow.hot -> HotFlow
         else -> Unsupported
     }
 
-    internal fun element(type: ConeTypeProjection, session: FirSession): TwinField {
+    internal fun element(
+        type: ConeTypeProjection,
+        session: FirSession,
+        parameters: TypeParameters = emptyMap()
+    ): TwinField {
+        if (type is ConeKotlinType) {
+            typeParameter(type, parameters)?.let { return it }
+        }
+
         if (type !is ConeClassLikeType) {
             return Unsupported
         }
@@ -406,7 +473,7 @@ internal sealed class Twin(
         // builtin is its own optional.
         if (expanded.isMarkedNullable && expanded.classId !in Builtins) {
             val nonNull = expanded.classId.constructClassLikeType(expanded.typeArguments)
-            val inner = element(nonNull, session)
+            val inner = element(nonNull, session, parameters)
 
             return if (inner is TwinField.Mapped) TwinField.Mapped(optional(inner.type)) else inner
         }
@@ -431,15 +498,15 @@ internal sealed class Twin(
         val reference = Collections[expanded.classId]
 
         if (reference != null && argument != null) {
-            return collection(expanded, argument, reference, session)
+            return collection(expanded, argument, reference, session, parameters)
         }
 
         if (expanded.classId == StandardClassIds.Map) {
-            return map(expanded, session)
+            return map(expanded, session, parameters)
         }
 
         if (expanded.classId in KotlinTuples) {
-            return tuple(expanded, session)
+            return tuple(expanded, session, parameters)
         }
 
         KotlinPrimitiveArrays[expanded.classId]?.let { element ->
@@ -447,6 +514,10 @@ internal sealed class Twin(
             val array = Shuttle.Reference.array.constructClassLikeType(arrayOf(builtin))
 
             return TwinField.Mapped(array)
+        }
+
+        if (session.isGenericModel(expanded.classId)) {
+            return genericTwin(expanded, session, parameters)
         }
 
         if (expanded.typeArguments.isNotEmpty()) {
@@ -474,6 +545,37 @@ internal sealed class Twin(
         return TwinField.Mapped(
             expanded.classId.createNestedClassId(twin.name).constructClassLikeType()
         )
+    }
+
+    // The twin of a generic model, of the twins of its type arguments, like
+    // Page.Export<User.Export>.
+    private fun genericTwin(
+        type: ConeClassLikeType,
+        session: FirSession,
+        parameters: TypeParameters
+    ): TwinField {
+        val symbol = session.symbolProvider.getClassLikeSymbolByClassId(type.classId)
+            ?: return Unsupported
+
+        val twin = nested.firstOrNull { symbol.hasAnnotation(it.annotation, session) }
+            ?: return TwinField.Unannotated(type.classId, nested)
+
+        val arguments = type.typeArguments.map { element(it, session, parameters) }
+        arguments.firstOrNull { it !is TwinField.Mapped }?.let { return it }
+
+        val types = arguments.map { (it as TwinField.Mapped).type }
+        val twinId = type.classId.createNestedClassId(twin.name)
+
+        return TwinField.Mapped(twinId.constructClassLikeType(types.toTypedArray()))
+    }
+
+    // A type parameter of a generic model is the type its twin gives it. A nullable one is not
+    // supported yet. Null for any other type.
+    private fun typeParameter(type: ConeKotlinType, parameters: TypeParameters): TwinField? {
+        val parameter = type as? ConeTypeParameterType ?: return null
+        val mapped = parameters[parameter.lookupTag.typeParameterSymbol] ?: return Unsupported
+
+        return if (type.isMarkedNullable) Unsupported else TwinField.Mapped(mapped)
     }
 
     // A sealed model is one leaf, nullable or not, like SealedReference<SqlValue?>. A case of one
@@ -612,18 +714,19 @@ internal sealed class ImportTwin(
     override fun stream(
         type: ConeClassLikeType,
         argument: ConeTypeProjection,
-        session: FirSession
+        session: FirSession,
+        parameters: TypeParameters
     ): TwinField {
         val (wrapper, element) = when (type.classId) {
             Kotlinx.Coroutines.Flow.flow -> {
-                Shuttle.Reference.flow to element(argument, session)
+                Shuttle.Reference.flow to element(argument, session, parameters)
             }
 
             Kotlinx.Coroutines.Flow.flowCollector -> {
-                Shuttle.Reference.flowCollector to collected.element(argument, session)
+                Shuttle.Reference.flowCollector to collected.element(argument, session, parameters)
             }
 
-            else -> return super.stream(type, argument, session)
+            else -> return super.stream(type, argument, session, parameters)
         }
 
         if (element !is Mapped) {
@@ -642,6 +745,9 @@ internal sealed class ImportTwin(
 
     override fun functions(model: ConeClassLikeType, twin: ConeClassLikeType): List<TwinFunction> =
         listOf(createFunction(importer, model, twin))
+
+    override fun argumentAdapter(model: ConeKotlinType, twin: ConeKotlinType): ConeClassLikeType =
+        adapter.constructClassLikeType(arrayOf(model, twin))
 }
 
 internal data object FunctionInputTwin : ImportTwin(
@@ -711,6 +817,9 @@ internal sealed class ExportTwin(
 
     override fun functions(model: ConeClassLikeType, twin: ConeClassLikeType): List<TwinFunction> =
         exportFunctions(model, twin)
+
+    override fun argumentAdapter(model: ConeKotlinType, twin: ConeKotlinType): ConeClassLikeType =
+        Shuttle.Adapter.ExportAdapter.classId.constructClassLikeType(arrayOf(twin, model))
 }
 
 internal data object FunctionOutputTwin : ExportTwin(
@@ -738,13 +847,14 @@ internal data object ProgramOutputTwin : ExportTwin(
     override fun stream(
         type: ConeClassLikeType,
         argument: ConeTypeProjection,
-        session: FirSession
+        session: FirSession,
+        parameters: TypeParameters
     ): TwinField {
         if (type.classId != Kotlinx.Coroutines.Flow.flow) {
-            return super.stream(type, argument, session)
+            return super.stream(type, argument, session, parameters)
         }
 
-        val element = element(argument, session)
+        val element = element(argument, session, parameters)
 
         if (element !is TwinField.Mapped) {
             return element
@@ -811,6 +921,9 @@ internal sealed class TransferTwin(
     ): List<ConeClassLikeType> = listOf(
         adapter.constructClassLikeType(arrayOf(model, twin))
     )
+
+    override fun argumentAdapter(model: ConeKotlinType, twin: ConeKotlinType): ConeClassLikeType =
+        adapter.constructClassLikeType(arrayOf(model, twin))
 }
 
 internal data object FunctionTransferTwin : TransferTwin(

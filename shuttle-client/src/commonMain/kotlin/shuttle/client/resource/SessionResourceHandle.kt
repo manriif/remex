@@ -13,6 +13,12 @@ internal class SessionResourceHandle<T>(
 
     override suspend fun close() = owner.release(id.id)
 
+    // A resource returned twice is the same resource, like a Kotlin object returned twice.
+    override fun equals(other: Any?): Boolean =
+        other is SessionResourceHandle<*> && other.owner === owner && other.id == id
+
+    override fun hashCode(): Int = id.hashCode()
+
     // Only the session that received the handle sends it back.
     // Comparing the sessions themselves, a handle of another connection never passes.
     fun idIn(session: ClientSession): ResourceId {

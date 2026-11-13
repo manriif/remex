@@ -1,0 +1,243 @@
+package test
+
+@FunctionTransfer
+class Box<T : Any?> {
+  val value: T
+    field = value
+    get
+
+  class Adapter<T : Any?, TTwin : Any?> : TransferAdapter<Box<T>, Transfer<TTwin>> {
+    val t: TransferAdapter<T, TTwin>
+      field = t
+      get
+
+    constructor(t: TransferAdapter<T, TTwin>) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Converter.convert(export: Transfer<TTwin>): Box<T> {
+      return Box<T>(value = <this>.modelValue<TTwin, T>(/* <this> = export.<get-value>(), */ adapter = <this>.<get-t>()))
+    }
+
+    override fun Importer<Box<T>>.create(): Transfer<TTwin> {
+      return Transfer<TTwin>(value = <this>.importModel<T, TTwin>(property = Box::value, adapter = <this>.<get-t>()))
+    }
+
+    override fun DescriptorScope<Transfer<TTwin>>.describe() {
+      <this>.property<TTwin>(property = Transfer::value, descriptor = <this>.<get-t>())
+    }
+
+    override fun Exporter<Transfer<TTwin>>.describe(): Transfer<TTwin> {
+      return Transfer<TTwin>(value = <this>.exportModel<TTwin>(property = Transfer::value, adapter = <this>.<get-t>()))
+    }
+
+  }
+
+  class Transfer<T : Any?> : Twin<Transfer<T>> {
+    val value: T
+      field = value
+      get
+
+    constructor(value: T) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun layout(scope: TwinScope): Transfer<T> {
+      scope.model(name = "Box")
+      return Transfer<T>(value = scope.field<T>(name = "value", value = <this>.<get-value>()))
+    }
+
+  }
+
+  companion object Companion {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    operator fun <T : Any?> invoke(value: T): Transfer<T> {
+      return Transfer<T>(value = value)
+    }
+
+  }
+
+  constructor(value: T) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@FunctionOutput
+class Page<T : Any?> {
+  val items: List<T>
+    field = items
+    get
+
+  val next: String?
+    field = next
+    get
+
+  class Adapter<T : Any?, TTwin : Any?> : ExportAdapter<Export<TTwin>, Page<T>> {
+    val t: ExportAdapter<TTwin, T>
+      field = t
+      get
+
+    constructor(t: ExportAdapter<TTwin, T>) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Converter.convert(export: Export<TTwin>): Page<T> {
+      return Page<T>(items = <this>.listValue<TTwin, T>(/* <this> = export.<get-items>(), */ adapter = <this>.<get-t>()), next = <this>.<get-optionalStringValue>(/* <this> = export.<get-next>() */))
+    }
+
+    override fun Exporter<Export<TTwin>>.describe(): Export<TTwin> {
+      return Export<TTwin>(items = <this>.exportList<TTwin>(property = Export::items, adapter = <this>.<get-t>()), next = <this>.exportOptionalString(property = Export::next))
+    }
+
+  }
+
+  class Export<T : Any?> : Twin<Export<T>> {
+    val items: ListReference<T>
+      field = items
+      get
+
+    val next: OptionalReference<StringReference>
+      field = next
+      get
+
+    constructor(items: ListReference<T>, next: OptionalReference<StringReference>) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun layout(scope: TwinScope): Export<T> {
+      scope.model(name = "Page")
+      return Export<T>(items = scope.field<ListReference<T>>(name = "items", value = <this>.<get-items>()), next = scope.optionalField<OptionalReference<StringReference>>(name = "next", value = <this>.<get-next>(), adapter = BuiltinAdapters.<get-NullableString>()))
+    }
+
+  }
+
+  companion object Companion {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+  }
+
+  constructor(items: List<T>, next: String?) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@FunctionOutput
+class User {
+  val name: String
+    field = name
+    get
+
+  class Export : Twin<Export> {
+    val name: StringReference
+      field = name
+      get
+
+    constructor(name: StringReference) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun layout(scope: TwinScope): Export {
+      scope.model(name = "User")
+      return Export(name = scope.field<StringReference>(name = "name", value = <this>.<get-name>()))
+    }
+
+  }
+
+  companion object Companion : ExportAdapter<Export, User> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Converter.convert(export: Export): User {
+      return User(name = <this>.<get-stringValue>(/* <this> = export.<get-name>() */))
+    }
+
+    override fun Exporter<Export>.describe(): Export {
+      return Export(name = <this>.exportString(property = Export::name))
+    }
+
+  }
+
+  constructor(name: String) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}
+
+@FunctionOutput
+class Users {
+  val page: Page<User>
+    field = page
+    get
+
+  class Export : Twin<Export> {
+    val page: Export<Export>
+      field = page
+      get
+
+    constructor(page: Export<Export>) /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun layout(scope: TwinScope): Export {
+      scope.model(name = "Users")
+      return Export(page = scope.field<Export<Export>>(name = "page", value = <this>.<get-page>()))
+    }
+
+  }
+
+  companion object Companion : ExportAdapter<Export, Users> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun Converter.convert(export: Export): Users {
+      return Users(page = <this>.modelValue<Export<Export>, Page<User>>(/* <this> = export.<get-page>(), */ adapter = Adapter<User, Export>(t = Companion)))
+    }
+
+    override fun Exporter<Export>.describe(): Export {
+      return Export(page = <this>.exportModel<Export<Export>>(property = Export::page, adapter = Adapter<User, Export>(t = Companion)))
+    }
+
+  }
+
+  constructor(page: Page<User>) /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+}

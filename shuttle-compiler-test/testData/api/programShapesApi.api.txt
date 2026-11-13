@@ -1,5 +1,6 @@
 // FILE: test/ShapesClientServiceApi.kt
 
+@file:Suppress("DEPRECATION")
 @file:OptIn(ShuttleGeneratedApi::class)
 
 package test
@@ -7,6 +8,7 @@ package test
 import kotlin.Int
 import kotlin.OptIn
 import kotlin.String
+import kotlin.Suppress
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import shuttle.`annotation`.FunctionInput
@@ -52,7 +54,10 @@ internal object ShapesClientServiceSignatures {
 
 // FILE: test/dsl/ShapesClientServiceDsl.kt
 
-@file:Suppress("FunctionName")
+@file:Suppress(
+  "FunctionName",
+  "DEPRECATION",
+)
 @file:OptIn(ShuttleGeneratedApi::class)
 
 package test.dsl
@@ -60,12 +65,15 @@ package test.dsl
 import kotlin.OptIn
 import kotlin.String
 import kotlin.Suppress
+import kotlin.Unit
 import kotlin.jvm.JvmName
 import kotlin.reflect.KClass
 import shuttle.`annotation`.ShuttleGeneratedApi
 import shuttle.client.adapter.adapter
 import shuttle.client.dsl.BlockDsl
 import shuttle.client.dsl.BlockScope
+import shuttle.client.dsl.flow.Conditional
+import shuttle.client.dsl.flow.SubjectWhenScope
 import shuttle.client.dsl.literal.LiteralScope
 import shuttle.reference.BooleanReference
 import shuttle.reference.BuiltinAdapters
@@ -143,3 +151,6 @@ public fun Literal(`value`: Money?): OptionalReference<MoneyReference> = scope.O
 @JvmName("NullMoney")
 context(scope: LiteralScope)
 public fun Null(type: KClass<Money>): OptionalReference<MoneyReference> = scope.OptionalCompositeLiteral(null, MoneyMapper, BuiltinAdapters.Int)
+
+@JvmName("WhenMoney")
+public fun <R, T> BlockScope<R>.When(`value`: MoneyReference, body: SubjectWhenScope<R, MoneyReference, Money, T>.() -> Unit): Conditional<R, T> = When(`value`, { constant: Money -> Literal(constant) }, body)

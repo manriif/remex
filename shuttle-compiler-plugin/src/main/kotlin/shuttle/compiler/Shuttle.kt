@@ -180,6 +180,7 @@ internal object Shuttle {
         val importName = Name.identifier("Import")
         val exportName = Name.identifier("Export")
         val transferName = Name.identifier("Transfer")
+        val adapterName = Name.identifier("Adapter")
 
         // The companion function computing the default of a function input field.
         fun defaultName(field: Name): Name = Name.identifier("${field}Default")
@@ -223,6 +224,11 @@ internal object Shuttle {
         object EnumMapper {
 
             val classId = ClassId(fqn, Name.identifier("EnumMapper"))
+        }
+
+        object SealedObjectMapper {
+
+            val classId = ClassId(fqn, Name.identifier("SealedObjectMapper"))
         }
 
         object Exporter {
@@ -518,6 +524,7 @@ internal object Shuttle {
                 val fqn = Dsl.fqn.child(Name.identifier("reference"))
 
                 val throwable = ClassId(fqn, Name.identifier("ThrowableReference"))
+                val asHandle = CallableId(fqn, Name.identifier("AsHandle"))
             }
         }
 
@@ -634,6 +641,7 @@ internal object Shuttle {
             val resourceArgumentReader = ClassId(fqn, Name.identifier("ResourceArgumentReader"))
             val functionArgumentReader = ClassId(fqn, Name.identifier("FunctionArgumentReader"))
             val callArgumentReader = ClassId(fqn, Name.identifier("CallArgumentReader"))
+            val serviceLambdaCall = ClassId(fqn, Name.identifier("ServiceLambdaCall"))
             val resultWriter = ClassId(fqn, Name.identifier("ResultWriter"))
             val functionResultWriter = ClassId(fqn, Name.identifier("FunctionResultWriter"))
             val resourceHandle = CallableId(fqn, Name.identifier("resourceHandle"))

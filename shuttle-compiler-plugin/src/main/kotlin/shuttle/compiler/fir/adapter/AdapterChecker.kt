@@ -38,6 +38,8 @@ import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.fir.types.ConeErrorType
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.classId
+import org.jetbrains.kotlin.fir.types.isNullableAny
+import org.jetbrains.kotlin.fir.resolve.defaultType
 import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
@@ -116,6 +118,30 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
 
         val sealed = declaration.symbol.isSealedModel(session)
 
+        // A generic model is adapted by an instance its type arguments build, from the adapter
+        // of each. It has a single twin, never imports a defaulted field, and its type
+        // parameters stand for any type.
+        if (declaration.typeParameters.isNotEmpty()) {
+            val bounded = declaration.typeParameters.any { parameter ->
+                parameter.symbol.resolvedBounds.any { !it.coneType.isNullableAny }
+            }
+
+            val unsupported = twins.size > 1 || bounded || sealed ||
+                    FunctionInputTwin in twins || fault
+
+            if (unsupported) {
+                twins.forEach { twin ->
+                    reporter.reportOn(
+                        annotationSource(twin),
+                        AdapterErrors.UNSUPPORTED_GENERIC_MODEL,
+                        twin.annotation
+                    )
+                }
+
+                return
+            }
+        }
+
         // A sealed model is checked through its cases.
         if (sealed && !declaration.isInner && declaration.typeParameters.isEmpty()) {
             checkSealed(declaration, annotationSource(twins.first()), twins, session)
@@ -133,8 +159,7 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             constructor == null && !objectModel ||
             declaration.classKind != CLASS && !objectModel ||
             (declaration.isAbstract || declaration.isSealed) && !fault ||
-            declaration.isInner ||
-            declaration.typeParameters.isNotEmpty()
+            declaration.isInner
         ) {
             twins.forEach { twin ->
                 reporter.reportOn(
@@ -153,6 +178,10 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         }
 
         val properties = mutableSetOf<FirValueParameterSymbol>()
+
+        // A type parameter stands for itself, any type its uses give it.
+        val typeParameters = declaration.symbol.typeParameterSymbols
+            .associateWith { it.defaultType }
 
         declaration.processAllDeclarations(session) { symbol ->
             (symbol as? FirPropertySymbol)?.correspondingValueParameterFromPrimaryConstructor?.let(
@@ -192,7 +221,7 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             }
 
             val source = parameter.resolvedReturnTypeRef.source
-            val fields = twins.map { it to it.field(type, session) }
+            val fields = twins.map { it to it.field(type, session, typeParameters) }
 
             val unsupported = fields.any { (_, field) ->
                 field == Unsupported

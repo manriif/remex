@@ -69,6 +69,49 @@ internal fun ClassId.heldFields(session: FirSession): List<FirValueParameterSymb
     return symbol?.heldFields(session).orEmpty()
 }
 
+// An object of a sealed hierarchy whose concrete cases are all objects, with how many positions
+// it stands for: one, or every object of its class for the companion of a sealed class.
+internal class SealedObject(val classId: ClassId, val size: Int)
+
+// The objects of a sealed hierarchy whose concrete cases are all objects, depth-first, the
+// companion of a sealed class first, then its other cases by name, so the objects below a class
+// follow each other. Null for any other class, or for a model. Read once inheritors are
+// resolved, like those of a library.
+internal fun FirSession.sealedObjects(classId: ClassId): List<SealedObject>? {
+    val symbol = symbolProvider.getClassLikeSymbolByClassId(classId) as? FirRegularClassSymbol
+        ?: return null
+
+    if (symbol.rawStatus.modality != SEALED || symbol.isModel(this)) {
+        return null
+    }
+
+    return symbol.objectsBelow(this)?.takeIf { it.isNotEmpty() }
+}
+
+private fun FirRegularClassSymbol.objectsBelow(session: FirSession): List<SealedObject>? {
+    val inheritors = sealedInheritors(session)
+        .map { session.symbolProvider.getClassLikeSymbolByClassId(it) as? FirRegularClassSymbol }
+        .map { it ?: return null }
+        .sortedWith(compareBy({ !it.rawStatus.isCompanion }, { it.classId.asString() }))
+
+    val objects = inheritors.map { inheritor ->
+        when {
+            inheritor.classKind == OBJECT -> listOf(SealedObject(inheritor.classId, 1))
+            inheritor.rawStatus.modality == SEALED -> inheritor.objectsBelow(session) ?: return null
+            else -> return null
+        }
+    }.flatten()
+
+    // The companion of this class stands for all of them.
+    return objects.map { sealedObject ->
+        val inheritor = inheritors.firstOrNull { it.classId == sealedObject.classId }
+        val companion = inheritor?.rawStatus?.isCompanion == true &&
+                sealedObject.classId.outerClassId == classId
+
+        if (companion) SealedObject(sealedObject.classId, objects.size) else sealedObject
+    }
+}
+
 // An object model, which adapts itself, since an object has no companion.
 internal val FirClassSymbol<*>.isObjectModel: Boolean
     get() = this is FirRegularClassSymbol && classKind == OBJECT

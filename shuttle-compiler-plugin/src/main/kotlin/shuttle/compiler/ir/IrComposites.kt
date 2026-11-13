@@ -5,6 +5,8 @@ import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.ir.builders.IrBuilderWithScope
 import org.jetbrains.kotlin.ir.builders.irCall
 import org.jetbrains.kotlin.ir.builders.irCallConstructor
+import org.jetbrains.kotlin.ir.builders.irGetObject
+import org.jetbrains.kotlin.ir.builders.irInt
 import org.jetbrains.kotlin.ir.builders.irGetObjectValue
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.expressions.IrExpression
@@ -31,20 +33,42 @@ internal val IrClass.mapperTransfer: IrClass
         .single { it.classOrNull?.owner?.classId == Shuttle.Adapter.Mapper.classId }
         .let { (it as IrSimpleType).arguments[1].typeOrFail.classOrFail.owner }
 
-// The mapper of a composite, or EnumMapper for an enum no composite maps.
+// The mapper of a composite, or the automatic mapper of an enum or of a sealed hierarchy of
+// objects no composite maps.
 internal fun Map<IrClass, IrClass>.mapperOf(type: IrClass, finder: DeclarationFinder): IrClass? {
-    val enumMapper = finder.findClass(Shuttle.Adapter.EnumMapper.classId)?.owner
-    return this[type] ?: enumMapper?.takeIf { type.kind == ClassKind.ENUM_CLASS }
+    this[type]?.let { return it }
+
+    val automatic = when {
+        type.kind == ClassKind.ENUM_CLASS -> Shuttle.Adapter.EnumMapper.classId
+        type.sealedObjects() != null -> Shuttle.Adapter.SealedObjectMapper.classId
+        else -> return null
+    }
+
+    return finder.findClass(automatic)?.owner
 }
 
-// The type of a mapper, which is generic for an enum, like EnumMapper<Status>.
-internal fun IrClass.mapperType(type: IrType): IrType =
-    if (classId == Shuttle.Adapter.EnumMapper.classId) typeWith(type) else defaultType
+private val IrClass.isAutomaticMapper: Boolean
+    get() = classId == Shuttle.Adapter.EnumMapper.classId ||
+            classId == Shuttle.Adapter.SealedObjectMapper.classId
 
-// The mapper object, or EnumMapper(Type.entries) for an enum.
-internal fun IrBuilderWithScope.irMapper(mapper: IrClass, type: IrType): IrExpression {
-    if (mapper.classId != Shuttle.Adapter.EnumMapper.classId) {
+// The type of a mapper, which is generic for an enum or a sealed hierarchy of objects, like
+// EnumMapper<Status>.
+internal fun IrClass.mapperType(type: IrType): IrType =
+    if (isAutomaticMapper) typeWith(type) else defaultType
+
+// The mapper object, EnumMapper(Type.entries) for an enum, or SealedObjectMapper(objects, sizes)
+// for a sealed hierarchy of objects.
+internal fun IrBuilderWithScope.irMapper(
+    mapper: IrClass,
+    type: IrType,
+    finder: DeclarationFinder
+): IrExpression {
+    if (!mapper.isAutomaticMapper) {
         return irGetObjectValue(mapper.defaultType, mapper.symbol)
+    }
+
+    if (mapper.classId == Shuttle.Adapter.SealedObjectMapper.classId) {
+        return irSealedObjectMapper(mapper, type, finder)
     }
 
     val entries = type.classOrFail.owner.getPropertyGetter("entries")!!
@@ -74,7 +98,7 @@ internal fun IrBuilderWithScope.irComposite(
         irGetObjectValue(companion.defaultType, companion.symbol)
     }
 
-    return IrComposite(irMapper(mapper, type), adapter)
+    return IrComposite(irMapper(mapper, type, finder), adapter)
 }
 
 // CompositeAdapter<Type, Mapper, Transfer, Reference>(Mapper, transfer adapter)
@@ -104,5 +128,22 @@ internal fun IrBuilderWithScope.irCompositeAdapter(
         this.type = adapter.typeWith(arguments)
         this.arguments[0] = composite.mapper
         this.arguments[1] = composite.transfer
+    }
+}
+
+// SealedObjectMapper(listOf(objects), listOf(sizes)), in the order the client lists them.
+private fun IrBuilderWithScope.irSealedObjectMapper(
+    mapper: IrClass,
+    type: IrType,
+    finder: DeclarationFinder
+): IrExpression {
+    val objects = type.classOrFail.owner.sealedObjects()!!
+    val intType = context.irBuiltIns.intType
+    val values = objects.map { irGetObject(it.objectClass.symbol) }
+
+    return irCallConstructor(mapper.primaryConstructor!!.symbol, listOf(type)).apply {
+        this.type = mapper.typeWith(type)
+        arguments[0] = irList(type, values, finder)
+        arguments[1] = irList(intType, objects.map { irInt(it.size) }, finder)
     }
 }

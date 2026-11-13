@@ -15,7 +15,7 @@ import shuttle.reference.Reference
 
 internal class ServiceLambdaImpl(
     private val suspend: Boolean,
-    private val body: LambdaBody.() -> Unit
+    private val body: ServiceLambdaScope.() -> Unit
 ) : ServiceLambda {
 
     // CreateLambda, then the body as a task the server runs at each call.
@@ -38,11 +38,11 @@ internal val ServiceLambda.impl: ServiceLambdaImpl
 
 // The body of a lambda. Its values are read like the results of a call, its result pushed like
 // the arguments of one.
-internal class LambdaBody(private val task: Block<Nothing>) {
+internal class LambdaBody(private val task: Block<Nothing>) : ServiceLambdaScope {
 
     private val values = mutableListOf<ExportField<*>>()
 
-    fun <A> value(adapter: ExportAdapter<A, *>): A {
+    override fun <A> value(adapter: ExportAdapter<A, *>): A {
         val fields = mutableListOf<ExportField<A>>()
 
         val value = ExporterImpl(
@@ -56,8 +56,7 @@ internal class LambdaBody(private val task: Block<Nothing>) {
         return value
     }
 
-    // A body that never ends normally, like one throwing, pushes no result.
-    fun <R> returning(result: Descriptor<R>?, body: BlockScope<Nothing>.() -> R) {
+    override fun <R> returning(result: Descriptor<R>?, body: BlockScope<Nothing>.() -> R) {
         values.asReversed().forEach { it.variable.store(task) }
 
         val value = task.scoped(body).getOrNull() ?: return

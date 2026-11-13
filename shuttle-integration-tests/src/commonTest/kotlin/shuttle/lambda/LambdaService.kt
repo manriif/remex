@@ -39,6 +39,9 @@ interface LambdaService {
 
     fun rows(count: Int, action: (Row) -> Unit)
 
+    // A lambda with a receiver, like kapi's scopes.
+    fun visit(count: Int, action: Row.(Int) -> Unit)
+
     // Folds the numbers through a lambda of two values giving a model.
     fun accumulate(numbers: List<Int>, operation: (Int, Int) -> Step): Int
 
@@ -53,10 +56,17 @@ interface LambdaService {
 
     fun runStored(): Int
 
+    fun twice(value: Int): Int
+
+    fun storeSuspending(action: suspend () -> Int)
+
     suspend fun pause(): Int
 
     // Calls the cleanup with the value when the program passes one, like a Ksqlite bind.
     fun bind(value: Int, cleanup: ((Int) -> Unit)? = null): Int
+
+    // Five values, like an authorizer: an action, its details, some nullable.
+    fun authorize(check: (Int, String, String?, Boolean, Long) -> Boolean): String
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -91,6 +101,10 @@ class LambdaServerService {
 
     override fun index(receiver: CursorRow): Int = receiver.index
 
+    override fun visit(count: Int, action: CursorRow.(Int) -> Unit) {
+        repeat(count) { CursorRow(it).action(it * 10) }
+    }
+
     override fun accumulate(numbers: List<Int>, operation: (Int, Int) -> Step): Int =
         numbers.fold(0) { total, number -> operation(total, number).value }
 
@@ -115,9 +129,24 @@ class LambdaServerService {
 
     override fun runStored(): Int = stored!!()
 
+    override fun twice(value: Int): Int = value * 2
+
+    var storedSuspending: (suspend () -> Int)? = null
+
+    override fun storeSuspending(action: suspend () -> Int) {
+        storedSuspending = action
+    }
+
     override fun bind(value: Int, cleanup: ((Int) -> Unit)?): Int {
         cleanup?.invoke(value)
         return value
+    }
+
+    override fun authorize(check: (Int, String, String?, Boolean, Long) -> Boolean): String {
+        val allowed = check(1, "main", null, true, 7L)
+        val denied = check(2, "temp", "table", false, 0L)
+
+        return "$allowed $denied"
     }
 
     override suspend fun pause(): Int {

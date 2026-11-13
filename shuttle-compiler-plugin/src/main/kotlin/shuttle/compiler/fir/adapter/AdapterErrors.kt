@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.psi.KtElement
 internal object AdapterErrors : KtDiagnosticsContainer() {
 
     val INVALID_MODEL by error1<KtElement, ClassId>()
+    val UNSUPPORTED_GENERIC_MODEL by error1<KtElement, ClassId>()
     val CONFLICTING_MODEL_ANNOTATIONS by error2<KtElement, ClassId, ClassId>()
     val TRANSFER_MODEL_EXPECTED by error3<KtElement, ClassId, ClassId, ClassId>()
     val NON_PROPERTY_PARAMETER by error2<KtElement, Name, ClassId>()
@@ -75,8 +76,15 @@ private object AdapterErrorMessages : BaseDiagnosticRendererFactory() {
     override val MAP by KtDiagnosticFactoryToRendererMap("Shuttle") { map ->
         map.put(
             AdapterErrors.INVALID_MODEL,
-            "{0} can only annotate a concrete, non-inner class with a primary constructor and no " +
-                    "type parameters.",
+            "{0} can only annotate a concrete, non-inner class with a primary constructor.",
+            ANNOTATION
+        )
+
+        map.put(
+            AdapterErrors.UNSUPPORTED_GENERIC_MODEL,
+            "{0} cannot annotate a generic class. A generic model has a single annotation, " +
+                    "neither @FunctionInput nor @Fault, is not sealed, and its type parameters " +
+                    "have no bounds.",
             ANNOTATION
         )
 

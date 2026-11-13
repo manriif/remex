@@ -1,8 +1,11 @@
 // FILE: test/SerializeClientServiceApi.kt
 
+@file:Suppress("DEPRECATION")
+
 package test
 
 import kotlin.Long
+import kotlin.Suppress
 import shuttle.`annotation`.FunctionOutput
 import shuttle.client.service.ServiceContainer
 
@@ -17,7 +20,10 @@ internal object SerializeClientServiceSignatures {
 
 // FILE: test/dsl/SerializeClientServiceDsl.kt
 
-@file:Suppress("FunctionName")
+@file:Suppress(
+  "FunctionName",
+  "DEPRECATION",
+)
 @file:OptIn(ShuttleGeneratedApi::class)
 
 package test.dsl

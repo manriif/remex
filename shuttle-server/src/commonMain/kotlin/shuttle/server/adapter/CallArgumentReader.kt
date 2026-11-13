@@ -11,47 +11,7 @@ public interface CallArgumentReader : FunctionArgumentReader {
     // Null when the program passes no lambda, read otherwise.
     public fun <F : Function<*>> readNullableLambda(read: () -> F): F?
 
-    // The lambda must not suspend, since its caller does not.
-    public fun <R> readLambda(result: (arguments: FunctionArgumentReader) -> R): () -> R
-
-    public fun <A, R> readLambda(
-        a: (value: A, results: FunctionResultWriter) -> Unit,
-        result: (arguments: FunctionArgumentReader) -> R
-    ): (A) -> R
-
-    public fun <A, B, R> readLambda(
-        a: (value: A, results: FunctionResultWriter) -> Unit,
-        b: (value: B, results: FunctionResultWriter) -> Unit,
-        result: (arguments: FunctionArgumentReader) -> R
-    ): (A, B) -> R
-
-    public fun <A, B, C, R> readLambda(
-        a: (value: A, results: FunctionResultWriter) -> Unit,
-        b: (value: B, results: FunctionResultWriter) -> Unit,
-        c: (value: C, results: FunctionResultWriter) -> Unit,
-        result: (arguments: FunctionArgumentReader) -> R
-    ): (A, B, C) -> R
-
-    // A suspend lambda runs on the thread of its program, whatever the context calling it.
-    public fun <R> readSuspendLambda(
-        result: (arguments: FunctionArgumentReader) -> R
-    ): suspend () -> R
-
-    public fun <A, R> readSuspendLambda(
-        a: (value: A, results: FunctionResultWriter) -> Unit,
-        result: (arguments: FunctionArgumentReader) -> R
-    ): suspend (A) -> R
-
-    public fun <A, B, R> readSuspendLambda(
-        a: (value: A, results: FunctionResultWriter) -> Unit,
-        b: (value: B, results: FunctionResultWriter) -> Unit,
-        result: (arguments: FunctionArgumentReader) -> R
-    ): suspend (A, B) -> R
-
-    public fun <A, B, C, R> readSuspendLambda(
-        a: (value: A, results: FunctionResultWriter) -> Unit,
-        b: (value: B, results: FunctionResultWriter) -> Unit,
-        c: (value: C, results: FunctionResultWriter) -> Unit,
-        result: (arguments: FunctionArgumentReader) -> R
-    ): suspend (A, B, C) -> R
+    // The lambda the program passes. Its generated function type, of any arity, passes its values
+    // on and returns what the call reads.
+    public fun readLambda(): ServiceLambdaCall
 }

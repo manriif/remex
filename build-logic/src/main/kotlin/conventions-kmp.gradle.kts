@@ -1,3 +1,6 @@
+import com.android.build.api.withAndroid
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+
 /**
  * Copyright (C) 2026 Maanrifa Bacar Ali
  *
@@ -24,9 +27,25 @@ plugins {
     id("conventions-kmp-base")
 }
 
+@OptIn(ExperimentalKotlinGradlePluginApi::class)
+@Suppress("UnstableApiUsage")
 kotlin {
-    applyDefaultHierarchyTemplate()
     applyKotlinConventions()
+
+    applyDefaultHierarchyTemplate {
+        common {
+            group(CONCURRENT_GROUP) {
+                group(NATIVE_GROUP)
+                withAndroid()
+                withJvm()
+            }
+
+            group(NON_CONCURRENT_GROUP) {
+                group(WEB_GROUP)
+                withWasmWasi()
+            }
+        }
+    }
 
     sourceSets.configureEach {
         languageSettings {

@@ -22,10 +22,10 @@ import shuttle.reference.FlowExportAdapter
 import shuttle.reference.FlowReference
 import shuttle.reference.FlowCollectorReference
 
-// Adapts a builtin value, or its nullable form, to program inputs and outputs.
+// Adapts a builtin value, or its nullable form, to program inputs and outputs. It transfers both
+// ways, like a type argument of a generic program transfer model.
 public sealed interface ReferenceValueAdapter<Value, Reference> :
-    ReferenceImportAdapter<Value, Reference>,
-    ExportAdapter<Reference, Value> {
+    ReferenceTransferAdapter<Value, Reference> {
 
     public val flow: ReferenceFlowAdapter<Value, Reference>
         get() = ReferenceFlowAdapterImpl(this)
@@ -97,3 +97,8 @@ private class ReferenceFlowAdapterImpl<Value, Reference>(
     override fun ReferenceImporter<Flow<Value>>.create(): FlowReference<Reference> =
         importFlow(Flow<Value>::self, element)
 }
+
+// Adapts a flow of model outputs, like the flow of a builtin adapter.
+public val <Export, Value> ExportAdapter<Export, Value>.flow:
+    ExportAdapter<FlowReference<Export>, Flow<Value>>
+    get() = FlowExportAdapter(this)

@@ -10,6 +10,11 @@ import org.jetbrains.kotlin.fir.declarations.FirCallableDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirNamedFunction
 import org.jetbrains.kotlin.fir.declarations.FirProperty
 import org.jetbrains.kotlin.fir.expressions.FirExpression
+import org.jetbrains.kotlin.fir.references.FirNamedReference
+import org.jetbrains.kotlin.fir.expressions.FirEnumEntryDeserializedAccessExpression
+import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
+import org.jetbrains.kotlin.fir.expressions.FirNamedArgumentExpression
+import org.jetbrains.kotlin.fir.expressions.FirAnnotationCall
 import org.jetbrains.kotlin.fir.expressions.FirLiteralExpression
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
@@ -17,6 +22,7 @@ import org.jetbrains.kotlin.fir.declarations.FirDeclaration
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.fir.types.ConeAttributes
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.ConeTypeParameterType
@@ -25,6 +31,7 @@ import org.jetbrains.kotlin.fir.types.FirResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.FirTypeProjectionWithVariance
 import org.jetbrains.kotlin.fir.types.FirTypeRef
 import org.jetbrains.kotlin.fir.types.FirUserTypeRef
+import org.jetbrains.kotlin.fir.types.isExtensionFunctionType
 import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.fir.types.isMarkedNullable
@@ -59,7 +66,9 @@ internal class SignatureFunction(
     val defaulted: Set<Name> = emptySet(),
     val setter: Boolean = false,
     val nullDefaulted: Set<Name> = emptySet(),
-    val programOnly: Boolean = false
+    val programOnly: Boolean = false,
+    val deprecation: Deprecation? = null,
+    val marker: ClassId? = null
 ) {
 
     val flow: Boolean
@@ -135,11 +144,13 @@ internal class SignatureFunction(
     }
 }
 
-// A type with its nullability and its type arguments.
+// A type with its nullability and its type arguments. A function type with a receiver has it as
+// its first argument, like Kotlin's FunctionN.
 internal class SignatureType(
     val classId: ClassId,
     val nullable: Boolean,
-    val arguments: List<SignatureType>
+    val arguments: List<SignatureType>,
+    val extension: Boolean = false
 ) {
 
     // The type as written, like kotlin/collections/List<kotlin/Int>?.
@@ -196,7 +207,9 @@ internal class SignatureType(
     ): ConeClassLikeType {
         if (isLambda) {
             val types = arguments.map { it.server(bindings, resources, handles) }
-            return classId.constructClassLikeType(types.toTypedArray(), nullable)
+            val attributes = if (extension) ExtensionFunction else ConeAttributes.Empty
+
+            return classId.constructClassLikeType(types.toTypedArray(), nullable, attributes)
         }
 
         val bound = bindings[classId] ?: return wire(resources, handles)
@@ -240,20 +253,69 @@ private fun FirClassLikeSymbol<*>.members(
     val declaration = (this as? FirRegularClassSymbol)?.fir ?: return emptyList()
     val file = declaringFile()
     val classProgramOnly = programOnly || declaration.isProgramOnly(file)
+    val classDeprecation = declaration.annotations.deprecation(file)
 
     return declaration.declarations.flatMap { member ->
         val memberProgramOnly = classProgramOnly || member.isProgramOnly(file)
+        val deprecation = member.annotations.deprecation(file) ?: classDeprecation
 
         when (member) {
             is FirNamedFunction -> {
-                listOfNotNull(member.signature(file, receiver, memberProgramOnly))
+                listOfNotNull(member.signature(file, receiver, memberProgramOnly, deprecation))
             }
 
-            is FirProperty -> member.signatures(file, receiver, memberProgramOnly)
+            is FirProperty -> member.signatures(file, receiver, memberProgramOnly, deprecation)
             else -> emptyList()
         }
     }
 }
+
+// A deprecation as written: its message, and its level when given, like ERROR.
+internal class Deprecation(val message: String, val level: String?)
+
+// The @Deprecated among the annotations, read as written, so the IDE resolves nothing first.
+// An unresolved annotation still holds its arguments as written in its call.
+internal fun List<FirAnnotation>.deprecation(file: FirFile?): Deprecation? {
+    val annotation = firstOrNull { it.classIdIn(file) == DeprecatedAnnotation } ?: return null
+    val arguments = annotation.writtenArguments()
+    val message = (arguments[DeprecatedMessage] as? FirLiteralExpression)?.value as? String
+
+    val level = when (val expression = arguments[DeprecatedLevel]) {
+        is FirEnumEntryDeserializedAccessExpression -> expression.enumEntryName.asString()
+        is FirQualifiedAccessExpression -> {
+            (expression.calleeReference as? FirNamedReference)?.name?.asString()
+        }
+
+        else -> null
+    }
+
+    return Deprecation(message.orEmpty(), level)
+}
+
+private fun FirAnnotation.writtenArguments(): Map<Name, FirExpression> {
+    if (argumentMapping.mapping.isNotEmpty()) {
+        return argumentMapping.mapping
+    }
+
+    val arguments = (this as? FirAnnotationCall)?.argumentList?.arguments.orEmpty()
+
+    return arguments.mapIndexedNotNull { index, argument ->
+        when (argument) {
+            is FirNamedArgumentExpression -> argument.name to argument.expression
+            else -> DeprecatedParameters.getOrNull(index)?.let { it to argument }
+        }
+    }.toMap()
+}
+
+private val DeprecatedAnnotation = StandardClassIds.Annotations.Deprecated
+private val DeprecatedMessage = Name.identifier("message")
+private val DeprecatedLevel = Name.identifier("level")
+
+private val DeprecatedParameters = listOf(
+    DeprecatedMessage,
+    Name.identifier("replaceWith"),
+    DeprecatedLevel
+)
 
 // Whether the declaration is marked @ProgramOnly, read as written.
 private fun FirDeclaration.isProgramOnly(file: FirFile?): Boolean =
@@ -263,7 +325,8 @@ private fun FirDeclaration.isProgramOnly(file: FirFile?): Boolean =
 private fun FirNamedFunction.signature(
     file: FirFile?,
     member: SignatureType?,
-    programOnly: Boolean
+    programOnly: Boolean,
+    deprecation: Deprecation?
 ): SignatureFunction? {
     val modality = status.modality
     val abstract = modality == Modality.ABSTRACT || modality == null && body == null
@@ -291,7 +354,9 @@ private fun FirNamedFunction.signature(
         inline = inline,
         defaulted = valueParameters.filter { it.defaultValue != null }.map { it.name }.toSet(),
         nullDefaulted = nullDefaulted.toSet(),
-        programOnly = programOnly
+        programOnly = programOnly,
+        deprecation = deprecation,
+        marker = member?.classId
     )
 }
 
@@ -313,7 +378,8 @@ private val ProgramOnlyAnnotation = Shuttle.Annotation.ProgramOnly.classId
 private fun FirProperty.signatures(
     file: FirFile?,
     member: SignatureType?,
-    programOnly: Boolean
+    programOnly: Boolean,
+    deprecation: Deprecation?
 ): List<SignatureFunction> {
     val modality = status.modality
     val bodyless = initializer == null && getter?.body == null && setter?.body == null
@@ -333,7 +399,9 @@ private fun FirProperty.signatures(
         output = type,
         suspend = false,
         property = true,
-        programOnly = programOnly
+        programOnly = programOnly,
+        deprecation = deprecation,
+        marker = member?.classId
     )
 
     val setter = SignatureFunction(
@@ -344,7 +412,9 @@ private fun FirProperty.signatures(
         suspend = false,
         property = true,
         setter = true,
-        programOnly = programOnly
+        programOnly = programOnly,
+        deprecation = deprecation,
+        marker = member?.classId
     )
 
     return listOfNotNull(getter, setter.takeIf { isVar })
@@ -367,8 +437,8 @@ private fun FirCallableDeclaration.receiver(
 }
 
 // A type from a library is resolved already, a type from source is read from its file.
-// A type parameter is read as AnyValue, a function type as the FunctionN class of its parameters
-// and output, or SuspendFunctionN. A function type with a receiver is not read.
+// A type parameter is read as AnyValue, a function type as the FunctionN class of its receiver,
+// parameters and output, or SuspendFunctionN.
 private fun FirTypeRef.signatureType(
     file: FirFile?,
     generic: Set<Name> = emptySet()
@@ -397,20 +467,17 @@ private fun FirUserTypeRef.userType(file: FirFile?, generic: Set<Name>): Signatu
 }
 
 private fun FirFunctionTypeRef.functionType(file: FirFile?, generic: Set<Name>): SignatureType? {
-    if (receiverTypeRef != null) {
-        return null
-    }
-
-    val types = parameters.map { it.returnTypeRef } + returnTypeRef
+    val types = listOfNotNull(receiverTypeRef) + parameters.map { it.returnTypeRef } + returnTypeRef
     val arguments = types.map { it.signatureType(file, generic) ?: return null }
+    val arity = arguments.size - 1
 
     val classId = if (isSuspend) {
-        StandardClassIds.SuspendFunctionN(parameters.size)
+        StandardClassIds.SuspendFunctionN(arity)
     } else {
-        StandardClassIds.FunctionN(parameters.size)
+        StandardClassIds.FunctionN(arity)
     }
 
-    return SignatureType(classId, isMarkedNullable, arguments)
+    return SignatureType(classId, isMarkedNullable, arguments, receiverTypeRef != null)
 }
 
 private fun ConeKotlinType.signatureType(): SignatureType? {
@@ -421,8 +488,16 @@ private fun ConeKotlinType.signatureType(): SignatureType? {
     val type = this as? ConeClassLikeType ?: return null
     val arguments = type.typeArguments.map { it.type?.signatureType() ?: return null }
 
-    return SignatureType(type.lookupTag.classId, type.isMarkedNullable, arguments)
+    return SignatureType(
+        classId = type.lookupTag.classId,
+        nullable = type.isMarkedNullable,
+        arguments = arguments,
+        extension = type.isExtensionFunctionType
+    )
 }
+
+// The attributes of a function type with a receiver, like Row.(Int) -> Unit.
+private val ExtensionFunction = ConeAttributes.WithExtensionFunctionType
 
 private val AnyValue = Shuttle.Annotation.TypeParameter.classId
 

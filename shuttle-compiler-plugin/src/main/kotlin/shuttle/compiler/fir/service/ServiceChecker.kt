@@ -22,6 +22,8 @@ import org.jetbrains.kotlin.fir.visitors.FirVisitorVoid
 import org.jetbrains.kotlin.fir.declarations.getAnnotationByClassId
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.fir.declarations.primaryConstructorIfAny
+import org.jetbrains.kotlin.fir.symbols.SymbolInternals
+import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
@@ -29,6 +31,8 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
+import org.jetbrains.kotlin.fir.types.constructClassLikeType
+import org.jetbrains.kotlin.fir.types.isMarkedNullable
 import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.name.ClassId
@@ -89,6 +93,12 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             reporter.reportOn(annotation.source, ServiceErrors.DUPLICATE_FAULT_NAME, name)
         }
 
+        val markers = service.declaredResources + service.declaredHandles
+
+        markers.groupBy { it.shortClassName }.filterValues { it.size > 1 }.keys.forEach { name ->
+            reporter.reportOn(annotation.source, ServiceErrors.MARKER_INTERFACE_CLASH, name)
+        }
+
         service.functions.forEach { function ->
             checkStreams(function, annotation.source, session)
             checkComposites(function, service.composites, annotation.source, session)
@@ -115,7 +125,9 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
     // Only an inline function may be generic, nothing else crosses the wire without a concrete
     // type. A default runs on the side leaving its parameter out: the client of a direct call, or
     // the server of a program. Neither holds the service, nor a resource or handle as declared.
-    @OptIn(DirectDeclarationsAccess::class)
+    // The members of the markers declared in this module are checked too, their marker being
+    // their receiver.
+    @OptIn(DirectDeclarationsAccess::class, SymbolInternals::class)
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun checkDefaults(declaration: FirRegularClass, service: ServiceDescription) {
         val markers = service.resources + service.handles
@@ -136,33 +148,100 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
                 ?.takeIf { it.typeRef.coneType.holdsMarker(markers) }
                 ?.symbol
 
-            // A lambda holding a marker defaults to null, which reads nothing.
-            val handled = function.valueParameters
-                .filter { it.returnTypeRef.coneType.holdsMarker(markers) }
-                .filter { !it.returnTypeRef.coneType.isSomeFunctionType(context.session) }
-                .map { it.symbol }
-                .toSet()
+            checkDefaults(function, declaration.symbol, receiver, markers)
+        }
 
-            function.valueParameters.filter { it.defaultValue != null }.forEach { parameter ->
-                if (parameter.symbol in handled) {
-                    reporter.reportOn(
-                        parameter.source,
-                        ServiceErrors.DEFAULTED_HANDLE,
-                        function.name,
-                        parameter.name
-                    )
-                }
+        val sourceMarkers = markers
+            .mapNotNull { context.session.symbolProvider.getClassLikeSymbolByClassId(it) }
+            .filterIsInstance<FirRegularClassSymbol>()
+            .filter { it.origin == FirDeclarationOrigin.Source }
+            .distinct()
 
-                val reads = parameter.defaultValue!!.reads(declaration.symbol, receiver, handled)
+        // A marker member and an extension of the service body on its marker are both server
+        // functions taking the marker.
+        val members = sourceMarkers.flatMap { marker ->
+            val members = marker.fir.declarations.filterIsInstance<FirNamedFunction>()
 
-                if (reads) {
-                    reporter.reportOn(
-                        parameter.source,
-                        ServiceErrors.DEFAULT_READS_HANDLE,
-                        function.name,
-                        parameter.name
-                    )
-                }
+            members.forEach { function ->
+                checkDefaults(function, declaration.symbol, marker, markers)
+            }
+
+            members.map { it to marker.classId.constructClassLikeType() }
+        }
+
+        checkErasure(functions.map { it to it.receiverParameter?.typeRef?.coneType } + members)
+    }
+
+    // Functions of the same receiver differing only by nullability would clash on the JVM, in
+    // the server functions and in the direct calls. A nullable primitive is boxed, so it differs.
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    private fun checkErasure(functions: List<Pair<FirNamedFunction, ConeKotlinType?>>) {
+        val groups = functions.groupBy { (function, receiver) ->
+            val types = listOfNotNull(receiver) + function.valueParameters.map {
+                it.returnTypeRef.coneType
+            }
+
+            listOf(function.name.asString()) + types.map { it.erasure(context.session) }
+        }
+
+        // Exact duplicates are reported as server signature clashes.
+        groups.values.forEach { erased ->
+            val clashing = erased.distinctBy { (function, receiver) ->
+                listOfNotNull(receiver) + function.valueParameters.map { it.returnTypeRef.coneType }
+            }
+
+            clashing.drop(1).forEach { (function, _) ->
+                reporter.reportOn(
+                    function.source,
+                    ServiceErrors.NULLABILITY_OVERLOAD,
+                    function.name
+                )
+            }
+        }
+    }
+
+    // The class a type erases to on the JVM, a nullable primitive being boxed.
+    private fun ConeKotlinType.erasure(session: FirSession): String {
+        val type = fullyExpandedType(session)
+        val classId = type.classId ?: return "?"
+        val boxed = type.isMarkedNullable && classId in StandardClassIds.primitiveTypes
+
+        return classId.asString() + if (boxed) "?" else ""
+    }
+
+    // A default may read neither the service, nor a receiver holding a marker, nor a parameter
+    // holding one.
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    private fun checkDefaults(
+        function: FirNamedFunction,
+        service: FirBasedSymbol<*>,
+        receiver: FirBasedSymbol<*>?,
+        markers: List<ClassId>
+    ) {
+        // A lambda holding a marker defaults to null, which reads nothing.
+        val handled = function.valueParameters
+            .filter { it.returnTypeRef.coneType.holdsMarker(markers) }
+            .filter { !it.returnTypeRef.coneType.isSomeFunctionType(context.session) }
+            .map { it.symbol }
+            .toSet()
+
+        function.valueParameters.filter { it.defaultValue != null }.forEach { parameter ->
+            if (parameter.symbol in handled) {
+                reporter.reportOn(
+                    parameter.source,
+                    ServiceErrors.DEFAULTED_HANDLE,
+                    function.name,
+                    parameter.name
+                )
+            }
+
+            if (parameter.defaultValue!!.reads(service, receiver, handled)) {
+                reporter.reportOn(
+                    parameter.source,
+                    ServiceErrors.DEFAULT_READS_HANDLE,
+                    function.name,
+                    parameter.name
+                )
             }
         }
     }
@@ -423,13 +502,16 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
 
     // A lambda is a trailing parameter of a function, like a Kotlin trailing lambda. The server
     // calls it while the function runs, so it takes values the function could return, at most
-    // three, and gives a result the function could take. Only programs pass lambdas.
+    // 22, and gives a result the function could take. Its receiver is a marker, which programs
+    // get as a context. Only programs pass lambdas.
     context(context: CheckerContext, reporter: DiagnosticReporter)
     private fun checkLambdas(
         service: ServiceDescription,
         source: KtSourceElement?,
         session: FirSession
     ) {
+        val markers = service.resources + service.handles
+
         service.functions.forEach { function ->
             val signature = function.signature
             val lambdas = signature.lambdas.map { it.second }
@@ -452,7 +534,10 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
                     name in signature.defaulted && name !in signature.nullDefaulted
                 } -> "defaults a lambda to something else than null"
 
-                lambdas.any { it.arguments.size > 4 } -> "takes a lambda of more than three values"
+                lambdas.any { it.arguments.size > 23 } -> "takes a lambda of more than 22 values"
+
+                lambdas.any { it.extension && it.arguments.first().classId !in markers } ->
+                    "takes a lambda whose receiver is not a resource or handle marker"
 
                 (values + results).any { it.holdsLambda } ->
                     "takes a lambda taking or giving another one"
@@ -622,9 +707,9 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         val visited = mutableSetOf<ClassId>()
         val mapped = models.flatMap { it.mappedComposites(session, visited) }.distinct()
 
-        // An enum no composite maps needs no declaration.
+        // An enum or a sealed hierarchy of objects no composite maps needs no declaration.
         val undeclared = mapped.filter { (type, mapper) ->
-            mapper != Shuttle.Adapter.EnumMapper.classId && composites[type] != mapper
+            !mapper.isAutomaticMapper && composites[type] != mapper
         }
 
         undeclared.forEach { (type, mapper) ->

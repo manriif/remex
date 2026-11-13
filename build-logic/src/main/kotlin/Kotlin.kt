@@ -26,6 +26,11 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinProjectExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
+const val CONCURRENT_GROUP = "concurrent"
+const val NON_CONCURRENT_GROUP = "nonConcurrent"
+const val NATIVE_GROUP = "native"
+const val WEB_GROUP = "web"
+
 internal fun <E> E.applyKotlinConventions()
         where E : KotlinProjectExtension,
               E : HasConfigurableKotlinCompilerOptions<*> {

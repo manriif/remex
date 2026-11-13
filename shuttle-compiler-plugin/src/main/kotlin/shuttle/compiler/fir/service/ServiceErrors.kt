@@ -41,11 +41,13 @@ internal object ServiceErrors : KtDiagnosticsContainer() {
     val HOT_FLOW by error1<KtElement, Name>()
     val UNSUPPORTED_INLINE_TYPE by error1<KtElement, Name>()
     val GENERIC_OUTSIDE_INLINE by error1<KtElement, Name>()
+    val NULLABILITY_OVERLOAD by error1<KtElement, Name>()
     val HIDDEN_MODEL by error2<KtElement, Name, ClassId>()
     val DEFAULTED_HANDLE by error2<KtElement, Name, Name>()
     val DEFAULT_READS_HANDLE by error2<KtElement, Name, Name>()
     val RECEIVER_PARAMETER by error1<KtElement, Name>()
     val SERVER_SIGNATURE_CLASH by error1<KtElement, Name>()
+    val MARKER_INTERFACE_CLASH by error1<KtElement, Name>()
 
     override fun getRendererFactory(): BaseDiagnosticRendererFactory = ServiceErrorMessages
 }
@@ -237,6 +239,20 @@ private object ServiceErrorMessages : BaseDiagnosticRendererFactory() {
             ServiceErrors.GENERIC_OUTSIDE_INLINE,
             "Function ''{0}'' crosses the wire, so it cannot have a type parameter. Only " +
                     "inline functions can.",
+            CommonRenderers.NAME
+        )
+
+        map.put(
+            ServiceErrors.NULLABILITY_OVERLOAD,
+            "Function ''{0}'' differs from another only by nullability, which the JVM erases. " +
+                    "Declare one taking the nullable type, it accepts both.",
+            CommonRenderers.NAME
+        )
+
+        map.put(
+            ServiceErrors.MARKER_INTERFACE_CLASH,
+            "Several markers are named ''{0}'', and the server functions of each marker are " +
+                    "an interface named like it. Rename one.",
             CommonRenderers.NAME
         )
 

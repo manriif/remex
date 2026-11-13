@@ -2,6 +2,7 @@ package shuttle.reference
 
 import shuttle.adapter.EnumMapper
 import shuttle.adapter.Mapper
+import shuttle.adapter.SealedObjectMapper
 
 // A value as an invocable holds it. The client gives programs its API.
 public interface Reference
@@ -99,3 +100,6 @@ public interface CompositeReference<T, M : Mapper<T, *>> :
 
 // An enum no composite maps, which crosses as the position of its entry.
 public typealias EnumReference<E> = CompositeReference<E, EnumMapper<E>>
+
+// An object of a sealed hierarchy whose cases are all objects, held as its position.
+public typealias SealedObjectReference<T> = CompositeReference<T, SealedObjectMapper<T & Any>>

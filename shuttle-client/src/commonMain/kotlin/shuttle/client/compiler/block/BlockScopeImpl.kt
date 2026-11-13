@@ -1,6 +1,15 @@
 package shuttle.client.compiler.block
 
 import shuttle.client.compiler.flow.EnumWhenImpl
+import shuttle.client.compiler.flow.MappedObjectWhenImpl
+import shuttle.client.compiler.flow.RangeWhenImpl
+import shuttle.client.compiler.flow.SealedObjectWhenImpl
+import shuttle.client.compiler.flow.SubjectWhenImpl
+import shuttle.client.dsl.flow.RangeWhenScope
+import shuttle.client.dsl.flow.SubjectWhenScope
+import shuttle.client.dsl.flow.SealedObjectWhenScope
+import shuttle.adapter.SealedObjectMapper
+import shuttle.reference.SealedObjectReference
 import shuttle.client.compiler.reference.twinOf
 import shuttle.client.compiler.reference.sealed
 import shuttle.client.compiler.reference.SealedReferenceImpl
@@ -490,6 +499,195 @@ internal class BlockScopeImpl<R : Any>(
         body: EnumWhenScope<R, E, T>.() -> Unit
     ): Conditional<R, T> = notClosed {
         EnumWhenImpl<R, E, T>(scopeBlock.child("when"), value).apply(body)
+    }
+
+    override fun <T> When(
+        value: BooleanReference,
+        body: SubjectWhenScope<R, BooleanReference, Boolean, T>.() -> Unit
+    ): Conditional<R, T> = notClosed {
+        val subject = value.once()
+        val literal: (Boolean) -> BooleanReference = LiteralScopeImpl::Literal
+
+        SubjectWhenImpl<R, BooleanReference, Boolean, T>(scopeBlock.child("when"), subject, literal)
+            .apply(body)
+    }
+
+    override fun <T> When(
+        value: ByteReference,
+        body: RangeWhenScope<R, ByteReference, Byte, T>.() -> Unit
+    ): Conditional<R, T> = notClosed {
+        // The subject is read before the when block opens.
+        val subject = value.once()
+
+        RangeWhenImpl<R, ByteReference, Byte, T>(
+            block = scopeBlock.child("when"),
+            subject = subject,
+            literal = LiteralScopeImpl::Literal,
+            within = ::numericWithin
+        ).apply(body)
+    }
+
+    override fun <T> When(
+        value: ShortReference,
+        body: RangeWhenScope<R, ShortReference, Short, T>.() -> Unit
+    ): Conditional<R, T> = notClosed {
+        // The subject is read before the when block opens.
+        val subject = value.once()
+
+        RangeWhenImpl<R, ShortReference, Short, T>(
+            block = scopeBlock.child("when"),
+            subject = subject,
+            literal = LiteralScopeImpl::Literal,
+            within = ::numericWithin
+        ).apply(body)
+    }
+
+    override fun <T> When(
+        value: IntReference,
+        body: RangeWhenScope<R, IntReference, Int, T>.() -> Unit
+    ): Conditional<R, T> = notClosed {
+        // The subject is read before the when block opens.
+        val subject = value.once()
+
+        RangeWhenImpl<R, IntReference, Int, T>(
+            block = scopeBlock.child("when"),
+            subject = subject,
+            literal = LiteralScopeImpl::Literal,
+            within = ::numericWithin
+        ).apply(body)
+    }
+
+    override fun <T> When(
+        value: LongReference,
+        body: RangeWhenScope<R, LongReference, Long, T>.() -> Unit
+    ): Conditional<R, T> = notClosed {
+        // The subject is read before the when block opens.
+        val subject = value.once()
+
+        RangeWhenImpl<R, LongReference, Long, T>(
+            block = scopeBlock.child("when"),
+            subject = subject,
+            literal = LiteralScopeImpl::Literal,
+            within = ::numericWithin
+        ).apply(body)
+    }
+
+    override fun <T> When(
+        value: FloatReference,
+        body: RangeWhenScope<R, FloatReference, Float, T>.() -> Unit
+    ): Conditional<R, T> = notClosed {
+        // The subject is read before the when block opens.
+        val subject = value.once()
+
+        RangeWhenImpl<R, FloatReference, Float, T>(
+            block = scopeBlock.child("when"),
+            subject = subject,
+            literal = LiteralScopeImpl::Literal,
+            within = ::numericWithin
+        ).apply(body)
+    }
+
+    override fun <T> When(
+        value: DoubleReference,
+        body: RangeWhenScope<R, DoubleReference, Double, T>.() -> Unit
+    ): Conditional<R, T> = notClosed {
+        // The subject is read before the when block opens.
+        val subject = value.once()
+
+        RangeWhenImpl<R, DoubleReference, Double, T>(
+            block = scopeBlock.child("when"),
+            subject = subject,
+            literal = LiteralScopeImpl::Literal,
+            within = ::numericWithin
+        ).apply(body)
+    }
+
+    override fun <T> When(
+        value: CharReference,
+        body: RangeWhenScope<R, CharReference, Char, T>.() -> Unit
+    ): Conditional<R, T> = notClosed {
+        // The subject is read before the when block opens.
+        val subject = value.once()
+
+        RangeWhenImpl<R, CharReference, Char, T>(
+            block = scopeBlock.child("when"),
+            subject = subject,
+            literal = LiteralScopeImpl::Literal,
+            within = ::charWithin
+        ).apply(body)
+    }
+
+    override fun <T> When(
+        value: StringReference,
+        body: RangeWhenScope<R, StringReference, String, T>.() -> Unit
+    ): Conditional<R, T> = notClosed {
+        // The subject is read before the when block opens.
+        val subject = value.once()
+
+        RangeWhenImpl<R, StringReference, String, T>(
+            block = scopeBlock.child("when"),
+            subject = subject,
+            literal = LiteralScopeImpl::Literal,
+            within = ::stringWithin
+        ).apply(body)
+    }
+
+    override fun <V : Reference, K, T> When(
+        value: V,
+        literal: (K) -> V,
+        body: SubjectWhenScope<R, V, K, T>.() -> Unit
+    ): Conditional<R, T> = notClosed {
+        // The subject is read before the when block opens.
+        val subject = value.once()
+
+        SubjectWhenImpl<R, V, K, T>(scopeBlock.child("when"), subject, literal).apply(body)
+    }
+
+    // The subject of a when, read once into locals, so each branch compares the same value.
+    private fun <V> V.once(): V {
+        val variables = leavesOf(this).map { leaf ->
+            val variable = scopeBlock.variables.createLocal("when_subject", leaf.valueType)
+
+            leaf.operand.emit(scopeBlock)
+            variable.store(scopeBlock)
+
+            variable
+        }
+
+        return readFrom(variables)
+    }
+
+    private fun <N : NumberReference<N>> numericWithin(value: N, first: N, last: N) =
+        value.numeric.GreaterThanOrEqual(first).impl.And(value.numeric.LessThanOrEqual(last))
+
+    private fun charWithin(value: CharReference, first: CharReference, last: CharReference) =
+        value.impl.GreaterThanOrEqual(first).impl.And(value.impl.LessThanOrEqual(last))
+
+    private fun stringWithin(
+        value: StringReference,
+        first: StringReference,
+        last: StringReference
+    ) = value.impl.GreaterThanOrEqual(first).impl.And(value.impl.LessThanOrEqual(last))
+
+    override fun <M : Any, P : Mapper<M, *>, T> When(
+        value: CompositeReference<M, P>,
+        objects: SealedObjectMapper<M>,
+        literal: (M) -> CompositeReference<M, P>,
+        body: SealedObjectWhenScope<R, M, T>.() -> Unit
+    ): Conditional<R, T> = notClosed {
+        // The subject is read before the when block opens.
+        val subject = value.once()
+
+        MappedObjectWhenImpl<R, M, P, T>(scopeBlock.child("when"), subject, objects, literal)
+            .apply(body)
+    }
+
+    override fun <M : Any, T> When(
+        value: SealedObjectReference<M>,
+        objects: SealedObjectMapper<M>,
+        body: SealedObjectWhenScope<R, M, T>.() -> Unit
+    ): Conditional<R, T> = notClosed {
+        SealedObjectWhenImpl<R, M, T>(scopeBlock.child("when"), value, objects).apply(body)
     }
 
     override fun Do(body: DoWhileScope<R>.(LoopControl) -> DoWhileCondition) = notClosed {

@@ -14,7 +14,7 @@ object Object
 <!INVALID_MODEL!>@FunctionInput<!>
 abstract class Abstract(val value: Int)
 
-<!INVALID_MODEL!>@FunctionInput<!>
+<!UNSUPPORTED_GENERIC_MODEL!>@FunctionInput<!>
 class Generic<T>(val value: Int)
 
 <!INVALID_MODEL!>@FunctionInput<!>

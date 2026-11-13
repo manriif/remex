@@ -2,7 +2,7 @@
 package test
 
 @ServerService(service = TestService::class)
-class TestServerService : TestServerServiceFunctions, Faults {
+class TestServerService : TestServerServiceFunctions, TestServerServiceHandles, Faults {
   companion object Companion : ServerServiceFactory<TestServerService> {
     private constructor() /* primary */ {
       super/*Any*/()
@@ -71,5 +71,11 @@ package test
 interface TestServerServiceFunctions {
   abstract fun twice(value: Int): Int
 
+}
+
+// FILE: TestServerServiceHandles.kt
+package test
+
+interface TestServerServiceHandles {
 }
 

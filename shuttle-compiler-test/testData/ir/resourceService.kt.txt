@@ -71,7 +71,7 @@ class DatabaseConnection : AutoCloseable {
 }
 
 @ServerService(service = DatabaseService::class, resources = [ResourceBinding(resource = Connection::class, type = DatabaseConnection::class)])
-class DatabaseServerService : DatabaseServerServiceFunctions, Faults {
+class DatabaseServerService : DatabaseServerServiceFunctions, Connection, DatabaseServerServiceHandles, Faults {
   companion object Companion : ServerServiceFactory<DatabaseServerService> {
     private constructor() /* primary */ {
       super/*Any*/()
@@ -217,8 +217,7 @@ interface DatabaseClientServiceInlines {
 package test
 
 interface DatabaseServerServiceFunctions {
-  fun DatabaseConnection.asHandle(): ResourceHandle<Connection> {
-    return resourceHandle<Connection>(resource = <this>)
+  interface Connection {
   }
 
   abstract fun name(receiver: DatabaseConnection): String
@@ -226,6 +225,16 @@ interface DatabaseServerServiceFunctions {
   abstract fun open(value: String): DatabaseConnection
 
   abstract fun query(receiver: DatabaseConnection, sql: String): Int
+
+}
+
+// FILE: DatabaseServerServiceHandles.kt
+package test
+
+interface DatabaseServerServiceHandles {
+  fun DatabaseConnection.asHandle(): ResourceHandle<Connection> {
+    return resourceHandle<Connection>(resource = <this>)
+  }
 
   val ResourceHandle<Connection>.resource: DatabaseConnection
     @JvmName(name = "getResourceOfConnection")

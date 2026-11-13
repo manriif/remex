@@ -135,7 +135,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
             val property = ClientServiceNames.property(fault.name, index.toString())
 
             stub.initializeProperty(property) { field ->
-                builder(field.symbol).registerFault(field, stub, registrars, fault, finder)
+                builder(field.symbol).registerFault(field, stub, registrars, fault, service, finder)
             }
         }
     }
@@ -243,6 +243,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         stub: IrClass,
         registrars: IrValueParameter,
         fault: IrServiceFault,
+        service: IrService,
         finder: DeclarationFinder
     ): IrExpression {
         val model = fault.model
@@ -264,7 +265,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
             typeArguments[1] = export.defaultType
             arguments[0] = faultsRegistrar
             arguments[1] = irString(fault.name.asString())
-            arguments[2] = irLong(Signature.fault(fault.name.asString(), model))
+            arguments[2] = irLong(Signature(service.composites).fault(fault.name.asString(), model))
             arguments[3] = irKClass(pluginContext, model)
             arguments[4] = fault.parent?.let { irKClass(pluginContext, it) } ?: irNull()
             arguments[5] = irGetObjectValue(companion.defaultType, companion.symbol)

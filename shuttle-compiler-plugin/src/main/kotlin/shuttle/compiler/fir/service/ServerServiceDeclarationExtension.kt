@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.fir.plugin.createCompanionObject
 import org.jetbrains.kotlin.fir.plugin.createDefaultPrivateConstructor
 import org.jetbrains.kotlin.fir.plugin.createMemberFunction
 import org.jetbrains.kotlin.fir.plugin.createMemberProperty
+import org.jetbrains.kotlin.fir.plugin.createNestedClass
 import org.jetbrains.kotlin.fir.plugin.createTopLevelClass
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
@@ -48,8 +49,8 @@ import shuttle.compiler.fir.getsCompanion
 import shuttle.compiler.fir.isCompanion
 import shuttle.compiler.fir.isGeneratedBy
 
-// Declares the functions interface a server service implements, and its factory companion,
-// which registers the entries of an instance.
+// Declares the interfaces a server service implements: its functions, those of each marker, and
+// its handle helpers. Also its factory companion, which registers the entries of an instance.
 internal class ServerServiceDeclarationExtension(session: FirSession) :
     FirDeclarationGenerationExtension(session) {
 
@@ -58,18 +59,20 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
     }
 
     ///////////////////////////////////////////////////////////////////////////
-    // Functions interface
+    // Interfaces
     ///////////////////////////////////////////////////////////////////////////
 
     @OptIn(ExperimentalTopLevelDeclarationsGenerationApi::class)
-    override fun getTopLevelClassIds(): Set<ClassId> =
-        serverServices().mapTo(mutableSetOf()) { ServerServiceNames.functions(it.classId) }
+    override fun getTopLevelClassIds(): Set<ClassId> = serverServices().flatMapTo(mutableSetOf()) {
+        listOf(it.functions, it.handles)
+    }
 
     // Internal like an internal server service, public otherwise.
     @OptIn(ExperimentalTopLevelDeclarationsGenerationApi::class)
     override fun generateTopLevelClassLikeDeclaration(classId: ClassId): FirClassLikeSymbol<*>? {
-        val serverService = serverServices().firstOrNull { it.functions == classId }
-            ?: return null
+        val serverService = serverServices().firstOrNull {
+            it.functions == classId || it.handles == classId
+        } ?: return null
 
         val internal = serverService.rawStatus.visibility == Visibilities.Internal
 
@@ -80,13 +83,19 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
     }
 
     ///////////////////////////////////////////////////////////////////////////
-    // Companion
+    // Nested classes
     ///////////////////////////////////////////////////////////////////////////
 
+    // The companion of a server service, or the marker interfaces of its functions interface.
     override fun getNestedClassifiersNames(
         classSymbol: FirClassSymbol<*>,
         context: NestedClassGenerationContext
     ): Set<Name> {
+        classSymbol.functionsOf?.let { serverService ->
+            val names = serverService.implementedServiceNames(session) ?: return emptySet()
+            return names.markers.mapTo(mutableSetOf()) { it.shortClassName }
+        }
+
         val needsCompanion = classSymbol is FirRegularClassSymbol &&
                 classSymbol.isServerService &&
                 classSymbol.getsCompanion(Key)
@@ -99,6 +108,12 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
         name: Name,
         context: NestedClassGenerationContext
     ): FirClassLikeSymbol<*>? {
+        if (owner.functionsOf != null) {
+            return createNestedClass(owner, name, Key, INTERFACE) {
+                modality = ABSTRACT
+            }.symbol
+        }
+
         if (owner !is FirRegularClassSymbol || !owner.isServerService) {
             return null
         }
@@ -130,23 +145,27 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
     // Members
     ///////////////////////////////////////////////////////////////////////////
 
-    // The interface takes names only, so a service from source needs no resolved arguments.
+    // The interfaces take names only, so a service from source needs no resolved arguments.
+    // The functions interface holds the functions of the service body, each marker interface
+    // those its marker declares, and the handles interface the helpers.
     override fun getCallableNamesForClass(
         classSymbol: FirClassSymbol<*>,
         context: MemberGenerationContext
     ): Set<Name> {
-        classSymbol.functionsOf?.let { serverService ->
+        classSymbol.declaring?.let { (serverService, marker) ->
             val names = serverService.implementedServiceNames(session) ?: return emptySet()
+            return names.members[marker].orEmpty()
+        }
+
+        classSymbol.handlesOf?.let { serverService ->
             val resources = serverService.resourceBindings(session).isNotEmpty()
             val handles = serverService.handleBindings(session).isNotEmpty()
 
-            val helpers = listOfNotNull(
+            return setOfNotNull(
                 ServerServiceNames.asHandle.takeIf { resources || handles },
                 ServerServiceNames.resource.takeIf { resources },
                 ServerServiceNames.value.takeIf { handles }
             )
-
-            return (names.functions.map { it.first } + helpers).toSet()
         }
 
         if (!classSymbol.isCompanion || classSymbol.serverService == null) {
@@ -156,76 +175,83 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
         return setOfNotNull(INIT.takeIf { classSymbol.isGenerated }, ServerServiceFactory.install)
     }
 
-    // The interface functions of this name, or the companion install.
+    // The interface functions of this name, the helpers, or the companion install.
     override fun generateFunctions(
         callableId: CallableId,
         context: MemberGenerationContext?
     ): List<FirNamedFunctionSymbol> {
         val owner = context?.owner ?: return emptyList()
+        val name = callableId.callableName
 
-        owner.functionsOf?.let { serverService ->
+        owner.declaring?.let { (serverService, marker) ->
             val service = serverService.implementedService(session) ?: return emptyList()
-            val resources = serverService.resourceBindings(session)
-            val handles = serverService.handleBindings(session)
-            val bindings = resources + handles
-            val name = callableId.callableName
-
-            if (name == ServerServiceNames.asHandle) {
-                val resourceHandles = resources.map { (marker, resource) ->
-                    asHandle(owner, marker, resource, Shuttle.Resource.handle)
-                }
-
-                val serverHandles = handles.map { (marker, type) ->
-                    asHandle(owner, marker, type, Shuttle.Handle.serverHandle)
-                }
-
-                return resourceHandles + serverHandles
-            }
+            val bindings = serverService.bindings()
 
             val functions = service.functions.filter {
-                it.name == name && !it.signature.serverProperty
+                it.name == name && it.signature.marker == marker && !it.signature.serverProperty
             }
 
             return functions.map { signature(owner, it.signature, bindings, service) }
         }
 
+        owner.handlesOf?.let { serverService ->
+            if (name != ServerServiceNames.asHandle) {
+                return emptyList()
+            }
+
+            val resourceHandles = serverService.resourceBindings(session).map {
+                (marker, resource) -> asHandle(owner, marker, resource, Shuttle.Resource.handle)
+            }
+
+            val serverHandles = serverService.handleBindings(session).map {
+                (marker, type) -> asHandle(owner, marker, type, Shuttle.Handle.serverHandle)
+            }
+
+            return resourceHandles + serverHandles
+        }
+
         return listOfNotNull(install(owner, callableId))
     }
 
-    // The resource of each handle the server service may hold, read by bound marker.
+    // The resource of each handle the server service may hold, read by bound marker, and the
+    // properties of the service body.
     override fun generateProperties(
         callableId: CallableId,
         context: MemberGenerationContext?
     ): List<FirPropertySymbol> {
         val owner = context?.owner ?: return emptyList()
-        val serverService = owner.functionsOf ?: return emptyList()
 
-        val helpers = when (callableId.callableName) {
-            ServerServiceNames.resource -> serverService.resourceBindings(session).map {
-                (marker, resource) -> held(owner, marker, resource, Shuttle.Resource.handle)
+        owner.handlesOf?.let { serverService ->
+            return when (callableId.callableName) {
+                ServerServiceNames.resource -> serverService.resourceBindings(session).map {
+                    (marker, resource) -> held(owner, marker, resource, Shuttle.Resource.handle)
+                }
+
+                ServerServiceNames.value -> serverService.handleBindings(session).map {
+                    (marker, type) -> held(owner, marker, type, Shuttle.Handle.serverHandle)
+                }
+
+                else -> emptyList()
             }
-
-            ServerServiceNames.value -> serverService.handleBindings(session).map {
-                (marker, type) -> held(owner, marker, type, Shuttle.Handle.serverHandle)
-            }
-
-            else -> emptyList()
         }
 
-        val service = serverService.implementedService(session) ?: return helpers
-        val bindings = serverService.resourceBindings(session) +
-                serverService.handleBindings(session)
+        val (serverService, marker) = owner.declaring ?: return emptyList()
+
+        if (marker != null) {
+            return emptyList()
+        }
+
+        val service = serverService.implementedService(session) ?: return emptyList()
+        val bindings = serverService.bindings()
 
         val accessors = service.functions.map { it.signature }.filter {
             it.serverProperty && it.name == callableId.callableName
         }
 
-        val properties = accessors.filter { !it.setter }.map { getter ->
+        return accessors.filter { !it.setter }.map { getter ->
             val variable = accessors.any { it.setter }
             property(owner, getter, variable, bindings, service)
         }
-
-        return helpers + properties
     }
 
     // val name: Output, abstract, from a property of the service body without a receiver, or a
@@ -369,6 +395,12 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
     private val FirRegularClassSymbol.functions: ClassId
         get() = ServerServiceNames.functions(classId)
 
+    private val FirRegularClassSymbol.handles: ClassId
+        get() = ServerServiceNames.handles(classId)
+
+    private fun FirRegularClassSymbol.bindings(): Map<ClassId, ClassId> =
+        resourceBindings(session) + handleBindings(session)
+
     // The server service of this generated functions interface.
     private val FirClassSymbol<*>.functionsOf: FirRegularClassSymbol?
         get() {
@@ -377,6 +409,35 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
             }
 
             return serverServices().firstOrNull { it.functions == classId }
+        }
+
+    // The server service of this generated handles interface.
+    private val FirClassSymbol<*>.handlesOf: FirRegularClassSymbol?
+        get() {
+            if (!isGenerated || classId.isNestedClass) {
+                return null
+            }
+
+            return serverServices().firstOrNull { it.handles == classId }
+        }
+
+    // The server service of this generated functions or marker interface, and the marker, null
+    // for the functions interface.
+    private val FirClassSymbol<*>.declaring: Pair<FirRegularClassSymbol, ClassId?>?
+        get() {
+            if (!isGenerated) {
+                return null
+            }
+
+            val outer = classId.outerClassId ?: return functionsOf?.let { it to null }
+            val serverService = serverServices().firstOrNull { it.functions == outer }
+                ?: return null
+
+            val names = serverService.implementedServiceNames(session) ?: return null
+            val marker = names.markers.firstOrNull { it.shortClassName == classId.shortClassName }
+                ?: return null
+
+            return serverService to marker
         }
 
     private val FirClassSymbol<*>.isServerService: Boolean

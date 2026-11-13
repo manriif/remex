@@ -58,6 +58,7 @@ import org.jetbrains.kotlin.ir.util.functions
 import org.jetbrains.kotlin.ir.util.getPropertyGetter
 import org.jetbrains.kotlin.ir.util.hasAnnotation
 import org.jetbrains.kotlin.ir.util.primaryConstructor
+import org.jetbrains.kotlin.ir.util.substitute
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.StandardClassIds
@@ -96,6 +97,9 @@ internal class ServerCodec(
 
     private val callArgumentReader =
         finder.findClass(Shuttle.Server.Adapter.callArgumentReader)!!.owner
+
+    private val serviceLambdaCall =
+        finder.findClass(Shuttle.Server.Adapter.serviceLambdaCall)!!.owner
     private val resultWriter = finder.findClass(Shuttle.Server.Adapter.resultWriter)!!.owner
 
     private val functionResultWriter =
@@ -321,16 +325,22 @@ internal class ServerCodec(
         }
     }
 
-    // The types of the fields of a model. Those of a pair or a triple are its type arguments.
-    private fun fieldTypes(owner: IrClass, type: IrType): List<IrType> =
+    // The types of the fields of a model, those of a generic model given by its type arguments.
+    // Those of a pair or a triple are its type arguments.
+    private fun fieldTypes(owner: IrClass, type: IrType): List<IrType> {
         if (owner.classId in KotlinTuples) {
-            typeArguments(owner, type)
-        } else {
-            owner.primaryConstructor!!.parameters.map { it.type }
+            return typeArguments(owner, type)
         }
 
+        val substitution = owner.typeParameters.map { it.symbol }
+            .zip(typeArguments(owner, type))
+            .toMap()
+
+        return owner.primaryConstructor!!.parameters.map { it.type.substitute(substitution) }
+    }
+
     private fun typeArguments(owner: IrClass, type: IrType): List<IrType> =
-        if (owner.classId in KotlinTuples) {
+        if (owner.classId in KotlinTuples || owner.typeParameters.isNotEmpty()) {
             (type as IrSimpleType).arguments.map { it.typeOrFail }
         } else {
             emptyList()
@@ -827,9 +837,11 @@ internal class ServerCodec(
         return lambda.typeWith(arguments)
     }
 
-    // reader.readLambda({ value, results -> results.writeInt(value) }, { it.readBoolean() })
+    // val call = reader.readLambda()
+    // { a, b -> call.call({ results -> results.writeInt(a); ... }, { it.readBoolean() }) }
     // A lambda takes its values like the function returns its output, and gives its result like
-    // the function takes an input. A marker on top is its bound type, like for a parameter.
+    // the function takes an input. A marker on top is its bound type, like for a parameter. Built
+    // here at its arity, so the reader needs none.
     private fun IrBuilderWithScope.readPresentLambda(
         type: IrType,
         reader: IrValueDeclaration
@@ -837,46 +849,66 @@ internal class ServerCodec(
         val arguments = (type as IrSimpleType).arguments.map { it.typeOrNull!! }
         val values = arguments.dropLast(1)
         val result = arguments.last()
-        val suspend = type.isSuspendFunction()
-        val name = if (suspend) "readSuspendLambda" else "readLambda"
-        val parent = scope.getLocalDeclarationParent()
-        val builtIns = pluginContext.irBuiltIns
-
-        val function = callArgumentReader.functions.single { candidate ->
-            val regular = candidate.parameters.count { it.kind == IrParameterKind.Regular }
-            candidate.name.asString() == name && regular == values.size + 1
-        }
-
-        val writers = values.map { value ->
-            val parameters = listOf(
-                Name.identifier("value") to bound(value),
-                Name.identifier("results") to functionResultWriter.defaultType
-            )
-
-            irLambda(pluginContext, parent, parameters, builtIns.unitType, suspend = false) {
-                val (argument, results) = it
-                +writeReturned(irGet(argument), value, results)
-            }
-        }
-
         val resultType = bound(result)
-        val resultReader = Name.identifier("arguments") to functionArgumentReader.defaultType
+        val suspend = type.isSuspendFunction()
+        val lambdaType = serverLambda(type)
+        val readLambda = callArgumentReader.functions.single { it.name.asString() == "readLambda" }
 
-        val read = irLambda(pluginContext, parent, listOf(resultReader), resultType, false) {
-            val (arguments) = it
-            val value = if (result.isUnit()) irUnit() else read(result, arguments, unwrapped = true)
+        val callName = if (suspend) "callSuspend" else "call"
+        val call = serviceLambdaCall.functions.single { it.name.asString() == callName }
 
-            +irReturn(value)
-        }
+        return irBlock(resultType = lambdaType) {
+            val read = irCall(readLambda.symbol).apply { this.arguments[0] = irGet(reader) }
+            val lambda = irTemporary(read)
+            val parent = scope.getLocalDeclarationParent()
 
-        val types = values.map(::bound) + resultType
-        val arity = values.size
+            val parameters = values.mapIndexed { index, value ->
+                Name.identifier("value$index") to bound(value)
+            }
 
-        return irCall(function.symbol, serverLambda(type), types.size).apply {
-            types.forEachIndexed { index, typeArgument -> typeArguments[index] = typeArgument }
-            this.arguments[0] = irGet(reader)
-            writers.forEachIndexed { index, writer -> this.arguments[index + 1] = writer }
-            this.arguments[arity + 1] = read
+            +irLambda(pluginContext, parent, parameters, resultType, suspend) { given ->
+                val inner = scope.getLocalDeclarationParent()
+                val unit = pluginContext.irBuiltIns.unitType
+                val results = Name.identifier("results") to functionResultWriter.defaultType
+
+                val written = irLambda(pluginContext, inner, listOf(results), unit, false) {
+                    val (writer) = it
+
+                    given.zip(values).forEach { (value, valueType) ->
+                        +writeReturned(irGet(value), valueType, writer)
+                    }
+                }
+
+                val readerParameter = Name.identifier("arguments") to
+                        functionArgumentReader.defaultType
+
+                val readResult = irLambda(
+                    pluginContext = pluginContext,
+                    parent = inner,
+                    parameters = listOf(readerParameter),
+                    returnType = resultType,
+                    suspend = false
+                ) {
+                    val (argumentReader) = it
+
+                    val value = if (result.isUnit()) {
+                        irUnit()
+                    } else {
+                        read(result, argumentReader, unwrapped = true)
+                    }
+
+                    +irReturn(value)
+                }
+
+                +irReturn(
+                    irCall(call.symbol, resultType, 1).apply {
+                        typeArguments[0] = resultType
+                        this.arguments[0] = irGet(lambda)
+                        this.arguments[1] = written
+                        this.arguments[2] = readResult
+                    }
+                )
+            }
         }
     }
 
@@ -1282,7 +1314,7 @@ internal class ServerCodec(
         val function = mapper.functions.single { it.name.asString() == name && !it.isFakeOverride }
 
         return irCall(function.symbol, resultType).apply {
-            arguments[0] = irMapper(mapper, type)
+            arguments[0] = irMapper(mapper, type, finder)
             arguments[1] = value
         }
     }

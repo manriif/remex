@@ -102,7 +102,8 @@ internal class IrDeclaredFunction(
             type to (field in defaults)
         } + wireLambdas(service, finder).map { it to false }
 
-        return Signature.function(name.asString(), inputs, wireOutput(service, finder))
+        return Signature(service.composites)
+            .function(name.asString(), inputs, wireOutput(service, finder))
     }
 }
 

@@ -48,7 +48,34 @@ interface FlowLambdaService {
 <!UNSUPPORTED_LAMBDA!>@Service(id = "test.WideService")<!>
 interface WideService {
 
-    fun each(action: (Int, Int, Int, Int) -> Unit)
+    // One value more than Kotlin's 22.
+    fun each(
+        action: (
+        Int,
+        Int,
+        Int,
+        Int,
+        Int,
+        Int,
+        Int,
+        Int,
+        Int,
+        Int,
+        Int,
+        Int,
+        Int,
+        Int,
+        Int,
+        Int,
+        Int,
+        Int,
+        Int,
+        Int,
+        Int,
+        Int,
+        Int
+        ) -> Unit
+    )
 }
 
 // A nullable result is not supported yet.
@@ -56,4 +83,11 @@ interface WideService {
 interface NullableResultService {
 
     fun find(predicate: (Int) -> String?): String
+}
+
+// The receiver of a lambda is a marker, which programs get as a context.
+<!UNSUPPORTED_LAMBDA!>@Service(id = "test.ReceiverService")<!>
+interface ReceiverService {
+
+    fun each(action: Int.() -> Unit)
 }

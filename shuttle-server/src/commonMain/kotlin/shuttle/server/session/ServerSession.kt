@@ -1,5 +1,6 @@
 package shuttle.server.session
 
+import kotlin.concurrent.Volatile
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -82,6 +83,10 @@ internal class ServerSession private constructor(
     private val invocations = mutableMapOf<Long, Job>()
     private val mutex = Mutex()
 
+    // Set once the connection is gone, which expires the lambdas programs left behind.
+    @Volatile
+    private var ended = false
+
     // The resources exported to the client, closed when the connection ends.
     private val resources = SessionResources(counter, options.onCloseFailure)
 
@@ -113,6 +118,7 @@ internal class ServerSession private constructor(
         try {
             serve()
         } finally {
+            ended = true
             withContext(NonCancellable) { resources.closeAll() }
         }
     }
@@ -243,6 +249,8 @@ internal class ServerSession private constructor(
         } catch (cause: Throwable) {
             crash(id, cause)
         } finally {
+            host.end()
+
             withContext(NonCancellable) {
                 resources.closeUnkept(invocation.resources)
 
@@ -284,12 +292,29 @@ internal class ServerSession private constructor(
 
         private var nextRequest = 0
 
+        @Volatile
+        override var ended = false
+            private set
+
+        override val expired: Boolean
+            get() = this@ServerSession.ended
+
+        fun end() {
+            ended = true
+        }
+
+        override suspend fun closeUnkept(resources: List<AutoCloseable>) =
+            this@ServerSession.resources.closeUnkept(resources)
+
         // Sends the request with its id, then suspends until the client replied.
         private suspend fun <T> request(
             kind: MessageKind,
             decode: Reader.() -> T,
             body: Writer.() -> Unit
         ): T {
+            // The client no longer answers an invocation that ended, like one a lambda runs in.
+            check(!ended) { "The program of this lambda ended, its client is gone" }
+
             val request = nextRequest++
             val pending = PendingRequest(decode)
 

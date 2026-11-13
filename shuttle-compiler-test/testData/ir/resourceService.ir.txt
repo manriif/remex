@@ -224,7 +224,7 @@ FILE fqName:test fileName:/resourceService.kt
       overridden:
         public abstract fun close (): kotlin.Unit declared in java.lang.AutoCloseable
       BLOCK_BODY
-  CLASS CLASS name:DatabaseServerService modality:FINAL visibility:public superTypes:[kotlin.Any; test.DatabaseServerServiceFunctions; test.DatabaseService.Faults]
+  CLASS CLASS name:DatabaseServerService modality:FINAL visibility:public superTypes:[kotlin.Any; test.DatabaseServerServiceFunctions; test.DatabaseServerServiceHandles; test.DatabaseServerServiceFunctions.Connection; test.DatabaseService.Faults]
     annotations:
       ServerService(service = DatabaseService::class, dependencies = <null>, resources = [ResourceBinding(resource = Connection::class, type = DatabaseConnection::class)] type=kotlin.Array<shuttle.annotation.ResourceBinding> varargElementType=shuttle.annotation.ResourceBinding, handles = <null>)
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.DatabaseServerService
@@ -322,30 +322,36 @@ FILE fqName:test fileName:/resourceService.kt
     CONSTRUCTOR visibility:public returnType:test.DatabaseServerService [primary]
       BLOCK_BODY
         DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
-        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:DatabaseServerService modality:FINAL visibility:public superTypes:[kotlin.Any; test.DatabaseServerServiceFunctions; test.DatabaseService.Faults]' type=kotlin.Unit
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:DatabaseServerService modality:FINAL visibility:public superTypes:[kotlin.Any; test.DatabaseServerServiceFunctions; test.DatabaseServerServiceHandles; test.DatabaseServerServiceFunctions.Connection; test.DatabaseService.Faults]' type=kotlin.Unit
     FUN FAKE_OVERRIDE name:asHandle visibility:public modality:OPEN returnType:shuttle.resource.ResourceHandle<test.Connection> [fake_override]
-      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseServerServiceFunctions
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseServerServiceHandles
       VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:test.DatabaseConnection
       overridden:
-        public open fun asHandle (<this>: test.DatabaseConnection): shuttle.resource.ResourceHandle<test.Connection> declared in test.DatabaseServerServiceFunctions
+        public open fun asHandle (<this>: test.DatabaseConnection): shuttle.resource.ResourceHandle<test.Connection> declared in test.DatabaseServerServiceHandles
     FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
       overridden:
         public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
         public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.DatabaseServerServiceFunctions
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.DatabaseServerServiceHandles
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.DatabaseServerServiceFunctions.Connection
         public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.DatabaseService.Faults
     FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       overridden:
         public open fun hashCode (): kotlin.Int declared in kotlin.Any
         public open fun hashCode (): kotlin.Int declared in test.DatabaseServerServiceFunctions
+        public open fun hashCode (): kotlin.Int declared in test.DatabaseServerServiceHandles
+        public open fun hashCode (): kotlin.Int declared in test.DatabaseServerServiceFunctions.Connection
         public open fun hashCode (): kotlin.Int declared in test.DatabaseService.Faults
     FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       overridden:
         public open fun toString (): kotlin.String declared in kotlin.Any
         public open fun toString (): kotlin.String declared in test.DatabaseServerServiceFunctions
+        public open fun toString (): kotlin.String declared in test.DatabaseServerServiceHandles
+        public open fun toString (): kotlin.String declared in test.DatabaseServerServiceFunctions.Connection
         public open fun toString (): kotlin.String declared in test.DatabaseService.Faults
     FUN name:name visibility:public modality:OPEN returnType:kotlin.String
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseServerService
@@ -377,15 +383,15 @@ FILE fqName:test fileName:/resourceService.kt
             ARG <this>: GET_VAR 'sql: kotlin.String declared in test.DatabaseServerService.query' type=kotlin.String origin=null
     PROPERTY FAKE_OVERRIDE name:resource visibility:public modality:OPEN [fake_override,val]
       overridden:
-        public open resource: test.DatabaseConnection declared in test.DatabaseServerServiceFunctions
+        public open resource: test.DatabaseConnection declared in test.DatabaseServerServiceHandles
       FUN FAKE_OVERRIDE name:<get-resource> visibility:public modality:OPEN returnType:test.DatabaseConnection [fake_override]
-        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseServerServiceFunctions
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseServerServiceHandles
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.resource.ResourceHandle<test.Connection>
         annotations:
           JvmName(name = "getResourceOfConnection")
         correspondingProperty: PROPERTY FAKE_OVERRIDE name:resource visibility:public modality:OPEN [fake_override,val]
         overridden:
-          public open fun <get-resource> (<this>: shuttle.resource.ResourceHandle<test.Connection>): test.DatabaseConnection declared in test.DatabaseServerServiceFunctions
+          public open fun <get-resource> (<this>: shuttle.resource.ResourceHandle<test.Connection>): test.DatabaseConnection declared in test.DatabaseServerServiceHandles
   CLASS INTERFACE name:Connection modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Connection
     FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
@@ -650,6 +656,47 @@ FILE fqName:test fileName:test/DatabaseClientServiceInlines.kt
 FILE fqName:test fileName:test/DatabaseServerServiceFunctions.kt
   CLASS GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] INTERFACE name:DatabaseServerServiceFunctions modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.DatabaseServerServiceFunctions
+    CLASS GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] INTERFACE name:Connection modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.DatabaseServerServiceFunctions.Connection
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:name visibility:public modality:ABSTRACT returnType:kotlin.String
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseServerServiceFunctions
+      VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:receiver index:1 type:test.DatabaseConnection
+    FUN GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:open visibility:public modality:ABSTRACT returnType:test.DatabaseConnection
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseServerServiceFunctions
+      VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:value index:1 type:kotlin.String
+    FUN GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:query visibility:public modality:ABSTRACT returnType:kotlin.Int
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseServerServiceFunctions
+      VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:receiver index:1 type:test.DatabaseConnection
+      VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:sql index:2 type:kotlin.String
+FILE fqName:test fileName:test/DatabaseServerServiceHandles.kt
+  CLASS GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] INTERFACE name:DatabaseServerServiceHandles modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.DatabaseServerServiceHandles
     FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
@@ -664,33 +711,23 @@ FILE fqName:test fileName:test/DatabaseServerServiceFunctions.kt
       overridden:
         public open fun toString (): kotlin.String declared in kotlin.Any
     FUN GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:asHandle visibility:public modality:OPEN returnType:shuttle.resource.ResourceHandle<test.Connection>
-      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseServerServiceFunctions
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseServerServiceHandles
       VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:test.DatabaseConnection
       BLOCK_BODY
-        RETURN type=kotlin.Nothing from='public open fun asHandle (<this>: test.DatabaseConnection): shuttle.resource.ResourceHandle<test.Connection> declared in test.DatabaseServerServiceFunctions'
+        RETURN type=kotlin.Nothing from='public open fun asHandle (<this>: test.DatabaseConnection): shuttle.resource.ResourceHandle<test.Connection> declared in test.DatabaseServerServiceHandles'
           CALL 'public final fun resourceHandle <T> (resource: java.lang.AutoCloseable): shuttle.resource.ResourceHandle<T of shuttle.server.adapter.resourceHandle> declared in shuttle.server.adapter' type=shuttle.resource.ResourceHandle<test.Connection> origin=null
             TYPE_ARG T: test.Connection
-            ARG resource: GET_VAR '<this>(index:1): test.DatabaseConnection declared in test.DatabaseServerServiceFunctions.asHandle' type=test.DatabaseConnection origin=null
-    FUN GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:name visibility:public modality:ABSTRACT returnType:kotlin.String
-      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseServerServiceFunctions
-      VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:receiver index:1 type:test.DatabaseConnection
-    FUN GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:open visibility:public modality:ABSTRACT returnType:test.DatabaseConnection
-      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseServerServiceFunctions
-      VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:value index:1 type:kotlin.String
-    FUN GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:query visibility:public modality:ABSTRACT returnType:kotlin.Int
-      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseServerServiceFunctions
-      VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:receiver index:1 type:test.DatabaseConnection
-      VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:sql index:2 type:kotlin.String
+            ARG resource: GET_VAR '<this>(index:1): test.DatabaseConnection declared in test.DatabaseServerServiceHandles.asHandle' type=test.DatabaseConnection origin=null
     PROPERTY GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:resource visibility:public modality:OPEN [val]
       FUN DEFAULT_PROPERTY_ACCESSOR name:<get-resource> visibility:public modality:OPEN returnType:test.DatabaseConnection
-        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseServerServiceFunctions
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.DatabaseServerServiceHandles
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.resource.ResourceHandle<test.Connection>
         annotations:
           JvmName(name = "getResourceOfConnection")
         correspondingProperty: PROPERTY GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:resource visibility:public modality:OPEN [val]
         BLOCK_BODY
-          RETURN type=kotlin.Nothing from='public open fun <get-resource> (<this>: shuttle.resource.ResourceHandle<test.Connection>): test.DatabaseConnection declared in test.DatabaseServerServiceFunctions'
+          RETURN type=kotlin.Nothing from='public open fun <get-resource> (<this>: shuttle.resource.ResourceHandle<test.Connection>): test.DatabaseConnection declared in test.DatabaseServerServiceHandles'
             CALL 'public final fun resource <R> (handle: shuttle.resource.ResourceHandle<*>, type: kotlin.reflect.KClass<R of shuttle.server.adapter.resource>): R of shuttle.server.adapter.resource declared in shuttle.server.adapter' type=test.DatabaseConnection origin=null
               TYPE_ARG R: test.DatabaseConnection
-              ARG handle: GET_VAR '<this>(index:1): shuttle.resource.ResourceHandle<test.Connection> declared in test.DatabaseServerServiceFunctions.<get-resource>' type=shuttle.resource.ResourceHandle<test.Connection> origin=null
+              ARG handle: GET_VAR '<this>(index:1): shuttle.resource.ResourceHandle<test.Connection> declared in test.DatabaseServerServiceHandles.<get-resource>' type=shuttle.resource.ResourceHandle<test.Connection> origin=null
               ARG type: CLASS_REFERENCE 'CLASS CLASS name:DatabaseConnection modality:FINAL visibility:public superTypes:[java.lang.AutoCloseable]' type=kotlin.reflect.KClass<test.DatabaseConnection>

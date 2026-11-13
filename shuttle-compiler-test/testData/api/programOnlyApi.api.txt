@@ -1,8 +1,11 @@
 // FILE: test/TextClientServiceApi.kt
 
+@file:Suppress("DEPRECATION")
+
 package test
 
 import kotlin.String
+import kotlin.Suppress
 import shuttle.client.service.ServiceContainer
 import shuttle.resource.ResourceHandle
 
@@ -14,7 +17,10 @@ public suspend fun ServiceContainer<out TextClientService.Provider>.close(`recei
 
 // FILE: test/dsl/TextClientServiceDsl.kt
 
-@file:Suppress("FunctionName")
+@file:Suppress(
+  "FunctionName",
+  "DEPRECATION",
+)
 @file:OptIn(ShuttleGeneratedApi::class)
 
 package test.dsl

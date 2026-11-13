@@ -1,9 +1,12 @@
 // FILE: test/ApiClientServiceApi.kt
 
+@file:Suppress("DEPRECATION")
+
 package test
 
 import kotlin.Int
 import kotlin.String
+import kotlin.Suppress
 import shuttle.`annotation`.FunctionInput
 import shuttle.client.service.ServiceContainer
 
@@ -49,7 +52,10 @@ internal object ApiClientServiceSignatures {
 
 // FILE: test/dsl/ApiClientServiceDsl.kt
 
-@file:Suppress("FunctionName")
+@file:Suppress(
+  "FunctionName",
+  "DEPRECATION",
+)
 @file:OptIn(ShuttleGeneratedApi::class)
 
 package test.dsl
@@ -57,9 +63,12 @@ package test.dsl
 import kotlin.Nothing
 import kotlin.OptIn
 import kotlin.Suppress
+import kotlin.Unit
 import kotlin.jvm.JvmName
 import shuttle.`annotation`.ShuttleGeneratedApi
 import shuttle.client.dsl.BlockScope
+import shuttle.client.dsl.flow.Conditional
+import shuttle.client.dsl.flow.SubjectWhenScope
 import shuttle.client.dsl.literal.LiteralScope
 import shuttle.client.dsl.reference.ThrowableReference
 import shuttle.client.fault.ConcreteCatchable
@@ -154,3 +163,6 @@ public fun Literal(`value`: Level?): OptionalReference<LevelReference> = scope.O
 
 context(scope: LiteralScope)
 public fun Null(type: Level.Companion): OptionalReference<LevelReference> = scope.OptionalCompositeLiteral(null, LevelMapper, BuiltinAdapters.Int)
+
+@JvmName("WhenLevel")
+public fun <R, T> BlockScope<R>.When(`value`: LevelReference, body: SubjectWhenScope<R, LevelReference, Level, T>.() -> Unit): Conditional<R, T> = When(`value`, { constant: Level -> Literal(constant) }, body)

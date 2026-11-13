@@ -5,6 +5,7 @@ import org.jetbrains.kotlin.fir.moduleData
 import org.jetbrains.kotlin.fir.types.FirUserTypeRef
 import shuttle.compiler.fir.heldFields
 import shuttle.compiler.fir.isSealedModel
+import shuttle.compiler.fir.sealedObjects
 import shuttle.compiler.Shuttle.Annotation.HandleBinding as HandleBindingAnnotation
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.FirSession
@@ -111,14 +112,12 @@ internal sealed interface ServiceType {
             in resources -> Resource(classId)
             in handles -> Handle(classId)
             in composites -> Composite(classId, composites.getValue(classId))
-            else -> Builtins[classId] ?: enum(classId, session) ?: model(classId, session)
+            else -> Builtins[classId] ?: automatic(classId, session) ?: model(classId, session)
         }
 
-        // An enum no composite maps crosses through EnumMapper.
-        private fun enum(classId: ClassId, session: FirSession): Composite? {
-            val composite = Composite(classId, Shuttle.Adapter.EnumMapper.classId)
-            return composite.takeIf { session.isEnum(classId) }
-        }
+        // An enum or a sealed hierarchy of objects no composite maps crosses as a position.
+        private fun automatic(classId: ClassId, session: FirSession): Composite? =
+            session.automaticMapper(classId)?.let { Composite(classId, it) }
 
         fun model(classId: ClassId, session: FirSession): Model {
             val symbol = session.symbolProvider.getClassLikeSymbolByClassId(classId)
@@ -243,9 +242,15 @@ internal class ServiceDescription(
     val dependencies: List<ClassId>
 )
 
-// The names of a service's functions, with their keys, and of its faults.
-// They are readable before annotation arguments are resolved.
-internal class ServiceNames(val functions: List<Pair<Name, String>>, val faults: List<Name>) {
+// The names of a service's functions, with their keys, and of its faults. Its markers, and the
+// names of the functions each declares, the service body's under null. They are readable before
+// annotation arguments are resolved.
+internal class ServiceNames(
+    val functions: List<Pair<Name, String>>,
+    val faults: List<Name>,
+    val markers: List<ClassId>,
+    val members: Map<ClassId?, Set<Name>>
+) {
 
     companion object {
 
@@ -343,13 +348,18 @@ internal fun FirClassLikeSymbol<*>.serviceNames(session: FirSession): ServiceNam
     val handles = service.elements(ServiceAnnotation.handles, position = 5)
     val markers = (resources + handles).mapNotNull { it.classIdIn(file) }
 
-    val functions = signatureFunctions(session, markers).map { it.name to it.key }
+    val signatures = signatureFunctions(session, markers)
+    val functions = signatures.map { it.name to it.key }
+
+    val members = signatures.groupBy { it.marker }.mapValues { (_, declared) ->
+        declared.mapTo(mutableSetOf()) { it.name }
+    }
 
     val faults = service.elements(ServiceAnnotation.faults, position = 1)
         .mapNotNull { it.className() }
         .map(::faultName)
 
-    return ServiceNames(functions, faults)
+    return ServiceNames(functions, faults, markers, members)
 }
 
 // Annotations are read as written, their class literals resolved in the file declaring them.
@@ -986,9 +996,22 @@ internal fun FirSession.visibleComposites(): Map<ClassId, ClassId> {
     }
 }
 
-// The mapper of a composite the module sees, or EnumMapper for an enum no composite maps.
+// The mapper of a composite the module sees, or the automatic mapper of an enum or of a sealed
+// hierarchy of objects no composite maps.
 internal fun FirSession.compositeMapper(classId: ClassId): ClassId? =
-    visibleComposites()[classId] ?: Shuttle.Adapter.EnumMapper.classId.takeIf { isEnum(classId) }
+    visibleComposites()[classId] ?: automaticMapper(classId)
+
+// EnumMapper for an enum, SealedObjectMapper for a sealed hierarchy of objects. Shuttle builds
+// both from the type, so they are generic.
+internal fun FirSession.automaticMapper(classId: ClassId): ClassId? = when {
+    isEnum(classId) -> Shuttle.Adapter.EnumMapper.classId
+    sealedObjects(classId) != null -> Shuttle.Adapter.SealedObjectMapper.classId
+    else -> null
+}
+
+internal val ClassId.isAutomaticMapper: Boolean
+    get() = this == Shuttle.Adapter.EnumMapper.classId ||
+            this == Shuttle.Adapter.SealedObjectMapper.classId
 
 // Read from its raw kind, which needs no resolution.
 internal fun FirSession.isEnum(classId: ClassId): Boolean {

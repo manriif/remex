@@ -31,8 +31,11 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
+import org.jetbrains.kotlin.fir.resolve.defaultType
 import org.jetbrains.kotlin.fir.toFirResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
+import org.jetbrains.kotlin.fir.types.ConeKotlinType
+import org.jetbrains.kotlin.fir.declarations.FirTypeParameterRef
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.Name
@@ -73,6 +76,12 @@ internal class AdapterDeclarationExtension(session: FirSession) :
             twins.mapTo(names) { it.name }
         }
 
+        // A generic model is adapted by an instance, built from the adapters of its type
+        // arguments.
+        if (classSymbol.isGeneric) {
+            names += Shuttle.Adapter.adapterName
+        }
+
         if (!classSymbol.isObjectModel && classSymbol.getsCompanion(Key)) {
             names += DEFAULT_NAME_FOR_COMPANION_OBJECT
         }
@@ -87,6 +96,15 @@ internal class AdapterDeclarationExtension(session: FirSession) :
         val model = classSymbol.adaptedModel
 
         return when {
+            // The companion of a generic model only builds its twin.
+            model != null && model.isGeneric -> buildSet {
+                if (model.constructibleTwin != null) {
+                    add(OperatorNameConventions.INVOKE)
+                }
+
+                add(INIT)
+            }
+
             model != null -> buildSet {
                 val sealed = model.isSealedModel(session)
 
@@ -109,6 +127,16 @@ internal class AdapterDeclarationExtension(session: FirSession) :
                 }
             }
 
+            classSymbol.isGenericAdapter -> buildSet {
+                val generic = classSymbol.outerClass!!
+
+                add(INIT)
+                generic.genericTwin.functions(generic.classId, abstract = false, sealed = false)
+                    .mapTo(this) { it.name }
+
+                addAll(classSymbol.adapterParameters.map { it.first })
+            }
+
             classSymbol.isGenerated -> buildSet {
                 add(INIT)
                 add(Shuttle.Adapter.Twin.layout)
@@ -129,8 +157,9 @@ internal class AdapterDeclarationExtension(session: FirSession) :
         context: NestedClassGenerationContext,
     ): FirClassLikeSymbol<*>? {
         val classLike = when (name) {
+            // The companion of a generic model adapts nothing, its adapter class does.
             DEFAULT_NAME_FOR_COMPANION_OBJECT -> createCompanionObject(owner, Key) {
-                val twins = owner.twins
+                val twins = owner.twins.takeIf { !owner.isGeneric }.orEmpty()
                 val sealed = owner.isSealedModel(session)
                 val case = owner.isSealedCase(session)
 
@@ -140,8 +169,49 @@ internal class AdapterDeclarationExtension(session: FirSession) :
                 sealedSupertypes(owner.classId, twins, sealed, case).forEach(::superType)
             }
 
-            // The twin of a case is a value of its sealed classes.
+            // class Adapter<T, TTwin>(t: ExportAdapter<TTwin, T>) : ExportAdapter<Twin<TTwin>,
+            // Model<T>>, each type parameter of the model with the one of its twin.
+            Shuttle.Adapter.adapterName -> {
+                val model = owner.takeIf { it.isGeneric } as? FirRegularClassSymbol
+                    ?: return null
+
+                createNestedClass(owner, name, Key) {
+                    model.typeParameterSymbols.forEach { parameter ->
+                        typeParameter(parameter.name)
+                        typeParameter(twinParameterName(parameter.name))
+                    }
+
+                    val supertypes = model.genericTwin
+                        .genericSupertypes(model.classId.constructClassLikeType(), model.twinType())
+
+                    supertypes.indices.forEach { index ->
+                        superType { parameters ->
+                            val (modelType, twinType) = model.adapterTypes(parameters.types())
+                            model.genericTwin.genericSupertypes(modelType, twinType)[index]
+                        }
+                    }
+                }
+            }
+
+            // The twin of a case is a value of its sealed classes. The twin of a generic model
+            // has its type parameters, which programs give the twins of the arguments.
             in owner.twins.map { it.name } -> createNestedClass(owner, name, Key) {
+                (owner as? FirRegularClassSymbol)?.typeParameterSymbols?.forEach {
+                    typeParameter(it.name, it.variance)
+                }
+
+                if ((owner as? FirRegularClassSymbol)?.isGeneric == true) {
+                    superType { parameters ->
+                        val arguments = parameters.types().toTypedArray<ConeTypeProjection>()
+                        val twin = owner.classId.createNestedClassId(name)
+                            .constructClassLikeType(arguments)
+
+                        Shuttle.Adapter.Twin.classId.constructClassLikeType(arrayOf(twin))
+                    }
+
+                    return@createNestedClass
+                }
+
                 val twin = owner.classId.createNestedClassId(name).constructClassLikeType()
 
                 if (owner.isSealedCase(session)) {
@@ -167,6 +237,20 @@ internal class AdapterDeclarationExtension(session: FirSession) :
 
         if (owner.companionModel != null) {
             return listOf(createDefaultPrivateConstructor(owner, Key).symbol)
+        }
+
+        // The adapter of a generic model takes the adapter of each type argument.
+        if (owner.isGenericAdapter) {
+            val constructor = createConstructor(
+                owner = owner,
+                key = Key,
+                isPrimary = true,
+                generateDelegatedNoArgConstructorCall = true
+            ) {
+                owner.adapterParameters.forEach { (name, type) -> valueParameter(name, type) }
+            }
+
+            return listOf(constructor.symbol)
         }
 
         val constructor = createConstructor(
@@ -199,11 +283,23 @@ internal class AdapterDeclarationExtension(session: FirSession) :
             return listOfNotNull(createCaseType(owner))
         }
 
+        if (owner.isGenericAdapter) {
+            return createGenericFunctions(owner, callableId.callableName)
+        }
+
         val model = owner.adaptedModel ?: return emptyList()
         val sealed = model.isSealedModel(session)
 
         if (callableId.callableName == OperatorNameConventions.INVOKE) {
+            if (model.isGeneric) {
+                return listOfNotNull(createGenericInvoke(owner, model))
+            }
+
             return listOfNotNull(createInvoke(owner, model).takeIf { !sealed })
+        }
+
+        if (model.isGeneric) {
+            return emptyList()
         }
 
         val defaulted = model.defaultedFields().firstOrNull {
@@ -248,6 +344,13 @@ internal class AdapterDeclarationExtension(session: FirSession) :
             return listOf(property.symbol)
         }
 
+        if (owner.isGenericAdapter) {
+            val type = owner.adapterParameters.firstOrNull { it.first == callableId.callableName }
+                ?.second ?: return emptyList()
+
+            return listOf(createMemberProperty(owner, Key, callableId.callableName, type).symbol)
+        }
+
         val returnType = owner.takeIf { it.isGenerated }?.fields?.get(callableId.callableName)
             ?: return emptyList()
 
@@ -275,7 +378,9 @@ internal class AdapterDeclarationExtension(session: FirSession) :
 
     // override fun layout(scope: TwinScope): Twin
     private fun createLayout(twin: FirClassSymbol<*>): FirNamedFunctionSymbol {
-        val type = twin.classId.constructClassLikeType()
+        val parameters = (twin as? FirRegularClassSymbol)?.typeParameterSymbols.orEmpty()
+        val arguments = parameters.map { it.defaultType }.toTypedArray<ConeTypeProjection>()
+        val type = twin.classId.constructClassLikeType(arguments)
 
         return createMemberFunction(twin, Key, Shuttle.Adapter.Twin.layout, type) {
             status { isOverride = true }
@@ -342,6 +447,126 @@ internal class AdapterDeclarationExtension(session: FirSession) :
         }.symbol
     }
 
+    // operator fun <T> invoke(fields): Twin<T>, on the companion of a generic model, whose type
+    // parameters stand for the twins of its type arguments.
+    private fun createGenericInvoke(
+        owner: FirClassSymbol<*>,
+        model: FirRegularClassSymbol
+    ): FirNamedFunctionSymbol? {
+        val twin = model.constructibleTwin ?: return null
+        val twinId = model.classId.createNestedClassId(twin.name)
+        val names = twin.fields(model, session, model.anyArguments()).keys
+
+        val function = createMemberFunction(
+            owner = owner,
+            key = Key,
+            name = OperatorNameConventions.INVOKE,
+            returnTypeProvider = { parameters ->
+                twinId.constructClassLikeType(parameters.types().toTypedArray())
+            }
+        ) {
+            status { isOperator = true }
+
+            model.typeParameterSymbols.forEach { typeParameter(it.name) }
+
+            names.forEach { name ->
+                valueParameter(
+                    name = name,
+                    typeProvider = { parameters ->
+                        val arguments = model.typeParameterSymbols.zip(parameters.types()).toMap()
+                        twin.fields(model, session, arguments).getValue(name)
+                    }
+                )
+            }
+        }
+
+        return function.symbol
+    }
+
+    // The adapter functions of the adapter of a generic model, typed by its type parameters.
+    private fun createGenericFunctions(
+        adapter: FirClassSymbol<*>,
+        name: Name
+    ): List<FirNamedFunctionSymbol> {
+        val model = adapter.outerClass ?: return emptyList()
+        val parameters = (adapter as FirRegularClassSymbol).typeParameterSymbols
+        val (modelType, twinType) = model.adapterTypes(parameters.map { it.defaultType })
+
+        return model.genericTwin.genericFunctions(modelType, twinType)
+            .filter { it.name == name }
+            .map { function ->
+                createMemberFunction(adapter, Key, function.name, function.returnType) {
+                    status { isOverride = true }
+                    extensionReceiverType(function.receiver)
+
+                    function.parameters.forEach { (name, type) ->
+                        valueParameter(name, type)
+                    }
+                }.symbol
+            }
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Generic models
+    ///////////////////////////////////////////////////////////////////////////
+
+    // A model with type parameters, adapted by an instance of its adapter class.
+    private val FirClassSymbol<*>.isGeneric: Boolean
+        get() = this is FirRegularClassSymbol && typeParameterSymbols.isNotEmpty() &&
+                twins.isNotEmpty()
+
+    private val FirClassSymbol<*>.isGenericAdapter: Boolean
+        get() = isGenerated && classId.shortClassName == Shuttle.Adapter.adapterName &&
+                outerClass?.isGeneric == true
+
+    // The twin of a generic model. AdapterChecker reports a generic model with several.
+    private val FirRegularClassSymbol.genericTwin: Twin
+        get() = twins.first()
+
+    // The type parameter of the adapter standing for the twin of a type argument.
+    private fun twinParameterName(name: Name): Name = Name.identifier("${name}Twin")
+
+    // The model type, then the twin type, from the type parameters of the adapter: those of the
+    // model and those of the twin, interleaved.
+    private fun FirRegularClassSymbol.adapterTypes(
+        parameters: List<ConeKotlinType>
+    ): Pair<ConeClassLikeType, ConeClassLikeType> {
+        val models = parameters.filterIndexed { index, _ -> index % 2 == 0 }
+        val twins = parameters.filterIndexed { index, _ -> index % 2 == 1 }
+
+        val modelType = classId.constructClassLikeType(models.toTypedArray())
+        val twinType = classId.createNestedClassId(genericTwin.name)
+            .constructClassLikeType(twins.toTypedArray())
+
+        return modelType to twinType
+    }
+
+    // The twin type without arguments, enough to count the supertypes of the adapter.
+    private fun FirRegularClassSymbol.twinType(): ConeClassLikeType =
+        classId.createNestedClassId(genericTwin.name).constructClassLikeType()
+
+    // The adapter of each type argument: t: ExportAdapter<TTwin, T>.
+    private val FirClassSymbol<*>.adapterParameters: List<Pair<Name, ConeKotlinType>>
+        get() {
+            val model = outerClass ?: return emptyList()
+            val types = (this as FirRegularClassSymbol).typeParameterSymbols.map { it.defaultType }
+
+            return model.typeParameterSymbols.mapIndexed { index, parameter ->
+                val name = Name.identifier(
+                    parameter.name.asString().replaceFirstChar(Char::lowercaseChar)
+                )
+
+                name to model.genericTwin.argumentAdapter(types[2 * index], types[2 * index + 1])
+            }
+        }
+
+    // The type parameters of the model, each standing for itself, to read the names of fields.
+    private fun FirRegularClassSymbol.anyArguments(): TypeParameters =
+        typeParameterSymbols.associateWith { it.defaultType }
+
+    private fun List<FirTypeParameterRef>.types(): List<ConeKotlinType> =
+        map { it.symbol.defaultType }
+
     ///////////////////////////////////////////////////////////////////////////
     // Utilities
     ///////////////////////////////////////////////////////////////////////////
@@ -381,12 +606,15 @@ internal class AdapterDeclarationExtension(session: FirSession) :
             it.isObjectModel && !it.rawStatus.isCompanion && it.twins.isNotEmpty()
         }
 
-    private val FirClassSymbol<*>.fields: Map<Name, ConeClassLikeType>
+    // The fields of a twin. Those of a generic model are typed by its own type parameters.
+    private val FirClassSymbol<*>.fields: Map<Name, ConeKotlinType>
         get() {
             val model = outerClass ?: return emptyMap()
             val twin = model.twins.firstOrNull { it.name == classId.shortClassName }
+            val own = (this as? FirRegularClassSymbol)?.typeParameterSymbols.orEmpty()
+            val arguments = model.typeParameterSymbols.zip(own.map { it.defaultType }).toMap()
 
-            return twin?.fields(model, session).orEmpty()
+            return twin?.fields(model, session, arguments).orEmpty()
         }
 
     companion object Key : GeneratedDeclarationKey()

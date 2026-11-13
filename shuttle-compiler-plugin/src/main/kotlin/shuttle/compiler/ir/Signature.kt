@@ -10,7 +10,10 @@ import org.jetbrains.kotlin.ir.types.isMarkedNullable
 import org.jetbrains.kotlin.ir.types.typeOrNull
 import org.jetbrains.kotlin.ir.util.classId
 import org.jetbrains.kotlin.ir.util.isSuspendFunction
+import org.jetbrains.kotlin.ir.util.classIdOrFail
+import org.jetbrains.kotlin.ir.util.defaultType
 import org.jetbrains.kotlin.ir.util.primaryConstructor
+import org.jetbrains.kotlin.ir.util.substitute
 import org.jetbrains.kotlin.name.StandardClassIds
 import shuttle.compiler.Kotlinx
 import shuttle.compiler.Shuttle
@@ -22,8 +25,9 @@ import java.security.MessageDigest
 
 // The wire layout of a function or fault, hashed so that client and server compare one number.
 // A builtin used directly is a single leaf named self, as its adapter describes it.
-// A resource handle field is named by its marker.
-internal object Signature {
+// A resource handle field is named by its marker. A composite the service declares is its transfer,
+// whatever its type holds, so its cases may differ between both sides until one crosses.
+internal class Signature(private val composites: Map<IrClass, IrClass>) {
 
     // A function by the wire types of its inputs, a defaulted one marked, and of its output. Like
     // Kotlin, renaming a parameter changes nothing.
@@ -44,10 +48,19 @@ internal object Signature {
         else -> model(type)
     }
 
-    private fun model(model: IrClass, sealed: Set<IrClass> = emptySet()): String =
-        model.primaryConstructor?.parameters.orEmpty().joinToString(",", "{", "}") { parameter ->
-            "${parameter.name}:${field(parameter.type, sealed)}"
+    // A generic model by its fields, given the type arguments of the type.
+    private fun model(
+        model: IrClass,
+        sealed: Set<IrClass> = emptySet(),
+        type: IrType? = null
+    ): String {
+        val arguments = (type as? IrSimpleType)?.arguments.orEmpty().map { it.typeOrNull!! }
+        val substitution = model.typeParameters.map { it.symbol }.zip(arguments).toMap()
+
+        return model.primaryConstructor?.parameters.orEmpty().joinToString(",", "{", "}") {
+            "${it.name}:${field(it.type.substitute(substitution), sealed)}"
         }
+    }
 
     // A sealed model by its cases, each by its index, name and fields. A sealed model met again
     // below itself is only named, so a recursive hierarchy ends.
@@ -67,6 +80,10 @@ internal object Signature {
     private fun field(type: IrType, sealed: Set<IrClass> = emptySet()): String {
         val owner = type.classOrNull?.owner ?: return "?"
         val nullable = if (type.isMarkedNullable()) "?" else ""
+
+        composites[owner]?.let { mapper ->
+            return "${owner.name}:${field(mapper.mapperTransfer.defaultType, sealed)}$nullable"
+        }
 
         if (type.isLambda) {
             return lambda(type)
@@ -98,8 +115,9 @@ internal object Signature {
 
             else -> when {
                 owner.kind == ClassKind.ENUM_CLASS -> enum(owner)
+                owner.sealedObjects() != null -> sealedObjects(owner)
                 owner.isSealedModel -> sealed(owner, sealed)
-                else -> model(owner, sealed)
+                else -> model(owner, sealed, type)
             }
         }
 
@@ -110,6 +128,16 @@ internal object Signature {
     private fun enum(owner: IrClass): String {
         val entries = owner.declarations.filterIsInstance<IrEnumEntry>()
         return "enum ${owner.name}${entries.joinToString(",", "{", "}") { it.name.asString() }}"
+    }
+
+    // A sealed hierarchy of objects by its objects in order, whose positions cross the wire, and
+    // what each stands for.
+    private fun sealedObjects(owner: IrClass): String {
+        val objects = owner.sealedObjects().orEmpty().joinToString(",", "{", "}") {
+            "${it.objectClass.classIdOrFail.relativeClassName}*${it.size}"
+        }
+
+        return "objects ${owner.name}$objects"
     }
 
     // A lambda by its values, then its result, like (Int)->Boolean.
