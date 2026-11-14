@@ -112,34 +112,34 @@ public interface OptionalOperations {
     // Composite
     ///////////////////////////////////////////////////////////////////////////
 
-    public infix fun <T, M : Mapper<T, *>> OptionalReference<CompositeReference<T, M>>.OrElse(
+    public infix fun <T, M : Mapper<*, *>> OptionalReference<CompositeReference<T, M>>.OrElse(
         fallback: CompositeReference<T, M>
     ): CompositeReference<T, M> = optional.OrElse(fallback)
 
     @Deprecated(NON_NULL_MESSAGE, level = ERROR)
-    public fun <T, M : Mapper<T, *>> CompositeReference<T, M>.IsNull(): BooleanReference =
+    public fun <T, M : Mapper<*, *>> CompositeReference<T, M>.IsNull(): BooleanReference =
         optional.IsNull()
 
     @Deprecated(NON_NULL_MESSAGE, level = ERROR)
-    public fun <T, M : Mapper<T, *>> CompositeReference<T, M>.IsNotNull(): BooleanReference =
+    public fun <T, M : Mapper<*, *>> CompositeReference<T, M>.IsNotNull(): BooleanReference =
         optional.IsNotNull()
 
     @Deprecated(NON_NULL_MESSAGE, level = ERROR)
-    public infix fun <T, M : Mapper<T, *>> CompositeReference<T, M>.OrElse(
+    public infix fun <T, M : Mapper<*, *>> CompositeReference<T, M>.OrElse(
         fallback: CompositeReference<T, M>
     ): CompositeReference<T, M> = optional.OrElse(fallback)
 
     @Deprecated(NON_NULL_MESSAGE, level = ERROR)
-    public infix fun <T, M : Mapper<T, *>> CompositeReference<T, M>.OrElse(
+    public infix fun <T, M : Mapper<*, *>> CompositeReference<T, M>.OrElse(
         fallback: OptionalReference<CompositeReference<T, M>>
     ): OptionalReference<CompositeReference<T, M>> = optional.OrElse(fallback)
 
     @Deprecated(NON_NULL_MESSAGE, level = ERROR)
-    public fun <T, M : Mapper<T, *>> CompositeReference<T, M>.OrThrow(): CompositeReference<T, M> =
+    public fun <T, M : Mapper<*, *>> CompositeReference<T, M>.OrThrow(): CompositeReference<T, M> =
         optional.OrThrow()
 
     @Deprecated(NON_NULL_MESSAGE, level = ERROR)
-    public fun <T, M : Mapper<T, *>, R> CompositeReference<T, M>.Let(
+    public fun <T, M : Mapper<*, *>, R> CompositeReference<T, M>.Let(
         transform: @BlockDsl LiteralScope.(CompositeReference<T, M>) -> R
     ): OptionalReference<R> = optional.Let(transform)
 

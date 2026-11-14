@@ -8,9 +8,17 @@ import shuttle.objects.dsl.Describe
 import shuttle.objects.dsl.Is
 import shuttle.objects.dsl.Literal
 import shuttle.objects.dsl.Mode
+import shuttle.objects.dsl.Named
 import shuttle.objects.dsl.Number
 import shuttle.objects.dsl.Outcome
 import shuttle.objects.dsl.Signal
+import shuttle.objects.dsl.Stopped
+import shuttle.objects.dsl.Strongest
+import shuttle.objects.dsl.DescribeBind
+import shuttle.objects.dsl.DescribeEncoding
+import shuttle.objects.dsl.DescribePrefix
+import shuttle.objects.dsl.DescribeReadWrite
+import shuttle.objects.dsl.ValueEncoding
 import shuttle.objects.dsl.When
 import shuttle.server.ShuttleServer
 import shuttle.transport.memory.MemoryTransport
@@ -131,6 +139,46 @@ class ResultTest {
         assertEquals("stop yes", signals(15))
         assertEquals("stopped yes", signals(9))
         assertEquals("other no!", signals(1))
+    }
+
+    // A subtype of a composite crosses through its mapper, and fills what takes the composite,
+    // like Kotlin.
+    @Test
+    fun compositeSubtypes() = results { client ->
+        assertSame(Signal.Stop.Kill, client.strongest())
+        assertEquals("Kill", client.stopped(Signal.Stop.Kill))
+
+        val names by client.programs.creating(Int.adapter, String.adapter) { _ ->
+            val kill = Literal(Signal.Stop.Kill)
+            val strongest by Strongest()
+
+            Return(Stopped(kill) + Named(kill) + Named(strongest) + Stopped(strongest))
+        }
+
+        assertEquals("KillKillKillKill", names(0))
+    }
+
+    // A subtype of a hierarchy of objects crosses as the objects of its root, and fills what
+    // takes the root, through any of its sealed supertypes.
+    @Test
+    fun sealedObjectSubtypes() = results { client ->
+        assertSame(Encoding.Utf8, client.valueEncoding())
+        assertEquals("None", client.describeReadWrite(Prefix.None))
+        assertEquals("Utf16", client.describeBind(Encoding.Utf16))
+
+        val described by client.programs.creating(Int.adapter, String.adapter) { _ ->
+            val none = Literal(Prefix.None)
+            val utf16 = Literal(Encoding.Utf16)
+            val value by ValueEncoding()
+            val utf8 by If(value Is Encoding.Utf8) { Literal("!") }.Else { Literal("?") }
+
+            Return(
+                DescribePrefix(none) + DescribeReadWrite(none) + DescribeEncoding(utf16) +
+                        DescribeBind(utf16) + DescribeEncoding(value) + utf8
+            )
+        }
+
+        assertEquals("NoneNoneUtf16Utf16Utf8!", described(0))
     }
 
     ///////////////////////////////////////////////////////////////////////////

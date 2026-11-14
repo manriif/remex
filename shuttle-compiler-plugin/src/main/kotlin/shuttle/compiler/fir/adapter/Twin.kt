@@ -25,6 +25,7 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import shuttle.compiler.Kotlinx
 import shuttle.compiler.Shuttle
+import shuttle.compiler.fir.service.automaticMapped
 import shuttle.compiler.fir.service.compositeMapper
 import shuttle.compiler.fir.service.isAutomaticMapper
 
@@ -280,7 +281,7 @@ internal sealed class Twin(
         val mapper = session.compositeMapper(expanded.classId)
 
         if (mapper != null) {
-            val composite = composite(expanded, mapper)
+            val composite = composite(expanded, mapper, session)
 
             if (!expanded.isMarkedNullable) {
                 return TwinField.Mapped(composite)
@@ -378,12 +379,17 @@ internal sealed class Twin(
 
     // CompositeReference<Value, Mapper>, the transfer form of a composite.
     // The mapper of an enum or of a sealed hierarchy of objects is generic, like
-    // EnumMapper<Status>.
-    private fun composite(type: ConeClassLikeType, mapper: ClassId): ConeClassLikeType {
+    // EnumMapper<Status>, and a sealed hierarchy maps its root.
+    private fun composite(
+        type: ConeClassLikeType,
+        mapper: ClassId,
+        session: FirSession
+    ): ConeClassLikeType {
         val value = type.classId.constructClassLikeType(type.typeArguments)
 
         val mapperType = if (mapper.isAutomaticMapper) {
-            mapper.constructClassLikeType(arrayOf(value))
+            val mapped = session.automaticMapped(type.classId, mapper)
+            mapper.constructClassLikeType(arrayOf(mapped.constructClassLikeType()))
         } else {
             mapper.constructClassLikeType()
         }
@@ -482,7 +488,7 @@ internal sealed class Twin(
         val mapper = session.compositeMapper(expanded.classId)
 
         if (mapper != null) {
-            return TwinField.Mapped(composite(expanded, mapper))
+            return TwinField.Mapped(composite(expanded, mapper, session))
         }
 
         if (expanded.classId == Shuttle.Resource.handle && argument != null) {

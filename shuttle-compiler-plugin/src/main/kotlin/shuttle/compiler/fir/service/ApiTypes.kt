@@ -83,7 +83,7 @@ internal fun ServiceType.Handle.reference(): TypeName =
 // objects is generic.
 internal fun ServiceType.Composite.reference(): TypeName {
     val mapperType = if (mapper.isAutomaticMapper) {
-        mapper.className().parameterizedBy(type.className())
+        mapper.className().parameterizedBy(mapped.className())
     } else {
         mapper.className()
     }

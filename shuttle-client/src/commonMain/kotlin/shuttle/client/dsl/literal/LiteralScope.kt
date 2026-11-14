@@ -118,6 +118,9 @@ public interface LiteralScope :
 
     public fun Literal(value: String): StringReference
 
+    // The program holds a copy, so later changes to the array do not reach it.
+    public fun Literal(value: ByteArray): ByteArrayReference
+
     ///////////////////////////////////////////////////////////////////////////
     // Optional
     ///////////////////////////////////////////////////////////////////////////
@@ -146,17 +149,17 @@ public interface LiteralScope :
 
     // The literal of a composite, built by the Literal function its service generates.
     @ShuttleGeneratedApi
-    public fun <T, M : Mapper<T, X>, X, P> CompositeLiteral(
+    public fun <T, M : Mapper<*, *>, X, P> CompositeLiteral(
         value: T,
-        mapper: M,
+        mapper: Mapper<T, X>,
         transfer: TransferAdapter<X, P>
     ): CompositeReference<T, M>
 
     // The literal of a nullable composite, absent with the shape of its transfer.
     @ShuttleGeneratedApi
-    public fun <T, M : Mapper<T, X>, X, P> OptionalCompositeLiteral(
+    public fun <T, M : Mapper<*, *>, X, P> OptionalCompositeLiteral(
         value: T?,
-        mapper: M,
+        mapper: Mapper<T, X>,
         transfer: TransferAdapter<X, P>
     ): OptionalReference<CompositeReference<T, M>>
 

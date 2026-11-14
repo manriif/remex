@@ -21,14 +21,13 @@ internal class Lambda(
     // Once the program ended, the caller waits for the event the call runs as.
     fun <R> call(
         arguments: (results: FunctionResultWriter) -> Unit,
-        result: (arguments: FunctionArgumentReader) -> R,
-        caller: BlockingCallImpl?
+        result: (arguments: FunctionArgumentReader) -> R
     ): R {
         if (invocation.host.ended) {
             return invocation.runEvent { run(arguments, result, event = true) }
         }
 
-        if (caller?.running == true) {
+        if (invocation.onBlockingThread) {
             return runBlockingOn(invocation.dispatcher) { run(arguments, result) }
         }
 

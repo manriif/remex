@@ -78,6 +78,33 @@ object SignalMapper : Mapper<Signal, Int> {
     override fun unmap(transfer: Int): Signal = signals.single { it.code == transfer }
 }
 
+// A hierarchy of objects no composite maps, whose groups share objects, like Ksqlite's text
+// encodings. Each group crosses as the objects of the root.
+sealed interface Encoding {
+
+    sealed interface Bind : Encoding
+
+    sealed interface Value : Encoding
+
+    sealed class Constant(val code: Int) : Encoding
+
+    data object Utf8 : Constant(1), Bind, Value
+
+    data object Utf16 : Constant(2), Bind
+
+    data object Utf32 : Constant(4)
+}
+
+// A tree of objects no composite maps, like Ksqlite's cipher parameter prefixes.
+sealed class Prefix(val value: String) {
+
+    sealed class ReadWrite(value: String) : Prefix(value)
+
+    data object None : ReadWrite("")
+
+    data object Max : Prefix("max:")
+}
+
 @FunctionOutput
 class Outcome(val code: ResultCode, val message: String)
 
@@ -98,6 +125,24 @@ interface ResultService {
     fun mode(code: ResultCode): Mode
 
     fun signal(code: Int): Signal
+
+    // A subtype of a composite crosses through its mapper.
+    fun strongest(): Signal.Stop
+
+    fun stopped(signal: Signal.Stop): String
+
+    fun named(signal: Signal): String
+
+    // Subtypes of hierarchies of objects cross as the objects of their root.
+    fun describePrefix(prefix: Prefix): String
+
+    fun describeReadWrite(prefix: Prefix.ReadWrite): String
+
+    fun describeEncoding(encoding: Encoding): String
+
+    fun describeBind(encoding: Encoding.Bind): String
+
+    fun valueEncoding(): Encoding.Value
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -125,6 +170,22 @@ class ResultServerService {
     override fun number(receiver: ResultCode): Int = receiver.code
 
     override fun signal(code: Int): Signal = SignalMapper.unmap(code)
+
+    override fun strongest(): Signal.Stop = Signal.Stop.Kill
+
+    override fun stopped(signal: Signal.Stop): String = signal.toString()
+
+    override fun named(signal: Signal): String = signal.toString()
+
+    override fun describePrefix(prefix: Prefix): String = prefix.toString()
+
+    override fun describeReadWrite(prefix: Prefix.ReadWrite): String = prefix.toString()
+
+    override fun describeEncoding(encoding: Encoding): String = encoding.toString()
+
+    override fun describeBind(encoding: Encoding.Bind): String = encoding.toString()
+
+    override fun valueEncoding(): Encoding.Value = Encoding.Utf8
 
     override fun mode(code: ResultCode): Mode =
         if (code is ResultCode.Failure) Mode.Read else Mode.Write

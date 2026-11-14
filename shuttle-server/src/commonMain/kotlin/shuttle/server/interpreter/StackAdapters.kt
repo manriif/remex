@@ -60,13 +60,11 @@ internal open class StackArgumentReader(private val stack: ArrayDeque<RuntimeVal
     protected fun peek(): RuntimeValue = stack.last()
 }
 
-// Pops the arguments of a service function, whose streams live as long as the call. The lambdas
-// a blocking implementation calls run back on the program thread.
+// Pops the arguments of a service function, whose streams live as long as the call.
 internal class StackFunctionArgumentReader(
     stack: ArrayDeque<RuntimeValue>,
     private val streams: CallStreams,
-    private val invocation: Invocation,
-    private val blocking: BlockingCallImpl? = null
+    private val invocation: Invocation
 ) : StackResourceArgumentReader(stack),
     CallArgumentReader {
 
@@ -100,14 +98,13 @@ internal class StackFunctionArgumentReader(
 
     override fun readLambda(): ServiceLambdaCall {
         val lambda = lambda()
-        val blocking = blocking
 
         return object : ServiceLambdaCall {
 
             override fun <R> call(
                 values: (results: FunctionResultWriter) -> Unit,
                 result: (arguments: FunctionArgumentReader) -> R
-            ): R = lambda.call(values, result, blocking)
+            ): R = lambda.call(values, result)
 
             override suspend fun <R> callSuspend(
                 values: (results: FunctionResultWriter) -> Unit,

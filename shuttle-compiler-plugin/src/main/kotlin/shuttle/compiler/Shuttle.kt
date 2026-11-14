@@ -231,6 +231,11 @@ internal object Shuttle {
             val classId = ClassId(fqn, Name.identifier("SealedObjectMapper"))
         }
 
+        object SubtypeMapper {
+
+            val classId = ClassId(fqn, Name.identifier("SubtypeMapper"))
+        }
+
         object Exporter {
 
             val classId = ClassId(fqn, Name.identifier("Exporter"))

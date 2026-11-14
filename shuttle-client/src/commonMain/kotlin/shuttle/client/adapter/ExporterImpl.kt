@@ -284,9 +284,9 @@ internal class ExporterImpl<Root, Export>(
     // Composite
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun <T, M : Mapper<T, *>, P> exportComposite(
+    override fun <T, M : Mapper<*, *>, P> exportComposite(
         property: KProperty1<Export, CompositeReference<T, M>>,
-        mapper: M,
+        mapper: Mapper<T, *>,
         transfer: TransferAdapter<*, P>
     ): CompositeReference<T, M> = export(property) { path ->
         @Suppress("UNCHECKED_CAST")

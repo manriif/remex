@@ -94,8 +94,9 @@ public interface SealedReference<out M> : Reference
 // Composite
 ///////////////////////////////////////////////////////////////////////////
 
-// A composite in its transfer form. Its mapper is part of its type.
-public interface CompositeReference<T, M : Mapper<T, *>> :
+// A composite in its transfer form. The mapper of its hierarchy is part of its type, so a
+// reference to a subtype is one to its supertype, like a Kotlin value.
+public interface CompositeReference<out T, M : Mapper<*, *>> :
     OptionalReference<CompositeReference<T, M>>
 
 // An enum no composite maps, which crosses as the position of its entry.

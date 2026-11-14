@@ -5,6 +5,7 @@ import org.jetbrains.kotlin.fir.moduleData
 import org.jetbrains.kotlin.fir.types.FirUserTypeRef
 import shuttle.compiler.fir.heldFields
 import shuttle.compiler.fir.isSealedModel
+import shuttle.compiler.fir.sealedObjectRoot
 import shuttle.compiler.fir.sealedObjects
 import shuttle.compiler.Shuttle.Annotation.HandleBinding as HandleBindingAnnotation
 import org.jetbrains.kotlin.descriptors.ClassKind
@@ -91,8 +92,13 @@ internal sealed interface ServiceType {
     // An object the server owns. Only programs hold it, it never leaves the server.
     data class Handle(val type: ClassId) : ServiceType
 
-    // Both sides hold the value itself, its mapper turns it into a transfer and back.
-    data class Composite(val type: ClassId, val mapper: ClassId) : ServiceType
+    // Both sides hold the value itself, its mapper turns it into a transfer and back. The mapper
+    // of a sealed hierarchy of objects maps its root, which a subtype crosses as.
+    data class Composite(
+        val type: ClassId,
+        val mapper: ClassId,
+        val mapped: ClassId = type
+    ) : ServiceType
 
     companion object {
 
@@ -112,12 +118,24 @@ internal sealed interface ServiceType {
             in resources -> Resource(classId)
             in handles -> Handle(classId)
             in composites -> Composite(classId, composites.getValue(classId))
-            else -> Builtins[classId] ?: automatic(classId, session) ?: model(classId, session)
+            else -> Builtins[classId]
+                ?: ancestor(classId, composites, session)
+                ?: automatic(classId, session)
+                ?: model(classId, session)
         }
+
+        // A subtype of a composite crosses through the mapper of its closest one.
+        private fun ancestor(
+            classId: ClassId,
+            composites: Map<ClassId, ClassId>,
+            session: FirSession
+        ): Composite? = session.ancestorMapper(classId, composites)?.let { Composite(classId, it) }
 
         // An enum or a sealed hierarchy of objects no composite maps crosses as a position.
         private fun automatic(classId: ClassId, session: FirSession): Composite? =
-            session.automaticMapper(classId)?.let { Composite(classId, it) }
+            session.automaticMapper(classId)?.let { mapper ->
+                Composite(classId, mapper, session.automaticMapped(classId, mapper))
+            }
 
         fun model(classId: ClassId, session: FirSession): Model {
             val symbol = session.symbolProvider.getClassLikeSymbolByClassId(classId)
@@ -996,10 +1014,45 @@ internal fun FirSession.visibleComposites(): Map<ClassId, ClassId> {
     }
 }
 
-// The mapper of a composite the module sees, or the automatic mapper of an enum or of a sealed
-// hierarchy of objects no composite maps.
-internal fun FirSession.compositeMapper(classId: ClassId): ClassId? =
-    visibleComposites()[classId] ?: automaticMapper(classId)
+// The mapper of a composite the module sees, the one of its closest declared supertype, or the
+// automatic mapper of an enum or of a sealed hierarchy of objects no composite maps.
+internal fun FirSession.compositeMapper(classId: ClassId): ClassId? {
+    val composites = visibleComposites()
+
+    return composites[classId] ?: ancestorMapper(classId, composites) ?: automaticMapper(classId)
+}
+
+// The mapper of the closest supertype mapped by a composite, so a subtype crosses like it, as
+// Kotlin passes a subtype where its supertype is expected. Two composites at the same distance
+// leave it unmapped. A builtin is never mapped through a supertype.
+internal fun FirSession.ancestorMapper(
+    classId: ClassId,
+    composites: Map<ClassId, ClassId>
+): ClassId? {
+    if (classId in KotlinBuiltins) {
+        return null
+    }
+
+    val visited = mutableSetOf(classId)
+    var level = directSupertypes(classId)
+
+    while (level.isNotEmpty()) {
+        val mappers = level.mapNotNull { composites[it] }.distinct()
+
+        if (mappers.isNotEmpty()) {
+            return mappers.singleOrNull()
+        }
+
+        level = level.filter(visited::add).flatMap(::directSupertypes)
+    }
+
+    return null
+}
+
+private fun FirSession.directSupertypes(classId: ClassId): List<ClassId> {
+    val symbol = symbolProvider.getClassLikeSymbolByClassId(classId) as? FirClassSymbol<*>
+    return symbol?.resolvedSuperTypes.orEmpty().mapNotNull { it.classId }
+}
 
 // EnumMapper for an enum, SealedObjectMapper for a sealed hierarchy of objects. Shuttle builds
 // both from the type, so they are generic.
@@ -1008,6 +1061,11 @@ internal fun FirSession.automaticMapper(classId: ClassId): ClassId? = when {
     sealedObjects(classId) != null -> Shuttle.Adapter.SealedObjectMapper.classId
     else -> null
 }
+
+// The type an automatic mapper maps: the enum itself, or the root of a sealed hierarchy of
+// objects.
+internal fun FirSession.automaticMapped(classId: ClassId, mapper: ClassId): ClassId =
+    if (mapper == Shuttle.Adapter.SealedObjectMapper.classId) sealedObjectRoot(classId) else classId
 
 internal val ClassId.isAutomaticMapper: Boolean
     get() = this == Shuttle.Adapter.EnumMapper.classId ||

@@ -385,7 +385,7 @@ internal class BlockScopeImpl<R : Any>(
         property: KProperty<*>
     ): MutableProperty<T> = notClosed { held(property) }
 
-    override fun <T, M : Mapper<T, *>> CompositeReference<T, M>.provideDelegate(
+    override fun <T, M : Mapper<*, *>> CompositeReference<T, M>.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
     ): MutableProperty<CompositeReference<T, M>> = notClosed { held(property) }

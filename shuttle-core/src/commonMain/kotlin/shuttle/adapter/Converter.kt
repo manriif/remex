@@ -131,8 +131,8 @@ public interface Converter {
     public fun <M> SealedReference<M?>.optionalSealedValue(type: SealedType<M>): M?
 
     // The transfer is converted, then unmapped.
-    public fun <T, M : Mapper<T, X>, X, P> CompositeReference<T, M>.compositeValue(
-        mapper: M,
+    public fun <T, M : Mapper<*, *>, X, P> CompositeReference<T, M>.compositeValue(
+        mapper: Mapper<T, X>,
         transfer: TransferAdapter<X, P>
     ): T
 }

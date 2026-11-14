@@ -912,8 +912,8 @@ internal class Task(
     private suspend fun call(instruction: CallInstruction) {
         val function = host.function(instruction.namespace, instruction.identifier)
         val streams = CallStreams(invocation)
-        val blocking = BlockingCallImpl(invocation.blockingDispatcher)
-        val arguments = StackFunctionArgumentReader(stack, streams, invocation, blocking)
+        val blocking = BlockingCallImpl(invocation)
+        val arguments = StackFunctionArgumentReader(stack, streams, invocation)
         val results = StackFunctionResultWriter(stack, invocation)
 
         try {

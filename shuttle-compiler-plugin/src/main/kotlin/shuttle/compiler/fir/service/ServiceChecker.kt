@@ -93,6 +93,11 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             reporter.reportOn(annotation.source, ServiceErrors.DUPLICATE_FAULT_NAME, name)
         }
 
+        service.declaredComposites.keys.forEach { type ->
+            val ancestor = session.ancestorMapper(type, service.composites) ?: return@forEach
+            reporter.reportOn(annotation.source, ServiceErrors.COMPOSITE_SUBTYPE, type, ancestor)
+        }
+
         val markers = service.declaredResources + service.declaredHandles
 
         markers.groupBy { it.shortClassName }.filterValues { it.size > 1 }.keys.forEach { name ->
@@ -707,9 +712,11 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         val visited = mutableSetOf<ClassId>()
         val mapped = models.flatMap { it.mappedComposites(session, visited) }.distinct()
 
-        // An enum or a sealed hierarchy of objects no composite maps needs no declaration.
+        // An enum or a sealed hierarchy of objects no composite maps needs no declaration, nor does
+        // a subtype of a declared composite.
         val undeclared = mapped.filter { (type, mapper) ->
-            !mapper.isAutomaticMapper && composites[type] != mapper
+            val declared = composites[type] ?: session.ancestorMapper(type, composites)
+            !mapper.isAutomaticMapper && declared != mapper
         }
 
         undeclared.forEach { (type, mapper) ->

@@ -284,9 +284,9 @@ private class DecodingExporter<Export>(private val leaf: (ValueType<*>) -> Any?)
     // Composite
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun <T, M : Mapper<T, *>, P> exportComposite(
+    override fun <T, M : Mapper<*, *>, P> exportComposite(
         property: KProperty1<Export, CompositeReference<T, M>>,
-        mapper: M,
+        mapper: Mapper<T, *>,
         transfer: TransferAdapter<*, P>
     ): CompositeReference<T, M> {
         val inner = transfer.run { DecodingExporter<P>(leaf).describe() }
@@ -483,8 +483,8 @@ private class DecodedConverter(
     ///////////////////////////////////////////////////////////////////////////
 
     @Suppress("UNCHECKED_CAST")
-    override fun <T, M : Mapper<T, X>, X, P> CompositeReference<T, M>.compositeValue(
-        mapper: M,
+    override fun <T, M : Mapper<*, *>, X, P> CompositeReference<T, M>.compositeValue(
+        mapper: Mapper<T, X>,
         transfer: TransferAdapter<X, P>
     ): T {
         val inner = this.transfer as P

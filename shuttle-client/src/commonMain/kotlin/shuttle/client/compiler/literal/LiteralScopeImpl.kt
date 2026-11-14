@@ -68,6 +68,9 @@ internal object LiteralScopeImpl : LiteralScope {
     override fun Literal(value: String): StringReference =
         BuiltinType.String(LiteralOperand(Value.OfString(value)))
 
+    override fun Literal(value: ByteArray): ByteArrayReference =
+        BuiltinType.ByteArray(LiteralOperand(Value.OfByteArray(value.copyOf())))
+
     ///////////////////////////////////////////////////////////////////////////
     // Optional
     ///////////////////////////////////////////////////////////////////////////
@@ -104,9 +107,9 @@ internal object LiteralScopeImpl : LiteralScope {
     ///////////////////////////////////////////////////////////////////////////
 
     // The mapped value is imported as constants, like an input would be.
-    override fun <T, M : Mapper<T, X>, X, P> CompositeLiteral(
+    override fun <T, M : Mapper<*, *>, X, P> CompositeLiteral(
         value: T,
-        mapper: M,
+        mapper: Mapper<T, X>,
         transfer: TransferAdapter<X, P>
     ): CompositeReference<T, M> {
         val source = ConstantImportSource(mapper.map(value))
@@ -118,16 +121,16 @@ internal object LiteralScopeImpl : LiteralScope {
         return CompositeReferenceImpl(inner, namesOf(mapper))
     }
 
-    override fun <T, M : Mapper<T, X>, X, P> OptionalCompositeLiteral(
+    override fun <T, M : Mapper<*, *>, X, P> OptionalCompositeLiteral(
         value: T?,
-        mapper: M,
+        mapper: Mapper<T, X>,
         transfer: TransferAdapter<X, P>
     ): OptionalReference<CompositeReference<T, M>> {
         if (value != null) {
             return OptionalReferenceImpl.present(CompositeLiteral(value, mapper, transfer))
         }
 
-        val absent = absentOf(CompositeAdapter(mapper, transfer))
+        val absent = absentOf(CompositeAdapter<T, M, X, P>(mapper, transfer))
 
         @Suppress("UNCHECKED_CAST")
         return absent as OptionalReference<CompositeReference<T, M>>

@@ -49,6 +49,19 @@ private fun IrClass.flattened(): List<IrClass> {
         .flatMap { it.flattened() }
 }
 
+// The topmost sealed hierarchy of objects above this one, through any of its sealed supertypes,
+// like the plugin's sealedObjectRoot. Itself when none holds it, or when several unrelated ones
+// do.
+internal fun IrClass.sealedObjectRoot(): IrClass {
+    val roots = superTypes
+        .mapNotNull { it.classOrNull?.owner }
+        .filter { it.sealedObjects() != null }
+        .map { it.sealedObjectRoot() }
+        .distinct()
+
+    return roots.singleOrNull() ?: this
+}
+
 // An object of a sealed hierarchy whose concrete cases are all objects, with how many positions
 // it stands for: one, or every object of its class for the companion of a sealed class.
 internal class IrSealedObject(val objectClass: IrClass, val size: Int)

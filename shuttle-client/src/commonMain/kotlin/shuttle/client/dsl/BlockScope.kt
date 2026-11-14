@@ -195,7 +195,7 @@ public interface BlockScope<Return> :
         property: KProperty<*>
     ): MutableProperty<T>
 
-    public operator fun <T, M : Mapper<T, *>> CompositeReference<T, M>.provideDelegate(
+    public operator fun <T, M : Mapper<*, *>> CompositeReference<T, M>.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
     ): MutableProperty<CompositeReference<T, M>>

@@ -13,7 +13,7 @@ import shuttle.reference.StringReference
 // The transfer in its program form: a builtin reference or a transfer twin. An enum knows the
 // names of its entries, so its text is the name of its entry, like Kotlin's toString. So does a
 // sealed hierarchy of objects.
-internal class CompositeReferenceImpl<T, M : Mapper<T, *>>(
+internal class CompositeReferenceImpl<T, M : Mapper<*, *>>(
     val transfer: Any?,
     private val names: List<String>? = null
 ) : CompositeReference<T, M> {
@@ -46,7 +46,7 @@ internal fun namesOf(mapper: Mapper<*, *>): List<String>? = when (mapper) {
 }?.takeIf { it.isNotEmpty() }
 
 @Suppress("UNCHECKED_CAST")
-internal val <T, M : Mapper<T, *>> CompositeReference<T, M>.impl: CompositeReferenceImpl<T, M>
+internal val <T, M : Mapper<*, *>> CompositeReference<T, M>.impl: CompositeReferenceImpl<T, M>
     get() = resolved<CompositeReferenceImpl<*, *>>() as CompositeReferenceImpl<T, M>
 
 internal val CompositeReference<*, *>.transfer: Any?

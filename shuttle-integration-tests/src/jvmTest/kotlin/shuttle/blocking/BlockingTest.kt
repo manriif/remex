@@ -4,7 +4,9 @@ import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.test.runTest
 import shuttle.blocking.dsl.Each
 import shuttle.blocking.dsl.Hold
+import shuttle.blocking.dsl.Keep
 import shuttle.blocking.dsl.Release
+import shuttle.blocking.dsl.RunKept
 import shuttle.blocking.dsl.ThreadName
 import shuttle.blocking.dsl.Weight
 import shuttle.client.ShuttleClient
@@ -58,6 +60,27 @@ class BlockingTest {
         }
 
         assertEquals((0 + 1 + 2) * 10, weighted(3))
+    }
+
+    // A kept lambda a later blocking call of its own program runs is handed back to the
+    // program thread, like a lambda the blocking function takes.
+    @Test
+    fun keptLambdaInProgram() = blocking { client ->
+        val kept by client.programs.creating(Int.adapter, String.adapter) { offset ->
+            var lambda by ""
+
+            Keep { value ->
+                lambda = ThreadName()
+                value + offset
+            }
+
+            Return(RunKept(Literal(1)).ToString() + "|" + lambda)
+        }
+
+        val (result, lambda) = kept(2).split("|")
+
+        assertEquals("3", result)
+        assertFalse(lambda.isBlocking, lambda)
     }
 
     ///////////////////////////////////////////////////////////////////////////

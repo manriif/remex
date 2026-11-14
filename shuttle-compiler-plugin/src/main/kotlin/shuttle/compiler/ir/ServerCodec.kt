@@ -1311,7 +1311,8 @@ internal class ServerCodec(
         value: IrExpression,
         resultType: IrType
     ): IrExpression {
-        val function = mapper.functions.single { it.name.asString() == name && !it.isFakeOverride }
+        val owner = mapper.mapperClass(type, finder)
+        val function = owner.functions.single { it.name.asString() == name && !it.isFakeOverride }
 
         return irCall(function.symbol, resultType).apply {
             arguments[0] = irMapper(mapper, type, finder)

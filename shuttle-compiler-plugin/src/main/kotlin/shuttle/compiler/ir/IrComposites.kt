@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.ir.builders.irInt
 import org.jetbrains.kotlin.ir.builders.irGetObjectValue
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.expressions.IrExpression
+import org.jetbrains.kotlin.ir.expressions.impl.IrClassReferenceImpl
 import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.classOrFail
@@ -33,10 +34,61 @@ internal val IrClass.mapperTransfer: IrClass
         .single { it.classOrNull?.owner?.classId == Shuttle.Adapter.Mapper.classId }
         .let { (it as IrSimpleType).arguments[1].typeOrFail.classOrFail.owner }
 
-// The mapper of a composite, or the automatic mapper of an enum or of a sealed hierarchy of
-// objects no composite maps.
-internal fun Map<IrClass, IrClass>.mapperOf(type: IrClass, finder: DeclarationFinder): IrClass? {
+// The type of a mapper implementing Mapper<Type, Transfer>.
+private val IrClass.mapperValue: IrClass?
+    get() = superTypes
+        .single { it.classOrNull?.owner?.classId == Shuttle.Adapter.Mapper.classId }
+        .let { (it as IrSimpleType).arguments[0].typeOrFail.classOrNull?.owner }
+
+// Whether the mapper maps a supertype of the type, which then goes through a SubtypeMapper of it:
+// a declared composite above it, or the root of its sealed hierarchy of objects.
+internal fun IrClass.mapsSupertypeOf(type: IrType): Boolean = when (classId) {
+    Shuttle.Adapter.EnumMapper.classId -> false
+    Shuttle.Adapter.SealedObjectMapper.classId -> type.mapped(this) != type.classOrNull?.owner
+    else -> mapperValue != type.classOrNull?.owner
+}
+
+// The class an automatic mapper maps: the enum itself, or the root of a sealed hierarchy of
+// objects.
+private fun IrType.mapped(mapper: IrClass): IrClass {
+    val owner = classOrFail.owner
+    val sealed = mapper.classId == Shuttle.Adapter.SealedObjectMapper.classId
+
+    return if (sealed) owner.sealedObjectRoot() else owner
+}
+
+// The mapper of a declared composite, or the one of its closest declared supertype, like the
+// plugin's ancestorMapper.
+internal fun Map<IrClass, IrClass>.declaredMapper(type: IrClass): IrClass? {
     this[type]?.let { return it }
+
+    if (type.classId in KotlinBuiltins) {
+        return null
+    }
+
+    val visited = mutableSetOf(type)
+    var level = type.directSupertypes()
+
+    while (level.isNotEmpty()) {
+        val mappers = level.mapNotNull { this[it] }.distinct()
+
+        if (mappers.isNotEmpty()) {
+            return mappers.singleOrNull()
+        }
+
+        level = level.filter(visited::add).flatMap { it.directSupertypes() }
+    }
+
+    return null
+}
+
+private fun IrClass.directSupertypes(): List<IrClass> =
+    superTypes.mapNotNull { it.classOrNull?.owner }
+
+// The mapper of a composite, the one of its closest declared supertype, or the automatic mapper
+// of an enum or of a sealed hierarchy of objects no composite maps.
+internal fun Map<IrClass, IrClass>.mapperOf(type: IrClass, finder: DeclarationFinder): IrClass? {
+    declaredMapper(type)?.let { return it }
 
     val automatic = when {
         type.kind == ClassKind.ENUM_CLASS -> Shuttle.Adapter.EnumMapper.classId
@@ -52,32 +104,71 @@ private val IrClass.isAutomaticMapper: Boolean
             classId == Shuttle.Adapter.SealedObjectMapper.classId
 
 // The type of a mapper, which is generic for an enum or a sealed hierarchy of objects, like
-// EnumMapper<Status>.
+// EnumMapper<Status> or SealedObjectMapper<Root>.
 internal fun IrClass.mapperType(type: IrType): IrType =
-    if (isAutomaticMapper) typeWith(type) else defaultType
+    if (isAutomaticMapper) typeWith(type.mapped(this).defaultType) else defaultType
 
 // The mapper object, EnumMapper(Type.entries) for an enum, or SealedObjectMapper(objects, sizes)
-// for a sealed hierarchy of objects.
+// for a sealed hierarchy of objects. A subtype goes through a SubtypeMapper of its composite or
+// of its root.
 internal fun IrBuilderWithScope.irMapper(
     mapper: IrClass,
     type: IrType,
     finder: DeclarationFinder
 ): IrExpression {
-    if (!mapper.isAutomaticMapper) {
-        return irGetObjectValue(mapper.defaultType, mapper.symbol)
+    if (mapper.classId == Shuttle.Adapter.EnumMapper.classId) {
+        val entries = type.classOrFail.owner.getPropertyGetter("entries")!!
+
+        return irCallConstructor(mapper.primaryConstructor!!.symbol, listOf(type)).apply {
+            this.type = mapper.typeWith(type)
+            arguments[0] = irCall(entries)
+        }
     }
 
-    if (mapper.classId == Shuttle.Adapter.SealedObjectMapper.classId) {
-        return irSealedObjectMapper(mapper, type, finder)
+    val value = if (mapper.classId == Shuttle.Adapter.SealedObjectMapper.classId) {
+        irSealedObjectMapper(mapper, type.mapped(mapper).defaultType, finder)
+    } else {
+        irGetObjectValue(mapper.defaultType, mapper.symbol)
     }
 
-    val entries = type.classOrFail.owner.getPropertyGetter("entries")!!
-
-    return irCallConstructor(mapper.primaryConstructor!!.symbol, listOf(type)).apply {
-        this.type = mapper.typeWith(type)
-        arguments[0] = irCall(entries)
+    return if (mapper.mapsSupertypeOf(type)) {
+        irSubtypeMapper(value, mapper, type, finder)
+    } else {
+        value
     }
 }
+
+// SubtypeMapper<Type, Transfer>(Mapper, Type::class), the mapper of a supertype checking what it
+// unmaps.
+private fun IrBuilderWithScope.irSubtypeMapper(
+    value: IrExpression,
+    mapper: IrClass,
+    type: IrType,
+    finder: DeclarationFinder
+): IrExpression {
+    val subtype = finder.findClass(Shuttle.Adapter.SubtypeMapper.classId)!!.owner
+    val owner = type.classOrFail.owner
+    val arguments = listOf(owner.defaultType, mapper.mapperTransfer.defaultType)
+
+    val kClass = IrClassReferenceImpl(
+        startOffset = startOffset,
+        endOffset = endOffset,
+        type = context.irBuiltIns.kClassClass.typeWith(owner.defaultType),
+        symbol = owner.symbol,
+        classType = owner.defaultType
+    )
+
+    return irCallConstructor(subtype.primaryConstructor!!.symbol, arguments).apply {
+        this.type = subtype.typeWith(arguments)
+        this.arguments[0] = value
+        this.arguments[1] = kClass
+    }
+}
+
+// The class whose map and unmap the mapper of a composite calls: SubtypeMapper for a subtype.
+internal fun IrClass.mapperClass(type: IrType, finder: DeclarationFinder): IrClass =
+    if (mapsSupertypeOf(type)) finder.findClass(Shuttle.Adapter.SubtypeMapper.classId)!!.owner
+    else this
 
 // A builtin transfer is adapted by BuiltinAdapters, a model transfer by its companion.
 internal fun IrBuilderWithScope.irComposite(

@@ -37,7 +37,7 @@ internal class DescriptorScopeImpl<Root, Import>(
         properties += getter.then(property)
     }
 
-    override fun <T, M : Mapper<T, *>, P> composite(
+    override fun <T, M : Mapper<*, *>, P> composite(
         property: KProperty1<Import, CompositeReference<T, M>>,
         transfer: TransferAdapter<*, P>
     ) = notClosed {

@@ -23,11 +23,15 @@ import shuttle.resource.ResourceHandle
 interface Connection
 
 // The concrete resource, which tells when it is closed.
-class DatabaseConnection(val name: String) : AutoCloseable {
+class DatabaseConnection(
+    val name: String,
+    private val onClose: () -> Unit = {}
+) : AutoCloseable {
 
     val closed = CompletableDeferred<Unit>()
 
     override fun close() {
+        onClose()
         val _ = closed.complete(Unit)
     }
 }
@@ -173,6 +177,7 @@ class MaybeOpened(val connection: ResourceHandle<Connection>?)
 class DatabaseServerService {
 
     val opened = mutableListOf<DatabaseConnection>()
+    val closedOrder = mutableListOf<String>()
 
     val disks = DiskRegistry(listOf(Disk("a", 1), Disk("b", 3)))
 
@@ -199,7 +204,7 @@ class DatabaseServerService {
     )
 
     override fun open(name: String): DatabaseConnection =
-        DatabaseConnection(name).also(opened::add)
+        DatabaseConnection(name) { closedOrder += name }.also(opened::add)
 
     override fun name(receiver: DatabaseConnection): String = receiver.name
 

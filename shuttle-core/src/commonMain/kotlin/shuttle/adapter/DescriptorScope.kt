@@ -39,7 +39,7 @@ public interface DescriptorScope<Model> {
     )
 
     // The leaves of a composite are those of its transfer.
-    public fun <T, M : Mapper<T, *>, P> composite(
+    public fun <T, M : Mapper<*, *>, P> composite(
         property: KProperty1<Model, CompositeReference<T, M>>,
         transfer: TransferAdapter<*, P>
     )

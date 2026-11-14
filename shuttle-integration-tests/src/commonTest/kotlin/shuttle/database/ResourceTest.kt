@@ -228,6 +228,22 @@ class ResourceTest {
         server.opened.single().closed.await()
     }
 
+    // The resources an invocation did not export close the last created first, like nested use,
+    // so a statement closes before the connection it runs on.
+    @Test
+    fun unexportedCloseOrder() = database { client, server ->
+        val names by client.programs.creating(Name, Named) { input ->
+            val first by Open(input.value)
+            val second by Open(Literal("second"))
+
+            Named(first.Name() + second.Name())
+        }
+
+        assertEquals("firstsecond", names(Name("first")).name)
+        server.opened.forEach { it.closed.await() }
+        assertEquals(listOf("second", "first"), server.closedOrder)
+    }
+
     // An exported resource outlives its invocation and serves the next ones.
     @Test
     fun exportedIsKept() = database { client, server ->

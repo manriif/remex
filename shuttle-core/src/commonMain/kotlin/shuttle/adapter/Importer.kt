@@ -220,9 +220,9 @@ public interface Importer<Input> {
     ///////////////////////////////////////////////////////////////////////////
 
     // The value is mapped, then imported like its transfer.
-    public fun <T, M : Mapper<T, X>, X, P> importComposite(
+    public fun <T, M : Mapper<*, *>, X, P> importComposite(
         property: KProperty1<Input, T>,
-        mapper: M,
+        mapper: Mapper<T, X>,
         transfer: TransferAdapter<X, P>
     ): CompositeReference<T, M>
 }

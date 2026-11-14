@@ -47,6 +47,7 @@ import shuttle.compiler.Kotlinx
 import shuttle.compiler.Shuttle
 import shuttle.compiler.fir.adapter.FunctionInputTwin
 import shuttle.compiler.fir.heldFields
+import shuttle.compiler.fir.sealedObjectRoot
 import shuttle.compiler.fir.sealedObjects
 import shuttle.compiler.fir.adapter.FunctionOutputTwin
 import shuttle.compiler.fir.adapter.KotlinBuiltins
@@ -296,6 +297,22 @@ internal class ClientServiceApi(
             } else {
                 file.addFunction(compositeWhen(type, reference))
             }
+        }
+
+        // A subtype of a composite crosses through its mapper, checked when unmapped. Its
+        // reference is one of the composite, so it fills what takes the composite.
+        compositeSubtypes.forEach { type ->
+            val mapper = subtypeMapper(type) ?: return@forEach
+            val reference = compositeReference(type)
+            val mapped = session.automaticMapped(type, mapper)
+
+            val aliased = ServiceType.Composite(type, mapper, mapped).programOutput()
+            file.addTypeAlias(TypeAliasSpec.builder(reference.simpleName, aliased).build())
+
+            val transfer = mapper.mapperTransfer(session) ?: return@forEach
+            val mapperCode = mapperCode(type, mapper)
+
+            literals(type, mapperCode, transfer, reference).forEach(file::addFunction)
         }
 
         sealedObjectTypes.forEach { type -> sealedObjects(file, type, mapped = false) }
@@ -909,42 +926,20 @@ internal class ClientServiceApi(
                 classId.className()
             )
 
-            in service.composites -> {
-                val mapper = service.composites.getValue(classId)
-                val transfer = mapper.mapperTransfer(session) ?: return null
-                val adapters = Shuttle.Reference.BuiltinAdapters.classId.className()
+            in service.composites, in compositeSubtypes -> {
+                val mapper = service.composites[classId] ?: subtypeMapper(classId) ?: return null
 
-                val transferAdapter = if (transfer in KotlinBuiltins) {
-                    CodeBlock.of("%T.%N", adapters, transfer.shortClassName.asString())
-                } else {
-                    CodeBlock.of("%T", transfer.className())
-                }
-
-                CodeBlock.of(
-                    "%T(%T, %L)",
-                    Shuttle.Reference.CompositeAdapter.classId.className(),
-                    mapper.className(),
-                    transferAdapter
-                )
+                compositeAdapter(classId, mapper) ?: return null
             }
 
             // A sealed hierarchy of objects no composite maps crosses as the position of its
-            // object.
-            in sealedObjectTypes -> CodeBlock.of(
-                "%T(%M, %T.Int)",
-                Shuttle.Reference.CompositeAdapter.classId.className(),
-                sealedObjectsName(classId),
-                Shuttle.Reference.BuiltinAdapters.classId.className()
-            )
+            // object, an enum no composite maps as the position of its entry.
+            in sealedObjectTypes -> {
+                val mapper = Shuttle.Adapter.SealedObjectMapper.classId
+                compositeAdapter(classId, mapper) ?: return null
+            }
 
-            // An enum no composite maps crosses as the position of its entry.
-            in enums -> CodeBlock.of(
-                "%T(%T(%T.entries), %T.Int)",
-                Shuttle.Reference.CompositeAdapter.classId.className(),
-                Shuttle.Adapter.EnumMapper.classId.className(),
-                classId.className(),
-                Shuttle.Reference.BuiltinAdapters.classId.className()
-            )
+            in enums -> compositeAdapter(classId, Shuttle.Adapter.EnumMapper.classId) ?: return null
 
             StandardClassIds.List -> {
                 collectionAdapter(Shuttle.Reference.ListExportAdapter.classId, type) ?: return null
@@ -1374,6 +1369,87 @@ internal class ClientServiceApi(
         "${type.shortClassName}Reference"
     )
 
+    // CompositeAdapter<Type, Mapper, Transfer, Reference>(mapper, transfer adapter). The type
+    // arguments are written, since the mapper of a subtype is the one of its composite.
+    private fun compositeAdapter(type: ClassId, mapper: ClassId): CodeBlock? {
+        val transfer = mapper.mapperTransfer(session) ?: return null
+        val mapped = session.automaticMapped(type, mapper)
+        val reference = ServiceType.Composite(type, mapper, mapped).programOutput()
+        val mapperType = (reference as? ParameterizedTypeName)?.typeArguments?.get(1) ?: return null
+        val builtin = KotlinBuiltins.indexOf(transfer)
+
+        val transferReference = if (builtin >= 0) {
+            Shuttle.Reference.builtins[builtin].className()
+        } else {
+            transfer.createNestedClassId(Shuttle.Adapter.transferName).className()
+        }
+
+        return CodeBlock.of(
+            "%T<%T, %T, %T, %T>(%L, %L)",
+            Shuttle.Reference.CompositeAdapter.classId.className(),
+            type.className(),
+            mapperType,
+            transfer.className(),
+            transferReference,
+            mapperCode(type, mapper),
+            transferAdapter(transfer)
+        )
+    }
+
+    // The mapper object, EnumMapper(Type.entries), RootObjects, or SubtypeMapper(mapper,
+    // Type::class) for a subtype of what the mapper maps.
+    private fun mapperCode(type: ClassId, mapper: ClassId): CodeBlock {
+        val (code, own) = when (mapper) {
+            Shuttle.Adapter.EnumMapper.classId -> {
+                return CodeBlock.of("%T(%T.entries)", mapper.className(), type.className())
+            }
+
+            Shuttle.Adapter.SealedObjectMapper.classId -> {
+                val root = session.sealedObjectRoot(type)
+                CodeBlock.of("%M", sealedObjectsName(root)) to (root == type)
+            }
+
+            else -> CodeBlock.of("%T", mapper.className()) to (service.composites[type] == mapper)
+        }
+
+        if (own) {
+            return code
+        }
+
+        return CodeBlock.of(
+            "%T(%L, %T::class)",
+            Shuttle.Adapter.SubtypeMapper.classId.className(),
+            code,
+            type.className()
+        )
+    }
+
+    // The mapper a subtype crosses through: the one of its closest declared composite, or the
+    // one of the root of its sealed hierarchy of objects. Null for any other type.
+    private fun subtypeMapper(classId: ClassId): ClassId? {
+        if (classId in service.composites) {
+            return null
+        }
+
+        session.ancestorMapper(classId, service.composites)?.let { return it }
+
+        val sealed = Shuttle.Adapter.SealedObjectMapper.classId
+        val automatic = session.automaticMapper(classId) == sealed
+
+        return sealed.takeIf { automatic && session.sealedObjectRoot(classId) != classId }
+    }
+
+    // BuiltinAdapters.Int for a builtin transfer, the companion of a transfer model otherwise.
+    private fun transferAdapter(transfer: ClassId): CodeBlock {
+        val adapters = Shuttle.Reference.BuiltinAdapters.classId.className()
+
+        return if (transfer in KotlinBuiltins) {
+            CodeBlock.of("%T.%N", adapters, transfer.shortClassName.asString())
+        } else {
+            CodeBlock.of("%T", transfer.className())
+        }
+    }
+
     // context(scope: LiteralScope) fun Literal(value: Type): TypeReference
     // context(scope: LiteralScope) fun Literal(value: Type?): OptionalReference<TypeReference>
     // The JVM name tells the nullable one apart. Empty when the mapper transfer cannot be read.
@@ -1383,14 +1459,7 @@ internal class ClientServiceApi(
         transfer: ClassId,
         reference: ClassName
     ): List<FunSpec> {
-        val adapters = Shuttle.Reference.BuiltinAdapters.classId.className()
-
-        val adapter = if (transfer in KotlinBuiltins) {
-            CodeBlock.of("%T.%N", adapters, transfer.shortClassName.asString())
-        } else {
-            CodeBlock.of("%T", transfer.className())
-        }
-
+        val adapter = transferAdapter(transfer)
         val value = ClientServiceNames.value.asString()
         val scope = ClientServiceNames.scopeContext.asString()
         val literalScope = Shuttle.Client.LiteralScope.classId.className()
@@ -1479,9 +1548,51 @@ internal class ClientServiceApi(
                 return
             }
 
-            if (session.automaticMapper(classId) == Shuttle.Adapter.SealedObjectMapper.classId &&
-                classId !in service.composites
+            val automatic = classId !in service.composites &&
+                    session.ancestorMapper(classId, service.composites) == null
+
+            // A subtype crosses as the objects of its root, which gets them.
+            if (automatic &&
+                session.automaticMapper(classId) == Shuttle.Adapter.SealedObjectMapper.classId
             ) {
+                found += session.sealedObjectRoot(classId)
+                return
+            }
+
+            classId.heldFields(session).forEach { field ->
+                visitType(field.resolvedReturnType.fullyExpandedType(session), ::visitClass)
+            }
+        }
+
+        fun visitSignature(type: SignatureType) {
+            visitClass(type.classId)
+            type.arguments.forEach(::visitSignature)
+        }
+
+        service.functions.forEach { function ->
+            val signature = function.signature
+            val types = listOfNotNull(signature.receiver, signature.output) +
+                    signature.parameters.map { it.second }
+
+            types.forEach(::visitSignature)
+        }
+
+        service.faults.forEach { visitClass(it.model) }
+        found
+    }
+
+    // The subtypes of composites that the service passes, its models and faults included, which
+    // cross through the mapper of their composite.
+    private val compositeSubtypes: Set<ClassId> by lazy {
+        val found = linkedSetOf<ClassId>()
+        val visited = mutableSetOf<ClassId>()
+
+        fun visitClass(classId: ClassId) {
+            if (!visited.add(classId) || classId in service.composites) {
+                return
+            }
+
+            if (subtypeMapper(classId) != null) {
                 found += classId
                 return
             }

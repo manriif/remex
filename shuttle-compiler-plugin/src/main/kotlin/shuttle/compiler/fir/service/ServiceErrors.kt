@@ -48,6 +48,7 @@ internal object ServiceErrors : KtDiagnosticsContainer() {
     val RECEIVER_PARAMETER by error1<KtElement, Name>()
     val SERVER_SIGNATURE_CLASH by error1<KtElement, Name>()
     val MARKER_INTERFACE_CLASH by error1<KtElement, Name>()
+    val COMPOSITE_SUBTYPE by error2<KtElement, ClassId, ClassId>()
 
     override fun getRendererFactory(): BaseDiagnosticRendererFactory = ServiceErrorMessages
 }
@@ -247,6 +248,15 @@ private object ServiceErrorMessages : BaseDiagnosticRendererFactory() {
             "Function ''{0}'' differs from another only by nullability, which the JVM erases. " +
                     "Declare one taking the nullable type, it accepts both.",
             CommonRenderers.NAME
+        )
+
+        map.put(
+            ServiceErrors.COMPOSITE_SUBTYPE,
+            "''{0}'' is a subtype of a composite mapped by ''{1}'', which maps it already, " +
+                    "like Kotlin passes a subtype where its supertype is expected. " +
+                    "Remove its composite.",
+            CLASS,
+            CLASS
         )
 
         map.put(

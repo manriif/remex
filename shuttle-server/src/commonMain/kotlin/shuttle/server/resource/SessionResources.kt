@@ -103,11 +103,13 @@ internal class SessionResources(
         failures.forEach { (key, cause) -> onCloseFailure(key.resource, cause) }
     }
 
-    // Closes the resources, then tries again those that refused before. One refusing is kept.
+    // Closes the resources, given in creation order, the last one first, like nested use. A
+    // statement then closes before the connection it runs on. Then tries again those that refused
+    // before. One refusing is kept.
     private suspend fun close(resources: List<AutoCloseable>) {
         val earlier = mutex.withLock { refused.keys.map { it.resource } }
 
-        (resources + earlier).distinctBy(::ResourceKey).forEach { resource ->
+        (resources.asReversed() + earlier).distinctBy(::ResourceKey).forEach { resource ->
             val cause = runCatching { resource.close() }.exceptionOrNull()
             val key = ResourceKey(resource)
 

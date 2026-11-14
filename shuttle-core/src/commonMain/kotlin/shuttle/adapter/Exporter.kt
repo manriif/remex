@@ -182,9 +182,9 @@ public interface Exporter<Export> {
     // Composite
     ///////////////////////////////////////////////////////////////////////////
 
-    public fun <T, M : Mapper<T, *>, P> exportComposite(
+    public fun <T, M : Mapper<*, *>, P> exportComposite(
         property: KProperty1<Export, CompositeReference<T, M>>,
-        mapper: M,
+        mapper: Mapper<T, *>,
         transfer: TransferAdapter<*, P>
     ): CompositeReference<T, M>
 }

@@ -10,9 +10,10 @@ import shuttle.adapter.Mapper
 import kotlin.reflect.KProperty1
 
 // Adapts a composite to function inputs and outputs, through its mapper and the adapter of its
-// transfer: a builtin adapter or the companion of a @FunctionTransfer model.
-public class CompositeAdapter<T, M : Mapper<T, X>, X, P>(
-    private val mapper: M,
+// transfer: a builtin adapter or the companion of a @FunctionTransfer model. M is the mapper of
+// its hierarchy, a subtype going through a SubtypeMapper of it.
+public class CompositeAdapter<T, M : Mapper<*, *>, X, P>(
+    private val mapper: Mapper<T, X>,
     private val transfer: TransferAdapter<X, P>
 ) : TransferAdapter<T, CompositeReference<T, M>> {
 

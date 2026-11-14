@@ -15,6 +15,7 @@ import shuttle.RoundTripClientEnvironment
 import shuttle.RoundTripServerEnvironment
 import shuttle.annotation.ProgramOutput
 import shuttle.client.ShuttleClient
+import shuttle.client.adapter.adapter
 import shuttle.client.invocable.await
 import shuttle.client.service.dsl.Abs
 import shuttle.client.service.dsl.ByteArray
@@ -57,6 +58,7 @@ import shuttle.client.service.dsl.ToHexString
 import shuttle.client.service.dsl.ToInt
 import shuttle.client.service.dsl.ToIntOrNull
 import shuttle.client.service.dsl.ToIsoString
+import shuttle.client.service.dsl.plus
 import shuttle.client.service.dsl.unaryMinus
 import shuttle.server.ShuttleServer
 import shuttle.transport.memory.MemoryTransport
@@ -152,6 +154,17 @@ class StdlibTest {
         assertTrue(result.random in 0..<10, "random ${result.random}")
         assertEquals(5L, result.bounded)
         assertTrue(result.chance >= 0.0 && result.chance < 1.0, "chance ${result.chance}")
+    }
+
+    // A byte array literal, and unsigned literals with their arithmetic.
+    @Test
+    fun bytesAndUnsigned() = run { client ->
+        val described by client.programs.creating(Int.adapter, String.adapter) { _ ->
+            val text = Literal(byteArrayOf(104, 105)).DecodeToString()
+            Return(text + "/" + (Literal(2u) + Literal(3u)).ToString())
+        }
+
+        assertEquals("hi/5", described(0))
     }
 
     @Test

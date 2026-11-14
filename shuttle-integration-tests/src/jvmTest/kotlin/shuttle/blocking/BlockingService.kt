@@ -23,6 +23,11 @@ interface BlockingService {
     fun each(count: Int, action: (Int) -> Unit): String
 
     fun weight(value: Int): Int
+
+    // Keeps the action, which a later blocking call runs.
+    fun keep(action: (Int) -> Int)
+
+    fun runKept(value: Int): Int
 }
 
 // Only the functions that block are marked, the others run on the program thread.
@@ -51,6 +56,15 @@ class BlockingServerService {
 
     @Blocking
     override fun weight(value: Int): Int = value * 10
+
+    private var kept: ((Int) -> Int)? = null
+
+    override fun keep(action: (Int) -> Int) {
+        kept = action
+    }
+
+    @Blocking
+    override fun runKept(value: Int): Int = kept!!(value)
 }
 
 @ServerEnvironment(BlockingServerService::class)

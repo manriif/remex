@@ -81,7 +81,7 @@ internal class Signature(private val composites: Map<IrClass, IrClass>) {
         val owner = type.classOrNull?.owner ?: return "?"
         val nullable = if (type.isMarkedNullable()) "?" else ""
 
-        composites[owner]?.let { mapper ->
+        composites.declaredMapper(owner)?.let { mapper ->
             return "${owner.name}:${field(mapper.mapperTransfer.defaultType, sealed)}$nullable"
         }
 
@@ -130,10 +130,12 @@ internal class Signature(private val composites: Map<IrClass, IrClass>) {
         return "enum ${owner.name}${entries.joinToString(",", "{", "}") { it.name.asString() }}"
     }
 
-    // A sealed hierarchy of objects by its objects in order, whose positions cross the wire, and
-    // what each stands for.
+    // A sealed hierarchy of objects by the objects of its root in order, whose positions cross
+    // the wire, and what each stands for.
     private fun sealedObjects(owner: IrClass): String {
-        val objects = owner.sealedObjects().orEmpty().joinToString(",", "{", "}") {
+        val root = owner.sealedObjectRoot()
+
+        val objects = root.sealedObjects().orEmpty().joinToString(",", "{", "}") {
             "${it.objectClass.classIdOrFail.relativeClassName}*${it.size}"
         }
 

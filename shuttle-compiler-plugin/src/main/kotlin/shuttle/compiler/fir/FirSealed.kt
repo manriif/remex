@@ -112,6 +112,22 @@ private fun FirRegularClassSymbol.objectsBelow(session: FirSession): List<Sealed
     }
 }
 
+// The topmost sealed hierarchy of objects above this one, through any of its sealed supertypes,
+// whose objects its own cross as. Itself when none holds it, or when several unrelated ones do,
+// like an interface two hierarchies share.
+internal fun FirSession.sealedObjectRoot(classId: ClassId): ClassId {
+    val symbol = symbolProvider.getClassLikeSymbolByClassId(classId) as? FirClassSymbol<*>
+        ?: return classId
+
+    val roots = symbol.resolvedSuperTypes
+        .mapNotNull { it.classId }
+        .filter { sealedObjects(it) != null }
+        .map(::sealedObjectRoot)
+        .distinct()
+
+    return roots.singleOrNull() ?: classId
+}
+
 // An object model, which adapts itself, since an object has no companion.
 internal val FirClassSymbol<*>.isObjectModel: Boolean
     get() = this is FirRegularClassSymbol && classKind == OBJECT

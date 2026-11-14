@@ -301,7 +301,7 @@ private fun ServiceType.import(): ConeClassLikeType = when (this) {
 
 // The mapper of an enum or of a sealed hierarchy of objects is generic, like EnumMapper<Status>.
 private fun ServiceType.Composite.mapperType(): ConeClassLikeType =
-    if (mapper.isAutomaticMapper) mapper.type(type.type()) else mapper.type()
+    if (mapper.isAutomaticMapper) mapper.type(mapped.type()) else mapper.type()
 
 private fun ServiceType.export(): ConeClassLikeType = when (this) {
     None -> StandardClassIds.Unit.type()
