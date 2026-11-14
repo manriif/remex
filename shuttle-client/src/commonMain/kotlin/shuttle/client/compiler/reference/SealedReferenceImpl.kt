@@ -223,6 +223,10 @@ private fun imported(
 
 private val Null: Operand = NullLiteralInstruction.toOperand()
 
+// A null value of the sealed class, which a variable may start from.
+internal fun <M : Any> sealedNull(type: SealedType<M>): SealedReference<M?> =
+    SealedReferenceImpl(Null, nullable = true, type)
+
 private fun Operand.then(instruction: Instruction): Operand = Operand { block ->
     emit(block)
     block.addInstruction(instruction)

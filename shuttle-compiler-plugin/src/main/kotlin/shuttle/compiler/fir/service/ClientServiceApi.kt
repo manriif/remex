@@ -26,6 +26,7 @@ import com.squareup.kotlinpoet.joinToCode
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
+import org.jetbrains.kotlin.fir.declarations.toAnnotationClassIdSafe
 import org.jetbrains.kotlin.fir.declarations.primaryConstructorIfAny
 import org.jetbrains.kotlin.fir.resolve.ScopeSession
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
@@ -43,6 +44,7 @@ import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
+import org.jetbrains.kotlin.resolve.checkers.OptInNames
 import shuttle.compiler.Kotlinx
 import shuttle.compiler.Shuttle
 import shuttle.compiler.fir.adapter.FunctionInputTwin
@@ -71,10 +73,8 @@ internal class ClientServiceApi(
     private val container = Shuttle.Client.Service.ServiceContainer.classId.className()
         .parameterizedBy(producerOf(provider))
 
-    // @file:OptIn(ShuttleGeneratedApi::class), for the helpers generated code calls.
-    private val optIn = AnnotationSpec.builder(ClassName("kotlin", "OptIn")).useSiteTarget(FILE)
-        .addMember("%T::class", Shuttle.Annotation.ShuttleGeneratedApi.classId.className())
-        .build()
+    // The opt-in markers the service exposes, which generated code uses freely.
+    private val exposedOptIns = service.functions.flatMap(::optIns).distinct()
 
     // The Import fields of the synthesized input models, which programs pass. They are read from
     // the signature, since the models are written with this API and do not exist yet.
@@ -119,11 +119,17 @@ internal class ClientServiceApi(
         }
     }
 
-    // The return type of the program side of inline functions.
-    private val returnType = TypeVariableName("R")
+    // The type the program returns, the block scope of the lambdas of inline functions.
+    private val returnType = TypeVariableName("Return")
 
     private val inlineScope = Shuttle.Client.BlockScope.classId.className()
         .parameterizedBy(returnType)
+
+    private val anyScope = Shuttle.Client.BlockScope.classId.className().parameterizedBy(STAR)
+
+    private val ignorable = AnnotationSpec
+        .builder(StandardClassIds.Annotations.IgnorableReturnValue.className())
+        .build()
 
     // Enums no composite maps, which cross through EnumMapper.
     private val enums = object {
@@ -145,8 +151,8 @@ internal class ClientServiceApi(
     // object with a member of its name, like Clock.System.now, which the member would shadow,
     // and one marked program-only.
     private fun api(): FileSpec {
-        // Generated code may use what the service deprecates, the declarations exposing it carry
-        // the deprecation instead.
+        // Generated code may use what the service deprecates or marks for opt-in, the
+        // declarations exposing it carry the deprecation and the marker instead.
         val file = FileSpec.builder(
             clientService.packageFqName.asString(),
             "${clientService.shortClassName}Api"
@@ -163,13 +169,10 @@ internal class ClientServiceApi(
         }
 
         // A flow function calls the generated API helper.
-        if (functions.any { it.flow }) {
-            file.addAnnotation(optIn)
-        }
+        optIn(helpers = functions.any { it.flow })?.let(file::addAnnotation)
 
         functions.forEach { function ->
-            val direct = direct(function).toBuilder()
-            deprecation(function)?.let(direct::addAnnotation)
+            val direct = direct(function).toBuilder().addAnnotations(annotations(function))
             file.addFunction(direct.build())
         }
 
@@ -255,10 +258,12 @@ internal class ClientServiceApi(
                 .addMember("%S", "FunctionName")
                 .addMember("%S", "DEPRECATION")
                 .build()
-        ).addAnnotation(optIn)
+        )
+
+        optIn(helpers = true)?.let(file::addAnnotation)
 
         val functionPrograms = service.functions.flatMap { function ->
-            programs(function).map { it.deprecated(deprecation(function)) }
+            programs(function).map { it.copy(annotations = annotations(function)) }
         }
         val inherited = inheritedPrograms(functionPrograms)
         val receivers = receiverPrograms(functionPrograms)
@@ -474,7 +479,7 @@ internal class ClientServiceApi(
     private fun programs(function: ServiceFunction): List<ApiProgram> {
         if (function.signature.setter) {
             return accessPrograms(function).filter { !it.property }.map { setter ->
-                setter.renamed("Set${setter.name}")
+                setter.copy(name = "Set${setter.name}")
             }
         }
 
@@ -487,7 +492,8 @@ internal class ClientServiceApi(
         val setterBody = setter?.let { accessPrograms(it).singleOrNull()?.body }
 
         return accessPrograms(function).map { program ->
-            if (program.property && setterBody != null) program.withSetter(setterBody) else program
+            val body = setterBody?.takeIf { program.property }
+            if (body != null) program.copy(setter = body) else program
         }
     }
 
@@ -652,18 +658,11 @@ internal class ClientServiceApi(
                 CodeBlock.of("%N.%N = value\n", receiver, program.name)
             }
 
-            ApiProgram(
-                name = program.name,
+            program.copy(
                 receiver = null,
-                parameters = program.parameters,
-                returns = program.returns,
                 body = body,
-                property = program.property,
-                modifiers = program.modifiers,
-                typeVariables = program.typeVariables,
                 contexts = contexts(scoped = true) + context,
-                setter = setter,
-                deprecation = program.deprecation
+                setter = setter
             )
         }
     }
@@ -690,19 +689,7 @@ internal class ClientServiceApi(
 
         val setter = setter?.let { CodeBlock.of("%M().%N = value\n", asHandle, name) }
 
-        return ApiProgram(
-            name = name,
-            receiver = ParameterSpec.unnamed(receiver),
-            parameters = parameters,
-            returns = returns,
-            body = body,
-            property = property,
-            modifiers = modifiers,
-            typeVariables = typeVariables,
-            contexts = contexts,
-            setter = setter,
-            deprecation = deprecation
-        )
+        return copy(receiver = ParameterSpec.unnamed(receiver), body = body, setter = setter)
     }
 
     // @Deprecated(message, level = DeprecationLevel.LEVEL), copied from the function, its marker,
@@ -710,14 +697,8 @@ internal class ClientServiceApi(
     private fun deprecation(function: ServiceFunction): AnnotationSpec? {
         val signature = function.signature
 
-        val types = generateSequence(
-            listOfNotNull(signature.receiver, signature.output) + signature.parameters.map {
-                it.second
-            }
-        ) { types -> types.flatMap { it.arguments }.takeIf { it.isNotEmpty() } }.flatten()
-
-        val deprecation = signature.deprecation ?: types.firstNotNullOfOrNull { type ->
-            val symbol = session.symbolProvider.getClassLikeSymbolByClassId(type.classId)
+        val deprecation = signature.deprecation ?: signature.passedTypes().firstNotNullOfOrNull {
+            val symbol = session.symbolProvider.getClassLikeSymbolByClassId(it.classId)
             symbol?.resolvedAnnotationsWithArguments?.deprecation(file = null)
         } ?: return null
 
@@ -728,6 +709,53 @@ internal class ClientServiceApi(
                     addMember("level = %T.%L", DeprecationLevel::class, level)
                 }
             }
+            .build()
+    }
+
+    // The deprecation and the opt-in markers of the declaration a generated one calls.
+    private fun annotations(function: ServiceFunction): List<AnnotationSpec> =
+        listOfNotNull(deprecation(function)) + optIns(function).map {
+            AnnotationSpec.builder(it).build()
+        }
+
+    // The opt-in markers of the function, its resource or handle marker, its service, or a type it
+    // passes, so users of the generated code opt in like they would for the declaration.
+    private fun optIns(function: ServiceFunction): List<ClassName> {
+        val signature = function.signature
+
+        val types = signature.passedTypes().flatMap { type ->
+            val symbol = session.symbolProvider.getClassLikeSymbolByClassId(type.classId)
+            symbol?.resolvedAnnotationsWithArguments.orEmpty().mapNotNull {
+                it.toAnnotationClassIdSafe(session)
+            }
+        }
+
+        return (signature.annotations + types).distinct()
+            .filter { it.isOptInMarker() }
+            .map { it.className() }
+    }
+
+    private fun ClassId.isOptInMarker(): Boolean = session.symbolProvider
+        .getClassLikeSymbolByClassId(this)
+        ?.hasAnnotation(OptInNames.REQUIRES_OPT_IN_CLASS_ID, session) == true
+
+    // The types the function passes, their type arguments included.
+    private fun SignatureFunction.passedTypes(): Sequence<SignatureType> = generateSequence(
+        listOfNotNull(receiver, output) + parameters.map { it.second }
+    ) { types -> types.flatMap { it.arguments }.takeIf { it.isNotEmpty() } }.flatten()
+
+    // @file:OptIn(ShuttleGeneratedApi::class, ...), for the helpers generated code calls, and the
+    // opt-in markers it uses. Null without any.
+    private fun optIn(helpers: Boolean): AnnotationSpec? {
+        val generated = Shuttle.Annotation.ShuttleGeneratedApi.classId.className()
+        val classes = listOfNotNull(generated.takeIf { helpers }) + exposedOptIns
+
+        if (classes.isEmpty()) {
+            return null
+        }
+
+        return AnnotationSpec.builder(ClassName("kotlin", "OptIn")).useSiteTarget(FILE)
+            .apply { classes.forEach { addMember("%T::class", it) } }
             .build()
     }
 
@@ -850,7 +878,9 @@ internal class ClientServiceApi(
         val element = (collector.type as? ParameterizedTypeName)?.typeArguments?.singleOrNull()
             ?: return emptyList()
 
-        val adapter = function.signature.output.arguments.singleOrNull()?.let(::exportAdapter)
+        // The flow is produced in the program, so its elements may be handles, like MatchResult.
+        val adapter = function.signature.output.arguments.singleOrNull()
+            ?.let { exportAdapter(it, handles = true) }
             ?: return emptyList()
 
         val name = ClientServiceNames.program(function.name).asString()
@@ -1172,19 +1202,27 @@ internal class ClientServiceApi(
     ///////////////////////////////////////////////////////////////////////////
 
     // A nullable builtin parameter takes any optional, so Null fits it, and passes its reference
-    // on, like optionalField(value, BuiltinAdapters.NullableInt). Any other passes as it is.
-    private fun widened(
-        parameter: ParameterSpec,
-        value: InlineValue
-    ): Pair<ParameterSpec, CodeBlock> {
-        val builtin = value.type as? Builtin
+    // on, like optionalField(value, BuiltinAdapters.NullableInt). A defaulted one is null when the
+    // program leaves it out. Any other passes as it is.
+    private fun parameter(value: InlineValue): Pair<ParameterSpec, CodeBlock> {
+        val name = value.name.asString()
+        val type = value.type.typeName()
 
-        if (!value.nullable || builtin == null) {
+        if (value.defaulted) {
+            val defaulted = ParameterSpec.builder(name, type.copy(nullable = true))
+                .defaultValue("null")
+                .build()
+
+            return defaulted to CodeBlock.of("%N", defaulted)
+        }
+
+        val builtin = (value.type as? InlineType.Value)?.type as? Builtin
+        val parameter = ParameterSpec(name, type)
+
+        if (!value.type.nullable || builtin == null) {
             return parameter to CodeBlock.of("%N", parameter)
         }
 
-        val optional = Shuttle.Reference.optional.className()
-        val type = optional.parameterizedBy(builtin.reference.className())
         val adapters = Shuttle.Reference.BuiltinAdapters.classId.className()
         val adapter = CodeBlock.of("%T.Nullable%L", adapters, builtin.value.shortClassName)
         val optionalField = Shuttle.Client.Adapter.optionalField
@@ -1196,27 +1234,27 @@ internal class ClientServiceApi(
             adapter
         )
 
-        return ParameterSpec(parameter.name, type) to argument
+        return parameter to argument
     }
 
-    // context(provider: Provider, scope: BlockScope<R>)
-    // fun <R> Receiver.Name(parameters, lambdas): Output =
+    // context(provider: Provider, scope: BlockScope<Return>)
+    // fun <Return, T> Receiver.Name(parameters, lambdas): Output =
     //     with(provider[Service].service) { scope.name() }
     private fun inline(inline: ServiceInline): ApiProgram? {
-        val name = ClientServiceNames.program(inline.name).asString()
-        val values = inline.values ?: return null
-        val parameters = values.parameters()
-        val returns = inline.output.inlineReference() ?: return null
-        val lambdas = inline.lambdas.map { lambda(it) ?: return null }
+        if (!inline.supported) {
+            return null
+        }
 
-        val receiver = parameters.firstOrNull()?.takeIf { inline.extension }
+        val name = ClientServiceNames.program(inline.name).asString()
+        val values = inline.values!!.map(::parameter)
+        val lambdas = inline.lambdas.map(::lambda)
+        val receiver = values.firstOrNull()?.first?.takeIf { inline.extension }
 
         if (inline.extension && receiver == null) {
             return null
         }
 
-        val given = parameters.zip(values, ::widened).drop(if (receiver != null) 1 else 0)
-
+        val given = values.drop(if (receiver != null) 1 else 0)
         val rest = given.map { it.first } + lambdas
 
         val arguments = listOfNotNull(receiver?.let { CodeBlock.of("this@%N", name) }) +
@@ -1231,7 +1269,7 @@ internal class ClientServiceApi(
 
         val body = CodeBlock.of(
             "%Lwith(%N[%T].%N) { %L }\n",
-            if (inline.output == None) "" else "return ",
+            if (inline.output == InlineType.Unit) "" else "return ",
             ClientServiceNames.providerContext.asString(),
             serviceName,
             ClientServiceNames.service.asString(),
@@ -1242,9 +1280,11 @@ internal class ClientServiceApi(
             name = name,
             receiver = receiver?.let { ParameterSpec.unnamed(it.type) },
             parameters = rest,
-            returns = returns,
+            returns = inline.output!!.typeName(),
             body = body,
-            typeVariables = typeVariables(inline),
+            typeVariables = listOf(returnType) + inline.typeParameters!!.map { it.typeVariable() },
+            modifiers = listOfNotNull(KModifier.INFIX.takeIf { inline.infix }),
+            annotations = listOfNotNull(ignorable.takeIf { inline.ignorable }),
             contexts = listOf(
                 ContextParameter(ClientServiceNames.providerContext.asString(), provider),
                 ContextParameter(ClientServiceNames.scopeContext.asString(), inlineScope)
@@ -1252,24 +1292,23 @@ internal class ClientServiceApi(
         )
     }
 
-    // <R>, then <T> when the function uses AnyValue.
-    private fun typeVariables(inline: ServiceInline): List<TypeVariableName> =
-        listOfNotNull(returnType, GenericType.takeIf { inline.isGeneric })
-
-    // name: @BlockDsl BlockScope<R>.(parameters) -> Output
-    // The fields of a model input name the lambda parameters.
-    private fun lambda(lambda: ServiceLambda): ParameterSpec? {
-        val parameters = lambda.values?.parameters() ?: return null
-        val returns = lambda.output.inlineReference() ?: return null
-
-        val unnamed = parameters.map { ParameterSpec.unnamed(it.type) }
-
+    // name: @BlockDsl BlockScope<Return>.(parameters) -> Output, or BlockScope<*> for a
+    // crossinline lambda, which cannot return from the program. A nullable one defaults to null.
+    private fun lambda(lambda: ServiceLambda): ParameterSpec {
+        val parameters = lambda.values!!.map { ParameterSpec.unnamed(it.typeName()) }
+        val scope = if (lambda.crossinline) anyScope else inlineScope
         val dsl = AnnotationSpec.builder(Shuttle.Client.BlockDsl.classId.className()).build()
 
-        val type = LambdaTypeName.get(inlineScope, unnamed, returns)
-            .copy(annotations = listOf(dsl))
+        val type = LambdaTypeName.get(scope, parameters, lambda.output!!.typeName())
+            .copy(nullable = lambda.nullable, annotations = listOf(dsl))
 
-        return ParameterSpec(lambda.name.asString(), type)
+        val parameter = ParameterSpec.builder(lambda.name.asString(), type)
+
+        if (lambda.nullable) {
+            parameter.defaultValue("null")
+        }
+
+        return parameter.build()
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -1294,7 +1333,7 @@ internal class ClientServiceApi(
     }
 
     // context(provider: Provider, scope: BlockScope<*>)
-    // fun Fault(fields, cause = null): ThrowableReference<Model.Export>
+    // fun Fault(fields, cause = null): FaultReference<Model.Export>
     // or, without fields, fun Throw(fault: Catchable<Model, Model.Export>, cause = null): Nothing
     private fun throwable(fault: ServiceFault, index: Int): FunSpec? {
         if (fault.abstract) {
@@ -1305,10 +1344,11 @@ internal class ClientServiceApi(
         val fields = fields(export) ?: return null
 
         val throwable = Shuttle.Client.Dsl.Reference.throwable.className()
+        val faultReference = Shuttle.Client.Dsl.Reference.fault.className()
 
         val cause = ParameterSpec.builder(
             ClientServiceNames.cause.asString(),
-            throwable.parameterizedBy(STAR).copy(nullable = true)
+            throwable.copy(nullable = true)
         ).defaultValue("null")
             .build()
 
@@ -1354,7 +1394,7 @@ internal class ClientServiceApi(
             .contextParameters(contexts(scoped = true))
             .addParameters(fields)
             .addParameter(cause)
-            .returns(throwable.parameterizedBy(export.className()))
+            .returns(faultReference.parameterizedBy(export.className()))
             .addCode("return with(%N) { %L }\n", scope, call)
             .build()
     }
@@ -1714,7 +1754,7 @@ internal class ClientServiceApi(
         val whenScope = ClassName(
             Shuttle.Client.Dsl.fqn.child(Name.identifier("flow")).asString(),
             "SealedObjectWhenScope"
-        ).parameterizedBy(returnType, type.className(), result)
+        ).parameterizedBy(returnType, type.className(), reference, result)
 
         val conditional = ClassName(
             Shuttle.Client.Dsl.fqn.child(Name.identifier("flow")).asString(),

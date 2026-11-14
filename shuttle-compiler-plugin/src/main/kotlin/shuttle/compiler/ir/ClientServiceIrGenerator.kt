@@ -110,7 +110,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         val service = clientService.implementedService(finder) ?: return
         val parameters = stub.primaryConstructor!!.parameters.filter { it.kind == Regular }
         val (instance, registrars) = parameters
-        val composites = finder.coreComposites() + service.composites
+        val composites = finder.stdlibComposites() + service.composites
 
         stub.initializeProperty(ClientServiceNames.service) { field ->
             builder(field.symbol).irGet(instance)

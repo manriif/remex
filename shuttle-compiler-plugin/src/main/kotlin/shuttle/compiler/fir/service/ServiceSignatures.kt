@@ -1,5 +1,6 @@
 package shuttle.compiler.fir.service
 
+import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.fir.FirSession
@@ -22,9 +23,13 @@ import org.jetbrains.kotlin.fir.declarations.FirDeclaration
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
+import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
+import org.jetbrains.kotlin.fir.symbols.impl.FirTypeAliasSymbol
 import org.jetbrains.kotlin.fir.types.ConeAttributes
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
+import org.jetbrains.kotlin.fir.types.ConeKotlinTypeProjectionIn
+import org.jetbrains.kotlin.fir.types.ConeKotlinTypeProjectionOut
 import org.jetbrains.kotlin.fir.types.ConeTypeParameterType
 import org.jetbrains.kotlin.fir.types.FirFunctionTypeRef
 import org.jetbrains.kotlin.fir.types.FirResolvedTypeRef
@@ -39,18 +44,22 @@ import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
+import org.jetbrains.kotlin.name.JvmStandardClassIds
 import org.jetbrains.kotlin.types.ConstantValueKind
+import org.jetbrains.kotlin.types.Variance
 import shuttle.compiler.Kotlinx
 import shuttle.compiler.Shuttle
+import shuttle.compiler.fir.adapter.KotlinCollections
+import shuttle.compiler.fir.adapter.KotlinTuples
 import shuttle.compiler.fir.declaringFile
 import shuttle.compiler.fir.resolveIn
 
 // A function a service declares in its body, read as written. In the IDE, the service may not be
 // resolved yet when declarations are generated, so its types are resolved here through the
 // imports of its file, like class literals.
-// A property has its receiver as only input. A flow function returns a Flow, which the server
-// emits into a collector it takes last. An inline function is written by the client service, its
-// type parameter read as AnyValue and its lambdas as function types. Like Kotlin's trailing
+// A property has its receiver as only input. A flow function returns a Flow, its elements sent
+// through a collector its input takes last. An inline function is written by the client service,
+// its type parameter read as AnyValue and its lambdas as function types. Like Kotlin's trailing
 // lambdas, the function-typed parameters a normal function ends with take the lambdas of
 // programs, which the server calls. They cross no wire. A var property is its getter, then its
 // setter, which takes the value. A program-only function has no direct call.
@@ -68,7 +77,15 @@ internal class SignatureFunction(
     val nullDefaulted: Set<Name> = emptySet(),
     val programOnly: Boolean = false,
     val deprecation: Deprecation? = null,
-    val marker: ClassId? = null
+    val annotations: List<ClassId> = emptyList(),
+    val marker: ClassId? = null,
+    val typeParameters: List<SignatureTypeParameter> = emptyList(),
+    val jvmName: String? = null,
+    val crossinline: Set<Name> = emptySet(),
+    val ignorable: Boolean = false,
+    val infix: Boolean = false,
+    // The declaration, where its diagnostics are reported. Absent for a compiled library.
+    val source: KtSourceElement? = null
 ) {
 
     val flow: Boolean
@@ -101,7 +118,7 @@ internal class SignatureFunction(
             return ServiceNames.key("$property$receiver$name$types")
         }
 
-    // The collector the server emits the elements of a flow into.
+    // The collector the elements of a flow cross the wire through.
     val collector: SignatureType
         get() = SignatureType(Kotlinx.Coroutines.Flow.flowCollector, false, output.arguments)
 
@@ -145,13 +162,36 @@ internal class SignatureFunction(
 }
 
 // A type with its nullability and its type arguments. A function type with a receiver has it as
-// its first argument, like Kotlin's FunctionN.
+// its first argument, like Kotlin's FunctionN. A type parameter is AnyValue with its name. An
+// argument keeps its variance, like the in of MutableCollection<in T>.
 internal class SignatureType(
     val classId: ClassId,
     val nullable: Boolean,
     val arguments: List<SignatureType>,
-    val extension: Boolean = false
+    val extension: Boolean = false,
+    val parameter: Name? = null,
+    val variance: Variance = Variance.INVARIANT
 ) {
+
+    fun withVariance(variance: Variance): SignatureType =
+        SignatureType(classId, nullable, arguments, extension, parameter, variance)
+
+    fun nullableIf(nullable: Boolean): SignatureType = if (!nullable || this.nullable) {
+        this
+    } else {
+        SignatureType(classId, true, arguments, extension, parameter, variance)
+    }
+
+    // The type parameters replaced by their types, a nullable one keeping its nullability.
+    fun substituted(types: Map<Name, SignatureType>): SignatureType {
+        parameter?.let { name ->
+            val type = types[name] ?: return this
+            return type.nullableIf(nullable).withVariance(variance)
+        }
+
+        val replaced = arguments.map { it.substituted(types) }
+        return SignatureType(classId, nullable, replaced, extension, parameter, variance)
+    }
 
     // The type as written, like kotlin/collections/List<kotlin/Int>?.
     val canonical: String
@@ -197,25 +237,35 @@ internal class SignatureType(
         )
     }
 
-    // The type the server function takes or returns: a marker on top is its bound concrete type,
-    // like the parameter of an annotated function, and is held through its handle below.
-    // The values and result of a lambda are on top too.
+    // The type the server function takes or returns: a marker is its bound concrete type, like
+    // the parameter of an annotated function, in the collections, maps, pairs, triples, flows and
+    // lambdas it is part of too. A model keeps its handles, as declared.
     fun server(
         bindings: Map<ClassId, ClassId>,
         resources: List<ClassId>,
         handles: List<ClassId>
     ): ConeClassLikeType {
-        if (isLambda) {
-            val types = arguments.map { it.server(bindings, resources, handles) }
-            val attributes = if (extension) ExtensionFunction else ConeAttributes.Empty
+        bindings[classId]?.let { return it.constructClassLikeType(emptyArray(), nullable) }
 
-            return classId.constructClassLikeType(types.toTypedArray(), nullable, attributes)
+        val container = isLambda ||
+                classId in KotlinCollections ||
+                classId in KotlinTuples ||
+                classId == StandardClassIds.Map ||
+                classId in Kotlinx.Coroutines.Flow.streams
+
+        if (!container) {
+            return wire(resources, handles)
         }
 
-        val bound = bindings[classId] ?: return wire(resources, handles)
-        return bound.constructClassLikeType(emptyArray(), nullable)
+        val types = arguments.map { it.server(bindings, resources, handles) }
+        val attributes = if (isLambda && extension) ExtensionFunction else ConeAttributes.Empty
+
+        return classId.constructClassLikeType(types.toTypedArray(), nullable, attributes)
     }
 }
+
+// A type parameter of an inline function and its bounds, the default Any? left out.
+internal class SignatureTypeParameter(val name: Name, val bounds: List<SignatureType>)
 
 // The abstract functions and properties of the service body, those whose types can be read, in
 // declaration order, then the members of its resource and handle markers, called on the marker.
@@ -227,48 +277,109 @@ internal fun FirClassLikeSymbol<*>.signatureFunctions(
     session: FirSession,
     markers: List<ClassId>
 ): List<SignatureFunction> {
-    val programOnly = (this as? FirRegularClassSymbol)?.fir?.isProgramOnly(declaringFile()) == true
+    val declaration = (this as? FirRegularClassSymbol)?.fir
+    val programOnly = declaration?.isProgramOnly(declaringFile()) == true
+    val deprecation = declaration?.annotations?.deprecation(declaringFile())
+    val annotations = declaration?.annotationClasses(declaringFile()).orEmpty()
 
-    val members = markers.flatMap { marker ->
+    val members = markers.filter { !it.isStandard }.flatMap { marker ->
         val symbol = session.symbolProvider.getClassLikeSymbolByClassId(marker)
         val receiver = SignatureType(marker, nullable = false, arguments = emptyList())
 
-        symbol?.members(receiver, programOnly).orEmpty()
+        symbol?.members(receiver, programOnly, deprecation, annotations).orEmpty()
     }
 
     return (members(receiver = null) + members).filter { !it.inline }
 }
+
+// The abstract members of the service body whose types cannot be read, like a star projection,
+// which its API would leave out. A generic one that is not inline is reported on its own.
+@OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
+internal fun FirClassLikeSymbol<*>.unreadableMembers(): List<FirCallableDeclaration> {
+    val declaration = (this as? FirRegularClassSymbol)?.fir ?: return emptyList()
+    val file = declaringFile()
+
+    return declaration.declarations.filterIsInstance<FirCallableDeclaration>().filter { member ->
+        when (member) {
+            is FirNamedFunction -> {
+                val inline = member.annotations.any { it.classIdIn(file) == InlineAnnotation }
+                val readable = member.signature(file, null, false, null, emptyList()) != null
+
+                member.isAbstractMember && (inline || member.typeParameters.isEmpty()) && !readable
+            }
+
+            is FirProperty -> {
+                val readable = member.signatures(file, null, false, null, emptyList()).isNotEmpty()
+                member.isAbstractMember && member.typeParameters.isEmpty() && !readable
+            }
+
+            else -> false
+        }
+    }
+}
+
+// Without body, like the members the service declares. A source member is abstract before its
+// status is resolved.
+private val FirCallableDeclaration.isAbstractMember: Boolean
+    get() {
+        val modality = status.modality
+
+        val bodyless = when (this) {
+            is FirNamedFunction -> body == null
+            is FirProperty -> initializer == null && getter?.body == null && setter?.body == null
+            else -> false
+        }
+
+        return modality == Modality.ABSTRACT || modality == null && bodyless
+    }
+
+// A marker from the Kotlin standard library, like MatchResult, has no members of its own. The
+// service mirrors the ones it needs, like for any Kotlin type.
+internal val ClassId.isStandard: Boolean
+    get() = packageFqName.startsWith(StandardClassIds.BASE_KOTLIN_PACKAGE.shortName())
 
 // The inline functions of the service body, in declaration order.
 internal fun FirClassLikeSymbol<*>.signatureInlines(): List<SignatureFunction> =
     members(receiver = null).filter { it.inline }
 
 // A member of a marker has the marker as receiver, and no receiver of its own. A member is
-// program-only when it is marked so, or its class is.
+// program-only when it is marked so, or its class is. Its deprecation is its own, else its
+// class's, else the service's. It holds the annotation classes of its class and of the service too.
 @OptIn(SymbolInternals::class, DirectDeclarationsAccess::class)
 private fun FirClassLikeSymbol<*>.members(
     receiver: SignatureType?,
-    programOnly: Boolean = false
+    programOnly: Boolean = false,
+    serviceDeprecation: Deprecation? = null,
+    serviceAnnotations: List<ClassId> = emptyList()
 ): List<SignatureFunction> {
     val declaration = (this as? FirRegularClassSymbol)?.fir ?: return emptyList()
     val file = declaringFile()
     val classProgramOnly = programOnly || declaration.isProgramOnly(file)
-    val classDeprecation = declaration.annotations.deprecation(file)
+    val classDeprecation = declaration.annotations.deprecation(file) ?: serviceDeprecation
+    val classAnnotations = serviceAnnotations + declaration.annotationClasses(file)
 
     return declaration.declarations.flatMap { member ->
         val memberProgramOnly = classProgramOnly || member.isProgramOnly(file)
         val deprecation = member.annotations.deprecation(file) ?: classDeprecation
+        val annotations = (classAnnotations + member.annotationClasses(file)).distinct()
 
         when (member) {
-            is FirNamedFunction -> {
-                listOfNotNull(member.signature(file, receiver, memberProgramOnly, deprecation))
+            is FirNamedFunction -> listOfNotNull(
+                member.signature(file, receiver, memberProgramOnly, deprecation, annotations)
+            )
+
+            is FirProperty -> {
+                member.signatures(file, receiver, memberProgramOnly, deprecation, annotations)
             }
 
-            is FirProperty -> member.signatures(file, receiver, memberProgramOnly, deprecation)
             else -> emptyList()
         }
     }
 }
+
+// The classes of the annotations, read as written.
+private fun FirDeclaration.annotationClasses(file: FirFile?): List<ClassId> =
+    annotations.mapNotNull { it.classIdIn(file) }
 
 // A deprecation as written: its message, and its level when given, like ERROR.
 internal class Deprecation(val message: String, val level: String?)
@@ -321,20 +432,30 @@ private val DeprecatedParameters = listOf(
 private fun FirDeclaration.isProgramOnly(file: FirFile?): Boolean =
     annotations.any { it.classIdIn(file) == ProgramOnlyAnnotation }
 
-// Only an inline function may have a type parameter, a single one.
+// Only an inline function may have type parameters.
 private fun FirNamedFunction.signature(
     file: FirFile?,
     member: SignatureType?,
     programOnly: Boolean,
-    deprecation: Deprecation?
+    deprecation: Deprecation?,
+    annotationClasses: List<ClassId>
 ): SignatureFunction? {
     val modality = status.modality
     val abstract = modality == Modality.ABSTRACT || modality == null && body == null
     val inline = member == null && annotations.any { it.classIdIn(file) == InlineAnnotation }
     val generic = typeParameters.map { it.symbol.name }.toSet()
 
-    if (!abstract || generic.size > (if (inline) 1 else 0)) {
+    if (!abstract || generic.isNotEmpty() && !inline) {
         return null
+    }
+
+    val signatureTypeParameters = typeParameters.map { parameter ->
+        val bounds = parameter.bounds.map { it.signatureType(file, generic) ?: return null }
+        SignatureTypeParameter(parameter.symbol.name, bounds.filter { it.classId != AnyClass })
+    }
+
+    val crossinline = valueParameters.filter { parameter ->
+        parameter.annotations.any { it.classIdIn(file) == CrossinlineAnnotation }
     }
 
     val nullDefaulted = valueParameters.filter { it.defaultValue.isNullLiteral }.map { it.name }
@@ -356,8 +477,25 @@ private fun FirNamedFunction.signature(
         nullDefaulted = nullDefaulted.toSet(),
         programOnly = programOnly,
         deprecation = deprecation,
-        marker = member?.classId
+        annotations = annotationClasses,
+        marker = member?.classId,
+        typeParameters = signatureTypeParameters,
+        jvmName = annotations.jvmName(file),
+        crossinline = crossinline.map { it.name }.toSet(),
+        ignorable = annotations.any { it.classIdIn(file) == IgnorableAnnotation },
+        infix = status.isInfix,
+        source = source
     )
+}
+
+// The name a @JvmName gives, read as written.
+private fun List<FirAnnotation>.jvmName(file: FirFile?): String? {
+    val annotation = firstOrNull { it.classIdIn(file) == JvmNameAnnotation } ?: return null
+    val written = annotation.argumentMapping.mapping.values.firstOrNull()
+        ?: (annotation as? FirAnnotationCall)?.argumentList?.arguments?.firstOrNull()
+
+    val argument = (written as? FirNamedArgumentExpression)?.expression ?: written
+    return (argument as? FirLiteralExpression)?.value as? String
 }
 
 private val FirExpression?.isNullLiteral: Boolean
@@ -372,6 +510,10 @@ private fun FirAnnotation.classIdIn(file: FirFile?): ClassId? =
     }
 
 private val InlineAnnotation = Shuttle.Annotation.Inline.classId
+private val CrossinlineAnnotation = Shuttle.Annotation.Crossinline.classId
+private val JvmNameAnnotation = JvmStandardClassIds.Annotations.JvmName
+private val IgnorableAnnotation = StandardClassIds.Annotations.IgnorableReturnValue
+private val AnyClass = StandardClassIds.Any
 private val ProgramOnlyAnnotation = Shuttle.Annotation.ProgramOnly.classId
 
 // The getter, then the setter of a var, which takes the value like Kotlin's.
@@ -379,7 +521,8 @@ private fun FirProperty.signatures(
     file: FirFile?,
     member: SignatureType?,
     programOnly: Boolean,
-    deprecation: Deprecation?
+    deprecation: Deprecation?,
+    annotationClasses: List<ClassId>
 ): List<SignatureFunction> {
     val modality = status.modality
     val bodyless = initializer == null && getter?.body == null && setter?.body == null
@@ -401,7 +544,9 @@ private fun FirProperty.signatures(
         property = true,
         programOnly = programOnly,
         deprecation = deprecation,
-        marker = member?.classId
+        annotations = annotationClasses,
+        marker = member?.classId,
+        source = source
     )
 
     val setter = SignatureFunction(
@@ -414,7 +559,9 @@ private fun FirProperty.signatures(
         setter = true,
         programOnly = programOnly,
         deprecation = deprecation,
-        marker = member?.classId
+        annotations = annotationClasses,
+        marker = member?.classId,
+        source = source
     )
 
     return listOfNotNull(getter, setter.takeIf { isVar })
@@ -438,12 +585,13 @@ private fun FirCallableDeclaration.receiver(
 
 // A type from a library is resolved already, a type from source is read from its file.
 // A type parameter is read as AnyValue, a function type as the FunctionN class of its receiver,
-// parameters and output, or SuspendFunctionN.
+// parameters and output, or SuspendFunctionN. A type alias reads as the type it stands for, like
+// IR reads it, so both sides key the function alike.
 private fun FirTypeRef.signatureType(
     file: FirFile?,
     generic: Set<Name> = emptySet()
 ): SignatureType? = when (this) {
-    is FirResolvedTypeRef -> coneType.signatureType()
+    is FirResolvedTypeRef -> coneType.signatureType(file?.moduleData?.session)
     is FirUserTypeRef -> userType(file, generic)
     is FirFunctionTypeRef -> functionType(file, generic)
     else -> null
@@ -452,18 +600,45 @@ private fun FirTypeRef.signatureType(
 private fun FirUserTypeRef.userType(file: FirFile?, generic: Set<Name>): SignatureType? {
     val names = qualifier.map { it.name }
 
-    if (names.singleOrNull() in generic) {
-        return SignatureType(AnyValue, isMarkedNullable, emptyList())
+    val single = names.singleOrNull()
+
+    if (single in generic) {
+        return SignatureType(AnyValue, isMarkedNullable, emptyList(), parameter = single)
     }
 
     val classId = file?.let { names.resolveIn(it, it.moduleData.session) } ?: return null
 
     val arguments = qualifier.last().typeArgumentList.typeArguments.map { argument ->
-        val typeRef = (argument as? FirTypeProjectionWithVariance)?.typeRef ?: return null
-        typeRef.signatureType(file, generic) ?: return null
+        val projection = argument as? FirTypeProjectionWithVariance ?: return null
+        val type = projection.typeRef.signatureType(file, generic) ?: return null
+
+        type.withVariance(projection.variance)
     }
 
+    file.moduleData.session.expandedAlias(classId, arguments, isMarkedNullable)?.let { return it }
+
     return SignatureType(classId, isMarkedNullable, arguments)
+}
+
+// The type an alias stands for, its type parameters given by the arguments written. Null when
+// the class is not an alias.
+@OptIn(SymbolInternals::class)
+private fun FirSession.expandedAlias(
+    classId: ClassId,
+    arguments: List<SignatureType>,
+    nullable: Boolean
+): SignatureType? {
+    val alias = symbolProvider.getClassLikeSymbolByClassId(classId) as? FirTypeAliasSymbol
+        ?: return null
+
+    val parameters = alias.fir.typeParameters.map { it.symbol.name }
+
+    val expanded = when (val written = alias.fir.expandedTypeRef) {
+        is FirResolvedTypeRef -> written.coneType.signatureType(this)
+        else -> written.signatureType(alias.declaringFile(), parameters.toSet())
+    } ?: return null
+
+    return expanded.substituted(parameters.zip(arguments).toMap()).nullableIf(nullable)
 }
 
 private fun FirFunctionTypeRef.functionType(file: FirFile?, generic: Set<Name>): SignatureType? {
@@ -480,13 +655,23 @@ private fun FirFunctionTypeRef.functionType(file: FirFile?, generic: Set<Name>):
     return SignatureType(classId, isMarkedNullable, arguments, receiverTypeRef != null)
 }
 
-private fun ConeKotlinType.signatureType(): SignatureType? {
+private fun ConeKotlinType.signatureType(session: FirSession?): SignatureType? {
     if (this is ConeTypeParameterType) {
-        return SignatureType(AnyValue, isMarkedNullable, emptyList())
+        return SignatureType(AnyValue, isMarkedNullable, emptyList(), parameter = lookupTag.name)
     }
 
-    val type = this as? ConeClassLikeType ?: return null
-    val arguments = type.typeArguments.map { it.type?.signatureType() ?: return null }
+    val written = this as? ConeClassLikeType ?: return null
+    val type = session?.let { written.fullyExpandedType(it) } ?: written
+
+    val arguments = type.typeArguments.map { argument ->
+        val variance = when (argument) {
+            is ConeKotlinTypeProjectionIn -> Variance.IN_VARIANCE
+            is ConeKotlinTypeProjectionOut -> Variance.OUT_VARIANCE
+            else -> Variance.INVARIANT
+        }
+
+        argument.type?.signatureType(session)?.withVariance(variance) ?: return null
+    }
 
     return SignatureType(
         classId = type.lookupTag.classId,

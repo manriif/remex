@@ -7,7 +7,7 @@ import shuttle.annotation.Service
 class Money(val cents: Int)
 
 // Operators programs use like Kotlin ones. A range is not one of them.
-<!INVALID_OPERATOR!>@Service(id = "test.OperatorService")<!>
+@Service(id = "test.OperatorService")
 interface OperatorService {
 
     operator fun Money.plus(other: Money): Money
@@ -20,5 +20,5 @@ interface OperatorService {
 
     operator fun Money.contains(other: Money): Boolean
 
-    operator fun Money.rangeTo(other: Money): Int
+    <!INVALID_OPERATOR!>operator fun Money.rangeTo(other: Money): Int<!>
 }

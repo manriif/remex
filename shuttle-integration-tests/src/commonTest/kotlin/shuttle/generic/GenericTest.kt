@@ -5,7 +5,9 @@ import kotlinx.coroutines.test.runTest
 import shuttle.client.ShuttleClient
 import shuttle.client.adapter.adapter
 import shuttle.client.adapter.flow
-import shuttle.client.service.dsl.GreaterThan
+import shuttle.client.stdlib.dsl.Count
+import shuttle.client.stdlib.dsl.First
+import shuttle.client.stdlib.dsl.GreaterThan
 import shuttle.generic.dsl.Tags
 import shuttle.generic.dsl.Unbox
 import shuttle.generic.dsl.Users

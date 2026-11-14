@@ -1,7 +1,6 @@
 package shuttle.transport.memory
 
 import shuttle.transport.Source
-import kotlin.reflect.typeOf
 
 internal class MemorySource(private val values: List<Any>) : Source {
 
@@ -15,7 +14,7 @@ internal class MemorySource(private val values: List<Any>) : Source {
         val value = values[index++]
 
         check(value is T) {
-            "Expected a ${typeOf<T>()} but read ${value::class.simpleName}"
+            "Expected a ${T::class.simpleName} but read ${value::class.simpleName}"
         }
 
         return value

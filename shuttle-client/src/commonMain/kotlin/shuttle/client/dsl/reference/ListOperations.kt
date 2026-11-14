@@ -18,6 +18,7 @@ import shuttle.client.compiler.reference.indexOf
 import shuttle.client.compiler.reference.lastIndexOf
 import shuttle.client.compiler.reference.listOfElements
 import shuttle.client.compiler.reference.reversed
+import shuttle.client.compiler.reference.mutableSubList
 import shuttle.client.compiler.reference.subList
 import shuttle.client.compiler.reference.text
 import shuttle.client.compiler.reference.toList
@@ -54,9 +55,6 @@ public interface ListOperations {
 
     public operator fun <E> ListReference<E>.get(index: Int): E = Get(index)
 
-    public fun <E> ListReference<E>.GetOrNull(index: IntReference): OptionalReference<E> =
-        impl.getOrNull(index)
-
     ///////////////////////////////////////////////////////////////////////////
     // Search
     ///////////////////////////////////////////////////////////////////////////
@@ -75,6 +73,12 @@ public interface ListOperations {
         fromIndex: IntReference,
         toIndex: IntReference
     ): ListReference<E> = impl.subList(fromIndex, toIndex)
+
+    // A view, like Kotlin's subList of a mutable list: changing one changes the other.
+    public fun <E> MutableListReference<E>.SubList(
+        fromIndex: IntReference,
+        toIndex: IntReference
+    ): MutableListReference<E> = impl.mutableSubList(fromIndex, toIndex)
 
     public fun <E> ListReference<E>.Plus(other: CollectionReference<E>): ListReference<E> =
         impl.concat(other)
@@ -100,14 +104,6 @@ public interface ListOperations {
         impl.without(element)
 
     public operator fun <E> ListReference<E>.minus(element: E): ListReference<E> = Minus(element)
-
-    public fun <E> ListReference<E>.Reversed(): ListReference<E> = impl.reversed()
-
-    public fun <E> ListReference<E>.TakeLast(count: IntReference): ListReference<E> =
-        impl.takeLast(count)
-
-    public fun <E> ListReference<E>.DropLast(count: IntReference): ListReference<E> =
-        impl.dropLast(count)
 
     ///////////////////////////////////////////////////////////////////////////
     // Conversions

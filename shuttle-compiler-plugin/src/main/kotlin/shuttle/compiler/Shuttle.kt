@@ -69,6 +69,11 @@ internal object Shuttle {
             val classId = ClassId(fqn, Name.identifier("Inline"))
         }
 
+        object Crossinline {
+
+            val classId = ClassId(fqn, Name.identifier("Crossinline"))
+        }
+
         object Blocking {
 
             val classId = ClassId(fqn, Name.identifier("Blocking"))
@@ -318,6 +323,10 @@ internal object Shuttle {
         val resource = ClassId(fqn, Name.identifier("ResourceReference"))
         val handle = ClassId(fqn, Name.identifier("HandleReference"))
         val composite = ClassId(fqn, Name.identifier("CompositeReference"))
+        val builtin = ClassId(fqn, Name.identifier("BuiltinReference"))
+        val number = ClassId(fqn, Name.identifier("NumberReference"))
+        val comparable = ClassId(fqn, Name.identifier("ComparableReference"))
+        val collection = ClassId(fqn, Name.identifier("CollectionReference"))
         val list = ClassId(fqn, Name.identifier("ListReference"))
         val set = ClassId(fqn, Name.identifier("SetReference"))
         val map = ClassId(fqn, Name.identifier("MapReference"))
@@ -408,13 +417,16 @@ internal object Shuttle {
     }
 
     ///////////////////////////////////////////////////////////////////////////
-    // Fault
+    // Stdlib
     ///////////////////////////////////////////////////////////////////////////
 
-    object Fault {
+    // The mirror of the Kotlin standard library: its service, its builtin types and its faults.
+    object Stdlib {
 
-        // The package of the builtin faults.
-        val fqn = Shuttle.fqn.child(Name.identifier("fault"))
+        val fqn = Shuttle.fqn.child(Name.identifier("stdlib"))
+
+        // The only service declaring builtin types.
+        val service = ClassId(fqn, Name.identifier("StdlibService"))
 
         // The root of every fault.
         val throwable = ClassId(fqn, Name.identifier("Throwable"))
@@ -438,18 +450,6 @@ internal object Shuttle {
 
         // What server models hold of an object the server owns.
         val serverHandle = ClassId(fqn, Name.identifier("ServerHandle"))
-    }
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Service
-    ///////////////////////////////////////////////////////////////////////////
-
-    object Service {
-
-        val fqn = Shuttle.fqn.child(Name.identifier("service"))
-
-        // The only service declaring builtin types.
-        val core = ClassId(fqn, Name.identifier("CoreService"))
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -529,6 +529,14 @@ internal object Shuttle {
                 val fqn = Dsl.fqn.child(Name.identifier("reference"))
 
                 val throwable = ClassId(fqn, Name.identifier("ThrowableReference"))
+                val fault = ClassId(fqn, Name.identifier("FaultReference"))
+                val mutableCollection = ClassId(fqn, Name.identifier("MutableCollectionReference"))
+                val mutableList = ClassId(fqn, Name.identifier("MutableListReference"))
+                val mutableSet = ClassId(fqn, Name.identifier("MutableSetReference"))
+                val mutableMap = ClassId(fqn, Name.identifier("MutableMapReference"))
+                val mutableEntry = ClassId(fqn, Name.identifier("MutableEntryReference"))
+                val comparator = ClassId(fqn, Name.identifier("ComparatorReference"))
+                val stringBuilder = ClassId(fqn, Name.identifier("StringBuilderReference"))
                 val asHandle = CallableId(fqn, Name.identifier("AsHandle"))
             }
         }
@@ -572,6 +580,13 @@ internal object Shuttle {
             val invocationFlow = CallableId(fqn, Name.identifier("invocationFlow"))
         }
 
+        object Stdlib {
+
+            val fqn = Client.fqn.child(Name.identifier("stdlib"))
+
+            val clientService = ClassId(fqn, Name.identifier("StdlibClientService"))
+        }
+
         object Service {
 
             val fqn = Client.fqn.child(Name.identifier("service"))
@@ -595,7 +610,7 @@ internal object Shuttle {
             }
 
             // Injected into every environment.
-            val builtinClientServices = listOf(ClassId(fqn, Name.identifier("CoreClientService")))
+            val builtinClientServices = listOf(Stdlib.clientService)
 
             object ClientServiceRegistrars {
 

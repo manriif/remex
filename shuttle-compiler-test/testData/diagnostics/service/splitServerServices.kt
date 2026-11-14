@@ -60,8 +60,8 @@ object Second {
 }
 
 // Each marker gets a server interface named like it.
-<!MARKER_INTERFACE_CLASH!>@Service(
+@Service(
     id = "test.ItemService",
-    handles = [First.Item::class, Second.Item::class]
-)<!>
+    handles = [First.Item::class, <!MARKER_INTERFACE_CLASH!>Second.Item::class<!>]
+)
 interface ItemService

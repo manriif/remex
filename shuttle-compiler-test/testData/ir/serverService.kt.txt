@@ -589,10 +589,19 @@ class TestServerService : TestServerServiceFunctions, TestServerServiceHandles, 
         service.paginateIfAny(pages = tmp_11, batch = tmp_16)
       }
 )
+      registrars.<get-functions>().create(receiver = null, name = "sizes", signature = 7674705445131796625L, call = local suspend fun <anonymous>(reader: CallArgumentReader, writer: FunctionResultWriter) {
+        val tmp_21: Int = reader.readInt()
+        val tmp_22: FlowCollector<Int> = reader.readFlowCollector<Int>(element = local fun <anonymous>(value: Int, results: FunctionResultWriter) {
+          results.writeInt(value = value)
+        }
+)
+        service.sizes(count = tmp_21).collect(collector = tmp_22)
+      }
+)
       registrars.<get-faults>().createAbstract<SearchFault>(name = "searchFault", signature = 7739714717159714384L, model = SearchFault::class, parent = IllegalStateException::class, write = local fun <anonymous>(model: SearchFault, writer: ResultWriter) {
         { // BLOCK
-          val tmp_21: SearchFault = model
-          writer.writeNullableString(value = tmp_21.<get-message>())
+          val tmp_23: SearchFault = model
+          writer.writeNullableString(value = tmp_23.<get-message>())
         }
       }
 )
@@ -601,8 +610,8 @@ class TestServerService : TestServerServiceFunctions, TestServerServiceHandles, 
       }
 , write = local fun <anonymous>(model: Failure, writer: ResultWriter) {
         { // BLOCK
-          val tmp_22: Failure = model
-          writer.writeInt(value = tmp_22.<get-code>())
+          val tmp_24: Failure = model
+          writer.writeInt(value = tmp_24.<get-code>())
         }
       }
 , match = local fun <anonymous>(throwable: Throwable): Failure? {
@@ -617,9 +626,9 @@ class TestServerService : TestServerServiceFunctions, TestServerServiceHandles, 
       }
 , write = local fun <anonymous>(model: Timeout, writer: ResultWriter) {
         { // BLOCK
-          val tmp_23: Timeout = model
-          writer.writeInt(value = tmp_23.<get-code>())
-          writer.writeLong(value = tmp_23.<get-seconds>())
+          val tmp_25: Timeout = model
+          writer.writeInt(value = tmp_25.<get-code>())
+          writer.writeLong(value = tmp_25.<get-seconds>())
         }
       }
 , match = local fun <anonymous>(throwable: Throwable): Timeout? {
@@ -649,10 +658,10 @@ class TestServerService : TestServerServiceFunctions, TestServerServiceHandles, 
 
   override fun failure(throwable: Throwable): Failure? {
     return { // BLOCK
-      val tmp_24: Throwable = throwable
+      val tmp_26: Throwable = throwable
       when {
-        tmp_24 is IllegalStateException -> Failure(code = 1)
-        tmp_24 is ArithmeticException -> Failure(code = 2)
+        tmp_26 is IllegalStateException -> Failure(code = 1)
+        tmp_26 is ArithmeticException -> Failure(code = 2)
         else -> null
       }
     }
@@ -667,10 +676,10 @@ class TestServerService : TestServerServiceFunctions, TestServerServiceHandles, 
 
   override suspend fun paginateIfAny(pages: Pages?, batch: Batch?) {
     { // BLOCK
-      val tmp_25: Pages? = pages
+      val tmp_27: Pages? = pages
       when {
-        EQEQ(arg0 = tmp_25, arg1 = null) -> null
-        else -> let<Pages, Unit>(/* <this> = tmp_25 /*as Pages */, */ block = local fun <anonymous>(it: Pages) {
+        EQEQ(arg0 = tmp_27, arg1 = null) -> null
+        else -> let<Pages, Unit>(/* <this> = tmp_27 /*as Pages */, */ block = local fun <anonymous>(it: Pages) {
           <this>.paginate(pages = it.<get-pages>(), sink = it.<get-sink>())
         }
 )
@@ -683,6 +692,10 @@ class TestServerService : TestServerServiceFunctions, TestServerServiceHandles, 
 
   override suspend fun search(text: String, range: Range, limit: Int?): Page {
     return Page(items = range.<get-end>().minus(other = range.<get-start>()), last = EQEQ(arg0 = limit, arg1 = null))
+  }
+
+  override fun sizes(count: Int): Flow<Int> {
+    return asFlow(/* <this> = 1.rangeTo(other = count) */)
   }
 
   override fun timeout(model: Timeout, cause: Throwable?): Throwable {
@@ -784,6 +797,8 @@ interface TestService {
 
   abstract suspend fun search(text: String, range: Range, limit: Int?): Page
 
+  abstract fun sizes(count: Int): Flow<Int>
+
   abstract fun twice(value: Int): Int
 
 }
@@ -805,6 +820,8 @@ interface TestServerServiceFunctions {
   abstract fun ping()
 
   abstract suspend fun search(text: String, range: Range, limit: Int?): Page
+
+  abstract fun sizes(count: Int): Flow<Int>
 
   abstract fun twice(value: Int): Int
 

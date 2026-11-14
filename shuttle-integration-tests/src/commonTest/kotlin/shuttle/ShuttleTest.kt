@@ -12,14 +12,19 @@ import shuttle.annotation.ServerEnvironment
 import shuttle.client.ShuttleClient
 import shuttle.client.invocable.await
 import shuttle.client.adapter.adapter
-import shuttle.client.service.dsl.CoerceIn
-import shuttle.client.service.dsl.IllegalStateException
-import shuttle.client.service.dsl.Lowercase
-import shuttle.client.service.dsl.Trim
+import shuttle.client.stdlib.dsl.CoerceIn
+import shuttle.client.stdlib.dsl.IllegalStateException
+import shuttle.client.stdlib.dsl.Lowercase
+import shuttle.client.stdlib.dsl.Trim
 import shuttle.server.ShuttleServer
 import shuttle.transport.memory.MemoryTransport
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import shuttle.client.stdlib.dsl.Count
+import shuttle.client.stdlib.dsl.Filter
+import shuttle.client.stdlib.dsl.Map
+import shuttle.client.stdlib.dsl.StartsWith
+import shuttle.client.stdlib.dsl.Take
 
 @ClientEnvironment
 interface MyClientEnvironment
@@ -148,7 +153,7 @@ class ShuttleTest {
 
             report()
 
-            If(name.StartsWith("test")) {
+            If(name.StartsWith(Literal("test"))) {
                 Abort(total)
             }
 

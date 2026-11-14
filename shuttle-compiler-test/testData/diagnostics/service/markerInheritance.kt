@@ -35,13 +35,13 @@ class BufferServerService {
     override fun read(receiver: ServerReadable): Int = 1
 }
 
-<!BINDING_INHERITANCE!>@ServerService(
+@ServerService(
     BufferService::class,
     handles = [
         HandleBinding(Readable::class, ServerReadable::class),
-        HandleBinding(Buffer::class, Unrelated::class)
+        <!BINDING_INHERITANCE!>HandleBinding(Buffer::class, Unrelated::class)<!>
     ]
-)<!>
+)
 class UnrelatedServerService {
 
     override fun read(receiver: ServerReadable): Int = 1

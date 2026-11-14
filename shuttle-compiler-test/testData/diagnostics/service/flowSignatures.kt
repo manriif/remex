@@ -8,14 +8,14 @@ import shuttle.annotation.Service
 
 // A flow runs when collected, so its function does not suspend. An empty flow stands for an absent
 // one, and flows are cold.
-<!HOT_FLOW, INVALID_FLOW, INVALID_FLOW!>@Service(id = "test.FlowSignatureService")<!>
+@Service(id = "test.FlowSignatureService")
 interface FlowSignatureService {
 
-    suspend fun suspended(count: Int): Flow<Int>
+    <!INVALID_FLOW!>suspend fun suspended(count: Int): Flow<Int><!>
 
-    fun absent(count: Int): Flow<Int>?
+    <!INVALID_FLOW!>fun absent(count: Int): Flow<Int>?<!>
 
-    fun state(): StateFlow<Int>
+    <!HOT_FLOW!>fun state(): StateFlow<Int><!>
 
     fun valid(count: Int): Flow<Int?>
 }

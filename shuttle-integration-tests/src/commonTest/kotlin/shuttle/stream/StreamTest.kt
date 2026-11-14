@@ -20,6 +20,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
+import shuttle.client.stdlib.dsl.Count
+import shuttle.client.stdlib.dsl.Map
+import shuttle.client.stdlib.dsl.Sum
 
 class StreamTest {
 

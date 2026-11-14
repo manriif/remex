@@ -1,5 +1,6 @@
 package shuttle.client.compiler.block
 
+import shuttle.client.compiler.reference.copy
 import shuttle.reference.PairReference
 import shuttle.reference.DoubleReference
 import shuttle.client.compiler.reference.PairReferenceImpl
@@ -29,6 +30,7 @@ import shuttle.client.compiler.reference.sortedBy
 import shuttle.client.compiler.reference.textOf
 import shuttle.client.compiler.reference.zipLeaves
 import shuttle.client.dsl.BlockScope
+import shuttle.client.dsl.reference.ComparatorReference
 import shuttle.instruction.AddArithmeticOperationInstruction
 import shuttle.reference.BooleanReference
 import shuttle.reference.BuiltinReference
@@ -44,7 +46,7 @@ import shuttle.value.ValueType
 // A lambda runs in the loop body, so it may use the whole DSL.
 
 // The elements are built like the first value the transform gives.
-internal fun <R : Any, T, U> BlockScopeImpl<R>.mapLoop(
+internal fun <R, T, U> BlockScope<R>.mapLoop(
     collection: CollectionReference<T>,
     transform: BlockScope<R>.(value: T) -> U
 ): ListReference<U> {
@@ -62,7 +64,7 @@ internal fun <R : Any, T, U> BlockScopeImpl<R>.mapLoop(
     return result
 }
 
-internal fun <R : Any, T> BlockScopeImpl<R>.filterLoop(
+internal fun <R, T> BlockScope<R>.filterLoop(
     collection: CollectionReference<T>,
     predicate: BlockScope<R>.(value: T) -> BooleanReference
 ): ListReference<T> {
@@ -77,12 +79,12 @@ internal fun <R : Any, T> BlockScopeImpl<R>.filterLoop(
     return result
 }
 
-internal fun <R : Any, T, A> BlockScopeImpl<R>.foldLoop(
+internal fun <R, T, A> BlockScope<R>.foldLoop(
     collection: CollectionReference<T>,
     initial: A,
     operation: BlockScope<R>.(accumulator: A, value: T) -> A
 ): A {
-    var accumulator by variableOf(initial)
+    var accumulator by Variable(initial)
 
     For(collection) { _, value ->
         accumulator = operation(accumulator, value)
@@ -91,30 +93,42 @@ internal fun <R : Any, T, A> BlockScopeImpl<R>.foldLoop(
     return accumulator
 }
 
-internal fun <R : Any, T> BlockScopeImpl<R>.joinLoop(
+internal fun <R, T> BlockScope<R>.joinLoop(
     collection: CollectionReference<T>,
     separator: StringReference,
     prefix: StringReference,
     postfix: StringReference,
+    limit: IntReference,
+    truncated: StringReference,
     transform: (BlockScope<R>.(value: T) -> StringReference)?
 ): StringReference {
     var text by prefix
-    var separated by false
+    var count by 0
 
-    For(collection) { _, value ->
-        If(separated) {
+    // Like Kotlin, the separator comes before the element the limit stops at.
+    For(collection) { control, value ->
+        count++
+
+        If(count GreaterThan Literal(1)) {
             text += separator
         }
 
-        separated = Literal(true)
+        If((limit GreaterThanOrEqual Literal(0)) And (count GreaterThan limit)) {
+            control.Break()
+        }
+
         text += transform?.invoke(this, value) ?: textOf(value)
+    }
+
+    If((limit GreaterThanOrEqual Literal(0)) And (count GreaterThan limit)) {
+        text += truncated
     }
 
     return text + postfix
 }
 
 // Stops at the first element the predicate holds for.
-internal fun <R : Any, T> BlockScopeImpl<R>.anyLoop(
+internal fun <R, T> BlockScope<R>.anyLoop(
     collection: CollectionReference<T>,
     predicate: BlockScope<R>.(value: T) -> BooleanReference
 ): BooleanReference {
@@ -130,7 +144,7 @@ internal fun <R : Any, T> BlockScopeImpl<R>.anyLoop(
     return found
 }
 
-internal fun <R : Any, T> BlockScopeImpl<R>.countLoop(
+internal fun <R, T> BlockScope<R>.countLoop(
     collection: CollectionReference<T>,
     predicate: BlockScope<R>.(value: T) -> BooleanReference
 ): IntReference {
@@ -146,7 +160,7 @@ internal fun <R : Any, T> BlockScopeImpl<R>.countLoop(
 }
 
 // The element is read where it is found, so later changes of the collection do not reach it.
-internal fun <R : Any, T> BlockScopeImpl<R>.findLoop(
+internal fun <R, T> BlockScope<R>.findLoop(
     collection: CollectionReference<T>,
     predicate: BlockScope<R>.(value: T) -> BooleanReference
 ): OptionalReference<T> {
@@ -154,7 +168,7 @@ internal fun <R : Any, T> BlockScopeImpl<R>.findLoop(
     return element
 }
 
-internal fun <R : Any, T> BlockScopeImpl<R>.findLastLoop(
+internal fun <R, T> BlockScope<R>.findLastLoop(
     collection: CollectionReference<T>,
     predicate: BlockScope<R>.(value: T) -> BooleanReference
 ): OptionalReference<T> {
@@ -164,7 +178,7 @@ internal fun <R : Any, T> BlockScopeImpl<R>.findLastLoop(
 
 // The index of the first or last element the predicate holds for, or -1. The search for the
 // first stops there.
-internal fun <R : Any, T> BlockScopeImpl<R>.indexOfLoop(
+internal fun <R, T> BlockScope<R>.indexOfLoop(
     collection: CollectionReference<T>,
     predicate: BlockScope<R>.(value: T) -> BooleanReference,
     last: Boolean
@@ -188,17 +202,17 @@ internal fun <R : Any, T> BlockScopeImpl<R>.indexOfLoop(
 }
 
 // The value, which NoSuchElementException replaces when it is null.
-internal fun <R : Any, T> BlockScopeImpl<R>.required(
+internal fun <R, T> BlockScope<R>.required(
     value: OptionalReference<T>,
     message: String
 ): T {
-    val checked by variableOf(value.required(message))
+    val checked by Variable(value.required(message))
     return checked
 }
 
 // Bytes and shorts sum to an Int, which the type of the elements cannot hold, so their Sum maps
 // them first.
-internal fun <R : Any, N : NumberReference<N>> BlockScopeImpl<R>.sumLoop(
+internal fun <R, N : NumberReference<N>> BlockScope<R>.sumLoop(
     collection: CollectionReference<N>
 ): N {
     val sample = collection.impl.element { error("A sample element is never read") }
@@ -211,7 +225,7 @@ internal fun <R : Any, N : NumberReference<N>> BlockScopeImpl<R>.sumLoop(
         else -> error("Bytes and shorts sum to an Int, through their own Sum")
     }
 
-    var total by variableOf(sample.mapLeaves { leavesOf(zero).single().operand })
+    var total by Variable(sample.mapLeaves { leavesOf(zero).single().operand })
 
     For(collection) { _, value ->
         total = total.zipLeaves(value) { leaf, other ->
@@ -224,11 +238,11 @@ internal fun <R : Any, N : NumberReference<N>> BlockScopeImpl<R>.sumLoop(
 
 // The first element that beats every other, like Kotlin's max and min. An empty collection
 // throws NoSuchElementException when its first element is read.
-internal fun <R : Any, N : NumberReference<N>> BlockScopeImpl<R>.bestLoop(
+internal fun <R, N : NumberReference<N>> BlockScope<R>.bestLoop(
     collection: CollectionReference<N>,
     beats: (value: N, best: N) -> BooleanReference
 ): N {
-    var best by variableOf(collection.impl.first())
+    var best by Variable(collection.impl.first())
 
     For(collection) { _, value ->
         If(beats(value, best)) {
@@ -239,7 +253,7 @@ internal fun <R : Any, N : NumberReference<N>> BlockScopeImpl<R>.bestLoop(
     return best
 }
 
-internal fun <R : Any, T, K : BuiltinReference<K>> BlockScopeImpl<R>.sortedByLoop(
+internal fun <R, T, K : BuiltinReference<K>> BlockScope<R>.sortedByLoop(
     collection: CollectionReference<T>,
     selector: BlockScope<R>.(value: T) -> K,
     descending: Boolean
@@ -254,8 +268,28 @@ internal fun <R : Any, T, K : BuiltinReference<K>> BlockScopeImpl<R>.sortedByLoo
 // Arrays and in place
 ///////////////////////////////////////////////////////////////////////////
 
+// A stable sort by each key in turn, from the last, so the first key decides and the next ones
+// break its ties, like the comparator.
+internal fun <R, T> BlockScope<R>.sortedWithLoop(
+    collection: CollectionReference<T>,
+    comparator: ComparatorReference<T>
+): ListReference<T> {
+    var sorted: ListReference<T>? = null
+
+    comparator.keys.asReversed().forEach { key ->
+        val source = sorted ?: collection
+        val keys = mapLoop(source, key.selector)
+        val next by source.impl.sortedBy(keys.impl, key.descending)
+
+        sorted = next
+    }
+
+    // Without keys every value ties, so the order stays, in a new list like Kotlin's.
+    return sorted ?: collection.impl.copy()
+}
+
 // The elements are built like the first one the lambda gives. The array holds the list it fills.
-internal fun <R : Any, E> BlockScopeImpl<R>.arrayLoop(
+internal fun <R, E> BlockScope<R>.arrayLoop(
     size: IntReference,
     init: BlockScope<R>.(index: IntReference) -> E
 ): ArrayReference<E> {
@@ -280,7 +314,7 @@ internal fun <R : Any, E> BlockScopeImpl<R>.arrayLoop(
 
 // The value of the key, or the one the lambda gives, put in the map when it is given.
 // Like Kotlin, a nullable value that is null takes the default too.
-internal fun <R : Any, K, V> BlockScopeImpl<R>.getOrElseLoop(
+internal fun <R, K, V> BlockScope<R>.getOrElseLoop(
     map: MapReference<K, V>,
     key: K,
     put: MutableMapReference<K, V>?,
@@ -288,7 +322,7 @@ internal fun <R : Any, K, V> BlockScopeImpl<R>.getOrElseLoop(
 ): V {
     val found by map.impl.lookup(key)
     val stored = optionalOf(found).value
-    var value by variableOf(stored)
+    var value by Variable(stored)
 
     val missing = when (stored) {
         is OptionalReferenceInternal<*> -> found.IsNull() Or stored.IsNull()
@@ -306,7 +340,7 @@ internal fun <R : Any, K, V> BlockScopeImpl<R>.getOrElseLoop(
     return value
 }
 
-internal fun <R : Any, K, V> BlockScopeImpl<R>.filterMapLoop(
+internal fun <R, K, V> BlockScope<R>.filterMapLoop(
     map: MapReference<K, V>,
     predicate: BlockScope<R>.(entry: Map.Entry<K, V>) -> BooleanReference
 ): MapReference<K, V> {
@@ -322,7 +356,7 @@ internal fun <R : Any, K, V> BlockScopeImpl<R>.filterMapLoop(
 }
 
 // The values are built like the first value the transform gives.
-internal fun <R : Any, K, V, U> BlockScopeImpl<R>.mapValuesLoop(
+internal fun <R, K, V, U> BlockScope<R>.mapValuesLoop(
     map: MapReference<K, V>,
     transform: BlockScope<R>.(entry: Map.Entry<K, V>) -> U
 ): MapReference<K, U> {
@@ -343,7 +377,7 @@ internal fun <R : Any, K, V, U> BlockScopeImpl<R>.mapValuesLoop(
 }
 
 // The keys are built like the first key the transform gives.
-internal fun <R : Any, K, V, U> BlockScopeImpl<R>.mapKeysLoop(
+internal fun <R, K, V, U> BlockScope<R>.mapKeysLoop(
     map: MapReference<K, V>,
     transform: BlockScope<R>.(entry: Map.Entry<K, V>) -> U
 ): MapReference<U, V> {
@@ -371,7 +405,7 @@ private const val NO_VALUE = "The transform never gave a value"
 ///////////////////////////////////////////////////////////////////////////
 
 // The first element whose key is the greatest or the least, the keys sorted on the server.
-internal fun <R : Any, T, K : BuiltinReference<K>> BlockScopeImpl<R>.bestByLoop(
+internal fun <R, T, K : BuiltinReference<K>> BlockScope<R>.bestByLoop(
     collection: CollectionReference<T>,
     selector: BlockScope<R>.(value: T) -> K,
     max: Boolean
@@ -382,13 +416,13 @@ internal fun <R : Any, T, K : BuiltinReference<K>> BlockScopeImpl<R>.bestByLoop(
     return best
 }
 
-internal fun <R : Any, T, K : BuiltinReference<K>> BlockScopeImpl<R>.bestOfLoop(
+internal fun <R, T, K : BuiltinReference<K>> BlockScope<R>.bestOfLoop(
     collection: CollectionReference<T>,
     selector: BlockScope<R>.(value: T) -> K,
     max: Boolean
 ): K = required(mapLoop(collection, selector).impl.bestOrNull(max), EMPTY)
 
-internal fun <R : Any, N : NumberReference<N>> BlockScopeImpl<R>.averageLoop(
+internal fun <R, N : NumberReference<N>> BlockScope<R>.averageLoop(
     collection: CollectionReference<N>
 ): DoubleReference {
     var total by 0.0
@@ -400,12 +434,13 @@ internal fun <R : Any, N : NumberReference<N>> BlockScopeImpl<R>.averageLoop(
     return total / collection.Size.ToDouble()
 }
 
-// The first element starts the accumulator, the others are folded into it.
-internal fun <R : Any, T> BlockScopeImpl<R>.reduceLoop(
+// The first element starts the accumulator, the others are folded into it. The collection is not
+// empty.
+internal fun <R, S, T : S> BlockScope<R>.reduceLoop(
     collection: CollectionReference<T>,
-    operation: BlockScope<R>.(accumulator: T, value: T) -> T
-): T {
-    var accumulator by variableOf(required(collection.impl.firstOrNull(), EMPTY))
+    operation: BlockScope<R>.(accumulator: S, value: T) -> S
+): S {
+    var accumulator by Variable<S>(collection.impl.first())
     var index by 0
 
     For(collection) { _, value ->
@@ -419,8 +454,27 @@ internal fun <R : Any, T> BlockScopeImpl<R>.reduceLoop(
     return accumulator
 }
 
+// Null for an empty collection.
+internal fun <R, S, T : S> BlockScope<R>.reduceOrNullLoop(
+    collection: CollectionReference<T>,
+    operation: BlockScope<R>.(accumulator: S, value: T) -> S
+): OptionalReference<S> {
+    var accumulator by Variable<OptionalReference<S>>(collection.impl.firstOrNull())
+    var index by 0
+
+    For(collection) { _, value ->
+        If(index GreaterThan Literal(0)) {
+            accumulator = Optional(operation(accumulator.OrThrow(), value))
+        }
+
+        index++
+    }
+
+    return accumulator
+}
+
 // The elements are built like those of the first collection the transform gives.
-internal fun <R : Any, T, U> BlockScopeImpl<R>.flatMapLoop(
+internal fun <R, T, U> BlockScope<R>.flatMapLoop(
     collection: CollectionReference<T>,
     transform: BlockScope<R>.(value: T) -> CollectionReference<U>
 ): ListReference<U> {
@@ -441,7 +495,7 @@ internal fun <R : Any, T, U> BlockScopeImpl<R>.flatMapLoop(
 }
 
 // The elements are built like the first value the transform gives.
-internal fun <R : Any, T, U> BlockScopeImpl<R>.mapNotNullLoop(
+internal fun <R, T, U> BlockScope<R>.mapNotNullLoop(
     collection: CollectionReference<T>,
     transform: BlockScope<R>.(value: T) -> OptionalReference<U>
 ): ListReference<U> {
@@ -461,7 +515,7 @@ internal fun <R : Any, T, U> BlockScopeImpl<R>.mapNotNullLoop(
     return result
 }
 
-internal fun <R : Any, T> BlockScopeImpl<R>.forEachIndexedLoop(
+internal fun <R, T> BlockScope<R>.forEachIndexedLoop(
     collection: CollectionReference<T>,
     action: BlockScope<R>.(index: IntReference, value: T) -> Unit
 ) {
@@ -473,7 +527,7 @@ internal fun <R : Any, T> BlockScopeImpl<R>.forEachIndexedLoop(
     }
 }
 
-internal fun <R : Any, T, U> BlockScopeImpl<R>.mapIndexedLoop(
+internal fun <R, T, U> BlockScope<R>.mapIndexedLoop(
     collection: CollectionReference<T>,
     transform: BlockScope<R>.(index: IntReference, value: T) -> U
 ): ListReference<U> {
@@ -490,7 +544,7 @@ internal fun <R : Any, T, U> BlockScopeImpl<R>.mapIndexedLoop(
     return result
 }
 
-internal fun <R : Any, T> BlockScopeImpl<R>.filterIndexedLoop(
+internal fun <R, T> BlockScope<R>.filterIndexedLoop(
     collection: CollectionReference<T>,
     predicate: BlockScope<R>.(index: IntReference, value: T) -> BooleanReference
 ): ListReference<T> {
@@ -505,7 +559,7 @@ internal fun <R : Any, T> BlockScopeImpl<R>.filterIndexedLoop(
     return result
 }
 
-internal fun <R : Any, T, K> BlockScopeImpl<R>.distinctByLoop(
+internal fun <R, T, K> BlockScope<R>.distinctByLoop(
     collection: CollectionReference<T>,
     selector: BlockScope<R>.(value: T) -> K
 ): ListReference<T> {
@@ -516,7 +570,7 @@ internal fun <R : Any, T, K> BlockScopeImpl<R>.distinctByLoop(
 }
 
 // Stops at the first element the predicate does not hold for.
-internal fun <R : Any, T> BlockScopeImpl<R>.takeWhileLoop(
+internal fun <R, T> BlockScope<R>.takeWhileLoop(
     collection: CollectionReference<T>,
     predicate: BlockScope<R>.(value: T) -> BooleanReference
 ): ListReference<T> {
@@ -534,7 +588,7 @@ internal fun <R : Any, T> BlockScopeImpl<R>.takeWhileLoop(
 }
 
 // The predicate is only read until it first fails.
-internal fun <R : Any, T> BlockScopeImpl<R>.dropWhileLoop(
+internal fun <R, T> BlockScope<R>.dropWhileLoop(
     collection: CollectionReference<T>,
     predicate: BlockScope<R>.(value: T) -> BooleanReference
 ): ListReference<T> {
@@ -554,7 +608,7 @@ internal fun <R : Any, T> BlockScopeImpl<R>.dropWhileLoop(
     return result
 }
 
-internal fun <R : Any, T> BlockScopeImpl<R>.partitionLoop(
+internal fun <R, T> BlockScope<R>.partitionLoop(
     collection: CollectionReference<T>,
     predicate: BlockScope<R>.(value: T) -> BooleanReference
 ): PairReference<ListReference<T>, ListReference<T>> {
@@ -577,7 +631,7 @@ internal fun <R : Any, T> BlockScopeImpl<R>.partitionLoop(
 }
 
 // Each group is a mutable list the map holds, which each element of its key is added to.
-internal fun <R : Any, T, K> BlockScopeImpl<R>.groupByLoop(
+internal fun <R, T, K> BlockScope<R>.groupByLoop(
     collection: CollectionReference<T>,
     keySelector: BlockScope<R>.(value: T) -> K
 ): MapReference<K, ListReference<T>> {
@@ -593,14 +647,14 @@ internal fun <R : Any, T, K> BlockScopeImpl<R>.groupByLoop(
         val key = keySelector(value)
         shape = key
 
-        val values = groups.GetOrPut(key) { group.ToMutableList() }
+        val values = getOrElseLoop(groups, key, put = groups) { group.ToMutableList() }
         values.impl.mutableList(values.impl.operand).Add(value)
     }
 
     return groups
 }
 
-internal fun <R : Any, T, K, V> BlockScopeImpl<R>.associateLoop(
+internal fun <R, T, K, V> BlockScope<R>.associateLoop(
     collection: CollectionReference<T>,
     transform: BlockScope<R>.(value: T) -> PairReference<K, V>
 ): MapReference<K, V> {
@@ -608,4 +662,5 @@ internal fun <R : Any, T, K, V> BlockScopeImpl<R>.associateLoop(
     return associated
 }
 
-private const val EMPTY = "Collection is empty."
+internal const val EMPTY = "Collection is empty."
+internal const val NO_MATCH = "Collection contains no element matching the predicate."

@@ -6,10 +6,11 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import shuttle.server.resource.ResourceCounter
-import shuttle.server.service.BuiltinServices
 import shuttle.server.service.ServerServiceRegistrarImpl.Companion.install
 import shuttle.server.session.ServerSession
+import shuttle.server.stdlib.BuiltinServices
 import shuttle.transport.Connection
+import shuttle.transport.ConnectionClosedException
 import shuttle.transport.ServerTransport
 import shuttle.utils.closeable.AtomicCloseableScope
 import kotlin.coroutines.CoroutineContext
@@ -39,15 +40,17 @@ internal class ShuttleServerImpl(
         coroutineScope.cancel("Server is closed")
     }
 
-    // A lost connection or a protocol violation ends the session and closes the connection.
-    // The client sees the connection close.
+    // A closed connection ends the session quietly. A failure, like a client breaking the
+    // protocol, ends it too and reaches onSessionFailure. The client sees the connection close.
     private suspend fun serve(connection: Connection) {
         try {
             ServerSession.open(connection, services, counter, options)?.run()
         } catch (cause: CancellationException) {
             throw cause
-        } catch (_: Exception) {
-            // TODO log this
+        } catch (cause: Exception) {
+            if (cause !is ConnectionClosedException) {
+                options.onSessionFailure(cause)
+            }
         } finally {
             connection.close()
         }
@@ -57,5 +60,6 @@ internal class ShuttleServerImpl(
 // What the server passes on to each of its sessions.
 internal class ServerOptions(
     val blockingDispatcher: CoroutineDispatcher,
-    val onCloseFailure: (resource: AutoCloseable, cause: Throwable) -> Unit
+    val onCloseFailure: (resource: AutoCloseable, cause: Throwable) -> Unit,
+    val onSessionFailure: (cause: Throwable) -> Unit
 )

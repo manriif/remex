@@ -33,12 +33,12 @@ class Search(val text: String, val limit: Limit)
 // A program builds Page, Summary and Limit through their companion invoke, which Page(...),
 // Summary(...) and Limit(...) would hide. Found is never built by a program, and paged does not
 // clash.
-<!HIDDEN_MODEL, HIDDEN_MODEL, HIDDEN_MODEL!>@Service(id = "test.HiddenService")<!>
+@Service(id = "test.HiddenService")
 interface HiddenService {
 
-    fun page(page: Page): String
+    <!HIDDEN_MODEL!>fun page(page: Page): String<!>
 
-    fun summary(value: String): Int
+    <!HIDDEN_MODEL!>fun summary(value: String): Int<!>
 
     fun found(value: String): Found
 
@@ -46,5 +46,5 @@ interface HiddenService {
 
     fun lookup(search: Search): String
 
-    fun limit(value: Int): Int
+    <!HIDDEN_MODEL!>fun limit(value: Int): Int<!>
 }

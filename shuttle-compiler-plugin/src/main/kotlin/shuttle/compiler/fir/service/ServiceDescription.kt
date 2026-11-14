@@ -1,5 +1,6 @@
 package shuttle.compiler.fir.service
 
+import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.fir.declarations.toAnnotationClassIdSafe
 import org.jetbrains.kotlin.fir.moduleData
 import org.jetbrains.kotlin.fir.types.FirUserTypeRef
@@ -44,6 +45,7 @@ import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
+import org.jetbrains.kotlin.types.Variance.INVARIANT
 import shuttle.compiler.Shuttle
 import shuttle.compiler.fir.adapter.KotlinBuiltins
 import shuttle.compiler.fir.classIdIn
@@ -172,6 +174,12 @@ internal class ServiceFunction(
 
     val key: String
         get() = signature.key
+
+    val source: KtSourceElement?
+        get() = signature.source
+
+    val marker: ClassId?
+        get() = signature.marker
 }
 
 // The models Shuttle synthesizes for a function of the service body whose input or output is not
@@ -202,22 +210,6 @@ internal class ServiceDefault(
 // A function the client service writes with the program DSL. The server never sees it.
 // An extension has the type it is called on as receiver, its first value. The values are null
 // when one of them has no reference.
-internal class ServiceInline(
-    val receiver: ClassId?,
-    val name: Name,
-    val values: List<InlineValue>?,
-    val output: ServiceType,
-    val lambdas: List<ServiceLambda>,
-    val extension: Boolean
-)
-
-// The values of a lambda are unnamed, like in its function type.
-internal class ServiceLambda(
-    val name: Name,
-    val values: List<InlineValue>?,
-    val output: ServiceType
-)
-
 // How programs call a function. An extension is called on its input, or on the first field of
 // its input model. A property is read on its input. A factory is called on its composite's
 // companion and creates it.
@@ -414,12 +406,12 @@ internal fun FirClassLikeSymbol<*>.serviceDescription(
         symbol?.serviceDescription(session, visited + classId)
     }
 
-    // Every service may use the core composites, every environment holds the core service.
-    val coreComposites = if (classId == Shuttle.Service.core) {
+    // Every service may use the stdlib composites, every environment holds the stdlib service.
+    val stdlibComposites = if (classId == Shuttle.Stdlib.service) {
         emptyMap()
     } else {
-        val core = session.symbolProvider.getClassLikeSymbolByClassId(Shuttle.Service.core)
-        core?.serviceDescription(session, visited + classId)?.declaredComposites.orEmpty()
+        val stdlib = session.symbolProvider.getClassLikeSymbolByClassId(Shuttle.Stdlib.service)
+        stdlib?.serviceDescription(session, visited + classId)?.declaredComposites.orEmpty()
     }
 
     val resources = ownResources + dependencyDescriptions.flatMap { it.resources }
@@ -429,7 +421,7 @@ internal fun FirClassLikeSymbol<*>.serviceDescription(
         all + description.composites
     }
 
-    val composites = coreComposites + serviceComposites
+    val composites = stdlibComposites + serviceComposites
     val types = ServiceTypes(session, resources, handles, composites)
 
     val inlines = signatureInlines().map { it.serviceInline(types) }
@@ -492,22 +484,6 @@ private fun FirClassLikeSymbol<*>.bindings(
     }
 }
 
-// The bindings a server service lists itself, in order, duplicates included.
-internal fun FirClassLikeSymbol<*>.listedResourceBindings(
-    session: FirSession
-): List<Pair<ClassId, ClassId>> {
-    val serverService = annotation(ServerServiceAnnotation.classId, session) ?: return emptyList()
-    return ownResourceBindings(serverService, declaringFile())
-}
-
-// The handle bindings a server service lists itself, in order, duplicates included.
-internal fun FirClassLikeSymbol<*>.listedHandleBindings(
-    session: FirSession
-): List<Pair<ClassId, ClassId>> {
-    val serverService = annotation(ServerServiceAnnotation.classId, session) ?: return emptyList()
-    return ownHandleBindings(serverService, declaringFile())
-}
-
 private fun ownHandleBindings(
     serverService: FirExpression,
     file: FirFile?
@@ -537,7 +513,6 @@ private fun ownResourceBindings(
 ///////////////////////////////////////////////////////////////////////////
 
 // The classes of an annotation argument of a declaration, which may come from another file.
-// A vararg argument is several arguments as written.
 internal fun FirClassLikeSymbol<*>.annotationClasses(
     annotation: ClassId,
     argument: Name,
@@ -545,23 +520,35 @@ internal fun FirClassLikeSymbol<*>.annotationClasses(
     session: FirSession,
     vararg: Boolean = false
 ): List<ClassId> {
-    val call = annotation(annotation, session) ?: return emptyList()
     val file = declaringFile()
+    val entries = annotationEntries(annotation, argument, position, session, vararg)
+
+    return entries.mapNotNull { it.classIdIn(file) }
+}
+
+// The expressions of an annotation argument, as written, like each class literal of an array.
+// A vararg argument is several arguments as written.
+internal fun FirClassLikeSymbol<*>.annotationEntries(
+    annotation: ClassId,
+    argument: Name,
+    position: Int,
+    session: FirSession,
+    vararg: Boolean = false
+): List<FirExpression> {
+    val call = annotation(annotation, session) ?: return emptyList()
     val unresolved = call.argumentMapping.mapping.isEmpty()
 
-    val expressions = if (vararg && unresolved) {
+    if (vararg && unresolved) {
         val arguments = (call as? FirCall)?.argumentList?.arguments.orEmpty()
-        arguments.filter { it !is FirNamedArgumentExpression }.drop(position)
-    } else {
-        when (val value = call.rawArgument(argument, position)) {
-            null -> emptyList()
-            is FirCollectionLiteral -> value.argumentList.arguments
-            is FirVarargArgumentsExpression -> value.arguments
-            else -> listOf(value)
-        }
+        return arguments.filter { it !is FirNamedArgumentExpression }.drop(position)
     }
 
-    return expressions.mapNotNull { it.classIdIn(file) }
+    return when (val value = call.rawArgument(argument, position)) {
+        null -> emptyList()
+        is FirCollectionLiteral -> value.argumentList.arguments
+        is FirVarargArgumentsExpression -> value.arguments
+        else -> listOf(value)
+    }
 }
 
 // The client or server services an environment lists, then those they depend on, each once.
@@ -729,84 +716,98 @@ private fun SignatureFunction.serviceFunction(
     )
 }
 
-// An inline function of the service body. Its receiver and its parameters are its values, its
-// function-typed parameters its lambdas, which must come last like Kotlin's trailing lambdas.
+// An inline function of the service body. Its lambdas must come last, like Kotlin's trailing
+// lambdas. A defaulted lambda is a nullable one, null when the program leaves it out.
 private fun SignatureFunction.serviceInline(types: ServiceTypes): ServiceInline {
     val lambdaParameters = parameters.takeLastWhile { it.second.isFunction }
     val valueParameters = parameters.dropLast(lambdaParameters.size)
     val inputs = listOfNotNull(receiver?.let { ServiceNames.receiver to it }) + valueParameters
 
-    val values = inputs.map { (name, type) ->
-        type.inlineValue(name, types) ?: return@map null
-    }.takeIf { values -> values.all { it != null } && inputs.none { it.second.isFunction } }
+    val values = inputs.mapAll { (name, type) ->
+        type.takeIf { !it.isFunction }?.inlineType(types)?.let { inline ->
+            InlineValue(name, inline, defaulted = name in defaulted)
+        }
+    }
 
     val lambdas = lambdaParameters.map { (name, type) ->
-        val output = type.arguments.last()
-
-        val lambdaValues = type.arguments.dropLast(1).map { argument ->
-            argument.inlineValue(ClientServiceNames.value, types)
-        }
-
         ServiceLambda(
             name = name,
-            values = lambdaValues.filterNotNull().takeIf { it.size == lambdaValues.size },
-            output = output.inlineOutput(types)
+            values = type.arguments.dropLast(1).mapAll { it.inlineType(types) },
+            output = type.arguments.last().inlineType(types),
+            crossinline = name in crossinline,
+            nullable = type.nullable
         )
     }
 
+    // A Number bound is the reference of a number of that type, like NumberReference<N>.
+    val inlineTypeParameters = typeParameters.mapAll { parameter ->
+        val bounds = parameter.bounds.mapAll { bound ->
+            if (bound.classId == StandardClassIds.Number) {
+                val self = InlineArgument(InlineType.Parameter(parameter.name, false), INVARIANT)
+                InlineType.Container(Shuttle.Reference.number, listOf(self), nullable = false)
+            } else {
+                bound.inlineType(types)
+            }
+        }
+
+        bounds?.let { InlineTypeParameter(parameter.name, it) }
+    }
+
     return ServiceInline(
-        receiver = receiver?.classId,
         name = name,
-        values = values?.filterNotNull(),
-        output = output.inlineOutput(types),
+        typeParameters = inlineTypeParameters,
+        values = values,
+        output = output.inlineType(types),
         lambdas = lambdas,
-        extension = receiver != null
+        extension = receiver != null,
+        jvmName = jvmName,
+        ignorable = ignorable,
+        infix = infix,
+        source = source
     )
 }
 
-// A value an inline function or a lambda takes. Only a builtin or the type parameter may be
-// nullable. Null when it has no reference.
-private fun SignatureType.inlineValue(name: Name, types: ServiceTypes): InlineValue? {
-    val type = types.of(classId)
-    val nullableType = type is Builtin || type.isGeneric
-    val supported = type.isInlineOutput && type != None && (!nullable || nullableType)
+// The reference programs hold for a type, null when it has none. Only a builtin, a type parameter
+// or a container may be nullable.
+private fun SignatureType.inlineType(types: ServiceTypes): InlineType? {
+    parameter?.let { return InlineType.Parameter(it, nullable) }
 
-    return if (supported && arguments.isEmpty()) InlineValue(name, type, nullable) else null
-}
+    if (classId == StandardClassIds.Unit) {
+        return InlineType.Unit.takeIf { !nullable }
+    }
 
-// The output of an inline function or of a lambda. A nullable or generic one has no reference,
-// so it reads as a model.
-private fun SignatureType.inlineOutput(types: ServiceTypes): ServiceType = when {
-    !nullable && arguments.isEmpty() -> types.of(classId)
-    else -> ServiceType.Model(StandardClassIds.Nothing, transfer = false)
+    // A variance the reference already declares is left out, it would be redundant.
+    InlineContainers[classId]?.let { reference ->
+        val symbol = types.session.symbolProvider.getClassLikeSymbolByClassId(reference)
+        val declared = (symbol as? FirRegularClassSymbol)?.typeParameterSymbols.orEmpty()
+
+        val inlineArguments = arguments.withIndex().toList().mapAll { (index, argument) ->
+            val redundant = declared.getOrNull(index)?.variance == argument.variance
+            val variance = if (redundant) INVARIANT else argument.variance
+
+            argument.inlineType(types)?.let { InlineArgument(it, variance) }
+        }
+
+        return inlineArguments?.let { InlineType.Container(reference, it, nullable) }
+    }
+
+    if (arguments.isNotEmpty() || isFunction) {
+        return null
+    }
+
+    return when (val type = types.of(classId)) {
+        is Builtin -> InlineType.Value(type, nullable)
+        is ServiceType.Composite, is ServiceType.Resource, is ServiceType.Handle -> {
+            InlineType.Value(type, nullable = false).takeIf { !nullable }
+        }
+
+        None, is ServiceType.Model -> null
+    }
 }
 
 private val SignatureType.isFunction: Boolean
     get() = classId.packageFqName == StandardClassIds.BASE_KOTLIN_PACKAGE &&
             classId.shortClassName.asString().startsWith("Function")
-
-///////////////////////////////////////////////////////////////////////////
-// Inline functions
-///////////////////////////////////////////////////////////////////////////
-
-// A parameter of an inline function or of its lambdas. Only a builtin may be nullable.
-internal class InlineValue(val name: Name, val type: ServiceType, val nullable: Boolean)
-
-internal val ServiceType.isInlineOutput: Boolean
-    get() = this !is Model || isGeneric
-
-// The AnyValue marker, the type parameter of an inline function.
-internal val ServiceType.isGeneric: Boolean
-    get() = this is Model && model == Shuttle.Annotation.TypeParameter.classId
-
-// Whether the type parameter appears in the input, its fields, the output or a lambda.
-internal val ServiceInline.isGeneric: Boolean
-    get() {
-        val outputs = listOf(output) + lambdas.map { it.output }
-        val values = values.orEmpty() + lambdas.flatMap { it.values.orEmpty() }
-
-        return outputs.any { it.isGeneric } || values.any { it.type.isGeneric }
-    }
 
 // The modality is read raw, the fault may not have its status resolved yet.
 private fun FirExpression.serviceFault(
@@ -849,7 +850,7 @@ private fun FirExpression.className(): Name? {
 
 // The annotation as written. Shuttle's annotations resolve with the compiler required ones, so
 // reading them never resolves a declaration further than an early phase allows.
-private fun FirClassLikeSymbol<*>.annotation(
+internal fun FirClassLikeSymbol<*>.annotation(
     classId: ClassId,
     session: FirSession
 ): FirAnnotation? = resolvedCompilerAnnotationsWithClassIds.firstOrNull { annotation ->
@@ -898,7 +899,7 @@ private fun FirExpression.rawArgument(name: Name, position: Int): FirExpression?
     return arguments.filter { it !is FirNamedArgumentExpression }.getOrNull(position)
 }
 
-private fun FirExpression.elements(name: Name, position: Int): List<FirExpression> =
+internal fun FirExpression.elements(name: Name, position: Int): List<FirExpression> =
     (rawArgument(name, position) as? FirCollectionLiteral)?.argumentList?.arguments.orEmpty()
 
 private fun FirExpression.string(name: Name, position: Int): String? =
@@ -908,7 +909,7 @@ private fun FirExpression.boolean(name: Name, position: Int): Boolean? =
     (rawArgument(name, position) as? FirLiteralExpression)?.value as? Boolean
 
 // A class literal argument, resolved in the scope of the file declaring the annotation.
-private fun FirExpression.classLiteral(
+internal fun FirExpression.classLiteral(
     name: Name,
     position: Int,
     file: FirFile?
@@ -945,7 +946,7 @@ private val HandleTypes = setOf(Shuttle.Resource.handle, Shuttle.Handle.serverHa
 ///////////////////////////////////////////////////////////////////////////
 
 // The composites a module sees, by type with their mapper: those of the services it declares,
-// implements or lists in an environment, of the services they depend on, and of the core service.
+// implements or lists in an environment, of the services they depend on, and of the stdlib service.
 // Twins have no service of their own, so this is how they tell a composite field.
 internal fun FirSession.visibleComposites(): Map<ClassId, ClassId> {
     val declared = predicateBasedProvider.getSymbolsByPredicate(ServiceAnnotation.predicate)
@@ -1005,7 +1006,7 @@ internal fun FirSession.visibleComposites(): Map<ClassId, ClassId> {
     val services = buildList {
         addAll(declared)
         addAll(implemented)
-        add(Shuttle.Service.core)
+        add(Shuttle.Stdlib.service)
     }.distinct()
 
     return services.fold(emptyMap()) { all, service ->

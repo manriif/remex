@@ -412,7 +412,7 @@ internal interface InvocationHost {
 
     fun fault(namespace: Short, identifier: Short): ServerFault<*>
 
-    // The most specific fault that fits, among those of the namespace and of the core service.
+    // The most specific fault that fits, among those of the namespace and of the stdlib service.
     fun match(throwable: Throwable, namespace: Short?): FaultMatch
 
     // The nearest concrete fault the client knows, from the matched one up, with its leaves.

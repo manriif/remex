@@ -129,13 +129,13 @@ public infix fun CompositeReference<Money, MoneyMapper>.GreaterThanOrEqual(other
 context(provider: ShapesClientService.Provider, scope: BlockScope<*>)
 public fun StringReference.WordsOf(): FlowReference<StringReference> = with(scope) { Produce(String.adapter) { collector -> provider[ShapesClientService].`wordsOf$2e3ab424`(ShapesClientServiceSignatures.WordsOf2e3ab424Input.Import(this@WordsOf, collector)) } }
 
-context(provider: ShapesClientService.Provider, scope: BlockScope<R>)
-public fun <R> Ensure(`value`: BooleanReference) {
+context(provider: ShapesClientService.Provider, scope: BlockScope<Return>)
+public fun <Return> Ensure(`value`: BooleanReference) {
   with(provider[ShapesClientService].service) { scope.ensure(`value`) }
 }
 
-context(provider: ShapesClientService.Provider, scope: BlockScope<R>)
-public fun <R> StringReference.Visit(action: @BlockDsl BlockScope<R>.(IntReference, CharReference) -> BooleanReference): IntReference {
+context(provider: ShapesClientService.Provider, scope: BlockScope<Return>)
+public fun <Return> StringReference.Visit(action: @BlockDsl BlockScope<Return>.(IntReference, CharReference) -> BooleanReference): IntReference {
   return with(provider[ShapesClientService].service) { scope.visit(this@Visit, action) }
 }
 

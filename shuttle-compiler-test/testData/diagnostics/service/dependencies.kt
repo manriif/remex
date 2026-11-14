@@ -34,7 +34,7 @@ class CalendarClientService
 <!MISSING_DEPENDENCY!>@ClientService(CalendarService::class)<!>
 class MissingClientService
 
-<!MISSING_DEPENDENCY, UNDECLARED_DEPENDENCY!>@ClientService(CalendarService::class, dependencies = [OtherClientService::class])<!>
+<!MISSING_DEPENDENCY!>@ClientService(CalendarService::class, dependencies = [<!UNDECLARED_DEPENDENCY!>OtherClientService::class<!>])<!>
 class UndeclaredClientService
 
 <!CONFLICTING_IMPLEMENTATIONS!>@ClientService(

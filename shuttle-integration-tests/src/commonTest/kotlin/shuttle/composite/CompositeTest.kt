@@ -18,18 +18,18 @@ import kotlinx.coroutines.test.runTest
 import shuttle.client.ShuttleClient
 import shuttle.client.adapter.adapter
 import shuttle.client.invocable.await
-import shuttle.client.service.dsl.FromEpochSeconds
-import shuttle.client.service.dsl.Literal
-import shuttle.client.service.dsl.plus
-import shuttle.client.service.dsl.minus
-import shuttle.client.service.dsl.div
-import shuttle.client.service.dsl.ToUInt
-import shuttle.client.service.dsl.Shr
-import shuttle.client.service.dsl.LessThan
-import shuttle.client.service.dsl.And
-import shuttle.client.service.dsl.Parse
-import shuttle.client.service.dsl.Seconds
-import shuttle.client.service.dsl.ToDuration
+import shuttle.client.stdlib.dsl.FromEpochSeconds
+import shuttle.client.stdlib.dsl.Literal
+import shuttle.client.stdlib.dsl.plus
+import shuttle.client.stdlib.dsl.minus
+import shuttle.client.stdlib.dsl.div
+import shuttle.client.stdlib.dsl.ToUInt
+import shuttle.client.stdlib.dsl.Shr
+import shuttle.client.stdlib.dsl.LessThan
+import shuttle.client.stdlib.dsl.And
+import shuttle.client.stdlib.dsl.Parse
+import shuttle.client.stdlib.dsl.Seconds
+import shuttle.client.stdlib.dsl.ToDuration
 import shuttle.composite.dsl.Contains
 import shuttle.composite.dsl.Cycle
 import shuttle.composite.dsl.Spans
@@ -43,9 +43,13 @@ import shuttle.composite.dsl.Literal
 import shuttle.composite.dsl.Null
 import shuttle.composite.dsl.Status
 import shuttle.composite.dsl.When
-import shuttle.client.service.dsl.When
+import shuttle.client.stdlib.dsl.When
 import shuttle.server.ShuttleServer
 import shuttle.transport.memory.MemoryTransport
+import shuttle.client.stdlib.dsl.Count
+import shuttle.client.stdlib.dsl.First
+import shuttle.client.stdlib.dsl.Reversed
+import shuttle.client.stdlib.dsl.Contains
 
 class CompositeTest {
 

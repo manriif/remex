@@ -23,10 +23,10 @@ class DatabaseConnection : AutoCloseable {
 class Foreign(val statement: ResourceHandle<Unknown>)
 
 // A handle must name a resource of the service.
-<!UNDECLARED_RESOURCE!>@Service(id = "test.ForeignService")<!>
+@Service(id = "test.ForeignService")
 interface ForeignService {
 
-    fun readForeign(foreign: Foreign): Int
+    <!UNDECLARED_RESOURCE!>fun readForeign(foreign: Foreign): Int<!>
 }
 
 @Service(id = "test.DatabaseService", resources = [Connection::class, Statement::class])
@@ -36,12 +36,12 @@ interface DatabaseService {
 }
 
 // Each resource of the service is bound once, to a resource of the service.
-<!DUPLICATE_RESOURCE_BINDING, MISSING_RESOURCE_BINDING, UNKNOWN_RESOURCE_BINDING!>@ServerService(
+<!MISSING_BINDING!>@ServerService(
     DatabaseService::class,
     resources = [
         ResourceBinding(Connection::class, DatabaseConnection::class),
-        ResourceBinding(Connection::class, DatabaseConnection::class),
-        ResourceBinding(Unknown::class, DatabaseConnection::class)
+        <!DUPLICATE_BINDING!>ResourceBinding(Connection::class, DatabaseConnection::class)<!>,
+        <!UNKNOWN_BINDING!>ResourceBinding(Unknown::class, DatabaseConnection::class)<!>
     ]
 )<!>
 class DatabaseServerService {

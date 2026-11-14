@@ -160,6 +160,68 @@ public class CheckExceptionInstruction(
 }
 
 /**
+ * Pops a throwable handle and pushes it when it is the given fault or one of its descendants.
+ * Otherwise it pushes null, like Kotlin's as?, or when strict fails like as, with a
+ * ClassCastException.
+ */
+public class CastExceptionInstruction(
+    public val namespace: Short,
+    public val identifier: Short,
+    public val strict: Boolean
+) : HandleExceptionInstruction() {
+
+    override val instructionId: InstructionId
+        get() = InstructionId.ExceptionCast
+
+    override fun toString(symbols: Symbols?): String {
+        val otherwise = if (strict) "fail" else "push null"
+        val description =
+            "Keep the exception if it is fault $identifier of service $namespace, else $otherwise"
+
+        return format(description, namespace, identifier, strict)
+    }
+
+    internal companion object Codec : InstructionCodec<CastExceptionInstruction> {
+
+        override fun BufferWriter.write(value: CastExceptionInstruction) {
+            writeShort(value.namespace)
+            writeShort(value.identifier)
+            writeByte(if (value.strict) 1 else 0)
+        }
+
+        override fun BufferReader.read() = CastExceptionInstruction(
+            namespace = readShort(),
+            identifier = readShort(),
+            strict = readByte() != 0.toByte()
+        )
+    }
+}
+
+/**
+ * Pops a throwable handle and pushes the handle of its cause, or null, like Kotlin's cause.
+ */
+public data object CauseExceptionInstruction : HandleExceptionInstruction() {
+
+    override val instructionId: InstructionId
+        get() = InstructionId.ExceptionCause
+
+    override fun toString(symbols: Symbols?): String =
+        format("Read the cause of the exception")
+}
+
+/**
+ * Pops a throwable handle and pushes its message, or null, like Kotlin's message.
+ */
+public data object MessageExceptionInstruction : HandleExceptionInstruction() {
+
+    override val instructionId: InstructionId
+        get() = InstructionId.ExceptionMessage
+
+    override fun toString(symbols: Symbols?): String =
+        format("Read the message of the exception")
+}
+
+/**
  * Pops a throwable handle and throws it.
  */
 public object ThrowExceptionInstruction : HandleExceptionInstruction() {

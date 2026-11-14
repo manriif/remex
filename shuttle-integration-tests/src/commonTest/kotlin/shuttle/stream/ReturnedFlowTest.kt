@@ -7,6 +7,17 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import shuttle.client.ShuttleClient
 import shuttle.client.adapter.adapter
+import shuttle.client.stdlib.dsl.AsFlow
+import shuttle.client.stdlib.dsl.Drop
+import shuttle.client.stdlib.dsl.DropWhile
+import shuttle.client.stdlib.dsl.Filter
+import shuttle.client.stdlib.dsl.FilterNot
+import shuttle.client.stdlib.dsl.First
+import shuttle.client.stdlib.dsl.FirstOrNull
+import shuttle.client.stdlib.dsl.Map
+import shuttle.client.stdlib.dsl.Sum
+import shuttle.client.stdlib.dsl.Take
+import shuttle.client.stdlib.dsl.TakeWhile
 import shuttle.server.ShuttleServer
 import shuttle.stream.dsl.CountTo
 import shuttle.stream.dsl.Sum

@@ -106,8 +106,15 @@ class Primitived(
     val letters: CharArray
 )
 
+// Aliases, which both sides read as the types they stand for.
+typealias Amount = Int
+
+typealias Labels<T> = List<T>
+
 @Service(id = "test.CollectionService")
 interface CollectionService {
+
+    fun doubled(amount: Amount, labels: Labels<String>?): Amount
 
     suspend fun sum(values: Flow<Int>): Int
 
@@ -490,6 +497,9 @@ class Listed(
 
 @ServerService(CollectionService::class)
 class CollectionServerService {
+
+    override fun doubled(amount: Int, labels: List<String>?): Int =
+        amount * 2 + (labels?.size ?: 0)
 
     override suspend fun sum(values: Flow<Int>): Int = values.fold(0) { sum, value ->
         sum + value

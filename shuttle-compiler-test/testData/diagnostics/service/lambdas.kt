@@ -25,31 +25,31 @@ interface LambdaService {
 }
 
 // A lambda comes last, like a trailing one.
-<!UNSUPPORTED_LAMBDA!>@Service(id = "test.LeadingService")<!>
+@Service(id = "test.LeadingService")
 interface LeadingService {
 
-    fun each(action: (Int) -> Unit, count: Int)
+    <!UNSUPPORTED_LAMBDA!>fun each(action: (Int) -> Unit, count: Int)<!>
 }
 
 // A lambda defaults to null only, a default lambda would be code of the client.
-<!UNSUPPORTED_LAMBDA!>@Service(id = "test.DefaultedService")<!>
+@Service(id = "test.DefaultedService")
 interface DefaultedService {
 
-    fun each(count: Int, action: (Int) -> Unit = {})
+    <!UNSUPPORTED_LAMBDA!>fun each(count: Int, action: (Int) -> Unit = {})<!>
 }
 
 // A flow runs once its function returned.
-<!UNSUPPORTED_LAMBDA!>@Service(id = "test.FlowLambdaService")<!>
+@Service(id = "test.FlowLambdaService")
 interface FlowLambdaService {
 
-    fun numbers(transform: (Int) -> Int): Flow<Int>
+    <!UNSUPPORTED_LAMBDA!>fun numbers(transform: (Int) -> Int): Flow<Int><!>
 }
 
-<!UNSUPPORTED_LAMBDA!>@Service(id = "test.WideService")<!>
+@Service(id = "test.WideService")
 interface WideService {
 
     // One value more than Kotlin's 22.
-    fun each(
+    <!UNSUPPORTED_LAMBDA!>fun each(
         action: (
         Int,
         Int,
@@ -75,19 +75,19 @@ interface WideService {
         Int,
         Int
         ) -> Unit
-    )
+    )<!>
 }
 
 // A nullable result is not supported yet.
-<!UNSUPPORTED_LAMBDA!>@Service(id = "test.NullableResultService")<!>
+@Service(id = "test.NullableResultService")
 interface NullableResultService {
 
-    fun find(predicate: (Int) -> String?): String
+    <!UNSUPPORTED_LAMBDA!>fun find(predicate: (Int) -> String?): String<!>
 }
 
 // The receiver of a lambda is a marker, which programs get as a context.
-<!UNSUPPORTED_LAMBDA!>@Service(id = "test.ReceiverService")<!>
+@Service(id = "test.ReceiverService")
 interface ReceiverService {
 
-    fun each(action: Int.() -> Unit)
+    <!UNSUPPORTED_LAMBDA!>fun each(action: Int.() -> Unit)<!>
 }

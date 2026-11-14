@@ -5,9 +5,30 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import shuttle.client.adapter.adapter
 import shuttle.client.ShuttleClient
-import shuttle.client.service.dsl.NoSuchElementException
+import shuttle.client.dsl.reference.CompareBy
+import shuttle.client.dsl.reference.CompareByDescending
+import shuttle.client.dsl.reference.NaturalOrder
+import shuttle.client.dsl.reference.Reversed
+import shuttle.client.dsl.reference.ReverseOrder
+import shuttle.client.dsl.reference.Then
+import shuttle.client.dsl.reference.ThenByDescending
+import shuttle.client.stdlib.dsl.ReduceIndexedOrNull
+import shuttle.client.stdlib.dsl.ReduceRightOrNull
+import shuttle.client.stdlib.dsl.ReduceRight
+import shuttle.client.stdlib.dsl.GroupByTo
+import shuttle.client.stdlib.dsl.NoSuchElementException
+import shuttle.client.stdlib.dsl.FindLast
+import shuttle.client.stdlib.dsl.FoldIndexed
+import shuttle.client.stdlib.dsl.MaxOfOrNull
+import shuttle.client.stdlib.dsl.MinOfOrNull
+import shuttle.client.stdlib.dsl.OnEach
+import shuttle.client.stdlib.dsl.ReduceIndexed
+import shuttle.client.stdlib.dsl.RunningFold
+import shuttle.client.stdlib.dsl.Windowed
+import shuttle.client.stdlib.dsl.UnsupportedOperationException
 import shuttle.client.invocable.await
 import shuttle.collection.dsl.Square
+import shuttle.collection.dsl.Doubled
 import shuttle.collection.dsl.GridSum
 import shuttle.collection.dsl.Rank
 import shuttle.collection.dsl.ScoreSum
@@ -23,6 +44,96 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import shuttle.client.stdlib.dsl.All
+import shuttle.client.stdlib.dsl.Any
+import shuttle.client.stdlib.dsl.AssociateBy
+import shuttle.client.stdlib.dsl.AssociateByTo
+import shuttle.client.stdlib.dsl.AssociateTo
+import shuttle.client.stdlib.dsl.AssociateWith
+import shuttle.client.stdlib.dsl.AssociateWithTo
+import shuttle.client.stdlib.dsl.Average
+import shuttle.client.stdlib.dsl.Count
+import shuttle.client.stdlib.dsl.DistinctBy
+import shuttle.client.stdlib.dsl.DropWhile
+import shuttle.client.stdlib.dsl.Filter
+import shuttle.client.stdlib.dsl.FilterIndexed
+import shuttle.client.stdlib.dsl.FilterIndexedTo
+import shuttle.client.stdlib.dsl.FilterKeys
+import shuttle.client.stdlib.dsl.FilterNot
+import shuttle.client.stdlib.dsl.FilterNotTo
+import shuttle.client.stdlib.dsl.FilterTo
+import shuttle.client.stdlib.dsl.Find
+import shuttle.client.stdlib.dsl.First
+import shuttle.client.stdlib.dsl.FirstOrNull
+import shuttle.client.stdlib.dsl.FlatMap
+import shuttle.client.stdlib.dsl.FlatMapTo
+import shuttle.client.stdlib.dsl.Fold
+import shuttle.client.stdlib.dsl.ForEach
+import shuttle.client.stdlib.dsl.ForEachIndexed
+import shuttle.client.stdlib.dsl.GetOrElse
+import shuttle.client.stdlib.dsl.GetOrPut
+import shuttle.client.stdlib.dsl.GetValue
+import shuttle.client.stdlib.dsl.GroupBy
+import shuttle.client.stdlib.dsl.IndexOfFirst
+import shuttle.client.stdlib.dsl.IndexOfLast
+import shuttle.client.stdlib.dsl.JoinToString
+import shuttle.client.stdlib.dsl.Last
+import shuttle.client.stdlib.dsl.Map
+import shuttle.client.stdlib.dsl.MapIndexed
+import shuttle.client.stdlib.dsl.MapIndexedTo
+import shuttle.client.stdlib.dsl.MapKeys
+import shuttle.client.stdlib.dsl.MapKeysTo
+import shuttle.client.stdlib.dsl.MapNotNull
+import shuttle.client.stdlib.dsl.MapNotNullTo
+import shuttle.client.stdlib.dsl.MapTo
+import shuttle.client.stdlib.dsl.MapValues
+import shuttle.client.stdlib.dsl.MapValuesTo
+import shuttle.client.stdlib.dsl.MaxBy
+import shuttle.client.stdlib.dsl.MaxOf
+import shuttle.client.stdlib.dsl.MinByOrNull
+import shuttle.client.stdlib.dsl.None
+import shuttle.client.stdlib.dsl.Partition
+import shuttle.client.stdlib.dsl.Reduce
+import shuttle.client.stdlib.dsl.ReduceOrNull
+import shuttle.client.stdlib.dsl.RemoveAll
+import shuttle.client.stdlib.dsl.RetainAll
+import shuttle.client.stdlib.dsl.SortedByDescending
+import shuttle.client.stdlib.dsl.SortedWith
+import shuttle.client.stdlib.dsl.Sum
+import shuttle.client.stdlib.dsl.SumOf
+import shuttle.client.stdlib.dsl.TakeWhile
+import shuttle.client.stdlib.dsl.ToCollection
+import shuttle.client.stdlib.dsl.Zip
+import shuttle.client.stdlib.dsl.AsFlow
+import shuttle.client.stdlib.dsl.AsList
+import shuttle.client.stdlib.dsl.Chunked
+import shuttle.client.stdlib.dsl.ContentToString
+import shuttle.client.stdlib.dsl.Distinct
+import shuttle.client.stdlib.dsl.Drop
+import shuttle.client.stdlib.dsl.DropLast
+import shuttle.client.stdlib.dsl.GetOrNull
+import shuttle.client.stdlib.dsl.IndexOf
+import shuttle.client.stdlib.dsl.IsEmpty
+import shuttle.client.stdlib.dsl.Lines
+import shuttle.client.stdlib.dsl.Max
+import shuttle.client.stdlib.dsl.MaxOrNull
+import shuttle.client.stdlib.dsl.Min
+import shuttle.client.stdlib.dsl.MinOrNull
+import shuttle.client.stdlib.dsl.Random
+import shuttle.client.stdlib.dsl.Reversed
+import shuttle.client.stdlib.dsl.Shuffled
+import shuttle.client.stdlib.dsl.Sorted
+import shuttle.client.stdlib.dsl.SortedDescending
+import shuttle.client.stdlib.dsl.Split
+import shuttle.client.stdlib.dsl.StartsWith
+import shuttle.client.stdlib.dsl.Take
+import shuttle.client.stdlib.dsl.TakeLast
+import shuttle.client.stdlib.dsl.ToList
+import shuttle.client.stdlib.dsl.ToMap
+import shuttle.client.stdlib.dsl.Intersect
+import shuttle.client.stdlib.dsl.Union
+import shuttle.client.stdlib.dsl.Subtract
+import shuttle.client.stdlib.dsl.Contains
 
 class CollectionTest {
 
@@ -459,7 +570,9 @@ class CollectionTest {
                     missing = values.Find { it GreaterThan Literal(9) },
                     folded = values.Fold(Literal(10)) { total, value -> total + value },
                     joined = values.JoinToString(),
-                    labels = batch.names.JoinToString("|", "<", ">") { it + "!" },
+                    labels = batch.names.JoinToString(Literal("|"), Literal("<"), Literal(">")) {
+                        it + "!"
+                    },
                     sum = values.Sum(),
                     max = values.Max(),
                     min = values.Min(),
@@ -495,6 +608,34 @@ class CollectionTest {
         assertEquals(listOf(3, 1), result.byY)
         assertEquals(listOf(3, 1, 2, 5, 3), result.mixed)
         assertEquals(6, result.visited)
+    }
+
+    // A comparator sorts by its first key and breaks ties with the next ones, like Kotlin's.
+    @Test
+    fun comparators() = collection { client ->
+        val sorted by client.programs.creating(Batch, String.adapter) { batch ->
+            val points = batch.points
+            val byXThenY = points.SortedWith(CompareBy({ it.x }, { it.y }))
+            val byX = CompareBy<Point.Import> { it.x }
+            val reversed = points.SortedWith(byX.ThenByDescending { it.y }.Reversed())
+            val byYThenX = points.SortedWith(CompareByDescending<Point.Import> { it.y } Then byX)
+
+            val values = batch.values.ToMutableList()
+            values.SortWith(ReverseOrder())
+
+            val texts = listOf(byXThenY, reversed, byYThenX).map { sorted ->
+                sorted.JoinToString(Literal(",")) { it.x.ToString() + it.y.ToString() }
+            }
+
+            texts.reduce { left, right -> left + "/" + right } + "/" +
+                values.JoinToString(Literal(",")) + "/" +
+                batch.words.SortedWith(NaturalOrder()).JoinToString(Literal(","))
+        }
+
+        val points = listOf(Point(2, 1), Point(1, 5), Point(2, 3), Point(1, 2))
+        val batch = Batch(listOf(3, 1, 2), emptySet(), arrayOf("b", "c", "a"), points)
+
+        assertEquals("12,15,21,23/21,23,12,15/15,23,12,21/3,2,1/a,b,c", sorted(batch))
     }
 
     // A map travels whole both ways. Programs read it by key, take its keys and values, build one
@@ -832,7 +973,7 @@ class CollectionTest {
                     large = values.Filter { it GreaterThan Literal(1) },
                     sum = values.Sum(),
                     max = values.Max(),
-                    joined = values.JoinToString("-"),
+                    joined = values.JoinToString(Literal("-")),
                     any = values.Any { it Equals Literal(2) },
                     count = values.Count { it LessThan Literal(3) },
                     sorted = sorted,
@@ -913,9 +1054,9 @@ class CollectionTest {
                     average = numbers.Average(),
                     reduced = numbers.Reduce { total, value -> total + value },
                     byteSum = input.bytes.Sum(),
-                    firstA = words.First { it.StartsWith("a") },
-                    lastA = words.Last { it.StartsWith("a") },
-                    noZ = words.FirstOrNull { it.StartsWith("z") },
+                    firstA = words.First { it.StartsWith(Literal("a")) },
+                    lastA = words.Last { it.StartsWith(Literal("a")) },
+                    noZ = words.FirstOrNull { it.StartsWith(Literal("z")) },
                     firstBob = words.IndexOfFirst { it Equals Literal("bob") },
                     lastBob = words.IndexOfLast { it Equals Literal("bob") },
                     containsAll = numbers ContainsAll ListOf(Literal(1), Literal(5)),
@@ -1154,6 +1295,194 @@ class CollectionTest {
         assertEquals(mapOf(1 to "one", 2 to "two"), result.names)
         assertEquals("{1=one, 2=two}", result.text)
         assertEquals(true, result.cleared)
+    }
+
+    // Like Kotlin, the To variants fill the destination as they go, Reduce on an empty
+    // collection throws UnsupportedOperationException, and a sublist of a mutable list writes
+    // through to it.
+    @Test
+    fun parity() = collection { client ->
+        val parity by client.programs.creating(Batch, String.adapter) { batch ->
+            val values = batch.values
+            val words = batch.words
+            val prices = MapOf(Literal("a") To Literal(1), Literal("b") To Literal(5))
+            val names = MapOf(Literal(1) To Literal("one"), Literal(2) To Literal("two"))
+            val unique = MutableListOf(Int.adapter)
+
+            values.FilterTo(unique) { (unique Contains it).Not() }
+
+            val lists = listOf(
+                unique,
+                values.FilterNotTo(MutableSetOf(Int.adapter)) { it GreaterThan Literal(2) },
+                values.FilterIndexedTo(MutableListOf(Int.adapter)) { index, _ ->
+                    index LessThan Literal(2)
+                },
+                values.MapTo(MutableSetOf(Int.adapter)) { it * Literal(2) },
+                values.MapIndexedTo(MutableListOf(Int.adapter)) { index, value -> index + value },
+                values.FilterNot { it GreaterThan Literal(2) }
+            ).map { it.JoinToString(Literal(",")) }
+
+            val texts = listOf(
+                values.MapNotNullTo(MutableListOf(String.adapter)) { names[it] },
+                words.FlatMapTo(MutableListOf(String.adapter)) { ListOf(it, it) },
+                words.ToCollection(MutableListOf(String.adapter)),
+                prices.MapTo(MutableListOf(String.adapter)) { it.key }
+            ).map { it.JoinToString(Literal(",")) }
+
+            val maps = listOf(
+                values.AssociateByTo(MutableMapOf(Int.adapter, Int.adapter)) { it * Literal(10) },
+                values.AssociateTo(MutableMapOf(Int.adapter, Int.adapter)) { it To it * it },
+                prices.MapValuesTo(MutableMapOf(String.adapter, Int.adapter)) {
+                    it.value * Literal(10)
+                }.MapKeysTo(MutableMapOf(Int.adapter, Int.adapter)) { it.value },
+                words.AssociateWithTo(MutableMapOf(String.adapter, Int.adapter)) { it.Length }
+                    .MapKeysTo(MutableMapOf(Int.adapter, Int.adapter)) { it.value },
+                prices.FilterTo(MutableMapOf(String.adapter, Int.adapter)) {
+                    it.value LessThan Literal(3)
+                }.MapKeysTo(MutableMapOf(Int.adapter, Int.adapter)) { it.value },
+                prices.FilterNotTo(MutableMapOf(String.adapter, Int.adapter)) {
+                    it.value LessThan Literal(3)
+                }.MapKeysTo(MutableMapOf(Int.adapter, Int.adapter)) { it.value }
+            ).map { map ->
+                map.Map { it.key.ToString() + "=" + it.value.ToString() }.JoinToString(Literal(","))
+            }
+
+            var reduced by "none"
+
+            Try<Unit> {
+                val _ = MutableListOf(Int.adapter).Reduce { total, value -> total + value }
+            }.Catch(UnsupportedOperationException) { throwable ->
+                reduced = throwable.data.message.OrElse(Literal("?"))
+            }
+
+            val changed = values.ToMutableList()
+            val view by changed.SubList(Literal(1), Literal(3))
+
+            view[0] = Literal(9)
+            view.Add(Literal(7))
+
+            (lists + texts + maps).reduce { left, right -> left + "/" + right } + "/" +
+                reduced + "/" +
+                values.ReduceOrNull { total, value -> total + value }.ToString() + "/" +
+                MutableListOf(Int.adapter).ReduceOrNull { total, value -> total + value }
+                    .ToString() + "/" +
+                changed.JoinToString(Literal(","))
+        }
+
+        val batch = Batch(listOf(3, 1, 2, 3, 1), emptySet(), arrayOf("b", "cc", "a"), emptyList())
+
+        assertEquals(
+            "3,1,2/1,2/3,1/6,2,4/3,2,4,6,5/1,2,1/one,two,one/b,b,cc,cc,a,a/b,cc,a/a,b/" +
+                "30=3,10=1,20=2/3=9,1=1,2=4/10=10,50=50/1=1,2=2/1=1/5=5/" +
+                "Empty collection can't be reduced./10/null/3,9,2,7,3,1",
+            parity(batch)
+        )
+    }
+
+    // The stdlib functions of collections, generic over their elements like Kotlin's.
+    @Test
+    fun stdlibFunctions() = collection { client ->
+        val folded by client.programs.creating(Batch, String.adapter) { batch ->
+            val values = batch.values
+            var visited by 0
+            var reduced by "none"
+
+            val each by values.OnEach { visited += it }
+
+            Try<Unit> {
+                val _ = MutableListOf(Int.adapter).ReduceIndexed { _, total, value ->
+                    total + value
+                }
+            }.Catch(UnsupportedOperationException) { throwable ->
+                reduced = throwable.data.message.OrElse(Literal("?"))
+            }
+
+            listOf(
+                values.FindLast { it GreaterThan Literal(2) }.ToString(),
+                values.MaxOfOrNull { it * Literal(2) }.ToString(),
+                values.MinOfOrNull { it * Literal(2) }.ToString(),
+                values.FoldIndexed(Literal(0)) { index, total, value -> total + index * value }
+                    .ToString(),
+                values.ReduceIndexed { index, total, value -> total + index + value }.ToString(),
+                values.RunningFold(Literal(0)) { total, value -> total + value }
+                    .JoinToString(Literal(",")),
+                each.Size.ToString() + ":" + visited,
+                values.Windowed(Literal(2)) { it.Sum() }.JoinToString(Literal(",")),
+                values.Windowed(Literal(2), Literal(2), Literal(true)) { it.Size }
+                    .JoinToString(Literal(",")),
+                reduced
+            ).reduce { left, right -> left + "/" + right }
+        }
+
+        val batch = Batch(listOf(3, 1, 2, 3, 1), emptySet(), emptyArray(), emptyList())
+
+        assertEquals(
+            "3/6/2/18/20/0,3,4,6,9,10/5:10/4,3,5,4/2,2,1/Empty collection can't be reduced.",
+            folded(batch)
+        )
+    }
+
+    // A function declared with type aliases is called like one declared with their types.
+    @Test
+    fun aliases() = collection { client ->
+        assertEquals(7, client.doubled(3, listOf("a")))
+
+        val doubled by client.programs.creating(Int.adapter, Int.adapter) { amount ->
+            Doubled(amount, ListOf(Literal("a"), Literal("b")))
+        }
+
+        assertEquals(8, doubled(3))
+    }
+
+    // Reductions from the right, groups into a destination and flat maps of map entries, like
+    // Kotlin's, with Kotlin's messages for empty arrays and lists.
+    @Test
+    fun reductions() = collection { client ->
+        val reduced by client.programs.creating(Batch, String.adapter) { batch ->
+            val values = batch.values
+            val prices = MapOf(Literal("a") To Literal(1), Literal("b") To Literal(2))
+            val groups = MutableMapOf(Literal(9) To MutableListOf(Literal(9)))
+            var emptyArray by "none"
+            var emptyList by "none"
+
+            values.GroupByTo(groups) { it % Literal(2) }
+
+            Try<Unit> {
+                val _ = ArrayOf(Literal(1)).Take(Literal(0)).ToTypedArray()
+                    .Reduce { total, value -> total + value }
+            }.Catch(UnsupportedOperationException) { throwable ->
+                emptyArray = throwable.Message.OrElse(Literal("?"))
+            }
+
+            Try<Unit> {
+                val _ = MutableListOf(Int.adapter).ReduceRight { value, total -> value + total }
+            }.Catch(UnsupportedOperationException) { throwable ->
+                emptyList = throwable.Message.OrElse(Literal("?"))
+            }
+
+            listOf(
+                values.ReduceRight { value, total -> total * Literal(10) + value }.ToString(),
+                MutableListOf(Int.adapter).ReduceRightOrNull { value, total -> value + total }
+                    .ToString(),
+                values.ReduceIndexedOrNull { index, total, value -> total + index * value }
+                    .ToString(),
+                groups.Map { it.key.ToString() + "=" + it.value.JoinToString(Literal(",")) }
+                    .JoinToString(Literal(";")),
+                prices.FlatMap { ListOf(it.key, it.key) }.JoinToString(Literal(",")),
+                prices.FlatMapTo(MutableSetOf(String.adapter)) { ListOf(it.key) }
+                    .JoinToString(Literal(",")),
+                emptyArray,
+                emptyList
+            ).reduce { left, right -> left + "/" + right }
+        }
+
+        val batch = Batch(listOf(3, 1, 2), emptySet(), emptyArray(), emptyList())
+
+        assertEquals(
+            "213/null/8/9=9;1=3,1;0=2/a,a,b,b/a,b/" +
+                "Empty array can't be reduced./Empty list can't be reduced.",
+            reduced(batch)
+        )
     }
 
     private fun collection(block: suspend (ShuttleClient<CollectionClientEnvironment>) -> Unit) =

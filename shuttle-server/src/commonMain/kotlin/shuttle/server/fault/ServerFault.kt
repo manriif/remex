@@ -4,7 +4,6 @@ import shuttle.server.adapter.ArgumentReader
 import shuttle.server.adapter.ResultWriter
 import shuttle.server.interpreter.RuntimeValue
 import shuttle.server.interpreter.StackResultWriter
-import shuttle.server.service.ServiceComponent
 import kotlin.reflect.KClass
 import kotlin.reflect.cast
 
@@ -13,15 +12,15 @@ import kotlin.reflect.cast
 internal sealed class ServerFault<Model : Any>(
     // The id of the service declaring it.
     val service: String,
-    override val name: String,
-    override val signature: Long,
+    val name: String,
+    val signature: Long,
     val model: KClass<Model>,
-    // The model of the parent fault, in the same service or in the core service.
+    // The model of the parent fault, in the same service or in the stdlib service.
     val parentModel: KClass<*>?,
     val write: (model: Model, results: ResultWriter) -> Unit
-) : ServiceComponent {
+) {
 
-    // Resolved once the service and the core service are registered.
+    // Resolved once the service and the stdlib service are registered.
     var parent: ServerFault<*>? = null
 
     val depth: Int by lazy { generateSequence(parent) { it.parent }.count() }

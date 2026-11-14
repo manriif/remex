@@ -790,6 +790,18 @@ public data object BytesListInstruction : ListInstruction() {
     override fun toString(symbols: Symbols?): String = format("List the bytes")
 }
 
+/**
+ * Pops an Int size and pushes a ByteArray of that size, filled with zeros, like Kotlin's
+ * ByteArray(size).
+ */
+public data object CreateByteArrayInstruction : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ByteArrayCreate
+
+    override fun toString(symbols: Symbols?): String = format("Create a byte array of the size")
+}
+
 ///////////////////////////////////////////////////////////////////////////
 // Maps
 ///////////////////////////////////////////////////////////////////////////

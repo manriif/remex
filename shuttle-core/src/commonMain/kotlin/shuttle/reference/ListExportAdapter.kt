@@ -1,6 +1,5 @@
 package shuttle.reference
 
-import kotlin.reflect.KProperty1
 import kotlinx.coroutines.flow.Flow
 import shuttle.adapter.Converter
 import shuttle.adapter.ExportAdapter
@@ -78,7 +77,3 @@ public class ArrayExportAdapter<T, E, A>(
     override fun Converter.convert(export: ArrayReference<E>): A =
         toArray(export.arrayValue(element))
 }
-
-// The value itself, for a type parameter that has no property reference of its own.
-@Suppress("UNCHECKED_CAST")
-private fun <T> self(): KProperty1<T, T> = Any?::self as KProperty1<T, T>

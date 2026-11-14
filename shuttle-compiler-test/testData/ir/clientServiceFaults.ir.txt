@@ -290,7 +290,7 @@ FILE fqName:test fileName:/clientServiceFaults.kt
       overridden:
         public final message: kotlin.String? declared in test.PaymentRefused
       FUN FAKE_OVERRIDE name:<get-message> visibility:public modality:FINAL returnType:kotlin.String? [fake_override]
-        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:shuttle.fault.IllegalStateException
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:shuttle.stdlib.IllegalStateException
         correspondingProperty: PROPERTY FAKE_OVERRIDE name:message visibility:public modality:FINAL [fake_override,val]
         overridden:
           public final fun <get-message> (): kotlin.String? declared in test.PaymentRefused
@@ -321,8 +321,8 @@ FILE fqName:test fileName:/clientServiceFaults.kt
                 ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.OrderClientService.Stub.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
               ARG name: CONST String type=kotlin.String value="orderFault"
               ARG signature: CONST Long type=kotlin.Long value=-7719174513543286661
-              ARG model: CLASS_REFERENCE 'CLASS CLASS name:OrderFault modality:SEALED visibility:public superTypes:[shuttle.fault.IllegalStateException]' type=kotlin.reflect.KClass<test.OrderFault>
-              ARG parent: CLASS_REFERENCE 'CLASS IR_EXTERNAL_DECLARATION_STUB CLASS name:IllegalStateException modality:OPEN visibility:public superTypes:[shuttle.fault.RuntimeException]' type=kotlin.reflect.KClass<shuttle.fault.IllegalStateException>
+              ARG model: CLASS_REFERENCE 'CLASS CLASS name:OrderFault modality:SEALED visibility:public superTypes:[shuttle.stdlib.IllegalStateException]' type=kotlin.reflect.KClass<test.OrderFault>
+              ARG parent: CLASS_REFERENCE 'CLASS IR_EXTERNAL_DECLARATION_STUB CLASS name:IllegalStateException modality:OPEN visibility:public superTypes:[shuttle.stdlib.RuntimeException]' type=kotlin.reflect.KClass<shuttle.stdlib.IllegalStateException>
               ARG exportDescriptor: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportDescriptor<test.OrderFault.Export>]' type=test.OrderFault.Companion
         FUN DEFAULT_PROPERTY_ACCESSOR name:<get-orderFault$0> visibility:internal modality:FINAL returnType:shuttle.client.fault.Catchable<test.OrderFault, test.OrderFault.Export>
           VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.OrderClientService.Stub
@@ -342,7 +342,7 @@ FILE fqName:test fileName:/clientServiceFaults.kt
               ARG name: CONST String type=kotlin.String value="paymentRefused"
               ARG signature: CONST Long type=kotlin.Long value=-8108192760817218913
               ARG model: CLASS_REFERENCE 'CLASS CLASS name:PaymentRefused modality:OPEN visibility:public superTypes:[test.OrderFault]' type=kotlin.reflect.KClass<test.PaymentRefused>
-              ARG parent: CLASS_REFERENCE 'CLASS CLASS name:OrderFault modality:SEALED visibility:public superTypes:[shuttle.fault.IllegalStateException]' type=kotlin.reflect.KClass<test.OrderFault>
+              ARG parent: CLASS_REFERENCE 'CLASS CLASS name:OrderFault modality:SEALED visibility:public superTypes:[shuttle.stdlib.IllegalStateException]' type=kotlin.reflect.KClass<test.OrderFault>
               ARG adapter: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.TransferAdapter<test.PaymentRefused, test.PaymentRefused.Export>]' type=test.PaymentRefused.Companion
               ARG reconstructor: TYPE_OP type=shuttle.client.fault.FaultReconstructor<test.PaymentRefused> origin=SAM_CONVERSION typeOperand=shuttle.client.fault.FaultReconstructor<test.PaymentRefused>
                 FUN_EXPR type=kotlin.Function2<test.PaymentRefused, kotlin.Throwable?, kotlin.Throwable> origin=LAMBDA
@@ -593,7 +593,7 @@ FILE fqName:test fileName:/clientServiceFaults.kt
                           CONSTRUCTOR_CALL 'public constructor <init> (code: kotlin.Int) declared in test.PaymentRefused' type=test.PaymentRefused origin=null
                             ARG code: CALL 'public final fun <get-code> (): kotlin.Int declared in test.PaymentException' type=kotlin.Int origin=GET_PROPERTY
                               ARG <this>: GET_VAR 'it: test.PaymentException declared in test.OrderClientService.paymentRefused.<anonymous>' type=test.PaymentException origin=null
-  CLASS CLASS name:OrderFault modality:SEALED visibility:public superTypes:[shuttle.fault.IllegalStateException]
+  CLASS CLASS name:OrderFault modality:SEALED visibility:public superTypes:[shuttle.stdlib.IllegalStateException]
     annotations:
       Fault
     sealedSubclasses:
@@ -682,30 +682,30 @@ FILE fqName:test fileName:/clientServiceFaults.kt
     CONSTRUCTOR visibility:protected returnType:test.OrderFault [primary]
       VALUE_PARAMETER kind:Regular name:message index:0 type:kotlin.String?
       BLOCK_BODY
-        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> (message: kotlin.String?) declared in shuttle.fault.IllegalStateException'
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> (message: kotlin.String?) declared in shuttle.stdlib.IllegalStateException'
           ARG message: GET_VAR 'message: kotlin.String? declared in test.OrderFault.<init>' type=kotlin.String? origin=null
-        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:OrderFault modality:SEALED visibility:public superTypes:[shuttle.fault.IllegalStateException]' type=kotlin.Unit
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:OrderFault modality:SEALED visibility:public superTypes:[shuttle.stdlib.IllegalStateException]' type=kotlin.Unit
     FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
       overridden:
-        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in shuttle.fault.IllegalStateException
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in shuttle.stdlib.IllegalStateException
     FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       overridden:
-        public open fun hashCode (): kotlin.Int declared in shuttle.fault.IllegalStateException
+        public open fun hashCode (): kotlin.Int declared in shuttle.stdlib.IllegalStateException
     FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       overridden:
-        public open fun toString (): kotlin.String declared in shuttle.fault.IllegalStateException
+        public open fun toString (): kotlin.String declared in shuttle.stdlib.IllegalStateException
     PROPERTY FAKE_OVERRIDE name:message visibility:public modality:FINAL [fake_override,val]
       overridden:
-        public final message: kotlin.String? declared in shuttle.fault.IllegalStateException
+        public final message: kotlin.String? declared in shuttle.stdlib.IllegalStateException
       FUN FAKE_OVERRIDE name:<get-message> visibility:public modality:FINAL returnType:kotlin.String? [fake_override]
-        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:shuttle.fault.IllegalStateException
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:shuttle.stdlib.IllegalStateException
         correspondingProperty: PROPERTY FAKE_OVERRIDE name:message visibility:public modality:FINAL [fake_override,val]
         overridden:
-          public final fun <get-message> (): kotlin.String? declared in shuttle.fault.IllegalStateException
+          public final fun <get-message> (): kotlin.String? declared in shuttle.stdlib.IllegalStateException
   CLASS CLASS name:PaymentException modality:OPEN visibility:public superTypes:[java.lang.IllegalStateException]
     thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.PaymentException
     PROPERTY name:code visibility:public modality:FINAL [val]
@@ -948,7 +948,7 @@ FILE fqName:test fileName:/clientServiceFaults.kt
       overridden:
         public final message: kotlin.String? declared in test.OrderFault
       FUN FAKE_OVERRIDE name:<get-message> visibility:public modality:FINAL returnType:kotlin.String? [fake_override]
-        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:shuttle.fault.IllegalStateException
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:shuttle.stdlib.IllegalStateException
         correspondingProperty: PROPERTY FAKE_OVERRIDE name:message visibility:public modality:FINAL [fake_override,val]
         overridden:
           public final fun <get-message> (): kotlin.String? declared in test.OrderFault

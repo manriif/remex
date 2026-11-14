@@ -2,15 +2,16 @@
 
 package shuttle.client.dsl.reference
 
-import shuttle.reference.ListReference
-import shuttle.client.compiler.reference.bytes
+import shuttle.client.compiler.reference.byteArrayOf
 import shuttle.client.compiler.reference.impl
-import shuttle.reference.BooleanReference
 import shuttle.reference.ByteArrayReference
 import shuttle.reference.ByteReference
 import shuttle.reference.IntReference
 
 public interface ByteArrayOperations {
+
+    // Like Kotlin's ByteArray(size), filled with zeros.
+    public fun ByteArray(size: IntReference): ByteArrayReference = byteArrayOf(size)
 
     public val ByteArrayReference.Size: IntReference
         get() = impl.Size
@@ -22,10 +23,4 @@ public interface ByteArrayOperations {
     public fun ByteArrayReference.Get(index: Int): ByteReference = impl.Get(index)
 
     public operator fun ByteArrayReference.get(index: Int): ByteReference = Get(index)
-
-    public fun ByteArrayReference.IsEmpty(): BooleanReference = impl.IsEmpty()
-
-    public fun ByteArrayReference.IsNotEmpty(): BooleanReference = impl.IsNotEmpty()
-
-    public fun ByteArrayReference.ToList(): ListReference<ByteReference> = bytes()
 }

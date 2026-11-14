@@ -8,8 +8,8 @@ import shuttle.annotation.Composite
 import shuttle.annotation.Fault
 import shuttle.annotation.FunctionOutput
 import shuttle.annotation.Service
-import shuttle.fault.Exception
-import shuttle.fault.IllegalStateException
+import shuttle.stdlib.Exception
+import shuttle.stdlib.IllegalStateException
 
 @FunctionOutput
 class Page(val items: Int, val last: Boolean)

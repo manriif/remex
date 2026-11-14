@@ -4,6 +4,7 @@ import shuttle.adapter.SealedTwin
 import shuttle.client.dsl.literal.NullLiterals
 import shuttle.reference.SealedReference
 import shuttle.client.dsl.reference.MutableEntryReference
+import shuttle.client.dsl.reference.MutableListReference
 import shuttle.instruction.ReplaceAllListInstruction
 import shuttle.instruction.FillListInstruction
 import shuttle.instruction.MinusKeysMapInstruction
@@ -140,6 +141,12 @@ internal fun <E> CollectionReferenceImpl<E>.subList(
     toIndex: IntReference
 ): ListReference<E> =
     list(listOperand(SubListInstruction, fromIndex.impl.operand, toIndex.impl.operand))
+
+internal fun <E> CollectionReferenceImpl<E>.mutableSubList(
+    fromIndex: IntReference,
+    toIndex: IntReference
+): MutableListReference<E> =
+    mutableList(listOperand(SubListInstruction, fromIndex.impl.operand, toIndex.impl.operand))
 
 internal fun <E> CollectionReferenceImpl<E>.concat(
     other: CollectionReference<E>

@@ -25,6 +25,7 @@ import shuttle.transport.memory.MemoryTransport
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
+import shuttle.client.stdlib.dsl.None
 
 class ResultTest {
 
@@ -112,6 +113,45 @@ class ResultTest {
 
         assertEquals("read", modes(5))
         assertEquals("write", modes(0))
+    }
+
+    // A branch In tests the object in its place, like Kotlin's in, so an earlier one wins.
+    @Test
+    fun subjectIn() = results { client ->
+        val labels by client.programs.creating(Int.adapter, String.adapter) { value ->
+            val code by Code(value)
+            val waiting by ListOf(Literal(ResultCode.BUSY.TIMEOUT))
+
+            val label by When(code) {
+                In(waiting) { Literal("waiting") }
+                Is(ResultCode.BUSY, ResultCode.OK) { Literal("fine") }
+            }.Else {
+                Literal("other")
+            }
+
+            Return(label)
+        }
+
+        val signals by client.programs.creating(Int.adapter, String.adapter) { code ->
+            val signal by Signal(code)
+            val stops by ListOf(Literal(Signal.Stop))
+
+            val label by When(signal) {
+                In(stops) { Literal("stop") }
+            }.Else {
+                Literal("go")
+            }
+
+            Return(label)
+        }
+
+        assertEquals("waiting", labels(773))
+        assertEquals("fine", labels(5))
+        assertEquals("fine", labels(0))
+        assertEquals("other", labels(1))
+        assertEquals("stop", signals(15))
+        assertEquals("go", signals(9))
+        assertEquals("go", signals(1))
     }
 
     // A hierarchy a composite maps crosses as its code, with the same narrowing.

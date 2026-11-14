@@ -5,12 +5,13 @@ import shuttle.client.ShuttleClient
 import shuttle.client.adapter.adapter
 import shuttle.client.dsl.Literal
 import shuttle.client.dsl.Name
-import shuttle.client.service.dsl.InWholeSeconds
+import shuttle.client.stdlib.dsl.InWholeSeconds
 import shuttle.enumeration.dsl.Accept
 import shuttle.enumeration.dsl.Choose
 import shuttle.enumeration.dsl.LevelRefused
 import shuttle.enumeration.dsl.Levels
 import shuttle.enumeration.dsl.Next
+import shuttle.enumeration.dsl.Report
 import shuttle.enumeration.dsl.Weight
 import shuttle.server.ShuttleServer
 import shuttle.transport.memory.MemoryTransport
@@ -80,6 +81,55 @@ class EnumTest {
         }
 
         assertEquals("Low,Medium,top,", labels(0))
+    }
+
+    // A when on a null enum takes its else branch, like one on a null sealed value.
+    @Test
+    fun nullableWhen() = enums { client ->
+        val described by client.programs.creating(Int.adapter, String.adapter) { _ ->
+            val report by Report(Literal(Level.Medium))
+
+            val missing by When(report.missing) {
+                Is(Level.Low) { Literal("low") }
+            }.Else {
+                Literal("none")
+            }
+
+            val present by When(report.level) {
+                Is(Level.Medium) { Literal("medium") }
+            }.Else {
+                Literal("other")
+            }
+
+            Return(missing + "/" + present)
+        }
+
+        assertEquals("none/medium", described(0))
+    }
+
+    // A branch In tests the entry in its place, like Kotlin's in, so an earlier one wins.
+    @Test
+    fun subjectIn() = enums { client ->
+        val labels by client.programs.creating(Int.adapter, String.adapter) { _ ->
+            val allowed by ListOf(Literal(Level.Medium), Literal(Level.High))
+            var text by ""
+
+            For(Levels()) { _, level ->
+                val label by When(level) {
+                    Is(Level.High) { Literal("high") }
+                    In(allowed) { Literal("allowed") }
+                    Is(Level.Medium, Level.Low) { Literal("low") }
+                }.Else {
+                    Literal("none")
+                }
+
+                text = text + label + Literal(",")
+            }
+
+            Return(text)
+        }
+
+        assertEquals("low,allowed,high,", labels(0))
     }
 
     // A lambda takes an enum and gives one back.

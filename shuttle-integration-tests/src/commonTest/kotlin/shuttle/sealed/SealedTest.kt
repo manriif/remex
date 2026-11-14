@@ -78,6 +78,74 @@ class SealedTest {
         assertEquals("other null", described("null"))
     }
 
+    // A branch In finds the value in its collections in its place, like Kotlin's in, cases being
+    // equal when their fields are, like data classes.
+    @Test
+    fun subjectIn() = sealed { client ->
+        val kinds by client.programs.creating(Shapes, String.adapter) { input ->
+            val small by ListOf<SealedReference<Shape>>(
+                Shape.Circle(Literal(1)),
+                Shape.Square(Literal(1))
+            )
+
+            var text by ""
+
+            For(input.shapes) { _, shape ->
+                val kind by When(shape) {
+                    In(small) { Literal("small") }
+                    Is(Shape.Circle) { Literal("circle") }
+                }.Else {
+                    Literal("other")
+                }
+
+                text = text + kind + Literal(",")
+            }
+
+            Return(text)
+        }
+
+        val shapes = listOf(
+            Shape.Circle(1),
+            Shape.Circle(2),
+            Shape.Square(1),
+            Shape.Square(3),
+            Shape.Empty
+        )
+
+        assertEquals(
+            "small,circle,small,other,other,",
+            kinds(Shapes(shapes, Shape.Circle(1), null))
+        )
+    }
+
+    // A variable of a sealed value may start null, from its sealed class.
+    @Test
+    fun nullStart() = sealed { client ->
+        val found by client.programs.creating(Shapes, String.adapter) { input ->
+            var first by Null(Shape)
+
+            For(input.shapes) { control, shape ->
+                If(shape.Is(Shape.Square)) {
+                    first = shape
+                    control.Break()
+                }
+            }
+
+            val label by When(first) {
+                Is(Shape.Square) { square -> square.side.ToString() }
+            }.Else {
+                Literal("none")
+            }
+
+            Return(label)
+        }
+
+        val squares = listOf(Shape.Circle(1), Shape.Square(3), Shape.Square(4))
+
+        assertEquals("3", found(Shapes(squares, Shape.Circle(1), null)))
+        assertEquals("none", found(Shapes(listOf(Shape.Circle(1)), Shape.Circle(1), null)))
+    }
+
     // A program reads cases with When, As and AsOrNull, builds them, and returns them.
     @Test
     fun programShapes() = sealed { client ->

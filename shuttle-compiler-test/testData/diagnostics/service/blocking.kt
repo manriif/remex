@@ -2,6 +2,8 @@
 
 package test
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import shuttle.annotation.Blocking
 import shuttle.annotation.ServerService
 import shuttle.annotation.Service
@@ -12,9 +14,11 @@ interface BlockingService {
     fun read(): Int
 
     suspend fun wait(): Int
+
+    fun values(): Flow<Int>
 }
 
-// A suspend function chooses its own context.
+// A suspend function and a flow choose their own context.
 @ServerService(BlockingService::class)
 class BlockingServerService {
 
@@ -23,6 +27,9 @@ class BlockingServerService {
 
     <!BLOCKING_SUSPEND!>@Blocking<!>
     override suspend fun wait(): Int = 2
+
+    <!BLOCKING_FLOW!>@Blocking<!>
+    override fun values(): Flow<Int> = flowOf(3)
 }
 
 // Written first, an annotation the plugin does not register is read safely.
@@ -33,4 +40,6 @@ class FirstBlockingServerService {
     override fun read(): Int = 1
 
     override suspend fun wait(): Int = 2
+
+    override fun values(): Flow<Int> = flowOf(3)
 }

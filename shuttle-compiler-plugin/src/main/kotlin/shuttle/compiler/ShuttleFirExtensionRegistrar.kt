@@ -2,9 +2,9 @@ package shuttle.compiler
 
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrar
-import shuttle.compiler.fir.adapter.AdapterCheckersExtension
+import shuttle.compiler.fir.ShuttleCheckersExtension
+import shuttle.compiler.fir.ShuttleErrors
 import shuttle.compiler.fir.adapter.AdapterDeclarationExtension
-import shuttle.compiler.fir.adapter.AdapterErrors
 import shuttle.compiler.fir.adapter.AdapterSupertypeExtension
 import shuttle.compiler.fir.environment.ClientEnvironmentDeclarationExtension
 import shuttle.compiler.fir.environment.ClientEnvironmentSupertypeExtension
@@ -18,8 +18,6 @@ import shuttle.compiler.fir.service.ClientServiceSupertypeExtension
 import shuttle.compiler.fir.service.ServerServiceDeclarationExtension
 import shuttle.compiler.fir.service.ServerServiceSupertypeExtension
 import shuttle.compiler.fir.service.ServiceDeclarationExtension
-import shuttle.compiler.fir.service.ServiceErrors
-import shuttle.compiler.fir.service.ServiceFaultsErrors
 
 /**
  * Copyright (C) 2026 Maanrifa Bacar Ali
@@ -48,7 +46,7 @@ internal class ShuttleFirExtensionRegistrar(private val generation: ApiGeneratio
     override fun ExtensionRegistrarContext.configurePlugin() {
         +::AdapterDeclarationExtension
         +::AdapterSupertypeExtension
-        +::AdapterCheckersExtension
+        +::ShuttleCheckersExtension
         +::ServiceDeclarationExtension
         +::ClientServiceDeclarationExtension
         +::ClientServiceInlinesExtension
@@ -64,6 +62,6 @@ internal class ShuttleFirExtensionRegistrar(private val generation: ApiGeneratio
             +{ session: FirSession -> ClientServiceApiExtension(session, generation) }
         }
 
-        registerDiagnosticContainers(AdapterErrors, ServiceErrors, ServiceFaultsErrors)
+        registerDiagnosticContainers(ShuttleErrors)
     }
 }

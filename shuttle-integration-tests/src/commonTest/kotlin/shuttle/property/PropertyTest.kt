@@ -20,6 +20,7 @@ import shuttle.transport.memory.MemoryTransport
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import shuttle.client.stdlib.dsl.Count
 
 class PropertyTest {
 

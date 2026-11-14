@@ -18,6 +18,7 @@ import org.jetbrains.kotlin.fir.types.isSubtypeOf
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
+import shuttle.compiler.fir.ShuttleErrors
 
 // A client or server service implements both directions of every concrete fault, which the
 // Faults interface of its service declares, and Kotlin reports a missing one. Reconstructions
@@ -102,7 +103,7 @@ internal object ServiceFaultsChecker :
 
             reporter.reportOn(
                 own?.source ?: declaration.source,
-                ServiceFaultsErrors.FAULT_RECONSTRUCTION_OUTSIDE_PARENT,
+                ShuttleErrors.FAULT_RECONSTRUCTION_OUTSIDE_PARENT,
                 fault.name,
                 parent.name
             )

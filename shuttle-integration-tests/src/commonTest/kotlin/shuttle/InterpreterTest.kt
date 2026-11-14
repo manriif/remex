@@ -7,7 +7,7 @@ import shuttle.annotation.ProgramInput
 import shuttle.annotation.ProgramOutput
 import shuttle.client.ShuttleClient
 import shuttle.client.invocable.await
-import shuttle.client.service.dsl.IllegalStateException
+import shuttle.client.stdlib.dsl.IllegalStateException
 import shuttle.server.ShuttleServer
 import shuttle.transport.memory.MemoryTransport
 import kotlin.test.Test

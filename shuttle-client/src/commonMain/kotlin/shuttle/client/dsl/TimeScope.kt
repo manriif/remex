@@ -4,7 +4,7 @@ package shuttle.client.dsl
 
 import shuttle.reference.CompositeReference
 import shuttle.reference.LongReference
-import shuttle.service.DurationMapper
+import shuttle.stdlib.DurationMapper
 import kotlin.time.Duration
 
 public interface TimeScope<Return> {

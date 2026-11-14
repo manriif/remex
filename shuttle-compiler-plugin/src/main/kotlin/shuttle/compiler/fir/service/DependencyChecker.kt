@@ -12,6 +12,9 @@ import org.jetbrains.kotlin.fir.declarations.getAnnotationByClassId
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.name.ClassId
 import shuttle.compiler.Shuttle
+import shuttle.compiler.fir.ShuttleErrors
+import shuttle.compiler.fir.classIdIn
+import shuttle.compiler.fir.declaringFile
 
 // A client or server service names one implementation per service its service depends on.
 // An environment gets each service from one class only, the listed ones and their dependencies.
@@ -59,22 +62,31 @@ internal object DependencyChecker : FirDeclarationChecker<FirRegularClass>(Commo
         session: FirSession
     ) {
         val required = declaration.symbol.implementedService(session)?.dependencies.orEmpty()
+        val file = declaration.symbol.declaringFile()
 
-        val provided = declaration.symbol.annotationClasses(
+        val entries = declaration.symbol.annotationEntries(
             annotation = annotation,
             argument = Shuttle.Annotation.ClientService.dependencies,
             position = 1,
             session = session
         )
 
-        val services = provided.associateWith { it.implemented(annotation, session) }
-
-        services.filter { (_, service) -> service !in required }.keys.forEach { implementation ->
-            reporter.reportOn(source, ServiceErrors.UNDECLARED_DEPENDENCY, implementation)
+        // Each implementation listed, where it is written.
+        val provided = entries.mapNotNull { entry ->
+            entry.classIdIn(file)?.let { it to entry.source }
         }
 
+        val services = provided.associate { (implementation, _) ->
+            implementation to implementation.implemented(annotation, session)
+        }
+
+        provided.filter { (implementation, _) -> services[implementation] !in required }
+            .forEach { (implementation, written) ->
+                reporter.reportOn(written, ShuttleErrors.UNDECLARED_DEPENDENCY, implementation)
+            }
+
         required.filter { it !in services.values }.forEach { service ->
-            reporter.reportOn(source, ServiceErrors.MISSING_DEPENDENCY, service)
+            reporter.reportOn(source, ShuttleErrors.MISSING_DEPENDENCY, service)
         }
 
         reportConflicts(services, source)
@@ -111,7 +123,7 @@ internal object DependencyChecker : FirDeclarationChecker<FirRegularClass>(Commo
             if (service != null && implementations.size > 1) {
                 reporter.reportOn(
                     source,
-                    ServiceErrors.CONFLICTING_IMPLEMENTATIONS,
+                    ShuttleErrors.CONFLICTING_IMPLEMENTATIONS,
                     service,
                     implementations[0],
                     implementations[1]

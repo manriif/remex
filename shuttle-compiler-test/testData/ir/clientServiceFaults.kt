@@ -4,7 +4,7 @@ import shuttle.annotation.ClientService
 import shuttle.annotation.Fault
 import shuttle.annotation.Service
 import shuttle.client.fault.Catchable
-import shuttle.fault.IllegalStateException
+import shuttle.stdlib.IllegalStateException
 
 open class PaymentException(val code: Int) : kotlin.IllegalStateException("Payment refused")
 

@@ -16,6 +16,7 @@ import shuttle.client.compiler.reference.isNull
 import shuttle.client.compiler.reference.isOf
 import shuttle.client.compiler.reference.orThrow
 import shuttle.client.compiler.reference.sealed
+import shuttle.client.compiler.reference.sealedNull
 import shuttle.client.compiler.reference.textOf
 import shuttle.reference.BooleanReference
 import shuttle.reference.OptionalReference
@@ -48,6 +49,9 @@ public interface SealedOperations {
     public fun <M : Any, S : M> SealedReference<M?>.AsOrNull(
         type: SealedType<S>
     ): SealedReference<S?> = asTypeOrNull(type)
+
+    // A null value of the sealed class, like a variable starting null: var found by Null(Shape).
+    public fun <M : Any> Null(type: SealedType<M>): SealedReference<M?> = sealedNull(type)
 
     public fun <M : Any> SealedReference<M?>.IsNull(): BooleanReference = isNull()
 

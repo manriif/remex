@@ -7,7 +7,7 @@ import shuttle.client.dsl.reference.JobReference
 import shuttle.client.dsl.reference.MutexReference
 import shuttle.reference.CompositeReference
 import shuttle.reference.OptionalReference
-import shuttle.service.DurationMapper
+import shuttle.stdlib.DurationMapper
 import kotlin.time.Duration
 
 public interface ConcurrentScope<Return> {

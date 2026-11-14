@@ -6,7 +6,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.FlowCollector
+import kotlinx.coroutines.flow.asFlow
 import shuttle.adapter.Mapper
 import shuttle.annotation.ClientEnvironment
 import shuttle.annotation.ClientService
@@ -128,20 +128,16 @@ class CompositeServerService {
 
     override fun contains(receiver: Status, other: Status): Boolean = receiver.code >= other.code
 
-    override suspend fun repeated(receiver: Status, times: Int, collector: FlowCollector<String>) {
-        repeat(times) { collector.emit(receiver.name) }
-    }
+    override fun repeated(receiver: Status, times: Int): Flow<String> =
+        List(times) { receiver.name }.asFlow()
 
     // From the receiver, through every status in order.
-    override suspend fun cycle(receiver: Status, times: Int, collector: FlowCollector<Status>) {
-        repeat(times) { index ->
-            collector.emit(Status.entries[(receiver.ordinal + index) % Status.entries.size])
-        }
-    }
+    override fun cycle(receiver: Status, times: Int): Flow<Status> = List(times) { index ->
+        Status.entries[(receiver.ordinal + index) % Status.entries.size]
+    }.asFlow()
 
-    override suspend fun spans(count: Int, collector: FlowCollector<Duration?>) {
-        repeat(count) { collector.emit(if (it == 0) null else it.seconds) }
-    }
+    override fun spans(count: Int): Flow<Duration?> =
+        List(count) { if (it == 0) null else it.seconds }.asFlow()
 
     override fun describe(receiver: Status, prefix: String, times: Int): String = "$prefix x$times"
 

@@ -2,15 +2,14 @@ package shuttle.server.function
 
 import shuttle.server.adapter.CallArgumentReader
 import shuttle.server.adapter.FunctionResultWriter
-import shuttle.server.service.ServiceComponent
 
 // A service function, or a function of one of its types, as the interpreter calls it.
 // A regular function is called directly, without the cost of a suspend call.
 internal sealed class ServerFunction(
     val receiver: String?,
-    override val name: String,
-    override val signature: Long
-): ServiceComponent {
+    val name: String,
+    val signature: Long
+) {
 
     class Regular(
         receiver: String?,

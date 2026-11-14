@@ -26,3 +26,19 @@ interface CipherService {
 
 @ClientService(CipherService::class)
 class CipherClientService
+
+interface Cursor {
+
+    fun next(): Int
+}
+
+// A deprecated service deprecates the members of its markers too, unless they have their own.
+@Deprecated("Use CipherService")
+@Service(id = "test.LegacyService", handles = [Cursor::class])
+interface LegacyService {
+
+    fun count(): Int
+}
+
+@ClientService(<!DEPRECATION!>LegacyService<!>::class)
+class LegacyClientService

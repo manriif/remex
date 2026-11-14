@@ -23,18 +23,18 @@ class Tags(val tags: List<String>, val codes: Set<Int>, val names: Array<String>
 // A stream needs a suspend function, nested in a model or nullable too. A flow element may hold
 // flows. A collection element holds no stream, since a collection comes whole, while a flow
 // element may hold a collection.
-<!NESTED_STREAM_INPUT, STREAM_INPUT_NOT_SUSPEND, STREAM_INPUT_NOT_SUSPEND, STREAM_INPUT_NOT_SUSPEND!>@Service(id = "test.StreamService")<!>
+@Service(id = "test.StreamService")
 interface StreamService {
 
-    fun sum(values: Flow<Int>): Int
+    <!STREAM_INPUT_NOT_SUSPEND!>fun sum(values: Flow<Int>): Int<!>
 
-    fun sumNested(numbers: Numbers): Int
+    <!STREAM_INPUT_NOT_SUSPEND!>fun sumNested(numbers: Numbers): Int<!>
 
     suspend fun count(boxes: Flow<Box>): Int
 
-    fun sumOrNull(values: Flow<Int>?): Int
+    <!STREAM_INPUT_NOT_SUSPEND!>fun sumOrNull(values: Flow<Int>?): Int<!>
 
-    fun countRack(boxes: List<Box>): Int
+    <!NESTED_STREAM_INPUT!>fun countRack(boxes: List<Box>): Int<!>
 
     suspend fun countStack(tags: Flow<Tags>): Int
 

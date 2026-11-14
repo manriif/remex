@@ -1,19 +1,7 @@
 package shuttle.compiler.fir.adapter
 
 import org.jetbrains.kotlin.KtSourceElement
-import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
-import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
-import org.jetbrains.kotlin.fir.expressions.unwrapArgument
-import org.jetbrains.kotlin.fir.references.FirResolvedNamedReference
-import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
-import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
-import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
-import org.jetbrains.kotlin.fir.declarations.getSealedClassInheritors
 import org.jetbrains.kotlin.descriptors.ClassKind.OBJECT
-import org.jetbrains.kotlin.fir.types.isSubtypeOf
-import shuttle.compiler.fir.heldFields
-import shuttle.compiler.fir.isSealedModel
-import shuttle.compiler.fir.isSealedCase
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.FirSession
@@ -21,6 +9,7 @@ import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
 import org.jetbrains.kotlin.fir.analysis.checkers.declaration.FirDeclarationChecker
 import org.jetbrains.kotlin.fir.declarations.FirRegularClass
 import org.jetbrains.kotlin.fir.declarations.getAnnotationByClassId
+import org.jetbrains.kotlin.fir.declarations.getSealedClassInheritors
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.fir.declarations.primaryConstructorIfAny
 import org.jetbrains.kotlin.fir.declarations.processAllDeclarations
@@ -29,24 +18,37 @@ import org.jetbrains.kotlin.fir.declarations.utils.correspondingValueParameterFr
 import org.jetbrains.kotlin.fir.declarations.utils.isAbstract
 import org.jetbrains.kotlin.fir.declarations.utils.isInner
 import org.jetbrains.kotlin.fir.declarations.utils.isSealed
+import org.jetbrains.kotlin.fir.expressions.FirPropertyAccessExpression
+import org.jetbrains.kotlin.fir.expressions.resolvedArgumentMapping
+import org.jetbrains.kotlin.fir.expressions.unwrapArgument
+import org.jetbrains.kotlin.fir.references.FirResolvedNamedReference
+import org.jetbrains.kotlin.fir.resolve.defaultType
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
+import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.fir.types.ConeErrorType
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.isNullableAny
-import org.jetbrains.kotlin.fir.resolve.defaultType
+import org.jetbrains.kotlin.fir.types.isSubtypeOf
 import org.jetbrains.kotlin.fir.types.type
-import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.StandardClassIds
 import shuttle.compiler.Kotlinx
 import shuttle.compiler.Shuttle
+import shuttle.compiler.fir.FaultContent
+import shuttle.compiler.fir.HeldType
+import shuttle.compiler.fir.ShuttleErrors
 import shuttle.compiler.fir.faultParent
-import shuttle.compiler.fir.service.visibleComposites
+import shuttle.compiler.fir.heldTypes
+import shuttle.compiler.fir.isSealedCase
+import shuttle.compiler.fir.isSealedModel
 import shuttle.compiler.fir.superClass
 
 // Reports the model fields that Twin cannot map, so generation never sees them.
@@ -73,7 +75,7 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         twins.groupBy { it.name }.values.filter { it.size > 1 }.forEach { (first, second) ->
             reporter.reportOn(
                 annotationSource(second),
-                AdapterErrors.CONFLICTING_MODEL_ANNOTATIONS,
+                ShuttleErrors.CONFLICTING_MODEL_ANNOTATIONS,
                 first.annotation,
                 second.annotation
             )
@@ -87,7 +89,7 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
                 present.forEach { twin ->
                     reporter.reportOn(
                         annotationSource(twin),
-                        AdapterErrors.CONFLICTING_MODEL_ANNOTATIONS,
+                        ShuttleErrors.CONFLICTING_MODEL_ANNOTATIONS,
                         transfer.annotation,
                         twin.annotation
                     )
@@ -95,7 +97,7 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             } else if (present.size == replaced.size) {
                 reporter.reportOn(
                     annotationSource(present.last()),
-                    AdapterErrors.TRANSFER_MODEL_EXPECTED,
+                    ShuttleErrors.TRANSFER_MODEL_EXPECTED,
                     present.first().annotation,
                     present.last().annotation,
                     transfer.annotation
@@ -105,16 +107,6 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
 
         val constructor = declaration.symbol.primaryConstructorIfAny(session)
         val fault = FaultTwin in twins
-
-        // A fault is mostly caught or rethrown, a resource in it would leak or close by surprise.
-        if (fault && declaration.symbol.classId.holdsAny(Resources, session)) {
-            reporter.reportOn(annotationSource(FaultTwin), AdapterErrors.RESOURCE_IN_FAULT)
-        }
-
-        // A fault travels as plain leaves, which a sealed value is not.
-        if (fault && declaration.symbol.classId.holdsSealed(session, mutableSetOf())) {
-            reporter.reportOn(annotationSource(FaultTwin), AdapterErrors.SEALED_IN_FAULT)
-        }
 
         val sealed = declaration.symbol.isSealedModel(session)
 
@@ -133,7 +125,7 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
                 twins.forEach { twin ->
                     reporter.reportOn(
                         annotationSource(twin),
-                        AdapterErrors.UNSUPPORTED_GENERIC_MODEL,
+                        ShuttleErrors.UNSUPPORTED_GENERIC_MODEL,
                         twin.annotation
                     )
                 }
@@ -164,7 +156,7 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             twins.forEach { twin ->
                 reporter.reportOn(
                     annotationSource(twin),
-                    AdapterErrors.INVALID_MODEL,
+                    ShuttleErrors.INVALID_MODEL,
                     twin.annotation
                 )
             }
@@ -173,7 +165,7 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         }
 
         // Every fault descends from the builtin Throwable fault, through faults only.
-        if (fault && declaration.symbol.classId != Shuttle.Fault.throwable) {
+        if (fault && declaration.symbol.classId != Shuttle.Stdlib.throwable) {
             checkFaultParent(declaration, session)
         }
 
@@ -205,7 +197,7 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             if (!property) {
                 reporter.reportOn(
                     parameter.source,
-                    AdapterErrors.NON_PROPERTY_PARAMETER,
+                    ShuttleErrors.NON_PROPERTY_PARAMETER,
                     parameter.name,
                     twins.first().annotation
                 )
@@ -228,26 +220,26 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             }
 
             if (unsupported) {
-                reporter.reportOn(source, AdapterErrors.UNSUPPORTED_TYPE, type)
+                reporter.reportOn(source, ShuttleErrors.UNSUPPORTED_TYPE, type)
             }
 
             fields.forEach { (twin, field) ->
                 when (field) {
                     Stream -> reporter.reportOn(
                         source,
-                        AdapterErrors.STREAM_IN_OUTPUT,
+                        ShuttleErrors.STREAM_IN_OUTPUT,
                         twin.annotation
                     )
 
-                    HotFlow -> reporter.reportOn(source, AdapterErrors.HOT_FLOW)
+                    HotFlow -> reporter.reportOn(source, ShuttleErrors.HOT_FLOW)
 
                     is Case -> {
-                        reporter.reportOn(source, AdapterErrors.SEALED_CASE_FIELD, field.model)
+                        reporter.reportOn(source, ShuttleErrors.SEALED_CASE_FIELD, field.model)
                     }
 
                     is Unannotated -> reporter.reportOn(
                         source,
-                        AdapterErrors.MISSING_MODEL_ANNOTATION,
+                        ShuttleErrors.MISSING_MODEL_ANNOTATION,
                         field.model,
                         field.allowed.map { it.annotation }
                     )
@@ -256,27 +248,72 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
                 }
             }
 
-            // A server handle never leaves the server, nor do the models holding one.
+            checkHeldTypes(type, source, twins, fault, session)
+        }
+    }
+
+    // What a field holds through its type arguments and nested models, at any depth.
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    private fun checkHeldTypes(
+        type: ConeKotlinType,
+        source: KtSourceElement?,
+        twins: List<Twin>,
+        fault: Boolean,
+        session: FirSession
+    ) {
+        val held = type.heldTypes(session)
+
+        // A server handle never leaves the server, nor do the models holding one.
+        if (held.any { it.classId == Shuttle.Handle.serverHandle }) {
             twins.filter { !it.keepsHandles }.forEach { twin ->
-                if (type.holdsServerHandle(session, mutableSetOf())) {
-                    reporter.reportOn(source, AdapterErrors.HANDLE_LEAVES_SERVER, twin.annotation)
-                }
+                reporter.reportOn(source, ShuttleErrors.HANDLE_LEAVES_SERVER, twin.annotation)
             }
+        }
 
-            // Nor does a flow, which only inputs and program outputs hold. A flow field is reported
-            // above, a flow of a nested model here.
+        // Nor does a flow, which only inputs and program outputs hold. A flow field is reported
+        // with its type, the flow of a nested model here. A stream element is read from its
+        // stream, so the flows it holds are opened from it.
+        val nestedFlow = held.any { field ->
+            field.field && field.classId == Kotlinx.Coroutines.Flow.flow &&
+                    field.holders.none { it in Kotlinx.Coroutines.Flow.streams }
+        }
+
+        if (nestedFlow) {
             twins.filter { !it.holdsFlows }.forEach { twin ->
-                if (type.nestsFlow(session, mutableSetOf())) {
-                    reporter.reportOn(source, AdapterErrors.STREAM_IN_OUTPUT, twin.annotation)
-                }
+                reporter.reportOn(source, ShuttleErrors.STREAM_IN_OUTPUT, twin.annotation)
             }
+        }
 
-            // A flow element is read from the flow, it has nothing to emit into.
-            val element = flowElement(type, session)
+        // A flow element is read from the flow, it has nothing to emit into.
+        val element = flowElement(type, session)
 
-            if (element != null && element.holdsCollector(session)) {
-                reporter.reportOn(source, AdapterErrors.COLLECTOR_IN_FLOW_ELEMENT, element)
-            }
+        val emitting = element?.heldTypes(session).orEmpty().any { held ->
+            held.holders.isNotEmpty() && held.classId == Kotlinx.Coroutines.Flow.flowCollector
+        }
+
+        if (element != null && emitting) {
+            reporter.reportOn(source, ShuttleErrors.COLLECTOR_IN_FLOW_ELEMENT, element.classId)
+        }
+
+        // A fault travels as plain values, those of its nested models included.
+        val content = held.firstNotNullOfOrNull { it.faultContent(session) }
+
+        if (fault && content != null) {
+            reporter.reportOn(source, ShuttleErrors.UNSUPPORTED_FAULT_FIELD, content)
+        }
+    }
+
+    // What a fault cannot carry, null for a plain value.
+    private fun HeldType.faultContent(session: FirSession): FaultContent? {
+        val symbol = session.symbolProvider.getClassLikeSymbolByClassId(classId)
+            as? FirClassSymbol<*>
+
+        return when {
+            classId == Shuttle.Resource.handle -> FaultContent.Resource
+            classId in KotlinCollections -> FaultContent.Collection
+            classId == StandardClassIds.Map -> FaultContent.Collection
+            symbol?.isSealedModel(session) == true -> FaultContent.Sealed
+            else -> null
         }
     }
 
@@ -300,7 +337,7 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             if (missing.isNotEmpty()) {
                 reporter.reportOn(
                     source,
-                    AdapterErrors.MISSING_CASE_ANNOTATION,
+                    ShuttleErrors.MISSING_CASE_ANNOTATION,
                     inheritor,
                     missing.map { it.annotation }
                 )
@@ -325,7 +362,7 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         if (roots.size > 1) {
             reporter.reportOn(
                 source,
-                AdapterErrors.SEALED_CASE_OF_MANY,
+                ShuttleErrors.SEALED_CASE_OF_MANY,
                 roots.map { it.classId }
             )
         }
@@ -341,109 +378,9 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         return parent?.sealedRoot(session) ?: this
     }
 
-    // Whether the type, its type arguments or its nested models hold a server handle.
-    private fun ConeKotlinType.holdsServerHandle(
-        session: FirSession,
-        visited: MutableSet<ClassId>
-    ): Boolean {
-        val type = fullyExpandedType(session) as? ConeClassLikeType ?: return false
-        val classId = type.classId
-
-        if (classId == Shuttle.Handle.serverHandle) {
-            return true
-        }
-
-        val arguments = type.typeArguments.mapNotNull { it.type }
-
-        if (arguments.any { it.holdsServerHandle(session, visited) }) {
-            return true
-        }
-
-        if (classId in KotlinBuiltins || !visited.add(classId)) {
-            return false
-        }
-
-        return classId.heldFields(session).any {
-            it.resolvedReturnType.holdsServerHandle(session, visited)
-        }
-    }
-
-    // Whether a model the type holds, or one of its nested models, holds a flow.
-    private fun ConeKotlinType.nestsFlow(
-        session: FirSession,
-        visited: MutableSet<ClassId>
-    ): Boolean {
-        val type = fullyExpandedType(session) as? ConeClassLikeType ?: return false
-        val classId = type.classId
-
-        if (classId in Kotlinx.Coroutines.Flow.streams) {
-            return false
-        }
-
-        val arguments = type.typeArguments.mapNotNull { it.type }
-
-        if (arguments.any { it.nestsFlow(session, visited) }) {
-            return true
-        }
-
-        if (classId in KotlinBuiltins || !visited.add(classId)) {
-            return false
-        }
-
-        return classId.heldFields(session).any { parameter ->
-            val field = parameter.resolvedReturnType.fullyExpandedType(session)
-            (field as? ConeClassLikeType)?.classId == Kotlinx.Coroutines.Flow.flow ||
-                    field.nestsFlow(session, visited)
-        }
-    }
-
-    // Whether the model or its nested models hold a sealed value.
-    private fun ClassId.holdsSealed(session: FirSession, visited: MutableSet<ClassId>): Boolean {
-        if (!visited.add(this)) {
-            return false
-        }
-
-        return heldFields(session).any { parameter ->
-            val type = parameter.resolvedReturnType.fullyExpandedType(session) as? ConeClassLikeType
-            val types = listOfNotNull(type) + type?.typeArguments?.mapNotNull { it.type }.orEmpty()
-
-            types.filterIsInstance<ConeClassLikeType>().any { field ->
-                val fieldSymbol = session.symbolProvider.getClassLikeSymbolByClassId(field.classId)
-                    as? FirClassSymbol<*>
-
-                val nested = field.classId !in KotlinBuiltins &&
-                        field.classId.holdsSealed(session, visited)
-
-                fieldSymbol?.isSealedModel(session) == true || nested
-            }
-        }
-    }
-
-    // Whether the model or its nested models hold one of the types.
-    private fun ClassId.holdsAny(
-        types: Set<ClassId>,
-        session: FirSession,
-        visited: MutableSet<ClassId> = mutableSetOf()
-    ): Boolean {
-        if (!visited.add(this)) {
-            return false
-        }
-
-        return heldFields(session).any { parameter ->
-            val type = parameter.resolvedReturnType.fullyExpandedType(session) as? ConeClassLikeType
-
-            when (val nested = type?.classId) {
-                null -> false
-                in types -> true
-                in KotlinBuiltins, in session.visibleComposites() -> false
-                else -> nested.holdsAny(types, session, visited)
-            }
-        }
-    }
-
-    // The element model of a flow or collection type, null for anything else or a builtin element.
+    // The element type of a flow or collection type, null for anything else or a builtin element.
     // A collection travels as a flow.
-    private fun flowElement(type: ConeKotlinType, session: FirSession): ClassId? {
+    private fun flowElement(type: ConeKotlinType, session: FirSession): ConeClassLikeType? {
         val flow = type.fullyExpandedType(session) as? ConeClassLikeType ?: return null
 
         if (flow.classId != Kotlinx.Coroutines.Flow.flow && flow.classId !in KotlinCollections) {
@@ -451,30 +388,7 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         }
 
         val element = flow.typeArguments.singleOrNull()?.type as? ConeClassLikeType
-        return element?.classId?.takeIf { it !in KotlinBuiltins }
-    }
-
-    // Whether the model, its nested models or the elements of its flows and collections hold a
-    // collector.
-    private fun ClassId.holdsCollector(
-        session: FirSession,
-        visited: MutableSet<ClassId> = mutableSetOf()
-    ): Boolean {
-        if (!visited.add(this)) {
-            return false
-        }
-
-        return heldFields(session).any { parameter ->
-            val type = parameter.resolvedReturnType.fullyExpandedType(session) as? ConeClassLikeType
-            val nested = flowElement(parameter.resolvedReturnType, session) ?: type?.classId
-
-            when {
-                type == null -> false
-                type.classId == Kotlinx.Coroutines.Flow.flowCollector -> true
-                nested == null || nested in KotlinBuiltins -> false
-                else -> nested.holdsCollector(session, visited)
-            }
-        }
+        return element?.takeIf { it.classId !in KotlinBuiltins }
     }
 
     // A superclass that is not a fault, with a fault above it, would hide part of the tree.
@@ -492,11 +406,11 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         if (unannotated) {
             reporter.reportOn(
                 declaration.source,
-                AdapterErrors.UNANNOTATED_FAULT_SUPERCLASS,
+                ShuttleErrors.UNANNOTATED_FAULT_SUPERCLASS,
                 superClass!!.classId
             )
         } else {
-            reporter.reportOn(declaration.source, AdapterErrors.MISSING_FAULT_PARENT)
+            reporter.reportOn(declaration.source, ShuttleErrors.MISSING_FAULT_PARENT)
         }
     }
 
@@ -532,5 +446,3 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         }
     }
 }
-
-private val Resources = setOf(Shuttle.Resource.handle)

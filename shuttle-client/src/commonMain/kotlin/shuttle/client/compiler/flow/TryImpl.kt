@@ -3,12 +3,12 @@ package shuttle.client.compiler.flow
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.ExitHandler
 import shuttle.client.compiler.Label
-import shuttle.client.compiler.reference.ThrowableReferenceImpl
+import shuttle.client.compiler.reference.FaultReferenceImpl
 import shuttle.client.dsl.BlockDsl
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.Expression
 import shuttle.client.dsl.flow.Try
-import shuttle.client.dsl.reference.ThrowableReference
+import shuttle.client.dsl.reference.FaultReference
 import shuttle.client.fault.Catchable
 import shuttle.client.fault.CatchableImpl.Companion.impl
 import shuttle.utils.closeable.UnsafeCloseableScope
@@ -128,7 +128,7 @@ internal class TryImpl<R, T>(
 
     override fun <U> Catch(
         catchable: Catchable<*, U>,
-        body: @BlockDsl (BlockScope<R>.(throwable: ThrowableReference<U>) -> T)
+        body: @BlockDsl (BlockScope<R>.(throwable: FaultReference<U>) -> T)
     ): Try<R, T> = scope.notClosed {
         check(finallyBody == null) {
             "Catch block cannot be set after finally block"
@@ -138,7 +138,7 @@ internal class TryImpl<R, T>(
         block.addInstruction { CatchEnterExceptionInstruction(catchHandlerLabel.index) }
 
         applyBody("try_catch") { catchBlock ->
-            catchBlock.scoped<T> { body(this, ThrowableReferenceImpl(throwable, catchable.impl)) }
+            catchBlock.scoped<T> { body(this, FaultReferenceImpl(throwable, catchable.impl)) }
         }
 
         this

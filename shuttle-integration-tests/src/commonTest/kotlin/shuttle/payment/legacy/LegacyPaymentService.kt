@@ -6,7 +6,7 @@ import shuttle.annotation.Fault
 import shuttle.annotation.ServerEnvironment
 import shuttle.annotation.ServerService
 import shuttle.annotation.Service
-import shuttle.fault.IllegalStateException
+import shuttle.stdlib.IllegalStateException
 
 // The payment service as it was when PaymentRefused did not extend PaymentFault yet.
 // The entries match by name and signature, only the hierarchy differs. Its functions are declared

@@ -5,6 +5,7 @@ import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.reference.operand.ElementHandle
 import shuttle.client.compiler.reference.operand.StreamPullOperand
 import shuttle.instruction.BytesListInstruction
+import shuttle.instruction.CreateByteArrayInstruction
 import shuttle.client.compiler.literal.LiteralScopeImpl
 import shuttle.instruction.DropStackInstruction
 import shuttle.instruction.RequireElementListInstruction
@@ -213,6 +214,13 @@ internal fun StringReference.chars(): ListReference<CharReference> =
         impl.operand.emit(block)
         block.addInstruction(CharsStringListInstruction)
     }
+
+// Like Kotlin's ByteArray(size), filled with zeros.
+internal fun byteArrayOf(size: IntReference): ByteArrayReference =
+    BuiltinType.ByteArray(Operand { block ->
+        size.impl.operand.emit(block)
+        block.addInstruction(CreateByteArrayInstruction)
+    })
 
 internal fun ByteArrayReference.bytes(): ListReference<ByteReference> =
     leafList(BuiltinType.Byte) { block ->

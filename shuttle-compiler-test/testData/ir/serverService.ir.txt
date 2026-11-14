@@ -367,7 +367,7 @@ FILE fqName:test fileName:/serverService.kt
       overridden:
         public final message: kotlin.String? declared in test.SearchFault
       FUN FAKE_OVERRIDE name:<get-message> visibility:public modality:FINAL returnType:kotlin.String? [fake_override]
-        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:shuttle.fault.IllegalStateException
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:shuttle.stdlib.IllegalStateException
         correspondingProperty: PROPERTY FAKE_OVERRIDE name:message visibility:public modality:FINAL [fake_override,val]
         overridden:
           public final fun <get-message> (): kotlin.String? declared in test.SearchFault
@@ -1267,7 +1267,7 @@ FILE fqName:test fileName:/serverService.kt
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       overridden:
         public open fun toString (): kotlin.String declared in kotlin.Any
-  CLASS CLASS name:SearchFault modality:SEALED visibility:public superTypes:[shuttle.fault.IllegalStateException]
+  CLASS CLASS name:SearchFault modality:SEALED visibility:public superTypes:[shuttle.stdlib.IllegalStateException]
     annotations:
       Fault
     sealedSubclasses:
@@ -1356,30 +1356,30 @@ FILE fqName:test fileName:/serverService.kt
     CONSTRUCTOR visibility:protected returnType:test.SearchFault [primary]
       VALUE_PARAMETER kind:Regular name:message index:0 type:kotlin.String?
       BLOCK_BODY
-        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> (message: kotlin.String?) declared in shuttle.fault.IllegalStateException'
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> (message: kotlin.String?) declared in shuttle.stdlib.IllegalStateException'
           ARG message: GET_VAR 'message: kotlin.String? declared in test.SearchFault.<init>' type=kotlin.String? origin=null
-        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:SearchFault modality:SEALED visibility:public superTypes:[shuttle.fault.IllegalStateException]' type=kotlin.Unit
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:SearchFault modality:SEALED visibility:public superTypes:[shuttle.stdlib.IllegalStateException]' type=kotlin.Unit
     FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
       overridden:
-        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in shuttle.fault.IllegalStateException
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in shuttle.stdlib.IllegalStateException
     FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       overridden:
-        public open fun hashCode (): kotlin.Int declared in shuttle.fault.IllegalStateException
+        public open fun hashCode (): kotlin.Int declared in shuttle.stdlib.IllegalStateException
     FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
       overridden:
-        public open fun toString (): kotlin.String declared in shuttle.fault.IllegalStateException
+        public open fun toString (): kotlin.String declared in shuttle.stdlib.IllegalStateException
     PROPERTY FAKE_OVERRIDE name:message visibility:public modality:FINAL [fake_override,val]
       overridden:
-        public final message: kotlin.String? declared in shuttle.fault.IllegalStateException
+        public final message: kotlin.String? declared in shuttle.stdlib.IllegalStateException
       FUN FAKE_OVERRIDE name:<get-message> visibility:public modality:FINAL returnType:kotlin.String? [fake_override]
-        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:shuttle.fault.IllegalStateException
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:shuttle.stdlib.IllegalStateException
         correspondingProperty: PROPERTY FAKE_OVERRIDE name:message visibility:public modality:FINAL [fake_override,val]
         overridden:
-          public final fun <get-message> (): kotlin.String? declared in shuttle.fault.IllegalStateException
+          public final fun <get-message> (): kotlin.String? declared in shuttle.stdlib.IllegalStateException
   CLASS CLASS name:TestServerService modality:FINAL visibility:public superTypes:[kotlin.Any; test.TestServerServiceFunctions; test.TestServerServiceHandles; test.TestService.Faults]
     annotations:
       ServerService(service = TestService::class, dependencies = <null>, resources = <null>, handles = <null>)
@@ -1715,26 +1715,57 @@ FILE fqName:test fileName:/serverService.kt
                     ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install' type=test.TestServerService origin=null
                     ARG pages: GET_VAR 'val tmp_11: test.Pages? declared in test.TestServerService.Companion.install.<anonymous>' type=test.Pages? origin=null
                     ARG batch: GET_VAR 'val tmp_16: test.Batch? declared in test.TestServerService.Companion.install.<anonymous>' type=test.Batch? origin=null
+          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.coroutines.SuspendFunction2<@[ParameterName(name = "arguments")] shuttle.server.adapter.CallArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.server.function.ServerFunctionRegistrar declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.function.ServerFunctionRegistrar origin=null
+              ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars declared in test.TestServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars origin=null
+            ARG receiver: CONST Null type=kotlin.Nothing? value=null
+            ARG name: CONST String type=kotlin.String value="sizes"
+            ARG signature: CONST Long type=kotlin.Long value=7674705445131796625
+            ARG call: FUN_EXPR type=kotlin.coroutines.SuspendFunction2<shuttle.server.adapter.CallArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
+              FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit [suspend]
+                VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.CallArgumentReader
+                VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.FunctionResultWriter
+                BLOCK_BODY
+                  VAR IR_TEMPORARY_VARIABLE name:tmp_21 type:kotlin.Int [val]
+                    CALL 'public abstract fun readInt (): kotlin.Int declared in shuttle.server.adapter.ArgumentReader' type=kotlin.Int origin=null
+                      ARG <this>: GET_VAR 'reader: shuttle.server.adapter.CallArgumentReader declared in test.TestServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.CallArgumentReader origin=null
+                  VAR IR_TEMPORARY_VARIABLE name:tmp_22 type:kotlinx.coroutines.flow.FlowCollector<kotlin.Int> [val]
+                    CALL 'public abstract fun readFlowCollector <T> (element: kotlin.Function2<@[ParameterName(name = "value")] T of shuttle.server.adapter.FunctionArgumentReader.readFlowCollector, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlinx.coroutines.flow.FlowCollector<T of shuttle.server.adapter.FunctionArgumentReader.readFlowCollector> declared in shuttle.server.adapter.FunctionArgumentReader' type=kotlinx.coroutines.flow.FlowCollector<kotlin.Int> origin=null
+                      TYPE_ARG T: kotlin.Int
+                      ARG <this>: GET_VAR 'reader: shuttle.server.adapter.CallArgumentReader declared in test.TestServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.CallArgumentReader origin=null
+                      ARG element: FUN_EXPR type=kotlin.Function2<kotlin.Int, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
+                        FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+                          VALUE_PARAMETER kind:Regular name:value index:0 type:kotlin.Int
+                          VALUE_PARAMETER kind:Regular name:results index:1 type:shuttle.server.adapter.FunctionResultWriter
+                          BLOCK_BODY
+                            CALL 'public abstract fun writeInt (value: kotlin.Int): kotlin.Unit declared in shuttle.server.adapter.ResultWriter' type=kotlin.Unit origin=null
+                              ARG <this>: GET_VAR 'results: shuttle.server.adapter.FunctionResultWriter declared in test.TestServerService.Companion.install.<anonymous>.<anonymous>' type=shuttle.server.adapter.FunctionResultWriter origin=null
+                              ARG value: GET_VAR 'value: kotlin.Int declared in test.TestServerService.Companion.install.<anonymous>.<anonymous>' type=kotlin.Int origin=null
+                  CALL 'public abstract fun collect (collector: kotlinx.coroutines.flow.FlowCollector<T of kotlinx.coroutines.flow.Flow>): kotlin.Unit declared in kotlinx.coroutines.flow.Flow' type=kotlin.Unit origin=null
+                    ARG <this>: CALL 'public open fun sizes (count: kotlin.Int): kotlinx.coroutines.flow.Flow<kotlin.Int> declared in test.TestServerService' type=kotlinx.coroutines.flow.Flow<kotlin.Int> origin=null
+                      ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install' type=test.TestServerService origin=null
+                      ARG count: GET_VAR 'val tmp_21: kotlin.Int declared in test.TestServerService.Companion.install.<anonymous>' type=kotlin.Int origin=null
+                    ARG collector: GET_VAR 'val tmp_22: kotlinx.coroutines.flow.FlowCollector<kotlin.Int> declared in test.TestServerService.Companion.install.<anonymous>' type=kotlinx.coroutines.flow.FlowCollector<kotlin.Int> origin=null
           CALL 'public abstract fun createAbstract <Model> (name: kotlin.String, signature: kotlin.Long, model: kotlin.reflect.KClass<Model of shuttle.server.fault.ServerFaultRegistrar.createAbstract>, parent: kotlin.reflect.KClass<*>?, write: kotlin.Function2<@[ParameterName(name = "model")] Model of shuttle.server.fault.ServerFaultRegistrar.createAbstract, @[ParameterName(name = "results")] shuttle.server.adapter.ResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.fault.ServerFaultRegistrar' type=kotlin.Unit origin=null
             TYPE_ARG Model: test.SearchFault
             ARG <this>: CALL 'public abstract fun <get-faults> (): shuttle.server.fault.ServerFaultRegistrar declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.fault.ServerFaultRegistrar origin=null
               ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars declared in test.TestServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars origin=null
             ARG name: CONST String type=kotlin.String value="searchFault"
             ARG signature: CONST Long type=kotlin.Long value=7739714717159714384
-            ARG model: CLASS_REFERENCE 'CLASS CLASS name:SearchFault modality:SEALED visibility:public superTypes:[shuttle.fault.IllegalStateException]' type=kotlin.reflect.KClass<test.SearchFault>
-            ARG parent: CLASS_REFERENCE 'CLASS IR_EXTERNAL_DECLARATION_STUB CLASS name:IllegalStateException modality:OPEN visibility:public superTypes:[shuttle.fault.RuntimeException]' type=kotlin.reflect.KClass<shuttle.fault.IllegalStateException>
+            ARG model: CLASS_REFERENCE 'CLASS CLASS name:SearchFault modality:SEALED visibility:public superTypes:[shuttle.stdlib.IllegalStateException]' type=kotlin.reflect.KClass<test.SearchFault>
+            ARG parent: CLASS_REFERENCE 'CLASS IR_EXTERNAL_DECLARATION_STUB CLASS name:IllegalStateException modality:OPEN visibility:public superTypes:[shuttle.stdlib.RuntimeException]' type=kotlin.reflect.KClass<shuttle.stdlib.IllegalStateException>
             ARG write: FUN_EXPR type=kotlin.Function2<test.SearchFault, shuttle.server.adapter.ResultWriter, kotlin.Unit> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
                 VALUE_PARAMETER kind:Regular name:model index:0 type:test.SearchFault
                 VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.ResultWriter
                 BLOCK_BODY
                   BLOCK type=kotlin.Unit origin=null
-                    VAR IR_TEMPORARY_VARIABLE name:tmp_21 type:test.SearchFault [val]
+                    VAR IR_TEMPORARY_VARIABLE name:tmp_23 type:test.SearchFault [val]
                       GET_VAR 'model: test.SearchFault declared in test.TestServerService.Companion.install.<anonymous>' type=test.SearchFault origin=null
                     CALL 'public abstract fun writeNullableString (value: kotlin.String?): kotlin.Unit declared in shuttle.server.adapter.ResultWriter' type=kotlin.Unit origin=null
                       ARG <this>: GET_VAR 'writer: shuttle.server.adapter.ResultWriter declared in test.TestServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.ResultWriter origin=null
                       ARG value: CALL 'public final fun <get-message> (): kotlin.String? declared in test.SearchFault' type=kotlin.String? origin=null
-                        ARG <this>: GET_VAR 'val tmp_21: test.SearchFault declared in test.TestServerService.Companion.install.<anonymous>' type=test.SearchFault origin=null
+                        ARG <this>: GET_VAR 'val tmp_23: test.SearchFault declared in test.TestServerService.Companion.install.<anonymous>' type=test.SearchFault origin=null
           CALL 'public abstract fun create <Model> (name: kotlin.String, signature: kotlin.Long, model: kotlin.reflect.KClass<Model of shuttle.server.fault.ServerFaultRegistrar.create>, parent: kotlin.reflect.KClass<*>?, read: kotlin.Function1<@[ParameterName(name = "arguments")] shuttle.server.adapter.ArgumentReader, Model of shuttle.server.fault.ServerFaultRegistrar.create>, write: kotlin.Function2<@[ParameterName(name = "model")] Model of shuttle.server.fault.ServerFaultRegistrar.create, @[ParameterName(name = "results")] shuttle.server.adapter.ResultWriter, kotlin.Unit>, match: kotlin.Function1<@[ParameterName(name = "throwable")] kotlin.Throwable, Model of shuttle.server.fault.ServerFaultRegistrar.create?>, reconstruct: kotlin.Function2<@[ParameterName(name = "model")] Model of shuttle.server.fault.ServerFaultRegistrar.create, @[ParameterName(name = "cause")] kotlin.Throwable?, kotlin.Throwable>): kotlin.Unit declared in shuttle.server.fault.ServerFaultRegistrar' type=kotlin.Unit origin=null
             TYPE_ARG Model: test.Failure
             ARG <this>: CALL 'public abstract fun <get-faults> (): shuttle.server.fault.ServerFaultRegistrar declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.fault.ServerFaultRegistrar origin=null
@@ -1742,7 +1773,7 @@ FILE fqName:test fileName:/serverService.kt
             ARG name: CONST String type=kotlin.String value="failure"
             ARG signature: CONST Long type=kotlin.Long value=-7476765898300731422
             ARG model: CLASS_REFERENCE 'CLASS CLASS name:Failure modality:OPEN visibility:public superTypes:[test.SearchFault]' type=kotlin.reflect.KClass<test.Failure>
-            ARG parent: CLASS_REFERENCE 'CLASS CLASS name:SearchFault modality:SEALED visibility:public superTypes:[shuttle.fault.IllegalStateException]' type=kotlin.reflect.KClass<test.SearchFault>
+            ARG parent: CLASS_REFERENCE 'CLASS CLASS name:SearchFault modality:SEALED visibility:public superTypes:[shuttle.stdlib.IllegalStateException]' type=kotlin.reflect.KClass<test.SearchFault>
             ARG read: FUN_EXPR type=kotlin.Function1<shuttle.server.adapter.ArgumentReader, test.Failure> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:test.Failure
                 VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.ArgumentReader
@@ -1757,12 +1788,12 @@ FILE fqName:test fileName:/serverService.kt
                 VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.ResultWriter
                 BLOCK_BODY
                   BLOCK type=kotlin.Unit origin=null
-                    VAR IR_TEMPORARY_VARIABLE name:tmp_22 type:test.Failure [val]
+                    VAR IR_TEMPORARY_VARIABLE name:tmp_24 type:test.Failure [val]
                       GET_VAR 'model: test.Failure declared in test.TestServerService.Companion.install.<anonymous>' type=test.Failure origin=null
                     CALL 'public abstract fun writeInt (value: kotlin.Int): kotlin.Unit declared in shuttle.server.adapter.ResultWriter' type=kotlin.Unit origin=null
                       ARG <this>: GET_VAR 'writer: shuttle.server.adapter.ResultWriter declared in test.TestServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.ResultWriter origin=null
                       ARG value: CALL 'public final fun <get-code> (): kotlin.Int declared in test.Failure' type=kotlin.Int origin=null
-                        ARG <this>: GET_VAR 'val tmp_22: test.Failure declared in test.TestServerService.Companion.install.<anonymous>' type=test.Failure origin=null
+                        ARG <this>: GET_VAR 'val tmp_24: test.Failure declared in test.TestServerService.Companion.install.<anonymous>' type=test.Failure origin=null
             ARG match: FUN_EXPR type=kotlin.Function1<kotlin.Throwable, test.Failure?> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:test.Failure?
                 VALUE_PARAMETER kind:Regular name:throwable index:0 type:kotlin.Throwable
@@ -1805,16 +1836,16 @@ FILE fqName:test fileName:/serverService.kt
                 VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.ResultWriter
                 BLOCK_BODY
                   BLOCK type=kotlin.Unit origin=null
-                    VAR IR_TEMPORARY_VARIABLE name:tmp_23 type:test.Timeout [val]
+                    VAR IR_TEMPORARY_VARIABLE name:tmp_25 type:test.Timeout [val]
                       GET_VAR 'model: test.Timeout declared in test.TestServerService.Companion.install.<anonymous>' type=test.Timeout origin=null
                     CALL 'public abstract fun writeInt (value: kotlin.Int): kotlin.Unit declared in shuttle.server.adapter.ResultWriter' type=kotlin.Unit origin=null
                       ARG <this>: GET_VAR 'writer: shuttle.server.adapter.ResultWriter declared in test.TestServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.ResultWriter origin=null
                       ARG value: CALL 'public final fun <get-code> (): kotlin.Int declared in test.Timeout' type=kotlin.Int origin=null
-                        ARG <this>: GET_VAR 'val tmp_23: test.Timeout declared in test.TestServerService.Companion.install.<anonymous>' type=test.Timeout origin=null
+                        ARG <this>: GET_VAR 'val tmp_25: test.Timeout declared in test.TestServerService.Companion.install.<anonymous>' type=test.Timeout origin=null
                     CALL 'public abstract fun writeLong (value: kotlin.Long): kotlin.Unit declared in shuttle.server.adapter.ResultWriter' type=kotlin.Unit origin=null
                       ARG <this>: GET_VAR 'writer: shuttle.server.adapter.ResultWriter declared in test.TestServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.ResultWriter origin=null
                       ARG value: CALL 'public final fun <get-seconds> (): kotlin.Long declared in test.Timeout' type=kotlin.Long origin=null
-                        ARG <this>: GET_VAR 'val tmp_23: test.Timeout declared in test.TestServerService.Companion.install.<anonymous>' type=test.Timeout origin=null
+                        ARG <this>: GET_VAR 'val tmp_25: test.Timeout declared in test.TestServerService.Companion.install.<anonymous>' type=test.Timeout origin=null
             ARG match: FUN_EXPR type=kotlin.Function1<kotlin.Throwable, test.Timeout?> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:test.Timeout?
                 VALUE_PARAMETER kind:Regular name:throwable index:0 type:kotlin.Throwable
@@ -1896,17 +1927,17 @@ FILE fqName:test fileName:/serverService.kt
       BLOCK_BODY
         RETURN type=kotlin.Nothing from='public open fun failure (throwable: kotlin.Throwable): test.Failure? declared in test.TestServerService'
           BLOCK type=test.Failure? origin=WHEN
-            VAR IR_TEMPORARY_VARIABLE name:tmp_24 type:kotlin.Throwable [val]
+            VAR IR_TEMPORARY_VARIABLE name:tmp_26 type:kotlin.Throwable [val]
               GET_VAR 'throwable: kotlin.Throwable declared in test.TestServerService.failure' type=kotlin.Throwable origin=null
             WHEN type=test.Failure? origin=WHEN
               BRANCH
                 if: TYPE_OP type=kotlin.Boolean origin=INSTANCEOF typeOperand=java.lang.IllegalStateException
-                  GET_VAR 'val tmp_24: kotlin.Throwable declared in test.TestServerService.failure' type=kotlin.Throwable origin=null
+                  GET_VAR 'val tmp_26: kotlin.Throwable declared in test.TestServerService.failure' type=kotlin.Throwable origin=null
                 then: CONSTRUCTOR_CALL 'public constructor <init> (code: kotlin.Int) declared in test.Failure' type=test.Failure origin=null
                   ARG code: CONST Int type=kotlin.Int value=1
               BRANCH
                 if: TYPE_OP type=kotlin.Boolean origin=INSTANCEOF typeOperand=java.lang.ArithmeticException
-                  GET_VAR 'val tmp_24: kotlin.Throwable declared in test.TestServerService.failure' type=kotlin.Throwable origin=null
+                  GET_VAR 'val tmp_26: kotlin.Throwable declared in test.TestServerService.failure' type=kotlin.Throwable origin=null
                 then: CONSTRUCTOR_CALL 'public constructor <init> (code: kotlin.Int) declared in test.Failure' type=test.Failure origin=null
                   ARG code: CONST Int type=kotlin.Int value=2
               BRANCH
@@ -1944,12 +1975,12 @@ FILE fqName:test fileName:/serverService.kt
       BLOCK_BODY
         TYPE_OP type=kotlin.Unit origin=IMPLICIT_COERCION_TO_UNIT typeOperand=kotlin.Unit
           BLOCK type=kotlin.Unit? origin=SAFE_CALL
-            VAR IR_TEMPORARY_VARIABLE name:tmp_25 type:test.Pages? [val]
+            VAR IR_TEMPORARY_VARIABLE name:tmp_27 type:test.Pages? [val]
               GET_VAR 'pages: test.Pages? declared in test.TestServerService.paginateIfAny' type=test.Pages? origin=null
             WHEN type=kotlin.Unit? origin=null
               BRANCH
                 if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
-                  ARG arg0: GET_VAR 'val tmp_25: test.Pages? declared in test.TestServerService.paginateIfAny' type=test.Pages? origin=null
+                  ARG arg0: GET_VAR 'val tmp_27: test.Pages? declared in test.TestServerService.paginateIfAny' type=test.Pages? origin=null
                   ARG arg1: CONST Null type=kotlin.Nothing? value=null
                 then: CONST Null type=kotlin.Nothing? value=null
               BRANCH
@@ -1958,7 +1989,7 @@ FILE fqName:test fileName:/serverService.kt
                   TYPE_ARG T: test.Pages
                   TYPE_ARG R: kotlin.Unit
                   ARG <this>: TYPE_OP type=test.Pages origin=IMPLICIT_CAST typeOperand=test.Pages
-                    GET_VAR 'val tmp_25: test.Pages? declared in test.TestServerService.paginateIfAny' type=test.Pages? origin=null
+                    GET_VAR 'val tmp_27: test.Pages? declared in test.TestServerService.paginateIfAny' type=test.Pages? origin=null
                   ARG block: FUN_EXPR type=kotlin.Function1<test.Pages, kotlin.Unit> origin=LAMBDA
                     FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
                       VALUE_PARAMETER kind:Regular name:it index:0 type:test.Pages
@@ -1992,6 +2023,17 @@ FILE fqName:test fileName:/serverService.kt
             ARG last: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
               ARG arg0: GET_VAR 'limit: kotlin.Int? declared in test.TestServerService.search' type=kotlin.Int? origin=null
               ARG arg1: CONST Null type=kotlin.Nothing? value=null
+    FUN name:sizes visibility:public modality:OPEN returnType:kotlinx.coroutines.flow.Flow<kotlin.Int>
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerService
+      VALUE_PARAMETER kind:Regular name:count index:1 type:kotlin.Int
+      overridden:
+        public abstract fun sizes (count: kotlin.Int): kotlinx.coroutines.flow.Flow<kotlin.Int> declared in test.TestServerServiceFunctions
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public open fun sizes (count: kotlin.Int): kotlinx.coroutines.flow.Flow<kotlin.Int> declared in test.TestServerService'
+          CALL 'public final fun asFlow (<this>: kotlin.ranges.IntRange): kotlinx.coroutines.flow.Flow<kotlin.Int> declared in kotlinx.coroutines.flow' type=kotlinx.coroutines.flow.Flow<kotlin.Int> origin=null
+            ARG <this>: CALL 'public final fun rangeTo (other: kotlin.Int): kotlin.ranges.IntRange declared in kotlin.Int' type=kotlin.ranges.IntRange origin=RANGE
+              ARG <this>: CONST Int type=kotlin.Int value=1
+              ARG other: GET_VAR 'count: kotlin.Int declared in test.TestServerService.sizes' type=kotlin.Int origin=null
     FUN name:timeout visibility:public modality:OPEN returnType:kotlin.Throwable
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerService
       VALUE_PARAMETER kind:Regular name:model index:1 type:test.Timeout
@@ -2211,7 +2253,7 @@ FILE fqName:test fileName:/serverService.kt
       overridden:
         public final message: kotlin.String? declared in test.Failure
       FUN FAKE_OVERRIDE name:<get-message> visibility:public modality:FINAL returnType:kotlin.String? [fake_override]
-        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:shuttle.fault.IllegalStateException
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:shuttle.stdlib.IllegalStateException
         correspondingProperty: PROPERTY FAKE_OVERRIDE name:message visibility:public modality:FINAL [fake_override,val]
         overridden:
           public final fun <get-message> (): kotlin.String? declared in test.Failure
@@ -2281,6 +2323,9 @@ FILE fqName:test fileName:/serverService.kt
       VALUE_PARAMETER kind:Regular name:text index:1 type:kotlin.String
       VALUE_PARAMETER kind:Regular name:range index:2 type:test.Range
       VALUE_PARAMETER kind:Regular name:limit index:3 type:kotlin.Int?
+    FUN name:sizes visibility:public modality:ABSTRACT returnType:kotlinx.coroutines.flow.Flow<kotlin.Int>
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestService
+      VALUE_PARAMETER kind:Regular name:count index:1 type:kotlin.Int
     FUN name:twice visibility:public modality:ABSTRACT returnType:kotlin.Int
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestService
       VALUE_PARAMETER kind:Regular name:value index:1 type:kotlin.Int
@@ -2324,6 +2369,9 @@ FILE fqName:test fileName:test/TestServerServiceFunctions.kt
       VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:text index:1 type:kotlin.String
       VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:range index:2 type:test.Range
       VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:limit index:3 type:kotlin.Int?
+    FUN GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:sizes visibility:public modality:ABSTRACT returnType:kotlinx.coroutines.flow.Flow<kotlin.Int>
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerServiceFunctions
+      VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:count index:1 type:kotlin.Int
     FUN GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:twice visibility:public modality:ABSTRACT returnType:kotlin.Int
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerServiceFunctions
       VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:value index:1 type:kotlin.Int

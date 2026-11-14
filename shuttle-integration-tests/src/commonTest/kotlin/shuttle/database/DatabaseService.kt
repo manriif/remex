@@ -3,6 +3,7 @@ package shuttle.database
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
+import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.fold
 import shuttle.annotation.ClientEnvironment
 import shuttle.annotation.ClientService
@@ -128,6 +129,13 @@ interface DatabaseService {
     fun Registry.lookup(name: String): Volume?
 
     suspend fun sizes(registry: Registry, names: List<String>): Map<String, Int>
+
+    // Markers in collections, pairs and flows, which the server takes and gives as bound.
+    fun Registry.disks(): List<Volume>
+
+    fun largest(volumes: List<Volume>): Pair<Volume, Int>
+
+    fun Registry.listed(): Flow<Volume>
 }
 
 @ProgramInput
@@ -198,6 +206,13 @@ class DatabaseServerService {
     override suspend fun sizes(registry: DiskRegistry, names: List<String>): Map<String, Int> =
         names.associateWith { name -> registry.disks.first { it.name == name }.size }
 
+    override fun disks(receiver: DiskRegistry): List<Disk> = receiver.disks
+
+    override fun largest(volumes: List<Disk>): Pair<Disk, Int> =
+        volumes.maxBy { it.size }.let { it to it.size }
+
+    override fun listed(receiver: DiskRegistry): Flow<Disk> = receiver.disks.asFlow()
+
     override fun volumes(receiver: DiskRegistry): Volumes = Volumes(
         all = receiver.disks.map { it.asHandle() },
         largest = receiver.disks.maxByOrNull { it.size }?.asHandle()
@@ -220,11 +235,11 @@ class DatabaseServerService {
     }
 
     override fun poolAll(
-        connections: List<ResourceHandle<Connection>>,
-        spare: Map<String, ResourceHandle<Connection>?>
+        connections: List<DatabaseConnection>,
+        spare: Map<String, DatabaseConnection?>
     ): Pooled = Pooled(
-        names = (connections + spare.values).map { it?.resource?.name ?: "-" },
-        connections = connections.reversed()
+        names = (connections + spare.values).map { it?.name ?: "-" },
+        connections = connections.reversed().map { it.asHandle() }
     )
 
     override fun nameOr(connection: DatabaseConnection?, fallback: String): String =

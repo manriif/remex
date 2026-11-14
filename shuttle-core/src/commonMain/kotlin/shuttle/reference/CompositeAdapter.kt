@@ -7,7 +7,6 @@ import shuttle.adapter.Importer
 import shuttle.adapter.TransferAdapter
 import shuttle.adapter.self
 import shuttle.adapter.Mapper
-import kotlin.reflect.KProperty1
 
 // Adapts a composite to function inputs and outputs, through its mapper and the adapter of its
 // transfer: a builtin adapter or the companion of a @FunctionTransfer model. M is the mapper of
@@ -29,8 +28,4 @@ public class CompositeAdapter<T, M : Mapper<*, *>, X, P>(
 
     override fun Converter.convert(export: CompositeReference<T, M>): T =
         export.compositeValue(mapper, transfer)
-
-    // The value itself, for a type parameter that has no property reference of its own.
-    @Suppress("UNCHECKED_CAST")
-    private fun self(): KProperty1<T, T> = Any?::self as KProperty1<T, T>
 }

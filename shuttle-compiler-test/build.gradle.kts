@@ -50,6 +50,7 @@ dependencies {
 
     testDataClasspath(libs.shuttle.annotations)
     testDataClasspath(projects.shuttleCore)
+    testDataClasspath(projects.shuttleStdlib)
     testDataClasspath(projects.shuttleClient)
     testDataClasspath(projects.shuttleServer)
 }

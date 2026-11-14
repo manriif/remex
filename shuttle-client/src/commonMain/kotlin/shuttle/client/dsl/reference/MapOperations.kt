@@ -55,9 +55,6 @@ public interface MapOperations {
     public fun <K, V> MapReference<K, V>.IsEmpty(): BooleanReference =
         impl.size.impl.Equals(LiteralScopeImpl.Literal(0))
 
-    public fun <K, V> MapReference<K, V>.IsNotEmpty(): BooleanReference =
-        impl.size.impl.NotEquals(LiteralScopeImpl.Literal(0))
-
     ///////////////////////////////////////////////////////////////////////////
     // Access
     ///////////////////////////////////////////////////////////////////////////
@@ -98,10 +95,6 @@ public interface MapOperations {
     public val <K, V> MutableMapReference<K, V>.Entries:
         MutableSetReference<MutableEntryReference<K, V>>
         get() = impl.mutableEntries()
-
-    // The entries as pairs, like Kotlin's toList.
-    public fun <K, V> MapReference<K, V>.ToList(): ListReference<PairReference<K, V>> =
-        impl.pairs()
 
     ///////////////////////////////////////////////////////////////////////////
     // New maps

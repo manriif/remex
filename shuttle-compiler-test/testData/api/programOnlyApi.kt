@@ -8,7 +8,7 @@ import shuttle.annotation.Service
 
 interface Connection {
 
-    fun close()
+    <!RESOURCE_CLOSE_FUNCTION!>fun close()<!>
 }
 
 // Only programs call the members of a program-only marker.
@@ -20,7 +20,7 @@ interface Statement {
 
 // trim, size and the members of Statement get no direct call. version and the members of
 // Connection get one.
-<!RESOURCE_CLOSE_FUNCTION!>@Service(id = "test.TextService", resources = [Connection::class, Statement::class])<!>
+@Service(id = "test.TextService", resources = [Connection::class, Statement::class])
 interface TextService {
 
     @ProgramOnly

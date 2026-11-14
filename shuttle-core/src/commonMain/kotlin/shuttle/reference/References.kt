@@ -17,17 +17,20 @@ public interface OptionalReference<out T> : Reference
 
 public interface BuiltinReference<B : BuiltinReference<B>> : OptionalReference<B>
 
-public interface NumberReference<N : NumberReference<N>> : BuiltinReference<N>
+// A builtin with an order, like Kotlin's Comparable: every one but a ByteArray.
+public interface ComparableReference<C : ComparableReference<C>> : BuiltinReference<C>
 
-public interface BooleanReference : BuiltinReference<BooleanReference>
+public interface NumberReference<N : NumberReference<N>> : ComparableReference<N>
+
+public interface BooleanReference : ComparableReference<BooleanReference>
 public interface ByteReference : NumberReference<ByteReference>
 public interface ShortReference : NumberReference<ShortReference>
 public interface IntReference : NumberReference<IntReference>
 public interface LongReference : NumberReference<LongReference>
 public interface FloatReference : NumberReference<FloatReference>
 public interface DoubleReference : NumberReference<DoubleReference>
-public interface CharReference : BuiltinReference<CharReference>
-public interface StringReference : BuiltinReference<StringReference>
+public interface CharReference : ComparableReference<CharReference>
+public interface StringReference : ComparableReference<StringReference>
 public interface ByteArrayReference : BuiltinReference<ByteArrayReference>
 
 ///////////////////////////////////////////////////////////////////////////

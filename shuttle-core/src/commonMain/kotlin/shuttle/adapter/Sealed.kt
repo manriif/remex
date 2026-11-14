@@ -1,7 +1,6 @@
 package shuttle.adapter
 
 import kotlin.reflect.KClass
-import kotlin.reflect.KProperty1
 import shuttle.annotation.ShuttleGeneratedApi
 import shuttle.reference.SealedReference
 
@@ -49,7 +48,3 @@ public fun <M : Any> Importer<M>.createSealed(type: SealedType<M>): SealedRefere
 @ShuttleGeneratedApi
 public fun <M> DescriptorScope<SealedReference<M>>.describeSealedProperty(): Unit =
     property(self())
-
-// The value itself, for a type parameter that has no property reference of its own.
-@Suppress("UNCHECKED_CAST")
-private fun <T> self(): KProperty1<T, T> = Any?::self as KProperty1<T, T>

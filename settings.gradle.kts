@@ -72,6 +72,7 @@ includeBuild("shuttle-compiler-plugin")
 includeBuild("shuttle-gradle-plugin")
 
 include(":shuttle-core")
+include(":shuttle-stdlib")
 include(":shuttle-internal")
 include(":shuttle-client")
 include(":shuttle-server")

@@ -4,14 +4,15 @@ package test
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
+import kotlinx.coroutines.flow.asFlow
 import shuttle.annotation.Fault
 import shuttle.annotation.FunctionInput
 import shuttle.annotation.FunctionOutput
 import shuttle.annotation.ServerService
 import shuttle.annotation.Service
 import shuttle.annotation.ShuttleGeneratedApi
-import shuttle.fault.IllegalStateException
 import shuttle.server.service.ServerServiceFactory
+import shuttle.stdlib.IllegalStateException
 
 @FunctionInput
 class Range(val start: Int, val end: Int)
@@ -59,6 +60,8 @@ interface TestService {
     fun count(ranges: List<Range>, tags: Set<String>, codes: Array<Int>): Int
 
     suspend fun paginateIfAny(pages: Pages?, batch: Batch?)
+
+    fun sizes(count: Int): Flow<Int>
 }
 
 @ServerService(TestService::class)
@@ -81,6 +84,8 @@ class TestServerService {
     override suspend fun paginateIfAny(pages: Pages?, batch: Batch?) {
         pages?.let { paginate(it.pages, it.sink) }
     }
+
+    override fun sizes(count: Int): Flow<Int> = (1..count).asFlow()
 
     override fun failure(throwable: Throwable): Failure? = when (throwable) {
         is kotlin.IllegalStateException -> Failure(1)

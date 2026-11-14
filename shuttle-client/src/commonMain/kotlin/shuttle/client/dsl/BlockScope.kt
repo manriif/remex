@@ -27,6 +27,7 @@ import shuttle.client.dsl.reference.Condition
 import shuttle.client.dsl.reference.DeferredReference
 import shuttle.client.dsl.reference.JobReference
 import shuttle.client.dsl.reference.MutexReference
+import shuttle.client.dsl.reference.FaultReference
 import shuttle.client.dsl.reference.ThrowableReference
 import shuttle.client.fault.ConcreteCatchable
 import shuttle.client.invocable.Invocable
@@ -48,7 +49,8 @@ import shuttle.reference.Reference
 import shuttle.reference.ResourceReference
 import shuttle.reference.ShortReference
 import shuttle.reference.StringReference
-import shuttle.service.DurationMapper
+import shuttle.stdlib.DurationMapper
+import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 import kotlin.time.Duration
@@ -73,7 +75,7 @@ public interface BlockScope<Return> :
 
     public fun Abort(exitCode: IntReference): Nothing
 
-    public fun Throw(throwable: ThrowableReference<*>): Nothing
+    public fun Throw(throwable: ThrowableReference): Nothing
 
     public fun Return(value: Return): Nothing
 
@@ -108,8 +110,8 @@ public interface BlockScope<Return> :
     @ShuttleGeneratedApi
     public operator fun <T> ConcreteCatchable<*, T>.invoke(
         data: T,
-        cause: ThrowableReference<*>? = null
-    ): ThrowableReference<T>
+        cause: ThrowableReference? = null
+    ): FaultReference<T>
 
     ///////////////////////////////////////////////////////////////////////////
     // Resources
@@ -118,12 +120,23 @@ public interface BlockScope<Return> :
     // Closes the resource on the server, which no longer keeps it.
     public fun ResourceReference<*>.Close()
 
+    // Like Kotlin's use: runs the body, then closes the resource, normally or by a failure.
+    @IgnorableReturnValue
+    public fun <S : ResourceReference<*>, T> S.Use(
+        body: @BlockDsl BlockScope<Return>.(resource: S) -> T
+    ): Expression<T>
+
     ///////////////////////////////////////////////////////////////////////////
     // Optional
     ///////////////////////////////////////////////////////////////////////////
 
     // A present value, for a nullable field of an export.
     public fun <T> Optional(value: T): OptionalReference<T>
+
+    // A variable of any value, like var element by Variable(value), for the inline functions
+    // generic over their values, like those of the stdlib.
+    @ShuttleGeneratedApi
+    public fun <T> Variable(value: T): PropertyDelegateProvider<Any?, MutableProperty<T>>
 
     ///////////////////////////////////////////////////////////////////////////
     // Kotlin values
@@ -234,6 +247,13 @@ public interface BlockScope<Return> :
         body: @BlockDsl EnumWhenScope<Return, E, T>.() -> Unit
     ): Conditional<Return, T>
 
+    // Like Kotlin's when on a nullable enum. Null takes Else.
+    @IgnorableReturnValue
+    public fun <E : Enum<E>, T> When(
+        value: OptionalReference<EnumReference<E>>,
+        body: @BlockDsl EnumWhenScope<Return, E, T>.() -> Unit
+    ): Conditional<Return, T>
+
     // Like Kotlin's when with a subject, read once, each branch taking the values it equals or
     // the collections holding it. All but a Boolean also take ranges, like Kotlin's in a..b ->.
     @IgnorableReturnValue
@@ -308,7 +328,7 @@ public interface BlockScope<Return> :
         value: CompositeReference<M, P>,
         objects: SealedObjectMapper<M>,
         literal: (M) -> CompositeReference<M, P>,
-        body: @BlockDsl SealedObjectWhenScope<Return, M, T>.() -> Unit
+        body: @BlockDsl SealedObjectWhenScope<Return, M, CompositeReference<M, P>, T>.() -> Unit
     ): Conditional<Return, T>
 
     // Like Kotlin's when on a sealed hierarchy of objects, by its object, in one jump. Its
@@ -318,7 +338,7 @@ public interface BlockScope<Return> :
     public fun <M : Any, T> When(
         value: SealedObjectReference<M>,
         objects: SealedObjectMapper<M>,
-        body: @BlockDsl SealedObjectWhenScope<Return, M, T>.() -> Unit
+        body: @BlockDsl SealedObjectWhenScope<Return, M, SealedObjectReference<M>, T>.() -> Unit
     ): Conditional<Return, T>
 
     public fun Do(body: @BlockDsl DoWhileScope<Return>.(LoopControl) -> DoWhileCondition)

@@ -3,7 +3,7 @@
 package test
 
 import shuttle.annotation.Fault
-import shuttle.fault.Exception
+import shuttle.stdlib.Exception
 
 @Fault
 open class Parent(val code: Int) : Exception("parent")

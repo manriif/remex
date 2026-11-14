@@ -111,8 +111,8 @@ internal class ClientEnvironmentIrGenerator(private val pluginContext: IrPluginC
     }
 
     // operator fun invoke(clientService, other = Other(), ...) = ClientEnvironmentFactory {
-    //     Impl(register(id, CoreClientService(), CoreClientService), register(id, clientService,
-    //     ClientService), ...)
+    //     Impl(register(id, StdlibClientService(), StdlibClientService),
+    //     register(id, clientService, ClientService), ...)
     // }
     // A builtin client service is built without arguments, so is a defaulted one.
     private fun invoke(function: IrSimpleFunction) {

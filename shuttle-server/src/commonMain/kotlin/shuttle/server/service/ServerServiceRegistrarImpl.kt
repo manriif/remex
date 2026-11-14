@@ -5,7 +5,7 @@ import shuttle.server.fault.ServerFault
 import shuttle.server.fault.ServerFaultRegistrarImpl
 import shuttle.server.function.ServerFunction
 import shuttle.server.function.ServerFunctionRegistrarImpl
-import shuttle.service.CORE_SERVICE
+import shuttle.stdlib.STDLIB_SERVICE
 import shuttle.utils.closeable.UnsafeCloseableScope
 
 internal class ServerServiceRegistrarImpl(private val services: MutableMap<String, ServerService>) :
@@ -51,17 +51,17 @@ internal class ServerServiceRegistrarImpl(private val services: MutableMap<Strin
         )
     }
 
-    // The parent is in the same service, or in the core service registered first.
+    // The parent is in the same service, or in the stdlib service registered first.
     private fun parent(
         id: String,
         fault: ServerFault<*>,
         faults: List<ServerFault<*>>
     ): ServerFault<*>? {
         val model = fault.parentModel ?: return null
-        val core = services[CORE_SERVICE]?.faults.orEmpty()
+        val stdlib = services[STDLIB_SERVICE]?.faults.orEmpty()
 
         return faults.firstOrNull { it.model == model }
-            ?: core.firstOrNull { it.model == model }
+            ?: stdlib.firstOrNull { it.model == model }
             ?: error("The parent of fault ${fault.name} of service $id is not registered")
     }
 

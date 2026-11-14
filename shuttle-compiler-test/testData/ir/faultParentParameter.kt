@@ -1,8 +1,8 @@
 package test
 
 import shuttle.annotation.Fault
-import shuttle.fault.Exception
-import shuttle.fault.RuntimeException
+import shuttle.stdlib.Exception
+import shuttle.stdlib.RuntimeException
 
 // The message is read back through the inherited property, which is nullable.
 @Fault

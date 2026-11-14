@@ -7,9 +7,13 @@ import kotlinx.coroutines.test.runTest
 import shuttle.client.adapter.adapter
 import shuttle.client.ShuttleClient
 import shuttle.client.invocable.await
+import shuttle.client.stdlib.dsl.IllegalStateException
 import shuttle.database.dsl.ConnectAll
 import shuttle.database.dsl.Name
 import shuttle.database.dsl.Count
+import shuttle.database.dsl.Disks
+import shuttle.database.dsl.Largest
+import shuttle.database.dsl.Listed
 import shuttle.database.dsl.Find
 import shuttle.database.dsl.Label
 import shuttle.database.dsl.Lookup
@@ -28,6 +32,14 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import shuttle.client.stdlib.dsl.Count
+import shuttle.client.stdlib.dsl.Find
+import shuttle.client.stdlib.dsl.First
+import shuttle.client.stdlib.dsl.GetValue
+import shuttle.client.stdlib.dsl.JoinToString
+import shuttle.client.stdlib.dsl.SumOf
+import shuttle.client.stdlib.dsl.Reversed
+import shuttle.client.stdlib.dsl.ToList
 
 class ResourceTest {
 
@@ -163,6 +175,24 @@ class ResourceTest {
         assertFalse(server.disks.disks.any { it.closed })
     }
 
+    // Markers in collections, pairs and flows reach the server as the types bound to them.
+    @Test
+    fun boundContainers() = database { client, _ ->
+        val nested by client.programs.creating(Name, Named) { _ ->
+            val registry by Catalog.Registry
+            val disks by registry.Disks()
+            val largest by Largest(disks)
+            val listed by registry.Listed().ToList()
+
+            Named(
+                disks.Size.ToString() + "/" + largest.First.Label + "=" + largest.Second + "/" +
+                        listed.JoinToString(Literal(",")) { it.Label }
+            )
+        }
+
+        assertEquals("2/disk b=3/disk a,disk b", nested(Name("")).name)
+    }
+
     // Functions of the service body cross through synthesized models: a nullable handle output,
     // and a handle beside a list giving a map.
     @Test
@@ -242,6 +272,42 @@ class ResourceTest {
         assertEquals("firstsecond", names(Name("first")).name)
         server.opened.forEach { it.closed.await() }
         assertEquals(listOf("second", "first"), server.closedOrder)
+    }
+
+    // Use closes its resource when its body ends, before the resources opened after it.
+    @Test
+    fun use() = database { client, server ->
+        val names by client.programs.creating(Name, Named) { input ->
+            val first by Open(input.value).Use { connection -> connection.Name() }
+            val second by Open(Literal("second"))
+
+            Named(first + second.Name())
+        }
+
+        assertEquals("usedsecond", names(Name("used")).name)
+        server.opened.forEach { it.closed.await() }
+        assertEquals(listOf("used", "second"), server.closedOrder)
+    }
+
+    // Use closes its resource when its body fails too.
+    @Test
+    fun useFailure() = database { client, server ->
+        val names by client.programs.creating(Name, Named) { input ->
+            var label by "none"
+
+            Try<Unit> {
+                Open(input.value).Use { Throw(IllegalStateException(Literal("boom"))) }
+            }.Catch(IllegalStateException) { throwable ->
+                val error by throwable
+                label = error.data.message.OrThrow()
+            }
+
+            Named(label + Open(Literal("second")).Name())
+        }
+
+        assertEquals("boomsecond", names(Name("failed")).name)
+        server.opened.forEach { it.closed.await() }
+        assertEquals(listOf("failed", "second"), server.closedOrder)
     }
 
     // An exported resource outlives its invocation and serves the next ones.

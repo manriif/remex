@@ -15,7 +15,7 @@ internal sealed class CatchableImpl<Model : Any, Export>(
     val namespace: Short,
     val identifier: Short,
     val model: KClass<Model>,
-    // The model of the parent fault, in the same service or in the core service.
+    // The model of the parent fault, in the same service or in the stdlib service.
     val parent: KClass<*>?
 ) : Catchable<Model, Export> {
 

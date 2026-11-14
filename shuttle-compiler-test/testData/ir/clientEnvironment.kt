@@ -6,7 +6,7 @@ import shuttle.annotation.Service
 import shuttle.client.ClientEnvironmentFactory
 import shuttle.client.dsl.BlockScope
 import shuttle.reference.IntReference
-import shuttle.client.service.dsl.CountOneBits
+import shuttle.client.stdlib.dsl.CountOneBits
 
 @Service(id = "test.TestService")
 interface TestService {

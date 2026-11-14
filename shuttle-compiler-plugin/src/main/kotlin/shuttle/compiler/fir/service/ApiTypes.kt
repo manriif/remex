@@ -19,6 +19,7 @@ import org.jetbrains.kotlin.fir.types.ConeStarProjection
 import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.types.Variance
 import shuttle.compiler.Shuttle
 
 ///////////////////////////////////////////////////////////////////////////
@@ -95,25 +96,33 @@ internal fun ServiceType.Composite.reference(): TypeName {
 // Inline types
 ///////////////////////////////////////////////////////////////////////////
 
-// The parameters of an inline function or of a lambda, as the references programs hold.
-internal fun List<InlineValue>.parameters(): List<ParameterSpec> = map { value ->
-    val reference = value.type.inlineReference()!!
+// The reference programs hold for a type of an inline function, an optional for a nullable one.
+internal fun InlineType.typeName(): TypeName {
+    val reference = when (this) {
+        is InlineType.Parameter -> TypeVariableName(name.asString())
+        InlineType.Unit -> UNIT
+        is InlineType.Value -> type.programOutput()
+        is InlineType.Container -> {
+            val className = reference.className()
 
-    val type = if (value.nullable) {
-        Shuttle.Reference.optional.className().parameterizedBy(reference)
-    } else {
-        reference
+            if (arguments.isEmpty()) {
+                className
+            } else {
+                className.parameterizedBy(arguments.map { it.typeName() })
+            }
+        }
     }
 
-    ParameterSpec(value.name.asString(), type)
+    val optional = Shuttle.Reference.optional.className()
+    return if (nullable) optional.parameterizedBy(reference) else reference
 }
 
-// The reference of an inline output or of a lambda output. A model has none.
-internal fun ServiceType.inlineReference(): TypeName? = when {
-    isGeneric -> GenericType
-    isInlineOutput -> programOutput()
-    else -> null
+private fun InlineArgument.typeName(): TypeName = when (variance) {
+    Variance.IN_VARIANCE -> consumerOf(type.typeName())
+    Variance.OUT_VARIANCE -> producerOf(type.typeName())
+    Variance.INVARIANT -> type.typeName()
 }
 
-// The type parameter of an inline function, which AnyValue stands for.
-internal val GenericType = TypeVariableName("T")
+// A type parameter of an inline function, bounded by references.
+internal fun InlineTypeParameter.typeVariable(): TypeVariableName =
+    TypeVariableName(name.asString(), bounds.map { it.typeName() })

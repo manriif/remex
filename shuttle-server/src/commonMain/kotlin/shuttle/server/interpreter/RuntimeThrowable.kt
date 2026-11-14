@@ -48,7 +48,7 @@ internal sealed class RuntimeThrowable {
     }
 
     // A Kotlin throwable, from a service function or an instruction. Cancellation is no fault.
-    // The faults of the called service are tried with the core ones, once.
+    // The faults of the called service are tried with the stdlib ones, once.
     class Kotlin(
         override val throwable: Throwable,
         private val namespace: Short?

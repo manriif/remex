@@ -97,7 +97,7 @@ public class IfNotNullJumpInstruction(index: Short) : JumpInstruction(index) {
 }
 /**
  * Pops an Int and continues at its target, the first target being the one of the first value.
- * A value without target continues at the default index.
+ * A value without target, or null, continues at the default index.
  */
 public class SwitchJumpInstruction(
     public val first: Int,

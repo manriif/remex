@@ -13,7 +13,7 @@ import shuttle.client.ClientEnvironmentFactory
 import shuttle.client.ShuttleClient
 import shuttle.client.adapter.adapter
 import shuttle.client.invocable.await
-import shuttle.client.service.dsl.CountOneBits
+import shuttle.client.stdlib.dsl.CountOneBits
 import shuttle.server.ShuttleServer
 import shuttle.transport.memory.MemoryTransport
 import kotlin.test.Test

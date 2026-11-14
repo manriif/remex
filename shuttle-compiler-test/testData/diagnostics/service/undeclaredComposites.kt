@@ -38,10 +38,10 @@ interface DependentService {
 }
 
 // Uses it without declaring it, in an input below a nullable model and in an output.
-<!UNDECLARED_COMPOSITE, UNDECLARED_COMPOSITE!>@Service(id = "test.UndeclaredService")<!>
+@Service(id = "test.UndeclaredService")
 interface UndeclaredService {
 
-    fun checkNested(check: Check?): Int
+    <!UNDECLARED_COMPOSITE!>fun checkNested(check: Check?): Int<!>
 
-    fun report(value: Int): Report
+    <!UNDECLARED_COMPOSITE!>fun report(value: Int): Report<!>
 }

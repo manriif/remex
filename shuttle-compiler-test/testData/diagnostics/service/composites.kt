@@ -33,8 +33,8 @@ object PlainMapper : Mapper<Status, Plain> {
     override fun unmap(transfer: Plain): Status = Status.Ok
 }
 
-<!INVALID_MAPPER!>@Service(id = "test.ClassMapperService", composites = [Composite(Status::class, ClassMapper::class)])<!>
+@Service(id = "test.ClassMapperService", composites = [<!INVALID_MAPPER!>Composite(Status::class, ClassMapper::class)<!>])
 interface ClassMapperService
 
-<!INVALID_MAPPER!>@Service(id = "test.PlainMapperService", composites = [Composite(Status::class, PlainMapper::class)])<!>
+@Service(id = "test.PlainMapperService", composites = [<!INVALID_MAPPER!>Composite(Status::class, PlainMapper::class)<!>])
 interface PlainMapperService

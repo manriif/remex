@@ -1,7 +1,7 @@
 package shuttle.sealed
 
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.FlowCollector
+import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.fold
 import shuttle.annotation.ClientEnvironment
 import shuttle.annotation.ClientService
@@ -116,9 +116,7 @@ class SealedServerService {
         return Row(values, values.firstOrNull())
     }
 
-    override suspend fun values(count: Int, collector: FlowCollector<SqlValue>) {
-        rowOf(count).values.forEach { collector.emit(it) }
-    }
+    override fun values(count: Int): Flow<SqlValue> = rowOf(count).values.asFlow()
 
     override fun eval(expr: Expr): Int = when (expr) {
         is Expr.Num -> expr.value

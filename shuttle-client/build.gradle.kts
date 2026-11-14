@@ -33,7 +33,7 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.shuttleInternal)
             implementation(projects.shuttleUtils)
-            api(projects.shuttleCore)
+            api(projects.shuttleStdlib)
             api(projects.shuttleTransport.shuttleTransportCore)
         }
     }

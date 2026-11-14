@@ -34,6 +34,7 @@ import org.jetbrains.kotlin.ir.util.primaryConstructor
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
+import shuttle.compiler.fir.service.isStandard
 import shuttle.compiler.Kotlinx
 import shuttle.compiler.Shuttle
 import shuttle.compiler.fir.service.ClientServiceNames
@@ -59,8 +60,8 @@ internal class IrServiceFunction(
 
 // A function or property of the service body, or a member of one of its markers, by its declared
 // types. Its inputs are named like the fields of its synthesized input: the receiver unless it is
-// an object, then the parameters. A flow function returns no output, its server function emits
-// the elements into a collector it takes last. The server implements a property as one.
+// an object, then the parameters. A flow function returns no output, its elements cross through a
+// collector its input takes last. The server implements a property as one.
 // A defaulted parameter left out takes the default its generated function computes from the
 // earlier inputs that function takes. Its trailing function-typed parameters take the lambdas of
 // programs, which cross no wire and come after the inputs.
@@ -128,9 +129,9 @@ internal class IrService(
 // The service a class declares, for the code generated in its own module.
 internal fun IrClass.declaredService(): IrService? = service()
 
-// Every service may use the core composites, every environment holds the core service.
-internal fun DeclarationFinder.coreComposites(): Map<IrClass, IrClass> =
-    findClass(Shuttle.Service.core)?.owner?.service()?.composites.orEmpty()
+// Every service may use the stdlib composites, every environment holds the stdlib service.
+internal fun DeclarationFinder.stdlibComposites(): Map<IrClass, IrClass> =
+    findClass(Shuttle.Stdlib.service)?.owner?.service()?.composites.orEmpty()
 
 // The matcher of a fault in a client or server service, from the Faults interface of the service.
 // A service implements it itself or through an interface it implements.
@@ -251,7 +252,9 @@ private fun IrClass.declaredFunctions(
     markers: List<IrClass>,
     synthesized: SynthesizedModels
 ): List<IrServiceFunction> {
-    val members = members(memberOf = null) + markers.flatMap { it.members(memberOf = it) }
+    val members = members(memberOf = null) + markers
+        .filter { it.classId?.isStandard != true }
+        .flatMap { it.members(memberOf = it) }
 
     val defaults = declarations.filterIsInstance<IrClass>().firstOrNull {
         it.classId == classId?.let(ServiceNames::defaults)

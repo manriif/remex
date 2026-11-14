@@ -27,11 +27,19 @@ internal class ApiProgram(
     val typeVariables: List<TypeVariableName> = emptyList(),
     val contexts: List<ContextParameter>? = null,
     val setter: CodeBlock? = null,
-    val deprecation: AnnotationSpec? = null
+    val annotations: List<AnnotationSpec> = emptyList()
 ) {
 
-    // The property of a var, its setter taking a value of its type.
-    fun withSetter(setter: CodeBlock): ApiProgram = ApiProgram(
+    // Like a data class copy, of the parts that change. The class stays plain, since programs
+    // key maps by identity.
+    fun copy(
+        name: String = this.name,
+        receiver: ParameterSpec? = this.receiver,
+        body: CodeBlock = this.body,
+        contexts: List<ContextParameter>? = this.contexts,
+        setter: CodeBlock? = this.setter,
+        annotations: List<AnnotationSpec> = this.annotations
+    ): ApiProgram = ApiProgram(
         name = name,
         receiver = receiver,
         parameters = parameters,
@@ -42,36 +50,7 @@ internal class ApiProgram(
         typeVariables = typeVariables,
         contexts = contexts,
         setter = setter,
-        deprecation = deprecation
-    )
-
-    // Deprecated like the declaration it calls.
-    fun deprecated(deprecation: AnnotationSpec?): ApiProgram = ApiProgram(
-        name = name,
-        receiver = receiver,
-        parameters = parameters,
-        returns = returns,
-        body = body,
-        property = property,
-        modifiers = modifiers,
-        typeVariables = typeVariables,
-        contexts = contexts,
-        setter = setter,
-        deprecation = deprecation
-    )
-
-    fun renamed(name: String): ApiProgram = ApiProgram(
-        name = name,
-        receiver = receiver,
-        parameters = parameters,
-        returns = returns,
-        body = body,
-        property = property,
-        modifiers = modifiers,
-        typeVariables = typeVariables,
-        contexts = contexts,
-        setter = setter,
-        deprecation = deprecation
+        annotations = annotations
     )
 
     val erasure: String
@@ -95,7 +74,7 @@ internal class ApiProgram(
             .build()
 
         return PropertySpec.builder(name, returns)
-            .apply { deprecation?.let(::addAnnotation) }
+            .addAnnotations(annotations)
             .contextParameters(this.contexts ?: contexts)
             .apply { receiver?.let { receiver(it.type) } }
             .getter(getter)
@@ -118,7 +97,7 @@ internal class ApiProgram(
         contexts: List<ContextParameter>,
         jvmName: String?
     ): FunSpec = FunSpec.builder(name)
-        .apply { deprecation?.let(::addAnnotation) }
+        .addAnnotations(annotations)
         .addModifiers(modifiers)
         .addTypeVariables(typeVariables)
         .contextParameters(this.contexts ?: contexts)
@@ -150,9 +129,11 @@ internal fun List<ApiProgram>.jvmNames(): Map<ApiProgram, String> =
         }
         .toMap()
 
+// Like the JVM erases it: a type variable is its first bound, or Any.
 private fun TypeName.erased(): String = when (this) {
     is ClassName -> canonicalName
     is ParameterizedTypeName -> rawType.canonicalName
+    is TypeVariableName -> bounds.firstOrNull()?.erased() ?: "kotlin.Any"
     else -> toString()
 }
 

@@ -13,19 +13,6 @@ public class LimitReachedException(message: String) : RuntimeException(message)
 // Byte
 ///////////////////////////////////////////////////////////////////////////
 
-public fun Int.toByteChecking(
-    maxValue: Byte = Byte.MAX_VALUE,
-    lazyMessage: () -> String = {
-        "Integer value exceed the maximum allowed Byte value ($this > $maxValue)"
-    }
-): Byte {
-    if (this >= maxValue.toInt()) {
-        throw LimitReachedException(lazyMessage())
-    }
-
-    return toByte()
-}
-
 /**
  * Returns the actual value held by this [AtomicInt] and increments it, throwing a
  * [LimitReachedException] if the maximum allowed value have been reached.

@@ -146,7 +146,7 @@ internal val FirResolvedQualifier.namedClassId: ClassId?
 
 // The first name is a classifier the file sees, or the start of a package.
 // The importing scopes go from the lowest priority to the highest, so an explicit import beats
-// a default one, like shuttle.fault.Error beats kotlin.Error.
+// a default one, like shuttle.stdlib.Error beats kotlin.Error.
 internal fun List<Name>.resolveIn(file: FirFile, session: FirSession): ClassId? {
     val scopes = createImportingScopes(file, session, ScopeSession()).asReversed()
     val classifier = scopes.firstNotNullOfOrNull { it.getSingleClassifier(first()) }

@@ -57,6 +57,7 @@ import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
+import shuttle.compiler.Kotlinx
 import shuttle.compiler.Shuttle
 import shuttle.compiler.Shuttle.Server.Service.ServerServiceFactory
 import shuttle.compiler.Shuttle.Server.Service.ServerServiceRegistrars
@@ -179,7 +180,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         val (registrars, instance) = parameters
         val finder = pluginContext.finderForSource(function.file)
         val bindings = serverService.bindings()
-        val composites = finder.coreComposites() + service.composites
+        val composites = finder.stdlibComposites() + service.composites
         val codec = ServerCodec(
             pluginContext = pluginContext,
             finder = finder,
@@ -195,8 +196,6 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
             reader = finder.type(Shuttle.Server.Adapter.argumentReader),
             functionWriter = finder.type(Shuttle.Server.Adapter.functionResultWriter),
             writer = finder.type(Shuttle.Server.Adapter.resultWriter),
-            handle = finder.findClass(Shuttle.Resource.handle)!!,
-            serverHandle = finder.findClass(Shuttle.Handle.serverHandle)!!,
             bindings = bindings
         )
 
@@ -205,9 +204,10 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
                 val called = serverService.called(serviceFunction, service, types, finder)
                 val functions = registrar(registrars, ServerServiceRegistrars.functions)
 
-                // The overload whose call lambda is suspend exactly when the implementation is.
-                // A blocking implementation runs through createBlocking, off the program thread.
-                val suspend = called.implementation.isSuspend
+                // The overload whose call lambda is suspend exactly when the implementation is,
+                // or collects the flow it returns. A blocking implementation runs through
+                // createBlocking, off the program thread.
+                val suspend = called.implementation.isSuspend || called.collect != null
                 val blocking = !suspend && serverService.isBlocking(called.implementation)
 
                 val create = functions.type.classOrFail.owner.functions.single {
@@ -283,13 +283,15 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
 
     // How the server calls a function: the implementation, its inputs by name and wire type read
     // in order, their defaults, the lambdas read after them, and the wire type of its output, null
-    // for Unit.
+    // for Unit. A flow function reads its collector last, and collects the flow its
+    // implementation returns into it.
     private class CalledFunction(
         val implementation: IrSimpleFunction,
         val inputs: List<Pair<Name, IrType>>,
         val defaults: Map<Name, IrSimpleFunction>,
         val lambdas: List<IrType>,
         val output: IrType?,
+        val collect: IrSimpleFunction?,
         val signature: Long
     )
 
@@ -302,7 +304,13 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
     ): CalledFunction {
         val declared = function.declared
         val inputs = declared.wireInputs(service, finder)
-        val unwrapped = inputs.map { types.unwrapped(it.second) }
+        val flow = finder.findClass(Kotlinx.Coroutines.Flow.flow)!!.owner
+        val collect = flow.functions.single { it.name == Kotlinx.Coroutines.Flow.collect }
+            .takeIf { declared.flowElement != null }
+
+        // The collector is not passed, the implementation returns the flow instead.
+        val passed = if (collect != null) inputs.dropLast(1) else inputs
+        val unwrapped = passed.map { types.unwrapped(it.second) }
         val lambdas = declared.wireLambdas(service, finder)
 
         // An object receiver is not read, the call passes the object.
@@ -322,12 +330,14 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
             defaults = declared.defaults,
             lambdas = lambdas,
             output = declared.wireOutput(service, finder),
+            collect = collect,
             signature = declared.signature(function.name, service, finder)
         )
     }
 
     // { reader, writer -> writer.write(service.name(reader.read(), ...)) }
     // Suspend only when the implementation is, so a regular function is called directly.
+    // A flow function is { reader, writer -> service.name(reader.read(), ...).collect(collector) }.
     // A blocking one is { reader, writer, blocking -> writer.write(blocking.run { ... }) }: only
     // the implementation leaves the program thread, its arguments and result stay on it.
     private fun IrBuilderWithScope.call(
@@ -359,7 +369,8 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
                 irGet(irTemporary(with(codec) { readLambda(type, arguments) }))
             }
 
-            val values = inputs + lambdas
+            val collector = inputs.lastOrNull()?.takeIf { called.collect != null }
+            val values = (if (collector != null) inputs.dropLast(1) else inputs) + lambdas
 
             val call = irCall(called.implementation.symbol).apply {
                 this.arguments[0] = irGet(instance)
@@ -381,9 +392,14 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
                 call
             }
 
-            when (val output = called.output) {
-                null -> +returned
-                else -> +with(codec) { writeReturned(returned, output, results) }
+            when {
+                collector != null -> +irCall(called.collect!!.symbol).apply {
+                    this.arguments[0] = returned
+                    this.arguments[1] = collector
+                }
+
+                called.output == null -> +returned
+                else -> +with(codec) { writeReturned(returned, called.output, results) }
             }
         }
     }
@@ -575,22 +591,11 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         val reader: IrType,
         val functionWriter: IrType,
         val writer: IrType,
-        val handle: IrClassSymbol,
-        val serverHandle: IrClassSymbol,
         val bindings: Map<IrClass, IrClass>
     ) {
 
-        // The server implementation takes the concrete type bound to the handle's marker.
-        fun unwrapped(type: IrType): IrType = when (type.classifierOrNull) {
-            handle, serverHandle -> {
-                val marker = (type as IrSimpleType).arguments.single().typeOrNull!!
-                val resource = bindings.getValue(marker.classOrFail.owner).defaultType
-
-                if (type.isMarkedNullable()) resource.makeNullable() else resource
-            }
-
-            else -> type
-        }
+        // The server implementation takes the concrete types bound to the markers.
+        fun unwrapped(type: IrType): IrType = type.serverType(bindings)
     }
 
     private fun DeclarationFinder.type(classId: ClassId): IrType =

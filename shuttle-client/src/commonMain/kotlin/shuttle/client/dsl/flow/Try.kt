@@ -6,7 +6,7 @@ import shuttle.client.dsl.BlockDsl
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.Expression
 import shuttle.client.dsl.ExpressionInternal
-import shuttle.client.dsl.reference.ThrowableReference
+import shuttle.client.dsl.reference.FaultReference
 import shuttle.client.fault.Catchable
 
 public abstract class Try<R, T> internal constructor() : ExpressionInternal<R, T> {
@@ -14,7 +14,7 @@ public abstract class Try<R, T> internal constructor() : ExpressionInternal<R, T
     @IgnorableReturnValue
     public abstract fun <U> Catch(
         catchable: Catchable<*, U>,
-        body: @BlockDsl BlockScope<R>.(throwable: ThrowableReference<U>) -> T
+        body: @BlockDsl BlockScope<R>.(throwable: FaultReference<U>) -> T
     ): Try<R, T>
 
     @IgnorableReturnValue

@@ -82,7 +82,7 @@ interface TestEnvironment : Provider, Provider {
 
     operator fun invoke(testClientService: TestClientService = TestClientService()): ClientEnvironmentFactory<TestEnvironment> {
       return local fun <anonymous>(registrar: ClientServiceRegistrar): TestEnvironment {
-        return Impl(service0 = registrar.register<CoreClientService, Stub>(id = "shuttle.builtin.CoreService", service = CoreClientService(), factory = Companion), service1 = registrar.register<TestClientService, Stub>(id = "test.TestService", service = testClientService, factory = Companion))
+        return Impl(service0 = registrar.register<StdlibClientService, Stub>(id = "shuttle.stdlib.StdlibService", service = StdlibClientService(), factory = Companion), service1 = registrar.register<TestClientService, Stub>(id = "test.TestService", service = testClientService, factory = Companion))
       }
  /*-> ClientEnvironmentFactory<TestEnvironment> */
     }

@@ -7,7 +7,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import shuttle.client.ShuttleClient
 import shuttle.client.adapter.adapter
-import shuttle.client.service.dsl.IllegalStateException
+import shuttle.client.stdlib.dsl.IllegalStateException
 import shuttle.lambda.dsl.Accumulate
 import shuttle.lambda.dsl.Attempt
 import shuttle.lambda.dsl.Authorize

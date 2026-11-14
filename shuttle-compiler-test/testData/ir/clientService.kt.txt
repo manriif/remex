@@ -81,7 +81,7 @@ package test
 
 interface TestClientServiceInlines {
   context(provider: Provider)
-  abstract fun <R : Any?> BlockScope<R>.orZero(receiver: IntReference, fallback: @ExtensionFunctionType Function1<BlockScope<R>, IntReference>): IntReference
+  abstract fun <Return : Any?> BlockScope<Return>.orZero(receiver: IntReference, fallback: @ExtensionFunctionType Function1<BlockScope<Return>, IntReference>): IntReference
 
 }
 

@@ -3,8 +3,8 @@
 package test
 
 import shuttle.annotation.Fault
-import shuttle.fault.Exception
-import shuttle.fault.IllegalStateException
+import shuttle.stdlib.Exception
+import shuttle.stdlib.IllegalStateException
 
 @Fault
 <!MISSING_FAULT_PARENT!>class Orphan<!>(val code: Int)

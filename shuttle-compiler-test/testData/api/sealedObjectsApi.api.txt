@@ -72,7 +72,7 @@ public fun Null(type: KClass<Code>): OptionalReference<CodeReference> = scope.Op
 public infix fun CodeReference.Is(`value`: Code): BooleanReference = sealedObjectIs(this, CodeObjects, `value`)
 
 @JvmName("WhenCode")
-public fun <R, T> BlockScope<R>.When(`value`: CodeReference, body: SealedObjectWhenScope<R, Code, T>.() -> Unit): Conditional<R, T> = When(`value`, CodeObjects, body)
+public fun <R, T> BlockScope<R>.When(`value`: CodeReference, body: SealedObjectWhenScope<R, Code, CodeReference, T>.() -> Unit): Conditional<R, T> = When(`value`, CodeObjects, body)
 
 internal val PrefixObjects: SealedObjectMapper<Prefix> =
     SealedObjectMapper(listOf(Prefix.Main, Prefix.Temp), listOf(1, 1))
@@ -93,4 +93,4 @@ public fun Null(type: KClass<Prefix>): OptionalReference<PrefixReference> = scop
 public infix fun PrefixReference.Is(`value`: Prefix): BooleanReference = sealedObjectIs(this, PrefixObjects, `value`)
 
 @JvmName("WhenPrefix")
-public fun <R, T> BlockScope<R>.When(`value`: PrefixReference, body: SealedObjectWhenScope<R, Prefix, T>.() -> Unit): Conditional<R, T> = When(`value`, PrefixObjects, body)
+public fun <R, T> BlockScope<R>.When(`value`: PrefixReference, body: SealedObjectWhenScope<R, Prefix, PrefixReference, T>.() -> Unit): Conditional<R, T> = When(`value`, PrefixObjects, body)

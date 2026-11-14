@@ -3,6 +3,7 @@ package shuttle.stream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.fold
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.take
@@ -19,7 +20,7 @@ import shuttle.annotation.ProgramTransfer
 import shuttle.annotation.ServerEnvironment
 import shuttle.annotation.ServerService
 import shuttle.annotation.Service
-import shuttle.fault.IllegalArgumentException
+import shuttle.stdlib.IllegalArgumentException
 
 @FunctionInput
 class Numbers(val values: Flow<Int>)
@@ -118,16 +119,16 @@ class StreamServerService : StreamFaults {
         repeat(count) { sink.emit(it) }
     }
 
-    override suspend fun ticks(count: Int, collector: FlowCollector<Tick>) {
-        repeat(count) { collector.emit(Tick(it, if (it % 2 == 0) "even" else null)) }
+    override fun ticks(count: Int): Flow<Tick> = flow {
+        repeat(count) { emit(Tick(it, if (it % 2 == 0) "even" else null)) }
     }
 
-    override suspend fun gaps(count: Int, collector: FlowCollector<Int?>) {
-        repeat(count) { collector.emit(it.takeIf { it % 2 == 0 }) }
+    override fun gaps(count: Int): Flow<Int?> = flow {
+        repeat(count) { emit(it.takeIf { it % 2 == 0 }) }
     }
 
-    override suspend fun batches(count: Int, collector: FlowCollector<List<Int>>) {
-        repeat(count) { collector.emit(List(it) { index -> index }) }
+    override fun batches(count: Int): Flow<List<Int>> = flow {
+        repeat(count) { emit(List(it) { index -> index }) }
     }
 
     override suspend fun chunkTotals(chunks: Flow<Chunk>): List<String> = chunks.map { chunk ->

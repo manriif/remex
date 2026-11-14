@@ -10,7 +10,7 @@ class Indexed(val index: Int, val value: Char?)
 
 // Inline functions take and return references programs hold, their lambdas too. A stream or a
 // model has none.
-<!UNSUPPORTED_INLINE_TYPE, UNSUPPORTED_INLINE_TYPE, UNSUPPORTED_INLINE_TYPE!>@Service(id = "test.InlineService")<!>
+@Service(id = "test.InlineService")
 interface InlineService {
 
     @Inline
@@ -25,9 +25,9 @@ interface InlineService {
     @Inline
     fun sum(values: Flow<Int>): Int
 
-    @Inline
-    fun index(value: Int): Indexed
+    <!UNSUPPORTED_INLINE_TYPE!>@Inline
+    fun index(value: Int): Indexed<!>
 
-    @Inline
-    fun String.each(action: (Char) -> Indexed)
+    <!UNSUPPORTED_INLINE_TYPE!>@Inline
+    fun String.each(action: (Char) -> Indexed)<!>
 }

@@ -43,10 +43,9 @@ import shuttle.server.interpreter.invalid
 import shuttle.server.interpreter.match
 import shuttle.server.resource.ResourceCounter
 import shuttle.server.resource.SessionResources
-import shuttle.server.service.BuiltinCoreService
+import shuttle.server.stdlib.BuiltinStdlibService
 import shuttle.server.service.FunctionKey
 import shuttle.server.service.ServerService
-import shuttle.server.service.ServiceComponent
 import shuttle.session.FlowClosure
 import shuttle.session.Leaf
 import shuttle.session.MessageKind
@@ -65,7 +64,7 @@ import shuttle.value.ValueType
 internal class ServerSession private constructor(
     private val connection: Connection,
     private val services: List<ConnectedService>,
-    private val core: Short,
+    private val stdlib: Short,
     counter: ResourceCounter,
     private val options: ServerOptions
 ) {
@@ -366,12 +365,12 @@ internal class ServerSession private constructor(
                 ?: invalid("Fault $identifier of service $namespace does not exist")
 
         // Every fault of the server is tried, even those the client does not know.
-        // A fault of the service beats every core fault, as a descendant or declared first.
-        // So the core faults are tried only when none of the service fits.
-        // The core throwable fault fits any throwable.
+        // A fault of the service beats every stdlib fault, as a descendant or declared first.
+        // So the stdlib faults are tried only when none of the service fits.
+        // The stdlib throwable fault fits any throwable.
         override fun match(throwable: Throwable, namespace: Short?): FaultMatch {
-            val own = namespace?.takeIf { it != core }?.let { service(it).service.faults }
-            val builtins = services[core.toInt()].service.faults
+            val own = namespace?.takeIf { it != stdlib }?.let { service(it).service.faults }
+            val builtins = services[stdlib.toInt()].service.faults
 
             return own?.match(throwable)
                 ?: builtins.match(throwable)
@@ -554,11 +553,11 @@ internal class ServerSession private constructor(
 
             val services = decodeList { resolve(services) }
 
-            val core = services.indexOfFirst { it.service === BuiltinCoreService }
+            val stdlib = services.indexOfFirst { it.service === BuiltinStdlibService }
                 .takeIf { it >= 0 }
-                ?: refuse("The client does not declare the core service")
+                ?: refuse("The client does not declare the stdlib service")
 
-            return ServerSession(connection, services, core.toShort(), counter, options)
+            return ServerSession(connection, services, stdlib.toShort(), counter, options)
         }
 
         // The service as the client knows it, with only the entries it lists.
@@ -566,29 +565,29 @@ internal class ServerSession private constructor(
             val id = readString()
             val service = services[id] ?: refuse("Service $id is not offered")
             val functions = functions(service)
-            val faults = check("Fault", id, service.faults) { ancestors(it) }
+            val faults = faults(service)
 
             return ConnectedService(service, functions, faults)
         }
 
         // Faults only grow by appending, so the client lists a prefix of the server faults.
         // Removing or reordering one needs a new service, the new major.
-        private fun <T : ServiceComponent> Reader.check(
-            kind: String,
-            service: String,
-            entries: List<T>,
-            details: Reader.(entry: T) -> Unit = {}
-        ): List<T> = decodeList { index ->
+        private fun Reader.faults(
+            service: ServerService
+        ): List<ServerFault<*>> = decodeList { index ->
             val name = readString()
             val signature = readLong()
-            val entry = entries.getOrNull(index)
+            val fault = service.faults.getOrNull(index)
+            val known = "Fault $name at $index of service ${service.id}"
 
-            if (entry == null || entry.name != name || entry.signature != signature) {
-                refuse("$kind $name at $index of service $service does not match the server")
+            when {
+                fault == null -> refuse("$known is not offered")
+                fault.name != name -> refuse("$known is ${fault.name} on the server")
+                fault.signature != signature -> refuse("$known has other fields on the server")
             }
 
-            details(entry)
-            entry
+            ancestors(fault)
+            fault
         }
 
         // A function is matched by receiver, name and signature, like Kotlin binary compatibility
@@ -598,10 +597,22 @@ internal class ServerSession private constructor(
             val receiver = if (readBoolean()) readString() else null
             val name = readString()
             val signature = readLong()
-            val qualified = receiver?.let { "$it.$name" } ?: name
 
             service.functionsByKey[FunctionKey(receiver, name, signature)]
-                ?: refuse("Function $qualified of service ${service.id} is not offered")
+                ?: refuse(service.unmatched(receiver, name))
+        }
+
+        // Tells a function the server lacks from one it offers with other types.
+        private fun ServerService.unmatched(receiver: String?, name: String): String {
+            val qualified = receiver?.let { "$it.$name" } ?: name
+            val retyped = functions.any { it.receiver == receiver && it.name == name }
+
+            return if (retyped) {
+                "Function $qualified of service $id has another signature on the server, " +
+                        "its parameter types, defaults or return type differ"
+            } else {
+                "Function $qualified of service $id is not offered"
+            }
         }
 
         // Like Kotlin binary compatibility, a server may insert ancestors but never remove one.
@@ -613,12 +624,17 @@ internal class ServerSession private constructor(
                 .map { it.service to it.name }
                 .iterator()
 
-            val ordered = known.all { ancestor ->
-                ancestors.asSequence().any { it == ancestor }
+            val lost = known.firstOrNull { ancestor ->
+                ancestors.asSequence().none { it == ancestor }
             }
 
-            if (!ordered) {
-                refuse("The ancestors of fault ${fault.name} of service ${fault.service} changed")
+            if (lost != null) {
+                val (service, name) = lost
+
+                refuse(
+                    "The ancestors of fault ${fault.name} of service ${fault.service} changed, " +
+                            "$name of service $service is missing or out of order"
+                )
             }
         }
 

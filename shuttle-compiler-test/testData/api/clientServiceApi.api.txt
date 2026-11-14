@@ -70,6 +70,7 @@ import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.flow.Conditional
 import shuttle.client.dsl.flow.SubjectWhenScope
 import shuttle.client.dsl.literal.LiteralScope
+import shuttle.client.dsl.reference.FaultReference
 import shuttle.client.dsl.reference.ThrowableReference
 import shuttle.client.fault.ConcreteCatchable
 import shuttle.reference.BuiltinAdapters
@@ -141,16 +142,16 @@ public val SQLiteException: ConcreteCatchable<SQLiteException, SQLiteException.E
   get() = provider[ApiClientService].`sqLiteException$2`
 
 context(provider: ApiClientService.Provider, scope: BlockScope<*>)
-public fun Failure(message: OptionalReference<StringReference>, cause: ThrowableReference<*>? = null): ThrowableReference<Failure.Export> = with(scope) { provider[ApiClientService].`failure$0`(test.Failure.Export(message), cause) }
+public fun Failure(message: OptionalReference<StringReference>, cause: ThrowableReference? = null): FaultReference<Failure.Export> = with(scope) { provider[ApiClientService].`failure$0`(test.Failure.Export(message), cause) }
 
 @JvmName("ThrowTimeout")
 context(provider: ApiClientService.Provider, scope: BlockScope<*>)
-public fun Throw(fault: ConcreteCatchable<Timeout, Timeout.Export>, cause: ThrowableReference<*>? = null): Nothing {
+public fun Throw(fault: ConcreteCatchable<Timeout, Timeout.Export>, cause: ThrowableReference? = null): Nothing {
   with(scope) { Throw(fault(test.Timeout.Export(), cause)) }
 }
 
 context(provider: ApiClientService.Provider, scope: BlockScope<*>)
-public fun SQLiteException(code: IntReference, cause: ThrowableReference<*>? = null): ThrowableReference<SQLiteException.Export> = with(scope) { provider[ApiClientService].`sqLiteException$2`(test.SQLiteException.Export(code), cause) }
+public fun SQLiteException(code: IntReference, cause: ThrowableReference? = null): FaultReference<SQLiteException.Export> = with(scope) { provider[ApiClientService].`sqLiteException$2`(test.SQLiteException.Export(code), cause) }
 
 public typealias LevelReference = CompositeReference<Level, LevelMapper>
 

@@ -10,7 +10,7 @@ import shuttle.annotation.ProgramOutput
 import shuttle.annotation.ServerEnvironment
 import shuttle.annotation.ServerService
 import shuttle.annotation.Service
-import shuttle.fault.IllegalStateException
+import shuttle.stdlib.IllegalStateException
 
 ///////////////////////////////////////////////////////////////////////////
 // Shared

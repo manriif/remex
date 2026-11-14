@@ -29,6 +29,9 @@ import shuttle.instruction.CancelTaskInstruction
 import shuttle.instruction.CatchEnterExceptionInstruction
 import shuttle.instruction.CatchLeaveExceptionInstruction
 import shuttle.instruction.CharConversionInstruction
+import shuttle.instruction.CastExceptionInstruction
+import shuttle.instruction.CauseExceptionInstruction
+import shuttle.instruction.MessageExceptionInstruction
 import shuttle.instruction.CheckExceptionInstruction
 import shuttle.instruction.CloseResourceInstruction
 import shuttle.instruction.CloseStreamInstruction
@@ -64,6 +67,7 @@ import shuttle.instruction.SplitStringListInstruction
 import shuttle.instruction.LinesStringListInstruction
 import shuttle.instruction.CharsStringListInstruction
 import shuttle.instruction.BytesListInstruction
+import shuttle.instruction.CreateByteArrayInstruction
 import shuttle.instruction.FillListInstruction
 import shuttle.instruction.ReplaceAllListInstruction
 import shuttle.instruction.MinusKeysMapInstruction
@@ -391,6 +395,19 @@ internal class Task(
                 push(OfBoolean(throwable.isFault(fault, host)))
             }
 
+            is CastExceptionInstruction -> cast(instruction)
+
+            CauseExceptionInstruction -> {
+                val throwable = invocation.resolve<RuntimeThrowable>(pop())
+                push(throwable.cause?.let(invocation::handle) ?: Null)
+            }
+
+            MessageExceptionInstruction -> {
+                val throwable = invocation.resolve<RuntimeThrowable>(pop())
+                val message: RuntimeValue = throwable.throwable.message?.let(::OfString) ?: Null
+                push(message)
+            }
+
             is CreateExceptionInstruction -> create(instruction)
 
             is PullExceptionInstruction -> {
@@ -707,6 +724,8 @@ internal class Task(
                 val chars = pop().asString().toList()
                 push(invocation.handle(chars.mapTo(ArrayList()) { leafElement(OfChar(it)) }))
             }
+
+            CreateByteArrayInstruction -> push(RuntimeValue.OfByteArray(ByteArray(pop().asInt())))
 
             BytesListInstruction -> {
                 val bytes = pop().asByteArray().toList()
@@ -1044,6 +1063,18 @@ internal class Task(
     ///////////////////////////////////////////////////////////////////////////
 
     // Like as? or, when strict, like as.
+    private fun cast(instruction: CastExceptionInstruction) {
+        val value = pop()
+        val throwable = invocation.resolve<RuntimeThrowable>(value)
+        val fault = host.fault(instruction.namespace, instruction.identifier)
+
+        when {
+            throwable.isFault(fault, host) -> push(value)
+            !instruction.strict -> push(Null)
+            else -> throw ClassCastException("The throwable is not a ${fault.name}")
+        }
+    }
+
     private fun case(instruction: CaseSealedInstruction) {
         val value = pop()
         val case = if (value == Null) null else invocation.resolve<SealedValue>(value).case
@@ -1070,9 +1101,11 @@ internal class Task(
         (value as? RuntimeValue.OfHandle)?.value as? SealedValue
 
     // Like a jump, a loop through it still stops when cancelled.
+    // Null, like a nullable enum, continues at the default.
     private suspend fun switch(instruction: SwitchJumpInstruction) {
-        val value = pop().asInt()
-        val target = instruction.targets.getOrNull(value - instruction.first)
+        val value = pop()
+        val position = if (value == Null) null else value.asInt()
+        val target = position?.let { instruction.targets.getOrNull(it - instruction.first) }
 
         currentCoroutineContext().ensureActive()
         next = (target ?: instruction.default).toInt()

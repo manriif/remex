@@ -27,40 +27,6 @@ public interface StringOperations {
 
     public operator fun StringReference.get(index: Int): CharReference = Get(index)
 
-    public fun StringReference.IsEmpty(): BooleanReference = impl.IsEmpty()
-
-    public fun StringReference.IsNotEmpty(): BooleanReference = impl.IsNotEmpty()
-
-    public fun StringReference.Contains(
-        other: StringReference,
-        ignoreCase: Boolean = false
-    ): BooleanReference = impl.Contains(other, ignoreCase)
-
-    public fun StringReference.Contains(
-        other: String,
-        ignoreCase: Boolean = false
-    ): BooleanReference = impl.Contains(other, ignoreCase)
-
-    public fun StringReference.StartsWith(
-        other: StringReference,
-        ignoreCase: Boolean = false
-    ): BooleanReference = impl.StartsWith(other, ignoreCase)
-
-    public fun StringReference.StartsWith(
-        other: String,
-        ignoreCase: Boolean = false
-    ): BooleanReference = impl.StartsWith(other, ignoreCase)
-
-    public fun StringReference.EndsWith(
-        other: StringReference,
-        ignoreCase: Boolean = false
-    ): BooleanReference = impl.EndsWith(other, ignoreCase)
-
-    public fun StringReference.EndsWith(
-        other: String,
-        ignoreCase: Boolean = false
-    ): BooleanReference = impl.EndsWith(other, ignoreCase)
-
     public fun StringReference.Plus(other: OptionalReference<*>): StringReference = impl.Plus(other)
 
     public operator fun StringReference.plus(other: OptionalReference<*>): StringReference =
@@ -86,14 +52,4 @@ public interface StringOperations {
     // Lists
     ///////////////////////////////////////////////////////////////////////////
 
-    // Like Kotlin's split. A limit of 0 splits at every delimiter.
-    public fun StringReference.Split(
-        delimiter: StringReference,
-        ignoreCase: BooleanReference = LiteralScopeImpl.Literal(false),
-        limit: IntReference = LiteralScopeImpl.Literal(0)
-    ): ListReference<StringReference> = split(delimiter, ignoreCase, limit)
-
-    public fun StringReference.Lines(): ListReference<StringReference> = lines()
-
-    public fun StringReference.ToList(): ListReference<CharReference> = chars()
 }

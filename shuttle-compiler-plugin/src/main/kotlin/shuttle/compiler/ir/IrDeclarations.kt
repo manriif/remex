@@ -16,7 +16,6 @@ import org.jetbrains.kotlin.ir.builders.declarations.buildFun
 import org.jetbrains.kotlin.ir.builders.irBlockBody
 import org.jetbrains.kotlin.ir.builders.irCall
 import org.jetbrains.kotlin.ir.builders.irExprBody
-import org.jetbrains.kotlin.ir.builders.irString
 import org.jetbrains.kotlin.ir.builders.irVararg
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrConstructor
@@ -35,7 +34,6 @@ import org.jetbrains.kotlin.ir.expressions.impl.IrFunctionExpressionImpl
 import org.jetbrains.kotlin.ir.expressions.impl.IrInstanceInitializerCallImpl
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.classOrNull
-import org.jetbrains.kotlin.ir.types.isAny
 import org.jetbrains.kotlin.ir.types.typeWith
 import org.jetbrains.kotlin.ir.util.constructors
 import org.jetbrains.kotlin.ir.util.defaultType
@@ -145,18 +143,6 @@ internal fun IrBuilderWithScope.irKClass(pluginContext: IrPluginContext, irClass
         symbol = irClass.symbol,
         classType = irClass.defaultType
     )
-
-// error(message), the public one taking Any. Some platforms see internal overloads too.
-internal fun IrBuilderWithScope.irError(finder: DeclarationFinder, message: String): IrExpression {
-    val id = CallableId(StandardClassIds.BASE_KOTLIN_PACKAGE, Name.identifier("error"))
-
-    val error = finder.findFunctions(id).single { function ->
-        val parameters = function.owner.parameters
-        parameters.size == 1 && parameters.single().type.isAny()
-    }
-
-    return irCall(error).apply { arguments[0] = irString(message) }
-}
 
 // list.toTypedArray(), an array of the element type.
 internal fun IrBuilderWithScope.irTypedArray(

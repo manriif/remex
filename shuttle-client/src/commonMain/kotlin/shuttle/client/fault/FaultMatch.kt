@@ -3,7 +3,7 @@ package shuttle.client.fault
 import shuttle.client.service.RegisteredService
 import shuttle.client.session.ClientSession
 import shuttle.codec.encodeCollection
-import shuttle.service.CORE_SERVICE
+import shuttle.stdlib.STDLIB_SERVICE
 import shuttle.transport.Writer
 
 // A concrete fault that fits a throwable, with its model.
@@ -25,12 +25,12 @@ internal class FaultMatch<Model : Any>(
 ///////////////////////////////////////////////////////////////////////////
 
 // The most specific fault that fits, like on the server. The faults of the services come first.
-// The core faults are tried only when none of them fits, and the core throwable fits any.
+// The stdlib faults are tried only when none of them fits, and the stdlib throwable fits any.
 internal fun List<RegisteredService>.match(throwable: Throwable): FaultMatch<*> {
-    val (core, own) = partition { it.id == CORE_SERVICE }
+    val (stdlib, own) = partition { it.id == STDLIB_SERVICE }
 
     return match(own, throwable)
-        ?: match(core, throwable)
+        ?: match(stdlib, throwable)
         ?: error("No fault fits $throwable")
 }
 
@@ -54,17 +54,17 @@ private fun List<RegisteredService>.match(
     }
 }
 
-// The ancestors of a fault, nearest first. A parent is in the same service or in the core one.
+// The ancestors of a fault, nearest first. A parent is in the same service or in the stdlib one.
 internal fun List<RegisteredService>.ancestors(
     fault: CatchableImpl<*, *>
 ): List<CatchableImpl<*, *>> {
-    val core = single { it.id == CORE_SERVICE }
+    val stdlib = single { it.id == STDLIB_SERVICE }
 
     return generateSequence(fault) { child ->
         val parent = child.parent ?: return@generateSequence null
         val own = this[child.namespace.toInt()].faults
 
         own.firstOrNull { it.model == parent }
-            ?: core.faults.first { it.model == parent }
+            ?: stdlib.faults.first { it.model == parent }
     }.drop(1).toList()
 }

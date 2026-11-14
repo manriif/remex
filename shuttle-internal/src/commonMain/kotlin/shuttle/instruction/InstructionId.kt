@@ -155,6 +155,7 @@ internal enum class InstructionId(val codec: InstructionCodec<*>) {
     StringLines(LinesStringListInstruction),
     StringChars(CharsStringListInstruction),
     ByteArrayBytes(BytesListInstruction),
+    ByteArrayCreate(CreateByteArrayInstruction),
     MapCreate(CreateMapInstruction.Codec),
     MapOfCollection(ToMapInstruction.Codec),
     MapGet(GetMapInstruction.Codec),
@@ -175,7 +176,10 @@ internal enum class InstructionId(val codec: InstructionCodec<*>) {
     SealedCase(CaseSealedInstruction.Codec),
     SealedSwitch(SwitchSealedInstruction.Codec),
     LambdaCreate(CreateLambdaInstruction.Codec),
-    JumpSwitch(SwitchJumpInstruction.Codec);
+    JumpSwitch(SwitchJumpInstruction.Codec),
+    ExceptionCast(CastExceptionInstruction.Codec),
+    ExceptionCause(CauseExceptionInstruction),
+    ExceptionMessage(MessageExceptionInstruction);
 
     // An instruction without operands is its own encoding.
     constructor(instruction: Instruction) : this(SelfInstructionCodec(instruction))

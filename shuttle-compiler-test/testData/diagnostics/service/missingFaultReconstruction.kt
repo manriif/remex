@@ -5,7 +5,7 @@ package test
 import shuttle.annotation.ClientService
 import shuttle.annotation.Fault
 import shuttle.annotation.Service
-import shuttle.fault.IllegalStateException
+import shuttle.stdlib.IllegalStateException
 
 @Fault
 class Failure(message: String?) : IllegalStateException(message)

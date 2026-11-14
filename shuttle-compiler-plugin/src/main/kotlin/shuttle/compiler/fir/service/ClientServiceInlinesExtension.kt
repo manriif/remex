@@ -16,14 +16,28 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
+import org.jetbrains.kotlin.fir.declarations.FirTypeParameterRef
+import org.jetbrains.kotlin.fir.expressions.FirAnnotation
+import org.jetbrains.kotlin.fir.expressions.builder.buildAnnotation
+import org.jetbrains.kotlin.fir.expressions.builder.buildAnnotationArgumentMapping
+import org.jetbrains.kotlin.fir.expressions.builder.buildLiteralExpression
+import org.jetbrains.kotlin.fir.toFirResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.ConeAttributes
+import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
+import org.jetbrains.kotlin.fir.types.ConeKotlinTypeProjectionIn
+import org.jetbrains.kotlin.fir.types.ConeKotlinTypeProjectionOut
+import org.jetbrains.kotlin.fir.types.ConeStarProjection
+import org.jetbrains.kotlin.fir.types.ConeTypeProjection
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.fir.scopes.impl.toConeType
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.JvmStandardClassIds
 import org.jetbrains.kotlin.name.StandardClassIds
+import org.jetbrains.kotlin.types.ConstantValueKind
+import org.jetbrains.kotlin.types.Variance
 import shuttle.compiler.Shuttle
 import shuttle.compiler.Shuttle.Annotation.ClientService
 import shuttle.compiler.fir.isGeneratedBy
@@ -84,45 +98,45 @@ internal class ClientServiceInlinesExtension(session: FirSession) :
             .mapNotNull { member(owner, clientService.classId, it) }
     }
 
-    // Null when a value has no reference, which the service checker reports.
+    // Null when a type has no reference, which the service checker reports. A JVM name the
+    // service gives tells apart the overloads its erasure would not.
     private fun member(
         owner: FirClassSymbol<*>,
         clientService: ClassId,
         inline: ServiceInline
     ): FirNamedFunctionSymbol? {
-        val values = inline.values ?: return null
-        val lambdas = inline.lambdas.map { lambda -> (lambda.values ?: return null) to lambda }
-        val provider = clientService.createNestedClassId(ClientServiceNames.provider)
-
-        if (!inline.output.isInlineOutput || lambdas.any { !it.second.output.isInlineOutput }) {
+        if (!inline.supported) {
             return null
         }
 
+        val typeParameters = inline.typeParameters!!
+        val values = inline.values!!
+        val output = inline.output!!
+        val provider = clientService.createNestedClassId(ClientServiceNames.provider)
+
         val function = createMemberFunction(owner, Key, inline.name, { parameters ->
-            Types(parameters.map { it.symbol.toConeType() }).reference(inline.output)
+            Types(parameters).reference(output)
         }) {
             modality = ABSTRACT
             typeParameter(ReturnTypeName)
 
-            if (inline.isGeneric) {
-                typeParameter(GenericTypeName)
+            typeParameters.forEach { parameter ->
+                typeParameter(parameter.name) {
+                    parameter.bounds.forEach { bound ->
+                        bound { parameters -> Types(parameters).reference(bound) }
+                    }
+                }
             }
 
             contextReceiver(provider.constructClassLikeType())
-            extensionReceiverType { parameters ->
-                Types(parameters.map { it.symbol.toConeType() }).scope
-            }
+            extensionReceiverType { parameters -> Types(parameters).scope }
 
             values.forEach { value ->
-                valueParameter(value.name, { parameters ->
-                    Types(parameters.map { it.symbol.toConeType() }).value(value)
-                })
+                valueParameter(value.name, { parameters -> Types(parameters).value(value) })
             }
 
-            lambdas.forEach { (lambdaValues, lambda) ->
-                valueParameter(lambda.name, { parameters ->
-                    Types(parameters.map { it.symbol.toConeType() }).lambda(lambdaValues, lambda)
-                })
+            inline.lambdas.forEach { lambda ->
+                valueParameter(lambda.name, { parameters -> Types(parameters).lambda(lambda) })
             }
         }
 
@@ -135,54 +149,106 @@ internal class ClientServiceInlinesExtension(session: FirSession) :
         }
 
         function.replaceContextParameters(context)
+        inline.jvmName?.let { function.replaceAnnotations(listOf(jvmName(it))) }
+
         return function.symbol
     }
 
-    // The types of a member, from its type parameters: R, then T for a generic one.
-    private class Types(private val parameters: List<ConeKotlinType>) {
+    // The types of a member, from its type parameters: Return, then those of the function.
+    private class Types(parameters: List<FirTypeParameterRef>) {
 
-        // BlockScope<R>
+        private val named = parameters.associate { it.symbol.name to it.symbol.toConeType() }
+
+        // BlockScope<Return>
         val scope: ConeKotlinType
             get() = Shuttle.Client.BlockScope.classId.constructClassLikeType(
-                arrayOf(parameters.first())
+                arrayOf(named.getValue(ReturnTypeName))
             )
 
-        // An optional reference for a nullable value.
-        fun value(value: InlineValue): ConeKotlinType {
-            val reference = reference(value.type)
+        // A defaulted value is null when the program leaves it out.
+        fun value(value: InlineValue): ConeKotlinType =
+            reference(value.type, nullable = value.defaulted)
 
-            return if (value.nullable) {
-                Shuttle.Reference.optional.constructClassLikeType(arrayOf(reference))
+        // BlockScope<Return>.(values) -> Output, or BlockScope<*> for a crossinline one, which
+        // cannot return from the program.
+        fun lambda(lambda: ServiceLambda): ConeKotlinType {
+            val blockScope = Shuttle.Client.BlockScope.classId
+            val receiver = if (lambda.crossinline) {
+                blockScope.constructClassLikeType(arrayOf(ConeStarProjection))
             } else {
-                reference
+                scope
             }
-        }
 
-        // BlockScope<R>.(values) -> Output
-        fun lambda(values: List<InlineValue>, lambda: ServiceLambda): ConeKotlinType {
-            val types = listOf(scope) + values.map(::value) + reference(lambda.output)
+            val values = lambda.values!!.map { reference(it) }
+            val types = listOf(receiver) + values + reference(lambda.output!!)
 
             return StandardClassIds.FunctionN(values.size + 1).constructClassLikeType(
                 typeArguments = types.toTypedArray(),
-                isMarkedNullable = false,
+                isMarkedNullable = lambda.nullable,
                 attributes = ConeAttributes.WithExtensionFunctionType
             )
         }
 
-        // The reference programs hold, the type parameter for the generic marker.
-        fun reference(type: ServiceType): ConeKotlinType = when {
-            type.isGeneric -> parameters.last()
-            else -> when (type) {
-                ServiceType.None -> StandardClassIds.Unit.constructClassLikeType()
-                is ServiceType.Builtin -> type.reference.constructClassLikeType()
-                is ServiceType.Resource -> Shuttle.Reference.resource.type(type.type.type())
-                is ServiceType.Handle -> Shuttle.Reference.handle.type(type.type.type())
-                is ServiceType.Composite -> {
-                    Shuttle.Reference.composite.type(type.type.type(), type.mapper.type())
-                }
-
-                is ServiceType.Model -> type.export.constructClassLikeType()
+        // The reference programs hold, an optional for a nullable type.
+        fun reference(type: InlineType, nullable: Boolean = false): ConeKotlinType {
+            val reference = when (type) {
+                is InlineType.Parameter -> named.getValue(type.name)
+                InlineType.Unit -> StandardClassIds.Unit.constructClassLikeType()
+                is InlineType.Value -> value(type.type)
+                is InlineType.Container -> type.reference.constructClassLikeType(
+                    type.arguments.map(::argument).toTypedArray()
+                )
             }
+
+            val optional = if (type.nullable) {
+                Shuttle.Reference.optional.constructClassLikeType(arrayOf(reference))
+            } else {
+                reference
+            }
+
+            return if (nullable) optional.withNullability(nullable = true) else optional
+        }
+
+        private fun argument(argument: InlineArgument): ConeTypeProjection {
+            val type = reference(argument.type)
+
+            return when (argument.variance) {
+                Variance.IN_VARIANCE -> ConeKotlinTypeProjectionIn(type)
+                Variance.OUT_VARIANCE -> ConeKotlinTypeProjectionOut(type)
+                Variance.INVARIANT -> type
+            }
+        }
+
+        private fun value(type: ServiceType): ConeKotlinType = when (type) {
+            is ServiceType.Builtin -> type.reference.constructClassLikeType()
+            is ServiceType.Resource -> Shuttle.Reference.resource.type(type.type.type())
+            is ServiceType.Handle -> Shuttle.Reference.handle.type(type.type.type())
+            is ServiceType.Composite -> {
+                Shuttle.Reference.composite.type(type.type.type(), type.mapper.type())
+            }
+
+            ServiceType.None, is ServiceType.Model -> error("$type has no reference")
+        }
+
+        private fun ConeKotlinType.withNullability(nullable: Boolean): ConeKotlinType {
+            val type = this as ConeClassLikeType
+
+            return type.lookupTag.classId.constructClassLikeType(
+                typeArguments = type.typeArguments,
+                isMarkedNullable = nullable,
+                attributes = type.attributes
+            )
+        }
+    }
+
+    // @JvmName(name)
+    private fun jvmName(name: String): FirAnnotation = buildAnnotation {
+        annotationTypeRef = JvmStandardClassIds.Annotations.JvmName.constructClassLikeType()
+            .toFirResolvedTypeRef()
+
+        argumentMapping = buildAnnotationArgumentMapping {
+            mapping[Name.identifier("name")] =
+                buildLiteralExpression(null, ConstantValueKind.String, name, setType = true)
         }
     }
 
@@ -204,7 +270,6 @@ internal class ClientServiceInlinesExtension(session: FirSession) :
 
     companion object Key : GeneratedDeclarationKey() {
 
-        private val ReturnTypeName = Name.identifier("R")
-        private val GenericTypeName = Name.identifier("T")
+        private val ReturnTypeName = Name.identifier("Return")
     }
 }

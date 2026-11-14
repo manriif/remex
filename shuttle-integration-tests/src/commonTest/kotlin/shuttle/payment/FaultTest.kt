@@ -4,7 +4,7 @@ import kotlinx.coroutines.test.runTest
 import shuttle.client.ClientEnvironmentFactory
 import shuttle.client.ShuttleClient
 import shuttle.client.invocable.await
-import shuttle.client.service.dsl.IllegalStateException
+import shuttle.client.stdlib.dsl.IllegalStateException
 import shuttle.payment.dsl.CardExpired
 import shuttle.payment.dsl.Charge
 import shuttle.payment.dsl.Declined
@@ -199,7 +199,12 @@ class FaultTest {
             client.charge(1)
         }
 
-        assertTrue("ancestors" in failure.message.orEmpty(), failure.message)
+        assertEquals(
+            "The server refused the connection: The ancestors of fault paymentRefused of " +
+                    "service test.PaymentService changed, paymentFault of service " +
+                    "test.PaymentService is missing or out of order",
+            failure.message
+        )
     }
 
     // A client knowing a function the server does not offer is refused, the function named.

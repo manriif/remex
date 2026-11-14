@@ -10,9 +10,9 @@ import kotlin.time.Instant
 import kotlinx.coroutines.test.runTest
 import shuttle.client.ShuttleClient
 import shuttle.client.invocable.await
-import shuttle.client.service.dsl.Literal
-import shuttle.client.service.dsl.Null
-import shuttle.client.service.dsl.plus
+import shuttle.client.stdlib.dsl.Literal
+import shuttle.client.stdlib.dsl.Null
+import shuttle.client.stdlib.dsl.plus
 import shuttle.nullable.dsl.OrCompute
 import shuttle.nullable.dsl.OrFail
 import shuttle.nullable.dsl.OrZero

@@ -1,7 +1,10 @@
 package shuttle.transport.memory
 
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.ClosedReceiveChannelException
+import kotlinx.coroutines.channels.ClosedSendChannelException
 import shuttle.transport.ClientConnection
+import shuttle.transport.ConnectionClosedException
 import shuttle.transport.Sink
 import shuttle.transport.Source
 
@@ -12,10 +15,20 @@ internal class MemoryConnection(
 ) : ClientConnection {
 
     override suspend fun send(message: Sink.() -> Unit) {
-        outgoing.send(MemorySink().use { it.apply(message).values })
+        val values = MemorySink().use { it.apply(message).values }
+
+        try {
+            outgoing.send(values)
+        } catch (_: ClosedSendChannelException) {
+            throw ConnectionClosedException()
+        }
     }
 
-    override suspend fun receive(): Source = MemorySource(incoming.receive())
+    override suspend fun receive(): Source = try {
+        MemorySource(incoming.receive())
+    } catch (_: ClosedReceiveChannelException) {
+        throw ConnectionClosedException()
+    }
 
     override fun close() {
         incoming.close()

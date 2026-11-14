@@ -3,9 +3,10 @@ package shuttle.hook
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.FlowCollector
+import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.flowOf
 import shuttle.annotation.ClientEnvironment
 import shuttle.annotation.ClientService
 import shuttle.annotation.HandleBinding
@@ -80,20 +81,10 @@ class HookServerService {
 
     override fun log(receiver: ServerChannel): ServerLog = ServerLog()
 
-    override suspend fun entries(receiver: ServerLog, collector: FlowCollector<Int>) {
-        listOf(1, 2, 3).forEach { collector.emit(it) }
-    }
+    override fun entries(receiver: ServerLog): Flow<Int> = flowOf(1, 2, 3)
 
-    override suspend fun counts(
-        receiver: Hub,
-        limit: Int,
-        step: Int,
-        collector: FlowCollector<Int>
-    ) {
-        for (value in 0 until limit step step) {
-            collector.emit(value)
-        }
-    }
+    override fun counts(receiver: Hub, limit: Int, step: Int): Flow<Int> =
+        (0 until limit step step).asFlow()
 
     override fun send(receiver: ServerChannel, value: Int) {
         receiver.listeners.toList().forEach { it(value) }
@@ -101,18 +92,14 @@ class HookServerService {
 
     // The hook is installed while the client collects. The sender never waits, the buffer drops
     // the oldest changes when the client is slow. It first sends 0 once installed.
-    override suspend fun updates(receiver: ServerChannel, collector: FlowCollector<Int>) {
-        val updates = callbackFlow {
-            val listener: (Int) -> Unit = { value -> trySend(value) }
+    override fun updates(receiver: ServerChannel): Flow<Int> = callbackFlow {
+        val listener: (Int) -> Unit = { value -> trySend(value) }
 
-            receiver.listeners += listener
-            trySend(0)
+        receiver.listeners += listener
+        trySend(0)
 
-            awaitClose { receiver.listeners -= listener }
-        }
-
-        updates.buffer(64, BufferOverflow.DROP_OLDEST).collect(collector)
-    }
+        awaitClose { receiver.listeners -= listener }
+    }.buffer(64, BufferOverflow.DROP_OLDEST)
 }
 
 @ServerEnvironment(HookServerService::class)

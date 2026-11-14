@@ -31,4 +31,4 @@ class Bounded<T : CharSequence>(val value: T)
 class Twice<T>(val value: T)
 
 <!UNSUPPORTED_GENERIC_MODEL!>@Fault<!>
-class GenericFault<T>(val value: T) : shuttle.fault.Throwable(null)
+class GenericFault<T>(val value: T) : shuttle.<!UNRESOLVED_REFERENCE!>fault<!>.Throwable(null)

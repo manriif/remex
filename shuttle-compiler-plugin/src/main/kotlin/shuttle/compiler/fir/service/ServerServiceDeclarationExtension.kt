@@ -355,8 +355,7 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
     // body or a property with a receiver. Taking the receiver as a parameter keeps the
     // implementation from shadowing the function it mirrors, like String.trim(). A marker on top
     // is bound to its concrete type, like in annotated functions, and is held through its handle
-    // below. A flow function emits into a collector it takes last, so it suspends and returns
-    // nothing.
+    // below. A flow function returns its flow, which the server collects into the caller.
     private fun signature(
         owner: FirClassSymbol<*>,
         function: SignatureFunction,
@@ -365,21 +364,15 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
     ): FirNamedFunctionSymbol {
         fun SignatureType.bound() = server(bindings, service.resources, service.handles)
 
-        val output = if (function.flow) StandardClassIds.Unit.type() else function.output.bound()
-
-        return createMemberFunction(owner, Key, function.name, output) {
+        return createMemberFunction(owner, Key, function.name, function.output.bound()) {
             modality = ABSTRACT
 
-            status { isSuspend = function.suspend || function.flow }
+            status { isSuspend = function.suspend }
 
             function.receiver?.let { valueParameter(ServiceNames.receiver, it.bound()) }
 
             function.parameters.forEach { (name, type) ->
                 valueParameter(name, type.bound())
-            }
-
-            if (function.flow) {
-                valueParameter(ServiceNames.collector, function.collector.bound())
             }
         }.symbol
     }
