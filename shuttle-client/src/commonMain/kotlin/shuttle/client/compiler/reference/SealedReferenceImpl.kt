@@ -18,8 +18,6 @@ import shuttle.client.compiler.reference.operand.ElementImportSource
 import shuttle.client.compiler.reference.operand.RequireNotNullOperand
 import shuttle.client.compiler.reference.operand.SelectOperand
 import shuttle.client.dsl.literal.NullLiterals
-import shuttle.client.dsl.reference.ReferenceInternal
-import shuttle.client.dsl.reference.referenceToString
 import shuttle.client.field.FieldGetter
 import shuttle.client.field.pulledFrom
 import shuttle.instruction.CaseSealedInstruction

@@ -3,7 +3,7 @@
 package shuttle.client.dsl.reference
 
 import shuttle.client.compiler.reference.HandleReferenceImpl
-import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
+import shuttle.client.compiler.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.reference.HandleReference
 import shuttle.reference.ResourceReference
 

@@ -1,9 +1,9 @@
-package shuttle.client.compiler.enumerable
+package shuttle.client.compiler.range
 
-import shuttle.client.compiler.reference.operand.ContainsComparisonOperand
 import shuttle.client.compiler.reference.BuiltinType
-import shuttle.client.dsl.enumerable.Range
-import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
+import shuttle.client.compiler.reference.ReferenceInternal.Companion.referenceImpl
+import shuttle.client.compiler.reference.operand.ContainsComparisonOperand
+import shuttle.client.dsl.range.Range
 import shuttle.reference.BooleanReference
 import shuttle.reference.Reference
 

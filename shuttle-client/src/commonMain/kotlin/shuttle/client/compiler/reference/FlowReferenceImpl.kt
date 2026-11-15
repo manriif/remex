@@ -2,10 +2,6 @@ package shuttle.client.compiler.reference
 
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.Operand
-import shuttle.client.dsl.enumerable.EnumerableInternal
-import shuttle.client.dsl.reference.ReferenceInternal
-import shuttle.client.dsl.reference.referenceToString
-import shuttle.client.dsl.reference.resolved
 import shuttle.client.compiler.flow.IterationFlow
 import shuttle.client.compiler.flow.TryImpl
 import shuttle.client.compiler.reference.operand.ElementHandle
@@ -24,8 +20,7 @@ internal class FlowReferenceImpl<E>(
     override val operand: Operand,
     private val createElement: (element: ElementHandle) -> E
 ) : FlowReference<E>,
-    ReferenceInternal<FlowReference<E>>,
-    EnumerableInternal<E> {
+    ReferenceInternal<FlowReference<E>> {
 
     override val valueType: ValueType<*>
         get() = ValueType.OfFlow
@@ -37,7 +32,7 @@ internal class FlowReferenceImpl<E>(
     // way.
     fun element(element: ElementHandle): E = createElement(element)
 
-    override fun <R> loop(
+    fun <R> loop(
         block: Block<R>,
         body: BlockScope<R>.(control: LoopControl, value: E) -> Unit
     ) {

@@ -15,7 +15,7 @@ import shuttle.reference.MapReference
 import shuttle.client.dsl.reference.MutableMapReference
 import shuttle.client.compiler.reference.readFrom
 import shuttle.client.compiler.reference.optionalOf
-import shuttle.client.dsl.reference.OptionalReferenceInternal
+import shuttle.client.compiler.reference.OptionalReferenceInternal
 import shuttle.client.compiler.reference.lookup
 import shuttle.client.compiler.reference.emptyShapedMap
 import shuttle.client.compiler.reference.emptied

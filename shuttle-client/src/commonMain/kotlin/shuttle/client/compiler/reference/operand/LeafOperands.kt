@@ -4,7 +4,7 @@ import shuttle.client.compiler.reference.sealedOperand
 import shuttle.adapter.SealedTwin
 import shuttle.client.dsl.literal.NullLiterals
 import shuttle.client.compiler.block.Block
-import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
+import shuttle.client.compiler.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.instruction.NullLiteralInstruction
 import shuttle.reference.Reference
 

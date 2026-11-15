@@ -1,11 +1,9 @@
 @file:Suppress("FunctionName")
 
-package shuttle.client.dsl.reference
+package shuttle.client.compiler.reference
 
 import shuttle.client.compiler.block.HasOperand
 import shuttle.client.compiler.block.Operand
-import shuttle.client.compiler.reference.BuiltinType
-import shuttle.client.compiler.reference.Leaf
 import shuttle.client.dsl.literal.LiteralScope
 import shuttle.reference.BooleanReference
 import shuttle.reference.BuiltinReference
@@ -80,11 +78,6 @@ internal interface BuiltinReferenceInternal<P : BuiltinReference<P>> :
         val <R : BuiltinReference<R>> BuiltinReference<R>.impl: BuiltinReferenceInternal<R>
             get() = resolved<BuiltinReferenceInternal<*>>() as BuiltinReferenceInternal<R>
     }
-}
-
-internal interface DeferredReferenceInternal<out T> {
-
-    val result: T
 }
 
 ///////////////////////////////////////////////////////////////////////////

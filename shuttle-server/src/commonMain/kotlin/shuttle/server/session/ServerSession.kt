@@ -429,7 +429,6 @@ internal class ServerSession private constructor(
             null -> RuntimeValue.Null
             is Leaf.OfValue -> RuntimeValue.of(leaf.builtin)
             is Leaf.OfResource -> RuntimeValue.OfHandle(resources.resolve(leaf.id))
-
             is Leaf.OfList -> collectionHandle(ValueType.OfList, elements(leaf.elements))
             is Leaf.OfSet -> collectionHandle(ValueType.OfSet, elements(leaf.elements))
 
@@ -438,7 +437,6 @@ internal class ServerSession private constructor(
             )
 
             is Leaf.OfFlow -> invalid("A flow comes from the client only as a captured local")
-
             is Leaf.OfSealed -> sealedHandle(leaf.case, values(leaf.leaves))
         }
 
@@ -481,6 +479,7 @@ internal class ServerSession private constructor(
             null -> RuntimeValue.Null
             is Leaf.OfValue -> RuntimeValue.of(leaf.builtin)
             is Leaf.OfResource -> invalid("A fault cannot hold a resource")
+
             is Leaf.OfList, is Leaf.OfSet, is Leaf.OfMap ->
                 invalid("A fault cannot hold a collection")
 

@@ -1,8 +1,6 @@
 package shuttle.client.compiler.reference
 
 import shuttle.client.compiler.block.Operand
-import shuttle.client.dsl.reference.ReferenceInternal
-import shuttle.client.dsl.reference.referenceToString
 import shuttle.reference.HandleReference
 import shuttle.value.ValueType
 

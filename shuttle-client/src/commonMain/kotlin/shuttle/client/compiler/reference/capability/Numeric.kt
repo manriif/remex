@@ -7,7 +7,7 @@ import shuttle.reference.DoubleReference
 import shuttle.reference.FloatReference
 import shuttle.reference.IntReference
 import shuttle.reference.LongReference
-import shuttle.client.dsl.reference.resolved
+import shuttle.client.compiler.reference.resolved
 import shuttle.reference.NumberReference
 
 internal interface Numeric<N : NumberReference<N>> {

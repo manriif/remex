@@ -9,10 +9,6 @@ import shuttle.client.compiler.reference.operand.SelectOperand
 import shuttle.client.compiler.reference.operand.operation
 import shuttle.client.dsl.literal.LiteralScope
 import shuttle.client.dsl.literal.NullLiterals
-import shuttle.client.dsl.reference.BuiltinReferenceInternal
-import shuttle.client.dsl.reference.OptionalOperationsInternal
-import shuttle.client.dsl.reference.OptionalReferenceInternal
-import shuttle.client.dsl.reference.referenceToString
 import shuttle.instruction.IsNotNullComparisonOperationInstruction
 import shuttle.instruction.IsNullComparisonOperationInstruction
 import shuttle.instruction.NullLiteralInstruction

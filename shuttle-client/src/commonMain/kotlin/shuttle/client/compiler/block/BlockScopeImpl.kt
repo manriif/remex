@@ -1,176 +1,86 @@
 package shuttle.client.compiler.block
 
-import shuttle.client.compiler.reference.optionalOf
-import shuttle.client.compiler.reference.firstOrNull
-import shuttle.client.compiler.reference.first
+import shuttle.adapter.Mapper
+import shuttle.adapter.SealedObjectMapper
+import shuttle.adapter.Twin
+import shuttle.client.adapter.ExporterImpl
+import shuttle.client.compiler.Label
+import shuttle.client.compiler.flow.DoWhileConditionImpl
+import shuttle.client.compiler.flow.DoWhileScopeImpl
 import shuttle.client.compiler.flow.EnumWhenImpl
+import shuttle.client.compiler.flow.ExpressionInternal.Companion.impl
+import shuttle.client.compiler.flow.IfImpl
+import shuttle.client.compiler.flow.IterationFlow
 import shuttle.client.compiler.flow.MappedObjectWhenImpl
 import shuttle.client.compiler.flow.RangeWhenImpl
 import shuttle.client.compiler.flow.SealedObjectWhenImpl
-import shuttle.client.compiler.flow.SubjectWhenImpl
-import shuttle.client.dsl.flow.RangeWhenScope
-import shuttle.client.dsl.flow.SubjectWhenScope
-import shuttle.client.dsl.flow.SealedObjectWhenScope
-import shuttle.adapter.SealedObjectMapper
-import shuttle.reference.SealedObjectReference
-import shuttle.client.dsl.ServiceLambda
-import shuttle.client.dsl.flow.Conditional
-import shuttle.client.dsl.flow.EnumWhenScope
-import shuttle.client.invocable.InvocableFunction
-import shuttle.client.invocable.InvocableProgram
-import shuttle.reference.EnumReference
-import shuttle.reference.SealedReference
 import shuttle.client.compiler.flow.SealedWhenImpl
-import shuttle.client.dsl.flow.SealedWhenScope
-import shuttle.client.compiler.reference.chars
-import shuttle.reference.ListReference
-import kotlin.jvm.JvmName
-import shuttle.value.ValueType.OfString
-import shuttle.reference.SetReference
-import shuttle.client.dsl.reference.StringBuilderReference
-import shuttle.client.compiler.reference.lookup
-import shuttle.client.compiler.reference.zip
-import shuttle.client.compiler.reference.shuffle
-import shuttle.client.compiler.reference.insertAll
-import shuttle.client.compiler.reference.StringBuilderImpl
-import shuttle.client.compiler.reference.PairReferenceImpl
-import shuttle.client.compiler.reference.optional
-import shuttle.client.dsl.reference.MutableEntryReference
-import shuttle.client.compiler.reference.CollectionReferenceImpl
-import shuttle.client.compiler.reference.reversed
-import shuttle.client.compiler.reference.sorted
-import shuttle.client.compiler.reference.replaceAll
-import shuttle.client.compiler.reference.fill
-import shuttle.client.compiler.reference.view
-import shuttle.client.compiler.reference.concat
-import shuttle.client.compiler.reference.append
-import shuttle.client.compiler.reference.copy
-import shuttle.client.compiler.reference.createdArray
-import shuttle.client.compiler.reference.entryView
-import shuttle.adapter.ExportAdapter
-import shuttle.adapter.Mapper
-import shuttle.adapter.Twin
-import shuttle.client.adapter.ExporterImpl
-import shuttle.client.adapter.ReferenceImportAdapter
-import shuttle.client.compiler.Label
-import shuttle.client.compiler.flow.DoWhileScopeImpl
-import shuttle.client.compiler.flow.IfImpl
-import shuttle.client.compiler.flow.IterationFlow
+import shuttle.client.compiler.flow.SubjectWhenImpl
 import shuttle.client.compiler.flow.TryImpl
 import shuttle.client.compiler.flow.WhenScopeImpl
 import shuttle.client.compiler.literal.LiteralScopeImpl
+import shuttle.client.compiler.range.impl
 import shuttle.client.compiler.reference.BuiltinType
-import shuttle.client.compiler.reference.CompositeReferenceImpl
-import shuttle.client.compiler.reference.DeferredReferenceImpl
-import shuttle.client.compiler.reference.FlowCollectorReferenceImpl
-import shuttle.client.compiler.reference.FlowReferenceImpl
-import shuttle.client.compiler.reference.JobReferenceImpl
-import shuttle.client.compiler.reference.MutexReferenceImpl
-import shuttle.client.compiler.reference.OptionalReferenceImpl
 import shuttle.client.compiler.reference.FaultReferenceImpl
-import shuttle.client.compiler.reference.add
+import shuttle.client.compiler.reference.OptionalReferenceImpl
+import shuttle.client.compiler.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.client.compiler.reference.capability.numeric
-import shuttle.client.compiler.reference.clear
-import shuttle.client.compiler.reference.created
-import shuttle.client.compiler.reference.addAll
-import shuttle.client.compiler.reference.createdMap
 import shuttle.client.compiler.reference.emptyList
-import shuttle.client.compiler.reference.emptyMap
+import shuttle.client.compiler.reference.first
 import shuttle.client.compiler.reference.impl
 import shuttle.client.compiler.reference.leavesOf
-import shuttle.client.compiler.reference.listOfElements
 import shuttle.client.compiler.reference.mapLeaves
-import shuttle.client.compiler.reference.mapOfEntries
-import shuttle.client.compiler.reference.mutable
 import shuttle.client.compiler.reference.operand.CreateThrowableOperand
-import shuttle.client.compiler.reference.operand.ElementHandle
-import shuttle.client.compiler.reference.presentOf
-import shuttle.client.compiler.reference.put
-import shuttle.client.compiler.reference.putAll
-import shuttle.client.compiler.reference.remove
-import shuttle.client.compiler.reference.removeAll
-import shuttle.client.compiler.reference.removeAt
-import shuttle.client.compiler.reference.replace
-import shuttle.client.compiler.reference.retainAll
-import shuttle.client.compiler.reference.toMutableList
-import shuttle.client.compiler.reference.toMutableMap
-import shuttle.client.compiler.reference.toMutableSet
-import shuttle.client.compiler.reference.write
+import shuttle.client.compiler.reference.optionalOf
+import shuttle.client.compiler.reference.zip
 import shuttle.client.compiler.variable.LocalVariable
-import shuttle.client.dsl.BlockDsl
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.BlockScope.MutableProperty
 import shuttle.client.dsl.Expression
-import shuttle.client.dsl.ExpressionInternal.Companion.impl
-import shuttle.client.dsl.TimedValue
-import shuttle.client.dsl.enumerable.Enumerable
-import shuttle.client.dsl.enumerable.EnumerableInternal
+import shuttle.client.dsl.ServiceLambda
+import shuttle.client.dsl.flow.Conditional
 import shuttle.client.dsl.flow.DoWhileCondition
-import shuttle.client.dsl.flow.DoWhileConditionImpl
 import shuttle.client.dsl.flow.DoWhileScope
+import shuttle.client.dsl.flow.EnumWhenScope
 import shuttle.client.dsl.flow.If
 import shuttle.client.dsl.flow.LoopControl
+import shuttle.client.dsl.flow.RangeWhenScope
+import shuttle.client.dsl.flow.SealedObjectWhenScope
+import shuttle.client.dsl.flow.SealedWhenScope
+import shuttle.client.dsl.flow.SubjectWhenScope
 import shuttle.client.dsl.flow.Try
 import shuttle.client.dsl.flow.WhenScope
 import shuttle.client.dsl.literal.LiteralScope
-import shuttle.client.dsl.reference.ComparatorReference
+import shuttle.client.dsl.range.Progression
 import shuttle.client.dsl.reference.Condition
-import shuttle.client.dsl.reference.DeferredReference
-import shuttle.client.dsl.reference.JobReference
-import shuttle.client.dsl.reference.MutableCollectionReference
-import shuttle.client.dsl.reference.MutableListReference
-import shuttle.client.dsl.reference.MutableMapReference
-import shuttle.client.dsl.reference.MutableSetReference
-import shuttle.client.dsl.reference.MutexReference
-import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.client.dsl.reference.FaultReference
 import shuttle.client.dsl.reference.ThrowableReference
 import shuttle.client.fault.CatchableImpl.Companion.impl
 import shuttle.client.fault.ConcreteCatchable
 import shuttle.client.field.ExportField
-import shuttle.client.field.pulledFrom
 import shuttle.client.field.ExportFields
 import shuttle.client.field.FieldGetter
 import shuttle.client.invocable.Invocable
+import shuttle.client.invocable.InvocableFunction
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.InvocableImpl.Companion.impl
-import shuttle.instruction.AwaitTaskInstruction
-import shuttle.instruction.RequireRuntimeInstruction
-import shuttle.instruction.AwaitTimeoutTaskInstruction
-import shuttle.instruction.CancelTaskInstruction
+import shuttle.client.invocable.InvocableProgram
 import shuttle.instruction.CloseResourceInstruction
-import shuttle.instruction.CreateMutexInstruction
-import shuttle.instruction.DelayDurationTimeInstruction
-import shuttle.instruction.DelayTimeInstruction
-import shuttle.instruction.DropStackInstruction
 import shuttle.instruction.EchoRuntimeInstruction
-import shuttle.instruction.ElapsedTimeInstruction
-import shuttle.instruction.EndTaskInstruction
 import shuttle.instruction.IfFalseJumpInstruction
 import shuttle.instruction.IfTrueJumpInstruction
-import shuttle.instruction.JoinTaskInstruction
-import shuttle.instruction.LaunchTaskInstruction
-import shuttle.instruction.LockMutexInstruction
-import shuttle.instruction.MarkTimeInstruction
-import shuttle.instruction.NullLiteralInstruction
-import shuttle.instruction.ProduceStreamInstruction
-import shuttle.instruction.ReturnTaskInstruction
 import shuttle.instruction.ToJumpInstruction
-import shuttle.instruction.UnlockMutexInstruction
-import shuttle.stdlib.DurationParts
-import shuttle.reference.PairReference
 import shuttle.reference.ArrayReference
 import shuttle.reference.BooleanReference
 import shuttle.reference.BuiltinReference
-import shuttle.reference.ComparableReference
 import shuttle.reference.ByteArrayReference
 import shuttle.reference.ByteReference
 import shuttle.reference.CharReference
 import shuttle.reference.CollectionReference
 import shuttle.reference.CompositeReference
 import shuttle.reference.DoubleReference
+import shuttle.reference.EnumReference
 import shuttle.reference.FloatReference
-import shuttle.reference.FlowCollectorReference
 import shuttle.reference.FlowReference
 import shuttle.reference.IntReference
 import shuttle.reference.LongReference
@@ -179,25 +89,29 @@ import shuttle.reference.NumberReference
 import shuttle.reference.OptionalReference
 import shuttle.reference.Reference
 import shuttle.reference.ResourceReference
+import shuttle.reference.SealedObjectReference
+import shuttle.reference.SealedReference
 import shuttle.reference.ShortReference
 import shuttle.reference.StringReference
-import shuttle.stdlib.DurationMapper
 import shuttle.utils.closeable.UnsafeCloseableScope
-import shuttle.value.ValueType
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.reflect.KMutableProperty
 import kotlin.reflect.KProperty
-import kotlin.time.Duration
 
 
 internal class BlockScopeImpl<R : Any>(
-    private val scopeBlock: Block<R>,
+    override val scopeBlock: Block<R>,
     private val scopeInterceptor: ReturnInterceptor<R>,
     private val scopeReturnLabel: Label,
-    private val currentBlock: CurrentBlock
-) : BlockScope<R>,
+    override val currentBlock: CurrentBlock
+) : CollectionScopeImpl<R>,
+    ConcurrentScopeImpl<R>,
+    StreamScopeImpl<R>,
+    TimeScopeImpl<R>,
     LiteralScope by LiteralScopeImpl,
     UnsafeCloseableScope() {
+
+    override fun checkOpen() = ensureNotClosed()
 
     ///////////////////////////////////////////////////////////////////////////
     // Runtime
@@ -370,6 +284,10 @@ internal class BlockScopeImpl<R : Any>(
     ): MutableProperty<ByteArrayReference> = notClosed {
         held(BuiltinType.ByteArray, this, property)
     }
+
+    // A var of any program value, for the loops written with this scope.
+    override fun <T> Variable(value: T): PropertyDelegateProvider<Any?, MutableProperty<T>> =
+        PropertyDelegateProvider { _, property -> value.held(property) }
 
     ///////////////////////////////////////////////////////////////////////////
     // Snapshots
@@ -707,6 +625,7 @@ internal class BlockScopeImpl<R : Any>(
         val condition = when (val condition = doWhileCondition) {
             is DoWhileConditionImpl -> condition.condition
             null -> error("DoWhile body never reaches its While condition")
+            else -> error("${condition::class.simpleName} is not a condition of the Shuttle client")
         }
 
         flow.applyCondition {
@@ -733,13 +652,11 @@ internal class BlockScopeImpl<R : Any>(
         }
     }
 
-    override fun <T> For(
-        enumerable: Enumerable<T>,
+    override fun <T : BuiltinReference<T>> For(
+        progression: Progression<T, *>,
         body: BlockScope<R>.(control: LoopControl, value: T) -> Unit
     ) = notClosed {
-        when (enumerable) {
-            is EnumerableInternal -> enumerable.loop(scopeBlock.child("for"), body)
-        }
+        progression.impl.loop(scopeBlock.child("for"), body)
     }
 
     override fun <T> For(
@@ -769,593 +686,6 @@ internal class BlockScopeImpl<R : Any>(
     ) = notClosed {
         array.impl.asFlow().loop(scopeBlock.child("for"), body)
     }
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Mutable collections
-    ///////////////////////////////////////////////////////////////////////////
-
-    override fun <E> ArrayOf(first: E, vararg rest: E): ArrayReference<E> = notClosed {
-        listOfElements(first, rest.toList()).impl.createdArray(scopeBlock)
-    }
-
-    override fun <E> Array(
-        size: IntReference,
-        init: BlockScope<R>.(index: IntReference) -> E
-    ): ArrayReference<E> = notClosed { arrayLoop(size, init) }
-
-    override fun <T, E> ArrayOf(adapter: ReferenceImportAdapter<T, E>): ArrayReference<E> =
-        notClosed { emptyList(adapter).createdArray(scopeBlock) }
-
-    override fun <E> CollectionReference<E>.ToTypedArray(): ArrayReference<E> = notClosed {
-        impl.copy().impl.createdArray(scopeBlock)
-    }
-
-    override fun StringReference.ToCharArray(): ArrayReference<CharReference> = notClosed {
-        chars().impl.createdArray(scopeBlock)
-    }
-
-    override fun <E> ArrayReference<E>.CopyOf(): ArrayReference<E> = notClosed {
-        impl.copy().impl.createdArray(scopeBlock)
-    }
-
-    override fun <E> ArrayReference<E>.Plus(element: E): ArrayReference<E> = notClosed {
-        impl.append(element).impl.createdArray(scopeBlock)
-    }
-
-    override fun <E> ArrayReference<E>.Plus(
-        elements: CollectionReference<E>
-    ): ArrayReference<E> = notClosed { impl.concat(elements).impl.createdArray(scopeBlock) }
-
-    override fun <E> ArrayReference<E>.Plus(elements: ArrayReference<E>): ArrayReference<E> =
-        notClosed { impl.concat(elements.impl.view()).impl.createdArray(scopeBlock) }
-
-    override fun <E> MutableListOf(first: E, vararg rest: E): MutableListReference<E> = notClosed {
-        listOfElements(first, rest.toList()).impl.created(scopeBlock)
-    }
-
-    override fun <T, E> MutableListOf(
-        adapter: ReferenceImportAdapter<T, E>
-    ): MutableListReference<E> = notClosed { emptyList(adapter).created(scopeBlock) }
-
-    override fun <E> MutableSetOf(first: E, vararg rest: E): MutableSetReference<E> = notClosed {
-        listOfElements(first, rest.toList()).impl.toMutableSet(scopeBlock)
-    }
-
-    override fun <T, E> MutableSetOf(
-        adapter: ReferenceImportAdapter<T, E>
-    ): MutableSetReference<E> = notClosed { emptyList(adapter).toMutableSet(scopeBlock) }
-
-    override fun <E> CollectionReference<E>.ToMutableList(): MutableListReference<E> = notClosed {
-        impl.toMutableList(scopeBlock)
-    }
-
-    override fun <E> ArrayReference<E>.ToMutableList(): MutableListReference<E> = notClosed {
-        impl.toMutableList(scopeBlock)
-    }
-
-    override fun <E> CollectionReference<E>.ToMutableSet(): MutableSetReference<E> = notClosed {
-        impl.toMutableSet(scopeBlock)
-    }
-
-    override fun <E> ArrayReference<E>.ToMutableSet(): MutableSetReference<E> = notClosed {
-        impl.toMutableSet(scopeBlock)
-    }
-
-    override fun <E> ArrayReference<E>.Set(index: IntReference, value: E) = notClosed {
-        impl.write(scopeBlock, index, value)
-    }
-
-    override fun <E> ArrayReference<E>.set(index: IntReference, value: E) = Set(index, value)
-
-    override fun <E> ArrayReference<E>.set(index: Int, value: E) = Set(Literal(index), value)
-
-    override fun <E> MutableCollectionReference<E>.Add(element: E): BooleanReference = notClosed {
-        mutable.add(scopeBlock, element)
-    }
-
-    override fun <E> MutableCollectionReference<E>.AddAll(
-        elements: CollectionReference<E>
-    ): BooleanReference = notClosed { impl.addAll(scopeBlock, elements.impl) }
-
-    override fun <E> MutableCollectionReference<E>.Remove(element: E): BooleanReference =
-        notClosed { impl.remove(scopeBlock, element) }
-
-    override fun <E> MutableCollectionReference<E>.RemoveAll(
-        elements: CollectionReference<E>
-    ): BooleanReference = notClosed { impl.removeAll(scopeBlock, elements.impl) }
-
-    override fun <E> MutableCollectionReference<E>.RetainAll(
-        elements: CollectionReference<E>
-    ): BooleanReference = notClosed { impl.retainAll(scopeBlock, elements.impl) }
-
-    override fun <E> MutableCollectionReference<E>.Clear() = notClosed { impl.clear(scopeBlock) }
-
-    override fun <E> MutableCollectionReference<E>.plusAssign(element: E) {
-        val _ = Add(element)
-    }
-
-    override fun <E> MutableCollectionReference<E>.plusAssign(elements: CollectionReference<E>) {
-        val _ = AddAll(elements)
-    }
-
-    override fun <E> MutableCollectionReference<E>.minusAssign(element: E) {
-        val _ = Remove(element)
-    }
-
-    override fun <E> MutableCollectionReference<E>.minusAssign(elements: CollectionReference<E>) {
-        val _ = RemoveAll(elements)
-    }
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Mutable lists
-    ///////////////////////////////////////////////////////////////////////////
-
-    override fun <E> MutableListReference<E>.Add(index: IntReference, element: E) = notClosed {
-        impl.add(scopeBlock, index, element)
-    }
-
-    override fun <E> MutableListReference<E>.RemoveAt(index: IntReference): E = notClosed {
-        impl.removeAt(scopeBlock, index)
-    }
-
-    override fun <E> MutableListReference<E>.Set(index: IntReference, element: E): E = notClosed {
-        impl.replace(scopeBlock, index, element)
-    }
-
-    override fun <E> MutableListReference<E>.set(index: IntReference, element: E) {
-        val _ = Set(index, element)
-    }
-
-    override fun <E> MutableListReference<E>.set(index: Int, element: E) {
-        val _ = Set(Literal(index), element)
-    }
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Mutable maps
-    ///////////////////////////////////////////////////////////////////////////
-
-    override fun <K, V> MutableMapOf(
-        first: PairReference<K, V>,
-        vararg rest: PairReference<K, V>
-    ): MutableMapReference<K, V> = notClosed {
-        mapOfEntries(listOf(first) + rest).impl.createdMap(scopeBlock)
-    }
-
-    override fun <KT, K, VT, V> MutableMapOf(
-        key: ReferenceImportAdapter<KT, K>,
-        value: ReferenceImportAdapter<VT, V>
-    ): MutableMapReference<K, V> = notClosed { emptyMap(key, value).createdMap(scopeBlock) }
-
-    override fun <K, V> MapReference<K, V>.ToMutableMap(): MutableMapReference<K, V> =
-        notClosed { impl.toMutableMap(scopeBlock) }
-
-    override fun <K, V> MutableMapReference<K, V>.Put(key: K, value: V): OptionalReference<V> =
-        notClosed { impl.put(scopeBlock, key, value) }
-
-    override fun <K, V> MutableMapReference<K, V>.set(key: K, value: V) {
-        val _ = Put(key, value)
-    }
-
-    override fun <K, V> MutableMapReference<K, V>.Remove(key: K): OptionalReference<V> =
-        notClosed { impl.remove(scopeBlock, key) }
-
-    override fun <K, V> MutableEntryReference<K, V>.SetValue(value: V): V = notClosed {
-        val entry = impl
-        entry.map.put(scopeBlock, entry.key, value).optional.OrThrow()
-    }
-
-    override fun <K, V> MutableMapReference<K, V>.PutAll(from: MapReference<K, V>) = notClosed {
-        impl.putAll(scopeBlock, from.impl)
-    }
-
-    override fun <K, V> MutableMapReference<K, V>.Clear() = notClosed { impl.clear(scopeBlock) }
-
-    override fun <K, V> MutableMapReference<K, V>.plusAssign(pair: PairReference<K, V>) {
-        val _ = Put(pair.First, pair.Second)
-    }
-
-    override fun <K, V> MutableMapReference<K, V>.plusAssign(map: MapReference<K, V>) = PutAll(map)
-
-    override fun <K, V> MutableMapReference<K, V>.minusAssign(key: K) {
-        val _ = Remove(key)
-    }
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Collection functions
-    ///////////////////////////////////////////////////////////////////////////
-
-    ///////////////////////////////////////////////////////////////////////////
-    // In place
-    ///////////////////////////////////////////////////////////////////////////
-
-    override fun <E> ArrayReference<E>.Fill(element: E) = notClosed {
-        impl.fill(scopeBlock, element)
-    }
-
-    override fun <B : ComparableReference<B>> ArrayReference<B>.Sort() = notClosed {
-        impl.replaceAll(scopeBlock, impl.sorted(descending = false).impl)
-    }
-
-    override fun <B : ComparableReference<B>> ArrayReference<B>.SortDescending() = notClosed {
-        impl.replaceAll(scopeBlock, impl.sorted(descending = true).impl)
-    }
-
-    override fun <T, K : ComparableReference<K>> ArrayReference<T>.SortBy(
-        selector: BlockScope<R>.(value: T) -> K
-    ) = notClosed { sortInPlace(impl, selector, descending = false) }
-
-    override fun <T, K : ComparableReference<K>> ArrayReference<T>.SortByDescending(
-        selector: BlockScope<R>.(value: T) -> K
-    ) = notClosed { sortInPlace(impl, selector, descending = true) }
-
-    override fun <T> ArrayReference<T>.SortWith(comparator: ComparatorReference<T>) = notClosed {
-        sortWithInPlace(impl, comparator)
-    }
-
-    override fun <E> ArrayReference<E>.Reverse() = notClosed {
-        impl.replaceAll(scopeBlock, impl.reversed().impl)
-    }
-
-    override fun <E> MutableListReference<E>.Fill(element: E) = notClosed {
-        impl.fill(scopeBlock, element)
-    }
-
-    override fun <B : ComparableReference<B>> MutableListReference<B>.Sort() = notClosed {
-        impl.replaceAll(scopeBlock, impl.sorted(descending = false).impl)
-    }
-
-    override fun <B : ComparableReference<B>> MutableListReference<B>.SortDescending() = notClosed {
-        impl.replaceAll(scopeBlock, impl.sorted(descending = true).impl)
-    }
-
-    override fun <T, K : ComparableReference<K>> MutableListReference<T>.SortBy(
-        selector: BlockScope<R>.(value: T) -> K
-    ) = notClosed { sortInPlace(impl, selector, descending = false) }
-
-    override fun <T, K : ComparableReference<K>> MutableListReference<T>.SortByDescending(
-        selector: BlockScope<R>.(value: T) -> K
-    ) = notClosed { sortInPlace(impl, selector, descending = true) }
-
-    override fun <T> MutableListReference<T>.SortWith(comparator: ComparatorReference<T>) =
-        notClosed { sortWithInPlace(impl, comparator) }
-
-    override fun <E> MutableListReference<E>.Reverse() = notClosed {
-        impl.replaceAll(scopeBlock, impl.reversed().impl)
-    }
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Maps
-    ///////////////////////////////////////////////////////////////////////////
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Searching
-    ///////////////////////////////////////////////////////////////////////////
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Aggregates
-    ///////////////////////////////////////////////////////////////////////////
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Transformations
-    ///////////////////////////////////////////////////////////////////////////
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Grouping
-    ///////////////////////////////////////////////////////////////////////////
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Mutable collections by predicate
-    ///////////////////////////////////////////////////////////////////////////
-
-    override fun <E> MutableCollectionReference<E>.AddAll(
-        elements: ArrayReference<E>
-    ): BooleanReference = notClosed { AddAll(elements.impl.view()) }
-
-    override fun <E> MutableListReference<E>.AddAll(
-        index: IntReference,
-        elements: CollectionReference<E>
-    ) = notClosed { impl.insertAll(scopeBlock, index, elements.impl) }
-
-    override fun <E> MutableListReference<E>.Shuffle() = notClosed { impl.shuffle(scopeBlock) }
-
-    override fun <E> ArrayReference<E>.Shuffle() = notClosed { impl.shuffle(scopeBlock) }
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Builders
-    ///////////////////////////////////////////////////////////////////////////
-
-    override fun <T, E> BuildList(
-        adapter: ReferenceImportAdapter<T, E>,
-        builder: BlockScope<R>.(list: MutableListReference<E>) -> Unit
-    ): ListReference<E> = notClosed { MutableListOf(adapter).also { builder(it) } }
-
-    override fun <T, E> BuildSet(
-        adapter: ReferenceImportAdapter<T, E>,
-        builder: BlockScope<R>.(set: MutableSetReference<E>) -> Unit
-    ): SetReference<E> = notClosed { MutableSetOf(adapter).also { builder(it) } }
-
-    override fun <KT, K, VT, V> BuildMap(
-        key: ReferenceImportAdapter<KT, K>,
-        value: ReferenceImportAdapter<VT, V>,
-        builder: BlockScope<R>.(map: MutableMapReference<K, V>) -> Unit
-    ): MapReference<K, V> = notClosed { MutableMapOf(key, value).also { builder(it) } }
-
-    override fun BuildString(
-        builder: BlockScope<R>.(text: StringBuilderReference) -> Unit
-    ): StringReference = notClosed {
-        val text = scopeBlock.variables.createLocal("text", OfString, temporary = true)
-
-        Literal("").impl.operand.emit(scopeBlock)
-        text.store(scopeBlock)
-        builder(StringBuilderImpl(text))
-
-        BuiltinType.String(text)
-    }
-
-    override fun StringBuilderReference.Append(value: OptionalReference<*>) = notClosed {
-        val text = impl.text
-
-        BuiltinType.String(text).impl.Plus(value).impl.operand.emit(scopeBlock)
-        text.store(scopeBlock)
-    }
-
-    override fun StringBuilderReference.Append(value: String) = Append(Literal(value))
-
-    ///////////////////////////////////////////////////////////////////////////
-    // More map functions
-    ///////////////////////////////////////////////////////////////////////////
-
-    // Sorts the elements by the keys the selector gives, then writes them back in that order.
-    private fun <T, K : ComparableReference<K>> sortInPlace(
-        target: CollectionReferenceImpl<T>,
-        selector: BlockScope<R>.(value: T) -> K,
-        descending: Boolean
-    ) {
-        val sorted = sortedByLoop(target.list(target.operand), selector, descending)
-        target.replaceAll(scopeBlock, sorted.impl)
-    }
-
-    // Sorts the elements in the order of the comparator, then writes them back in that order.
-    private fun <T> sortWithInPlace(
-        target: CollectionReferenceImpl<T>,
-        comparator: ComparatorReference<T>
-    ) {
-        val sorted = sortedWithLoop(target.list(target.operand), comparator)
-        target.replaceAll(scopeBlock, sorted.impl)
-    }
-
-    // A var of any program value, for the loops written with this scope.
-    override fun <T> Variable(value: T): PropertyDelegateProvider<Any?, MutableProperty<T>> =
-        PropertyDelegateProvider { _, property -> value.held(property) }
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Concurrency
-    ///////////////////////////////////////////////////////////////////////////
-
-    private inline fun launchTask(
-        name: String,
-        type: ValueType.JobHandle,
-        supervised: Boolean,
-        body: (taskBlock: Block<Nothing>) -> Unit
-    ): LocalVariable<Int> {
-        val endLabel = scopeBlock.label("${name}_end")
-        scopeBlock.addInstruction { LaunchTaskInstruction(endLabel.index, supervised) }
-
-        body(scopeBlock.task(name))
-        endLabel.place()
-
-        val handle = scopeBlock.variables.createLocal(name, type, temporary = true)
-        handle.store(scopeBlock)
-
-        return handle
-    }
-
-    override fun Launch(
-        supervised: Boolean,
-        body: BlockScope<Nothing>.() -> Unit
-    ): JobReference = notClosed {
-        val handle = launchTask("launch", OfJob, supervised) { block ->
-            block.scoped(body)
-            block.addInstruction(EndTaskInstruction)
-        }
-
-        JobReferenceImpl(handle)
-    }
-
-    override fun <T : Any> Async(
-        supervised: Boolean,
-        body: BlockScope<T>.() -> T
-    ): DeferredReference<T> = notClosed {
-        val (handle, result) = asyncTask(supervised, body)
-        DeferredReferenceImpl(handle, result)
-    }
-
-    // A task whose body gives a value, or returns it early. The leaves of the value go through
-    // cells the task shares with this scope. Their number is only known once the body is built,
-    // so the cells are declared after it, then the code jumps back to launch the task.
-    private fun <T : Any> asyncTask(
-        supervised: Boolean,
-        body: BlockScope<T>.() -> T
-    ): Pair<LocalVariable<Int>, T> {
-        val cellsLabel = scopeBlock.label("async_cells")
-        val launchLabel = scopeBlock.label("async_launch")
-        val launchedLabel = scopeBlock.label("async_launched")
-        val interceptor = ResultInterceptor<T>(scopeBlock.variables)
-
-        scopeBlock.jump(cellsLabel)
-        launchLabel.place()
-
-        val handle = launchTask("async", OfDeferred, supervised) { block ->
-            val returnLabel = block.label("async_return")
-            val bodyBlock = block.child("body", interceptor, returnLabel)
-
-            bodyBlock.scoped(body).onSuccess { value -> interceptor.intercept(bodyBlock, value) }
-            returnLabel.place()
-
-            Literal(true).referenceImpl.operand.emit(block)
-            block.addInstruction(ReturnTaskInstruction)
-        }
-
-        scopeBlock.jump(launchedLabel)
-        cellsLabel.place()
-
-        val result = checkNotNull(interceptor.result) {
-            "Async body never gives a value. It always aborts or throws."
-        }
-
-        interceptor.cells.forEach { cell ->
-            scopeBlock.addInstruction(NullLiteralInstruction)
-            cell.declare(scopeBlock)
-        }
-
-        scopeBlock.jump(launchLabel)
-        launchedLabel.place()
-
-        return handle to result
-    }
-
-    override fun JobReference.Join() = notClosed {
-        referenceImpl.operand.emit(scopeBlock)
-        scopeBlock.addInstruction(JoinTaskInstruction)
-    }
-
-    override fun JobReference.Cancel() = notClosed {
-        referenceImpl.operand.emit(scopeBlock)
-        scopeBlock.addInstruction(CancelTaskInstruction)
-    }
-
-    override fun JobReference.CancelAndJoin() = notClosed {
-        Cancel()
-        Join()
-    }
-
-    // The task returns true, its value is in the cells.
-    override fun <T> DeferredReference<T>.Await(): T = notClosed {
-        operand.emit(scopeBlock)
-        scopeBlock.addInstruction(AwaitTaskInstruction)
-        scopeBlock.addInstruction(DropStackInstruction)
-
-        result
-    }
-
-    override fun Mutex(): MutexReference = notClosed {
-        val handle = scopeBlock.variables.createLocal("mutex", ValueType.OfMutex, temporary = true)
-
-        scopeBlock.addInstruction(CreateMutexInstruction)
-        handle.store(scopeBlock)
-
-        MutexReferenceImpl(handle)
-    }
-
-    override fun MutexReference.Lock() = notClosed {
-        referenceImpl.operand.emit(scopeBlock)
-        scopeBlock.addInstruction(LockMutexInstruction)
-    }
-
-    override fun MutexReference.Unlock() = notClosed {
-        referenceImpl.operand.emit(scopeBlock)
-        scopeBlock.addInstruction(UnlockMutexInstruction)
-    }
-
-    override fun <T> MutexReference.WithLock(
-        body: BlockScope<R>.() -> T
-    ): Expression<T> = notClosed {
-        val mutex = this
-        mutex.Lock()
-        TryImpl(scopeBlock.child("with_lock")) { it.scoped(body) }.Finally { mutex.Unlock() }
-    }
-
-    // A supervised task, so its failure reaches the awaiting task like in withTimeoutOrNull.
-    // The task returns true, or the await gives null when the timeout runs out first.
-    override fun <T : Any> WithTimeoutOrNull(
-        timeout: CompositeReference<Duration, DurationMapper>,
-        body: BlockScope<T>.() -> T
-    ): OptionalReference<T> = notClosed {
-        val (handle, result) = asyncTask(supervised = true, body)
-        val type = ValueType.nullable(BuiltinType.Boolean.valueType)
-        val completed = scopeBlock.variables.createLocal("timeout", type, temporary = true)
-
-        handle.emit(scopeBlock)
-        timeout.emitDuration()
-        scopeBlock.addInstruction(AwaitTimeoutTaskInstruction)
-        completed.store(scopeBlock)
-
-        presentOf(completed, result)
-    }
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Time
-    ///////////////////////////////////////////////////////////////////////////
-
-    // The body runs in place, like an inline lambda.
-    override fun MeasureTime(
-        body: BlockScope<R>.() -> Unit
-    ): CompositeReference<Duration, DurationMapper> = notClosed {
-        val mark = markTime()
-        body()
-        elapsed(mark)
-    }
-
-    // The value is kept as it is when the body ends.
-    override fun <T> MeasureTimedValue(
-        body: BlockScope<R>.() -> T
-    ): TimedValue<T> = notClosed {
-        val mark = markTime()
-
-        val value = body().mapLeaves { leaf ->
-            val variables = scopeBlock.variables
-            val variable = variables.createLocal("value", leaf.valueType, temporary = true)
-
-            leaf.operand.emit(scopeBlock)
-            variable.store(scopeBlock)
-
-            variable
-        }
-
-        TimedValue(value, elapsed(mark))
-    }
-
-    override fun Delay(timeMillis: LongReference) = notClosed {
-        timeMillis.referenceImpl.operand.emit(scopeBlock)
-        scopeBlock.addInstruction(DelayTimeInstruction)
-    }
-
-    override fun Delay(duration: CompositeReference<Duration, DurationMapper>) = notClosed {
-        duration.emitDuration()
-        scopeBlock.addInstruction(DelayDurationTimeInstruction)
-    }
-
-    private fun markTime(): LocalVariable<*> {
-        val mark = scopeBlock.variables.createLocal("mark", ValueType.OfTimeMark, temporary = true)
-
-        scopeBlock.addInstruction(MarkTimeInstruction)
-        mark.store(scopeBlock)
-
-        return mark
-    }
-
-    // The elapsed time comes as the leaves of its transfer: the seconds, then the nanoseconds.
-    private fun elapsed(mark: LocalVariable<*>): CompositeReference<Duration, DurationMapper> {
-        val variables = scopeBlock.variables
-        val seconds = variables.createLocal("seconds", ValueType.OfLong, temporary = true)
-        val nanoseconds = variables.createLocal("nanoseconds", ValueType.OfInt, temporary = true)
-
-        mark.emit(scopeBlock)
-        scopeBlock.addInstruction(ElapsedTimeInstruction)
-        nanoseconds.store(scopeBlock)
-        seconds.store(scopeBlock)
-
-        val transfer = DurationParts.Transfer(
-            seconds = BuiltinType.Long(seconds),
-            nanoseconds = BuiltinType.Int(nanoseconds)
-        )
-
-        return CompositeReferenceImpl(transfer)
-    }
-
-    private fun CompositeReference<Duration, DurationMapper>.emitDuration() =
-        leavesOf(this).forEach { it.operand.emit(scopeBlock) }
-
     ///////////////////////////////////////////////////////////////////////////
     // Resources
     ///////////////////////////////////////////////////////////////////////////
@@ -1373,194 +703,4 @@ internal class BlockScopeImpl<R : Any>(
 
         Try { body(resource) }.Finally { resource.Close() }
     }
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Streams
-    ///////////////////////////////////////////////////////////////////////////
-
-    // A flow emitted by a task through the collector, its elements built from each iteration.
-    private fun <E, T> produce(
-        collector: (operand: Operand) -> FlowCollectorReferenceImpl<E>,
-        element: (element: ElementHandle) -> T,
-        body: BlockScope<Nothing>.(collector: FlowCollectorReference<E>) -> Unit
-    ): FlowReference<T> = notClosed {
-        val handle = scopeBlock.variables.createLocal("collector", ValueType.OfFlowCollector)
-        val endLabel = scopeBlock.label("produce_end")
-        scopeBlock.addInstruction { ProduceStreamInstruction(endLabel.index) }
-
-        val block = scopeBlock.task("produce")
-        handle.store(block)
-        block.scoped { body(collector(handle)) }
-        block.addInstruction(EndTaskInstruction)
-        endLabel.place()
-
-        val flow = scopeBlock.variables.createLocal("produce", ValueType.OfFlow, temporary = true)
-        flow.store(scopeBlock)
-
-        FlowReferenceImpl(flow, element)
-    }
-
-    // A flow of the same elements, emitted by their leaves and built like the source ones.
-    private fun <T> FlowReference<T>.derived(
-        body: BlockScope<Nothing>.(collector: FlowCollectorReference<T>) -> Unit
-    ): FlowReference<T> = produce(
-        collector = FlowCollectorReferenceImpl.Companion::derived,
-        element = impl::element,
-        body = body
-    )
-
-    // The collector takes what the adapter exports, the elements are read like an output.
-    override fun <T, M> Produce(
-        adapter: ExportAdapter<T, M>,
-        body: BlockScope<Nothing>.(collector: FlowCollectorReference<T>) -> Unit
-    ): FlowReference<T> = produce(
-        collector = { FlowCollectorReferenceImpl.of(it, adapter) },
-        element = { element -> adapter.pulledFrom(element) },
-        body = body
-    )
-
-    override fun <E> FlowCollectorReference<E>.Emit(value: E) = notClosed {
-        impl.emit(scopeBlock, value)
-    }
-
-    override fun <E> FlowCollectorReference<E>.EmitAll(flow: FlowReference<E>) {
-        val collector = this
-
-        For(flow) { _, value ->
-            collector.Emit(value)
-        }
-    }
-
-    // The counter is a temporary, so delegating the result names it instead of copying it.
-    override fun FlowReference<*>.Count(): IntReference = notClosed {
-        val variable = scopeBlock.variables.createLocal("count", ValueType.OfInt, temporary = true)
-        val reference = BuiltinType.Int(variable)
-        var count by LocalVariable.Property(currentBlock, listOf(variable), reference)
-
-        Literal(0).referenceImpl.operand.emit(scopeBlock)
-        variable.store(scopeBlock)
-
-        For(this) { _, _ ->
-            count += Literal(1)
-        }
-
-        reference
-    }
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Streams operators
-    ///////////////////////////////////////////////////////////////////////////
-
-    override fun <T, U, M> FlowReference<T>.Map(
-        adapter: ExportAdapter<U, M>,
-        transform: BlockScope<Nothing>.(value: T) -> U
-    ): FlowReference<U> = Produce(adapter) { collector ->
-        For(this@Map) { _, value ->
-            collector.Emit(transform(value))
-        }
-    }
-
-    override fun <T> FlowReference<T>.Filter(
-        predicate: BlockScope<Nothing>.(value: T) -> BooleanReference
-    ): FlowReference<T> = derived { collector ->
-        For(this@Filter) { _, value ->
-            If(predicate(value)) {
-                collector.Emit(value)
-            }
-        }
-    }
-
-    // Like Kotlin, a count that is not positive throws IllegalArgumentException right away.
-    override fun <T> FlowReference<T>.Take(count: IntReference): FlowReference<T> {
-        val limit by count
-        val message = Literal("Requested element count ") + limit + " should be positive"
-
-        require(limit GreaterThan Literal(0), message)
-
-        return derived { collector ->
-            var taken by Literal(0)
-
-            For(this@Take) { loop, value ->
-                collector.Emit(value)
-                taken += Literal(1)
-
-                If(taken GreaterThanOrEqual limit) {
-                    loop.Break()
-                }
-            }
-        }
-    }
-
-    override fun <T> FlowReference<T>.FilterNot(
-        predicate: BlockScope<Nothing>.(value: T) -> BooleanReference
-    ): FlowReference<T> = Filter { predicate(it).Not() }
-
-    override fun <T> FlowReference<T>.TakeWhile(
-        predicate: BlockScope<Nothing>.(value: T) -> BooleanReference
-    ): FlowReference<T> = derived { collector ->
-        For(this@TakeWhile) { loop, value ->
-            If(predicate(value).Not()) {
-                loop.Break()
-            }
-
-            collector.Emit(value)
-        }
-    }
-
-    // Like Kotlin, a negative count throws IllegalArgumentException right away.
-    override fun <T> FlowReference<T>.Drop(count: IntReference): FlowReference<T> {
-        val limit by count
-        val message = Literal("Drop count should be non-negative, but had ") + limit
-
-        require(limit GreaterThanOrEqual Literal(0), message)
-
-        return derived { collector ->
-            var dropped by Literal(0)
-
-            For(this@Drop) { _, value ->
-                If(dropped GreaterThanOrEqual limit) {
-                    collector.Emit(value)
-                }.Else {
-                    dropped += Literal(1)
-                }
-            }
-        }
-    }
-
-    // Like Kotlin's require, throws IllegalArgumentException with the message when false.
-    private fun require(value: BooleanReference, message: StringReference) = notClosed {
-        value.referenceImpl.operand.emit(scopeBlock)
-        message.referenceImpl.operand.emit(scopeBlock)
-        scopeBlock.addInstruction(RequireRuntimeInstruction)
-    }
-
-    override fun <T> FlowReference<T>.DropWhile(
-        predicate: BlockScope<Nothing>.(value: T) -> BooleanReference
-    ): FlowReference<T> = derived { collector ->
-        var dropping by Literal(true)
-
-        For(this@DropWhile) { _, value ->
-            If(dropping) {
-                dropping = predicate(value)
-            }
-
-            If(dropping.Not()) {
-                collector.Emit(value)
-            }
-        }
-    }
-
-    override fun <T> FlowReference<T>.OnEach(
-        action: BlockScope<Nothing>.(value: T) -> Unit
-    ): FlowReference<T> = derived { collector ->
-        For(this@OnEach) { _, value ->
-            action(value)
-            collector.Emit(value)
-        }
-    }
-
-    override fun <T> FlowReference<T>.First(): T = Take(Literal(1)).ToList().impl.first()
-
-    override fun <T> FlowReference<T>.FirstOrNull(): OptionalReference<T> =
-        Take(Literal(1)).ToList().impl.firstOrNull()
 }

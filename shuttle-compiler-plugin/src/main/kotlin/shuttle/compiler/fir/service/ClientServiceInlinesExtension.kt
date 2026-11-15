@@ -195,6 +195,7 @@ internal class ClientServiceInlinesExtension(session: FirSession) :
                 is InlineType.Parameter -> named.getValue(type.name)
                 InlineType.Unit -> StandardClassIds.Unit.constructClassLikeType()
                 is InlineType.Value -> value(type.type)
+
                 is InlineType.Container -> type.reference.constructClassLikeType(
                     type.arguments.map(::argument).toTypedArray()
                 )
@@ -223,6 +224,7 @@ internal class ClientServiceInlinesExtension(session: FirSession) :
             is ServiceType.Builtin -> type.reference.constructClassLikeType()
             is ServiceType.Resource -> Shuttle.Reference.resource.type(type.type.type())
             is ServiceType.Handle -> Shuttle.Reference.handle.type(type.type.type())
+
             is ServiceType.Composite -> {
                 Shuttle.Reference.composite.type(type.type.type(), type.mapper.type())
             }

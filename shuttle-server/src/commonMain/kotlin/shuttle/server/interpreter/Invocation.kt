@@ -59,7 +59,7 @@ internal class Invocation(
 
     // The exports, in push order.
     suspend fun run(): List<Export> {
-        execute { Task(this, 0, arrayOfNulls(program.locals.size)) }
+        val _ = execute { Task(this, 0, arrayOfNulls(program.locals.size)).run() }
         return exports
     }
 
@@ -69,21 +69,20 @@ internal class Invocation(
         val flow = produced(closure)
         val collector = handle(CollectorTarget.Client(FlowClosure.COLLECTOR))
 
-        execute { Task(this, flow.entry, flow.locals.copyOf(), listOf(collector)) }
+        val _ = execute { Task(this, flow.entry, flow.locals.copyOf(), listOf(collector)).run() }
     }
 
-    // Remaining tasks are awaited after the root one.
-    // An unsupervised failure cancels every task and fails the invocation.
-    private suspend fun execute(root: suspend () -> Task) {
-        withContext(dispatcher) {
-            scope = this
-            supervisor = SupervisorJob(coroutineContext.job)
+    // Runs the block on the program dispatcher. The tasks it launched are awaited after it.
+    // An unsupervised failure cancels every task and fails the run.
+    private suspend fun <T> execute(block: suspend () -> T): T = withContext(dispatcher) {
+        scope = this
+        supervisor = SupervisorJob(coroutineContext.job)
 
-            val _ = root().run()
+        val value = block()
 
-            supervisor.complete()
-            supervisor.join()
-        }
+        supervisor.complete()
+        supervisor.join()
+        value
     }
 
     fun variable(value: RuntimeValue): Task.Cell = Task.Cell(nextVariable++, value)
@@ -161,21 +160,9 @@ internal class Invocation(
         val before = owned.toSet()
 
         try {
-            withContext(dispatcher) {
-                scope = this
-                supervisor = SupervisorJob(coroutineContext.job)
-
-                val value = run()
-
-                supervisor.complete()
-                supervisor.join()
-                value
-            }
+            execute(run)
         } finally {
-            val created = owned.filter { it !in before }
-            owned.removeAll(created.toSet())
-
-            withContext(NonCancellable) { host.closeUnkept(created.map { it.resource }) }
+            closeCreated(before)
         }
     }
 
@@ -200,13 +187,18 @@ internal class Invocation(
                 supervisor.complete()
                 supervisor.join()
 
-                val created = owned.filter { it !in before }
-                owned.removeAll(created.toSet())
-
-                withContext(NonCancellable) { host.closeUnkept(created.map { it.resource }) }
+                closeCreated(before)
                 job.complete()
             }
         }
+    }
+
+    // Closes the resources functions returned during an event, which nothing exports.
+    private suspend fun closeCreated(before: Set<ResourceKey>) {
+        val created = owned.filter { it !in before }
+        owned.removeAll(created.toSet())
+
+        withContext(NonCancellable) { host.closeUnkept(created.map { it.resource }) }
     }
 
     // The throwable the service function sees, rebuilt here once.
@@ -322,7 +314,6 @@ internal class Invocation(
         }
 
         is Produced -> collection.handoff.next()
-
         is Collection.Listed -> collection.elements.takeIf { it.hasNext() }?.next()
     }
 
@@ -332,6 +323,7 @@ internal class Invocation(
             clientCollections -= collection.id
             host.close(collection.id)
         }
+
         is Produced -> {
             collection.handoff.cancel()
             collection.producer.cancel()
@@ -350,9 +342,6 @@ internal class Invocation(
     ///////////////////////////////////////////////////////////////////////////
 
     fun handle(value: Any): RuntimeValue = RuntimeValue.OfHandle(value)
-
-    inline fun <reified T> resolve(handle: RuntimeValue): T =
-        handle.asHandle() as? T ?: invalid("The handle is not a ${T::class.simpleName}")
 
     // Every collection of a program holds elements, every map key and value elements.
     // A program may change an array, or a mutable list, set or map.
@@ -452,7 +441,7 @@ internal class Export(private val type: ValueType<*>, private val value: Any?) {
     // An absent nullable one leaves as null.
     // A collection leaves as the typed leaves of its elements, a map of its entries.
     suspend fun kept(resources: SessionResources): Export {
-        val inner = (type as? ValueType.OfNullable<*>)?.inner ?: type
+        val inner = type.nonNullable
 
         return when {
             value == null -> this
@@ -479,7 +468,7 @@ internal class Export(private val type: ValueType<*>, private val value: Any?) {
     }
 
     val isFlow: Boolean
-        get() = ((type as? ValueType.OfNullable<*>)?.inner ?: type) == ValueType.OfFlow
+        get() = type.nonNullable == ValueType.OfFlow
 
     @Suppress("UNCHECKED_CAST")
     fun encode(writer: Writer) {
@@ -524,7 +513,7 @@ private suspend fun Element.leaves(resources: SessionResources): List<Leaf?> =
 // Whether the client sends a local as typed leaves: a collection as those of its elements or
 // entries, a sealed value as those of its case.
 internal val ValueType<*>.isWhole: Boolean
-    get() = when ((this as? ValueType.OfNullable<*>)?.inner ?: this) {
+    get() = when (nonNullable) {
         is ValueType.Elements, ValueType.OfMap, ValueType.OfSealed -> true
         else -> false
     }
@@ -534,7 +523,7 @@ internal fun collectionHandle(
     type: ValueType<*>,
     elements: List<List<RuntimeValue>>
 ): RuntimeValue = RuntimeValue.OfHandle(
-    when ((type as? ValueType.OfNullable<*>)?.inner ?: type) {
+    when (type.nonNullable) {
         ValueType.OfSet -> elements.mapTo(LinkedHashSet(elements.size), ::Element)
         else -> elements.mapTo(ArrayList(elements.size), ::Element)
     }
@@ -552,3 +541,7 @@ internal fun mapHandle(
 // A value of a sealed hierarchy, its case given by the leaves of its fields.
 internal fun sealedHandle(case: Short, fields: List<RuntimeValue>): RuntimeValue =
     RuntimeValue.OfHandle(SealedValue(case, Element(fields)))
+
+// The object a handle holds. The client types every handle, so another type is invalid bytecode.
+internal inline fun <reified T> resolve(handle: RuntimeValue): T =
+    handle.asHandle() as? T ?: invalid("The handle is not a ${T::class.simpleName}")

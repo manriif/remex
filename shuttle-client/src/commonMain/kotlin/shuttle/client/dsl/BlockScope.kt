@@ -14,7 +14,6 @@ import shuttle.client.dsl.flow.SealedWhenScope
 import shuttle.adapter.Mapper
 import shuttle.adapter.Twin
 import shuttle.annotation.ShuttleGeneratedApi
-import shuttle.client.dsl.enumerable.Enumerable
 import shuttle.client.dsl.flow.Conditional
 import shuttle.client.dsl.flow.DoWhileCondition
 import shuttle.client.dsl.flow.DoWhileScope
@@ -54,6 +53,8 @@ import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 import kotlin.time.Duration
+import shuttle.client.dsl.range.Progression
+import shuttle.reference.BuiltinReference
 
 @BlockDsl
 public interface BlockScope<Return> :
@@ -348,8 +349,8 @@ public interface BlockScope<Return> :
         body: @BlockDsl BlockScope<Return>.(LoopControl) -> Unit
     )
 
-    public fun <T> For(
-        enumerable: Enumerable<T>,
+    public fun <T : BuiltinReference<T>> For(
+        progression: Progression<T, *>,
         body: @BlockDsl BlockScope<Return>.(control: LoopControl, value: T) -> Unit
     )
 

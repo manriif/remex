@@ -15,6 +15,13 @@ import shuttle.transport.Writer
 
 public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
 
+    // The type without its nullability.
+    public val nonNullable: NonNullable<*>
+        get() = when (this) {
+            is NonNullable<*> -> this
+            is OfNullable<*> -> inner
+        }
+
     ///////////////////////////////////////////////////////////////////////////
     // Builtins
     ///////////////////////////////////////////////////////////////////////////

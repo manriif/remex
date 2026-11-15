@@ -393,6 +393,7 @@ internal fun List<FirAnnotation>.deprecation(file: FirFile?): Deprecation? {
 
     val level = when (val expression = arguments[DeprecatedLevel]) {
         is FirEnumEntryDeserializedAccessExpression -> expression.enumEntryName.asString()
+
         is FirQualifiedAccessExpression -> {
             (expression.calleeReference as? FirNamedReference)?.name?.asString()
         }

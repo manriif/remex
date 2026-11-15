@@ -235,6 +235,7 @@ internal object DefaultCheck : ServiceCheck {
             override fun visitElement(element: FirElement) {
                 val symbol = when (element) {
                     is FirThisReceiverExpression -> element.calleeReference.boundSymbol
+
                     is FirQualifiedAccessExpression -> {
                         element.calleeReference.toResolvedSymbol<FirBasedSymbol<*>>()
                     }

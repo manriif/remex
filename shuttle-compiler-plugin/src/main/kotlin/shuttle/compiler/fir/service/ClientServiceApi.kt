@@ -779,6 +779,7 @@ internal class ClientServiceApi(
             is Resource -> single(input.reference())
             is Handle -> single(input.reference())
             is Composite -> single(input.reference())
+
             is Model -> {
                 val import = input.import.className()
                 val fields = fields(input.import) ?: return emptyList()
@@ -853,6 +854,7 @@ internal class ClientServiceApi(
             is Resource -> ExtensionCall(input.reference(), emptyList(), self)
             is Handle -> ExtensionCall(input.reference(), emptyList(), self)
             is Composite -> ExtensionCall(input.reference(), emptyList(), self)
+
             is Model -> {
                 val fields = fields(input.import)?.takeIf { it.isNotEmpty() } ?: return null
                 val parameters = fields.drop(1)
@@ -1177,6 +1179,7 @@ internal class ClientServiceApi(
 
         val descriptor = when (result.classId) {
             in service.handles -> handleAdapter(result.classId)
+
             in KotlinBuiltins, in service.composites, in enums -> {
                 exportAdapter(result) ?: return null
             }

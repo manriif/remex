@@ -2,6 +2,8 @@
 
 package shuttle.client.dsl.reference
 
+import shuttle.client.compiler.reference.ReferenceInternal
+import shuttle.client.compiler.reference.referenceToString
 import shuttle.client.fault.Catchable
 import shuttle.reference.BooleanReference
 import shuttle.reference.OptionalReference

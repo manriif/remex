@@ -6,6 +6,7 @@ import kotlin.time.Duration.Companion.nanoseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -199,6 +200,21 @@ import shuttle.server.interpreter.RuntimeValue.OfInt
 import shuttle.server.interpreter.RuntimeValue.OfLong
 import shuttle.server.interpreter.RuntimeValue.OfShort
 import shuttle.server.interpreter.RuntimeValue.OfString
+import shuttle.instruction.VariableInstruction
+import shuttle.instruction.StackInstruction
+import shuttle.instruction.OperationInstruction
+import shuttle.instruction.ConversionInstruction
+import shuttle.instruction.LiteralInstruction
+import shuttle.instruction.ListInstruction
+import shuttle.instruction.SealedInstruction
+import shuttle.instruction.ExceptionInstruction
+import shuttle.instruction.RuntimeInstruction
+import shuttle.instruction.TaskInstruction
+import shuttle.instruction.MutexInstruction
+import shuttle.instruction.TimeInstruction
+import shuttle.instruction.StreamInstruction
+import shuttle.instruction.LambdaInstruction
+import shuttle.instruction.ResourceInstruction
 
 // One task of an invocation: a frame of locals, an operand stack and its catch handlers.
 // The root task starts at the first instruction, launched tasks after their launch instruction.
@@ -218,6 +234,10 @@ internal class Task(
     private var ended = false
     private var result: RuntimeValue? = null
 
+    // The job of the coroutine running the task, which a loop checks so it still stops when
+    // cancelled.
+    private var job: Job? = null
+
     // What the task left on its stack once it ended, like the result fields of a lambda.
     val remaining: ArrayDeque<RuntimeValue>
         get() = stack
@@ -231,9 +251,15 @@ internal class Task(
 
     // Runs until the task ends or returns, or until the end of the program.
     suspend fun run(): RuntimeValue? {
+        job = currentCoroutineContext()[Job]
+
         while (!ended && next < program.instructions.size) {
+            val instruction = program.instructions[next++]
+
             try {
-                execute(program.instructions[next++])
+                if (!step(instruction)) {
+                    suspending(instruction)
+                }
             } catch (cause: InvalidBytecode) {
                 throw cause
             } catch (cause: AbortException) {
@@ -271,47 +297,95 @@ internal class Task(
     // Execution
     ///////////////////////////////////////////////////////////////////////////
 
-    private suspend inline fun execute(instruction: Instruction) {
+    // Runs an instruction that never suspends. It goes by family, so each dispatch stays small
+    // enough for the JIT to compile. False for an instruction that may suspend.
+    private fun step(instruction: Instruction): Boolean = when (instruction) {
+        is VariableInstruction -> executeVariable(instruction)
+        is StackInstruction -> executeStack(instruction)
+
+        is JumpInstruction -> {
+            jump(instruction)
+            true
+        }
+
+        is SwitchJumpInstruction -> {
+            switch(instruction)
+            true
+        }
+
+        is OperationInstruction -> executeOperation(instruction)
+        is ConversionInstruction -> executeConversion(instruction)
+        is LiteralInstruction -> executeLiteral(instruction)
+        is ListInstruction -> executeList(instruction)
+        is SealedInstruction -> executeSealed(instruction)
+        is ExceptionInstruction -> executeException(instruction)
+        is RuntimeInstruction -> executeRuntime(instruction)
+        is TaskInstruction -> executeTask(instruction)
+        is MutexInstruction -> executeMutex(instruction)
+        is TimeInstruction -> executeTime(instruction)
+        is StreamInstruction -> executeStream(instruction)
+        is LambdaInstruction -> executeLambda(instruction)
+        is ResourceInstruction -> executeResource(instruction)
+        is CallInstruction -> false
+    }
+
+    // Runs an instruction that may suspend.
+    private suspend fun suspending(instruction: Instruction) {
         when (instruction) {
-            // Variables
-            is ConstantLoadVariableInstruction -> push(program.constants[instruction.index.toInt()])
-            is LocalLoadVariableInstruction -> push(load(instruction.index))
-            is LocalStoreVariableInstruction -> store(instruction.index, pop())
-            is LocalDeclareVariableInstruction ->
-                locals[instruction.index.toInt()] = invocation.variable(pop())
+            is CallInstruction -> call(instruction)
 
             is LocalPullVariableInstruction ->
                 store(instruction.index, host.import(instruction.index))
 
+            ToListInstruction -> toList()
+            EchoRuntimeInstruction -> host.echo(pop().asString())
+            JoinTaskInstruction -> invocation.task(pop()).join()
+            AwaitTaskInstruction -> push(invocation.task(pop()).await() ?: Null)
+            AwaitTimeoutTaskInstruction -> awaitTimeout()
+            LockMutexInstruction -> resolve<Mutex>(pop()).lock(owner = this)
+            DelayTimeInstruction -> delay(pop().asLong())
+            DelayDurationTimeInstruction -> delay(popDuration())
+            is EmitStreamInstruction -> emit(instruction)
+            OpenStreamInstruction -> open()
+            NextStreamInstruction -> next()
+            CloseStreamInstruction -> close()
+            CloseResourceInstruction -> invocation.close(resolve<AutoCloseable>(pop()))
+            else -> error("${instruction::class.simpleName} never suspends")
+        }
+    }
+
+    private fun executeVariable(instruction: VariableInstruction): Boolean {
+        when (instruction) {
+            is ConstantLoadVariableInstruction -> push(program.constants[instruction.index.toInt()])
+            is LocalLoadVariableInstruction -> push(load(instruction.index))
+            is LocalStoreVariableInstruction -> store(instruction.index, pop())
+
+            is LocalDeclareVariableInstruction ->
+                locals[instruction.index.toInt()] = invocation.variable(pop())
+
+            is LocalPullVariableInstruction -> return false
+
             is LocalPushVariableInstruction ->
                 invocation.export(instruction.index, load(instruction.index))
+        }
 
-            // Stack and literals
+        return true
+    }
+
+    private fun executeStack(instruction: StackInstruction): Boolean {
+        when (instruction) {
             DropStackInstruction -> {
                 val _ = pop()
             }
 
             DupStackInstruction -> push(peek())
-            NullLiteralInstruction -> push(Null)
+        }
 
-            // Control flow
-            is JumpInstruction -> jump(instruction)
-            is SwitchJumpInstruction -> switch(instruction)
-            AbortRuntimeInstruction -> throw AbortException(pop().asInt())
+        return true
+    }
 
-            RequireNotNullRuntimeInstruction -> if (peek() == Null) {
-                throw NullPointerException()
-            }
-
-            RequireRuntimeInstruction -> {
-                val message = pop().asString()
-                require(pop().asBoolean()) { message }
-            }
-
-            EchoRuntimeInstruction -> host.echo(pop().asString())
-            is CallInstruction -> call(instruction)
-
-            // Arithmetic
+    private fun executeOperation(instruction: OperationInstruction): Boolean {
+        when (instruction) {
             AddArithmeticOperationInstruction -> binary(RuntimeValue::plus)
             SubArithmeticOperationInstruction -> binary(RuntimeValue::minus)
             MulArithmeticOperationInstruction -> binary(RuntimeValue::times)
@@ -320,8 +394,6 @@ internal class Task(
             NegArithmeticOperationInstruction -> push(pop().negate())
             IncArithmeticOperationInstruction -> push(pop().increment())
             DecArithmeticOperationInstruction -> push(pop().decrement())
-
-            // Bitwise and logical
             AndBitwiseOperationInstruction -> binary(RuntimeValue::and)
             OrBitwiseOperationInstruction -> binary(RuntimeValue::or)
             XorBitwiseOperationInstruction -> binary(RuntimeValue::xor)
@@ -333,7 +405,6 @@ internal class Task(
             OrLogicalOperationInstruction -> binary(RuntimeValue::or)
             NotLogicalOperationInstruction -> push(OfBoolean(!pop().asBoolean()))
 
-            // Comparison
             EqComparisonOperationInstruction ->
                 binary { left, right -> OfBoolean(equal(left, right)) }
 
@@ -348,8 +419,6 @@ internal class Task(
             ContainsUntilComparisonOperationInstruction -> contains(untilEnd = true)
             IsNullComparisonOperationInstruction -> push(OfBoolean(pop() == Null))
             IsNotNullComparisonOperationInstruction -> push(OfBoolean(pop() != Null))
-
-            // Progressions and text
             ProgressionOperationInstruction -> progression(To)
             ProgressionUntilOperationInstruction -> progression(Until)
             ProgressionDownToOperationInstruction -> progression(DownTo)
@@ -371,8 +440,13 @@ internal class Task(
             is EndsWithStringOperationInstruction -> text { receiver, other ->
                 receiver.endsWith(other, instruction.ignoreCase)
             }
+        }
 
-            // Conversions
+        return true
+    }
+
+    private fun executeConversion(instruction: ConversionInstruction): Boolean {
+        when (instruction) {
             ByteConversionInstruction -> push(OfByte(pop().toByte()))
             ShortConversionInstruction -> push(OfShort(pop().toShort()))
             IntConversionInstruction -> push(OfInt(pop().toInt()))
@@ -381,115 +455,23 @@ internal class Task(
             DoubleConversionInstruction -> push(OfDouble(pop().toDouble()))
             CharConversionInstruction -> push(OfChar(pop().toChar()))
             StringConversionInstruction -> push(OfString(pop().text()))
+        }
 
-            // Exceptions
-            is CatchEnterExceptionInstruction ->
-                handlers.addLast(Handler(instruction.handlerInstructionIndex.toInt(), stack.size))
+        return true
+    }
 
-            CatchLeaveExceptionInstruction -> handlers.removeLast()
+    private fun executeLiteral(instruction: LiteralInstruction): Boolean {
+        when (instruction) {
+            NullLiteralInstruction -> push(Null)
+        }
 
-            is CheckExceptionInstruction -> {
-                val throwable = invocation.resolve<RuntimeThrowable>(pop())
-                val fault = host.fault(instruction.namespace, instruction.identifier)
+        return true
+    }
 
-                push(OfBoolean(throwable.isFault(fault, host)))
-            }
-
-            is CastExceptionInstruction -> cast(instruction)
-
-            CauseExceptionInstruction -> {
-                val throwable = invocation.resolve<RuntimeThrowable>(pop())
-                push(throwable.cause?.let(invocation::handle) ?: Null)
-            }
-
-            MessageExceptionInstruction -> {
-                val throwable = invocation.resolve<RuntimeThrowable>(pop())
-                val message: RuntimeValue = throwable.throwable.message?.let(::OfString) ?: Null
-                push(message)
-            }
-
-            is CreateExceptionInstruction -> create(instruction)
-
-            is PullExceptionInstruction -> {
-                val throwable = invocation.resolve<RuntimeThrowable>(pop())
-                val fault = host.fault(instruction.namespace, instruction.identifier)
-
-                push(throwable.leaves(fault, host)[instruction.field.toInt()])
-            }
-
-            ThrowExceptionInstruction -> throwHandle(pop())
-
-            // Tasks
-            is LaunchTaskInstruction -> {
-                val task = Task(invocation, next, locals.copyOf())
-                push(invocation.launch(task, instruction.supervised))
-                next = instruction.endIndex.toInt()
-            }
-
-            EndTaskInstruction -> ended = true
-
-            ReturnTaskInstruction -> {
-                result = pop()
-                ended = true
-            }
-
-            JoinTaskInstruction -> invocation.task(pop()).join()
-            AwaitTaskInstruction -> push(invocation.task(pop()).await() ?: Null)
-            AwaitTimeoutTaskInstruction -> awaitTimeout()
-            CancelTaskInstruction -> invocation.task(pop()).cancel()
-            IsActiveTaskInstruction -> push(OfBoolean(invocation.task(pop()).isActive))
-            IsCompletedTaskInstruction -> push(OfBoolean(invocation.task(pop()).isCompleted))
-            IsCancelledTaskInstruction -> push(OfBoolean(invocation.task(pop()).isCancelled))
-
-            // Mutexes, held by tasks, not reentrant
-            CreateMutexInstruction -> push(invocation.handle(Mutex()))
-            LockMutexInstruction -> invocation.resolve<Mutex>(pop()).lock(owner = this)
-            UnlockMutexInstruction -> invocation.resolve<Mutex>(pop()).unlock(owner = this)
-            CloseResourceInstruction -> invocation.close(invocation.resolve<AutoCloseable>(pop()))
-
-            // Time, measured on the monotonic source of the server
-            MarkTimeInstruction -> push(invocation.handle(TimeSource.Monotonic.markNow()))
-
-            ElapsedTimeInstruction -> invocation.resolve<TimeMark>(pop()).elapsedNow()
-                .toComponents { seconds, nanoseconds ->
-                    push(OfLong(seconds))
-                    push(OfInt(nanoseconds))
-                }
-
-            DelayTimeInstruction -> delay(pop().asLong())
-            DelayDurationTimeInstruction -> delay(popDuration())
-
-            // Streams
-            is ImportStreamInstruction ->
-                push(invocation.handle(FlowSource.Client(instruction.stream, parent = null)))
-
-            is ImportNestedStreamInstruction -> importNested(instruction)
-
-            is ImportCollectorStreamInstruction ->
-                push(invocation.handle(CollectorTarget.Client(instruction.collector)))
-
-            is ProduceStreamInstruction -> produce(instruction)
-
-            // Lambdas
-            is CreateLambdaInstruction -> lambda(instruction)
-            is EmitStreamInstruction -> emit(instruction)
-            OpenStreamInstruction -> open()
-            NextStreamInstruction -> next()
-
-            is PullStreamInstruction -> pull(instruction)
-            CloseStreamInstruction -> close()
-
-            // Sealed values
-            is CreateSealedInstruction ->
-                push(invocation.handle(SealedValue(instruction.case, element(instruction.fields))))
-
-            is CaseSealedInstruction -> case(instruction)
-
-            is SwitchSealedInstruction -> switch(instruction)
-
-            // Collections
+    private fun executeList(instruction: ListInstruction): Boolean {
+        when (instruction) {
             is CreateListInstruction -> createList(instruction)
-            ToListInstruction -> toList()
+            ToListInstruction -> return false
             FirstListInstruction -> push(invocation.handle(elements(pop()).first()))
             LastListInstruction -> push(invocation.handle(elements(pop()).last()))
             FirstOrNullListInstruction -> push(handleOrNull(elements(pop()).firstOrNull()))
@@ -618,7 +600,6 @@ internal class Task(
             SortByListInstruction -> sortBy(descending = false)
             SortByDescendingListInstruction -> sortBy(descending = true)
 
-            // Functions
             RequireElementListInstruction -> {
                 val message = pop().asString()
                 val value = pop()
@@ -704,7 +685,6 @@ internal class Task(
                 push(OfBoolean(invocation.mutableList(pop()).addAll(index, other)))
             }
 
-            // Strings and byte arrays
             SplitStringListInstruction -> {
                 val limit = pop().asInt()
                 val ignoreCase = pop().asBoolean()
@@ -732,7 +712,6 @@ internal class Task(
                 push(invocation.handle(bytes.mapTo(ArrayList()) { leafElement(OfByte(it)) }))
             }
 
-            // Maps
             is CreateMapInstruction -> createMap(instruction)
 
             is ToMapInstruction -> {
@@ -768,6 +747,7 @@ internal class Task(
 
                 push(invocation.handle(entries))
             }
+
             CopyMapInstruction -> push(invocation.handle(LinkedHashMap(map(pop()))))
 
             PlusMapInstruction -> {
@@ -821,6 +801,171 @@ internal class Task(
                 invocation.mutableMap(pop()).putAll(other)
             }
         }
+
+        return true
+    }
+
+    private fun executeSealed(instruction: SealedInstruction): Boolean {
+        when (instruction) {
+            is CreateSealedInstruction ->
+                push(invocation.handle(SealedValue(instruction.case, element(instruction.fields))))
+
+            is CaseSealedInstruction -> case(instruction)
+            is SwitchSealedInstruction -> switch(instruction)
+        }
+
+        return true
+    }
+
+    private fun executeException(instruction: ExceptionInstruction): Boolean {
+        when (instruction) {
+            is CatchEnterExceptionInstruction ->
+                handlers.addLast(Handler(instruction.handlerInstructionIndex.toInt(), stack.size))
+
+            CatchLeaveExceptionInstruction -> handlers.removeLast()
+
+            is CheckExceptionInstruction -> {
+                val throwable = resolve<RuntimeThrowable>(pop())
+                val fault = host.fault(instruction.namespace, instruction.identifier)
+
+                push(OfBoolean(throwable.isFault(fault, host)))
+            }
+
+            is CastExceptionInstruction -> cast(instruction)
+
+            CauseExceptionInstruction -> {
+                val throwable = resolve<RuntimeThrowable>(pop())
+                push(throwable.cause?.let(invocation::handle) ?: Null)
+            }
+
+            MessageExceptionInstruction -> {
+                val throwable = resolve<RuntimeThrowable>(pop())
+                val message: RuntimeValue = throwable.throwable.message?.let(::OfString) ?: Null
+                push(message)
+            }
+
+            is CreateExceptionInstruction -> create(instruction)
+
+            is PullExceptionInstruction -> {
+                val throwable = resolve<RuntimeThrowable>(pop())
+                val fault = host.fault(instruction.namespace, instruction.identifier)
+
+                push(throwable.leaves(fault, host)[instruction.field.toInt()])
+            }
+
+            ThrowExceptionInstruction -> throwHandle(pop())
+        }
+
+        return true
+    }
+
+    private fun executeRuntime(instruction: RuntimeInstruction): Boolean {
+        when (instruction) {
+            AbortRuntimeInstruction -> throw AbortException(pop().asInt())
+
+            RequireNotNullRuntimeInstruction -> if (peek() == Null) {
+                throw NullPointerException()
+            }
+
+            RequireRuntimeInstruction -> {
+                val message = pop().asString()
+                require(pop().asBoolean()) { message }
+            }
+
+            EchoRuntimeInstruction -> return false
+        }
+
+        return true
+    }
+
+    private fun executeTask(instruction: TaskInstruction): Boolean {
+        when (instruction) {
+            is LaunchTaskInstruction -> {
+                val task = Task(invocation, next, locals.copyOf())
+                push(invocation.launch(task, instruction.supervised))
+                next = instruction.endIndex.toInt()
+            }
+
+            EndTaskInstruction -> ended = true
+
+            ReturnTaskInstruction -> {
+                result = pop()
+                ended = true
+            }
+
+            JoinTaskInstruction, AwaitTaskInstruction, AwaitTimeoutTaskInstruction -> return false
+            CancelTaskInstruction -> invocation.task(pop()).cancel()
+            IsActiveTaskInstruction -> push(OfBoolean(invocation.task(pop()).isActive))
+            IsCompletedTaskInstruction -> push(OfBoolean(invocation.task(pop()).isCompleted))
+            IsCancelledTaskInstruction -> push(OfBoolean(invocation.task(pop()).isCancelled))
+        }
+
+        return true
+    }
+
+    private fun executeMutex(instruction: MutexInstruction): Boolean {
+        when (instruction) {
+            CreateMutexInstruction -> push(invocation.handle(Mutex()))
+            LockMutexInstruction -> return false
+            UnlockMutexInstruction -> resolve<Mutex>(pop()).unlock(owner = this)
+        }
+
+        return true
+    }
+
+    private fun executeTime(instruction: TimeInstruction): Boolean {
+        when (instruction) {
+            MarkTimeInstruction -> push(invocation.handle(TimeSource.Monotonic.markNow()))
+
+            ElapsedTimeInstruction -> resolve<TimeMark>(pop()).elapsedNow()
+                .toComponents { seconds, nanoseconds ->
+                    push(OfLong(seconds))
+                    push(OfInt(nanoseconds))
+                }
+
+            DelayTimeInstruction, DelayDurationTimeInstruction -> return false
+        }
+
+        return true
+    }
+
+    private fun executeStream(instruction: StreamInstruction): Boolean {
+        when (instruction) {
+            is ImportStreamInstruction ->
+                push(invocation.handle(FlowSource.Client(instruction.stream, parent = null)))
+
+            is ImportNestedStreamInstruction -> importNested(instruction)
+
+            is ImportCollectorStreamInstruction ->
+                push(invocation.handle(CollectorTarget.Client(instruction.collector)))
+
+            is ProduceStreamInstruction -> produce(instruction)
+
+            is EmitStreamInstruction,
+            OpenStreamInstruction,
+            NextStreamInstruction,
+            CloseStreamInstruction -> return false
+
+            is PullStreamInstruction -> pull(instruction)
+        }
+
+        return true
+    }
+
+    private fun executeLambda(instruction: LambdaInstruction): Boolean {
+        when (instruction) {
+            is CreateLambdaInstruction -> lambda(instruction)
+        }
+
+        return true
+    }
+
+    private fun executeResource(instruction: ResourceInstruction): Boolean {
+        when (instruction) {
+            CloseResourceInstruction -> return false
+        }
+
+        return true
     }
 
     // The duration runs out at worst once, then the task is cancelled and joined.
@@ -910,7 +1055,7 @@ internal class Task(
         kind.evaluate(pop(), end, step).forEach(::push)
     }
 
-    private suspend fun jump(instruction: JumpInstruction) {
+    private fun jump(instruction: JumpInstruction) {
         val jumps = when (instruction) {
             is ToJumpInstruction -> true
             is IfFalseJumpInstruction -> !pop().asBoolean()
@@ -921,7 +1066,7 @@ internal class Task(
 
         if (jumps) {
             // A loop without suspension point still stops when cancelled.
-            currentCoroutineContext().ensureActive()
+            job?.ensureActive()
             next = instruction.index.toInt()
         }
     }
@@ -974,15 +1119,14 @@ internal class Task(
             ?: invalid("Fault $identifier of service $namespace is abstract")
 
         val model = fault.read(StackArgumentReader(stack))
-        val cause = pop().takeUnless { it == Null }
-            ?.let { invocation.resolve<RuntimeThrowable>(it) }
+        val cause = pop().takeUnless { it == Null }?.let { resolve<RuntimeThrowable>(it) }
 
         push(invocation.handle(RuntimeThrowable.Fault(FaultMatch(fault, model), cause)))
     }
 
     // A rethrown cancellation stays a cancellation.
     private fun throwHandle(handle: RuntimeValue): Nothing {
-        val throwable = invocation.resolve<RuntimeThrowable>(handle)
+        val throwable = resolve<RuntimeThrowable>(handle)
 
         if (throwable is RuntimeThrowable.Kotlin && throwable.throwable is CancellationException) {
             throw throwable.throwable
@@ -1007,7 +1151,7 @@ internal class Task(
 
     // Only an element of a client flow has nested flows.
     private fun importNested(instruction: ImportNestedStreamInstruction) {
-        val parent = invocation.resolve<Element>(pop()).parent
+        val parent = resolve<Element>(pop()).parent
             ?: invalid("The element is not one of a client flow")
 
         push(invocation.handle(FlowSource.Client(instruction.stream, parent)))
@@ -1024,7 +1168,7 @@ internal class Task(
     // Pops the fields, the first one on top, then the collector.
     private suspend fun emit(instruction: EmitStreamInstruction) {
         val leaves = List(instruction.fields.toInt()) { pop() }
-        invocation.emit(invocation.resolve<CollectorTarget>(pop()), leaves)
+        invocation.emit(resolve<CollectorTarget>(pop()), leaves)
     }
 
     private suspend fun open() {
@@ -1034,14 +1178,14 @@ internal class Task(
 
     // Pushes whether there is an element, then the element handle or null.
     private suspend fun next() {
-        val element = invocation.next(invocation.resolve<Collection>(pop()))
+        val element = invocation.next(resolve<Collection>(pop()))
 
         push(OfBoolean(element != null))
         push(element?.let(invocation::handle) ?: Null)
     }
 
     private suspend fun close() {
-        invocation.close(invocation.resolve<Collection>(pop()))
+        invocation.close(resolve<Collection>(pop()))
     }
 
     // A null element is the element of an absent value, whose fields are null too.
@@ -1054,7 +1198,7 @@ internal class Task(
             return
         }
 
-        val element = sealed(value)?.fields ?: invocation.resolve<Element>(value)
+        val element = sealed(value)?.fields ?: resolve<Element>(value)
         push(element.leaves[instruction.field.toInt()])
     }
 
@@ -1065,7 +1209,7 @@ internal class Task(
     // Like as? or, when strict, like as.
     private fun cast(instruction: CastExceptionInstruction) {
         val value = pop()
-        val throwable = invocation.resolve<RuntimeThrowable>(value)
+        val throwable = resolve<RuntimeThrowable>(value)
         val fault = host.fault(instruction.namespace, instruction.identifier)
 
         when {
@@ -1077,7 +1221,7 @@ internal class Task(
 
     private fun case(instruction: CaseSealedInstruction) {
         val value = pop()
-        val case = if (value == Null) null else invocation.resolve<SealedValue>(value).case
+        val case = if (value == Null) null else resolve<SealedValue>(value).case
 
         if (case != null && case in instruction.first..instruction.last) {
             push(value)
@@ -1102,22 +1246,22 @@ internal class Task(
 
     // Like a jump, a loop through it still stops when cancelled.
     // Null, like a nullable enum, continues at the default.
-    private suspend fun switch(instruction: SwitchJumpInstruction) {
+    private fun switch(instruction: SwitchJumpInstruction) {
         val value = pop()
         val position = if (value == Null) null else value.asInt()
         val target = position?.let { instruction.targets.getOrNull(it - instruction.first) }
 
-        currentCoroutineContext().ensureActive()
+        job?.ensureActive()
         next = (target ?: instruction.default).toInt()
     }
 
     // A loop without suspension point still stops when cancelled, like a jump.
-    private suspend fun switch(instruction: SwitchSealedInstruction) {
+    private fun switch(instruction: SwitchSealedInstruction) {
         val value = pop()
-        val case = if (value == Null) null else invocation.resolve<SealedValue>(value).case
+        val case = if (value == Null) null else resolve<SealedValue>(value).case
         val target = case?.let { instruction.targets.getOrNull(it - instruction.first) }
 
-        currentCoroutineContext().ensureActive()
+        job?.ensureActive()
         next = (target ?: instruction.default).toInt()
     }
 
@@ -1164,7 +1308,10 @@ internal class Task(
         val keys = list(pop())
         val elements = elements(pop()).toList()
         val ascending = Comparator<Int> { left, right -> keys[left].key.compareTo(keys[right].key) }
-        val order = elements.indices.sortedWith(if (descending) ascending.reversed() else ascending)
+
+        // Not Comparator.reversed, a Java member that Android lacks before API 24.
+        val reversed = Comparator<Int> { left, right -> ascending.compare(right, left) }
+        val order = elements.indices.sortedWith(if (descending) reversed else ascending)
 
         push(invocation.handle(order.mapTo(ArrayList(elements.size), elements::get)))
     }

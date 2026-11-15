@@ -2,10 +2,17 @@
 
 package shuttle.client.dsl.reference
 
+import shuttle.client.compiler.reference.BuiltinType
+import shuttle.client.compiler.reference.capability.arithmetic
 import shuttle.client.compiler.reference.impl
-import shuttle.client.dsl.enumerable.IntReferenceRange
-import shuttle.client.dsl.enumerable.LongReferenceRange
-import shuttle.client.dsl.enumerable.Progression
+import shuttle.client.dsl.range.IntReferenceRange
+import shuttle.client.dsl.range.LongReferenceRange
+import shuttle.client.dsl.range.Progression
+import shuttle.instruction.AddArithmeticOperationInstruction
+import shuttle.instruction.DivArithmeticOperationInstruction
+import shuttle.instruction.MulArithmeticOperationInstruction
+import shuttle.instruction.RemArithmeticOperationInstruction
+import shuttle.instruction.SubArithmeticOperationInstruction
 import shuttle.reference.ByteReference
 import shuttle.reference.DoubleReference
 import shuttle.reference.FloatReference
@@ -15,123 +22,153 @@ import shuttle.reference.ShortReference
 
 public interface ByteOperations {
 
-    public fun ByteReference.Plus(other: ByteReference): IntReference = impl.Plus(other)
+    public fun ByteReference.Plus(other: ByteReference): IntReference =
+        arithmetic(other, AddArithmeticOperationInstruction, BuiltinType.Int)
 
     public operator fun ByteReference.plus(other: ByteReference): IntReference = Plus(other)
 
-    public fun ByteReference.Plus(other: ShortReference): IntReference = impl.Plus(other)
+    public fun ByteReference.Plus(other: ShortReference): IntReference =
+        arithmetic(other, AddArithmeticOperationInstruction, BuiltinType.Int)
 
     public operator fun ByteReference.plus(other: ShortReference): IntReference = Plus(other)
 
-    public fun ByteReference.Plus(other: IntReference): IntReference = impl.Plus(other)
+    public fun ByteReference.Plus(other: IntReference): IntReference =
+        arithmetic(other, AddArithmeticOperationInstruction, BuiltinType.Int)
 
     public operator fun ByteReference.plus(other: IntReference): IntReference = Plus(other)
 
-    public fun ByteReference.Plus(other: LongReference): LongReference = impl.Plus(other)
+    public fun ByteReference.Plus(other: LongReference): LongReference =
+        arithmetic(other, AddArithmeticOperationInstruction, BuiltinType.Long)
 
     public operator fun ByteReference.plus(other: LongReference): LongReference = Plus(other)
 
-    public fun ByteReference.Plus(other: FloatReference): FloatReference = impl.Plus(other)
+    public fun ByteReference.Plus(other: FloatReference): FloatReference =
+        arithmetic(other, AddArithmeticOperationInstruction, BuiltinType.Float)
 
     public operator fun ByteReference.plus(other: FloatReference): FloatReference = Plus(other)
 
-    public fun ByteReference.Plus(other: DoubleReference): DoubleReference = impl.Plus(other)
+    public fun ByteReference.Plus(other: DoubleReference): DoubleReference =
+        arithmetic(other, AddArithmeticOperationInstruction, BuiltinType.Double)
 
     public operator fun ByteReference.plus(other: DoubleReference): DoubleReference = Plus(other)
 
-    public fun ByteReference.Minus(other: ByteReference): IntReference = impl.Minus(other)
+    public fun ByteReference.Minus(other: ByteReference): IntReference =
+        arithmetic(other, SubArithmeticOperationInstruction, BuiltinType.Int)
 
     public operator fun ByteReference.minus(other: ByteReference): IntReference = Minus(other)
 
-    public fun ByteReference.Minus(other: ShortReference): IntReference = impl.Minus(other)
+    public fun ByteReference.Minus(other: ShortReference): IntReference =
+        arithmetic(other, SubArithmeticOperationInstruction, BuiltinType.Int)
 
     public operator fun ByteReference.minus(other: ShortReference): IntReference = Minus(other)
 
-    public fun ByteReference.Minus(other: IntReference): IntReference = impl.Minus(other)
+    public fun ByteReference.Minus(other: IntReference): IntReference =
+        arithmetic(other, SubArithmeticOperationInstruction, BuiltinType.Int)
 
     public operator fun ByteReference.minus(other: IntReference): IntReference = Minus(other)
 
-    public fun ByteReference.Minus(other: LongReference): LongReference = impl.Minus(other)
+    public fun ByteReference.Minus(other: LongReference): LongReference =
+        arithmetic(other, SubArithmeticOperationInstruction, BuiltinType.Long)
 
     public operator fun ByteReference.minus(other: LongReference): LongReference = Minus(other)
 
-    public fun ByteReference.Minus(other: FloatReference): FloatReference = impl.Minus(other)
+    public fun ByteReference.Minus(other: FloatReference): FloatReference =
+        arithmetic(other, SubArithmeticOperationInstruction, BuiltinType.Float)
 
     public operator fun ByteReference.minus(other: FloatReference): FloatReference = Minus(other)
 
-    public fun ByteReference.Minus(other: DoubleReference): DoubleReference = impl.Minus(other)
+    public fun ByteReference.Minus(other: DoubleReference): DoubleReference =
+        arithmetic(other, SubArithmeticOperationInstruction, BuiltinType.Double)
 
     public operator fun ByteReference.minus(other: DoubleReference): DoubleReference = Minus(other)
 
-    public fun ByteReference.Times(other: ByteReference): IntReference = impl.Times(other)
+    public fun ByteReference.Times(other: ByteReference): IntReference =
+        arithmetic(other, MulArithmeticOperationInstruction, BuiltinType.Int)
 
     public operator fun ByteReference.times(other: ByteReference): IntReference = Times(other)
 
-    public fun ByteReference.Times(other: ShortReference): IntReference = impl.Times(other)
+    public fun ByteReference.Times(other: ShortReference): IntReference =
+        arithmetic(other, MulArithmeticOperationInstruction, BuiltinType.Int)
 
     public operator fun ByteReference.times(other: ShortReference): IntReference = Times(other)
 
-    public fun ByteReference.Times(other: IntReference): IntReference = impl.Times(other)
+    public fun ByteReference.Times(other: IntReference): IntReference =
+        arithmetic(other, MulArithmeticOperationInstruction, BuiltinType.Int)
 
     public operator fun ByteReference.times(other: IntReference): IntReference = Times(other)
 
-    public fun ByteReference.Times(other: LongReference): LongReference = impl.Times(other)
+    public fun ByteReference.Times(other: LongReference): LongReference =
+        arithmetic(other, MulArithmeticOperationInstruction, BuiltinType.Long)
 
     public operator fun ByteReference.times(other: LongReference): LongReference = Times(other)
 
-    public fun ByteReference.Times(other: FloatReference): FloatReference = impl.Times(other)
+    public fun ByteReference.Times(other: FloatReference): FloatReference =
+        arithmetic(other, MulArithmeticOperationInstruction, BuiltinType.Float)
 
     public operator fun ByteReference.times(other: FloatReference): FloatReference = Times(other)
 
-    public fun ByteReference.Times(other: DoubleReference): DoubleReference = impl.Times(other)
+    public fun ByteReference.Times(other: DoubleReference): DoubleReference =
+        arithmetic(other, MulArithmeticOperationInstruction, BuiltinType.Double)
 
     public operator fun ByteReference.times(other: DoubleReference): DoubleReference = Times(other)
 
-    public fun ByteReference.Div(other: ByteReference): IntReference = impl.Div(other)
+    public fun ByteReference.Div(other: ByteReference): IntReference =
+        arithmetic(other, DivArithmeticOperationInstruction, BuiltinType.Int)
 
     public operator fun ByteReference.div(other: ByteReference): IntReference = Div(other)
 
-    public fun ByteReference.Div(other: ShortReference): IntReference = impl.Div(other)
+    public fun ByteReference.Div(other: ShortReference): IntReference =
+        arithmetic(other, DivArithmeticOperationInstruction, BuiltinType.Int)
 
     public operator fun ByteReference.div(other: ShortReference): IntReference = Div(other)
 
-    public fun ByteReference.Div(other: IntReference): IntReference = impl.Div(other)
+    public fun ByteReference.Div(other: IntReference): IntReference =
+        arithmetic(other, DivArithmeticOperationInstruction, BuiltinType.Int)
 
     public operator fun ByteReference.div(other: IntReference): IntReference = Div(other)
 
-    public fun ByteReference.Div(other: LongReference): LongReference = impl.Div(other)
+    public fun ByteReference.Div(other: LongReference): LongReference =
+        arithmetic(other, DivArithmeticOperationInstruction, BuiltinType.Long)
 
     public operator fun ByteReference.div(other: LongReference): LongReference = Div(other)
 
-    public fun ByteReference.Div(other: FloatReference): FloatReference = impl.Div(other)
+    public fun ByteReference.Div(other: FloatReference): FloatReference =
+        arithmetic(other, DivArithmeticOperationInstruction, BuiltinType.Float)
 
     public operator fun ByteReference.div(other: FloatReference): FloatReference = Div(other)
 
-    public fun ByteReference.Div(other: DoubleReference): DoubleReference = impl.Div(other)
+    public fun ByteReference.Div(other: DoubleReference): DoubleReference =
+        arithmetic(other, DivArithmeticOperationInstruction, BuiltinType.Double)
 
     public operator fun ByteReference.div(other: DoubleReference): DoubleReference = Div(other)
 
-    public fun ByteReference.Rem(other: ByteReference): IntReference = impl.Rem(other)
+    public fun ByteReference.Rem(other: ByteReference): IntReference =
+        arithmetic(other, RemArithmeticOperationInstruction, BuiltinType.Int)
 
     public operator fun ByteReference.rem(other: ByteReference): IntReference = Rem(other)
 
-    public fun ByteReference.Rem(other: ShortReference): IntReference = impl.Rem(other)
+    public fun ByteReference.Rem(other: ShortReference): IntReference =
+        arithmetic(other, RemArithmeticOperationInstruction, BuiltinType.Int)
 
     public operator fun ByteReference.rem(other: ShortReference): IntReference = Rem(other)
 
-    public fun ByteReference.Rem(other: IntReference): IntReference = impl.Rem(other)
+    public fun ByteReference.Rem(other: IntReference): IntReference =
+        arithmetic(other, RemArithmeticOperationInstruction, BuiltinType.Int)
 
     public operator fun ByteReference.rem(other: IntReference): IntReference = Rem(other)
 
-    public fun ByteReference.Rem(other: LongReference): LongReference = impl.Rem(other)
+    public fun ByteReference.Rem(other: LongReference): LongReference =
+        arithmetic(other, RemArithmeticOperationInstruction, BuiltinType.Long)
 
     public operator fun ByteReference.rem(other: LongReference): LongReference = Rem(other)
 
-    public fun ByteReference.Rem(other: FloatReference): FloatReference = impl.Rem(other)
+    public fun ByteReference.Rem(other: FloatReference): FloatReference =
+        arithmetic(other, RemArithmeticOperationInstruction, BuiltinType.Float)
 
     public operator fun ByteReference.rem(other: FloatReference): FloatReference = Rem(other)
 
-    public fun ByteReference.Rem(other: DoubleReference): DoubleReference = impl.Rem(other)
+    public fun ByteReference.Rem(other: DoubleReference): DoubleReference =
+        arithmetic(other, RemArithmeticOperationInstruction, BuiltinType.Double)
 
     public operator fun ByteReference.rem(other: DoubleReference): DoubleReference = Rem(other)
 

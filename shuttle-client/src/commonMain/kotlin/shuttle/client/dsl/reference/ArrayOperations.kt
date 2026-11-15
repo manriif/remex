@@ -2,7 +2,6 @@
 
 package shuttle.client.dsl.reference
 
-import shuttle.reference.PairReference
 import shuttle.reference.CollectionReference
 import shuttle.client.compiler.reference.shuffled
 import shuttle.client.compiler.reference.dropLast
@@ -19,8 +18,6 @@ import shuttle.client.compiler.reference.distinct
 import shuttle.client.compiler.reference.random
 import shuttle.client.compiler.reference.bestOrNull
 import shuttle.client.compiler.reference.containsAll
-import shuttle.reference.BuiltinReference
-import shuttle.reference.OptionalReference
 import shuttle.client.compiler.reference.sorted
 import shuttle.client.compiler.reference.reversed
 import shuttle.client.compiler.reference.view
@@ -42,11 +39,10 @@ import shuttle.client.compiler.reference.text
 import shuttle.client.compiler.reference.toSet
 import shuttle.reference.ArrayReference
 import shuttle.reference.BooleanReference
-import shuttle.reference.FlowReference
 import shuttle.reference.IntReference
-import shuttle.reference.ListReference
-import shuttle.reference.SetReference
-import shuttle.reference.StringReference
+import shuttle.client.compiler.reference.BuiltinType
+import shuttle.client.compiler.reference.capability.arithmetic
+import shuttle.instruction.SubArithmeticOperationInstruction
 
 // An array, which programs create and change in a block, like a Kotlin array. Like Kotlin, ToList
 // copies it.
@@ -56,7 +52,11 @@ public interface ArrayOperations {
         get() = impl.size
 
     public val <E> ArrayReference<E>.LastIndex: IntReference
-        get() = impl.size.impl.Minus(LiteralScopeImpl.Literal(1))
+        get() = impl.size.arithmetic(
+            LiteralScopeImpl.Literal(1),
+            SubArithmeticOperationInstruction,
+            BuiltinType.Int
+        )
 
     public fun <E> ArrayReference<E>.Get(index: IntReference): E = impl.elementAt(index)
 

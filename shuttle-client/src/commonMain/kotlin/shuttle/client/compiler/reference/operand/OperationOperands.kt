@@ -3,7 +3,7 @@ package shuttle.client.compiler.reference.operand
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.HasOperand
 import shuttle.client.compiler.block.Operand
-import shuttle.client.dsl.reference.ReferenceInternal.Companion.referenceImpl
+import shuttle.client.compiler.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.instruction.BinaryOperationInstruction
 import shuttle.instruction.ContainsComparisonOperationInstruction
 import shuttle.instruction.ContainsUntilComparisonOperationInstruction

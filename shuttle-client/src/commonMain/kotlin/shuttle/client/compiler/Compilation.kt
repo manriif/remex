@@ -209,7 +209,8 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
                 interruption.emit(this)
                 Result.failure(interruption)
             } finally {
-                state.writing.removeLast()
+                // Not removeLast, a Java 21 member of List that Android lacks before API 35.
+                state.writing.removeAt(state.writing.lastIndex)
             }
         }
 

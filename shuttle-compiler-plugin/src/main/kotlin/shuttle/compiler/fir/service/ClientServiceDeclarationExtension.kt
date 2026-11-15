@@ -112,6 +112,7 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
 
             !classSymbol.isGenerated -> emptySet()
             classSymbol.name == ClientServiceNames.provider -> setOf(ClientServiceNames.get)
+
             classSymbol.name == ClientServiceNames.stub -> {
                 setOf(INIT, ClientServiceNames.service) + service.implementationNames()
             }
@@ -128,6 +129,7 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
 
         val constructor = when {
             owner.isCompanion -> createDefaultPrivateConstructor(owner, Key)
+
             owner.name == ClientServiceNames.stub -> createConstructor(
                 owner = owner,
                 key = Key,

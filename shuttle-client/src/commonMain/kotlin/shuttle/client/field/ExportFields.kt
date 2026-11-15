@@ -12,7 +12,6 @@ import shuttle.reference.PairReference
 import kotlin.reflect.KProperty1
 import shuttle.adapter.ExportAdapter
 import shuttle.adapter.ExportDescriptor
-import shuttle.adapter.Exporter
 import shuttle.adapter.TransferAdapter
 import shuttle.client.adapter.ExporterImpl
 import shuttle.client.compiler.block.Operand
@@ -25,26 +24,19 @@ import shuttle.client.compiler.variable.VariableRegistry
 import shuttle.client.fault.CatchableImpl
 import shuttle.adapter.Mapper
 import shuttle.instruction.PullExceptionInstruction
-import shuttle.reference.BooleanReference
-import shuttle.reference.ByteArrayReference
-import shuttle.reference.ByteReference
-import shuttle.reference.CharReference
 import shuttle.reference.CompositeReference
-import shuttle.reference.DoubleReference
-import shuttle.reference.FloatReference
-import shuttle.reference.IntReference
 import shuttle.reference.ArrayReference
 import shuttle.reference.ListReference
 import shuttle.reference.MapReference
 import shuttle.reference.SetReference
-import shuttle.reference.LongReference
 import shuttle.reference.OptionalReference
 import shuttle.reference.Reference
 import shuttle.reference.ResourceReference
-import shuttle.reference.ShortReference
-import shuttle.reference.StringReference
 import shuttle.toShortChecking
 import shuttle.value.ValueType
+import shuttle.client.adapter.BuiltinExporter
+import shuttle.client.compiler.reference.BuiltinType
+import shuttle.reference.BuiltinReference
 
 // Receives each exported field and gives the operand that reads it.
 internal fun interface ExportFields<Root> {
@@ -106,7 +98,7 @@ internal fun <T> ExportDescriptor<T>.leaves(export: T): List<Reference?> = build
 private class LeafExporter<Export>(
     private val export: Export?,
     private val leaves: MutableList<Reference?>
-) : Exporter<Export> {
+) : BuiltinExporter<Export> {
 
     @Suppress("UNCHECKED_CAST")
     private fun <V> get(property: KProperty1<Export, V>): V = export?.let(property::get) as V
@@ -174,80 +166,19 @@ private class LeafExporter<Export>(
     // Regular
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun exportBoolean(property: KProperty1<Export, BooleanReference>): BooleanReference =
-        leaf(property)
-
-    override fun exportByte(property: KProperty1<Export, ByteReference>): ByteReference =
-        leaf(property)
-
-    override fun exportShort(property: KProperty1<Export, ShortReference>): ShortReference =
-        leaf(property)
-
-    override fun exportInt(property: KProperty1<Export, IntReference>): IntReference =
-        leaf(property)
-
-    override fun exportLong(property: KProperty1<Export, LongReference>): LongReference =
-        leaf(property)
-
-    override fun exportFloat(property: KProperty1<Export, FloatReference>): FloatReference =
-        leaf(property)
-
-    override fun exportDouble(property: KProperty1<Export, DoubleReference>): DoubleReference =
-        leaf(property)
-
-    override fun exportChar(property: KProperty1<Export, CharReference>): CharReference =
-        leaf(property)
-
-    override fun exportString(property: KProperty1<Export, StringReference>): StringReference =
-        leaf(property)
-
-    override fun exportByteArray(
-        property: KProperty1<Export, ByteArrayReference>
-    ): ByteArrayReference = leaf(property)
+    override fun <P : BuiltinReference<P>> exportRegular(
+        property: KProperty1<Export, P>,
+        type: BuiltinType<*, P>
+    ): P = leaf(property)
 
     ///////////////////////////////////////////////////////////////////////////
     // Optional
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun exportOptionalBoolean(
-        property: KProperty1<Export, OptionalReference<BooleanReference>>
-    ): OptionalReference<BooleanReference> = leaf(property)
-
-    override fun exportOptionalByte(
-        property: KProperty1<Export, OptionalReference<ByteReference>>
-    ): OptionalReference<ByteReference> = leaf(property)
-
-    override fun exportOptionalShort(
-        property: KProperty1<Export, OptionalReference<ShortReference>>
-    ): OptionalReference<ShortReference> = leaf(property)
-
-    override fun exportOptionalInt(
-        property: KProperty1<Export, OptionalReference<IntReference>>
-    ): OptionalReference<IntReference> = leaf(property)
-
-    override fun exportOptionalLong(
-        property: KProperty1<Export, OptionalReference<LongReference>>
-    ): OptionalReference<LongReference> = leaf(property)
-
-    override fun exportOptionalFloat(
-        property: KProperty1<Export, OptionalReference<FloatReference>>
-    ): OptionalReference<FloatReference> = leaf(property)
-
-    override fun exportOptionalDouble(
-        property: KProperty1<Export, OptionalReference<DoubleReference>>
-    ): OptionalReference<DoubleReference> = leaf(property)
-
-    override fun exportOptionalChar(
-        property: KProperty1<Export, OptionalReference<CharReference>>
-    ): OptionalReference<CharReference> = leaf(property)
-
-    override fun exportOptionalString(
-        property: KProperty1<Export, OptionalReference<StringReference>>
-    ): OptionalReference<StringReference> = leaf(property)
-
-    override fun exportOptionalByteArray(
-        property: KProperty1<Export, OptionalReference<ByteArrayReference>>
-    ): OptionalReference<ByteArrayReference> = leaf(property)
+    override fun <P : BuiltinReference<P>> exportOptional(
+        property: KProperty1<Export, OptionalReference<P>>,
+        type: BuiltinType<*, P>
+    ): OptionalReference<P> = leaf(property)
 
     ///////////////////////////////////////////////////////////////////////////
     // Resource

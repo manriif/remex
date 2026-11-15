@@ -4,7 +4,7 @@ import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import shuttle.client.invocable.InvokerImpl
+import shuttle.client.invocable.Invoker
 import shuttle.client.program.ProgramFactoryImpl
 import shuttle.client.service.ClientServiceRegistrarImpl.Companion.create
 import shuttle.client.session.SessionManager
@@ -19,7 +19,7 @@ internal class ShuttleClientImpl<Services>(
     AtomicCloseableScope() {
 
     private val coroutineScope = CoroutineScope(coroutineContext + SupervisorJob())
-    private val invoker = InvokerImpl(coroutineScope, this::sessions)
+    private val invoker = Invoker(coroutineScope, this::sessions)
     private val sessions: SessionManager
 
     override val programs: ProgramFactoryImpl<Services>

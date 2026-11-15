@@ -102,6 +102,7 @@ internal fun InlineType.typeName(): TypeName {
         is InlineType.Parameter -> TypeVariableName(name.asString())
         InlineType.Unit -> UNIT
         is InlineType.Value -> type.programOutput()
+
         is InlineType.Container -> {
             val className = reference.className()
 

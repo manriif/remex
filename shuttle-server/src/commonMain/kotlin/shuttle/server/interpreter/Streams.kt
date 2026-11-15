@@ -243,7 +243,7 @@ internal class CallStreams(private val invocation: Invocation) {
         handle: RuntimeValue,
         element: (value: T, results: FunctionResultWriter) -> Unit
     ): FlowCollector<T> {
-        val target = invocation.resolve<CollectorTarget>(handle)
+        val target = resolve<CollectorTarget>(handle)
 
         // The invocation owns a resource an element holds, like one a function returns.
         return FlowCollector { value ->

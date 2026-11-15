@@ -4,9 +4,6 @@ import shuttle.adapter.ExportAdapter
 import shuttle.client.field.leaves
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.Operand
-import shuttle.client.dsl.reference.ReferenceInternal
-import shuttle.client.dsl.reference.referenceToString
-import shuttle.client.dsl.reference.resolved
 import shuttle.client.compiler.reference.operand.emitLeaf
 import shuttle.instruction.EmitStreamInstruction
 import shuttle.toShortChecking

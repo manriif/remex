@@ -1,15 +1,15 @@
 package shuttle.client.compiler.reference.capability
 
 import shuttle.client.compiler.block.Operand
-import shuttle.client.compiler.enumerable.IntReferenceRangeImpl
-import shuttle.client.compiler.enumerable.ProgressionImpl
-import shuttle.client.compiler.enumerable.ProgressionKind
 import shuttle.client.compiler.literal.LiteralScopeImpl
+import shuttle.client.compiler.range.IntReferenceRangeImpl
+import shuttle.client.compiler.range.ProgressionImpl
+import shuttle.client.compiler.range.ProgressionKind
 import shuttle.client.compiler.reference.BuiltinType
 import shuttle.client.compiler.reference.impl
-import shuttle.client.dsl.enumerable.IntReferenceRange
-import shuttle.client.dsl.enumerable.LongReferenceRange
-import shuttle.client.dsl.enumerable.Progression
+import shuttle.client.dsl.range.IntReferenceRange
+import shuttle.client.dsl.range.LongReferenceRange
+import shuttle.client.dsl.range.Progression
 import shuttle.reference.ByteReference
 import shuttle.reference.IntReference
 import shuttle.reference.LongReference

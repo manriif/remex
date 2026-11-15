@@ -1,11 +1,13 @@
-package shuttle.client.dsl
+package shuttle.client.compiler.block
 
 import shuttle.adapter.Descriptor
 import shuttle.adapter.ExportAdapter
 import shuttle.client.adapter.DescriptorScopeImpl
 import shuttle.client.adapter.ExporterImpl
-import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.reference.operand.emitLeaf
+import shuttle.client.dsl.BlockScope
+import shuttle.client.dsl.ServiceLambda
+import shuttle.client.dsl.ServiceLambdaScope
 import shuttle.client.field.ExportField
 import shuttle.client.field.ExportFields
 import shuttle.client.field.FieldGetter
@@ -34,6 +36,7 @@ internal class ServiceLambdaImpl(
 internal val ServiceLambda.impl: ServiceLambdaImpl
     get() = when (this) {
         is ServiceLambdaImpl -> this
+        else -> error("${this::class.simpleName} is not a lambda of the Shuttle client")
     }
 
 // The body of a lambda. Its values are read like the results of a call, its result pushed like

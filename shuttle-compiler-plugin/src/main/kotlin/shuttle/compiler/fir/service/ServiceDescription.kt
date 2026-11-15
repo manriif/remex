@@ -120,6 +120,7 @@ internal sealed interface ServiceType {
             in resources -> Resource(classId)
             in handles -> Handle(classId)
             in composites -> Composite(classId, composites.getValue(classId))
+
             else -> Builtins[classId]
                 ?: ancestor(classId, composites, session)
                 ?: automatic(classId, session)
@@ -797,6 +798,7 @@ private fun SignatureType.inlineType(types: ServiceTypes): InlineType? {
 
     return when (val type = types.of(classId)) {
         is Builtin -> InlineType.Value(type, nullable)
+
         is ServiceType.Composite, is ServiceType.Resource, is ServiceType.Handle -> {
             InlineType.Value(type, nullable = false).takeIf { !nullable }
         }

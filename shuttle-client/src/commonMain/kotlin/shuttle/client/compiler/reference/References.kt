@@ -1,4 +1,4 @@
-package shuttle.client.dsl.reference
+package shuttle.client.compiler.reference
 
 internal const val NON_NULL_MESSAGE = "This reference is never null"
 

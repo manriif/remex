@@ -1,19 +1,38 @@
 package shuttle.client.invocable
 
+import kotlinx.coroutines.CoroutineScope
 import shuttle.client.program.CompiledProgram
+import shuttle.client.session.SessionManager
+import shuttle.getAndIncrementChecking
+import shuttle.utils.closeable.UnsafeCloseableScope
+import kotlin.concurrent.atomics.AtomicInt
 
-internal interface Invoker {
+internal class Invoker(
+    private val coroutineScope: CoroutineScope,
+    private val sessions: () -> SessionManager
+) : UnsafeCloseableScope() {
 
-    fun generateIdentifier(): Short
+    private val nextProgramId = AtomicInt(Short.MIN_VALUE.toInt())
+
+    fun generateIdentifier(): Short = notClosed {
+        nextProgramId.getAndIncrementChecking(Short.MAX_VALUE) {
+            "Reached the maximum number of programs that can be created"
+        }
+    }
 
     // Runs the program in the calling coroutine.
     suspend operator fun <Input, Export, Output> invoke(
         lazyProgram: Lazy<CompiledProgram<Input, Export, Output>>,
         input: Input
-    ): Output
+    ): Output {
+        val sessions = notClosed({ "Invoker is closed" }) { sessions() }
+        return InvokeExecution(lazyProgram, sessions, input).run()
+    }
 
     fun <Input, Export, Output> call(
         lazyProgram: Lazy<CompiledProgram<Input, Export, Output>>,
         input: Input
-    ): Call<Output>
+    ): Call<Output> = notClosed({ "Invoker is closed" }) {
+        CallImpl(lazyProgram, input, sessions(), coroutineScope)
+    }
 }

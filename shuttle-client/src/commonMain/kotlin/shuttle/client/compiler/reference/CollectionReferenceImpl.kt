@@ -8,9 +8,6 @@ import shuttle.client.dsl.reference.MutableCollectionReference
 import shuttle.client.dsl.reference.MutableListReference
 import shuttle.client.dsl.reference.MutableMapReference
 import shuttle.client.dsl.reference.MutableSetReference
-import shuttle.client.dsl.reference.ReferenceInternal
-import shuttle.client.dsl.reference.referenceToString
-import shuttle.client.dsl.reference.resolved
 import shuttle.reference.ArrayReference
 import shuttle.reference.BooleanReference
 import shuttle.reference.CollectionReference

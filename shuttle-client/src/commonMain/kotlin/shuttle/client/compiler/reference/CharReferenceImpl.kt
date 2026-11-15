@@ -1,16 +1,13 @@
 package shuttle.client.compiler.reference
 
-import shuttle.client.dsl.reference.referenceToString
-import shuttle.client.dsl.reference.resolved
 import shuttle.client.compiler.literal.LiteralScopeImpl
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.reference.operand.operation
-import shuttle.client.compiler.enumerable.CharReferenceRangeImpl
-import shuttle.client.compiler.enumerable.ProgressionImpl
-import shuttle.client.compiler.enumerable.ProgressionKind
-import shuttle.client.dsl.enumerable.CharReferenceRange
-import shuttle.client.dsl.enumerable.Progression
-import shuttle.client.dsl.reference.BuiltinReferenceInternal
+import shuttle.client.compiler.range.CharReferenceRangeImpl
+import shuttle.client.compiler.range.ProgressionImpl
+import shuttle.client.compiler.range.ProgressionKind
+import shuttle.client.dsl.range.CharReferenceRange
+import shuttle.client.dsl.range.Progression
 import shuttle.instruction.AddArithmeticOperationInstruction
 import shuttle.instruction.DecArithmeticOperationInstruction
 import shuttle.instruction.GtComparisonOperationInstruction

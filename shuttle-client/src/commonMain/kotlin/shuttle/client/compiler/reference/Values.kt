@@ -23,8 +23,6 @@ import shuttle.client.compiler.block.InstructionOperand.Companion.toOperand
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.literal.LiteralScopeImpl
 import shuttle.client.compiler.reference.operand.operation
-import shuttle.client.dsl.reference.OptionalReferenceInternal
-import shuttle.client.dsl.reference.ReferenceInternal
 import shuttle.instruction.EqComparisonOperationInstruction
 import shuttle.instruction.NullLiteralInstruction
 import shuttle.value.ValueType
@@ -73,6 +71,7 @@ private fun zip(value: Any?, other: Any?, combine: (Leaf, Leaf?) -> Operand): An
         }
 
         is OptionalReferenceInternal<*> -> value.zip(other?.let(::optional), combine)
+
         is ReferenceInternal<*> -> {
             val otherLeaf = other?.let(::leaf)
             value.leaf.requireSameType(otherLeaf)
@@ -271,6 +270,7 @@ private class TextScope : TwinScope {
 private fun <T> T.shaped(adapter: Any): T = when {
     this is NullLiterals -> absentOf(adapter) as T
     adapter is OptionalAdapter<*, *> -> given(this as OptionalReference<*>, adapter.adapter) as T
+
     this is Twin<*> || this is CompositeReference<*, *> || this is ResourceReference<*> ||
         this is FlowReference<*> || this is FlowCollectorReference<*> ||
         this is PairReference<*, *> || this is TripleReference<*, *, *> ||
@@ -354,9 +354,6 @@ internal fun Leaf.requireSameType(other: Leaf?) {
         "$type cannot be combined with $otherType"
     }
 }
-
-private val ValueType<*>.nonNullable: ValueType<*>
-    get() = (this as? ValueType.OfNullable<*>)?.inner ?: this
 
 private val ReferenceInternal<*>.leaf: Leaf
     get() = Leaf(operand, valueType)

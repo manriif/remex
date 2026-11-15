@@ -1,6 +1,5 @@
 package shuttle.client.compiler.reference
 
-import shuttle.client.dsl.reference.resolved
 import shuttle.reference.PairReference
 import shuttle.reference.TripleReference
 

@@ -1,3 +1,6 @@
 package shuttle.client.dsl.flow
 
-public sealed interface DoWhileCondition
+import shuttle.annotation.ShuttleGeneratedApi
+
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
+public interface DoWhileCondition

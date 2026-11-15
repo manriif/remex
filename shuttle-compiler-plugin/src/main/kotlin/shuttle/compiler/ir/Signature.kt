@@ -105,6 +105,7 @@ internal class Signature(private val composites: Map<IrClass, IrClass>) {
             }
 
             Kotlinx.Coroutines.Flow.flow -> "Flow<${field(type.argument, sealed)}>"
+
             Kotlinx.Coroutines.Flow.flowCollector -> {
                 "FlowCollector<${field(type.argument, sealed)}>"
             }

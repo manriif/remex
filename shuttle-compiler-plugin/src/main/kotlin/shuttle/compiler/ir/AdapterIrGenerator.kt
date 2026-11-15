@@ -201,7 +201,6 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
         val model = when {
             owner.isCompanion || owner.isGenericAdapter -> owner.parentAsClass
             declaration.name == Shuttle.Adapter.Twin.layout -> owner.parentAsClass
-
             else -> owner
         }
 

@@ -1,4 +1,4 @@
-package shuttle.client.compiler.enumerable
+package shuttle.client.compiler.range
 
 import shuttle.instruction.AddArithmeticOperationInstruction
 import shuttle.instruction.ArithmeticOperationInstruction

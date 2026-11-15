@@ -46,6 +46,7 @@ internal object OperatorCheck : ServiceCheck {
                 name in UnaryOperators && arguments != 0 -> "takes its receiver only"
                 name in BinaryOperators && arguments != 1 -> "takes its receiver and one argument"
                 name == "get" && arguments < 1 -> "takes its receiver and at least one argument"
+
                 name == "compareTo" && function.output.builtin != StandardClassIds.Int ->
                     "must return Int"
 
@@ -182,6 +183,7 @@ internal object LambdaCheck : ServiceCheck {
                 lambdas.isEmpty() -> null
                 function.flow -> "returns a flow, which runs once it returned, so takes no lambda"
                 function.operator -> "is an operator, which takes no lambda"
+
                 signature.lambdas.any { (name, _) ->
                     name in signature.defaulted && name !in signature.nullDefaulted
                 } -> "defaults a lambda to something else than null"

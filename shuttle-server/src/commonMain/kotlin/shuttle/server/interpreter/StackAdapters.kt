@@ -113,7 +113,7 @@ internal class StackFunctionArgumentReader(
         }
     }
 
-    private fun lambda(): Lambda = invocation.resolve(pop())
+    private fun lambda(): Lambda = resolve(pop())
 }
 
 // Pops the leaves of an element of a flow a service function reads.
@@ -199,7 +199,7 @@ internal open class StackResourceArgumentReader(stack: ArrayDeque<RuntimeValue>)
         first: Short,
         cases: List<(ResourceArgumentReader) -> T>
     ): T {
-        val value = handled<SealedValue>(handle)
+        val value = resolve<SealedValue>(handle)
 
         val case = cases.getOrNull(value.case - first)
             ?: invalid("Case ${value.case} is not one of the sealed class")
@@ -208,17 +208,17 @@ internal open class StackResourceArgumentReader(stack: ArrayDeque<RuntimeValue>)
     }
 
     private fun <T> list(handle: RuntimeValue, element: (ResourceArgumentReader) -> T): List<T> =
-        handled<List<Element>>(handle).map { item -> item.read(element) }
+        resolve<List<Element>>(handle).map { item -> item.read(element) }
 
     private fun <T> set(handle: RuntimeValue, element: (ResourceArgumentReader) -> T): Set<T> =
-        handled<Set<Element>>(handle).mapTo(LinkedHashSet()) { item -> item.read(element) }
+        resolve<Set<Element>>(handle).mapTo(LinkedHashSet()) { item -> item.read(element) }
 
     private fun <K, V> map(
         handle: RuntimeValue,
         key: (ResourceArgumentReader) -> K,
         value: (ResourceArgumentReader) -> V
     ): Map<K, V> {
-        val entries = handled<Map<Element, Element>>(handle).entries
+        val entries = resolve<Map<Element, Element>>(handle).entries
 
         return entries.associateTo(LinkedHashMap(entries.size)) { (entryKey, entryValue) ->
             entryKey.read(key) to entryValue.read(value)
@@ -227,10 +227,6 @@ internal open class StackResourceArgumentReader(stack: ArrayDeque<RuntimeValue>)
 
     private fun <T> Element.read(element: (ResourceArgumentReader) -> T): T =
         element(StackResourceArgumentReader(ArrayDeque(leaves.asReversed())))
-
-    // The client types every collection, so a handle of another kind is invalid bytecode.
-    private inline fun <reified T> handled(handle: RuntimeValue): T =
-        handle.asHandle() as? T ?: invalid("The handle is not a ${T::class.simpleName}")
 
     // A resource is a handle of every marker it extends, held as itself.
     @Suppress("UNCHECKED_CAST")
@@ -327,21 +323,9 @@ internal class StackFunctionResultWriter(
         stack += RuntimeValue.OfHandle(HeldObject(value))
     }
 
-    override fun writeNullableHandle(value: Any?) {
-        if (value == null) {
-            stack += RuntimeValue.Null
-        } else {
-            writeHandle(value)
-        }
-    }
+    override fun writeNullableHandle(value: Any?) = writeOrNull(value, ::writeHandle)
 
-    override fun writeNullableResource(value: AutoCloseable?) {
-        if (value == null) {
-            stack += RuntimeValue.Null
-        } else {
-            writeResource(value)
-        }
-    }
+    override fun writeNullableResource(value: AutoCloseable?) = writeOrNull(value, ::writeResource)
 
     override fun <T> writeList(
         value: List<T>,
@@ -349,6 +333,11 @@ internal class StackFunctionResultWriter(
     ) {
         stack += RuntimeValue.OfHandle(ReturnedElements(value) { leaves(it, element) })
     }
+
+    override fun <T> writeNullableList(
+        value: List<T>?,
+        element: (value: T, results: FunctionResultWriter) -> Unit
+    ) = writeOrNull(value) { writeList(it, element) }
 
     override fun <K, V> writeMap(
         map: Map<K, V>,
@@ -364,13 +353,7 @@ internal class StackFunctionResultWriter(
         map: Map<K, V>?,
         key: (key: K, results: FunctionResultWriter) -> Unit,
         value: (value: V, results: FunctionResultWriter) -> Unit
-    ) {
-        if (map == null) {
-            stack += RuntimeValue.Null
-        } else {
-            writeMap(map, key, value)
-        }
-    }
+    ) = writeOrNull(map) { writeMap(it, key, value) }
 
     override fun <T> writeSet(
         value: Set<T>,
@@ -382,13 +365,7 @@ internal class StackFunctionResultWriter(
     override fun <T> writeNullableSet(
         value: Set<T>?,
         element: (value: T, results: FunctionResultWriter) -> Unit
-    ) {
-        if (value == null) {
-            stack += RuntimeValue.Null
-        } else {
-            writeSet(value, element)
-        }
-    }
+    ) = writeOrNull(value) { writeSet(it, element) }
 
     override fun <T> writeArray(
         value: Array<T>,
@@ -404,13 +381,7 @@ internal class StackFunctionResultWriter(
     override fun <T> writeNullableArray(
         value: Array<T>?,
         element: (value: T, results: FunctionResultWriter) -> Unit
-    ) {
-        if (value == null) {
-            stack += RuntimeValue.Null
-        } else {
-            writeArray(value, element)
-        }
-    }
+    ) = writeOrNull(value) { writeArray(it, element) }
 
     override fun <T> writeSealed(
         case: Short,
@@ -424,6 +395,15 @@ internal class StackFunctionResultWriter(
         stack += RuntimeValue.Null
     }
 
+    // Null for an absent value, or what the write pushes.
+    private inline fun <T : Any> writeOrNull(value: T?, write: (T) -> Unit) {
+        if (value == null) {
+            stack += RuntimeValue.Null
+        } else {
+            write(value)
+        }
+    }
+
     // The leaves an element writes, which the invocation owns.
     private fun <T> leaves(
         item: T,
@@ -432,16 +412,5 @@ internal class StackFunctionResultWriter(
         val leaves = mutableListOf<RuntimeValue>()
         element(item, StackFunctionResultWriter(leaves, invocation))
         return leaves
-    }
-
-    override fun <T> writeNullableList(
-        value: List<T>?,
-        element: (value: T, results: FunctionResultWriter) -> Unit
-    ) {
-        if (value == null) {
-            stack += RuntimeValue.Null
-        } else {
-            writeList(value, element)
-        }
     }
 }

@@ -1,3 +1,6 @@
 package shuttle.client.dsl
 
-public sealed interface Expression<T>
+import shuttle.annotation.ShuttleGeneratedApi
+
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
+public interface Expression<T>

@@ -5,7 +5,6 @@ import shuttle.client.compiler.Label
 import shuttle.client.dsl.BlockDsl
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.Expression
-import shuttle.client.dsl.ExpressionInternal
 import shuttle.client.dsl.flow.Conditional
 import shuttle.client.compiler.reference.impl
 import shuttle.client.dsl.reference.Condition

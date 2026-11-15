@@ -76,7 +76,6 @@ internal sealed class ProgramExecution<P : CompiledProgram<*, *, *>, R>(
                 StreamNext -> streams.next(message)
                 StreamClose -> streams.close(message)
                 CollectorEmit -> streams.emit(message)
-
                 else -> error("Unexpected ${incoming.kind} message from the server")
             }
         }

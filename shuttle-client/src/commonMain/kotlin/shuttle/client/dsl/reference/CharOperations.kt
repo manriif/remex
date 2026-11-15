@@ -3,8 +3,8 @@
 package shuttle.client.dsl.reference
 
 import shuttle.client.compiler.reference.impl
-import shuttle.client.dsl.enumerable.CharReferenceRange
-import shuttle.client.dsl.enumerable.Progression
+import shuttle.client.dsl.range.CharReferenceRange
+import shuttle.client.dsl.range.Progression
 import shuttle.reference.BooleanReference
 import shuttle.reference.CharReference
 import shuttle.reference.IntReference

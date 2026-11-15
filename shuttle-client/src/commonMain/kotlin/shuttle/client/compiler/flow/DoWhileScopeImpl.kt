@@ -2,7 +2,6 @@ package shuttle.client.compiler.flow
 
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.flow.DoWhileCondition
-import shuttle.client.dsl.flow.DoWhileConditionImpl
 import shuttle.client.dsl.flow.DoWhileScope
 import shuttle.client.dsl.reference.Condition
 import shuttle.utils.closeable.UnsafeCloseableScope

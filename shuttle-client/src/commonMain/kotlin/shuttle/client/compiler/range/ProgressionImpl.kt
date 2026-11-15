@@ -1,28 +1,30 @@
-package shuttle.client.compiler.enumerable
+package shuttle.client.compiler.range
 
+import shuttle.annotation.ShuttleGeneratedApi
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.flow.IterationFlow
+import shuttle.client.compiler.reference.BuiltinReferenceInternal.Companion.impl
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.flow.LoopControl
-import shuttle.client.dsl.enumerable.Progression
-import shuttle.client.dsl.enumerable.ProgressionInternal
-import shuttle.client.dsl.reference.BuiltinReferenceInternal.Companion.impl
+import shuttle.client.dsl.range.Progression
 import shuttle.instruction.EqComparisonOperationInstruction
 import shuttle.instruction.IfTrueJumpInstruction
 import shuttle.instruction.ToJumpInstruction
 import shuttle.reference.BuiltinReference
 
-internal class ProgressionImpl<T : BuiltinReference<T>, S : BuiltinReference<S>>(
+// A progression, or a range going through its values. Shuttle makes every progression.
+@OptIn(ShuttleGeneratedApi::class)
+internal open class ProgressionImpl<T : BuiltinReference<T>, S : BuiltinReference<S>>(
     private val start: T,
     private val end: T,
     private val step: S,
     private val kind: ProgressionKind
-) : ProgressionInternal<T, S> {
+) : Progression<T, S> {
 
     override fun Step(value: S): Progression<T, S> =
         ProgressionImpl(start, end, value, kind)
 
-    override fun <R> loop(
+    fun <R> loop(
         block: Block<R>,
         body: BlockScope<R>.(control: LoopControl, value: T) -> Unit
     ) {
@@ -66,3 +68,9 @@ internal class ProgressionImpl<T : BuiltinReference<T>, S : BuiltinReference<S>>
         }
     }
 }
+
+internal val <T : BuiltinReference<T>> Progression<T, *>.impl: ProgressionImpl<T, *>
+    get() = when (this) {
+        is ProgressionImpl<T, *> -> this
+        else -> error("${this::class.simpleName} is not a progression of the Shuttle client")
+    }

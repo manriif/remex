@@ -82,7 +82,6 @@ internal class ClientEnvironmentDeclarationExtension(session: FirSession) :
             }
 
             DEFAULT_NAME_FOR_COMPANION_OBJECT -> createCompanionObject(owner, Key)
-
             else -> return null
         }
 
@@ -118,6 +117,7 @@ internal class ClientEnvironmentDeclarationExtension(session: FirSession) :
 
         val constructor = when {
             owner.isCompanion -> createDefaultPrivateConstructor(owner, Key)
+
             owner.name == ClientEnvironmentNames.impl -> createConstructor(
                 owner = owner,
                 key = Key,

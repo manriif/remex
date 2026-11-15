@@ -2,10 +2,10 @@
 
 package shuttle.client.dsl.flow
 
+import shuttle.client.compiler.flow.ExpressionInternal
 import shuttle.client.dsl.BlockDsl
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.Expression
-import shuttle.client.dsl.ExpressionInternal
 import shuttle.client.dsl.reference.FaultReference
 import shuttle.client.fault.Catchable
 

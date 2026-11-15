@@ -5,9 +5,9 @@ import shuttle.adapter.ExportAdapter
 import shuttle.client.adapter.DescriptorScopeImpl
 import shuttle.client.adapter.ReferenceImportAdapter
 import shuttle.client.compiler.block.Block
+import shuttle.client.compiler.block.impl
 import shuttle.client.compiler.reference.operand.emitLeaf
 import shuttle.client.dsl.ServiceLambda
-import shuttle.client.dsl.impl
 import shuttle.client.field.ExportField
 import shuttle.client.field.FieldGetter
 import shuttle.instruction.CallInstruction

@@ -4,7 +4,6 @@ import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.block.HasOperand
 import shuttle.client.compiler.reference.operand.operation
 import shuttle.client.compiler.reference.BuiltinType
-import shuttle.client.compiler.reference.capability.IntegerNarrowable
 import shuttle.instruction.ByteConversionInstruction
 import shuttle.instruction.ShortConversionInstruction
 import shuttle.reference.ByteReference

@@ -4,7 +4,6 @@ import shuttle.adapter.EnumMapper
 import shuttle.adapter.Mapper
 import shuttle.adapter.SealedObjectMapper
 import shuttle.client.compiler.literal.LiteralScopeImpl
-import shuttle.client.dsl.reference.resolved
 import shuttle.reference.CompositeReference
 import shuttle.reference.BooleanReference
 import shuttle.reference.IntReference

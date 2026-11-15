@@ -16,6 +16,7 @@ import shuttle.reference.OptionalReference
 import shuttle.reference.HandleReference
 import shuttle.reference.ResourceReference
 import shuttle.reference.StringReference
+import shuttle.client.compiler.reference.NON_NULL_MESSAGE
 
 // A nullable value of any kind. A non-null value is an optional of itself.
 // What takes another value has an overload per kind, so two kinds never compare or mix.

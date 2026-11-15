@@ -201,6 +201,7 @@ internal class ConstantImportSource<Root>(private val root: Root) : ImportSource
             null -> NullLiteralInstruction.toOperand()
             is Leaf.OfValue -> LiteralOperand(leaf.builtin)
             is Leaf.OfResource -> error("A literal cannot hold a resource")
+
             is Leaf.OfList, is Leaf.OfSet, is Leaf.OfMap -> {
                 error("A literal cannot hold a collection")
             }
