@@ -51,8 +51,7 @@ internal fun <R, T, U> BlockScope<R>.mapLoop(
     transform: BlockScope<R>.(value: T) -> U
 ): ListReference<U> {
     var shape: U? = null
-    val result = emptyShaped<U> { checkNotNull(shape) { "The transform never gave a value" } }
-        .ToMutableList()
+    val result = emptyShaped<U> { shapeOf(shape) }.ToMutableList()
 
     For(collection) { _, value ->
         val transformed = transform(value)
@@ -294,7 +293,7 @@ internal fun <R, E> BlockScope<R>.arrayLoop(
     init: BlockScope<R>.(index: IntReference) -> E
 ): ArrayReference<E> {
     var shape: E? = null
-    val elements = emptyShaped<E> { checkNotNull(shape) { NO_VALUE } }.ToMutableList()
+    val elements = emptyShaped<E> { shapeOf(shape) }.ToMutableList()
     var index by 0
 
     While(index LessThan size) {
@@ -363,7 +362,7 @@ internal fun <R, K, V, U> BlockScope<R>.mapValuesLoop(
     var shape: U? = null
 
     val result = emptyShapedMap<K, U>(map.impl.key) { element, firstField ->
-        checkNotNull(shape) { NO_VALUE }.readFrom(element, firstField)
+        shapeOf(shape).readFrom(element, firstField)
     }.ToMutableMap()
 
     For(map) { _, entry ->
@@ -384,7 +383,7 @@ internal fun <R, K, V, U> BlockScope<R>.mapKeysLoop(
     var shape: U? = null
 
     val result = emptyShapedMap<U, V>(
-        key = { element -> checkNotNull(shape) { NO_VALUE }.readFrom(element) },
+        key = { element -> shapeOf(shape).readFrom(element) },
         value = map.impl.value
     ).ToMutableMap()
 
@@ -398,7 +397,10 @@ internal fun <R, K, V, U> BlockScope<R>.mapKeysLoop(
     return result
 }
 
-private const val NO_VALUE = "The transform never gave a value"
+// The shape of the values a lambda gave. A lambda that never gives one, like one that always
+// throws, gives what Kotlin types Nothing, which has no leaves, like Unit.
+@Suppress("UNCHECKED_CAST")
+private fun <T> shapeOf(shape: T?): T = shape ?: Unit as T
 
 ///////////////////////////////////////////////////////////////////////////
 // More functions
@@ -481,7 +483,7 @@ internal fun <R, T, U> BlockScope<R>.flatMapLoop(
     var shape: CollectionReference<U>? = null
 
     val result = emptyShaped<U> {
-        checkNotNull(shape) { NO_VALUE }.impl.element { error("A sample element is never read") }
+        shapeOf(shape?.impl?.element { error("A sample element is never read") })
     }.ToMutableList()
 
     For(collection) { _, value ->
@@ -500,7 +502,7 @@ internal fun <R, T, U> BlockScope<R>.mapNotNullLoop(
     transform: BlockScope<R>.(value: T) -> OptionalReference<U>
 ): ListReference<U> {
     var shape: U? = null
-    val result = emptyShaped<U> { checkNotNull(shape) { NO_VALUE } }.ToMutableList()
+    val result = emptyShaped<U> { shapeOf(shape) }.ToMutableList()
 
     For(collection) { _, value ->
         val transformed by transform(value)
@@ -532,7 +534,7 @@ internal fun <R, T, U> BlockScope<R>.mapIndexedLoop(
     transform: BlockScope<R>.(index: IntReference, value: T) -> U
 ): ListReference<U> {
     var shape: U? = null
-    val result = emptyShaped<U> { checkNotNull(shape) { NO_VALUE } }.ToMutableList()
+    val result = emptyShaped<U> { shapeOf(shape) }.ToMutableList()
 
     forEachIndexedLoop(collection) { index, value ->
         val transformed = transform(index, value)
@@ -639,7 +641,7 @@ internal fun <R, T, K> BlockScope<R>.groupByLoop(
     val group = collection.impl.emptied()
 
     val groups = emptyShapedMap<K, ListReference<T>>(
-        key = { element -> checkNotNull(shape) { NO_VALUE }.readFrom(element) },
+        key = { element -> shapeOf(shape).readFrom(element) },
         value = { element, firstField -> group.readFrom(element, firstField) }
     ).ToMutableMap()
 

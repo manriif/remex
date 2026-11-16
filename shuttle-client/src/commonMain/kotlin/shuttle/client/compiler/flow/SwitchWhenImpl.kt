@@ -50,12 +50,11 @@ internal abstract class SwitchWhenImpl<R, V, T>(block: Block<R>) : ConditionalFl
         applyBranchBody(body)
     }
 
-    protected fun branch(
-        collections: Array<out CollectionReference<V>>,
+    protected fun branchIn(
+        collections: List<CollectionReference<V>>,
         body: @BlockDsl BlockScope<R>.() -> T
     ) {
         check(!isElseSet) { "A branch cannot follow the else branch" }
-        require(collections.isNotEmpty()) { "A branch takes at least one collection" }
 
         val condition = collections
             .map { it.impl.contains(subject) }

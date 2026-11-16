@@ -25,6 +25,7 @@ import org.gradle.api.Named
 import org.gradle.api.Project
 import org.gradle.api.attributes.Usage
 import org.gradle.api.provider.Provider
+import org.jetbrains.kotlin.gradle.plugin.FilesSubpluginOption
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilerPluginSupportPlugin
 import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSet
@@ -42,6 +43,8 @@ public class ShuttleGradlePlugin : KotlinCompilerPluginSupportPlugin {
     override fun apply(target: Project) {
         val artifact = getPluginArtifact()
         val coordinates = "${artifact.groupId}:${artifact.artifactId}:${artifact.version}"
+
+        target.extensions.create(EXTENSION, ShuttleExtension::class.java)
 
         // The API writer needs the plugin dependencies.
         // Native plugin classpaths are not transitive.
@@ -82,7 +85,18 @@ public class ShuttleGradlePlugin : KotlinCompilerPluginSupportPlugin {
             kotlinCompilation.allKotlinSourceSets.forEach { project.registerApiTask(it) }
         }
 
-        return project.provider { emptyList() }
+        val extension = project.extensions.getByType(ShuttleExtension::class.java)
+        val release = kotlinCompilation.name.contains(RELEASE, ignoreCase = true)
+
+        // The generated API writes no source position, its caller does.
+        return extension.sourcePositions.orElse(!release).map { enabled ->
+            val generated = project.layout.buildDirectory.dir(GENERATED_DIRECTORY).get().asFile
+
+            listOf(
+                SubpluginOption(SOURCE_POSITIONS_OPTION, enabled.toString()),
+                FilesSubpluginOption(GENERATED_SOURCES_OPTION, listOf(generated))
+            )
+        }
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -194,8 +208,12 @@ public class ShuttleGradlePlugin : KotlinCompilerPluginSupportPlugin {
         const val API_PLUGIN_CLASSPATH = "shuttleApiPluginClasspath"
         const val API_TASK = "generateShuttleApi"
         const val COMPILER_CLASSPATH = "kotlinCompilerClasspath"
+        const val EXTENSION = "shuttle"
         const val GENERATED_DIRECTORY = "generated/shuttle"
+        const val GENERATED_SOURCES_OPTION = "generatedSources"
         const val LEGACY_METADATA_COMPILATION = "main"
+        const val RELEASE = "release"
+        const val SOURCE_POSITIONS_OPTION = "sourcePositions"
         const val TASK_GROUP = "shuttle"
         const val WASI_TARGET = "wasi"
         const val WASM_TARGET_ATTRIBUTE = "org.jetbrains.kotlin.wasm.target"

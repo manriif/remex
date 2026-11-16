@@ -19,6 +19,7 @@ public abstract class JobReference internal constructor() : ReferenceInternal<Jo
 
 public abstract class DeferredReference<out T> internal constructor() : JobReference() {
 
-    // What the task gives, read back once awaited.
-    internal abstract val result: T
+    // What the task gives, read back once awaited. Null when it never gives a value, like a task
+    // that always throws, which Kotlin types Nothing.
+    internal abstract val result: T?
 }

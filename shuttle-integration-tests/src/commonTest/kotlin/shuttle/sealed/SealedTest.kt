@@ -69,7 +69,13 @@ class SealedTest {
                 Literal("other ")
             }
 
-            kind + Describe(value)
+            val blob by If(value.Is(SqlValue.Blob)) {
+                Literal("blob ")
+            }.Else {
+                Literal("")
+            }
+
+            blob + kind + Describe(value)
         }
 
         assertEquals("number integer 3", described("3"))

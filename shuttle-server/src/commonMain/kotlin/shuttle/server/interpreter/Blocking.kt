@@ -18,26 +18,41 @@ internal expect fun <T> runBlockingOn(dispatcher: CoroutineDispatcher, block: ()
 // waits for it, or a platform without threads runs it in place.
 internal expect fun <T> Invocation.runEvent(block: () -> T): T
 
-// Runs a blocking implementation of the invocation, the calling thread marked as running it.
-internal expect fun <T> Invocation.markedBlocking(block: () -> T): T
+// The task whose blocking implementation the current thread runs, if any. A platform without
+// threads keeps it like the rest of the program.
+internal expect var BlockingTask: Task?
 
-// Whether the calling thread runs a blocking implementation of the invocation. The lambdas of the
-// invocation it calls then run back on the program thread, kept ones included.
-internal expect val Invocation.onBlockingThread: Boolean
+// Runs a blocking implementation of the task's call, the calling thread marked as running it.
+internal fun <T> Task.markedBlocking(block: () -> T): T {
+    val previous = BlockingTask
+    BlockingTask = this
+
+    try {
+        return block()
+    } finally {
+        BlockingTask = previous
+    }
+}
+
+// The task whose blocking implementation the calling thread runs, when it belongs to the
+// invocation. The lambdas of the invocation it calls then run back on the program thread, kept
+// ones included, called from the call of that task.
+internal val Invocation.blockingTask: Task?
+    get() = BlockingTask?.takeIf { it.invocation === this }
 
 // A call to a blocking function. Its implementation runs on the blocking dispatcher while the
 // program keeps running. The lambdas it calls meanwhile run back on the program thread.
 // In the body of a lambda that is not suspend, which must not suspend, it runs in place: the
 // caller of the lambda already waits for it, and nothing else of the program runs meanwhile.
-internal class BlockingCallImpl(private val invocation: Invocation) : BlockingCall {
+internal class BlockingCallImpl(private val task: Task) : BlockingCall {
 
     override suspend fun <T> run(implementation: () -> T): T {
         if (currentCoroutineContext()[InPlace] != null) {
             return implementation()
         }
 
-        return withContext(invocation.blockingDispatcher) {
-            invocation.markedBlocking(implementation)
+        return withContext(task.invocation.blockingDispatcher) {
+            task.markedBlocking(implementation)
         }
     }
 }

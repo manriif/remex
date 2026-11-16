@@ -534,7 +534,8 @@ internal class ClientServiceApi(
                 wrapped = wrapped,
                 lambdas = lambdas.map { it.second }
             ),
-            property = function.kind == FunctionKind.Property && receiver != null
+            property = function.kind == FunctionKind.Property && receiver != null,
+            annotations = listOfNotNull(suspending(function))
         )
 
         val objectReceiver = function.objectReceiver
@@ -1128,11 +1129,25 @@ internal class ClientServiceApi(
         }
 
         val parameter = ParameterSpec.builder(name.asString(), lambdaType)
+            .addAnnotation(taskBody(suspending = type.isSuspendLambda))
             .apply { if (type.nullable) defaultValue("null") }
             .build()
 
         return parameter to argument
     }
+
+    // The server calls a lambda as another task of the program, which suspends only when the
+    // lambda is suspend.
+    private fun taskBody(suspending: Boolean): AnnotationSpec {
+        val annotation = AnnotationSpec.builder(Shuttle.Annotation.TaskBody.classId.className())
+        return annotation.apply { if (!suspending) addMember("suspending = false") }.build()
+    }
+
+    // A suspend function suspends its program, which a task that never suspends cannot call.
+    private fun suspending(function: ServiceFunction): AnnotationSpec? =
+        AnnotationSpec.builder(Shuttle.Annotation.Suspending.classId.className())
+            .build()
+            .takeIf { function.suspend }
 
     // ServiceLambda(suspend) { values in order, then returning(descriptor) { body(values) } }, of
     // any arity.

@@ -46,9 +46,11 @@ import shuttle.reference.ByteReference
 import shuttle.reference.CollectionReference
 import shuttle.reference.ComparableReference
 import shuttle.reference.DoubleReference
+import shuttle.reference.FloatReference
 import shuttle.reference.FlowReference
 import shuttle.reference.IntReference
 import shuttle.reference.ListReference
+import shuttle.reference.LongReference
 import shuttle.reference.MapReference
 import shuttle.reference.NumberReference
 import shuttle.reference.OptionalReference
@@ -259,11 +261,6 @@ public interface ArrayFunctions : CollectionFunctions {
         selector: BlockScope<Return>.(T) -> R
     ): R = minOf(receiver.impl.view(), selector)
 
-    context(provider: StdlibClientService.Provider)
-    override fun <Return, N : NumberReference<N>> BlockScope<Return>.sum(
-        receiver: ArrayReference<N>
-    ): N = sum(receiver.impl.view())
-
     @Suppress("INAPPLICABLE_JVM_NAME")
     @JvmName("sumOfByte")
     context(provider: StdlibClientService.Provider)
@@ -277,6 +274,34 @@ public interface ArrayFunctions : CollectionFunctions {
     override fun <Return> BlockScope<Return>.sum(
         receiver: ArrayReference<ShortReference>
     ): IntReference = sum(receiver.impl.view())
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("sumOfInt")
+    context(provider: StdlibClientService.Provider)
+    override fun <Return> BlockScope<Return>.sum(
+        receiver: ArrayReference<IntReference>
+    ): IntReference = sum(receiver.impl.view())
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("sumOfLong")
+    context(provider: StdlibClientService.Provider)
+    override fun <Return> BlockScope<Return>.sum(
+        receiver: ArrayReference<LongReference>
+    ): LongReference = sum(receiver.impl.view())
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("sumOfFloat")
+    context(provider: StdlibClientService.Provider)
+    override fun <Return> BlockScope<Return>.sum(
+        receiver: ArrayReference<FloatReference>
+    ): FloatReference = sum(receiver.impl.view())
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("sumOfDouble")
+    context(provider: StdlibClientService.Provider)
+    override fun <Return> BlockScope<Return>.sum(
+        receiver: ArrayReference<DoubleReference>
+    ): DoubleReference = sum(receiver.impl.view())
 
     context(provider: StdlibClientService.Provider)
     override fun <Return, T, N : NumberReference<N>> BlockScope<Return>.sumOf(

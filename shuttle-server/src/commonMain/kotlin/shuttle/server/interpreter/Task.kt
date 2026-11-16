@@ -1,5 +1,7 @@
 package shuttle.server.interpreter
 
+import kotlin.coroutines.AbstractCoroutineContextElement
+import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.nanoseconds
@@ -218,12 +220,17 @@ import shuttle.instruction.ResourceInstruction
 
 // One task of an invocation: a frame of locals, an operand stack and its catch handlers.
 // The root task starts at the first instruction, launched tasks after their launch instruction.
+// It is the coroutine context element of the coroutine running it, so the lambdas its suspending
+// calls call know which call they come from.
 internal class Task(
-    private val invocation: Invocation,
+    val invocation: Invocation,
     private var next: Int,
     private val locals: Array<Any?>,
-    stack: List<RuntimeValue> = emptyList()
-) {
+    stack: List<RuntimeValue> = emptyList(),
+    // The frames of the instruction that started the task, innermost first: the launch, the call
+    // whose function called its lambda, or the collection opening its flow. Empty for the program.
+    private val caller: List<Int> = emptyList()
+) : AbstractCoroutineContextElement(Task) {
 
     private val program = invocation.program
     private val host = invocation.host
@@ -233,6 +240,13 @@ internal class Task(
 
     private var ended = false
     private var result: RuntimeValue? = null
+
+    // The instruction running, where the throwables it raises come from.
+    private var current = 0
+
+    // The frames of the instruction running, innermost first: it, then those that started the task.
+    val frames: List<Int>
+        get() = listOf(current) + caller
 
     // The job of the coroutine running the task, which a loop checks so it still stops when
     // cancelled.
@@ -254,13 +268,15 @@ internal class Task(
         job = currentCoroutineContext()[Job]
 
         while (!ended && next < program.instructions.size) {
-            val instruction = program.instructions[next++]
+            current = next++
+            val instruction = program.instructions[current]
 
             try {
                 if (!step(instruction)) {
                     suspending(instruction)
                 }
             } catch (cause: InvalidBytecode) {
+                cause.raisedAt(frames)
                 throw cause
             } catch (cause: AbortException) {
                 throw cause
@@ -279,6 +295,8 @@ internal class Task(
             is ProgramException -> cause.throwable
             else -> RuntimeThrowable.Kotlin(cause, null)
         }
+
+        throwable.raisedAt(frames)
 
         val handler = handlers.removeLastOrNull() ?: throw when (cause) {
             is ProgramException, is CancellationException -> cause
@@ -881,7 +899,7 @@ internal class Task(
     private fun executeTask(instruction: TaskInstruction): Boolean {
         when (instruction) {
             is LaunchTaskInstruction -> {
-                val task = Task(invocation, next, locals.copyOf())
+                val task = Task(invocation, next, locals.copyOf(), caller = frames)
                 push(invocation.launch(task, instruction.supervised))
                 next = instruction.endIndex.toInt()
             }
@@ -1075,13 +1093,17 @@ internal class Task(
     // The failure of a stream the function reads, rethrown, stays the program throwable it was.
     private suspend fun call(instruction: CallInstruction) {
         val function = host.function(instruction.namespace, instruction.identifier)
-        val streams = CallStreams(invocation)
-        val blocking = BlockingCallImpl(invocation)
+        val streams = CallStreams(invocation, this)
+        val blocking = BlockingCallImpl(this)
         val arguments = StackFunctionArgumentReader(stack, streams, invocation)
         val results = StackFunctionResultWriter(stack, invocation)
 
+        // A call that never suspends runs alone, so the lambdas its function calls know it from the
+        // invocation. Those of a suspending call find it in their coroutine context.
+        val alone = function is Regular || currentCoroutineContext()[InPlace] != null
+
         try {
-            invocation.calling {
+            invocation.calling(this, alone) {
                 when (function) {
                     is Regular -> function.call(arguments, results)
                     is Suspend -> function.call(arguments, results)
@@ -1120,8 +1142,10 @@ internal class Task(
 
         val model = fault.read(StackArgumentReader(stack))
         val cause = pop().takeUnless { it == Null }?.let { resolve<RuntimeThrowable>(it) }
+        val throwable = RuntimeThrowable.Fault(FaultMatch(fault, model), cause)
 
-        push(invocation.handle(RuntimeThrowable.Fault(FaultMatch(fault, model), cause)))
+        throwable.raisedAt(frames)
+        push(invocation.handle(throwable))
     }
 
     // A rethrown cancellation stays a cancellation.
@@ -1173,7 +1197,7 @@ internal class Task(
 
     private suspend fun open() {
         val source = invocation.source(pop())
-        push(invocation.handle(invocation.open(source)))
+        push(invocation.handle(invocation.open(source, this)))
     }
 
     // Pushes whether there is an element, then the element handle or null.
@@ -1369,7 +1393,7 @@ internal class Task(
 
     // Collects the whole flow, closing the collection on every way out.
     private suspend fun toList() {
-        val collection = invocation.open(invocation.source(pop()))
+        val collection = invocation.open(invocation.source(pop()), this)
 
         val elements = try {
             buildList {
@@ -1383,4 +1407,10 @@ internal class Task(
 
         push(invocation.handle(elements))
     }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Companion
+    ///////////////////////////////////////////////////////////////////////////
+
+    companion object Key : CoroutineContext.Key<Task>
 }

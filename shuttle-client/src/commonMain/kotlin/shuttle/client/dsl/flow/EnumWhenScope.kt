@@ -9,10 +9,11 @@ import shuttle.reference.EnumReference
 // collections holding the subject, like Kotlin's in allowed ->.
 public interface EnumWhenScope<R, E : Enum<E>, T> {
 
-    public fun Is(vararg entries: E, body: @BlockDsl BlockScope<R>.() -> T)
+    public fun Is(first: E, vararg rest: E, body: @BlockDsl BlockScope<R>.() -> T)
 
     public fun In(
-        vararg collections: CollectionReference<EnumReference<E>>,
+        first: CollectionReference<EnumReference<E>>,
+        vararg rest: CollectionReference<EnumReference<E>>,
         body: @BlockDsl BlockScope<R>.() -> T
     )
 }

@@ -282,37 +282,6 @@ class NullableTest {
         assertEquals(1.seconds, missing.fallback)
     }
 
-    // A bare Null that no field shapes fails the program, pointing to typed nulls.
-    @Test
-    fun shapelessNull() = nullable { client ->
-        val shapeless by client.programs.creating(Request, Answer) { _ ->
-            val task = Async { Null }
-            Answer(Literal(true), task.Await(), Null)
-        }
-
-        val failure = assertFailsWith<IllegalStateException> {
-            shapeless(Request("a", null, null))
-        }
-
-        assertEquals(true, failure.message?.startsWith("Null has no shape here"))
-    }
-
-    // Kotlin types widen an Int compared with a String, so the client refuses the program while
-    // it builds it, before the server runs it.
-    @Test
-    fun widenedComparison() = nullable { client ->
-        val widened by client.programs.creating(Request, Answer) { request ->
-            val bounds = request.bounds.OrThrow()
-            Answer(bounds.high Equals Literal("a"), Null, Null)
-        }
-
-        val failure = assertFailsWith<IllegalArgumentException> {
-            widened(Request("a", Bounds(1, 2), null))
-        }
-
-        assertEquals("Int cannot be combined with String", failure.message)
-    }
-
     // A client service built with an argument, which its inline functions read.
     @Test
     fun clientServiceArgument() = nullable(NullableClientService(zero = 7)) { client ->

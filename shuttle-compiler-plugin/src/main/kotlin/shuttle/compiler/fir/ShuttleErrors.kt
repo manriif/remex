@@ -11,6 +11,7 @@ import org.jetbrains.kotlin.diagnostics.rendering.BaseDiagnosticRendererFactory
 import org.jetbrains.kotlin.diagnostics.rendering.CommonRenderers.NAME
 import org.jetbrains.kotlin.diagnostics.rendering.CommonRenderers.STRING
 import org.jetbrains.kotlin.diagnostics.rendering.ContextIndependentParameterRenderer
+import org.jetbrains.kotlin.diagnostics.warning1
 import org.jetbrains.kotlin.diagnostics.warning2
 import org.jetbrains.kotlin.fir.analysis.diagnostics.FirDiagnosticRenderers.RENDER_TYPE
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
@@ -84,8 +85,24 @@ internal object ShuttleErrors : KtDiagnosticsContainer() {
     val UNDECLARED_COMPOSITE by error3<KtElement, String, ClassId, ClassId>()
     val UNDECLARED_RESOURCE by error2<KtElement, String, ClassId>()
     val UNDECLARED_HANDLE by error2<KtElement, String, ClassId>()
+    val ENUM_WITHOUT_ENTRIES by error2<KtElement, String, ClassId>()
     val BLOCKING_SUSPEND by error1<KtElement, Name>()
     val BLOCKING_FLOW by error1<KtElement, Name>()
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Programs
+    ///////////////////////////////////////////////////////////////////////////
+
+    val REFERENCE_TO_STRING by error0<KtElement>()
+    val REEVALUATED_REFERENCE by warning1<KtElement, Name>(
+        SourceElementPositioningStrategies.DECLARATION_NAME
+    )
+    val OUTER_SCOPE by error0<KtElement>()
+    val LOOP_CONTROL_IN_TASK by error0<KtElement>()
+    val FLOW_ELEMENT_IN_TASK by error0<KtElement>()
+    val SUSPENDING_CALL_IN_LAMBDA by error1<KtElement, Name>()
+    val INCOMPATIBLE_VALUES by error0<KtElement>()
+    val SHAPELESS_NULL by error0<KtElement>()
 
     ///////////////////////////////////////////////////////////////////////////
     // Service annotations
@@ -430,6 +447,66 @@ private object ShuttleErrorMessages : BaseDiagnosticRendererFactory() {
                     "service nor its dependencies declare it with that mapper.",
             STRING,
             CLASS,
+            CLASS
+        )
+
+        map.put(
+            ShuttleErrors.REFERENCE_TO_STRING,
+            "A reference has no Kotlin text while the program is built. Use ToString() inside " +
+                    "the program."
+        )
+
+        map.put(
+            ShuttleErrors.REEVALUATED_REFERENCE,
+            "''{0}'' is set with =, so it is read again at each use and follows the program " +
+                    "variables and mutable collections it reads. Use by to read it once, or " +
+                    "suppress this warning where the new value is wanted.",
+            NAME
+        )
+
+        map.put(
+            ShuttleErrors.OUTER_SCOPE,
+            "The scope of an outer block cannot be used inside a nested block, since it would " +
+                    "write the outer block in the middle of this one. Use the scope of this block."
+        )
+
+        map.put(
+            ShuttleErrors.LOOP_CONTROL_IN_TASK,
+            "Break and Continue cannot leave a task, like the body of Launch or Async or a " +
+                    "server lambda, for the loop around it."
+        )
+
+        map.put(
+            ShuttleErrors.FLOW_ELEMENT_IN_TASK,
+            "An element of a flow cannot be read inside a task, like the body of Launch or " +
+                    "Async, since the loop moves on while the task runs. Read its fields into " +
+                    "vals with by before the task."
+        )
+
+        map.put(
+            ShuttleErrors.INCOMPATIBLE_VALUES,
+            "These values are of different kinds, like an Int and a String, so a program cannot " +
+                    "compare or combine them."
+        )
+
+        map.put(
+            ShuttleErrors.SHAPELESS_NULL,
+            "Null has no type here, and no value gives it a shape. Use a typed null, like " +
+                    "Null(Int)."
+        )
+
+        map.put(
+            ShuttleErrors.SUSPENDING_CALL_IN_LAMBDA,
+            "''{0}'' suspends, but this server lambda is not suspend. A task it launches may " +
+                    "suspend.",
+            NAME
+        )
+
+        map.put(
+            ShuttleErrors.ENUM_WITHOUT_ENTRIES,
+            "Function ''{0}'' holds the enum ''{1}'', which has no entries, so none of its " +
+                    "values can cross.",
+            STRING,
             CLASS
         )
 

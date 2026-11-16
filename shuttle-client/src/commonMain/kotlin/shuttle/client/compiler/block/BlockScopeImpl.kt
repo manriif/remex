@@ -5,6 +5,10 @@ import shuttle.adapter.SealedObjectMapper
 import shuttle.adapter.Twin
 import shuttle.client.adapter.ExporterImpl
 import shuttle.client.compiler.Label
+import shuttle.client.compiler.SourceFrame
+import shuttle.client.compiler.SourcePosition
+import shuttle.client.compiler.exit
+import shuttle.client.compiler.line
 import shuttle.client.compiler.flow.DoWhileConditionImpl
 import shuttle.client.compiler.flow.DoWhileScopeImpl
 import shuttle.client.compiler.flow.EnumWhenImpl
@@ -38,6 +42,7 @@ import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.BlockScope.MutableProperty
 import shuttle.client.dsl.Expression
 import shuttle.client.dsl.ServiceLambda
+import shuttle.client.dsl.SourceCall
 import shuttle.client.dsl.flow.Conditional
 import shuttle.client.dsl.flow.DoWhileCondition
 import shuttle.client.dsl.flow.DoWhileScope
@@ -118,15 +123,15 @@ internal class BlockScopeImpl<R : Any>(
     ///////////////////////////////////////////////////////////////////////////
 
     override fun Abort(exitCode: IntReference): Nothing = notClosed {
-        throw AbortBlockInterruption(exitCode.referenceImpl.operand)
+        throw AbortBlockInterruption(exitCode.referenceImpl.operand, scopeBlock.frame)
     }
 
     override fun Throw(throwable: ThrowableReference): Nothing = notClosed {
-        throw ThrowBlockInterruption(throwable.referenceImpl.operand)
+        throw ThrowBlockInterruption(throwable.referenceImpl.operand, scopeBlock.frame)
     }
 
     override fun Return(value: R): Nothing = notClosed {
-        throw ReturnBlockInterruption(scopeReturnLabel, scopeInterceptor, value)
+        throw ReturnBlockInterruption(scopeReturnLabel, scopeInterceptor, value, scopeBlock.frame)
     }
 
     override fun Echo(message: StringReference) = notClosed {
@@ -135,6 +140,33 @@ internal class BlockScopeImpl<R : Any>(
     }
 
     override fun Echo(message: String) = Echo(Literal(message))
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Source
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun SourceEnter(function: String?, enclosing: SourceCall?): SourceCall {
+        val call = when (function) {
+            null -> SourceCall((enclosing ?: SourceCurrent()).function, task = true)
+            else -> SourceCall(function, task = false)
+        }
+
+        scopeBlock.frame = SourceFrame(call, null, scopeBlock.frame)
+        return call
+    }
+
+    // A program enters its frame before its body runs.
+    override fun SourceCurrent(): SourceCall = checkNotNull(scopeBlock.frame) {
+        "A program body writes in the frame of its program"
+    }.call
+
+    override fun SourceLine(call: SourceCall, file: String, line: Int) {
+        scopeBlock.frame = scopeBlock.frame.line(call, SourcePosition(file, line))
+    }
+
+    override fun SourceExit(call: SourceCall) {
+        scopeBlock.frame = scopeBlock.frame.exit(call)
+    }
 
     ///////////////////////////////////////////////////////////////////////////
     // Invocation
@@ -624,13 +656,21 @@ internal class BlockScopeImpl<R : Any>(
 
         val condition = when (val condition = doWhileCondition) {
             is DoWhileConditionImpl -> condition.condition
-            null -> error("DoWhile body never reaches its While condition")
+            null -> null
             else -> error("${condition::class.simpleName} is not a condition of the Shuttle client")
         }
 
+        // A body that always leaves before While runs once, like do { break } while (c) in Kotlin.
+        // Only a Continue would reach the condition, which such a body never gives.
+        check(condition != null || !flow.continued) {
+            "Continue jumps to the While condition, which the Do body never reaches"
+        }
+
         flow.applyCondition {
-            condition.impl.operand.emit(block)
-            block.addInstruction { IfTrueJumpInstruction(flow.bodyLabel.index) }
+            if (condition != null) {
+                condition.impl.operand.emit(block)
+                block.addInstruction { IfTrueJumpInstruction(flow.bodyLabel.index) }
+            }
         }
     }
 

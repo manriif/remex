@@ -73,11 +73,13 @@ private fun SealedReference<*>.narrowed(type: SealedType<*>, strict: Boolean): O
     val cases = type.cases
     val operand = sealedOperand
 
-    check(cases.isNotEmpty()) { "A sealed class without cases holds no value" }
+    // A type without cases matches no value, like a Kotlin class nothing extends.
+    val first: Short = cases.firstOrNull()?.index ?: 1
+    val last: Short = cases.lastOrNull()?.index ?: 0
 
     return Operand { block ->
         operand.emit(block)
-        block.addInstruction(CaseSealedInstruction(cases.first().index, cases.last().index, strict))
+        block.addInstruction(CaseSealedInstruction(first, last, strict))
     }
 }
 

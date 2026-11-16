@@ -69,6 +69,16 @@ internal object Shuttle {
             val classId = ClassId(fqn, Name.identifier("Inline"))
         }
 
+        object TaskBody {
+
+            val classId = ClassId(fqn, Name.identifier("TaskBody"))
+        }
+
+        object Suspending {
+
+            val classId = ClassId(fqn, Name.identifier("Suspending"))
+        }
+
         object Crossinline {
 
             val classId = ClassId(fqn, Name.identifier("Crossinline"))
@@ -300,6 +310,7 @@ internal object Shuttle {
 
         val fqn = Shuttle.fqn.child(Name.identifier("reference"))
 
+        val reference = ClassId(fqn, Name.identifier("Reference"))
         val optional = ClassId(fqn, Name.identifier("OptionalReference"))
         val sealed = ClassId(fqn, Name.identifier("SealedReference"))
 
@@ -537,6 +548,8 @@ internal object Shuttle {
                 val mutableEntry = ClassId(fqn, Name.identifier("MutableEntryReference"))
                 val comparator = ClassId(fqn, Name.identifier("ComparatorReference"))
                 val stringBuilder = ClassId(fqn, Name.identifier("StringBuilderReference"))
+                val job = ClassId(fqn, Name.identifier("JobReference"))
+                val mutex = ClassId(fqn, Name.identifier("MutexReference"))
                 val asHandle = CallableId(fqn, Name.identifier("AsHandle"))
             }
         }
@@ -550,11 +563,31 @@ internal object Shuttle {
         object BlockScope {
 
             val classId = ClassId(Dsl.fqn, Name.identifier("BlockScope"))
+            val sourceEnter = Name.identifier("SourceEnter")
+            val sourceCurrent = Name.identifier("SourceCurrent")
+            val sourceLine = Name.identifier("SourceLine")
+            val sourceExit = Name.identifier("SourceExit")
         }
 
         object BlockDsl {
 
             val classId = ClassId(Dsl.fqn, Name.identifier("BlockDsl"))
+        }
+
+        object LoopControl {
+
+            val classId = ClassId(
+                Dsl.fqn.child(Name.identifier("flow")),
+                Name.identifier("LoopControl")
+            )
+        }
+
+        object NullLiterals {
+
+            val classId = ClassId(
+                Dsl.fqn.child(Name.identifier("literal")),
+                Name.identifier("NullLiterals")
+            )
         }
 
         object LiteralScope {

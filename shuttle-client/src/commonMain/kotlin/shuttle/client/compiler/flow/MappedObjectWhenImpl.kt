@@ -23,21 +23,25 @@ internal class MappedObjectWhenImpl<R, M : Any, P : Mapper<M, *>, T>(
 ) : SealedObjectWhenScope<R, M, CompositeReference<M, P>, T>,
     ConditionalFlow<R, T>(block) {
 
-    override fun Is(vararg values: M, body: @BlockDsl BlockScope<R>.() -> T) = notClosed {
-        branch(values.flatMap { objects.positions(it) }.map { objects.objects[it] }, body)
+    override fun Is(first: M, vararg rest: M, body: @BlockDsl BlockScope<R>.() -> T) = notClosed {
+        val positions = listOf(first, *rest).flatMap { objects.positions(it) }
+        branch(positions.map { objects.objects[it] }, body)
     }
 
-    override fun Equals(vararg values: M, body: @BlockDsl BlockScope<R>.() -> T) = notClosed {
-        branch(values.toList(), body)
+    override fun Equals(
+        first: M,
+        vararg rest: M,
+        body: @BlockDsl BlockScope<R>.() -> T
+    ) = notClosed {
+        branch(listOf(first, *rest), body)
     }
 
     override fun In(
-        vararg collections: CollectionReference<CompositeReference<M, P>>,
+        first: CollectionReference<CompositeReference<M, P>>,
+        vararg rest: CollectionReference<CompositeReference<M, P>>,
         body: @BlockDsl BlockScope<R>.() -> T
     ) = notClosed {
-        require(collections.isNotEmpty()) { "A branch takes at least one collection" }
-
-        val condition = collections
+        val condition = listOf(first, *rest)
             .map { it.impl.contains(subject) }
             .reduce { any, next -> any.impl.Or(next) }
 

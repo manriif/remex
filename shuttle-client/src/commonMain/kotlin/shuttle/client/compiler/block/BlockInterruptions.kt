@@ -1,15 +1,20 @@
 package shuttle.client.compiler.block
 
 import shuttle.client.compiler.Label
+import shuttle.client.compiler.SourceFrame
 import shuttle.instruction.AbortRuntimeInstruction
 import shuttle.instruction.ThrowExceptionInstruction
 
-internal abstract class BlockInterruption : Throwable() {
+// The frame is where the program left, which its instructions are written in.
+internal abstract class BlockInterruption(val frame: SourceFrame?) : Throwable() {
 
     abstract fun emit(block: Block<*>)
 }
 
-internal class AbortBlockInterruption(private val exitCode: Operand) : BlockInterruption() {
+internal class AbortBlockInterruption(
+    private val exitCode: Operand,
+    frame: SourceFrame?
+) : BlockInterruption(frame) {
 
     override fun emit(block: Block<*>) {
         exitCode.emit(block)
@@ -17,7 +22,10 @@ internal class AbortBlockInterruption(private val exitCode: Operand) : BlockInte
     }
 }
 
-internal class JumpBlockInterruption(private val label: Label) : BlockInterruption() {
+internal class JumpBlockInterruption(
+    private val label: Label,
+    frame: SourceFrame?
+) : BlockInterruption(frame) {
 
     override fun emit(block: Block<*>) {
         check(label.task === block.task) {
@@ -28,7 +36,17 @@ internal class JumpBlockInterruption(private val label: Label) : BlockInterrupti
     }
 }
 
-internal class ThrowBlockInterruption(private val throwable: Operand) : BlockInterruption() {
+// Ends a block the program never goes on from, like after the Await of a task that never gives a
+// value, which always fails. Like code after a Kotlin call returning Nothing, nothing follows.
+internal class UnreachableBlockInterruption(frame: SourceFrame?) : BlockInterruption(frame) {
+
+    override fun emit(block: Block<*>) = Unit
+}
+
+internal class ThrowBlockInterruption(
+    private val throwable: Operand,
+    frame: SourceFrame?
+) : BlockInterruption(frame) {
 
     override fun emit(block: Block<*>) {
         throwable.emit(block)
@@ -39,7 +57,8 @@ internal class ThrowBlockInterruption(private val throwable: Operand) : BlockInt
 internal class ReturnBlockInterruption private constructor(
     private val label: Label,
     private val interception: Interception<*>,
-) : BlockInterruption() {
+    frame: SourceFrame?
+) : BlockInterruption(frame) {
 
     override fun emit(block: Block<*>) {
         check(label.task === block.task) {
@@ -64,10 +83,12 @@ internal class ReturnBlockInterruption private constructor(
         operator fun <R> invoke(
             label: Label,
             interceptor: ReturnInterceptor<R>,
-            value: R
+            value: R,
+            frame: SourceFrame?
         ) = ReturnBlockInterruption(
             label = label,
             interception = Interception(interceptor, value),
+            frame = frame
         )
     }
 }

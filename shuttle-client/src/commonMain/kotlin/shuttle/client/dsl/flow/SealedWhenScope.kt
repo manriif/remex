@@ -27,7 +27,8 @@ public interface SealedWhenScope<R, M : Any, T> {
 
     // Like in on a collection, values equal when their case and fields are, like data classes.
     public fun In(
-        vararg collections: CollectionReference<SealedReference<M>>,
+        first: CollectionReference<SealedReference<M>>,
+        vararg rest: CollectionReference<SealedReference<M>>,
         body: @BlockDsl BlockScope<R>.() -> T
     )
 }

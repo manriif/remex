@@ -30,7 +30,7 @@ internal class JobReferenceImpl(override val operand: Operand) : JobReference() 
 
 internal class DeferredReferenceImpl<T>(
     override val operand: Operand,
-    override val result: T
+    override val result: T?
 ) : DeferredReference<T>() {
 
     override val valueType: ValueType<*>

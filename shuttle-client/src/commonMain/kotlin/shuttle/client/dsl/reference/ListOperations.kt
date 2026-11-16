@@ -2,6 +2,7 @@
 
 package shuttle.client.dsl.reference
 
+import shuttle.annotation.Suspending
 import shuttle.client.compiler.reference.dropLast
 import shuttle.client.compiler.reference.takeLast
 import shuttle.client.compiler.reference.without
@@ -110,6 +111,7 @@ public interface ListOperations {
     ///////////////////////////////////////////////////////////////////////////
 
     // Collects the flow to its end, like Kotlin's Flow.toList.
+    @Suspending
     public fun <E> FlowReference<E>.ToList(): ListReference<E> = toList()
 
     // Like Kotlin's toString: [a, b].

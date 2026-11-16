@@ -10,6 +10,7 @@ import org.jetbrains.kotlin.fir.extensions.predicate.DeclarationPredicate
 import org.jetbrains.kotlin.fir.extensions.predicate.LookupPredicate
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
+import org.jetbrains.kotlin.fir.resolve.toTypeParameterSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirTypeParameterSymbol
@@ -266,7 +267,7 @@ internal sealed class Twin(
         session: FirSession,
         parameters: TypeParameters = emptyMap()
     ): TwinField {
-        typeParameter(type, parameters)?.let { return it }
+        typeParameter(type, session, parameters)?.let { return it }
 
         if (type !is ConeClassLikeType) {
             return Unsupported
@@ -459,7 +460,7 @@ internal sealed class Twin(
         parameters: TypeParameters = emptyMap()
     ): TwinField {
         if (type is ConeKotlinType) {
-            typeParameter(type, parameters)?.let { return it }
+            typeParameter(type, session, parameters)?.let { return it }
         }
 
         if (type !is ConeClassLikeType) {
@@ -577,9 +578,15 @@ internal sealed class Twin(
 
     // A type parameter of a generic model is the type its twin gives it. A nullable one is not
     // supported yet. Null for any other type.
-    private fun typeParameter(type: ConeKotlinType, parameters: TypeParameters): TwinField? {
-        val parameter = type as? ConeTypeParameterType ?: return null
-        val mapped = parameters[parameter.lookupTag.typeParameterSymbol] ?: return Unsupported
+    private fun typeParameter(
+        type: ConeKotlinType,
+        session: FirSession,
+        parameters: TypeParameters
+    ): TwinField? {
+        val parameter = (type as? ConeTypeParameterType)?.toTypeParameterSymbol(session)
+            ?: return null
+
+        val mapped = parameters[parameter] ?: return Unsupported
 
         return if (type.isMarkedNullable) Unsupported else TwinField.Mapped(mapped)
     }

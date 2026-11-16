@@ -22,12 +22,13 @@ internal class EnumWhenImpl<R, E : Enum<E>, T>(
     override fun switch(first: Int, targets: List<Short>, default: Short) =
         SwitchJumpInstruction(first, targets, default)
 
-    override fun Is(vararg entries: E, body: @BlockDsl BlockScope<R>.() -> T) = notClosed {
-        branch(entries.map { it.ordinal }, body)
+    override fun Is(first: E, vararg rest: E, body: @BlockDsl BlockScope<R>.() -> T) = notClosed {
+        branch(listOf(first, *rest).map { it.ordinal }, body)
     }
 
     override fun In(
-        vararg collections: CollectionReference<EnumReference<E>>,
+        first: CollectionReference<EnumReference<E>>,
+        vararg rest: CollectionReference<EnumReference<E>>,
         body: @BlockDsl BlockScope<R>.() -> T
-    ) = notClosed { branch(collections, body) }
+    ) = notClosed { branchIn(listOf(first, *rest), body) }
 }

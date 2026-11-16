@@ -1,6 +1,7 @@
 package shuttle.client.compiler.block
 
 import shuttle.client.compiler.Label
+import shuttle.client.compiler.SourceFrame
 import shuttle.client.compiler.variable.VariableRegistry
 import shuttle.client.dsl.BlockScope
 import shuttle.instruction.Instruction
@@ -10,6 +11,10 @@ internal interface Block<R> {
     val name: String
     val task: Task
     val variables: VariableRegistry
+
+    // The frames of the statement adding the next instructions, shared by every block of the
+    // program.
+    var frame: SourceFrame?
 
     fun addOnCloseListener(listener: () -> Unit)
 

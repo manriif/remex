@@ -1,7 +1,7 @@
 package shuttle.server.interpreter
 
-private val CurrentBlockingInvocation = ThreadLocal<Invocation?>()
+private val CurrentBlockingTask = ThreadLocal<Task?>()
 
-internal actual var BlockingInvocation: Invocation?
-    get() = CurrentBlockingInvocation.get()
-    set(value) = CurrentBlockingInvocation.set(value)
+internal actual var BlockingTask: Task?
+    get() = CurrentBlockingTask.get()
+    set(value) = CurrentBlockingTask.set(value)

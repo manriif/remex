@@ -1,5 +1,6 @@
 package shuttle.server.interpreter
 
+import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CompletableJob
@@ -59,7 +60,9 @@ internal class Invocation(
 
     // The exports, in push order.
     suspend fun run(): List<Export> {
-        val _ = execute { Task(this, 0, arrayOfNulls(program.locals.size)).run() }
+        val task = Task(this, 0, arrayOfNulls(program.locals.size))
+
+        val _ = execute(task) { task.run() }
         return exports
     }
 
@@ -68,13 +71,17 @@ internal class Invocation(
     suspend fun collect(closure: FlowClosure) {
         val flow = produced(closure)
         val collector = handle(CollectorTarget.Client(FlowClosure.COLLECTOR))
+        val task = Task(this, flow.entry, flow.locals.copyOf(), listOf(collector))
 
-        val _ = execute { Task(this, flow.entry, flow.locals.copyOf(), listOf(collector)).run() }
+        val _ = execute(task) { task.run() }
     }
 
     // Runs the block on the program dispatcher. The tasks it launched are awaited after it.
     // An unsupervised failure cancels every task and fails the run.
-    private suspend fun <T> execute(block: suspend () -> T): T = withContext(dispatcher) {
+    private suspend fun <T> execute(
+        context: CoroutineContext = EmptyCoroutineContext,
+        block: suspend () -> T
+    ): T = withContext(dispatcher + context) {
         scope = this
         supervisor = SupervisorJob(coroutineContext.job)
 
@@ -114,7 +121,7 @@ internal class Invocation(
     // A supervised task only affects itself. Its failure reaches only who awaits it.
     fun launch(task: Task, supervised: Boolean): RuntimeValue {
         val context = if (supervised) supervisor else EmptyCoroutineContext
-        val deferred = scope.async(context) { task.run() }
+        val deferred = scope.async(context + task) { task.run() }
 
         return handle(deferred)
     }
@@ -127,16 +134,30 @@ internal class Invocation(
     // once the program left its functions.
     private var calls = 0
 
+    // The task of the call running alone, one that never suspends, so a lambda its function calls
+    // in place knows the call it comes from.
+    var callingTask: Task? = null
+        private set
+
     // The program throwables lambdas failed with, as service functions saw them.
     private val lambdaFailures = mutableListOf<RuntimeThrowable>()
 
-    suspend fun <T> calling(call: suspend () -> T): T {
+    suspend fun <T> calling(task: Task, alone: Boolean, call: suspend () -> T): T {
+        val previous = callingTask
         calls++
+
+        if (alone) {
+            callingTask = task
+        }
 
         try {
             return call()
         } finally {
             calls--
+
+            if (alone) {
+                callingTask = previous
+            }
         }
     }
 
@@ -160,7 +181,7 @@ internal class Invocation(
         val before = owned.toSet()
 
         try {
-            execute(run)
+            execute(block = run)
         } finally {
             closeCreated(before)
         }
@@ -215,13 +236,14 @@ internal class Invocation(
     // Flows
     ///////////////////////////////////////////////////////////////////////////
 
-    // The producer starts with the collector on its stack.
-    // It ends the handoff when it ends, with its failure if it failed.
-    private fun produce(source: FlowSource.Produced): Collection.Produced {
+    // The producer starts with the collector on its stack, called from what opens it like a Kotlin
+    // flow. It ends the handoff when it ends, with its failure if it failed.
+    private fun produce(source: FlowSource.Produced, opener: Task?): Collection.Produced {
         val handoff = Handoff()
         val collector = handle(CollectorTarget.Produced(handoff))
-        val task = Task(this, source.entry, source.locals.copyOf(), listOf(collector))
-        val producer = scope.async { task.run() }
+        val caller = opener?.frames.orEmpty()
+        val task = Task(this, source.entry, source.locals.copyOf(), listOf(collector), caller)
+        val producer = scope.async(task) { task.run() }
 
         producer.invokeOnCompletion { cause ->
             handoff.close(cause?.takeUnless { it is CancellationException })
@@ -281,7 +303,7 @@ internal class Invocation(
 
     // A nested flow opens from the current element of its collection only, like the client keeps
     // only that element.
-    suspend fun open(source: FlowSource): Collection = when (source) {
+    suspend fun open(source: FlowSource, opener: Task?): Collection = when (source) {
         is Client -> {
             source.parent?.let { parent ->
                 val collection = clientCollections[parent.collection]
@@ -296,7 +318,7 @@ internal class Invocation(
             Collection.Client(id).also { clientCollections[id] = it }
         }
 
-        is Produced -> produce(source)
+        is Produced -> produce(source, opener)
         is FlowSource.Listed -> Collection.Listed(source.elements.iterator())
     }
 

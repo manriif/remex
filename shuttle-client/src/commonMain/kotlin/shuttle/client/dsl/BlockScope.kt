@@ -2,6 +2,7 @@
 
 package shuttle.client.dsl
 
+import shuttle.annotation.Suspending
 import shuttle.client.dsl.flow.EnumWhenScope
 import shuttle.client.dsl.flow.RangeWhenScope
 import shuttle.client.dsl.flow.SealedObjectWhenScope
@@ -85,6 +86,28 @@ public interface BlockScope<Return> :
     public fun Echo(message: String)
 
     ///////////////////////////////////////////////////////////////////////////
+    // Source
+    ///////////////////////////////////////////////////////////////////////////
+
+    // Where the program stands in its source, which the compiler plugin writes when the compilation
+    // records source positions, so a failure tells the line of each frame. A function writing
+    // statements enters a frame of its own first and exits it when it returns, as does a lambda
+    // running as a task of its own, named after the call it is written in. A program body writes
+    // in the frame of its program. Each statement tells its line first, in the call it is written
+    // in.
+    @ShuttleGeneratedApi
+    public fun SourceEnter(function: String?, enclosing: SourceCall?): SourceCall
+
+    @ShuttleGeneratedApi
+    public fun SourceCurrent(): SourceCall
+
+    @ShuttleGeneratedApi
+    public fun SourceLine(call: SourceCall, file: String, line: Int)
+
+    @ShuttleGeneratedApi
+    public fun SourceExit(call: SourceCall)
+
+    ///////////////////////////////////////////////////////////////////////////
     // Invocation
     ///////////////////////////////////////////////////////////////////////////
 
@@ -119,10 +142,12 @@ public interface BlockScope<Return> :
     ///////////////////////////////////////////////////////////////////////////
 
     // Closes the resource on the server, which no longer keeps it.
+    @Suspending
     public fun ResourceReference<*>.Close()
 
     // Like Kotlin's use: runs the body, then closes the resource, normally or by a failure.
     @IgnorableReturnValue
+    @Suspending
     public fun <S : ResourceReference<*>, T> S.Use(
         body: @BlockDsl BlockScope<Return>.(resource: S) -> T
     ): Expression<T>
@@ -354,6 +379,7 @@ public interface BlockScope<Return> :
         body: @BlockDsl BlockScope<Return>.(control: LoopControl, value: T) -> Unit
     )
 
+    @Suspending
     public fun <T> For(
         flow: FlowReference<T>,
         body: @BlockDsl BlockScope<Return>.(control: LoopControl, value: T) -> Unit

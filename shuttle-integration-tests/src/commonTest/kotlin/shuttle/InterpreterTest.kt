@@ -8,6 +8,7 @@ import shuttle.annotation.ProgramOutput
 import shuttle.client.ShuttleClient
 import shuttle.client.invocable.await
 import shuttle.client.stdlib.dsl.IllegalStateException
+import shuttle.client.stdlib.dsl.Map
 import shuttle.server.ShuttleServer
 import shuttle.transport.memory.MemoryTransport
 import kotlin.test.Test
@@ -122,6 +123,41 @@ class InterpreterTest {
         val result = counted(Limit(100))
         assertEquals(200, result.sum)
         assertEquals("42", result.label)
+    }
+
+    // Like Kotlin, a lambda giving Unit gives values without leaves, a task that never gives a
+    // value gives Nothing, and a Do body that always leaves runs once.
+    @Test
+    fun unitAndNothing() = interpret { client ->
+        val program by client.programs.creating(Limit, Stats) { limit ->
+            var sum by limit.value
+            var loops by 0
+            val numbers by MutableListOf(Literal(1), Literal(2), Literal(3))
+            val units by numbers.Map { sum += it }
+            var label by units.Size.ToString()
+
+            val failing by Async(supervised = true) {
+                Throw(IllegalStateException(Literal("boom")))
+            }
+
+            Try<Unit> {
+                failing.Await()
+            }.Catch(IllegalStateException) { throwable ->
+                val error by throwable
+                label += Literal(" ") + error.data.message
+            }
+
+            Do { loop ->
+                loops += Literal(1)
+                loop.Break()
+            }
+
+            Return(Stats(sum + loops, label))
+        }
+
+        val result = program(Limit(10))
+        assertEquals(17, result.sum)
+        assertEquals("3 boom", result.label)
     }
 
     @Test

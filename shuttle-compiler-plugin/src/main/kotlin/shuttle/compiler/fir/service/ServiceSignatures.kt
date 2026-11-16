@@ -30,6 +30,7 @@ import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.ConeKotlinTypeProjectionIn
 import org.jetbrains.kotlin.fir.types.ConeKotlinTypeProjectionOut
+import org.jetbrains.kotlin.fir.types.ConeLookupTagBasedType
 import org.jetbrains.kotlin.fir.types.ConeTypeParameterType
 import org.jetbrains.kotlin.fir.types.FirFunctionTypeRef
 import org.jetbrains.kotlin.fir.types.FirResolvedTypeRef
@@ -658,7 +659,7 @@ private fun FirFunctionTypeRef.functionType(file: FirFile?, generic: Set<Name>):
 
 private fun ConeKotlinType.signatureType(session: FirSession?): SignatureType? {
     if (this is ConeTypeParameterType) {
-        return SignatureType(AnyValue, isMarkedNullable, emptyList(), parameter = lookupTag.name)
+        return SignatureType(AnyValue, isMarkedNullable, emptyList(), parameter = classifierName)
     }
 
     val written = this as? ConeClassLikeType ?: return null
@@ -681,6 +682,11 @@ private fun ConeKotlinType.signatureType(session: FirSession?): SignatureType? {
         extension = type.isExtensionFunctionType
     )
 }
+
+// IntelliJ runs the plugin on its own Kotlin. Kotlin 2.5 moved the lookup tag of a type parameter
+// to another package, but the lookup tag of the base type kept its package.
+private val ConeLookupTagBasedType.classifierName: Name
+    get() = lookupTag.name
 
 // The attributes of a function type with a receiver, like Row.(Int) -> Unit.
 private val ExtensionFunction = ConeAttributes.WithExtensionFunctionType

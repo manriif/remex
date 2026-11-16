@@ -1,0 +1,81 @@
+package test
+
+fun BlockScope<Unit>.body(value: IntReference) {
+  val tmp_0: SourceCall = <this>.SourceEnter(function = "body", enclosing = null)
+  try { // BLOCK
+    <this>.SourceLine(call = tmp_0, file = "programBody.kt", line = 9)
+    <this>.Echo(message = "first")
+    <this>.SourceLine(call = tmp_0, file = "programBody.kt", line = 11)
+    <this>.If<Unit>(condition = <this>.GreaterThan<IntReference>(/* <this> = value, */ other = <this>.Literal(value = 0)), body = local fun BlockScope<Unit>.<anonymous>() {
+      $this$If.SourceLine(call = tmp_0, file = "programBody.kt", line = 12)
+      $this$If.Echo(message = "nested")
+    }
+) /*~> Unit */
+  }
+  finally <this>.SourceExit(call = tmp_0)
+}
+
+context(scope: BlockScope<Unit>)
+fun contextBody() {
+  val tmp_1: SourceCall = scope.SourceEnter(function = "contextBody", enclosing = null)
+  try { // BLOCK
+    scope.SourceLine(call = tmp_1, file = "programBody.kt", line = 37)
+    scope.Echo(message = "context")
+  }
+  finally scope.SourceExit(call = tmp_1)
+}
+
+fun BlockScope<Unit>.inPlace() {
+  val tmp_2: SourceCall = <this>.SourceEnter(function = "inPlace", enclosing = null)
+  try { // BLOCK
+    <this>.SourceLine(call = tmp_2, file = "programBody.kt", line = 42)
+    with<BlockScope<Unit>, Unit>(receiver = <this>, block = local fun BlockScope<Unit>.<anonymous>() {
+      $this$with.SourceLine(call = tmp_2, file = "programBody.kt", line = 43)
+      $this$with.Echo(message = "in place")
+    }
+)
+  }
+  finally <this>.SourceExit(call = tmp_2)
+}
+
+fun BlockScope<Unit>.kotlinCode(values: List<Int>) {
+  val tmp_3: SourceCall = <this>.SourceEnter(function = "kotlinCode", enclosing = null)
+  try { // BLOCK
+    <this>.SourceLine(call = tmp_3, file = "programBody.kt", line = 18)
+    forEach<Int>(/* <this> = values, */ action = local fun <anonymous>(value: Int) {
+      <this>.SourceLine(call = tmp_3, file = "programBody.kt", line = 19)
+      when {
+        greater(arg0 = value, arg1 = 0) -> { // BLOCK
+          <this>.SourceLine(call = tmp_3, file = "programBody.kt", line = 20)
+          <this>.Echo(message = "positive")
+        }
+      }
+    }
+)
+  }
+  finally <this>.SourceExit(call = tmp_3)
+}
+
+fun outside(scope: BlockScope<Unit>) {
+  scope.Echo(message = "outside")
+}
+
+fun BlockScope<Unit>.task() {
+  val tmp_4: SourceCall = <this>.SourceEnter(function = "task", enclosing = null)
+  try { // BLOCK
+    <this>.SourceLine(call = tmp_4, file = "programBody.kt", line = 27)
+    val job: JobReference = <this>.Launch(body = local fun BlockScope<Nothing>.<anonymous>() {
+      val tmp_5: SourceCall = $this$Launch.SourceEnter(function = null, enclosing = tmp_4)
+      try { // BLOCK
+        $this$Launch.SourceLine(call = tmp_5, file = "programBody.kt", line = 28)
+        $this$Launch.Echo(message = "task")
+      }
+      finally $this$Launch.SourceExit(call = tmp_5)
+    }
+)
+    <this>.SourceLine(call = tmp_4, file = "programBody.kt", line = 31)
+    <this>.Join(/* <this> = job */)
+  }
+  finally <this>.SourceExit(call = tmp_4)
+}
+

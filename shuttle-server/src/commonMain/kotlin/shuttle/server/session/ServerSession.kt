@@ -18,6 +18,7 @@ import shuttle.ShuttleBinary
 import shuttle.codec.decode
 import shuttle.codec.decodeList
 import shuttle.codec.encode
+import shuttle.codec.encodeCollection
 import shuttle.server.ServerOptions
 import shuttle.server.fault.ServerFault
 import shuttle.server.function.ServerFunction
@@ -26,6 +27,7 @@ import shuttle.server.interpreter.Export
 import shuttle.server.interpreter.FaultMatch
 import shuttle.server.interpreter.FlowSource
 import shuttle.server.interpreter.InstalledProgram
+import shuttle.server.interpreter.InvalidBytecode
 import shuttle.server.interpreter.Invocation
 import shuttle.server.interpreter.InvocationHost
 import shuttle.server.interpreter.ProgramException
@@ -245,6 +247,8 @@ internal class ServerSession private constructor(
             send(Failed, id) { failure.throwable.encode(this, host) }
         } catch (abort: AbortException) {
             send(Aborted, id) { writeInt(abort.code) }
+        } catch (invalid: InvalidBytecode) {
+            crash(id, invalid, invalid.frames)
         } catch (cause: Throwable) {
             crash(id, cause)
         } finally {
@@ -271,8 +275,12 @@ internal class ServerSession private constructor(
         add(this@inputs)
     }
 
-    private suspend fun crash(id: Long, cause: Throwable) =
-        send(Crashed, id) { writeString(cause.toString()) }
+    // With the frames of the instruction it crashed at, when a task ran one.
+    private suspend fun crash(id: Long, cause: Throwable, frames: List<Int> = emptyList()) =
+        send(Crashed, id) {
+            writeString(cause.toString())
+            encodeCollection(frames) { writeInt(it) }
+        }
 
     // Every server message starts with its kind and its invocation id.
     private suspend fun send(kind: MessageKind, id: Long, body: Writer.() -> Unit = {}) {

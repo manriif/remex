@@ -12,6 +12,10 @@ internal class IterationFlow<R>(private val block: Block<R>) : UnsafeCloseableSc
     val bodyLabel = block.label("loop_body")
     val endLabel = block.label("loop_end")
 
+    // Whether a Continue jumps to the condition.
+    var continued = false
+        private set
+
     init {
         block.addOnCloseListener(::close)
     }
@@ -58,11 +62,12 @@ internal class IterationFlow<R>(private val block: Block<R>) : UnsafeCloseableSc
     private inner class LoopControlImpl : LoopControl, UnsafeCloseableScope() {
 
         override fun Break(): Nothing = notClosed {
-            throw JumpBlockInterruption(endLabel)
+            throw JumpBlockInterruption(endLabel, block.frame)
         }
 
         override fun Continue(): Nothing = notClosed {
-            throw JumpBlockInterruption(conditionLabel)
+            continued = true
+            throw JumpBlockInterruption(conditionLabel, block.frame)
         }
     }
 }

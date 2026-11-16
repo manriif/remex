@@ -23,14 +23,20 @@ internal open class ReferenceWhenImpl<R, V : Reference, T>(
     LiteralScope by LiteralScopeImpl,
     ConditionalFlow<R, T>(block) {
 
-    override fun Equals(vararg references: V, body: @BlockDsl BlockScope<R>.() -> T) =
-        notClosed { branch(references.map { equalsOf(subject, it) }, body) }
-
-    override fun In(
-        vararg collections: CollectionReference<V>,
+    override fun Equals(
+        first: V,
+        vararg rest: V,
         body: @BlockDsl BlockScope<R>.() -> T
     ) = notClosed {
-        branch(collections.map { it.impl.contains(subject) }, body)
+        branch(listOf(first, *rest).map { equalsOf(subject, it) }, body)
+    }
+
+    override fun In(
+        first: CollectionReference<V>,
+        vararg rest: CollectionReference<V>,
+        body: @BlockDsl BlockScope<R>.() -> T
+    ) = notClosed {
+        branch(listOf(first, *rest).map { it.impl.contains(subject) }, body)
     }
 
     // A branch is taken when any of its conditions holds.
@@ -38,8 +44,6 @@ internal open class ReferenceWhenImpl<R, V : Reference, T>(
         conditions: List<BooleanReference>,
         body: @BlockDsl BlockScope<R>.() -> T
     ) {
-        require(conditions.isNotEmpty()) { "A branch takes at least one condition" }
-
         applyBranch(conditions.reduce { any, next -> any.impl.Or(next) }, body)
     }
 }
@@ -52,8 +56,12 @@ internal open class SubjectWhenImpl<R, V : Reference, K, T>(
 ) : SubjectWhenScope<R, V, K, T>,
     ReferenceWhenImpl<R, V, T>(block, subject) {
 
-    override fun Equals(vararg values: K, body: @BlockDsl BlockScope<R>.() -> T) = notClosed {
-        branch(values.map { equalsOf(subject, literal(it)) }, body)
+    override fun Equals(
+        first: K,
+        vararg rest: K,
+        body: @BlockDsl BlockScope<R>.() -> T
+    ) = notClosed {
+        branch(listOf(first, *rest).map { equalsOf(subject, literal(it)) }, body)
     }
 }
 
@@ -66,11 +74,12 @@ internal class RangeWhenImpl<R, V : Reference, K : Comparable<K>, T>(
 ) : RangeWhenScope<R, V, K, T>,
     SubjectWhenImpl<R, V, K, T>(block, subject, literal) {
 
-    override fun In(vararg ranges: ClosedRange<K>, body: @BlockDsl BlockScope<R>.() -> T) =
-        notClosed {
-            branch(
-                ranges.map { within(subject, literal(it.start), literal(it.endInclusive)) },
-                body
-            )
-        }
+    override fun In(
+        first: ClosedRange<K>,
+        vararg rest: ClosedRange<K>,
+        body: @BlockDsl BlockScope<R>.() -> T
+    ) = notClosed {
+        val ranges = listOf(first, *rest)
+        branch(ranges.map { within(subject, literal(it.start), literal(it.endInclusive)) }, body)
+    }
 }

@@ -38,3 +38,8 @@ kotlin {
         }
     }
 }
+
+// The DSL keeps no lines of its own, so a failing program reports the lines of its user.
+shuttle {
+    sourcePositions = false
+}

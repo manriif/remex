@@ -209,7 +209,8 @@ internal sealed interface StreamReply {
 // The invocation state is touched on the invocation dispatcher, whatever context collects.
 // A failing stream throws the Kotlin throwable of its program throwable into the function.
 // A function rethrowing it fails with that program throwable, not with a new match.
-internal class CallStreams(private val invocation: Invocation) {
+// A flow it opens is called from the call of the task, like a Kotlin flow from its collection.
+internal class CallStreams(private val invocation: Invocation, private val task: Task) {
 
     private var active = true
     private val failures = mutableListOf<RuntimeThrowable>()
@@ -227,7 +228,7 @@ internal class CallStreams(private val invocation: Invocation) {
     // Like a program loop, the collection closes on every way out, after its end included.
     fun <T> flow(source: FlowSource, element: (elements: FunctionArgumentReader) -> T): Flow<T> =
         flow {
-            val collection = onInvocation { invocation.open(source) }
+            val collection = onInvocation { invocation.open(source, task) }
 
             try {
                 while (true) {

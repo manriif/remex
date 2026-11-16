@@ -21,6 +21,10 @@ sealed interface SqlValue {
     @FunctionTransfer
     sealed interface Number : SqlValue
 
+    // No case extends it, so no value is one, like a Kotlin class nothing extends.
+    @FunctionTransfer
+    sealed interface Blob : SqlValue
+
     @FunctionTransfer
     class Integer(val value: Long) : Number
 

@@ -1,6 +1,7 @@
 package shuttle.server.interpreter
 
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.withContext
 import shuttle.server.adapter.FunctionArgumentReader
 import shuttle.server.adapter.FunctionResultWriter
@@ -24,23 +25,27 @@ internal class Lambda(
         result: (arguments: FunctionArgumentReader) -> R
     ): R {
         if (invocation.host.ended) {
-            return invocation.runEvent { run(arguments, result, event = true) }
+            return invocation.runEvent { run(arguments, result, caller = null, event = true) }
         }
 
-        if (invocation.onBlockingThread) {
-            return runBlockingOn(invocation.dispatcher) { run(arguments, result) }
+        val blocking = invocation.blockingTask
+
+        if (blocking != null) {
+            return runBlockingOn(invocation.dispatcher) { run(arguments, result, blocking) }
         }
 
-        return run(arguments, result)
+        return run(arguments, result, invocation.callingTask)
     }
 
     // The client compiler refuses a body that suspends, the server never trusts it.
+    // The caller is the task whose call calls the lambda, unknown for an event.
     private fun <R> run(
         arguments: (results: FunctionResultWriter) -> Unit,
         result: (arguments: FunctionArgumentReader) -> R,
+        caller: Task?,
         event: Boolean = false
     ): R {
-        val task = task(arguments)
+        val task = task(arguments, caller)
         val job = Job()
         var outcome: Result<RuntimeValue?>? = null
 
@@ -49,7 +54,7 @@ internal class Lambda(
         }
 
         val body: suspend () -> RuntimeValue? = { task.run() }
-        body.startCoroutine(Continuation(job + InPlace) { outcome = it })
+        body.startCoroutine(Continuation(job + InPlace + task) { outcome = it })
 
         val ended = outcome ?: run {
             job.cancel()
@@ -68,22 +73,23 @@ internal class Lambda(
         result: (arguments: FunctionArgumentReader) -> R
     ): R {
         if (invocation.host.ended) {
-            return invocation.event { suspending(arguments, result, event = true) }
+            return invocation.event { suspending(arguments, result, caller = null, event = true) }
         }
 
-        return suspending(arguments, result)
+        return suspending(arguments, result, currentCoroutineContext()[Task])
     }
 
     private suspend fun <R> suspending(
         arguments: (results: FunctionResultWriter) -> Unit,
         result: (arguments: FunctionArgumentReader) -> R,
+        caller: Task?,
         event: Boolean = false
     ): R {
-        val task = task(arguments)
+        val task = task(arguments, caller)
 
         // The throwable is rebuilt on the invocation dispatcher, then thrown here. Thrown out of
         // withContext, coroutines could recover it as a copy, which is not the throwable kept.
-        val failure = withContext(invocation.dispatcher) {
+        val failure = withContext(invocation.dispatcher + task) {
             if (!event) {
                 invocation.calledLambda()
             }
@@ -104,11 +110,12 @@ internal class Lambda(
     }
 
     // The arguments are pushed like the results of a call, which the body reads the same way.
-    private fun task(arguments: (results: FunctionResultWriter) -> Unit): Task {
+    // The body is called from the call of its caller, like a Kotlin lambda.
+    private fun task(arguments: (results: FunctionResultWriter) -> Unit, caller: Task?): Task {
         val stack = mutableListOf<RuntimeValue>()
         arguments(StackFunctionResultWriter(stack, invocation))
 
-        return Task(invocation, entry, locals.copyOf(), stack)
+        return Task(invocation, entry, locals.copyOf(), stack, caller?.frames.orEmpty())
     }
 
     // A program throwable reaches the service function as the throwable it stands for. The
@@ -125,7 +132,7 @@ internal class Lambda(
 
     // The body ends with its result fields on the stack, the first one on top.
     private fun <R> read(task: Task, result: (arguments: FunctionArgumentReader) -> R): R {
-        val streams = CallStreams(invocation)
+        val streams = CallStreams(invocation, task)
 
         return try {
             result(StackFunctionArgumentReader(task.remaining, streams, invocation))

@@ -18,7 +18,10 @@ internal interface ExpressionInternal<R, T> : Expression<T> {
         val <T> Expression<T>.impl: ExpressionInternal<*, T>
             get() = when (this) {
                 is ExpressionInternal<*, T> -> this
-                else -> error("${this::class.simpleName} is not an expression of the Shuttle client")
+
+                else -> error(
+                    "${this::class.simpleName} is not an expression of the Shuttle client"
+                )
             }
     }
 }

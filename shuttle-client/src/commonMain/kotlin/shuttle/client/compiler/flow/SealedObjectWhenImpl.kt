@@ -24,16 +24,21 @@ internal class SealedObjectWhenImpl<R, M : Any, T>(
     override fun switch(first: Int, targets: List<Short>, default: Short) =
         SwitchJumpInstruction(first, targets, default)
 
-    override fun Is(vararg values: M, body: @BlockDsl BlockScope<R>.() -> T) = notClosed {
-        branch(values.flatMap { objects.positions(it) }, body)
+    override fun Is(first: M, vararg rest: M, body: @BlockDsl BlockScope<R>.() -> T) = notClosed {
+        branch(listOf(first, *rest).flatMap { objects.positions(it) }, body)
     }
 
-    override fun Equals(vararg values: M, body: @BlockDsl BlockScope<R>.() -> T) = notClosed {
-        branch(values.map { objects.map(it) }, body)
+    override fun Equals(
+        first: M,
+        vararg rest: M,
+        body: @BlockDsl BlockScope<R>.() -> T
+    ) = notClosed {
+        branch(listOf(first, *rest).map { objects.map(it) }, body)
     }
 
     override fun In(
-        vararg collections: CollectionReference<SealedObjectReference<M>>,
+        first: CollectionReference<SealedObjectReference<M>>,
+        vararg rest: CollectionReference<SealedObjectReference<M>>,
         body: @BlockDsl BlockScope<R>.() -> T
-    ) = notClosed { branch(collections, body) }
+    ) = notClosed { branchIn(listOf(first, *rest), body) }
 }

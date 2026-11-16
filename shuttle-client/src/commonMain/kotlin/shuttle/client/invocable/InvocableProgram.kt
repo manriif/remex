@@ -2,8 +2,10 @@ package shuttle.client.invocable
 
 import shuttle.adapter.ExportAdapter
 import shuttle.client.adapter.ReferenceImportAdapter
+import shuttle.client.compiler.SourceFrame
 import shuttle.client.compiler.block.Block
 import shuttle.client.dsl.BlockScope
+import shuttle.client.dsl.SourceCall
 import shuttle.client.field.ExportField
 
 internal class InvocableProgram<Environment, Input, Import, Export : Any, Output>(
@@ -25,7 +27,13 @@ internal class InvocableProgram<Environment, Input, Import, Export : Any, Output
         import: Import,
         exports: List<ExportField<*>>
     ) {
+        val caller = block.frame
+
+        // The body is a frame of its own, called from the statement invoking the program when it
+        // runs inside another one.
+        block.frame = SourceFrame(SourceCall(name, task = false), null, caller)
         // The body gives its output, or returns it early. Both go through Return.
         block.scoped { Return(build(environment, this, import)) }
+        block.frame = caller
     }
 }

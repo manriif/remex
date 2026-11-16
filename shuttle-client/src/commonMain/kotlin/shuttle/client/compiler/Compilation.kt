@@ -25,7 +25,6 @@ import shuttle.utils.closeable.CloseableScope
 import shuttle.utils.closeable.UnsafeCloseableScope
 import shuttle.value.Value
 import shuttle.value.ValueType
-import kotlin.jvm.JvmInline
 
 internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeCloseableScope() {
 
@@ -59,6 +58,7 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
         val locals = mutableListOf<LocalVariable<*>>()
         val writing = mutableListOf<BlockImpl<*>>()
         var labelCount = 0
+        var frame: SourceFrame? = null
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -79,6 +79,7 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
         private val labels = mutableListOf<LabelImpl>()
         private val closeListeners = mutableListOf<() -> Unit>()
         override val variables = VariableRegistryImpl(this)
+        override var frame: SourceFrame? by state::frame
 
         private var childBlock: BlockImpl<*>? = null
         private var childBlockCount = 0
@@ -152,11 +153,11 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
                 }
             }
 
-            addInstruction(InstructionNode.Resolved(instruction))
+            addInstruction(InstructionNode.Resolved(instruction, state.frame))
         }
 
         override fun addInstruction(provider: InstructionResolver.() -> Instruction) =
-            addInstruction(InstructionNode.Resolvable(provider))
+            addInstruction(InstructionNode.Resolvable(provider, state.frame))
 
         override fun label(name: String, place: Boolean): Label = notClosed {
             val label = LabelImpl(
@@ -199,16 +200,21 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
             val _ = scoped<Unit>(body)
         }
 
+        // An interruption is written in the frames it left, like a Throw inside a function writing
+        // statements, then the frames of the block come back.
         override fun <T> scoped(body: BlockScope<R>.() -> T): Result<T> = notClosed {
+            val entered = frame
             state.writing += this
 
             try {
                 val scope = BlockScopeImpl(this, interceptor, returnLabel) { state.writing.last() }
                 Result.success(scope.use(body))
             } catch (interruption: BlockInterruption) {
+                frame = interruption.frame
                 interruption.emit(this)
                 Result.failure(interruption)
             } finally {
+                frame = entered
                 // Not removeLast, a Java 21 member of List that Android lacks before API 35.
                 state.writing.removeAt(state.writing.lastIndex)
             }
@@ -277,18 +283,23 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
 
     private sealed interface InstructionNode {
 
+        // The frames of the statement adding the instruction.
+        val frame: SourceFrame?
+
         fun resolve(resolver: InstructionResolver): Instruction
 
-        @JvmInline
-        value class Resolved(private val instruction: Instruction) :
-            InstructionNode {
+        class Resolved(
+            private val instruction: Instruction,
+            override val frame: SourceFrame?
+        ) : InstructionNode {
 
             override fun resolve(resolver: InstructionResolver): Instruction = instruction
         }
 
-        @JvmInline
-        value class Resolvable(private val provider: InstructionResolver.() -> Instruction) :
-            InstructionNode {
+        class Resolvable(
+            private val provider: InstructionResolver.() -> Instruction,
+            override val frame: SourceFrame?
+        ) : InstructionNode {
 
             override fun resolve(resolver: InstructionResolver): Instruction = provider(resolver)
         }
@@ -393,6 +404,9 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
             locals = locals
         )
     }
+
+    // The frames each instruction was written in, by index once compiled.
+    fun frames(): List<SourceFrame?> = notClosed { state.instructionNodes.map { it.frame } }
 
     ///////////////////////////////////////////////////////////////////////////
     // Companion

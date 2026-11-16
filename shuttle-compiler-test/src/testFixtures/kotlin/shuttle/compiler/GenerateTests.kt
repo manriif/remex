@@ -25,6 +25,7 @@ import org.jetbrains.kotlin.generators.dsl.junit5.generateTestGroupSuiteWithJUni
 import shuttle.compiler.runners.AbstractJvmApiTest
 import shuttle.compiler.runners.AbstractJvmDiagnosticTest
 import shuttle.compiler.runners.AbstractJvmIrTextTest
+import shuttle.compiler.runners.AbstractJvmSourcePositionTest
 
 fun main(args: Array<String>) {
     generateTestGroupSuiteWithJUnit5 {
@@ -39,6 +40,10 @@ fun main(args: Array<String>) {
 
             testClass<AbstractJvmApiTest> {
                 model("api")
+            }
+
+            testClass<AbstractJvmSourcePositionTest> {
+                model("positions")
             }
         }
     }

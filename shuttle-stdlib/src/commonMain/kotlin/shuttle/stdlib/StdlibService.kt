@@ -1007,9 +1007,6 @@ public interface StdlibService {
     public fun <T, R : Comparable<R>> Iterable<T>.minOf(selector: (T) -> R): R
 
     // Like Kotlin, bytes and shorts sum to an Int.
-    @Inline
-    public fun <N : Number> Iterable<N>.sum(): N
-
     @Suppress("INAPPLICABLE_JVM_NAME")
     @JvmName("sumOfByte")
     @Inline
@@ -1019,6 +1016,26 @@ public interface StdlibService {
     @JvmName("sumOfShort")
     @Inline
     public fun Iterable<Short>.sum(): Int
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("sumOfInt")
+    @Inline
+    public fun Iterable<Int>.sum(): Int
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("sumOfLong")
+    @Inline
+    public fun Iterable<Long>.sum(): Long
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("sumOfFloat")
+    @Inline
+    public fun Iterable<Float>.sum(): Float
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("sumOfDouble")
+    @Inline
+    public fun Iterable<Double>.sum(): Double
 
     @Inline
     public fun <T, N : Number> Iterable<T>.sumOf(selector: (T) -> N): N
@@ -1429,9 +1446,6 @@ public interface StdlibService {
     public fun <T, R : Comparable<R>> Array<T>.minOf(selector: (T) -> R): R
 
     // Like Kotlin, bytes and shorts sum to an Int.
-    @Inline
-    public fun <N : Number> Array<N>.sum(): N
-
     @Suppress("INAPPLICABLE_JVM_NAME")
     @JvmName("sumOfByte")
     @Inline
@@ -1441,6 +1455,26 @@ public interface StdlibService {
     @JvmName("sumOfShort")
     @Inline
     public fun Array<Short>.sum(): Int
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("sumOfInt")
+    @Inline
+    public fun Array<Int>.sum(): Int
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("sumOfLong")
+    @Inline
+    public fun Array<Long>.sum(): Long
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("sumOfFloat")
+    @Inline
+    public fun Array<Float>.sum(): Float
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("sumOfDouble")
+    @Inline
+    public fun Array<Double>.sum(): Double
 
     @Inline
     public fun <T, N : Number> Array<T>.sumOf(selector: (T) -> N): N

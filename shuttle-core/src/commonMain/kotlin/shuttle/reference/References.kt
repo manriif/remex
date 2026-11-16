@@ -3,34 +3,59 @@ package shuttle.reference
 import shuttle.adapter.EnumMapper
 import shuttle.adapter.Mapper
 import shuttle.adapter.SealedObjectMapper
+import shuttle.annotation.ShuttleGeneratedApi
 
 // A value as an invocable holds it. The client gives programs its API.
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface Reference
 
 // A nullable value of any kind: a builtin, a model, a composite or a resource.
 // A non-null value is an optional of itself, so it fills a nullable field as it is.
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface OptionalReference<out T> : Reference
 
 ///////////////////////////////////////////////////////////////////////////
 // Builtin
 ///////////////////////////////////////////////////////////////////////////
 
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface BuiltinReference<B : BuiltinReference<B>> : OptionalReference<B>
 
 // A builtin with an order, like Kotlin's Comparable: every one but a ByteArray.
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface ComparableReference<C : ComparableReference<C>> : BuiltinReference<C>
 
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface NumberReference<N : NumberReference<N>> : ComparableReference<N>
 
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface BooleanReference : ComparableReference<BooleanReference>
+
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface ByteReference : NumberReference<ByteReference>
+
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface ShortReference : NumberReference<ShortReference>
+
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface IntReference : NumberReference<IntReference>
+
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface LongReference : NumberReference<LongReference>
+
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface FloatReference : NumberReference<FloatReference>
+
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface DoubleReference : NumberReference<DoubleReference>
+
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface CharReference : ComparableReference<CharReference>
+
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface StringReference : ComparableReference<StringReference>
+
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface ByteArrayReference : BuiltinReference<ByteArrayReference>
 
 ///////////////////////////////////////////////////////////////////////////
@@ -38,7 +63,10 @@ public interface ByteArrayReference : BuiltinReference<ByteArrayReference>
 ///////////////////////////////////////////////////////////////////////////
 
 // Each is its own optional, so it fills a nullable field as it is.
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface FlowReference<out E> : OptionalReference<FlowReference<E>>
+
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface FlowCollectorReference<in E> : OptionalReference<FlowCollectorReference<E>>
 
 ///////////////////////////////////////////////////////////////////////////
@@ -47,17 +75,22 @@ public interface FlowCollectorReference<in E> : OptionalReference<FlowCollectorR
 
 // A collection travels whole, so programs read any element at any time. Like Kotlin's
 // Collection, it is the parent of lists and sets, not of arrays.
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface CollectionReference<out E> : Reference
 
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface ListReference<out E> : CollectionReference<E>, OptionalReference<ListReference<E>>
 
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface SetReference<out E> : CollectionReference<E>, OptionalReference<SetReference<E>>
 
 // A map travels whole, as its entries, each a key then a value. Like Kotlin's Map, it is not
 // a collection.
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface MapReference<K, out V> : OptionalReference<MapReference<K, V>>
 
 // An array is mutable, like in Kotlin.
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface ArrayReference<E> : OptionalReference<ArrayReference<E>>
 
 ///////////////////////////////////////////////////////////////////////////
@@ -66,8 +99,10 @@ public interface ArrayReference<E> : OptionalReference<ArrayReference<E>>
 
 // Like Kotlin's Pair and Triple, the leaves of each part in order. Each is its own optional, like
 // a twin, so a nullable one travels behind a presence leaf.
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface PairReference<out A, out B> : OptionalReference<PairReference<A, B>>
 
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface TripleReference<out A, out B, out C> :
     OptionalReference<TripleReference<A, B, C>>
 
@@ -75,6 +110,7 @@ public interface TripleReference<out A, out B, out C> :
 // Resource
 ///////////////////////////////////////////////////////////////////////////
 
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface ResourceReference<out T> : OptionalReference<ResourceReference<T>>
 
 ///////////////////////////////////////////////////////////////////////////
@@ -82,6 +118,7 @@ public interface ResourceReference<out T> : OptionalReference<ResourceReference<
 ///////////////////////////////////////////////////////////////////////////
 
 // An object the server owns, which never leaves it.
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface HandleReference<out T> : OptionalReference<HandleReference<T>>
 
 ///////////////////////////////////////////////////////////////////////////
@@ -91,6 +128,7 @@ public interface HandleReference<out T> : OptionalReference<HandleReference<T>>
 // A value of a sealed hierarchy, of any of its cases. Covariant like the hierarchy, so a case
 // fills a field of any sealed class above it. A nullable one holds null, like SqlValue?, so null
 // fills only a nullable one.
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface SealedReference<out M> : Reference
 
 ///////////////////////////////////////////////////////////////////////////
@@ -99,6 +137,7 @@ public interface SealedReference<out M> : Reference
 
 // A composite in its transfer form. The mapper of its hierarchy is part of its type, so a
 // reference to a subtype is one to its supertype, like a Kotlin value.
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface CompositeReference<out T, M : Mapper<*, *>> :
     OptionalReference<CompositeReference<T, M>>
 

@@ -79,7 +79,7 @@ internal interface ConcurrentScopeImpl<R : Any> : ScopeContext<R> {
     private fun <T : Any> asyncTask(
         supervised: Boolean,
         body: BlockScope<T>.() -> T
-    ): Pair<LocalVariable<Int>, T> {
+    ): Pair<LocalVariable<Int>, T?> {
         val cellsLabel = scopeBlock.label("async_cells")
         val launchLabel = scopeBlock.label("async_launch")
         val launchedLabel = scopeBlock.label("async_launched")
@@ -102,9 +102,8 @@ internal interface ConcurrentScopeImpl<R : Any> : ScopeContext<R> {
         scopeBlock.jump(launchedLabel)
         cellsLabel.place()
 
-        val result = checkNotNull(interceptor.result) {
-            "Async body never gives a value. It always aborts or throws."
-        }
+        // A body that never gives a value, like one that always throws, has no cells.
+        val result = interceptor.result
 
         interceptor.cells.forEach { cell ->
             scopeBlock.addInstruction(NullLiteralInstruction)
@@ -132,13 +131,14 @@ internal interface ConcurrentScopeImpl<R : Any> : ScopeContext<R> {
         Join()
     }
 
-    // The task returns true, its value is in the cells.
+    // The task returns true, its value is in the cells. A task that never gives a value always
+    // fails, so nothing runs after its Await, like after a Kotlin call returning Nothing.
     override fun <T> DeferredReference<T>.Await(): T = notClosed {
         operand.emit(scopeBlock)
         scopeBlock.addInstruction(AwaitTaskInstruction)
         scopeBlock.addInstruction(DropStackInstruction)
 
-        result
+        result ?: throw UnreachableBlockInterruption(scopeBlock.frame)
     }
 
     override fun Mutex(): MutexReference = notClosed {
@@ -183,6 +183,8 @@ internal interface ConcurrentScopeImpl<R : Any> : ScopeContext<R> {
         scopeBlock.addInstruction(AwaitTimeoutTaskInstruction)
         completed.store(scopeBlock)
 
-        presentOf(completed, result)
+        // A task that never gives a value is absent with the shape of no value, like Unit.
+        @Suppress("UNCHECKED_CAST")
+        presentOf(completed, result ?: Unit as T)
     }
 }

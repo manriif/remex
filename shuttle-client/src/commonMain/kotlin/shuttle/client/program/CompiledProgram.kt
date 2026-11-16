@@ -5,6 +5,7 @@ import shuttle.ShuttleBinary
 import shuttle.adapter.ExportAdapter
 import shuttle.bytecode.Symbols
 import shuttle.bytecode.Symbol
+import shuttle.client.compiler.SourceFrame
 import shuttle.client.field.FieldEncoder
 import shuttle.client.stream.Stream
 import shuttle.client.stream.StreamCollector
@@ -17,8 +18,36 @@ internal class CompiledProgram<Input, Export, Output>(
     val streams: List<Stream<Input, *>>,
     val collectors: List<StreamCollector<Input, *>>,
     val symbols: Symbols,
+    val frames: List<SourceFrame?>,
     val binary: ShuttleBinary
 ) {
+
+    // Where the program raised a throwable, innermost frame first, when it has source positions.
+    // The origin is the instruction raising it, then the instructions that started its task, like
+    // the Call whose function called a lambda. A task shows its frames up to its own, then those of
+    // what started it. A task written without positions shows the frames it was written in, which
+    // hold where it starts already.
+    fun stackTrace(origin: List<Int>): ProgramStackTrace? {
+        val trace = mutableListOf<ProgramFrame>()
+
+        for ((index, instruction) in origin.withIndex()) {
+            val outermost = index == origin.lastIndex
+            var frame = frames.getOrNull(instruction)
+            var started = false
+
+            while (frame != null && !started) {
+                frame.position?.let { trace += ProgramFrame(frame.call.function, it.file, it.line) }
+                started = !outermost && frame.call.task
+                frame = frame.caller
+            }
+
+            if (!started) {
+                break
+            }
+        }
+
+        return if (trace.isEmpty()) null else ProgramStackTrace(trace)
+    }
 
     override fun toString(): String = buildString {
         val bytecode = binary.code

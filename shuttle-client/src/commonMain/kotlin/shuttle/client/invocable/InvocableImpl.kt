@@ -72,6 +72,7 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
                 streams = streams,
                 collectors = collectors,
                 symbols = symbolsBuilder.build(),
+                frames = compilation.frames(),
                 binary = binary
             )
         }

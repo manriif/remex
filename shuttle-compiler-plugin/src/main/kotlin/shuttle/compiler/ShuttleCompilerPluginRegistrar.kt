@@ -39,12 +39,18 @@ internal class ShuttleCompilerPluginRegistrar : CompilerPluginRegistrar() {
             configuration.get(ShuttleOptions.apiOutput)
         val apiSources =
             configuration.getList(ShuttleOptions.apiSources)
+        val sourcePositions =
+            configuration.get(ShuttleOptions.sourcePositions, false)
+        val generatedSources =
+            configuration.get(ShuttleOptions.generatedSources)?.let(::File)
 
         val generation = apiOutput?.let {
             ApiGeneration(output = File(it), sources = apiSources.map(::File))
         }
 
         FirExtensionRegistrarAdapter.registerExtension(ShuttleFirExtensionRegistrar(generation))
-        IrGenerationExtension.registerExtension(ShuttleIrGenerationExtension())
+        IrGenerationExtension.registerExtension(
+            ShuttleIrGenerationExtension(sourcePositions, generatedSources)
+        )
     }
 }

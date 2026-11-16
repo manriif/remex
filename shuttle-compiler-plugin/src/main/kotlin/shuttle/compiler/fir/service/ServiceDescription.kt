@@ -11,6 +11,8 @@ import shuttle.compiler.fir.sealedObjects
 import shuttle.compiler.Shuttle.Annotation.HandleBinding as HandleBindingAnnotation
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.caches.getValue
+import org.jetbrains.kotlin.fir.declarations.DirectDeclarationsAccess
 import org.jetbrains.kotlin.fir.declarations.FirClassLikeDeclaration
 import org.jetbrains.kotlin.fir.declarations.FirFile
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
@@ -34,6 +36,7 @@ import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
+import org.jetbrains.kotlin.fir.symbols.impl.FirEnumEntrySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
@@ -345,13 +348,16 @@ internal fun FirClassSymbol<*>.serviceSymbol(session: FirSession): FirClassLikeS
 }
 
 internal fun FirClassSymbol<*>.implementedService(session: FirSession): ServiceDescription? =
-    serviceSymbol(session)?.serviceDescription(session, owner = classId)
+    session.serviceCache.implementations.getValue(this)
 
 // Names are string literals, readable even when the class literals are not resolved yet.
 internal fun FirClassSymbol<*>.implementedServiceNames(session: FirSession): ServiceNames? =
     serviceSymbol(session)?.serviceNames(session)
 
-internal fun FirClassLikeSymbol<*>.serviceNames(session: FirSession): ServiceNames? {
+internal fun FirClassLikeSymbol<*>.serviceNames(session: FirSession): ServiceNames? =
+    session.serviceCache.names.getValue(this)
+
+internal fun FirClassLikeSymbol<*>.readServiceNames(session: FirSession): ServiceNames? {
     val service = annotation(ServiceAnnotation.classId, session) ?: return null
     val file = declaringFile()
 
@@ -373,12 +379,15 @@ internal fun FirClassLikeSymbol<*>.serviceNames(session: FirSession): ServiceNam
     return ServiceNames(functions, faults, markers, members)
 }
 
+internal fun FirClassLikeSymbol<*>.serviceDescription(session: FirSession): ServiceDescription? =
+    session.serviceCache.descriptions.getValue(this)
+
 // Annotations are read as written, their class literals resolved in the file declaring them.
 // Resolving their arguments would break the IDE, which resolves declarations lazily.
 // A dependency cycle stops at the service seen first.
 // The models synthesized for functions of the service body belong to the client service owning
 // the description, the service itself otherwise.
-internal fun FirClassLikeSymbol<*>.serviceDescription(
+internal fun FirClassLikeSymbol<*>.readServiceDescription(
     session: FirSession,
     visited: Set<ClassId> = emptySet(),
     owner: ClassId = classId
@@ -404,7 +413,7 @@ internal fun FirClassLikeSymbol<*>.serviceDescription(
 
     val dependencyDescriptions = dependencies.filter { it !in visited }.mapNotNull { dependency ->
         val symbol = session.symbolProvider.getClassLikeSymbolByClassId(dependency)
-        symbol?.serviceDescription(session, visited + classId)
+        symbol?.readServiceDescription(session, visited + classId)
     }
 
     // Every service may use the stdlib composites, every environment holds the stdlib service.
@@ -412,7 +421,7 @@ internal fun FirClassLikeSymbol<*>.serviceDescription(
         emptyMap()
     } else {
         val stdlib = session.symbolProvider.getClassLikeSymbolByClassId(Shuttle.Stdlib.service)
-        stdlib?.serviceDescription(session, visited + classId)?.declaredComposites.orEmpty()
+        stdlib?.serviceDescription(session)?.declaredComposites.orEmpty()
     }
 
     val resources = ownResources + dependencyDescriptions.flatMap { it.resources }
@@ -950,7 +959,10 @@ private val HandleTypes = setOf(Shuttle.Resource.handle, Shuttle.Handle.serverHa
 // The composites a module sees, by type with their mapper: those of the services it declares,
 // implements or lists in an environment, of the services they depend on, and of the stdlib service.
 // Twins have no service of their own, so this is how they tell a composite field.
-internal fun FirSession.visibleComposites(): Map<ClassId, ClassId> {
+internal fun FirSession.visibleComposites(): Map<ClassId, ClassId> =
+    serviceCache.composites.getValue()
+
+internal fun FirSession.readVisibleComposites(): Map<ClassId, ClassId> {
     val declared = predicateBasedProvider.getSymbolsByPredicate(ServiceAnnotation.predicate)
         .filterIsInstance<FirClassLikeSymbol<*>>()
         .map { it.classId }
@@ -1078,6 +1090,13 @@ internal val ClassId.isAutomaticMapper: Boolean
 internal fun FirSession.isEnum(classId: ClassId): Boolean {
     val symbol = symbolProvider.getClassLikeSymbolByClassId(classId)
     return (symbol as? FirRegularClassSymbol)?.classKind == ClassKind.ENUM_CLASS
+}
+
+// An enum whose values never exist, since it declares no entry.
+@OptIn(DirectDeclarationsAccess::class)
+internal fun FirSession.isEnumWithoutEntries(classId: ClassId): Boolean {
+    val symbol = symbolProvider.getClassLikeSymbolByClassId(classId) as? FirRegularClassSymbol
+    return isEnum(classId) && symbol?.declarationSymbols?.none { it is FirEnumEntrySymbol } == true
 }
 
 // The transfer of a mapper implementing Mapper<Type, Transfer>.

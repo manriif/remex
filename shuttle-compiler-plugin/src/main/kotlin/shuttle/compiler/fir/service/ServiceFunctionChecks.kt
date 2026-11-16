@@ -286,6 +286,14 @@ internal object HeldTypeCheck : ServiceCheck {
 
             held.markers(Shuttle.Handle.serverHandle).filter { it !in description.handles }
                 .forEach { reporter.reportOn(source, ShuttleErrors.UNDECLARED_HANDLE, name, it) }
+
+            // An enum crosses as a composite, alone or as a field.
+            val alone = listOf(function.input, function.output)
+                .filterIsInstance<ServiceType.Composite>()
+                .map { it.type }
+
+            (held.map { it.classId } + alone).distinct().filter(session::isEnumWithoutEntries)
+                .forEach { reporter.reportOn(source, ShuttleErrors.ENUM_WITHOUT_ENTRIES, name, it) }
         }
     }
 

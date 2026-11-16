@@ -58,9 +58,10 @@ internal class SealedWhenImpl<R, M : Any, T>(
     }
 
     override fun In(
-        vararg collections: CollectionReference<SealedReference<M>>,
+        first: CollectionReference<SealedReference<M>>,
+        vararg rest: CollectionReference<SealedReference<M>>,
         body: @BlockDsl BlockScope<R>.() -> T
-    ) = notClosed { branch(collections, body) }
+    ) = notClosed { branchIn(listOf(first, *rest), body) }
 
     private val SealedType<*>.positions: List<Int>
         get() = cases.map { it.index.toInt() }

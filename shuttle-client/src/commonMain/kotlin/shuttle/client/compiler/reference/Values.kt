@@ -131,6 +131,10 @@ private fun zip(value: Any?, other: Any?, combine: (Leaf, Leaf?) -> Operand): An
         }
 
         is NullLiterals -> error(SHAPELESS_NULL)
+
+        // Like a lambda giving nothing, or one that never gives a value, which Kotlin types
+        // Nothing. Neither has leaves.
+        Unit -> value
         else -> error("$value is not a program value")
     }
 
@@ -161,6 +165,7 @@ internal fun textOf(value: Any?): StringReference = when (value) {
     is Twin<*> -> TextScope().apply { val _ = value.layout(this) }.text
     is NullLiterals -> error(SHAPELESS_NULL)
     is OptionalReference<*> -> value.optional.ToString()
+    Unit -> LiteralScopeImpl.Literal("kotlin.Unit")
     else -> error("$value has no text")
 }
 

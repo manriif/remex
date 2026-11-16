@@ -16,6 +16,7 @@ import shuttle.client.fault.match
 import shuttle.client.program.CompiledProgram
 import shuttle.client.service.RegisteredService
 import shuttle.codec.decode
+import shuttle.codec.decodeList
 import shuttle.codec.encode
 import shuttle.codec.encodeCollection
 import shuttle.session.MessageKind
@@ -149,16 +150,22 @@ internal class ClientSession private constructor(
         cause?.let { encodeFault(writer, it) }
     }
 
-    // A known fault, then its cause when there is one, down to the root cause.
-    fun fault(message: Reader): Throwable {
+    // A known fault the program raised, then its cause when there is one, down to the root cause.
+    // Each carries the source line the program raised it at, when the program has source
+    // positions.
+    fun fault(message: Reader, program: CompiledProgram<*, *, *>): Throwable {
+        val origin = message.decodeList { readInt() }
         val service = services[message.readShort().toInt()]
         // The server only sends concrete faults this client declared.
         val catchable = service.faults[message.readShort().toInt()] as? CatchableImpl.Concrete
             ?: error("The server sent an abstract fault")
 
-        return catchable.reconstruct(message) {
-            if (message.readBoolean()) fault(message) else null
+        val throwable = catchable.reconstruct(message) {
+            if (message.readBoolean()) fault(message, program) else null
         }
+
+        program.stackTrace(origin)?.let(throwable::addSuppressed)
+        return throwable
     }
 
     ///////////////////////////////////////////////////////////////////////////

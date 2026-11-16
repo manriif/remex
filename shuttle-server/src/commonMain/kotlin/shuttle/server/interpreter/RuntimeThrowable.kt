@@ -1,5 +1,6 @@
 package shuttle.server.interpreter
 
+import shuttle.codec.encodeCollection
 import shuttle.server.fault.ServerFault
 import shuttle.transport.Writer
 import kotlin.coroutines.cancellation.CancellationException
@@ -12,7 +13,20 @@ internal sealed class RuntimeThrowable {
     // What a service function sees when a stream it reads fails with it.
     abstract val throwable: Throwable
 
+    // The frames of the instruction that created or first raised it, innermost first, which the
+    // client maps to the source lines of the program. Empty for a cause from a service function.
+    var origin: List<Int> = emptyList()
+        private set
+
     abstract fun match(host: InvocationHost): FaultMatch
+
+    // Keeps the first frames, like a Kotlin throwable keeps the stack trace it was created with
+    // when it is rethrown.
+    fun raisedAt(frames: List<Int>) {
+        if (origin.isEmpty()) {
+            origin = frames
+        }
+    }
 
     // Whether it is the fault or one of its descendants, like a Kotlin catch clause.
     open fun isFault(fault: ServerFault<*>, host: InvocationHost): Boolean =
@@ -22,8 +36,10 @@ internal sealed class RuntimeThrowable {
     fun leaves(fault: ServerFault<*>, host: InvocationHost): List<RuntimeValue> =
         fault.leaves(match(host).model)
 
-    // The fault as the client knows it, its leaves, then its cause, down to the root cause.
+    // The fault as the client knows it: its origin, its leaves, then its cause, down to the root
+    // cause.
     fun encode(writer: Writer, host: InvocationHost) {
+        writer.encodeCollection(origin) { writeInt(it) }
         host.encode(writer, match(host))
 
         val cause = cause

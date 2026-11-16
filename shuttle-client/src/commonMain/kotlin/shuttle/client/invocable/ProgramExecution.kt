@@ -5,6 +5,7 @@ import shuttle.client.program.CompiledProgram
 import shuttle.client.session.ClientSession
 import shuttle.client.session.SessionManager
 import shuttle.client.stream.ExecutionStreams
+import shuttle.codec.decodeList
 import shuttle.codec.encode
 import shuttle.session.MessageKind
 import shuttle.transport.Reader
@@ -66,12 +67,12 @@ internal sealed class ProgramExecution<P : CompiledProgram<*, *, *>, R>(
             when (incoming.kind) {
                 Echo -> echo(message.readString())
                 MessageKind.Executed -> return executed(message)
-                MessageKind.Failed -> throw session.fault(message)
+                MessageKind.Failed -> throw session.fault(message, program)
 
                 Aborted ->
                     error("Program ${program.name} aborted with exit code ${message.readInt()}")
 
-                Crashed -> error(message.readString())
+                Crashed -> throw crash(message, program)
                 StreamOpen -> streams.open(message)
                 StreamNext -> streams.next(message)
                 StreamClose -> streams.close(message)
@@ -79,5 +80,13 @@ internal sealed class ProgramExecution<P : CompiledProgram<*, *, *>, R>(
                 else -> error("Unexpected ${incoming.kind} message from the server")
             }
         }
+    }
+
+    // The server failed running the program, with the source line it stopped at when it knows it.
+    private fun crash(message: Reader, program: P): Throwable {
+        val crash = IllegalStateException(message.readString())
+
+        program.stackTrace(message.decodeList { readInt() })?.let(crash::addSuppressed)
+        return crash
     }
 }

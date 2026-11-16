@@ -17,6 +17,7 @@ import shuttle.compiler.fir.service.ClientServiceInlinesExtension
 import shuttle.compiler.fir.service.ClientServiceSupertypeExtension
 import shuttle.compiler.fir.service.ServerServiceDeclarationExtension
 import shuttle.compiler.fir.service.ServerServiceSupertypeExtension
+import shuttle.compiler.fir.service.ServiceCache
 import shuttle.compiler.fir.service.ServiceDeclarationExtension
 
 /**
@@ -44,6 +45,7 @@ internal class ShuttleFirExtensionRegistrar(private val generation: ApiGeneratio
     FirExtensionRegistrar() {
 
     override fun ExtensionRegistrarContext.configurePlugin() {
+        +::ServiceCache
         +::AdapterDeclarationExtension
         +::AdapterSupertypeExtension
         +::ShuttleCheckersExtension

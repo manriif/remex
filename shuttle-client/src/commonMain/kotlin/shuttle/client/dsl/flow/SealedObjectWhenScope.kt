@@ -11,9 +11,13 @@ import shuttle.reference.Reference
 // Kotlin's in allowed ->.
 public interface SealedObjectWhenScope<R, M : Any, V : Reference, T> {
 
-    public fun Is(vararg values: M, body: @BlockDsl BlockScope<R>.() -> T)
+    public fun Is(first: M, vararg rest: M, body: @BlockDsl BlockScope<R>.() -> T)
 
-    public fun Equals(vararg values: M, body: @BlockDsl BlockScope<R>.() -> T)
+    public fun Equals(first: M, vararg rest: M, body: @BlockDsl BlockScope<R>.() -> T)
 
-    public fun In(vararg collections: CollectionReference<V>, body: @BlockDsl BlockScope<R>.() -> T)
+    public fun In(
+        first: CollectionReference<V>,
+        vararg rest: CollectionReference<V>,
+        body: @BlockDsl BlockScope<R>.() -> T
+    )
 }
