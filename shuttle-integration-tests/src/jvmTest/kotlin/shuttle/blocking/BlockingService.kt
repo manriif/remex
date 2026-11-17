@@ -1,6 +1,7 @@
 package shuttle.blocking
 
 import shuttle.annotation.Blocking
+import shuttle.annotation.ClientCallback
 import shuttle.annotation.ClientEnvironment
 import shuttle.annotation.ClientService
 import shuttle.annotation.ServerEnvironment
@@ -28,6 +29,12 @@ interface BlockingService {
     fun keep(action: (Int) -> Int)
 
     fun runKept(value: Int): Int
+
+    // Sleeps until its thread is interrupted, then tells whether it was.
+    fun sleepUntilInterrupted(): Boolean
+
+    // Counts the names the client accepts, asking it for each from a blocking thread.
+    fun scan(names: List<String>, @ClientCallback accept: (String) -> Boolean): Int
 }
 
 // Only the functions that block are marked, the others run on the program thread.
@@ -65,6 +72,25 @@ class BlockingServerService {
 
     @Blocking
     override fun runKept(value: Int): Int = kept!!(value)
+
+    val sleeping = CountDownLatch(1)
+    val interrupted = CountDownLatch(1)
+
+    @Blocking
+    override fun scan(names: List<String>, accept: (String) -> Boolean): Int = names.count(accept)
+
+    @Blocking(interruptible = true)
+    override fun sleepUntilInterrupted(): Boolean {
+        sleeping.countDown()
+
+        return try {
+            Thread.sleep(5_000)
+            false
+        } catch (_: InterruptedException) {
+            interrupted.countDown()
+            true
+        }
+    }
 }
 
 @ServerEnvironment(BlockingServerService::class)

@@ -68,7 +68,7 @@ class ValueTest {
 
         assertEquals("Bounds(low=1, high=null)", present.text)
         assertEquals("Bounds(low=1, high=null)", present.model)
-        assertEquals("DurationParts(seconds=3, nanoseconds=0)", present.timeout)
+        assertEquals("3s", present.timeout)
         assertEquals(1, present.low)
         assertEquals(true, present.same)
         assertEquals(1, present.fallback)

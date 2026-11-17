@@ -1,5 +1,6 @@
 package shuttle.client.compiler.block
 
+import shuttle.client.compiler.literal.LiteralScopeImpl
 import shuttle.client.compiler.reference.copy
 import shuttle.reference.PairReference
 import shuttle.reference.DoubleReference
@@ -23,6 +24,8 @@ import shuttle.client.compiler.reference.emptyShaped
 import shuttle.client.compiler.reference.first
 import shuttle.client.compiler.reference.getOrNull
 import shuttle.client.compiler.reference.impl
+import shuttle.client.compiler.reference.BuiltinType
+import shuttle.client.compiler.reference.CompositeReferenceImpl
 import shuttle.client.compiler.reference.leavesOf
 import shuttle.client.compiler.reference.mapLeaves
 import shuttle.client.compiler.reference.operand.operation
@@ -31,15 +34,17 @@ import shuttle.client.compiler.reference.textOf
 import shuttle.client.compiler.reference.zipLeaves
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.reference.ComparatorReference
+import shuttle.client.dsl.reference.ComparatorKey
 import shuttle.instruction.AddArithmeticOperationInstruction
+import shuttle.instruction.LtComparisonOperationInstruction
 import shuttle.reference.BooleanReference
-import shuttle.reference.BuiltinReference
 import shuttle.reference.CollectionReference
 import shuttle.reference.IntReference
 import shuttle.reference.ListReference
 import shuttle.reference.NumberReference
 import shuttle.reference.OptionalReference
 import shuttle.reference.StringReference
+import shuttle.reference.TypedReference
 import shuttle.value.ValueType
 
 // The collection functions of a block, compiled to loops written with the block's own DSL.
@@ -252,7 +257,7 @@ internal fun <R, N : NumberReference<N>> BlockScope<R>.bestLoop(
     return best
 }
 
-internal fun <R, T, K : BuiltinReference<K>> BlockScope<R>.sortedByLoop(
+internal fun <R, T, K : TypedReference<Comparable<*>>> BlockScope<R>.sortedByLoop(
     collection: CollectionReference<T>,
     selector: BlockScope<R>.(value: T) -> K,
     descending: Boolean
@@ -268,16 +273,23 @@ internal fun <R, T, K : BuiltinReference<K>> BlockScope<R>.sortedByLoop(
 ///////////////////////////////////////////////////////////////////////////
 
 // A stable sort by each key in turn, from the last, so the first key decides and the next ones
-// break its ties, like the comparator.
+// break its ties, like the comparator. A comparator with its own comparisons merge sorts instead.
 internal fun <R, T> BlockScope<R>.sortedWithLoop(
     collection: CollectionReference<T>,
     comparator: ComparatorReference<T>
 ): ListReference<T> {
+    val selectors = comparator.keys.map { key ->
+        when (key) {
+            is ComparatorKey.Selector -> key
+            is ComparatorKey.Comparison -> return mergeSortedLoop(collection, comparator)
+        }
+    }
+
     var sorted: ListReference<T>? = null
 
-    comparator.keys.asReversed().forEach { key ->
+    selectors.asReversed().forEach { key ->
         val source = sorted ?: collection
-        val keys = mapLoop(source, key.selector)
+        val keys = mapLoop(source) { value -> ordinalKey(key.selector(this, value)) }
         val next by source.impl.sortedBy(keys.impl, key.descending)
 
         sorted = next
@@ -285,6 +297,168 @@ internal fun <R, T> BlockScope<R>.sortedWithLoop(
 
     // Without keys every value ties, so the order stays, in a new list like Kotlin's.
     return sorted ?: collection.impl.copy()
+}
+
+// A stable merge sort comparing the elements in the program, its runs doubling in size.
+private fun <R, T> BlockScope<R>.mergeSortedLoop(
+    collection: CollectionReference<T>,
+    comparator: ComparatorReference<T>
+): ListReference<T> {
+    var source by collection.ToMutableList()
+    var target by source.ToMutableList()
+    val size by source.Size
+    var width by 1
+
+    While(width LessThan size) {
+        var start by 0
+
+        While(start LessThan size) {
+            var middle by start + width
+            var end by middle + width
+
+            If(size LessThan middle) {
+                middle = size
+            }
+
+            If(size LessThan end) {
+                end = size
+            }
+
+            var left by start
+            var right by middle
+            var index by start
+
+            // The left element comes first unless the right one comes strictly before it.
+            While(index LessThan end) {
+                var takesLeft by left LessThan middle
+
+                If(takesLeft And (right LessThan end)) {
+                    val order = compareLoop(comparator, source[left], source[right])
+                    takesLeft = order LessThanOrEqual Literal(0)
+                }
+
+                If(takesLeft) {
+                    target[index] = source[left]
+                    left = left + Literal(1)
+                }.Else {
+                    target[index] = source[right]
+                    right = right + Literal(1)
+                }
+
+                index = index + Literal(1)
+            }
+
+            start = end
+        }
+
+        // The merged runs are the source of the next, wider, merge.
+        val merged by target
+        target = source
+        source = merged
+        width = width + width
+    }
+
+    return source
+}
+
+// The order of two values by the comparator, negative when the first one comes first. The first
+// key that tells them apart decides.
+internal fun <R, T> BlockScope<R>.compareLoop(
+    comparator: ComparatorReference<T>,
+    first: T,
+    second: T
+): IntReference {
+    var order by 0
+
+    comparator.keys.forEach { key ->
+        If(order Equals Literal(0)) {
+            val compared = when (key) {
+                is ComparatorKey.Selector -> {
+                    compareKeys(key.selector(this, first), key.selector(this, second))
+                }
+
+                is ComparatorKey.Comparison -> key.comparison(this, first, second)
+            }
+
+            order = if (key.descending) -compared else compared
+        }
+    }
+
+    return order
+}
+
+// Like Kotlin's compareValues: a null key comes first, then the order of the values. The values
+// are compared once both are present.
+internal fun <R> BlockScope<R>.compareKeys(
+    first: OptionalReference<TypedReference<Comparable<*>>>,
+    second: OptionalReference<TypedReference<Comparable<*>>>
+): IntReference {
+    var order by 0
+    val firstNull by optionalOf(first).IsNull()
+    val secondNull by optionalOf(second).IsNull()
+
+    When<Unit> {
+        (firstNull And secondNull) {}
+        (firstNull) { order = Literal(-1) }
+        (secondNull) { order = Literal(1) }
+        (lessThan(first, second)) { order = Literal(-1) }
+        (lessThan(second, first)) { order = Literal(1) }
+    }
+
+    return order
+}
+
+// Two comparable values of the same type, compared like Kotlin's <, once both are present. A
+// composite compares through its order.
+private fun lessThan(
+    first: OptionalReference<TypedReference<Comparable<*>>>,
+    second: OptionalReference<TypedReference<Comparable<*>>>
+): BooleanReference {
+    val left = optionalOf(first)
+    val right = optionalOf(second)
+    val composite = left.value as? CompositeReferenceImpl<*, *>
+    val other = right.value as? CompositeReferenceImpl<*, *>
+
+    if (composite != null && other != null) {
+        return composite.compareTo(other).impl.LessThan(LiteralScopeImpl.Literal(0))
+    }
+
+    return BuiltinType.Boolean(left.operation(right.operand, LtComparisonOperationInstruction))
+}
+
+// A nullable enum key as the position of its entry, a nullable builtin, which is null when the
+// enum is, so that the server orders it by its first leaf. Any other key stays as it is.
+private fun ordinalKey(
+    key: OptionalReference<TypedReference<Comparable<*>>>
+): OptionalReference<TypedReference<Comparable<*>>> {
+    val optional = optionalOf(key)
+    val composite = optional.value as? CompositeReferenceImpl<*, *>
+
+    if (optional.checksItself) {
+        return key
+    }
+
+    return composite?.ordinal ?: key
+}
+
+// The first greatest or least element by the comparator, like Kotlin's maxWithOrNull and
+// minWithOrNull. Null for an empty collection.
+internal fun <R, T> BlockScope<R>.bestWithOrNullLoop(
+    collection: CollectionReference<T>,
+    comparator: ComparatorReference<T>,
+    max: Boolean
+): OptionalReference<T> {
+    var best by Variable<OptionalReference<T>>(collection.impl.firstOrNull())
+
+    For(collection) { _, value ->
+        val order = compareLoop(comparator, value, best.OrThrow())
+
+        If(if (max) order GreaterThan Literal(0) else order LessThan Literal(0)) {
+            best = Optional(value)
+        }
+    }
+
+    return best
 }
 
 // The elements are built like the first one the lambda gives. The array holds the list it fills.
@@ -407,7 +581,7 @@ private fun <T> shapeOf(shape: T?): T = shape ?: Unit as T
 ///////////////////////////////////////////////////////////////////////////
 
 // The first element whose key is the greatest or the least, the keys sorted on the server.
-internal fun <R, T, K : BuiltinReference<K>> BlockScope<R>.bestByLoop(
+internal fun <R, T, K : TypedReference<Comparable<*>>> BlockScope<R>.bestByLoop(
     collection: CollectionReference<T>,
     selector: BlockScope<R>.(value: T) -> K,
     max: Boolean
@@ -418,7 +592,7 @@ internal fun <R, T, K : BuiltinReference<K>> BlockScope<R>.bestByLoop(
     return best
 }
 
-internal fun <R, T, K : BuiltinReference<K>> BlockScope<R>.bestOfLoop(
+internal fun <R, T, K : TypedReference<Comparable<*>>> BlockScope<R>.bestOfLoop(
     collection: CollectionReference<T>,
     selector: BlockScope<R>.(value: T) -> K,
     max: Boolean

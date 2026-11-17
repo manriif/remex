@@ -17,11 +17,21 @@ import shuttle.reference.Reference
 
 internal class ServiceLambdaImpl(
     private val suspend: Boolean,
+    private val lambda: Function<*>,
     private val body: ServiceLambdaScope.() -> Unit
 ) : ServiceLambda {
 
-    // CreateLambda, then the body as a task the server runs at each call.
+    // The lambda the program defined, or a new one created here.
     fun emit(block: Block<*>) {
+        when (val definition = block.definition(lambda)) {
+            null -> create(block)
+            else -> definition.emit(block, suspend, ::create)
+        }
+    }
+
+    // CreateLambda, then the body as a task the server runs at each call.
+    @IgnorableReturnValue
+    private fun create(block: Block<*>): Task {
         val end = block.label("lambda_end")
         block.addInstruction { CreateLambdaInstruction(end.index) }
 
@@ -30,6 +40,7 @@ internal class ServiceLambdaImpl(
         task.addInstruction(EndTaskInstruction)
 
         end.place()
+        return task.task
     }
 }
 

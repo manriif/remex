@@ -3,10 +3,13 @@ package shuttle.lambda
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
+import shuttle.annotation.ClientCallback
 import shuttle.annotation.ClientEnvironment
 import shuttle.annotation.ClientService
 import shuttle.annotation.FunctionInput
+import shuttle.annotation.FunctionTransfer
 import shuttle.annotation.HandleBinding
+import shuttle.annotation.ProgramInput
 import shuttle.annotation.ServerEnvironment
 import shuttle.annotation.ServerService
 import shuttle.annotation.Service
@@ -56,6 +59,9 @@ interface LambdaService {
 
     fun runStored(): Int
 
+    // Runs the kept action once it resumed.
+    suspend fun runStoredLater(): Int
+
     fun twice(value: Int): Int
 
     fun storeSuspending(action: suspend () -> Int)
@@ -67,7 +73,45 @@ interface LambdaService {
 
     // Five values, like an authorizer: an action, its details, some nullable.
     fun authorize(check: (Int, String, String?, Boolean, Long) -> Boolean): String
+
+    // Callbacks of the client, which the server calls back while the function runs.
+    suspend fun confirm(name: String, @ClientCallback ask: suspend (String) -> Boolean): String
+
+    suspend fun progress(steps: Int, @ClientCallback report: suspend (Int, Int?) -> Unit): Int
+
+    // A callback taking models and giving one, like resolving a conflict with data only the
+    // client has.
+    suspend fun choose(
+        first: Pick,
+        second: Pick?,
+        @ClientCallback prefer: suspend (Pick, Pick?) -> Pick?
+    ): String
+
+    // Listeners kept until removed, like a database update hook.
+    fun addListener(listener: (Int) -> Unit)
+
+    fun removeListener(listener: (Int) -> Unit)
+
+    // Calls each listener with the value, then gives how many there are.
+    fun publish(value: Int): Int
+
+    // Watchers of the client, kept until removed, like listeners.
+    suspend fun watch(@ClientCallback watcher: suspend (Int) -> Unit)
+
+    suspend fun unwatch(@ClientCallback watcher: suspend (Int) -> Unit)
+
+    suspend fun ping(value: Int): Int
 }
+
+@FunctionTransfer
+class Pick(val label: String, val score: Int)
+
+// A request a program gets from the client with the callback it passes on.
+@ProgramInput
+class Ask(val name: String, val ask: suspend (String) -> Boolean)
+
+@ProgramInput
+class Watcher(val watcher: suspend (Int) -> Unit)
 
 ///////////////////////////////////////////////////////////////////////////
 // Server
@@ -129,6 +173,11 @@ class LambdaServerService {
 
     override fun runStored(): Int = stored!!()
 
+    override suspend fun runStoredLater(): Int {
+        yield()
+        return stored!!()
+    }
+
     override fun twice(value: Int): Int = value * 2
 
     var storedSuspending: (suspend () -> Int)? = null
@@ -152,6 +201,51 @@ class LambdaServerService {
     override suspend fun pause(): Int {
         yield()
         return 1
+    }
+
+    override suspend fun confirm(name: String, ask: suspend (String) -> Boolean): String =
+        if (ask(name)) "kept $name" else "dropped $name"
+
+    override suspend fun progress(steps: Int, report: suspend (Int, Int?) -> Unit): Int {
+        repeat(steps) { report(it + 1, steps.takeIf { it > 1 }) }
+        return steps
+    }
+
+    override suspend fun choose(
+        first: Pick,
+        second: Pick?,
+        prefer: suspend (Pick, Pick?) -> Pick?
+    ): String = prefer(first, second)?.let { "${it.label} ${it.score}" } ?: "none"
+
+    // A set, so the same listener added twice counts once.
+    private val listeners = mutableSetOf<(Int) -> Unit>()
+
+    override fun addListener(listener: (Int) -> Unit) {
+        listeners += listener
+    }
+
+    override fun removeListener(listener: (Int) -> Unit) {
+        listeners -= listener
+    }
+
+    override fun publish(value: Int): Int {
+        listeners.forEach { it(value) }
+        return listeners.size
+    }
+
+    private val watchers = mutableSetOf<suspend (Int) -> Unit>()
+
+    override suspend fun watch(watcher: suspend (Int) -> Unit) {
+        watchers += watcher
+    }
+
+    override suspend fun unwatch(watcher: suspend (Int) -> Unit) {
+        watchers -= watcher
+    }
+
+    override suspend fun ping(value: Int): Int {
+        watchers.forEach { it(value) }
+        return watchers.size
     }
 }
 

@@ -76,4 +76,7 @@ public interface FunctionResultWriter : ResultWriter {
 
     // Null for a nullable sealed value, or below an absent model.
     public fun writeNullSealed()
+
+    // A value of a type parameter of a function as it was read, or null.
+    public fun writeGeneric(value: Any?)
 }

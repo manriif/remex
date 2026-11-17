@@ -204,19 +204,48 @@ internal val <T> OptionalReference<T>.optional: OptionalOperationsInternal<T>
 
 // The presence and the model of a nullable model or composite field, as exports read them.
 // Null has neither, below an absent nullable model there is no field.
-// A builtin is only the value of a defaulted nullable field, given so present.
-internal fun presenceOf(value: OptionalReference<*>?): OptionalReference<BooleanReference>? =
-    when (value) {
-        null -> null
-        is NullLiterals -> NullLiteralsImpl.of(BuiltinType.Boolean)
-        else -> OptionalReferenceImpl.of(BuiltinType.Boolean, presenceOperand(value))
-    }
+// A builtin is present even when null when the adapter of its field describes an optional, as the
+// value given to a defaulted nullable field. In a field typed by a nullable type parameter, it is
+// present when not null.
+internal fun presenceOf(
+    value: OptionalReference<*>?,
+    adapter: Any
+): OptionalReference<BooleanReference>? = when (value) {
+    null -> null
+    is NullLiterals -> NullLiteralsImpl.of(BuiltinType.Boolean)
 
-private fun presenceOperand(value: OptionalReference<*>): Operand {
+    else -> OptionalReferenceImpl.of(
+        type = BuiltinType.Boolean,
+        operand = presenceOperand(value) { describesOptional(adapter) }
+    )
+}
+
+private inline fun presenceOperand(value: OptionalReference<*>, given: () -> Boolean): Operand {
     val optional = optionalOf(value)
     val present = LiteralScopeImpl.Literal(true).impl.operand
 
-    return if (optional.checksItself) present else optional.operand
+    return when {
+        !optional.checksItself -> optional.operand
+        given() -> present
+        else -> SelectOperand(optional.operand, present, Null)
+    }
+}
+
+// The value of a field typed by a nullable type parameter, behind its own presence whatever the
+// argument. An optional checking itself, like a nullable builtin, gets the presence of its value,
+// any other already has one. An untyped Null has no shape to take.
+internal fun nullableArgument(value: OptionalReference<*>): OptionalReferenceInternal<*> {
+    check(value !is NullLiterals) {
+        "A field typed by a nullable type parameter takes a typed Null, like Null(Int)"
+    }
+
+    val optional = optionalOf(value)
+
+    if (!optional.checksItself) {
+        return optional
+    }
+
+    return OptionalReferenceImpl.presence(presenceOperand(optional) { false }, optional.value)
 }
 
 internal fun modelOf(value: OptionalReference<*>?): Any? = when (value) {

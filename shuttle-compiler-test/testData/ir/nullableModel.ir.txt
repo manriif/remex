@@ -400,6 +400,11 @@ FILE fqName:test fileName:/nullableModel.kt
         overridden:
           public abstract fun create (service: Service of shuttle.client.service.ClientServiceFactory, registrars: shuttle.client.service.ClientServiceRegistrars): Stub of shuttle.client.service.ClientServiceFactory declared in shuttle.client.service.ClientServiceFactory
         BLOCK_BODY
+          CALL 'public abstract fun create (key: kotlin.Long, mapper: shuttle.adapter.Mapper<*, *>): kotlin.Unit declared in shuttle.client.composite.ClientCompositeRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-composites> (): shuttle.client.composite.ClientCompositeRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.composite.ClientCompositeRegistrar origin=null
+              ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.NullableClientService.Companion.create' type=shuttle.client.service.ClientServiceRegistrars origin=null
+            ARG key: CONST Long type=kotlin.Long value=3856490244632556824
+            ARG mapper: GET_OBJECT 'CLASS OBJECT name:SpanMapper modality:FINAL visibility:public superTypes:[shuttle.adapter.Mapper<test.Span, test.SpanParts>]' type=test.SpanMapper
           RETURN type=kotlin.Nothing from='public final fun create (service: test.NullableClientService, registrars: shuttle.client.service.ClientServiceRegistrars): test.NullableClientService.Stub declared in test.NullableClientService.Companion'
             CONSTRUCTOR_CALL 'internal constructor <init> (service: test.NullableClientService, registrars: shuttle.client.service.ClientServiceRegistrars) declared in test.NullableClientService.Stub' type=test.NullableClientService.Stub origin=null
               ARG service: GET_VAR 'service: test.NullableClientService declared in test.NullableClientService.Companion.create' type=test.NullableClientService origin=null
@@ -579,6 +584,24 @@ FILE fqName:test fileName:/nullableModel.kt
                             then: CALL 'public final fun <get-end> (): kotlin.Int? declared in test.Window' type=kotlin.Int? origin=null
                               ARG <this>: TYPE_OP type=test.Window origin=IMPLICIT_CAST typeOperand=test.Window
                                 GET_VAR 'val tmp_10: test.Window? declared in test.NullableServerService.Companion.install.<anonymous>' type=test.Window? origin=null
+          CALL 'public abstract fun create (key: kotlin.Long, text: kotlin.Function1<@[ParameterName(name = "transfer")] shuttle.server.adapter.ResourceArgumentReader, kotlin.String>, order: shuttle.server.composite.CompositeOrder<*>?): kotlin.Unit declared in shuttle.server.composite.ServerCompositeRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-composites> (): shuttle.server.composite.ServerCompositeRegistrar declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.composite.ServerCompositeRegistrar origin=null
+              ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars declared in test.NullableServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars origin=null
+            ARG key: CONST Long type=kotlin.Long value=3856490244632556824
+            ARG text: FUN_EXPR type=kotlin.Function1<shuttle.server.adapter.ResourceArgumentReader, kotlin.String> origin=LAMBDA
+              FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.String
+                VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.ResourceArgumentReader
+                BLOCK_BODY
+                  RETURN type=kotlin.Nothing from='local final fun <anonymous> (reader: shuttle.server.adapter.ResourceArgumentReader): kotlin.String declared in test.NullableServerService.Companion.install'
+                    CALL 'public open fun toString (): kotlin.String declared in test.Span' type=kotlin.String origin=null
+                      ARG <this>: CALL 'public open fun unmap (transfer: test.SpanParts): test.Span declared in test.SpanMapper' type=test.Span origin=null
+                        ARG <this>: GET_OBJECT 'CLASS OBJECT name:SpanMapper modality:FINAL visibility:public superTypes:[shuttle.adapter.Mapper<test.Span, test.SpanParts>]' type=test.SpanMapper
+                        ARG transfer: CONSTRUCTOR_CALL 'public constructor <init> (start: kotlin.Long, end: kotlin.Long) declared in test.SpanParts' type=test.SpanParts origin=null
+                          ARG start: CALL 'public abstract fun readLong (): kotlin.Long declared in shuttle.server.adapter.ArgumentReader' type=kotlin.Long origin=null
+                            ARG <this>: GET_VAR 'reader: shuttle.server.adapter.ResourceArgumentReader declared in test.NullableServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.ResourceArgumentReader origin=null
+                          ARG end: CALL 'public abstract fun readLong (): kotlin.Long declared in shuttle.server.adapter.ArgumentReader' type=kotlin.Long origin=null
+                            ARG <this>: GET_VAR 'reader: shuttle.server.adapter.ResourceArgumentReader declared in test.NullableServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.ResourceArgumentReader origin=null
+            ARG order: CONST Null type=kotlin.Nothing? value=null
     CONSTRUCTOR visibility:public returnType:test.NullableServerService [primary]
       BLOCK_BODY
         DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'

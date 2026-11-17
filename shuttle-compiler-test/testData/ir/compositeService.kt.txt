@@ -37,6 +37,8 @@ class CompositeClientService : CompositeClientServiceInlines, Faults {
     }
 
     override fun create(service: CompositeClientService, registrars: ClientServiceRegistrars): Stub {
+      registrars.<get-composites>().create(key = -5992660261784132971L, mapper = StatusMapper)
+      registrars.<get-composites>().create(key = 3856490244632556824L, mapper = SpanMapper)
       return Stub(service = service, registrars = registrars)
     }
 
@@ -71,6 +73,17 @@ class CompositeServerService : CompositeServerServiceFunctions, CompositeServerS
         writer.writeString(value = service.label(receiver = tmp_2))
       }
 )
+      registrars.<get-composites>().create(key = -5992660261784132971L, text = local fun <anonymous>(reader: ResourceArgumentReader): String {
+        return StatusMapper.unmap(transfer = reader.readInt()).toString()
+      }
+, order = CompositeOrder<Status>(read = local fun <anonymous>(reader: ResourceArgumentReader): Status {
+        return StatusMapper.unmap(transfer = reader.readInt())
+      }
+, comparator = naturalOrder<Status>()))
+      registrars.<get-composites>().create(key = 3856490244632556824L, text = local fun <anonymous>(reader: ResourceArgumentReader): String {
+        return SpanMapper.unmap(transfer = SpanParts(start = reader.readLong(), end = reader.readLong())).toString()
+      }
+, order = null)
     }
 
   }

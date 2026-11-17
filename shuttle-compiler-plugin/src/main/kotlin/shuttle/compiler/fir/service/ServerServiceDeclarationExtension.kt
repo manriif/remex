@@ -3,6 +3,7 @@ package shuttle.compiler.fir.service
 import org.jetbrains.kotlin.GeneratedDeclarationKey
 import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.declarations.FirTypeParameterRef
 import org.jetbrains.kotlin.fir.declarations.primaryConstructorIfAny
 import org.jetbrains.kotlin.fir.expressions.FirAnnotation
 import org.jetbrains.kotlin.fir.expressions.builder.buildAnnotation
@@ -21,6 +22,7 @@ import org.jetbrains.kotlin.fir.plugin.createMemberProperty
 import org.jetbrains.kotlin.fir.plugin.createNestedClass
 import org.jetbrains.kotlin.fir.plugin.createTopLevelClass
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
+import org.jetbrains.kotlin.fir.scopes.impl.toConeType
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
@@ -33,6 +35,8 @@ import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.fir.types.type
+import org.jetbrains.kotlin.fir.types.typeContext
+import org.jetbrains.kotlin.fir.types.withNullability
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.JvmStandardClassIds
@@ -362,17 +366,30 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
         bindings: Map<ClassId, ClassId>,
         service: ServiceDescription
     ): FirNamedFunctionSymbol {
-        fun SignatureType.bound() = server(bindings, service.resources, service.handles)
+        // A generic function keeps its type parameters, the server holding their values as they
+        // are.
+        fun SignatureType.bound(parameters: List<FirTypeParameterRef>): ConeKotlinType {
+            val types = parameters.associate { it.symbol.name to it.symbol.toConeType() }
 
-        return createMemberFunction(owner, Key, function.name, function.output.bound()) {
+            return server(bindings, service.resources, service.handles) { name, nullable ->
+                types.getValue(name).withNullability(nullable, session.typeContext)
+            }
+        }
+
+        val output = function.output
+
+        return createMemberFunction(owner, Key, function.name, { output.bound(it) }) {
             modality = ABSTRACT
 
             status { isSuspend = function.suspend }
+            function.typeParameters.forEach { typeParameter(it.name) }
 
-            function.receiver?.let { valueParameter(ServiceNames.receiver, it.bound()) }
+            function.receiver?.let { receiver ->
+                valueParameter(ServiceNames.receiver, { receiver.bound(it) })
+            }
 
             function.parameters.forEach { (name, type) ->
-                valueParameter(name, type.bound())
+                valueParameter(name, { type.bound(it) }, isVararg = name == function.vararg)
             }
         }.symbol
     }

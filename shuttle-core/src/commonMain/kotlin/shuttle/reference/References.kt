@@ -9,6 +9,12 @@ import shuttle.annotation.ShuttleGeneratedApi
 @SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface Reference
 
+// A value of the Kotlin type T, like an IntReference holds an Int. A key of an order is a
+// TypedReference<Comparable<*>>, so a comparable builtin and a composite of a comparable type
+// order alike, and a value Kotlin does not order is no key.
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
+public interface TypedReference<out T> : Reference
+
 // A nullable value of any kind: a builtin, a model, a composite or a resource.
 // A non-null value is an optional of itself, so it fills a nullable field as it is.
 @SubclassOptInRequired(ShuttleGeneratedApi::class)
@@ -29,31 +35,31 @@ public interface ComparableReference<C : ComparableReference<C>> : BuiltinRefere
 public interface NumberReference<N : NumberReference<N>> : ComparableReference<N>
 
 @SubclassOptInRequired(ShuttleGeneratedApi::class)
-public interface BooleanReference : ComparableReference<BooleanReference>
+public interface BooleanReference : ComparableReference<BooleanReference>, TypedReference<Boolean>
 
 @SubclassOptInRequired(ShuttleGeneratedApi::class)
-public interface ByteReference : NumberReference<ByteReference>
+public interface ByteReference : NumberReference<ByteReference>, TypedReference<Byte>
 
 @SubclassOptInRequired(ShuttleGeneratedApi::class)
-public interface ShortReference : NumberReference<ShortReference>
+public interface ShortReference : NumberReference<ShortReference>, TypedReference<Short>
 
 @SubclassOptInRequired(ShuttleGeneratedApi::class)
-public interface IntReference : NumberReference<IntReference>
+public interface IntReference : NumberReference<IntReference>, TypedReference<Int>
 
 @SubclassOptInRequired(ShuttleGeneratedApi::class)
-public interface LongReference : NumberReference<LongReference>
+public interface LongReference : NumberReference<LongReference>, TypedReference<Long>
 
 @SubclassOptInRequired(ShuttleGeneratedApi::class)
-public interface FloatReference : NumberReference<FloatReference>
+public interface FloatReference : NumberReference<FloatReference>, TypedReference<Float>
 
 @SubclassOptInRequired(ShuttleGeneratedApi::class)
-public interface DoubleReference : NumberReference<DoubleReference>
+public interface DoubleReference : NumberReference<DoubleReference>, TypedReference<Double>
 
 @SubclassOptInRequired(ShuttleGeneratedApi::class)
-public interface CharReference : ComparableReference<CharReference>
+public interface CharReference : ComparableReference<CharReference>, TypedReference<Char>
 
 @SubclassOptInRequired(ShuttleGeneratedApi::class)
-public interface StringReference : ComparableReference<StringReference>
+public interface StringReference : ComparableReference<StringReference>, TypedReference<String>
 
 @SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface ByteArrayReference : BuiltinReference<ByteArrayReference>
@@ -68,6 +74,11 @@ public interface FlowReference<out E> : OptionalReference<FlowReference<E>>
 
 @SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface FlowCollectorReference<in E> : OptionalReference<FlowCollectorReference<E>>
+
+// A callback of the client the input holds, like suspend (String) -> Boolean, which programs pass
+// on to the functions taking it.
+@SubclassOptInRequired(ShuttleGeneratedApi::class)
+public interface ClientCallbackReference<out F> : OptionalReference<ClientCallbackReference<F>>
 
 ///////////////////////////////////////////////////////////////////////////
 // Collection
@@ -139,7 +150,8 @@ public interface SealedReference<out M> : Reference
 // reference to a subtype is one to its supertype, like a Kotlin value.
 @SubclassOptInRequired(ShuttleGeneratedApi::class)
 public interface CompositeReference<out T, M : Mapper<*, *>> :
-    OptionalReference<CompositeReference<T, M>>
+    OptionalReference<CompositeReference<T, M>>,
+    TypedReference<T>
 
 // An enum no composite maps, which crosses as the position of its entry.
 public typealias EnumReference<E> = CompositeReference<E, EnumMapper<E>>

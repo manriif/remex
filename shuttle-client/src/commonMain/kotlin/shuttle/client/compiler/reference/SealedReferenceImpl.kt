@@ -17,6 +17,7 @@ import shuttle.client.compiler.reference.operand.ElementHandle
 import shuttle.client.compiler.reference.operand.ElementImportSource
 import shuttle.client.compiler.reference.operand.RequireNotNullOperand
 import shuttle.client.compiler.reference.operand.SelectOperand
+import shuttle.client.compiler.reference.operand.emitLeaf
 import shuttle.client.dsl.literal.NullLiterals
 import shuttle.client.field.FieldGetter
 import shuttle.client.field.pulledFrom
@@ -29,6 +30,7 @@ import shuttle.instruction.NullLiteralInstruction
 import shuttle.instruction.SwitchSealedInstruction
 import shuttle.reference.BooleanReference
 import shuttle.reference.OptionalReference
+import shuttle.reference.Reference
 import shuttle.reference.SealedReference
 import shuttle.reference.StringReference
 import shuttle.toShortChecking
@@ -182,6 +184,22 @@ internal fun <M> SealedReference<M>.sealed(): SealedReferenceImpl<M> = when (thi
     is SealedTwin<*, *> -> SealedReferenceImpl(caseOperand(this), nullable = false, caseType())
     else -> error("${this::class.simpleName} is not a reference of the Shuttle client")
 }
+
+// A value of a type parameter of a function, as the one leaf the server holds without its type:
+// a sealed value of the generic case holding the leaves of the value, the first one on top.
+internal fun genericLeaf(leaves: List<Reference?>): Reference {
+    val fields = leaves.size.toShortChecking { "Reached the maximum number of fields" }
+
+    val operand = Operand { block ->
+        leaves.asReversed().forEach { it.emitLeaf(block) }
+        block.addInstruction(CreateSealedInstruction(GENERIC_CASE, fields))
+    }
+
+    return SealedReferenceImpl<Nothing>(operand, nullable = false, SealedCases(emptyList()))
+}
+
+// The single case of the sealed value holding a value of a type parameter.
+internal const val GENERIC_CASE: Short = 0
 
 // The operand of the one leaf of a sealed value.
 internal val SealedReference<*>.sealedOperand: Operand

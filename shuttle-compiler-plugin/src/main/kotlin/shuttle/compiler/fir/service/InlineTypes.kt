@@ -34,17 +34,25 @@ internal class ServiceInline(
 }
 
 // A value of an inline function. A defaulted one the program leaves out is null, and the client
-// service writes its default.
-internal class InlineValue(val name: Name, val type: InlineType, val defaulted: Boolean)
+// service writes its default. A vararg one is an array, which the program gives the elements of,
+// of the vararg type.
+internal class InlineValue(
+    val name: Name,
+    val type: InlineType,
+    val defaulted: Boolean,
+    val vararg: InlineType?
+)
 
 // A lambda of an inline function, its values unnamed like in its function type. A crossinline one
-// cannot return from the program. A nullable one may be left out.
+// cannot return from the program. A nullable one may be left out. A vararg one is several lambdas,
+// passed as their array, each crossinline since the client service keeps them.
 internal class ServiceLambda(
     val name: Name,
     val values: List<InlineType>?,
     val output: InlineType?,
     val crossinline: Boolean,
-    val nullable: Boolean
+    val nullable: Boolean,
+    val vararg: Boolean
 )
 
 // A type parameter of an inline function, bounded by references.
@@ -61,6 +69,10 @@ internal sealed interface InlineType {
     // A builtin, a composite, a resource or a handle.
     data class Value(val type: ServiceType, override val nullable: Boolean) : InlineType
 
+    // A comparable value, like a Comparable<R> bound: a TypedReference<Comparable<*>>, which a
+    // comparable builtin or a composite of a comparable type is.
+    data class Comparable(override val nullable: Boolean) : InlineType
+
     // A Kotlin collection, map, entry, pair, triple, flow, comparator or string builder, by the
     // reference programs hold for it.
     data class Container(
@@ -76,15 +88,20 @@ internal sealed interface InlineType {
     }
 }
 
-// A type argument of a container, with its variance, like the in of MutableCollection<in T>.
-internal class InlineArgument(val type: InlineType, val variance: Variance)
+// A type argument of a container, with its variance, like the in of MutableCollection<in T>, or a
+// star projection, like the one of Comparable<*>.
+internal sealed interface InlineArgument {
+
+    class Typed(val type: InlineType, val variance: Variance) : InlineArgument
+
+    data object Star : InlineArgument
+}
 
 ///////////////////////////////////////////////////////////////////////////
 // Containers
 ///////////////////////////////////////////////////////////////////////////
 
-// The references of the Kotlin types an inline function may take or return as containers. A
-// Comparable bound is a comparable builtin, the references programs order.
+// The references of the Kotlin types an inline function may take or return as containers.
 internal val InlineContainers: Map<ClassId, ClassId> = mapOf(
     StandardClassIds.Iterable to Shuttle.Reference.collection,
     StandardClassIds.Collection to Shuttle.Reference.collection,
@@ -103,7 +120,6 @@ internal val InlineContainers: Map<ClassId, ClassId> = mapOf(
     KotlinTriple to Shuttle.Reference.triple,
     Kotlinx.Coroutines.Flow.flow to Shuttle.Reference.flow,
     Kotlinx.Coroutines.Flow.flowCollector to Shuttle.Reference.flowCollector,
-    StandardClassIds.Comparable to Shuttle.Reference.comparable,
     ClassId(StandardClassIds.BASE_KOTLIN_PACKAGE, Name.identifier("Comparator")) to
             Shuttle.Client.Dsl.Reference.comparator,
     ClassId(FqName("java.util"), Name.identifier("Comparator")) to

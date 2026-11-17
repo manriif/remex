@@ -31,6 +31,10 @@ class Tick(val index: Int, val label: String?)
 @FunctionInput
 class Chunk(val label: String, val values: Flow<Int>, val extra: Flow<Int>?)
 
+// An element holding a flow of its own model, like a tree read lazily.
+@FunctionInput
+class Branch(val value: Int, val branches: Flow<Branch>)
+
 @Fault
 class ElementRejected(val element: Int) : IllegalArgumentException("Rejected $element")
 
@@ -57,6 +61,8 @@ interface StreamService {
     suspend fun chunkTotals(chunks: Flow<Chunk>): List<String>
 
     suspend fun lateTotal(chunks: Flow<Chunk>): Int
+
+    suspend fun weight(branches: Flow<Branch>): Int
 
     suspend fun sumOrRejected(values: Flow<Int>): Int
 
@@ -138,6 +144,10 @@ class StreamServerService : StreamFaults {
 
     // Reads a flow of an element after moving past it.
     override suspend fun lateTotal(chunks: Flow<Chunk>): Int = sum(chunks.toList().first().values)
+
+    override suspend fun weight(branches: Flow<Branch>): Int = branches.fold(0) { total, branch ->
+        total + branch.value + weight(branch.branches)
+    }
 
     // A rejected element gives its negation, caught as the exception the server rebuilds.
     override suspend fun sumOrRejected(values: Flow<Int>): Int = try {

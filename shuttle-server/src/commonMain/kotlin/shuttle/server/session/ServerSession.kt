@@ -1,16 +1,21 @@
 package shuttle.server.session
 
 import kotlin.concurrent.Volatile
+import kotlin.math.max
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import shuttle.Protocol
@@ -20,6 +25,9 @@ import shuttle.codec.decodeList
 import shuttle.codec.encode
 import shuttle.codec.encodeCollection
 import shuttle.server.ServerOptions
+import shuttle.server.adapter.ResourceArgumentReader
+import shuttle.server.composite.CompositeOrder
+import shuttle.server.composite.ServerComposite
 import shuttle.server.fault.ServerFault
 import shuttle.server.function.ServerFunction
 import shuttle.server.interpreter.AbortException
@@ -32,11 +40,13 @@ import shuttle.server.interpreter.Invocation
 import shuttle.server.interpreter.InvocationHost
 import shuttle.server.interpreter.ProgramException
 import shuttle.server.interpreter.RuntimeThrowable
+import shuttle.server.interpreter.CallbackReply
+import shuttle.server.interpreter.ClientElements
 import shuttle.server.interpreter.RuntimeValue
 import shuttle.server.interpreter.sealedHandle
-import shuttle.server.interpreter.StackArgumentReader
+import shuttle.server.interpreter.StackResourceArgumentReader
+import shuttle.server.interpreter.faultLeaf
 import shuttle.server.interpreter.collectionHandle
-import shuttle.server.interpreter.isWhole
 import shuttle.server.interpreter.mapHandle
 import shuttle.server.interpreter.leaf
 import shuttle.server.interpreter.asLeafValue
@@ -49,17 +59,18 @@ import shuttle.server.stdlib.BuiltinStdlibService
 import shuttle.server.service.FunctionKey
 import shuttle.server.service.ServerService
 import shuttle.session.FlowClosure
+import shuttle.session.FlowClosure.Companion.COLLECTOR
+import shuttle.session.LayoutTable
 import shuttle.session.Leaf
 import shuttle.session.MessageKind
 import shuttle.session.decodeClosure
 import shuttle.session.StreamStatus
+import shuttle.session.crossingCapacity
 import shuttle.session.decodeLeaf
 import shuttle.session.encodeLeaf
-import shuttle.session.leaf
 import shuttle.transport.Connection
 import shuttle.transport.Reader
 import shuttle.transport.Writer
-import shuttle.value.ResourceId
 import shuttle.value.ValueType
 
 // One connection after its handshake: installs programs and runs their invocations.
@@ -88,30 +99,24 @@ internal class ServerSession private constructor(
     @Volatile
     private var ended = false
 
+    // The job serving the client, which cancels and awaits what runs below it when it ends.
+    private lateinit var serving: Job
+
     // The resources exported to the client, closed when the connection ends.
     private val resources = SessionResources(counter, options.onCloseFailure)
 
-    // The requests waiting for their reply, by invocation id and request id.
-    private val requests = mutableMapOf<RequestIds, PendingRequest<*>>()
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Requests
-    ///////////////////////////////////////////////////////////////////////////
-
-    private data class RequestIds(
-        val invocationId: Long,
-        val requestId: Int,
-    )
-
-    // Decodes the reply in the session loop, which owns the message.
-    private class PendingRequest<T>(private val decode: Reader.() -> T) {
-
-        val value = CompletableDeferred<T>()
-
-        fun complete(message: Reader) {
-            val _ = value.complete(message.decode())
-        }
+    // Each composite the services declare, by its key.
+    private val composites = services.flatMap { it.service.composites.entries }.associate {
+        it.key to it.value
     }
+
+    // The hosts of the running invocations, which the elements and acknowledgments of the client
+    // reach by invocation id.
+    private val hosts = mutableMapOf<Long, Host>()
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Messages
+    ///////////////////////////////////////////////////////////////////////////
 
     // Serves the client until the connection is lost or the client breaks the protocol.
     // Running invocations are cancelled then, and the resources the client held are closed.
@@ -125,6 +130,8 @@ internal class ServerSession private constructor(
     }
 
     private suspend fun serve() = coroutineScope {
+        serving = coroutineContext.job
+
         while (true) {
             val message = connection.receive()
 
@@ -134,7 +141,9 @@ internal class ServerSession private constructor(
                 Collect -> collect(message)
                 Cancel -> cancel(message)
                 Release -> resources.release(message.readLong())
-                Reply -> reply(message)
+                StreamElements -> host(message)?.elements(message)
+                CollectorAck -> host(message)?.ack(message)
+                MessageKind.CallbackReply -> host(message)?.reply(message)
                 else -> error("Unexpected $kind message from the client")
             }
         }
@@ -149,39 +158,49 @@ internal class ServerSession private constructor(
         }
     }
 
-    // The inputs come with the invocation, each decoded with the type of its local.
-    // They are read once, when the client starts the invocation.
+    // The inputs come with the invocation, each decoded by the layout of its local, then the
+    // collectors. They are read once, when the client starts the invocation.
     private suspend fun CoroutineScope.invoke(message: Reader) {
         val id = message.readLong()
         val program = program(message.readShort())
+        val layouts = program.layouts
 
         val inputs = message.decodeList {
             val index = readShort()
+            val layout = layouts.locals[index] ?: invalid("Local $index is not an input")
 
-            val type = program.locals.getOrNull(index.toInt())
-                ?: invalid("Local $index does not exist")
-
-            index to type.decode(this)
+            index to layouts.table.decode(this, layout)
         }.toMap()
 
+        val capacities = message.decodeCollectors(program)
+
         start(id) {
-            execute(id, program, inputs) { run() }
+            execute(id, program, inputs, capacities) { run() }
         }
     }
 
-    // A flow a program returned, run again from its closure. The inputs it read come with it.
+    // A flow a program returned, run again from its closure. The inputs it read come with it, then
+    // the layouts of its elements, which the program never laid out, then the collectors of the
+    // input. It emits to its own collector, buffered like the flow.
     private suspend fun CoroutineScope.collect(message: Reader) {
         val id = message.readLong()
         val program = program(message.readShort())
         val closure = message.decodeClosure()
+        val table = LayoutTable.decode(message)
+        val element = message.readShort().also(table::check)
+        val collected = Collected(crossingCapacity(closure.capacity), table, element)
+        val capacities = message.decodeCollectors(program)
 
         start(id) {
-            execute(id, program, closure.inputs()) {
+            execute(id, program, closure.inputs(), capacities, collected) {
                 collect(closure)
                 emptyList()
             }
         }
     }
+
+    // The collector of a collected flow: how far it runs ahead, and the layouts of its elements.
+    private class Collected(val capacity: Int, val table: LayoutTable, val element: Short)
 
     private suspend fun CoroutineScope.start(id: Long, block: suspend () -> Unit) {
         val job = launch(start = LAZY) { block() }
@@ -207,13 +226,27 @@ internal class ServerSession private constructor(
             ?.cancel()
     }
 
-    // The request decodes its own reply. A reply for an invocation that ended is dropped.
-    private suspend fun reply(message: Reader) {
+    // The host of the invocation a message of the client is about. A message for an invocation
+    // that ended is dropped.
+    private suspend fun host(message: Reader): Host? {
         val id = message.readLong()
-        val request = message.readInt()
+        return mutex.withLock { hosts[id] }
+    }
 
-        mutex.withLock { requests.remove(RequestIds(id, request)) }
-            ?.complete(message)
+    // How many elements each collector of the input takes ahead of the program, by index.
+    private fun Reader.decodeCollectors(program: InstalledProgram): Map<Short, Int> {
+        val capacities = decodeList { index ->
+            val capacity = readInt()
+            check(capacity >= 0) { "Collector $index has a negative capacity" }
+            index.toShort() to capacity
+        }
+
+        check(capacities.size == program.layouts.collectors.size) {
+            "The program has ${program.layouts.collectors.size} collectors, " +
+                    "the client sent ${capacities.size}"
+        }
+
+        return capacities.toMap()
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -221,31 +254,45 @@ internal class ServerSession private constructor(
     ///////////////////////////////////////////////////////////////////////////
 
     // A cancelled invocation replies nothing, the client no longer listens.
+    // The elements sent to the collectors of the client come before the end of the invocation.
     // The resources it created and did not export are closed when it ends.
     private suspend fun execute(
         id: Long,
         program: InstalledProgram,
-        inputs: Map<Short, Any?>,
+        inputs: Map<Short, Leaf?>,
+        capacities: Map<Short, Int>,
+        collected: Collected? = null,
         execution: suspend Invocation.() -> List<Export>
-    ) {
-        val host = Host(id, program, inputs)
+    ) = coroutineScope {
+        val host = Host(id, program, inputs, capacities, collected, this)
         val invocation = Invocation(program, host, options.blockingDispatcher)
 
+        mutex.withLock { hosts[id] = host }
+
         try {
-            val exports = invocation.execution().toMutableList()
+            val exports = invocation.execution()
+            val leaves = MutableList<Leaf?>(exports.size) { null }
 
             // Flows last, so a resource the output returns is kept before a flow captures it.
             exports.indices.sortedBy { exports[it].isFlow }.forEach { index ->
-                exports[index] = exports[index].kept(resources)
+                leaves[index] = exports[index].leaf(resources)
             }
 
-            send(Executed, id) { exports.forEach { it.encode(this) } }
+            host.flush()
+
+            send(Executed, id) {
+                exports.forEachIndexed { index, export ->
+                    program.layouts.table.encode(this, leaves[index], export.layout)
+                }
+            }
         } catch (cause: CancellationException) {
             currentCoroutineContext().ensureActive()
             crash(id, cause)
         } catch (failure: ProgramException) {
-            send(Failed, id) { failure.throwable.encode(this, host) }
+            host.flush()
+            send(Failed, id) { failure.throwable.encode(this, invocation) }
         } catch (abort: AbortException) {
+            host.flush()
             send(Aborted, id) { writeInt(abort.code) }
         } catch (invalid: InvalidBytecode) {
             crash(id, invalid, invalid.frames)
@@ -259,16 +306,16 @@ internal class ServerSession private constructor(
 
                 mutex.withLock {
                     invocations.remove(id)
-                    requests.keys.removeAll { it.invocationId == id }
+                    hosts.remove(id)
                 }
             }
         }
     }
 
-    // The inputs the closure and the flows it reads pulled, decoded like those of an invocation.
-    private fun FlowClosure.inputs(): Map<Short, Any?> = buildMap {
+    // The inputs the closure and the flows it reads pulled, like those of an invocation.
+    private fun FlowClosure.inputs(): Map<Short, Leaf?> = buildMap {
         fun add(closure: FlowClosure) {
-            closure.inputs.forEach { put(it.index, it.leaf?.value) }
+            closure.inputs.forEach { put(it.index, it.leaf) }
             closure.locals.forEach { (it.leaf as? Leaf.OfFlow)?.let { flow -> add(flow.closure) } }
         }
 
@@ -291,13 +338,36 @@ internal class ServerSession private constructor(
         }
     }
 
+    // The capacities are those of the collectors of the client, by index, then the collector of a
+    // collected flow. The senders of the collectors run in the scope.
     private inner class Host(
         private val id: Long,
         private val program: InstalledProgram,
-        private val inputs: Map<Short, Any?>
+        private val inputs: Map<Short, Leaf?>,
+        capacities: Map<Short, Int>,
+        collected: Collected?,
+        private val scope: CoroutineScope
     ) : InvocationHost {
 
-        private var nextRequest = 0
+        private val layouts = program.layouts
+
+        // The client flows the program reads, by collection, and the collectors it emits to, by
+        // index.
+        private val streams = mutableMapOf<Long, ClientStream>()
+
+        private val outboxes = buildMap {
+            capacities.forEach { (index, capacity) ->
+                val layout = layouts.collectors[index.toInt()]
+                put(index, Outbox(index, capacity, layouts.table, layout))
+            }
+
+            if (collected != null) {
+                put(
+                    COLLECTOR,
+                    Outbox(COLLECTOR, collected.capacity, collected.table, collected.element)
+                )
+            }
+        }
 
         @Volatile
         override var ended = false
@@ -306,57 +376,72 @@ internal class ServerSession private constructor(
         override val expired: Boolean
             get() = this@ServerSession.ended
 
+        override val session: Job
+            get() = serving
+
+        // The calls of the callbacks of the client waiting for their reply, by call, with the
+        // layouts of the callback.
+        private val calls = mutableMapOf<Long, Pair<CompletableDeferred<CallbackReply>, Short>>()
+        private var nextCall = 0L
+
+        override suspend fun callback(index: Short, values: List<RuntimeValue>): CallbackReply {
+            checkActive()
+
+            val layout = layouts.callbacks.getOrNull(index.toInt())
+                ?: invalid("Callback $index does not exist")
+
+            val leaves = values.map { it.leaf(resources) }
+            val reply = CompletableDeferred<CallbackReply>()
+            val call = mutex.withLock { nextCall++.also { calls[it] = reply to layout.result } }
+
+            send(CallbackCall, id) {
+                writeShort(index)
+                writeLong(call)
+                layouts.table.encodeElement(this, leaves, layout.values)
+            }
+
+            return reply.await()
+        }
+
+        // The call, then whether the callback gave its result, its leaves, or failed, its fault.
+        // The leaves are decoded in the session loop, which owns the message, so a reply to a call
+        // no longer waited for is dropped before.
+        suspend fun reply(message: Reader) {
+            val call = message.readLong()
+            val (reply, result) = mutex.withLock { calls.remove(call) } ?: return
+
+            val outcome = if (message.readBoolean()) {
+                CallbackReply.Result(layouts.table.decodeElement(message, result).map { value(it) })
+            } else {
+                CallbackReply.Failed(message.decodeFault())
+            }
+
+            reply.complete(outcome)
+        }
+
+        // The senders stop with the invocation, along with what they still hold.
         fun end() {
             ended = true
+            scope.coroutineContext.cancelChildren()
         }
 
         override suspend fun closeUnkept(resources: List<AutoCloseable>) =
             this@ServerSession.resources.closeUnkept(resources)
 
-        // Sends the request with its id, then suspends until the client replied.
-        private suspend fun <T> request(
-            kind: MessageKind,
-            decode: Reader.() -> T,
-            body: Writer.() -> Unit
-        ): T {
-            // The client no longer answers an invocation that ended, like one a lambda runs in.
-            check(!ended) { "The program of this lambda ended, its client is gone" }
-
-            val request = nextRequest++
-            val pending = PendingRequest(decode)
-
-            mutex.withLock { requests[RequestIds(id, request)] = pending }
-
-            send(kind, id) {
-                writeInt(request)
-                body()
-            }
-
-            return pending.value.await()
+        // The client no longer answers an invocation that ended, like one a lambda runs in.
+        private fun checkActive() = check(!ended) {
+            "The program of this lambda ended, its client is gone"
         }
 
         // A resource is resolved when read, so a handle closed meanwhile fails the program.
+        // A collection comes whole, as the leaves of its elements or entries, a sealed value as
+        // those of its case.
         override suspend fun import(index: Short): RuntimeValue {
             if (index !in inputs) {
                 invalid("Local $index is not an input")
             }
 
-            val value = inputs[index]
-
-            // A resource stays on the server, the client only sends its id.
-            if (value is ResourceId) {
-                return RuntimeValue.OfHandle(resources.resolve(value))
-            }
-
-            val type = program.locals[index.toInt()]
-
-            // A collection comes whole, as the typed leaves of its elements or entries, a sealed
-            // value as those of its case.
-            if (value != null && type.isWhole) {
-                return value(type.leaf(value))
-            }
-
-            return RuntimeValue.of(type, value)
+            return value(inputs[index])
         }
 
         override suspend fun forget(resource: AutoCloseable) = resources.forget(resource)
@@ -371,6 +456,15 @@ internal class ServerSession private constructor(
         override fun fault(namespace: Short, identifier: Short): ServerFault<*> =
             service(namespace).faults.getOrNull(identifier.toInt())
                 ?: invalid("Fault $identifier of service $namespace does not exist")
+
+        override fun compositeText(key: Long): (ResourceArgumentReader) -> String =
+            composite(key).text
+
+        override fun compositeOrder(key: Long): CompositeOrder<*> =
+            composite(key).order ?: invalid("The composite $key has no order")
+
+        private fun composite(key: Long): ServerComposite =
+            composites[key] ?: invalid("No service declares the composite $key")
 
         // Every fault of the server is tried, even those the client does not know.
         // A fault of the service beats every stdlib fault, as a descendant or declared first.
@@ -387,7 +481,7 @@ internal class ServerSession private constructor(
 
         // An older client may not know the fault, so its nearest known ancestor is sent.
         // The model is an instance of every ancestor, and every client knows the root.
-        override fun encode(writer: Writer, match: FaultMatch) {
+        override fun encode(writer: Writer, match: FaultMatch, invocation: Invocation) {
             val fault = generateSequence(match.fault) { it.parent }
                 .first { it is Concrete && it in positions }
 
@@ -395,14 +489,27 @@ internal class ServerSession private constructor(
 
             writer.writeShort(namespace)
             writer.writeShort(identifier)
-            fault.leaves(match.model).forEach { writer.encodeLeaf(it.leaf?.let(Leaf::OfValue)) }
+            fault.leaves(match.model, invocation).forEach { writer.encodeLeaf(it.faultLeaf()) }
         }
 
-        // A root flow, or a flow field of an element of an open collection.
-        override suspend fun open(collection: Long, source: FlowSource.Client) =
+        ///////////////////////////////////////////////////////////////////////////
+        // Client flows
+        ///////////////////////////////////////////////////////////////////////////
+
+        // A root flow, or a flow field of an element of an open collection. The client sends
+        // elements up to the capacity before the server asks for more.
+        override suspend fun open(collection: Long, source: FlowSource.Client): ClientElements {
+            checkActive()
+
+            val capacity = crossingCapacity(source.capacity)
+            val stream = ClientStream(collection, capacity, layout(source))
+
+            mutex.withLock { streams[collection] = stream }
+
             send(StreamOpen, id) {
                 writeLong(collection)
                 writeShort(source.stream)
+                writeInt(capacity)
                 writeBoolean(source.parent != null)
 
                 source.parent?.let { parent ->
@@ -411,26 +518,216 @@ internal class ServerSession private constructor(
                 }
             }
 
-        override suspend fun next(collection: Long): StreamReply = request(
-            kind = StreamNext,
-            decode = { decodeStreamReply() }
-        ) {
-            writeLong(collection)
+            return stream
         }
 
-        override suspend fun close(collection: Long) =
-            send(StreamClose, id) { writeLong(collection) }
+        // The elements of a root flow, or of a nested flow of the elements of its parent.
+        private suspend fun layout(source: FlowSource.Client): Short {
+            val parent = source.parent
 
-        // Suspends until the client collector took the element.
-        override suspend fun emit(collector: Short, leaves: List<RuntimeValue>) {
-            val encoded = leaves.map { it.leaf(resources) }
-
-            val failure = request(kind = CollectorEmit, decode = { decodeFailure() }) {
-                writeShort(collector)
-                encoded.forEach { encodeLeaf(it) }
+            if (parent == null) {
+                return layouts.streams.getOrNull(source.stream.toInt())
+                    ?: invalid("Flow ${source.stream} does not exist")
             }
 
-            failure?.let { throw ProgramException(it) }
+            val elements = mutex.withLock { streams[parent.collection] }?.layout
+                ?: invalid("The parent of a nested flow is not open")
+
+            return layouts.table.nested(elements, source.stream.toInt())
+        }
+
+        override suspend fun close(collection: Long) {
+            mutex.withLock { streams.remove(collection) }
+            send(StreamClose, id) { writeLong(collection) }
+        }
+
+        // Elements of a client flow, decoded in the session loop, which owns the message. Those
+        // of a flow the program stopped reading are dropped.
+        suspend fun elements(message: Reader) {
+            val collection = message.readLong()
+            mutex.withLock { streams[collection] }?.receive(message)
+        }
+
+        // A client flow the program reads. The client gets credit for the capacity, then the
+        // server gives back what it took, half the capacity at a time. Without capacity, the
+        // server asks for each element when it needs one, like a rendezvous channel.
+        private inner class ClientStream(
+            private val collection: Long,
+            private val capacity: Int,
+            val layout: Short
+        ) : ClientElements {
+
+            private val replies = Channel<StreamReply>(Channel.UNLIMITED)
+            private var taken = 0
+            private var untold = 0
+
+            // The credit the client got, and the elements it sent.
+            @Volatile
+            private var granted = capacity.toLong()
+            private var received = 0L
+
+            // The elements, then whether the flow ended.
+            fun receive(message: Reader) {
+                val count = message.readInt()
+                received += count
+
+                check(received <= granted) {
+                    "The client sent more elements of collection $collection than it was asked"
+                }
+
+                repeat(count) {
+                    push(StreamReply.Next(layouts.table.decodeElement(message, layout)))
+                }
+
+                when (StreamStatus.decode(message)) {
+                    Open -> Unit
+                    End -> push(StreamReply.End)
+                    Failed -> push(StreamReply.Failed(message.decodeFault()))
+                }
+            }
+
+            private fun push(reply: StreamReply) {
+                val _ = replies.trySend(reply)
+            }
+
+            // On the invocation dispatcher, like the program reading the flow.
+            override suspend fun next(): StreamReply {
+                checkActive()
+
+                val reply = replies.tryReceive().getOrNull() ?: run {
+                    if (capacity == 0) {
+                        request(1)
+                    }
+
+                    replies.receive()
+                }
+
+                if (reply is StreamReply.Next) {
+                    taken++
+                    untold++
+
+                    if (capacity > 0 && untold >= max(1, capacity / 2)) {
+                        request(untold)
+                    }
+                }
+
+                return reply
+            }
+
+            // The current element tells the client the ones it no longer keeps for nested flows.
+            private suspend fun request(count: Int) {
+                granted += count
+                untold = 0
+
+                send(StreamRequest, id) {
+                    writeLong(collection)
+                    writeInt(count)
+                    writeInt(taken - 1)
+                }
+            }
+        }
+
+        ///////////////////////////////////////////////////////////////////////////
+        // Client collectors
+        ///////////////////////////////////////////////////////////////////////////
+
+        // The session keeps a resource an element holds, the client receives its id.
+        override suspend fun emit(collector: Short, leaves: List<RuntimeValue>) {
+            checkActive()
+
+            val outbox = outboxes[collector] ?: invalid("Collector $collector does not exist")
+            outbox.emit(leaves.map { it.leaf(resources) })
+        }
+
+        // How many elements a collector took, decoded in the session loop.
+        fun ack(message: Reader) {
+            val collector = message.readShort()
+            checkNotNull(outboxes[collector]) { "Collector $collector does not exist" }.ack(message)
+        }
+
+        // Sends what the collectors still hold.
+        suspend fun flush() = outboxes.values.forEach { it.flush() }
+
+        // The elements the program emits to a client collector, sent in batches as it goes on.
+        // Without capacity, an emit returns once the collector took its element, and fails with
+        // it, like a Kotlin emit. With one, the program runs up to it ahead of the collector, like
+        // a flow collected through buffer.
+        private inner class Outbox(
+            private val collector: Short,
+            private val capacity: Int,
+            private val table: LayoutTable,
+            private val layout: Short
+        ) {
+
+            private val elements = Channel<List<Leaf?>>(Channel.UNLIMITED)
+
+            // Without capacity, the emits waiting for their element to be taken, oldest first,
+            // each completed with the failure of the collector, if any.
+            private val waiting = Channel<CompletableDeferred<RuntimeThrowable?>>(Channel.UNLIMITED)
+
+            // With a capacity, the room the collector has left. An unlimited one always has some.
+            private val room = when (capacity) {
+                0, Channel.UNLIMITED -> null
+                else -> Semaphore(capacity)
+            }
+
+            // Sends what the program emitted meanwhile in one message. Without capacity, the
+            // program waits for each element, so each one leaves alone, at once.
+            private val sender = if (capacity == 0) null else scope.launch {
+                for (first in elements) {
+                    val batch = mutableListOf(first)
+
+                    while (true) {
+                        batch += elements.tryReceive().getOrNull() ?: break
+                    }
+
+                    deliver(batch)
+                }
+            }
+
+            // On the invocation dispatcher, like the program emitting.
+            suspend fun emit(leaves: List<Leaf?>) {
+                if (sender != null) {
+                    room?.acquire()
+                    elements.send(leaves)
+                    return
+                }
+
+                val taken = CompletableDeferred<RuntimeThrowable?>()
+
+                waiting.send(taken)
+                deliver(listOf(leaves))
+                taken.await()?.let { throw ProgramException(it) }
+            }
+
+            // The count of elements, then whether the last one failed, with its fault.
+            fun ack(message: Reader) {
+                val count = message.readInt()
+                val failure = if (message.readBoolean()) message.decodeFault() else null
+
+                repeat(count) { index ->
+                    if (sender == null) {
+                        val taken = checkNotNull(waiting.tryReceive().getOrNull()) {
+                            "Collector $collector took elements it was never sent"
+                        }
+
+                        val _ = taken.complete(failure.takeIf { index == count - 1 })
+                    } else {
+                        checkNotNull(room) { "Collector $collector never makes the program wait" }
+                            .release()
+                    }
+                }
+            }
+
+            suspend fun flush() {
+                elements.close()
+                sender?.join()
+            }
+
+            private suspend fun deliver(batch: List<List<Leaf?>>) = send(CollectorEmit, id) {
+                writeShort(collector)
+                encodeCollection(batch) { element -> table.encodeElement(this, element, layout) }
+            }
         }
 
         override suspend fun value(leaf: Leaf?): RuntimeValue = when (leaf) {
@@ -454,18 +751,6 @@ internal class ServerSession private constructor(
         private suspend fun values(leaves: List<Leaf?>): List<RuntimeValue> =
             leaves.map { value(it) }
 
-        // The status, then the typed leaves of an element or the fault of the failure.
-        private fun Reader.decodeStreamReply(): StreamReply =
-            when (StreamStatus.decode(this)) {
-                Element -> StreamReply.Next(decodeList { decodeLeaf() })
-                End -> StreamReply.End
-                Failed -> StreamReply.Failed(decodeFault())
-            }
-
-        // Whether the client collector failed, then its fault.
-        private fun Reader.decodeFailure(): RuntimeThrowable? =
-            if (readBoolean()) decodeFault() else null
-
         // A concrete fault the client knows, its typed leaves, then its cause, down to the root.
         // The model is built here, like the one of a fault a program creates.
         private fun Reader.decodeFault(): RuntimeThrowable {
@@ -476,24 +761,31 @@ internal class ServerSession private constructor(
                 ?: invalid("Fault $identifier of service $namespace is abstract")
 
             val leaves = decodeList { decodeLeaf() }.map(::faultValue)
-            val model = fault.read(StackArgumentReader(ArrayDeque(leaves.asReversed())))
+            val model = fault.read(StackResourceArgumentReader(ArrayDeque(leaves.asReversed())))
             val cause = if (readBoolean()) decodeFault() else null
 
             return RuntimeThrowable.Fault(FaultMatch(fault, model), cause)
         }
 
-        // Faults hold no resources nor collections.
+        // Faults hold no resources nor flows, which would outlive the call raising them.
         private fun faultValue(leaf: Leaf?): RuntimeValue = when (leaf) {
             null -> RuntimeValue.Null
             is Leaf.OfValue -> RuntimeValue.of(leaf.builtin)
             is Leaf.OfResource -> invalid("A fault cannot hold a resource")
-
-            is Leaf.OfList, is Leaf.OfSet, is Leaf.OfMap ->
-                invalid("A fault cannot hold a collection")
-
             is Leaf.OfFlow -> invalid("A fault cannot hold a flow")
-            is Leaf.OfSealed -> invalid("A fault cannot hold a sealed value")
+            is Leaf.OfSealed -> sealedHandle(leaf.case, leaf.leaves.map(::faultValue))
+            is Leaf.OfList -> collectionHandle(ValueType.OfList, faultElements(leaf.elements))
+            is Leaf.OfSet -> collectionHandle(ValueType.OfSet, faultElements(leaf.elements))
+
+            is Leaf.OfMap -> mapHandle(
+                leaf.entries.map { (key, value) ->
+                    key.map(::faultValue) to value.map(::faultValue)
+                }
+            )
         }
+
+        private fun faultElements(elements: List<List<Leaf?>>): List<List<RuntimeValue>> =
+            elements.map { it.map(::faultValue) }
 
         private fun service(namespace: Short): ConnectedService =
             services.getOrNull(namespace.toInt()) ?: invalid("Service $namespace does not exist")

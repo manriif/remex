@@ -84,6 +84,6 @@ internal interface TimeScopeImpl<R : Any> : ScopeContext<R> {
             nanoseconds = BuiltinType.Int(nanoseconds)
         )
 
-        return CompositeReferenceImpl(transfer)
+        return CompositeReferenceImpl(transfer, DurationMapper)
     }
 }

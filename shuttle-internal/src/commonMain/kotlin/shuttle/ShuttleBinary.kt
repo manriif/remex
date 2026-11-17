@@ -7,6 +7,7 @@ import shuttle.codec.decode
 import shuttle.codec.decodeList
 import shuttle.codec.encode
 import shuttle.codec.encodeCollection
+import shuttle.session.ProgramLayouts
 import shuttle.transport.Reader
 import shuttle.transport.Writer
 import shuttle.value.Value
@@ -15,7 +16,8 @@ import shuttle.value.ValueType
 public class ShuttleBinary(
     public val code: Bytecode,
     public val constants: List<Value<*>>,
-    public val locals: List<ValueType<*>>
+    public val locals: List<ValueType<*>>,
+    public val layouts: ProgramLayouts
 ) {
 
     ///////////////////////////////////////////////////////////////////////////
@@ -35,6 +37,8 @@ public class ShuttleBinary(
             encodeCollection(value.locals) { value ->
                 ValueType.Codec.encode(value)
             }
+
+            ProgramLayouts.encode(value.layouts)
         }
 
         override fun Reader.decode(): ShuttleBinary = ShuttleBinary(
@@ -45,6 +49,7 @@ public class ShuttleBinary(
             locals = decodeList {
                 ValueType.Codec.decode()
             },
+            layouts = ProgramLayouts.decode()
         )
     }
 }

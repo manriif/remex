@@ -48,3 +48,20 @@ public fun <M : Any> Importer<M>.createSealed(type: SealedType<M>): SealedRefere
 @ShuttleGeneratedApi
 public fun <M> DescriptorScope<SealedReference<M>>.describeSealedProperty(): Unit =
     property(self())
+
+// The adapter of a nullable sealed element, like one of a List<SqlValue?>: one leaf, null for an
+// absent value, like a nullable sealed field. Shuttle uses it like the companion of the class.
+@ShuttleGeneratedApi
+public class NullableSealedAdapter<M : Any>(private val type: SealedType<M>) :
+    TransferAdapter<M?, SealedReference<M?>> {
+
+    override fun Importer<M?>.create(): SealedReference<M?> = importOptionalSealed(self(), type)
+
+    override fun DescriptorScope<SealedReference<M?>>.describe(): Unit = property(self())
+
+    override fun Exporter<SealedReference<M?>>.describe(): SealedReference<M?> =
+        exportOptionalSealed(self(), type)
+
+    override fun Converter.convert(export: SealedReference<M?>): M? =
+        export.optionalSealedValue(type)
+}

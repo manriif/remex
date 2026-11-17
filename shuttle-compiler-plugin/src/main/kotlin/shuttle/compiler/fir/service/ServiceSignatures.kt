@@ -31,9 +31,11 @@ import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.ConeKotlinTypeProjectionIn
 import org.jetbrains.kotlin.fir.types.ConeKotlinTypeProjectionOut
 import org.jetbrains.kotlin.fir.types.ConeLookupTagBasedType
+import org.jetbrains.kotlin.fir.types.ConeStarProjection
 import org.jetbrains.kotlin.fir.types.ConeTypeParameterType
 import org.jetbrains.kotlin.fir.types.FirFunctionTypeRef
 import org.jetbrains.kotlin.fir.types.FirResolvedTypeRef
+import org.jetbrains.kotlin.fir.types.FirStarProjection
 import org.jetbrains.kotlin.fir.types.FirTypeProjectionWithVariance
 import org.jetbrains.kotlin.fir.types.FirTypeRef
 import org.jetbrains.kotlin.fir.types.FirUserTypeRef
@@ -51,6 +53,7 @@ import org.jetbrains.kotlin.types.Variance
 import shuttle.compiler.Kotlinx
 import shuttle.compiler.Shuttle
 import shuttle.compiler.fir.adapter.KotlinCollections
+import shuttle.compiler.fir.adapter.KotlinPrimitiveArrays
 import shuttle.compiler.fir.adapter.KotlinTuples
 import shuttle.compiler.fir.declaringFile
 import shuttle.compiler.fir.resolveIn
@@ -63,7 +66,8 @@ import shuttle.compiler.fir.resolveIn
 // its type parameter read as AnyValue and its lambdas as function types. Like Kotlin's trailing
 // lambdas, the function-typed parameters a normal function ends with take the lambdas of
 // programs, which the server calls. They cross no wire. A var property is its getter, then its
-// setter, which takes the value. A program-only function has no direct call.
+// setter, which takes the value. A program-only function has no direct call. A vararg parameter
+// crosses as its array, like Kotlin's. A callback of the client is a value, never a lambda.
 internal class SignatureFunction(
     val name: Name,
     val receiver: SignatureType?,
@@ -85,6 +89,8 @@ internal class SignatureFunction(
     val crossinline: Set<Name> = emptySet(),
     val ignorable: Boolean = false,
     val infix: Boolean = false,
+    val vararg: Name? = null,
+    val callbacks: Set<Name> = emptySet(),
     // The declaration, where its diagnostics are reported. Absent for a compiled library.
     val source: KtSourceElement? = null
 ) {
@@ -92,8 +98,14 @@ internal class SignatureFunction(
     val flow: Boolean
         get() = output.classId == Kotlinx.Coroutines.Flow.flow && !output.nullable
 
+    // The callback that is not suspend, which makes the server wait for the client.
+    val waitingCallback: Pair<Name, SignatureType>?
+        get() = parameters.firstOrNull { (name, type) ->
+            name in callbacks && type.isLambda && !type.isSuspendLambda
+        }
+
     val lambdas: List<Pair<Name, SignatureType>>
-        get() = parameters.takeLastWhile { it.second.isLambda }
+        get() = parameters.takeLastWhile { it.second.isLambda && it.first !in callbacks }
 
     // The parameters that cross the wire.
     val values: List<Pair<Name, SignatureType>>
@@ -133,7 +145,7 @@ internal class SignatureFunction(
 
         val inputs = listOfNotNull(receiver) + values.map { it.second }
 
-        if (inputs.any { it.nullable || it.arguments.isNotEmpty() } || values.size > 1) {
+        if (inputs.any { !it.isPlain } || values.size > 1) {
             return false
         }
 
@@ -147,7 +159,7 @@ internal class SignatureFunction(
     // The output crosses as it is when it has no nullable or generic type, through a synthesized
     // model wrapping it otherwise.
     val isPlainOutput: Boolean
-        get() = !output.nullable && output.arguments.isEmpty()
+        get() = output.isPlain
 
     // The fields of the synthesized input: the receiver, unless it is an object, the
     // parameters but the lambdas, then the collector of a flow.
@@ -164,15 +176,22 @@ internal class SignatureFunction(
 
 // A type with its nullability and its type arguments. A function type with a receiver has it as
 // its first argument, like Kotlin's FunctionN. A type parameter is AnyValue with its name. An
-// argument keeps its variance, like the in of MutableCollection<in T>.
+// argument keeps its variance, like the in of MutableCollection<in T>, or is a star projection,
+// like the one of Comparable<*>, which only an inline function takes.
 internal class SignatureType(
     val classId: ClassId,
     val nullable: Boolean,
     val arguments: List<SignatureType>,
     val extension: Boolean = false,
     val parameter: Name? = null,
-    val variance: Variance = Variance.INVARIANT
+    val variance: Variance = Variance.INVARIANT,
+    val star: Boolean = false
 ) {
+
+    companion object {
+
+        val Star = SignatureType(AnyClass, nullable = true, arguments = emptyList(), star = true)
+    }
 
     fun withVariance(variance: Variance): SignatureType =
         SignatureType(classId, nullable, arguments, extension, parameter, variance)
@@ -194,9 +213,18 @@ internal class SignatureType(
         return SignatureType(classId, nullable, replaced, extension, parameter, variance)
     }
 
+    // A type crossing as it is, like a builtin or a model, unlike a nullable or generic type, or a
+    // primitive array, which crosses as the list of its elements.
+    val isPlain: Boolean
+        get() = !nullable && arguments.isEmpty() && classId !in KotlinPrimitiveArrays
+
     // The type as written, like kotlin/collections/List<kotlin/Int>?.
     val canonical: String
         get() {
+            if (star) {
+                return "*"
+            }
+
             val arguments = arguments.takeIf { it.isNotEmpty() }
                 ?.joinToString(",", "<", ">") { it.canonical }
                 .orEmpty()
@@ -214,6 +242,12 @@ internal class SignatureType(
 
     val holdsLambda: Boolean
         get() = isLambda || arguments.any { it.holdsLambda }
+
+    val holdsStar: Boolean
+        get() = star || arguments.any { it.holdsStar }
+
+    val holdsTypeParameter: Boolean
+        get() = parameter != null || arguments.any { it.holdsTypeParameter }
 
     // Whether a marker is the type or one of its type arguments.
     fun holdsMarker(markers: List<ClassId>): Boolean =
@@ -240,25 +274,43 @@ internal class SignatureType(
 
     // The type the server function takes or returns: a marker is its bound concrete type, like
     // the parameter of an annotated function, in the collections, maps, pairs, triples, flows and
-    // lambdas it is part of too. A model keeps its handles, as declared.
+    // lambdas it is part of too. A model keeps its handles, as declared. A type parameter of a
+    // generic function is the one of the server function.
     fun server(
         bindings: Map<ClassId, ClassId>,
         resources: List<ClassId>,
-        handles: List<ClassId>
-    ): ConeClassLikeType {
+        handles: List<ClassId>,
+        typeParameter: (name: Name, nullable: Boolean) -> ConeKotlinType = { name, _ ->
+            error("Type parameter $name is not declared")
+        }
+    ): ConeKotlinType {
+        parameter?.let { return typeParameter(it, nullable) }
+
         bindings[classId]?.let { return it.constructClassLikeType(emptyArray(), nullable) }
 
+        // A generic model holding a type parameter, like Box<T>, takes the server's own.
         val container = isLambda ||
                 classId in KotlinCollections ||
                 classId in KotlinTuples ||
                 classId == StandardClassIds.Map ||
-                classId in Kotlinx.Coroutines.Flow.streams
+                classId in Kotlinx.Coroutines.Flow.streams ||
+                holdsTypeParameter
 
         if (!container) {
             return wire(resources, handles)
         }
 
-        val types = arguments.map { it.server(bindings, resources, handles) }
+        // An argument keeps its variance, like the out of the Array<out T> of a vararg.
+        val types = arguments.map { argument ->
+            val type = argument.server(bindings, resources, handles, typeParameter)
+
+            when (argument.variance) {
+                Variance.IN_VARIANCE -> ConeKotlinTypeProjectionIn(type)
+                Variance.OUT_VARIANCE -> ConeKotlinTypeProjectionOut(type)
+                Variance.INVARIANT -> type
+            }
+        }
+
         val attributes = if (isLambda && extension) ExtensionFunction else ConeAttributes.Empty
 
         return classId.constructClassLikeType(types.toTypedArray(), nullable, attributes)
@@ -447,7 +499,7 @@ private fun FirNamedFunction.signature(
     val inline = member == null && annotations.any { it.classIdIn(file) == InlineAnnotation }
     val generic = typeParameters.map { it.symbol.name }.toSet()
 
-    if (!abstract || generic.isNotEmpty() && !inline) {
+    if (!abstract) {
         return null
     }
 
@@ -462,16 +514,39 @@ private fun FirNamedFunction.signature(
 
     val nullDefaulted = valueParameters.filter { it.defaultValue.isNullLiteral }.map { it.name }
 
+    val callbacks = valueParameters.filter { parameter ->
+        parameter.annotations.any { it.classIdIn(file) == ClientCallbackAnnotation }
+    }
+
     val parameters = valueParameters.map { parameter ->
-        val type = parameter.returnTypeRef.signatureType(file, generic) ?: return null
+        val written = parameter.returnTypeRef.signatureType(file, generic) ?: return null
+
+
+        // Once resolved, the type of a vararg parameter is its array.
+        val type = if (parameter.isVararg && parameter.returnTypeRef !is FirResolvedTypeRef) {
+            written.varargArray()
+        } else {
+            written
+        }
+
         parameter.name to type
+    }
+
+    val receiver = (receiver(file, member, generic) ?: return null).singleOrNull()
+    val output = returnTypeRef.signatureType(file, generic) ?: return null
+
+    // Only an inline function takes a star projection, which its client service writes.
+    val types = listOfNotNull(receiver, output) + parameters.map { it.second }
+
+    if (!inline && types.any { it.holdsStar }) {
+        return null
     }
 
     return SignatureFunction(
         name = name,
-        receiver = (receiver(file, member, generic) ?: return null).singleOrNull(),
+        receiver = receiver,
         parameters = parameters,
-        output = returnTypeRef.signatureType(file, generic) ?: return null,
+        output = output,
         suspend = status.isSuspend,
         operator = status.isOperator,
         inline = inline,
@@ -486,8 +561,32 @@ private fun FirNamedFunction.signature(
         crossinline = crossinline.map { it.name }.toSet(),
         ignorable = annotations.any { it.classIdIn(file) == IgnorableAnnotation },
         infix = status.isInfix,
+        vararg = valueParameters.firstOrNull { it.isVararg }?.name,
+        callbacks = callbacks.map { it.name }.toSet(),
         source = source
     )
+}
+
+// The type of the elements of the array of a vararg parameter: the argument of its Array, or the
+// builtin of its primitive array.
+internal val SignatureType.varargElement: SignatureType
+    get() = when (val element = KotlinPrimitiveArrays[classId]) {
+        null -> arguments.single()
+        else -> SignatureType(element, nullable = false, arguments = emptyList())
+    }
+
+// The array a vararg parameter holds its elements in, like Kotlin's: a primitive or unsigned array
+// for a non-null number, char or boolean, an Array<out T> otherwise.
+private fun SignatureType.varargArray(): SignatureType {
+    val array = StandardClassIds.primitiveArrayTypeByElementType[classId]
+        ?: StandardClassIds.unsignedArrayTypeByElementType[classId]
+
+    if (array != null && !nullable) {
+        return SignatureType(array, nullable = false, arguments = emptyList())
+    }
+
+    val element = withVariance(Variance.OUT_VARIANCE)
+    return SignatureType(StandardClassIds.Array, nullable = false, arguments = listOf(element))
 }
 
 // The name a @JvmName gives, read as written.
@@ -513,6 +612,7 @@ private fun FirAnnotation.classIdIn(file: FirFile?): ClassId? =
 
 private val InlineAnnotation = Shuttle.Annotation.Inline.classId
 private val CrossinlineAnnotation = Shuttle.Annotation.Crossinline.classId
+private val ClientCallbackAnnotation = Shuttle.Annotation.ClientCallback.classId
 private val JvmNameAnnotation = JvmStandardClassIds.Annotations.JvmName
 private val IgnorableAnnotation = StandardClassIds.Annotations.IgnorableReturnValue
 private val AnyClass = StandardClassIds.Any
@@ -536,6 +636,11 @@ private fun FirProperty.signatures(
 
     val receiver = (receiver(file, member) ?: return emptyList()).singleOrNull()
     val type = returnTypeRef.signatureType(file) ?: return emptyList()
+
+    // A property is never inline, so it takes no star projection.
+    if (listOfNotNull(receiver, type).any { it.holdsStar }) {
+        return emptyList()
+    }
 
     val getter = SignatureFunction(
         name = name,
@@ -611,6 +716,10 @@ private fun FirUserTypeRef.userType(file: FirFile?, generic: Set<Name>): Signatu
     val classId = file?.let { names.resolveIn(it, it.moduleData.session) } ?: return null
 
     val arguments = qualifier.last().typeArgumentList.typeArguments.map { argument ->
+        if (argument is FirStarProjection) {
+            return@map SignatureType.Star
+        }
+
         val projection = argument as? FirTypeProjectionWithVariance ?: return null
         val type = projection.typeRef.signatureType(file, generic) ?: return null
 
@@ -666,6 +775,10 @@ private fun ConeKotlinType.signatureType(session: FirSession?): SignatureType? {
     val type = session?.let { written.fullyExpandedType(it) } ?: written
 
     val arguments = type.typeArguments.map { argument ->
+        if (argument is ConeStarProjection) {
+            return@map SignatureType.Star
+        }
+
         val variance = when (argument) {
             is ConeKotlinTypeProjectionIn -> Variance.IN_VARIANCE
             is ConeKotlinTypeProjectionOut -> Variance.OUT_VARIANCE
@@ -698,7 +811,7 @@ private fun FirSession.isObject(classId: ClassId): Boolean {
     return symbol?.classKind == ClassKind.OBJECT
 }
 
-private fun FirSession.isModel(classId: ClassId): Boolean {
+internal fun FirSession.isModel(classId: ClassId): Boolean {
     val symbol = symbolProvider.getClassLikeSymbolByClassId(classId) ?: return false
 
     return ModelAnnotations.any { symbol.hasAnnotation(it, this) }

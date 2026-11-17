@@ -5,13 +5,19 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import shuttle.client.adapter.adapter
 import shuttle.client.ShuttleClient
-import shuttle.client.dsl.reference.CompareBy
-import shuttle.client.dsl.reference.CompareByDescending
-import shuttle.client.dsl.reference.NaturalOrder
-import shuttle.client.dsl.reference.Reversed
-import shuttle.client.dsl.reference.ReverseOrder
-import shuttle.client.dsl.reference.Then
-import shuttle.client.dsl.reference.ThenByDescending
+import shuttle.client.stdlib.dsl.CompareBy
+import shuttle.client.stdlib.dsl.MinWith
+import shuttle.client.stdlib.dsl.MaxWithOrNull
+import shuttle.client.stdlib.dsl.MaxWith
+import shuttle.client.stdlib.dsl.CompareValues
+import shuttle.client.stdlib.dsl.Comparator
+import shuttle.client.stdlib.dsl.CompareByDescending
+import shuttle.client.stdlib.dsl.NaturalOrder
+import shuttle.client.stdlib.dsl.Reversed
+import shuttle.client.stdlib.dsl.ReverseOrder
+import shuttle.client.stdlib.dsl.Then
+import shuttle.client.stdlib.dsl.ToIntOrNull
+import shuttle.client.stdlib.dsl.ThenByDescending
 import shuttle.client.stdlib.dsl.ReduceIndexedOrNull
 import shuttle.client.stdlib.dsl.ReduceRightOrNull
 import shuttle.client.stdlib.dsl.ReduceRight
@@ -29,12 +35,15 @@ import shuttle.client.stdlib.dsl.UnsupportedOperationException
 import shuttle.client.invocable.await
 import shuttle.collection.dsl.Square
 import shuttle.collection.dsl.Doubled
+import shuttle.collection.dsl.Fill
 import shuttle.collection.dsl.GridSum
+import shuttle.collection.dsl.Joined
 import shuttle.collection.dsl.Rank
 import shuttle.collection.dsl.ScoreSum
 import shuttle.collection.dsl.Measure
 import shuttle.collection.dsl.PairUp
 import shuttle.collection.dsl.Sum
+import shuttle.collection.dsl.Summed
 import shuttle.collection.dsl.SumIfAny
 import shuttle.collection.dsl.SumOrNull
 import shuttle.collection.dsl.Table
@@ -136,6 +145,107 @@ import shuttle.client.stdlib.dsl.Subtract
 import shuttle.client.stdlib.dsl.Contains
 
 class CollectionTest {
+
+    // A program writes a byte array like Kotlin, and a function fills the array it passes, which
+    // the program reads back.
+    @Test
+    fun byteArrayWrites() = collection { client ->
+        val written by client.programs.creating(Int.adapter, String.adapter) { size ->
+            val bytes by ByteArray(size)
+
+            bytes[0] = Literal(1.toByte())
+            bytes[Literal(1)] = Literal(2.toByte())
+            Fill(bytes, Literal(9.toByte()), Literal(2))
+
+            Return(bytes.ContentToString())
+        }
+
+        assertEquals("[1, 2, 9, 9]", written(4))
+    }
+
+    // A vararg parameter takes several values, none, or an array spread with *, like Kotlin's, in
+    // direct calls and in programs.
+    @Test
+    fun varargs() = collection { client ->
+        assertEquals("a,b,c", client.joined(",", "a", "b", "c"))
+        assertEquals("", client.joined(","))
+        assertEquals("x-y", client.joined("-", *arrayOf("x", "y")))
+        assertEquals(6, client.summed(1, 2, 3))
+        assertEquals(0, client.summed())
+
+        val joined by client.programs.creating(String.adapter, String.adapter) { separator ->
+            val parts by Joined(separator, Literal("a"), Literal("b"))
+            val none by Joined(separator)
+            val sums = Summed(Literal(1), Literal(2)).ToString() + Summed().ToString()
+
+            Return(parts + "|" + none + "|" + sums)
+        }
+
+        assertEquals("a;b||30", joined(";"))
+    }
+
+    // A comparator with its own comparison, like Kotlin's Comparator { a, b -> }, sorts in the
+    // program, alone or after keys. MaxWith and MinWith compare the same way.
+    @Test
+    fun customComparators() = collection { client ->
+        val ordered by client.programs.creating(Batch, String.adapter) { batch ->
+            val points = batch.points
+            val byYDescending = Comparator<Point.Import> { a, b -> CompareValues(b.y, a.y) }
+            val sorted = points.SortedWith(byYDescending)
+            val mixed = points.SortedWith(CompareBy<Point.Import> { it.x } Then byYDescending)
+            val max by points.MaxWith(byYDescending)
+            val min by points.MinWith(byYDescending)
+            val bigger = batch.values.Filter { it GreaterThan Literal(9) }
+            val none = bigger.MaxWithOrNull(Comparator { a, b -> CompareValues(a, b) })
+
+            val texts = listOf(sorted, mixed).map { list ->
+                list.JoinToString(Literal(",")) { it.x.ToString() + it.y.ToString() }
+            }
+
+            texts[0] + "/" + texts[1] + "/" + max.x.ToString() + max.y.ToString() + "/" +
+                    min.x.ToString() + min.y.ToString() + "/" + none.ToString()
+        }
+
+        val points = listOf(Point(2, 1), Point(1, 5), Point(2, 3), Point(1, 2))
+        val batch = Batch(listOf(3, 1, 2), emptySet(), arrayOf("b"), points)
+
+        assertEquals("15,23,12,21/15,12,23,21/21/15/null", ordered(batch))
+    }
+
+    // A stdlib function takes Kotlin values for its builtins too, like JoinToString(", ").
+    @Test
+    fun kotlinValues() = collection { client ->
+        val joined by client.programs.creating(Batch, String.adapter) { batch ->
+            val taken = batch.values.Take(2)
+            val parts = Literal("a;b,c").Split(";", ",")
+
+            taken.JoinToString(", ") + " " + parts.JoinToString("|", prefix = "[", postfix = "]")
+        }
+
+        val batch = Batch(listOf(3, 1, 2), emptySet(), arrayOf("b"), emptyList())
+
+        assertEquals("3, 1 [a|b|c]", joined(batch))
+    }
+
+    // Split takes several delimiters, strings or chars, like Kotlin's: at each position, the first
+    // one that matches splits the string.
+    @Test
+    fun splitDelimiters() = collection { client ->
+        val split by client.programs.creating(String.adapter, String.adapter) { text ->
+            val words by text.Split(Literal(", "), Literal(";"), Literal(","))
+            val chars by text.Split(Literal(','), Literal(';'))
+            val limited by text.Split(Literal(";"), Literal(","), limit = Literal(2))
+            val cased by text.Split(Literal("B"), ignoreCase = Literal(true))
+
+            Return(
+                words.JoinToString(Literal("|")) + " / " + chars.JoinToString(Literal("|")) +
+                        " / " + limited.JoinToString(Literal("|")) + " / " +
+                        cased.JoinToString(Literal("|"))
+            )
+        }
+
+        assertEquals("a|b|c|d / a| b|c|d / a| b;c,d / a, |;c,d", split("a, b;c,d"))
+    }
 
     // Lists, sets and arrays are iterated, and a list passes to a function taking a flow as one.
     @Test
@@ -610,7 +720,8 @@ class CollectionTest {
         assertEquals(6, result.visited)
     }
 
-    // A comparator sorts by its first key and breaks ties with the next ones, like Kotlin's.
+    // A comparator sorts by its first key and breaks ties with the next ones, a null key first,
+    // like Kotlin's.
     @Test
     fun comparators() = collection { client ->
         val sorted by client.programs.creating(Batch, String.adapter) { batch ->
@@ -627,15 +738,19 @@ class CollectionTest {
                 sorted.JoinToString(Literal(",")) { it.x.ToString() + it.y.ToString() }
             }
 
+            val numbers = ListOf(Literal("3"), Literal("x"), Literal("1"))
+            val byNumber = numbers.SortedWith(CompareBy { it.ToIntOrNull() })
+
             texts.reduce { left, right -> left + "/" + right } + "/" +
                 values.JoinToString(Literal(",")) + "/" +
-                batch.words.SortedWith(NaturalOrder()).JoinToString(Literal(","))
+                batch.words.SortedWith(NaturalOrder()).JoinToString(Literal(",")) + "/" +
+                byNumber.JoinToString(Literal(","))
         }
 
         val points = listOf(Point(2, 1), Point(1, 5), Point(2, 3), Point(1, 2))
         val batch = Batch(listOf(3, 1, 2), emptySet(), arrayOf("b", "c", "a"), points)
 
-        assertEquals("12,15,21,23/21,23,12,15/15,23,12,21/3,2,1/a,b,c", sorted(batch))
+        assertEquals("12,15,21,23/21,23,12,15/15,23,12,21/3,2,1/a,b,c/x,1,3", sorted(batch))
     }
 
     // A map travels whole both ways. Programs read it by key, take its keys and values, build one

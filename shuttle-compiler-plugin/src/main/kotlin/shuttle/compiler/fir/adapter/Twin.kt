@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.fir.types.ConeTypeProjection
 import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.fir.types.isMarkedNullable
+import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
@@ -262,6 +263,10 @@ internal sealed class Twin(
             }
             .toMap()
 
+    // Only an input holds a callback of the client.
+    protected open fun callback(type: ConeClassLikeType, session: FirSession): TwinField =
+        Unsupported
+
     fun field(
         type: ConeKotlinType,
         session: FirSession,
@@ -276,6 +281,11 @@ internal sealed class Twin(
         // Aliases map like the types they stand for.
         val expanded = type.fullyExpandedType(session)
         val argument = expanded.typeArguments.singleOrNull()
+
+        // A function type is a callback of the client, which only an input holds.
+        if (expanded.isFunctionType) {
+            return callback(expanded, session)
+        }
 
         // A composite travels as its transfer, through the mapper its type carries.
         // A nullable one travels like a nullable model, behind a presence leaf.
@@ -470,11 +480,8 @@ internal sealed class Twin(
         val expanded = type.fullyExpandedType(session)
         val argument = expanded.typeArguments.singleOrNull()
 
-        // A sealed element is never null.
-        sealed(expanded, session)?.let { field ->
-            val nullable = field is TwinField.Mapped && expanded.isMarkedNullable
-            return if (nullable) Unsupported else field
-        }
+        // A sealed element is one leaf, null for an absent value, like a nullable sealed field.
+        sealed(expanded, session)?.let { return it }
 
         // A nullable element travels behind a presence leaf, like a nullable field. A nullable
         // builtin is its own optional.
@@ -576,8 +583,9 @@ internal sealed class Twin(
         return TwinField.Mapped(twinId.constructClassLikeType(types.toTypedArray()))
     }
 
-    // A type parameter of a generic model is the type its twin gives it. A nullable one is not
-    // supported yet. Null for any other type.
+    // A type parameter of a generic model is the type its twin gives it. A nullable one is an
+    // optional of it, travelling behind a presence like a nullable model, whatever its argument.
+    // Null for any other type.
     private fun typeParameter(
         type: ConeKotlinType,
         session: FirSession,
@@ -588,7 +596,7 @@ internal sealed class Twin(
 
         val mapped = parameters[parameter] ?: return Unsupported
 
-        return if (type.isMarkedNullable) Unsupported else TwinField.Mapped(mapped)
+        return TwinField.Mapped(if (type.isMarkedNullable) optional(mapped) else mapped)
     }
 
     // A sealed model is one leaf, nullable or not, like SealedReference<SqlValue?>. A case of one
@@ -722,6 +730,27 @@ internal sealed class ImportTwin(
     protected abstract val collected: Twin
 
     override val holdsFlows: Boolean get() = true
+
+    // A callback of the client, which the server calls back. Its values leave the server like an
+    // output, and its result comes in like an input.
+    override fun callback(type: ConeClassLikeType, session: FirSession): TwinField {
+        val arguments = type.typeArguments.map { it.type ?: return Unsupported }
+        val result = arguments.last()
+        val unit = (result as? ConeClassLikeType)?.lookupTag?.classId == StandardClassIds.Unit
+
+        val values = arguments.dropLast(1)
+
+        val supported = values.all { FunctionOutputTwin.field(it, session) is Mapped } &&
+                (unit || FunctionInputTwin.field(result, session) is Mapped)
+
+        if (!supported) {
+            return Unsupported
+        }
+
+        return TwinField.Mapped(
+            Shuttle.Reference.clientCallback.constructClassLikeType(arrayOf(type))
+        )
+    }
 
     // Collected elements flow out of the invocation.
     override fun stream(
@@ -969,3 +998,11 @@ internal data object ProgramTransferTwin : TransferTwin(
         listOf(createFunction(Shuttle.Client.Adapter.ReferenceImporter.classId, model, twin)) +
                 exportFunctions(model, twin)
 }
+
+// A function type, suspend or not, like (Int) -> Unit.
+private val ConeClassLikeType.isFunctionType: Boolean
+    get() {
+        val arity = typeArguments.size - 1
+        return classId == StandardClassIds.FunctionN(arity) ||
+                classId == StandardClassIds.SuspendFunctionN(arity)
+    }

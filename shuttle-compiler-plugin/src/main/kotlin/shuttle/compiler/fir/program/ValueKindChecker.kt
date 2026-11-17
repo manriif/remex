@@ -37,6 +37,7 @@ internal object ValueKindChecker : FirFunctionCallChecker(Common) {
         Shuttle.Reference.reference,
         Shuttle.Reference.builtin,
         Shuttle.Reference.comparable,
+        Shuttle.Reference.typed,
         Shuttle.Reference.number,
         Shuttle.Reference.collection
     )

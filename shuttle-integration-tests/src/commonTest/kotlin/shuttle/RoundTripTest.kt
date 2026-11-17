@@ -1,8 +1,8 @@
 package shuttle
 
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import shuttle.annotation.ClientEnvironment
 import shuttle.annotation.ClientService
@@ -81,14 +81,11 @@ class RoundTripTest {
             Echo("hello")
         }
 
+        // The echoes wait for a collector, and complete with the call.
         val call = greet.call(Unit)
 
-        val echo = async(start = UNDISPATCHED) {
-            call.echoes.first()
-        }
-
         call.await()
-        assertEquals("hello", echo.await())
+        assertEquals(listOf("hello"), call.echoes.toList())
     }
 
     // A program invoked from a coroutine runs in it and gives its output.

@@ -5,12 +5,14 @@ import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.fir.declarations.primaryConstructorIfAny
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
+import org.jetbrains.kotlin.fir.resolve.substitution.substitutorByMap
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.name.ClassId
+import shuttle.compiler.fir.adapter.KotlinTuples
 import shuttle.compiler.fir.adapter.Twin
 
 // A type a value holds, with the types holding it, outermost first: those it is a type argument
@@ -63,6 +65,53 @@ internal fun ConeKotlinType.heldTypes(session: FirSession): List<HeldType> {
 
     visit(this, holders = emptyList(), field = false)
     return held
+}
+
+// Whether a value of the type holds a value of the model among its own leaves: through the
+// fields of nested models and the parts of pairs and triples, nullable or not, the type arguments
+// of a generic model filling its fields. A collection, a map, a flow or a sealed value is one
+// leaf, so a recursion through it ends.
+internal fun ConeKotlinType.flattens(model: ClassId, session: FirSession): Boolean {
+    fun visit(type: ConeKotlinType, path: Set<ClassId>): Boolean {
+        val classType = type.fullyExpandedType(session) as? ConeClassLikeType ?: return false
+        val classId = classType.lookupTag.classId
+
+        if (classId == model) {
+            return true
+        }
+
+        if (classId in KotlinTuples) {
+            return classType.typeArguments.mapNotNull { it.type }.any { visit(it, path) }
+        }
+
+        val symbol = session.symbolProvider.getClassLikeSymbolByClassId(classId)
+            as? FirClassSymbol<*>
+
+        // A model met again on its path recurses without the model, reported on its own.
+        if (
+            symbol == null ||
+            !symbol.isAnnotatedModel(session) ||
+            symbol.isSealedModel(session) ||
+            classId in path
+        ) {
+            return false
+        }
+
+        val parameters = symbol.typeParameterSymbols
+        val arguments = classType.typeArguments.map { it.type }
+
+        val substitution = parameters.zip(arguments).mapNotNull { (parameter, argument) ->
+            argument?.let { parameter to it }
+        }.toMap()
+
+        val substitutor = substitutorByMap(substitution, session)
+
+        return symbol.primaryConstructorIfAny(session)?.valueParameterSymbols.orEmpty().any {
+            visit(substitutor.substituteOrSelf(it.resolvedReturnType), path + classId)
+        }
+    }
+
+    return visit(this, emptySet())
 }
 
 // Checkers read annotations resolved, those of a library model included.

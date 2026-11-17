@@ -56,7 +56,6 @@ import shuttle.reference.ArrayReference
 import shuttle.reference.BooleanReference
 import shuttle.reference.CharReference
 import shuttle.reference.CollectionReference
-import shuttle.reference.ComparableReference
 import shuttle.reference.IntReference
 import shuttle.reference.ListReference
 import shuttle.reference.MapReference
@@ -65,6 +64,9 @@ import shuttle.reference.PairReference
 import shuttle.reference.SetReference
 import shuttle.reference.StringReference
 import shuttle.value.ValueType.OfString
+import shuttle.reference.ByteArrayReference
+import shuttle.reference.ByteReference
+import shuttle.reference.TypedReference
 
 // The collections a block scope makes and changes.
 internal interface CollectionScopeImpl<R : Any> : ScopeContext<R> {
@@ -147,6 +149,16 @@ internal interface CollectionScopeImpl<R : Any> : ScopeContext<R> {
     override fun <E> ArrayReference<E>.set(index: IntReference, value: E) = Set(index, value)
 
     override fun <E> ArrayReference<E>.set(index: Int, value: E) = Set(Literal(index), value)
+
+    override fun ByteArrayReference.Set(index: IntReference, value: ByteReference) = notClosed {
+        impl.write(scopeBlock, index, value)
+    }
+
+    override fun ByteArrayReference.set(index: IntReference, value: ByteReference) =
+        Set(index, value)
+
+    override fun ByteArrayReference.set(index: Int, value: ByteReference) =
+        Set(Literal(index), value)
 
     override fun <E> MutableCollectionReference<E>.Add(element: E): BooleanReference = notClosed {
         mutable.add(scopeBlock, element)
@@ -267,19 +279,21 @@ internal interface CollectionScopeImpl<R : Any> : ScopeContext<R> {
         impl.fill(scopeBlock, element)
     }
 
-    override fun <B : ComparableReference<B>> ArrayReference<B>.Sort() = notClosed {
+    override fun <B : TypedReference<Comparable<*>>> ArrayReference<B>.Sort() = notClosed {
         impl.replaceAll(scopeBlock, impl.sorted(descending = false).impl)
     }
 
-    override fun <B : ComparableReference<B>> ArrayReference<B>.SortDescending() = notClosed {
-        impl.replaceAll(scopeBlock, impl.sorted(descending = true).impl)
+    override fun <B : TypedReference<Comparable<*>>> ArrayReference<B>.SortDescending() {
+        notClosed {
+            impl.replaceAll(scopeBlock, impl.sorted(descending = true).impl)
+        }
     }
 
-    override fun <T, K : ComparableReference<K>> ArrayReference<T>.SortBy(
+    override fun <T, K : TypedReference<Comparable<*>>> ArrayReference<T>.SortBy(
         selector: BlockScope<R>.(value: T) -> K
     ) = notClosed { sortInPlace(impl, selector, descending = false) }
 
-    override fun <T, K : ComparableReference<K>> ArrayReference<T>.SortByDescending(
+    override fun <T, K : TypedReference<Comparable<*>>> ArrayReference<T>.SortByDescending(
         selector: BlockScope<R>.(value: T) -> K
     ) = notClosed { sortInPlace(impl, selector, descending = true) }
 
@@ -295,19 +309,21 @@ internal interface CollectionScopeImpl<R : Any> : ScopeContext<R> {
         impl.fill(scopeBlock, element)
     }
 
-    override fun <B : ComparableReference<B>> MutableListReference<B>.Sort() = notClosed {
+    override fun <B : TypedReference<Comparable<*>>> MutableListReference<B>.Sort() = notClosed {
         impl.replaceAll(scopeBlock, impl.sorted(descending = false).impl)
     }
 
-    override fun <B : ComparableReference<B>> MutableListReference<B>.SortDescending() = notClosed {
-        impl.replaceAll(scopeBlock, impl.sorted(descending = true).impl)
+    override fun <B : TypedReference<Comparable<*>>> MutableListReference<B>.SortDescending() {
+        notClosed {
+            impl.replaceAll(scopeBlock, impl.sorted(descending = true).impl)
+        }
     }
 
-    override fun <T, K : ComparableReference<K>> MutableListReference<T>.SortBy(
+    override fun <T, K : TypedReference<Comparable<*>>> MutableListReference<T>.SortBy(
         selector: BlockScope<R>.(value: T) -> K
     ) = notClosed { sortInPlace(impl, selector, descending = false) }
 
-    override fun <T, K : ComparableReference<K>> MutableListReference<T>.SortByDescending(
+    override fun <T, K : TypedReference<Comparable<*>>> MutableListReference<T>.SortByDescending(
         selector: BlockScope<R>.(value: T) -> K
     ) = notClosed { sortInPlace(impl, selector, descending = true) }
 
@@ -381,7 +397,7 @@ internal interface CollectionScopeImpl<R : Any> : ScopeContext<R> {
     ///////////////////////////////////////////////////////////////////////////
 
     // Sorts the elements by the keys the selector gives, then writes them back in that order.
-    private fun <T, K : ComparableReference<K>> sortInPlace(
+    private fun <T, K : TypedReference<Comparable<*>>> sortInPlace(
         target: CollectionReferenceImpl<T>,
         selector: BlockScope<R>.(value: T) -> K,
         descending: Boolean

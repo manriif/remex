@@ -598,17 +598,17 @@ class TestServerService : TestServerServiceFunctions, TestServerServiceHandles, 
         service.sizes(count = tmp_21).collect(collector = tmp_22)
       }
 )
-      registrars.<get-faults>().createAbstract<SearchFault>(name = "searchFault", signature = 7739714717159714384L, model = SearchFault::class, parent = IllegalStateException::class, write = local fun <anonymous>(model: SearchFault, writer: ResultWriter) {
+      registrars.<get-faults>().createAbstract<SearchFault>(name = "searchFault", signature = 7739714717159714384L, model = SearchFault::class, parent = IllegalStateException::class, write = local fun <anonymous>(model: SearchFault, writer: FunctionResultWriter) {
         { // BLOCK
           val tmp_23: SearchFault = model
           writer.writeNullableString(value = tmp_23.<get-message>())
         }
       }
 )
-      registrars.<get-faults>().create<Failure>(name = "failure", signature = -7476765898300731422L, model = Failure::class, parent = SearchFault::class, read = local fun <anonymous>(reader: ArgumentReader): Failure {
+      registrars.<get-faults>().create<Failure>(name = "failure", signature = -7476765898300731422L, model = Failure::class, parent = SearchFault::class, read = local fun <anonymous>(reader: ResourceArgumentReader): Failure {
         return Failure(code = reader.readInt())
       }
-, write = local fun <anonymous>(model: Failure, writer: ResultWriter) {
+, write = local fun <anonymous>(model: Failure, writer: FunctionResultWriter) {
         { // BLOCK
           val tmp_24: Failure = model
           writer.writeInt(value = tmp_24.<get-code>())
@@ -621,10 +621,10 @@ class TestServerService : TestServerServiceFunctions, TestServerServiceHandles, 
         return service.failure(model = model, cause = cause)
       }
 )
-      registrars.<get-faults>().create<Timeout>(name = "timeout", signature = -4143169545375666585L, model = Timeout::class, parent = Failure::class, read = local fun <anonymous>(reader: ArgumentReader): Timeout {
+      registrars.<get-faults>().create<Timeout>(name = "timeout", signature = -4143169545375666585L, model = Timeout::class, parent = Failure::class, read = local fun <anonymous>(reader: ResourceArgumentReader): Timeout {
         return Timeout(code = reader.readInt(), seconds = reader.readLong())
       }
-, write = local fun <anonymous>(model: Timeout, writer: ResultWriter) {
+, write = local fun <anonymous>(model: Timeout, writer: FunctionResultWriter) {
         { // BLOCK
           val tmp_25: Timeout = model
           writer.writeInt(value = tmp_25.<get-code>())

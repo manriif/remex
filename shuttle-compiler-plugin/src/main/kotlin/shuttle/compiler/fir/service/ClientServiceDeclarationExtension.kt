@@ -202,7 +202,8 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
     ///////////////////////////////////////////////////////////////////////////
 
     // val service: Service, the instance the stub calls for faults and inline functions
-    // internal val name$key: Invocable<Input, Import, Export, Output>
+    // internal val name$key: Invocable<Input, Import, Export, Output>, or GenericFunction for a
+    // function with type parameters, whose invocable each call makes
     // internal val fault$index: ConcreteCatchable<Model, Model.Export>, or Catchable when abstract
     override fun generateProperties(
         callableId: CallableId,
@@ -223,6 +224,10 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
         val functions = service.functions.filter { function ->
             ClientServiceNames.property(function.name, function.key) == callableId.callableName
         }.map { function ->
+            if (function.signature.typeParameters.isNotEmpty()) {
+                return@map Shuttle.Client.GenericFunction.classId.type()
+            }
+
             Shuttle.Client.Invocable.classId.type(
                 function.input.value(),
                 function.input.import(),
@@ -292,8 +297,10 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
 // Types
 ///////////////////////////////////////////////////////////////////////////
 
+// A generic function has no invocable of its own, so no type of a type parameter.
 private fun ServiceType.import(): ConeClassLikeType = when (this) {
     None -> StandardClassIds.Unit.type()
+    is ServiceType.Generic -> error("A generic function has no invocable of its own")
     is Builtin -> reference.type()
     is Model -> import.type()
     is Resource -> Shuttle.Reference.resource.type(type.type())
@@ -307,6 +314,7 @@ private fun ServiceType.Composite.mapperType(): ConeClassLikeType =
 
 private fun ServiceType.export(): ConeClassLikeType = when (this) {
     None -> StandardClassIds.Unit.type()
+    is ServiceType.Generic -> error("A generic function has no invocable of its own")
     is Builtin -> reference.type()
     is Model -> export.type()
     is Resource -> Shuttle.Reference.resource.type(type.type())

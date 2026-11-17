@@ -1,10 +1,12 @@
 package shuttle.client.compiler.reference
 
+import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.literal.LiteralScopeImpl
 import shuttle.client.compiler.reference.operand.operation
 import shuttle.client.compiler.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.instruction.GetOperationInstruction
+import shuttle.instruction.SetByteArrayInstruction
 import shuttle.instruction.SizeOperationInstruction
 import shuttle.reference.BooleanReference
 import shuttle.reference.ByteReference
@@ -31,6 +33,14 @@ internal class ByteArrayReferenceImpl(operand: Operand) :
 
     fun IsNotEmpty(): BooleanReference =
         Size.impl.NotEquals(LiteralScopeImpl.Literal(0))
+
+    // Replaces the byte at the index, now.
+    fun write(block: Block<*>, index: IntReference, value: ByteReference) {
+        operand.emit(block)
+        index.referenceImpl.operand.emit(block)
+        value.referenceImpl.operand.emit(block)
+        block.addInstruction(SetByteArrayInstruction)
+    }
 
     override fun toString(): String = referenceToString()
 }

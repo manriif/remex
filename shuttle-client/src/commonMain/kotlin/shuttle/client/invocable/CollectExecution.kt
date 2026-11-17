@@ -3,13 +3,18 @@ package shuttle.client.invocable
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.flow.FlowCollector
 import shuttle.adapter.ExportAdapter
-import shuttle.client.field.decodeElement
+import shuttle.client.field.LayoutBuilder
+import shuttle.client.field.decode
 import shuttle.client.program.CompiledProgram
 import shuttle.client.session.ClientSession
 import shuttle.client.session.SessionManager
 import shuttle.client.stream.ExecutionStreams
 import shuttle.client.stream.InvocationStreams
+import shuttle.client.stream.encodeCollectors
+import shuttle.codec.encode
 import shuttle.session.FlowClosure
+import shuttle.session.LayoutTable
+import shuttle.session.crossingCapacity
 import shuttle.session.MessageKind
 import shuttle.session.encodeClosure
 import shuttle.transport.Reader
@@ -29,8 +34,21 @@ internal class CollectExecution<Input, E, T>(
     override val kind: MessageKind
         get() = Collect
 
-    override fun Writer.request(program: CompiledProgram<Input, *, *>, session: ClientSession) =
+    // The server runs the flow ahead of its collector like a flow crossing.
+    private val capacity = crossingCapacity(closure.capacity)
+
+    // The program never laid out the elements of a flow it returned, so their layouts come with
+    // the closure.
+    private val layouts = LayoutBuilder()
+    private val laidOut = layouts.exported(element)
+    private val table = layouts.table()
+
+    override fun Writer.request(program: CompiledProgram<Input, *, *>, session: ClientSession) {
         encodeClosure(closure)
+        LayoutTable.encode(this, table)
+        writeShort(laidOut)
+        encodeCollectors(program, input)
+    }
 
     override suspend fun receive(
         session: ClientSession,
@@ -41,29 +59,30 @@ internal class CollectExecution<Input, E, T>(
         val flows = ProgramFlows(lazyProgram, sessions, input)
 
         InvocationStreams.create(program, input, session, id, flows).use { streams ->
-            read(session, program, inbox, Streams(session, id, flows, streams)) {}
+            read(session, program, inbox, Streams(session, flows, streams)) {}
         }
     }
 
     // The flow emits to its own collector, apart from those of the input.
     private inner class Streams(
         private val session: ClientSession,
-        private val id: Long,
         private val flows: ReturnedFlows,
         private val streams: InvocationStreams<Input>
     ) : ExecutionStreams by streams {
 
         // A failure downstream leaves the execution, which cancels it on the server.
         override suspend fun emit(message: Reader) {
-            val request = message.readInt()
             val index = message.readShort()
 
             if (index != FlowClosure.COLLECTOR) {
-                return streams.emit(request, index, message)
+                return streams.emit(index, message)
             }
 
-            collector.emit(element.decodeElement(message, session, flows))
-            session.reply(id, request) { writeBoolean(false) }
+            repeat(message.readInt()) {
+                val leaves = table.decodeElement(message, laidOut)
+                collector.emit(element.decode(leaves.iterator(), session, flows))
+                streams.took(index, capacity)
+            }
         }
     }
 }

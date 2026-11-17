@@ -22,7 +22,7 @@ interface DefaultsService {
 
     fun open(<!DEFAULTED_HANDLE!>connection: Connection? = null<!>): Int
 
-    <!GENERIC_OUTSIDE_INLINE!>fun <T> echo(value: T): T<!>
+    fun <T> echo(value: T): T
 
     @Inline
     fun <T> echoed(value: T): T

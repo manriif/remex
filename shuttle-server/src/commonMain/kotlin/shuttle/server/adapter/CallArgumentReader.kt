@@ -11,7 +11,18 @@ public interface CallArgumentReader : FunctionArgumentReader {
     // Null when the program passes no lambda, read otherwise.
     public fun <F : Function<*>> readNullableLambda(read: () -> F): F?
 
-    // The lambda the program passes. Its generated function type, of any arity, passes its values
-    // on and returns what the call reads.
-    public fun readLambda(): ServiceLambdaCall
+    // The lambda the program passes, as the function the generated code makes of its call once.
+    // That function, of any arity, passes its values on and returns what the call reads. Every
+    // call passing the same lambda gets the same function of the type, named by its classes.
+    public fun <F : Function<*>> readLambda(
+        type: String,
+        function: (call: ServiceLambdaCall) -> F
+    ): F
+
+    // A callback of the client the program passes, called back like a lambda, each call a round
+    // trip to the client.
+    public fun <F : Function<*>> readCallback(
+        type: String,
+        function: (call: ServiceLambdaCall) -> F
+    ): F
 }

@@ -22,6 +22,8 @@ import shuttle.compiler.fir.adapter.KotlinCollections
 import shuttle.compiler.fir.adapter.KotlinPrimitiveArrays
 import shuttle.compiler.fir.adapter.KotlinTuples
 import java.security.MessageDigest
+import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
+import org.jetbrains.kotlin.ir.types.classifierOrNull
 
 // The wire layout of a function or fault, hashed so that client and server compare one number.
 // A builtin used directly is a single leaf named self, as its adapter describes it.
@@ -42,47 +44,66 @@ internal class Signature(private val composites: Map<IrClass, IrClass>) {
     fun fault(name: String, model: IrClass): Long =
         hash("fault $name(${root(model)})")
 
+    // A composite the service declares, by its type, its mapper and the layout of its transfer, so
+    // that both sides read the same leaves into the same value.
+    fun composite(type: IrClass): Long {
+        val mapper = composites.getValue(type).classIdOrFail.asString()
+        return hash("composite ${type.classIdOrFail.asString()}:$mapper=${field(type.defaultType)}")
+    }
+
     private fun root(type: IrClass?): String = when {
         type == null -> "Unit"
         type.classId in KotlinBuiltins -> "{self:${type.name}}"
         else -> model(type)
     }
 
-    // A generic model by its fields, given the type arguments of the type.
+    // A generic model by its fields, given the type arguments of the type. The models a field is
+    // described below are enclosing it. A model met again below itself is only named, so a
+    // recursive model ends.
     private fun model(
         model: IrClass,
-        sealed: Set<IrClass> = emptySet(),
+        enclosing: Set<IrClass> = emptySet(),
         type: IrType? = null
     ): String {
+        if (model in enclosing) {
+            return "model ${model.name}"
+        }
+
         val arguments = (type as? IrSimpleType)?.arguments.orEmpty().map { it.typeOrNull!! }
         val substitution = model.typeParameters.map { it.symbol }.zip(arguments).toMap()
 
         return model.primaryConstructor?.parameters.orEmpty().joinToString(",", "{", "}") {
-            "${it.name}:${field(it.type.substitute(substitution), sealed)}"
+            "${it.name}:${field(it.type.substitute(substitution), enclosing + model)}"
         }
     }
 
     // A sealed model by its cases, each by its index, name and fields. A sealed model met again
     // below itself is only named, so a recursive hierarchy ends.
-    private fun sealed(model: IrClass, sealed: Set<IrClass>): String {
-        if (model in sealed) {
+    private fun sealed(model: IrClass, enclosing: Set<IrClass>): String {
+        if (model in enclosing) {
             return "sealed ${model.name}"
         }
 
         val cases = model.sealedCases().joinToString(",", "{", "}") { (index, case) ->
-            "$index:${case.name}${model(case, sealed + model)}"
+            "$index:${case.name}${model(case, enclosing + model)}"
         }
 
         return "sealed ${model.name}$cases"
     }
 
     // A nullable field travels behind a presence, whatever it holds.
-    private fun field(type: IrType, sealed: Set<IrClass> = emptySet()): String {
-        val owner = type.classOrNull?.owner ?: return "?"
+    private fun field(type: IrType, enclosing: Set<IrClass> = emptySet()): String {
         val nullable = if (type.isMarkedNullable()) "?" else ""
 
+        // A value of a type parameter of a function crosses as one leaf, whatever its type.
+        if (type.classifierOrNull is IrTypeParameterSymbol) {
+            return "generic$nullable"
+        }
+
+        val owner = type.classOrNull?.owner ?: return "?"
+
         composites.declaredMapper(owner)?.let { mapper ->
-            return "${owner.name}:${field(mapper.mapperTransfer.defaultType, sealed)}$nullable"
+            return "${owner.name}:${field(mapper.mapperTransfer.defaultType, enclosing)}$nullable"
         }
 
         if (type.isLambda) {
@@ -92,22 +113,23 @@ internal class Signature(private val composites: Map<IrClass, IrClass>) {
         val field = when (owner.classId) {
             in KotlinBuiltins -> owner.name.asString()
             in KotlinPrimitiveArrays -> owner.name.asString()
-            in KotlinCollections -> "${owner.name}<${field(type.argument, sealed)}>"
+            in KotlinCollections -> "${owner.name}<${field(type.argument, enclosing)}>"
 
             StandardClassIds.Map -> {
                 val (key, value) = (type as IrSimpleType).arguments.map { it.typeOrNull!! }
-                "Map<${field(key, sealed)}, ${field(value, sealed)}>"
+                "Map<${field(key, enclosing)}, ${field(value, enclosing)}>"
             }
 
             in KotlinTuples -> {
-                val parts = (type as IrSimpleType).arguments.map { field(it.typeOrNull!!, sealed) }
+                val arguments = (type as IrSimpleType).arguments
+                val parts = arguments.map { field(it.typeOrNull!!, enclosing) }
                 "${owner.name}<${parts.joinToString(", ")}>"
             }
 
-            Kotlinx.Coroutines.Flow.flow -> "Flow<${field(type.argument, sealed)}>"
+            Kotlinx.Coroutines.Flow.flow -> "Flow<${field(type.argument, enclosing)}>"
 
             Kotlinx.Coroutines.Flow.flowCollector -> {
-                "FlowCollector<${field(type.argument, sealed)}>"
+                "FlowCollector<${field(type.argument, enclosing)}>"
             }
 
             Shuttle.Resource.handle -> "Resource<${type.argument.classOrNull?.owner?.name}>"
@@ -117,8 +139,8 @@ internal class Signature(private val composites: Map<IrClass, IrClass>) {
             else -> when {
                 owner.kind == ClassKind.ENUM_CLASS -> enum(owner)
                 owner.sealedObjects() != null -> sealedObjects(owner)
-                owner.isSealedModel -> sealed(owner, sealed)
-                else -> model(owner, sealed, type)
+                owner.isSealedModel -> sealed(owner, enclosing)
+                else -> model(owner, enclosing, type)
             }
         }
 

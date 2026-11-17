@@ -1,7 +1,12 @@
 package shuttle.blocking
 
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import shuttle.blocking.dsl.Each
 import shuttle.blocking.dsl.Hold
 import shuttle.blocking.dsl.Keep
@@ -14,6 +19,7 @@ import shuttle.client.adapter.adapter
 import shuttle.server.ShuttleServer
 import shuttle.transport.memory.MemoryTransport
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit.SECONDS
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -23,7 +29,7 @@ class BlockingTest {
 
     // While a blocking function waits off the program thread, the other tasks keep running.
     @Test
-    fun tasksKeepRunning() = blocking { client ->
+    fun tasksKeepRunning() = blocking { client, _ ->
         val held by client.programs.creating(Int.adapter, String.adapter) { _ ->
             val _ = Launch { Release() }
             Return(Hold())
@@ -34,7 +40,7 @@ class BlockingTest {
 
     // The lambdas a blocking function calls run back on the program thread.
     @Test
-    fun lambdasOnProgramThread() = blocking { client ->
+    fun lambdasOnProgramThread() = blocking { client, _ ->
         val threads by client.programs.creating(Int.adapter, String.adapter) { count ->
             var lambda by ""
             val function by Each(count) { _ -> lambda = ThreadName() }
@@ -51,7 +57,7 @@ class BlockingTest {
     // A blocking call in a lambda a blocking function calls runs in place, the lambda never
     // suspends, like a row read inside forEachRow.
     @Test
-    fun blockingInLambda() = blocking { client ->
+    fun blockingInLambda() = blocking { client, _ ->
         val weighted by client.programs.creating(Int.adapter, Int.adapter) { count ->
             var total by 0
             val _ = Each(count) { number -> total = total + Weight(number) }
@@ -65,7 +71,7 @@ class BlockingTest {
     // A kept lambda a later blocking call of its own program runs is handed back to the
     // program thread, like a lambda the blocking function takes.
     @Test
-    fun keptLambdaInProgram() = blocking { client ->
+    fun keptLambdaInProgram() = blocking { client, _ ->
         val kept by client.programs.creating(Int.adapter, String.adapter) { offset ->
             var lambda by ""
 
@@ -83,29 +89,52 @@ class BlockingTest {
         assertFalse(lambda.isBlocking, lambda)
     }
 
+    // Cancelling the program of an interruptible blocking call interrupts its thread, like
+    // Kotlin's runInterruptible.
+    @Test
+    fun interruptible() = blocking { client, server ->
+        coroutineScope {
+            val call = launch { val _ = client.sleepUntilInterrupted() }
+
+            assertTrue(withContext(Dispatchers.IO) { server.sleeping.await(5, SECONDS) })
+            call.cancelAndJoin()
+        }
+
+        assertTrue(withContext(Dispatchers.IO) { server.interrupted.await(5, SECONDS) })
+    }
+
+    // A callback that is not suspend blocks the @Blocking function calling it until the client
+    // answers.
+    @Test
+    fun blockingCallbacks() = blocking { client, _ ->
+        assertEquals(2, client.scan(listOf("a", "bb", "c")) { it.length == 1 })
+    }
+
     ///////////////////////////////////////////////////////////////////////////
     // Utilities
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun blocking(block: suspend (ShuttleClient<BlockingClientEnvironment>) -> Unit) =
-        runTest {
-            val executor = Executors.newSingleThreadExecutor { Thread(it, BLOCKING_THREAD) }
-            val dispatcher = executor.asCoroutineDispatcher()
-            val transport = MemoryTransport()
-            val environment = BlockingServerEnvironment(BlockingServerService())
+    private fun blocking(
+        block: suspend (ShuttleClient<BlockingClientEnvironment>, BlockingServerService) -> Unit
+    ) = runTest {
+        val executor = Executors.newSingleThreadExecutor { Thread(it, BLOCKING_THREAD) }
+        val dispatcher = executor.asCoroutineDispatcher()
+        val transport = MemoryTransport()
+        val service = BlockingServerService()
+        val environment = BlockingServerEnvironment(service)
 
-            val server = ShuttleServer(environment, transport, blockingDispatcher = dispatcher)
-            val client = ShuttleClient(BlockingClientEnvironment(), transport)
+        val server = ShuttleServer(environment, transport, blockingDispatcher = dispatcher)
+        val client = ShuttleClient(BlockingClientEnvironment(), transport)
 
-            try {
-                block(client)
-            } finally {
-                client.close()
-                server.close()
-                transport.close()
-                dispatcher.close()
-            }
+        try {
+            block(client, service)
+        } finally {
+            client.close()
+            server.close()
+            transport.close()
+            dispatcher.close()
         }
+    }
 
     // In debug mode, coroutines append their name to the thread name.
     private val String.isBlocking: Boolean

@@ -1,8 +1,11 @@
 package shuttle.stream
 
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.FlowCollector
+import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import shuttle.client.ShuttleClient
@@ -14,6 +17,7 @@ import shuttle.stream.dsl.CountTo
 import shuttle.stream.dsl.ElementRejected
 import shuttle.stream.dsl.Gaps
 import shuttle.stream.dsl.Sum
+import shuttle.stream.dsl.SumFirstTwo
 import shuttle.stream.dsl.Ticks
 import shuttle.transport.memory.MemoryTransport
 import kotlin.test.Test
@@ -32,20 +36,81 @@ class StreamTest {
         assertEquals(6, client.sum(flowOf(1, 2, 3)))
     }
 
-    // Stopping early closes the client flow, which never ends on its own.
-    // Like a Kotlin flow, it computes an element only when the server asks for it.
+    // Stopping early closes the client flow, which never ends on its own. Like a Kotlin flow
+    // through flowOn, it runs ahead of the server up to its buffer: the 64 elements of a buffered
+    // channel, then the one waiting for room.
     @Test
     fun earlyStop() = stream { client ->
-        var computed = 0
+        val endless = Endless()
 
-        val endless = flow {
-            while (true) {
-                emit(++computed)
-            }
+        assertEquals(3, client.sumFirstTwo(endless.flow))
+        assertEquals(65, endless.computed)
+    }
+
+    // A program buffers a client flow like Kotlin's buffer. A rendezvous hands each element over
+    // when the server asks for it, its producer computing the next one meanwhile.
+    @Test
+    fun bufferedFlow() = stream { client ->
+        val rendezvous by client.programs.creating(Batch, Int.adapter) { batch ->
+            SumFirstTwo(batch.values.Buffer(Channel.RENDEZVOUS))
         }
 
-        assertEquals(3, client.sumFirstTwo(endless))
-        assertEquals(2, computed)
+        val small by client.programs.creating(Batch, Int.adapter) { batch ->
+            SumFirstTwo(batch.values.Buffer(8))
+        }
+
+        val first = Endless()
+        val second = Endless()
+
+        assertEquals(3, rendezvous(Batch(first.flow)))
+        assertEquals(3, small(Batch(second.flow)))
+        assertEquals(3, first.computed)
+        assertEquals(9, second.computed)
+    }
+
+    // A flow longer than its buffer crosses in batches, the receiver asking for more as it takes
+    // elements, each way.
+    @Test
+    fun longFlows() = stream { client ->
+        val count = 1000
+        val indices = (0 until count).toList()
+
+        val returned by client.programs.creating(Int.adapter, Int.adapter.flow) { size ->
+            Ticks(size).Map(Int.adapter) { it.index }
+        }
+
+        assertEquals(indices.sum(), client.sum(indices.asFlow()))
+        assertEquals(indices, client.ticks(count).toList().map { it.index })
+        assertEquals(indices, returned(count).toList())
+    }
+
+    // A program buffers the flow it returns, as a rendezvous or without limit too.
+    @Test
+    fun bufferedReturnedFlow() = stream { client ->
+        val rendezvous by client.programs.creating(Int.adapter, Int.adapter.flow) { size ->
+            Ticks(size).Map(Int.adapter) { it.index }.Buffer(Channel.RENDEZVOUS)
+        }
+
+        val unlimited by client.programs.creating(Int.adapter, Int.adapter.flow) { size ->
+            Ticks(size).Map(Int.adapter) { it.index }.Buffer(Channel.UNLIMITED)
+        }
+
+        assertEquals((0 until 100).toList(), rendezvous(100).toList())
+        assertEquals((0 until 100).toList(), unlimited(100).toList())
+    }
+
+    // A flow produced and read on the server runs ahead of its collection when buffered.
+    @Test
+    fun bufferedServerFlow() = stream { client ->
+        val total by client.programs.creating(Int.adapter, Int.adapter) { count ->
+            val counted by Produce(Int.adapter) { collector ->
+                CountTo(count, collector)
+            }
+
+            Sum(counted.Buffer(2))
+        }
+
+        assertEquals((0 until 10).sum(), total(10))
     }
 
     // The function emits into the client collector, each element waiting until it is taken.
@@ -239,6 +304,28 @@ class StreamTest {
         assertEquals(listOf("a=3", "b=3+10"), client.chunkTotals(chunks))
     }
 
+    // The client keeps the elements whose flows the server may still read, however far ahead
+    // their flow ran.
+    @Test
+    fun longNestedFlows() = stream { client ->
+        val chunks = (1..200).asFlow().map { Chunk("$it", flowOf(it), null) }
+
+        assertEquals((1..200).map { "$it=$it" }, client.chunkTotals(chunks))
+    }
+
+    // The elements of a flow hold flows of their own model, as deep as they go.
+    @Test
+    fun recursiveFlows() = stream { client ->
+        fun branch(value: Int, depth: Int): Branch = Branch(value, flow {
+            if (depth > 0) {
+                emit(branch(value + 1, depth - 1))
+                emit(branch(value + 1, depth - 1))
+            }
+        })
+
+        assertEquals(1 + 2 * 2 + 4 * 3 + 8 * 4, client.weight(flowOf(branch(1, depth = 3))))
+    }
+
     // A flow of an element is read while its element is the current one, like the client keeps it.
     @Test
     fun lateNestedFlow() = stream { client ->
@@ -265,6 +352,18 @@ class StreamTest {
 
         assertEquals(listOf(0, 10, 20), scaled(3).toList())
         assertEquals(6, counted(3))
+    }
+
+    // Counts the elements it computed.
+    private class Endless {
+
+        var computed = 0
+
+        val flow = flow {
+            while (true) {
+                emit(++computed)
+            }
+        }
     }
 
     // Emits up to the element it rejects.

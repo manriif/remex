@@ -18,9 +18,14 @@ import shuttle.instruction.ToListInstruction
 // without suspending. The tasks it launches may.
 internal class Task(private val name: String, val suspending: Boolean = true) {
 
+    // Whether the task holds a suspending instruction.
+    var suspends: Boolean = false
+        private set
+
     // Like Kotlin, a suspend call needs a context that may suspend.
     fun checkSuspending(message: () -> String) {
         check(suspending, message)
+        suspends = true
     }
 
     override fun toString(): String = name

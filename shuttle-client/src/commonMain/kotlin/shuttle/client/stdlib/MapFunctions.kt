@@ -23,12 +23,12 @@ import shuttle.client.dsl.reference.MutableCollectionReference
 import shuttle.client.dsl.reference.MutableMapReference
 import shuttle.reference.BooleanReference
 import shuttle.reference.CollectionReference
-import shuttle.reference.ComparableReference
 import shuttle.reference.IntReference
 import shuttle.reference.ListReference
 import shuttle.reference.MapReference
 import shuttle.reference.OptionalReference
 import shuttle.reference.PairReference
+import shuttle.reference.TypedReference
 import shuttle.client.stdlib.dsl.NoSuchElementException as NoSuchElementFault
 
 // The map functions of the stdlib, like those of kotlin.collections, over the entries of a map.
@@ -115,28 +115,28 @@ public interface MapFunctions : StdlibClientServiceInlines {
     ): IntReference = countLoop(receiver.impl.entryView, predicate)
 
     context(provider: StdlibClientService.Provider)
-    override fun <Return, K, V, R : ComparableReference<R>> BlockScope<Return>.maxBy(
+    override fun <Return, K, V, R : TypedReference<Comparable<*>>> BlockScope<Return>.maxBy(
         receiver: MapReference<K, V>,
         selector: BlockScope<Return>.(Map.Entry<K, V>) -> R
     ): Map.Entry<K, V> =
         required(bestByLoop(receiver.impl.entryView, selector, max = true), EMPTY)
 
     context(provider: StdlibClientService.Provider)
-    override fun <Return, K, V, R : ComparableReference<R>> BlockScope<Return>.maxByOrNull(
+    override fun <Return, K, V, R : TypedReference<Comparable<*>>> BlockScope<Return>.maxByOrNull(
         receiver: MapReference<K, V>,
         selector: BlockScope<Return>.(Map.Entry<K, V>) -> R
     ): OptionalReference<Map.Entry<K, V>> =
         bestByLoop(receiver.impl.entryView, selector, max = true)
 
     context(provider: StdlibClientService.Provider)
-    override fun <Return, K, V, R : ComparableReference<R>> BlockScope<Return>.minBy(
+    override fun <Return, K, V, R : TypedReference<Comparable<*>>> BlockScope<Return>.minBy(
         receiver: MapReference<K, V>,
         selector: BlockScope<Return>.(Map.Entry<K, V>) -> R
     ): Map.Entry<K, V> =
         required(bestByLoop(receiver.impl.entryView, selector, max = false), EMPTY)
 
     context(provider: StdlibClientService.Provider)
-    override fun <Return, K, V, R : ComparableReference<R>> BlockScope<Return>.minByOrNull(
+    override fun <Return, K, V, R : TypedReference<Comparable<*>>> BlockScope<Return>.minByOrNull(
         receiver: MapReference<K, V>,
         selector: BlockScope<Return>.(Map.Entry<K, V>) -> R
     ): OptionalReference<Map.Entry<K, V>> =

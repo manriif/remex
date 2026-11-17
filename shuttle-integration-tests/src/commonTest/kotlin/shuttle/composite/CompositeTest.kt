@@ -25,7 +25,6 @@ import shuttle.client.stdlib.dsl.minus
 import shuttle.client.stdlib.dsl.div
 import shuttle.client.stdlib.dsl.ToUInt
 import shuttle.client.stdlib.dsl.Shr
-import shuttle.client.stdlib.dsl.LessThan
 import shuttle.client.stdlib.dsl.And
 import shuttle.client.stdlib.dsl.Parse
 import shuttle.client.stdlib.dsl.Seconds
@@ -37,7 +36,12 @@ import shuttle.composite.dsl.Describe
 import shuttle.composite.dsl.Doubled
 import shuttle.composite.dsl.OfMinutes
 import shuttle.composite.dsl.Repeated
+import shuttle.composite.dsl.dec
+import shuttle.composite.dsl.inc
+import shuttle.composite.dsl.invoke
 import shuttle.composite.dsl.plus
+import shuttle.composite.dsl.rangeTo
+import shuttle.composite.dsl.rangeUntil
 import shuttle.composite.dsl.Label
 import shuttle.composite.dsl.Literal
 import shuttle.composite.dsl.Null
@@ -50,6 +54,17 @@ import shuttle.client.stdlib.dsl.Count
 import shuttle.client.stdlib.dsl.First
 import shuttle.client.stdlib.dsl.Reversed
 import shuttle.client.stdlib.dsl.Contains
+import kotlin.test.assertTrue
+import shuttle.client.stdlib.dsl.CompareBy
+import shuttle.client.stdlib.dsl.CompareValues
+import shuttle.client.stdlib.dsl.Map
+import shuttle.client.stdlib.dsl.Max
+import shuttle.client.stdlib.dsl.MaxBy
+import shuttle.client.stdlib.dsl.MinOf
+import shuttle.client.stdlib.dsl.Sorted
+import shuttle.client.stdlib.dsl.SortedBy
+import shuttle.client.stdlib.dsl.SortedWith
+import shuttle.client.dsl.Literal
 
 class CompositeTest {
 
@@ -79,6 +94,67 @@ class CompositeTest {
 
         assertEquals("ok ten", labels(0))
         assertEquals("failing ten", labels(5))
+    }
+
+    // A composite of a comparable type orders like its compareTo, which the server runs on its
+    // values: in comparisons, in the ranges of a when, and as the keys of sorts, maxima, minima and
+    // comparators. An enum orders by its entries. A null key comes first.
+    @Test
+    fun orders() = composite { client ->
+        val ordered by client.programs.creating(Playlist, Ordered) { playlist ->
+            val tracks = playlist.tracks
+            val lengths by tracks.Map { it.length }
+            val longest by tracks.MaxBy { it.length }
+
+            val label by When(longest.length) {
+                In(0.seconds..2.seconds) { Literal("short") }
+                In(2.seconds..10.seconds) { Literal("long") }
+            }.Else {
+                Literal("endless")
+            }
+
+            Return(
+                Ordered(
+                    sorted = lengths.Sorted(),
+                    maximum = lengths.Max(),
+                    longest = longest.name,
+                    shortest = tracks.MinOf { it.length },
+                    byStatus = tracks.SortedBy { it.status }.Map { it.name },
+                    byPriority = tracks.SortedBy { it.priority }.Map { it.name },
+                    byPause = tracks.SortedWith(CompareBy { it.paused }).Map { it.name },
+                    byPrevious = tracks.SortedWith(CompareBy { it.previous }).Map { it.name },
+                    label = label,
+                    compared = Literal(1.seconds).CompareTo(Literal(2.seconds)),
+                    valuesOrder = CompareValues(Literal(2.seconds), Literal(1.seconds)),
+                    priorityOrder = Literal(Priority.High).CompareTo(Literal(Priority.Low)),
+                    busyAfterOk = Literal(Status.Busy) GreaterThan Literal(Status.Ok)
+                )
+            )
+        }
+
+        val result = ordered(
+            Playlist(
+                listOf(
+                    Track("a", 3.seconds, Status.Busy, Priority.Low, 2.seconds, Priority.Low),
+                    Track("b", 1.seconds, Status.Ok, Priority.High, null, null),
+                    Track("c", 2.seconds, Status.Error, Priority.Normal, 1.seconds, Priority.High)
+                )
+            )
+        )
+
+        assertEquals(listOf(1.seconds, 2.seconds, 3.seconds), result.sorted)
+        assertEquals(3.seconds, result.maximum)
+        assertEquals("a", result.longest)
+        assertEquals(1.seconds, result.shortest)
+        assertEquals(listOf("b", "c", "a"), result.byStatus)
+        assertEquals(listOf("a", "c", "b"), result.byPriority)
+        assertEquals(listOf("b", "c", "a"), result.byPause)
+        assertEquals(listOf("b", "a", "c"), result.byPrevious)
+        assertEquals("long", result.label)
+        assertTrue(result.compared < 0)
+        assertTrue(result.valuesOrder > 0)
+        assertEquals(2, result.priorityOrder)
+        assertTrue(result.busyAfterOk)
     }
 
     @Test
@@ -172,6 +248,23 @@ class CompositeTest {
         assertEquals(listOf(5.seconds, 2.seconds), result.timeouts)
         assertEquals(true, result.busy)
         assertEquals(2.seconds, result.first)
+    }
+
+    // A composite reads like its Kotlin toString, inside models and collections too. The server
+    // turns its transfer back into its value.
+    @Test
+    fun toStrings() = composite { client ->
+        val described by client.programs.creating(Schedule, String.adapter) { schedule ->
+            val first by schedule.timeouts.First()
+            val epoch = Instant.FromEpochSeconds(Literal(0L), Literal(0))
+
+            Return(first.ToString() + " " + epoch.ToString() + " " + schedule.ToString())
+        }
+
+        val schedule = Schedule(listOf(2.seconds, 1.minutes), setOf(Status.Ok, Status.Busy))
+        val text = "2s 1970-01-01T00:00:00Z Schedule(timeouts=[2s, 1m], statuses=[Ok, Busy])"
+
+        assertEquals(text, described(schedule))
     }
 
     // Unsigned arithmetic, comparison and text follow Kotlin.
@@ -299,6 +392,28 @@ class CompositeTest {
 
         assertEquals("ErrorError", ok.label)
         assertEquals(Status.Error, ok.status)
+    }
+
+    // The other Kotlin operators: increments, ranges and invoke.
+    @Test
+    fun moreOperators() = composite { client ->
+        val walk by client.programs.creating(Request, Response) { request ->
+            var status = request.status
+            status++
+            status++
+            status--
+
+            val all by request.status..Literal(Status.Busy)
+            val before by request.status..<Literal(Status.Busy)
+            val label by status(Literal(2)) + "/" + all.Size.ToString() + "/" + before.Size
+
+            Return(Response(label, Duration.OfMinutes(Literal(1)), status))
+        }
+
+        val walked = walk(Request(1.seconds, Status.Ok))
+
+        assertEquals("ErrorError/3/2", walked.label)
+        assertEquals(Status.Error, walked.status)
     }
 
     // A left out default is computed by the side calling: the server for a program, the client

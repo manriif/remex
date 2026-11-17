@@ -44,7 +44,6 @@ import shuttle.reference.BooleanReference
 import shuttle.reference.ByteArrayReference
 import shuttle.reference.ByteReference
 import shuttle.reference.CollectionReference
-import shuttle.reference.ComparableReference
 import shuttle.reference.DoubleReference
 import shuttle.reference.FloatReference
 import shuttle.reference.FlowReference
@@ -58,6 +57,7 @@ import shuttle.reference.PairReference
 import shuttle.reference.SetReference
 import shuttle.reference.ShortReference
 import shuttle.reference.StringReference
+import shuttle.reference.TypedReference
 import kotlin.jvm.JvmName
 import shuttle.client.stdlib.dsl.UnsupportedOperationException as UnsupportedOperationFault
 
@@ -226,37 +226,37 @@ public interface ArrayFunctions : CollectionFunctions {
     ): IntReference = indexOfLast(receiver.impl.view(), predicate)
 
     context(provider: StdlibClientService.Provider)
-    override fun <Return, T, R : ComparableReference<R>> BlockScope<Return>.maxBy(
+    override fun <Return, T, R : TypedReference<Comparable<*>>> BlockScope<Return>.maxBy(
         receiver: ArrayReference<T>,
         selector: BlockScope<Return>.(T) -> R
     ): T = maxBy(receiver.impl.view(), selector)
 
     context(provider: StdlibClientService.Provider)
-    override fun <Return, T, R : ComparableReference<R>> BlockScope<Return>.maxByOrNull(
+    override fun <Return, T, R : TypedReference<Comparable<*>>> BlockScope<Return>.maxByOrNull(
         receiver: ArrayReference<T>,
         selector: BlockScope<Return>.(T) -> R
     ): OptionalReference<T> = maxByOrNull(receiver.impl.view(), selector)
 
     context(provider: StdlibClientService.Provider)
-    override fun <Return, T, R : ComparableReference<R>> BlockScope<Return>.minBy(
+    override fun <Return, T, R : TypedReference<Comparable<*>>> BlockScope<Return>.minBy(
         receiver: ArrayReference<T>,
         selector: BlockScope<Return>.(T) -> R
     ): T = minBy(receiver.impl.view(), selector)
 
     context(provider: StdlibClientService.Provider)
-    override fun <Return, T, R : ComparableReference<R>> BlockScope<Return>.minByOrNull(
+    override fun <Return, T, R : TypedReference<Comparable<*>>> BlockScope<Return>.minByOrNull(
         receiver: ArrayReference<T>,
         selector: BlockScope<Return>.(T) -> R
     ): OptionalReference<T> = minByOrNull(receiver.impl.view(), selector)
 
     context(provider: StdlibClientService.Provider)
-    override fun <Return, T, R : ComparableReference<R>> BlockScope<Return>.maxOf(
+    override fun <Return, T, R : TypedReference<Comparable<*>>> BlockScope<Return>.maxOf(
         receiver: ArrayReference<T>,
         selector: BlockScope<Return>.(T) -> R
     ): R = maxOf(receiver.impl.view(), selector)
 
     context(provider: StdlibClientService.Provider)
-    override fun <Return, T, R : ComparableReference<R>> BlockScope<Return>.minOf(
+    override fun <Return, T, R : TypedReference<Comparable<*>>> BlockScope<Return>.minOf(
         receiver: ArrayReference<T>,
         selector: BlockScope<Return>.(T) -> R
     ): R = minOf(receiver.impl.view(), selector)
@@ -371,22 +371,47 @@ public interface ArrayFunctions : CollectionFunctions {
     ): MapReference<K, V> = associateWith(receiver.impl.view(), valueSelector)
 
     context(provider: StdlibClientService.Provider)
-    override fun <Return, T, R : ComparableReference<R>> BlockScope<Return>.sortedBy(
+    override fun <Return, T, R : TypedReference<Comparable<*>>> BlockScope<Return>.sortedBy(
         receiver: ArrayReference<T>,
         selector: BlockScope<*>.(T) -> R
     ): ListReference<T> = sortedBy(receiver.impl.view(), selector)
 
     context(provider: StdlibClientService.Provider)
-    override fun <Return, T, R : ComparableReference<R>> BlockScope<Return>.sortedByDescending(
+    override fun <Return, T, R> BlockScope<Return>.sortedByDescending(
         receiver: ArrayReference<T>,
         selector: BlockScope<*>.(T) -> R
-    ): ListReference<T> = sortedByDescending(receiver.impl.view(), selector)
+    ): ListReference<T> where R : TypedReference<Comparable<*>> =
+        sortedByDescending(receiver.impl.view(), selector)
 
     context(provider: StdlibClientService.Provider)
     override fun <Return, T> BlockScope<Return>.sortedWith(
         receiver: ArrayReference<T>,
         comparator: ComparatorReference<T>
     ): ListReference<T> = sortedWith(receiver.impl.view(), comparator)
+
+    context(provider: StdlibClientService.Provider)
+    override fun <Return, T> BlockScope<Return>.maxWith(
+        receiver: ArrayReference<T>,
+        comparator: ComparatorReference<T>
+    ): T = maxWith(receiver.impl.view(), comparator)
+
+    context(provider: StdlibClientService.Provider)
+    override fun <Return, T> BlockScope<Return>.maxWithOrNull(
+        receiver: ArrayReference<T>,
+        comparator: ComparatorReference<T>
+    ): OptionalReference<T> = maxWithOrNull(receiver.impl.view(), comparator)
+
+    context(provider: StdlibClientService.Provider)
+    override fun <Return, T> BlockScope<Return>.minWith(
+        receiver: ArrayReference<T>,
+        comparator: ComparatorReference<T>
+    ): T = minWith(receiver.impl.view(), comparator)
+
+    context(provider: StdlibClientService.Provider)
+    override fun <Return, T> BlockScope<Return>.minWithOrNull(
+        receiver: ArrayReference<T>,
+        comparator: ComparatorReference<T>
+    ): OptionalReference<T> = minWithOrNull(receiver.impl.view(), comparator)
 
     context(provider: StdlibClientService.Provider)
     override fun <Return, T, C : MutableCollectionReference<in T>> BlockScope<Return>.filterTo(
@@ -545,22 +570,22 @@ public interface ArrayFunctions : CollectionFunctions {
     ): IntReference = receiver.impl.view().impl.lastIndexOf(element)
 
     context(provider: StdlibClientService.Provider)
-    override fun <Return, T : ComparableReference<T>> BlockScope<Return>.max(
+    override fun <Return, T : TypedReference<Comparable<*>>> BlockScope<Return>.max(
         receiver: ArrayReference<T>
     ): T = required(receiver.impl.bestOrNull(max = true), EMPTY)
 
     context(provider: StdlibClientService.Provider)
-    override fun <Return, T : ComparableReference<T>> BlockScope<Return>.min(
+    override fun <Return, T : TypedReference<Comparable<*>>> BlockScope<Return>.min(
         receiver: ArrayReference<T>
     ): T = required(receiver.impl.bestOrNull(max = false), EMPTY)
 
     context(provider: StdlibClientService.Provider)
-    override fun <Return, T : ComparableReference<T>> BlockScope<Return>.maxOrNull(
+    override fun <Return, T : TypedReference<Comparable<*>>> BlockScope<Return>.maxOrNull(
         receiver: ArrayReference<T>
     ): OptionalReference<T> = receiver.impl.bestOrNull(max = true)
 
     context(provider: StdlibClientService.Provider)
-    override fun <Return, T : ComparableReference<T>> BlockScope<Return>.minOrNull(
+    override fun <Return, T : TypedReference<Comparable<*>>> BlockScope<Return>.minOrNull(
         receiver: ArrayReference<T>
     ): OptionalReference<T> = receiver.impl.bestOrNull(max = false)
 
@@ -663,12 +688,12 @@ public interface ArrayFunctions : CollectionFunctions {
     ): ListReference<T> = receiver.impl.reversed()
 
     context(provider: StdlibClientService.Provider)
-    override fun <Return, T : ComparableReference<T>> BlockScope<Return>.sorted(
+    override fun <Return, T : TypedReference<Comparable<*>>> BlockScope<Return>.sorted(
         receiver: ArrayReference<T>
     ): ListReference<T> = receiver.impl.sorted(descending = false)
 
     context(provider: StdlibClientService.Provider)
-    override fun <Return, T : ComparableReference<T>> BlockScope<Return>.sortedDescending(
+    override fun <Return, T : TypedReference<Comparable<*>>> BlockScope<Return>.sortedDescending(
         receiver: ArrayReference<T>
     ): ListReference<T> = receiver.impl.sorted(descending = true)
 

@@ -5,11 +5,13 @@ import shuttle.client.compiler.reference.impl
 import shuttle.client.compiler.reference.lines
 import shuttle.client.compiler.reference.split
 import shuttle.client.dsl.BlockScope
+import shuttle.reference.ArrayReference
 import shuttle.reference.BooleanReference
 import shuttle.reference.CharReference
 import shuttle.reference.IntReference
 import shuttle.reference.ListReference
 import shuttle.reference.StringReference
+import kotlin.jvm.JvmName
 
 // The string functions of the stdlib, like those of kotlin.text, on the string instructions.
 public interface StringFunctions : StdlibClientServiceInlines {
@@ -47,11 +49,25 @@ public interface StringFunctions : StdlibClientServiceInlines {
     context(provider: StdlibClientService.Provider)
     override fun <Return> BlockScope<Return>.split(
         receiver: StringReference,
-        delimiter: StringReference,
+        delimiters: ArrayReference<out StringReference>,
         ignoreCase: BooleanReference?,
         limit: IntReference?
     ): ListReference<StringReference> = receiver.split(
-        delimiter = delimiter,
+        delimiters = delimiters,
+        ignoreCase = ignoreCase ?: Literal(false),
+        limit = limit ?: Literal(0)
+    )
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("splitByChars")
+    context(provider: StdlibClientService.Provider)
+    override fun <Return> BlockScope<Return>.split(
+        receiver: StringReference,
+        delimiters: ArrayReference<CharReference>,
+        ignoreCase: BooleanReference?,
+        limit: IntReference?
+    ): ListReference<StringReference> = receiver.split(
+        delimiters = delimiters,
         ignoreCase = ignoreCase ?: Literal(false),
         limit = limit ?: Literal(0)
     )

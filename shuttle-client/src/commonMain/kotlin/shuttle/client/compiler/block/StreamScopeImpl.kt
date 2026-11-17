@@ -17,6 +17,8 @@ import shuttle.client.dsl.flow.If
 import shuttle.client.fault.CatchableImpl.Companion.impl
 import shuttle.client.field.pulledFrom
 import shuttle.client.invocable.InvocableImpl.Companion.impl
+import kotlinx.coroutines.channels.Channel
+import shuttle.instruction.BufferStreamInstruction
 import shuttle.instruction.EndTaskInstruction
 import shuttle.instruction.ProduceStreamInstruction
 import shuttle.instruction.RequireRuntimeInstruction
@@ -107,6 +109,22 @@ internal interface StreamScopeImpl<R : Any> : ScopeContext<R> {
     ///////////////////////////////////////////////////////////////////////////
     // Operators
     ///////////////////////////////////////////////////////////////////////////
+
+    // Like Kotlin, a capacity that is neither positive, zero nor BUFFERED throws
+    // IllegalArgumentException right away.
+    override fun <T> FlowReference<T>.Buffer(capacity: Int): FlowReference<T> = notClosed {
+        require(capacity >= 0 || capacity == Channel.BUFFERED) {
+            "Buffer size should be non-negative or BUFFERED, but was $capacity"
+        }
+
+        impl.operand.emit(scopeBlock)
+        scopeBlock.addInstruction(BufferStreamInstruction(capacity))
+
+        val flow = scopeBlock.variables.createLocal("buffer", ValueType.OfFlow, temporary = true)
+        flow.store(scopeBlock)
+
+        FlowReferenceImpl(flow, impl::element)
+    }
 
     override fun <T, U, M> FlowReference<T>.Map(
         adapter: ExportAdapter<U, M>,

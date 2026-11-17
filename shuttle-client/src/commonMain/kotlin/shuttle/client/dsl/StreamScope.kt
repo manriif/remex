@@ -2,6 +2,7 @@
 
 package shuttle.client.dsl
 
+import kotlinx.coroutines.channels.Channel
 import shuttle.adapter.ExportAdapter
 import shuttle.annotation.Suspending
 import shuttle.annotation.TaskBody
@@ -59,6 +60,12 @@ public interface StreamScope {
     public fun <T> FlowReference<T>.OnEach(
         @TaskBody action: @BlockDsl BlockScope<Nothing>.(value: T) -> Unit
     ): FlowReference<T>
+
+    // Like Kotlin's buffer, the producer runs up to the capacity ahead of the collection. A flow
+    // crossing between client and server is buffered with Channel.BUFFERED unless buffered
+    // otherwise, like the buffer Kotlin's flowOn adds. Channel.RENDEZVOUS hands each element over
+    // when the collection asks for it. Conflation is not supported.
+    public fun <T> FlowReference<T>.Buffer(capacity: Int = Channel.BUFFERED): FlowReference<T>
 
     // Like Kotlin, they stop the flow at its first element. An empty flow makes First throw
     // NoSuchElementException.

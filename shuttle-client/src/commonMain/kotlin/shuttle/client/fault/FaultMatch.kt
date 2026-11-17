@@ -3,6 +3,7 @@ package shuttle.client.fault
 import shuttle.client.service.RegisteredService
 import shuttle.client.session.ClientSession
 import shuttle.codec.encodeCollection
+import shuttle.session.encodeLeaf
 import shuttle.stdlib.STDLIB_SERVICE
 import shuttle.transport.Writer
 
@@ -16,7 +17,7 @@ internal class FaultMatch<Model : Any>(
     fun encode(writer: Writer, session: ClientSession) {
         writer.writeShort(fault.namespace)
         writer.writeShort(fault.identifier)
-        writer.encodeCollection(fault.encoders) { it.encodeLeaf(model, this, session) }
+        writer.encodeCollection(fault.encoders) { encodeLeaf(it.leaf(model, session)) }
     }
 }
 

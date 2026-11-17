@@ -9,6 +9,7 @@ import shuttle.annotation.FunctionInput
 import shuttle.annotation.FunctionOutput
 import shuttle.annotation.FunctionTransfer
 import shuttle.annotation.ProgramInput
+import shuttle.annotation.ProgramOnly
 import shuttle.annotation.ProgramOutput
 import shuttle.annotation.ServerEnvironment
 import shuttle.annotation.ServerService
@@ -163,6 +164,16 @@ interface CollectionService {
         grid: List<DoubleArray>,
         letters: CharArray
     ): Primitived
+
+    // Fills an array of the caller from an index, like Kotlin's fill. A direct call passes its
+    // arrays by copy, so only programs call it.
+    @ProgramOnly
+    fun fill(bytes: ByteArray, value: Byte, from: Int)
+
+    // Vararg parameters, like Kotlin's: several values, or an array spread with *.
+    fun joined(separator: String, vararg parts: String): String
+
+    fun summed(vararg values: Int): Int
 }
 
 // Plain collections, as an existing app model has them. Programs read them as flows.
@@ -498,6 +509,10 @@ class Listed(
 @ServerService(CollectionService::class)
 class CollectionServerService {
 
+    override fun fill(bytes: ByteArray, value: Byte, from: Int) {
+        bytes.fill(value, from)
+    }
+
     override fun doubled(amount: Int, labels: List<String>?): Int =
         amount * 2 + (labels?.size ?: 0)
 
@@ -561,6 +576,11 @@ class CollectionServerService {
         absent = maybe,
         nested = Spot(1, 2) to listOf(pair.second)
     )
+
+    override fun joined(separator: String, vararg parts: String): String =
+        parts.joinToString(separator)
+
+    override fun summed(vararg values: Int): Int = values.sum()
 
     override fun primitiveArrays(
         ints: IntArray,

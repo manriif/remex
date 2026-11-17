@@ -74,9 +74,10 @@ internal sealed class ProgramExecution<P : CompiledProgram<*, *, *>, R>(
 
                 Crashed -> throw crash(message, program)
                 StreamOpen -> streams.open(message)
-                StreamNext -> streams.next(message)
+                StreamRequest -> streams.request(message)
                 StreamClose -> streams.close(message)
                 CollectorEmit -> streams.emit(message)
+                CallbackCall -> streams.call(message)
                 else -> error("Unexpected ${incoming.kind} message from the server")
             }
         }

@@ -96,24 +96,21 @@ internal class StackFunctionArgumentReader(
         return null
     }
 
-    override fun readLambda(): ServiceLambdaCall {
-        val lambda = lambda()
-
-        return object : ServiceLambdaCall {
-
-            override fun <R> call(
-                values: (results: FunctionResultWriter) -> Unit,
-                result: (arguments: FunctionArgumentReader) -> R
-            ): R = lambda.call(values, result)
-
-            override suspend fun <R> callSuspend(
-                values: (results: FunctionResultWriter) -> Unit,
-                result: (arguments: FunctionArgumentReader) -> R
-            ): R = lambda.callSuspend(values, result)
-        }
+    override fun <F : Function<*>> readLambda(
+        type: String,
+        function: (call: ServiceLambdaCall) -> F
+    ): F {
+        val lambda = resolve<Lambda>(pop())
+        return lambda.functions.of(type) { function(lambda) }
     }
 
-    private fun lambda(): Lambda = resolve(pop())
+    override fun <F : Function<*>> readCallback(
+        type: String,
+        function: (call: ServiceLambdaCall) -> F
+    ): F {
+        val callback = resolve<ClientCallback>(pop())
+        return callback.functions.of(type) { function(callback) }
+    }
 }
 
 // Pops the leaves of an element of a flow a service function reads.
@@ -193,6 +190,9 @@ internal open class StackResourceArgumentReader(stack: ArrayDeque<RuntimeValue>)
         first: Short,
         cases: List<(fields: ResourceArgumentReader) -> T>
     ): T? = pop().orNull { sealed(this, first, cases) }
+
+    // The sealed value holding it, which the client made of the leaves of its type argument.
+    override fun readGeneric(): Any? = pop().orNull { resolve<SealedValue>(this) }
 
     private fun <T> sealed(
         handle: RuntimeValue,
@@ -393,6 +393,15 @@ internal class StackFunctionResultWriter(
 
     override fun writeNullSealed() {
         stack += RuntimeValue.Null
+    }
+
+    // Only a value the program gave has the shape its type argument reads.
+    override fun writeGeneric(value: Any?) = writeOrNull(value) { generic ->
+        check(generic is SealedValue) {
+            "A value of a type parameter of a function comes from the program"
+        }
+
+        stack += RuntimeValue.OfHandle(generic)
     }
 
     // Null for an absent value, or what the write pushes.

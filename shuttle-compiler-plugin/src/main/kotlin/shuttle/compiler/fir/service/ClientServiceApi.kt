@@ -35,6 +35,7 @@ import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.scopes.unsubstitutedScope
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
+import shuttle.compiler.fir.isSealedModel
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
@@ -56,6 +57,7 @@ import shuttle.compiler.fir.adapter.KotlinBuiltins
 import shuttle.compiler.fir.adapter.KotlinPrimitiveArrays
 import shuttle.compiler.fir.adapter.TwinField
 import kotlin.reflect.KClass
+import org.jetbrains.kotlin.fir.types.isSubtypeOf
 
 internal class ClientServiceApi(
     private val session: FirSession,
@@ -168,12 +170,13 @@ internal class ClientServiceApi(
                     !function.isShadowed()
         }
 
-        // A flow function calls the generated API helper.
-        optIn(helpers = functions.any { it.flow })?.let(file::addAnnotation)
+        // A flow function calls the generated API helper, a generic one the generic adapters.
+        val helpers = functions.any { it.flow || it.signature.typeParameters.isNotEmpty() }
+        optIn(helpers)?.let(file::addAnnotation)
 
         functions.forEach { function ->
-            val direct = direct(function).toBuilder().addAnnotations(annotations(function))
-            file.addFunction(direct.build())
+            val direct = direct(function)?.toBuilder() ?: return@forEach
+            file.addFunction(direct.addAnnotations(annotations(function)).build())
         }
 
         signatures()?.let(file::addType)
@@ -194,9 +197,16 @@ internal class ClientServiceApi(
     // internal object ServiceSignatures { @FunctionInput class Name3Input(fields) ... }
     // The models functions of the service body cross the wire through. Null without any.
     private fun signatures(): TypeSpec? {
+        // The input of a generic function is a transfer model, the only generic model it takes.
         val models = service.functions.flatMap { function ->
+            val input = if (function.signature.typeParameters.isEmpty()) {
+                Shuttle.Annotation.FunctionInput.classId
+            } else {
+                Shuttle.Annotation.FunctionTransfer.classId
+            }
+
             listOfNotNull(
-                function.models?.input?.type(Shuttle.Annotation.FunctionInput.classId),
+                function.models?.input?.type(input),
                 function.models?.output?.type(Shuttle.Annotation.FunctionOutput.classId)
             )
         }
@@ -228,12 +238,13 @@ internal class ClientServiceApi(
             .build()
     }
 
-    // @Annotation class Model(val field: Type, ...)
+    // @Annotation class Model(val field: Type, ...), or Model<T> holding type parameters
     private fun SignatureModel.type(annotation: ClassId): TypeSpec {
         val constructor = FunSpec.constructorBuilder()
 
-        val properties = fields.map { (name, type) ->
-            val typeName = type.typeName(session)
+        val properties = fields.mapIndexed { index, (name, type) ->
+            val declared = written.getOrNull(index)?.second
+            val typeName = declared?.valueTypeName() ?: type.typeName(session)
             constructor.addParameter(parameter(name, typeName))
 
             PropertySpec.builder(name.asString(), typeName)
@@ -243,6 +254,7 @@ internal class ClientServiceApi(
 
         return TypeSpec.classBuilder(model.shortClassName.asString())
             .addAnnotation(annotation.className())
+            .addTypeVariables(typeParameters.map { TypeVariableName(it.asString()) })
             .primaryConstructor(constructor.build())
             .addProperties(properties)
             .build()
@@ -268,8 +280,18 @@ internal class ClientServiceApi(
         val inherited = inheritedPrograms(functionPrograms)
         val receivers = receiverPrograms(functionPrograms)
 
-        val programs = functionPrograms + inherited + receivers +
-                service.inlines.mapNotNull(::inline)
+        val inlines = service.inlines.mapNotNull(::inline)
+
+        // The stdlib takes Kotlin values too, like JoinToString(",").
+        val valued = when (clientService) {
+            Shuttle.Client.Stdlib.clientService -> {
+                (functionPrograms + inlines).mapNotNull { it.withValues() }
+            }
+
+            else -> emptyList()
+        }
+
+        val programs = functionPrograms + inherited + receivers + inlines + valued
 
         // A context variant compiles like the extension it calls, its context then its receiver.
         val jvmNames = programs.jvmNames() + receivers.associateWith { "${it.name}_receiver" }
@@ -332,7 +354,11 @@ internal class ClientServiceApi(
     // suspend fun ServiceContainer<out Provider>.name(input: Input): Output
     // A function of the service body takes its parameters, and its receiver first, like the
     // fields of its synthesized input. The call runs in the calling coroutine.
-    private fun direct(function: ServiceFunction): FunSpec {
+    private fun direct(function: ServiceFunction): FunSpec? {
+        if (function.signature.typeParameters.isNotEmpty()) {
+            return genericDirect(function)
+        }
+
         if (function.flow) {
             return directFlow(function)
         }
@@ -342,9 +368,11 @@ internal class ClientServiceApi(
 
         val input = function.models?.input
 
-        val parameters = input?.fields?.map { (name, type) ->
-            input.parameter(name, type.typeName(session))
-        } ?: listOfNotNull(
+        val passed = input?.fields?.map { (name, type) ->
+            function.direct(input.parameter(name, type.typeName(session)))
+        }
+
+        val parameters = passed?.map { it.first } ?: listOfNotNull(
             function.input.valueTypeNameOrNull()?.let {
                 ParameterSpec(function.directParameter.asString(), it)
             }
@@ -354,7 +382,7 @@ internal class ClientServiceApi(
             input != null -> CodeBlock.of(
                 "%T(%L)",
                 input.model.className(),
-                parameters.map { CodeBlock.of("%N", it) }.joinToCode()
+                passed.orEmpty().map { it.second }.joinToCode()
             )
 
             parameters.isEmpty() -> CodeBlock.of("Unit")
@@ -380,21 +408,49 @@ internal class ClientServiceApi(
         }
     }
 
+    // A vararg parameter takes its elements, like Kotlin's. The input holds their array, copied
+    // from an Array<out T>, the type of the vararg of an Array.
+    private fun ServiceFunction.direct(parameter: ParameterSpec): Pair<ParameterSpec, CodeBlock> {
+        val vararg = varargElement(parameter) ?: return parameter to CodeBlock.of("%N", parameter)
+        val elements = ParameterSpec.builder(parameter.name, vararg, KModifier.VARARG).build()
+
+        val argument = if (parameter.type is ParameterizedTypeName) {
+            CodeBlock.of("arrayOf(*%N)", elements)
+        } else {
+            CodeBlock.of("%N", elements)
+        }
+
+        return elements to argument
+    }
+
+    // The type of the elements of the vararg parameter: the argument of its Array, or the builtin
+    // of its primitive array. Null for any other parameter.
+    private fun ServiceFunction.varargElement(parameter: ParameterSpec): TypeName? {
+        val vararg = signature.vararg?.takeIf { it.asString() == parameter.name } ?: return null
+        val type = signature.parameters.first { it.first == vararg }.second
+
+        return when (val typeName = parameter.type) {
+            is ParameterizedTypeName -> typeName.typeArguments.single()
+            else -> KotlinPrimitiveArrays[type.classId]?.className()
+        }
+    }
+
     // fun ServiceContainer<out Provider>.name(parameters): Flow<Element>
     // Each collection runs one invocation, emitting into the collector its input ends with.
     private fun directFlow(function: ServiceFunction): FunSpec {
         val input = function.models!!.input!!
         val (collector, collectorType) = input.fields.last()
 
-        val parameters = input.fields.dropLast(1).map { (name, type) ->
-            input.parameter(name, type.typeName(session))
+        val passed = input.fields.dropLast(1).map { (name, type) ->
+            function.direct(input.parameter(name, type.typeName(session)))
         }
+
+        val parameters = passed.map { it.first }
 
         val element = (collectorType.typeName(session) as ParameterizedTypeName).typeArguments
             .single()
 
-        val arguments = parameters.map { CodeBlock.of("%N", it) } +
-                CodeBlock.of("%N", collector.asString())
+        val arguments = passed.map { it.second } + CodeBlock.of("%N", collector.asString())
 
         val argument = CodeBlock.of(
             "%T(%L)",
@@ -502,6 +558,10 @@ internal class ClientServiceApi(
     // A function called on an object, a factory on its composite's companion included, takes
     // every input as a parameter.
     private fun accessPrograms(function: ServiceFunction): List<ApiProgram> {
+        if (function.signature.typeParameters.isNotEmpty()) {
+            return genericPrograms(function)
+        }
+
         if (function.operator) {
             return operatorPrograms(function)
         }
@@ -542,17 +602,12 @@ internal class ClientServiceApi(
 
         if (objectReceiver != null) {
             val receiver = ParameterSpec.unnamed(objectReceiver.className())
-            return parameterPrograms(function.input, receiver, function.parameterName, ::program)
+            return parameterPrograms(function, receiver, ::program)
         }
 
         // A regular function takes its input as a parameter, like sqrt(value).
         if (function.kind == FunctionKind.Regular && function.input !is Model) {
-            return parameterPrograms(
-                input = function.input,
-                receiver = null,
-                name = function.parameterName,
-                program = ::program
-            )
+            return parameterPrograms(function, receiver = null, program = ::program)
         }
 
         return when (val input = function.input) {
@@ -560,6 +615,10 @@ internal class ClientServiceApi(
 
             is Builtin -> listOf(
                 program(ParameterSpec.unnamed(input.reference.className()), emptyList(), self)
+            )
+
+            is ServiceType.Generic -> listOf(
+                program(ParameterSpec.unnamed(input.reference()), emptyList(), self)
             )
 
             is Resource -> listOf(
@@ -583,14 +642,14 @@ internal class ClientServiceApi(
                         function.kind == FunctionKind.Property
 
                 val receiver = fields.firstOrNull()?.takeIf { called }
-                val parameters = if (receiver != null) fields.drop(1) else fields
+                val passed = fields.drop(if (receiver != null) 1 else 0)
+                    .map { function.programParameter(it) }
 
-                val arguments = listOfNotNull(receiver?.let { self }) +
-                        parameters.map(::argument)
+                val arguments = listOfNotNull(receiver?.let { self }) + passed.map { it.second }
 
                 val flattened = program(
                     receiver = receiver?.let { ParameterSpec.unnamed(it.type) },
-                    parameters = parameters,
+                    parameters = passed.map { it.first },
                     argument = CodeBlock.of("%T(%L)", import, arguments.joinToCode())
                 )
 
@@ -763,30 +822,33 @@ internal class ClientServiceApi(
     // Every input is a parameter, the object is only the receiver, like Instant.Parse(text).
     // Without an object, the function is top-level, like Sqrt(value).
     private fun parameterPrograms(
-        input: ServiceType,
+        function: ServiceFunction,
         receiver: ParameterSpec?,
-        name: Name,
         program: (ParameterSpec?, List<ParameterSpec>, CodeBlock?) -> ApiProgram
     ): List<ApiProgram> {
-        val value = name.asString()
+        val value = function.parameterName.asString()
 
         fun single(type: TypeName) = listOf(
             program(receiver, listOf(ParameterSpec(value, type)), CodeBlock.of("%N", value))
         )
 
-        return when (input) {
+        return when (val input = function.input) {
             None -> listOf(program(receiver, emptyList(), null))
             is Builtin -> single(input.reference.className())
+            is ServiceType.Generic -> single(input.reference())
             is Resource -> single(input.reference())
             is Handle -> single(input.reference())
             is Composite -> single(input.reference())
 
             is Model -> {
                 val import = input.import.className()
-                val fields = fields(input.import) ?: return emptyList()
-                val arguments = fields.map(::argument).joinToCode()
+                val passed = fields(input.import)?.map { function.programParameter(it) }
+                    ?: return emptyList()
 
-                listOf(program(receiver, fields, CodeBlock.of("%T(%L)", import, arguments)))
+                val arguments = passed.map { it.second }.joinToCode()
+                val parameters = passed.map { it.first }
+
+                listOf(program(receiver, parameters, CodeBlock.of("%T(%L)", import, arguments)))
             }
         }
     }
@@ -852,6 +914,7 @@ internal class ClientServiceApi(
         return when (input) {
             None -> null
             is Builtin -> ExtensionCall(input.reference.className(), emptyList(), self)
+            is ServiceType.Generic -> ExtensionCall(input.reference(), emptyList(), self)
             is Resource -> ExtensionCall(input.reference(), emptyList(), self)
             is Handle -> ExtensionCall(input.reference(), emptyList(), self)
             is Composite -> ExtensionCall(input.reference(), emptyList(), self)
@@ -895,10 +958,13 @@ internal class ClientServiceApi(
         val receiver = fields.first()
             .takeIf { function.kind == FunctionKind.Extension && objectReceiver == null }
 
-        val parameters = fields.dropLast(1).drop(if (receiver != null) 1 else 0)
+        val passed = fields.dropLast(1).drop(if (receiver != null) 1 else 0)
+            .map { function.programParameter(it) }
+
+        val parameters = passed.map { it.first }
 
         val arguments = listOfNotNull(receiver?.let { CodeBlock.of("this@%N", name) }) +
-                (parameters + collector).map(::argument)
+                passed.map { it.second } + argument(collector)
 
         val call = CodeBlock.of(
             "%L.%N(%T(%L))",
@@ -933,22 +999,8 @@ internal class ClientServiceApi(
     // server, unless it is the value of a lambda the server calls.
     private fun exportAdapter(type: SignatureType, handles: Boolean = false): CodeBlock? {
         val classId = type.classId
-        val builtin = KotlinBuiltins.indexOf(classId)
 
-        if (builtin >= 0) {
-            val adapters = Shuttle.Client.Adapter.fqn.asString()
-
-            // A ByteArray has no companion to extend.
-            val byteArray = StandardClassIds.primitiveArrayTypeByElementType[StandardClassIds.Byte]
-
-            val adapter = if (classId == byteArray) {
-                CodeBlock.of("%M", MemberName(adapters, "ByteArrayAdapter"))
-            } else {
-                CodeBlock.of("%T.%M", classId.className(), MemberName(adapters, "adapter"))
-            }
-
-            return if (type.nullable) CodeBlock.of("%L.nullable", adapter) else adapter
-        }
+        builtinAdapter(classId, type.nullable)?.let { return it }
 
         val adapter = when (classId) {
             in service.handles -> if (handles) handleAdapter(classId) else return null
@@ -1008,8 +1060,40 @@ internal class ClientServiceApi(
             else -> CodeBlock.of("%T", classId.className())
         }
 
-        val optional = Shuttle.Reference.OptionalExportAdapter.classId.className()
+        // A nullable sealed value is one leaf, null when absent, any other sits behind a presence.
+        val optional = if (classId.isSealedModel()) {
+            Shuttle.Adapter.nullableSealedAdapter.className()
+        } else {
+            Shuttle.Reference.OptionalExportAdapter.classId.className()
+        }
+
         return if (type.nullable) CodeBlock.of("%T(%L)", optional, adapter) else adapter
+    }
+
+    // The reference adapter of a builtin, like Int.adapter, which reads and writes it. Null for
+    // any other type.
+    private fun builtinAdapter(classId: ClassId, nullable: Boolean): CodeBlock? {
+        if (classId !in KotlinBuiltins) {
+            return null
+        }
+
+        val adapters = Shuttle.Client.Adapter.fqn.asString()
+
+        // A ByteArray has no companion to extend.
+        val byteArray = StandardClassIds.primitiveArrayTypeByElementType[StandardClassIds.Byte]
+
+        val adapter = if (classId == byteArray) {
+            CodeBlock.of("%M", MemberName(adapters, "ByteArrayAdapter"))
+        } else {
+            CodeBlock.of("%T.%M", classId.className(), MemberName(adapters, "adapter"))
+        }
+
+        return if (nullable) CodeBlock.of("%L.nullable", adapter) else adapter
+    }
+
+    private fun ClassId.isSealedModel(): Boolean {
+        val symbol = session.symbolProvider.getClassLikeSymbolByClassId(this)
+        return (symbol as? FirClassSymbol<*>)?.isSealedModel(session) == true
     }
 
     // ListExportAdapter(element), from the adapter of its elements.
@@ -1033,13 +1117,15 @@ internal class ClientServiceApi(
     // with(scope) { service.name$index(argument) }
     // A comparison compares the result of compareTo with 0, like LessThan(Literal(0)).
     // A wrapped output gives the value it wraps. Lambdas follow the argument, Unit without one.
+    // A generic function takes the invocable its adapters make.
     private fun programBody(
         property: String,
         argument: CodeBlock?,
         output: ServiceType,
         comparison: String? = null,
         wrapped: Boolean = false,
-        lambdas: List<CodeBlock> = emptyList()
+        lambdas: List<CodeBlock> = emptyList(),
+        adapters: CodeBlock? = null
     ): CodeBlock {
         val arguments = if (lambdas.isEmpty()) {
             argument ?: CodeBlock.of("")
@@ -1047,10 +1133,17 @@ internal class ClientServiceApi(
             CodeBlock.of("%L, listOf(%L)", argument ?: "Unit", lambdas.joinToCode())
         }
 
+        val invocable = if (adapters == null) {
+            CodeBlock.of("%N", property)
+        } else {
+            val name = Shuttle.Client.GenericFunction.invocable.asString()
+            CodeBlock.of("%N.%N(%L)", property, name, adapters)
+        }
+
         val call = CodeBlock.of(
-            "%L.%N(%L)%L",
+            "%L.%L(%L)%L",
             implementation(ClientServiceNames.providerContext.asString()),
-            property,
+            invocable,
             arguments,
             if (wrapped) ".${ClientServiceNames.value}" else ""
         )
@@ -1077,18 +1170,28 @@ internal class ClientServiceApi(
 
     // name: @BlockDsl BlockScope<Nothing>.(values) -> Result, passed on through lambdaBody.
     // The values read like a function output, the result passes like a function input.
-    private fun programLambda(lambda: Pair<Name, SignatureType>): Pair<ParameterSpec, CodeBlock>? {
+    // A value or result of a type parameter of a generic function is the reference its adapter
+    // gives, read or given through GenericAdapter.
+    private fun programLambda(
+        lambda: Pair<Name, SignatureType>,
+        typeArgument: (SignatureType) -> Pair<TypeName, CodeBlock>? = { null }
+    ): Pair<ParameterSpec, CodeBlock>? {
         val (name, type) = lambda
         val values = type.arguments.dropLast(1)
         val result = type.arguments.last()
 
         val valueTypes = values.map { value ->
+            typeArgument(value)?.first?.let { return@map it }
+
             val field = FunctionOutputTwin.field(value.wire(), session) as? TwinField.Mapped
             field?.type?.typeName(session) ?: return null
         }
 
-        val adapters = values.map { exportAdapter(it, handles = true) ?: return null }
-        val (resultType, descriptor) = lambdaResult(result) ?: return null
+        val adapters = values.map { value ->
+            typeArgument(value)?.second ?: exportAdapter(value, handles = true) ?: return null
+        }
+
+        val (resultType, descriptor) = typeArgument(result) ?: lambdaResult(result) ?: return null
 
         val dsl = AnnotationSpec.builder(Shuttle.Client.BlockDsl.classId.className()).build()
 
@@ -1149,8 +1252,8 @@ internal class ClientServiceApi(
             .build()
             .takeIf { function.suspend }
 
-    // ServiceLambda(suspend) { values in order, then returning(descriptor) { body(values) } }, of
-    // any arity.
+    // ServiceLambda(suspend, body) { values in order, then returning(descriptor) { body(values) } }
+    // of any arity. The body itself names a lambda the program defined once.
     // The receiver of a body with one comes first, as its context, then the block scope.
     private fun lambdaBody(
         suspend: Boolean,
@@ -1161,7 +1264,7 @@ internal class ClientServiceApi(
         extension: Boolean
     ): CodeBlock {
         val names = adapters.indices.map { "value$it" }
-        val code = CodeBlock.builder().add("%M(%L) {\n", factory, suspend).indent()
+        val code = CodeBlock.builder().add("%M(%L, %N) {\n", factory, suspend, body).indent()
 
         names.zip(adapters).forEach { (name, adapter) ->
             code.addStatement("val %N = value(%L)", name, adapter)
@@ -1221,10 +1324,18 @@ internal class ClientServiceApi(
 
     // A nullable builtin parameter takes any optional, so Null fits it, and passes its reference
     // on, like optionalField(value, BuiltinAdapters.NullableInt). A defaulted one is null when the
-    // program leaves it out. Any other passes as it is.
+    // program leaves it out. A vararg one takes the elements, like varargOf(values, Int.adapter).
+    // Any other passes as it is.
     private fun parameter(value: InlineValue): Pair<ParameterSpec, CodeBlock> {
         val name = value.name.asString()
         val type = value.type.typeName()
+
+        value.vararg?.let { element ->
+            val builtin = (element as? InlineType.Value)?.type as? Builtin
+            val adapter = builtin?.let { builtinAdapter(it.value, element.nullable) }
+
+            return varargParameter(name, element.typeName(), adapter)
+        }
 
         if (value.defaulted) {
             val defaulted = ParameterSpec.builder(name, type.copy(nullable = true))
@@ -1258,6 +1369,8 @@ internal class ClientServiceApi(
     // context(provider: Provider, scope: BlockScope<Return>)
     // fun <Return, T> Receiver.Name(parameters, lambdas): Output =
     //     with(provider[Service].service) { scope.name() }
+    // Without a lambda that may return from the program, Return is left out, the scope being a
+    // BlockScope<*>, so the type arguments are those of the Kotlin function.
     private fun inline(inline: ServiceInline): ApiProgram? {
         if (!inline.supported) {
             return null
@@ -1266,6 +1379,7 @@ internal class ClientServiceApi(
         val name = ClientServiceNames.program(inline.name).asString()
         val values = inline.values!!.map(::parameter)
         val lambdas = inline.lambdas.map(::lambda)
+        val returns = inline.lambdas.any { !it.crossinline }
         val receiver = values.firstOrNull()?.first?.takeIf { inline.extension }
 
         if (inline.extension && receiver == null) {
@@ -1300,18 +1414,23 @@ internal class ClientServiceApi(
             parameters = rest,
             returns = inline.output!!.typeName(),
             body = body,
-            typeVariables = listOf(returnType) + inline.typeParameters!!.map { it.typeVariable() },
+            typeVariables = listOfNotNull(returnType.takeIf { returns }) +
+                    inline.typeParameters!!.map { it.typeVariable() },
             modifiers = listOfNotNull(KModifier.INFIX.takeIf { inline.infix }),
             annotations = listOfNotNull(ignorable.takeIf { inline.ignorable }),
             contexts = listOf(
                 ContextParameter(ClientServiceNames.providerContext.asString(), provider),
-                ContextParameter(ClientServiceNames.scopeContext.asString(), inlineScope)
+                ContextParameter(
+                    ClientServiceNames.scopeContext.asString(),
+                    if (returns) inlineScope else anyScope
+                )
             )
         )
     }
 
     // name: @BlockDsl BlockScope<Return>.(parameters) -> Output, or BlockScope<*> for a
     // crossinline lambda, which cannot return from the program. A nullable one defaults to null.
+    // A vararg one takes several lambdas.
     private fun lambda(lambda: ServiceLambda): ParameterSpec {
         val parameters = lambda.values!!.map { ParameterSpec.unnamed(it.typeName()) }
         val scope = if (lambda.crossinline) anyScope else inlineScope
@@ -1321,6 +1440,10 @@ internal class ClientServiceApi(
             .copy(nullable = lambda.nullable, annotations = listOf(dsl))
 
         val parameter = ParameterSpec.builder(lambda.name.asString(), type)
+
+        if (lambda.vararg) {
+            parameter.addModifiers(KModifier.VARARG)
+        }
 
         if (lambda.nullable) {
             parameter.defaultValue("null")
@@ -1810,13 +1933,15 @@ internal class ClientServiceApi(
 
     // fun <R, T> BlockScope<R>.When(value: TypeReference, body): Conditional<R, T>, like Kotlin's
     // when on the composite, its branches taking Kotlin values through the Literal of the type.
+    // Those of a type comparable with itself also take ranges.
     private fun compositeWhen(type: ClassId, reference: ClassName): FunSpec {
         val returnType = TypeVariableName("R")
         val result = TypeVariableName("T")
         val scope = Shuttle.Client.BlockScope.classId.className().parameterizedBy(returnType)
         val flow = Shuttle.Client.Dsl.fqn.child(Name.identifier("flow")).asString()
+        val scopeName = if (type.comparable()) "RangeWhenScope" else "SubjectWhenScope"
 
-        val whenScope = ClassName(flow, "SubjectWhenScope")
+        val whenScope = ClassName(flow, scopeName)
             .parameterizedBy(returnType, reference, type.className(), result)
 
         val conditional = ClassName(flow, "Conditional").parameterizedBy(returnType, result)
@@ -1842,6 +1967,279 @@ internal class ClientServiceApi(
                 type.className()
             )
             .build()
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Generic functions
+    ///////////////////////////////////////////////////////////////////////////
+
+    // suspend fun <T, TReference : Any> ServiceContainer<out Provider>.name(
+    //     t: TransferAdapter<T, TReference>, value: T
+    // ): Output, its invocable made of the adapters of its type arguments at each call.
+    private fun genericDirect(function: ServiceFunction): FunSpec? {
+        if (function.kind != FunctionKind.Regular || function.flow) {
+            return null
+        }
+
+        val adapters = function.invocableAdapters(direct = true) ?: return null
+        val model = function.models?.input
+
+        val parameters = function.signature.values.map { (name, type) ->
+            ParameterSpec(name.asString(), type.valueTypeName())
+        }
+
+        val argument = when {
+            model != null -> CodeBlock.of(
+                "%T(%L)",
+                model.model.className(),
+                parameters.map { CodeBlock.of("%N", it) }.joinToCode()
+            )
+
+            parameters.isEmpty() -> CodeBlock.of("Unit")
+            else -> CodeBlock.of("%N", parameters.single())
+        }
+
+        val call = CodeBlock.of(
+            "services[%T].%N.%N(%L)(%L)",
+            serviceName,
+            ClientServiceNames.property(function.name, function.key).asString(),
+            Shuttle.Client.GenericFunction.invocable.asString(),
+            adapters,
+            argument
+        )
+
+        val direct = FunSpec.builder(function.name.asString())
+            .addModifiers(KModifier.SUSPEND)
+            .addTypeVariables(function.typeVariables())
+            .receiver(container)
+            .addParameters(function.adapterParameters() + parameters)
+
+        val returns = function.signature.output
+
+        return if (returns.classId == StandardClassIds.Unit) {
+            direct.addStatement("%L", call).build()
+        } else {
+            direct.returns(returns.valueTypeName()).addStatement("return %L", call).build()
+        }
+    }
+
+    // fun <T, TReference : Any> Name(t: TransferAdapter<T, TReference>, value: TReference, ...),
+    // like a regular program function taking the adapters of its type arguments first.
+    private fun genericPrograms(function: ServiceFunction): List<ApiProgram> {
+        if (function.kind != FunctionKind.Regular || function.flow || function.operator) {
+            return emptyList()
+        }
+
+        val adapters = function.invocableAdapters(direct = false) ?: return emptyList()
+        val model = function.models?.input
+
+        val values = function.signature.values.map { (name, type) ->
+            ParameterSpec(name.asString(), function.programType(type) ?: return emptyList())
+        }
+
+        val lambdas = function.signature.lambdas.map { lambda ->
+            programLambda(lambda) { function.typeArgument(it) } ?: return emptyList()
+        }
+
+        val passed = values.map { CodeBlock.of("%N", it) }
+
+        val argument = when {
+            model != null -> CodeBlock.of(
+                "%T(%L)",
+                model.model.createNestedClassId(Shuttle.Adapter.transferName).className(),
+                passed.joinToCode()
+            )
+
+            else -> passed.singleOrNull()
+        }
+
+        val output = function.signature.output
+
+        val returns = if (output.classId == StandardClassIds.Unit) {
+            UNIT
+        } else {
+            function.programType(output, export = true) ?: return emptyList()
+        }
+
+        val body = programBody(
+            property = ClientServiceNames.property(function.name, function.key).asString(),
+            argument = argument,
+            output = function.output,
+            wrapped = function.models?.output != null,
+            lambdas = lambdas.map { it.second },
+            adapters = adapters
+        )
+
+        return listOf(
+            ApiProgram(
+                name = ClientServiceNames.program(function.name).asString(),
+                receiver = null,
+                parameters = function.adapterParameters() + values + lambdas.map { it.first },
+                returns = returns,
+                body = body,
+                typeVariables = function.typeVariables(),
+                annotations = listOfNotNull(suspending(function))
+            )
+        )
+    }
+
+    // T, then its reference TReference, for each type parameter.
+    private fun ServiceFunction.typeVariables(): List<TypeVariableName> =
+        signature.typeParameters.flatMap { parameter ->
+            val name = parameter.name
+            listOf(TypeVariableName(name.asString()), ServiceType.Generic(name).reference())
+        }
+
+    // The adapter of each type argument, like t: TransferAdapter<T, TReference>.
+    private fun ServiceFunction.adapterParameters(): List<ParameterSpec> =
+        signature.typeParameters.map { parameter ->
+            val name = parameter.name
+            val value = TypeVariableName(name.asString())
+            val reference = ServiceType.Generic(name).reference()
+            val transfer = Shuttle.Adapter.TransferAdapter.classId.className()
+
+            ParameterSpec(adapterName(name), transfer.parameterizedBy(value, reference))
+        }
+
+    // Named like its type parameter, unless a parameter of the function already is.
+    private fun ServiceFunction.adapterName(parameter: Name): String {
+        val name = parameter.asString().replaceFirstChar(Char::lowercaseChar)
+        val taken = signature.parameters.any { it.first.asString() == name }
+
+        return if (taken) "${name}Adapter" else name
+    }
+
+    // The reference of a value of a type parameter and its adapter, GenericAdapter(t). Null for any
+    // other type, or for a nullable type parameter, which only a synthesized model holds.
+    private fun ServiceFunction.typeArgument(type: SignatureType): Pair<TypeName, CodeBlock>? {
+        val name = type.parameter?.takeIf { !type.nullable } ?: return null
+        val generic = Shuttle.Adapter.genericAdapter.className()
+
+        val adapter = CodeBlock.of("%T(%N)", generic, adapterName(name))
+
+        return ServiceType.Generic(name).reference() to adapter
+    }
+
+    // The adapters GenericFunction.invocable takes: those of the input, as import adapter and
+    // descriptor, then that of the output. A direct call unwraps a synthesized output, a program
+    // reads its value.
+    private fun ServiceFunction.invocableAdapters(direct: Boolean): CodeBlock? {
+        val adapters = mutableListOf<CodeBlock>()
+        val input = models?.input
+        val plain = signature.values.singleOrNull()?.second
+
+        val inputAdapter = when {
+            input != null -> modelAdapter(input)
+            plain != null -> plainAdapter(plain) ?: return null
+            else -> null
+        }
+
+        inputAdapter?.let { adapters += listOf(it, it) }
+
+        val output = models?.output
+        val unwrapped = Shuttle.Client.Adapter.ValueExportAdapter.classId.className()
+
+        val outputAdapter = when {
+            output != null && direct -> CodeBlock.of(
+                "%T(%L) { it.%N }",
+                unwrapped,
+                modelAdapter(output),
+                ClientServiceNames.value.asString()
+            )
+
+            output != null -> modelAdapter(output)
+            signature.output.classId == StandardClassIds.Unit -> null
+            else -> plainAdapter(signature.output) ?: return null
+        }
+
+        outputAdapter?.let { adapters += it }
+        return adapters.joinToCode()
+    }
+
+    // Model.Adapter(GenericAdapter(t)) for a synthesized model holding type parameters, its
+    // companion otherwise.
+    private fun ServiceFunction.modelAdapter(model: SignatureModel): CodeBlock {
+        if (model.typeParameters.isEmpty()) {
+            return CodeBlock.of("%T", model.model.className())
+        }
+
+        val generic = Shuttle.Adapter.genericAdapter.className()
+
+        val arguments = model.typeParameters.map { name ->
+            CodeBlock.of("%T(%N)", generic, adapterName(name))
+        }
+
+        return CodeBlock.of(
+            "%T.%N(%L)",
+            model.model.className(),
+            Shuttle.Adapter.adapterName.asString(),
+            arguments.joinToCode()
+        )
+    }
+
+    // GenericAdapter(t) for a type parameter, the adapter of a builtin or composite otherwise.
+    private fun ServiceFunction.plainAdapter(type: SignatureType): CodeBlock? =
+        typeArgument(type)?.second ?: exportAdapter(type)
+
+    // The reference a program holds for a value of a generic function: TReference for a type
+    // parameter, inside the collections and generic models holding one, the twin of any other.
+    private fun ServiceFunction.programType(
+        type: SignatureType,
+        export: Boolean = false
+    ): TypeName? {
+        val reference = programReference(type, export) ?: return null
+        val optional = Shuttle.Reference.optional.className()
+
+        return if (type.nullable) optional.parameterizedBy(reference) else reference
+    }
+
+    private fun ServiceFunction.programReference(type: SignatureType, export: Boolean): TypeName? {
+        type.parameter?.let { return ServiceType.Generic(it).reference() }
+
+        if (!type.holdsTypeParameter) {
+            val twin = if (export) FunctionOutputTwin else FunctionInputTwin
+            val nonNull = SignatureType(type.classId, nullable = false, type.arguments)
+            val field = twin.field(nonNull.wire(), session) as? TwinField.Mapped
+
+            return field?.type?.typeName(session)
+        }
+
+        val arguments = type.arguments.map { programType(it, export) ?: return null }
+
+        val container = when (type.classId) {
+            StandardClassIds.List, StandardClassIds.Collection, StandardClassIds.Iterable -> {
+                Shuttle.Reference.list
+            }
+
+            StandardClassIds.Set -> Shuttle.Reference.set
+
+            else -> {
+                val model = ServiceType.model(type.classId, session)
+                if (export) model.export else model.import
+            }
+        }
+
+        return container.className().parameterizedBy(arguments)
+    }
+
+    // The Kotlin type a direct call takes or returns: T for a type parameter, as declared.
+    private fun SignatureType.valueTypeName(): TypeName {
+        parameter?.let { return TypeVariableName(it.asString()).copy(nullable = nullable) }
+
+        if (!holdsTypeParameter) {
+            return wire().typeName(session)
+        }
+
+        val arguments = arguments.map { it.valueTypeName() }
+        return classId.className().parameterizedBy(arguments).copy(nullable = nullable)
+    }
+
+    // Whether the type is comparable with itself, like Kotlin's Comparable<Type>.
+    private fun ClassId.comparable(): Boolean {
+        val type = constructClassLikeType()
+        val comparable = StandardClassIds.Comparable.constructClassLikeType(arrayOf(type))
+
+        return type.isSubtypeOf(comparable, session)
     }
 
     // TypeObjects, the objects of a hierarchy in the DSL package.
@@ -1884,6 +2282,40 @@ internal class ClientServiceApi(
     } else {
         CodeBlock.of("%N?.let { Optional(it) } ?: Null", field)
     }
+
+    // A vararg parameter takes the references of its elements, like Kotlin's, which become the
+    // array its input holds. An empty one of builtins gets the type of its elements from their
+    // adapter.
+    private fun ServiceFunction.programParameter(
+        field: ParameterSpec
+    ): Pair<ParameterSpec, CodeBlock> {
+        val element = varargElement(field) ?: return field to argument(field)
+        val array = signature.parameters.first { it.first.asString() == field.name }.second
+        val type = array.varargElement
+
+        return varargParameter(field.name, element, builtinAdapter(type.classId, type.nullable))
+    }
+
+    // vararg name: Element, passed as scope.varargOf(name, adapter), the adapter giving the type of
+    // the elements of an empty one.
+    private fun varargParameter(
+        name: String,
+        element: TypeName,
+        adapter: CodeBlock?
+    ): Pair<ParameterSpec, CodeBlock> {
+        val elements = ParameterSpec.builder(name, element, KModifier.VARARG).build()
+        val scope = ClientServiceNames.scopeContext.asString()
+        val varargOf = Shuttle.Client.Adapter.varargOf
+        val member = MemberName(varargOf.packageName.asString(), varargOf.callableName.asString())
+
+        val argument = when (adapter) {
+            null -> CodeBlock.of("%N.%M(%N)", scope, member, elements)
+            else -> CodeBlock.of("%N.%M(%N, %L)", scope, member, elements, adapter)
+        }
+
+        return elements to argument
+    }
+
 
     // ConcreteCatchable<Model, Model.Export>, or Catchable when abstract
     private fun catchable(fault: ServiceFault): TypeName {

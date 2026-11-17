@@ -1,6 +1,8 @@
 package shuttle.compiler.fir.service
 
+import com.squareup.kotlinpoet.ANY
 import com.squareup.kotlinpoet.ClassName
+import com.squareup.kotlinpoet.LambdaTypeName
 import com.squareup.kotlinpoet.ParameterSpec
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
 import com.squareup.kotlinpoet.STAR
@@ -19,8 +21,10 @@ import org.jetbrains.kotlin.fir.types.ConeStarProjection
 import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.types.Variance
 import shuttle.compiler.Shuttle
+import shuttle.compiler.fir.service.ServiceType.Generic
 
 ///////////////////////////////////////////////////////////////////////////
 // Kotlin types
@@ -42,6 +46,19 @@ internal fun ConeKotlinType.typeName(session: FirSession): TypeName {
         }
     }
 
+    // A function type is written like Kotlin's, like suspend (String) -> Boolean.
+    val classId = type.lookupTag.classId
+    val arity = arguments.size - 1
+    val suspend = classId == StandardClassIds.SuspendFunctionN(arity)
+
+    if (suspend || classId == StandardClassIds.FunctionN(arity)) {
+        val types = type.typeArguments.map { it.type!!.typeName(session) }
+        val values = types.dropLast(1).map(ParameterSpec::unnamed)
+        val lambda = LambdaTypeName.get(parameters = values, returnType = types.last())
+
+        return lambda.copy(nullable = type.isMarkedNullable, suspending = suspend)
+    }
+
     val name = if (arguments.isEmpty()) className else className.parameterizedBy(arguments)
     return name.copy(nullable = type.isMarkedNullable)
 }
@@ -52,6 +69,7 @@ internal fun ConeKotlinType.typeName(session: FirSession): TypeName {
 
 internal fun ServiceType.valueTypeNameOrNull(): TypeName? = when (this) {
     None -> null
+    is Generic -> TypeVariableName(parameter.asString())
     is Builtin -> value.className()
     is Model -> model.className()
     is Resource -> Shuttle.Resource.handle.className().parameterizedBy(type.className())
@@ -65,12 +83,18 @@ internal fun ServiceType.valueTypeName(): TypeName = valueTypeNameOrNull() ?: UN
 // as its Export.
 internal fun ServiceType.programOutput(): TypeName = when (this) {
     None -> UNIT
+    is Generic -> reference()
     is Builtin -> reference.className()
     is Model -> export.className()
     is Resource -> reference()
     is Handle -> reference()
     is Composite -> reference()
 }
+
+// The reference programs hold for a value of a type parameter, which the adapter of its type
+// argument gives, like TReference for T.
+internal fun ServiceType.Generic.reference(): TypeVariableName =
+    TypeVariableName("${parameter}Reference", ANY)
 
 // The reference of a resource in programs.
 internal fun ServiceType.Resource.reference(): TypeName =
@@ -103,6 +127,11 @@ internal fun InlineType.typeName(): TypeName {
         InlineType.Unit -> UNIT
         is InlineType.Value -> type.programOutput()
 
+        is InlineType.Comparable -> {
+            val comparable = StandardClassIds.Comparable.className().parameterizedBy(STAR)
+            Shuttle.Reference.typed.className().parameterizedBy(comparable)
+        }
+
         is InlineType.Container -> {
             val className = reference.className()
 
@@ -118,10 +147,14 @@ internal fun InlineType.typeName(): TypeName {
     return if (nullable) optional.parameterizedBy(reference) else reference
 }
 
-private fun InlineArgument.typeName(): TypeName = when (variance) {
-    Variance.IN_VARIANCE -> consumerOf(type.typeName())
-    Variance.OUT_VARIANCE -> producerOf(type.typeName())
-    Variance.INVARIANT -> type.typeName()
+private fun InlineArgument.typeName(): TypeName = when (this) {
+    InlineArgument.Star -> STAR
+
+    is InlineArgument.Typed -> when (variance) {
+        Variance.IN_VARIANCE -> consumerOf(type.typeName())
+        Variance.OUT_VARIANCE -> producerOf(type.typeName())
+        Variance.INVARIANT -> type.typeName()
+    }
 }
 
 // A type parameter of an inline function, bounded by references.

@@ -1,7 +1,9 @@
 package shuttle.client.adapter
 
 import shuttle.annotation.ShuttleGeneratedApi
+import shuttle.adapter.NullableTypeArgument
 import shuttle.client.compiler.reference.absentOf
+import shuttle.client.compiler.reference.nullableArgument
 import shuttle.client.compiler.reference.optionalOf
 import shuttle.client.dsl.literal.NullLiterals
 import shuttle.reference.OptionalReference
@@ -11,7 +13,8 @@ import shuttle.reference.OptionalReference
 @ShuttleGeneratedApi
 @Suppress("UNCHECKED_CAST")
 public fun <T> optionalField(value: OptionalReference<T>, adapter: Any): OptionalReference<T> =
-    when (value) {
-        is NullLiterals -> absentOf(adapter) as OptionalReference<T>
+    when {
+        adapter === NullableTypeArgument -> nullableArgument(value) as OptionalReference<T>
+        value is NullLiterals -> absentOf(adapter) as OptionalReference<T>
         else -> optionalOf(value)
     }

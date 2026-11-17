@@ -84,6 +84,11 @@ internal object Shuttle {
             val classId = ClassId(fqn, Name.identifier("Crossinline"))
         }
 
+        object ClientCallback {
+
+            val classId = ClassId(fqn, Name.identifier("ClientCallback"))
+        }
+
         object Blocking {
 
             val classId = ClassId(fqn, Name.identifier("Blocking"))
@@ -192,6 +197,7 @@ internal object Shuttle {
     object Adapter {
 
         val fqn = Shuttle.fqn.child(Name.identifier("adapter"))
+        val genericAdapter = ClassId(fqn, Name.identifier("GenericAdapter"))
         val importName = Name.identifier("Import")
         val exportName = Name.identifier("Export")
         val transferName = Name.identifier("Transfer")
@@ -199,6 +205,10 @@ internal object Shuttle {
 
         // The companion function computing the default of a function input field.
         fun defaultName(field: Name): Name = Name.identifier("${field}Default")
+
+        val nullableTypeArgument = ClassId(fqn, Name.identifier("NullableTypeArgument"))
+        val nullableSealedAdapter = ClassId(fqn, Name.identifier("NullableSealedAdapter"))
+        val clientCallbackAdapter = ClassId(fqn, Name.identifier("ClientCallbackAdapter"))
 
         object ImportAdapter {
 
@@ -331,12 +341,14 @@ internal object Shuttle {
 
         val flow = ClassId(fqn, Name.identifier("FlowReference"))
         val flowCollector = ClassId(fqn, Name.identifier("FlowCollectorReference"))
+        val clientCallback = ClassId(fqn, Name.identifier("ClientCallbackReference"))
         val resource = ClassId(fqn, Name.identifier("ResourceReference"))
         val handle = ClassId(fqn, Name.identifier("HandleReference"))
         val composite = ClassId(fqn, Name.identifier("CompositeReference"))
         val builtin = ClassId(fqn, Name.identifier("BuiltinReference"))
         val number = ClassId(fqn, Name.identifier("NumberReference"))
         val comparable = ClassId(fqn, Name.identifier("ComparableReference"))
+        val typed = ClassId(fqn, Name.identifier("TypedReference"))
         val collection = ClassId(fqn, Name.identifier("CollectionReference"))
         val list = ClassId(fqn, Name.identifier("ListReference"))
         val set = ClassId(fqn, Name.identifier("SetReference"))
@@ -475,6 +487,9 @@ internal object Shuttle {
 
             val fqn = Client.fqn.child(Name.identifier("adapter"))
 
+            val referenceNullableSealedAdapter =
+                ClassId(fqn, Name.identifier("ReferenceNullableSealedAdapter"))
+
             object ReferenceImportAdapter {
 
                 val classId = ClassId(fqn, Name.identifier("ReferenceImportAdapter"))
@@ -497,6 +512,7 @@ internal object Shuttle {
             }
 
             val optionalField = CallableId(fqn, Name.identifier("optionalField"))
+            val varargOf = CallableId(fqn, Name.identifier("varargOf"))
 
             object ReferenceBuiltinAdapter {
 
@@ -650,6 +666,7 @@ internal object Shuttle {
                 val classId = ClassId(fqn, Name.identifier("ClientServiceRegistrars"))
                 val functions = Name.identifier("functions")
                 val faults = Name.identifier("faults")
+                val composites = Name.identifier("composites")
             }
         }
 
@@ -659,6 +676,21 @@ internal object Shuttle {
                 fqn.child(Name.identifier("function")),
                 Name.identifier("FunctionRegistrar")
             )
+            val create = Name.identifier("create")
+            val createGeneric = Name.identifier("createGeneric")
+        }
+
+        object GenericFunction {
+
+            val classId = ClassId(
+                fqn.child(Name.identifier("function")),
+                Name.identifier("GenericFunction")
+            )
+            val invocable = Name.identifier("invocable")
+        }
+
+        object CompositeRegistrar {
+
             val create = Name.identifier("create")
         }
 
@@ -729,10 +761,12 @@ internal object Shuttle {
                 val classId = ClassId(fqn, Name.identifier("ServerServiceRegistrars"))
                 val functions = Name.identifier("functions")
                 val faults = Name.identifier("faults")
+                val composites = Name.identifier("composites")
             }
         }
 
-        // The create function of ServerFunctionRegistrar and ServerFaultRegistrar.
+        // The create function of ServerFunctionRegistrar, ServerFaultRegistrar and
+        // ServerCompositeRegistrar.
         val create = Name.identifier("create")
         val createAbstract = Name.identifier("createAbstract")
         val createBlocking = Name.identifier("createBlocking")
@@ -743,6 +777,13 @@ internal object Shuttle {
 
             val blockingCall = ClassId(fqn, Name.identifier("BlockingCall"))
             val run = Name.identifier("run")
+        }
+
+        object Composite {
+
+            val fqn = Server.fqn.child(Name.identifier("composite"))
+
+            val order = ClassId(fqn, Name.identifier("CompositeOrder"))
         }
     }
 }

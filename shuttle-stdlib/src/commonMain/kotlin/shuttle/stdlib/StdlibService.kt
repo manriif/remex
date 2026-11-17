@@ -58,6 +58,10 @@ public const val STDLIB_SERVICE: String = "shuttle.stdlib.StdlibService"
 @ProgramOnly
 public interface StdlibService {
 
+    ///////////////////////////////////////////////////////////////////////////
+    // Math
+    ///////////////////////////////////////////////////////////////////////////
+
     // kotlin.math, on Double
     public fun sqrt(value: Double): Double
 
@@ -160,6 +164,10 @@ public interface StdlibService {
     public fun min(value: Double, other: Double): Double
 
     public fun max(value: Double, other: Double): Double
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Numbers
+    ///////////////////////////////////////////////////////////////////////////
 
     // Int
     public fun Int.countOneBits(): Int
@@ -271,7 +279,10 @@ public interface StdlibService {
 
     public fun Double.coerceIn(minimumValue: Double, maximumValue: Double): Double
 
+    ///////////////////////////////////////////////////////////////////////////
     // Char
+    ///////////////////////////////////////////////////////////////////////////
+
     public fun Char.isDigit(): Boolean
 
     public fun Char.isLetter(): Boolean
@@ -304,7 +315,10 @@ public interface StdlibService {
 
     public fun Char.titlecase(): String
 
+    ///////////////////////////////////////////////////////////////////////////
     // String
+    ///////////////////////////////////////////////////////////////////////////
+
     public fun String.lowercase(): String
 
     public fun String.uppercase(): String
@@ -440,6 +454,10 @@ public interface StdlibService {
 
     public fun String?.orEmpty(): String
 
+    ///////////////////////////////////////////////////////////////////////////
+    // Sequences
+    ///////////////////////////////////////////////////////////////////////////
+
     // Emitted one by one, like Kotlin's sequences.
     public fun String.splitToSequence(delimiter: String): Flow<String>
 
@@ -453,7 +471,10 @@ public interface StdlibService {
 
     public fun Regex.splitToSequence(input: String, limit: Int = 0): Flow<String>
 
+    ///////////////////////////////////////////////////////////////////////////
     // ByteArray
+    ///////////////////////////////////////////////////////////////////////////
+
     public fun ByteArray.copyOfRange(fromIndex: Int, toIndex: Int): ByteArray
 
     public fun ByteArray.contentEquals(other: ByteArray): Boolean
@@ -480,6 +501,10 @@ public interface StdlibService {
 
     public fun ByteArray.contentToString(): String
 
+    ///////////////////////////////////////////////////////////////////////////
+    // Unsigned numbers
+    ///////////////////////////////////////////////////////////////////////////
+
     // UByte and UShort arithmetic gives an UInt, like Kotlin.
     // UByte
     public operator fun UByte.plus(other: UByte): UInt
@@ -491,8 +516,6 @@ public interface StdlibService {
     public operator fun UByte.div(other: UByte): UInt
 
     public operator fun UByte.rem(other: UByte): UInt
-
-    public operator fun UByte.compareTo(other: UByte): Int
 
     public fun UByte.and(other: UByte): UByte
 
@@ -523,8 +546,6 @@ public interface StdlibService {
 
     public operator fun UShort.rem(other: UShort): UInt
 
-    public operator fun UShort.compareTo(other: UShort): Int
-
     public fun UShort.and(other: UShort): UShort
 
     public fun UShort.or(other: UShort): UShort
@@ -553,8 +574,6 @@ public interface StdlibService {
     public operator fun UInt.div(other: UInt): UInt
 
     public operator fun UInt.rem(other: UInt): UInt
-
-    public operator fun UInt.compareTo(other: UInt): Int
 
     public fun UInt.and(other: UInt): UInt
 
@@ -588,8 +607,6 @@ public interface StdlibService {
     public operator fun ULong.div(other: ULong): ULong
 
     public operator fun ULong.rem(other: ULong): ULong
-
-    public operator fun ULong.compareTo(other: ULong): Int
 
     public fun ULong.and(other: ULong): ULong
 
@@ -630,6 +647,10 @@ public interface StdlibService {
 
     public fun Long.toULong(): ULong
 
+    ///////////////////////////////////////////////////////////////////////////
+    // Duration
+    ///////////////////////////////////////////////////////////////////////////
+
     // Created like in Kotlin: 2.5.toDuration(DurationUnit.HOURS).
     public fun Int.toDuration(unit: DurationUnit): Duration
 
@@ -637,7 +658,6 @@ public interface StdlibService {
 
     public fun Double.toDuration(unit: DurationUnit): Duration
 
-    // Duration
     public operator fun Duration.plus(other: Duration): Duration
 
     public operator fun Duration.minus(other: Duration): Duration
@@ -653,8 +673,6 @@ public interface StdlibService {
     public operator fun Duration.div(other: Duration): Double
 
     public operator fun Duration.unaryMinus(): Duration
-
-    public operator fun Duration.compareTo(other: Duration): Int
 
     public fun Duration.coerceAtLeast(other: Duration): Duration
 
@@ -680,25 +698,33 @@ public interface StdlibService {
 
     public fun Duration.Companion.parseIsoStringOrNull(value: String): Duration?
 
+    ///////////////////////////////////////////////////////////////////////////
     // Instant
+    ///////////////////////////////////////////////////////////////////////////
+
     public operator fun Instant.plus(other: Duration): Instant
 
     public operator fun Instant.minus(other: Duration): Instant
 
     public operator fun Instant.minus(other: Instant): Duration
 
-    public operator fun Instant.compareTo(other: Instant): Int
-
     public fun Instant.toEpochMilliseconds(): Long
 
     public fun Instant.Companion.parseOrNull(value: String): Instant?
 
+    ///////////////////////////////////////////////////////////////////////////
     // Uuid
+    ///////////////////////////////////////////////////////////////////////////
+
     public fun Uuid.toHexString(): String
 
     public fun Uuid.toByteArray(): ByteArray
 
-    // Regex, created like in Kotlin: "[a-z]+".toRegex().
+    ///////////////////////////////////////////////////////////////////////////
+    // Regex
+    ///////////////////////////////////////////////////////////////////////////
+
+    // Created like in Kotlin: "[a-z]+".toRegex().
     public fun String.toRegex(): Regex
 
     public fun String.toRegex(option: RegexOption): Regex
@@ -756,6 +782,10 @@ public interface StdlibService {
 
     public fun String.split(regex: Regex, limit: Int = 0): List<String>
 
+    ///////////////////////////////////////////////////////////////////////////
+    // Clock, Random and Base64
+    ///////////////////////////////////////////////////////////////////////////
+
     // Clock.System.now()
     public fun Clock.System.now(): Instant
 
@@ -786,6 +816,10 @@ public interface StdlibService {
     public fun Base64.Default.encode(value: ByteArray): String
 
     public fun Base64.Default.decode(value: String): ByteArray
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Properties
+    ///////////////////////////////////////////////////////////////////////////
 
     // Int
     public val Int.absoluteValue: Int
@@ -879,6 +913,10 @@ public interface StdlibService {
 
     public val Double.days: Duration
 
+    ///////////////////////////////////////////////////////////////////////////
+    // Companions
+    ///////////////////////////////////////////////////////////////////////////
+
     public fun Duration.Companion.parse(value: String): Duration
 
     public fun Duration.Companion.parseIsoString(value: String): Duration
@@ -902,8 +940,12 @@ public interface StdlibService {
 
     public fun Uuid.Companion.fromByteArray(value: ByteArray): Uuid
 
-    // Collections, like kotlin.collections. A lambda runs in the block, like the lambda of a
-    // Kotlin inline function, so it may return from the program.
+    ///////////////////////////////////////////////////////////////////////////
+    // Collections
+    ///////////////////////////////////////////////////////////////////////////
+
+    // Like kotlin.collections. A lambda runs in the block, like the lambda of a Kotlin inline
+    // function, so it may return from the program.
     @Inline
     public fun <T> Iterable<T>.forEach(action: (T) -> Unit)
 
@@ -1087,6 +1129,71 @@ public interface StdlibService {
 
     @Inline
     public fun <T> Iterable<T>.sortedWith(comparator: Comparator<in T>): List<T>
+
+    // The first greatest or least element by the comparator. Like Kotlin, an empty collection
+    // throws NoSuchElementException, or gives null for the OrNull ones.
+    @Inline
+    public fun <T> Iterable<T>.maxWith(comparator: Comparator<in T>): T
+
+    @Inline
+    public fun <T> Iterable<T>.maxWithOrNull(comparator: Comparator<in T>): T?
+
+    @Inline
+    public fun <T> Iterable<T>.minWith(comparator: Comparator<in T>): T
+
+    @Inline
+    public fun <T> Iterable<T>.minWithOrNull(comparator: Comparator<in T>): T?
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Comparators
+    ///////////////////////////////////////////////////////////////////////////
+
+    // Like kotlin.comparisons. The first key decides, the next ones break its ties, and a null
+    // key comes first. A selector cannot return from the program.
+    @Inline
+    public fun <T> compareBy(@Crossinline selector: (T) -> Comparable<*>?): Comparator<T>
+
+    @Inline
+    public fun <T> compareBy(vararg selectors: (T) -> Comparable<*>?): Comparator<T>
+
+    @Inline
+    public fun <T> compareByDescending(@Crossinline selector: (T) -> Comparable<*>?): Comparator<T>
+
+    @Inline
+    public fun <T> Comparator<T>.thenBy(@Crossinline selector: (T) -> Comparable<*>?): Comparator<T>
+
+    @Inline
+    public fun <T> Comparator<T>.thenByDescending(
+        @Crossinline selector: (T) -> Comparable<*>?
+    ): Comparator<T>
+
+    @Inline
+    public infix fun <T> Comparator<T>.then(comparator: Comparator<in T>): Comparator<T>
+
+    @Inline
+    public infix fun <T> Comparator<T>.thenDescending(comparator: Comparator<in T>): Comparator<T>
+
+    @Inline
+    public fun <T> Comparator<T>.reversed(): Comparator<T>
+
+    @Inline
+    public fun <T : Comparable<T>> naturalOrder(): Comparator<T>
+
+    @Inline
+    public fun <T : Comparable<T>> reverseOrder(): Comparator<T>
+
+    // A comparator with its own comparison, like Kotlin's Comparator { a, b -> }, negative when the
+    // first value comes first. Sorting with one compares the elements in the program.
+    @Inline
+    public fun <T> Comparator(@Crossinline comparison: (a: T, b: T) -> Int): Comparator<T>
+
+    // Like Kotlin, a null value comes first.
+    @Inline
+    public fun <T : Comparable<*>> compareValues(a: T?, b: T?): Int
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Collections, continued
+    ///////////////////////////////////////////////////////////////////////////
 
     // Like Kotlin, each result goes into the destination when its element is reached, and the
     // destination is given back.
@@ -1342,7 +1449,11 @@ public interface StdlibService {
     @Inline
     public fun <T> List<T>.dropLast(n: Int): List<T>
 
-    // Arrays, like the collections.
+    ///////////////////////////////////////////////////////////////////////////
+    // Arrays
+    ///////////////////////////////////////////////////////////////////////////
+
+    // Like the collections.
     @Inline
     public fun <T> Array<T>.forEach(action: (T) -> Unit)
 
@@ -1528,6 +1639,18 @@ public interface StdlibService {
 
     @Inline
     public fun <T> Array<T>.sortedWith(comparator: Comparator<in T>): List<T>
+
+    @Inline
+    public fun <T> Array<T>.maxWith(comparator: Comparator<in T>): T
+
+    @Inline
+    public fun <T> Array<T>.maxWithOrNull(comparator: Comparator<in T>): T?
+
+    @Inline
+    public fun <T> Array<T>.minWith(comparator: Comparator<in T>): T
+
+    @Inline
+    public fun <T> Array<T>.minWithOrNull(comparator: Comparator<in T>): T?
 
     // Like Kotlin, each result goes into the destination when its element is reached, and the
     // destination is given back.
@@ -1740,7 +1863,11 @@ public interface StdlibService {
     @Inline
     public fun ByteArray.toList(): List<Byte>
 
-    // Maps, like kotlin.collections.
+    ///////////////////////////////////////////////////////////////////////////
+    // Maps
+    ///////////////////////////////////////////////////////////////////////////
+
+    // Like kotlin.collections.
     @Inline
     public fun <K, V> Map<K, V>.forEach(action: (Map.Entry<K, V>) -> Unit)
 
@@ -1882,7 +2009,11 @@ public interface StdlibService {
     @Inline
     public fun <K, V> Map<K, V>.toList(): List<Pair<K, V>>
 
-    // Strings, like kotlin.text. A limit of 0 splits at every delimiter.
+    ///////////////////////////////////////////////////////////////////////////
+    // Text
+    ///////////////////////////////////////////////////////////////////////////
+
+    // Like kotlin.text. A limit of 0 splits at every delimiter.
     @Inline
     public fun String.isEmpty(): Boolean
 
@@ -1898,9 +2029,19 @@ public interface StdlibService {
     @Inline
     public fun String.endsWith(suffix: String, ignoreCase: Boolean = false): Boolean
 
+    // At each position, the first delimiter that matches splits the string, like Kotlin's.
     @Inline
     public fun String.split(
-        delimiter: String,
+        vararg delimiters: String,
+        ignoreCase: Boolean = false,
+        limit: Int = 0
+    ): List<String>
+
+    @Suppress("INAPPLICABLE_JVM_NAME")
+    @JvmName("splitByChars")
+    @Inline
+    public fun String.split(
+        vararg delimiters: Char,
         ignoreCase: Boolean = false,
         limit: Int = 0
     ): List<String>
@@ -1911,7 +2052,11 @@ public interface StdlibService {
     @Inline
     public fun String.toList(): List<Char>
 
-    // Preconditions, throwing with Kotlin's messages.
+    ///////////////////////////////////////////////////////////////////////////
+    // Preconditions
+    ///////////////////////////////////////////////////////////////////////////
+
+    // They throw with the messages of Kotlin.
     @Inline
     public fun require(value: Boolean)
 
@@ -1936,11 +2081,17 @@ public interface StdlibService {
     @Inline
     public fun <T> checkNotNull(value: T?, lazyMessage: () -> String): T
 
+    ///////////////////////////////////////////////////////////////////////////
     // Loops
+    ///////////////////////////////////////////////////////////////////////////
+
     @Inline
     public fun repeat(value: Int, action: (Int) -> Unit)
 
-    // String
+    ///////////////////////////////////////////////////////////////////////////
+    // Text, continued
+    ///////////////////////////////////////////////////////////////////////////
+
     @Inline
     public fun String.any(predicate: (Char) -> Boolean): Boolean
 

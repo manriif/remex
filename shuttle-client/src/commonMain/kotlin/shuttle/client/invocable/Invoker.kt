@@ -1,6 +1,7 @@
 package shuttle.client.invocable
 
 import kotlinx.coroutines.CoroutineScope
+import shuttle.adapter.Mapper
 import shuttle.client.program.CompiledProgram
 import shuttle.client.session.SessionManager
 import shuttle.getAndIncrementChecking
@@ -13,6 +14,9 @@ internal class Invoker(
 ) : UnsafeCloseableScope() {
 
     private val nextProgramId = AtomicInt(Short.MIN_VALUE.toInt())
+
+    // The keys of the composites the services of the client declare, by mapper.
+    val composites = mutableMapOf<Mapper<*, *>, Long>()
 
     fun generateIdentifier(): Short = notClosed {
         nextProgramId.getAndIncrementChecking(Short.MAX_VALUE) {

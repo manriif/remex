@@ -43,4 +43,13 @@ public interface ClientFunctionRegistrar {
         signature: Long,
         suspend: Boolean
     ): Invocable<Unit, Unit, Unit, Unit>
+
+    // A function with type parameters, whose adapters each call builds from those of its type
+    // arguments.
+    public fun createGeneric(
+        receiver: String?,
+        name: String,
+        signature: Long,
+        suspend: Boolean
+    ): GenericFunction
 }

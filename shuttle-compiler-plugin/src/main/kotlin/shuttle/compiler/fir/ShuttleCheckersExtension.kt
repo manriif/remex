@@ -24,6 +24,7 @@ import shuttle.compiler.fir.service.BlockingChecker
 import shuttle.compiler.fir.service.DependencyChecker
 import shuttle.compiler.fir.service.ServiceChecker
 import shuttle.compiler.fir.service.ServiceFaultsChecker
+import shuttle.compiler.fir.service.WaitingCallbackChecker
 
 internal class ShuttleCheckersExtension(session: FirSession) :
     FirAdditionalCheckersExtension(session) {
@@ -35,7 +36,8 @@ internal class ShuttleCheckersExtension(session: FirSession) :
             ServiceFaultsChecker,
             DependencyChecker,
             BindingChecker,
-            BlockingChecker
+            BlockingChecker,
+            WaitingCallbackChecker
         )
 
         override val propertyCheckers: Set<FirPropertyChecker> = setOf(

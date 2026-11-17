@@ -51,6 +51,7 @@ import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.types.Variance.INVARIANT
 import shuttle.compiler.Shuttle
 import shuttle.compiler.fir.adapter.KotlinBuiltins
+import shuttle.compiler.fir.adapter.KotlinPrimitiveArrays
 import shuttle.compiler.fir.classIdIn
 import shuttle.compiler.fir.classLiteral
 import shuttle.compiler.fir.declaringFile
@@ -96,6 +97,10 @@ internal sealed interface ServiceType {
 
     // An object the server owns. Only programs hold it, it never leaves the server.
     data class Handle(val type: ClassId) : ServiceType
+
+    // A value of a type parameter of a generic function, of any type the call gives it. The server
+    // holds it without knowing its type.
+    data class Generic(val parameter: Name) : ServiceType
 
     // Both sides hold the value itself, its mapper turns it into a transfer and back. The mapper
     // of a sealed hierarchy of objects maps its root, which a subtype crosses as.
@@ -191,11 +196,14 @@ internal class ServiceFunction(
 internal class SignatureModels(val input: SignatureModel?, val output: SignatureModel?)
 
 // A synthesized model with the wire types of its fields. An output model wraps one value.
-// A defaulted field takes the default its generated function computes.
+// A defaulted field takes the default its generated function computes. The model of a generic
+// function is generic in the type parameters its fields hold, as written.
 internal class SignatureModel(
     val model: ClassId,
     val fields: List<Pair<Name, ConeClassLikeType>>,
-    val defaults: Map<Name, ServiceDefault> = emptyMap()
+    val defaults: Map<Name, ServiceDefault> = emptyMap(),
+    val written: List<Pair<Name, SignatureType>> = emptyList(),
+    val typeParameters: List<Name> = emptyList()
 ) {
 
     val value: ConeClassLikeType
@@ -610,6 +618,10 @@ private class ServiceTypes(
         ServiceType.of(classId, resources, handles, composites, session)
     }
 
+    // A type parameter of a generic function stands for any type.
+    fun of(type: SignatureType): ServiceType =
+        type.parameter?.let(ServiceType::Generic) ?: of(type.classId)
+
     fun isObject(classId: ClassId): Boolean {
         val symbol = session.symbolProvider.getClassLikeSymbolByClassId(classId)
         val kind = (symbol as? FirRegularClassSymbol)?.classKind
@@ -665,7 +677,9 @@ private fun SignatureFunction.serviceFunction(
         SignatureModel(
             model = ClientServiceNames.signatureInput(signatures, name, key),
             fields = fields.map { (name, type) -> name to type.wire() },
-            defaults = defaults
+            defaults = defaults,
+            written = fields,
+            typeParameters = heldTypeParameters(fields.map { it.second })
         )
     }
 
@@ -678,7 +692,9 @@ private fun SignatureFunction.serviceFunction(
     } else {
         SignatureModel(
             model = ClientServiceNames.signatureOutput(signatures, name, key),
-            fields = listOf(ClientServiceNames.value to output.wire())
+            fields = listOf(ClientServiceNames.value to output.wire()),
+            written = listOf(ClientServiceNames.value to output),
+            typeParameters = heldTypeParameters(listOf(output))
         )
     }
 
@@ -687,16 +703,19 @@ private fun SignatureFunction.serviceFunction(
     val composite = objectReceiver?.takeIf { types.isCompanion(it) }?.outerClassId
         ?.takeIf { it in types.composites }
     val receiver = composite ?: written
-    val plainInput = values.singleOrNull()?.second?.classId ?: written
+    val plainInput = values.singleOrNull()?.second ?: this.receiver
+    val generic = typeParameters.isNotEmpty()
 
-    val input = inputModel?.let { ServiceType.Model(it.model, transfer = false) }
+    // The synthesized input of a generic function is generic too, a transfer model, the only
+    // generic model a function takes.
+    val input = inputModel?.let { ServiceType.Model(it.model, transfer = generic) }
         ?: plainInput?.let(types::of)
         ?: None
 
     val output = when {
         flow -> None
         outputModel != null -> ServiceType.Model(outputModel.model, transfer = false)
-        else -> types.of(output.classId)
+        else -> types.of(output)
     }
 
     // The setter of a property without receiver takes the value like a regular function.
@@ -726,16 +745,43 @@ private fun SignatureFunction.serviceFunction(
     )
 }
 
+// The type parameters of the function the types hold, in declaration order.
+private fun SignatureFunction.heldTypeParameters(types: List<SignatureType>): List<Name> {
+    fun SignatureType.held(): List<Name> =
+        listOfNotNull(parameter) + arguments.flatMap { it.held() }
+
+    val held = types.flatMap { it.held() }.toSet()
+    return typeParameters.map { it.name }.filter { it in held }
+}
+
 // An inline function of the service body. Its lambdas must come last, like Kotlin's trailing
 // lambdas. A defaulted lambda is a nullable one, null when the program leaves it out.
 private fun SignatureFunction.serviceInline(types: ServiceTypes): ServiceInline {
-    val lambdaParameters = parameters.takeLastWhile { it.second.isFunction }
+    // The trailing lambdas by their function type, a vararg of them by the type of its elements.
+    val lambdaParameters = buildList {
+        for ((name, type) in parameters.asReversed()) {
+            val lambda = if (name == vararg) type.varargElement else type
+
+            if (!lambda.isFunction) {
+                break
+            }
+
+            add(0, name to lambda)
+        }
+    }
+
     val valueParameters = parameters.dropLast(lambdaParameters.size)
     val inputs = listOfNotNull(receiver?.let { ServiceNames.receiver to it }) + valueParameters
 
     val values = inputs.mapAll { (name, type) ->
+        val element = if (name == vararg) {
+            type.varargElement.inlineType(types) ?: return@mapAll null
+        } else {
+            null
+        }
+
         type.takeIf { !it.isFunction }?.inlineType(types)?.let { inline ->
-            InlineValue(name, inline, defaulted = name in defaulted)
+            InlineValue(name, inline, defaulted = name in defaulted, vararg = element)
         }
     }
 
@@ -744,8 +790,9 @@ private fun SignatureFunction.serviceInline(types: ServiceTypes): ServiceInline 
             name = name,
             values = type.arguments.dropLast(1).mapAll { it.inlineType(types) },
             output = type.arguments.last().inlineType(types),
-            crossinline = name in crossinline,
-            nullable = type.nullable
+            crossinline = name in crossinline || name == vararg,
+            nullable = type.nullable,
+            vararg = name == vararg
         )
     }
 
@@ -753,8 +800,10 @@ private fun SignatureFunction.serviceInline(types: ServiceTypes): ServiceInline 
     val inlineTypeParameters = typeParameters.mapAll { parameter ->
         val bounds = parameter.bounds.mapAll { bound ->
             if (bound.classId == StandardClassIds.Number) {
-                val self = InlineArgument(InlineType.Parameter(parameter.name, false), INVARIANT)
-                InlineType.Container(Shuttle.Reference.number, listOf(self), nullable = false)
+                val self = InlineType.Parameter(parameter.name, false)
+                val argument = InlineArgument.Typed(self, INVARIANT)
+
+                InlineType.Container(Shuttle.Reference.number, listOf(argument), nullable = false)
             } else {
                 bound.inlineType(types)
             }
@@ -786,6 +835,11 @@ private fun SignatureType.inlineType(types: ServiceTypes): InlineType? {
         return InlineType.Unit.takeIf { !nullable }
     }
 
+    // Whatever it is compared with, like Comparable<R>, programs order the value by its type.
+    if (classId == StandardClassIds.Comparable) {
+        return InlineType.Comparable(nullable)
+    }
+
     // A variance the reference already declares is left out, it would be redundant.
     InlineContainers[classId]?.let { reference ->
         val symbol = types.session.symbolProvider.getClassLikeSymbolByClassId(reference)
@@ -795,10 +849,21 @@ private fun SignatureType.inlineType(types: ServiceTypes): InlineType? {
             val redundant = declared.getOrNull(index)?.variance == argument.variance
             val variance = if (redundant) INVARIANT else argument.variance
 
-            argument.inlineType(types)?.let { InlineArgument(it, variance) }
+            when {
+                argument.star -> InlineArgument.Star
+                else -> argument.inlineType(types)?.let { InlineArgument.Typed(it, variance) }
+            }
         }
 
         return inlineArguments?.let { InlineType.Container(reference, it, nullable) }
+    }
+
+    // A primitive array is an array of references, like Array<Int>.
+    KotlinPrimitiveArrays[classId]?.let { element ->
+        val builtin = SignatureType(element, nullable = false, emptyList()).inlineType(types)
+        val argument = InlineArgument.Typed(builtin ?: return null, INVARIANT)
+
+        return InlineType.Container(Shuttle.Reference.array, listOf(argument), nullable)
     }
 
     if (arguments.isNotEmpty() || isFunction) {
@@ -812,7 +877,7 @@ private fun SignatureType.inlineType(types: ServiceTypes): InlineType? {
             InlineType.Value(type, nullable = false).takeIf { !nullable }
         }
 
-        None, is ServiceType.Model -> null
+        None, is ServiceType.Model, is ServiceType.Generic -> null
     }
 }
 
@@ -942,6 +1007,7 @@ internal fun ClassId.type(vararg arguments: ConeClassLikeType): ConeClassLikeTyp
 // The Kotlin type of a function input or output. The client holds a resource by its handle.
 internal fun ServiceType.value(): ConeClassLikeType = when (this) {
     None -> StandardClassIds.Unit.type()
+    is ServiceType.Generic -> error("A generic function has no invocable of its own")
     is Builtin -> value.type()
     is Model -> model.type()
     is Resource -> Shuttle.Resource.handle.type(type.type())

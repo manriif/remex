@@ -1,7 +1,6 @@
 package shuttle.client.adapter
 
 import shuttle.client.compiler.reference.SealedReferenceImpl
-import shuttle.client.compiler.reference.namesOf
 import shuttle.reference.SealedReference
 import shuttle.adapter.SealedType
 import shuttle.reference.HandleReference
@@ -39,6 +38,8 @@ import shuttle.client.field.FieldGetter
 import shuttle.client.field.NullableBoolean
 import shuttle.client.field.orNullable
 import shuttle.adapter.Mapper
+import shuttle.client.compiler.reference.genericLeaf
+import shuttle.client.field.leaves
 import shuttle.reference.CompositeReference
 import shuttle.reference.FlowReference
 import shuttle.reference.OptionalReference
@@ -198,6 +199,22 @@ internal class ExporterImpl<Root, Export>(
     ): SealedReference<M?> = exportedSealed(property, type, optional = true)
 
     ///////////////////////////////////////////////////////////////////////////
+    // Generic
+    ///////////////////////////////////////////////////////////////////////////
+
+    // One leaf, the group, the value read from its fields through the adapter. A returned value
+    // stores its group into it.
+    override fun <T> exportGeneric(
+        property: KProperty1<Export, T>,
+        adapter: ExportAdapter<T, *>
+    ): T = export(property) { path ->
+        val leaf = getter.then(property).map<Reference?> { genericLeaf(adapter.leaves(it)) }
+        val group = add(path, ValueType.OfSealed, leaf)
+
+        adapter.pulledFrom(ElementHandle(group::emit))
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
     // Composite
     ///////////////////////////////////////////////////////////////////////////
 
@@ -216,20 +233,21 @@ internal class ExporterImpl<Root, Export>(
             transfer.run { scope.describe() }
         }
 
-        CompositeReferenceImpl<T, M>(inner, namesOf(mapper))
+        CompositeReferenceImpl<T, M>(inner, mapper)
     }
 
     ///////////////////////////////////////////////////////////////////////////
     // Optional model
     ///////////////////////////////////////////////////////////////////////////
 
-    // The presence, true or null, then the model with every leaf nullable.
+    // The presence, true or null, then the model with every leaf nullable. An adapter describing an
+    // optional takes the value of a defaulted nullable field, given even when null.
     override fun <T> exportOptionalModel(
         property: KProperty1<Export, OptionalReference<T>>,
         adapter: ExportAdapter<T, *>
     ): OptionalReference<T> = export(property) { path ->
         val value = getter.then<OptionalReference<T>?>(property)
-        val presence = fields.add("$path?", NullableBoolean, value.map(::presenceOf))
+        val presence = fields.add("$path?", NullableBoolean, value.map { presenceOf(it, adapter) })
 
         @Suppress("UNCHECKED_CAST")
         val model = ExporterImpl(

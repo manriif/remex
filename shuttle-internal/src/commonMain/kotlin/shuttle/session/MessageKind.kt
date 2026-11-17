@@ -14,8 +14,14 @@ public enum class MessageKind {
     Cancel,
     Release,
 
-    // Client to server, answers a server request by its id
-    Reply,
+    // Client to server, elements of a flow the server opened, then whether it ended
+    StreamElements,
+
+    // Client to server, elements a collector took, then whether the last one failed
+    CollectorAck,
+
+    // Client to server, the result of a call of a callback, or the fault it failed with
+    CallbackReply,
 
     // Server to client
     Echo,
@@ -24,13 +30,14 @@ public enum class MessageKind {
     Aborted,
     Crashed,
 
-    // Server to client, requests the client answers with a Reply
-    StreamNext,
+    // Server to client, about the flows and collectors of the client
+    StreamOpen,
+    StreamRequest,
+    StreamClose,
     CollectorEmit,
 
-    // Server to client, without answer
-    StreamOpen,
-    StreamClose;
+    // Server to client, a call of a callback of the client, with its values
+    CallbackCall;
 
     ///////////////////////////////////////////////////////////////////////////
     // Companion

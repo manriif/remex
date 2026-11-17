@@ -17,14 +17,12 @@ import shuttle.client.stdlib.dsl.Filter
 import shuttle.client.stdlib.dsl.FilterNot
 import shuttle.client.stdlib.dsl.ForEach
 import shuttle.client.stdlib.dsl.ForEachIndexed
-import shuttle.client.stdlib.dsl.GreaterThan
 import shuttle.client.stdlib.dsl.IndexOfFirst
 import shuttle.client.stdlib.dsl.IndexOfLast
 import shuttle.client.stdlib.dsl.IsDigit
 import shuttle.client.stdlib.dsl.IsLetter
 import shuttle.client.stdlib.dsl.IsLetterOrDigit
 import shuttle.client.stdlib.dsl.IsWhitespace
-import shuttle.client.stdlib.dsl.LessThan
 import shuttle.client.stdlib.dsl.LineSequence
 import shuttle.client.stdlib.dsl.Literal
 import shuttle.client.stdlib.dsl.None

@@ -36,6 +36,7 @@ import shuttle.toShortChecking
 import shuttle.value.ValueType
 import shuttle.client.adapter.BuiltinExporter
 import shuttle.client.compiler.reference.BuiltinType
+import shuttle.client.compiler.reference.genericLeaf
 import shuttle.reference.BuiltinReference
 
 // Receives each exported field and gives the operand that reads it.
@@ -145,6 +146,17 @@ private class LeafExporter<Export>(
         adapter: ExportAdapter<T, *>
     ): FlowReference<T> = leaf(property)
 
+    // The group of the leaves of the value.
+    override fun <T> exportGeneric(
+        property: KProperty1<Export, T>,
+        adapter: ExportAdapter<T, *>
+    ): T {
+        val value = get(property)
+        leaves += genericLeaf(adapter.leaves(value))
+
+        return value
+    }
+
     override fun <M> exportSealed(
         property: KProperty1<Export, SealedReference<M>>,
         type: SealedType<M>
@@ -212,13 +224,14 @@ private class LeafExporter<Export>(
     // Optional model
     ///////////////////////////////////////////////////////////////////////////
 
-    // The presence, then the leaves of the model.
+    // The presence, then the leaves of the model. An adapter describing an optional takes the value
+    // of a defaulted nullable field, given even when null.
     override fun <T> exportOptionalModel(
         property: KProperty1<Export, OptionalReference<T>>,
         adapter: ExportAdapter<T, *>
     ): OptionalReference<T> {
         val value = get(property)
-        leaves.add(presenceOf(value))
+        leaves.add(presenceOf(value, adapter))
 
         @Suppress("UNCHECKED_CAST")
         val _ = adapter.run { LeafExporter(modelOf(value) as T, leaves).describe() }

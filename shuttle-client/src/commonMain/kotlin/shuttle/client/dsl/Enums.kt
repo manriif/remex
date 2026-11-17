@@ -30,5 +30,5 @@ public inline val <reified E : Enum<E>> EnumReference<E>.Name: StringReference
 @PublishedApi
 internal fun <E : Enum<E>> enumLiteral(value: E, names: List<String>? = null): EnumReference<E> {
     val ordinal = BuiltinType.Int(LiteralOperand(Value.OfInt(value.ordinal)))
-    return CompositeReferenceImpl(ordinal, names)
+    return CompositeReferenceImpl(ordinal, mapper = null, names = names)
 }

@@ -64,14 +64,6 @@ internal class ClientSession private constructor(
 
     suspend fun send(message: Writer.() -> Unit) = connection.send(message)
 
-    // Answers a request the server made for an invocation.
-    suspend fun reply(invocation: Long, request: Int, body: Writer.() -> Unit) = send {
-        MessageKind.encode(Reply)
-        writeLong(invocation)
-        writeInt(request)
-        body()
-    }
-
     // Best effort, the connection may be lost meanwhile. The server then closes it anyway.
     suspend fun release(id: Long) {
         if (closed) {

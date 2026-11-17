@@ -9,10 +9,12 @@ import shuttle.transport.Writer
 // Its producer starts at the entry, with the locals and inputs it reads, as they were when the
 // program returned. A flow it reads is a closure too.
 // A local holding a variable names it, so the closures sharing it share it again when collected.
+// The capacity is the one the program buffered the flow with, if any.
 public class FlowClosure(
     public val entry: Int,
     public val locals: List<Capture>,
-    public val inputs: List<Capture>
+    public val inputs: List<Capture>,
+    public val capacity: Int?
 ) {
 
     // The value of a local, by its index, and the variable holding it, if any.
@@ -33,10 +35,16 @@ public fun Writer.encodeClosure(closure: FlowClosure) {
     writeInt(closure.entry)
     encodeCaptures(closure.locals)
     encodeCaptures(closure.inputs)
+    writeBoolean(closure.capacity != null)
+    closure.capacity?.let(::writeInt)
 }
 
-public fun Reader.decodeClosure(): FlowClosure =
-    FlowClosure(entry = readInt(), locals = decodeCaptures(), inputs = decodeCaptures())
+public fun Reader.decodeClosure(): FlowClosure = FlowClosure(
+    entry = readInt(),
+    locals = decodeCaptures(),
+    inputs = decodeCaptures(),
+    capacity = if (readBoolean()) readInt() else null
+)
 
 private fun Writer.encodeCaptures(captures: List<FlowClosure.Capture>) =
     encodeCollection(captures) { capture ->

@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.ir.util.isSuspendFunction
 import shuttle.compiler.fir.adapter.KotlinPrimitiveArrays
 import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
+import org.jetbrains.kotlin.ir.builders.IrBlockBodyBuilder
 import org.jetbrains.kotlin.ir.builders.IrBlockBuilder
 import org.jetbrains.kotlin.ir.builders.IrBuilderWithScope
 import org.jetbrains.kotlin.ir.builders.IrStatementsBuilder
@@ -33,6 +34,7 @@ import org.jetbrains.kotlin.ir.builders.irIfNull
 import org.jetbrains.kotlin.ir.builders.irImplicitCast
 import org.jetbrains.kotlin.ir.builders.irNull
 import org.jetbrains.kotlin.ir.builders.irReturn
+import org.jetbrains.kotlin.ir.builders.irString
 import org.jetbrains.kotlin.ir.builders.irTemporary
 import org.jetbrains.kotlin.ir.builders.irTrue
 import org.jetbrains.kotlin.ir.declarations.IrClass
@@ -42,11 +44,14 @@ import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.declarations.IrParameterKind
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.symbols.IrSimpleFunctionSymbol
+import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
 import org.jetbrains.kotlin.ir.util.parentAsClass
 import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.typeOrFail
 import org.jetbrains.kotlin.ir.types.IrType
+import org.jetbrains.kotlin.ir.types.classFqName
 import org.jetbrains.kotlin.ir.types.classOrFail
+import org.jetbrains.kotlin.ir.types.classifierOrNull
 import org.jetbrains.kotlin.ir.types.isMarkedNullable
 import org.jetbrains.kotlin.ir.types.makeNotNull
 import org.jetbrains.kotlin.ir.types.makeNullable
@@ -87,6 +92,9 @@ internal class ServerCodec(
     private val sealedReaders = mutableMapOf<Pair<IrClass, Boolean>, IrSimpleFunction>()
     private val sealedWriters = mutableMapOf<IrClass, IrSimpleFunction>()
 
+    // The models being read or written, and the functions of those met again below themselves.
+    private val recursions = mutableSetOf<Recursion>()
+    private val recursiveFunctions = mutableMapOf<Recursion, IrSimpleFunction>()
 
     private val argumentReader = finder.findClass(Shuttle.Server.Adapter.argumentReader)!!.owner
 
@@ -117,6 +125,10 @@ internal class ServerCodec(
         reader: IrValueDeclaration,
         unwrapped: Boolean = false
     ): IrExpression {
+        if (type.isGeneric) {
+            return readGeneric(type, reader)
+        }
+
         val owner = type.classOrFail.owner
 
         if (owner.classId in KotlinBuiltins) {
@@ -129,6 +141,11 @@ internal class ServerCodec(
 
         if (owner.isSealedModel) {
             return irCall(sealedReader(owner, nullable)).apply { arguments[0] = irGet(reader) }
+        }
+
+        // A function type is a callback of the client, called back like a lambda.
+        if (type.isLambda) {
+            return readPresentLambda(type, reader, callback = true)
         }
 
         // An object model is the object itself.
@@ -166,6 +183,28 @@ internal class ServerCodec(
             return unmapped(mapper, owner.defaultType, transfer)
         }
 
+        val recursion = Recursion(Access.Read, type, reader.type, unwrapped)
+
+        return guarded(
+            recursion = recursion,
+            inPlace = { readModel(type, reader, unwrapped) },
+            call = {
+                val function = recursiveFunction(recursion, type, listOf(reader.type)) { (input) ->
+                    +irReturn(readModel(type, input, unwrapped))
+                }
+
+                irCall(function.symbol).apply { arguments[0] = irGet(reader) }
+            }
+        )
+    }
+
+    // Model(fields), its fields read in order.
+    private fun IrBuilderWithScope.readModel(
+        type: IrType,
+        reader: IrValueDeclaration,
+        unwrapped: Boolean
+    ): IrExpression {
+        val owner = type.classOrFail.owner
         val constructor = owner.primaryConstructor!!
 
         // A pair or a triple holds its parts like the value it is part of.
@@ -176,7 +215,15 @@ internal class ServerCodec(
 
             return irCallConstructor(constructor.symbol, typeArguments).apply {
                 fieldTypes(owner, type).forEachIndexed { index, fieldType ->
-                    arguments[index] = read(fieldType, reader, unwrapped = tuple)
+                    val argument = nullableArgument(owner, type, index)
+
+                    arguments[index] = if (argument == null) {
+                        read(fieldType, reader, unwrapped = tuple)
+                    } else {
+                        irBlock(resultType = argument.makeNullable()) {
+                            +nullableArgument(argument, reader)()
+                        }
+                    }
                 }
             }
         }
@@ -352,6 +399,92 @@ internal class ServerCodec(
             emptyList()
         }
 
+    // The argument of a field typed by a nullable type parameter, like next: T?. Whatever the
+    // argument, the field travels behind its own presence, then like the argument, every leaf
+    // nullable, as the client knows only the adapter of the argument. Null for any other field.
+    private fun nullableArgument(owner: IrClass, type: IrType, index: Int): IrType? {
+        val declared = owner.primaryConstructor!!.parameters[index].type
+        val parameter = declared.classifierOrNull as? IrTypeParameterSymbol ?: return null
+
+        if (!declared.isMarkedNullable()) {
+            return null
+        }
+
+        val position = owner.typeParameters.indexOfFirst { it.symbol == parameter }
+        return typeArguments(owner, type)[position]
+    }
+
+    // Reads a field typed by a nullable type parameter into temporaries: its presence, then its
+    // argument. The returned function builds its value, null when the presence is null.
+    private fun IrBlockBuilder.nullableArgument(
+        argument: IrType,
+        reader: IrValueDeclaration
+    ): () -> IrExpression {
+        val booleanType = pluginContext.irBuiltIns.booleanType.makeNullable()
+        val presence = irTemporary(read(booleanType, reader))
+        val value = optional(argument, reader)
+
+        return { irIfNull(argument.makeNullable(), irGet(presence), irNull(), value()) }
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Generic
+    ///////////////////////////////////////////////////////////////////////////
+
+    // A value of a type parameter of a generic function, which the server holds as Any.
+    private val IrType.isGeneric: Boolean
+        get() = classOrNull == pluginContext.irBuiltIns.anyClass
+
+    // reader.readGeneric(), the leaf as it came. A nullable one has its presence first, like a
+    // field typed by a nullable type parameter.
+    private fun IrBuilderWithScope.readGeneric(
+        type: IrType,
+        reader: IrValueDeclaration
+    ): IrExpression {
+        val function = resourceArgumentReader.functions.single { it.name == ReadGeneric }
+
+        fun generic() = irCall(function.symbol, type).apply { arguments[0] = irGet(reader) }
+
+        if (!type.isMarkedNullable()) {
+            return generic()
+        }
+
+        return irBlock(resultType = type) {
+            val booleanType = pluginContext.irBuiltIns.booleanType.makeNullable()
+            val presence = irTemporary(read(booleanType, reader))
+            val value = irTemporary(generic())
+
+            +irIfNull(type, irGet(presence), irNull(), irGet(value))
+        }
+    }
+
+    // writer.writeGeneric(value), after its presence for a nullable one.
+    private fun IrBuilderWithScope.writeGeneric(
+        value: IrExpression,
+        type: IrType,
+        writer: IrValueDeclaration
+    ): IrExpression {
+        val function = functionResultWriter.functions.single { it.name == WriteGeneric }
+
+        fun generic(value: IrExpression) = irCall(function.symbol).apply {
+            arguments[0] = irGet(writer)
+            arguments[1] = value
+        }
+
+        if (!type.isMarkedNullable()) {
+            return generic(value)
+        }
+
+        return irBlock {
+            val held = irTemporary(value)
+            val booleanType = pluginContext.irBuiltIns.booleanType.makeNullable()
+            val present = irIfNull(booleanType, irGet(held), irNull(), irTrue())
+
+            +write(present, booleanType, writer)
+            +generic(irGet(held))
+        }
+    }
+
     // How each field travels. Only the fields of a function input may be left out.
     private fun IrClass.fieldKinds(): List<FieldKind> {
         val parameters = primaryConstructor!!.parameters
@@ -376,6 +509,10 @@ internal class ServerCodec(
         nullable: Boolean = false,
         unwrapped: Boolean = false
     ): IrExpression {
+        if (type.isGeneric) {
+            return writeGeneric(value, type, writer)
+        }
+
         val owner = type.classOrFail.owner
 
         if (owner.classId in HandleTypes) {
@@ -443,6 +580,39 @@ internal class ServerCodec(
             }
         }
 
+        val access = if (nullable) Access.WriteNullable else Access.Write
+        val recursion = Recursion(access, type, writer.type, unwrapped)
+        val valueType = if (nullable) type.makeNullable() else type
+        val unit = pluginContext.irBuiltIns.unitType
+
+        return guarded(
+            recursion = recursion,
+            inPlace = { writeModel(value, type, writer, nullable, unwrapped) },
+            call = {
+                val parameters = listOf(valueType, writer.type)
+
+                val function = recursiveFunction(recursion, unit, parameters) { (input, output) ->
+                    +writeModel(irGet(input), type, output, nullable, unwrapped)
+                }
+
+                irCall(function.symbol).apply {
+                    arguments[0] = value
+                    arguments[1] = irGet(writer)
+                }
+            }
+        )
+    }
+
+    // The presence of a nullable model, then its fields in order.
+    private fun IrBuilderWithScope.writeModel(
+        value: IrExpression,
+        type: IrType,
+        writer: IrValueDeclaration,
+        nullable: Boolean,
+        unwrapped: Boolean
+    ): IrExpression {
+        val owner = type.classOrFail.owner
+
         return irBlock {
             val model = irTemporary(value)
             val optional = nullable || type.isMarkedNullable()
@@ -459,8 +629,17 @@ internal class ServerCodec(
                 val fieldType = fieldTypes[index]
                 val propertyType = if (tuple) bound(fieldType) else fieldType
                 val property = property(owner, parameter.name, propertyType, model, optional)
+                val argument = nullableArgument(owner, type, index)
 
-                +write(property, fieldType, writer, optional, unwrapped = tuple)
+                if (argument == null) {
+                    +write(property, fieldType, writer, optional, unwrapped = tuple)
+                } else {
+                    val field = irTemporary(property)
+                    val booleanType = pluginContext.irBuiltIns.booleanType
+
+                    +write(present(field), booleanType, writer, nullable = true)
+                    +write(irGet(field), argument, writer, nullable = true)
+                }
             }
         }
     }
@@ -647,6 +826,39 @@ internal class ServerCodec(
             }
         }
 
+        // A nullable model reads its own presence, so a function reads it whole when met again.
+        if (!type.isMarkedNullable()) {
+            return optionalModel(type, reader, unwrapped)
+        }
+
+        val recursion = Recursion(Access.ReadOptional, type, reader.type, unwrapped)
+
+        return guarded(
+            recursion = recursion,
+            inPlace = { optionalModel(type, reader, unwrapped) },
+            call = {
+                val function = recursiveFunction(recursion, type, listOf(reader.type)) { (input) ->
+                    +irReturn(irBlock(resultType = type) {
+                        +optionalModel(type, input, unwrapped)()
+                    })
+                }
+
+                val read = irTemporary(irCall(function.symbol).apply {
+                    arguments[0] = irGet(reader)
+                })
+
+                return@guarded { irGet(read) }
+            }
+        )
+    }
+
+    // Reads the leaves of a model into temporaries, its presence first when nullable.
+    private fun IrBlockBuilder.optionalModel(
+        type: IrType,
+        reader: IrValueDeclaration,
+        unwrapped: Boolean
+    ): () -> IrExpression {
+        val owner = type.classOrFail.owner
         val booleanType = pluginContext.irBuiltIns.booleanType.makeNullable()
         val presence = if (type.isMarkedNullable()) irTemporary(read(booleanType, reader)) else null
         val constructor = owner.primaryConstructor!!
@@ -657,7 +869,13 @@ internal class ServerCodec(
         val resultType = if (tuple) bound(type) else type
 
         val fields = fieldTypes(owner, type).mapIndexed { index, fieldType ->
-            kinds[index].read(fieldType) { optional(it, reader, unwrapped = tuple) }
+            val argument = nullableArgument(owner, type, index)
+
+            if (argument == null) {
+                kinds[index].read(fieldType) { optional(it, reader, unwrapped = tuple) }
+            } else {
+                null to nullableArgument(argument, reader)
+            }
         }
 
         return {
@@ -850,14 +1068,17 @@ internal class ServerCodec(
         return lambda.typeWith(arguments)
     }
 
-    // val call = reader.readLambda()
-    // { a, b -> call.call({ results -> results.writeInt(a); ... }, { it.readBoolean() }) }
+    // reader.readLambda("kotlin.Function2<...>") { call ->
+    //     { a, b -> call.call({ results -> results.writeInt(a); ... }, { it.readBoolean() }) }
+    // }
     // A lambda takes its values like the function returns its output, and gives its result like
     // the function takes an input. A marker on top is its bound type, like for a parameter. Built
-    // here at its arity, so the reader needs none.
+    // here at its arity, so the reader needs none. The reader makes the function once per lambda
+    // and type, so passing the same lambda again gives the same function.
     private fun IrBuilderWithScope.readPresentLambda(
         type: IrType,
-        reader: IrValueDeclaration
+        reader: IrValueDeclaration,
+        callback: Boolean = false
     ): IrExpression {
         val arguments = (type as IrSimpleType).arguments.map { it.typeOrNull!! }
         val values = arguments.dropLast(1)
@@ -865,21 +1086,29 @@ internal class ServerCodec(
         val resultType = bound(result)
         val suspend = type.isSuspendFunction()
         val lambdaType = serverLambda(type)
-        val readLambda = callArgumentReader.functions.single { it.name.asString() == "readLambda" }
+        val readName = if (callback) "readCallback" else "readLambda"
+        val readLambda = callArgumentReader.functions.single { it.name.asString() == readName }
 
         val callName = if (suspend) "callSuspend" else "call"
         val call = serviceLambdaCall.functions.single { it.name.asString() == callName }
 
-        return irBlock(resultType = lambdaType) {
-            val read = irCall(readLambda.symbol).apply { this.arguments[0] = irGet(reader) }
-            val lambda = irTemporary(read)
-            val parent = scope.getLocalDeclarationParent()
+        val callParameter = Name.identifier("call") to serviceLambdaCall.defaultType
+        val parent = scope.getLocalDeclarationParent()
+
+        val function = irLambda(
+            pluginContext = pluginContext,
+            parent = parent,
+            parameters = listOf(callParameter),
+            returnType = lambdaType,
+            suspend = false
+        ) { (lambda) ->
+            val outer = scope.getLocalDeclarationParent()
 
             val parameters = values.mapIndexed { index, value ->
                 Name.identifier("value$index") to bound(value)
             }
 
-            +irLambda(pluginContext, parent, parameters, resultType, suspend) { given ->
+            +irReturn(irLambda(pluginContext, outer, parameters, resultType, suspend) { given ->
                 val inner = scope.getLocalDeclarationParent()
                 val unit = pluginContext.irBuiltIns.unitType
                 val results = Name.identifier("results") to functionResultWriter.defaultType
@@ -921,8 +1150,28 @@ internal class ServerCodec(
                         this.arguments[2] = readResult
                     }
                 )
-            }
+            })
         }
+
+        return irCall(readLambda.symbol, lambdaType, 1).apply {
+            typeArguments[0] = lambdaType
+            this.arguments[0] = irGet(reader)
+            this.arguments[1] = irString(typeKey(lambdaType))
+            this.arguments[2] = function
+        }
+    }
+
+    // A function type by its classes, like kotlin.Function1<kotlin.Int?, kotlin.Unit>, its type
+    // parameters bound. Two services name the same type alike, whatever their compiler.
+    private fun typeKey(type: IrType): String {
+        val arguments = (type as IrSimpleType).arguments.map { argument ->
+            argument.typeOrNull?.let(::typeKey) ?: "*"
+        }
+
+        val nullable = if (type.isMarkedNullable()) "?" else ""
+        val generic = if (arguments.isEmpty()) "" else arguments.joinToString(", ", "<", ">")
+
+        return "${type.classFqName}$generic$nullable"
     }
 
     private fun bound(type: IrType): IrType = type.serverType(bindings)
@@ -1180,6 +1429,55 @@ internal class ServerCodec(
         }
     }
 
+    // Reads or writes a model in place, or through a function when met again below itself, like a
+    // tree in the list of its children, so the code ends.
+    private inline fun <T> guarded(recursion: Recursion, inPlace: () -> T, call: () -> T): T {
+        if (recursion in recursions) {
+            return call()
+        }
+
+        recursions += recursion
+
+        try {
+            return inPlace()
+        } finally {
+            recursions -= recursion
+        }
+    }
+
+    // private fun readTree0(reader): Tree<Int>, created once, before its body may call it.
+    private fun recursiveFunction(
+        recursion: Recursion,
+        returnType: IrType,
+        parameters: List<IrType>,
+        body: IrBlockBodyBuilder.(parameters: List<IrValueParameter>) -> Unit
+    ): IrSimpleFunction {
+        recursiveFunctions[recursion]?.let { return it }
+
+        val owner = recursion.type.classOrFail.owner
+        val access = recursion.access.name.replaceFirstChar(Char::lowercaseChar)
+
+        val function = pluginContext.irFactory.buildFun {
+            name = Name.identifier("$prefix$access${owner.name}${recursiveFunctions.size}")
+            this.returnType = returnType
+            visibility = DescriptorVisibilities.PRIVATE
+        }
+
+        function.parent = file
+        file.declarations += function
+
+        val values = parameters.mapIndexed { index, type ->
+            function.addValueParameter("value$index", type)
+        }
+
+        recursiveFunctions[recursion] = function
+        function.body = DeclarationIrBuilder(pluginContext, function.symbol).irBlockBody {
+            body(values)
+        }
+
+        return function
+    }
+
     // private fun readSqlValue(reader): SqlValue, created once, before its body may call it.
     private fun sealedReader(model: IrClass, nullable: Boolean): IrSimpleFunction {
         sealedReaders[model to nullable]?.let { return it }
@@ -1393,3 +1691,20 @@ internal fun IrType.serverType(bindings: Map<IrClass, IrClass>): IrType {
     val server = owner.symbol.typeWith(arguments.map { it.serverType(bindings) })
     return if (nullable) server.makeNullable() else server
 }
+
+///////////////////////////////////////////////////////////////////////////
+// Recursion
+///////////////////////////////////////////////////////////////////////////
+
+// How a model is read or written by a function, all that tells its code apart.
+private data class Recursion(
+    val access: Access,
+    val type: IrType,
+    val stream: IrType,
+    val unwrapped: Boolean
+)
+
+private enum class Access { Read, ReadOptional, Write, WriteNullable }
+
+private val ReadGeneric = Name.identifier("readGeneric")
+private val WriteGeneric = Name.identifier("writeGeneric")

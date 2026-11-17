@@ -33,6 +33,7 @@ internal object ServiceChecker : FirDeclarationChecker<FirRegularClass>(Common) 
         OperatorCheck,
         FlowCheck,
         LambdaCheck,
+        ClientCallbackCheck,
         InlineCheck,
         HiddenModelCheck,
         HeldTypeCheck

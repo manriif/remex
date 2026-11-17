@@ -16,7 +16,12 @@ import shuttle.client.stdlib.dsl.IllegalArgumentException as IllegalArgumentFaul
 import shuttle.client.stdlib.dsl.IllegalStateException as IllegalStateFault
 
 @ClientService(StdlibService::class)
-public class StdlibClientService : StdlibFaults, ArrayFunctions, MapFunctions, StringFunctions {
+public class StdlibClientService :
+    StdlibFaults,
+    ArrayFunctions,
+    MapFunctions,
+    StringFunctions,
+    ComparatorFunctions {
 
     ///////////////////////////////////////////////////////////////////////////
     // Preconditions

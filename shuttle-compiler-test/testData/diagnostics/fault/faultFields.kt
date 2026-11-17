@@ -22,28 +22,26 @@ sealed class Shape {
 @FunctionTransfer
 class Point(val x: Int, val y: Int)
 
-// A fault travels as plain values, those of its nested models included, at any depth.
+// A fault outlives the call raising it, so it holds no resource, in its nested models neither, at
+// any depth.
 @Fault
-class Leaked(val connection: <!UNSUPPORTED_FAULT_FIELD!>ResourceHandle<Connection><!>) : Exception("leaked")
+class Leaked(val connection: <!RESOURCE_IN_FAULT!>ResourceHandle<Connection><!>) : Exception("leaked")
 
 @Fault
-class NestedLeak(val opened: <!UNSUPPORTED_FAULT_FIELD!>Opened<!>) : Exception("nested")
+class NestedLeak(val opened: <!RESOURCE_IN_FAULT!>Opened<!>) : Exception("nested")
 
 @Fault
-class ListLeak(val connections: <!UNSUPPORTED_FAULT_FIELD!>List<ResourceHandle<Connection>><!>) : Exception("list")
+class ListLeak(val connections: <!RESOURCE_IN_FAULT!>List<ResourceHandle<Connection>><!>) : Exception("list")
 
 @Fault
-class MapLeak(val connections: <!UNSUPPORTED_FAULT_FIELD!>Map<String, ResourceHandle<Connection>><!>) : Exception("map")
+class MapLeak(val connections: <!RESOURCE_IN_FAULT!>Map<String, ResourceHandle<Connection>><!>) : Exception("map")
 
-@Fault
-class SealedLeak(val shape: <!UNSUPPORTED_FAULT_FIELD!>Shape<!>) : Exception("sealed")
-
-@Fault
-class DeepSealedLeak(val shapes: <!UNSUPPORTED_FAULT_FIELD!>Map<String, List<Shape>><!>) : Exception("deep")
-
-@Fault
-class Listed(val codes: <!UNSUPPORTED_FAULT_FIELD!>List<Int><!>) : Exception("listed")
-
-// Builtins, byte arrays, nullable values and models of them are plain values.
+// Builtins, byte arrays, nullable values, models, sealed values and collections of them are values.
 @Fault
 class Plain(val code: Int, val data: ByteArray, val note: String?, val at: Point) : Exception("plain")
+
+@Fault
+class Shaped(val shape: Shape, val shapes: Map<String, List<Shape>>) : Exception("shaped")
+
+@Fault
+class Listed(val codes: List<Int>, val tags: Set<String>?) : Exception("listed")

@@ -17,13 +17,13 @@ sealed interface Value {
     data object Empty : Value
 }
 
-// A case travels only as a value of its sealed class, and a sealed element is never null.
+// A case travels only as a value of its sealed class. A sealed element may be null.
 @FunctionOutput
 class Holder(
     val case: <!SEALED_CASE_FIELD!>Value.Annotated<!>,
     val value: Value,
     val maybe: Value?,
-    val values: <!UNSUPPORTED_TYPE!>List<Value?><!>
+    val values: List<Value?>
 )
 
 // A case belongs to a single sealed model.

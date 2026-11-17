@@ -38,6 +38,9 @@ public interface DescriptorScope<Model> {
         third: Descriptor<C>
     )
 
+    // A value of a type parameter of a function: one leaf holding the leaves of the descriptor.
+    public fun <T> genericProperty(property: KProperty1<Model, T>, descriptor: Descriptor<T>)
+
     // The leaves of a composite are those of its transfer.
     public fun <T, M : Mapper<*, *>, P> composite(
         property: KProperty1<Model, CompositeReference<T, M>>,

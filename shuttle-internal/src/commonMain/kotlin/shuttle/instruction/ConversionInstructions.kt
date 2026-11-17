@@ -1,5 +1,7 @@
 package shuttle.instruction
 
+import shuttle.bytecode.BufferReader
+import shuttle.bytecode.BufferWriter
 import shuttle.bytecode.Symbols
 
 public sealed class ConversionInstruction : Instruction()
@@ -102,4 +104,27 @@ public data object StringConversionInstruction :
 
     override fun toString(symbols: Symbols?): String =
         format("Convert to String")
+}
+
+/**
+ * Pops the transfer leaves of a composite, the first one on top like call arguments, and pushes
+ * the string of its value, like Kotlin toString(). The key is the one its service declared it
+ * under, from its type, its mapper and the layout of its transfer.
+ */
+public class CompositeStringConversionInstruction(public val key: Long) : ConversionInstruction() {
+
+    override val instructionId: InstructionId
+        get() = CompositeToString
+
+    override fun toString(symbols: Symbols?): String =
+        format("Convert composite $key to String", key)
+
+    internal companion object Codec : InstructionCodec<CompositeStringConversionInstruction> {
+
+        override fun BufferWriter.write(value: CompositeStringConversionInstruction) {
+            writeLong(value.key)
+        }
+
+        override fun BufferReader.read() = CompositeStringConversionInstruction(readLong())
+    }
 }

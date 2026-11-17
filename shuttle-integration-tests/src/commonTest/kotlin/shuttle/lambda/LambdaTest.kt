@@ -7,23 +7,32 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import shuttle.client.ShuttleClient
 import shuttle.client.adapter.adapter
+import shuttle.client.dsl.BlockScope
 import shuttle.client.stdlib.dsl.IllegalStateException
 import shuttle.lambda.dsl.Accumulate
+import shuttle.lambda.dsl.AddListener
 import shuttle.lambda.dsl.Attempt
 import shuttle.lambda.dsl.Authorize
 import shuttle.lambda.dsl.Bind
+import shuttle.lambda.dsl.Confirm
 import shuttle.lambda.dsl.Each
 import shuttle.lambda.dsl.ForEachSuspending
 import shuttle.lambda.dsl.Guarded
 import shuttle.lambda.dsl.Index
 import shuttle.lambda.dsl.Pause
+import shuttle.lambda.dsl.Ping
+import shuttle.lambda.dsl.Publish
+import shuttle.lambda.dsl.RemoveListener
 import shuttle.lambda.dsl.Retain
 import shuttle.lambda.dsl.Rows
 import shuttle.lambda.dsl.RunStored
 import shuttle.lambda.dsl.Store
 import shuttle.lambda.dsl.StoreSuspending
 import shuttle.lambda.dsl.Twice
+import shuttle.lambda.dsl.Unwatch
 import shuttle.lambda.dsl.Visit
+import shuttle.lambda.dsl.Watch
+import shuttle.reference.IntReference
 import shuttle.server.ExpiredLambdaException
 import shuttle.server.ShuttleServer
 import shuttle.transport.memory.MemoryTransport
@@ -187,6 +196,190 @@ class LambdaTest {
         assertEquals(10, stored(10))
         assertEquals(22, service.stored!!())
         assertEquals(24, service.stored!!())
+    }
+
+    // A lambda kept in a variable and passed to several calls shares the variables it captured,
+    // like a Kotlin lambda passed twice.
+    @Test
+    fun lambdaInVariable() = lambdas { client, _ ->
+        val stored by client.programs.creating(Int.adapter, Int.adapter) { start ->
+            var count by start
+
+            val action: BlockScope<Nothing>.() -> IntReference = {
+                count = count + Literal(1)
+                count
+            }
+
+            Store(action)
+            val first by RunStored()
+            Store(action)
+
+            Return(first + RunStored())
+        }
+
+        assertEquals(11 + 12, stored(10))
+    }
+
+    // A lambda defined once gives each function it is passed to the same function, like to remove
+    // a listener it added. It is created where it is defined, even when first passed in a branch.
+    @Test
+    fun lambdaIdentity() = lambdas { client, _ ->
+        val published by client.programs.creating(Int.adapter, String.adapter) { value ->
+            var total by 0
+
+            val listener: BlockScope<Nothing>.(IntReference) -> Unit by Lambda { added ->
+                total = total + added
+            }
+
+            If(value GreaterThan Literal(0)) {
+                AddListener(listener)
+            }
+
+            AddListener(listener)
+            val added by Publish(value)
+            RemoveListener(listener)
+            val removed by Publish(value)
+
+            Return(added.ToString() + " " + removed.ToString() + " " + total.ToString())
+        }
+
+        assertEquals("1 0 5", published(5))
+        assertEquals("1 0 0", published(0))
+    }
+
+    // A lambda first passed by a task the program launches is the one its definition created,
+    // which the program passes too.
+    @Test
+    fun lambdaAcrossTasks() = lambdas { client, _ ->
+        val published by client.programs.creating(Int.adapter, Int.adapter) { value ->
+            var total by 0
+
+            val listener: BlockScope<Nothing>.(IntReference) -> Unit by Lambda { added ->
+                total = total + added
+            }
+
+            val job by Launch { AddListener(listener) }
+            job.Join()
+
+            val _ = Publish(value)
+            RemoveListener(listener)
+
+            Return(Publish(value) * Literal(100) + total)
+        }
+
+        assertEquals(4, published(4))
+    }
+
+    // A definition runs each time the program reaches it, like a Kotlin lambda in a loop, so each
+    // iteration defines a new lambda. A lambda held by a plain Kotlin val is new at each call.
+    @Test
+    fun lambdaDefinitions() = lambdas { client, _ ->
+        val defined by client.programs.creating(Int.adapter, String.adapter) { value ->
+            var total by 0
+
+            For(Literal(3) DownTo Literal(1)) { _, factor ->
+                val listener: BlockScope<Nothing>.(IntReference) -> Unit by Lambda { added ->
+                    total = total + added * factor
+                }
+
+                AddListener(listener)
+            }
+
+            val plain: BlockScope<Nothing>.(IntReference) -> Unit = { added ->
+                total = total + added
+            }
+
+            AddListener(plain)
+            RemoveListener(plain)
+
+            Return(Publish(value).ToString() + " " + total.ToString())
+        }
+
+        assertEquals("4 7", defined(1))
+    }
+
+    // A defined lambda compiles at its first call. Compiled for a suspend lambda, it may suspend,
+    // so a later function taking a lambda that is not suspend refuses it. The other way works.
+    @Test
+    fun suspendingDefinitions() = lambdas { client, service ->
+        val stored by client.programs.creating(Int.adapter, Int.adapter) { value ->
+            val action: BlockScope<Nothing>.() -> IntReference by Lambda { value + Literal(1) }
+
+            Store(action)
+            StoreSuspending(action)
+            Return(RunStored())
+        }
+
+        assertEquals(3, stored(2))
+        assertEquals(3, service.storedSuspending!!())
+
+        val failure = assertFailsWith<IllegalStateException> {
+            val refused by client.programs.creating(Int.adapter, Int.adapter) { value ->
+                val action: BlockScope<Nothing>.() -> IntReference by Lambda { value + Pause() }
+
+                StoreSuspending(action)
+                Store(action)
+                Return(value)
+            }
+
+            val _ = refused(1)
+        }
+
+        val message = "Lambda 'action' suspends, so a function taking a lambda that is not " +
+                "suspend cannot take it"
+
+        assertEquals(message, failure.message)
+    }
+
+    // A callback of the input is the same one each time the program passes it, like a lambda it
+    // defined.
+    @Test
+    fun callbackIdentity() = lambdas { client, _ ->
+        val pinged by client.programs.creating(Watcher, String.adapter) { input ->
+            Watch(input.watcher)
+            Watch(input.watcher)
+            val watched by Ping(Literal(1))
+            Unwatch(input.watcher)
+
+            Return(watched.ToString() + " " + Ping(Literal(2)).ToString())
+        }
+
+        val seen = mutableListOf<Int>()
+
+        assertEquals("1 0", pinged(Watcher { seen += it }))
+        assertEquals(listOf(1), seen)
+    }
+
+    // A callback of the client, which the server calls back while its function runs. A direct call
+    // passes a lambda, a program the one its input holds. A failing callback fails the call.
+    @Test
+    fun clientCallbacks() = lambdas { client, _ ->
+        assertEquals("kept a", client.confirm("a") { it == "a" })
+        assertEquals("dropped b", client.confirm("b") { it == "a" })
+
+        val reports = mutableListOf<String>()
+
+        assertEquals(3, client.progress(3) { done, total -> reports += "$done/$total" })
+        assertEquals(listOf("1/3", "2/3", "3/3"), reports)
+
+        val failure = assertFailsWith<IllegalStateException> {
+            client.confirm("c") { error("refused") }
+        }
+
+        assertEquals("refused", failure.message)
+
+        val asked by client.programs.creating(Ask, String.adapter) { ask ->
+            Confirm(ask.name, ask.ask) + " " + Confirm(Literal("z"), ask.ask)
+        }
+
+        assertEquals("kept y dropped z", asked(Ask("y") { it == "y" }))
+
+        val best = client.choose(Pick("a", 1), Pick("b", 2)) { first, second ->
+            if (second != null && second.score > first.score) second else first
+        }
+
+        assertEquals("b 2", best)
+        assertEquals("none", client.choose(Pick("a", 1), null) { _, _ -> null })
     }
 
     // A lambda one program keeps runs as an event while another program calls it, like a busy

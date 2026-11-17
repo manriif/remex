@@ -9,6 +9,28 @@ import shuttle.bytecode.Symbols
 public sealed class LambdaInstruction : Instruction()
 
 /**
+ * Pushes a handle of a callback of the client, by its index among the callbacks of the input. A
+ * service function calls it back, each call a round trip to the client.
+ */
+public class ImportCallbackLambdaInstruction(public val callback: Short) : LambdaInstruction() {
+
+    override val instructionId: InstructionId
+        get() = LambdaImportCallback
+
+    override fun toString(symbols: Symbols?): String =
+        format("Import callback $callback of the input", callback)
+
+    internal companion object Codec : InstructionCodec<ImportCallbackLambdaInstruction> {
+
+        override fun BufferWriter.write(value: ImportCallbackLambdaInstruction) {
+            writeShort(value.callback)
+        }
+
+        override fun BufferReader.read() = ImportCallbackLambdaInstruction(readShort())
+    }
+}
+
+/**
  * Creates a lambda whose body starts at the next instruction, with a copy of the current frame.
  * Each call runs the body as a task, its arguments on the stack like the results of a call. The
  * body ends the task with its result fields on the stack like call arguments, the first on top.

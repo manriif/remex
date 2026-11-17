@@ -163,14 +163,27 @@ internal fun <E> CollectionReferenceImpl<E>.equalTo(
 ): BooleanReference = BuiltinType.Boolean(listOperand(EqualsListInstruction, other.operand))
 
 // The elements in natural order, each its own key.
-internal fun <E> CollectionReferenceImpl<E>.sorted(descending: Boolean): ListReference<E> =
-    list(listOperand(sortBy(descending), Operand { it.addInstruction(DupStackInstruction) }))
+internal fun <E> CollectionReferenceImpl<E>.sorted(descending: Boolean): ListReference<E> {
+    val keys = Operand { block ->
+        block.addInstruction(DupStackInstruction)
+        orderKeys(block)
+    }
+
+    return list(listOperand(sortBy(descending), keys))
+}
 
 // The elements ordered by the keys at the same index.
 internal fun <E> CollectionReferenceImpl<E>.sortedBy(
     keys: CollectionReferenceImpl<*>,
     descending: Boolean
-): ListReference<E> = list(listOperand(sortBy(descending), keys.operand))
+): ListReference<E> {
+    val ordered = Operand { block ->
+        keys.operand.emit(block)
+        keys.orderKeys(block)
+    }
+
+    return list(listOperand(sortBy(descending), ordered))
+}
 
 private fun sortBy(descending: Boolean): Instruction =
     if (descending) SortByDescendingListInstruction else SortByListInstruction

@@ -1,5 +1,8 @@
 package shuttle.client.compiler.reference.operand
 
+import shuttle.client.stream.InputCallback
+import shuttle.instruction.ImportCallbackLambdaInstruction
+import shuttle.adapter.ClientCallbackAdapter
 import shuttle.client.adapter.ReferenceImportAdapter
 import shuttle.client.field.SealedEncoder
 import shuttle.adapter.SealedType
@@ -17,6 +20,7 @@ import shuttle.client.field.FieldEncoder
 import shuttle.client.field.FieldGetter
 import shuttle.client.field.ImportField
 import shuttle.client.field.CollectionEncoder
+import shuttle.client.field.GenericEncoder
 import shuttle.client.field.MapEncoder
 import shuttle.client.field.ResourceEncoder
 import shuttle.client.field.resourceType
@@ -52,18 +56,22 @@ internal sealed interface ImportSource<Root> {
     // A handle never comes from the client, only from the elements of a server collection.
     fun handle(path: String): Operand
 
+    // The adapter of the elements finds their layout again in a model holding itself.
     fun <T> stream(
         getter: FieldGetter<Root, StreamSource<T>>,
+        adapter: Any,
         convertElement: (ImportSource<T>) -> Unit
     ): Operand
 
     // A collection comes whole with the inputs, as the list of its elements. A nullable one is
-    // null for a nullable collection, or below an absent model.
+    // null for a nullable collection, or below an absent model. The adapter of the elements finds
+    // their layout again in a model holding itself.
     fun <T> list(
         path: String,
         kind: ValueType.Elements,
         getter: FieldGetter<Root, List<T>?>,
         nullable: Boolean,
+        adapter: Any,
         convertElement: (ImportSource<T>) -> Unit
     ): Operand
 
@@ -71,6 +79,8 @@ internal sealed interface ImportSource<Root> {
         path: String,
         getter: FieldGetter<Root, Map<K, V>?>,
         nullable: Boolean,
+        keyAdapter: Any,
+        valueAdapter: Any,
         convertKey: (ImportSource<K>) -> Unit,
         convertValue: (ImportSource<V>) -> Unit
     ): Operand
@@ -78,6 +88,12 @@ internal sealed interface ImportSource<Root> {
     fun <T> collector(
         getter: FieldGetter<Root, FlowCollector<T>>,
         adapter: ExportAdapter<*, T>
+    ): Operand
+
+    // A callback of the client, which only an input holds, by its index among them.
+    fun <F : Function<*>> callback(
+        getter: FieldGetter<Root, F>,
+        adapter: ClientCallbackAdapter<F>
     ): Operand
 
     // A sealed value comes with the inputs, as its case and the leaves of that case. A nullable
@@ -88,13 +104,22 @@ internal sealed interface ImportSource<Root> {
         type: SealedType<*>,
         nullable: Boolean
     ): Operand
+
+    // A value of a type parameter of a function: one leaf holding the leaves of its adapter.
+    fun <T> generic(
+        path: String,
+        getter: FieldGetter<Root, T>,
+        adapter: ImportAdapter<*, *>,
+        nullable: Boolean
+    ): Operand
 }
 
 internal class RootImportSource<Root>(
     private val registry: VariableRegistry,
     private val imports: MutableList<ImportField<Root>>,
     private val streams: MutableList<Stream<Root, *>>,
-    private val collectors: MutableList<StreamCollector<Root, *>>
+    private val collectors: MutableList<StreamCollector<Root, *>>,
+    private val callbacks: MutableList<InputCallback<Root, *>>
 ) : ImportSource<Root> {
 
     override fun <T> field(
@@ -121,13 +146,14 @@ internal class RootImportSource<Root>(
 
     override fun <T> stream(
         getter: FieldGetter<Root, StreamSource<T>>,
+        adapter: Any,
         convertElement: (ImportSource<T>) -> Unit
     ): Operand {
         val identifier = streams.size.toShortChecking {
             "Reached the maximum number of streams"
         }
 
-        streams.add(createStream(getter, convertElement))
+        streams.add(createStream(getter, adapter, convertElement))
         return ImportStreamInstruction(identifier).toOperand()
     }
 
@@ -136,9 +162,13 @@ internal class RootImportSource<Root>(
         kind: ValueType.Elements,
         getter: FieldGetter<Root, List<T>?>,
         nullable: Boolean,
+        adapter: Any,
         convertElement: (ImportSource<T>) -> Unit
     ): Operand {
-        val encoder = CollectionEncoder(getter, kind, leafEncoders(convertElement), nullable)
+        val encoder = CollectionEncoder(getter, kind, adapter, nullable) {
+            leafEncoders(convertElement)
+        }
+
         return imported(path, if (nullable) ValueType.nullable(kind) else kind, encoder)
     }
 
@@ -146,14 +176,23 @@ internal class RootImportSource<Root>(
         path: String,
         getter: FieldGetter<Root, Map<K, V>?>,
         nullable: Boolean,
+        keyAdapter: Any,
+        valueAdapter: Any,
         convertKey: (ImportSource<K>) -> Unit,
         convertValue: (ImportSource<V>) -> Unit
     ): Operand {
-        val keys = leafEncoders(convertKey)
-        val values = leafEncoders(convertValue)
         val type = if (nullable) ValueType.nullable(ValueType.OfMap) else ValueType.OfMap
 
-        return imported(path, type, MapEncoder(getter, keys, values, nullable))
+        val encoder = MapEncoder(
+            getter = getter,
+            nullable = nullable,
+            keyAdapter = keyAdapter,
+            valueAdapter = valueAdapter,
+            keys = { leafEncoders(convertKey) },
+            values = { leafEncoders(convertValue) }
+        )
+
+        return imported(path, type, encoder)
     }
 
     private fun imported(path: String, type: ValueType<*>, encoder: FieldEncoder<Root>): Operand {
@@ -174,6 +213,18 @@ internal class RootImportSource<Root>(
         return ImportCollectorStreamInstruction(identifier).toOperand()
     }
 
+    override fun <F : Function<*>> callback(
+        getter: FieldGetter<Root, F>,
+        adapter: ClientCallbackAdapter<F>
+    ): Operand {
+        val identifier = callbacks.size.toShortChecking {
+            "Reached the maximum number of callbacks"
+        }
+
+        callbacks.add(InputCallback(getter, adapter))
+        return ImportCallbackLambdaInstruction(identifier).toOperand()
+    }
+
     override fun <T> sealed(
         path: String,
         getter: FieldGetter<Root, T?>,
@@ -182,6 +233,16 @@ internal class RootImportSource<Root>(
     ): Operand {
         val valueType = if (nullable) ValueType.nullable(ValueType.OfSealed) else ValueType.OfSealed
         return imported(path, valueType, SealedEncoder(getter, type, nullable))
+    }
+
+    override fun <T> generic(
+        path: String,
+        getter: FieldGetter<Root, T>,
+        adapter: ImportAdapter<*, *>,
+        nullable: Boolean
+    ): Operand {
+        val valueType = if (nullable) ValueType.nullable(ValueType.OfSealed) else ValueType.OfSealed
+        return imported(path, valueType, GenericEncoder(getter, adapter, nullable))
     }
 }
 
@@ -223,6 +284,7 @@ internal class ConstantImportSource<Root>(private val root: Root) : ImportSource
     // An absent model, the shape of a typed null, holds no stream.
     override fun <T> stream(
         getter: FieldGetter<Root, StreamSource<T>>,
+        adapter: Any,
         convertElement: (ImportSource<T>) -> Unit
     ): Operand = absent { "A literal cannot hold a flow" }
 
@@ -231,6 +293,7 @@ internal class ConstantImportSource<Root>(private val root: Root) : ImportSource
         kind: ValueType.Elements,
         getter: FieldGetter<Root, List<T>?>,
         nullable: Boolean,
+        adapter: Any,
         convertElement: (ImportSource<T>) -> Unit
     ): Operand = absent { "A literal cannot hold a collection" }
 
@@ -238,6 +301,8 @@ internal class ConstantImportSource<Root>(private val root: Root) : ImportSource
         path: String,
         getter: FieldGetter<Root, Map<K, V>?>,
         nullable: Boolean,
+        keyAdapter: Any,
+        valueAdapter: Any,
         convertKey: (ImportSource<K>) -> Unit,
         convertValue: (ImportSource<V>) -> Unit
     ): Operand = absent { "A literal cannot hold a map" }
@@ -247,12 +312,24 @@ internal class ConstantImportSource<Root>(private val root: Root) : ImportSource
         adapter: ExportAdapter<*, T>
     ): Operand = absent { "A literal cannot hold a flow collector" }
 
+    override fun <F : Function<*>> callback(
+        getter: FieldGetter<Root, F>,
+        adapter: ClientCallbackAdapter<F>
+    ): Operand = absent { "A literal cannot hold a callback" }
+
     override fun <T> sealed(
         path: String,
         getter: FieldGetter<Root, T?>,
         type: SealedType<*>,
         nullable: Boolean
     ): Operand = absent { "A literal cannot hold a sealed value" }
+
+    override fun <T> generic(
+        path: String,
+        getter: FieldGetter<Root, T>,
+        adapter: ImportAdapter<*, *>,
+        nullable: Boolean
+    ): Operand = absent { "A literal cannot hold a value of a type parameter" }
 
     private fun absent(message: () -> String): Operand {
         check(root == null, message)
@@ -290,6 +367,7 @@ internal class ElementImportSource<Root>(
 
     override fun <T> stream(
         getter: FieldGetter<Root, StreamSource<T>>,
+        adapter: Any,
         convertElement: (ImportSource<T>) -> Unit
     ): Operand = ImportNestedStreamOperand(iteration, nextPosition(streamPosition++))
 
@@ -299,6 +377,7 @@ internal class ElementImportSource<Root>(
         kind: ValueType.Elements,
         getter: FieldGetter<Root, List<T>?>,
         nullable: Boolean,
+        adapter: Any,
         convertElement: (ImportSource<T>) -> Unit
     ): Operand = StreamPullOperand(iteration, nextPosition(fieldPosition++))
 
@@ -306,6 +385,8 @@ internal class ElementImportSource<Root>(
         path: String,
         getter: FieldGetter<Root, Map<K, V>?>,
         nullable: Boolean,
+        keyAdapter: Any,
+        valueAdapter: Any,
         convertKey: (ImportSource<K>) -> Unit,
         convertValue: (ImportSource<V>) -> Unit
     ): Operand = StreamPullOperand(iteration, nextPosition(fieldPosition++))
@@ -315,11 +396,23 @@ internal class ElementImportSource<Root>(
         adapter: ExportAdapter<*, T>
     ): Operand = error("A flow element cannot hold a flow collector")
 
+    override fun <F : Function<*>> callback(
+        getter: FieldGetter<Root, F>,
+        adapter: ClientCallbackAdapter<F>
+    ): Operand = error("A flow element cannot hold a callback")
+
     // A sealed value held by an element is one of its fields.
     override fun <T> sealed(
         path: String,
         getter: FieldGetter<Root, T?>,
         type: SealedType<*>,
+        nullable: Boolean
+    ): Operand = StreamPullOperand(iteration, nextPosition(fieldPosition++))
+
+    override fun <T> generic(
+        path: String,
+        getter: FieldGetter<Root, T>,
+        adapter: ImportAdapter<*, *>,
         nullable: Boolean
     ): Operand = StreamPullOperand(iteration, nextPosition(fieldPosition++))
 }
@@ -352,9 +445,10 @@ private class RegistrationImportSource<Root> : ImportSource<Root> {
 
     override fun <T> stream(
         getter: FieldGetter<Root, StreamSource<T>>,
+        adapter: Any,
         convertElement: (ImportSource<T>) -> Unit
     ): Operand {
-        streams.add(createStream(getter, convertElement))
+        streams.add(createStream(getter, adapter, convertElement))
         return UnboundOperand
     }
 
@@ -363,9 +457,13 @@ private class RegistrationImportSource<Root> : ImportSource<Root> {
         kind: ValueType.Elements,
         getter: FieldGetter<Root, List<T>?>,
         nullable: Boolean,
+        adapter: Any,
         convertElement: (ImportSource<T>) -> Unit
     ): Operand {
-        encoders.add(CollectionEncoder(getter, kind, leafEncoders(convertElement), nullable))
+        encoders += CollectionEncoder(getter, kind, adapter, nullable) {
+            leafEncoders(convertElement)
+        }
+
         return UnboundOperand
     }
 
@@ -373,13 +471,20 @@ private class RegistrationImportSource<Root> : ImportSource<Root> {
         path: String,
         getter: FieldGetter<Root, Map<K, V>?>,
         nullable: Boolean,
+        keyAdapter: Any,
+        valueAdapter: Any,
         convertKey: (ImportSource<K>) -> Unit,
         convertValue: (ImportSource<V>) -> Unit
     ): Operand {
-        val keys = leafEncoders(convertKey)
-        val values = leafEncoders(convertValue)
+        encoders += MapEncoder(
+            getter = getter,
+            nullable = nullable,
+            keyAdapter = keyAdapter,
+            valueAdapter = valueAdapter,
+            keys = { leafEncoders(convertKey) },
+            values = { leafEncoders(convertValue) }
+        )
 
-        encoders.add(MapEncoder(getter, keys, values, nullable))
         return UnboundOperand
     }
 
@@ -388,6 +493,11 @@ private class RegistrationImportSource<Root> : ImportSource<Root> {
         adapter: ExportAdapter<*, T>
     ): Operand = error("A flow element cannot hold a flow collector")
 
+    override fun <F : Function<*>> callback(
+        getter: FieldGetter<Root, F>,
+        adapter: ClientCallbackAdapter<F>
+    ): Operand = error("A flow element cannot hold a callback")
+
     override fun <T> sealed(
         path: String,
         getter: FieldGetter<Root, T?>,
@@ -395,6 +505,16 @@ private class RegistrationImportSource<Root> : ImportSource<Root> {
         nullable: Boolean
     ): Operand {
         encoders.add(SealedEncoder(getter, type, nullable))
+        return UnboundOperand
+    }
+
+    override fun <T> generic(
+        path: String,
+        getter: FieldGetter<Root, T>,
+        adapter: ImportAdapter<*, *>,
+        nullable: Boolean
+    ): Operand {
+        encoders.add(GenericEncoder(getter, adapter, nullable))
         return UnboundOperand
     }
 }
@@ -440,8 +560,9 @@ private fun <T> encoders(create: (ReferenceImporterImpl<T, T>) -> Unit): List<Fi
 
 private fun <Input, T> createStream(
     getter: FieldGetter<Input, StreamSource<T>>,
+    adapter: Any,
     convertElement: (ImportSource<T>) -> Unit
-): Stream<Input, T> = Stream(getter) { layoutOf(convertElement) }
+): Stream<Input, T> = Stream(getter, adapter) { layoutOf(convertElement) }
 
 // The encoders of the leaves of a collection element or a map key or value, which holds no flow.
 private fun <T> leafEncoders(convert: (ImportSource<T>) -> Unit): List<FieldEncoder<T>> {
@@ -451,6 +572,15 @@ private fun <T> leafEncoders(convert: (ImportSource<T>) -> Unit): List<FieldEnco
 
     return layout.encoders
 }
+
+// The encoders of the leaves of the result of a callback, which holds no flow.
+@Suppress("UNCHECKED_CAST")
+internal fun resultEncoders(adapter: ImportAdapter<*, *>): List<FieldEncoder<Any?>> =
+    leafEncoders { source ->
+        ReferenceImporterImpl(source, FieldGetter.self()).use { importer ->
+            val _ = (adapter as ImportAdapter<Any?, *>).run { importer.create() }
+        }
+    }
 
 // The encoders and nested streams of an element, in convert order.
 private fun <T> layoutOf(convertElement: (ImportSource<T>) -> Unit): StreamLayout<T> {

@@ -1,6 +1,8 @@
 package shuttle.server.service
 
 import shuttle.server.ServerEnvironmentFactory
+import shuttle.server.composite.ServerComposite
+import shuttle.server.composite.ServerCompositeRegistrarImpl
 import shuttle.server.fault.ServerFault
 import shuttle.server.fault.ServerFaultRegistrarImpl
 import shuttle.server.function.ServerFunction
@@ -23,6 +25,7 @@ internal class ServerServiceRegistrarImpl(private val services: MutableMap<Strin
 
         val functions = mutableListOf<ServerFunction>()
         val faults = mutableListOf<ServerFault<*>>()
+        val composites = mutableMapOf<Long, ServerComposite>()
 
         UnsafeCloseableScope().use { scope ->
             factory.install(
@@ -36,6 +39,11 @@ internal class ServerServiceRegistrarImpl(private val services: MutableMap<Strin
                         serviceId = id,
                         faults = faults,
                         scope = scope
+                    ),
+                    composites = ServerCompositeRegistrarImpl(
+                        serviceId = id,
+                        composites = composites,
+                        scope = scope
                     )
                 ),
                 service = service
@@ -47,7 +55,8 @@ internal class ServerServiceRegistrarImpl(private val services: MutableMap<Strin
         services[id] = ServerService(
             id = id,
             functions = functions.toList(),
-            faults = faults.toList()
+            faults = faults.toList(),
+            composites = composites.toMap()
         )
     }
 

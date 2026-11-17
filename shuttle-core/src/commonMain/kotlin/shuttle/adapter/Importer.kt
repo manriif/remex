@@ -10,6 +10,7 @@ import shuttle.reference.BooleanReference
 import shuttle.reference.ByteArrayReference
 import shuttle.reference.ByteReference
 import shuttle.reference.CharReference
+import shuttle.reference.ClientCallbackReference
 import shuttle.reference.CompositeReference
 import shuttle.reference.DoubleReference
 import shuttle.reference.FloatReference
@@ -186,6 +187,15 @@ public interface Importer<Input> {
     ): FlowCollectorReference<E>
 
     ///////////////////////////////////////////////////////////////////////////
+    // Client callback
+    ///////////////////////////////////////////////////////////////////////////
+
+    public fun <F : Function<*>> importClientCallback(
+        property: KProperty1<Input, F>,
+        adapter: ClientCallbackAdapter<F>
+    ): ClientCallbackReference<F>
+
+    ///////////////////////////////////////////////////////////////////////////
     // Resource
     ///////////////////////////////////////////////////////////////////////////
 
@@ -214,6 +224,13 @@ public interface Importer<Input> {
         property: KProperty1<Input, M?>,
         type: SealedType<M>
     ): SealedReference<M?>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Generic
+    ///////////////////////////////////////////////////////////////////////////
+
+    // A value of a type parameter of a function, as one leaf holding the leaves of the adapter.
+    public fun <T, I> importGeneric(property: KProperty1<Input, T>, adapter: ImportAdapter<T, I>): I
 
     ///////////////////////////////////////////////////////////////////////////
     // Composite

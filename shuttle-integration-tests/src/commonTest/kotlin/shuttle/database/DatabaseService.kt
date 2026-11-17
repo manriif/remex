@@ -68,7 +68,7 @@ interface Volume {
 }
 
 // The concrete objects. A volume is closeable, but Shuttle never closes a handle.
-class DiskRegistry(val disks: List<Disk>)
+class DiskRegistry(val disks: MutableList<Disk>)
 
 class Disk(val name: String, val size: Int) : AutoCloseable {
 
@@ -136,6 +136,11 @@ interface DatabaseService {
     fun largest(volumes: List<Volume>): Pair<Volume, Int>
 
     fun Registry.listed(): Flow<Volume>
+
+    // Index operators on a handle, like on a Kotlin list.
+    operator fun Registry.get(index: Int): Volume
+
+    operator fun Registry.set(index: Int, volume: Volume)
 }
 
 @ProgramInput
@@ -187,7 +192,7 @@ class DatabaseServerService {
     val opened = mutableListOf<DatabaseConnection>()
     val closedOrder = mutableListOf<String>()
 
-    val disks = DiskRegistry(listOf(Disk("a", 1), Disk("b", 3)))
+    val disks = DiskRegistry(mutableListOf(Disk("a", 1), Disk("b", 3)))
 
     override fun registry(receiver: Catalog): DiskRegistry = disks
 
@@ -212,6 +217,12 @@ class DatabaseServerService {
         volumes.maxBy { it.size }.let { it to it.size }
 
     override fun listed(receiver: DiskRegistry): Flow<Disk> = receiver.disks.asFlow()
+
+    override fun get(receiver: DiskRegistry, index: Int): Disk = receiver.disks[index]
+
+    override fun set(receiver: DiskRegistry, index: Int, volume: Disk) {
+        receiver.disks[index] = volume
+    }
 
     override fun volumes(receiver: DiskRegistry): Volumes = Volumes(
         all = receiver.disks.map { it.asHandle() },

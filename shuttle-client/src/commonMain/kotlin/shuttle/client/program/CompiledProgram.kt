@@ -8,15 +8,19 @@ import shuttle.bytecode.Symbol
 import shuttle.client.compiler.SourceFrame
 import shuttle.client.field.FieldEncoder
 import shuttle.client.stream.Stream
+import shuttle.client.stream.InputCallback
 import shuttle.client.stream.StreamCollector
+import shuttle.session.Layout
 
 internal class CompiledProgram<Input, Export, Output>(
     val identifier: Short,
     val name: String,
     val exportAdapter: ExportAdapter<Export, Output>,
     val encoders: Map<Short, FieldEncoder<Input>>,
+    val outputs: List<Layout>,
     val streams: List<Stream<Input, *>>,
     val collectors: List<StreamCollector<Input, *>>,
+    val callbacks: List<InputCallback<Input, *>>,
     val symbols: Symbols,
     val frames: List<SourceFrame?>,
     val binary: ShuttleBinary

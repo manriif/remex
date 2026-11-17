@@ -100,6 +100,7 @@ import shuttle.reference.ShortReference
 import shuttle.reference.StringReference
 import shuttle.utils.closeable.UnsafeCloseableScope
 import kotlin.properties.PropertyDelegateProvider
+import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KMutableProperty
 import kotlin.reflect.KProperty
 
@@ -320,6 +321,14 @@ internal class BlockScopeImpl<R : Any>(
     // A var of any program value, for the loops written with this scope.
     override fun <T> Variable(value: T): PropertyDelegateProvider<Any?, MutableProperty<T>> =
         PropertyDelegateProvider { _, property -> value.held(property) }
+
+    override fun <B : Function<*>> Lambda(
+        body: B
+    ): PropertyDelegateProvider<Any?, ReadOnlyProperty<Any?, B>> =
+        PropertyDelegateProvider { _, property ->
+            notClosed { scopeBlock.define(body, property.name) }
+            ReadOnlyProperty { _, _ -> body }
+        }
 
     ///////////////////////////////////////////////////////////////////////////
     // Snapshots
@@ -593,6 +602,22 @@ internal class BlockScopeImpl<R : Any>(
         SubjectWhenImpl<R, V, K, T>(scopeBlock.child("when"), subject, literal).apply(body)
     }
 
+    override fun <K : Comparable<K>, M : Mapper<*, *>, T> When(
+        value: CompositeReference<K, M>,
+        literal: (K) -> CompositeReference<K, M>,
+        body: RangeWhenScope<R, CompositeReference<K, M>, K, T>.() -> Unit
+    ): Conditional<R, T> = notClosed {
+        // The subject is read before the when block opens.
+        val subject = value.once()
+
+        RangeWhenImpl<R, CompositeReference<K, M>, K, T>(
+            block = scopeBlock.child("when"),
+            subject = subject,
+            literal = literal,
+            within = ::compositeWithin
+        ).apply(body)
+    }
+
     // A value read once into locals, like the subject of a when, so each use sees the same value.
     private fun <V> V.once(): V {
         val variables = leavesOf(this).map { leaf ->
@@ -609,6 +634,17 @@ internal class BlockScopeImpl<R : Any>(
 
     private fun <N : NumberReference<N>> numericWithin(value: N, first: N, last: N) =
         value.numeric.GreaterThanOrEqual(first).impl.And(value.numeric.LessThanOrEqual(last))
+
+    private fun <K, M : Mapper<*, *>> compositeWithin(
+        value: CompositeReference<K, M>,
+        first: CompositeReference<K, M>,
+        last: CompositeReference<K, M>
+    ): BooleanReference {
+        val zero = LiteralScopeImpl.Literal(0)
+        val afterFirst = value.impl.CompareTo(first).impl.GreaterThanOrEqual(zero)
+
+        return afterFirst.impl.And(value.impl.CompareTo(last).impl.LessThanOrEqual(zero))
+    }
 
     private fun charWithin(value: CharReference, first: CharReference, last: CharReference) =
         value.impl.GreaterThanOrEqual(first).impl.And(value.impl.LessThanOrEqual(last))

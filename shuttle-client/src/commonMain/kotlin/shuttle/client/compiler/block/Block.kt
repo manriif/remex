@@ -36,6 +36,13 @@ internal interface Block<R> {
 
     fun label(name: String, place: Boolean = false): Label
 
+    // Defines a lambda the program creates once, here, held by a local of this block. Every call
+    // passing it gets that one while the block is open.
+    fun define(lambda: Function<*>, name: String)
+
+    // The latest definition of the lambda in the open blocks.
+    fun definition(lambda: Function<*>): LambdaDefinition?
+
     // Jumps to the label, running the exit handlers of the blocks left on the way.
     fun jump(label: Label)
 

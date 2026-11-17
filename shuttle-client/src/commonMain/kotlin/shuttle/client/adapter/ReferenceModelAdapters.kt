@@ -1,10 +1,14 @@
 package shuttle.client.adapter
 
 import kotlin.reflect.KProperty1
+import shuttle.adapter.Converter
+import shuttle.adapter.Exporter
 import shuttle.adapter.ImportAdapter
+import shuttle.adapter.SealedType
 import shuttle.adapter.self
 import shuttle.reference.OptionalReference
 import shuttle.reference.PairReference
+import shuttle.reference.SealedReference
 import shuttle.reference.TripleReference
 
 // Adapt a Pair, a Triple or a nullable element of a program input from the adapters of what they
@@ -37,6 +41,22 @@ public class ReferenceOptionalAdapter<T, I>(
 
     override fun ReferenceImporter<T?>.create(): OptionalReference<I> =
         importOptionalModel(self(), adapter)
+}
+
+// Adapts a nullable sealed element of a program value, like one of a List<Shape?>, from its sealed
+// class, both ways.
+public class ReferenceNullableSealedAdapter<M : Any>(
+    private val type: SealedType<M>
+) : ReferenceTransferAdapter<M?, SealedReference<M?>> {
+
+    override fun ReferenceImporter<M?>.create(): SealedReference<M?> =
+        importOptionalSealed(self(), type)
+
+    override fun Exporter<SealedReference<M?>>.describe(): SealedReference<M?> =
+        exportOptionalSealed(self(), type)
+
+    override fun Converter.convert(export: SealedReference<M?>): M? =
+        export.optionalSealedValue(type)
 }
 
 // Adapts a composite or a resource handle held by an element of a program input, from the adapter

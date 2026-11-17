@@ -18,9 +18,9 @@ class Box<T>(val value: T)
 @ProgramInput
 class Pair2<A, B>(val first: A, val second: List<B>)
 
-// A nullable type parameter is not supported yet.
+// A nullable type parameter travels behind its own presence.
 @FunctionOutput
-class Optional<T>(val value: <!UNSUPPORTED_TYPE!>T?<!>)
+class Optional<T>(val value: T?)
 
 // A bound, a second annotation or a kind without generic support is reported.
 <!UNSUPPORTED_GENERIC_MODEL!>@FunctionOutput<!>

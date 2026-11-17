@@ -117,14 +117,22 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         }
 
         service.functions.forEach { function ->
+            val property = ClientServiceNames.property(function.name, function.key)
+
+            if (function.declared.function.typeParameters.isNotEmpty()) {
+                stub.initializeProperty(property) { field ->
+                    builder(field.symbol).registerGeneric(registrars, function, service, finder)
+                }
+
+                return@forEach
+            }
+
             val types = FunctionTypes(
                 function = function,
                 service = service,
                 composites = composites,
                 finder = finder
             )
-
-            val property = ClientServiceNames.property(function.name, function.key)
 
             stub.initializeProperty(property) { field ->
                 builder(field.symbol).registerFunction(field, registrars, function, types, finder)
@@ -201,6 +209,29 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
             adapters.forEachIndexed { index, adapter ->
                 arguments[5 + index] = adapter
             }
+        }
+    }
+
+    // registrars.functions.createGeneric(receiver, name, signature, suspend), for a function with
+    // type parameters, whose adapters each call makes from those of its type arguments.
+    private fun IrBuilderWithScope.registerGeneric(
+        registrars: IrValueParameter,
+        function: IrServiceFunction,
+        service: IrService,
+        finder: DeclarationFinder
+    ): IrExpression {
+        val functionsRegistrar = registrar(registrars, ClientServiceRegistrars.functions)
+        val owner = functionsRegistrar.type.classOrFail.owner
+        val createGeneric = Shuttle.Client.FunctionRegistrar.createGeneric
+        val create = owner.functions.single { it.name == createGeneric }
+        val declared = function.declared
+
+        return irCall(create.symbol).apply {
+            arguments[0] = functionsRegistrar
+            arguments[1] = function.receiver?.name?.asString()?.let(::irString) ?: irNull()
+            arguments[2] = irString(function.name.asString())
+            arguments[3] = irLong(declared.signature(function.name, service, finder))
+            arguments[4] = irBoolean(declared.function.isSuspend || declared.flowElement != null)
         }
     }
 
@@ -393,18 +424,45 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         }
     }
 
-    // override fun create(service, registrars) = Stub(service, registrars)
+    // override fun create(service, registrars): Stub {
+    //     registrars.composites.create(key, Mapper)
+    //     return Stub(service, registrars)
+    // }
     private fun create(function: IrSimpleFunction, companion: IrClass) {
         val stub = stubs.single { it.parentAsClass == companion.parentAsClass }
         val (service, registrars) = function.parameters.filter { it.kind == Regular }
+        val finder = pluginContext.finderForSource(function.file)
+        val declared = companion.parentAsClass.implementedService(finder)
 
         function.body = builder(function.symbol).irBlockBody {
+            declared?.composites?.keys?.forEach { type ->
+                +registerComposite(registrars, type, declared)
+            }
+
             val created = irCallConstructor(stub.primaryConstructor!!.symbol, emptyList()).apply {
                 arguments[0] = irGet(service)
                 arguments[1] = irGet(registrars)
             }
 
             +irReturn(created)
+        }
+    }
+
+    // registrars.composites.create(key, Mapper), so programs ask the server for its text.
+    private fun IrBuilderWithScope.registerComposite(
+        registrars: IrValueParameter,
+        type: IrClass,
+        service: IrService
+    ): IrExpression {
+        val composites = registrar(registrars, ClientServiceRegistrars.composites)
+        val owner = composites.type.classOrFail.owner
+        val create = owner.functions.single { it.name == Shuttle.Client.CompositeRegistrar.create }
+        val mapper = service.composites.getValue(type)
+
+        return irCall(create.symbol).apply {
+            arguments[0] = composites
+            arguments[1] = irLong(Signature(service.composites).composite(type))
+            arguments[2] = irGetObjectValue(mapper.defaultType, mapper.symbol)
         }
     }
 

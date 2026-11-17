@@ -31,6 +31,13 @@ fun BlockScope<Unit>.task() {
     job.Join()
 }
 
+// A property is a frame of its own, named like a Kotlin getter.
+val BlockScope<Unit>.property: IntReference
+    get() {
+        Echo("property")
+        return Literal(1)
+    }
+
 // A function taking the scope as a context is a frame of its own too.
 context(scope: BlockScope<Unit>)
 fun contextBody() {

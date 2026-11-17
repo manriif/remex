@@ -535,6 +535,35 @@ public data object SortByDescendingListInstruction : ListInstruction() {
     override fun toString(symbols: Symbols?): String = format("Sort by the keys, descending")
 }
 
+/**
+ * Pops a list of composites and pushes the list of their ranks at the same index: the order of
+ * each among them as an Int, equal ones sharing one, so the ranks sort like the composites. An
+ * optional composite has its presence first, and a null one gets a null rank. The key is the one
+ * their service declared the composite under.
+ */
+public class RankCompositeListInstruction(
+    public val key: Long,
+    public val optional: Boolean
+) : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ListRankComposite
+
+    override fun toString(symbols: Symbols?): String =
+        format("Rank the composites $key", key, "optional=$optional")
+
+    internal companion object Codec : InstructionCodec<RankCompositeListInstruction> {
+
+        override fun BufferWriter.write(value: RankCompositeListInstruction) {
+            writeLong(value.key)
+            writeByte(if (value.optional) 1 else 0)
+        }
+
+        override fun BufferReader.read(): RankCompositeListInstruction =
+            RankCompositeListInstruction(key = readLong(), optional = readByte() != 0.toByte())
+    }
+}
+
 ///////////////////////////////////////////////////////////////////////////
 // Functions
 ///////////////////////////////////////////////////////////////////////////
@@ -746,8 +775,9 @@ public data object InsertAllListInstruction : ListInstruction() {
 // Each element of the new list is a single leaf.
 
 /**
- * Pops an Int limit, a Boolean ignoring case, a delimiter String, then a String, and pushes a
- * new list of its parts, like Kotlin's split.
+ * Pops an Int limit, a Boolean ignoring case, an array of delimiters, Strings or Chars, then a
+ * String, and pushes a new list of its parts, like Kotlin's split. At each position, the first
+ * delimiter that matches splits it.
  */
 public data object SplitStringListInstruction : ListInstruction() {
 
@@ -800,6 +830,18 @@ public data object CreateByteArrayInstruction : ListInstruction() {
         get() = ByteArrayCreate
 
     override fun toString(symbols: Symbols?): String = format("Create a byte array of the size")
+}
+
+/**
+ * Pops a Byte value, an Int index and a ByteArray, and writes the value at the index, like
+ * Kotlin's array[index] = value.
+ */
+public data object SetByteArrayInstruction : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ByteArraySet
+
+    override fun toString(symbols: Symbols?): String = format("Write the byte at the index")
 }
 
 ///////////////////////////////////////////////////////////////////////////

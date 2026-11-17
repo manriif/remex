@@ -39,6 +39,7 @@ internal object ShuttleErrors : KtDiagnosticsContainer() {
     val COLLECTOR_IN_FLOW_ELEMENT by error1<KtElement, ClassId>()
     val HANDLE_LEAVES_SERVER by error1<KtElement, ClassId>()
     val SEALED_CASE_FIELD by error1<KtElement, ClassId>()
+    val RECURSIVE_MODEL_FIELD by error1<KtElement, ClassId>()
     val MISSING_CASE_ANNOTATION by error2<KtElement, ClassId, List<ClassId>>()
     val SEALED_CASE_OF_MANY by error1<KtElement, List<ClassId>>()
 
@@ -54,7 +55,7 @@ internal object ShuttleErrors : KtDiagnosticsContainer() {
         SourceElementPositioningStrategies.DECLARATION_NAME
     )
 
-    val UNSUPPORTED_FAULT_FIELD by error1<KtElement, FaultContent>()
+    val RESOURCE_IN_FAULT by error0<KtElement>()
     val NOT_A_FAULT by error1<KtElement, ClassId>()
     val DUPLICATE_FAULT_NAME by error1<KtElement, Name>()
     val FAULT_PARENT_NOT_LISTED by error2<KtElement, ClassId, ClassId>()
@@ -68,7 +69,7 @@ internal object ShuttleErrors : KtDiagnosticsContainer() {
     ///////////////////////////////////////////////////////////////////////////
 
     val UNREADABLE_SIGNATURE by error1<KtElement, Name>()
-    val GENERIC_OUTSIDE_INLINE by error1<KtElement, Name>()
+    val UNSUPPORTED_GENERIC_FUNCTION by error2<KtElement, Name, String>()
     val NULLABILITY_OVERLOAD by error1<KtElement, String>()
     val SERVER_SIGNATURE_CLASH by error1<KtElement, String>()
     val RECEIVER_PARAMETER by error1<KtElement, String>()
@@ -79,6 +80,7 @@ internal object ShuttleErrors : KtDiagnosticsContainer() {
     val INVALID_OPERATOR by error2<KtElement, String, String>()
     val INVALID_FLOW by error2<KtElement, String, String>()
     val UNSUPPORTED_LAMBDA by error2<KtElement, String, String>()
+    val UNSUPPORTED_CALLBACK by error2<KtElement, String, String>()
     val UNSUPPORTED_INLINE_TYPE by error1<KtElement, String>()
     val STREAM_INPUT_NOT_SUSPEND by error1<KtElement, String>()
     val NESTED_STREAM_INPUT by error1<KtElement, String>()
@@ -88,6 +90,12 @@ internal object ShuttleErrors : KtDiagnosticsContainer() {
     val ENUM_WITHOUT_ENTRIES by error2<KtElement, String, ClassId>()
     val BLOCKING_SUSPEND by error1<KtElement, Name>()
     val BLOCKING_FLOW by error1<KtElement, Name>()
+
+    val CALLBACK_NOT_BLOCKING by error1<KtElement, Name>(
+        SourceElementPositioningStrategies.DECLARATION_NAME
+    )
+
+    val CALLBACK_WITHOUT_THREADS by error1<KtElement, Name>()
 
     ///////////////////////////////////////////////////////////////////////////
     // Programs
@@ -127,13 +135,6 @@ internal object ShuttleErrors : KtDiagnosticsContainer() {
     override fun getRendererFactory(): BaseDiagnosticRendererFactory = ShuttleErrorMessages
 }
 
-// What a fault field holds that a fault cannot carry, since it travels as plain values.
-internal enum class FaultContent(val description: String) {
-    Resource("a resource"),
-    Sealed("a sealed value"),
-    Collection("a collection")
-}
-
 // The markers a server service binds to the types it keeps.
 internal enum class MarkerKind(val description: String) {
     Resource("resource"),
@@ -167,10 +168,6 @@ private object ShuttleErrorMessages : BaseDiagnosticRendererFactory() {
     private val CLASSES = object : ContextIndependentParameterRenderer<List<ClassId>> {
         override fun render(obj: List<ClassId>): String =
             obj.joinToString(" and ") { it.relativeClassName.asString() }
-    }
-
-    private val FAULT_CONTENT = object : ContextIndependentParameterRenderer<FaultContent> {
-        override fun render(obj: FaultContent): String = obj.description
     }
 
     private val MARKER_KIND = object : ContextIndependentParameterRenderer<MarkerKind> {
@@ -267,6 +264,13 @@ private object ShuttleErrorMessages : BaseDiagnosticRendererFactory() {
         )
 
         map.put(
+            ShuttleErrors.RECURSIVE_MODEL_FIELD,
+            "''{0}'' would hold itself without end, since a model travels as the values of all " +
+                    "its fields. Hold it in a collection, or make it a case of a sealed model.",
+            CLASS
+        )
+
+        map.put(
             ShuttleErrors.MISSING_CASE_ANNOTATION,
             "''{0}'' must be annotated with {1}, like every class of its sealed model.",
             CLASS,
@@ -295,9 +299,8 @@ private object ShuttleErrorMessages : BaseDiagnosticRendererFactory() {
         )
 
         map.put(
-            ShuttleErrors.UNSUPPORTED_FAULT_FIELD,
-            "A fault travels as plain values, so it cannot hold {0}.",
-            FAULT_CONTENT
+            ShuttleErrors.RESOURCE_IN_FAULT,
+            "A fault outlives the call raising it, so it cannot hold a resource."
         )
 
         map.put(
@@ -340,10 +343,10 @@ private object ShuttleErrorMessages : BaseDiagnosticRendererFactory() {
         )
 
         map.put(
-            ShuttleErrors.GENERIC_OUTSIDE_INLINE,
-            "Function ''{0}'' crosses the wire, so it cannot have a type parameter. Only " +
-                    "inline functions can.",
-            NAME
+            ShuttleErrors.UNSUPPORTED_GENERIC_FUNCTION,
+            "Generic function ''{0}'' {1}, which is not supported yet.",
+            NAME,
+            STRING
         )
 
         map.put(
@@ -414,6 +417,13 @@ private object ShuttleErrorMessages : BaseDiagnosticRendererFactory() {
 
         map.put(
             ShuttleErrors.UNSUPPORTED_LAMBDA,
+            "Function ''{0}'' {1}.",
+            STRING,
+            STRING
+        )
+
+        map.put(
+            ShuttleErrors.UNSUPPORTED_CALLBACK,
             "Function ''{0}'' {1}.",
             STRING,
             STRING
@@ -536,6 +546,21 @@ private object ShuttleErrorMessages : BaseDiagnosticRendererFactory() {
             ShuttleErrors.BLOCKING_FLOW,
             "Function ''{0}'' returns a Flow, which chooses its own context with flowOn, so " +
                     "it is never @Blocking.",
+            NAME
+        )
+
+        map.put(
+            ShuttleErrors.CALLBACK_NOT_BLOCKING,
+            "Function ''{0}'' takes a callback that is not suspend, which waits for the client, " +
+                    "so it is implemented @Blocking.",
+            NAME
+        )
+
+        map.put(
+            ShuttleErrors.CALLBACK_WITHOUT_THREADS,
+            "Function ''{0}'' takes a callback that is not suspend, which waits for the client " +
+                    "on a thread of its own. JS and Wasm have none, so implement this service in " +
+                    "a source set of JVM or native targets only, like concurrentMain.",
             NAME
         )
 

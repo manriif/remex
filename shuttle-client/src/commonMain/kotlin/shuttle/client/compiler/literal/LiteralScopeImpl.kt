@@ -1,7 +1,6 @@
 package shuttle.client.compiler.literal
 
 import shuttle.adapter.TransferAdapter
-import shuttle.client.compiler.reference.namesOf
 import shuttle.reference.CompositeAdapter
 import shuttle.client.compiler.reference.OptionalReferenceImpl
 import kotlin.reflect.KClass
@@ -118,7 +117,7 @@ internal object LiteralScopeImpl : LiteralScope {
             transfer.run { importer.create() }
         }
 
-        return CompositeReferenceImpl(inner, namesOf(mapper))
+        return CompositeReferenceImpl(inner, mapper)
     }
 
     override fun <T, M : Mapper<*, *>, X, P> OptionalCompositeLiteral(

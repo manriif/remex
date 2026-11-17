@@ -1,5 +1,6 @@
 package shuttle.sealed
 
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
@@ -9,11 +10,16 @@ import shuttle.reference.SealedReference
 import shuttle.sealed.dsl.Describe
 import shuttle.sealed.dsl.Eval
 import shuttle.sealed.dsl.Series
+import shuttle.sealed.dsl.InvalidValue
 import shuttle.sealed.dsl.Parse
+import shuttle.sealed.dsl.Reject
+import shuttle.sealed.dsl.Present
+import shuttle.sealed.dsl.Sparse
 import shuttle.server.ShuttleServer
 import shuttle.transport.memory.MemoryTransport
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertSame
@@ -200,6 +206,77 @@ class SealedTest {
         assertEquals(4, assertIs<Shape.Circle>(other.largest).radius)
         assertEquals("Square(side=4)/null", other.text)
         assertEquals("square 2", shape(other.kinds.last()))
+    }
+
+    // A sealed element may be null, like in a Kotlin list, both ways and in flows.
+    @Test
+    fun nullableElements() = sealed { client ->
+        val sparse = client.sparse(4)
+
+        assertEquals(listOf(true, false, true, false), sparse.map { it != null })
+        assertEquals("t2", assertIs<SqlValue.Text>(sparse[2]).value)
+        assertEquals(2, client.present(sparse))
+        assertEquals(listOf(true, false, true), client.gaps(3).toList().map { it != null })
+
+        val counted by client.programs.creating(SparseShapes, Int.adapter) { input ->
+            var present by 0
+
+            For(input.shapes) { _, shape ->
+                If(shape.IsNotNull()) {
+                    present += Literal(1)
+                }
+            }
+
+            Return(present + Present(Sparse(Literal(5))))
+        }
+
+        assertEquals(2 + 3, counted(SparseShapes(listOf(Shape.Circle(1), null, Shape.Empty))))
+    }
+
+    // A fault holds sealed values and collections, raised by a function or by a client flow, and
+    // caught and created by programs.
+    @Test
+    fun faultValues() = sealed { client ->
+        val direct = assertFailsWith<InvalidValueException> { client.reject(SqlValue.Text("x")) }
+
+        assertEquals("x", assertIs<SqlValue.Text>(direct.value).value)
+        assertEquals(1, assertIs<SqlValue.Integer>(direct.near.first()).value)
+        assertSame(SqlValue.Null, direct.near.last())
+
+        // A client flow fails with the fault, which crosses to the server and back.
+        val broken = flow<SqlValue> {
+            throw InvalidValueException(SqlValue.Real(2.5), listOf(SqlValue.Text("y")))
+        }
+
+        val relayed = assertFailsWith<InvalidValueException> { client.sum(broken) }
+
+        assertEquals(2.5, assertIs<SqlValue.Real>(relayed.value).value)
+        assertEquals("y", assertIs<SqlValue.Text>(relayed.near.single()).value)
+
+        val caught by client.programs.creating(String.adapter, String.adapter) { text ->
+            var described by ""
+
+            Try<Unit> {
+                described = Reject(Parse(text)).ToString()
+            }.Catch(InvalidValue) { throwable ->
+                val invalid by throwable
+                described = invalid.data.value.ToString() + "/" + invalid.data.near.Size
+            }
+
+            Return(described)
+        }
+
+        assertEquals("Text(value=t9)/2", caught("t9"))
+
+        val thrown by client.programs.creating(String.adapter, Int.adapter) { text ->
+            val value by Parse(text)
+            Throw(InvalidValue(value, ListOf(value, value)))
+        }
+
+        val created = assertFailsWith<InvalidValueException> { thrown("t8") }
+
+        assertEquals("t8", assertIs<SqlValue.Text>(created.value).value)
+        assertEquals(2, created.near.size)
     }
 
     // A recursive hierarchy crosses both ways, and programs build and pass it.

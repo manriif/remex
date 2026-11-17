@@ -6,8 +6,14 @@ import shuttle.server.interpreter.DefaultBlockingDispatcher
 import shuttle.transport.ServerTransport
 import kotlin.coroutines.CoroutineContext
 
-// Serves every connection of the transport until closed.
-public interface ShuttleServer : AutoCloseable
+// Serves every connection of the transport until closed. Closing it cancels its sessions, each
+// closing the resources its client held.
+public interface ShuttleServer : AutoCloseable {
+
+    // Suspends until the server ended: every session ended and the resources of its clients
+    // closed. Like Job.join, it waits for a server still serving until something closes it.
+    public suspend fun join()
+}
 
 ///////////////////////////////////////////////////////////////////////////
 // Factory

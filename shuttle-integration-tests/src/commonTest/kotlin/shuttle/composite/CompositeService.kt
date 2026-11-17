@@ -58,6 +58,17 @@ interface CompositeService {
 
     operator fun Status.contains(other: Status): Boolean
 
+    // The other Kotlin operators: increments, ranges and invoke.
+    operator fun Status.inc(): Status
+
+    operator fun Status.dec(): Status
+
+    operator fun Status.rangeTo(other: Status): List<Status>
+
+    operator fun Status.rangeUntil(other: Status): List<Status>
+
+    operator fun Status.invoke(times: Int): String
+
     fun Status.repeated(times: Int): Flow<String>
 
     // Flows of composites.
@@ -103,6 +114,39 @@ class Response(val label: String, val timeout: Duration, val status: Status)
 @ProgramOutput
 class Created(val duration: Duration, val scaled: Duration, val instant: Instant, val uuid: Uuid)
 
+enum class Priority { Low, Normal, High }
+
+// A track ordered by a core composite, a mapped enum, an enum, or a nullable one of them.
+@ProgramInput
+class Track(
+    val name: String,
+    val length: Duration,
+    val status: Status,
+    val priority: Priority,
+    val paused: Duration?,
+    val previous: Priority?
+)
+
+@ProgramInput
+class Playlist(val tracks: List<Track>)
+
+@ProgramOutput
+class Ordered(
+    val sorted: List<Duration>,
+    val maximum: Duration,
+    val longest: String,
+    val shortest: Duration,
+    val byStatus: List<String>,
+    val byPriority: List<String>,
+    val byPause: List<String>,
+    val byPrevious: List<String>,
+    val label: String,
+    val compared: Int,
+    val valuesOrder: Int,
+    val priorityOrder: Int,
+    val busyAfterOk: Boolean
+)
+
 ///////////////////////////////////////////////////////////////////////////
 // Server
 ///////////////////////////////////////////////////////////////////////////
@@ -127,6 +171,21 @@ class CompositeServerService {
         if (receiver.code >= other.code) receiver else other
 
     override fun contains(receiver: Status, other: Status): Boolean = receiver.code >= other.code
+
+    // The next status in order, then the first again.
+    override fun inc(receiver: Status): Status =
+        Status.entries[(receiver.ordinal + 1) % Status.entries.size]
+
+    override fun dec(receiver: Status): Status =
+        Status.entries[(receiver.ordinal + Status.entries.size - 1) % Status.entries.size]
+
+    override fun rangeTo(receiver: Status, other: Status): List<Status> =
+        Status.entries.subList(receiver.ordinal, other.ordinal + 1)
+
+    override fun rangeUntil(receiver: Status, other: Status): List<Status> =
+        Status.entries.subList(receiver.ordinal, other.ordinal)
+
+    override fun invoke(receiver: Status, times: Int): String = receiver.name.repeat(times)
 
     override fun repeated(receiver: Status, times: Int): Flow<String> =
         List(times) { receiver.name }.asFlow()

@@ -13,6 +13,7 @@ import shuttle.client.compiler.reference.presenceOf
 import shuttle.client.compiler.reference.transferOf
 import shuttle.client.field.FieldGetter
 import shuttle.adapter.Mapper
+import shuttle.client.compiler.reference.genericLeaf
 import shuttle.reference.CompositeReference
 import shuttle.reference.OptionalReference
 import shuttle.reference.Reference
@@ -35,6 +36,14 @@ internal class DescriptorScopeImpl<Root, Import>(
 
     override fun property(property: KProperty1<Import, Reference>) = notClosed {
         properties += getter.then(property)
+    }
+
+    // One leaf, the leaves of the value grouped, even below an absent model.
+    override fun <T> genericProperty(
+        property: KProperty1<Import, T>,
+        descriptor: Descriptor<T>
+    ) = notClosed {
+        properties += getter.then(property).map<Reference?> { genericLeaf(descriptor.leavesOf(it)) }
     }
 
     override fun <T, M : Mapper<*, *>, P> composite(
@@ -80,13 +89,14 @@ internal class DescriptorScopeImpl<Root, Import>(
         describePart(triple.part { it.impl.third }, third)
     }
 
-    // The presence, then the leaves of the model, null below an absent one.
+    // The presence, then the leaves of the model, null below an absent one. A descriptor of an
+    // optional takes the value of a defaulted nullable field, given even when null.
     override fun <T> optionalProperty(
         property: KProperty1<Import, OptionalReference<T>>,
         descriptor: Descriptor<T>
     ) = notClosed {
         val value = getter.then<OptionalReference<T>?>(property)
-        properties.add(value.map(::presenceOf))
+        properties.add(value.map { presenceOf(it, descriptor) })
 
         @Suppress("UNCHECKED_CAST")
         val model = value.map { modelOf(it) as T }
@@ -95,4 +105,15 @@ internal class DescriptorScopeImpl<Root, Import>(
             descriptor.run { scope.describe() }
         }
     }
+}
+
+// The leaves the descriptor lists, in its order.
+private fun <T> Descriptor<T>.leavesOf(value: T): List<Reference?> {
+    val getters = mutableListOf<FieldGetter<T, Reference?>>()
+
+    DescriptorScopeImpl(FieldGetter.self<T>(), getters).use { scope ->
+        run { scope.describe() }
+    }
+
+    return getters.map { it.get(value) }
 }

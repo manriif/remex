@@ -4,15 +4,15 @@ import shuttle.codec.Codec
 import shuttle.transport.Reader
 import shuttle.transport.Writer
 
-// The first field of the reply to a StreamNext request.
+// What follows the elements of a StreamElements message.
 public enum class StreamStatus {
 
-    // Followed by the leaves of the element, with their types
-    Element,
+    // More elements may come
+    Open,
 
     End,
 
-    // Followed by the failure message
+    // Followed by the fault of the failure
     Failed;
 
     ///////////////////////////////////////////////////////////////////////////

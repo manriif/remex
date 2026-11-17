@@ -14,9 +14,20 @@ internal expect val DefaultBlockingDispatcher: CoroutineDispatcher
 // threads runs it in place, the program thread being the only one.
 internal expect fun <T> runBlockingOn(dispatcher: CoroutineDispatcher, block: () -> T): T
 
+// Runs the block on the dispatcher, its thread interrupted when the caller is cancelled, where
+// threads can be interrupted.
+internal expect suspend fun <T> runInterruptibleOn(
+    dispatcher: CoroutineDispatcher,
+    block: () -> T
+): T
+
 // Runs a lambda its program no longer runs, which never suspends, as an event: the calling thread
 // waits for it, or a platform without threads runs it in place.
 internal expect fun <T> Invocation.runEvent(block: () -> T): T
+
+// Waits on the calling thread until the block ends, for a caller that cannot suspend. A platform
+// without threads cannot wait, its only thread being the one the block needs.
+internal expect fun <T> blockOn(block: suspend () -> T): T
 
 // The task whose blocking implementation the current thread runs, if any. A platform without
 // threads keeps it like the rest of the program.
@@ -46,14 +57,18 @@ internal val Invocation.blockingTask: Task?
 // caller of the lambda already waits for it, and nothing else of the program runs meanwhile.
 internal class BlockingCallImpl(private val task: Task) : BlockingCall {
 
-    override suspend fun <T> run(implementation: () -> T): T {
+    override suspend fun <T> run(interruptible: Boolean, implementation: () -> T): T {
         if (currentCoroutineContext()[InPlace] != null) {
             return implementation()
         }
 
-        return withContext(task.invocation.blockingDispatcher) {
-            task.markedBlocking(implementation)
+        val dispatcher = task.invocation.blockingDispatcher
+
+        if (interruptible) {
+            return runInterruptibleOn(dispatcher) { task.markedBlocking(implementation) }
         }
+
+        return withContext(dispatcher) { task.markedBlocking(implementation) }
     }
 }
 

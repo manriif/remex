@@ -1,7 +1,7 @@
 package shuttle.server.fault
 
-import shuttle.server.adapter.ArgumentReader
-import shuttle.server.adapter.ResultWriter
+import shuttle.server.adapter.ResourceArgumentReader
+import shuttle.server.adapter.FunctionResultWriter
 import shuttle.utils.closeable.CloseableScope
 import kotlin.reflect.KClass
 
@@ -16,8 +16,8 @@ internal class ServerFaultRegistrarImpl(
         signature: Long,
         model: KClass<Model>,
         parent: KClass<*>?,
-        read: (arguments: ArgumentReader) -> Model,
-        write: (model: Model, results: ResultWriter) -> Unit,
+        read: (arguments: ResourceArgumentReader) -> Model,
+        write: (model: Model, results: FunctionResultWriter) -> Unit,
         match: (throwable: Throwable) -> Model?,
         reconstruct: (model: Model, cause: Throwable?) -> Throwable
     ) {
@@ -41,7 +41,7 @@ internal class ServerFaultRegistrarImpl(
         signature: Long,
         model: KClass<Model>,
         parent: KClass<*>?,
-        write: (model: Model, results: ResultWriter) -> Unit
+        write: (model: Model, results: FunctionResultWriter) -> Unit
     ) {
         add(ServerFault.Abstract(serviceId, name, signature, model, parent, write))
     }

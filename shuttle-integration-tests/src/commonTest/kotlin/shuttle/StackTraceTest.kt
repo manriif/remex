@@ -15,6 +15,7 @@ import shuttle.lambda.LambdaServerEnvironment
 import shuttle.lambda.LambdaServerService
 import shuttle.lambda.dsl.Each
 import shuttle.lambda.dsl.RunStored
+import shuttle.lambda.dsl.RunStoredLater
 import shuttle.lambda.dsl.Store
 import shuttle.reference.IntReference
 import shuttle.server.ServerEnvironmentFactory
@@ -36,7 +37,7 @@ class StackTraceTest {
         }
 
         val failure = assertFailsWith<IllegalStateException> { failing(Unit) }
-        assertEquals(listOf(ProgramFrame("failing", FILE, 35)), failure.programFrames())
+        assertEquals(listOf(ProgramFrame("failing", FILE, 36)), failure.programFrames())
     }
 
     // A service function failing gives the line of the statement calling it.
@@ -48,7 +49,7 @@ class StackTraceTest {
         }
 
         val failure = assertFailsWith<NoSuchElementException> { calling(Unit) }
-        assertEquals(listOf(ProgramFrame("calling", FILE, 47)), failure.programFrames())
+        assertEquals(listOf(ProgramFrame("calling", FILE, 48)), failure.programFrames())
     }
 
     // Each throwable of the chain keeps the frames the program raised it in, like the stack trace
@@ -66,8 +67,8 @@ class StackTraceTest {
         val failure = assertFailsWith<IllegalArgumentException> { wrapping(Unit) }
         val cause = failure.cause
 
-        assertEquals(listOf(ProgramFrame("wrapping", FILE, 62)), failure.programFrames())
-        assertEquals(listOf(ProgramFrame("wrapping", FILE, 60)), cause?.programFrames())
+        assertEquals(listOf(ProgramFrame("wrapping", FILE, 63)), failure.programFrames())
+        assertEquals(listOf(ProgramFrame("wrapping", FILE, 61)), cause?.programFrames())
     }
 
     // A task is a frame of its own, called from the statement launching it.
@@ -84,8 +85,8 @@ class StackTraceTest {
         val failure = assertFailsWith<IllegalStateException> { launching(Unit) }
 
         val frames = listOf(
-            ProgramFrame("launching", FILE, 78),
-            ProgramFrame("launching", FILE, 77)
+            ProgramFrame("launching", FILE, 79),
+            ProgramFrame("launching", FILE, 78)
         )
 
         assertEquals(frames, failure.programFrames())
@@ -101,8 +102,8 @@ class StackTraceTest {
         val failure = assertFailsWith<IllegalArgumentException> { checking(Unit) }
 
         val frames = listOf(
-            ProgramFrame("RequirePositive", FILE, 300),
-            ProgramFrame("checking", FILE, 98)
+            ProgramFrame("RequirePositive", FILE, 341),
+            ProgramFrame("checking", FILE, 99)
         )
 
         assertEquals(frames, failure.programFrames())
@@ -118,8 +119,8 @@ class StackTraceTest {
         val failure = assertFailsWith<IllegalArgumentException> { bounding(Unit) }
 
         val frames = listOf(
-            ProgramFrame("RequireAtMost", FILE, 313),
-            ProgramFrame("bounding", FILE, 115)
+            ProgramFrame("RequireAtMost", FILE, 361),
+            ProgramFrame("bounding", FILE, 116)
         )
 
         assertEquals(frames, failure.programFrames())
@@ -139,8 +140,8 @@ class StackTraceTest {
         val failure = assertFailsWith<IllegalStateException> { outer(Unit) }
 
         val frames = listOf(
-            ProgramFrame("inner", FILE, 132),
-            ProgramFrame("outer", FILE, 136)
+            ProgramFrame("inner", FILE, 133),
+            ProgramFrame("outer", FILE, 137)
         )
 
         assertEquals(frames, failure.programFrames())
@@ -167,8 +168,8 @@ class StackTraceTest {
         val failure = assertFailsWith<IllegalStateException> { summing(3) }
 
         val frames = listOf(
-            ProgramFrame("summing", FILE, 158),
-            ProgramFrame("summing", FILE, 156)
+            ProgramFrame("summing", FILE, 159),
+            ProgramFrame("summing", FILE, 157)
         )
 
         assertEquals(frames, failure.programFrames())
@@ -189,8 +190,31 @@ class StackTraceTest {
         val failure = assertFailsWith<IllegalStateException> { storing(1) }
 
         val frames = listOf(
-            ProgramFrame("storing", FILE, 182),
-            ProgramFrame("storing", FILE, 186)
+            ProgramFrame("storing", FILE, 183),
+            ProgramFrame("storing", FILE, 187)
+        )
+
+        assertEquals(frames, failure.programFrames())
+    }
+
+    // A suspending function calling a kept lambda once it resumed is the call running it, as the
+    // only one in progress.
+    @Test
+    fun keptLambdaLater() = traceLambdas { client ->
+        val resuming by client.programs.creating(Int.adapter, Int.adapter) { _ ->
+            Store {
+                Throw(IllegalStateException(Literal("resumed")))
+            }
+
+            Echo("between")
+            RunStoredLater()
+        }
+
+        val failure = assertFailsWith<IllegalStateException> { resuming(1) }
+
+        val frames = listOf(
+            ProgramFrame("resuming", FILE, 206),
+            ProgramFrame("resuming", FILE, 210)
         )
 
         assertEquals(frames, failure.programFrames())
@@ -211,8 +235,8 @@ class StackTraceTest {
         val failure = assertFailsWith<IllegalStateException> { producing(Unit) }
 
         val frames = listOf(
-            ProgramFrame("producing", FILE, 204),
-            ProgramFrame("producing", FILE, 208)
+            ProgramFrame("producing", FILE, 228),
+            ProgramFrame("producing", FILE, 232)
         )
 
         assertEquals(frames, failure.programFrames())
@@ -230,7 +254,7 @@ class StackTraceTest {
         }
 
         val failure = assertFailsWith<IllegalStateException> { looping(Unit) }
-        assertEquals(listOf(ProgramFrame("looping", FILE, 227)), failure.programFrames())
+        assertEquals(listOf(ProgramFrame("looping", FILE, 251)), failure.programFrames())
     }
 
     // A lambda a function runs is a frame of its own, called from the line running it.
@@ -245,9 +269,26 @@ class StackTraceTest {
         val failure = assertFailsWith<IllegalStateException> { repeating(Unit) }
 
         val frames = listOf(
-            ProgramFrame("repeating", FILE, 241),
-            ProgramFrame("Twice", FILE, 305),
-            ProgramFrame("repeating", FILE, 240)
+            ProgramFrame("repeating", FILE, 265),
+            ProgramFrame("Twice", FILE, 346),
+            ProgramFrame("repeating", FILE, 264)
+        )
+
+        assertEquals(frames, failure.programFrames())
+    }
+
+    // A property writing statements is a frame of its own, named like a Kotlin getter.
+    @Test
+    fun property() = trace { client ->
+        val reading by client.programs.creating {
+            Echo(Refused.ToString())
+        }
+
+        val failure = assertFailsWith<IllegalStateException> { reading(Unit) }
+
+        val frames = listOf(
+            ProgramFrame("getRefused", FILE, 354),
+            ProgramFrame("reading", FILE, 284)
         )
 
         assertEquals(frames, failure.programFrames())
@@ -305,6 +346,13 @@ private fun BlockScope<Unit>.Twice(block: BlockScope<Unit>.() -> Unit) {
     block()
     block()
 }
+
+context(_: RoundTripClientEnvironment)
+private val BlockScope<Unit>.Refused: IntReference
+    get() {
+        Echo("reading")
+        Throw(IllegalStateException(Literal("refused")))
+    }
 
 context(scope: BlockScope<Unit>, _: RoundTripClientEnvironment)
 private fun RequireAtMost(value: IntReference, limit: IntReference) {

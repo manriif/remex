@@ -42,10 +42,10 @@ import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import shuttle.compiler.Kotlinx
 import shuttle.compiler.Shuttle
-import shuttle.compiler.fir.FaultContent
 import shuttle.compiler.fir.HeldType
 import shuttle.compiler.fir.ShuttleErrors
 import shuttle.compiler.fir.faultParent
+import shuttle.compiler.fir.flattens
 import shuttle.compiler.fir.heldTypes
 import shuttle.compiler.fir.isSealedCase
 import shuttle.compiler.fir.isSealedModel
@@ -248,6 +248,16 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
                 }
             }
 
+            // A model crosses as the leaves of all its fields, so one holding itself through them
+            // never ends.
+            if (type.flattens(declaration.symbol.classId, session)) {
+                reporter.reportOn(
+                    source,
+                    ShuttleErrors.RECURSIVE_MODEL_FIELD,
+                    declaration.symbol.classId
+                )
+            }
+
             checkHeldTypes(type, source, twins, fault, session)
         }
     }
@@ -295,25 +305,10 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             reporter.reportOn(source, ShuttleErrors.COLLECTOR_IN_FLOW_ELEMENT, element.classId)
         }
 
-        // A fault travels as plain values, those of its nested models included.
-        val content = held.firstNotNullOfOrNull { it.faultContent(session) }
-
-        if (fault && content != null) {
-            reporter.reportOn(source, ShuttleErrors.UNSUPPORTED_FAULT_FIELD, content)
-        }
-    }
-
-    // What a fault cannot carry, null for a plain value.
-    private fun HeldType.faultContent(session: FirSession): FaultContent? {
-        val symbol = session.symbolProvider.getClassLikeSymbolByClassId(classId)
-            as? FirClassSymbol<*>
-
-        return when {
-            classId == Shuttle.Resource.handle -> FaultContent.Resource
-            classId in KotlinCollections -> FaultContent.Collection
-            classId == StandardClassIds.Map -> FaultContent.Collection
-            symbol?.isSealedModel(session) == true -> FaultContent.Sealed
-            else -> null
+        // A fault outlives the call raising it, so neither it nor its nested models hold a
+        // resource.
+        if (fault && held.any { it.classId == Shuttle.Resource.handle }) {
+            reporter.reportOn(source, ShuttleErrors.RESOURCE_IN_FAULT)
         }
     }
 

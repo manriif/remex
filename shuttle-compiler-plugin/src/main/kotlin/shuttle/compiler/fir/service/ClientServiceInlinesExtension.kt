@@ -170,7 +170,7 @@ internal class ClientServiceInlinesExtension(session: FirSession) :
             reference(value.type, nullable = value.defaulted)
 
         // BlockScope<Return>.(values) -> Output, or BlockScope<*> for a crossinline one, which
-        // cannot return from the program.
+        // cannot return from the program. A vararg of lambdas is their array.
         fun lambda(lambda: ServiceLambda): ConeKotlinType {
             val blockScope = Shuttle.Client.BlockScope.classId
             val receiver = if (lambda.crossinline) {
@@ -182,10 +182,18 @@ internal class ClientServiceInlinesExtension(session: FirSession) :
             val values = lambda.values!!.map { reference(it) }
             val types = listOf(receiver) + values + reference(lambda.output!!)
 
-            return StandardClassIds.FunctionN(values.size + 1).constructClassLikeType(
+            val function = StandardClassIds.FunctionN(values.size + 1).constructClassLikeType(
                 typeArguments = types.toTypedArray(),
                 isMarkedNullable = lambda.nullable,
                 attributes = ConeAttributes.WithExtensionFunctionType
+            )
+
+            if (!lambda.vararg) {
+                return function
+            }
+
+            return StandardClassIds.Array.constructClassLikeType(
+                arrayOf(ConeKotlinTypeProjectionOut(function))
             )
         }
 
@@ -195,6 +203,13 @@ internal class ClientServiceInlinesExtension(session: FirSession) :
                 is InlineType.Parameter -> named.getValue(type.name)
                 InlineType.Unit -> StandardClassIds.Unit.constructClassLikeType()
                 is InlineType.Value -> value(type.type)
+
+                is InlineType.Comparable -> {
+                    val star = arrayOf<ConeTypeProjection>(ConeStarProjection)
+                    val comparable = StandardClassIds.Comparable.constructClassLikeType(star)
+
+                    Shuttle.Reference.typed.constructClassLikeType(arrayOf(comparable))
+                }
 
                 is InlineType.Container -> type.reference.constructClassLikeType(
                     type.arguments.map(::argument).toTypedArray()
@@ -211,9 +226,14 @@ internal class ClientServiceInlinesExtension(session: FirSession) :
         }
 
         private fun argument(argument: InlineArgument): ConeTypeProjection {
-            val type = reference(argument.type)
+            val typed = when (argument) {
+                InlineArgument.Star -> return ConeStarProjection
+                is InlineArgument.Typed -> argument
+            }
 
-            return when (argument.variance) {
+            val type = reference(typed.type)
+
+            return when (typed.variance) {
                 Variance.IN_VARIANCE -> ConeKotlinTypeProjectionIn(type)
                 Variance.OUT_VARIANCE -> ConeKotlinTypeProjectionOut(type)
                 Variance.INVARIANT -> type
@@ -229,7 +249,9 @@ internal class ClientServiceInlinesExtension(session: FirSession) :
                 Shuttle.Reference.composite.type(type.type.type(), type.mapper.type())
             }
 
-            ServiceType.None, is ServiceType.Model -> error("$type has no reference")
+            ServiceType.None, is ServiceType.Model, is ServiceType.Generic -> {
+                error("$type has no reference")
+            }
         }
 
         private fun ConeKotlinType.withNullability(nullable: Boolean): ConeKotlinType {

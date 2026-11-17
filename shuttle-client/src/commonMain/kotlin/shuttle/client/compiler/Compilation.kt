@@ -1,6 +1,8 @@
 package shuttle.client.compiler
 
 import shuttle.ShuttleBinary
+import shuttle.session.ProgramLayouts
+import shuttle.adapter.Mapper
 import shuttle.bytecode.Bytecode
 import shuttle.bytecode.Symbol
 import shuttle.bytecode.Symbols
@@ -9,6 +11,7 @@ import shuttle.client.compiler.block.BlockInterruption
 import shuttle.client.compiler.block.BlockScopeImpl
 import shuttle.client.compiler.block.ExitHandler
 import shuttle.client.compiler.block.InstructionResolver
+import shuttle.client.compiler.block.LambdaDefinition
 import shuttle.client.compiler.block.NothingInterceptor
 import shuttle.client.compiler.block.ReturnInterceptor
 import shuttle.client.compiler.block.Task
@@ -26,7 +29,10 @@ import shuttle.utils.closeable.UnsafeCloseableScope
 import shuttle.value.Value
 import shuttle.value.ValueType
 
-internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeCloseableScope() {
+internal class Compilation<R : Any>(
+    interceptor: ReturnInterceptor<R>,
+    private val composites: Map<Mapper<*, *>, Long>
+) : UnsafeCloseableScope() {
 
     private val state = State()
     private val rootTask = Task(ROOT_BLOCK_NAME)
@@ -56,6 +62,7 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
         val constants = mutableListOf<ConstantVariable<*>>()
         val literals = mutableMapOf<Value<*>, ConstantVariable<*>>()
         val locals = mutableListOf<LocalVariable<*>>()
+        val lambdas = mutableListOf<LambdaDefinition>()
         val writing = mutableListOf<BlockImpl<*>>()
         var labelCount = 0
         var frame: SourceFrame? = null
@@ -175,6 +182,21 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
             labels.add(label)
             label
         }
+
+        override fun define(lambda: Function<*>, name: String): Unit = notClosed {
+            val variable = variables.createLocal(name, ValueType.OfLambda)
+            val defined = label("${name}_defined")
+            val definition = LambdaDefinition(lambda, variable, defined)
+
+            addInstruction { ToJumpInstruction(definition.target.index) }
+            defined.place()
+
+            state.lambdas += definition
+            addOnCloseListener { state.lambdas -= definition }
+        }
+
+        override fun definition(lambda: Function<*>): LambdaDefinition? =
+            state.lambdas.lastOrNull { it.lambda === lambda }
 
         override fun jump(label: Label): Unit = notClosed {
             val owner = when (label) {
@@ -309,7 +331,10 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
     // Label
     ///////////////////////////////////////////////////////////////////////////
 
-    private class InstructionResolverImpl : InstructionResolver, UnsafeCloseableScope() {
+    private class InstructionResolverImpl(
+        private val composites: Map<Mapper<*, *>, Long>
+    ) : InstructionResolver,
+        UnsafeCloseableScope() {
 
         override val Label.index: Short
             get() {
@@ -318,6 +343,11 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
                 }
 
                 return checkNotNull(index) { "Unplaced instruction label: $this" }
+            }
+
+        override val Mapper<*, *>.compositeKey: Long
+            get() = checkNotNull(composites[this]) {
+                "No service of the client declares the composite of $this"
             }
     }
 
@@ -370,9 +400,12 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
         }
     }
 
-    fun toBinary(symbolBuilder: Symbols.Builder): ShuttleBinary = notClosed {
+    fun toBinary(
+        symbolBuilder: Symbols.Builder,
+        layouts: ProgramLayouts
+    ): ShuttleBinary = notClosed {
         val code = Bytecode.build {
-            InstructionResolverImpl().use { resolver ->
+            InstructionResolverImpl(composites).use { resolver ->
                 resolver.optimize()
 
                 state.instructionNodes.forEach { node ->
@@ -401,7 +434,8 @@ internal class Compilation<R : Any>(interceptor: ReturnInterceptor<R>) : UnsafeC
         return ShuttleBinary(
             code = code,
             constants = constants,
-            locals = locals
+            locals = locals,
+            layouts = layouts
         )
     }
 

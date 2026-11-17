@@ -143,6 +143,7 @@ class NullableClientService : NullableClientServiceInlines, Faults {
     }
 
     override fun create(service: NullableClientService, registrars: ClientServiceRegistrars): Stub {
+      registrars.<get-composites>().create(key = 3856490244632556824L, mapper = SpanMapper)
       return Stub(service = service, registrars = registrars)
     }
 
@@ -205,6 +206,10 @@ class NullableServerService : NullableServerServiceFunctions, NullableServerServ
         }
       }
 )
+      registrars.<get-composites>().create(key = 3856490244632556824L, text = local fun <anonymous>(reader: ResourceArgumentReader): String {
+        return SpanMapper.unmap(transfer = SpanParts(start = reader.readLong(), end = reader.readLong())).toString()
+      }
+, order = null)
     }
 
   }

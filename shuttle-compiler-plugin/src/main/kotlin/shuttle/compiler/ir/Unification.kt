@@ -6,6 +6,7 @@ import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrStarProjection
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.classOrNull
+import org.jetbrains.kotlin.ir.types.defaultType
 import org.jetbrains.kotlin.ir.types.isMarkedNullable
 import org.jetbrains.kotlin.ir.types.makeNotNull
 import org.jetbrains.kotlin.ir.types.typeOrNull
@@ -31,7 +32,14 @@ internal fun unify(
             return false
         }
 
-        val type = if (pattern.isMarkedNullable()) actual.makeNotNull() else actual
+        // T? against U? binds U itself, not U & Any, which would not match a plain U elsewhere.
+        val actualParameter = actual.classifier as? IrTypeParameterSymbol
+
+        val type = when {
+            !pattern.isMarkedNullable() -> actual
+            actualParameter != null -> actualParameter.defaultType
+            else -> actual.makeNotNull()
+        }
 
         return substitution.getOrPut(parameter) { type } == type
     }

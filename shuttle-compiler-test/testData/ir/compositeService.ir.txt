@@ -149,6 +149,16 @@ FILE fqName:test fileName:/compositeService.kt
         overridden:
           public abstract fun create (service: Service of shuttle.client.service.ClientServiceFactory, registrars: shuttle.client.service.ClientServiceRegistrars): Stub of shuttle.client.service.ClientServiceFactory declared in shuttle.client.service.ClientServiceFactory
         BLOCK_BODY
+          CALL 'public abstract fun create (key: kotlin.Long, mapper: shuttle.adapter.Mapper<*, *>): kotlin.Unit declared in shuttle.client.composite.ClientCompositeRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-composites> (): shuttle.client.composite.ClientCompositeRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.composite.ClientCompositeRegistrar origin=null
+              ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.CompositeClientService.Companion.create' type=shuttle.client.service.ClientServiceRegistrars origin=null
+            ARG key: CONST Long type=kotlin.Long value=-5992660261784132971
+            ARG mapper: GET_OBJECT 'CLASS OBJECT name:StatusMapper modality:FINAL visibility:public superTypes:[shuttle.adapter.Mapper<test.Status, kotlin.Int>]' type=test.StatusMapper
+          CALL 'public abstract fun create (key: kotlin.Long, mapper: shuttle.adapter.Mapper<*, *>): kotlin.Unit declared in shuttle.client.composite.ClientCompositeRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-composites> (): shuttle.client.composite.ClientCompositeRegistrar declared in shuttle.client.service.ClientServiceRegistrars' type=shuttle.client.composite.ClientCompositeRegistrar origin=null
+              ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.CompositeClientService.Companion.create' type=shuttle.client.service.ClientServiceRegistrars origin=null
+            ARG key: CONST Long type=kotlin.Long value=3856490244632556824
+            ARG mapper: GET_OBJECT 'CLASS OBJECT name:SpanMapper modality:FINAL visibility:public superTypes:[shuttle.adapter.Mapper<test.Span, test.SpanParts>]' type=test.SpanMapper
           RETURN type=kotlin.Nothing from='public final fun create (service: test.CompositeClientService, registrars: shuttle.client.service.ClientServiceRegistrars): test.CompositeClientService.Stub declared in test.CompositeClientService.Companion'
             CONSTRUCTOR_CALL 'internal constructor <init> (service: test.CompositeClientService, registrars: shuttle.client.service.ClientServiceRegistrars) declared in test.CompositeClientService.Stub' type=test.CompositeClientService.Stub origin=null
               ARG service: GET_VAR 'service: test.CompositeClientService declared in test.CompositeClientService.Companion.create' type=test.CompositeClientService origin=null
@@ -259,6 +269,51 @@ FILE fqName:test fileName:/compositeService.kt
                     ARG value: CALL 'public open fun label (receiver: test.Status): kotlin.String declared in test.CompositeServerService' type=kotlin.String origin=null
                       ARG <this>: GET_VAR 'service: test.CompositeServerService declared in test.CompositeServerService.Companion.install' type=test.CompositeServerService origin=null
                       ARG receiver: GET_VAR 'val tmp_2: test.Status declared in test.CompositeServerService.Companion.install.<anonymous>' type=test.Status origin=null
+          CALL 'public abstract fun create (key: kotlin.Long, text: kotlin.Function1<@[ParameterName(name = "transfer")] shuttle.server.adapter.ResourceArgumentReader, kotlin.String>, order: shuttle.server.composite.CompositeOrder<*>?): kotlin.Unit declared in shuttle.server.composite.ServerCompositeRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-composites> (): shuttle.server.composite.ServerCompositeRegistrar declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.composite.ServerCompositeRegistrar origin=null
+              ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars declared in test.CompositeServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars origin=null
+            ARG key: CONST Long type=kotlin.Long value=-5992660261784132971
+            ARG text: FUN_EXPR type=kotlin.Function1<shuttle.server.adapter.ResourceArgumentReader, kotlin.String> origin=LAMBDA
+              FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.String
+                VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.ResourceArgumentReader
+                BLOCK_BODY
+                  RETURN type=kotlin.Nothing from='local final fun <anonymous> (reader: shuttle.server.adapter.ResourceArgumentReader): kotlin.String declared in test.CompositeServerService.Companion.install'
+                    CALL 'public open fun toString (): kotlin.String declared in test.Status' type=kotlin.String origin=null
+                      ARG <this>: CALL 'public open fun unmap (transfer: kotlin.Int): test.Status declared in test.StatusMapper' type=test.Status origin=null
+                        ARG <this>: GET_OBJECT 'CLASS OBJECT name:StatusMapper modality:FINAL visibility:public superTypes:[shuttle.adapter.Mapper<test.Status, kotlin.Int>]' type=test.StatusMapper
+                        ARG transfer: CALL 'public abstract fun readInt (): kotlin.Int declared in shuttle.server.adapter.ArgumentReader' type=kotlin.Int origin=null
+                          ARG <this>: GET_VAR 'reader: shuttle.server.adapter.ResourceArgumentReader declared in test.CompositeServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.ResourceArgumentReader origin=null
+            ARG order: CONSTRUCTOR_CALL 'public constructor <init> (read: kotlin.Function1<@[ParameterName(name = "transfer")] shuttle.server.adapter.ResourceArgumentReader, T of shuttle.server.composite.CompositeOrder>, comparator: java.util.Comparator<in T of shuttle.server.composite.CompositeOrder>) declared in shuttle.server.composite.CompositeOrder' type=shuttle.server.composite.CompositeOrder<test.Status> origin=null
+              TYPE_ARG (of class) T: test.Status
+              ARG read: FUN_EXPR type=kotlin.Function1<shuttle.server.adapter.ResourceArgumentReader, test.Status> origin=LAMBDA
+                FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:test.Status
+                  VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.ResourceArgumentReader
+                  BLOCK_BODY
+                    RETURN type=kotlin.Nothing from='local final fun <anonymous> (reader: shuttle.server.adapter.ResourceArgumentReader): test.Status declared in test.CompositeServerService.Companion.install'
+                      CALL 'public open fun unmap (transfer: kotlin.Int): test.Status declared in test.StatusMapper' type=test.Status origin=null
+                        ARG <this>: GET_OBJECT 'CLASS OBJECT name:StatusMapper modality:FINAL visibility:public superTypes:[shuttle.adapter.Mapper<test.Status, kotlin.Int>]' type=test.StatusMapper
+                        ARG transfer: CALL 'public abstract fun readInt (): kotlin.Int declared in shuttle.server.adapter.ArgumentReader' type=kotlin.Int origin=null
+                          ARG <this>: GET_VAR 'reader: shuttle.server.adapter.ResourceArgumentReader declared in test.CompositeServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.ResourceArgumentReader origin=null
+              ARG comparator: CALL 'public final fun naturalOrder <T> (): java.util.Comparator<T of kotlin.comparisons.naturalOrder> declared in kotlin.comparisons' type=java.util.Comparator<test.Status> origin=null
+                TYPE_ARG T: test.Status
+          CALL 'public abstract fun create (key: kotlin.Long, text: kotlin.Function1<@[ParameterName(name = "transfer")] shuttle.server.adapter.ResourceArgumentReader, kotlin.String>, order: shuttle.server.composite.CompositeOrder<*>?): kotlin.Unit declared in shuttle.server.composite.ServerCompositeRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-composites> (): shuttle.server.composite.ServerCompositeRegistrar declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.composite.ServerCompositeRegistrar origin=null
+              ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars declared in test.CompositeServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars origin=null
+            ARG key: CONST Long type=kotlin.Long value=3856490244632556824
+            ARG text: FUN_EXPR type=kotlin.Function1<shuttle.server.adapter.ResourceArgumentReader, kotlin.String> origin=LAMBDA
+              FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.String
+                VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.ResourceArgumentReader
+                BLOCK_BODY
+                  RETURN type=kotlin.Nothing from='local final fun <anonymous> (reader: shuttle.server.adapter.ResourceArgumentReader): kotlin.String declared in test.CompositeServerService.Companion.install'
+                    CALL 'public open fun toString (): kotlin.String declared in test.Span' type=kotlin.String origin=null
+                      ARG <this>: CALL 'public open fun unmap (transfer: test.SpanParts): test.Span declared in test.SpanMapper' type=test.Span origin=null
+                        ARG <this>: GET_OBJECT 'CLASS OBJECT name:SpanMapper modality:FINAL visibility:public superTypes:[shuttle.adapter.Mapper<test.Span, test.SpanParts>]' type=test.SpanMapper
+                        ARG transfer: CONSTRUCTOR_CALL 'public constructor <init> (start: kotlin.Long, end: kotlin.Long) declared in test.SpanParts' type=test.SpanParts origin=null
+                          ARG start: CALL 'public abstract fun readLong (): kotlin.Long declared in shuttle.server.adapter.ArgumentReader' type=kotlin.Long origin=null
+                            ARG <this>: GET_VAR 'reader: shuttle.server.adapter.ResourceArgumentReader declared in test.CompositeServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.ResourceArgumentReader origin=null
+                          ARG end: CALL 'public abstract fun readLong (): kotlin.Long declared in shuttle.server.adapter.ArgumentReader' type=kotlin.Long origin=null
+                            ARG <this>: GET_VAR 'reader: shuttle.server.adapter.ResourceArgumentReader declared in test.CompositeServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.ResourceArgumentReader origin=null
+            ARG order: CONST Null type=kotlin.Nothing? value=null
     CONSTRUCTOR visibility:public returnType:test.CompositeServerService [primary]
       BLOCK_BODY
         DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'

@@ -24,6 +24,8 @@ import shuttle.database.dsl.Volumes
 import shuttle.database.dsl.Size
 import shuttle.database.dsl.Registry
 import shuttle.database.dsl.Query
+import shuttle.database.dsl.get
+import shuttle.database.dsl.set
 import shuttle.resource.ResourceHandle
 import shuttle.server.ShuttleServer
 import shuttle.transport.memory.MemoryTransport
@@ -52,6 +54,26 @@ class ResourceTest {
         assertEquals("main", client.name(session.connection))
         assertEquals(3 * 2 + 4, client.run(Query(session.connection, "abc"), 2))
         assertFalse(server.opened.single().closed.isCompleted)
+    }
+
+    // Closing the server ends its sessions, each closing the resources its client held. Its join
+    // returns once they all ended.
+    @Test
+    fun serverJoin() = runTest {
+        val transport = MemoryTransport()
+        val service = DatabaseServerService()
+        val server = ShuttleServer(DatabaseServerEnvironment(service), transport)
+        val client = ShuttleClient(DatabaseClientEnvironment(), transport)
+
+        val _ = client.connect("main")
+
+        server.close()
+        server.join()
+
+        assertTrue(service.opened.single().closed.isCompleted)
+
+        client.close()
+        transport.close()
     }
 
     // A server function emits handles into a produced flow, another one reads their resources.
@@ -173,6 +195,23 @@ class ResourceTest {
 
         assertEquals("3/4/3/Handle", sized(Name("b")).name)
         assertFalse(server.disks.disks.any { it.closed })
+    }
+
+    // A handle takes index operators, so a program swaps the volumes of a registry like the
+    // elements of a list.
+    @Test
+    fun indexOperators() = database { client, _ ->
+        val swapped by client.programs.creating(Name, Named) { _ ->
+            val registry by Catalog.Registry
+            val first by registry[Literal(0)]
+
+            registry[Literal(0)] = registry[Literal(1)]
+            registry[Literal(1)] = first
+
+            Named(registry[Literal(0)].Label + "," + registry[Literal(1)].Label)
+        }
+
+        assertEquals("disk b,disk a", swapped(Name("")).name)
     }
 
     // Markers in collections, pairs and flows reach the server as the types bound to them.

@@ -12,6 +12,7 @@ import shuttle.client.adapter.ReferenceImportAdapter
 import shuttle.client.adapter.ExporterImpl
 import shuttle.adapter.ImportAdapter
 import shuttle.adapter.ExportAdapter
+import shuttle.adapter.NullableTypeArgument
 import shuttle.adapter.Twin
 import shuttle.adapter.TwinScope
 import shuttle.reference.CompositeReference
@@ -273,6 +274,7 @@ private class TextScope : TwinScope {
 // optional value given to a defaulted nullable field.
 @Suppress("UNCHECKED_CAST")
 private fun <T> T.shaped(adapter: Any): T = when {
+    adapter === NullableTypeArgument -> nullableArgument(this as OptionalReference<*>) as T
     this is NullLiterals -> absentOf(adapter) as T
     adapter is OptionalAdapter<*, *> -> given(this as OptionalReference<*>, adapter.adapter) as T
 
@@ -313,6 +315,11 @@ internal fun absentOf(adapter: Any): OptionalReferenceInternal<*> {
         else -> OptionalReferenceImpl.presence(Null, value)
     }
 }
+
+// Whether the adapter describes an optional itself, like a nullable builtin adapter, rather than a
+// value.
+internal fun describesOptional(adapter: Any): Boolean =
+    absentTwin(adapter) is OptionalReferenceInternal<*>
 
 // An export adapter describes the twin from null fields, an import adapter creates it from a
 // null source. A transfer adapter is both.

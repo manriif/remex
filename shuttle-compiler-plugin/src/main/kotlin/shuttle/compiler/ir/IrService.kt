@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.ir.expressions.IrConst
 import org.jetbrains.kotlin.ir.expressions.IrConstructorCall
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.IrVararg
+import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
 import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.isUnit
@@ -34,6 +35,7 @@ import org.jetbrains.kotlin.ir.util.primaryConstructor
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
+import shuttle.compiler.fir.adapter.KotlinPrimitiveArrays
 import shuttle.compiler.fir.service.isStandard
 import shuttle.compiler.Kotlinx
 import shuttle.compiler.Shuttle
@@ -296,13 +298,12 @@ private fun IrClass.members(memberOf: IrClass?): List<DeclaredMember> =
         members.filter { member ->
             val function = member.function
             val abstract = function.modality == ABSTRACT && !function.isFakeOverride
-            val generic = function.typeParameters.isNotEmpty()
             val extension = function.parameters.any { it.kind == ExtensionReceiver }
             val inline = function.hasAnnotation(Shuttle.Annotation.Inline.classId.asSingleFqName())
 
             val memberExtension = memberOf != null && extension
 
-            abstract && !generic && !inline && !memberExtension
+            abstract && !inline && !memberExtension
         }
     }
 
@@ -325,10 +326,16 @@ private val DeclaredMember.key: String
         return ServiceNames.key("$prefix$receiver$name$types")
     }
 
-// The type as written, like kotlin/collections/List<kotlin/Int>?.
+// The type as written, like kotlin/collections/List<kotlin/Int>?. A type parameter is written as
+// the marker the FIR description reads it as.
 private val IrType.canonical: String
     get() {
         val type = this as IrSimpleType
+
+        if (type.classifier is IrTypeParameterSymbol) {
+            val nullable = if (type.isMarkedNullable()) "?" else ""
+            return Shuttle.Annotation.TypeParameter.classId.asString() + nullable
+        }
 
         val arguments = type.arguments.takeIf { it.isNotEmpty() }
             ?.joinToString(",", "<", ">") { it.typeOrNull!!.canonical }
@@ -344,7 +351,10 @@ private fun DeclaredMember.serviceFunction(
 ): IrServiceFunction {
     val extension = function.parameters.firstOrNull { it.kind == ExtensionReceiver }
     val parameters = function.parameters.filter { it.kind == Regular }
-    val lambdas = parameters.takeLastWhile { it.type.isLambda }
+    val callback = Shuttle.Annotation.ClientCallback.classId.asSingleFqName()
+
+    // A callback of the client is an input, never a lambda.
+    val lambdas = parameters.takeLastWhile { it.type.isLambda && !it.hasAnnotation(callback) }
     val regular = parameters.dropLast(lambdas.size)
     val receiverType = memberOf?.defaultType ?: extension?.type
     val written = receiverType?.classOrFail?.owner
@@ -355,22 +365,24 @@ private fun DeclaredMember.serviceFunction(
     val inputTypes = listOfNotNull(receiverType) + regular.map { it.type }
 
     val plainInput = !flow && regular.none { it.defaultValue != null } &&
-            inputTypes.all { it.isPlain() && !it.classOrFail.owner.isModel() } &&
+            inputTypes.all { it.isPlain() && it.classOrNull?.owner?.isModel() != true } &&
             regular.size <= 1 &&
             (written == null || regular.isEmpty() || objectReceiver != null)
 
     val plainOutput = flow || returnType.isPlain()
 
+    // A plain input or output of a type parameter has no class: a generic function registers no
+    // adapter of its own, each call makes them.
     val input = if (plainInput) {
         val plain = regular.singleOrNull()?.type ?: receiverType
-        plain?.classOrFail?.owner?.takeIf { it.kind != OBJECT }
+        plain?.classOrNull?.owner?.takeIf { it.kind != OBJECT }
     } else {
         synthesized.input(name, key)
     }
 
     val output = when {
         flow -> null
-        plainOutput -> returnType.classOrFail.owner.takeIf { it.classId != StandardClassIds.Unit }
+        plainOutput -> returnType.classOrNull?.owner?.takeIf { it.classId != StandardClassIds.Unit }
         else -> synthesized.output(name, key)
     }
 
@@ -409,10 +421,12 @@ private fun DeclaredMember.serviceFunction(
     )
 }
 
-// A sealed output is one leaf of its case, a field of the synthesized model.
+// A sealed output is one leaf of its case, a field of the synthesized model. A primitive array
+// crosses as the list of its elements, like a generic type.
 private fun IrType.isPlain(): Boolean =
     this is IrSimpleType && !isMarkedNullable() && arguments.isEmpty() &&
-            classOrNull?.owner?.isSealedModel != true
+            classOrNull?.owner?.isSealedModel != true &&
+            classOrNull?.owner?.classId !in KotlinPrimitiveArrays
 
 private val Flow = Kotlinx.Coroutines.Flow.flow
 
@@ -438,9 +452,15 @@ private class SynthesizedModels(
     }
 }
 
-// The type as it crosses the wire, a resource or handle marker held through its handle.
+// The type as it crosses the wire, a resource or handle marker held through its handle. A type
+// parameter of a generic function stays itself, its values crossing as they are.
 internal fun IrType.wire(service: IrService, finder: DeclarationFinder): IrType {
     val type = this as IrSimpleType
+
+    if (type.classifier is IrTypeParameterSymbol) {
+        return type
+    }
+
     val owner = type.classOrFail.owner
 
     val handle = when (owner) {

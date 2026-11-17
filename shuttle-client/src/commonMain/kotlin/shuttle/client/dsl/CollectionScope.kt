@@ -22,7 +22,6 @@ import shuttle.client.dsl.reference.MutableSetReference
 import shuttle.reference.PairReference
 import shuttle.reference.ArrayReference
 import shuttle.reference.BooleanReference
-import shuttle.reference.ComparableReference
 import shuttle.reference.CollectionReference
 import shuttle.reference.IntReference
 import shuttle.reference.ListReference
@@ -30,6 +29,8 @@ import shuttle.reference.MapReference
 import shuttle.reference.NumberReference
 import shuttle.reference.OptionalReference
 import shuttle.reference.StringReference
+import shuttle.reference.ByteArrayReference
+import shuttle.reference.TypedReference
 
 // What a block does with collections, now, like Kotlin statements.
 // A mutable collection is made once, so every use changes the same one. A lambda runs in the
@@ -104,6 +105,14 @@ public interface CollectionScope<Return> {
 
     public operator fun <E> ArrayReference<E>.set(index: Int, value: E)
 
+    // Replaces the byte at the index, like Kotlin's bytes[index] = value. A function filling an
+    // array the program passes writes the same array.
+    public fun ByteArrayReference.Set(index: IntReference, value: ByteReference)
+
+    public operator fun ByteArrayReference.set(index: IntReference, value: ByteReference)
+
+    public operator fun ByteArrayReference.set(index: Int, value: ByteReference)
+
     // Always true for a list. A set adds an element when absent, at the end.
     @IgnorableReturnValue
     public fun <E> MutableCollectionReference<E>.Add(element: E): BooleanReference
@@ -166,15 +175,15 @@ public interface CollectionScope<Return> {
 
     public fun <E> ArrayReference<E>.Fill(element: E)
 
-    public fun <B : ComparableReference<B>> ArrayReference<B>.Sort()
+    public fun <B : TypedReference<Comparable<*>>> ArrayReference<B>.Sort()
 
-    public fun <B : ComparableReference<B>> ArrayReference<B>.SortDescending()
+    public fun <B : TypedReference<Comparable<*>>> ArrayReference<B>.SortDescending()
 
-    public fun <T, K : ComparableReference<K>> ArrayReference<T>.SortBy(
+    public fun <T, K : TypedReference<Comparable<*>>> ArrayReference<T>.SortBy(
         selector: @BlockDsl BlockScope<Return>.(value: T) -> K
     )
 
-    public fun <T, K : ComparableReference<K>> ArrayReference<T>.SortByDescending(
+    public fun <T, K : TypedReference<Comparable<*>>> ArrayReference<T>.SortByDescending(
         selector: @BlockDsl BlockScope<Return>.(value: T) -> K
     )
 
@@ -184,15 +193,15 @@ public interface CollectionScope<Return> {
 
     public fun <E> MutableListReference<E>.Fill(element: E)
 
-    public fun <B : ComparableReference<B>> MutableListReference<B>.Sort()
+    public fun <B : TypedReference<Comparable<*>>> MutableListReference<B>.Sort()
 
-    public fun <B : ComparableReference<B>> MutableListReference<B>.SortDescending()
+    public fun <B : TypedReference<Comparable<*>>> MutableListReference<B>.SortDescending()
 
-    public fun <T, K : ComparableReference<K>> MutableListReference<T>.SortBy(
+    public fun <T, K : TypedReference<Comparable<*>>> MutableListReference<T>.SortBy(
         selector: @BlockDsl BlockScope<Return>.(value: T) -> K
     )
 
-    public fun <T, K : ComparableReference<K>> MutableListReference<T>.SortByDescending(
+    public fun <T, K : TypedReference<Comparable<*>>> MutableListReference<T>.SortByDescending(
         selector: @BlockDsl BlockScope<Return>.(value: T) -> K
     )
 

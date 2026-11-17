@@ -29,6 +29,7 @@ import shuttle.instruction.TakeLastListInstruction
 import shuttle.instruction.TakeListInstruction
 import shuttle.instruction.WindowedListInstruction
 import shuttle.instruction.ZipListInstruction
+import shuttle.reference.ArrayReference
 import shuttle.reference.BooleanReference
 import shuttle.reference.BuiltinReference
 import shuttle.reference.ByteArrayReference
@@ -52,7 +53,26 @@ import shuttle.value.ValueType
 // The index of the first greatest or least element, the collection holding builtins or keys.
 internal fun CollectionReferenceImpl<*>.bestIndex(max: Boolean): IntReference {
     val instruction = if (max) MaxIndexListInstruction else MinIndexListInstruction
-    return BuiltinType.Int(listOperand(instruction))
+
+    return BuiltinType.Int(Operand { block ->
+        operand.emit(block)
+        orderKeys(block)
+        block.addInstruction(instruction)
+    })
+}
+
+// Makes the keys of the list on the stack ones the server orders by their first leaf. A builtin
+// or an enum is one already. A composite a service declares is ranked among the keys, after its
+// presence when it is nullable.
+internal fun CollectionReferenceImpl<*>.orderKeys(block: Block<*>) {
+    when (val key = element(Operand { error("A sample element is never read") })) {
+        is CompositeReferenceImpl<*, *> -> key.rank(block, optional = false)
+
+        is OptionalReferenceInternal<*> -> {
+            val composite = key.value as? CompositeReferenceImpl<*, *>
+            composite?.rank(block, optional = !key.checksItself)
+        }
+    }
 }
 
 // The first greatest or least element, null when there is none.
@@ -191,13 +211,14 @@ internal fun CollectionReferenceImpl<*>.insertAll(
 // Strings and byte arrays
 ///////////////////////////////////////////////////////////////////////////
 
+// The delimiters are strings or chars, a char splitting like its string.
 internal fun StringReference.split(
-    delimiter: StringReference,
+    delimiters: ArrayReference<*>,
     ignoreCase: BooleanReference,
     limit: IntReference
 ): ListReference<StringReference> = leafList(BuiltinType.String) { block ->
     impl.operand.emit(block)
-    delimiter.impl.operand.emit(block)
+    delimiters.impl.operand.emit(block)
     ignoreCase.impl.operand.emit(block)
     limit.impl.operand.emit(block)
     block.addInstruction(SplitStringListInstruction)

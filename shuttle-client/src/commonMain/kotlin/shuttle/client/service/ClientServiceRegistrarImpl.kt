@@ -1,6 +1,7 @@
 package shuttle.client.service
 
 import shuttle.client.ClientEnvironmentFactory
+import shuttle.client.composite.ClientCompositeRegistrarImpl
 import shuttle.client.fault.CatchableImpl
 import shuttle.client.fault.ClientFaultRegistrarImpl
 import shuttle.client.function.ClientFunctionRegistrarImpl
@@ -46,6 +47,10 @@ internal class ClientServiceRegistrarImpl(
                     faults = ClientFaultRegistrarImpl(
                         faults = faults,
                         namespace = namespace,
+                        scope = scope
+                    ),
+                    composites = ClientCompositeRegistrarImpl(
+                        composites = invoker.composites,
                         scope = scope
                     )
                 )

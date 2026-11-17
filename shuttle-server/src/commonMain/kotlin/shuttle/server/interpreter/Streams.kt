@@ -53,11 +53,17 @@ private fun RuntimeValue.leafHash(): Int = when (this) {
     else -> value.hashCode()
 }
 
-// What a flow handle points to.
+// What a flow handle points to. The capacity is the one the program buffered it with, if any.
 internal sealed interface FlowSource {
 
+    // The same flow, run ahead of its collections like a Kotlin flow through buffer.
+    fun buffered(capacity: Int): FlowSource
+
     // A flow of the client input, or a flow field of an element of a client flow.
-    class Client(val stream: Short, val parent: Parent?) : FlowSource
+    class Client(val stream: Short, val parent: Parent?, val capacity: Int? = null) : FlowSource {
+
+        override fun buffered(capacity: Int): FlowSource = Client(stream, parent, capacity)
+    }
 
     // A Produce. Each collection runs its producer in a new task, from a copy of the locals it
     // was created with. Variables stay shared, like the ones a Kotlin flow builder captures.
@@ -65,8 +71,12 @@ internal sealed interface FlowSource {
         private val invocation: Invocation,
         val entry: Int,
         private val end: Int,
-        val locals: Array<Any?>
+        val locals: Array<Any?>,
+        val capacity: Int? = null
     ) : FlowSource {
+
+        override fun buffered(capacity: Int): FlowSource =
+            Produced(invocation, entry, end, locals, capacity)
 
         // What the code of the producer reads: the locals that held a value, and the inputs.
         // A flow among them leaves as its own closure. The flows and collectors of the input
@@ -95,7 +105,7 @@ internal sealed interface FlowSource {
                 FlowClosure.Capture(index, capture(invocation.host.import(index), resources))
             }
 
-            return FlowClosure(entry, captured, inputs)
+            return FlowClosure(entry, captured, inputs, capacity)
         }
 
         // A resource the flow reads must be one the client holds, so the client can release it.
@@ -122,8 +132,12 @@ internal sealed interface FlowSource {
         }
     }
 
-    // A collection or a map read as a flow, from its start at each collection.
-    class Listed(val elements: Elements) : FlowSource
+    // A collection or a map read as a flow, from its start at each collection. It has no
+    // producer to run ahead.
+    class Listed(val elements: Elements) : FlowSource {
+
+        override fun buffered(capacity: Int): FlowSource = this
+    }
 
     // The element of a client collection that holds a nested flow, by its sequence.
     class Parent(val collection: Long, val element: Int)
@@ -140,8 +154,9 @@ internal sealed interface CollectorTarget {
 // An open collection of a flow. Elements are read one at a time.
 internal sealed interface Collection {
 
-    // Counts the elements like the client does, so a nested flow names its element.
-    class Client(val id: Long) : Collection {
+    // Counts the elements like the client does, so a nested flow names its element. It reads them
+    // from the flow the host opened.
+    class Client(val id: Long, val elements: ClientElements) : Collection {
 
         var sequence = 0
     }
@@ -151,24 +166,31 @@ internal sealed interface Collection {
     class Listed(val elements: Iterator<Element>) : Collection
 }
 
+// The elements a flow of the client sends, read one at a time on the invocation dispatcher.
+internal interface ClientElements {
+
+    suspend fun next(): StreamReply
+}
+
 // Hands each element of a producer to its collection. Like a Kotlin emit, the emit of the
 // producer returns only once the collection is done with the element and asks for the next one.
+// A buffered producer runs up to its capacity ahead, like a Kotlin flow through buffer.
 // The producer and its collection run on the invocation dispatcher, one at a time.
-internal class Handoff {
+internal class Handoff(capacity: Int?) {
 
-    private val elements = Channel<Element>()
-    private val resumes = Channel<Unit>(Channel.CONFLATED)
+    private val elements = Channel<Element>(capacity ?: Channel.RENDEZVOUS)
+    private val resumes = if (capacity == null) Channel<Unit>(Channel.CONFLATED) else null
     private var taken = false
 
     suspend fun emit(element: Element) {
         elements.send(element)
-        resumes.receive()
+        resumes?.receive()
     }
 
     // The next element, or null at the end. A failed producer rethrows its failure.
     suspend fun next(): Element? {
         if (taken) {
-            val _ = resumes.trySend(Unit)
+            val _ = resumes?.trySend(Unit)
         }
 
         val received = elements.receiveCatching()
@@ -185,7 +207,7 @@ internal class Handoff {
 
     fun cancel() {
         elements.cancel()
-        resumes.cancel()
+        resumes?.cancel()
     }
 }
 

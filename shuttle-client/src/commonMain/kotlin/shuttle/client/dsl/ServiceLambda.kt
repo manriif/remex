@@ -12,10 +12,14 @@ import shuttle.client.compiler.block.ServiceLambdaImpl
 public interface ServiceLambda
 
 // The values are read in order, then the result is returned, like
-// ServiceLambda(suspend) { val a = value(Int.adapter); returning(result) { body(a) } }.
+// ServiceLambda(suspend, lambda) { val a = value(Int.adapter); returning(result) { lambda(a) } }.
+// A lambda the program defined once is passed as that one.
 @ShuttleGeneratedApi
-public fun ServiceLambda(suspend: Boolean, body: ServiceLambdaScope.() -> Unit): ServiceLambda =
-    ServiceLambdaImpl(suspend, body)
+public fun ServiceLambda(
+    suspend: Boolean,
+    lambda: Function<*>,
+    body: ServiceLambdaScope.() -> Unit
+): ServiceLambda = ServiceLambdaImpl(suspend, lambda, body)
 
 // Builds the body of a lambda: its values, then its result.
 @ShuttleGeneratedApi

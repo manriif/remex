@@ -48,4 +48,8 @@ public interface ResourceArgumentReader : ArgumentReader {
         first: Short,
         cases: List<(fields: ResourceArgumentReader) -> T>
     ): T?
+
+    // A value of a type parameter of a function, as the server holds it without knowing its type:
+    // equal to another when all its leaves are, null for an absent one.
+    public fun readGeneric(): Any?
 }

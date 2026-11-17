@@ -12,3 +12,5 @@ internal actual fun <T> runBlockingOn(dispatcher: CoroutineDispatcher, block: ()
     runBlocking(dispatcher) { block() }
 
 internal actual fun <T> Invocation.runEvent(block: () -> T): T = runBlocking { event { block() } }
+
+internal actual fun <T> blockOn(block: suspend () -> T): T = runBlocking { block() }

@@ -81,17 +81,35 @@ internal object DeclarationCheck : ServiceCheck {
             reporter.reportOn(member.source, ShuttleErrors.UNREADABLE_SIGNATURE, name)
         }
 
-        val functions = service.declaration.declarations.filterIsInstance<FirNamedFunction>()
-        val inline = Shuttle.Annotation.Inline.classId
+        // A generic function takes the adapter of each type argument from its caller, and the
+        // server holds their values without knowing their types.
+        service.description.functions.forEach { function ->
+            val signature = function.signature
 
-        functions.filter { it.typeParameters.isNotEmpty() }.forEach { function ->
-            if (!function.hasAnnotation(inline, service.session)) {
-                reporter.reportOn(
-                    function.source,
-                    ShuttleErrors.GENERIC_OUTSIDE_INLINE,
-                    function.name
-                )
+            if (signature.typeParameters.isEmpty()) {
+                return@forEach
             }
+
+            val problem = when {
+                signature.typeParameters.any { it.bounds.isNotEmpty() } -> {
+                    "bounds a type parameter, whose values the server holds without their type"
+                }
+
+                function.kind != FunctionKind.Regular || signature.operator || function.flow -> {
+                    "is not a regular function of the service body"
+                }
+
+                signature.defaulted.isNotEmpty() -> "has a default value"
+                signature.callbacks.isNotEmpty() -> "takes a callback of the client"
+                else -> return@forEach
+            }
+
+            reporter.reportOn(
+                service.sourceOf(signature.source, signature.marker),
+                ShuttleErrors.UNSUPPORTED_GENERIC_FUNCTION,
+                function.name,
+                problem
+            )
         }
     }
 

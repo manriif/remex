@@ -4,6 +4,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import shuttle.server.resource.ResourceCounter
 import shuttle.server.service.ServerServiceRegistrarImpl.Companion.install
@@ -39,6 +40,8 @@ internal class ShuttleServerImpl(
     override fun onClose() {
         coroutineScope.cancel("Server is closed")
     }
+
+    override suspend fun join() = coroutineScope.coroutineContext.job.join()
 
     // A closed connection ends the session quietly. A failure, like a client breaking the
     // protocol, ends it too and reaches onSessionFailure. The client sees the connection close.

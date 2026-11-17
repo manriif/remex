@@ -21,18 +21,22 @@ import shuttle.compiler.Shuttle
 import shuttle.compiler.fir.HeldType
 import shuttle.compiler.fir.ShuttleErrors
 import shuttle.compiler.fir.adapter.FunctionOutputTwin
+import shuttle.compiler.fir.adapter.FunctionInputTwin
+import shuttle.compiler.fir.adapter.KotlinBuiltins
+import shuttle.compiler.fir.adapter.Twin
 import shuttle.compiler.fir.adapter.KotlinCollections
 import shuttle.compiler.fir.adapter.TwinField
 
 // An operator extension follows the Kotlin operator of its name.
 internal object OperatorCheck : ServiceCheck {
 
-    private val UnaryOperators = setOf("unaryPlus", "unaryMinus", "not")
+    private val UnaryOperators = setOf("unaryPlus", "unaryMinus", "not", "inc", "dec")
 
-    private val BinaryOperators =
-        setOf("plus", "minus", "times", "div", "rem", "compareTo", "contains")
+    private val BinaryOperators = setOf(
+        "plus", "minus", "times", "div", "rem", "compareTo", "contains", "rangeTo", "rangeUntil"
+    )
 
-    private val Operators = UnaryOperators + BinaryOperators + "get"
+    private val Operators = UnaryOperators + BinaryOperators + "get" + "set" + "invoke"
 
     context(context: CheckerContext, reporter: DiagnosticReporter)
     override fun check(service: CheckedService) {
@@ -46,6 +50,10 @@ internal object OperatorCheck : ServiceCheck {
                 name in UnaryOperators && arguments != 0 -> "takes its receiver only"
                 name in BinaryOperators && arguments != 1 -> "takes its receiver and one argument"
                 name == "get" && arguments < 1 -> "takes its receiver and at least one argument"
+
+                // Programs increment references, which have no subtypes.
+                (name == "inc" || name == "dec") && function.output != function.input ->
+                    "must return the type of its receiver"
 
                 name == "compareTo" && function.output.builtin != StandardClassIds.Int ->
                     "must return Int"
@@ -176,8 +184,11 @@ internal object LambdaCheck : ServiceCheck {
             val values = lambdas.flatMap { it.arguments.dropLast(1) }
             val results = lambdas.map { it.arguments.last() }
 
+            // A callback of the client is a value, which the next check sees to.
+            val passed = signature.values.filter { (name, _) -> name !in signature.callbacks }
+
             val problem = when {
-                signature.values.any { it.second.holdsLambda } ->
+                passed.any { it.second.holdsLambda } ->
                     "takes a lambda before a value, a lambda comes last like a trailing one"
 
                 lambdas.isEmpty() -> null
@@ -222,6 +233,59 @@ internal object LambdaCheck : ServiceCheck {
         nullable || arguments.isNotEmpty() -> false
         classId in service.resources -> false
         else -> true
+    }
+}
+
+// A callback of the client, which the server calls back while the function runs. A suspend one
+// waits for the client like a suspend function does, so its function is suspend too. One that is
+// not suspend blocks its caller until the client answers, so its function is not suspend either,
+// and a @Blocking implementation calls it. It takes builtins and models, and gives one or nothing.
+internal object ClientCallbackCheck : ServiceCheck {
+
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    override fun check(service: CheckedService) {
+        val session = service.session
+        val description = service.description
+
+        // A builtin or a model the twin carries: an output for a value, an input for a result.
+        fun crosses(type: SignatureType, twin: Twin): Boolean {
+            val wire = type.wire(description.resources, description.handles)
+            val model = type.arguments.isEmpty() && session.isModel(type.classId)
+
+            return (type.classId in KotlinBuiltins || model) &&
+                    twin.field(wire, session) is TwinField.Mapped
+        }
+
+        description.functions.forEach { function ->
+            val signature = function.signature
+
+            signature.parameters.filter { it.first in signature.callbacks }.forEach { (_, type) ->
+                val values = type.arguments.dropLast(1).all { crosses(it, FunctionOutputTwin) }
+                val result = type.arguments.lastOrNull()
+                val unit = result == null || result.classId == StandardClassIds.Unit
+                val gives = unit || crosses(result, FunctionInputTwin)
+
+                val problem = when {
+                    !type.isLambda || type.nullable -> "takes a callback that is not a function"
+
+                    type.isSuspendLambda != function.suspend ->
+                        "takes a callback, which is suspend exactly when its function is"
+
+                    !values -> "takes a callback of a value that is not a builtin or a model"
+                    !gives -> "takes a callback whose result is not a builtin or a model"
+                    else -> null
+                }
+
+                if (problem != null) {
+                    reporter.reportOn(
+                        service.sourceOf(function.source, function.marker),
+                        ShuttleErrors.UNSUPPORTED_CALLBACK,
+                        function.displayName,
+                        problem
+                    )
+                }
+            }
+        }
     }
 }
 

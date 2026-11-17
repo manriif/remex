@@ -33,18 +33,20 @@ internal sealed class RuntimeThrowable {
         match(host).fault.isA(fault)
 
     // The data leaves, read as the fault, which is the matched one or one of its ancestors.
-    fun leaves(fault: ServerFault<*>, host: InvocationHost): List<RuntimeValue> =
-        fault.leaves(match(host).model)
+    fun leaves(fault: ServerFault<*>, invocation: Invocation): List<RuntimeValue> =
+        fault.leaves(match(invocation.host).model, invocation)
 
     // The fault as the client knows it: its origin, its leaves, then its cause, down to the root
     // cause.
-    fun encode(writer: Writer, host: InvocationHost) {
+    fun encode(writer: Writer, invocation: Invocation) {
+        val host = invocation.host
+
         writer.encodeCollection(origin) { writeInt(it) }
-        host.encode(writer, match(host))
+        host.encode(writer, match(host), invocation)
 
         val cause = cause
         writer.writeBoolean(cause != null)
-        cause?.encode(writer, host)
+        cause?.encode(writer, invocation)
     }
 
     ///////////////////////////////////////////////////////////////////////////

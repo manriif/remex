@@ -7,5 +7,5 @@ import shuttle.annotation.ShuttleGeneratedApi
 @ShuttleGeneratedApi
 public interface BlockingCall {
 
-    public suspend fun <T> run(implementation: () -> T): T
+    public suspend fun <T> run(interruptible: Boolean, implementation: () -> T): T
 }

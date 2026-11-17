@@ -81,6 +81,9 @@ tasks.test {
 
     useJUnitPlatform()
 
+    // Each test runs the Kotlin compiler, which outgrows the default heap of a test worker.
+    maxHeapSize = "2g"
+
     jvmArgumentProviders.add(CommandLineArgumentProvider {
         fun library(name: String): String = classpath.files
             .first { file -> file.name.matches(Regex("$name-\\d.*")) }

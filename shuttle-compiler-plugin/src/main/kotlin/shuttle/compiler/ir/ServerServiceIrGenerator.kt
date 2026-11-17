@@ -5,9 +5,11 @@ import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.ir.IrElement
+import org.jetbrains.kotlin.ir.builders.irBoolean
 import org.jetbrains.kotlin.ir.builders.IrBuilderWithScope
 import org.jetbrains.kotlin.ir.builders.irBlockBody
 import org.jetbrains.kotlin.ir.builders.irCall
+import org.jetbrains.kotlin.ir.builders.irCallConstructor
 import org.jetbrains.kotlin.ir.builders.irDelegatingConstructorCall
 import org.jetbrains.kotlin.ir.builders.irGet
 import org.jetbrains.kotlin.ir.builders.irGetObject
@@ -27,12 +29,16 @@ import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.declarations.IrValueDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrValueParameter
 import org.jetbrains.kotlin.ir.expressions.IrCall
+import org.jetbrains.kotlin.ir.expressions.IrConst
+import org.jetbrains.kotlin.ir.expressions.IrConstructorCall
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.IrGetField
 import org.jetbrains.kotlin.ir.symbols.IrClassSymbol
 import org.jetbrains.kotlin.ir.symbols.IrSymbol
+import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
 import org.jetbrains.kotlin.ir.types.IrSimpleType
 import org.jetbrains.kotlin.ir.types.IrType
+import org.jetbrains.kotlin.ir.types.IrTypeSystemContextImpl
 import org.jetbrains.kotlin.ir.types.classOrFail
 import org.jetbrains.kotlin.ir.types.classOrNull
 import org.jetbrains.kotlin.ir.types.classifierOrNull
@@ -46,17 +52,22 @@ import org.jetbrains.kotlin.ir.util.defaultType
 import org.jetbrains.kotlin.ir.util.file
 import org.jetbrains.kotlin.ir.util.functions
 import org.jetbrains.kotlin.ir.util.getPropertyGetter
-import org.jetbrains.kotlin.ir.util.hasAnnotation
+import org.jetbrains.kotlin.ir.util.getAnnotation
+import org.jetbrains.kotlin.ir.util.isSubtypeOf
 import org.jetbrains.kotlin.ir.util.overrides
 import org.jetbrains.kotlin.ir.util.parentAsClass
 import org.jetbrains.kotlin.ir.util.primaryConstructor
 import org.jetbrains.kotlin.ir.util.properties
 import org.jetbrains.kotlin.ir.util.resolveFakeOverride
+import org.jetbrains.kotlin.ir.util.substitute
 import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
 import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
 import org.jetbrains.kotlin.ir.visitors.acceptVoid
+import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
+import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
+import org.jetbrains.kotlin.util.OperatorNameConventions
 import shuttle.compiler.Kotlinx
 import shuttle.compiler.Shuttle
 import shuttle.compiler.Shuttle.Server.Service.ServerServiceFactory
@@ -168,6 +179,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
     // override fun install(registrars, service) {
     //     registrars.functions.create(receiver, name, signature) { reader, writer -> ... }
     //     registrars.faults.create(name, signature, leaves, deconstruct, write)
+    //     registrars.composites.create(key, { reader -> ... }, order)
     // }
     private fun install(function: IrSimpleFunction) {
         if (function.name != ServerServiceFactory.install) {
@@ -193,9 +205,8 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         val types = AdapterTypes(
             callReader = finder.type(Shuttle.Server.Adapter.callArgumentReader),
             blockingCall = finder.findClass(Shuttle.Server.Function.blockingCall)!!.owner,
-            reader = finder.type(Shuttle.Server.Adapter.argumentReader),
+            valueReader = finder.type(Shuttle.Server.Adapter.resourceArgumentReader),
             functionWriter = finder.type(Shuttle.Server.Adapter.functionResultWriter),
-            writer = finder.type(Shuttle.Server.Adapter.resultWriter),
             bindings = bindings
         )
 
@@ -208,14 +219,14 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
                 // or collects the flow it returns. A blocking implementation runs through
                 // createBlocking, off the program thread.
                 val suspend = called.implementation.isSuspend || called.collect != null
-                val blocking = !suspend && serverService.isBlocking(called.implementation)
+                val blocking = serverService.blocking(called.implementation).takeUnless { suspend }
 
                 val create = functions.type.classOrFail.owner.functions.single {
                     val call = it.parameters.last().type.classifierOrNull
                     val suspendCall = call == irBuiltIns.suspendFunctionN(2).symbol
 
                     when {
-                        blocking -> it.name == Shuttle.Server.createBlocking
+                        blocking != null -> it.name == Shuttle.Server.createBlocking
                         else -> it.name == Shuttle.Server.create && suspendCall == suspend
                     }
                 }
@@ -274,6 +285,19 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
                     }
                 }
             }
+
+            service.composites.keys.forEach { type ->
+                val composites = registrar(registrars, ServerServiceRegistrars.composites)
+                val owner = composites.type.classOrFail.owner
+                val create = owner.functions.single { it.name == Shuttle.Server.create }
+
+                +irCall(create.symbol).apply {
+                    arguments[0] = composites
+                    arguments[1] = irLong(Signature(service.composites).composite(type))
+                    arguments[2] = text(function, type, types, codec)
+                    arguments[3] = order(function, type, types, codec, finder)
+                }
+            }
         }
     }
 
@@ -303,7 +327,19 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         finder: DeclarationFinder
     ): CalledFunction {
         val declared = function.declared
-        val inputs = declared.wireInputs(service, finder)
+
+        // A type parameter of a generic function is Any, the server holding its values as they
+        // came, never knowing their type.
+        val generics = declared.function.typeParameters.associate { parameter ->
+            parameter.symbol to irBuiltIns.anyType
+        }
+
+        fun IrType.held(): IrType = if (generics.isEmpty()) this else substitute(generics)
+
+        val inputs = declared.wireInputs(service, finder).map { (name, type) ->
+            name to type.held()
+        }
+
         val flow = finder.findClass(Kotlinx.Coroutines.Flow.flow)!!.owner
         val collect = flow.functions.single { it.name == Kotlinx.Coroutines.Flow.collect }
             .takeIf { declared.flowElement != null }
@@ -311,7 +347,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         // The collector is not passed, the implementation returns the flow instead.
         val passed = if (collect != null) inputs.dropLast(1) else inputs
         val unwrapped = passed.map { types.unwrapped(it.second) }
-        val lambdas = declared.wireLambdas(service, finder)
+        val lambdas = declared.wireLambdas(service, finder).map { it.held() }
 
         // An object receiver is not read, the call passes the object.
         val receiver = function.objectReceiver?.defaultType
@@ -329,7 +365,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
             inputs = inputs,
             defaults = declared.defaults,
             lambdas = lambdas,
-            output = declared.wireOutput(service, finder),
+            output = declared.wireOutput(service, finder)?.held(),
             collect = collect,
             signature = declared.signature(function.name, service, finder)
         )
@@ -344,7 +380,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         parent: IrDeclarationParent,
         called: CalledFunction,
         suspend: Boolean,
-        blocking: Boolean,
+        blocking: IrConstructorCall?,
         instance: IrValueParameter,
         receiver: IrClass?,
         adapterTypes: AdapterTypes,
@@ -353,10 +389,10 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         val reader = ServerServiceNames.reader to adapterTypes.callReader
         val writer = ServerServiceNames.writer to adapterTypes.functionWriter
         val blockingCall = ServerServiceNames.blocking to adapterTypes.blockingCall.defaultType
-        val parameters = listOfNotNull(reader, writer, blockingCall.takeIf { blocking })
+        val parameters = listOfNotNull(reader, writer, blockingCall.takeIf { blocking != null })
         val unit = irBuiltIns.unitType
 
-        return irLambda(pluginContext, parent, parameters, unit, suspend || blocking) {
+        return irLambda(pluginContext, parent, parameters, unit, suspend || blocking != null) {
             val (arguments, results) = it
             val blockingParameter = it.getOrNull(2)
 
@@ -372,7 +408,15 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
             val collector = inputs.lastOrNull()?.takeIf { called.collect != null }
             val values = (if (collector != null) inputs.dropLast(1) else inputs) + lambdas
 
-            val call = irCall(called.implementation.symbol).apply {
+            // A generic implementation is called with Any? for each type parameter.
+            val implementation = called.implementation
+            val typeParameters = implementation.typeParameters
+            val anything = irBuiltIns.anyNType
+            val held = typeParameters.associate { it.symbol to anything }
+            val returnType = implementation.returnType.substitute(held)
+
+            val call = irCall(implementation.symbol, returnType, typeParameters.size).apply {
+                typeParameters.indices.forEach { typeArguments[it] = anything }
                 this.arguments[0] = irGet(instance)
 
                 if (receiver != null) {
@@ -386,8 +430,8 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
                 }
             }
 
-            val returned = if (blockingParameter != null) {
-                run(adapterTypes.blockingCall, blockingParameter, call)
+            val returned = if (blockingParameter != null && blocking != null) {
+                run(adapterTypes.blockingCall, blockingParameter, blocking.interruptible, call)
             } else {
                 call
             }
@@ -404,10 +448,11 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         }
     }
 
-    // blocking.run { call }
+    // blocking.run(interruptible) { call }
     private fun IrBuilderWithScope.run(
         blockingCall: IrClass,
         blocking: IrValueDeclaration,
+        interruptible: Boolean,
         call: IrExpression
     ): IrExpression {
         val run = blockingCall.functions.single { it.name == Shuttle.Server.Function.run }
@@ -421,21 +466,26 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         return irCall(run.symbol, type, 1).apply {
             typeArguments[0] = type
             arguments[0] = irGet(blocking)
-            arguments[1] = implementation
+            arguments[1] = irBoolean(interruptible)
+            arguments[2] = implementation
         }
     }
 
-    // A function marked blocking, or one of a server service marked blocking. A member the
-    // service delegates is blocking too when the declared class of its delegate marks it.
-    private fun IrClass.isBlocking(implementation: IrSimpleFunction): Boolean {
+    // The blocking mark of a function: its own, else the one of its server service. A member the
+    // service delegates is marked by the declared class of its delegate too.
+    private fun IrClass.blocking(implementation: IrSimpleFunction): IrConstructorCall? {
         val annotation = Shuttle.Annotation.Blocking.classId.asSingleFqName()
         val delegated = implementation.delegated()
 
-        return hasAnnotation(annotation) ||
-                implementation.hasAnnotation(annotation) ||
-                delegated?.hasAnnotation(annotation) == true ||
-                delegated?.parentAsClass?.hasAnnotation(annotation) == true
+        return implementation.getAnnotation(annotation)
+            ?: delegated?.getAnnotation(annotation)
+            ?: delegated?.parentAsClass?.getAnnotation(annotation)
+            ?: getAnnotation(annotation)
     }
+
+    // Whether a blocking mark interrupts the call when its program is cancelled.
+    private val IrConstructorCall.interruptible: Boolean
+        get() = (arguments.getOrNull(0) as? IrConst)?.value == true
 
     // The function a delegated member calls, found in the declared class of its delegate.
     private fun IrSimpleFunction.delegated(): IrSimpleFunction? {
@@ -496,7 +546,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         codec: ServerCodec
     ): IrExpression {
         val model = fault.model.defaultType
-        val parameters = listOf(ServerServiceNames.reader to adapterTypes.reader)
+        val parameters = listOf(ServerServiceNames.reader to adapterTypes.valueReader)
 
         return irLambda(pluginContext, parent, parameters, model, suspend = false) { (reader) ->
             +irReturn(with(codec) { read(model, reader) })
@@ -571,7 +621,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
 
         val parameters = listOf(
             ServerServiceNames.model to model,
-            ServerServiceNames.writer to adapterTypes.writer
+            ServerServiceNames.writer to adapterTypes.functionWriter
         )
 
         return irLambda(pluginContext, parent, parameters, irBuiltIns.unitType, suspend = false) {
@@ -581,16 +631,85 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
     }
 
     ///////////////////////////////////////////////////////////////////////////
+    // Composites
+    ///////////////////////////////////////////////////////////////////////////
+
+    // { reader -> reader.read<Type>().toString() }, the text of a composite like Kotlin's, its
+    // value read back from its transfer.
+    private fun IrBuilderWithScope.text(
+        parent: IrDeclarationParent,
+        type: IrClass,
+        adapterTypes: AdapterTypes,
+        codec: ServerCodec
+    ): IrExpression {
+        val parameters = listOf(ServerServiceNames.reader to adapterTypes.valueReader)
+        val string = irBuiltIns.stringType
+
+        // A class without a toString of its own inherits the one of Any.
+        val toString = (type.functions + irBuiltIns.anyClass.owner.functions).first { function ->
+            function.name == OperatorNameConventions.TO_STRING &&
+                    function.parameters.none { it.kind == Regular }
+        }
+
+        return irLambda(pluginContext, parent, parameters, string, suspend = false) { (reader) ->
+            val text = irCall(toString.symbol).apply {
+                arguments[0] = with(codec) { read(type.defaultType, reader) }
+            }
+
+            +irReturn(text)
+        }
+    }
+
+    // CompositeOrder({ reader -> reader.read<Type>() }, naturalOrder()) for a composite of a type
+    // comparable with itself, like Kotlin's compareTo, its values read back from their transfers.
+    // Null for any other type.
+    private fun IrBuilderWithScope.order(
+        parent: IrDeclarationParent,
+        type: IrClass,
+        adapterTypes: AdapterTypes,
+        codec: ServerCodec,
+        finder: DeclarationFinder
+    ): IrExpression {
+        val value = type.defaultType
+        val comparable = irBuiltIns.comparableClass.typeWith(value)
+
+        if (!value.isSubtypeOf(comparable, IrTypeSystemContextImpl(irBuiltIns))) {
+            return irNull()
+        }
+
+        val parameters = listOf(ServerServiceNames.reader to adapterTypes.valueReader)
+
+        val read = irLambda(pluginContext, parent, parameters, value, suspend = false) { (reader) ->
+            +irReturn(with(codec) { read(value, reader) })
+        }
+
+        val naturalOrder = finder.findFunctions(NaturalOrder).single()
+        val order = finder.findClass(Shuttle.Server.Composite.order)!!.owner
+
+        val comparatorType = naturalOrder.owner.returnType.classOrFail.typeWith(value)
+
+        val comparator = irCall(naturalOrder, comparatorType, 1).apply {
+            typeArguments[0] = value
+        }
+
+        return irCallConstructor(order.primaryConstructor!!.symbol, listOf(value)).apply {
+            this.type = order.typeWith(value)
+            arguments[0] = read
+            arguments[1] = comparator
+        }
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
     // Utilities
     ///////////////////////////////////////////////////////////////////////////
 
-    // A function call reads streams and resources too, a fault only reads plain leaves.
+    // A function call reads streams and resources too. A fault or a composite reads values only,
+    // sealed values and collections included, never resources, which would outlive the call.
     private class AdapterTypes(
         val callReader: IrType,
         val blockingCall: IrClass,
-        val reader: IrType,
+        val valueReader: IrType,
         val functionWriter: IrType,
-        val writer: IrType,
         val bindings: Map<IrClass, IrClass>
     ) {
 
@@ -605,8 +724,13 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         get() = isGeneratedBy(ServerServiceDeclarationExtension.Key)
 
     // Nullability and class only, generic arguments are not part of a function's identity here.
-    private fun IrType.sameAs(other: IrType): Boolean =
-        classifierOrNull == other.classifierOrNull && isMarkedNullable() == other.isMarkedNullable()
+    // A type parameter of a generic implementation stands for the Any its values are held as.
+    private fun IrType.sameAs(other: IrType): Boolean {
+        val classifier = classifierOrNull
+        val held = if (classifier is IrTypeParameterSymbol) irBuiltIns.anyClass else classifier
+
+        return held == other.classifierOrNull && isMarkedNullable() == other.isMarkedNullable()
+    }
 
     // The functions of the class and of its supertypes, or the getters or setters of their
     // properties, by name.
@@ -636,3 +760,5 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
 
     private fun builder(symbol: IrSymbol) = DeclarationIrBuilder(pluginContext, symbol)
 }
+
+private val NaturalOrder = CallableId(FqName("kotlin.comparisons"), Name.identifier("naturalOrder"))

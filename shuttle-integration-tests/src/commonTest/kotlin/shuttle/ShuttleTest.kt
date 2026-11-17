@@ -3,7 +3,7 @@ package shuttle
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import shuttle.annotation.ClientEnvironment
 import shuttle.annotation.ProgramInput
@@ -183,13 +183,6 @@ class ShuttleTest {
         )
 
         val call = processOrder.call(order)
-
-        val echoes = mutableListOf<String>()
-
-        val echoing = launch(start = UNDISPATCHED) {
-            call.echoes.collect(echoes::add)
-        }
-
         val summary = call.await()
 
         assertEquals(7, summary.id)
@@ -206,8 +199,7 @@ class ShuttleTest {
 
         assertEquals(expectedEvents, events)
 
-        echoing.cancel()
-        assertEquals(listOf("report: done"), echoes)
+        assertEquals(listOf("report: done"), call.echoes.toList())
 
         client.close()
         server.close()

@@ -125,6 +125,30 @@ public class EmitStreamInstruction(public val fields: Short) : StreamInstruction
 }
 
 /**
+ * Pops a flow handle and pushes the handle of the same flow, whose producer runs up to the capacity
+ * ahead of its collection, like Kotlin's buffer. The capacity is Kotlin's, `BUFFERED` included.
+ */
+public class BufferStreamInstruction(public val capacity: Int) : StreamInstruction() {
+
+    override val instructionId: InstructionId
+        get() = StreamBuffer
+
+    override fun toString(symbols: Symbols?): String =
+        format("Buffer the flow with capacity $capacity", capacity)
+
+    internal companion object Codec : InstructionCodec<BufferStreamInstruction> {
+
+        override fun BufferWriter.write(value: BufferStreamInstruction) {
+            writeInt(value.capacity)
+        }
+
+        override fun BufferReader.read(): BufferStreamInstruction = BufferStreamInstruction(
+            capacity = readInt()
+        )
+    }
+}
+
+/**
  * Pops a flow handle and pushes a new collection.
  */
 public data object OpenStreamInstruction : StreamInstruction() {

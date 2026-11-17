@@ -359,6 +359,31 @@ public data object ContainsUntilComparisonOperationInstruction : ComparisonOpera
 }
 
 /**
+ * Pops the transfer leaves of two composites, the right one first, each with its first leaf on
+ * top, and pushes the Int order of the left one to the right one, like Kotlin's compareTo. The
+ * key is the one their service declared the composite under, from its type, its mapper and the
+ * layout of its transfer.
+ */
+public class CompositeComparisonOperationInstruction(
+    public val key: Long
+) : ComparisonOperationInstruction() {
+
+    override val instructionId: InstructionId
+        get() = CompositeCompare
+
+    override fun toString(symbols: Symbols?): String = format("Compare composites $key", key)
+
+    internal companion object Codec : InstructionCodec<CompositeComparisonOperationInstruction> {
+
+        override fun BufferWriter.write(value: CompositeComparisonOperationInstruction) {
+            writeLong(value.key)
+        }
+
+        override fun BufferReader.read() = CompositeComparisonOperationInstruction(readLong())
+    }
+}
+
+/**
  * Pops a value and pushes whether it is null.
  */
 public data object IsNullComparisonOperationInstruction :

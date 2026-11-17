@@ -6,6 +6,7 @@ import shuttle.client.program.CompiledProgram
 import shuttle.client.session.ClientSession
 import shuttle.client.session.SessionManager
 import shuttle.client.stream.InvocationStreams
+import shuttle.client.stream.encodeCollectors
 import shuttle.codec.encodeCollection
 import shuttle.session.MessageKind
 import shuttle.transport.Writer
@@ -22,15 +23,19 @@ internal class InvokeExecution<Input, Export, Output>(
     override val kind: MessageKind
         get() = Invoke
 
-    // The inputs are read once, now, and sent with the invocation.
+    // The inputs are read once, now, and sent with the invocation, then the collectors.
     override fun Writer.request(
         program: CompiledProgram<Input, Export, Output>,
         session: ClientSession
     ) {
+        val layouts = program.binary.layouts
+
         encodeCollection(program.encoders.entries) { (index, encoder) ->
             writeShort(index)
-            encoder.encode(input, this, session)
+            layouts.table.encode(this, encoder.leaf(input, session), layouts.locals.getValue(index))
         }
+
+        encodeCollectors(program, input)
     }
 
     override suspend fun receive(
@@ -45,7 +50,10 @@ internal class InvokeExecution<Input, Export, Output>(
 
         return InvocationStreams.create(program, input, session, id, flows).use { streams ->
             read(session, program, inbox, streams) { message ->
-                program.exportAdapter.decode(message, session, flows)
+                val table = program.binary.layouts.table
+                val leaves = program.outputs.map { table.decode(message, it) }
+
+                program.exportAdapter.decode(leaves.iterator(), session, flows)
             }
         }
     }

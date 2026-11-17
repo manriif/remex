@@ -10,6 +10,7 @@ import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -37,6 +38,7 @@ import shuttle.instruction.CauseExceptionInstruction
 import shuttle.instruction.MessageExceptionInstruction
 import shuttle.instruction.CheckExceptionInstruction
 import shuttle.instruction.CloseResourceInstruction
+import shuttle.instruction.BufferStreamInstruction
 import shuttle.instruction.CloseStreamInstruction
 import shuttle.instruction.CopyListInstruction
 import shuttle.instruction.MinusElementListInstruction
@@ -71,6 +73,7 @@ import shuttle.instruction.LinesStringListInstruction
 import shuttle.instruction.CharsStringListInstruction
 import shuttle.instruction.BytesListInstruction
 import shuttle.instruction.CreateByteArrayInstruction
+import shuttle.instruction.SetByteArrayInstruction
 import shuttle.instruction.FillListInstruction
 import shuttle.instruction.ReplaceAllListInstruction
 import shuttle.instruction.MinusKeysMapInstruction
@@ -115,6 +118,7 @@ import shuttle.instruction.ContainsStringOperationInstruction
 import shuttle.instruction.ContainsUntilComparisonOperationInstruction
 import shuttle.instruction.CreateExceptionInstruction
 import shuttle.instruction.CreateLambdaInstruction
+import shuttle.instruction.ImportCallbackLambdaInstruction
 import shuttle.instruction.CreateMutexInstruction
 import shuttle.instruction.DecArithmeticOperationInstruction
 import shuttle.instruction.DelayDurationTimeInstruction
@@ -206,6 +210,7 @@ import shuttle.instruction.VariableInstruction
 import shuttle.instruction.StackInstruction
 import shuttle.instruction.OperationInstruction
 import shuttle.instruction.ConversionInstruction
+import shuttle.instruction.CompositeStringConversionInstruction
 import shuttle.instruction.LiteralInstruction
 import shuttle.instruction.ListInstruction
 import shuttle.instruction.SealedInstruction
@@ -217,6 +222,8 @@ import shuttle.instruction.TimeInstruction
 import shuttle.instruction.StreamInstruction
 import shuttle.instruction.LambdaInstruction
 import shuttle.instruction.ResourceInstruction
+import shuttle.instruction.CompositeComparisonOperationInstruction
+import shuttle.instruction.RankCompositeListInstruction
 
 // One task of an invocation: a frame of locals, an operand stack and its catch handlers.
 // The root task starts at the first instruction, launched tasks after their launch instruction.
@@ -435,6 +442,12 @@ internal class Task(
             GteComparisonOperationInstruction -> compare { it >= 0 }
             ContainsComparisonOperationInstruction -> contains(untilEnd = false)
             ContainsUntilComparisonOperationInstruction -> contains(untilEnd = true)
+
+            is CompositeComparisonOperationInstruction -> {
+                val order = host.compositeOrder(instruction.key)
+                push(OfInt(order.compare(StackResourceArgumentReader(stack))))
+            }
+
             IsNullComparisonOperationInstruction -> push(OfBoolean(pop() == Null))
             IsNotNullComparisonOperationInstruction -> push(OfBoolean(pop() != Null))
             ProgressionOperationInstruction -> progression(To)
@@ -473,6 +486,11 @@ internal class Task(
             DoubleConversionInstruction -> push(OfDouble(pop().toDouble()))
             CharConversionInstruction -> push(OfChar(pop().toChar()))
             StringConversionInstruction -> push(OfString(pop().text()))
+
+            is CompositeStringConversionInstruction -> {
+                val text = host.compositeText(instruction.key)
+                push(OfString(text(StackResourceArgumentReader(stack))))
+            }
         }
 
         return true
@@ -617,6 +635,7 @@ internal class Task(
 
             SortByListInstruction -> sortBy(descending = false)
             SortByDescendingListInstruction -> sortBy(descending = true)
+            is RankCompositeListInstruction -> rank(instruction)
 
             RequireElementListInstruction -> {
                 val message = pop().asString()
@@ -706,9 +725,14 @@ internal class Task(
             SplitStringListInstruction -> {
                 val limit = pop().asInt()
                 val ignoreCase = pop().asBoolean()
-                val delimiter = pop().asString()
+                val delimiters = invocation.elements(pop()).map { it.leaves.single().text() }
                 val text = pop().asString()
-                val parts = text.split(delimiter, ignoreCase = ignoreCase, limit = limit)
+
+                val parts = text.split(
+                    delimiters = delimiters.toTypedArray(),
+                    ignoreCase = ignoreCase,
+                    limit = limit
+                )
 
                 push(invocation.handle(parts.mapTo(ArrayList()) { leafElement(OfString(it)) }))
             }
@@ -724,6 +748,12 @@ internal class Task(
             }
 
             CreateByteArrayInstruction -> push(RuntimeValue.OfByteArray(ByteArray(pop().asInt())))
+
+            SetByteArrayInstruction -> {
+                val value = pop().asByte()
+                val index = pop().asInt()
+                pop().asByteArray()[index] = value
+            }
 
             BytesListInstruction -> {
                 val bytes = pop().asByteArray().toList()
@@ -868,7 +898,7 @@ internal class Task(
                 val throwable = resolve<RuntimeThrowable>(pop())
                 val fault = host.fault(instruction.namespace, instruction.identifier)
 
-                push(throwable.leaves(fault, host)[instruction.field.toInt()])
+                push(throwable.leaves(fault, invocation)[instruction.field.toInt()])
             }
 
             ThrowExceptionInstruction -> throwHandle(pop())
@@ -958,6 +988,7 @@ internal class Task(
                 push(invocation.handle(CollectorTarget.Client(instruction.collector)))
 
             is ProduceStreamInstruction -> produce(instruction)
+            is BufferStreamInstruction -> buffer(instruction)
 
             is EmitStreamInstruction,
             OpenStreamInstruction,
@@ -973,6 +1004,10 @@ internal class Task(
     private fun executeLambda(instruction: LambdaInstruction): Boolean {
         when (instruction) {
             is CreateLambdaInstruction -> lambda(instruction)
+
+            is ImportCallbackLambdaInstruction -> {
+                push(invocation.handle(invocation.clientCallback(instruction.callback)))
+            }
         }
 
         return true
@@ -1099,7 +1134,8 @@ internal class Task(
         val results = StackFunctionResultWriter(stack, invocation)
 
         // A call that never suspends runs alone, so the lambdas its function calls know it from the
-        // invocation. Those of a suspending call find it in their coroutine context.
+        // invocation, like those of the only call in progress. A suspend lambda finds it in its
+        // coroutine context.
         val alone = function is Regular || currentCoroutineContext()[InPlace] != null
 
         try {
@@ -1140,7 +1176,7 @@ internal class Task(
         val fault = host.fault(namespace, identifier) as? ServerFault.Concrete
             ?: invalid("Fault $identifier of service $namespace is abstract")
 
-        val model = fault.read(StackArgumentReader(stack))
+        val model = fault.read(StackResourceArgumentReader(stack))
         val cause = pop().takeUnless { it == Null }?.let { resolve<RuntimeThrowable>(it) }
         val throwable = RuntimeThrowable.Fault(FaultMatch(fault, model), cause)
 
@@ -1187,6 +1223,17 @@ internal class Task(
 
         push(invocation.handle(FlowSource.Produced(invocation, next, end, locals.copyOf())))
         next = end
+    }
+
+    // Kotlin's conflated capacity drops elements, which no flow does here.
+    private fun buffer(instruction: BufferStreamInstruction) {
+        val capacity = instruction.capacity
+
+        if (capacity < 0 && capacity != Channel.BUFFERED) {
+            invalid("A flow cannot be buffered with capacity $capacity")
+        }
+
+        push(invocation.handle(invocation.source(pop()).buffered(capacity)))
     }
 
     // Pops the fields, the first one on top, then the collector.
@@ -1331,7 +1378,7 @@ internal class Task(
     private fun sortBy(descending: Boolean) {
         val keys = list(pop())
         val elements = elements(pop()).toList()
-        val ascending = Comparator<Int> { left, right -> keys[left].key.compareTo(keys[right].key) }
+        val ascending = Comparator<Int> { left, right -> compareKeys(keys[left], keys[right]) }
 
         // Not Comparator.reversed, a Java member that Android lacks before API 24.
         val reversed = Comparator<Int> { left, right -> ascending.compare(right, left) }
@@ -1343,12 +1390,39 @@ internal class Task(
     private val Element.key: RuntimeValue
         get() = leaves.first()
 
+    // Each composite read from its leaves, the first one on top, after its presence for an
+    // optional one. A null one has no rank.
+    private fun rank(instruction: RankCompositeListInstruction) {
+        val order = host.compositeOrder(instruction.key)
+
+        val transfers = list(pop()).map { element ->
+            val leaves = if (instruction.optional) element.leaves.drop(1) else element.leaves
+            val absent = instruction.optional && element.key == Null
+
+            if (absent) null else StackResourceArgumentReader(ArrayDeque(leaves.asReversed()))
+        }
+
+        val ranks = order.ranks(transfers).map { rank ->
+            val leaf: RuntimeValue = if (rank == null) Null else OfInt(rank)
+            leafElement(leaf)
+        }
+
+        push(invocation.handle(ranks))
+    }
+
+    // Like Kotlin's compareValues, a null key comes first.
+    private fun compareKeys(left: Element, right: Element): Int = when {
+        left.key == Null -> if (right.key == Null) 0 else -1
+        right.key == Null -> 1
+        else -> left.key.compareTo(right.key)
+    }
+
     // The index of the first greatest or least key, by its first field, or -1 without keys.
     private fun bestIndex(keys: List<Element>, max: Boolean): Int {
         var best = if (keys.isEmpty()) -1 else 0
 
         for (index in 1 until keys.size) {
-            val order = keys[index].key.compareTo(keys[best].key)
+            val order = compareKeys(keys[index], keys[best])
 
             if (if (max) order > 0 else order < 0) {
                 best = index

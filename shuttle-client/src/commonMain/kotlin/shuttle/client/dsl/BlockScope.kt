@@ -52,6 +52,7 @@ import shuttle.reference.StringReference
 import shuttle.stdlib.DurationMapper
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadWriteProperty
+import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KProperty
 import kotlin.time.Duration
 import shuttle.client.dsl.range.Progression
@@ -163,6 +164,14 @@ public interface BlockScope<Return> :
     // generic over their values, like those of the stdlib.
     @ShuttleGeneratedApi
     public fun <T> Variable(value: T): PropertyDelegateProvider<Any?, MutableProperty<T>>
+
+    // A lambda created once, where it is defined, like a Kotlin val holding one:
+    // val listener: BlockScope<Nothing>.(IntReference) -> Unit by Lambda { value -> ... }.
+    // Every service function it is passed to gets the same function, like to remove a listener
+    // it added. A lambda held by a plain Kotlin val is created at each call instead.
+    public fun <B : Function<*>> Lambda(
+        body: B
+    ): PropertyDelegateProvider<Any?, ReadOnlyProperty<Any?, B>>
 
     ///////////////////////////////////////////////////////////////////////////
     // Kotlin values
@@ -344,6 +353,16 @@ public interface BlockScope<Return> :
         value: V,
         literal: (K) -> V,
         body: @BlockDsl SubjectWhenScope<Return, V, K, T>.() -> Unit
+    ): Conditional<Return, T>
+
+    // Like Kotlin's when on a composite of a comparable type, which also takes ranges of its Kotlin
+    // values, like Kotlin's in a..b ->.
+    @ShuttleGeneratedApi
+    @IgnorableReturnValue
+    public fun <K : Comparable<K>, M : Mapper<*, *>, T> When(
+        value: CompositeReference<K, M>,
+        literal: (K) -> CompositeReference<K, M>,
+        body: @BlockDsl RangeWhenScope<Return, CompositeReference<K, M>, K, T>.() -> Unit
     ): Conditional<Return, T>
 
     // Like Kotlin's when on a sealed hierarchy of objects a composite maps, comparing what the

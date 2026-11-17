@@ -19,7 +19,7 @@ context(scope: BlockScope<Unit>)
 fun contextBody() {
   val tmp_1: SourceCall = scope.SourceEnter(function = "contextBody", enclosing = null)
   try { // BLOCK
-    scope.SourceLine(call = tmp_1, file = "programBody.kt", line = 37)
+    scope.SourceLine(call = tmp_1, file = "programBody.kt", line = 44)
     scope.Echo(message = "context")
   }
   finally scope.SourceExit(call = tmp_1)
@@ -28,9 +28,9 @@ fun contextBody() {
 fun BlockScope<Unit>.inPlace() {
   val tmp_2: SourceCall = <this>.SourceEnter(function = "inPlace", enclosing = null)
   try { // BLOCK
-    <this>.SourceLine(call = tmp_2, file = "programBody.kt", line = 42)
+    <this>.SourceLine(call = tmp_2, file = "programBody.kt", line = 49)
     with<BlockScope<Unit>, Unit>(receiver = <this>, block = local fun BlockScope<Unit>.<anonymous>() {
-      $this$with.SourceLine(call = tmp_2, file = "programBody.kt", line = 43)
+      $this$with.SourceLine(call = tmp_2, file = "programBody.kt", line = 50)
       $this$with.Echo(message = "in place")
     }
 )
@@ -78,4 +78,16 @@ fun BlockScope<Unit>.task() {
   }
   finally <this>.SourceExit(call = tmp_4)
 }
+
+val BlockScope<Unit>.property: IntReference
+  get(): IntReference {
+    val tmp_6: SourceCall = <this>.SourceEnter(function = "getProperty", enclosing = null)
+    try { // BLOCK
+      <this>.SourceLine(call = tmp_6, file = "programBody.kt", line = 37)
+      <this>.Echo(message = "property")
+      <this>.SourceLine(call = tmp_6, file = "programBody.kt", line = 38)
+      return <this>.Literal(value = 1)
+    }
+    finally <this>.SourceExit(call = tmp_6)
+  }
 

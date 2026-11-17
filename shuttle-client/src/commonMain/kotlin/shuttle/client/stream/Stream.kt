@@ -3,8 +3,10 @@ package shuttle.client.stream
 import shuttle.client.field.FieldEncoder
 import shuttle.client.field.FieldGetter
 
+// The adapter of its elements finds their layout again in a flow nesting itself.
 internal class Stream<Input, T>(
     private val getter: FieldGetter<Input, StreamSource<T>>,
+    val adapter: Any,
     layout: () -> StreamLayout<T>
 ) {
 

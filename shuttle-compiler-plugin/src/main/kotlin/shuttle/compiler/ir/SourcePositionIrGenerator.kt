@@ -21,6 +21,7 @@ import org.jetbrains.kotlin.ir.declarations.IrFunction
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.IrParameterKind.Context
 import org.jetbrains.kotlin.ir.declarations.IrParameterKind.ExtensionReceiver
+import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.declarations.IrValueParameter
 import org.jetbrains.kotlin.ir.declarations.IrVariable
 import org.jetbrains.kotlin.ir.declarations.name
@@ -43,7 +44,7 @@ import java.io.File
 
 // Tells the program where it stands in its source, so a failing program reports the line of each
 // frame it failed in. A body is a function or a lambda taking a BlockScope as its receiver or as a
-// context. A function is a frame of its own, as is a lambda running as a task of its own. Every
+// context. A function or an accessor is a frame of its own, as is a lambda running as a task. Every
 // statement a body runs tells its line first, nested blocks and lambdas without a BlockScope of
 // their own included, in the call of the body it is written in. A lambda another function runs is
 // then a frame of its own, like in a Kotlin stack trace. The generated API writes no line, a call
@@ -118,9 +119,9 @@ internal class SourcePositionIrGenerator(
         // written outside a body, like the body of a program.
         private fun locate(function: IrFunction, receiver: IrValueParameter) {
             val body = function.body as? IrBlockBody ?: return
-            val named = !function.name.isSpecial
+            val name = function.frameName
 
-            if (!named && !function.isLambda) {
+            if (name == null && !function.isLambda) {
                 return
             }
 
@@ -129,7 +130,7 @@ internal class SourcePositionIrGenerator(
             val task = function in tasks
 
             val start = when {
-                named -> builder.enter(source, receiver, function.name.asString(), enclosing = null)
+                name != null -> builder.enter(source, receiver, name, enclosing = null)
                 task -> builder.enter(source, receiver, function = null, enclosing)
                 enclosing == null -> builder.call(source.current, receiver)
                 else -> null
@@ -142,7 +143,7 @@ internal class SourcePositionIrGenerator(
             body.acceptChildrenVoid(Lines(source, receiver, call, function))
             body.statements.locate(source, receiver, call, function)
 
-            if (named || task) {
+            if (name != null || task) {
                 body.exits(builder, source, receiver, call)
             }
 
@@ -191,12 +192,8 @@ internal class SourcePositionIrGenerator(
                     return
                 }
 
-                if (declaration.name.isSpecial) {
-                    return
-                }
-
+                val name = declaration.frameName ?: return
                 val builder = declaration.builder(declaration)
-                val name = declaration.name.asString()
                 val start = builder.enter(source, receiver, name, enclosing = null)
                 val variable = builder.scope.createTemporaryVariable(start, "sourceCall")
 
@@ -222,9 +219,25 @@ internal class SourcePositionIrGenerator(
     // Statements
     ///////////////////////////////////////////////////////////////////////////
 
-    // A lambda, unlike an accessor whose name is special too, which writes no statement.
+    // A lambda, unlike an accessor whose name is special too.
     private val IrFunction.isLambda: Boolean
         get() = origin == IrDeclarationOrigin.LOCAL_FUNCTION_FOR_LAMBDA
+
+    // The frame of a function is named after it, the one of an accessor after its property, like
+    // `getSize` in a Kotlin stack trace on the JVM. The accessors of a local delegated property
+    // have none, a read belonging to the statement making it.
+    private val IrFunction.frameName: String?
+        get() {
+            if (!name.isSpecial) {
+                return name.asString()
+            }
+
+            val property = (this as? IrSimpleFunction)?.correspondingPropertySymbol?.owner
+                ?: return null
+
+            val prefix = if (property.setter == this) "set" else "get"
+            return prefix + property.name.asString().replaceFirstChar(Char::uppercaseChar)
+        }
 
     // The BlockScope a body the user wrote takes, as its receiver or as a context.
     private fun IrFunction.receiverOf(scope: IrClassSymbol): IrValueParameter? {

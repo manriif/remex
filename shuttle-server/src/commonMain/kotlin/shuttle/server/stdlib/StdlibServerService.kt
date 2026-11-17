@@ -561,8 +561,6 @@ internal class StdlibServerService : StdlibFaults {
 
     override fun rem(receiver: UByte, other: UByte): UInt = receiver % other
 
-    override fun compareTo(receiver: UByte, other: UByte): Int = receiver.compareTo(other)
-
     override fun and(receiver: UByte, other: UByte): UByte = receiver and other
 
     override fun or(receiver: UByte, other: UByte): UByte = receiver or other
@@ -591,8 +589,6 @@ internal class StdlibServerService : StdlibFaults {
 
     override fun rem(receiver: UShort, other: UShort): UInt = receiver % other
 
-    override fun compareTo(receiver: UShort, other: UShort): Int = receiver.compareTo(other)
-
     override fun and(receiver: UShort, other: UShort): UShort = receiver and other
 
     override fun or(receiver: UShort, other: UShort): UShort = receiver or other
@@ -620,8 +616,6 @@ internal class StdlibServerService : StdlibFaults {
     override fun div(receiver: UInt, other: UInt): UInt = receiver / other
 
     override fun rem(receiver: UInt, other: UInt): UInt = receiver % other
-
-    override fun compareTo(receiver: UInt, other: UInt): Int = receiver.compareTo(other)
 
     override fun and(receiver: UInt, other: UInt): UInt = receiver and other
 
@@ -654,8 +648,6 @@ internal class StdlibServerService : StdlibFaults {
     override fun div(receiver: ULong, other: ULong): ULong = receiver / other
 
     override fun rem(receiver: ULong, other: ULong): ULong = receiver % other
-
-    override fun compareTo(receiver: ULong, other: ULong): Int = receiver.compareTo(other)
 
     override fun and(receiver: ULong, other: ULong): ULong = receiver and other
 
@@ -765,8 +757,6 @@ internal class StdlibServerService : StdlibFaults {
 
     override fun unaryMinus(receiver: Duration): Duration = -receiver
 
-    override fun compareTo(receiver: Duration, other: Duration): Int = receiver.compareTo(other)
-
     override fun coerceAtLeast(receiver: Duration, other: Duration): Duration =
         receiver.coerceAtLeast(other)
 
@@ -854,8 +844,6 @@ internal class StdlibServerService : StdlibFaults {
     override fun minus(receiver: Instant, other: Duration): Instant = receiver - other
 
     override fun minus(receiver: Instant, other: Instant): Duration = receiver - other
-
-    override fun compareTo(receiver: Instant, other: Instant): Int = receiver.compareTo(other)
 
     override fun now(receiver: Clock.System): Instant = receiver.now()
 
