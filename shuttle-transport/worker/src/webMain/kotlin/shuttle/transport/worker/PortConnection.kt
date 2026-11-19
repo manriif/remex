@@ -1,0 +1,64 @@
+package shuttle.transport.worker
+
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.ClosedReceiveChannelException
+import shuttle.transport.ClientConnection
+import shuttle.transport.ConnectionClosedException
+import shuttle.transport.Sink
+import shuttle.transport.Source
+
+// A connection over a message port: each message one JS array of its values, a null message its
+// end. Closing either side ends both, after the messages sent before. A page or a worker runs on
+// one thread, so its state needs no lock.
+internal class PortConnection(
+    private val port: MessagePort,
+    private val onEnd: (PortConnection) -> Unit
+) : ClientConnection {
+
+    private val incoming = Channel<JsArray<JsAny?>>(Channel.UNLIMITED)
+    private var ended = false
+
+    init {
+        port.onmessage = { event ->
+            val data = event.data
+
+            if (data != null && isArray(data)) {
+                val _ = incoming.trySend(data.unsafeCast<JsArray<JsAny?>>())
+            } else {
+                end()
+            }
+        }
+    }
+
+    override suspend fun send(message: Sink.() -> Unit) {
+        if (ended) {
+            throw ConnectionClosedException()
+        }
+
+        val values = ArraySink().use { it.apply(message).values }
+        port.postMessage(values)
+    }
+
+    override suspend fun receive(): Source = try {
+        ArraySource(incoming.receive())
+    } catch (_: ClosedReceiveChannelException) {
+        throw ConnectionClosedException()
+    }
+
+    // Tells the other side, then ends this one.
+    override fun close() {
+        if (!ended) {
+            port.postMessage(null)
+            end()
+        }
+    }
+
+    private fun end() {
+        if (!ended) {
+            ended = true
+            port.close()
+            incoming.close()
+            onEnd(this)
+        }
+    }
+}
