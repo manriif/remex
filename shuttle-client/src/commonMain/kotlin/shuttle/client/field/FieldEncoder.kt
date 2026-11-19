@@ -4,14 +4,14 @@ import shuttle.adapter.ImportAdapter
 import shuttle.client.compiler.reference.operand.caseEncoders
 import shuttle.adapter.SealedType
 import shuttle.client.compiler.reference.GENERIC_CASE
-import shuttle.session.Leaf
 import shuttle.client.resource.idIn
 import shuttle.client.session.ClientSession
+import shuttle.internal.session.Layout
+import shuttle.internal.session.Leaf
+import shuttle.internal.session.leaf
+import shuttle.internal.value.ResourceId
+import shuttle.internal.value.ValueType
 import shuttle.resource.ResourceHandle
-import shuttle.session.Layout
-import shuttle.session.leaf
-import shuttle.value.ResourceId
-import shuttle.value.ValueType
 
 // The leaf of one field of an input, a value, a resource, a collection or a sealed value, for the
 // session that sends it, and its layout, which the program gives the server.

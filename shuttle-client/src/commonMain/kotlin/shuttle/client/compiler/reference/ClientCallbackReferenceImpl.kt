@@ -1,8 +1,8 @@
 package shuttle.client.compiler.reference
 
 import shuttle.client.compiler.block.Operand
+import shuttle.internal.value.ValueType
 import shuttle.reference.ClientCallbackReference
-import shuttle.value.ValueType
 
 // A callback of the client the input holds, a handle on the server like a lambda, which programs
 // pass on to the functions taking it.

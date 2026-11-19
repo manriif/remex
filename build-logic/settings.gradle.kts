@@ -19,23 +19,19 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-rootProject.name = "build-logic"
-
-plugins {
-    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
-}
-
-@Suppress("UnstableApiUsage")
-dependencyResolutionManagement {
+pluginManagement {
     repositories {
         mavenCentral()
         gradlePluginPortal()
-        google()
     }
 
-    versionCatalogs {
-        create("libs") {
-            from(files("../gradle/libs.versions.toml"))
-        }
+    plugins {
+        id("io.github.manriif.konventions") version file("../konventions.version").readText().trim()
     }
 }
+
+plugins {
+    id("io.github.manriif.konventions")
+}
+
+rootProject.name = "build-logic"

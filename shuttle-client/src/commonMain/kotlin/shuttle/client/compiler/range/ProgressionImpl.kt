@@ -7,9 +7,9 @@ import shuttle.client.compiler.reference.BuiltinReferenceInternal.Companion.impl
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.flow.LoopControl
 import shuttle.client.dsl.range.Progression
-import shuttle.instruction.EqComparisonOperationInstruction
-import shuttle.instruction.IfTrueJumpInstruction
-import shuttle.instruction.ToJumpInstruction
+import shuttle.internal.instruction.EqComparisonOperationInstruction
+import shuttle.internal.instruction.IfTrueJumpInstruction
+import shuttle.internal.instruction.ToJumpInstruction
 import shuttle.reference.BuiltinReference
 
 // A progression, or a range going through its values. Shuttle makes every progression.

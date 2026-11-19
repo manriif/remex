@@ -5,9 +5,9 @@ import shuttle.client.field.leaves
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.reference.operand.emitLeaf
-import shuttle.instruction.EmitStreamInstruction
-import shuttle.toShortChecking
-import shuttle.value.ValueType
+import shuttle.internal.instruction.EmitStreamInstruction
+import shuttle.internal.toShortChecking
+import shuttle.internal.value.ValueType
 import shuttle.reference.FlowCollectorReference
 
 // Emits the leaves of each element. A produced flow lists them with its adapter, which also

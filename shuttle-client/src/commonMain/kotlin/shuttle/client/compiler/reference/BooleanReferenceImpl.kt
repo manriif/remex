@@ -2,9 +2,9 @@ package shuttle.client.compiler.reference
 
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.reference.operand.operation
-import shuttle.instruction.AndLogicalOperationInstruction
-import shuttle.instruction.NotLogicalOperationInstruction
-import shuttle.instruction.OrLogicalOperationInstruction
+import shuttle.internal.instruction.AndLogicalOperationInstruction
+import shuttle.internal.instruction.NotLogicalOperationInstruction
+import shuttle.internal.instruction.OrLogicalOperationInstruction
 import shuttle.reference.BooleanReference
 
 internal class BooleanReferenceImpl(operand: Operand) :

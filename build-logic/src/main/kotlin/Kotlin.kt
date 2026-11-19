@@ -19,40 +19,7 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-import org.gradle.jvm.toolchain.JavaLanguageVersion
-import org.gradle.kotlin.dsl.assign
-import org.jetbrains.kotlin.gradle.dsl.HasConfigurableKotlinCompilerOptions
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
-import org.jetbrains.kotlin.gradle.dsl.KotlinProjectExtension
-import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
-
-const val CONCURRENT_GROUP = "concurrent"
-const val NON_CONCURRENT_GROUP = "nonConcurrent"
-const val NATIVE_GROUP = "native"
-const val WEB_GROUP = "web"
-
-internal fun <E> E.applyKotlinConventions()
-        where E : KotlinProjectExtension,
-              E : HasConfigurableKotlinCompilerOptions<*> {
-
-    explicitApi()
-
-    compilerOptions.apply {
-        languageVersion = KotlinVersion.KOTLIN_2_4
-        apiVersion = KotlinVersion.KOTLIN_2_4
-        allWarningsAsErrors = true
-        progressiveMode = true
-
-        freeCompilerArgs.run {
-            add("-Xreturn-value-checker=full")
-            add("-Xcontext-sensitive-resolution")
-        }
-    }
-
-    jvmToolchain {
-        languageVersion = JavaLanguageVersion.of(project.libs.versions.jvm.toolchain.get())
-    }
-}
 
 fun KotlinMultiplatformExtension.optInGeneratedApi() {
     sourceSets.configureEach {

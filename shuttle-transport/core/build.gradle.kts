@@ -21,7 +21,14 @@
  */
 plugins {
     alias(libs.plugins.android.multiplatformLibrary)
-    alias(libs.plugins.conventions.kmp)
+    alias(konventionsLibs.plugins.common)
+    alias(konventionsLibs.plugins.kmp)
+}
+
+local {
+    name = "Shuttle Transport Core"
+    description = "The transport API that carries the messages between a Shuttle client and server."
+    namespace = "shuttle.transport"
 }
 
 kotlin {

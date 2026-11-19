@@ -6,7 +6,7 @@ import shuttle.client.fault.CatchableImpl
 import shuttle.client.fault.ClientFaultRegistrarImpl
 import shuttle.client.function.ClientFunctionRegistrarImpl
 import shuttle.client.invocable.Invoker
-import shuttle.getAndIncrementChecking
+import shuttle.internal.getAndIncrementChecking
 import shuttle.utils.closeable.UnsafeCloseableScope
 
 internal class ClientServiceRegistrarImpl(

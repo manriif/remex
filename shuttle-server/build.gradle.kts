@@ -23,6 +23,14 @@ plugins {
     alias(libs.plugins.android.multiplatformLibrary)
     alias(libs.plugins.conventions.kmp)
     alias(libs.plugins.shuttle)
+    alias(konventionsLibs.plugins.common)
+    alias(konventionsLibs.plugins.kmp)
+}
+
+local {
+    name = "Shuttle Server"
+    description = "The Shuttle server, which runs the programs of its clients against its services."
+    namespace = "shuttle.server"
 }
 
 kotlin {

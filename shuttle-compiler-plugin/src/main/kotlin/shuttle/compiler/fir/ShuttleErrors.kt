@@ -225,7 +225,8 @@ private object ShuttleErrorMessages : BaseDiagnosticRendererFactory() {
 
         map.put(
             ShuttleErrors.MISSING_MODEL_ANNOTATION,
-            "''{0}'' must be annotated with {1}.",
+            "''{0}'' must be annotated with {1}, or be a composite of a service that this " +
+                    "module declares, implements or lists in an environment.",
             CLASS,
             ANNOTATIONS
         )

@@ -5,6 +5,6 @@
 .run/
 
 build
-docs
+docs/api
 local.properties
 .DS_Store

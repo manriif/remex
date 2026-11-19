@@ -1051,32 +1051,32 @@ public interface StdlibService {
     // Like Kotlin, bytes and shorts sum to an Int.
     @Suppress("INAPPLICABLE_JVM_NAME")
     @JvmName("sumOfByte")
-    @Inline
+    @Inline(member = "sumOfByte")
     public fun Iterable<Byte>.sum(): Int
 
     @Suppress("INAPPLICABLE_JVM_NAME")
     @JvmName("sumOfShort")
-    @Inline
+    @Inline(member = "sumOfShort")
     public fun Iterable<Short>.sum(): Int
 
     @Suppress("INAPPLICABLE_JVM_NAME")
     @JvmName("sumOfInt")
-    @Inline
+    @Inline(member = "sumOfInt")
     public fun Iterable<Int>.sum(): Int
 
     @Suppress("INAPPLICABLE_JVM_NAME")
     @JvmName("sumOfLong")
-    @Inline
+    @Inline(member = "sumOfLong")
     public fun Iterable<Long>.sum(): Long
 
     @Suppress("INAPPLICABLE_JVM_NAME")
     @JvmName("sumOfFloat")
-    @Inline
+    @Inline(member = "sumOfFloat")
     public fun Iterable<Float>.sum(): Float
 
     @Suppress("INAPPLICABLE_JVM_NAME")
     @JvmName("sumOfDouble")
-    @Inline
+    @Inline(member = "sumOfDouble")
     public fun Iterable<Double>.sum(): Double
 
     @Inline
@@ -1559,32 +1559,32 @@ public interface StdlibService {
     // Like Kotlin, bytes and shorts sum to an Int.
     @Suppress("INAPPLICABLE_JVM_NAME")
     @JvmName("sumOfByte")
-    @Inline
+    @Inline(member = "sumOfByte")
     public fun Array<Byte>.sum(): Int
 
     @Suppress("INAPPLICABLE_JVM_NAME")
     @JvmName("sumOfShort")
-    @Inline
+    @Inline(member = "sumOfShort")
     public fun Array<Short>.sum(): Int
 
     @Suppress("INAPPLICABLE_JVM_NAME")
     @JvmName("sumOfInt")
-    @Inline
+    @Inline(member = "sumOfInt")
     public fun Array<Int>.sum(): Int
 
     @Suppress("INAPPLICABLE_JVM_NAME")
     @JvmName("sumOfLong")
-    @Inline
+    @Inline(member = "sumOfLong")
     public fun Array<Long>.sum(): Long
 
     @Suppress("INAPPLICABLE_JVM_NAME")
     @JvmName("sumOfFloat")
-    @Inline
+    @Inline(member = "sumOfFloat")
     public fun Array<Float>.sum(): Float
 
     @Suppress("INAPPLICABLE_JVM_NAME")
     @JvmName("sumOfDouble")
-    @Inline
+    @Inline(member = "sumOfDouble")
     public fun Array<Double>.sum(): Double
 
     @Inline
@@ -2037,9 +2037,7 @@ public interface StdlibService {
         limit: Int = 0
     ): List<String>
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("splitByChars")
-    @Inline
+    @Inline(member = "splitByChars")
     public fun String.split(
         vararg delimiters: Char,
         ignoreCase: Boolean = false,

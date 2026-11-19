@@ -21,53 +21,32 @@
  */
 plugins {
     alias(libs.plugins.android.multiplatformLibrary) apply false
-    alias(libs.plugins.android.library) apply false
-    alias(libs.plugins.dokka) apply true
     alias(libs.plugins.kotlin.multiplatform) apply false
-    alias(libs.plugins.vanniktech.mavenPublish) apply false
+    alias(konventionsLibs.plugins.common) apply false
+    alias(konventionsLibs.plugins.dokka)
+    alias(konventionsLibs.plugins.internal) apply false
+    alias(konventionsLibs.plugins.jvm) apply false
+    alias(konventionsLibs.plugins.kmp) apply false
 }
 
-allprojects {
-    group = providers.gradleProperty("project.group").get()
-    version = rootProject.libs.versions.shuttle.get()
+local {
+    name = "Shuttle"
 }
 
 dependencies {
-    dokka(projects.shuttleTransport.shuttleTransportCore)
-    dokka(projects.shuttleTransport.shuttleTransportMemory)
-    /*dokka(projects.shuttleTransport.ktor.shuttleTransportKtorCore)
-    dokka(projects.shuttleTransport.ktor.shuttleTransportKtorClient)
-    dokka(projects.shuttleTransport.ktor.shuttleTransportKtorServer)
-    dokka(projects.shuttleTransport.worker.shuttleTransportWorkerCore)
-    dokka(projects.shuttleTransport.worker.shuttleTransportWorkerClient)
-    dokka(projects.shuttleTransport.worker.shuttleTransportWorkerServer)*/
     dokka(projects.shuttleClient)
+    dokka(projects.shuttleCore)
     dokka(projects.shuttleInternal)
     dokka(projects.shuttleServer)
+    dokka(projects.shuttleStdlib)
     dokka(projects.shuttleUtils)
-
-    /*dokka(rootProject.libs.shuttle.annotations)
-    dokka(rootProject.libs.shuttle.compilerPlugin)
-    dokka(rootProject.libs.shuttle.gradlePlugin)*/
-}
-
-dokka {
-    dokkaPublications.html {
-        moduleName = providers.gradleProperty("project.name")
-        moduleVersion = project.version.toString()
-        outputDirectory = rootDir.resolve("docs/api")
-        failOnWarning = true
-        suppressInheritedMembers = false
-        suppressObviousFunctions = true
-        offlineMode = false
-    }
-
-    pluginsConfiguration.html {
-        val interceptionYear = providers.gradleProperty("project.inceptionYear")
-        val devName = providers.gradleProperty("project.dev.name")
-
-        footerMessage = interceptionYear.zip(devName) { year, name ->
-            "© $year $name"
-        }
-    }
+    dokka(projects.shuttleTransport.shuttleTransportCore)
+    dokka(projects.shuttleTransport.shuttleTransportMemory)
+    dokka(projects.shuttleTransport.shuttleTransportWorker)
+    dokka(libs.shuttle.annotations)
+    dokka(libs.shuttle.compilerPlugin)
+    dokka(libs.shuttle.gradlePlugin)
+    /*dokka(projects.shuttleTransport.ktor.shuttleTransportKtorCore)
+    dokka(projects.shuttleTransport.ktor.shuttleTransportKtorClient)
+    dokka(projects.shuttleTransport.ktor.shuttleTransportKtorServer)*/
 }

@@ -8,12 +8,12 @@ import shuttle.client.compiler.reference.operand.ElementHandle
 import shuttle.client.compiler.reference.operand.StreamIteration
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.flow.LoopControl
-import shuttle.instruction.CloseStreamInstruction
-import shuttle.instruction.IfFalseJumpInstruction
-import shuttle.instruction.NextStreamInstruction
-import shuttle.instruction.OpenStreamInstruction
-import shuttle.instruction.ToJumpInstruction
-import shuttle.value.ValueType
+import shuttle.internal.instruction.CloseStreamInstruction
+import shuttle.internal.instruction.IfFalseJumpInstruction
+import shuttle.internal.instruction.NextStreamInstruction
+import shuttle.internal.instruction.OpenStreamInstruction
+import shuttle.internal.instruction.ToJumpInstruction
+import shuttle.internal.value.ValueType
 import shuttle.reference.FlowReference
 
 internal class FlowReferenceImpl<E>(

@@ -4,7 +4,7 @@ import shuttle.client.compiler.Label
 import shuttle.client.compiler.SourceFrame
 import shuttle.client.compiler.variable.VariableRegistry
 import shuttle.client.dsl.BlockScope
-import shuttle.instruction.Instruction
+import shuttle.internal.instruction.Instruction
 
 internal interface Block<R> {
 

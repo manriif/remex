@@ -11,8 +11,8 @@ import shuttle.client.dsl.ServiceLambdaScope
 import shuttle.client.field.ExportField
 import shuttle.client.field.ExportFields
 import shuttle.client.field.FieldGetter
-import shuttle.instruction.CreateLambdaInstruction
-import shuttle.instruction.EndTaskInstruction
+import shuttle.internal.instruction.CreateLambdaInstruction
+import shuttle.internal.instruction.EndTaskInstruction
 import shuttle.reference.Reference
 
 internal class ServiceLambdaImpl(

@@ -7,15 +7,15 @@ import shuttle.client.compiler.reference.mapLeaves
 import shuttle.client.compiler.variable.LocalVariable
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.TimedValue
-import shuttle.instruction.DelayDurationTimeInstruction
-import shuttle.instruction.DelayTimeInstruction
-import shuttle.instruction.ElapsedTimeInstruction
-import shuttle.instruction.MarkTimeInstruction
+import shuttle.internal.instruction.DelayDurationTimeInstruction
+import shuttle.internal.instruction.DelayTimeInstruction
+import shuttle.internal.instruction.ElapsedTimeInstruction
+import shuttle.internal.instruction.MarkTimeInstruction
+import shuttle.internal.value.ValueType
 import shuttle.reference.CompositeReference
 import shuttle.reference.LongReference
 import shuttle.stdlib.DurationMapper
 import shuttle.stdlib.DurationParts
-import shuttle.value.ValueType
 import kotlin.time.Duration
 
 // Durations a block scope measures, and the delays it waits.

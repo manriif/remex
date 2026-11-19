@@ -1,6 +1,6 @@
 package shuttle.client.field
 
-import shuttle.value.ValueType
+import shuttle.internal.value.ValueType
 
 // Below a nullable model every leaf is nullable, absent with the model.
 internal fun ValueType<*>.orNullable(): ValueType<*> = when (this) {

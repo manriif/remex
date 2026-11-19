@@ -2,7 +2,7 @@ package shuttle.client.compiler.block
 
 import shuttle.client.compiler.Label
 import shuttle.client.compiler.variable.LocalVariable
-import shuttle.instruction.ToJumpInstruction
+import shuttle.internal.instruction.ToJumpInstruction
 
 // A lambda a program defines once, like val listener: ... by Lambda { ... }. Every call passing it
 // gets that lambda, so the server gets the same function, like to remove a listener it added.

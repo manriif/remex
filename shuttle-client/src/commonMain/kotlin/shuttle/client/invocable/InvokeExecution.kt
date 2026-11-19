@@ -7,8 +7,8 @@ import shuttle.client.session.ClientSession
 import shuttle.client.session.SessionManager
 import shuttle.client.stream.InvocationStreams
 import shuttle.client.stream.encodeCollectors
-import shuttle.codec.encodeCollection
-import shuttle.session.MessageKind
+import shuttle.internal.codec.encodeCollection
+import shuttle.internal.session.MessageKind
 import shuttle.transport.Writer
 
 // Invokes a program with its input. A flow of its output collects through the same program.

@@ -2,6 +2,9 @@ package shuttle.client.compiler.block
 
 import shuttle.client.compiler.literal.LiteralScopeImpl
 import shuttle.client.compiler.reference.copy
+import shuttle.internal.instruction.AddArithmeticOperationInstruction
+import shuttle.internal.instruction.LtComparisonOperationInstruction
+import shuttle.internal.value.ValueType
 import shuttle.reference.PairReference
 import shuttle.reference.DoubleReference
 import shuttle.client.compiler.reference.PairReferenceImpl
@@ -35,8 +38,6 @@ import shuttle.client.compiler.reference.zipLeaves
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.reference.ComparatorReference
 import shuttle.client.dsl.reference.ComparatorKey
-import shuttle.instruction.AddArithmeticOperationInstruction
-import shuttle.instruction.LtComparisonOperationInstruction
 import shuttle.reference.BooleanReference
 import shuttle.reference.CollectionReference
 import shuttle.reference.IntReference
@@ -45,7 +46,6 @@ import shuttle.reference.NumberReference
 import shuttle.reference.OptionalReference
 import shuttle.reference.StringReference
 import shuttle.reference.TypedReference
-import shuttle.value.ValueType
 
 // The collection functions of a block, compiled to loops written with the block's own DSL.
 // A lambda runs in the loop body, so it may use the whole DSL.

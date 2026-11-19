@@ -5,9 +5,9 @@ import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.literal.LiteralScopeImpl
 import shuttle.client.compiler.reference.operand.operation
 import shuttle.client.compiler.reference.ReferenceInternal.Companion.referenceImpl
-import shuttle.instruction.GetOperationInstruction
-import shuttle.instruction.SetByteArrayInstruction
-import shuttle.instruction.SizeOperationInstruction
+import shuttle.internal.instruction.GetOperationInstruction
+import shuttle.internal.instruction.SetByteArrayInstruction
+import shuttle.internal.instruction.SizeOperationInstruction
 import shuttle.reference.BooleanReference
 import shuttle.reference.ByteReference
 import shuttle.reference.IntReference

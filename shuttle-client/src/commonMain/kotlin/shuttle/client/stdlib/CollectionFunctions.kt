@@ -83,7 +83,6 @@ import shuttle.reference.SetReference
 import shuttle.reference.ShortReference
 import shuttle.reference.StringReference
 import shuttle.reference.TypedReference
-import kotlin.jvm.JvmName
 import shuttle.client.stdlib.dsl.UnsupportedOperationException as UnsupportedOperationFault
 
 // The collection functions of the stdlib, like those of kotlin.collections, written with the DSL.
@@ -295,45 +294,33 @@ public interface CollectionFunctions : StdlibClientServiceInlines {
         selector: BlockScope<Return>.(T) -> R
     ): R = bestOfLoop(receiver, selector, max = false)
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("sumOfByte")
     context(provider: StdlibClientService.Provider)
-    override fun <Return> BlockScope<Return>.sum(
+    override fun <Return> BlockScope<Return>.sumOfByte(
         receiver: CollectionReference<ByteReference>
     ): IntReference = sumLoop(mapLoop(receiver) { it.ToInt() })
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("sumOfShort")
     context(provider: StdlibClientService.Provider)
-    override fun <Return> BlockScope<Return>.sum(
+    override fun <Return> BlockScope<Return>.sumOfShort(
         receiver: CollectionReference<ShortReference>
     ): IntReference = sumLoop(mapLoop(receiver) { it.ToInt() })
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("sumOfInt")
     context(provider: StdlibClientService.Provider)
-    override fun <Return> BlockScope<Return>.sum(
+    override fun <Return> BlockScope<Return>.sumOfInt(
         receiver: CollectionReference<IntReference>
     ): IntReference = sumLoop(receiver)
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("sumOfLong")
     context(provider: StdlibClientService.Provider)
-    override fun <Return> BlockScope<Return>.sum(
+    override fun <Return> BlockScope<Return>.sumOfLong(
         receiver: CollectionReference<LongReference>
     ): LongReference = sumLoop(receiver)
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("sumOfFloat")
     context(provider: StdlibClientService.Provider)
-    override fun <Return> BlockScope<Return>.sum(
+    override fun <Return> BlockScope<Return>.sumOfFloat(
         receiver: CollectionReference<FloatReference>
     ): FloatReference = sumLoop(receiver)
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("sumOfDouble")
     context(provider: StdlibClientService.Provider)
-    override fun <Return> BlockScope<Return>.sum(
+    override fun <Return> BlockScope<Return>.sumOfDouble(
         receiver: CollectionReference<DoubleReference>
     ): DoubleReference = sumLoop(receiver)
 

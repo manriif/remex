@@ -6,7 +6,7 @@ import shuttle.client.compiler.reference.contains
 import shuttle.client.compiler.reference.impl
 import shuttle.client.dsl.BlockDsl
 import shuttle.client.dsl.BlockScope
-import shuttle.instruction.Instruction
+import shuttle.internal.instruction.Instruction
 import shuttle.reference.CollectionReference
 
 // A when on a subject read once before, whose branches jump in one go from a switch on its

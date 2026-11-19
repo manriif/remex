@@ -1,7 +1,6 @@
 package shuttle.client.invocable
 
 import shuttle.adapter.ExportAdapter
-import shuttle.bytecode.Symbols
 import shuttle.client.adapter.ExporterImpl
 import shuttle.client.adapter.ReferenceImportAdapter
 import shuttle.client.adapter.ReferenceImporterImpl
@@ -18,9 +17,10 @@ import shuttle.client.program.CompiledProgram
 import shuttle.client.stream.Stream
 import shuttle.client.stream.InputCallback
 import shuttle.client.stream.StreamCollector
-import shuttle.instruction.LocalPushVariableInstruction
-import shuttle.session.CallbackLayouts
-import shuttle.session.ProgramLayouts
+import shuttle.internal.bytecode.Symbols
+import shuttle.internal.instruction.LocalPushVariableInstruction
+import shuttle.internal.session.CallbackLayouts
+import shuttle.internal.session.ProgramLayouts
 
 internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
     private val invoker: Invoker,

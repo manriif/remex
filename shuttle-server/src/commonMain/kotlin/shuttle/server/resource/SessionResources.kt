@@ -2,7 +2,7 @@ package shuttle.server.resource
 
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import shuttle.value.ResourceId
+import shuttle.internal.value.ResourceId
 import kotlin.random.Random
 
 // The resources a session keeps for its client: those its invocations exported.

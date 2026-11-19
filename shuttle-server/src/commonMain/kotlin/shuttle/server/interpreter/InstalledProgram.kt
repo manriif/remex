@@ -1,9 +1,9 @@
 package shuttle.server.interpreter
 
-import shuttle.ShuttleBinary
-import shuttle.instruction.Instruction
-import shuttle.session.ProgramLayouts
-import shuttle.value.ValueType
+import shuttle.internal.ShuttleBinary
+import shuttle.internal.instruction.Instruction
+import shuttle.internal.session.ProgramLayouts
+import shuttle.internal.value.ValueType
 
 // A program as the client installed it, decoded once and shared by its invocations.
 internal class InstalledProgram(binary: ShuttleBinary) {

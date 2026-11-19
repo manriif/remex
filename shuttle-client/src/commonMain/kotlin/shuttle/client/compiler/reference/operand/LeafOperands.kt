@@ -5,7 +5,7 @@ import shuttle.adapter.SealedTwin
 import shuttle.client.dsl.literal.NullLiterals
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.reference.ReferenceInternal.Companion.referenceImpl
-import shuttle.instruction.NullLiteralInstruction
+import shuttle.internal.instruction.NullLiteralInstruction
 import shuttle.reference.Reference
 
 // Pushes a leaf. A leaf of an absent nullable model has no reference, it is null, like Null.

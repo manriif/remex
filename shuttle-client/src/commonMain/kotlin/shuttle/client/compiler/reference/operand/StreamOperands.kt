@@ -4,8 +4,8 @@ import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.block.Task
 import shuttle.client.compiler.variable.LocalVariable
-import shuttle.instruction.ImportNestedStreamInstruction
-import shuttle.instruction.PullStreamInstruction
+import shuttle.internal.instruction.ImportNestedStreamInstruction
+import shuttle.internal.instruction.PullStreamInstruction
 
 // What pushes the handle of an element, read field by field: the current element of a flow loop,
 // or an element of a list.

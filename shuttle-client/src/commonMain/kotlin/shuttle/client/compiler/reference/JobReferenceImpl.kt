@@ -4,11 +4,11 @@ import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.Operand
 import shuttle.client.dsl.reference.DeferredReference
 import shuttle.client.dsl.reference.JobReference
-import shuttle.instruction.Instruction
-import shuttle.instruction.IsActiveTaskInstruction
-import shuttle.instruction.IsCancelledTaskInstruction
-import shuttle.instruction.IsCompletedTaskInstruction
-import shuttle.value.ValueType
+import shuttle.internal.instruction.Instruction
+import shuttle.internal.instruction.IsActiveTaskInstruction
+import shuttle.internal.instruction.IsCancelledTaskInstruction
+import shuttle.internal.instruction.IsCompletedTaskInstruction
+import shuttle.internal.value.ValueType
 import shuttle.reference.BooleanReference
 
 internal class JobReferenceImpl(override val operand: Operand) : JobReference() {

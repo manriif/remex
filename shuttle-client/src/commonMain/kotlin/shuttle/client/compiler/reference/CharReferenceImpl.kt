@@ -8,15 +8,15 @@ import shuttle.client.compiler.range.ProgressionImpl
 import shuttle.client.compiler.range.ProgressionKind
 import shuttle.client.dsl.range.CharReferenceRange
 import shuttle.client.dsl.range.Progression
-import shuttle.instruction.AddArithmeticOperationInstruction
-import shuttle.instruction.DecArithmeticOperationInstruction
-import shuttle.instruction.GtComparisonOperationInstruction
-import shuttle.instruction.GteComparisonOperationInstruction
-import shuttle.instruction.IncArithmeticOperationInstruction
-import shuttle.instruction.IntConversionInstruction
-import shuttle.instruction.LtComparisonOperationInstruction
-import shuttle.instruction.LteComparisonOperationInstruction
-import shuttle.instruction.SubArithmeticOperationInstruction
+import shuttle.internal.instruction.AddArithmeticOperationInstruction
+import shuttle.internal.instruction.DecArithmeticOperationInstruction
+import shuttle.internal.instruction.GtComparisonOperationInstruction
+import shuttle.internal.instruction.GteComparisonOperationInstruction
+import shuttle.internal.instruction.IncArithmeticOperationInstruction
+import shuttle.internal.instruction.IntConversionInstruction
+import shuttle.internal.instruction.LtComparisonOperationInstruction
+import shuttle.internal.instruction.LteComparisonOperationInstruction
+import shuttle.internal.instruction.SubArithmeticOperationInstruction
 import shuttle.reference.IntReference
 import shuttle.reference.CharReference
 

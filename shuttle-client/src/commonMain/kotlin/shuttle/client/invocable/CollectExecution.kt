@@ -11,12 +11,12 @@ import shuttle.client.session.SessionManager
 import shuttle.client.stream.ExecutionStreams
 import shuttle.client.stream.InvocationStreams
 import shuttle.client.stream.encodeCollectors
-import shuttle.codec.encode
-import shuttle.session.FlowClosure
-import shuttle.session.LayoutTable
-import shuttle.session.crossingCapacity
-import shuttle.session.MessageKind
-import shuttle.session.encodeClosure
+import shuttle.internal.codec.encode
+import shuttle.internal.session.FlowClosure
+import shuttle.internal.session.LayoutTable
+import shuttle.internal.session.MessageKind
+import shuttle.internal.session.crossingCapacity
+import shuttle.internal.session.encodeClosure
 import shuttle.transport.Reader
 import shuttle.transport.Writer
 

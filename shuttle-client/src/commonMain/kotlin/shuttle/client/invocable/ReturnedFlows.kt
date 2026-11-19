@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.flow
 import shuttle.adapter.ExportAdapter
 import shuttle.client.program.CompiledProgram
 import shuttle.client.session.SessionManager
-import shuttle.session.FlowClosure
+import shuttle.internal.session.FlowClosure
 
 // Builds the flows a decoded output holds.
 internal interface ReturnedFlows {

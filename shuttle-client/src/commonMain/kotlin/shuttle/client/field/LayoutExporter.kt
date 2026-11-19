@@ -22,6 +22,8 @@ import shuttle.client.compiler.reference.SealedReferenceImpl
 import shuttle.client.compiler.reference.SetReferenceImpl
 import shuttle.client.compiler.reference.TripleReferenceImpl
 import shuttle.client.compiler.reference.operand.ElementHandle
+import shuttle.internal.session.Layout
+import shuttle.internal.value.ValueType
 import shuttle.reference.ArrayReference
 import shuttle.reference.BuiltinReference
 import shuttle.reference.CompositeReference
@@ -35,8 +37,6 @@ import shuttle.reference.ResourceReference
 import shuttle.reference.SealedReference
 import shuttle.reference.SetReference
 import shuttle.reference.TripleReference
-import shuttle.session.Layout
-import shuttle.value.ValueType
 
 // Lays out the leaves of an export in the adapter order, one layout per leaf, like the client reads
 // a received export. A collection, a map, a sealed value or a flow points to the elements it holds.

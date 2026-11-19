@@ -21,7 +21,14 @@
  */
 plugins {
     alias(libs.plugins.android.multiplatformLibrary)
-    alias(libs.plugins.conventions.kmp)
+    alias(konventionsLibs.plugins.common)
+    alias(konventionsLibs.plugins.kmp)
+}
+
+local {
+    name = "Shuttle Transport Ktor"
+    description = "What the Ktor transports of Shuttle share."
+    namespace = "shuttle.transport.ktor"
 }
 
 kotlin {

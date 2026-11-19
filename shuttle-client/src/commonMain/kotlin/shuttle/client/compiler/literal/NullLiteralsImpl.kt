@@ -4,7 +4,7 @@ import shuttle.client.compiler.block.InstructionOperand.Companion.toOperand
 import shuttle.client.compiler.reference.BuiltinType
 import shuttle.client.dsl.literal.NullLiterals
 import shuttle.client.compiler.reference.OptionalReferenceImpl
-import shuttle.instruction.NullLiteralInstruction
+import shuttle.internal.instruction.NullLiteralInstruction
 import shuttle.reference.OptionalReference
 import shuttle.reference.BuiltinReference
 

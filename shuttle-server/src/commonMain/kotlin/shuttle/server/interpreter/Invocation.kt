@@ -18,7 +18,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import shuttle.instruction.ProduceStreamInstruction
+import shuttle.internal.instruction.ProduceStreamInstruction
+import shuttle.internal.session.FlowClosure
+import shuttle.internal.session.Layout
+import shuttle.internal.session.Leaf
+import shuttle.internal.value.ValueType
 import shuttle.server.ExpiredLambdaException
 import shuttle.server.adapter.FunctionArgumentReader
 import shuttle.server.adapter.FunctionResultWriter
@@ -28,11 +32,7 @@ import shuttle.server.fault.ServerFault
 import shuttle.server.function.ServerFunction
 import shuttle.server.resource.ResourceKey
 import shuttle.server.resource.SessionResources
-import shuttle.session.FlowClosure
-import shuttle.session.Layout
-import shuttle.session.Leaf
 import shuttle.transport.Writer
-import shuttle.value.ValueType
 
 // One run of an installed program: its tasks, the handles they share and the exports.
 // Tasks run concurrently on a single thread, so they share their state without locks.
@@ -549,36 +549,87 @@ private fun Element.faultLeaves(): List<Leaf?> = leaves.map { it.faultLeaf() }
 // A leaf leaving the invocation. A resource leaves by the id the session keeps it under, a
 // collection as the leaves of its elements, a flow as its closure, a sealed value as its case and
 // the leaves of its fields.
+internal suspend fun RuntimeValue.leaf(resources: SessionResources): Leaf? =
+    if (this is RuntimeValue.OfHandle) handleLeaf(this, resources) else valueLeaf()
+
+// The resources a handle holds are kept first, then its flows closed over, so a flow finds the
+// resources it reads kept. The leaves are built after, without suspending for each of them.
+private suspend fun handleLeaf(handle: RuntimeValue.OfHandle, resources: SessionResources): Leaf? {
+    val held = mutableListOf<Any>()
+    handle.collectHeld(held)
+
+    val kept = HashMap<Any, Leaf>()
+
+    held.forEach { value ->
+        if (value is AutoCloseable) {
+            kept[ResourceKey(value)] = Leaf.OfResource(resources.keep(value))
+        }
+    }
+
+    held.forEach { value ->
+        if (value is FlowSource.Produced) {
+            kept[value] = Leaf.OfFlow(value.closure(resources))
+        }
+    }
+
+    return handle.leafOf(kept)
+}
+
+private fun RuntimeValue.valueLeaf(): Leaf? = asLeafValue().leaf?.let(Leaf::OfValue)
+
+// The resources and flows a value holds, in its elements too.
 @Suppress("UNCHECKED_CAST")
-internal suspend fun RuntimeValue.leaf(resources: SessionResources): Leaf? = when (this) {
-    is RuntimeValue.OfHandle -> when (val handle = value) {
+private fun RuntimeValue.collectHeld(held: MutableList<Any>) {
+    if (this !is RuntimeValue.OfHandle) {
+        return
+    }
+
+    when (val handle = value) {
         is HeldObject -> invalid("A handle never leaves the server")
-        is FlowSource.Produced -> Leaf.OfFlow(handle.closure(resources))
-        is SealedValue -> Leaf.OfSealed(handle.case, handle.fields.leaves(resources))
+        is FlowSource.Produced -> held += handle
+        is SealedValue -> handle.fields.collectHeld(held)
         is FlowSource.Client -> invalid("A flow of the client cannot leave the server")
-        is AutoCloseable -> Leaf.OfResource(resources.keep(handle))
-        is Set<*> -> Leaf.OfSet((handle as Elements).leaves(resources))
-        is Map<*, *> -> Leaf.OfMap((handle as Map<Element, Element>).leaves(resources))
+        is AutoCloseable -> held += handle
+
+        is Map<*, *> -> (handle as Map<Element, Element>).forEach { (key, value) ->
+            key.collectHeld(held)
+            value.collectHeld(held)
+        }
+
+        is kotlin.collections.Collection<*> -> (handle as Elements).forEach { it.collectHeld(held) }
+        else -> invalid("A handle cannot leave the server")
+    }
+}
+
+private fun Element.collectHeld(held: MutableList<Any>) = leaves.forEach { it.collectHeld(held) }
+
+// The leaf of a value whose resources and flows have theirs already.
+@Suppress("UNCHECKED_CAST")
+private fun RuntimeValue.leafOf(kept: Map<Any, Leaf>): Leaf? = when (this) {
+    is RuntimeValue.OfHandle -> when (val handle = value) {
+        is FlowSource.Produced -> kept.getValue(handle)
+        is SealedValue -> Leaf.OfSealed(handle.case, handle.fields.leafOf(kept))
+        is AutoCloseable -> kept.getValue(ResourceKey(handle))
+        is Set<*> -> Leaf.OfSet((handle as Elements).map { it.leafOf(kept) })
+
+        is Map<*, *> -> Leaf.OfMap(
+            (handle as Map<Element, Element>).entries.map { (key, value) ->
+                key.leafOf(kept) to value.leafOf(kept)
+            }
+        )
 
         // A list, an array, or a view like the values of a map.
-        is kotlin.collections.Collection<*> -> Leaf.OfList((handle as Elements).leaves(resources))
+        is kotlin.collections.Collection<*> -> {
+            Leaf.OfList((handle as Elements).map { it.leafOf(kept) })
+        }
+
         else -> invalid("A handle cannot leave the server")
     }
 
-    else -> asLeafValue().leaf?.let(Leaf::OfValue)
+    else -> valueLeaf()
 }
 
-private suspend fun Elements.leaves(resources: SessionResources): List<List<Leaf?>> =
-    map { element -> element.leaves(resources) }
-
-private suspend fun Map<Element, Element>.leaves(
-    resources: SessionResources
-): List<Pair<List<Leaf?>, List<Leaf?>>> = entries.map { (key, value) ->
-    key.leaves(resources) to value.leaves(resources)
-}
-
-private suspend fun Element.leaves(resources: SessionResources): List<Leaf?> =
-    leaves.map { it.leaf(resources) }
+private fun Element.leafOf(kept: Map<Any, Leaf>): List<Leaf?> = leaves.map { it.leafOf(kept) }
 
 // A collection of the kind, each element given by its leaves. A program may change it.
 internal fun collectionHandle(

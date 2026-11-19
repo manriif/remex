@@ -6,7 +6,7 @@ import shuttle.client.compiler.reference.capability.IntRangeableImpl
 import shuttle.client.compiler.reference.capability.NumericImpl
 import shuttle.client.compiler.reference.capability.IntRangeable
 import shuttle.client.compiler.reference.capability.Numeric
-import shuttle.instruction.IntConversionInstruction
+import shuttle.internal.instruction.IntConversionInstruction
 import shuttle.reference.ByteReference
 import shuttle.client.compiler.reference.capability.IntegerNarrowable
 import shuttle.client.compiler.reference.capability.IntegerNarrowableImpl

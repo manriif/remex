@@ -17,11 +17,6 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.declarations.FirTypeParameterRef
-import org.jetbrains.kotlin.fir.expressions.FirAnnotation
-import org.jetbrains.kotlin.fir.expressions.builder.buildAnnotation
-import org.jetbrains.kotlin.fir.expressions.builder.buildAnnotationArgumentMapping
-import org.jetbrains.kotlin.fir.expressions.builder.buildLiteralExpression
-import org.jetbrains.kotlin.fir.toFirResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.ConeAttributes
 import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.fir.types.ConeKotlinType
@@ -34,9 +29,7 @@ import org.jetbrains.kotlin.fir.scopes.impl.toConeType
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
-import org.jetbrains.kotlin.name.JvmStandardClassIds
 import org.jetbrains.kotlin.name.StandardClassIds
-import org.jetbrains.kotlin.types.ConstantValueKind
 import org.jetbrains.kotlin.types.Variance
 import shuttle.compiler.Shuttle
 import shuttle.compiler.Shuttle.Annotation.ClientService
@@ -82,7 +75,7 @@ internal class ClientServiceInlinesExtension(session: FirSession) :
         val clientService = classSymbol.inlinesOf ?: return emptySet()
         val service = clientService.serviceSymbol(session) ?: return emptySet()
 
-        return service.signatureInlines().mapTo(mutableSetOf()) { it.name }
+        return service.signatureInlines().mapTo(mutableSetOf()) { it.member ?: it.name }
     }
 
     override fun generateFunctions(
@@ -94,12 +87,13 @@ internal class ClientServiceInlinesExtension(session: FirSession) :
         val service = clientService.implementedService(session) ?: return emptyList()
 
         return service.inlines
-            .filter { it.name == callableId.callableName }
+            .filter { it.member == callableId.callableName }
             .mapNotNull { member(owner, clientService.classId, it) }
     }
 
-    // Null when a type has no reference, which the service checker reports. A JVM name the
-    // service gives tells apart the overloads its erasure would not.
+    // Null when a type has no reference, which the service checker reports. Named by the member
+    // the service gives, which tells apart overloads Kotlin/Wasm mixes up, like sum on
+    // Iterable<Byte> and on Iterable<Int>.
     private fun member(
         owner: FirClassSymbol<*>,
         clientService: ClassId,
@@ -114,7 +108,7 @@ internal class ClientServiceInlinesExtension(session: FirSession) :
         val output = inline.output!!
         val provider = clientService.createNestedClassId(ClientServiceNames.provider)
 
-        val function = createMemberFunction(owner, Key, inline.name, { parameters ->
+        val function = createMemberFunction(owner, Key, inline.member, { parameters ->
             Types(parameters).reference(output)
         }) {
             modality = ABSTRACT
@@ -149,7 +143,6 @@ internal class ClientServiceInlinesExtension(session: FirSession) :
         }
 
         function.replaceContextParameters(context)
-        inline.jvmName?.let { function.replaceAnnotations(listOf(jvmName(it))) }
 
         return function.symbol
     }
@@ -262,17 +255,6 @@ internal class ClientServiceInlinesExtension(session: FirSession) :
                 isMarkedNullable = nullable,
                 attributes = type.attributes
             )
-        }
-    }
-
-    // @JvmName(name)
-    private fun jvmName(name: String): FirAnnotation = buildAnnotation {
-        annotationTypeRef = JvmStandardClassIds.Annotations.JvmName.constructClassLikeType()
-            .toFirResolvedTypeRef()
-
-        argumentMapping = buildAnnotationArgumentMapping {
-            mapping[Name.identifier("name")] =
-                buildLiteralExpression(null, ConstantValueKind.String, name, setType = true)
         }
     }
 

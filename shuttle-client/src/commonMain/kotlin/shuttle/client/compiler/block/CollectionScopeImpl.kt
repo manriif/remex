@@ -52,6 +52,7 @@ import shuttle.client.dsl.reference.MutableSetReference
 import shuttle.client.dsl.reference.StringBuilderReference
 import shuttle.client.fault.CatchableImpl.Companion.impl
 import shuttle.client.invocable.InvocableImpl.Companion.impl
+import shuttle.internal.value.ValueType.OfString
 import shuttle.reference.ArrayReference
 import shuttle.reference.BooleanReference
 import shuttle.reference.CharReference
@@ -63,7 +64,6 @@ import shuttle.reference.OptionalReference
 import shuttle.reference.PairReference
 import shuttle.reference.SetReference
 import shuttle.reference.StringReference
-import shuttle.value.ValueType.OfString
 import shuttle.reference.ByteArrayReference
 import shuttle.reference.ByteReference
 import shuttle.reference.TypedReference

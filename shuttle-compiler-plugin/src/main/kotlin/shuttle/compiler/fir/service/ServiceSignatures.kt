@@ -47,7 +47,6 @@ import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
-import org.jetbrains.kotlin.name.JvmStandardClassIds
 import org.jetbrains.kotlin.types.ConstantValueKind
 import org.jetbrains.kotlin.types.Variance
 import shuttle.compiler.Kotlinx
@@ -85,7 +84,8 @@ internal class SignatureFunction(
     val annotations: List<ClassId> = emptyList(),
     val marker: ClassId? = null,
     val typeParameters: List<SignatureTypeParameter> = emptyList(),
-    val jvmName: String? = null,
+    // The name the client service writes an inline function under, when the service gives one.
+    val member: Name? = null,
     val crossinline: Set<Name> = emptySet(),
     val ignorable: Boolean = false,
     val infix: Boolean = false,
@@ -557,7 +557,7 @@ private fun FirNamedFunction.signature(
         annotations = annotationClasses,
         marker = member?.classId,
         typeParameters = signatureTypeParameters,
-        jvmName = annotations.jvmName(file),
+        member = annotations.inlineMember(file),
         crossinline = crossinline.map { it.name }.toSet(),
         ignorable = annotations.any { it.classIdIn(file) == IgnorableAnnotation },
         infix = status.isInfix,
@@ -589,14 +589,16 @@ private fun SignatureType.varargArray(): SignatureType {
     return SignatureType(StandardClassIds.Array, nullable = false, arguments = listOf(element))
 }
 
-// The name a @JvmName gives, read as written.
-private fun List<FirAnnotation>.jvmName(file: FirFile?): String? {
-    val annotation = firstOrNull { it.classIdIn(file) == JvmNameAnnotation } ?: return null
+// The member an @Inline names, read as written. Its only argument is the member.
+private fun List<FirAnnotation>.inlineMember(file: FirFile?): Name? {
+    val annotation = firstOrNull { it.classIdIn(file) == InlineAnnotation } ?: return null
     val written = annotation.argumentMapping.mapping.values.firstOrNull()
         ?: (annotation as? FirAnnotationCall)?.argumentList?.arguments?.firstOrNull()
 
     val argument = (written as? FirNamedArgumentExpression)?.expression ?: written
-    return (argument as? FirLiteralExpression)?.value as? String
+    val member = (argument as? FirLiteralExpression)?.value as? String
+
+    return member?.takeIf { it.isNotEmpty() }?.let(Name::identifier)
 }
 
 private val FirExpression?.isNullLiteral: Boolean
@@ -613,7 +615,6 @@ private fun FirAnnotation.classIdIn(file: FirFile?): ClassId? =
 private val InlineAnnotation = Shuttle.Annotation.Inline.classId
 private val CrossinlineAnnotation = Shuttle.Annotation.Crossinline.classId
 private val ClientCallbackAnnotation = Shuttle.Annotation.ClientCallback.classId
-private val JvmNameAnnotation = JvmStandardClassIds.Annotations.JvmName
 private val IgnorableAnnotation = StandardClassIds.Annotations.IgnorableReturnValue
 private val AnyClass = StandardClassIds.Any
 private val ProgramOnlyAnnotation = Shuttle.Annotation.ProgramOnly.classId

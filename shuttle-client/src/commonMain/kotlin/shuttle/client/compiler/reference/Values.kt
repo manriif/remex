@@ -1,5 +1,8 @@
 package shuttle.client.compiler.reference
 
+import shuttle.internal.instruction.EqComparisonOperationInstruction
+import shuttle.internal.instruction.NullLiteralInstruction
+import shuttle.internal.value.ValueType
 import shuttle.reference.SealedReference
 import shuttle.adapter.SealedTwin
 import shuttle.reference.HandleReference
@@ -24,9 +27,6 @@ import shuttle.client.compiler.block.InstructionOperand.Companion.toOperand
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.literal.LiteralScopeImpl
 import shuttle.client.compiler.reference.operand.operation
-import shuttle.instruction.EqComparisonOperationInstruction
-import shuttle.instruction.NullLiteralInstruction
-import shuttle.value.ValueType
 import shuttle.reference.BooleanReference
 import shuttle.reference.StringReference
 import shuttle.reference.FlowReference

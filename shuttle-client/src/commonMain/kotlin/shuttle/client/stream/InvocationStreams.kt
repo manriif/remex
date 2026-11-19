@@ -18,10 +18,10 @@ import shuttle.client.field.decode
 import shuttle.client.invocable.ReturnedFlows
 import shuttle.client.program.CompiledProgram
 import shuttle.client.session.ClientSession
-import shuttle.codec.encode
-import shuttle.codec.encodeCollection
-import shuttle.session.MessageKind
-import shuttle.session.StreamStatus
+import shuttle.internal.codec.encode
+import shuttle.internal.codec.encodeCollection
+import shuttle.internal.session.MessageKind
+import shuttle.internal.session.StreamStatus
 import shuttle.transport.Reader
 import shuttle.transport.Writer
 import kotlin.math.max
@@ -105,7 +105,10 @@ internal class InvocationStreams<Input>(
 
         @Suppress("UNCHECKED_CAST")
         val adapter = target.adapter as ExportAdapter<Any?, Any?>
-        val collector: FlowCollector<Any?> = target.collector(input)
+        val collector: FlowCollector<Any?> = checkNotNull(target.collector(input)) {
+            "The server emitted to collector $index, which the input does not give"
+        }
+
         val layout = layouts.collectors[index.toInt()]
 
         repeat(message.readInt()) {

@@ -21,20 +21,20 @@ import shuttle.client.compiler.reference.operand.emitLeaf
 import shuttle.client.dsl.literal.NullLiterals
 import shuttle.client.field.FieldGetter
 import shuttle.client.field.pulledFrom
-import shuttle.instruction.CaseSealedInstruction
-import shuttle.instruction.CreateSealedInstruction
-import shuttle.instruction.Instruction
-import shuttle.instruction.IsNotNullComparisonOperationInstruction
-import shuttle.instruction.IsNullComparisonOperationInstruction
-import shuttle.instruction.NullLiteralInstruction
-import shuttle.instruction.SwitchSealedInstruction
+import shuttle.internal.instruction.CaseSealedInstruction
+import shuttle.internal.instruction.CreateSealedInstruction
+import shuttle.internal.instruction.Instruction
+import shuttle.internal.instruction.IsNotNullComparisonOperationInstruction
+import shuttle.internal.instruction.IsNullComparisonOperationInstruction
+import shuttle.internal.instruction.NullLiteralInstruction
+import shuttle.internal.instruction.SwitchSealedInstruction
+import shuttle.internal.toShortChecking
+import shuttle.internal.value.ValueType
 import shuttle.reference.BooleanReference
 import shuttle.reference.OptionalReference
 import shuttle.reference.Reference
 import shuttle.reference.SealedReference
 import shuttle.reference.StringReference
-import shuttle.toShortChecking
-import shuttle.value.ValueType
 
 // A sealed value as one leaf, a handle holding its case and the fields of that case, or null for
 // a nullable one. Its type lists the cases it may hold.

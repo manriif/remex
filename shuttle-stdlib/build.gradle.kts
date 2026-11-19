@@ -23,6 +23,14 @@ plugins {
     alias(libs.plugins.android.multiplatformLibrary)
     alias(libs.plugins.conventions.kmp)
     alias(libs.plugins.shuttle)
+    alias(konventionsLibs.plugins.common)
+    alias(konventionsLibs.plugins.kmp)
+}
+
+local {
+    name = "Shuttle Stdlib"
+    description = "The Kotlin types and functions that Shuttle programs use."
+    namespace = "shuttle.stdlib"
 }
 
 kotlin {

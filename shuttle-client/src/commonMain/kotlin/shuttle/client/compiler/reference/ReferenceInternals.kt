@@ -5,12 +5,12 @@ package shuttle.client.compiler.reference
 import shuttle.client.compiler.block.HasOperand
 import shuttle.client.compiler.block.Operand
 import shuttle.client.dsl.literal.LiteralScope
+import shuttle.internal.value.ValueType
 import shuttle.reference.BooleanReference
 import shuttle.reference.BuiltinReference
 import shuttle.reference.OptionalReference
 import shuttle.reference.Reference
 import shuttle.reference.StringReference
-import shuttle.value.ValueType
 
 internal interface ReferenceInternal<out R : Reference> : Reference, HasOperand {
 

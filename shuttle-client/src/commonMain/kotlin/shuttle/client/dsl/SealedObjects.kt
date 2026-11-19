@@ -9,11 +9,11 @@ import shuttle.client.compiler.reference.capability.numeric
 import shuttle.client.compiler.reference.equalsOf
 import shuttle.client.compiler.reference.impl
 import shuttle.client.compiler.reference.transfer
+import shuttle.internal.value.Value
 import shuttle.reference.BooleanReference
 import shuttle.reference.CompositeReference
 import shuttle.reference.IntReference
 import shuttle.reference.SealedObjectReference
-import shuttle.value.Value
 
 // Whether it is one of the objects the value stands for, like Kotlin's is: the object itself, or
 // any object of the class of a companion. Its generated Is passes the objects.

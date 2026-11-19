@@ -2,6 +2,7 @@
 
 package shuttle.client.dsl.reference
 
+import shuttle.internal.instruction.SubArithmeticOperationInstruction
 import shuttle.reference.CollectionReference
 import shuttle.client.compiler.reference.shuffled
 import shuttle.client.compiler.reference.dropLast
@@ -42,7 +43,6 @@ import shuttle.reference.BooleanReference
 import shuttle.reference.IntReference
 import shuttle.client.compiler.reference.BuiltinType
 import shuttle.client.compiler.reference.capability.arithmetic
-import shuttle.instruction.SubArithmeticOperationInstruction
 
 // An array, which programs create and change in a block, like a Kotlin array. Like Kotlin, ToList
 // copies it.

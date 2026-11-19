@@ -22,6 +22,14 @@
 plugins {
     alias(libs.plugins.android.multiplatformLibrary)
     alias(libs.plugins.conventions.kmp)
+    alias(konventionsLibs.plugins.internal)
+    alias(konventionsLibs.plugins.kmp)
+}
+
+local {
+    name = "Shuttle Internal"
+    description = "The program binary and the wire values that the Shuttle client and server share."
+    namespace = "shuttle.internal"
 }
 
 kotlin {

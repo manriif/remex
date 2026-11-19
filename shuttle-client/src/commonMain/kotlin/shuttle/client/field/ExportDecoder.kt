@@ -1,6 +1,11 @@
 package shuttle.client.field
 
 import shuttle.client.compiler.reference.SealedReferenceImpl
+import shuttle.internal.session.FlowClosure
+import shuttle.internal.session.Leaf
+import shuttle.internal.session.decodeLeaf
+import shuttle.internal.value.ResourceId
+import shuttle.internal.value.ValueType
 import shuttle.reference.SealedReference
 import shuttle.adapter.SealedType
 import shuttle.reference.HandleReference
@@ -56,12 +61,7 @@ import shuttle.reference.ResourceReference
 import shuttle.reference.ShortReference
 import shuttle.reference.StringReference
 import shuttle.resource.ResourceHandle
-import shuttle.session.FlowClosure
-import shuttle.session.Leaf
-import shuttle.session.decodeLeaf
 import shuttle.transport.Reader
-import shuttle.value.ResourceId
-import shuttle.value.ValueType
 import shuttle.reference.BuiltinReference
 import shuttle.client.adapter.BuiltinExporter
 

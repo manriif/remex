@@ -2,8 +2,8 @@ package shuttle.client.fault
 
 import shuttle.client.service.RegisteredService
 import shuttle.client.session.ClientSession
-import shuttle.codec.encodeCollection
-import shuttle.session.encodeLeaf
+import shuttle.internal.codec.encodeCollection
+import shuttle.internal.session.encodeLeaf
 import shuttle.stdlib.STDLIB_SERVICE
 import shuttle.transport.Writer
 

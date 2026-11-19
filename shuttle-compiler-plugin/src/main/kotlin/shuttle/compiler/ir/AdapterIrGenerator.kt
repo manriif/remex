@@ -22,6 +22,15 @@ import org.jetbrains.kotlin.ir.builders.irNull
 import org.jetbrains.kotlin.ir.builders.irInt
 import org.jetbrains.kotlin.ir.builders.irReturn
 import org.jetbrains.kotlin.ir.builders.irString
+import org.jetbrains.kotlin.ir.builders.irTemporary
+import org.jetbrains.kotlin.ir.builders.irGetField
+import org.jetbrains.kotlin.ir.builders.irSetField
+import org.jetbrains.kotlin.ir.builders.irBlock
+import org.jetbrains.kotlin.ir.builders.irIfNull
+import org.jetbrains.kotlin.ir.builders.irImplicitCast
+import org.jetbrains.kotlin.ir.builders.declarations.buildField
+import org.jetbrains.kotlin.ir.declarations.IrField
+import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrConstructor
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
@@ -84,6 +93,12 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
     private var substitution: Map<IrTypeParameterSymbol, IrType> = emptyMap()
     private var argumentAdapters: Map<IrTypeParameterSymbol, Pair<IrValueParameter, IrProperty>> =
         emptyMap()
+
+    // The fields keeping the cases of sealed models, added once the traversal is done, since it
+    // walks the declarations they join.
+    private val caches = mutableListOf<IrField>()
+
+    fun addCaches() = caches.forEach { field -> field.parentAsClass.declarations += field }
 
     override fun visitElement(element: IrElement) {
         if (element is IrDeclaration || element is IrFile) {
@@ -179,14 +194,36 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
         val owner = declaration.parentAsClass
         val finder = pluginContext.finderForSource(declaration.file)
 
-        // override val cases: the cases of a sealed model, or the case itself.
+        // override val cases: the cases of a sealed model, or the case itself. Made at the first
+        // read, once every object of the hierarchy exists, then kept in a field.
         if (cases) {
             property.backingField = null
 
             val model = if (owner.isCompanion) owner.parentAsClass else owner
+            val type = declaration.returnType
+
+            val cache = pluginContext.irFactory.buildField {
+                name = Name.identifier("casesCache")
+                this.type = type.makeNullable()
+                visibility = DescriptorVisibilities.PRIVATE
+                isFinal = false
+            }
+
+            cache.parent = owner
+            caches += cache
 
             declaration.body = DeclarationIrBuilder(pluginContext, declaration.symbol).irBlockBody {
-                +irReturn(cases(model, finder))
+                val receiver = declaration.dispatchReceiverParameter!!
+                val cached = irTemporary(irGetField(irGet(receiver), cache))
+
+                val created = irBlock(resultType = type) {
+                    val made = irTemporary(cases(model, finder))
+                    +irSetField(irGet(receiver), cache, irGet(made))
+                    +irGet(made)
+                }
+
+                val known = irImplicitCast(irGet(cached), type)
+                +irReturn(irIfNull(type, irGet(cached), created, known))
             }
 
             return

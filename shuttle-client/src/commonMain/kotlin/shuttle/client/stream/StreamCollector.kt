@@ -3,14 +3,15 @@ package shuttle.client.stream
 import kotlinx.coroutines.flow.FlowCollector
 import shuttle.adapter.ExportAdapter
 import shuttle.client.field.FieldGetter
-import shuttle.session.crossingCapacity
+import shuttle.internal.session.crossingCapacity
 
+// A nullable collector is null when the input gives none, which the program reads before using.
 internal class StreamCollector<Input, T>(
-    private val getter: FieldGetter<Input, FlowCollector<T>>,
+    private val getter: FieldGetter<Input, FlowCollector<T>?>,
     val adapter: ExportAdapter<*, T>
 ) {
 
-    fun collector(input: Input): FlowCollector<T> = getter.get(input)
+    fun collector(input: Input): FlowCollector<T>? = getter.get(input)
 
     // How many elements the server emits ahead of the collector. The flow returned to the caller
     // is buffered like a flow crossing. A collector of the caller takes each element before the

@@ -4,8 +4,8 @@ import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.Operand
 import shuttle.client.fault.CatchableImpl
 import shuttle.client.field.leaves
-import shuttle.instruction.CreateExceptionInstruction
-import shuttle.instruction.NullLiteralInstruction
+import shuttle.internal.instruction.CreateExceptionInstruction
+import shuttle.internal.instruction.NullLiteralInstruction
 
 // Creates a new throwable each time it is emitted, like a constructor call.
 internal class CreateThrowableOperand<T>(

@@ -1,7 +1,7 @@
 package shuttle.client.compiler.reference
 
 import shuttle.client.compiler.block.Operand
-import shuttle.value.ValueType
+import shuttle.internal.value.ValueType
 import shuttle.reference.BuiltinReference
 import shuttle.reference.BooleanReference
 import shuttle.reference.ByteReference

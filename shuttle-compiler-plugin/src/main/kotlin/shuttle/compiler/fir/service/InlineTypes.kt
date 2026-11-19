@@ -22,7 +22,7 @@ internal class ServiceInline(
     val output: InlineType?,
     val lambdas: List<ServiceLambda>,
     val extension: Boolean,
-    val jvmName: String?,
+    val member: Name,
     val ignorable: Boolean,
     val infix: Boolean,
     val source: KtSourceElement?

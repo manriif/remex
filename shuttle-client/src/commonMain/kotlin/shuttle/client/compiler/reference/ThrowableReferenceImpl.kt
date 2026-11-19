@@ -7,15 +7,15 @@ import shuttle.client.fault.Catchable
 import shuttle.client.fault.CatchableImpl
 import shuttle.client.fault.CatchableImpl.Companion.impl
 import shuttle.client.field.pulledFrom
-import shuttle.instruction.CastExceptionInstruction
-import shuttle.instruction.CauseExceptionInstruction
-import shuttle.instruction.CheckExceptionInstruction
-import shuttle.instruction.Instruction
-import shuttle.instruction.MessageExceptionInstruction
+import shuttle.internal.instruction.CastExceptionInstruction
+import shuttle.internal.instruction.CauseExceptionInstruction
+import shuttle.internal.instruction.CheckExceptionInstruction
+import shuttle.internal.instruction.Instruction
+import shuttle.internal.instruction.MessageExceptionInstruction
+import shuttle.internal.value.ValueType
 import shuttle.reference.BooleanReference
 import shuttle.reference.OptionalReference
 import shuttle.reference.StringReference
-import shuttle.value.ValueType
 
 // A throwable of any fault, the one a program reads as the cause of another.
 internal class ThrowableReferenceImpl(override val operand: Operand) : ThrowableReference() {

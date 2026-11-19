@@ -18,12 +18,24 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import shuttle.Protocol
-import shuttle.ShuttleBinary
-import shuttle.codec.decode
-import shuttle.codec.decodeList
-import shuttle.codec.encode
-import shuttle.codec.encodeCollection
+import shuttle.internal.Protocol
+import shuttle.internal.ShuttleBinary
+import shuttle.internal.codec.decode
+import shuttle.internal.codec.decodeList
+import shuttle.internal.codec.encode
+import shuttle.internal.codec.encodeCollection
+import shuttle.internal.session.FlowClosure
+import shuttle.internal.session.FlowClosure.Companion.COLLECTOR
+import shuttle.internal.session.LayoutTable
+import shuttle.internal.session.Leaf
+import shuttle.internal.session.MessageKind
+import shuttle.internal.session.StreamStatus
+import shuttle.internal.session.crossingCapacity
+import shuttle.internal.session.decodeClosure
+import shuttle.internal.session.decodeLeaf
+import shuttle.internal.session.encodeLeaf
+import shuttle.internal.value.ResourceId
+import shuttle.internal.value.ValueType
 import shuttle.server.ServerOptions
 import shuttle.server.adapter.ResourceArgumentReader
 import shuttle.server.composite.CompositeOrder
@@ -58,20 +70,9 @@ import shuttle.server.resource.SessionResources
 import shuttle.server.stdlib.BuiltinStdlibService
 import shuttle.server.service.FunctionKey
 import shuttle.server.service.ServerService
-import shuttle.session.FlowClosure
-import shuttle.session.FlowClosure.Companion.COLLECTOR
-import shuttle.session.LayoutTable
-import shuttle.session.Leaf
-import shuttle.session.MessageKind
-import shuttle.session.decodeClosure
-import shuttle.session.StreamStatus
-import shuttle.session.crossingCapacity
-import shuttle.session.decodeLeaf
-import shuttle.session.encodeLeaf
 import shuttle.transport.Connection
 import shuttle.transport.Reader
 import shuttle.transport.Writer
-import shuttle.value.ValueType
 
 // One connection after its handshake: installs programs and runs their invocations.
 internal class ServerSession private constructor(
@@ -730,26 +731,72 @@ internal class ServerSession private constructor(
             }
         }
 
+        // The resources a leaf holds are resolved first, so the values are built after, without
+        // suspending for each of them.
         override suspend fun value(leaf: Leaf?): RuntimeValue = when (leaf) {
             null -> RuntimeValue.Null
             is Leaf.OfValue -> RuntimeValue.of(leaf.builtin)
-            is Leaf.OfResource -> RuntimeValue.OfHandle(resources.resolve(leaf.id))
-            is Leaf.OfList -> collectionHandle(ValueType.OfList, elements(leaf.elements))
-            is Leaf.OfSet -> collectionHandle(ValueType.OfSet, elements(leaf.elements))
-
-            is Leaf.OfMap -> mapHandle(
-                leaf.entries.map { (key, entryValue) -> values(key) to values(entryValue) }
-            )
-
-            is Leaf.OfFlow -> invalid("A flow comes from the client only as a captured local")
-            is Leaf.OfSealed -> sealedHandle(leaf.case, values(leaf.leaves))
+            else -> resolved(leaf)
         }
 
-        private suspend fun elements(elements: List<List<Leaf?>>): List<List<RuntimeValue>> =
-            elements.map { values(it) }
+        private suspend fun resolved(leaf: Leaf): RuntimeValue {
+            val ids = mutableListOf<ResourceId>()
+            leaf.collectResources(ids)
 
-        private suspend fun values(leaves: List<Leaf?>): List<RuntimeValue> =
-            leaves.map { value(it) }
+            val handles = HashMap<ResourceId, AutoCloseable>()
+            ids.forEach { id -> handles[id] = resources.resolve(id) }
+
+            return valueOf(leaf, handles)
+        }
+
+        private fun valueOf(leaf: Leaf?, handles: Map<ResourceId, AutoCloseable>): RuntimeValue =
+            when (leaf) {
+                null -> RuntimeValue.Null
+                is Leaf.OfValue -> RuntimeValue.of(leaf.builtin)
+                is Leaf.OfResource -> RuntimeValue.OfHandle(handles.getValue(leaf.id))
+
+                is Leaf.OfList -> collectionHandle(
+                    ValueType.OfList,
+                    leaf.elements.map { element -> element.map { valueOf(it, handles) } }
+                )
+
+                is Leaf.OfSet -> collectionHandle(
+                    ValueType.OfSet,
+                    leaf.elements.map { element -> element.map { valueOf(it, handles) } }
+                )
+
+                is Leaf.OfMap -> mapHandle(
+                    leaf.entries.map { (key, value) ->
+                        key.map { valueOf(it, handles) } to value.map { valueOf(it, handles) }
+                    }
+                )
+
+                is Leaf.OfFlow -> invalid("A flow comes from the client only as a captured local")
+
+                is Leaf.OfSealed -> {
+                    sealedHandle(leaf.case, leaf.leaves.map { valueOf(it, handles) })
+                }
+            }
+
+        // The resources a leaf holds, in its elements too.
+        private fun Leaf.collectResources(ids: MutableList<ResourceId>) {
+            when (this) {
+                is Leaf.OfValue, is Leaf.OfFlow -> Unit
+                is Leaf.OfResource -> ids += id
+                is Leaf.OfList -> elements.forEach { element -> element.collectResources(ids) }
+                is Leaf.OfSet -> elements.forEach { element -> element.collectResources(ids) }
+
+                is Leaf.OfMap -> entries.forEach { (key, value) ->
+                    key.collectResources(ids)
+                    value.collectResources(ids)
+                }
+
+                is Leaf.OfSealed -> leaves.collectResources(ids)
+            }
+        }
+
+        private fun List<Leaf?>.collectResources(ids: MutableList<ResourceId>) =
+            forEach { it?.collectResources(ids) }
 
         // A concrete fault the client knows, its typed leaves, then its cause, down to the root.
         // The model is built here, like the one of a fault a program creates.

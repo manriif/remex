@@ -1,6 +1,7 @@
 package shuttle.client.adapter
 
 import shuttle.client.compiler.reference.SealedReferenceImpl
+import shuttle.internal.value.ValueType
 import shuttle.reference.SealedReference
 import shuttle.adapter.SealedType
 import shuttle.reference.HandleReference
@@ -46,7 +47,6 @@ import shuttle.reference.OptionalReference
 import shuttle.reference.Reference
 import shuttle.reference.ResourceReference
 import shuttle.utils.closeable.UnsafeCloseableScope
-import shuttle.value.ValueType
 import shuttle.reference.BuiltinReference
 
 // Below a nullable model, the exporter is nullable: its leaves are absent with the model.

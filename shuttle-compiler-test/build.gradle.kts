@@ -20,8 +20,8 @@
  * SOFTWARE.
  */
 plugins {
-    alias(libs.plugins.conventions.jvm.base)
     `java-test-fixtures`
+    alias(konventionsLibs.plugins.jvm)
 }
 
 kotlin {
@@ -61,7 +61,7 @@ val generateTests = tasks.register<JavaExec>("generateTests") {
     outputs.dir(testGenDirectory)
 
     classpath = sourceSets.testFixtures.get().runtimeClasspath
-    mainClass = "$localNamespace.GenerateTestsKt"
+    mainClass = "shuttle.compiler.GenerateTestsKt"
 
     args(
         testGenDirectory.get().asFile.absolutePath,
@@ -78,8 +78,6 @@ tasks.test {
 
     inputs.files(classpath)
     inputs.dir(testDataDirectory)
-
-    useJUnitPlatform()
 
     // Each test runs the Kotlin compiler, which outgrows the default heap of a test worker.
     maxHeapSize = "2g"

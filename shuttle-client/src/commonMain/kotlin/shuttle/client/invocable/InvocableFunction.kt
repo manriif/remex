@@ -10,8 +10,8 @@ import shuttle.client.compiler.reference.operand.emitLeaf
 import shuttle.client.dsl.ServiceLambda
 import shuttle.client.field.ExportField
 import shuttle.client.field.FieldGetter
-import shuttle.instruction.CallInstruction
-import shuttle.instruction.NullLiteralInstruction
+import shuttle.internal.instruction.CallInstruction
+import shuttle.internal.instruction.NullLiteralInstruction
 import shuttle.reference.Reference
 
 internal class InvocableFunction<Input, Import, Export : Any, Output>(

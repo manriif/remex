@@ -186,7 +186,7 @@ FILE fqName:test fileName:/clientService.kt
       VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:kotlin.Int
       VALUE_PARAMETER kind:Regular name:fallback index:2 type:kotlin.Function0<kotlin.Int>
       annotations:
-        Inline
+        Inline(member = <null>)
     FUN name:twice visibility:public modality:ABSTRACT returnType:kotlin.Int
       VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestService
       VALUE_PARAMETER kind:Regular name:value index:1 type:kotlin.Int

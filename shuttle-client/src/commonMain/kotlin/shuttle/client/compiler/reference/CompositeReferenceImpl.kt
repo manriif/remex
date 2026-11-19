@@ -7,10 +7,10 @@ import shuttle.adapter.SubtypeMapper
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.literal.LiteralScopeImpl
-import shuttle.instruction.CompositeComparisonOperationInstruction
-import shuttle.instruction.CompositeStringConversionInstruction
-import shuttle.instruction.RankCompositeListInstruction
-import shuttle.instruction.SubArithmeticOperationInstruction
+import shuttle.internal.instruction.CompositeComparisonOperationInstruction
+import shuttle.internal.instruction.CompositeStringConversionInstruction
+import shuttle.internal.instruction.RankCompositeListInstruction
+import shuttle.internal.instruction.SubArithmeticOperationInstruction
 import shuttle.reference.CompositeReference
 import shuttle.reference.BooleanReference
 import shuttle.reference.IntReference

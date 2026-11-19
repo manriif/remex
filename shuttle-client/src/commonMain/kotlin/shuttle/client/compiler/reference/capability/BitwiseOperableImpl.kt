@@ -4,13 +4,13 @@ import shuttle.client.compiler.block.HasOperand
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.reference.BuiltinType
 import shuttle.client.compiler.reference.operand.operation
-import shuttle.instruction.AndBitwiseOperationInstruction
-import shuttle.instruction.NotBitwiseOperationInstruction
-import shuttle.instruction.OrBitwiseOperationInstruction
-import shuttle.instruction.ShlShiftBitwiseOperationInstruction
-import shuttle.instruction.ShrShiftBitwiseOperationInstruction
-import shuttle.instruction.UshrShiftBitwiseOperationInstruction
-import shuttle.instruction.XorBitwiseOperationInstruction
+import shuttle.internal.instruction.AndBitwiseOperationInstruction
+import shuttle.internal.instruction.NotBitwiseOperationInstruction
+import shuttle.internal.instruction.OrBitwiseOperationInstruction
+import shuttle.internal.instruction.ShlShiftBitwiseOperationInstruction
+import shuttle.internal.instruction.ShrShiftBitwiseOperationInstruction
+import shuttle.internal.instruction.UshrShiftBitwiseOperationInstruction
+import shuttle.internal.instruction.XorBitwiseOperationInstruction
 import shuttle.reference.BuiltinReference
 import shuttle.reference.IntReference
 

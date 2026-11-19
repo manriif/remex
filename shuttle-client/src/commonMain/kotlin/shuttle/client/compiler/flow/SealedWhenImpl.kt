@@ -10,10 +10,10 @@ import shuttle.client.compiler.reference.operand.ElementHandle
 import shuttle.client.dsl.BlockDsl
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.flow.SealedWhenScope
-import shuttle.instruction.SwitchSealedInstruction
+import shuttle.internal.instruction.SwitchSealedInstruction
+import shuttle.internal.value.ValueType
 import shuttle.reference.CollectionReference
 import shuttle.reference.SealedReference
-import shuttle.value.ValueType
 
 // Like Kotlin's when on a sealed value: a when on its case, read once into a local. Null, and a
 // case no branch takes, go to Else.

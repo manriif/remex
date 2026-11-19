@@ -1,11 +1,6 @@
 package shuttle.client.compiler
 
-import shuttle.ShuttleBinary
-import shuttle.session.ProgramLayouts
 import shuttle.adapter.Mapper
-import shuttle.bytecode.Bytecode
-import shuttle.bytecode.Symbol
-import shuttle.bytecode.Symbols
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.BlockInterruption
 import shuttle.client.compiler.block.BlockScopeImpl
@@ -21,13 +16,18 @@ import shuttle.client.compiler.variable.LocalVariable
 import shuttle.client.compiler.variable.Variable
 import shuttle.client.compiler.variable.VariableRegistry
 import shuttle.client.dsl.BlockScope
-import shuttle.instruction.Instruction
-import shuttle.instruction.ToJumpInstruction
-import shuttle.toShortChecking
+import shuttle.internal.ShuttleBinary
+import shuttle.internal.bytecode.Bytecode
+import shuttle.internal.bytecode.Symbol
+import shuttle.internal.bytecode.Symbols
+import shuttle.internal.instruction.Instruction
+import shuttle.internal.instruction.ToJumpInstruction
+import shuttle.internal.session.ProgramLayouts
+import shuttle.internal.toShortChecking
+import shuttle.internal.value.Value
+import shuttle.internal.value.ValueType
 import shuttle.utils.closeable.CloseableScope
 import shuttle.utils.closeable.UnsafeCloseableScope
-import shuttle.value.Value
-import shuttle.value.ValueType
 
 internal class Compilation<R : Any>(
     interceptor: ReturnInterceptor<R>,

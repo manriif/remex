@@ -18,17 +18,17 @@ import shuttle.client.fault.CatchableImpl.Companion.impl
 import shuttle.client.field.pulledFrom
 import shuttle.client.invocable.InvocableImpl.Companion.impl
 import kotlinx.coroutines.channels.Channel
-import shuttle.instruction.BufferStreamInstruction
-import shuttle.instruction.EndTaskInstruction
-import shuttle.instruction.ProduceStreamInstruction
-import shuttle.instruction.RequireRuntimeInstruction
+import shuttle.internal.instruction.BufferStreamInstruction
+import shuttle.internal.instruction.EndTaskInstruction
+import shuttle.internal.instruction.ProduceStreamInstruction
+import shuttle.internal.instruction.RequireRuntimeInstruction
+import shuttle.internal.value.ValueType
 import shuttle.reference.BooleanReference
 import shuttle.reference.FlowCollectorReference
 import shuttle.reference.FlowReference
 import shuttle.reference.IntReference
 import shuttle.reference.OptionalReference
 import shuttle.reference.StringReference
-import shuttle.value.ValueType
 
 // The flows a block scope produces, emits into and derives.
 internal interface StreamScopeImpl<R : Any> : ScopeContext<R> {

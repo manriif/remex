@@ -1,16 +1,16 @@
 package shuttle.client.program
 
-import shuttle.Protocol
-import shuttle.ShuttleBinary
 import shuttle.adapter.ExportAdapter
-import shuttle.bytecode.Symbols
-import shuttle.bytecode.Symbol
 import shuttle.client.compiler.SourceFrame
 import shuttle.client.field.FieldEncoder
 import shuttle.client.stream.Stream
 import shuttle.client.stream.InputCallback
 import shuttle.client.stream.StreamCollector
-import shuttle.session.Layout
+import shuttle.internal.Protocol
+import shuttle.internal.ShuttleBinary
+import shuttle.internal.bytecode.Symbol
+import shuttle.internal.bytecode.Symbols
+import shuttle.internal.session.Layout
 
 internal class CompiledProgram<Input, Export, Output>(
     val identifier: Short,

@@ -14,22 +14,22 @@ import shuttle.client.dsl.Expression
 import shuttle.client.dsl.reference.DeferredReference
 import shuttle.client.dsl.reference.JobReference
 import shuttle.client.dsl.reference.MutexReference
-import shuttle.instruction.AwaitTaskInstruction
-import shuttle.instruction.AwaitTimeoutTaskInstruction
-import shuttle.instruction.CancelTaskInstruction
-import shuttle.instruction.CreateMutexInstruction
-import shuttle.instruction.DropStackInstruction
-import shuttle.instruction.EndTaskInstruction
-import shuttle.instruction.JoinTaskInstruction
-import shuttle.instruction.LaunchTaskInstruction
-import shuttle.instruction.LockMutexInstruction
-import shuttle.instruction.NullLiteralInstruction
-import shuttle.instruction.ReturnTaskInstruction
-import shuttle.instruction.UnlockMutexInstruction
+import shuttle.internal.instruction.AwaitTaskInstruction
+import shuttle.internal.instruction.AwaitTimeoutTaskInstruction
+import shuttle.internal.instruction.CancelTaskInstruction
+import shuttle.internal.instruction.CreateMutexInstruction
+import shuttle.internal.instruction.DropStackInstruction
+import shuttle.internal.instruction.EndTaskInstruction
+import shuttle.internal.instruction.JoinTaskInstruction
+import shuttle.internal.instruction.LaunchTaskInstruction
+import shuttle.internal.instruction.LockMutexInstruction
+import shuttle.internal.instruction.NullLiteralInstruction
+import shuttle.internal.instruction.ReturnTaskInstruction
+import shuttle.internal.instruction.UnlockMutexInstruction
+import shuttle.internal.value.ValueType
 import shuttle.reference.CompositeReference
 import shuttle.reference.OptionalReference
 import shuttle.stdlib.DurationMapper
-import shuttle.value.ValueType
 import kotlin.time.Duration
 
 // The tasks a block scope launches, and the mutexes guarding what they share.

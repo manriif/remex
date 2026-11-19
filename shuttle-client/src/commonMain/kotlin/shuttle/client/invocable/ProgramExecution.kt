@@ -5,9 +5,9 @@ import shuttle.client.program.CompiledProgram
 import shuttle.client.session.ClientSession
 import shuttle.client.session.SessionManager
 import shuttle.client.stream.ExecutionStreams
-import shuttle.codec.decodeList
-import shuttle.codec.encode
-import shuttle.session.MessageKind
+import shuttle.internal.codec.decodeList
+import shuttle.internal.codec.encode
+import shuttle.internal.session.MessageKind
 import shuttle.transport.Reader
 import shuttle.transport.Writer
 

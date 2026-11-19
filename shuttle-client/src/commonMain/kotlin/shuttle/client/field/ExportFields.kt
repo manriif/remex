@@ -1,5 +1,8 @@
 package shuttle.client.field
 
+import shuttle.internal.instruction.PullExceptionInstruction
+import shuttle.internal.toShortChecking
+import shuttle.internal.value.ValueType
 import shuttle.reference.SealedReference
 import shuttle.adapter.SealedType
 import shuttle.reference.FlowReference
@@ -23,7 +26,6 @@ import shuttle.client.compiler.reference.transferOf
 import shuttle.client.compiler.variable.VariableRegistry
 import shuttle.client.fault.CatchableImpl
 import shuttle.adapter.Mapper
-import shuttle.instruction.PullExceptionInstruction
 import shuttle.reference.CompositeReference
 import shuttle.reference.ArrayReference
 import shuttle.reference.ListReference
@@ -32,8 +34,6 @@ import shuttle.reference.SetReference
 import shuttle.reference.OptionalReference
 import shuttle.reference.Reference
 import shuttle.reference.ResourceReference
-import shuttle.toShortChecking
-import shuttle.value.ValueType
 import shuttle.client.adapter.BuiltinExporter
 import shuttle.client.compiler.reference.BuiltinType
 import shuttle.client.compiler.reference.genericLeaf

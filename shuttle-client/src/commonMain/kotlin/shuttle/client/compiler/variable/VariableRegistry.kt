@@ -1,7 +1,7 @@
 package shuttle.client.compiler.variable
 
-import shuttle.value.Value
-import shuttle.value.ValueType
+import shuttle.internal.value.Value
+import shuttle.internal.value.ValueType
 
 internal interface VariableRegistry {
 

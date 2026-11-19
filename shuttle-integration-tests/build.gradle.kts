@@ -21,8 +21,12 @@
  */
 plugins {
     alias(libs.plugins.android.multiplatformLibrary)
-    alias(libs.plugins.conventions.kmp.base)
     alias(libs.plugins.shuttle)
+    alias(konventionsLibs.plugins.kmp)
+}
+
+local {
+    namespace = "shuttle.tests"
 }
 
 kotlin {
@@ -41,8 +45,11 @@ kotlin {
             implementation(projects.shuttleTransport.shuttleTransportMemory)
             implementation(projects.shuttleClient)
             implementation(projects.shuttleServer)
-            implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutinesTest)
+        }
+
+        webTest.dependencies {
+            implementation(projects.shuttleTransport.shuttleTransportWorker)
         }
     }
 }

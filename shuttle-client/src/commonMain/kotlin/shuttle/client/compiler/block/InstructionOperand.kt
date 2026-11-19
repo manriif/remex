@@ -1,6 +1,6 @@
 package shuttle.client.compiler.block
 
-import shuttle.instruction.Instruction
+import shuttle.internal.instruction.Instruction
 import kotlin.jvm.JvmInline
 
 @JvmInline

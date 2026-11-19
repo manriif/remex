@@ -22,6 +22,14 @@
 plugins {
     alias(libs.plugins.android.multiplatformLibrary)
     alias(libs.plugins.conventions.kmp)
+    alias(konventionsLibs.plugins.common)
+    alias(konventionsLibs.plugins.kmp)
+}
+
+local {
+    name = "Shuttle Core"
+    description = "The models, adapters and references that Shuttle clients and servers share."
+    namespace = "shuttle"
 }
 
 kotlin {

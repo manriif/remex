@@ -1,6 +1,3 @@
-import com.android.build.api.withAndroid
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
-
 /**
  * Copyright (C) 2026 Maanrifa Bacar Ali
  *
@@ -22,34 +19,13 @@ import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+// What a KMP module of Shuttle adds to the `kmp` convention of Konventions
 plugins {
-    id("conventions-common")
-    id("conventions-kmp-base")
+    org.jetbrains.kotlin.multiplatform
 }
 
-@OptIn(ExperimentalKotlinGradlePluginApi::class)
-@Suppress("UnstableApiUsage")
 kotlin {
-    applyKotlinConventions()
-
-    applyDefaultHierarchyTemplate {
-        common {
-            group(CONCURRENT_GROUP) {
-                group(NATIVE_GROUP)
-                withAndroid()
-                withJvm()
-            }
-
-            group(NON_CONCURRENT_GROUP) {
-                group(WEB_GROUP)
-                withWasmWasi()
-            }
-        }
-    }
-
-    sourceSets.configureEach {
-        languageSettings {
-            optIn("kotlin.concurrent.atomics.ExperimentalAtomicApi")
-        }
+    compilerOptions {
+        optIn.add("kotlin.concurrent.atomics.ExperimentalAtomicApi")
     }
 }

@@ -21,7 +21,14 @@
  */
 plugins {
     alias(libs.plugins.android.multiplatformLibrary)
-    alias(libs.plugins.conventions.kmp)
+    alias(konventionsLibs.plugins.common)
+    alias(konventionsLibs.plugins.kmp)
+}
+
+local {
+    name = "Shuttle Transport Memory"
+    description = "A transport between a Shuttle client and server in the same process."
+    namespace = "shuttle.transport.memory"
 }
 
 kotlin {

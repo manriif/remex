@@ -1,6 +1,7 @@
 package shuttle.client.adapter
 
 import shuttle.client.compiler.reference.ClientCallbackReferenceImpl
+import shuttle.internal.value.ValueType
 import shuttle.reference.ClientCallbackReference
 import shuttle.adapter.ClientCallbackAdapter
 import shuttle.client.compiler.reference.SealedReferenceImpl
@@ -39,7 +40,6 @@ import shuttle.client.field.orNullable
 import shuttle.client.stream.StreamSource
 import shuttle.resource.ResourceHandle
 import shuttle.utils.closeable.UnsafeCloseableScope
-import shuttle.value.ValueType
 import shuttle.reference.BuiltinReference
 import shuttle.reference.ArrayReference
 import shuttle.reference.ListReference
@@ -528,7 +528,8 @@ internal class ReferenceImporterImpl<Root, Input>(
         property: KProperty1<Input, FlowCollector<T>>,
         adapter: ExportAdapter<E, T>
     ): FlowCollectorReference<E> = import(property) {
-        FlowCollectorReferenceImpl.of(source.collector(getter.then(property), adapter), adapter)
+        val collector = getter.then<FlowCollector<T>?>(property)
+        FlowCollectorReferenceImpl.of(source.collector(collector, adapter), adapter)
     }
 
     ///////////////////////////////////////////////////////////////////////////

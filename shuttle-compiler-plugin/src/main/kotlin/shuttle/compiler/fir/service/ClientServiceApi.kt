@@ -1395,7 +1395,7 @@ internal class ClientServiceApi(
         val call = CodeBlock.of(
             "%N.%N(%L)",
             ClientServiceNames.scopeContext.asString(),
-            inline.name.asString(),
+            inline.member.asString(),
             arguments.joinToCode()
         )
 

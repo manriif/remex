@@ -8,9 +8,9 @@ import shuttle.client.dsl.Expression
 import shuttle.client.dsl.flow.Conditional
 import shuttle.client.compiler.reference.impl
 import shuttle.client.dsl.reference.Condition
+import shuttle.internal.instruction.IfFalseJumpInstruction
+import shuttle.internal.instruction.ToJumpInstruction
 import shuttle.utils.closeable.UnsafeCloseableScope
-import shuttle.instruction.IfFalseJumpInstruction
-import shuttle.instruction.ToJumpInstruction
 
 internal abstract class ConditionalFlow<R, T>(protected val block: Block<R>) :
     Conditional<R, T>,

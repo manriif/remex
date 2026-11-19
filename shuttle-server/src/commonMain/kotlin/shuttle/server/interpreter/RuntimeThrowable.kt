@@ -1,6 +1,6 @@
 package shuttle.server.interpreter
 
-import shuttle.codec.encodeCollection
+import shuttle.internal.codec.encodeCollection
 import shuttle.server.fault.ServerFault
 import shuttle.transport.Writer
 import kotlin.coroutines.cancellation.CancellationException

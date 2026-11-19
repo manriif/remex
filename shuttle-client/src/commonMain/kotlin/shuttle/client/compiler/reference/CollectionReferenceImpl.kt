@@ -8,13 +8,13 @@ import shuttle.client.dsl.reference.MutableCollectionReference
 import shuttle.client.dsl.reference.MutableListReference
 import shuttle.client.dsl.reference.MutableMapReference
 import shuttle.client.dsl.reference.MutableSetReference
+import shuttle.internal.value.ValueType
 import shuttle.reference.ArrayReference
 import shuttle.reference.BooleanReference
 import shuttle.reference.CollectionReference
 import shuttle.reference.ListReference
 import shuttle.reference.MapReference
 import shuttle.reference.SetReference
-import shuttle.value.ValueType
 
 // A list, a set, a map or an array, mutable or not, a handle to its elements on the server. An
 // element is read field by field from its handle, like the element of a flow, so the collection

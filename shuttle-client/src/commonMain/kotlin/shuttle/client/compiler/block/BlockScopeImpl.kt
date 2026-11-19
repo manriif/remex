@@ -70,11 +70,11 @@ import shuttle.client.invocable.InvocableFunction
 import shuttle.client.invocable.InvocableImpl
 import shuttle.client.invocable.InvocableImpl.Companion.impl
 import shuttle.client.invocable.InvocableProgram
-import shuttle.instruction.CloseResourceInstruction
-import shuttle.instruction.EchoRuntimeInstruction
-import shuttle.instruction.IfFalseJumpInstruction
-import shuttle.instruction.IfTrueJumpInstruction
-import shuttle.instruction.ToJumpInstruction
+import shuttle.internal.instruction.CloseResourceInstruction
+import shuttle.internal.instruction.EchoRuntimeInstruction
+import shuttle.internal.instruction.IfFalseJumpInstruction
+import shuttle.internal.instruction.IfTrueJumpInstruction
+import shuttle.internal.instruction.ToJumpInstruction
 import shuttle.reference.ArrayReference
 import shuttle.reference.BooleanReference
 import shuttle.reference.BuiltinReference

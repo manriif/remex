@@ -11,7 +11,6 @@ import shuttle.reference.CharReference
 import shuttle.reference.IntReference
 import shuttle.reference.ListReference
 import shuttle.reference.StringReference
-import kotlin.jvm.JvmName
 
 // The string functions of the stdlib, like those of kotlin.text, on the string instructions.
 public interface StringFunctions : StdlibClientServiceInlines {
@@ -58,10 +57,8 @@ public interface StringFunctions : StdlibClientServiceInlines {
         limit = limit ?: Literal(0)
     )
 
-    @Suppress("INAPPLICABLE_JVM_NAME")
-    @JvmName("splitByChars")
     context(provider: StdlibClientService.Provider)
-    override fun <Return> BlockScope<Return>.split(
+    override fun <Return> BlockScope<Return>.splitByChars(
         receiver: StringReference,
         delimiters: ArrayReference<CharReference>,
         ignoreCase: BooleanReference?,

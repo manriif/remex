@@ -1,7 +1,7 @@
 package shuttle.server.interpreter
 
-import shuttle.value.Value
-import shuttle.value.ValueType
+import shuttle.internal.value.Value
+import shuttle.internal.value.ValueType
 
 // A value the interpreter holds in its locals and on its stack.
 // Each kind implements the operations Kotlin defines for it. Anything else is invalid bytecode.

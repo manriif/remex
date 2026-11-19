@@ -7,11 +7,11 @@ import shuttle.client.compiler.reference.capability.arithmetic
 import shuttle.client.compiler.reference.impl
 import shuttle.client.dsl.range.LongReferenceRange
 import shuttle.client.dsl.range.Progression
-import shuttle.instruction.AddArithmeticOperationInstruction
-import shuttle.instruction.DivArithmeticOperationInstruction
-import shuttle.instruction.MulArithmeticOperationInstruction
-import shuttle.instruction.RemArithmeticOperationInstruction
-import shuttle.instruction.SubArithmeticOperationInstruction
+import shuttle.internal.instruction.AddArithmeticOperationInstruction
+import shuttle.internal.instruction.DivArithmeticOperationInstruction
+import shuttle.internal.instruction.MulArithmeticOperationInstruction
+import shuttle.internal.instruction.RemArithmeticOperationInstruction
+import shuttle.internal.instruction.SubArithmeticOperationInstruction
 import shuttle.reference.ByteReference
 import shuttle.reference.DoubleReference
 import shuttle.reference.FloatReference

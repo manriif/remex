@@ -1,12 +1,12 @@
 package shuttle.client.compiler.range
 
-import shuttle.instruction.AddArithmeticOperationInstruction
-import shuttle.instruction.ArithmeticOperationInstruction
-import shuttle.instruction.OperationInstruction
-import shuttle.instruction.ProgressionDownToOperationInstruction
-import shuttle.instruction.ProgressionOperationInstruction
-import shuttle.instruction.ProgressionUntilOperationInstruction
-import shuttle.instruction.SubArithmeticOperationInstruction
+import shuttle.internal.instruction.AddArithmeticOperationInstruction
+import shuttle.internal.instruction.ArithmeticOperationInstruction
+import shuttle.internal.instruction.OperationInstruction
+import shuttle.internal.instruction.ProgressionDownToOperationInstruction
+import shuttle.internal.instruction.ProgressionOperationInstruction
+import shuttle.internal.instruction.ProgressionUntilOperationInstruction
+import shuttle.internal.instruction.SubArithmeticOperationInstruction
 
 internal enum class ProgressionKind(
     val operation: OperationInstruction,

@@ -2,8 +2,8 @@ package shuttle.client.fault
 
 import shuttle.adapter.ExportDescriptor
 import shuttle.adapter.TransferAdapter
+import shuttle.internal.toShortChecking
 import shuttle.utils.closeable.CloseableScope
-import shuttle.toShortChecking
 import kotlin.reflect.KClass
 
 internal class ClientFaultRegistrarImpl(

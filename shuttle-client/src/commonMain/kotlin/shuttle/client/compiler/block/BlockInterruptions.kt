@@ -2,8 +2,8 @@ package shuttle.client.compiler.block
 
 import shuttle.client.compiler.Label
 import shuttle.client.compiler.SourceFrame
-import shuttle.instruction.AbortRuntimeInstruction
-import shuttle.instruction.ThrowExceptionInstruction
+import shuttle.internal.instruction.AbortRuntimeInstruction
+import shuttle.internal.instruction.ThrowExceptionInstruction
 
 // The frame is where the program left, which its instructions are written in.
 internal abstract class BlockInterruption(val frame: SourceFrame?) : Throwable() {

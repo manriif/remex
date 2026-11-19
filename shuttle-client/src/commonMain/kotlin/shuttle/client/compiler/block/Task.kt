@@ -1,18 +1,18 @@
 package shuttle.client.compiler.block
 
-import shuttle.instruction.AwaitTaskInstruction
-import shuttle.instruction.AwaitTimeoutTaskInstruction
-import shuttle.instruction.CloseResourceInstruction
-import shuttle.instruction.CloseStreamInstruction
-import shuttle.instruction.DelayDurationTimeInstruction
-import shuttle.instruction.DelayTimeInstruction
-import shuttle.instruction.EmitStreamInstruction
-import shuttle.instruction.Instruction
-import shuttle.instruction.JoinTaskInstruction
-import shuttle.instruction.LockMutexInstruction
-import shuttle.instruction.NextStreamInstruction
-import shuttle.instruction.OpenStreamInstruction
-import shuttle.instruction.ToListInstruction
+import shuttle.internal.instruction.AwaitTaskInstruction
+import shuttle.internal.instruction.AwaitTimeoutTaskInstruction
+import shuttle.internal.instruction.CloseResourceInstruction
+import shuttle.internal.instruction.CloseStreamInstruction
+import shuttle.internal.instruction.DelayDurationTimeInstruction
+import shuttle.internal.instruction.DelayTimeInstruction
+import shuttle.internal.instruction.EmitStreamInstruction
+import shuttle.internal.instruction.Instruction
+import shuttle.internal.instruction.JoinTaskInstruction
+import shuttle.internal.instruction.LockMutexInstruction
+import shuttle.internal.instruction.NextStreamInstruction
+import shuttle.internal.instruction.OpenStreamInstruction
+import shuttle.internal.instruction.ToListInstruction
 
 // A task that may not suspend is the body of a lambda that is not suspend, which its caller runs
 // without suspending. The tasks it launches may.

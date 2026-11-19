@@ -7,24 +7,34 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withContext
-import shuttle.instruction.LocalLoadVariableInstruction
-import shuttle.instruction.LocalPullVariableInstruction
+import kotlinx.coroutines.currentCoroutineContext
+import kotlin.coroutines.ContinuationInterceptor
+import shuttle.internal.instruction.LocalLoadVariableInstruction
+import shuttle.internal.instruction.LocalPullVariableInstruction
+import shuttle.internal.session.FlowClosure
+import shuttle.internal.session.Leaf
 import shuttle.server.adapter.FunctionResultWriter
 import shuttle.server.adapter.FunctionArgumentReader
 import shuttle.server.resource.SessionResources
-import shuttle.session.FlowClosure
-import shuttle.session.Leaf
 
 // An element of a flow or a collection, its leaves in field order.
 // An element of a client flow knows where it comes from, to open its nested flows.
 // An element of a list a function returned reads its leaves when first used.
 // Elements are equal when every leaf is, like models, so sets and searches compare them so.
-internal class Element(read: () -> List<RuntimeValue>, val parent: FlowSource.Parent? = null) {
+internal class Element private constructor(
+    private val read: Lazy<List<RuntimeValue>>,
+    val parent: FlowSource.Parent?
+) {
 
+    constructor(read: () -> List<RuntimeValue>, parent: FlowSource.Parent? = null) :
+        this(lazy(read), parent)
+
+    // Known leaves need no lazy reading.
     constructor(leaves: List<RuntimeValue>, parent: FlowSource.Parent? = null) :
-        this({ leaves }, parent)
+        this(lazyOf(leaves), parent)
 
-    val leaves: List<RuntimeValue> by lazy(read)
+    val leaves: List<RuntimeValue>
+        get() = read.value
 
     override fun equals(other: Any?): Boolean =
         other is Element && leaves.size == other.leaves.size &&
@@ -283,21 +293,27 @@ internal class CallStreams(private val invocation: Invocation, private val task:
 
         // The throwable is rebuilt and kept on the invocation dispatcher, then thrown here.
         // Thrown out of withContext, coroutines could recover it as a copy, which is not the
-        // throwable kept.
+        // throwable kept. A function already on the invocation dispatcher runs the block in place.
+        val dispatcher = currentCoroutineContext()[ContinuationInterceptor]
+
         val failure = try {
-            return withContext(invocation.dispatcher) {
-                try {
-                    block()
-                } catch (cause: ProgramException) {
-                    failures += cause.throwable
-                    val _ = cause.throwable.throwable
-                    throw cause
-                }
+            return if (dispatcher === invocation.dispatcher) {
+                kept(block)
+            } else {
+                withContext(invocation.dispatcher) { kept(block) }
             }
         } catch (cause: ProgramException) {
             cause
         }
 
         throw failure.throwable.throwable
+    }
+
+    private suspend fun <T> kept(block: suspend () -> T): T = try {
+        block()
+    } catch (cause: ProgramException) {
+        failures += cause.throwable
+        val _ = cause.throwable.throwable
+        throw cause
     }
 }

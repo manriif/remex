@@ -819,7 +819,7 @@ private fun SignatureFunction.serviceInline(types: ServiceTypes): ServiceInline 
         output = output.inlineType(types),
         lambdas = lambdas,
         extension = receiver != null,
-        jvmName = jvmName,
+        member = member ?: name,
         ignorable = ignorable,
         infix = infix,
         source = source

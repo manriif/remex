@@ -4,11 +4,11 @@ import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.HasOperand
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.reference.ReferenceInternal.Companion.referenceImpl
-import shuttle.instruction.BinaryOperationInstruction
-import shuttle.instruction.ContainsComparisonOperationInstruction
-import shuttle.instruction.ContainsUntilComparisonOperationInstruction
-import shuttle.instruction.Instruction
-import shuttle.instruction.UnaryOperationInstruction
+import shuttle.internal.instruction.BinaryOperationInstruction
+import shuttle.internal.instruction.ContainsComparisonOperationInstruction
+import shuttle.internal.instruction.ContainsUntilComparisonOperationInstruction
+import shuttle.internal.instruction.Instruction
+import shuttle.internal.instruction.UnaryOperationInstruction
 import shuttle.reference.Reference
 
 internal class ContainsComparisonOperand(

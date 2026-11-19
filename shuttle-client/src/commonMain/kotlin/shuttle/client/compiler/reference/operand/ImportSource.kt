@@ -1,7 +1,6 @@
 package shuttle.client.compiler.reference.operand
 
 import shuttle.client.stream.InputCallback
-import shuttle.instruction.ImportCallbackLambdaInstruction
 import shuttle.adapter.ClientCallbackAdapter
 import shuttle.client.adapter.ReferenceImportAdapter
 import shuttle.client.field.SealedEncoder
@@ -29,14 +28,15 @@ import shuttle.client.stream.Stream
 import shuttle.client.stream.StreamCollector
 import shuttle.client.stream.StreamLayout
 import shuttle.client.stream.StreamSource
-import shuttle.instruction.ImportCollectorStreamInstruction
-import shuttle.instruction.ImportStreamInstruction
-import shuttle.instruction.NullLiteralInstruction
+import shuttle.internal.instruction.ImportCallbackLambdaInstruction
+import shuttle.internal.instruction.ImportCollectorStreamInstruction
+import shuttle.internal.instruction.ImportStreamInstruction
+import shuttle.internal.instruction.NullLiteralInstruction
+import shuttle.internal.session.Leaf
+import shuttle.internal.session.leaf
+import shuttle.internal.toShortChecking
+import shuttle.internal.value.ValueType
 import shuttle.resource.ResourceHandle
-import shuttle.session.Leaf
-import shuttle.session.leaf
-import shuttle.toShortChecking
-import shuttle.value.ValueType
 
 internal sealed interface ImportSource<Root> {
 
@@ -86,7 +86,7 @@ internal sealed interface ImportSource<Root> {
     ): Operand
 
     fun <T> collector(
-        getter: FieldGetter<Root, FlowCollector<T>>,
+        getter: FieldGetter<Root, FlowCollector<T>?>,
         adapter: ExportAdapter<*, T>
     ): Operand
 
@@ -202,7 +202,7 @@ internal class RootImportSource<Root>(
     }
 
     override fun <T> collector(
-        getter: FieldGetter<Root, FlowCollector<T>>,
+        getter: FieldGetter<Root, FlowCollector<T>?>,
         adapter: ExportAdapter<*, T>
     ): Operand {
         val identifier = collectors.size.toShortChecking {
@@ -308,7 +308,7 @@ internal class ConstantImportSource<Root>(private val root: Root) : ImportSource
     ): Operand = absent { "A literal cannot hold a map" }
 
     override fun <T> collector(
-        getter: FieldGetter<Root, FlowCollector<T>>,
+        getter: FieldGetter<Root, FlowCollector<T>?>,
         adapter: ExportAdapter<*, T>
     ): Operand = absent { "A literal cannot hold a flow collector" }
 
@@ -392,7 +392,7 @@ internal class ElementImportSource<Root>(
     ): Operand = StreamPullOperand(iteration, nextPosition(fieldPosition++))
 
     override fun <T> collector(
-        getter: FieldGetter<Root, FlowCollector<T>>,
+        getter: FieldGetter<Root, FlowCollector<T>?>,
         adapter: ExportAdapter<*, T>
     ): Operand = error("A flow element cannot hold a flow collector")
 
@@ -489,7 +489,7 @@ private class RegistrationImportSource<Root> : ImportSource<Root> {
     }
 
     override fun <T> collector(
-        getter: FieldGetter<Root, FlowCollector<T>>,
+        getter: FieldGetter<Root, FlowCollector<T>?>,
         adapter: ExportAdapter<*, T>
     ): Operand = error("A flow element cannot hold a flow collector")
 

@@ -19,72 +19,47 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-rootProject.name = "shuttle"
-
-enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
-
 pluginManagement {
     includeBuild("build-logic")
 
     repositories {
         mavenCentral()
         gradlePluginPortal()
-        google()
+    }
+
+    plugins {
+        id("io.github.manriif.konventions") version file("konventions.version").readText().trim()
     }
 }
 
 plugins {
-    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+    id("io.github.manriif.konventions")
 }
 
-@Suppress("UnstableApiUsage")
-dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+rootProject.name = "shuttle"
 
-    repositories {
-        mavenCentral()
-        google()
-
-        ivy {
-            url = uri("https://nodejs.org/dist")
-            patternLayout { artifact("v[revision]/[artifact](-v[revision]-[classifier]).[ext]") }
-            metadataSources { artifact() }
-            content { includeModule("org.nodejs", "node") }
-        }
-
-        ivy {
-            url = uri("https://github.com/yarnpkg/yarn/releases/download")
-            patternLayout { artifact("v[revision]/[artifact](-v[revision]).[ext]") }
-            metadataSources { artifact() }
-            content { includeModule("com.yarnpkg", "yarn") }
-        }
-    }
-}
-
-fun includeNested(vararg paths: String) {
-    val projectPath = ":${paths.joinToString(":")}"
-    include(projectPath)
-    project(projectPath).name = paths.joinToString("-")
+konventions {
+    repository = "shuttle"
+    inceptionYear = 2026
+    license = Mit
 }
 
 includeBuild("shuttle-annotations")
 includeBuild("shuttle-compiler-plugin")
 includeBuild("shuttle-gradle-plugin")
 
-include(":shuttle-core")
-include(":shuttle-stdlib")
-include(":shuttle-internal")
-include(":shuttle-client")
-include(":shuttle-server")
-include(":shuttle-compiler-test")
-include(":shuttle-integration-tests")
-include(":shuttle-utils")
+includeProject("shuttle-core")
+includeProject("shuttle-stdlib")
+includeProject("shuttle-internal")
+includeProject("shuttle-client")
+includeProject("shuttle-server")
+includeProject("shuttle-compiler-test")
+includeProject("shuttle-integration-tests")
+includeProject("shuttle-utils")
 
-includeNested("shuttle-transport", "core")
-includeNested("shuttle-transport", "memory")
-/*includeNested("shuttle-transport", "ktor", "core")
-includeNested("shuttle-transport", "ktor", "client")
-includeNested("shuttle-transport", "ktor", "server")
-includeNested("shuttle-transport", "worker", "core")
-includeNested("shuttle-transport", "worker", "client")
-includeNested("shuttle-transport", "worker", "server")*/
+includeProject("shuttle-transport", "core")
+includeProject("shuttle-transport", "memory")
+includeProject("shuttle-transport", "worker")
+/*includeProject("shuttle-transport", "ktor", "core")
+includeProject("shuttle-transport", "ktor", "client")
+includeProject("shuttle-transport", "ktor", "server")*/

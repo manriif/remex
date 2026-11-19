@@ -11,14 +11,14 @@ import shuttle.client.dsl.flow.Try
 import shuttle.client.dsl.reference.FaultReference
 import shuttle.client.fault.Catchable
 import shuttle.client.fault.CatchableImpl.Companion.impl
+import shuttle.internal.instruction.CatchEnterExceptionInstruction
+import shuttle.internal.instruction.CatchLeaveExceptionInstruction
+import shuttle.internal.instruction.CheckExceptionInstruction
+import shuttle.internal.instruction.IfTrueJumpInstruction
+import shuttle.internal.instruction.ThrowExceptionInstruction
+import shuttle.internal.instruction.ToJumpInstruction
+import shuttle.internal.value.ValueType
 import shuttle.utils.closeable.UnsafeCloseableScope
-import shuttle.instruction.CatchEnterExceptionInstruction
-import shuttle.instruction.CatchLeaveExceptionInstruction
-import shuttle.instruction.CheckExceptionInstruction
-import shuttle.instruction.IfTrueJumpInstruction
-import shuttle.instruction.ThrowExceptionInstruction
-import shuttle.instruction.ToJumpInstruction
-import shuttle.value.ValueType
 
 internal class TryImpl<R, T>(
     private val block: Block<R>,

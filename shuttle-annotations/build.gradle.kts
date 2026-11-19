@@ -21,11 +21,16 @@
  */
 plugins {
     alias(libs.plugins.android.multiplatformLibrary)
-    alias(libs.plugins.conventions.kmp)
+    alias(libs.plugins.kotlin.multiplatform)
+    alias(konventionsLibs.plugins.common)
+    alias(konventionsLibs.plugins.kmp)
 }
 
-group = projectGroup
-version = libs.versions.shuttle.get()
+local {
+    name = "Shuttle Annotations"
+    description = "The annotations that declare Shuttle services, models and environments."
+    namespace = "shuttle.annotation"
+}
 
 kotlin {
     allTargets()

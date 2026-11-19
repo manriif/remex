@@ -6,9 +6,9 @@ import shuttle.client.compiler.literal.LiteralOperand
 import shuttle.client.compiler.reference.BuiltinType
 import shuttle.client.compiler.reference.CompositeReferenceImpl
 import shuttle.client.dsl.literal.LiteralScope
+import shuttle.internal.value.Value
 import shuttle.reference.EnumReference
 import shuttle.reference.StringReference
-import shuttle.value.Value
 import kotlin.enums.enumEntries
 
 // The entry of an enum no composite maps. A composite mapping the enum gives its own Literal,

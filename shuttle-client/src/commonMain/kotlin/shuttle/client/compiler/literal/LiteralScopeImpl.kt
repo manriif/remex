@@ -1,6 +1,7 @@
 package shuttle.client.compiler.literal
 
 import shuttle.adapter.TransferAdapter
+import shuttle.internal.value.Value
 import shuttle.reference.CompositeAdapter
 import shuttle.client.compiler.reference.OptionalReferenceImpl
 import kotlin.reflect.KClass
@@ -17,7 +18,6 @@ import shuttle.client.dsl.literal.LiteralScope
 import shuttle.client.dsl.literal.NullLiterals
 import shuttle.client.field.FieldGetter
 import shuttle.adapter.Mapper
-import shuttle.value.Value
 import shuttle.reference.OptionalReference
 import shuttle.reference.BooleanReference
 import shuttle.reference.ByteReference

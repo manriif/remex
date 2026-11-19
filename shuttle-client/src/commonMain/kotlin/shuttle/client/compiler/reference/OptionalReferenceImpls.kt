@@ -9,12 +9,12 @@ import shuttle.client.compiler.reference.operand.SelectOperand
 import shuttle.client.compiler.reference.operand.operation
 import shuttle.client.dsl.literal.LiteralScope
 import shuttle.client.dsl.literal.NullLiterals
-import shuttle.instruction.IsNotNullComparisonOperationInstruction
-import shuttle.instruction.IsNullComparisonOperationInstruction
-import shuttle.instruction.NullLiteralInstruction
-import shuttle.instruction.StringConversionInstruction
+import shuttle.internal.instruction.IsNotNullComparisonOperationInstruction
+import shuttle.internal.instruction.IsNullComparisonOperationInstruction
+import shuttle.internal.instruction.NullLiteralInstruction
+import shuttle.internal.instruction.StringConversionInstruction
+import shuttle.internal.value.ValueType
 import shuttle.reference.OptionalReference
-import shuttle.value.ValueType
 import shuttle.reference.BuiltinReference
 import shuttle.reference.BooleanReference
 import shuttle.reference.StringReference

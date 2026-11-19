@@ -1,8 +1,8 @@
 package shuttle.client.compiler.reference
 
 import shuttle.client.compiler.block.Operand
+import shuttle.internal.value.ValueType
 import shuttle.reference.HandleReference
-import shuttle.value.ValueType
 
 // An object the server owns, which never leaves it.
 internal class HandleReferenceImpl<T>(override val operand: Operand) :

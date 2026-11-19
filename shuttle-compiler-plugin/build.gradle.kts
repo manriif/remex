@@ -20,12 +20,16 @@
  * SOFTWARE.
  */
 plugins {
-    alias(libs.plugins.conventions.jvm)
     alias(libs.plugins.gmazzo.buildConfig)
+    alias(libs.plugins.kotlin.jvm)
+    alias(konventionsLibs.plugins.common)
+    alias(konventionsLibs.plugins.jvm)
 }
 
-group = projectGroup
-version = libs.versions.shuttle.get()
+local {
+    name = "Shuttle Compiler Plugin"
+    description = "The Kotlin compiler plugin that writes the code of Shuttle services and models."
+}
 
 kotlin {
     compilerOptions {
@@ -36,9 +40,8 @@ kotlin {
 }
 
 buildConfig {
-    packageName(localNamespace)
+    packageName("shuttle.compiler")
     className("ShuttleBuildConfig")
-
     buildConfigField("COMPILER_PLUGIN_ID", libs.plugins.shuttle.get().pluginId)
 }
 

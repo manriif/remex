@@ -20,13 +20,17 @@
  * SOFTWARE.
  */
 plugins {
-    alias(libs.plugins.conventions.jvm)
-    alias(libs.plugins.gmazzo.buildConfig)
     `java-gradle-plugin`
+    alias(libs.plugins.gmazzo.buildConfig)
+    alias(libs.plugins.kotlin.jvm)
+    alias(konventionsLibs.plugins.common)
+    alias(konventionsLibs.plugins.jvm)
 }
 
-group = projectGroup
-version = libs.versions.shuttle.get()
+local {
+    name = "Shuttle Gradle Plugin"
+    description = "The Gradle plugin that applies the Shuttle compiler plugin to a Kotlin project."
+}
 
 dependencies {
     compileOnly(libs.kotlin.gradlePluginApi)
@@ -35,16 +39,15 @@ dependencies {
 gradlePlugin {
     plugins.register("shuttle") {
         id = libs.plugins.shuttle.get().pluginId
-        implementationClass = "$localNamespace.ShuttleGradlePlugin"
+        implementationClass = "shuttle.gradle.ShuttleGradlePlugin"
     }
 }
 
 buildConfig {
     val compilerPlugin = libs.shuttle.compilerPlugin.get()
 
-    packageName(localNamespace)
+    packageName("shuttle.gradle")
     className("ShuttleBuildConfig")
-
     buildConfigField("COMPILER_PLUGIN_ID", libs.plugins.shuttle.get().pluginId)
     buildConfigField("COMPILER_PLUGIN_GROUP", compilerPlugin.module.group)
     buildConfigField("COMPILER_PLUGIN_NAME", compilerPlugin.module.name)

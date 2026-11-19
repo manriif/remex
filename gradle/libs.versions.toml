@@ -7,35 +7,24 @@ shuttle = "0.0.1"
 jvm-toolchain = "17"
 
 # Android
-android-ndk = "29.0.14206865"
 android-sdk-compile = "36"
 android-sdk-min = "21"
 android-gradlePlugin = "9.5.1"
 
-androidx-testRunner = "1.7.0"
-dokka = "2.3.0"
 gmazzo-buildConfig = "6.1.2"
 kotlin = "2.4.21"
 kotlinx-coroutines = "1.11.0"
-kotlin-wrappers = "2026.11.0"
 squareup-kotlinpoet = "2.4.0"
-vanniktech-mavenPublish = "0.37.0"
 
 [plugins]
 
-conventions-jvm = { id = "conventions-jvm", version.ref = "shuttle" }
-conventions-jvm-base = { id = "conventions-jvm-base", version.ref = "shuttle" }
 conventions-kmp = { id = "conventions-kmp", version.ref = "shuttle" }
-conventions-kmp-base = { id = "conventions-kmp-base", version.ref = "shuttle" }
 shuttle = { id = "io.github.manriif.shuttle", version.ref = "shuttle" }
 
-android-library = { id = "com.android.library", version.ref = "android-gradlePlugin" }
 android-multiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "android-gradlePlugin" }
-dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }
 gmazzo-buildConfig = { id = "com.github.gmazzo.buildconfig", version.ref = "gmazzo-buildConfig" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
-vanniktech-mavenPublish = { id = "com.vanniktech.maven.publish", version.ref = "vanniktech-mavenPublish" }
 
 [libraries]
 
@@ -43,9 +32,6 @@ shuttle-annotations = { module = "io.github.manriif.shuttle:shuttle-annotations"
 shuttle-compilerPlugin = { module = "io.github.manriif.shuttle:shuttle-compiler-plugin", version.ref = "shuttle" }
 shuttle-gradlePlugin = { module = "io.github.manriif.shuttle:shuttle-gradle-plugin", version.ref = "shuttle" }
 
-android-gradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "android-gradlePlugin" }
-androidx-testRunner = { module = "androidx.test:runner", version.ref = "androidx-testRunner" }
-dokka-gradlePlugin = { module = "org.jetbrains.dokka:dokka-gradle-plugin", version.ref = "dokka" }
 kotlin-annotationsJvm = { module = "org.jetbrains.kotlin:kotlin-annotations-jvm", version.ref = "kotlin" }
 kotlin-compiler = { module = "org.jetbrains.kotlin:kotlin-compiler", version.ref = "kotlin" }
 kotlin-compilerTestFramework = { module = "org.jetbrains.kotlin:kotlin-compiler-internal-test-framework", version.ref = "kotlin" }
@@ -56,8 +42,6 @@ kotlin-scriptRuntime = { module = "org.jetbrains.kotlin:kotlin-script-runtime", 
 kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 kotlin-testJunit5 = { module = "org.jetbrains.kotlin:kotlin-test-junit5", version.ref = "kotlin" }
-kotlin-wrappers-js = { module = "org.jetbrains.kotlin-wrappers:kotlin-js", version.ref = "kotlin-wrappers" }
 kotlinx-coroutinesCore = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 kotlinx-coroutinesTest = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
 squareup-kotlinpoet = { module = "com.squareup:kotlinpoet", version.ref = "squareup-kotlinpoet" }
-vanniktech-mavenPublish = { module = "com.vanniktech:gradle-maven-publish-plugin", version.ref = "vanniktech-mavenPublish" }

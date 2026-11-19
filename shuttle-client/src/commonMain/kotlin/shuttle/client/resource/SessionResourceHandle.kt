@@ -1,8 +1,8 @@
 package shuttle.client.resource
 
 import shuttle.client.session.ClientSession
+import shuttle.internal.value.ResourceId
 import shuttle.resource.ResourceHandle
-import shuttle.value.ResourceId
 
 // A handle of a resource the server keeps for one client session.
 // Its id carries the session, so the server rejects it on another connection.

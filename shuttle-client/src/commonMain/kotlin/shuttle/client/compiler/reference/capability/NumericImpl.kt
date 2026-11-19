@@ -4,22 +4,22 @@ import shuttle.client.compiler.block.HasOperand
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.reference.operand.operation
 import shuttle.client.compiler.reference.BuiltinType
+import shuttle.internal.instruction.DecArithmeticOperationInstruction
+import shuttle.internal.instruction.DoubleConversionInstruction
+import shuttle.internal.instruction.FloatConversionInstruction
+import shuttle.internal.instruction.GtComparisonOperationInstruction
+import shuttle.internal.instruction.GteComparisonOperationInstruction
+import shuttle.internal.instruction.IncArithmeticOperationInstruction
+import shuttle.internal.instruction.IntConversionInstruction
+import shuttle.internal.instruction.LongConversionInstruction
+import shuttle.internal.instruction.LtComparisonOperationInstruction
+import shuttle.internal.instruction.LteComparisonOperationInstruction
+import shuttle.internal.instruction.NegArithmeticOperationInstruction
 import shuttle.reference.DoubleReference
 import shuttle.reference.FloatReference
 import shuttle.reference.IntReference
 import shuttle.reference.LongReference
 import shuttle.reference.NumberReference
-import shuttle.instruction.DecArithmeticOperationInstruction
-import shuttle.instruction.DoubleConversionInstruction
-import shuttle.instruction.FloatConversionInstruction
-import shuttle.instruction.GtComparisonOperationInstruction
-import shuttle.instruction.GteComparisonOperationInstruction
-import shuttle.instruction.IncArithmeticOperationInstruction
-import shuttle.instruction.IntConversionInstruction
-import shuttle.instruction.LongConversionInstruction
-import shuttle.instruction.LtComparisonOperationInstruction
-import shuttle.instruction.LteComparisonOperationInstruction
-import shuttle.instruction.NegArithmeticOperationInstruction
 
 internal class NumericImpl<N: NumberReference<N>>(
     private val type: BuiltinType<*, N>,

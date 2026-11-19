@@ -6,7 +6,7 @@ import shuttle.client.dsl.BlockDsl
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.flow.EnumWhenScope
 import shuttle.client.dsl.reference.ordinal
-import shuttle.instruction.SwitchJumpInstruction
+import shuttle.internal.instruction.SwitchJumpInstruction
 import shuttle.reference.CollectionReference
 import shuttle.reference.EnumReference
 

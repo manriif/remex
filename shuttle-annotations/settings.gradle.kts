@@ -19,40 +19,19 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-rootProject.name = "shuttle-annotations"
-
 pluginManagement {
-    includeBuild("../build-logic")
-
     repositories {
         mavenCentral()
         gradlePluginPortal()
-        google()
+    }
+
+    plugins {
+        id("io.github.manriif.konventions") version file("../konventions.version").readText().trim()
     }
 }
 
 plugins {
-    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+    id("io.github.manriif.konventions")
 }
 
-@Suppress("UnstableApiUsage")
-dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
-
-    repositories {
-        mavenCentral()
-        google()
-    }
-
-    versionCatalogs {
-        create("libs") {
-            from(files("../gradle/libs.versions.toml"))
-        }
-    }
-}
-
-gradle.rootProject {
-    extra["local.namespace"] = "shuttle.annotations"
-    extra["local.name"] = "Shuttle Annotations"
-    extra["local.description"] = ""
-}
+rootProject.name = "shuttle-annotations"

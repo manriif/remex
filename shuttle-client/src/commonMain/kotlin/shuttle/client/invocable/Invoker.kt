@@ -4,7 +4,7 @@ import kotlinx.coroutines.CoroutineScope
 import shuttle.adapter.Mapper
 import shuttle.client.program.CompiledProgram
 import shuttle.client.session.SessionManager
-import shuttle.getAndIncrementChecking
+import shuttle.internal.getAndIncrementChecking
 import shuttle.utils.closeable.UnsafeCloseableScope
 import kotlin.concurrent.atomics.AtomicInt
 

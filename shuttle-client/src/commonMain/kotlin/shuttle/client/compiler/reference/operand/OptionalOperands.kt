@@ -2,11 +2,11 @@ package shuttle.client.compiler.reference.operand
 
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.Operand
-import shuttle.instruction.DropStackInstruction
-import shuttle.instruction.DupStackInstruction
-import shuttle.instruction.IfNotNullJumpInstruction
-import shuttle.instruction.IfNullJumpInstruction
-import shuttle.instruction.RequireNotNullRuntimeInstruction
+import shuttle.internal.instruction.DropStackInstruction
+import shuttle.internal.instruction.DupStackInstruction
+import shuttle.internal.instruction.IfNotNullJumpInstruction
+import shuttle.internal.instruction.IfNullJumpInstruction
+import shuttle.internal.instruction.RequireNotNullRuntimeInstruction
 
 internal class OrElseOperand(
     private val value: Operand,
