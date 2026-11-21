@@ -4,6 +4,7 @@ import kotlinx.coroutines.test.runTest
 import shuttle.client.ShuttleClient
 import shuttle.client.adapter.adapter
 import shuttle.server.ShuttleServer
+import shuttle.tests.TestTransport
 import shuttle.tests.objects.dsl.Code
 import shuttle.tests.objects.dsl.Describe
 import shuttle.tests.objects.dsl.DescribeBind
@@ -21,7 +22,6 @@ import shuttle.tests.objects.dsl.Stopped
 import shuttle.tests.objects.dsl.Strongest
 import shuttle.tests.objects.dsl.ValueEncoding
 import shuttle.tests.objects.dsl.When
-import shuttle.transport.memory.MemoryTransport
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
@@ -227,8 +227,8 @@ class ResultTest {
 
     private fun results(block: suspend (ShuttleClient<ResultClientEnvironment>) -> Unit) =
         runTest {
-            val transport = MemoryTransport()
-            val server = ShuttleServer(ResultServerEnvironment(), transport)
+            val transport = TestTransport()
+            val server = ShuttleServer.local(ResultServerEnvironment(), transport)
             val client = ShuttleClient(ResultClientEnvironment(), transport)
 
             try {

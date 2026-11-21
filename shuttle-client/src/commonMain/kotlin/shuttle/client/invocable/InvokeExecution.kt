@@ -12,11 +12,12 @@ import shuttle.internal.session.MessageKind
 import shuttle.transport.Writer
 
 // Invokes a program with its input. A flow of its output collects through the same program.
+// Once sent, the invocation is named by its session and its id there.
 internal class InvokeExecution<Input, Export, Output>(
     lazyProgram: Lazy<CompiledProgram<Input, Export, Output>>,
     sessions: SessionManager,
     private val input: Input,
-    private val onSent: () -> Unit = {},
+    private val onSent: (session: Long, invocation: Long) -> Unit = { _, _ -> },
     private val onEcho: suspend (String) -> Unit = {}
 ) : ProgramExecution<CompiledProgram<Input, Export, Output>, Output>(lazyProgram, sessions) {
 
@@ -35,7 +36,7 @@ internal class InvokeExecution<Input, Export, Output>(
             layouts.table.encode(this, encoder.leaf(input, session), layouts.locals.getValue(index))
         }
 
-        encodeCollectors(program, input)
+        encodeCollectors(program, input, session.flowWindow)
     }
 
     override suspend fun receive(
@@ -44,7 +45,7 @@ internal class InvokeExecution<Input, Export, Output>(
         id: Long,
         inbox: ReceiveChannel<ClientSession.Incoming>
     ): Output {
-        onSent()
+        onSent(session.resourceSession, id)
 
         val flows = ProgramFlows(lazyProgram, sessions, input)
 

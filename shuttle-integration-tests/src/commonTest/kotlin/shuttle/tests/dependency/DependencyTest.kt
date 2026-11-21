@@ -4,12 +4,12 @@ import kotlinx.coroutines.test.runTest
 import shuttle.client.ShuttleClient
 import shuttle.client.invocable.await
 import shuttle.server.ShuttleServer
+import shuttle.tests.TestTransport
 import shuttle.tests.dependency.clock.dsl.Now
 import shuttle.tests.dependency.clock.dsl.Start
 import shuttle.tests.dependency.clock.now
 import shuttle.tests.dependency.dsl.Elapsed
 import shuttle.tests.dependency.dsl.Label
-import shuttle.transport.memory.MemoryTransport
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -37,8 +37,12 @@ class DependencyTest {
     // The server environment builds the clock itself.
     private fun calendar(block: suspend (ShuttleClient<CalendarClientEnvironment>) -> Unit) =
         runTest {
-            val transport = MemoryTransport()
-            val server = ShuttleServer(CalendarServerEnvironment(CalendarServerService()), transport)
+            val transport = TestTransport()
+            val server = ShuttleServer.local(
+                CalendarServerEnvironment({ CalendarServerService() }),
+                transport
+            )
+
             val client = ShuttleClient(CalendarClientEnvironment(), transport)
 
             try {

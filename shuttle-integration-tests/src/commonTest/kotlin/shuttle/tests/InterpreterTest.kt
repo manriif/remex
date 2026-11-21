@@ -10,7 +10,6 @@ import shuttle.client.invocable.await
 import shuttle.client.stdlib.dsl.IllegalStateException
 import shuttle.client.stdlib.dsl.Map
 import shuttle.server.ShuttleServer
-import shuttle.transport.memory.MemoryTransport
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -199,8 +198,8 @@ class InterpreterTest {
 
     private fun interpret(block: suspend (ShuttleClient<RoundTripClientEnvironment>) -> Unit) =
         runTest {
-            val transport = MemoryTransport()
-            val server = ShuttleServer(RoundTripServerEnvironment(), transport)
+            val transport = TestTransport()
+            val server = ShuttleServer.local(RoundTripServerEnvironment(), transport)
             val client = ShuttleClient(RoundTripClientEnvironment(), transport)
 
             try {

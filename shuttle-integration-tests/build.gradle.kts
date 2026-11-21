@@ -48,8 +48,24 @@ kotlin {
             implementation(libs.kotlinx.coroutinesTest)
         }
 
+        jvmTest.dependencies {
+            implementation(projects.shuttleTransport.ktor.shuttleTransportKtorClient)
+            implementation(projects.shuttleTransport.ktor.shuttleTransportKtorServer)
+            implementation(libs.ktor.serverTestHost)
+        }
+
         webTest.dependencies {
             implementation(projects.shuttleTransport.shuttleTransportWorker)
         }
     }
+}
+
+// The JVM tests again, over the Ktor transports.
+val jvmTest = tasks.named<Test>("jvmTest")
+
+tasks.register<Test>("jvmKtorTest") {
+    group = LifecycleBasePlugin.VERIFICATION_GROUP
+    testClassesDirs = files(jvmTest.map { it.testClassesDirs })
+    classpath = files(jvmTest.map { it.classpath })
+    systemProperty("shuttle.transport", "ktor")
 }

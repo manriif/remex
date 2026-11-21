@@ -16,6 +16,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withTimeoutOrNull
+import shuttle.LimitExceededException
 import shuttle.internal.instruction.AbortRuntimeInstruction
 import shuttle.internal.instruction.AddAllListInstruction
 import shuttle.internal.instruction.AddArithmeticOperationInstruction
@@ -214,6 +215,7 @@ import shuttle.internal.instruction.VariableInstruction
 import shuttle.internal.instruction.WindowedListInstruction
 import shuttle.internal.instruction.XorBitwiseOperationInstruction
 import shuttle.internal.instruction.ZipListInstruction
+import shuttle.server.ServerLimits
 import shuttle.server.fault.ServerFault
 import shuttle.server.interpreter.RuntimeValue.OfBoolean
 import shuttle.server.interpreter.RuntimeValue.OfByte
@@ -270,11 +272,20 @@ internal class Task(
     // Its id tells the flows sharing it apart from those having their own.
     class Cell(val id: Int, var value: RuntimeValue)
 
+    // A task inside more tasks than its session allows fails before it runs.
+    init {
+        if (caller.size > invocation.limits.depth) {
+            throw LimitExceededException(ServerLimits::depth.name)
+        }
+    }
+
     // Runs until the task ends or returns, or until the end of the program.
     suspend fun run(): RuntimeValue? {
         job = currentCoroutineContext()[Job]
 
         while (!ended && next < program.instructions.size) {
+            invocation.spend()
+
             current = next++
             val instruction = program.instructions[current]
 
@@ -286,6 +297,8 @@ internal class Task(
                 cause.raisedAt(frames)
                 throw cause
             } catch (cause: AbortException) {
+                throw cause
+            } catch (cause: LimitExceededException) {
                 throw cause
             } catch (cause: Throwable) {
                 recover(cause)
@@ -411,7 +424,11 @@ internal class Task(
 
     private fun executeOperation(instruction: OperationInstruction): Boolean {
         when (instruction) {
-            AddArithmeticOperationInstruction -> binary(RuntimeValue::plus)
+            AddArithmeticOperationInstruction -> {
+                binary(RuntimeValue::plus)
+                checkText(peek())
+            }
+
             SubArithmeticOperationInstruction -> binary(RuntimeValue::minus)
             MulArithmeticOperationInstruction -> binary(RuntimeValue::times)
             DivArithmeticOperationInstruction -> binary(RuntimeValue::div)
@@ -485,11 +502,11 @@ internal class Task(
             FloatConversionInstruction -> push(OfFloat(pop().toFloat()))
             DoubleConversionInstruction -> push(OfDouble(pop().toDouble()))
             CharConversionInstruction -> push(OfChar(pop().toChar()))
-            StringConversionInstruction -> push(OfString(pop().text()))
+            StringConversionInstruction -> pushText(pop().text())
 
             is CompositeStringConversionInstruction -> {
                 val text = host.compositeText(instruction.key)
-                push(OfString(text(StackResourceArgumentReader(stack))))
+                pushText(text(StackResourceArgumentReader(stack)))
             }
         }
 
@@ -570,18 +587,18 @@ internal class Task(
 
             is AddListInstruction -> {
                 val element = element(instruction.fields)
-                invocation.mutableList(pop()).add(element)
+                growing(invocation.mutableList(pop())).add(element)
             }
 
             is AddSetInstruction -> {
                 val element = element(instruction.fields)
-                push(OfBoolean(invocation.mutableCollection(pop()).add(element)))
+                push(OfBoolean(growing(invocation.mutableCollection(pop())).add(element)))
             }
 
             is InsertListInstruction -> {
                 val element = element(instruction.fields)
                 val index = pop().asInt()
-                invocation.mutableList(pop()).add(index, element)
+                growing(invocation.mutableList(pop())).add(index, element)
             }
 
             is RemoveListInstruction -> {
@@ -597,7 +614,9 @@ internal class Task(
             // The elements are copied first, so a collection may add itself.
             AddAllListInstruction -> {
                 val other = elements(pop()).toList()
-                push(OfBoolean(invocation.mutableCollection(pop()).addAll(other)))
+                val collection = growing(invocation.mutableCollection(pop()), other.size)
+
+                push(OfBoolean(collection.addAll(other)))
             }
 
             RemoveAllListInstruction -> {
@@ -681,12 +700,17 @@ internal class Task(
                 push(invocation.handle(elements(pop()).chunked(size) { nested(it.toList()) }))
             }
 
+            // Each window copies its elements.
             WindowedListInstruction -> {
                 val partial = pop().asBoolean()
                 val step = pop().asInt()
                 val size = pop().asInt()
-                val windows = elements(pop()).windowed(size, step, partial) { nested(it.toList()) }
+                val elements = elements(pop())
+                val count = elements.size.toLong() / step.coerceAtLeast(1) + 1
 
+                invocation.limits.checkSize(count * size)
+
+                val windows = elements.windowed(size, step, partial) { nested(it.toList()) }
                 push(invocation.handle(windows))
             }
 
@@ -719,7 +743,8 @@ internal class Task(
                 val other = elements(pop()).toList()
                 val index = pop().asInt()
 
-                push(OfBoolean(invocation.mutableList(pop()).addAll(index, other)))
+                val list = growing(invocation.mutableList(pop()), other.size)
+                push(OfBoolean(list.addAll(index, other)))
             }
 
             SplitStringListInstruction -> {
@@ -747,7 +772,12 @@ internal class Task(
                 push(invocation.handle(chars.mapTo(ArrayList()) { leafElement(OfChar(it)) }))
             }
 
-            CreateByteArrayInstruction -> push(RuntimeValue.OfByteArray(ByteArray(pop().asInt())))
+            CreateByteArrayInstruction -> {
+                val size = pop().asInt()
+                invocation.limits.checkSize(size)
+
+                push(RuntimeValue.OfByteArray(ByteArray(size)))
+            }
 
             SetByteArrayInstruction -> {
                 val value = pop().asByte()
@@ -835,7 +865,7 @@ internal class Task(
             is PutMapInstruction -> {
                 val key = element(instruction.keyFields)
                 val value = element(instruction.valueFields)
-                push(handleOrNull(invocation.mutableMap(pop()).put(key, value)))
+                push(handleOrNull(growing(invocation.mutableMap(pop())).put(key, value)))
             }
 
             is RemoveMapInstruction -> {
@@ -846,7 +876,7 @@ internal class Task(
             // The entries are copied first, so a map may put itself.
             PutAllMapInstruction -> {
                 val other = LinkedHashMap(map(pop()))
-                invocation.mutableMap(pop()).putAll(other)
+                growing(invocation.mutableMap(pop()), other.size).putAll(other)
             }
         }
 
@@ -1040,6 +1070,29 @@ internal class Task(
 
     private fun push(value: RuntimeValue) = stack.addLast(value)
 
+    // A string the program built, which its session limits.
+    private fun checkText(value: RuntimeValue) {
+        if (value is OfString) {
+            invocation.limits.checkLength(value.value.length.toLong())
+        }
+    }
+
+    private fun pushText(text: String) {
+        invocation.limits.checkLength(text.length.toLong())
+        push(OfString(text))
+    }
+
+    // A collection the program grows, checked before it does.
+    private fun <C : kotlin.collections.Collection<*>> growing(collection: C, by: Int = 1): C {
+        invocation.limits.checkSize(collection.size + by)
+        return collection
+    }
+
+    private fun <M : Map<*, *>> growing(map: M, by: Int = 1): M {
+        invocation.limits.checkSize(map.size + by)
+        return map
+    }
+
     private fun pop(): RuntimeValue = stack.removeLastOrNull() ?: invalid("The stack is empty")
 
     private fun peek(): RuntimeValue = stack.lastOrNull() ?: invalid("The stack is empty")
@@ -1152,6 +1205,8 @@ internal class Task(
             throw cause
         } catch (cause: AbortException) {
             throw cause
+        } catch (cause: LimitExceededException) {
+            throw cause
         } catch (cause: Throwable) {
             val throwable = streams.failure(cause)
                 ?: invocation.lambdaFailure(cause)
@@ -1178,7 +1233,7 @@ internal class Task(
 
         val model = fault.read(StackResourceArgumentReader(stack))
         val cause = pop().takeUnless { it == Null }?.let { resolve<RuntimeThrowable>(it) }
-        val throwable = RuntimeThrowable.Fault(FaultMatch(fault, model), cause)
+        val throwable = RuntimeThrowable.Fault(FaultMatch(fault, model, host.faults), cause)
 
         throwable.raisedAt(frames)
         push(invocation.handle(throwable))

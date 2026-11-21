@@ -10,6 +10,7 @@ import shuttle.internal.Protocol
 import shuttle.internal.ShuttleBinary
 import shuttle.internal.bytecode.Symbol
 import shuttle.internal.bytecode.Symbols
+import shuttle.internal.hash
 import shuttle.internal.session.Layout
 
 internal class CompiledProgram<Input, Export, Output>(
@@ -25,6 +26,9 @@ internal class CompiledProgram<Input, Export, Output>(
     val frames: List<SourceFrame?>,
     val binary: ShuttleBinary
 ) {
+
+    // What the client installs it by first, sending its binary only to a server missing it.
+    val hash: ByteArray by lazy { binary.hash() }
 
     // Where the program raised a throwable, innermost frame first, when it has source positions.
     // The origin is the instruction raising it, then the instructions that started its task, like

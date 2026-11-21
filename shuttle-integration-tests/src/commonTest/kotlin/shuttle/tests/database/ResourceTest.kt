@@ -10,6 +10,7 @@ import shuttle.client.invocable.await
 import shuttle.client.stdlib.dsl.IllegalStateException
 import shuttle.resource.ResourceHandle
 import shuttle.server.ShuttleServer
+import shuttle.tests.TestTransport
 import shuttle.tests.database.dsl.ConnectAll
 import shuttle.tests.database.dsl.Count
 import shuttle.tests.database.dsl.Disks
@@ -28,7 +29,6 @@ import shuttle.tests.database.dsl.Sizes
 import shuttle.tests.database.dsl.Volumes
 import shuttle.tests.database.dsl.get
 import shuttle.tests.database.dsl.set
-import shuttle.transport.memory.MemoryTransport
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -60,9 +60,9 @@ class ResourceTest {
     // returns once they all ended.
     @Test
     fun serverJoin() = runTest {
-        val transport = MemoryTransport()
+        val transport = TestTransport()
         val service = DatabaseServerService()
-        val server = ShuttleServer(DatabaseServerEnvironment(service), transport)
+        val server = ShuttleServer.local(DatabaseServerEnvironment { service }, transport)
         val client = ShuttleClient(DatabaseClientEnvironment(), transport)
 
         val _ = client.connect("main")
@@ -472,7 +472,7 @@ class ResourceTest {
     // Utilities
     ///////////////////////////////////////////////////////////////////////////
 
-    private lateinit var transport: MemoryTransport
+    private lateinit var transport: TestTransport
 
     // Opens a connection in a program, which exports it.
     private suspend fun ShuttleClient<DatabaseClientEnvironment>.exported(
@@ -491,9 +491,9 @@ class ResourceTest {
             server: DatabaseServerService
         ) -> Unit
     ) = runTest {
-        transport = MemoryTransport()
+        transport = TestTransport()
         val service = DatabaseServerService()
-        val server = ShuttleServer(DatabaseServerEnvironment(service), transport)
+        val server = ShuttleServer.local(DatabaseServerEnvironment { service }, transport)
         val client = ShuttleClient(DatabaseClientEnvironment(), transport)
 
         try {

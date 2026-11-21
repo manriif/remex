@@ -16,6 +16,6 @@ internal class StreamCollector<Input, T>(
     // How many elements the server emits ahead of the collector. The flow returned to the caller
     // is buffered like a flow crossing. A collector of the caller takes each element before the
     // emit of the program returns.
-    fun capacity(input: Input): Int =
-        if (collector(input) is DownstreamCollector) crossingCapacity(null) else 0
+    fun capacity(input: Input, window: Int): Int =
+        if (collector(input) is DownstreamCollector) crossingCapacity(null, window) else 0
 }

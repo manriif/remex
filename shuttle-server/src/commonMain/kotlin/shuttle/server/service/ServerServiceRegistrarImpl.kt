@@ -3,75 +3,31 @@ package shuttle.server.service
 import shuttle.server.ServerEnvironmentFactory
 import shuttle.server.composite.ServerComposite
 import shuttle.server.composite.ServerCompositeRegistrarImpl
+import shuttle.server.fault.FaultBinding
 import shuttle.server.fault.ServerFault
 import shuttle.server.fault.ServerFaultRegistrarImpl
-import shuttle.server.function.ServerFunction
 import shuttle.server.function.ServerFunctionRegistrarImpl
+import shuttle.server.function.ServiceFunction
+import shuttle.server.stdlib.StdlibServer
 import shuttle.stdlib.STDLIB_SERVICE
+import shuttle.transport.Connection
 import shuttle.utils.closeable.UnsafeCloseableScope
 
-internal class ServerServiceRegistrarImpl(private val services: MutableMap<String, ServerService>) :
-    ServerServiceRegistrar,
+internal class ServerServiceRegistrarImpl<C : Connection>(
+    private val services: MutableMap<String, ServiceEntry<C, *>>
+) : ServerServiceRegistrar<C>,
     UnsafeCloseableScope() {
 
     override fun <Service> install(
         id: String,
-        service: Service,
+        provide: (connection: C) -> Service,
         factory: ServerServiceFactory<Service>
     ) = notClosed({ "Registrar is closed" }) {
-        check(id !in services) {
+        check(id !in services && id != STDLIB_SERVICE) {
             "Service $id is already registered"
         }
 
-        val functions = mutableListOf<ServerFunction>()
-        val faults = mutableListOf<ServerFault<*>>()
-        val composites = mutableMapOf<Long, ServerComposite>()
-
-        UnsafeCloseableScope().use { scope ->
-            factory.install(
-                registrars = ServerServiceRegistrarsImpl(
-                    functions = ServerFunctionRegistrarImpl(
-                        serviceId = id,
-                        functions = functions,
-                        scope = scope,
-                    ),
-                    faults = ServerFaultRegistrarImpl(
-                        serviceId = id,
-                        faults = faults,
-                        scope = scope
-                    ),
-                    composites = ServerCompositeRegistrarImpl(
-                        serviceId = id,
-                        composites = composites,
-                        scope = scope
-                    )
-                ),
-                service = service
-            )
-        }
-
-        faults.forEach { it.parent = parent(id, it, faults) }
-
-        services[id] = ServerService(
-            id = id,
-            functions = functions.toList(),
-            faults = faults.toList(),
-            composites = composites.toMap()
-        )
-    }
-
-    // The parent is in the same service, or in the stdlib service registered first.
-    private fun parent(
-        id: String,
-        fault: ServerFault<*>,
-        faults: List<ServerFault<*>>
-    ): ServerFault<*>? {
-        val model = fault.parentModel ?: return null
-        val stdlib = services[STDLIB_SERVICE]?.faults.orEmpty()
-
-        return faults.firstOrNull { it.model == model }
-            ?: stdlib.firstOrNull { it.model == model }
-            ?: error("The parent of fault ${fault.name} of service $id is not registered")
+        services[id] = ServiceEntry(register(id, factory, StdlibServer.faults), provide)
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -80,11 +36,62 @@ internal class ServerServiceRegistrarImpl(private val services: MutableMap<Strin
 
     companion object {
 
-        fun ServerEnvironmentFactory.install(
-            services: MutableMap<String, ServerService>
-        ): Map<String, ServerService> {
-            ServerServiceRegistrarImpl(services).use { it.install() }
-            return services.toMap()
+        // The services of an environment, by id.
+        fun <C : Connection> ServerEnvironmentFactory<C>.entries() =
+            buildMap<String, ServiceEntry<C, *>> {
+                ServerServiceRegistrarImpl(this).use { it.install() }
+            }
+
+        // The tables of a service, built once. The parent of a fault is in the same service, or in
+        // the stdlib service.
+        fun <S> register(
+            id: String,
+            factory: ServerServiceFactory<S>,
+            stdlib: List<ServerFault<*>>
+        ): ServerService<S> {
+            val functions = mutableListOf<ServiceFunction<S>>()
+            val faults = mutableListOf<ServerFault<*>>()
+            val bindings = mutableListOf<FaultBinding<*, S>>()
+            val composites = mutableMapOf<Long, ServerComposite>()
+
+            UnsafeCloseableScope().use { scope ->
+                factory.install(
+                    registrars = ServerServiceRegistrarsImpl(
+                        functions = ServerFunctionRegistrarImpl(
+                            serviceId = id,
+                            functions = functions,
+                            scope = scope,
+                        ),
+                        faults = ServerFaultRegistrarImpl(
+                            serviceId = id,
+                            faults = faults,
+                            bindings = bindings,
+                            scope = scope
+                        ),
+                        composites = ServerCompositeRegistrarImpl(
+                            serviceId = id,
+                            composites = composites,
+                            scope = scope
+                        )
+                    )
+                )
+            }
+
+            faults.forEach { fault ->
+                val model = fault.parentModel ?: return@forEach
+
+                fault.parent = faults.firstOrNull { it.model == model }
+                    ?: stdlib.firstOrNull { it.model == model }
+                    ?: error("The parent of fault ${fault.name} of service $id is not registered")
+            }
+
+            return ServerService(
+                id = id,
+                functions = functions.toList(),
+                faults = faults.toList(),
+                bindings = bindings.toList(),
+                composites = composites.toMap()
+            )
         }
     }
 }

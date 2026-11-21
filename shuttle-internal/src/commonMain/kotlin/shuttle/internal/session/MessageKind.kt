@@ -30,6 +30,13 @@ public enum class MessageKind {
     Aborted,
     Crashed,
 
+    // Server to client, the name of the limit of the session the invocation went over
+    Limited,
+
+    // Server to client, a program whose hash the server misses, so the client sends its binary.
+    // Its id is the identifier of the program, not of an invocation.
+    ProgramMissing,
+
     // Server to client, about the flows and collectors of the client
     StreamOpen,
     StreamRequest,

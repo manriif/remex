@@ -61,14 +61,14 @@ class CompositeServerService : CompositeServerServiceFunctions, CompositeServerS
 
     }
 
-    override fun install(registrars: ServerServiceRegistrars, service: CompositeServerService) {
-      registrars.<get-functions>().create(receiver = null, name = "waitFor", signature = -7873746214707059268L, call = local fun <anonymous>(reader: CallArgumentReader, writer: FunctionResultWriter) {
+    override fun install(registrars: ServerServiceRegistrars<CompositeServerService>) {
+      registrars.<get-functions>().create(receiver = null, name = "waitFor", signature = -7873746214707059268L, call = local fun <anonymous>(service: CompositeServerService, reader: CallArgumentReader, writer: FunctionResultWriter) {
         val tmp_0: Span = SpanMapper.unmap(transfer = SpanParts(start = reader.readLong(), end = reader.readLong()))
         val tmp_1: Status = StatusMapper.unmap(transfer = reader.readInt())
         writer.writeInt(value = StatusMapper.map(value = service.waitFor(span = tmp_0, status = tmp_1)))
       }
 )
-      registrars.<get-functions>().create(receiver = "Status", name = "label", signature = -6252068996586636224L, call = local fun <anonymous>(reader: CallArgumentReader, writer: FunctionResultWriter) {
+      registrars.<get-functions>().create(receiver = "Status", name = "label", signature = -6252068996586636224L, call = local fun <anonymous>(service: CompositeServerService, reader: CallArgumentReader, writer: FunctionResultWriter) {
         val tmp_2: Status = StatusMapper.unmap(transfer = reader.readInt())
         writer.writeString(value = service.label(receiver = tmp_2))
       }

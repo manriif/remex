@@ -32,11 +32,20 @@ local {
 }
 
 kotlin {
-    allTargets()
+    allTargets(wasmWasi = false)
 
     sourceSets {
         commonMain.dependencies {
-            api(projects.shuttleTransport.ktor.shuttleTransportKtorCore)
+            implementation(projects.shuttleTransport.ktor.shuttleTransportKtorCore)
+            implementation(projects.shuttleUtils)
+            api(projects.shuttleTransport.shuttleTransportCore)
+            api(libs.ktor.serverWebsockets)
+        }
+
+        jvmTest.dependencies {
+            implementation(projects.shuttleTransport.ktor.shuttleTransportKtorClient)
+            implementation(libs.kotlinx.coroutinesTest)
+            implementation(libs.ktor.serverTestHost)
         }
     }
 }

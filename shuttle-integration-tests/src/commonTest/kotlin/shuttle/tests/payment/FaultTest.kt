@@ -7,6 +7,7 @@ import shuttle.client.invocable.await
 import shuttle.client.stdlib.dsl.IllegalStateException
 import shuttle.server.ServerEnvironmentFactory
 import shuttle.server.ShuttleServer
+import shuttle.tests.TestTransport
 import shuttle.tests.payment.dsl.CardExpired
 import shuttle.tests.payment.dsl.Charge
 import shuttle.tests.payment.dsl.Declined
@@ -22,7 +23,7 @@ import shuttle.tests.payment.v1.PaymentClientEnvironmentV1
 import shuttle.tests.payment.v1.PaymentServerEnvironmentV1
 import shuttle.tests.payment.v1.PaymentServerServiceV1
 import shuttle.tests.payment.v1.charge
-import shuttle.transport.memory.MemoryTransport
+import shuttle.transport.Connection
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -193,7 +194,7 @@ class FaultTest {
     @Test
     fun removedAncestor() = payment(
         factory = PaymentClientEnvironment(),
-        environment = LegacyPaymentServerEnvironment(LegacyPaymentServerService())
+        environment = LegacyPaymentServerEnvironment { LegacyPaymentServerService() }
     ) { client ->
         val failure = assertFailsWith<IllegalStateException> {
             client.charge(1)
@@ -211,7 +212,7 @@ class FaultTest {
     @Test
     fun missingFunction() = payment(
         factory = PaymentClientEnvironment(),
-        environment = PaymentServerEnvironmentV1(PaymentServerServiceV1())
+        environment = PaymentServerEnvironmentV1 { PaymentServerServiceV1() }
     ) { client ->
         val failure = assertFailsWith<IllegalStateException> {
             client.charge(1)
@@ -241,11 +242,11 @@ class FaultTest {
 
     private fun <Services> payment(
         factory: ClientEnvironmentFactory<Services>,
-        environment: ServerEnvironmentFactory = PaymentServerEnvironment(PaymentServerService()),
+        environment: ServerEnvironmentFactory<Connection> = PaymentServerEnvironment { PaymentServerService() },
         block: suspend (ShuttleClient<Services>) -> Unit
     ) = runTest {
-        val transport = MemoryTransport()
-        val server = ShuttleServer(environment, transport)
+        val transport = TestTransport()
+        val server = ShuttleServer.local(environment, transport)
         val client = ShuttleClient(factory, transport)
 
         try {

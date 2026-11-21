@@ -12,6 +12,7 @@ import shuttle.client.ShuttleClient
 import shuttle.client.invocable.await
 import shuttle.client.adapter.adapter
 import shuttle.server.ShuttleServer
+import shuttle.tests.TestTransport
 import shuttle.tests.stream.dsl.Batches
 import shuttle.tests.stream.dsl.CountTo
 import shuttle.tests.stream.dsl.ElementRejected
@@ -19,7 +20,6 @@ import shuttle.tests.stream.dsl.Gaps
 import shuttle.tests.stream.dsl.Sum
 import shuttle.tests.stream.dsl.SumFirstTwo
 import shuttle.tests.stream.dsl.Ticks
-import shuttle.transport.memory.MemoryTransport
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -37,14 +37,14 @@ class StreamTest {
     }
 
     // Stopping early closes the client flow, which never ends on its own. Like a Kotlin flow
-    // through flowOn, it runs ahead of the server up to its buffer: the 64 elements of a buffered
-    // channel, then the one waiting for room.
+    // through flowOn, it runs ahead of the server up to its buffer: the window of the connection,
+    // then the one waiting for room.
     @Test
     fun earlyStop() = stream { client ->
         val endless = Endless()
 
         assertEquals(3, client.sumFirstTwo(endless.flow))
-        assertEquals(65, endless.computed)
+        assertEquals(flowWindow + 1, endless.computed)
     }
 
     // A program buffers a client flow like Kotlin's buffer. A rendezvous hands each element over
@@ -372,18 +372,19 @@ class StreamTest {
         throw ElementRejectedException(element)
     }
 
-    private fun stream(block: suspend (ShuttleClient<StreamClientEnvironment>) -> Unit) =
-        runTest {
-            val transport = MemoryTransport()
-            val server = ShuttleServer(StreamServerEnvironment(StreamServerService()), transport)
-            val client = ShuttleClient(StreamClientEnvironment(), transport)
+    private fun stream(
+        block: suspend TestTransport.(ShuttleClient<StreamClientEnvironment>) -> Unit
+    ) = runTest {
+        val transport = TestTransport()
+        val server = ShuttleServer.local(StreamServerEnvironment { StreamServerService() }, transport)
+        val client = ShuttleClient(StreamClientEnvironment(), transport)
 
-            try {
-                block(client)
-            } finally {
-                client.close()
-                server.close()
-                transport.close()
-            }
+        try {
+            transport.block(client)
+        } finally {
+            client.close()
+            server.close()
+            transport.close()
         }
+    }
 }

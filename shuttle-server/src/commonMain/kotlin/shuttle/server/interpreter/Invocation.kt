@@ -18,16 +18,19 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import shuttle.LimitExceededException
 import shuttle.internal.instruction.ProduceStreamInstruction
 import shuttle.internal.session.FlowClosure
 import shuttle.internal.session.Layout
 import shuttle.internal.session.Leaf
 import shuttle.internal.value.ValueType
 import shuttle.server.ExpiredLambdaException
+import shuttle.server.ServerLimits
 import shuttle.server.adapter.FunctionArgumentReader
 import shuttle.server.adapter.FunctionResultWriter
 import shuttle.server.adapter.ResourceArgumentReader
 import shuttle.server.composite.CompositeOrder
+import shuttle.server.fault.BoundFaults
 import shuttle.server.fault.ServerFault
 import shuttle.server.function.ServerFunction
 import shuttle.server.resource.ResourceKey
@@ -39,11 +42,26 @@ import shuttle.transport.Writer
 internal class Invocation(
     val program: InstalledProgram,
     val host: InvocationHost,
-    val blockingDispatcher: CoroutineDispatcher
+    val blockingDispatcher: CoroutineDispatcher,
+    val limits: ServerLimits
 ) {
 
     // Tasks run on it, and so do the streams a service function reads or writes.
     val dispatcher = Dispatchers.Default.limitedParallelism(1)
+
+    // The instructions left before the invocation fails. Each flow element it exchanges with the
+    // client gives them back, and so does each event of its lambdas.
+    private var budget = limits.instructions
+
+    fun spend() {
+        if (--budget < 0) {
+            throw LimitExceededException(ServerLimits::instructions.name)
+        }
+    }
+
+    private fun refill() {
+        budget = limits.instructions
+    }
 
     private val exports = mutableListOf<Export>()
     private var nextCollection = 0L
@@ -191,6 +209,7 @@ internal class Invocation(
             throw ExpiredLambdaException()
         }
 
+        refill()
         val before = owned.toSet()
 
         try {
@@ -211,6 +230,7 @@ internal class Invocation(
             throw ExpiredLambdaException()
         }
 
+        refill()
         val before = owned.toSet()
         val job = SupervisorJob(host.session)
 
@@ -280,6 +300,8 @@ internal class Invocation(
     // The producer starts with the collector on its stack, called from what opens it like a Kotlin
     // flow. It ends the handoff when it ends, with its failure if it failed.
     private fun produce(source: FlowSource.Produced, opener: Task?): Collection.Produced {
+        source.capacity?.let(limits::checkBuffer)
+
         val handoff = Handoff(source.capacity)
         val collector = handle(CollectorTarget.Produced(handoff))
         val caller = opener?.frames.orEmpty()
@@ -369,6 +391,8 @@ internal class Invocation(
         is Client -> when (val reply = collection.elements.next()) {
             is Next -> {
                 val parent = FlowSource.Parent(collection.id, collection.sequence++)
+
+                refill()
                 Element(reply.leaves.map { host.value(it) }, parent)
             }
 
@@ -396,7 +420,11 @@ internal class Invocation(
     }
 
     suspend fun emit(target: CollectorTarget, leaves: List<RuntimeValue>) = when (target) {
-        is Client -> host.emit(target.collector, leaves)
+        is Client -> {
+            host.emit(target.collector, leaves)
+            refill()
+        }
+
         is Produced -> target.handoff.emit(Element(leaves))
     }
 
@@ -404,7 +432,15 @@ internal class Invocation(
     // Handles
     ///////////////////////////////////////////////////////////////////////////
 
-    fun handle(value: Any): RuntimeValue = RuntimeValue.OfHandle(value)
+    // A collection gets a handle when the program builds it, so its size is checked here.
+    fun handle(value: Any): RuntimeValue {
+        when (value) {
+            is kotlin.collections.Collection<*> -> limits.checkSize(value.size)
+            is Map<*, *> -> limits.checkSize(value.size)
+        }
+
+        return RuntimeValue.OfHandle(value)
+    }
 
     // Every collection of a program holds elements, every map key and value elements.
     // A program may change an array, or a mutable list, set or map.
@@ -463,6 +499,9 @@ internal interface InvocationHost {
     fun function(namespace: Short, identifier: Short): ServerFunction
 
     fun fault(namespace: Short, identifier: Short): ServerFault<*>
+
+    // The concrete faults the session bound to its instances of the services.
+    val faults: BoundFaults
 
     // The text of a composite one of the services declares, read from its transfer.
     fun compositeText(key: Long): (ResourceArgumentReader) -> String

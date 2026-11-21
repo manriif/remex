@@ -21,7 +21,7 @@
  */
 plugins {
     alias(libs.plugins.android.multiplatformLibrary)
-    alias(konventionsLibs.plugins.common)
+    alias(konventionsLibs.plugins.internal)
     alias(konventionsLibs.plugins.kmp)
 }
 
@@ -32,11 +32,13 @@ local {
 }
 
 kotlin {
-    allTargets()
+    allTargets(wasmWasi = false)
 
     sourceSets {
         commonMain.dependencies {
             api(projects.shuttleTransport.shuttleTransportCore)
+            api(projects.shuttleUtils)
+            api(libs.ktor.websockets)
         }
     }
 }

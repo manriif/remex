@@ -7,10 +7,10 @@ import kotlinx.coroutines.test.runTest
 import shuttle.client.ShuttleClient
 import shuttle.client.adapter.adapter
 import shuttle.server.ShuttleServer
+import shuttle.tests.TestTransport
 import shuttle.tests.hook.dsl.Counts
 import shuttle.tests.hook.dsl.Entries
 import shuttle.tests.hook.dsl.Log
-import shuttle.transport.memory.MemoryTransport
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -89,8 +89,8 @@ class HookTest {
     ///////////////////////////////////////////////////////////////////////////
 
     private fun hooks(block: suspend (ShuttleClient<HookClientEnvironment>) -> Unit) = runTest {
-        val transport = MemoryTransport()
-        val server = ShuttleServer(HookServerEnvironment(), transport)
+        val transport = TestTransport()
+        val server = ShuttleServer.local(HookServerEnvironment(), transport)
         val client = ShuttleClient(HookClientEnvironment(), transport)
 
         try {

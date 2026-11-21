@@ -338,7 +338,7 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
         }
     }
 
-    // override fun install(registrars: ServerServiceRegistrars, service: ServerService)
+    // override fun install(registrars: ServerServiceRegistrars<ServerService>)
     private fun install(owner: FirClassSymbol<*>, callableId: CallableId): FirNamedFunctionSymbol? {
         val serverService = owner.serverService ?: return null
 
@@ -347,11 +347,11 @@ internal class ServerServiceDeclarationExtension(session: FirSession) :
         }
 
         val returnType = StandardClassIds.Unit.constructClassLikeType()
+        val registrars = ServerServiceRegistrars.classId.type(serverService.classId.type())
 
         return createMemberFunction(owner, Key, callableId.callableName, returnType) {
             status { isOverride = true }
-            valueParameter(ServerServiceNames.registrars, ServerServiceRegistrars.classId.type())
-            valueParameter(ServerServiceNames.service, serverService.classId.type())
+            valueParameter(ServerServiceNames.registrars, registrars)
         }.symbol
     }
 

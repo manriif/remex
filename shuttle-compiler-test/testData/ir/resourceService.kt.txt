@@ -79,18 +79,18 @@ class DatabaseServerService : DatabaseServerServiceFunctions, Connection, Databa
 
     }
 
-    override fun install(registrars: ServerServiceRegistrars, service: DatabaseServerService) {
-      registrars.<get-functions>().create(receiver = null, name = "open", signature = -4349600526021363467L, call = local fun <anonymous>(reader: CallArgumentReader, writer: FunctionResultWriter) {
+    override fun install(registrars: ServerServiceRegistrars<DatabaseServerService>) {
+      registrars.<get-functions>().create(receiver = null, name = "open", signature = -4349600526021363467L, call = local fun <anonymous>(service: DatabaseServerService, reader: CallArgumentReader, writer: FunctionResultWriter) {
         val tmp_0: String = reader.readString()
         writer.writeResource(value = service.open(value = tmp_0))
       }
 )
-      registrars.<get-functions>().create(receiver = "Connection", name = "name", signature = -929764353306366631L, call = local fun <anonymous>(reader: CallArgumentReader, writer: FunctionResultWriter) {
+      registrars.<get-functions>().create(receiver = "Connection", name = "name", signature = -929764353306366631L, call = local fun <anonymous>(service: DatabaseServerService, reader: CallArgumentReader, writer: FunctionResultWriter) {
         val tmp_1: DatabaseConnection = reader.readResource<DatabaseConnection>(type = DatabaseConnection::class)
         writer.writeString(value = service.name(receiver = tmp_1))
       }
 )
-      registrars.<get-functions>().create(receiver = "Connection", name = "query", signature = -1882075946134826760L, call = local fun <anonymous>(reader: CallArgumentReader, writer: FunctionResultWriter) {
+      registrars.<get-functions>().create(receiver = "Connection", name = "query", signature = -1882075946134826760L, call = local fun <anonymous>(service: DatabaseServerService, reader: CallArgumentReader, writer: FunctionResultWriter) {
         val tmp_2: DatabaseConnection = reader.readResource<DatabaseConnection>(type = DatabaseConnection::class)
         val tmp_3: String = reader.readString()
         writer.writeInt(value = service.query(receiver = tmp_2, sql = tmp_3))

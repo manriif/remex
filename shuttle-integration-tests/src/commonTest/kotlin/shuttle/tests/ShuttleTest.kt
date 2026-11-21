@@ -17,7 +17,6 @@ import shuttle.client.stdlib.dsl.IllegalStateException
 import shuttle.client.stdlib.dsl.Lowercase
 import shuttle.client.stdlib.dsl.Trim
 import shuttle.server.ShuttleServer
-import shuttle.transport.memory.MemoryTransport
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import shuttle.client.stdlib.dsl.Count
@@ -63,8 +62,8 @@ class ShuttleTest {
 
     @Test
     fun test() = runTest {
-        val transport = MemoryTransport()
-        val server = ShuttleServer(MyServerEnvironment(), transport)
+        val transport = TestTransport()
+        val server = ShuttleServer.local(MyServerEnvironment(), transport)
         val client = ShuttleClient(MyClientEnvironment(), transport)
 
         // Inlined into the main program, so its variables show the call site in their scope.

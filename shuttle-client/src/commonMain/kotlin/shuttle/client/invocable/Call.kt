@@ -13,6 +13,11 @@ public sealed interface Call<T> {
 
     public val echoes: Flow<String>
 
+    // The session the call ran in and its invocation there, the ids the observer of the server
+    // sees. Null until the call reached the server.
+    public val session: Long?
+    public val invocation: Long?
+
     public fun cancel(cause: CancellationException? = null)
 }
 

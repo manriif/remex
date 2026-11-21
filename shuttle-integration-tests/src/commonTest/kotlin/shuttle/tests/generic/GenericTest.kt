@@ -8,6 +8,7 @@ import shuttle.client.adapter.flow
 import shuttle.client.stdlib.dsl.Count
 import shuttle.client.stdlib.dsl.First
 import shuttle.server.ShuttleServer
+import shuttle.tests.TestTransport
 import shuttle.tests.generic.dsl.BoxLink
 import shuttle.tests.generic.dsl.Echo
 import shuttle.tests.generic.dsl.Gather
@@ -21,7 +22,6 @@ import shuttle.tests.generic.dsl.Unbox
 import shuttle.tests.generic.dsl.Users
 import shuttle.tests.generic.dsl.Weigh
 import shuttle.tests.generic.dsl.Wrap
-import shuttle.transport.memory.MemoryTransport
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -231,8 +231,8 @@ class GenericTest {
 
     private fun generic(block: suspend (ShuttleClient<GenericClientEnvironment>) -> Unit) =
         runTest {
-            val transport = MemoryTransport()
-            val server = ShuttleServer(GenericServerEnvironment(), transport)
+            val transport = TestTransport()
+            val server = ShuttleServer.local(GenericServerEnvironment(), transport)
             val client = ShuttleClient(GenericClientEnvironment(), transport)
 
             try {

@@ -21,7 +21,6 @@ import shuttle.client.stdlib.dsl.Now
 import shuttle.client.stdlib.dsl.Repeat
 import shuttle.client.stdlib.dsl.Require
 import shuttle.server.ShuttleServer
-import shuttle.transport.memory.MemoryTransport
 import shuttle.client.stdlib.dsl.Count
 
 @ProgramInput
@@ -96,8 +95,10 @@ class StandardTest {
 
         val result = measured(Count(7))
         assertEquals(7, result.value)
-        assertTrue(result.measured >= 20.milliseconds, "measured ${result.measured}")
-        assertTrue(result.elapsed >= 20.milliseconds, "elapsed ${result.elapsed}")
+
+        // Node's timers count whole milliseconds, so a delay can end up to a millisecond early.
+        assertTrue(result.measured >= 19.milliseconds, "measured ${result.measured}")
+        assertTrue(result.elapsed >= 19.milliseconds, "elapsed ${result.elapsed}")
     }
 
     @Test
@@ -132,8 +133,8 @@ class StandardTest {
 
     private fun run(block: suspend (ShuttleClient<RoundTripClientEnvironment>) -> Unit) =
         runTest {
-            val transport = MemoryTransport()
-            val server = ShuttleServer(RoundTripServerEnvironment(), transport)
+            val transport = TestTransport()
+            val server = ShuttleServer.local(RoundTripServerEnvironment(), transport)
             val client = ShuttleClient(RoundTripClientEnvironment(), transport)
 
             try {

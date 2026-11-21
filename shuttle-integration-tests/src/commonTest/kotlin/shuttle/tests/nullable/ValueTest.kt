@@ -13,7 +13,7 @@ import shuttle.client.invocable.await
 import shuttle.client.stdlib.dsl.Literal
 import shuttle.client.stdlib.dsl.RequireNotNull
 import shuttle.server.ShuttleServer
-import shuttle.transport.memory.MemoryTransport
+import shuttle.tests.TestTransport
 
 @ProgramOutput
 class Described(
@@ -187,8 +187,8 @@ class ValueTest {
 
     private fun values(block: suspend (ShuttleClient<NullableClientEnvironment>) -> Unit) =
         runTest {
-            val transport = MemoryTransport()
-            val server = ShuttleServer(NullableServerEnvironment(), transport)
+            val transport = TestTransport()
+            val server = ShuttleServer.local(NullableServerEnvironment(), transport)
             val client = ShuttleClient(NullableClientEnvironment(), transport)
 
             try {

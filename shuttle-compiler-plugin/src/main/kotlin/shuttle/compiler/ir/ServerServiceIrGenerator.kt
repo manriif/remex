@@ -45,6 +45,7 @@ import org.jetbrains.kotlin.ir.types.classifierOrNull
 import org.jetbrains.kotlin.ir.types.isMarkedNullable
 import org.jetbrains.kotlin.ir.types.isUnit
 import org.jetbrains.kotlin.ir.types.makeNullable
+import org.jetbrains.kotlin.ir.types.typeOrFail
 import org.jetbrains.kotlin.ir.types.typeOrNull
 import org.jetbrains.kotlin.ir.types.typeWith
 import org.jetbrains.kotlin.ir.util.classId
@@ -176,11 +177,12 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         }
     }
 
-    // override fun install(registrars, service) {
-    //     registrars.functions.create(receiver, name, signature) { reader, writer -> ... }
+    // override fun install(registrars) {
+    //     registrars.functions.create(receiver, name, signature) { service, reader, writer -> ... }
     //     registrars.faults.create(name, signature, leaves, deconstruct, write)
     //     registrars.composites.create(key, { reader -> ... }, order)
     // }
+    // Each call gets the instance of the service its session bound.
     private fun install(function: IrSimpleFunction) {
         if (function.name != ServerServiceFactory.install) {
             return
@@ -188,8 +190,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
 
         val serverService = function.parentAsClass.parentAsClass
         val service = serverService.implementedService() ?: return
-        val parameters = function.parameters.filter { it.kind == Regular }
-        val (registrars, instance) = parameters
+        val registrars = function.parameters.single { it.kind == Regular }
         val finder = pluginContext.finderForSource(function.file)
         val bindings = serverService.bindings()
         val composites = finder.stdlibComposites() + service.composites
@@ -223,7 +224,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
 
                 val create = functions.type.classOrFail.owner.functions.single {
                     val call = it.parameters.last().type.classifierOrNull
-                    val suspendCall = call == irBuiltIns.suspendFunctionN(2).symbol
+                    val suspendCall = call == irBuiltIns.suspendFunctionN(3).symbol
 
                     when {
                         blocking != null -> it.name == Shuttle.Server.createBlocking
@@ -244,7 +245,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
                         called = called,
                         suspend = suspend,
                         blocking = blocking,
-                        instance = instance,
+                        serverService = serverService,
                         receiver = serviceFunction.objectReceiver,
                         adapterTypes = types,
                         codec = codec
@@ -280,8 +281,8 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
                     } else {
                         arguments[5] = read(function, fault, types, codec)
                         arguments[6] = write(function, fault, types, codec)
-                        arguments[7] = match(function, serverService, instance, fault)
-                        arguments[8] = reconstruct(function, serverService, instance, fault)
+                        arguments[7] = match(function, serverService, fault)
+                        arguments[8] = reconstruct(function, serverService, fault)
                     }
                 }
             }
@@ -371,30 +372,32 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         )
     }
 
-    // { reader, writer -> writer.write(service.name(reader.read(), ...)) }
+    // { service, reader, writer -> writer.write(service.name(reader.read(), ...)) }
     // Suspend only when the implementation is, so a regular function is called directly.
-    // A flow function is { reader, writer -> service.name(reader.read(), ...).collect(collector) }.
-    // A blocking one is { reader, writer, blocking -> writer.write(blocking.run { ... }) }: only
-    // the implementation leaves the program thread, its arguments and result stay on it.
+    // A flow function is { service, reader, writer -> service.name(...).collect(collector) }.
+    // A blocking one is { service, reader, writer, blocking -> writer.write(blocking.run {}) }:
+    // only the implementation leaves the program thread, its arguments and result stay on it.
     private fun IrBuilderWithScope.call(
         parent: IrDeclarationParent,
         called: CalledFunction,
         suspend: Boolean,
         blocking: IrConstructorCall?,
-        instance: IrValueParameter,
+        serverService: IrClass,
         receiver: IrClass?,
         adapterTypes: AdapterTypes,
         codec: ServerCodec
     ): IrExpression {
+        val service = ServerServiceNames.service to serverService.defaultType
         val reader = ServerServiceNames.reader to adapterTypes.callReader
         val writer = ServerServiceNames.writer to adapterTypes.functionWriter
         val blockingCall = ServerServiceNames.blocking to adapterTypes.blockingCall.defaultType
-        val parameters = listOfNotNull(reader, writer, blockingCall.takeIf { blocking != null })
+        val optional = blockingCall.takeIf { blocking != null }
+        val parameters = listOfNotNull(service, reader, writer, optional)
         val unit = irBuiltIns.unitType
 
         return irLambda(pluginContext, parent, parameters, unit, suspend || blocking != null) {
-            val (arguments, results) = it
-            val blockingParameter = it.getOrNull(2)
+            val (instance, arguments, results) = it
+            val blockingParameter = it.getOrNull(3)
 
             // The function takes the resources of the handles its inputs hold at their top.
             val inputs = with(codec) {
@@ -553,23 +556,26 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         }
     }
 
-    // { throwable -> service.fault(throwable) }
+    // { service, throwable -> service.fault(throwable) }
     private fun IrBuilderWithScope.match(
         parent: IrDeclarationParent,
         serverService: IrClass,
-        instance: IrValueParameter,
         fault: IrServiceFault
     ): IrExpression {
-        val throwable = irBuiltIns.throwableType
         val matcher = serverService.matcher(fault.name, irBuiltIns)
+
+        val parameters = listOf(
+            ServerServiceNames.service to serverService.defaultType,
+            ServiceNames.throwable to irBuiltIns.throwableType
+        )
 
         return irLambda(
             pluginContext = pluginContext,
             parent = parent,
-            parameters = listOf(ServiceNames.throwable to throwable),
+            parameters = parameters,
             returnType = fault.model.defaultType.makeNullable(),
             suspend = false
-        ) { (parameter) ->
+        ) { (instance, parameter) ->
             val matched = irCall(matcher.symbol).apply {
                 arguments[0] = irGet(instance)
                 arguments[1] = irGet(parameter)
@@ -579,16 +585,16 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         }
     }
 
-    // { model, cause -> service.fault(model, cause) }
+    // { service, model, cause -> service.fault(model, cause) }
     private fun IrBuilderWithScope.reconstruct(
         parent: IrDeclarationParent,
         serverService: IrClass,
-        instance: IrValueParameter,
         fault: IrServiceFault
     ): IrExpression {
         val reconstruction = serverService.reconstruction(fault.name)
 
         val parameters = listOf(
+            ServerServiceNames.service to serverService.defaultType,
             ServiceNames.model to fault.model.defaultType,
             ServiceNames.cause to irBuiltIns.throwableType.makeNullable()
         )
@@ -599,7 +605,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
             parameters = parameters,
             returnType = irBuiltIns.throwableType,
             suspend = false
-        ) { (model, cause) ->
+        ) { (instance, model, cause) ->
             val rebuilt = irCall(reconstruction.symbol).apply {
                 arguments[0] = irGet(instance)
                 arguments[1] = irGet(model)
@@ -749,13 +755,19 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
         }
     }
 
-    // registrars.functions or registrars.faults
+    // registrars.functions or registrars.faults, typed by the server service.
     private fun IrBuilderWithScope.registrar(
         registrars: IrValueParameter,
         property: Name
     ): IrExpression {
-        val getter = registrars.type.classOrFail.owner.getPropertyGetter(property.asString())!!
-        return irCall(getter).apply { arguments[0] = irGet(registrars) }
+        val owner = registrars.type.classOrFail.owner
+        val getter = owner.getPropertyGetter(property.asString())!!
+        val serviceType = (registrars.type as IrSimpleType).arguments.single().typeOrFail
+        val type = getter.owner.returnType.substitute(
+            mapOf(owner.typeParameters.single().symbol to serviceType)
+        )
+
+        return irCall(getter, type).apply { arguments[0] = irGet(registrars) }
     }
 
     private fun builder(symbol: IrSymbol) = DeclarationIrBuilder(pluginContext, symbol)

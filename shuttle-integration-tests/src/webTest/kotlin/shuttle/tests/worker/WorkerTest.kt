@@ -84,7 +84,7 @@ class WorkerTest {
             installWorker()
 
             val serverTransport = WorkerServerTransport()
-            val server = ShuttleServer(SealedServerEnvironment(), serverTransport)
+            val server = ShuttleServer.local(SealedServerEnvironment(), serverTransport)
             val clientTransport = WorkerClientTransport("worker.js")
             val client = ShuttleClient(SealedClientEnvironment(), clientTransport)
 
@@ -103,7 +103,7 @@ class WorkerTest {
             installWorker()
 
             val serverTransport = WorkerServerTransport()
-            val server = ShuttleServer(StreamServerEnvironment(), serverTransport)
+            val server = ShuttleServer.local(StreamServerEnvironment(), serverTransport)
             val clientTransport = WorkerClientTransport("worker.js")
             val client = ShuttleClient(StreamClientEnvironment(), clientTransport)
 

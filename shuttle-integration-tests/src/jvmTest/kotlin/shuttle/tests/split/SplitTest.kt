@@ -6,6 +6,7 @@ import shuttle.client.ShuttleClient
 import shuttle.client.adapter.adapter
 import shuttle.server.ServerEnvironmentFactory
 import shuttle.server.ShuttleServer
+import shuttle.tests.TestTransport
 import shuttle.tests.split.dsl.Account
 import shuttle.tests.split.dsl.Add
 import shuttle.tests.split.dsl.Balance
@@ -13,7 +14,7 @@ import shuttle.tests.split.dsl.Open
 import shuttle.tests.split.dsl.Snapshot
 import shuttle.tests.split.dsl.ThreadName
 import shuttle.tests.split.dsl.Total
-import shuttle.transport.memory.MemoryTransport
+import shuttle.transport.Connection
 import java.util.concurrent.Executors
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -24,7 +25,7 @@ class SplitTest {
 
     // A server service delegating its markers works like one implementing them in place.
     @Test
-    fun delegated() = split(SplitServerEnvironment(SplitServerService())) { client ->
+    fun delegated() = split(SplitServerEnvironment { SplitServerService() }) { client ->
         val balance by client.programs.creating(Int.adapter, Int.adapter) { amount ->
             val ledger by Open()
             ledger.Add(amount)
@@ -39,7 +40,7 @@ class SplitTest {
 
     // A delegate's blocking member runs off the program thread, the others stay on it.
     @Test
-    fun delegateBlocking() = split(SplitServerEnvironment(SplitServerService())) { client ->
+    fun delegateBlocking() = split(SplitServerEnvironment { SplitServerService() }) { client ->
         val threads by client.programs.creating(Int.adapter, String.adapter) { _ ->
             val ledger by Open()
             Return(ledger.ThreadName() + "|" + ledger.Account().ThreadName())
@@ -54,7 +55,7 @@ class SplitTest {
     // A blocking server service makes its delegated members blocking.
     @Test
     fun serviceBlocking() = split(
-        BlockingSplitServerEnvironment(BlockingSplitServerService())
+        BlockingSplitServerEnvironment { BlockingSplitServerService() }
     ) { client ->
         val thread by client.programs.creating(Int.adapter, String.adapter) { _ ->
             Return(Open().Account().ThreadName())
@@ -68,13 +69,13 @@ class SplitTest {
     ///////////////////////////////////////////////////////////////////////////
 
     private fun split(
-        environment: ServerEnvironmentFactory,
+        environment: ServerEnvironmentFactory<Connection>,
         block: suspend (ShuttleClient<SplitClientEnvironment>) -> Unit
     ) = runTest {
         val executor = Executors.newSingleThreadExecutor { Thread(it, BLOCKING_THREAD) }
         val dispatcher = executor.asCoroutineDispatcher()
-        val transport = MemoryTransport()
-        val server = ShuttleServer(environment, transport, blockingDispatcher = dispatcher)
+        val transport = TestTransport()
+        val server = ShuttleServer.local(environment, transport, blockingDispatcher = dispatcher)
         val client = ShuttleClient(SplitClientEnvironment(), transport)
 
         try {

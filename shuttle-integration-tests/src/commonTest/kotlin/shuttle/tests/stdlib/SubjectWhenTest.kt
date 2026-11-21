@@ -6,7 +6,7 @@ import shuttle.client.adapter.adapter
 import shuttle.server.ShuttleServer
 import shuttle.tests.RoundTripClientEnvironment
 import shuttle.tests.RoundTripServerEnvironment
-import shuttle.transport.memory.MemoryTransport
+import shuttle.tests.TestTransport
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -111,8 +111,8 @@ class SubjectWhenTest {
 
     private fun run(block: suspend (ShuttleClient<RoundTripClientEnvironment>) -> Unit) =
         runTest {
-            val transport = MemoryTransport()
-            val server = ShuttleServer(RoundTripServerEnvironment(), transport)
+            val transport = TestTransport()
+            val server = ShuttleServer.local(RoundTripServerEnvironment(), transport)
             val client = ShuttleClient(RoundTripClientEnvironment(), transport)
 
             try {

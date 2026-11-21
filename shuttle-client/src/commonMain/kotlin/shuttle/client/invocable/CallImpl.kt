@@ -11,6 +11,7 @@ import shuttle.client.invocable.CallState.Executed
 import shuttle.client.invocable.CallState.Failed
 import shuttle.client.program.CompiledProgram
 import shuttle.client.session.SessionManager
+import kotlin.concurrent.Volatile
 
 internal class CallImpl<Input, Export, Output>(
     lazyProgram: Lazy<CompiledProgram<Input, Export, Output>>,
@@ -26,11 +27,25 @@ internal class CallImpl<Input, Export, Output>(
     private val echoChannel = Channel<String>(Channel.UNLIMITED)
     override val echoes = echoChannel.receiveAsFlow()
 
+    // Set before the call runs, so they show with its state.
+    @Volatile
+    override var session: Long? = null
+        private set
+
+    @Volatile
+    override var invocation: Long? = null
+        private set
+
     private val execution = InvokeExecution(
         lazyProgram = lazyProgram,
         sessions = sessions,
         input = input,
-        onSent = { val _ = state.compareAndSet(Queued, Running) },
+        onSent = { session, invocation ->
+            this.session = session
+            this.invocation = invocation
+
+            val _ = state.compareAndSet(Queued, Running)
+        },
         onEcho = echoChannel::send
     )
 

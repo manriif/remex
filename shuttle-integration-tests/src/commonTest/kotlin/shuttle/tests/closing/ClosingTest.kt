@@ -7,10 +7,12 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import shuttle.client.ShuttleClient
 import shuttle.client.adapter.adapter
+import shuttle.server.ServerObserver
 import shuttle.server.ShuttleServer
+import shuttle.tests.TestTransport
 import shuttle.tests.closing.dsl.Buffer
 import shuttle.tests.closing.dsl.Size
-import shuttle.transport.memory.MemoryTransport
+import shuttle.transport.Connection
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -24,8 +26,8 @@ class ClosingTest {
     @Test
     fun retried() = runTest {
         val service = ClosingServerService()
-        val transport = MemoryTransport()
-        val server = ShuttleServer(ClosingServerEnvironment(service), transport)
+        val transport = TestTransport()
+        val server = ShuttleServer.local(ClosingServerEnvironment { service }, transport)
         val client = ShuttleClient(ClosingClientEnvironment(), transport)
 
         try {
@@ -49,13 +51,20 @@ class ClosingTest {
     @Test
     fun reported() = runTest {
         val service = ClosingServerService()
-        val transport = MemoryTransport()
+        val transport = TestTransport()
         val reported = CompletableDeferred<Pair<AutoCloseable, Throwable>>()
 
-        val server = ShuttleServer(
-            factory = ClosingServerEnvironment(service),
+        val observer = object : ServerObserver<Connection> {
+
+            override fun closeFailed(resource: AutoCloseable, cause: Throwable) {
+                val _ = reported.complete(resource to cause)
+            }
+        }
+
+        val server = ShuttleServer.local(
+            factory = ClosingServerEnvironment { service },
             transport = transport,
-            onCloseFailure = { resource, cause -> reported.complete(resource to cause) }
+            observer = observer
         )
 
         val client = ShuttleClient(ClosingClientEnvironment(), transport)

@@ -19,9 +19,9 @@ import shuttle.client.stdlib.dsl.Sum
 import shuttle.client.stdlib.dsl.Take
 import shuttle.client.stdlib.dsl.TakeWhile
 import shuttle.server.ShuttleServer
+import shuttle.tests.TestTransport
 import shuttle.tests.stream.dsl.CountTo
 import shuttle.tests.stream.dsl.Sum
-import shuttle.transport.memory.MemoryTransport
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -252,8 +252,8 @@ class ReturnedFlowTest {
 
     private fun stream(block: suspend (ShuttleClient<StreamClientEnvironment>) -> Unit) =
         runTest {
-            val transport = MemoryTransport()
-            val server = ShuttleServer(StreamServerEnvironment(StreamServerService()), transport)
+            val transport = TestTransport()
+            val server = ShuttleServer.local(StreamServerEnvironment { StreamServerService() }, transport)
             val client = ShuttleClient(StreamClientEnvironment(), transport)
 
             try {

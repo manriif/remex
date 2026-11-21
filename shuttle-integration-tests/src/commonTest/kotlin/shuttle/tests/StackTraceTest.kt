@@ -20,7 +20,7 @@ import shuttle.tests.lambda.dsl.Each
 import shuttle.tests.lambda.dsl.RunStored
 import shuttle.tests.lambda.dsl.RunStoredLater
 import shuttle.tests.lambda.dsl.Store
-import shuttle.transport.memory.MemoryTransport
+import shuttle.transport.Connection
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -305,15 +305,15 @@ class StackTraceTest {
         trace(RoundTripClientEnvironment(), RoundTripServerEnvironment(), block)
 
     private fun traceLambdas(block: suspend (ShuttleClient<LambdaClientEnvironment>) -> Unit) =
-        trace(LambdaClientEnvironment(), LambdaServerEnvironment(LambdaServerService()), block)
+        trace(LambdaClientEnvironment(), LambdaServerEnvironment { LambdaServerService() }, block)
 
     private fun <Services> trace(
         clientFactory: ClientEnvironmentFactory<Services>,
-        serverFactory: ServerEnvironmentFactory,
+        serverFactory: ServerEnvironmentFactory<Connection>,
         block: suspend (ShuttleClient<Services>) -> Unit
     ) = runTest {
-        val transport = MemoryTransport()
-        val server = ShuttleServer(serverFactory, transport)
+        val transport = TestTransport()
+        val server = ShuttleServer.local(serverFactory, transport)
         val client = ShuttleClient(clientFactory, transport)
 
         try {

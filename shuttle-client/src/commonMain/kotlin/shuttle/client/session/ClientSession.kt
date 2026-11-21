@@ -31,7 +31,8 @@ import shuttle.utils.closeable.AtomicCloseableScope
 internal class ClientSession private constructor(
     private val connection: ClientConnection,
     private val services: List<RegisteredService>,
-    val resourceSession: Long
+    val resourceSession: Long,
+    private val scope: CoroutineScope
 ) : AtomicCloseableScope() {
 
     private val inboxes = mutableMapOf<Long, Channel<Incoming>>()
@@ -40,8 +41,11 @@ internal class ClientSession private constructor(
     private val mutex = Mutex()
 
     // Separate from the inboxes, so the reader never waits for an install to be sent.
-    private val installed = mutableSetOf<Short>()
+    private val installed = mutableMapOf<Short, CompiledProgram<*, *, *>>()
     private val installMutex = Mutex()
+
+    val flowWindow: Int
+        get() = connection.flowWindow
 
     override fun onClose() = connection.close()
 
@@ -78,14 +82,30 @@ internal class ClientSession private constructor(
         }
     }
 
-    // Sent once per session, before the first invocation of the program.
+    // Sent once per session, before the first invocation of the program: its hash, so a server
+    // that knows it runs it without its binary crossing again.
     suspend fun install(program: CompiledProgram<*, *, *>) = installMutex.withLock {
-        if (installed.add(program.identifier)) {
+        if (installed.put(program.identifier, program) == null) {
             send {
                 MessageKind.encode(Install)
                 writeShort(program.identifier)
-                ShuttleBinary.encode(program.binary)
+                writeByteArray(program.hash)
+                writeBoolean(false)
             }
+        }
+    }
+
+    // The binary of a program the server misses. Its executions wait for it on the server.
+    private suspend fun installBinary(identifier: Short) {
+        val program = installMutex.withLock { installed[identifier] }
+            ?: error("The server misses program $identifier, which was never installed")
+
+        send {
+            MessageKind.encode(Install)
+            writeShort(identifier)
+            writeByteArray(program.hash)
+            writeBoolean(true)
+            ShuttleBinary.encode(program.binary)
         }
     }
 
@@ -191,9 +211,19 @@ internal class ClientSession private constructor(
         }
     }
 
+    // A missed program is sent apart, so the reader goes on meanwhile.
     private suspend fun dispatch(message: Reader) {
         val kind = MessageKind.decode(message)
         val id = message.readLong()
+
+        if (kind == ProgramMissing) {
+            scope.launch {
+                val _ = runCatching { installBinary(id.toShort()) }
+            }
+
+            return
+        }
+
         val inbox = mutex.withLock { inboxes[id] }
         val _ = inbox?.trySend(Incoming(kind, message)) // TODO: maybe log failures ?
     }
@@ -219,7 +249,7 @@ internal class ClientSession private constructor(
                 throw cause
             }
 
-            val session = ClientSession(connection, services, resourceSession)
+            val session = ClientSession(connection, services, resourceSession, coroutineScope)
             coroutineScope.launch { session.read() }
             return session
         }

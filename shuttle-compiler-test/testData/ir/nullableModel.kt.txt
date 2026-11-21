@@ -166,8 +166,8 @@ class NullableServerService : NullableServerServiceFunctions, NullableServerServ
 
     }
 
-    override fun install(registrars: ServerServiceRegistrars, service: NullableServerService) {
-      registrars.<get-functions>().create(receiver = null, name = "find", signature = -1844146563236463924L, call = local fun <anonymous>(reader: CallArgumentReader, writer: FunctionResultWriter) {
+    override fun install(registrars: ServerServiceRegistrars<NullableServerService>) {
+      registrars.<get-functions>().create(receiver = null, name = "find", signature = -1844146563236463924L, call = local fun <anonymous>(service: NullableServerService, reader: CallArgumentReader, writer: FunctionResultWriter) {
         val tmp_0: String = reader.readString()
         val tmp_1: Range? = { // BLOCK
           val tmp_2: Boolean? = reader.readNullableBoolean()

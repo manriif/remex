@@ -60,6 +60,6 @@ includeProject("shuttle-utils")
 includeProject("shuttle-transport", "core")
 includeProject("shuttle-transport", "memory")
 includeProject("shuttle-transport", "worker")
-/*includeProject("shuttle-transport", "ktor", "core")
+includeProject("shuttle-transport", "ktor", "core")
 includeProject("shuttle-transport", "ktor", "client")
-includeProject("shuttle-transport", "ktor", "server")*/
+includeProject("shuttle-transport", "ktor", "server")

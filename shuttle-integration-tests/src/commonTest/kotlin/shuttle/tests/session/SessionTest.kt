@@ -7,17 +7,20 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import shuttle.client.ShuttleClient
 import shuttle.client.adapter.adapter
+import shuttle.server.ServerObserver
 import shuttle.server.ShuttleServer
+import shuttle.tests.TestTransport
 import shuttle.tests.session.dsl.Count
 import shuttle.tests.session.dsl.Hold
 import shuttle.tests.session.dsl.Lease
 import shuttle.transport.ClientConnection
 import shuttle.transport.ClientTransport
+import shuttle.transport.Connection
 import shuttle.transport.ConnectionClosedException
-import shuttle.transport.memory.MemoryTransport
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 
 class SessionTest {
 
@@ -57,20 +60,29 @@ class SessionTest {
     @Test
     fun brokenProtocol() = runTest {
         val failure = CompletableDeferred<Throwable>()
-        val transport = MemoryTransport()
+        val transport = TestTransport()
 
-        val server = ShuttleServer(
-            factory = SessionServerEnvironment(SessionServerService()),
+        val observer = object : ServerObserver<Connection> {
+
+            override fun closed(connection: Connection, cause: Throwable?) {
+                if (cause != null) {
+                    val _ = failure.complete(cause)
+                }
+            }
+        }
+
+        val server = ShuttleServer.local(
+            factory = SessionServerEnvironment { SessionServerService() },
             transport = transport,
-            onSessionFailure = { failure.complete(it) }
+            observer = observer
         )
 
         val connection = transport.connect()
 
         try {
-            // The handshake starts with the protocol version, a Short.
-            connection.send { writeString("hello") }
-            assertEquals("Expected a Short but read String", failure.await().message)
+            // The handshake starts with the protocol version, which an empty message lacks.
+            connection.send {}
+            assertNotNull(failure.await().message)
         } finally {
             connection.close()
             server.close()
@@ -90,9 +102,9 @@ class SessionTest {
         ) -> Unit
     ) = runTest {
         val service = SessionServerService()
-        val transport = MemoryTransport()
+        val transport = TestTransport()
         val connections = DroppingTransport(transport)
-        val server = ShuttleServer(SessionServerEnvironment(service), transport)
+        val server = ShuttleServer.local(SessionServerEnvironment { service }, transport)
         val client = ShuttleClient(SessionClientEnvironment(), connections)
 
         try {

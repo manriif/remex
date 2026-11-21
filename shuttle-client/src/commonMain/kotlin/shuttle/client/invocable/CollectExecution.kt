@@ -34,20 +34,23 @@ internal class CollectExecution<Input, E, T>(
     override val kind: MessageKind
         get() = Collect
 
-    // The server runs the flow ahead of its collector like a flow crossing.
-    private val capacity = crossingCapacity(closure.capacity)
-
     // The program never laid out the elements of a flow it returned, so their layouts come with
     // the closure.
     private val layouts = LayoutBuilder()
     private val laidOut = layouts.exported(element)
     private val table = layouts.table()
 
+    // The server runs the flow ahead of its collector like a flow crossing, by what this side
+    // sends, so both sides count the same credit.
+    private fun capacity(session: ClientSession): Int =
+        crossingCapacity(closure.capacity, session.flowWindow)
+
     override fun Writer.request(program: CompiledProgram<Input, *, *>, session: ClientSession) {
         encodeClosure(closure)
         LayoutTable.encode(this, table)
         writeShort(laidOut)
-        encodeCollectors(program, input)
+        writeInt(capacity(session))
+        encodeCollectors(program, input, session.flowWindow)
     }
 
     override suspend fun receive(
@@ -81,7 +84,7 @@ internal class CollectExecution<Input, E, T>(
             repeat(message.readInt()) {
                 val leaves = table.decodeElement(message, laidOut)
                 collector.emit(element.decode(leaves.iterator(), session, flows))
-                streams.took(index, capacity)
+                streams.took(index, capacity(session))
             }
         }
     }

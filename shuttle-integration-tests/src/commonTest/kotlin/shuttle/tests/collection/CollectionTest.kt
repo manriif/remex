@@ -34,6 +34,7 @@ import shuttle.client.stdlib.dsl.Windowed
 import shuttle.client.stdlib.dsl.UnsupportedOperationException
 import shuttle.client.invocable.await
 import shuttle.server.ShuttleServer
+import shuttle.tests.TestTransport
 import shuttle.tests.collection.dsl.Doubled
 import shuttle.tests.collection.dsl.Fill
 import shuttle.tests.collection.dsl.GridSum
@@ -48,7 +49,6 @@ import shuttle.tests.collection.dsl.SumIfAny
 import shuttle.tests.collection.dsl.SumOrNull
 import shuttle.tests.collection.dsl.Summed
 import shuttle.tests.collection.dsl.Table
-import shuttle.transport.memory.MemoryTransport
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -1602,8 +1602,8 @@ class CollectionTest {
 
     private fun collection(block: suspend (ShuttleClient<CollectionClientEnvironment>) -> Unit) =
         runTest {
-            val transport = MemoryTransport()
-            val server = ShuttleServer(CollectionServerEnvironment(), transport)
+            val transport = TestTransport()
+            val server = ShuttleServer.local(CollectionServerEnvironment(), transport)
             val client = ShuttleClient(CollectionClientEnvironment(), transport)
 
             try {

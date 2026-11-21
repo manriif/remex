@@ -1405,34 +1405,35 @@ FILE fqName:test fileName:/serverService.kt
           public open fun toString (): kotlin.String declared in shuttle.server.service.ServerServiceFactory
       FUN GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] name:install visibility:public modality:FINAL returnType:kotlin.Unit
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.TestServerService.Companion
-        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:registrars index:1 type:shuttle.server.service.ServerServiceRegistrars
-        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:service index:2 type:test.TestServerService
+        VALUE_PARAMETER GENERATED[shuttle.compiler.fir.service.ServerServiceDeclarationExtension.Key] kind:Regular name:registrars index:1 type:shuttle.server.service.ServerServiceRegistrars<test.TestServerService>
         overridden:
-          public abstract fun install (registrars: shuttle.server.service.ServerServiceRegistrars, service: Service of shuttle.server.service.ServerServiceFactory): kotlin.Unit declared in shuttle.server.service.ServerServiceFactory
+          public abstract fun install (registrars: shuttle.server.service.ServerServiceRegistrars<Service of shuttle.server.service.ServerServiceFactory>): kotlin.Unit declared in shuttle.server.service.ServerServiceFactory
         BLOCK_BODY
-          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function2<@[ParameterName(name = "arguments")] shuttle.server.adapter.CallArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
-            ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.server.function.ServerFunctionRegistrar declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.function.ServerFunctionRegistrar origin=null
-              ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars declared in test.TestServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars origin=null
+          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function3<@[ParameterName(name = "service")] Service of shuttle.server.function.ServerFunctionRegistrar, @[ParameterName(name = "arguments")] shuttle.server.adapter.CallArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.server.function.ServerFunctionRegistrar<Service of shuttle.server.service.ServerServiceRegistrars> declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.function.ServerFunctionRegistrar<test.TestServerService> origin=null
+              ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars<test.TestServerService> declared in test.TestServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars<test.TestServerService> origin=null
             ARG receiver: CONST Null type=kotlin.Nothing? value=null
             ARG name: CONST String type=kotlin.String value="ping"
             ARG signature: CONST Long type=kotlin.Long value=1723162355480751964
-            ARG call: FUN_EXPR type=kotlin.Function2<shuttle.server.adapter.CallArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
+            ARG call: FUN_EXPR type=kotlin.Function3<test.TestServerService, shuttle.server.adapter.CallArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
-                VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.CallArgumentReader
-                VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.FunctionResultWriter
+                VALUE_PARAMETER kind:Regular name:service index:0 type:test.TestServerService
+                VALUE_PARAMETER kind:Regular name:reader index:1 type:shuttle.server.adapter.CallArgumentReader
+                VALUE_PARAMETER kind:Regular name:writer index:2 type:shuttle.server.adapter.FunctionResultWriter
                 BLOCK_BODY
                   CALL 'public open fun ping (): kotlin.Unit declared in test.TestServerService' type=kotlin.Unit origin=null
-                    ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install' type=test.TestServerService origin=null
-          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function2<@[ParameterName(name = "arguments")] shuttle.server.adapter.CallArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
-            ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.server.function.ServerFunctionRegistrar declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.function.ServerFunctionRegistrar origin=null
-              ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars declared in test.TestServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars origin=null
+                    ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install.<anonymous>' type=test.TestServerService origin=null
+          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function3<@[ParameterName(name = "service")] Service of shuttle.server.function.ServerFunctionRegistrar, @[ParameterName(name = "arguments")] shuttle.server.adapter.CallArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.server.function.ServerFunctionRegistrar<Service of shuttle.server.service.ServerServiceRegistrars> declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.function.ServerFunctionRegistrar<test.TestServerService> origin=null
+              ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars<test.TestServerService> declared in test.TestServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars<test.TestServerService> origin=null
             ARG receiver: CONST Null type=kotlin.Nothing? value=null
             ARG name: CONST String type=kotlin.String value="twice"
             ARG signature: CONST Long type=kotlin.Long value=-8857848578108606258
-            ARG call: FUN_EXPR type=kotlin.Function2<shuttle.server.adapter.CallArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
+            ARG call: FUN_EXPR type=kotlin.Function3<test.TestServerService, shuttle.server.adapter.CallArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
-                VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.CallArgumentReader
-                VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.FunctionResultWriter
+                VALUE_PARAMETER kind:Regular name:service index:0 type:test.TestServerService
+                VALUE_PARAMETER kind:Regular name:reader index:1 type:shuttle.server.adapter.CallArgumentReader
+                VALUE_PARAMETER kind:Regular name:writer index:2 type:shuttle.server.adapter.FunctionResultWriter
                 BLOCK_BODY
                   VAR IR_TEMPORARY_VARIABLE name:tmp_0 type:kotlin.Int [val]
                     CALL 'public abstract fun readInt (): kotlin.Int declared in shuttle.server.adapter.ArgumentReader' type=kotlin.Int origin=null
@@ -1440,18 +1441,19 @@ FILE fqName:test fileName:/serverService.kt
                   CALL 'public abstract fun writeInt (value: kotlin.Int): kotlin.Unit declared in shuttle.server.adapter.ResultWriter' type=kotlin.Unit origin=null
                     ARG <this>: GET_VAR 'writer: shuttle.server.adapter.FunctionResultWriter declared in test.TestServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionResultWriter origin=null
                     ARG value: CALL 'public open fun twice (value: kotlin.Int): kotlin.Int declared in test.TestServerService' type=kotlin.Int origin=null
-                      ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install' type=test.TestServerService origin=null
+                      ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install.<anonymous>' type=test.TestServerService origin=null
                       ARG value: GET_VAR 'val tmp_0: kotlin.Int declared in test.TestServerService.Companion.install.<anonymous>' type=kotlin.Int origin=null
-          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.coroutines.SuspendFunction2<@[ParameterName(name = "arguments")] shuttle.server.adapter.CallArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
-            ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.server.function.ServerFunctionRegistrar declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.function.ServerFunctionRegistrar origin=null
-              ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars declared in test.TestServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars origin=null
+          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.coroutines.SuspendFunction3<@[ParameterName(name = "service")] Service of shuttle.server.function.ServerFunctionRegistrar, @[ParameterName(name = "arguments")] shuttle.server.adapter.CallArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.server.function.ServerFunctionRegistrar<Service of shuttle.server.service.ServerServiceRegistrars> declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.function.ServerFunctionRegistrar<test.TestServerService> origin=null
+              ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars<test.TestServerService> declared in test.TestServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars<test.TestServerService> origin=null
             ARG receiver: CONST Null type=kotlin.Nothing? value=null
             ARG name: CONST String type=kotlin.String value="search"
             ARG signature: CONST Long type=kotlin.Long value=6567670232800341477
-            ARG call: FUN_EXPR type=kotlin.coroutines.SuspendFunction2<shuttle.server.adapter.CallArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
+            ARG call: FUN_EXPR type=kotlin.coroutines.SuspendFunction3<test.TestServerService, shuttle.server.adapter.CallArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit [suspend]
-                VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.CallArgumentReader
-                VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.FunctionResultWriter
+                VALUE_PARAMETER kind:Regular name:service index:0 type:test.TestServerService
+                VALUE_PARAMETER kind:Regular name:reader index:1 type:shuttle.server.adapter.CallArgumentReader
+                VALUE_PARAMETER kind:Regular name:writer index:2 type:shuttle.server.adapter.FunctionResultWriter
                 BLOCK_BODY
                   VAR IR_TEMPORARY_VARIABLE name:tmp_1 type:kotlin.String [val]
                     CALL 'public abstract fun readString (): kotlin.String declared in shuttle.server.adapter.ArgumentReader' type=kotlin.String origin=null
@@ -1468,7 +1470,7 @@ FILE fqName:test fileName:/serverService.kt
                   BLOCK type=kotlin.Unit origin=null
                     VAR IR_TEMPORARY_VARIABLE name:tmp_4 type:test.Page [val]
                       CALL 'public open fun search (text: kotlin.String, range: test.Range, limit: kotlin.Int?): test.Page declared in test.TestServerService' type=test.Page origin=null
-                        ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install' type=test.TestServerService origin=null
+                        ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install.<anonymous>' type=test.TestServerService origin=null
                         ARG text: GET_VAR 'val tmp_1: kotlin.String declared in test.TestServerService.Companion.install.<anonymous>' type=kotlin.String origin=null
                         ARG range: GET_VAR 'val tmp_2: test.Range declared in test.TestServerService.Companion.install.<anonymous>' type=test.Range origin=null
                         ARG limit: GET_VAR 'val tmp_3: kotlin.Int? declared in test.TestServerService.Companion.install.<anonymous>' type=kotlin.Int? origin=null
@@ -1480,16 +1482,17 @@ FILE fqName:test fileName:/serverService.kt
                       ARG <this>: GET_VAR 'writer: shuttle.server.adapter.FunctionResultWriter declared in test.TestServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionResultWriter origin=null
                       ARG value: CALL 'public final fun <get-last> (): kotlin.Boolean declared in test.Page' type=kotlin.Boolean origin=null
                         ARG <this>: GET_VAR 'val tmp_4: test.Page declared in test.TestServerService.Companion.install.<anonymous>' type=test.Page origin=null
-          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.coroutines.SuspendFunction2<@[ParameterName(name = "arguments")] shuttle.server.adapter.CallArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
-            ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.server.function.ServerFunctionRegistrar declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.function.ServerFunctionRegistrar origin=null
-              ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars declared in test.TestServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars origin=null
+          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.coroutines.SuspendFunction3<@[ParameterName(name = "service")] Service of shuttle.server.function.ServerFunctionRegistrar, @[ParameterName(name = "arguments")] shuttle.server.adapter.CallArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.server.function.ServerFunctionRegistrar<Service of shuttle.server.service.ServerServiceRegistrars> declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.function.ServerFunctionRegistrar<test.TestServerService> origin=null
+              ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars<test.TestServerService> declared in test.TestServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars<test.TestServerService> origin=null
             ARG receiver: CONST Null type=kotlin.Nothing? value=null
             ARG name: CONST String type=kotlin.String value="paginate"
             ARG signature: CONST Long type=kotlin.Long value=-4482100081306618439
-            ARG call: FUN_EXPR type=kotlin.coroutines.SuspendFunction2<shuttle.server.adapter.CallArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
+            ARG call: FUN_EXPR type=kotlin.coroutines.SuspendFunction3<test.TestServerService, shuttle.server.adapter.CallArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit [suspend]
-                VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.CallArgumentReader
-                VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.FunctionResultWriter
+                VALUE_PARAMETER kind:Regular name:service index:0 type:test.TestServerService
+                VALUE_PARAMETER kind:Regular name:reader index:1 type:shuttle.server.adapter.CallArgumentReader
+                VALUE_PARAMETER kind:Regular name:writer index:2 type:shuttle.server.adapter.FunctionResultWriter
                 BLOCK_BODY
                   VAR IR_TEMPORARY_VARIABLE name:tmp_5 type:kotlinx.coroutines.flow.Flow<test.Range> [val]
                     CALL 'public abstract fun readFlow <T> (element: kotlin.Function1<@[ParameterName(name = "elements")] shuttle.server.adapter.FunctionArgumentReader, T of shuttle.server.adapter.FunctionArgumentReader.readFlow>): kotlinx.coroutines.flow.Flow<T of shuttle.server.adapter.FunctionArgumentReader.readFlow> declared in shuttle.server.adapter.FunctionArgumentReader' type=kotlinx.coroutines.flow.Flow<test.Range> origin=null
@@ -1526,19 +1529,20 @@ FILE fqName:test fileName:/serverService.kt
                                 ARG value: CALL 'public final fun <get-last> (): kotlin.Boolean declared in test.Page' type=kotlin.Boolean origin=null
                                   ARG <this>: GET_VAR 'val tmp_7: test.Page declared in test.TestServerService.Companion.install.<anonymous>.<anonymous>' type=test.Page origin=null
                   CALL 'public open fun paginate (pages: kotlinx.coroutines.flow.Flow<test.Range>, sink: kotlinx.coroutines.flow.FlowCollector<test.Page>): kotlin.Unit declared in test.TestServerService' type=kotlin.Unit origin=null
-                    ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install' type=test.TestServerService origin=null
+                    ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install.<anonymous>' type=test.TestServerService origin=null
                     ARG pages: GET_VAR 'val tmp_5: kotlinx.coroutines.flow.Flow<test.Range> declared in test.TestServerService.Companion.install.<anonymous>' type=kotlinx.coroutines.flow.Flow<test.Range> origin=null
                     ARG sink: GET_VAR 'val tmp_6: kotlinx.coroutines.flow.FlowCollector<test.Page> declared in test.TestServerService.Companion.install.<anonymous>' type=kotlinx.coroutines.flow.FlowCollector<test.Page> origin=null
-          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function2<@[ParameterName(name = "arguments")] shuttle.server.adapter.CallArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
-            ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.server.function.ServerFunctionRegistrar declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.function.ServerFunctionRegistrar origin=null
-              ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars declared in test.TestServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars origin=null
+          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.Function3<@[ParameterName(name = "service")] Service of shuttle.server.function.ServerFunctionRegistrar, @[ParameterName(name = "arguments")] shuttle.server.adapter.CallArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.server.function.ServerFunctionRegistrar<Service of shuttle.server.service.ServerServiceRegistrars> declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.function.ServerFunctionRegistrar<test.TestServerService> origin=null
+              ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars<test.TestServerService> declared in test.TestServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars<test.TestServerService> origin=null
             ARG receiver: CONST Null type=kotlin.Nothing? value=null
             ARG name: CONST String type=kotlin.String value="count"
             ARG signature: CONST Long type=kotlin.Long value=8622624234749028898
-            ARG call: FUN_EXPR type=kotlin.Function2<shuttle.server.adapter.CallArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
+            ARG call: FUN_EXPR type=kotlin.Function3<test.TestServerService, shuttle.server.adapter.CallArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
-                VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.CallArgumentReader
-                VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.FunctionResultWriter
+                VALUE_PARAMETER kind:Regular name:service index:0 type:test.TestServerService
+                VALUE_PARAMETER kind:Regular name:reader index:1 type:shuttle.server.adapter.CallArgumentReader
+                VALUE_PARAMETER kind:Regular name:writer index:2 type:shuttle.server.adapter.FunctionResultWriter
                 BLOCK_BODY
                   VAR IR_TEMPORARY_VARIABLE name:tmp_8 type:kotlin.collections.List<test.Range> [val]
                     CALL 'public abstract fun readList <T> (element: kotlin.Function1<@[ParameterName(name = "elements")] shuttle.server.adapter.ResourceArgumentReader, T of shuttle.server.adapter.ResourceArgumentReader.readList>): kotlin.collections.List<T of shuttle.server.adapter.ResourceArgumentReader.readList> declared in shuttle.server.adapter.ResourceArgumentReader' type=kotlin.collections.List<test.Range> origin=null
@@ -1581,20 +1585,21 @@ FILE fqName:test fileName:/serverService.kt
                   CALL 'public abstract fun writeInt (value: kotlin.Int): kotlin.Unit declared in shuttle.server.adapter.ResultWriter' type=kotlin.Unit origin=null
                     ARG <this>: GET_VAR 'writer: shuttle.server.adapter.FunctionResultWriter declared in test.TestServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionResultWriter origin=null
                     ARG value: CALL 'public open fun count (ranges: kotlin.collections.List<test.Range>, tags: kotlin.collections.Set<kotlin.String>, codes: kotlin.Array<kotlin.Int>): kotlin.Int declared in test.TestServerService' type=kotlin.Int origin=null
-                      ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install' type=test.TestServerService origin=null
+                      ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install.<anonymous>' type=test.TestServerService origin=null
                       ARG ranges: GET_VAR 'val tmp_8: kotlin.collections.List<test.Range> declared in test.TestServerService.Companion.install.<anonymous>' type=kotlin.collections.List<test.Range> origin=null
                       ARG tags: GET_VAR 'val tmp_9: kotlin.collections.Set<kotlin.String> declared in test.TestServerService.Companion.install.<anonymous>' type=kotlin.collections.Set<kotlin.String> origin=null
                       ARG codes: GET_VAR 'val tmp_10: kotlin.Array<kotlin.Int> declared in test.TestServerService.Companion.install.<anonymous>' type=kotlin.Array<kotlin.Int> origin=null
-          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.coroutines.SuspendFunction2<@[ParameterName(name = "arguments")] shuttle.server.adapter.CallArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
-            ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.server.function.ServerFunctionRegistrar declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.function.ServerFunctionRegistrar origin=null
-              ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars declared in test.TestServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars origin=null
+          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.coroutines.SuspendFunction3<@[ParameterName(name = "service")] Service of shuttle.server.function.ServerFunctionRegistrar, @[ParameterName(name = "arguments")] shuttle.server.adapter.CallArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.server.function.ServerFunctionRegistrar<Service of shuttle.server.service.ServerServiceRegistrars> declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.function.ServerFunctionRegistrar<test.TestServerService> origin=null
+              ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars<test.TestServerService> declared in test.TestServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars<test.TestServerService> origin=null
             ARG receiver: CONST Null type=kotlin.Nothing? value=null
             ARG name: CONST String type=kotlin.String value="paginateIfAny"
             ARG signature: CONST Long type=kotlin.Long value=-6323297389688436434
-            ARG call: FUN_EXPR type=kotlin.coroutines.SuspendFunction2<shuttle.server.adapter.CallArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
+            ARG call: FUN_EXPR type=kotlin.coroutines.SuspendFunction3<test.TestServerService, shuttle.server.adapter.CallArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit [suspend]
-                VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.CallArgumentReader
-                VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.FunctionResultWriter
+                VALUE_PARAMETER kind:Regular name:service index:0 type:test.TestServerService
+                VALUE_PARAMETER kind:Regular name:reader index:1 type:shuttle.server.adapter.CallArgumentReader
+                VALUE_PARAMETER kind:Regular name:writer index:2 type:shuttle.server.adapter.FunctionResultWriter
                 BLOCK_BODY
                   VAR IR_TEMPORARY_VARIABLE name:tmp_11 type:test.Pages? [val]
                     BLOCK type=test.Pages? origin=null
@@ -1712,19 +1717,20 @@ FILE fqName:test fileName:/serverService.kt
                                 TYPE_ARG T0: kotlin.collections.List<kotlin.Int>
                                 ARG arg0: GET_VAR 'val tmp_20: kotlin.collections.List<kotlin.Int>? declared in test.TestServerService.Companion.install.<anonymous>' type=kotlin.collections.List<kotlin.Int>? origin=null
                   CALL 'public open fun paginateIfAny (pages: test.Pages?, batch: test.Batch?): kotlin.Unit declared in test.TestServerService' type=kotlin.Unit origin=null
-                    ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install' type=test.TestServerService origin=null
+                    ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install.<anonymous>' type=test.TestServerService origin=null
                     ARG pages: GET_VAR 'val tmp_11: test.Pages? declared in test.TestServerService.Companion.install.<anonymous>' type=test.Pages? origin=null
                     ARG batch: GET_VAR 'val tmp_16: test.Batch? declared in test.TestServerService.Companion.install.<anonymous>' type=test.Batch? origin=null
-          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.coroutines.SuspendFunction2<@[ParameterName(name = "arguments")] shuttle.server.adapter.CallArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
-            ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.server.function.ServerFunctionRegistrar declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.function.ServerFunctionRegistrar origin=null
-              ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars declared in test.TestServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars origin=null
+          CALL 'public abstract fun create (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, call: kotlin.coroutines.SuspendFunction3<@[ParameterName(name = "service")] Service of shuttle.server.function.ServerFunctionRegistrar, @[ParameterName(name = "arguments")] shuttle.server.adapter.CallArgumentReader, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.function.ServerFunctionRegistrar' type=kotlin.Unit origin=null
+            ARG <this>: CALL 'public abstract fun <get-functions> (): shuttle.server.function.ServerFunctionRegistrar<Service of shuttle.server.service.ServerServiceRegistrars> declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.function.ServerFunctionRegistrar<test.TestServerService> origin=null
+              ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars<test.TestServerService> declared in test.TestServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars<test.TestServerService> origin=null
             ARG receiver: CONST Null type=kotlin.Nothing? value=null
             ARG name: CONST String type=kotlin.String value="sizes"
             ARG signature: CONST Long type=kotlin.Long value=7674705445131796625
-            ARG call: FUN_EXPR type=kotlin.coroutines.SuspendFunction2<shuttle.server.adapter.CallArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
+            ARG call: FUN_EXPR type=kotlin.coroutines.SuspendFunction3<test.TestServerService, shuttle.server.adapter.CallArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit [suspend]
-                VALUE_PARAMETER kind:Regular name:reader index:0 type:shuttle.server.adapter.CallArgumentReader
-                VALUE_PARAMETER kind:Regular name:writer index:1 type:shuttle.server.adapter.FunctionResultWriter
+                VALUE_PARAMETER kind:Regular name:service index:0 type:test.TestServerService
+                VALUE_PARAMETER kind:Regular name:reader index:1 type:shuttle.server.adapter.CallArgumentReader
+                VALUE_PARAMETER kind:Regular name:writer index:2 type:shuttle.server.adapter.FunctionResultWriter
                 BLOCK_BODY
                   VAR IR_TEMPORARY_VARIABLE name:tmp_21 type:kotlin.Int [val]
                     CALL 'public abstract fun readInt (): kotlin.Int declared in shuttle.server.adapter.ArgumentReader' type=kotlin.Int origin=null
@@ -1743,13 +1749,13 @@ FILE fqName:test fileName:/serverService.kt
                               ARG value: GET_VAR 'value: kotlin.Int declared in test.TestServerService.Companion.install.<anonymous>.<anonymous>' type=kotlin.Int origin=null
                   CALL 'public abstract fun collect (collector: kotlinx.coroutines.flow.FlowCollector<T of kotlinx.coroutines.flow.Flow>): kotlin.Unit declared in kotlinx.coroutines.flow.Flow' type=kotlin.Unit origin=null
                     ARG <this>: CALL 'public open fun sizes (count: kotlin.Int): kotlinx.coroutines.flow.Flow<kotlin.Int> declared in test.TestServerService' type=kotlinx.coroutines.flow.Flow<kotlin.Int> origin=null
-                      ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install' type=test.TestServerService origin=null
+                      ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install.<anonymous>' type=test.TestServerService origin=null
                       ARG count: GET_VAR 'val tmp_21: kotlin.Int declared in test.TestServerService.Companion.install.<anonymous>' type=kotlin.Int origin=null
                     ARG collector: GET_VAR 'val tmp_22: kotlinx.coroutines.flow.FlowCollector<kotlin.Int> declared in test.TestServerService.Companion.install.<anonymous>' type=kotlinx.coroutines.flow.FlowCollector<kotlin.Int> origin=null
           CALL 'public abstract fun createAbstract <Model> (name: kotlin.String, signature: kotlin.Long, model: kotlin.reflect.KClass<Model of shuttle.server.fault.ServerFaultRegistrar.createAbstract>, parent: kotlin.reflect.KClass<*>?, write: kotlin.Function2<@[ParameterName(name = "model")] Model of shuttle.server.fault.ServerFaultRegistrar.createAbstract, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>): kotlin.Unit declared in shuttle.server.fault.ServerFaultRegistrar' type=kotlin.Unit origin=null
             TYPE_ARG Model: test.SearchFault
-            ARG <this>: CALL 'public abstract fun <get-faults> (): shuttle.server.fault.ServerFaultRegistrar declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.fault.ServerFaultRegistrar origin=null
-              ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars declared in test.TestServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars origin=null
+            ARG <this>: CALL 'public abstract fun <get-faults> (): shuttle.server.fault.ServerFaultRegistrar<Service of shuttle.server.service.ServerServiceRegistrars> declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.fault.ServerFaultRegistrar<test.TestServerService> origin=null
+              ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars<test.TestServerService> declared in test.TestServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars<test.TestServerService> origin=null
             ARG name: CONST String type=kotlin.String value="searchFault"
             ARG signature: CONST Long type=kotlin.Long value=7739714717159714384
             ARG model: CLASS_REFERENCE 'CLASS CLASS name:SearchFault modality:SEALED visibility:public superTypes:[shuttle.stdlib.IllegalStateException]' type=kotlin.reflect.KClass<test.SearchFault>
@@ -1766,10 +1772,10 @@ FILE fqName:test fileName:/serverService.kt
                       ARG <this>: GET_VAR 'writer: shuttle.server.adapter.FunctionResultWriter declared in test.TestServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionResultWriter origin=null
                       ARG value: CALL 'public final fun <get-message> (): kotlin.String? declared in test.SearchFault' type=kotlin.String? origin=null
                         ARG <this>: GET_VAR 'val tmp_23: test.SearchFault declared in test.TestServerService.Companion.install.<anonymous>' type=test.SearchFault origin=null
-          CALL 'public abstract fun create <Model> (name: kotlin.String, signature: kotlin.Long, model: kotlin.reflect.KClass<Model of shuttle.server.fault.ServerFaultRegistrar.create>, parent: kotlin.reflect.KClass<*>?, read: kotlin.Function1<@[ParameterName(name = "arguments")] shuttle.server.adapter.ResourceArgumentReader, Model of shuttle.server.fault.ServerFaultRegistrar.create>, write: kotlin.Function2<@[ParameterName(name = "model")] Model of shuttle.server.fault.ServerFaultRegistrar.create, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>, match: kotlin.Function1<@[ParameterName(name = "throwable")] kotlin.Throwable, Model of shuttle.server.fault.ServerFaultRegistrar.create?>, reconstruct: kotlin.Function2<@[ParameterName(name = "model")] Model of shuttle.server.fault.ServerFaultRegistrar.create, @[ParameterName(name = "cause")] kotlin.Throwable?, kotlin.Throwable>): kotlin.Unit declared in shuttle.server.fault.ServerFaultRegistrar' type=kotlin.Unit origin=null
+          CALL 'public abstract fun create <Model> (name: kotlin.String, signature: kotlin.Long, model: kotlin.reflect.KClass<Model of shuttle.server.fault.ServerFaultRegistrar.create>, parent: kotlin.reflect.KClass<*>?, read: kotlin.Function1<@[ParameterName(name = "arguments")] shuttle.server.adapter.ResourceArgumentReader, Model of shuttle.server.fault.ServerFaultRegistrar.create>, write: kotlin.Function2<@[ParameterName(name = "model")] Model of shuttle.server.fault.ServerFaultRegistrar.create, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>, match: kotlin.Function2<@[ParameterName(name = "service")] Service of shuttle.server.fault.ServerFaultRegistrar, @[ParameterName(name = "throwable")] kotlin.Throwable, Model of shuttle.server.fault.ServerFaultRegistrar.create?>, reconstruct: kotlin.Function3<@[ParameterName(name = "service")] Service of shuttle.server.fault.ServerFaultRegistrar, @[ParameterName(name = "model")] Model of shuttle.server.fault.ServerFaultRegistrar.create, @[ParameterName(name = "cause")] kotlin.Throwable?, kotlin.Throwable>): kotlin.Unit declared in shuttle.server.fault.ServerFaultRegistrar' type=kotlin.Unit origin=null
             TYPE_ARG Model: test.Failure
-            ARG <this>: CALL 'public abstract fun <get-faults> (): shuttle.server.fault.ServerFaultRegistrar declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.fault.ServerFaultRegistrar origin=null
-              ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars declared in test.TestServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars origin=null
+            ARG <this>: CALL 'public abstract fun <get-faults> (): shuttle.server.fault.ServerFaultRegistrar<Service of shuttle.server.service.ServerServiceRegistrars> declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.fault.ServerFaultRegistrar<test.TestServerService> origin=null
+              ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars<test.TestServerService> declared in test.TestServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars<test.TestServerService> origin=null
             ARG name: CONST String type=kotlin.String value="failure"
             ARG signature: CONST Long type=kotlin.Long value=-7476765898300731422
             ARG model: CLASS_REFERENCE 'CLASS CLASS name:Failure modality:OPEN visibility:public superTypes:[test.SearchFault]' type=kotlin.reflect.KClass<test.Failure>
@@ -1794,28 +1800,30 @@ FILE fqName:test fileName:/serverService.kt
                       ARG <this>: GET_VAR 'writer: shuttle.server.adapter.FunctionResultWriter declared in test.TestServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionResultWriter origin=null
                       ARG value: CALL 'public final fun <get-code> (): kotlin.Int declared in test.Failure' type=kotlin.Int origin=null
                         ARG <this>: GET_VAR 'val tmp_24: test.Failure declared in test.TestServerService.Companion.install.<anonymous>' type=test.Failure origin=null
-            ARG match: FUN_EXPR type=kotlin.Function1<kotlin.Throwable, test.Failure?> origin=LAMBDA
+            ARG match: FUN_EXPR type=kotlin.Function2<test.TestServerService, kotlin.Throwable, test.Failure?> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:test.Failure?
-                VALUE_PARAMETER kind:Regular name:throwable index:0 type:kotlin.Throwable
+                VALUE_PARAMETER kind:Regular name:service index:0 type:test.TestServerService
+                VALUE_PARAMETER kind:Regular name:throwable index:1 type:kotlin.Throwable
                 BLOCK_BODY
-                  RETURN type=kotlin.Nothing from='local final fun <anonymous> (throwable: kotlin.Throwable): test.Failure? declared in test.TestServerService.Companion.install'
+                  RETURN type=kotlin.Nothing from='local final fun <anonymous> (service: test.TestServerService, throwable: kotlin.Throwable): test.Failure? declared in test.TestServerService.Companion.install'
                     CALL 'public open fun failure (throwable: kotlin.Throwable): test.Failure? declared in test.TestServerService' type=test.Failure? origin=null
-                      ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install' type=test.TestServerService origin=null
+                      ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install.<anonymous>' type=test.TestServerService origin=null
                       ARG throwable: GET_VAR 'throwable: kotlin.Throwable declared in test.TestServerService.Companion.install.<anonymous>' type=kotlin.Throwable origin=null
-            ARG reconstruct: FUN_EXPR type=kotlin.Function2<test.Failure, kotlin.Throwable?, kotlin.Throwable> origin=LAMBDA
+            ARG reconstruct: FUN_EXPR type=kotlin.Function3<test.TestServerService, test.Failure, kotlin.Throwable?, kotlin.Throwable> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Throwable
-                VALUE_PARAMETER kind:Regular name:model index:0 type:test.Failure
-                VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
+                VALUE_PARAMETER kind:Regular name:service index:0 type:test.TestServerService
+                VALUE_PARAMETER kind:Regular name:model index:1 type:test.Failure
+                VALUE_PARAMETER kind:Regular name:cause index:2 type:kotlin.Throwable?
                 BLOCK_BODY
-                  RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: test.Failure, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestServerService.Companion.install'
+                  RETURN type=kotlin.Nothing from='local final fun <anonymous> (service: test.TestServerService, model: test.Failure, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestServerService.Companion.install'
                     CALL 'public open fun failure (model: test.Failure, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestServerService' type=kotlin.Throwable origin=null
-                      ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install' type=test.TestServerService origin=null
+                      ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install.<anonymous>' type=test.TestServerService origin=null
                       ARG model: GET_VAR 'model: test.Failure declared in test.TestServerService.Companion.install.<anonymous>' type=test.Failure origin=null
                       ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestServerService.Companion.install.<anonymous>' type=kotlin.Throwable? origin=null
-          CALL 'public abstract fun create <Model> (name: kotlin.String, signature: kotlin.Long, model: kotlin.reflect.KClass<Model of shuttle.server.fault.ServerFaultRegistrar.create>, parent: kotlin.reflect.KClass<*>?, read: kotlin.Function1<@[ParameterName(name = "arguments")] shuttle.server.adapter.ResourceArgumentReader, Model of shuttle.server.fault.ServerFaultRegistrar.create>, write: kotlin.Function2<@[ParameterName(name = "model")] Model of shuttle.server.fault.ServerFaultRegistrar.create, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>, match: kotlin.Function1<@[ParameterName(name = "throwable")] kotlin.Throwable, Model of shuttle.server.fault.ServerFaultRegistrar.create?>, reconstruct: kotlin.Function2<@[ParameterName(name = "model")] Model of shuttle.server.fault.ServerFaultRegistrar.create, @[ParameterName(name = "cause")] kotlin.Throwable?, kotlin.Throwable>): kotlin.Unit declared in shuttle.server.fault.ServerFaultRegistrar' type=kotlin.Unit origin=null
+          CALL 'public abstract fun create <Model> (name: kotlin.String, signature: kotlin.Long, model: kotlin.reflect.KClass<Model of shuttle.server.fault.ServerFaultRegistrar.create>, parent: kotlin.reflect.KClass<*>?, read: kotlin.Function1<@[ParameterName(name = "arguments")] shuttle.server.adapter.ResourceArgumentReader, Model of shuttle.server.fault.ServerFaultRegistrar.create>, write: kotlin.Function2<@[ParameterName(name = "model")] Model of shuttle.server.fault.ServerFaultRegistrar.create, @[ParameterName(name = "results")] shuttle.server.adapter.FunctionResultWriter, kotlin.Unit>, match: kotlin.Function2<@[ParameterName(name = "service")] Service of shuttle.server.fault.ServerFaultRegistrar, @[ParameterName(name = "throwable")] kotlin.Throwable, Model of shuttle.server.fault.ServerFaultRegistrar.create?>, reconstruct: kotlin.Function3<@[ParameterName(name = "service")] Service of shuttle.server.fault.ServerFaultRegistrar, @[ParameterName(name = "model")] Model of shuttle.server.fault.ServerFaultRegistrar.create, @[ParameterName(name = "cause")] kotlin.Throwable?, kotlin.Throwable>): kotlin.Unit declared in shuttle.server.fault.ServerFaultRegistrar' type=kotlin.Unit origin=null
             TYPE_ARG Model: test.Timeout
-            ARG <this>: CALL 'public abstract fun <get-faults> (): shuttle.server.fault.ServerFaultRegistrar declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.fault.ServerFaultRegistrar origin=null
-              ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars declared in test.TestServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars origin=null
+            ARG <this>: CALL 'public abstract fun <get-faults> (): shuttle.server.fault.ServerFaultRegistrar<Service of shuttle.server.service.ServerServiceRegistrars> declared in shuttle.server.service.ServerServiceRegistrars' type=shuttle.server.fault.ServerFaultRegistrar<test.TestServerService> origin=null
+              ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars<test.TestServerService> declared in test.TestServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars<test.TestServerService> origin=null
             ARG name: CONST String type=kotlin.String value="timeout"
             ARG signature: CONST Long type=kotlin.Long value=-4143169545375666585
             ARG model: CLASS_REFERENCE 'CLASS CLASS name:Timeout modality:FINAL visibility:public superTypes:[test.Failure]' type=kotlin.reflect.KClass<test.Timeout>
@@ -1846,22 +1854,24 @@ FILE fqName:test fileName:/serverService.kt
                       ARG <this>: GET_VAR 'writer: shuttle.server.adapter.FunctionResultWriter declared in test.TestServerService.Companion.install.<anonymous>' type=shuttle.server.adapter.FunctionResultWriter origin=null
                       ARG value: CALL 'public final fun <get-seconds> (): kotlin.Long declared in test.Timeout' type=kotlin.Long origin=null
                         ARG <this>: GET_VAR 'val tmp_25: test.Timeout declared in test.TestServerService.Companion.install.<anonymous>' type=test.Timeout origin=null
-            ARG match: FUN_EXPR type=kotlin.Function1<kotlin.Throwable, test.Timeout?> origin=LAMBDA
+            ARG match: FUN_EXPR type=kotlin.Function2<test.TestServerService, kotlin.Throwable, test.Timeout?> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:test.Timeout?
-                VALUE_PARAMETER kind:Regular name:throwable index:0 type:kotlin.Throwable
+                VALUE_PARAMETER kind:Regular name:service index:0 type:test.TestServerService
+                VALUE_PARAMETER kind:Regular name:throwable index:1 type:kotlin.Throwable
                 BLOCK_BODY
-                  RETURN type=kotlin.Nothing from='local final fun <anonymous> (throwable: kotlin.Throwable): test.Timeout? declared in test.TestServerService.Companion.install'
+                  RETURN type=kotlin.Nothing from='local final fun <anonymous> (service: test.TestServerService, throwable: kotlin.Throwable): test.Timeout? declared in test.TestServerService.Companion.install'
                     CALL 'public open fun timeout (throwable: kotlin.Throwable): test.Timeout? declared in test.TestServerService' type=test.Timeout? origin=null
-                      ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install' type=test.TestServerService origin=null
+                      ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install.<anonymous>' type=test.TestServerService origin=null
                       ARG throwable: GET_VAR 'throwable: kotlin.Throwable declared in test.TestServerService.Companion.install.<anonymous>' type=kotlin.Throwable origin=null
-            ARG reconstruct: FUN_EXPR type=kotlin.Function2<test.Timeout, kotlin.Throwable?, kotlin.Throwable> origin=LAMBDA
+            ARG reconstruct: FUN_EXPR type=kotlin.Function3<test.TestServerService, test.Timeout, kotlin.Throwable?, kotlin.Throwable> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Throwable
-                VALUE_PARAMETER kind:Regular name:model index:0 type:test.Timeout
-                VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
+                VALUE_PARAMETER kind:Regular name:service index:0 type:test.TestServerService
+                VALUE_PARAMETER kind:Regular name:model index:1 type:test.Timeout
+                VALUE_PARAMETER kind:Regular name:cause index:2 type:kotlin.Throwable?
                 BLOCK_BODY
-                  RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: test.Timeout, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestServerService.Companion.install'
+                  RETURN type=kotlin.Nothing from='local final fun <anonymous> (service: test.TestServerService, model: test.Timeout, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestServerService.Companion.install'
                     CALL 'public open fun timeout (model: test.Timeout, cause: kotlin.Throwable?): kotlin.Throwable declared in test.TestServerService' type=kotlin.Throwable origin=null
-                      ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install' type=test.TestServerService origin=null
+                      ARG <this>: GET_VAR 'service: test.TestServerService declared in test.TestServerService.Companion.install.<anonymous>' type=test.TestServerService origin=null
                       ARG model: GET_VAR 'model: test.Timeout declared in test.TestServerService.Companion.install.<anonymous>' type=test.Timeout origin=null
                       ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.TestServerService.Companion.install.<anonymous>' type=kotlin.Throwable? origin=null
     CONSTRUCTOR visibility:public returnType:test.TestServerService [primary]

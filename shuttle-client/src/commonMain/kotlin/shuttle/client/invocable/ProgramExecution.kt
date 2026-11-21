@@ -1,6 +1,7 @@
 package shuttle.client.invocable
 
 import kotlinx.coroutines.channels.ReceiveChannel
+import shuttle.LimitExceededException
 import shuttle.client.program.CompiledProgram
 import shuttle.client.session.ClientSession
 import shuttle.client.session.SessionManager
@@ -73,6 +74,7 @@ internal sealed class ProgramExecution<P : CompiledProgram<*, *, *>, R>(
                     error("Program ${program.name} aborted with exit code ${message.readInt()}")
 
                 Crashed -> throw crash(message, program)
+                Limited -> throw LimitExceededException(message.readString())
                 StreamOpen -> streams.open(message)
                 StreamRequest -> streams.request(message)
                 StreamClose -> streams.close(message)

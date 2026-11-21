@@ -5,6 +5,7 @@ import shuttle.client.ShuttleClient
 import shuttle.client.adapter.adapter
 import shuttle.client.dsl.reference.AsHandle
 import shuttle.server.ShuttleServer
+import shuttle.tests.TestTransport
 import shuttle.tests.property.dsl.Count
 import shuttle.tests.property.dsl.Counter
 import shuttle.tests.property.dsl.Label
@@ -16,7 +17,6 @@ import shuttle.tests.property.dsl.Rewind
 import shuttle.tests.property.dsl.SetLimit
 import shuttle.tests.property.dsl.Tape
 import shuttle.tests.property.dsl.Twice
-import shuttle.transport.memory.MemoryTransport
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -105,9 +105,12 @@ class PropertyTest {
 
     private fun properties(block: suspend (ShuttleClient<PropertyClientEnvironment>) -> Unit) =
         runTest {
-            val transport = MemoryTransport()
-            val environment = PropertyServerEnvironment(PropertyServerService())
-            val server = ShuttleServer(environment, transport)
+            val transport = TestTransport()
+            val server = ShuttleServer.local(
+                PropertyServerEnvironment { PropertyServerService() },
+                transport
+            )
+
             val client = ShuttleClient(PropertyClientEnvironment(), transport)
 
             try {

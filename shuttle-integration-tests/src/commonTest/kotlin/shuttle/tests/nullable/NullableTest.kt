@@ -14,11 +14,11 @@ import shuttle.client.stdlib.dsl.Literal
 import shuttle.client.stdlib.dsl.Null
 import shuttle.client.stdlib.dsl.plus
 import shuttle.server.ShuttleServer
+import shuttle.tests.TestTransport
 import shuttle.tests.nullable.dsl.OrCompute
 import shuttle.tests.nullable.dsl.OrFail
 import shuttle.tests.nullable.dsl.OrZero
 import shuttle.tests.nullable.dsl.Paged
-import shuttle.transport.memory.MemoryTransport
 
 class NullableTest {
 
@@ -307,8 +307,8 @@ class NullableTest {
         service: NullableClientService = NullableClientService(),
         block: suspend (ShuttleClient<NullableClientEnvironment>) -> Unit
     ) = runTest {
-        val transport = MemoryTransport()
-        val server = ShuttleServer(NullableServerEnvironment(), transport)
+        val transport = TestTransport()
+        val server = ShuttleServer.local(NullableServerEnvironment(), transport)
         val client = ShuttleClient(NullableClientEnvironment(service), transport)
 
         try {

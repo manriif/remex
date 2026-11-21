@@ -8,6 +8,7 @@ import shuttle.client.ShuttleClient
 import shuttle.client.adapter.adapter
 import shuttle.reference.SealedReference
 import shuttle.server.ShuttleServer
+import shuttle.tests.TestTransport
 import shuttle.tests.sealed.dsl.Describe
 import shuttle.tests.sealed.dsl.Eval
 import shuttle.tests.sealed.dsl.InvalidValue
@@ -16,7 +17,6 @@ import shuttle.tests.sealed.dsl.Present
 import shuttle.tests.sealed.dsl.Reject
 import shuttle.tests.sealed.dsl.Series
 import shuttle.tests.sealed.dsl.Sparse
-import shuttle.transport.memory.MemoryTransport
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -309,8 +309,8 @@ class SealedTest {
     }
 
     private fun sealed(block: suspend (ShuttleClient<SealedClientEnvironment>) -> Unit) = runTest {
-        val transport = MemoryTransport()
-        val server = ShuttleServer(SealedServerEnvironment(SealedServerService()), transport)
+        val transport = TestTransport()
+        val server = ShuttleServer.local(SealedServerEnvironment { SealedServerService() }, transport)
         val client = ShuttleClient(SealedClientEnvironment(), transport)
 
         try {

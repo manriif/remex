@@ -12,6 +12,7 @@ import shuttle.client.stdlib.dsl.IllegalStateException
 import shuttle.reference.IntReference
 import shuttle.server.ExpiredLambdaException
 import shuttle.server.ShuttleServer
+import shuttle.tests.TestTransport
 import shuttle.tests.lambda.dsl.Accumulate
 import shuttle.tests.lambda.dsl.AddListener
 import shuttle.tests.lambda.dsl.Attempt
@@ -35,7 +36,6 @@ import shuttle.tests.lambda.dsl.Twice
 import shuttle.tests.lambda.dsl.Unwatch
 import shuttle.tests.lambda.dsl.Visit
 import shuttle.tests.lambda.dsl.Watch
-import shuttle.transport.memory.MemoryTransport
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -416,9 +416,9 @@ class LambdaTest {
     // Once the session of its program ended, a kept lambda expired.
     @Test
     fun expiredLambda() = runTest {
-        val transport = MemoryTransport()
+        val transport = TestTransport()
         val service = LambdaServerService()
-        val server = ShuttleServer(LambdaServerEnvironment(service), transport)
+        val server = ShuttleServer.local(LambdaServerEnvironment { service }, transport)
         val client = ShuttleClient(LambdaClientEnvironment(), transport)
 
         val stored by client.programs.creating(Int.adapter, Int.adapter) { value ->
@@ -502,9 +502,9 @@ class LambdaTest {
     private fun lambdas(
         block: suspend (ShuttleClient<LambdaClientEnvironment>, LambdaServerService) -> Unit
     ) = runTest {
-        val transport = MemoryTransport()
+        val transport = TestTransport()
         val service = LambdaServerService()
-        val server = ShuttleServer(LambdaServerEnvironment(service), transport)
+        val server = ShuttleServer.local(LambdaServerEnvironment { service }, transport)
         val client = ShuttleClient(LambdaClientEnvironment(), transport)
 
         try {

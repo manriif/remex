@@ -314,6 +314,20 @@ internal class StackFunctionResultWriter(
 ) : FunctionResultWriter,
     ResultWriter by StackResultWriter(stack) {
 
+    // A string a function returns is checked like one the program builds.
+    override fun writeString(value: String) {
+        invocation.limits.checkLength(value.length.toLong())
+        stack += RuntimeValue.OfString(value)
+    }
+
+    override fun writeNullableString(value: String?) {
+        if (value == null) {
+            stack += RuntimeValue.Null
+        } else {
+            writeString(value)
+        }
+    }
+
     override fun writeResource(value: AutoCloseable) {
         invocation.own(value)
         stack += RuntimeValue.OfHandle(value)

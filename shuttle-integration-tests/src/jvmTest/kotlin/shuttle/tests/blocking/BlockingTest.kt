@@ -10,6 +10,7 @@ import kotlinx.coroutines.withContext
 import shuttle.client.ShuttleClient
 import shuttle.client.adapter.adapter
 import shuttle.server.ShuttleServer
+import shuttle.tests.TestTransport
 import shuttle.tests.blocking.dsl.Each
 import shuttle.tests.blocking.dsl.Hold
 import shuttle.tests.blocking.dsl.Keep
@@ -17,7 +18,6 @@ import shuttle.tests.blocking.dsl.Release
 import shuttle.tests.blocking.dsl.RunKept
 import shuttle.tests.blocking.dsl.ThreadName
 import shuttle.tests.blocking.dsl.Weight
-import shuttle.transport.memory.MemoryTransport
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit.SECONDS
 import kotlin.test.Test
@@ -119,11 +119,14 @@ class BlockingTest {
     ) = runTest {
         val executor = Executors.newSingleThreadExecutor { Thread(it, BLOCKING_THREAD) }
         val dispatcher = executor.asCoroutineDispatcher()
-        val transport = MemoryTransport()
+        val transport = TestTransport()
         val service = BlockingServerService()
-        val environment = BlockingServerEnvironment(service)
+        val server = ShuttleServer.local(
+            factory = BlockingServerEnvironment { service },
+            transport = transport,
+            blockingDispatcher = dispatcher
+        )
 
-        val server = ShuttleServer(environment, transport, blockingDispatcher = dispatcher)
         val client = ShuttleClient(BlockingClientEnvironment(), transport)
 
         try {

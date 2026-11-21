@@ -3,9 +3,10 @@ package shuttle.server.stdlib
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
 import shuttle.annotation.HandleBinding
-import shuttle.annotation.ServerEnvironment
 import shuttle.annotation.ServerService
-import shuttle.server.service.ServerServiceRegistrarImpl.Companion.install
+import shuttle.server.ServerLimits
+import shuttle.server.interpreter.checkLength
+import shuttle.server.service.ServerServiceRegistrarImpl
 import shuttle.stdlib.STDLIB_SERVICE
 import shuttle.stdlib.StdlibFaults
 import shuttle.stdlib.StdlibService
@@ -33,17 +34,10 @@ import kotlin.time.isDistantPast
 import kotlin.time.toDuration
 import kotlin.uuid.Uuid
 
-// The stdlib service is injected into every environment.
-@ServerEnvironment(StdlibServerService::class)
-internal interface BuiltinServerEnvironment
-
-internal val BuiltinServices =
-    BuiltinServerEnvironment(StdlibServerService()).install(mutableMapOf())
-
-// The fault fallback of every session.
-internal val BuiltinStdlibService = checkNotNull(BuiltinServices[STDLIB_SERVICE]) {
-    "Stdlib service not found"
-}
+// The stdlib service, which every session serves, and the fault fallback of every session. Each
+// session binds its own instance, which knows the limits of the session.
+internal val StdlibServer =
+    ServerServiceRegistrarImpl.register(STDLIB_SERVICE, StdlibServerService, stdlib = emptyList())
 
 ///////////////////////////////////////////////////////////////////////////
 // Stdlib
@@ -53,7 +47,7 @@ internal val BuiltinStdlibService = checkNotNull(BuiltinServices[STDLIB_SERVICE]
     StdlibService::class,
     handles = [HandleBinding(MatchResult::class, MatchResult::class)]
 )
-internal class StdlibServerService : StdlibFaults {
+internal class StdlibServerService(private val limits: ServerLimits) : StdlibFaults {
 
     ///////////////////////////////////////////////////////////////////////////
     // Math
@@ -382,7 +376,11 @@ internal class StdlibServerService : StdlibFaults {
 
     override fun dropLast(receiver: String, other: Int): String = receiver.dropLast(other)
 
-    override fun repeat(receiver: String, other: Int): String = receiver.repeat(other)
+    // A string longer than the limit fails before it exists.
+    override fun repeat(receiver: String, other: Int): String {
+        limits.checkLength(receiver.length.toLong() * other)
+        return receiver.repeat(other)
+    }
 
     override fun indexOf(
         receiver: String,
@@ -417,11 +415,15 @@ internal class StdlibServerService : StdlibFaults {
     override fun replace(receiver: String, oldValue: String, newValue: String): String =
         receiver.replace(oldValue, newValue)
 
-    override fun padStart(receiver: String, length: Int, padChar: Char): String =
-        receiver.padStart(length, padChar)
+    override fun padStart(receiver: String, length: Int, padChar: Char): String {
+        limits.checkLength(length.toLong())
+        return receiver.padStart(length, padChar)
+    }
 
-    override fun padEnd(receiver: String, length: Int, padChar: Char): String =
-        receiver.padEnd(length, padChar)
+    override fun padEnd(receiver: String, length: Int, padChar: Char): String {
+        limits.checkLength(length.toLong())
+        return receiver.padEnd(length, padChar)
+    }
 
     override fun toIntOrNull(receiver: String): Int? = receiver.toIntOrNull()
 

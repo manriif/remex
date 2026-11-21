@@ -37,3 +37,12 @@ internal sealed class ServerFunction(
         ) -> Unit
     ) : ServerFunction(receiver, name, signature)
 }
+
+// A function as its service registers it, once. Each session binds it to its own instance of the
+// service.
+internal class ServiceFunction<S>(
+    val receiver: String?,
+    val name: String,
+    val signature: Long,
+    val bind: (service: S) -> ServerFunction
+)

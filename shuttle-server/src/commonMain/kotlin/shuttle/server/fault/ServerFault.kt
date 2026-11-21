@@ -6,7 +6,6 @@ import shuttle.server.interpreter.RuntimeValue
 import shuttle.server.interpreter.Invocation
 import shuttle.server.interpreter.StackFunctionResultWriter
 import kotlin.reflect.KClass
-import kotlin.reflect.cast
 
 // A service fault: the model of a matching throwable, written as the fault leaves.
 // Faults form a tree through their parents, like Kotlin exceptions through their superclasses.
@@ -43,7 +42,8 @@ internal sealed class ServerFault<Model : Any>(
     // Kinds
     ///////////////////////////////////////////////////////////////////////////
 
-    // A fault programs create and the server sends.
+    // A fault programs create and the server sends. Its session matches and rebuilds its
+    // throwables, see FaultBinding.
     class Concrete<Model : Any>(
         service: String,
         name: String,
@@ -52,16 +52,8 @@ internal sealed class ServerFault<Model : Any>(
         parentModel: KClass<*>?,
         write: (model: Model, results: FunctionResultWriter) -> Unit,
         // Builds the model from the leaves a program pops.
-        val read: (arguments: ResourceArgumentReader) -> Model,
-        // The model of a throwable this fault fits, or null.
-        val match: (throwable: Throwable) -> Model?,
-        private val reconstruct: (model: Model, cause: Throwable?) -> Throwable
-    ) : ServerFault<Model>(service, name, signature, model, parentModel, write) {
-
-        // The throwable of a model of this fault or of a descendant.
-        fun rebuild(model: Any, cause: Throwable?): Throwable =
-            reconstruct(this.model.cast(model), cause)
-    }
+        val read: (arguments: ResourceArgumentReader) -> Model
+    ) : ServerFault<Model>(service, name, signature, model, parentModel, write)
 
     // A group of faults. Programs catch it but it is never created or sent.
     class Abstract<Model : Any>(

@@ -118,7 +118,7 @@ internal class InvocationStreams<Input>(
             // The flow returned to the caller fails its own collection, like a Kotlin flow.
             if (collector is DownstreamCollector) {
                 collector.emit(value)
-                took(index, target.capacity(input))
+                took(index, target.capacity(input, session.flowWindow))
             } else {
                 val failure = try {
                     collector.emit(value)
@@ -341,5 +341,8 @@ internal class InvocationStreams<Input>(
 ///////////////////////////////////////////////////////////////////////////
 
 // How far the server runs ahead of each collector of the input, sent with the execution.
-internal fun <Input> Writer.encodeCollectors(program: CompiledProgram<Input, *, *>, input: Input) =
-    encodeCollection(program.collectors) { writeInt(it.capacity(input)) }
+internal fun <Input> Writer.encodeCollectors(
+    program: CompiledProgram<Input, *, *>,
+    input: Input,
+    window: Int
+) = encodeCollection(program.collectors) { writeInt(it.capacity(input, window)) }

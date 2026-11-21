@@ -15,7 +15,6 @@ import shuttle.client.adapter.adapter
 import shuttle.client.invocable.await
 import shuttle.client.stdlib.dsl.CountOneBits
 import shuttle.server.ShuttleServer
-import shuttle.transport.memory.MemoryTransport
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -111,8 +110,8 @@ class RoundTripTest {
         factory: ClientEnvironmentFactory<Services>,
         block: suspend CoroutineScope.(ShuttleClient<Services>) -> Unit
     ) = runTest {
-        val transport = MemoryTransport()
-        val server = ShuttleServer(RoundTripServerEnvironment(), transport)
+        val transport = TestTransport()
+        val server = ShuttleServer.local(RoundTripServerEnvironment(), transport)
         val client = ShuttleClient(factory, transport)
 
         try {

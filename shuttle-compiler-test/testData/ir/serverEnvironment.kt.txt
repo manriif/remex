@@ -10,8 +10,8 @@ class TestServerService : TestServerServiceFunctions, TestServerServiceHandles, 
 
     }
 
-    override fun install(registrars: ServerServiceRegistrars, service: TestServerService) {
-      registrars.<get-functions>().create(receiver = null, name = "twice", signature = -8857848578108606258L, call = local fun <anonymous>(reader: CallArgumentReader, writer: FunctionResultWriter) {
+    override fun install(registrars: ServerServiceRegistrars<TestServerService>) {
+      registrars.<get-functions>().create(receiver = null, name = "twice", signature = -8857848578108606258L, call = local fun <anonymous>(service: TestServerService, reader: CallArgumentReader, writer: FunctionResultWriter) {
         val tmp_0: Int = reader.readInt()
         writer.writeInt(value = service.twice(value = tmp_0))
       }
@@ -41,11 +41,11 @@ interface TestEnvironment {
 
     }
 
-    operator fun invoke(testServerService: TestServerService = TestServerService()): ServerEnvironmentFactory {
-      return local fun <anonymous>(registrar: ServerServiceRegistrar) {
-        registrar.install<TestServerService>(id = "test.TestService", service = testServerService, factory = Companion)
+    operator fun <C : Connection> invoke(testServerService: Function1<C, TestServerService> = sharedService<C, TestServerService>(service = TestServerService())): ServerEnvironmentFactory<C> {
+      return local fun <anonymous>(registrar: ServerServiceRegistrar<C>) {
+        registrar.install<TestServerService>(id = "test.TestService", provide = testServerService, factory = Companion)
       }
- /*-> ServerEnvironmentFactory */
+ /*-> ServerEnvironmentFactory<C> */
     }
 
   }
@@ -61,8 +61,11 @@ interface TestService {
 
 }
 
-fun environment(): ServerEnvironmentFactory {
-  return Companion.invoke(testServerService = TestServerService())
+fun environment(): ServerEnvironmentFactory<Connection> {
+  return Companion.invoke<Connection>(testServerService = local fun <anonymous>(it: Connection): TestServerService {
+    return TestServerService()
+  }
+)
 }
 
 // FILE: TestServerServiceFunctions.kt

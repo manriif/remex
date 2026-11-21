@@ -5,11 +5,12 @@ import shuttle.server.adapter.FunctionResultWriter
 import shuttle.utils.closeable.CloseableScope
 import kotlin.reflect.KClass
 
-internal class ServerFaultRegistrarImpl(
+internal class ServerFaultRegistrarImpl<S>(
     private val serviceId: String,
     private val faults: MutableList<ServerFault<*>>,
+    private val bindings: MutableList<FaultBinding<*, S>>,
     private val scope: CloseableScope
-) : ServerFaultRegistrar {
+) : ServerFaultRegistrar<S> {
 
     override fun <Model : Any> create(
         name: String,
@@ -18,8 +19,8 @@ internal class ServerFaultRegistrarImpl(
         parent: KClass<*>?,
         read: (arguments: ResourceArgumentReader) -> Model,
         write: (model: Model, results: FunctionResultWriter) -> Unit,
-        match: (throwable: Throwable) -> Model?,
-        reconstruct: (model: Model, cause: Throwable?) -> Throwable
+        match: (service: S, throwable: Throwable) -> Model?,
+        reconstruct: (service: S, model: Model, cause: Throwable?) -> Throwable
     ) {
         val fault = ServerFault.Concrete(
             service = serviceId,
@@ -28,12 +29,11 @@ internal class ServerFaultRegistrarImpl(
             model = model,
             parentModel = parent,
             write = write,
-            read = read,
-            match = match,
-            reconstruct = reconstruct
+            read = read
         )
 
         add(fault)
+        bindings += FaultBinding(fault, match, reconstruct)
     }
 
     override fun <Model : Any> createAbstract(

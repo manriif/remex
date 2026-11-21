@@ -31,6 +31,7 @@ import shuttle.client.stdlib.dsl.Seconds
 import shuttle.client.stdlib.dsl.ToDuration
 import shuttle.client.stdlib.dsl.When
 import shuttle.server.ShuttleServer
+import shuttle.tests.TestTransport
 import shuttle.tests.composite.dsl.Contains
 import shuttle.tests.composite.dsl.Cycle
 import shuttle.tests.composite.dsl.Describe
@@ -49,7 +50,6 @@ import shuttle.tests.composite.dsl.invoke
 import shuttle.tests.composite.dsl.plus
 import shuttle.tests.composite.dsl.rangeTo
 import shuttle.tests.composite.dsl.rangeUntil
-import shuttle.transport.memory.MemoryTransport
 import shuttle.client.stdlib.dsl.Count
 import shuttle.client.stdlib.dsl.First
 import shuttle.client.stdlib.dsl.Reversed
@@ -432,8 +432,8 @@ class CompositeTest {
 
     private fun composite(block: suspend (ShuttleClient<CompositeClientEnvironment>) -> Unit) =
         runTest {
-            val transport = MemoryTransport()
-            val server = ShuttleServer(CompositeServerEnvironment(), transport)
+            val transport = TestTransport()
+            val server = ShuttleServer.local(CompositeServerEnvironment(), transport)
             val client = ShuttleClient(CompositeClientEnvironment(), transport)
 
             try {

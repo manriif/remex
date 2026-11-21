@@ -14,8 +14,21 @@ public fun <T> Writer.encodeCollection(
     }
 }
 
+// The size is not trusted ahead: the list grows as its items are read, so a forged size fails at
+// the end of the message instead of allocating what it claims.
 public fun <T> Reader.decodeList(
     decodeItem: Reader.(index: Int) -> T
-): List<T> = List(readInt()) { index ->
-    decodeItem(index)
+): List<T> {
+    val size = readInt()
+    check(size >= 0) { "A list of $size items" }
+
+    val items = ArrayList<T>(minOf(size, PREALLOCATED_ITEMS))
+
+    for (index in 0 until size) {
+        items += decodeItem(index)
+    }
+
+    return items
 }
+
+private const val PREALLOCATED_ITEMS = 1024

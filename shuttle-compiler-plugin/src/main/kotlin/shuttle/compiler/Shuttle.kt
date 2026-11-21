@@ -738,6 +738,12 @@ internal object Shuttle {
         object ServerEnvironmentFactory {
 
             val classId = ClassId(fqn, Name.identifier("ServerEnvironmentFactory"))
+
+            // The type of the connections a server environment takes, which bounds its own.
+            val connection = ClassId(
+                Shuttle.fqn.child(Name.identifier("transport")),
+                Name.identifier("Connection")
+            )
         }
 
         object Service {
@@ -755,6 +761,9 @@ internal object Shuttle {
                 val classId = ClassId(fqn, Name.identifier("ServerServiceRegistrar"))
                 val install = Name.identifier("install")
             }
+
+            // The default of a service parameter of an environment.
+            val sharedService = CallableId(fqn, Name.identifier("sharedService"))
 
             object ServerServiceRegistrars {
 

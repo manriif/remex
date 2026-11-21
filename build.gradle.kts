@@ -46,7 +46,7 @@ dependencies {
     dokka(libs.shuttle.annotations)
     dokka(libs.shuttle.compilerPlugin)
     dokka(libs.shuttle.gradlePlugin)
-    /*dokka(projects.shuttleTransport.ktor.shuttleTransportKtorCore)
+    dokka(projects.shuttleTransport.ktor.shuttleTransportKtorCore)
     dokka(projects.shuttleTransport.ktor.shuttleTransportKtorClient)
-    dokka(projects.shuttleTransport.ktor.shuttleTransportKtorServer)*/
+    dokka(projects.shuttleTransport.ktor.shuttleTransportKtorServer)
 }

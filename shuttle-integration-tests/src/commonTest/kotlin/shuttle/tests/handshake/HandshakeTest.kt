@@ -4,7 +4,8 @@ import kotlinx.coroutines.test.runTest
 import shuttle.client.ShuttleClient
 import shuttle.server.ServerEnvironmentFactory
 import shuttle.server.ShuttleServer
-import shuttle.transport.memory.MemoryTransport
+import shuttle.tests.TestTransport
+import shuttle.transport.Connection
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -14,26 +15,26 @@ class HandshakeTest {
 
     @Test
     fun retypedFunction() = refused(
-        environment = RetypedServerEnvironment(RetypedServerService()),
+        environment = RetypedServerEnvironment { RetypedServerService() },
         reason = "Function echo of service test.HandshakeService has another signature on " +
                 "the server, its parameter types, defaults or return type differ"
     )
 
     @Test
     fun removedFault() = refused(
-        environment = TruncatedServerEnvironment(TruncatedServerService()),
+        environment = TruncatedServerEnvironment { TruncatedServerService() },
         reason = "Fault other at 1 of service test.HandshakeService is not offered"
     )
 
     @Test
     fun reorderedFaults() = refused(
-        environment = ReorderedServerEnvironment(ReorderedServerService()),
+        environment = ReorderedServerEnvironment { ReorderedServerService() },
         reason = "Fault group at 0 of service test.HandshakeService is other on the server"
     )
 
     @Test
     fun changedFault() = refused(
-        environment = ChangedServerEnvironment(ChangedServerService()),
+        environment = ChangedServerEnvironment { ChangedServerService() },
         reason = "Fault group at 0 of service test.HandshakeService has other fields on the server"
     )
 
@@ -41,9 +42,9 @@ class HandshakeTest {
     // Utilities
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun refused(environment: ServerEnvironmentFactory, reason: String) = runTest {
-        val transport = MemoryTransport()
-        val server = ShuttleServer(environment, transport)
+    private fun refused(environment: ServerEnvironmentFactory<Connection>, reason: String) = runTest {
+        val transport = TestTransport()
+        val server = ShuttleServer.local(environment, transport)
         val client = ShuttleClient(HandshakeClientEnvironment(), transport)
 
         try {

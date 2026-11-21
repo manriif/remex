@@ -1,6 +1,7 @@
 package shuttle.server.interpreter
 
 import shuttle.internal.codec.encodeCollection
+import shuttle.server.fault.BoundFaults
 import shuttle.server.fault.ServerFault
 import shuttle.transport.Writer
 import kotlin.coroutines.cancellation.CancellationException
@@ -90,22 +91,25 @@ internal sealed class RuntimeThrowable {
 // Faults
 ///////////////////////////////////////////////////////////////////////////
 
-// The fault of a throwable, with its model.
-internal class FaultMatch(val fault: ServerFault<*>, val model: Any) {
+// The fault of a throwable, with its model, and the faults its session bound.
+internal class FaultMatch(
+    val fault: ServerFault<*>,
+    val model: Any,
+    private val bound: BoundFaults
+) {
 
     // The throwable of the model, rebuilt by the nearest concrete fault from the matched one up.
     // The model is an instance of every ancestor, and the root is concrete.
     fun rebuild(cause: Throwable?): Throwable = generateSequence(fault) { it.parent }
-        .filterIsInstance<ServerFault.Concrete<*>>()
-        .first()
+        .firstNotNullOf { bound.of(it) }
         .rebuild(model, cause)
 }
 
 // The most specific fault that fits the throwable. A fault loses to a fitting descendant,
 // then the first declared wins. The runtime class of the model refines it to a listed subclass.
-internal fun List<ServerFault<*>>.match(throwable: Throwable): FaultMatch? {
-    val matches = filterIsInstance<ServerFault.Concrete<*>>().mapNotNull { fault ->
-        fault.match(throwable)?.let { model -> refine(fault, model) }
+internal fun List<ServerFault<*>>.match(throwable: Throwable, bound: BoundFaults): FaultMatch? {
+    val matches = mapNotNull { fault ->
+        bound.of(fault)?.match(throwable)?.let { model -> refine(fault, model, bound) }
     }
 
     return matches.firstOrNull { match ->
@@ -114,9 +118,13 @@ internal fun List<ServerFault<*>>.match(throwable: Throwable): FaultMatch? {
 }
 
 // The deepest listed fault the model is an instance of, at least the matching fault.
-private fun List<ServerFault<*>>.refine(fault: ServerFault<*>, model: Any): FaultMatch {
+private fun List<ServerFault<*>>.refine(
+    fault: ServerFault<*>,
+    model: Any,
+    bound: BoundFaults
+): FaultMatch {
     val refined = filter { it.model.isInstance(model) }.maxByOrNull { it.depth } ?: fault
-    return FaultMatch(refined, model)
+    return FaultMatch(refined, model, bound)
 }
 
 ///////////////////////////////////////////////////////////////////////////

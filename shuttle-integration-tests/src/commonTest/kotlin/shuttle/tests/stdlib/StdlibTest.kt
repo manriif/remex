@@ -50,7 +50,7 @@ import shuttle.client.stdlib.dsl.unaryMinus
 import shuttle.server.ShuttleServer
 import shuttle.tests.RoundTripClientEnvironment
 import shuttle.tests.RoundTripServerEnvironment
-import shuttle.transport.memory.MemoryTransport
+import shuttle.tests.TestTransport
 import kotlin.io.encoding.Base64
 import kotlin.random.Random
 import kotlin.test.Test
@@ -283,8 +283,8 @@ class StdlibTest {
 
     private fun run(block: suspend (ShuttleClient<RoundTripClientEnvironment>) -> Unit) =
         runTest {
-            val transport = MemoryTransport()
-            val server = ShuttleServer(RoundTripServerEnvironment(), transport)
+            val transport = TestTransport()
+            val server = ShuttleServer.local(RoundTripServerEnvironment(), transport)
             val client = ShuttleClient(RoundTripClientEnvironment(), transport)
 
             try {

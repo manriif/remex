@@ -7,6 +7,7 @@ import shuttle.client.dsl.Literal
 import shuttle.client.dsl.Name
 import shuttle.client.stdlib.dsl.InWholeSeconds
 import shuttle.server.ShuttleServer
+import shuttle.tests.TestTransport
 import shuttle.tests.enumeration.dsl.Accept
 import shuttle.tests.enumeration.dsl.Choose
 import shuttle.tests.enumeration.dsl.LevelRefused
@@ -14,7 +15,6 @@ import shuttle.tests.enumeration.dsl.Levels
 import shuttle.tests.enumeration.dsl.Next
 import shuttle.tests.enumeration.dsl.Report
 import shuttle.tests.enumeration.dsl.Weight
-import shuttle.transport.memory.MemoryTransport
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -183,8 +183,8 @@ class EnumTest {
     ///////////////////////////////////////////////////////////////////////////
 
     private fun enums(block: suspend (ShuttleClient<EnumClientEnvironment>) -> Unit) = runTest {
-        val transport = MemoryTransport()
-        val server = ShuttleServer(EnumServerEnvironment(EnumServerService()), transport)
+        val transport = TestTransport()
+        val server = ShuttleServer.local(EnumServerEnvironment { EnumServerService() }, transport)
         val client = ShuttleClient(EnumClientEnvironment(), transport)
 
         try {

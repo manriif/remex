@@ -19,4 +19,5 @@ class TestServerService {
 @ServerEnvironment(TestServerService::class)
 interface TestEnvironment
 
-fun environment(): shuttle.server.ServerEnvironmentFactory = TestEnvironment(TestServerService())
+fun environment(): shuttle.server.ServerEnvironmentFactory<shuttle.transport.Connection> =
+    TestEnvironment { TestServerService() }
