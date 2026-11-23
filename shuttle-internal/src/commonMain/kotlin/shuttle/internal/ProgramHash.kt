@@ -4,12 +4,15 @@ import shuttle.transport.Writer
 
 // The SHA-256 of a binary, over a canonical form of its values: each after its type, numbers in
 // big-endian, strings as their chars. The server hashes what it decoded itself, so no client can
-// pass a binary off as another.
-public fun ShuttleBinary.hash(): ByteArray {
+// pass a binary off as another. The size of that form weighs the binary.
+public class ProgramHash(public val bytes: ByteArray, public val size: Long)
+
+public fun ShuttleBinary.hash(): ProgramHash {
     val writer = HashWriter()
     with(ShuttleBinary) { writer.encode(this@hash) }
 
-    return writer.sha256.digest()
+    val size = writer.sha256.length
+    return ProgramHash(writer.sha256.digest(), size)
 }
 
 private class HashWriter : Writer {

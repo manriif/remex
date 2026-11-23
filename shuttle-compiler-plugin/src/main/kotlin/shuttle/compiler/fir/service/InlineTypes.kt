@@ -25,6 +25,7 @@ internal class ServiceInline(
     val member: Name,
     val ignorable: Boolean,
     val infix: Boolean,
+    val key: String,
     val source: KtSourceElement?
 ) {
 

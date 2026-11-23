@@ -44,5 +44,9 @@ kotlin {
             api(projects.shuttleStdlib)
             api(projects.shuttleTransport.shuttleTransportCore)
         }
+
+        commonTest.dependencies {
+            implementation(libs.kotlinx.coroutinesTest)
+        }
     }
 }

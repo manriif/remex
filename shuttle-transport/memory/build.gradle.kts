@@ -39,5 +39,9 @@ kotlin {
             implementation(projects.shuttleUtils)
             api(projects.shuttleTransport.shuttleTransportCore)
         }
+
+        commonTest.dependencies {
+            implementation(projects.shuttleTransport.shuttleTransportConformance)
+        }
     }
 }

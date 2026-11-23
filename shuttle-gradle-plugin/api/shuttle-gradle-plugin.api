@@ -1,0 +1,54 @@
+public final class shuttle/gradle/ApiPlatform : java/lang/Enum {
+	public static final field Js Lshuttle/gradle/ApiPlatform;
+	public static final field Jvm Lshuttle/gradle/ApiPlatform;
+	public static final field Metadata Lshuttle/gradle/ApiPlatform;
+	public static final field WasmJs Lshuttle/gradle/ApiPlatform;
+	public static final field WasmWasi Lshuttle/gradle/ApiPlatform;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lshuttle/gradle/ApiPlatform;
+	public static fun values ()[Lshuttle/gradle/ApiPlatform;
+}
+
+public abstract class shuttle/gradle/ShuttleApiTask : org/gradle/api/DefaultTask {
+	public fun <init> ()V
+	public abstract fun getApiSources ()Lorg/gradle/api/provider/ListProperty;
+	public abstract fun getCompilerClasspath ()Lorg/gradle/api/file/ConfigurableFileCollection;
+	public abstract fun getFragments ()Lorg/gradle/api/provider/ListProperty;
+	public abstract fun getLibraries ()Lorg/gradle/api/file/ConfigurableFileCollection;
+	public abstract fun getModuleName ()Lorg/gradle/api/provider/Property;
+	public abstract fun getOutput ()Lorg/gradle/api/file/DirectoryProperty;
+	public abstract fun getPlatform ()Lorg/gradle/api/provider/Property;
+	public abstract fun getPluginClasspath ()Lorg/gradle/api/file/ConfigurableFileCollection;
+	public abstract fun getSources ()Lorg/gradle/api/file/ConfigurableFileCollection;
+}
+
+public final class shuttle/gradle/ShuttleApiTask$Fragment : java/io/Serializable {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;Ljava/util/List;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun component3 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;Ljava/util/List;)Lshuttle/gradle/ShuttleApiTask$Fragment;
+	public static synthetic fun copy$default (Lshuttle/gradle/ShuttleApiTask$Fragment;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lshuttle/gradle/ShuttleApiTask$Fragment;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDirectories ()Ljava/util/List;
+	public final fun getName ()Ljava/lang/String;
+	public final fun getRefines ()Ljava/util/List;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract class shuttle/gradle/ShuttleExtension {
+	public fun <init> ()V
+	public abstract fun getSourcePositions ()Lorg/gradle/api/provider/Property;
+}
+
+public final class shuttle/gradle/ShuttleGradlePlugin : org/jetbrains/kotlin/gradle/plugin/KotlinCompilerPluginSupportPlugin {
+	public fun <init> ()V
+	public synthetic fun apply (Ljava/lang/Object;)V
+	public fun apply (Lorg/gradle/api/Project;)V
+	public fun applyToCompilation (Lorg/jetbrains/kotlin/gradle/plugin/KotlinCompilation;)Lorg/gradle/api/provider/Provider;
+	public fun getCompilerPluginId ()Ljava/lang/String;
+	public fun getPluginArtifact ()Lorg/jetbrains/kotlin/gradle/plugin/SubpluginArtifact;
+	public fun isApplicable (Lorg/jetbrains/kotlin/gradle/plugin/KotlinCompilation;)Z
+}
+

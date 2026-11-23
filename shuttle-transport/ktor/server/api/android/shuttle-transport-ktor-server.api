@@ -1,0 +1,18 @@
+public abstract interface class shuttle/transport/ktor/server/KtorConnection : shuttle/transport/Connection {
+	public abstract fun getCall ()Lio/ktor/server/application/ApplicationCall;
+	public abstract fun getMetadata ()Ljava/lang/Object;
+}
+
+public final class shuttle/transport/ktor/server/KtorConnection$DefaultImpls {
+	public static fun getFlowWindow (Lshuttle/transport/ktor/server/KtorConnection;)I
+}
+
+public abstract interface class shuttle/transport/ktor/server/KtorServerTransport : java/lang/AutoCloseable, shuttle/transport/ServerTransport {
+	public abstract fun serve (Lio/ktor/server/websocket/DefaultWebSocketServerSession;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class shuttle/transport/ktor/server/KtorServerTransportKt {
+	public static final fun KtorServerTransport-HG0u8IE (JJ)Lshuttle/transport/ktor/server/KtorServerTransport;
+	public static synthetic fun KtorServerTransport-HG0u8IE$default (JJILjava/lang/Object;)Lshuttle/transport/ktor/server/KtorServerTransport;
+}
+

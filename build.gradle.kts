@@ -23,10 +23,10 @@ plugins {
     alias(libs.plugins.android.multiplatformLibrary) apply false
     alias(libs.plugins.kotlin.multiplatform) apply false
     alias(konventionsLibs.plugins.common) apply false
-    alias(konventionsLibs.plugins.dokka)
     alias(konventionsLibs.plugins.internal) apply false
     alias(konventionsLibs.plugins.jvm) apply false
     alias(konventionsLibs.plugins.kmp) apply false
+    alias(konventionsLibs.plugins.dokka)
 }
 
 local {
@@ -43,10 +43,10 @@ dependencies {
     dokka(projects.shuttleTransport.shuttleTransportCore)
     dokka(projects.shuttleTransport.shuttleTransportMemory)
     dokka(projects.shuttleTransport.shuttleTransportWorker)
-    dokka(libs.shuttle.annotations)
-    dokka(libs.shuttle.compilerPlugin)
-    dokka(libs.shuttle.gradlePlugin)
     dokka(projects.shuttleTransport.ktor.shuttleTransportKtorCore)
     dokka(projects.shuttleTransport.ktor.shuttleTransportKtorClient)
     dokka(projects.shuttleTransport.ktor.shuttleTransportKtorServer)
+    dokka(libs.shuttle.annotations)
+    dokka(libs.shuttle.compilerPlugin)
+    dokka(libs.shuttle.gradlePlugin)
 }

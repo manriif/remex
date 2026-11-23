@@ -115,6 +115,8 @@ public class ShuttleGradlePlugin : KotlinCompilerPluginSupportPlugin {
         val output = layout.buildDirectory.dir("$GENERATED_DIRECTORY/${sourceSet.name}/kotlin")
 
         val task = tasks.register(taskName, ShuttleApiTask::class.java) { task ->
+            task.group = TASK_GROUP
+            task.description = "Generates the Shuttle API sources of ${sourceSet.name}."
             task.output.set(output)
             task.configure(sourceSet, host(sourceSet))
         }

@@ -1,7 +1,13 @@
 package shuttle.compiler.fir.service
 
 import org.jetbrains.kotlin.GeneratedDeclarationKey
+import org.jetbrains.kotlin.KtSourceElement
+import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.FirSession
+import org.jetbrains.kotlin.fir.expressions.FirAnnotation
+import org.jetbrains.kotlin.fir.expressions.builder.buildAnnotation
+import org.jetbrains.kotlin.fir.expressions.builder.buildAnnotationArgumentMapping
+import org.jetbrains.kotlin.fir.expressions.builder.buildLiteralExpression
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationGenerationExtension
 import org.jetbrains.kotlin.fir.extensions.FirDeclarationPredicateRegistrar
 import org.jetbrains.kotlin.fir.extensions.MemberGenerationContext
@@ -15,11 +21,15 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirClassLikeSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirConstructorSymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
+import org.jetbrains.kotlin.fir.toFirResolvedTypeRef
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames.INIT
 import org.jetbrains.kotlin.name.StandardClassIds
+import org.jetbrains.kotlin.text
+import org.jetbrains.kotlin.types.ConstantValueKind
+import shuttle.compiler.Shuttle.Annotation.KDoc
 import shuttle.compiler.Shuttle.Annotation.Service
 import shuttle.compiler.fir.isGeneratedBy
 
@@ -28,6 +38,8 @@ import shuttle.compiler.fir.isGeneratedBy
 // its model back into a throwable. The server matches the failures of its functions and rebuilds
 // those of the streams its functions read. The client rebuilds the faults it receives and matches
 // the failures of its streams. Both are abstract, so a shared interface may write them once.
+// The internal Documentation interface keeps the KDoc of the members in the compiled service,
+// for the client API another module writes.
 internal class ServiceDeclarationExtension(session: FirSession) :
     FirDeclarationGenerationExtension(session) {
 
@@ -35,7 +47,8 @@ internal class ServiceDeclarationExtension(session: FirSession) :
         register(Service.predicate)
     }
 
-    // Faults is declared even without concrete faults, which cannot be read this early.
+    // Faults and Documentation are declared even without concrete faults or KDoc, which cannot be
+    // read this early.
     // Defaults is declared when a function of the service body has a defaulted parameter, read
     // as written.
     override fun getNestedClassifiersNames(
@@ -47,11 +60,12 @@ internal class ServiceDeclarationExtension(session: FirSession) :
         }
 
         val faults = ServiceNames.faults(classSymbol.classId).shortClassName
+        val documentation = ServiceNames.documentation(classSymbol.classId).shortClassName
         val defaulted = classSymbol.signatureFunctions(session, markers = emptyList())
             .any { it.defaultedValues.isNotEmpty() }
 
         val defaults = ServiceNames.defaults(classSymbol.classId).shortClassName
-        return setOfNotNull(faults, defaults.takeIf { defaulted })
+        return setOfNotNull(faults, documentation, defaults.takeIf { defaulted })
     }
 
     override fun generateNestedClassLikeDeclaration(
@@ -70,6 +84,13 @@ internal class ServiceDeclarationExtension(session: FirSession) :
 
             ServiceNames.defaults(owner.classId).shortClassName -> {
                 createNestedClass(owner, name, Key, OBJECT).symbol
+            }
+
+            ServiceNames.documentation(owner.classId).shortClassName -> {
+                createNestedClass(owner, name, Key, INTERFACE) {
+                    modality = ABSTRACT
+                    visibility = Visibilities.Internal
+                }.symbol
             }
 
             else -> null
@@ -97,6 +118,11 @@ internal class ServiceDeclarationExtension(session: FirSession) :
             return defaults.map { it.second.function.callableName }.toSet() + INIT
         }
 
+        if (classSymbol.isDocumentation) {
+            val documented = classSymbol.service?.serviceDescription(session)?.documented()
+            return documented.orEmpty().keys
+        }
+
         return classSymbol.service?.serviceNames(session)?.faults.orEmpty().toSet()
     }
 
@@ -111,6 +137,11 @@ internal class ServiceDeclarationExtension(session: FirSession) :
             return service.defaults()
                 .filter { (_, default) -> default.function.callableName == callableId.callableName }
                 .map { (function, default) -> default(owner, function, default) }
+        }
+
+        if (owner.isDocumentation) {
+            val kdoc = service.documented()[callableId.callableName] ?: return emptyList()
+            return listOf(documented(owner, callableId.callableName, kdoc))
         }
 
         return service.faults
@@ -140,6 +171,43 @@ internal class ServiceDeclarationExtension(session: FirSession) :
                 valueParameter(name, fields.getValue(name).declared())
             }
         }.symbol
+    }
+
+    // fun name3fa94c21(), whose annotation keeps the KDoc of its function.
+    private fun documented(
+        owner: FirClassSymbol<*>,
+        name: Name,
+        kdoc: String
+    ): FirNamedFunctionSymbol {
+        val unit = StandardClassIds.Unit.constructClassLikeType()
+        val function = createMemberFunction(owner, Key, name, unit) { modality = ABSTRACT }
+
+        function.replaceAnnotations(listOf(kdoc(kdoc)))
+        return function.symbol
+    }
+
+    // @KDoc(text)
+    private fun kdoc(text: String): FirAnnotation = buildAnnotation {
+        annotationTypeRef = KDoc.classId.constructClassLikeType().toFirResolvedTypeRef()
+
+        argumentMapping = buildAnnotationArgumentMapping {
+            mapping[KDoc.text] =
+                buildLiteralExpression(null, ConstantValueKind.String, text, setType = true)
+        }
+    }
+
+    // The KDoc of each documented function and inline function of the service, by the name of
+    // its Documentation member.
+    private fun ServiceDescription.documented(): Map<Name, String> = buildMap {
+        functions.forEach { function ->
+            val kdoc = function.source?.kdoc ?: return@forEach
+            put(ServiceNames.documented(function.name, function.key), kdoc)
+        }
+
+        inlines.forEach { inline ->
+            val kdoc = inline.source?.kdoc ?: return@forEach
+            put(ServiceNames.documented(inline.name, inline.key), kdoc)
+        }
     }
 
     // The declared functions of the service with each default of their parameters.
@@ -187,7 +255,13 @@ internal class ServiceDeclarationExtension(session: FirSession) :
             return isGeneratedBy(Key) && classId == ServiceNames.defaults(outer)
         }
 
-    // The service of this generated Faults interface or Defaults object.
+    private val FirClassSymbol<*>.isDocumentation: Boolean
+        get() {
+            val outer = classId.outerClassId ?: return false
+            return isGeneratedBy(Key) && classId == ServiceNames.documentation(outer)
+        }
+
+    // The service of this generated Faults or Documentation interface, or Defaults object.
     private val FirClassSymbol<*>.service: FirClassLikeSymbol<*>?
         get() {
             if (!isGeneratedBy(Key)) {
@@ -200,3 +274,25 @@ internal class ServiceDeclarationExtension(session: FirSession) :
 
     companion object Key : GeneratedDeclarationKey()
 }
+
+///////////////////////////////////////////////////////////////////////////
+// KDoc
+///////////////////////////////////////////////////////////////////////////
+
+// The KDoc a declaration starts with, since the parser binds it to the declaration, without its
+// delimiters and the stars starting its lines.
+private val KtSourceElement.kdoc: String?
+    get() {
+        val text = text?.toString()?.takeIf { it.startsWith(KDOC_START) } ?: return null
+        val end = text.indexOf(KDOC_END).takeIf { it >= 0 } ?: return null
+
+        return text.substring(KDOC_START.length, end).lines()
+            .map { it.trim().removePrefix("*").removePrefix(" ") }
+            .dropWhile { it.isBlank() }
+            .dropLastWhile { it.isBlank() }
+            .joinToString("\n")
+            .takeIf { it.isNotEmpty() }
+    }
+
+private const val KDOC_START = "/**"
+private const val KDOC_END = "*/"

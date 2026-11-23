@@ -74,6 +74,12 @@ internal object Shuttle {
             val classId = ClassId(fqn, Name.identifier("TaskBody"))
         }
 
+        object KDoc {
+
+            val classId = ClassId(fqn, Name.identifier("KDoc"))
+            val text = Name.identifier("text")
+        }
+
         object Suspending {
 
             val classId = ClassId(fqn, Name.identifier("Suspending"))

@@ -37,7 +37,7 @@ internal class ShuttleServerImpl<C : Connection>(
     private val coroutineScope = CoroutineScope(coroutineContext + SupervisorJob())
     private val services = factory.entries()
     private val counter = ResourceCounter()
-    private val programs = ProgramCache(PROGRAM_CACHE_SIZE)
+    private val programs = ProgramCache(PROGRAM_CACHE_BYTES)
 
     init {
         coroutineScope.launch {
@@ -103,5 +103,5 @@ internal class ShuttleServerImpl<C : Connection>(
     )
 }
 
-// The binaries a server keeps across its sessions.
-private const val PROGRAM_CACHE_SIZE = 1024
+// How much the binaries a server keeps across its sessions weigh.
+private const val PROGRAM_CACHE_BYTES = 64L * 1024 * 1024

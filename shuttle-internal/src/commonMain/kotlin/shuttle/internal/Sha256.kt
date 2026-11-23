@@ -7,7 +7,8 @@ public class Sha256 {
     private val block = ByteArray(BLOCK_SIZE)
     private val words = IntArray(ROUNDS)
     private var filled = 0
-    private var length = 0L
+    public var length: Long = 0L
+        private set
 
     public fun update(byte: Byte) {
         block[filled++] = byte

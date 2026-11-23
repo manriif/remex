@@ -21,7 +21,6 @@ import shuttle.transport.ktor.receiveHandshake
 import shuttle.transport.ktor.sendEnd
 import shuttle.transport.ktor.welcome
 import shuttle.utils.closeable.AtomicCloseableScope
-import kotlin.concurrent.Volatile
 import kotlin.time.Duration
 import kotlin.uuid.Uuid
 
@@ -74,7 +73,7 @@ internal class KtorServerTransportImpl<M>(
             return null
         }
 
-        return mutex.withLock { resumable[Uuid.fromByteArray(token)] }
+        return mutex.withLock { resumable[Uuid.fromByteArray(token)] }?.takeUnless { it.closed }
     }
 
     override fun onClose() {
@@ -90,25 +89,24 @@ internal class KtorServerTransportImpl<M>(
     ) : WebSocketConnection(id.toByteArray()),
         KtorConnection<M> {
 
-        // The wait for the client to resume a dropped socket, after which the connection ends.
-        @Volatile
-        private var expiry: Job? = null
-
         init {
             life.invokeOnCompletion { close() }
         }
 
         suspend fun serve(session: WebSocketSession, peerReceived: Long) {
-            expiry?.cancel()
-
             attach(session, peerReceived) { received -> welcome(Handshake(token, received)) }
             read(session)
         }
 
-        override fun lost() {
-            expiry = scope.launch {
+        // The client has resumeTimeout to resume over another socket. What it sent meanwhile is
+        // of no use then, so the connection closes.
+        override fun lost(attachment: Long) {
+            scope.launch {
                 delay(resumeTimeout)
-                end()
+
+                if (!resumed(after = attachment)) {
+                    close()
+                }
             }
         }
 

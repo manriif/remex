@@ -45,7 +45,8 @@ internal object Frames {
 public class Handshake(public val token: ByteArray, public val received: Long)
 
 // A server missing the connection of a token ends the socket instead of welcoming it.
-public class ResumeRefusedException : IllegalStateException("The server no longer has the connection")
+public class ResumeRefusedException :
+    IllegalStateException("The server no longer has the connection")
 
 public suspend fun WebSocketSession.sendHello(handshake: Handshake): Unit =
     send(Frames.handshake(Frames.HELLO, handshake.token, handshake.received))

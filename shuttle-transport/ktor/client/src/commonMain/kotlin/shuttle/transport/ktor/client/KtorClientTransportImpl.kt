@@ -4,10 +4,12 @@ import io.ktor.client.HttpClient
 import io.ktor.client.plugins.websocket.webSocketSession
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.websocket.WebSocketSession
-import io.ktor.websocket.close
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import shuttle.transport.ClientConnection
@@ -46,7 +48,8 @@ internal class KtorClientTransportImpl(
         return connection
     }
 
-    // A socket the server welcomed.
+    // A socket the server welcomed. A socket dying meanwhile cancels what it was doing, which is
+    // no cancellation of this side, so it fails like a closed connection.
     private suspend fun open(hello: Handshake): Pair<WebSocketSession, Handshake> {
         val session = client.webSocketSession(url, request)
 
@@ -54,8 +57,10 @@ internal class KtorClientTransportImpl(
             session.sendHello(hello)
             session to session.receiveHandshake()
         } catch (cause: Throwable) {
-            session.close()
-            throw cause
+            session.cancel()
+            currentCoroutineContext().ensureActive()
+
+            throw if (cause is CancellationException) ConnectionClosedException() else cause
         }
     }
 
@@ -77,7 +82,7 @@ internal class KtorClientTransportImpl(
             scope.launch { read(session) }
         }
 
-        override fun lost() {
+        override fun lost(attachment: Long) {
             if (!parked) {
                 scope.launch { resume() }
             }

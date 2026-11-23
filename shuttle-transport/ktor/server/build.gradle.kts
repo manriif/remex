@@ -44,7 +44,7 @@ kotlin {
 
         jvmTest.dependencies {
             implementation(projects.shuttleTransport.ktor.shuttleTransportKtorClient)
-            implementation(libs.kotlinx.coroutinesTest)
+            implementation(projects.shuttleTransport.shuttleTransportConformance)
             implementation(libs.ktor.serverTestHost)
         }
     }

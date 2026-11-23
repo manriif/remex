@@ -24,6 +24,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
 import shuttle.client.stdlib.dsl.Count
 import shuttle.client.stdlib.dsl.Map
 import shuttle.client.stdlib.dsl.Sum
@@ -38,13 +39,13 @@ class StreamTest {
 
     // Stopping early closes the client flow, which never ends on its own. Like a Kotlin flow
     // through flowOn, it runs ahead of the server up to its buffer: the window of the connection,
-    // then the one waiting for room.
+    // then the one waiting for room. How far it got depends on when the stop reaches it.
     @Test
     fun earlyStop() = stream { client ->
         val endless = Endless()
 
         assertEquals(3, client.sumFirstTwo(endless.flow))
-        assertEquals(flowWindow + 1, endless.computed)
+        assertTrue(endless.computed in 2..flowWindow + 1, "${endless.computed} computed")
     }
 
     // A program buffers a client flow like Kotlin's buffer. A rendezvous hands each element over

@@ -1,0 +1,521 @@
+public final class shuttle/LimitExceededException : java/lang/IllegalStateException {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getLimit ()Ljava/lang/String;
+}
+
+public final class shuttle/adapter/ClientCallbackAdapter {
+	public fun <init> (Ljava/util/List;Lshuttle/adapter/ImportAdapter;Lkotlin/jvm/functions/Function3;)V
+	public final fun getCall ()Lkotlin/jvm/functions/Function3;
+	public final fun getResult ()Lshuttle/adapter/ImportAdapter;
+	public final fun getValues ()Ljava/util/List;
+}
+
+public abstract interface class shuttle/adapter/Converter {
+	public abstract fun arrayValue (Lshuttle/reference/ArrayReference;Lshuttle/adapter/ExportAdapter;)Ljava/util/List;
+	public abstract fun compositeValue (Lshuttle/reference/CompositeReference;Lshuttle/adapter/Mapper;Lshuttle/adapter/TransferAdapter;)Ljava/lang/Object;
+	public abstract fun flowValue (Lshuttle/reference/FlowReference;Lshuttle/adapter/ExportAdapter;)Lkotlinx/coroutines/flow/Flow;
+	public abstract fun getBooleanValue (Lshuttle/reference/BooleanReference;)Z
+	public abstract fun getByteArrayValue (Lshuttle/reference/ByteArrayReference;)[B
+	public abstract fun getByteValue (Lshuttle/reference/ByteReference;)B
+	public abstract fun getCharValue (Lshuttle/reference/CharReference;)C
+	public abstract fun getDoubleValue (Lshuttle/reference/DoubleReference;)D
+	public abstract fun getFloatValue (Lshuttle/reference/FloatReference;)F
+	public abstract fun getHandleValue (Lshuttle/reference/HandleReference;)Lshuttle/handle/ServerHandle;
+	public abstract fun getIntValue (Lshuttle/reference/IntReference;)I
+	public abstract fun getLongValue (Lshuttle/reference/LongReference;)J
+	public abstract fun getOptionalBooleanValue (Lshuttle/reference/OptionalReference;)Ljava/lang/Boolean;
+	public abstract fun getOptionalByteArrayValue (Lshuttle/reference/OptionalReference;)[B
+	public abstract fun getOptionalByteValue (Lshuttle/reference/OptionalReference;)Ljava/lang/Byte;
+	public abstract fun getOptionalCharValue (Lshuttle/reference/OptionalReference;)Ljava/lang/Character;
+	public abstract fun getOptionalDoubleValue (Lshuttle/reference/OptionalReference;)Ljava/lang/Double;
+	public abstract fun getOptionalFloatValue (Lshuttle/reference/OptionalReference;)Ljava/lang/Float;
+	public abstract fun getOptionalIntValue (Lshuttle/reference/OptionalReference;)Ljava/lang/Integer;
+	public abstract fun getOptionalLongValue (Lshuttle/reference/OptionalReference;)Ljava/lang/Long;
+	public abstract fun getOptionalShortValue (Lshuttle/reference/OptionalReference;)Ljava/lang/Short;
+	public abstract fun getOptionalStringValue (Lshuttle/reference/OptionalReference;)Ljava/lang/String;
+	public abstract fun getResourceValue (Lshuttle/reference/ResourceReference;)Lshuttle/resource/ResourceHandle;
+	public abstract fun getShortValue (Lshuttle/reference/ShortReference;)S
+	public abstract fun getStringValue (Lshuttle/reference/StringReference;)Ljava/lang/String;
+	public abstract fun listValue (Lshuttle/reference/ListReference;Lshuttle/adapter/ExportAdapter;)Ljava/util/List;
+	public abstract fun mapValue (Lshuttle/reference/MapReference;Lshuttle/adapter/ExportAdapter;Lshuttle/adapter/ExportAdapter;)Ljava/util/Map;
+	public abstract fun modelValue (Ljava/lang/Object;Lshuttle/adapter/ExportAdapter;)Ljava/lang/Object;
+	public abstract fun optionalModelValue (Lshuttle/reference/OptionalReference;Lshuttle/adapter/ExportAdapter;)Ljava/lang/Object;
+	public abstract fun optionalSealedValue (Lshuttle/reference/SealedReference;Lshuttle/adapter/SealedType;)Ljava/lang/Object;
+	public abstract fun pairValue (Lshuttle/reference/PairReference;Lshuttle/adapter/ExportAdapter;Lshuttle/adapter/ExportAdapter;)Lkotlin/Pair;
+	public abstract fun sealedValue (Lshuttle/reference/SealedReference;Lshuttle/adapter/SealedType;)Ljava/lang/Object;
+	public abstract fun setValue (Lshuttle/reference/SetReference;Lshuttle/adapter/ExportAdapter;)Ljava/util/Set;
+	public abstract fun tripleValue (Lshuttle/reference/TripleReference;Lshuttle/adapter/ExportAdapter;Lshuttle/adapter/ExportAdapter;Lshuttle/adapter/ExportAdapter;)Lkotlin/Triple;
+}
+
+public abstract interface class shuttle/adapter/Descriptor {
+	public abstract fun describe (Lshuttle/adapter/DescriptorScope;)V
+}
+
+public abstract interface class shuttle/adapter/DescriptorScope {
+	public abstract fun composite (Lkotlin/reflect/KProperty1;Lshuttle/adapter/TransferAdapter;)V
+	public abstract fun genericProperty (Lkotlin/reflect/KProperty1;Lshuttle/adapter/Descriptor;)V
+	public abstract fun optionalProperty (Lkotlin/reflect/KProperty1;Lshuttle/adapter/Descriptor;)V
+	public abstract fun pair (Lkotlin/reflect/KProperty1;Lshuttle/adapter/Descriptor;Lshuttle/adapter/Descriptor;)V
+	public abstract fun property (Lkotlin/reflect/KProperty1;)V
+	public abstract fun property (Lkotlin/reflect/KProperty1;Lshuttle/adapter/Descriptor;)V
+	public abstract fun triple (Lkotlin/reflect/KProperty1;Lshuttle/adapter/Descriptor;Lshuttle/adapter/Descriptor;Lshuttle/adapter/Descriptor;)V
+}
+
+public final class shuttle/adapter/EnumMapper : shuttle/adapter/Mapper {
+	public fun <init> (Ljava/util/List;)V
+	public final fun getEntries ()Ljava/util/List;
+	public fun map (Ljava/lang/Enum;)Ljava/lang/Integer;
+	public synthetic fun map (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun unmap (I)Ljava/lang/Enum;
+	public synthetic fun unmap (Ljava/lang/Object;)Ljava/lang/Object;
+}
+
+public abstract interface class shuttle/adapter/ExportAdapter : shuttle/adapter/ExportDescriptor {
+	public abstract fun convert (Lshuttle/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+}
+
+public abstract interface class shuttle/adapter/ExportDescriptor {
+	public abstract fun describe (Lshuttle/adapter/Exporter;)Ljava/lang/Object;
+}
+
+public abstract interface class shuttle/adapter/Exporter {
+	public abstract fun exportArray (Lkotlin/reflect/KProperty1;Lshuttle/adapter/ExportAdapter;)Lshuttle/reference/ArrayReference;
+	public abstract fun exportBoolean (Lkotlin/reflect/KProperty1;)Lshuttle/reference/BooleanReference;
+	public abstract fun exportByte (Lkotlin/reflect/KProperty1;)Lshuttle/reference/ByteReference;
+	public abstract fun exportByteArray (Lkotlin/reflect/KProperty1;)Lshuttle/reference/ByteArrayReference;
+	public abstract fun exportChar (Lkotlin/reflect/KProperty1;)Lshuttle/reference/CharReference;
+	public abstract fun exportComposite (Lkotlin/reflect/KProperty1;Lshuttle/adapter/Mapper;Lshuttle/adapter/TransferAdapter;)Lshuttle/reference/CompositeReference;
+	public abstract fun exportDouble (Lkotlin/reflect/KProperty1;)Lshuttle/reference/DoubleReference;
+	public abstract fun exportFloat (Lkotlin/reflect/KProperty1;)Lshuttle/reference/FloatReference;
+	public abstract fun exportFlow (Lkotlin/reflect/KProperty1;Lshuttle/adapter/ExportAdapter;)Lshuttle/reference/FlowReference;
+	public abstract fun exportGeneric (Lkotlin/reflect/KProperty1;Lshuttle/adapter/ExportAdapter;)Ljava/lang/Object;
+	public abstract fun exportHandle (Lkotlin/reflect/KProperty1;)Lshuttle/reference/HandleReference;
+	public abstract fun exportInt (Lkotlin/reflect/KProperty1;)Lshuttle/reference/IntReference;
+	public abstract fun exportList (Lkotlin/reflect/KProperty1;Lshuttle/adapter/ExportAdapter;)Lshuttle/reference/ListReference;
+	public abstract fun exportLong (Lkotlin/reflect/KProperty1;)Lshuttle/reference/LongReference;
+	public abstract fun exportMap (Lkotlin/reflect/KProperty1;Lshuttle/adapter/ExportAdapter;Lshuttle/adapter/ExportAdapter;)Lshuttle/reference/MapReference;
+	public abstract fun exportModel (Lkotlin/reflect/KProperty1;Lshuttle/adapter/ExportAdapter;)Ljava/lang/Object;
+	public abstract fun exportOptionalBoolean (Lkotlin/reflect/KProperty1;)Lshuttle/reference/OptionalReference;
+	public abstract fun exportOptionalByte (Lkotlin/reflect/KProperty1;)Lshuttle/reference/OptionalReference;
+	public abstract fun exportOptionalByteArray (Lkotlin/reflect/KProperty1;)Lshuttle/reference/OptionalReference;
+	public abstract fun exportOptionalChar (Lkotlin/reflect/KProperty1;)Lshuttle/reference/OptionalReference;
+	public abstract fun exportOptionalDouble (Lkotlin/reflect/KProperty1;)Lshuttle/reference/OptionalReference;
+	public abstract fun exportOptionalFloat (Lkotlin/reflect/KProperty1;)Lshuttle/reference/OptionalReference;
+	public abstract fun exportOptionalInt (Lkotlin/reflect/KProperty1;)Lshuttle/reference/OptionalReference;
+	public abstract fun exportOptionalLong (Lkotlin/reflect/KProperty1;)Lshuttle/reference/OptionalReference;
+	public abstract fun exportOptionalModel (Lkotlin/reflect/KProperty1;Lshuttle/adapter/ExportAdapter;)Lshuttle/reference/OptionalReference;
+	public abstract fun exportOptionalSealed (Lkotlin/reflect/KProperty1;Lshuttle/adapter/SealedType;)Lshuttle/reference/SealedReference;
+	public abstract fun exportOptionalShort (Lkotlin/reflect/KProperty1;)Lshuttle/reference/OptionalReference;
+	public abstract fun exportOptionalString (Lkotlin/reflect/KProperty1;)Lshuttle/reference/OptionalReference;
+	public abstract fun exportPair (Lkotlin/reflect/KProperty1;Lshuttle/adapter/ExportAdapter;Lshuttle/adapter/ExportAdapter;)Lshuttle/reference/PairReference;
+	public abstract fun exportResource (Lkotlin/reflect/KProperty1;)Lshuttle/reference/ResourceReference;
+	public abstract fun exportSealed (Lkotlin/reflect/KProperty1;Lshuttle/adapter/SealedType;)Lshuttle/reference/SealedReference;
+	public abstract fun exportSet (Lkotlin/reflect/KProperty1;Lshuttle/adapter/ExportAdapter;)Lshuttle/reference/SetReference;
+	public abstract fun exportShort (Lkotlin/reflect/KProperty1;)Lshuttle/reference/ShortReference;
+	public abstract fun exportString (Lkotlin/reflect/KProperty1;)Lshuttle/reference/StringReference;
+	public abstract fun exportTriple (Lkotlin/reflect/KProperty1;Lshuttle/adapter/ExportAdapter;Lshuttle/adapter/ExportAdapter;Lshuttle/adapter/ExportAdapter;)Lshuttle/reference/TripleReference;
+}
+
+public final class shuttle/adapter/GenericAdapter : shuttle/adapter/TransferAdapter {
+	public fun <init> (Lshuttle/adapter/TransferAdapter;)V
+	public fun convert (Lshuttle/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public fun create (Lshuttle/adapter/Importer;)Ljava/lang/Object;
+	public fun describe (Lshuttle/adapter/DescriptorScope;)V
+	public fun describe (Lshuttle/adapter/Exporter;)Ljava/lang/Object;
+}
+
+public abstract interface class shuttle/adapter/ImportAdapter {
+	public abstract fun create (Lshuttle/adapter/Importer;)Ljava/lang/Object;
+}
+
+public abstract interface class shuttle/adapter/Importer {
+	public abstract fun importArray (Lkotlin/reflect/KProperty1;Lshuttle/adapter/ImportAdapter;)Lshuttle/reference/ArrayReference;
+	public abstract fun importBoolean (Lkotlin/reflect/KProperty1;)Lshuttle/reference/BooleanReference;
+	public abstract fun importByte (Lkotlin/reflect/KProperty1;)Lshuttle/reference/ByteReference;
+	public abstract fun importByteArray (Lkotlin/reflect/KProperty1;)Lshuttle/reference/ByteArrayReference;
+	public abstract fun importChar (Lkotlin/reflect/KProperty1;)Lshuttle/reference/CharReference;
+	public abstract fun importClientCallback (Lkotlin/reflect/KProperty1;Lshuttle/adapter/ClientCallbackAdapter;)Lshuttle/reference/ClientCallbackReference;
+	public abstract fun importComposite (Lkotlin/reflect/KProperty1;Lshuttle/adapter/Mapper;Lshuttle/adapter/TransferAdapter;)Lshuttle/reference/CompositeReference;
+	public abstract fun importDefaulted (Lkotlin/reflect/KProperty1;Lshuttle/adapter/ImportAdapter;)Lshuttle/reference/OptionalReference;
+	public abstract fun importDouble (Lkotlin/reflect/KProperty1;)Lshuttle/reference/DoubleReference;
+	public abstract fun importFloat (Lkotlin/reflect/KProperty1;)Lshuttle/reference/FloatReference;
+	public abstract fun importFlow (Lkotlin/reflect/KProperty1;Lshuttle/adapter/ImportAdapter;)Lshuttle/reference/FlowReference;
+	public abstract fun importFlowCollector (Lkotlin/reflect/KProperty1;Lshuttle/adapter/ExportAdapter;)Lshuttle/reference/FlowCollectorReference;
+	public abstract fun importGeneric (Lkotlin/reflect/KProperty1;Lshuttle/adapter/ImportAdapter;)Ljava/lang/Object;
+	public abstract fun importHandle (Lkotlin/reflect/KProperty1;)Lshuttle/reference/HandleReference;
+	public abstract fun importInt (Lkotlin/reflect/KProperty1;)Lshuttle/reference/IntReference;
+	public abstract fun importList (Lkotlin/reflect/KProperty1;Lshuttle/adapter/ImportAdapter;)Lshuttle/reference/ListReference;
+	public abstract fun importLong (Lkotlin/reflect/KProperty1;)Lshuttle/reference/LongReference;
+	public abstract fun importMap (Lkotlin/reflect/KProperty1;Lshuttle/adapter/ImportAdapter;Lshuttle/adapter/ImportAdapter;)Lshuttle/reference/MapReference;
+	public abstract fun importModel (Lkotlin/reflect/KProperty1;Lshuttle/adapter/ImportAdapter;)Ljava/lang/Object;
+	public abstract fun importOptionalBoolean (Lkotlin/reflect/KProperty1;)Lshuttle/reference/OptionalReference;
+	public abstract fun importOptionalByte (Lkotlin/reflect/KProperty1;)Lshuttle/reference/OptionalReference;
+	public abstract fun importOptionalByteArray (Lkotlin/reflect/KProperty1;)Lshuttle/reference/OptionalReference;
+	public abstract fun importOptionalChar (Lkotlin/reflect/KProperty1;)Lshuttle/reference/OptionalReference;
+	public abstract fun importOptionalDouble (Lkotlin/reflect/KProperty1;)Lshuttle/reference/OptionalReference;
+	public abstract fun importOptionalFloat (Lkotlin/reflect/KProperty1;)Lshuttle/reference/OptionalReference;
+	public abstract fun importOptionalInt (Lkotlin/reflect/KProperty1;)Lshuttle/reference/OptionalReference;
+	public abstract fun importOptionalLong (Lkotlin/reflect/KProperty1;)Lshuttle/reference/OptionalReference;
+	public abstract fun importOptionalModel (Lkotlin/reflect/KProperty1;Lshuttle/adapter/ImportAdapter;)Lshuttle/reference/OptionalReference;
+	public abstract fun importOptionalSealed (Lkotlin/reflect/KProperty1;Lshuttle/adapter/SealedType;)Lshuttle/reference/SealedReference;
+	public abstract fun importOptionalShort (Lkotlin/reflect/KProperty1;)Lshuttle/reference/OptionalReference;
+	public abstract fun importOptionalString (Lkotlin/reflect/KProperty1;)Lshuttle/reference/OptionalReference;
+	public abstract fun importPair (Lkotlin/reflect/KProperty1;Lshuttle/adapter/ImportAdapter;Lshuttle/adapter/ImportAdapter;)Lshuttle/reference/PairReference;
+	public abstract fun importPrimitiveArray (Lkotlin/reflect/KProperty1;Lkotlin/jvm/functions/Function1;Lshuttle/adapter/ImportAdapter;)Lshuttle/reference/ArrayReference;
+	public abstract fun importResource (Lkotlin/reflect/KProperty1;)Lshuttle/reference/ResourceReference;
+	public abstract fun importSealed (Lkotlin/reflect/KProperty1;Lshuttle/adapter/SealedType;)Lshuttle/reference/SealedReference;
+	public abstract fun importSet (Lkotlin/reflect/KProperty1;Lshuttle/adapter/ImportAdapter;)Lshuttle/reference/SetReference;
+	public abstract fun importShort (Lkotlin/reflect/KProperty1;)Lshuttle/reference/ShortReference;
+	public abstract fun importString (Lkotlin/reflect/KProperty1;)Lshuttle/reference/StringReference;
+	public abstract fun importTriple (Lkotlin/reflect/KProperty1;Lshuttle/adapter/ImportAdapter;Lshuttle/adapter/ImportAdapter;Lshuttle/adapter/ImportAdapter;)Lshuttle/reference/TripleReference;
+}
+
+public abstract interface class shuttle/adapter/Mapper {
+	public abstract fun map (Ljava/lang/Object;)Ljava/lang/Object;
+	public abstract fun unmap (Ljava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class shuttle/adapter/NullableSealedAdapter : shuttle/adapter/TransferAdapter {
+	public fun <init> (Lshuttle/adapter/SealedType;)V
+	public synthetic fun convert (Lshuttle/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public fun convert (Lshuttle/adapter/Converter;Lshuttle/reference/SealedReference;)Ljava/lang/Object;
+	public synthetic fun create (Lshuttle/adapter/Importer;)Ljava/lang/Object;
+	public fun create (Lshuttle/adapter/Importer;)Lshuttle/reference/SealedReference;
+	public fun describe (Lshuttle/adapter/DescriptorScope;)V
+	public synthetic fun describe (Lshuttle/adapter/Exporter;)Ljava/lang/Object;
+	public fun describe (Lshuttle/adapter/Exporter;)Lshuttle/reference/SealedReference;
+}
+
+public final class shuttle/adapter/NullableTypeArgument {
+	public static final field INSTANCE Lshuttle/adapter/NullableTypeArgument;
+}
+
+public final class shuttle/adapter/SealedCase {
+	public fun <init> (SLkotlin/reflect/KClass;Ljava/lang/Object;)V
+	public final fun getAdapter ()Ljava/lang/Object;
+	public final fun getIndex ()S
+	public final fun getType ()Lkotlin/reflect/KClass;
+}
+
+public abstract interface class shuttle/adapter/SealedCaseType : shuttle/adapter/SealedType {
+}
+
+public final class shuttle/adapter/SealedKt {
+	public static final fun convertSealed (Lshuttle/adapter/Converter;Lshuttle/reference/SealedReference;Lshuttle/adapter/SealedType;)Ljava/lang/Object;
+	public static final fun createSealed (Lshuttle/adapter/Importer;Lshuttle/adapter/SealedType;)Lshuttle/reference/SealedReference;
+	public static final fun describeSealed (Lshuttle/adapter/Exporter;Lshuttle/adapter/SealedType;)Lshuttle/reference/SealedReference;
+	public static final fun describeSealedProperty (Lshuttle/adapter/DescriptorScope;)V
+}
+
+public final class shuttle/adapter/SealedObjectMapper : shuttle/adapter/Mapper {
+	public fun <init> (Ljava/util/List;Ljava/util/List;)V
+	public final fun getObjects ()Ljava/util/List;
+	public final fun getSizes ()Ljava/util/List;
+	public fun map (Ljava/lang/Object;)Ljava/lang/Integer;
+	public synthetic fun map (Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun positions (Ljava/lang/Object;)Lkotlin/ranges/IntRange;
+	public fun unmap (I)Ljava/lang/Object;
+	public synthetic fun unmap (Ljava/lang/Object;)Ljava/lang/Object;
+}
+
+public abstract interface class shuttle/adapter/SealedTwin : shuttle/adapter/Twin, shuttle/reference/SealedReference {
+	public abstract fun caseType ()Lshuttle/adapter/SealedCaseType;
+}
+
+public abstract interface class shuttle/adapter/SealedType {
+	public abstract fun getCases ()Ljava/util/List;
+}
+
+public final class shuttle/adapter/SelfKt {
+	public static final fun getSelf (Ljava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class shuttle/adapter/SubtypeMapper : shuttle/adapter/Mapper {
+	public fun <init> (Lshuttle/adapter/Mapper;Lkotlin/reflect/KClass;)V
+	public final fun getRoot ()Lshuttle/adapter/Mapper;
+	public fun map (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun unmap (Ljava/lang/Object;)Ljava/lang/Object;
+}
+
+public abstract interface class shuttle/adapter/TransferAdapter : shuttle/adapter/Descriptor, shuttle/adapter/ExportAdapter, shuttle/adapter/ImportAdapter {
+}
+
+public abstract interface class shuttle/adapter/Twin : shuttle/reference/OptionalReference {
+	public abstract fun layout (Lshuttle/adapter/TwinScope;)Lshuttle/adapter/Twin;
+}
+
+public abstract interface class shuttle/adapter/TwinScope {
+	public abstract fun field (Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;
+	public abstract fun model (Ljava/lang/String;)V
+	public abstract fun optionalField (Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+	public abstract fun sealedField (Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;
+}
+
+public abstract interface class shuttle/handle/ServerHandle {
+}
+
+public final class shuttle/reference/ArrayExportAdapter : shuttle/adapter/ExportAdapter {
+	public fun <init> (Lshuttle/adapter/ExportAdapter;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun convert (Lshuttle/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public fun convert (Lshuttle/adapter/Converter;Lshuttle/reference/ArrayReference;)Ljava/lang/Object;
+	public synthetic fun describe (Lshuttle/adapter/Exporter;)Ljava/lang/Object;
+	public fun describe (Lshuttle/adapter/Exporter;)Lshuttle/reference/ArrayReference;
+}
+
+public abstract interface class shuttle/reference/ArrayReference : shuttle/reference/OptionalReference {
+}
+
+public abstract interface class shuttle/reference/BooleanReference : shuttle/reference/ComparableReference, shuttle/reference/TypedReference {
+}
+
+public abstract interface class shuttle/reference/BuiltinAdapter : shuttle/adapter/TransferAdapter {
+}
+
+public final class shuttle/reference/BuiltinAdapters {
+	public static final field INSTANCE Lshuttle/reference/BuiltinAdapters;
+	public final fun getBoolean ()Lshuttle/reference/BuiltinAdapter;
+	public final fun getByte ()Lshuttle/reference/BuiltinAdapter;
+	public final fun getByteArray ()Lshuttle/reference/BuiltinAdapter;
+	public final fun getChar ()Lshuttle/reference/BuiltinAdapter;
+	public final fun getDouble ()Lshuttle/reference/BuiltinAdapter;
+	public final fun getFloat ()Lshuttle/reference/BuiltinAdapter;
+	public final fun getInt ()Lshuttle/reference/BuiltinAdapter;
+	public final fun getLong ()Lshuttle/reference/BuiltinAdapter;
+	public final fun getNullableBoolean ()Lshuttle/adapter/TransferAdapter;
+	public final fun getNullableByte ()Lshuttle/adapter/TransferAdapter;
+	public final fun getNullableByteArray ()Lshuttle/adapter/TransferAdapter;
+	public final fun getNullableChar ()Lshuttle/adapter/TransferAdapter;
+	public final fun getNullableDouble ()Lshuttle/adapter/TransferAdapter;
+	public final fun getNullableFloat ()Lshuttle/adapter/TransferAdapter;
+	public final fun getNullableInt ()Lshuttle/adapter/TransferAdapter;
+	public final fun getNullableLong ()Lshuttle/adapter/TransferAdapter;
+	public final fun getNullableShort ()Lshuttle/adapter/TransferAdapter;
+	public final fun getNullableString ()Lshuttle/adapter/TransferAdapter;
+	public final fun getShort ()Lshuttle/reference/BuiltinAdapter;
+	public final fun getString ()Lshuttle/reference/BuiltinAdapter;
+}
+
+public abstract interface class shuttle/reference/BuiltinReference : shuttle/reference/OptionalReference {
+}
+
+public abstract interface class shuttle/reference/ByteArrayReference : shuttle/reference/BuiltinReference {
+}
+
+public abstract interface class shuttle/reference/ByteReference : shuttle/reference/NumberReference, shuttle/reference/TypedReference {
+}
+
+public abstract interface class shuttle/reference/CharReference : shuttle/reference/ComparableReference, shuttle/reference/TypedReference {
+}
+
+public abstract interface class shuttle/reference/ClientCallbackReference : shuttle/reference/OptionalReference {
+}
+
+public abstract interface class shuttle/reference/CollectionReference : shuttle/reference/Reference {
+}
+
+public abstract interface class shuttle/reference/ComparableReference : shuttle/reference/BuiltinReference {
+}
+
+public final class shuttle/reference/CompositeAdapter : shuttle/adapter/TransferAdapter {
+	public fun <init> (Lshuttle/adapter/Mapper;Lshuttle/adapter/TransferAdapter;)V
+	public synthetic fun convert (Lshuttle/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public fun convert (Lshuttle/adapter/Converter;Lshuttle/reference/CompositeReference;)Ljava/lang/Object;
+	public synthetic fun create (Lshuttle/adapter/Importer;)Ljava/lang/Object;
+	public fun create (Lshuttle/adapter/Importer;)Lshuttle/reference/CompositeReference;
+	public fun describe (Lshuttle/adapter/DescriptorScope;)V
+	public synthetic fun describe (Lshuttle/adapter/Exporter;)Ljava/lang/Object;
+	public fun describe (Lshuttle/adapter/Exporter;)Lshuttle/reference/CompositeReference;
+}
+
+public abstract interface class shuttle/reference/CompositeReference : shuttle/reference/OptionalReference, shuttle/reference/TypedReference {
+}
+
+public abstract interface class shuttle/reference/DoubleReference : shuttle/reference/NumberReference, shuttle/reference/TypedReference {
+}
+
+public abstract interface class shuttle/reference/FloatReference : shuttle/reference/NumberReference, shuttle/reference/TypedReference {
+}
+
+public abstract interface class shuttle/reference/FlowCollectorReference : shuttle/reference/OptionalReference {
+}
+
+public final class shuttle/reference/FlowExportAdapter : shuttle/adapter/ExportAdapter {
+	public fun <init> (Lshuttle/adapter/ExportAdapter;)V
+	public synthetic fun convert (Lshuttle/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public fun convert (Lshuttle/adapter/Converter;Lshuttle/reference/FlowReference;)Lkotlinx/coroutines/flow/Flow;
+	public synthetic fun describe (Lshuttle/adapter/Exporter;)Ljava/lang/Object;
+	public fun describe (Lshuttle/adapter/Exporter;)Lshuttle/reference/FlowReference;
+}
+
+public abstract interface class shuttle/reference/FlowReference : shuttle/reference/OptionalReference {
+}
+
+public final class shuttle/reference/HandleAdapter : shuttle/adapter/TransferAdapter {
+	public static final field Companion Lshuttle/reference/HandleAdapter$Companion;
+	public synthetic fun convert (Lshuttle/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public fun convert (Lshuttle/adapter/Converter;Lshuttle/reference/HandleReference;)Lshuttle/handle/ServerHandle;
+	public synthetic fun create (Lshuttle/adapter/Importer;)Ljava/lang/Object;
+	public fun create (Lshuttle/adapter/Importer;)Lshuttle/reference/HandleReference;
+	public fun describe (Lshuttle/adapter/DescriptorScope;)V
+	public synthetic fun describe (Lshuttle/adapter/Exporter;)Ljava/lang/Object;
+	public fun describe (Lshuttle/adapter/Exporter;)Lshuttle/reference/HandleReference;
+}
+
+public final class shuttle/reference/HandleAdapter$Companion {
+	public final fun of ()Lshuttle/reference/HandleAdapter;
+}
+
+public abstract interface class shuttle/reference/HandleReference : shuttle/reference/OptionalReference {
+}
+
+public abstract interface class shuttle/reference/IntReference : shuttle/reference/NumberReference, shuttle/reference/TypedReference {
+}
+
+public final class shuttle/reference/ListExportAdapter : shuttle/adapter/ExportAdapter {
+	public fun <init> (Lshuttle/adapter/ExportAdapter;)V
+	public synthetic fun convert (Lshuttle/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public fun convert (Lshuttle/adapter/Converter;Lshuttle/reference/ListReference;)Ljava/util/List;
+	public synthetic fun describe (Lshuttle/adapter/Exporter;)Ljava/lang/Object;
+	public fun describe (Lshuttle/adapter/Exporter;)Lshuttle/reference/ListReference;
+}
+
+public abstract interface class shuttle/reference/ListReference : shuttle/reference/CollectionReference, shuttle/reference/OptionalReference {
+}
+
+public abstract interface class shuttle/reference/LongReference : shuttle/reference/NumberReference, shuttle/reference/TypedReference {
+}
+
+public final class shuttle/reference/MapExportAdapter : shuttle/adapter/ExportAdapter {
+	public fun <init> (Lshuttle/adapter/ExportAdapter;Lshuttle/adapter/ExportAdapter;)V
+	public synthetic fun convert (Lshuttle/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public fun convert (Lshuttle/adapter/Converter;Lshuttle/reference/MapReference;)Ljava/util/Map;
+	public synthetic fun describe (Lshuttle/adapter/Exporter;)Ljava/lang/Object;
+	public fun describe (Lshuttle/adapter/Exporter;)Lshuttle/reference/MapReference;
+}
+
+public abstract interface class shuttle/reference/MapReference : shuttle/reference/OptionalReference {
+}
+
+public abstract interface class shuttle/reference/NumberReference : shuttle/reference/ComparableReference {
+}
+
+public final class shuttle/reference/OptionalAdapter : shuttle/adapter/Descriptor, shuttle/adapter/ImportAdapter {
+	public fun <init> (Lshuttle/adapter/ImportAdapter;Lshuttle/adapter/Descriptor;)V
+	public synthetic fun create (Lshuttle/adapter/Importer;)Ljava/lang/Object;
+	public fun create (Lshuttle/adapter/Importer;)Lshuttle/reference/OptionalReference;
+	public fun describe (Lshuttle/adapter/DescriptorScope;)V
+	public final fun getAdapter ()Lshuttle/adapter/ImportAdapter;
+}
+
+public final class shuttle/reference/OptionalExportAdapter : shuttle/adapter/ExportAdapter {
+	public fun <init> (Lshuttle/adapter/ExportAdapter;)V
+	public synthetic fun convert (Lshuttle/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public fun convert (Lshuttle/adapter/Converter;Lshuttle/reference/OptionalReference;)Ljava/lang/Object;
+	public synthetic fun describe (Lshuttle/adapter/Exporter;)Ljava/lang/Object;
+	public fun describe (Lshuttle/adapter/Exporter;)Lshuttle/reference/OptionalReference;
+}
+
+public abstract interface class shuttle/reference/OptionalReference : shuttle/reference/Reference {
+}
+
+public final class shuttle/reference/PairInputAdapter : shuttle/adapter/Descriptor, shuttle/adapter/ImportAdapter {
+	public fun <init> (Lshuttle/adapter/ImportAdapter;Lshuttle/adapter/ImportAdapter;)V
+	public synthetic fun create (Lshuttle/adapter/Importer;)Ljava/lang/Object;
+	public fun create (Lshuttle/adapter/Importer;)Lshuttle/reference/PairReference;
+	public fun describe (Lshuttle/adapter/DescriptorScope;)V
+}
+
+public final class shuttle/reference/PairOutputAdapter : shuttle/adapter/ExportAdapter {
+	public fun <init> (Lshuttle/adapter/ExportAdapter;Lshuttle/adapter/ExportAdapter;)V
+	public synthetic fun convert (Lshuttle/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public fun convert (Lshuttle/adapter/Converter;Lshuttle/reference/PairReference;)Lkotlin/Pair;
+	public synthetic fun describe (Lshuttle/adapter/Exporter;)Ljava/lang/Object;
+	public fun describe (Lshuttle/adapter/Exporter;)Lshuttle/reference/PairReference;
+}
+
+public abstract interface class shuttle/reference/PairReference : shuttle/reference/OptionalReference {
+}
+
+public abstract interface class shuttle/reference/Reference {
+}
+
+public final class shuttle/reference/ResourceAdapter : shuttle/adapter/TransferAdapter {
+	public static final field Companion Lshuttle/reference/ResourceAdapter$Companion;
+	public synthetic fun convert (Lshuttle/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public fun convert (Lshuttle/adapter/Converter;Lshuttle/reference/ResourceReference;)Lshuttle/resource/ResourceHandle;
+	public synthetic fun create (Lshuttle/adapter/Importer;)Ljava/lang/Object;
+	public fun create (Lshuttle/adapter/Importer;)Lshuttle/reference/ResourceReference;
+	public fun describe (Lshuttle/adapter/DescriptorScope;)V
+	public synthetic fun describe (Lshuttle/adapter/Exporter;)Ljava/lang/Object;
+	public fun describe (Lshuttle/adapter/Exporter;)Lshuttle/reference/ResourceReference;
+}
+
+public final class shuttle/reference/ResourceAdapter$Companion {
+	public final fun of ()Lshuttle/reference/ResourceAdapter;
+}
+
+public abstract interface class shuttle/reference/ResourceReference : shuttle/reference/OptionalReference {
+}
+
+public abstract interface class shuttle/reference/SealedReference : shuttle/reference/Reference {
+}
+
+public final class shuttle/reference/SetExportAdapter : shuttle/adapter/ExportAdapter {
+	public fun <init> (Lshuttle/adapter/ExportAdapter;)V
+	public synthetic fun convert (Lshuttle/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public fun convert (Lshuttle/adapter/Converter;Lshuttle/reference/SetReference;)Ljava/util/Set;
+	public synthetic fun describe (Lshuttle/adapter/Exporter;)Ljava/lang/Object;
+	public fun describe (Lshuttle/adapter/Exporter;)Lshuttle/reference/SetReference;
+}
+
+public abstract interface class shuttle/reference/SetReference : shuttle/reference/CollectionReference, shuttle/reference/OptionalReference {
+}
+
+public abstract interface class shuttle/reference/ShortReference : shuttle/reference/NumberReference, shuttle/reference/TypedReference {
+}
+
+public final class shuttle/reference/StreamAdapter : shuttle/adapter/Descriptor, shuttle/adapter/ImportAdapter {
+	public static final field Companion Lshuttle/reference/StreamAdapter$Companion;
+	public synthetic fun create (Lshuttle/adapter/Importer;)Ljava/lang/Object;
+	public fun create (Lshuttle/adapter/Importer;)Lshuttle/reference/Reference;
+	public fun describe (Lshuttle/adapter/DescriptorScope;)V
+}
+
+public final class shuttle/reference/StreamAdapter$Companion {
+	public final fun array (Lshuttle/adapter/ImportAdapter;)Lshuttle/reference/StreamAdapter;
+	public final fun collector (Lshuttle/adapter/ExportAdapter;)Lshuttle/reference/StreamAdapter;
+	public final fun flow (Lshuttle/adapter/ImportAdapter;)Lshuttle/reference/StreamAdapter;
+	public final fun list (Lshuttle/adapter/ImportAdapter;)Lshuttle/reference/StreamAdapter;
+	public final fun map (Lshuttle/adapter/ImportAdapter;Lshuttle/adapter/ImportAdapter;)Lshuttle/reference/StreamAdapter;
+	public final fun primitiveArray (Lkotlin/jvm/functions/Function1;Lshuttle/adapter/ImportAdapter;)Lshuttle/reference/StreamAdapter;
+	public final fun set (Lshuttle/adapter/ImportAdapter;)Lshuttle/reference/StreamAdapter;
+}
+
+public abstract interface class shuttle/reference/StringReference : shuttle/reference/ComparableReference, shuttle/reference/TypedReference {
+}
+
+public final class shuttle/reference/TripleInputAdapter : shuttle/adapter/Descriptor, shuttle/adapter/ImportAdapter {
+	public fun <init> (Lshuttle/adapter/ImportAdapter;Lshuttle/adapter/ImportAdapter;Lshuttle/adapter/ImportAdapter;)V
+	public synthetic fun create (Lshuttle/adapter/Importer;)Ljava/lang/Object;
+	public fun create (Lshuttle/adapter/Importer;)Lshuttle/reference/TripleReference;
+	public fun describe (Lshuttle/adapter/DescriptorScope;)V
+}
+
+public final class shuttle/reference/TripleOutputAdapter : shuttle/adapter/ExportAdapter {
+	public fun <init> (Lshuttle/adapter/ExportAdapter;Lshuttle/adapter/ExportAdapter;Lshuttle/adapter/ExportAdapter;)V
+	public synthetic fun convert (Lshuttle/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public fun convert (Lshuttle/adapter/Converter;Lshuttle/reference/TripleReference;)Lkotlin/Triple;
+	public synthetic fun describe (Lshuttle/adapter/Exporter;)Ljava/lang/Object;
+	public fun describe (Lshuttle/adapter/Exporter;)Lshuttle/reference/TripleReference;
+}
+
+public abstract interface class shuttle/reference/TripleReference : shuttle/reference/OptionalReference {
+}
+
+public abstract interface class shuttle/reference/TypedReference : shuttle/reference/Reference {
+}
+
+public abstract interface class shuttle/resource/ResourceHandle {
+	public abstract fun close (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+

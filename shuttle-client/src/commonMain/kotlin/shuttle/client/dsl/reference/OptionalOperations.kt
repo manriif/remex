@@ -1,4 +1,4 @@
-@file:Suppress("FunctionName")
+@file:Suppress("FunctionName", "DeprecatedCallableAddReplaceWith")
 
 package shuttle.client.dsl.reference
 

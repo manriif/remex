@@ -22,6 +22,7 @@ import shuttle.internal.codec.encode
 import shuttle.internal.codec.encodeCollection
 import shuttle.internal.session.MessageKind
 import shuttle.internal.session.StreamStatus
+import shuttle.transport.ConnectionClosedException
 import shuttle.transport.Reader
 import shuttle.transport.Writer
 import kotlin.math.max
@@ -151,7 +152,7 @@ internal class InvocationStreams<Input>(
             (adapter as ExportAdapter<Any?, Any?>).decode(leaves, session, flows)
         }
 
-        val _ = scope.launch {
+        val _ = scope.launchSending {
             var failure: Throwable? = null
 
             val result = try {
@@ -251,7 +252,7 @@ internal class InvocationStreams<Input>(
             val _ = elements.close(failure)
         }
 
-        private val sender = scope.launch {
+        private val sender = scope.launchSending {
             do {
                 val batch = mutableListOf<Any?>()
                 var next = elements.receiveCatching()
@@ -333,6 +334,21 @@ internal class InvocationStreams<Input>(
             val scope = CoroutineScope(SupervisorJob(currentCoroutineContext().job))
             return InvocationStreams(program, input, session, id, flows, scope)
         }
+    }
+}
+
+///////////////////////////////////////////////////////////////////////////
+// Sending
+///////////////////////////////////////////////////////////////////////////
+
+// A coroutine of the streams sending on its own, which a closed connection ends. The invocation
+// tells its caller, so nothing is lost. Its cancellation may come too late to stop a send already
+// past its last suspension point.
+private fun CoroutineScope.launchSending(block: suspend CoroutineScope.() -> Unit) = launch {
+    try {
+        block()
+    } catch (_: ConnectionClosedException) {
+        // The invocation ends with the connection.
     }
 }
 

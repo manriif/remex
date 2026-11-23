@@ -39,7 +39,7 @@ kotlin {
         }
 
         commonTest.dependencies {
-            implementation(libs.kotlinx.coroutinesTest)
+            implementation(projects.shuttleTransport.shuttleTransportConformance)
         }
 
         configureEach {

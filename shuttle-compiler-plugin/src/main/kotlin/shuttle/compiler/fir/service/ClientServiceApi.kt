@@ -27,11 +27,13 @@ import org.jetbrains.kotlin.descriptors.Visibilities
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.declarations.hasAnnotation
 import org.jetbrains.kotlin.fir.declarations.toAnnotationClassIdSafe
+import org.jetbrains.kotlin.fir.expressions.FirLiteralExpression
 import org.jetbrains.kotlin.fir.declarations.primaryConstructorIfAny
 import org.jetbrains.kotlin.fir.resolve.ScopeSession
 import org.jetbrains.kotlin.fir.resolve.fullyExpandedType
 import org.jetbrains.kotlin.fir.resolve.lookupSuperTypes
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
+import org.jetbrains.kotlin.fir.scopes.FirTypeScope
 import org.jetbrains.kotlin.fir.scopes.unsubstitutedScope
 import org.jetbrains.kotlin.fir.symbols.SymbolInternals
 import org.jetbrains.kotlin.fir.symbols.impl.FirClassSymbol
@@ -62,6 +64,7 @@ import org.jetbrains.kotlin.fir.types.isSubtypeOf
 internal class ClientServiceApi(
     private val session: FirSession,
     private val clientService: ClassId,
+    serviceId: ClassId,
     private val service: ServiceDescription
 ) {
 
@@ -74,6 +77,10 @@ internal class ClientServiceApi(
 
     private val container = Shuttle.Client.Service.ServiceContainer.classId.className()
         .parameterizedBy(producerOf(provider))
+
+    // The members keeping the KDoc of the service, compiled in it when it comes from another
+    // module, each named after its function.
+    private val documentation = documentation(serviceId)
 
     // The opt-in markers the service exposes, which generated code uses freely.
     private val exposedOptIns = service.functions.flatMap(::optIns).distinct()
@@ -176,7 +183,9 @@ internal class ClientServiceApi(
 
         functions.forEach { function ->
             val direct = direct(function)?.toBuilder() ?: return@forEach
-            file.addFunction(direct.addAnnotations(annotations(function)).build())
+            val kdoc = kdoc(ServiceNames.documented(function.name, function.key))
+
+            file.addFunction(direct.addAnnotations(annotations(function)).kdoc(kdoc).build())
         }
 
         signatures()?.let(file::addType)
@@ -275,12 +284,16 @@ internal class ClientServiceApi(
         optIn(helpers = true)?.let(file::addAnnotation)
 
         val functionPrograms = service.functions.flatMap { function ->
-            programs(function).map { it.copy(annotations = annotations(function)) }
+            val kdoc = kdoc(ServiceNames.documented(function.name, function.key))
+            programs(function).map { it.copy(annotations = annotations(function), kdoc = kdoc) }
         }
         val inherited = inheritedPrograms(functionPrograms)
         val receivers = receiverPrograms(functionPrograms)
 
-        val inlines = service.inlines.mapNotNull(::inline)
+        val inlines = service.inlines.mapNotNull { inline ->
+            val kdoc = kdoc(ServiceNames.documented(inline.name, inline.key))
+            inline(inline)?.copy(kdoc = kdoc)
+        }
 
         // The stdlib takes Kotlin values too, like JoinToString(",").
         val valued = when (clientService) {
@@ -595,6 +608,12 @@ internal class ClientServiceApi(
                 lambdas = lambdas.map { it.second }
             ),
             property = function.kind == FunctionKind.Property && receiver != null,
+            modifiers = listOfNotNull(
+                KModifier.INFIX.takeIf {
+                    function.signature.infix && receiver != null && parameters.size == 1 &&
+                        lambdas.isEmpty()
+                }
+            ),
             annotations = listOfNotNull(suspending(function))
         )
 
@@ -718,9 +737,11 @@ internal class ClientServiceApi(
                 CodeBlock.of("%N.%N = value\n", receiver, program.name)
             }
 
+            // Without receiver, an infix function is no longer one.
             program.copy(
                 receiver = null,
                 body = body,
+                modifiers = program.modifiers - KModifier.INFIX,
                 contexts = contexts(scoped = true) + context,
                 setter = setter
             )
@@ -770,6 +791,35 @@ internal class ClientServiceApi(
                 }
             }
             .build()
+    }
+
+    @OptIn(SymbolInternals::class)
+    private fun documentation(serviceId: ClassId): FirTypeScope? {
+        val documentation = ServiceNames.documentation(serviceId)
+        val symbol = session.symbolProvider.getClassLikeSymbolByClassId(documentation)
+
+        return (symbol as? FirClassSymbol<*>)?.fir?.unsubstitutedScope(
+            useSiteSession = session,
+            scopeSession = ScopeSession(),
+            withForcedTypeCalculator = false,
+            memberRequiredPhase = null
+        )
+    }
+
+    // The KDoc of a member of the service, which the declarations calling it take.
+    private fun kdoc(member: Name): String? {
+        var kdoc: String? = null
+
+        documentation?.processFunctionsByName(member) { function ->
+            val annotation = function.resolvedAnnotationsWithArguments.firstOrNull {
+                it.toAnnotationClassIdSafe(session) == Shuttle.Annotation.KDoc.classId
+            }
+
+            val text = annotation?.argumentMapping?.mapping?.get(Shuttle.Annotation.KDoc.text)
+            kdoc = (text as? FirLiteralExpression)?.value as? String
+        }
+
+        return kdoc
     }
 
     // The deprecation and the opt-in markers of the declaration a generated one calls.

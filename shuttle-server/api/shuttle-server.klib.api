@@ -1,0 +1,195 @@
+// Klib ABI Dump
+// Targets: [androidNativeArm32, androidNativeArm64, androidNativeX64, androidNativeX86, iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, macosX64, mingwX64, tvosArm64, tvosSimulatorArm64, tvosX64, wasmJs, wasmWasi, watchosArm32, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64, watchosX64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.manriif.shuttle:shuttle-server>
+abstract fun interface <#A: in shuttle.transport/Connection> shuttle.server/ServerEnvironmentFactory { // shuttle.server/ServerEnvironmentFactory|null[0]
+    abstract fun (shuttle.server.service/ServerServiceRegistrar<#A>).install() // shuttle.server/ServerEnvironmentFactory.install|install@shuttle.server.service.ServerServiceRegistrar<1:0>(){}[0]
+}
+
+abstract interface <#A: in shuttle.transport/Connection> shuttle.server/ServerObserver { // shuttle.server/ServerObserver|null[0]
+    open fun closeFailed(kotlin/AutoCloseable, kotlin/Throwable) // shuttle.server/ServerObserver.closeFailed|closeFailed(kotlin.AutoCloseable;kotlin.Throwable){}[0]
+    open fun closed(#A, kotlin/Throwable?) // shuttle.server/ServerObserver.closed|closed(1:0;kotlin.Throwable?){}[0]
+    open fun completed(#A, kotlin/Long, kotlin/Long, kotlin.time/Duration, kotlin/Throwable?) // shuttle.server/ServerObserver.completed|completed(1:0;kotlin.Long;kotlin.Long;kotlin.time.Duration;kotlin.Throwable?){}[0]
+    open fun invoked(#A, kotlin/Long, kotlin/Long) // shuttle.server/ServerObserver.invoked|invoked(1:0;kotlin.Long;kotlin.Long){}[0]
+    open fun opened(#A, kotlin/Long) // shuttle.server/ServerObserver.opened|opened(1:0;kotlin.Long){}[0]
+}
+
+abstract interface <#A: kotlin/Any?> shuttle.server.fault/ServerFaultRegistrar { // shuttle.server.fault/ServerFaultRegistrar|null[0]
+    abstract fun <#A1: kotlin/Any> create(kotlin/String, kotlin/Long, kotlin.reflect/KClass<#A1>, kotlin.reflect/KClass<*>?, kotlin/Function1<shuttle.server.adapter/ResourceArgumentReader, #A1>, kotlin/Function2<#A1, shuttle.server.adapter/FunctionResultWriter, kotlin/Unit>, kotlin/Function2<#A, kotlin/Throwable, #A1?>, kotlin/Function3<#A, #A1, kotlin/Throwable?, kotlin/Throwable>) // shuttle.server.fault/ServerFaultRegistrar.create|create(kotlin.String;kotlin.Long;kotlin.reflect.KClass<0:0>;kotlin.reflect.KClass<*>?;kotlin.Function1<shuttle.server.adapter.ResourceArgumentReader,0:0>;kotlin.Function2<0:0,shuttle.server.adapter.FunctionResultWriter,kotlin.Unit>;kotlin.Function2<1:0,kotlin.Throwable,0:0?>;kotlin.Function3<1:0,0:0,kotlin.Throwable?,kotlin.Throwable>){0§<kotlin.Any>}[0]
+    abstract fun <#A1: kotlin/Any> createAbstract(kotlin/String, kotlin/Long, kotlin.reflect/KClass<#A1>, kotlin.reflect/KClass<*>?, kotlin/Function2<#A1, shuttle.server.adapter/FunctionResultWriter, kotlin/Unit>) // shuttle.server.fault/ServerFaultRegistrar.createAbstract|createAbstract(kotlin.String;kotlin.Long;kotlin.reflect.KClass<0:0>;kotlin.reflect.KClass<*>?;kotlin.Function2<0:0,shuttle.server.adapter.FunctionResultWriter,kotlin.Unit>){0§<kotlin.Any>}[0]
+}
+
+abstract interface <#A: kotlin/Any?> shuttle.server.function/ServerFunctionRegistrar { // shuttle.server.function/ServerFunctionRegistrar|null[0]
+    abstract fun create(kotlin/String?, kotlin/String, kotlin/Long, kotlin.coroutines/SuspendFunction3<#A, shuttle.server.adapter/CallArgumentReader, shuttle.server.adapter/FunctionResultWriter, kotlin/Unit>) // shuttle.server.function/ServerFunctionRegistrar.create|create(kotlin.String?;kotlin.String;kotlin.Long;kotlin.coroutines.SuspendFunction3<1:0,shuttle.server.adapter.CallArgumentReader,shuttle.server.adapter.FunctionResultWriter,kotlin.Unit>){}[0]
+    abstract fun create(kotlin/String?, kotlin/String, kotlin/Long, kotlin/Function3<#A, shuttle.server.adapter/CallArgumentReader, shuttle.server.adapter/FunctionResultWriter, kotlin/Unit>) // shuttle.server.function/ServerFunctionRegistrar.create|create(kotlin.String?;kotlin.String;kotlin.Long;kotlin.Function3<1:0,shuttle.server.adapter.CallArgumentReader,shuttle.server.adapter.FunctionResultWriter,kotlin.Unit>){}[0]
+    abstract fun createBlocking(kotlin/String?, kotlin/String, kotlin/Long, kotlin.coroutines/SuspendFunction4<#A, shuttle.server.adapter/CallArgumentReader, shuttle.server.adapter/FunctionResultWriter, shuttle.server.function/BlockingCall, kotlin/Unit>) // shuttle.server.function/ServerFunctionRegistrar.createBlocking|createBlocking(kotlin.String?;kotlin.String;kotlin.Long;kotlin.coroutines.SuspendFunction4<1:0,shuttle.server.adapter.CallArgumentReader,shuttle.server.adapter.FunctionResultWriter,shuttle.server.function.BlockingCall,kotlin.Unit>){}[0]
+}
+
+abstract interface <#A: kotlin/Any?> shuttle.server.service/ServerServiceFactory { // shuttle.server.service/ServerServiceFactory|null[0]
+    abstract fun install(shuttle.server.service/ServerServiceRegistrars<#A>) // shuttle.server.service/ServerServiceFactory.install|install(shuttle.server.service.ServerServiceRegistrars<1:0>){}[0]
+}
+
+abstract interface <#A: kotlin/Any?> shuttle.server.service/ServerServiceRegistrars { // shuttle.server.service/ServerServiceRegistrars|null[0]
+    abstract val composites // shuttle.server.service/ServerServiceRegistrars.composites|{}composites[0]
+        abstract fun <get-composites>(): shuttle.server.composite/ServerCompositeRegistrar // shuttle.server.service/ServerServiceRegistrars.composites.<get-composites>|<get-composites>(){}[0]
+    abstract val faults // shuttle.server.service/ServerServiceRegistrars.faults|{}faults[0]
+        abstract fun <get-faults>(): shuttle.server.fault/ServerFaultRegistrar<#A> // shuttle.server.service/ServerServiceRegistrars.faults.<get-faults>|<get-faults>(){}[0]
+    abstract val functions // shuttle.server.service/ServerServiceRegistrars.functions|{}functions[0]
+        abstract fun <get-functions>(): shuttle.server.function/ServerFunctionRegistrar<#A> // shuttle.server.service/ServerServiceRegistrars.functions.<get-functions>|<get-functions>(){}[0]
+}
+
+abstract interface <#A: out shuttle.transport/Connection> shuttle.server.service/ServerServiceRegistrar { // shuttle.server.service/ServerServiceRegistrar|null[0]
+    abstract fun <#A1: kotlin/Any?> install(kotlin/String, kotlin/Function1<#A, #A1>, shuttle.server.service/ServerServiceFactory<#A1>) // shuttle.server.service/ServerServiceRegistrar.install|install(kotlin.String;kotlin.Function1<1:0,0:0>;shuttle.server.service.ServerServiceFactory<0:0>){0§<kotlin.Any?>}[0]
+}
+
+abstract interface shuttle.server.adapter/ArgumentReader { // shuttle.server.adapter/ArgumentReader|null[0]
+    abstract fun readBoolean(): kotlin/Boolean // shuttle.server.adapter/ArgumentReader.readBoolean|readBoolean(){}[0]
+    abstract fun readByte(): kotlin/Byte // shuttle.server.adapter/ArgumentReader.readByte|readByte(){}[0]
+    abstract fun readByteArray(): kotlin/ByteArray // shuttle.server.adapter/ArgumentReader.readByteArray|readByteArray(){}[0]
+    abstract fun readChar(): kotlin/Char // shuttle.server.adapter/ArgumentReader.readChar|readChar(){}[0]
+    abstract fun readDouble(): kotlin/Double // shuttle.server.adapter/ArgumentReader.readDouble|readDouble(){}[0]
+    abstract fun readFloat(): kotlin/Float // shuttle.server.adapter/ArgumentReader.readFloat|readFloat(){}[0]
+    abstract fun readInt(): kotlin/Int // shuttle.server.adapter/ArgumentReader.readInt|readInt(){}[0]
+    abstract fun readLong(): kotlin/Long // shuttle.server.adapter/ArgumentReader.readLong|readLong(){}[0]
+    abstract fun readNullableBoolean(): kotlin/Boolean? // shuttle.server.adapter/ArgumentReader.readNullableBoolean|readNullableBoolean(){}[0]
+    abstract fun readNullableByte(): kotlin/Byte? // shuttle.server.adapter/ArgumentReader.readNullableByte|readNullableByte(){}[0]
+    abstract fun readNullableByteArray(): kotlin/ByteArray? // shuttle.server.adapter/ArgumentReader.readNullableByteArray|readNullableByteArray(){}[0]
+    abstract fun readNullableChar(): kotlin/Char? // shuttle.server.adapter/ArgumentReader.readNullableChar|readNullableChar(){}[0]
+    abstract fun readNullableDouble(): kotlin/Double? // shuttle.server.adapter/ArgumentReader.readNullableDouble|readNullableDouble(){}[0]
+    abstract fun readNullableFloat(): kotlin/Float? // shuttle.server.adapter/ArgumentReader.readNullableFloat|readNullableFloat(){}[0]
+    abstract fun readNullableInt(): kotlin/Int? // shuttle.server.adapter/ArgumentReader.readNullableInt|readNullableInt(){}[0]
+    abstract fun readNullableLong(): kotlin/Long? // shuttle.server.adapter/ArgumentReader.readNullableLong|readNullableLong(){}[0]
+    abstract fun readNullableShort(): kotlin/Short? // shuttle.server.adapter/ArgumentReader.readNullableShort|readNullableShort(){}[0]
+    abstract fun readNullableString(): kotlin/String? // shuttle.server.adapter/ArgumentReader.readNullableString|readNullableString(){}[0]
+    abstract fun readShort(): kotlin/Short // shuttle.server.adapter/ArgumentReader.readShort|readShort(){}[0]
+    abstract fun readString(): kotlin/String // shuttle.server.adapter/ArgumentReader.readString|readString(){}[0]
+}
+
+abstract interface shuttle.server.adapter/CallArgumentReader : shuttle.server.adapter/FunctionArgumentReader { // shuttle.server.adapter/CallArgumentReader|null[0]
+    abstract fun <#A1: kotlin/Function<*>> readCallback(kotlin/String, kotlin/Function1<shuttle.server.adapter/ServiceLambdaCall, #A1>): #A1 // shuttle.server.adapter/CallArgumentReader.readCallback|readCallback(kotlin.String;kotlin.Function1<shuttle.server.adapter.ServiceLambdaCall,0:0>){0§<kotlin.Function<*>>}[0]
+    abstract fun <#A1: kotlin/Function<*>> readLambda(kotlin/String, kotlin/Function1<shuttle.server.adapter/ServiceLambdaCall, #A1>): #A1 // shuttle.server.adapter/CallArgumentReader.readLambda|readLambda(kotlin.String;kotlin.Function1<shuttle.server.adapter.ServiceLambdaCall,0:0>){0§<kotlin.Function<*>>}[0]
+    abstract fun <#A1: kotlin/Function<*>> readNullableLambda(kotlin/Function0<#A1>): #A1? // shuttle.server.adapter/CallArgumentReader.readNullableLambda|readNullableLambda(kotlin.Function0<0:0>){0§<kotlin.Function<*>>}[0]
+}
+
+abstract interface shuttle.server.adapter/FunctionArgumentReader : shuttle.server.adapter/ResourceArgumentReader { // shuttle.server.adapter/FunctionArgumentReader|null[0]
+    abstract fun <#A1: kotlin/Any?> readFlow(kotlin/Function1<shuttle.server.adapter/FunctionArgumentReader, #A1>): kotlinx.coroutines.flow/Flow<#A1> // shuttle.server.adapter/FunctionArgumentReader.readFlow|readFlow(kotlin.Function1<shuttle.server.adapter.FunctionArgumentReader,0:0>){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> readFlowCollector(kotlin/Function2<#A1, shuttle.server.adapter/FunctionResultWriter, kotlin/Unit>): kotlinx.coroutines.flow/FlowCollector<#A1> // shuttle.server.adapter/FunctionArgumentReader.readFlowCollector|readFlowCollector(kotlin.Function2<0:0,shuttle.server.adapter.FunctionResultWriter,kotlin.Unit>){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> readNullableFlow(kotlin/Function1<shuttle.server.adapter/FunctionArgumentReader, #A1>): kotlinx.coroutines.flow/Flow<#A1>? // shuttle.server.adapter/FunctionArgumentReader.readNullableFlow|readNullableFlow(kotlin.Function1<shuttle.server.adapter.FunctionArgumentReader,0:0>){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> readNullableFlowCollector(kotlin/Function2<#A1, shuttle.server.adapter/FunctionResultWriter, kotlin/Unit>): kotlinx.coroutines.flow/FlowCollector<#A1>? // shuttle.server.adapter/FunctionArgumentReader.readNullableFlowCollector|readNullableFlowCollector(kotlin.Function2<0:0,shuttle.server.adapter.FunctionResultWriter,kotlin.Unit>){0§<kotlin.Any?>}[0]
+}
+
+abstract interface shuttle.server.adapter/FunctionResultWriter : shuttle.server.adapter/ResultWriter { // shuttle.server.adapter/FunctionResultWriter|null[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?> writeMap(kotlin.collections/Map<#A1, #B1>, kotlin/Function2<#A1, shuttle.server.adapter/FunctionResultWriter, kotlin/Unit>, kotlin/Function2<#B1, shuttle.server.adapter/FunctionResultWriter, kotlin/Unit>) // shuttle.server.adapter/FunctionResultWriter.writeMap|writeMap(kotlin.collections.Map<0:0,0:1>;kotlin.Function2<0:0,shuttle.server.adapter.FunctionResultWriter,kotlin.Unit>;kotlin.Function2<0:1,shuttle.server.adapter.FunctionResultWriter,kotlin.Unit>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?> writeNullableMap(kotlin.collections/Map<#A1, #B1>?, kotlin/Function2<#A1, shuttle.server.adapter/FunctionResultWriter, kotlin/Unit>, kotlin/Function2<#B1, shuttle.server.adapter/FunctionResultWriter, kotlin/Unit>) // shuttle.server.adapter/FunctionResultWriter.writeNullableMap|writeNullableMap(kotlin.collections.Map<0:0,0:1>?;kotlin.Function2<0:0,shuttle.server.adapter.FunctionResultWriter,kotlin.Unit>;kotlin.Function2<0:1,shuttle.server.adapter.FunctionResultWriter,kotlin.Unit>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> writeArray(kotlin/Array<#A1>, kotlin/Function2<#A1, shuttle.server.adapter/FunctionResultWriter, kotlin/Unit>) // shuttle.server.adapter/FunctionResultWriter.writeArray|writeArray(kotlin.Array<0:0>;kotlin.Function2<0:0,shuttle.server.adapter.FunctionResultWriter,kotlin.Unit>){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> writeList(kotlin.collections/List<#A1>, kotlin/Function2<#A1, shuttle.server.adapter/FunctionResultWriter, kotlin/Unit>) // shuttle.server.adapter/FunctionResultWriter.writeList|writeList(kotlin.collections.List<0:0>;kotlin.Function2<0:0,shuttle.server.adapter.FunctionResultWriter,kotlin.Unit>){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> writeNullableArray(kotlin/Array<#A1>?, kotlin/Function2<#A1, shuttle.server.adapter/FunctionResultWriter, kotlin/Unit>) // shuttle.server.adapter/FunctionResultWriter.writeNullableArray|writeNullableArray(kotlin.Array<0:0>?;kotlin.Function2<0:0,shuttle.server.adapter.FunctionResultWriter,kotlin.Unit>){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> writeNullableList(kotlin.collections/List<#A1>?, kotlin/Function2<#A1, shuttle.server.adapter/FunctionResultWriter, kotlin/Unit>) // shuttle.server.adapter/FunctionResultWriter.writeNullableList|writeNullableList(kotlin.collections.List<0:0>?;kotlin.Function2<0:0,shuttle.server.adapter.FunctionResultWriter,kotlin.Unit>){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> writeNullableSet(kotlin.collections/Set<#A1>?, kotlin/Function2<#A1, shuttle.server.adapter/FunctionResultWriter, kotlin/Unit>) // shuttle.server.adapter/FunctionResultWriter.writeNullableSet|writeNullableSet(kotlin.collections.Set<0:0>?;kotlin.Function2<0:0,shuttle.server.adapter.FunctionResultWriter,kotlin.Unit>){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> writeSealed(kotlin/Short, #A1, kotlin/Function2<#A1, shuttle.server.adapter/FunctionResultWriter, kotlin/Unit>) // shuttle.server.adapter/FunctionResultWriter.writeSealed|writeSealed(kotlin.Short;0:0;kotlin.Function2<0:0,shuttle.server.adapter.FunctionResultWriter,kotlin.Unit>){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> writeSet(kotlin.collections/Set<#A1>, kotlin/Function2<#A1, shuttle.server.adapter/FunctionResultWriter, kotlin/Unit>) // shuttle.server.adapter/FunctionResultWriter.writeSet|writeSet(kotlin.collections.Set<0:0>;kotlin.Function2<0:0,shuttle.server.adapter.FunctionResultWriter,kotlin.Unit>){0§<kotlin.Any?>}[0]
+    abstract fun writeGeneric(kotlin/Any?) // shuttle.server.adapter/FunctionResultWriter.writeGeneric|writeGeneric(kotlin.Any?){}[0]
+    abstract fun writeHandle(kotlin/Any) // shuttle.server.adapter/FunctionResultWriter.writeHandle|writeHandle(kotlin.Any){}[0]
+    abstract fun writeNullSealed() // shuttle.server.adapter/FunctionResultWriter.writeNullSealed|writeNullSealed(){}[0]
+    abstract fun writeNullableHandle(kotlin/Any?) // shuttle.server.adapter/FunctionResultWriter.writeNullableHandle|writeNullableHandle(kotlin.Any?){}[0]
+    abstract fun writeNullableResource(kotlin/AutoCloseable?) // shuttle.server.adapter/FunctionResultWriter.writeNullableResource|writeNullableResource(kotlin.AutoCloseable?){}[0]
+    abstract fun writeResource(kotlin/AutoCloseable) // shuttle.server.adapter/FunctionResultWriter.writeResource|writeResource(kotlin.AutoCloseable){}[0]
+}
+
+abstract interface shuttle.server.adapter/ResourceArgumentReader : shuttle.server.adapter/ArgumentReader { // shuttle.server.adapter/ResourceArgumentReader|null[0]
+    abstract fun <#A1: kotlin/Any> readHandle(kotlin.reflect/KClass<#A1>): #A1 // shuttle.server.adapter/ResourceArgumentReader.readHandle|readHandle(kotlin.reflect.KClass<0:0>){0§<kotlin.Any>}[0]
+    abstract fun <#A1: kotlin/Any> readNullableHandle(kotlin.reflect/KClass<#A1>): #A1? // shuttle.server.adapter/ResourceArgumentReader.readNullableHandle|readNullableHandle(kotlin.reflect.KClass<0:0>){0§<kotlin.Any>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?> readMap(kotlin/Function1<shuttle.server.adapter/ResourceArgumentReader, #A1>, kotlin/Function1<shuttle.server.adapter/ResourceArgumentReader, #B1>): kotlin.collections/Map<#A1, #B1> // shuttle.server.adapter/ResourceArgumentReader.readMap|readMap(kotlin.Function1<shuttle.server.adapter.ResourceArgumentReader,0:0>;kotlin.Function1<shuttle.server.adapter.ResourceArgumentReader,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?> readNullableMap(kotlin/Function1<shuttle.server.adapter/ResourceArgumentReader, #A1>, kotlin/Function1<shuttle.server.adapter/ResourceArgumentReader, #B1>): kotlin.collections/Map<#A1, #B1>? // shuttle.server.adapter/ResourceArgumentReader.readNullableMap|readNullableMap(kotlin.Function1<shuttle.server.adapter.ResourceArgumentReader,0:0>;kotlin.Function1<shuttle.server.adapter.ResourceArgumentReader,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> readList(kotlin/Function1<shuttle.server.adapter/ResourceArgumentReader, #A1>): kotlin.collections/List<#A1> // shuttle.server.adapter/ResourceArgumentReader.readList|readList(kotlin.Function1<shuttle.server.adapter.ResourceArgumentReader,0:0>){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> readNullableList(kotlin/Function1<shuttle.server.adapter/ResourceArgumentReader, #A1>): kotlin.collections/List<#A1>? // shuttle.server.adapter/ResourceArgumentReader.readNullableList|readNullableList(kotlin.Function1<shuttle.server.adapter.ResourceArgumentReader,0:0>){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> readNullableSealed(kotlin/Short, kotlin.collections/List<kotlin/Function1<shuttle.server.adapter/ResourceArgumentReader, #A1>>): #A1? // shuttle.server.adapter/ResourceArgumentReader.readNullableSealed|readNullableSealed(kotlin.Short;kotlin.collections.List<kotlin.Function1<shuttle.server.adapter.ResourceArgumentReader,0:0>>){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> readNullableSet(kotlin/Function1<shuttle.server.adapter/ResourceArgumentReader, #A1>): kotlin.collections/Set<#A1>? // shuttle.server.adapter/ResourceArgumentReader.readNullableSet|readNullableSet(kotlin.Function1<shuttle.server.adapter.ResourceArgumentReader,0:0>){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> readSealed(kotlin/Short, kotlin.collections/List<kotlin/Function1<shuttle.server.adapter/ResourceArgumentReader, #A1>>): #A1 // shuttle.server.adapter/ResourceArgumentReader.readSealed|readSealed(kotlin.Short;kotlin.collections.List<kotlin.Function1<shuttle.server.adapter.ResourceArgumentReader,0:0>>){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> readSet(kotlin/Function1<shuttle.server.adapter/ResourceArgumentReader, #A1>): kotlin.collections/Set<#A1> // shuttle.server.adapter/ResourceArgumentReader.readSet|readSet(kotlin.Function1<shuttle.server.adapter.ResourceArgumentReader,0:0>){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/AutoCloseable> readNullableResource(kotlin.reflect/KClass<#A1>): #A1? // shuttle.server.adapter/ResourceArgumentReader.readNullableResource|readNullableResource(kotlin.reflect.KClass<0:0>){0§<kotlin.AutoCloseable>}[0]
+    abstract fun <#A1: kotlin/AutoCloseable> readResource(kotlin.reflect/KClass<#A1>): #A1 // shuttle.server.adapter/ResourceArgumentReader.readResource|readResource(kotlin.reflect.KClass<0:0>){0§<kotlin.AutoCloseable>}[0]
+    abstract fun readGeneric(): kotlin/Any? // shuttle.server.adapter/ResourceArgumentReader.readGeneric|readGeneric(){}[0]
+}
+
+abstract interface shuttle.server.adapter/ResultWriter { // shuttle.server.adapter/ResultWriter|null[0]
+    abstract fun writeBoolean(kotlin/Boolean) // shuttle.server.adapter/ResultWriter.writeBoolean|writeBoolean(kotlin.Boolean){}[0]
+    abstract fun writeByte(kotlin/Byte) // shuttle.server.adapter/ResultWriter.writeByte|writeByte(kotlin.Byte){}[0]
+    abstract fun writeByteArray(kotlin/ByteArray) // shuttle.server.adapter/ResultWriter.writeByteArray|writeByteArray(kotlin.ByteArray){}[0]
+    abstract fun writeChar(kotlin/Char) // shuttle.server.adapter/ResultWriter.writeChar|writeChar(kotlin.Char){}[0]
+    abstract fun writeDouble(kotlin/Double) // shuttle.server.adapter/ResultWriter.writeDouble|writeDouble(kotlin.Double){}[0]
+    abstract fun writeFloat(kotlin/Float) // shuttle.server.adapter/ResultWriter.writeFloat|writeFloat(kotlin.Float){}[0]
+    abstract fun writeInt(kotlin/Int) // shuttle.server.adapter/ResultWriter.writeInt|writeInt(kotlin.Int){}[0]
+    abstract fun writeLong(kotlin/Long) // shuttle.server.adapter/ResultWriter.writeLong|writeLong(kotlin.Long){}[0]
+    abstract fun writeNullableBoolean(kotlin/Boolean?) // shuttle.server.adapter/ResultWriter.writeNullableBoolean|writeNullableBoolean(kotlin.Boolean?){}[0]
+    abstract fun writeNullableByte(kotlin/Byte?) // shuttle.server.adapter/ResultWriter.writeNullableByte|writeNullableByte(kotlin.Byte?){}[0]
+    abstract fun writeNullableByteArray(kotlin/ByteArray?) // shuttle.server.adapter/ResultWriter.writeNullableByteArray|writeNullableByteArray(kotlin.ByteArray?){}[0]
+    abstract fun writeNullableChar(kotlin/Char?) // shuttle.server.adapter/ResultWriter.writeNullableChar|writeNullableChar(kotlin.Char?){}[0]
+    abstract fun writeNullableDouble(kotlin/Double?) // shuttle.server.adapter/ResultWriter.writeNullableDouble|writeNullableDouble(kotlin.Double?){}[0]
+    abstract fun writeNullableFloat(kotlin/Float?) // shuttle.server.adapter/ResultWriter.writeNullableFloat|writeNullableFloat(kotlin.Float?){}[0]
+    abstract fun writeNullableInt(kotlin/Int?) // shuttle.server.adapter/ResultWriter.writeNullableInt|writeNullableInt(kotlin.Int?){}[0]
+    abstract fun writeNullableLong(kotlin/Long?) // shuttle.server.adapter/ResultWriter.writeNullableLong|writeNullableLong(kotlin.Long?){}[0]
+    abstract fun writeNullableShort(kotlin/Short?) // shuttle.server.adapter/ResultWriter.writeNullableShort|writeNullableShort(kotlin.Short?){}[0]
+    abstract fun writeNullableString(kotlin/String?) // shuttle.server.adapter/ResultWriter.writeNullableString|writeNullableString(kotlin.String?){}[0]
+    abstract fun writeShort(kotlin/Short) // shuttle.server.adapter/ResultWriter.writeShort|writeShort(kotlin.Short){}[0]
+    abstract fun writeString(kotlin/String) // shuttle.server.adapter/ResultWriter.writeString|writeString(kotlin.String){}[0]
+}
+
+abstract interface shuttle.server.adapter/ServiceLambdaCall { // shuttle.server.adapter/ServiceLambdaCall|null[0]
+    abstract fun <#A1: kotlin/Any?> call(kotlin/Function1<shuttle.server.adapter/FunctionResultWriter, kotlin/Unit>, kotlin/Function1<shuttle.server.adapter/FunctionArgumentReader, #A1>): #A1 // shuttle.server.adapter/ServiceLambdaCall.call|call(kotlin.Function1<shuttle.server.adapter.FunctionResultWriter,kotlin.Unit>;kotlin.Function1<shuttle.server.adapter.FunctionArgumentReader,0:0>){0§<kotlin.Any?>}[0]
+    abstract suspend fun <#A1: kotlin/Any?> callSuspend(kotlin/Function1<shuttle.server.adapter/FunctionResultWriter, kotlin/Unit>, kotlin/Function1<shuttle.server.adapter/FunctionArgumentReader, #A1>): #A1 // shuttle.server.adapter/ServiceLambdaCall.callSuspend|callSuspend(kotlin.Function1<shuttle.server.adapter.FunctionResultWriter,kotlin.Unit>;kotlin.Function1<shuttle.server.adapter.FunctionArgumentReader,0:0>){0§<kotlin.Any?>}[0]
+}
+
+abstract interface shuttle.server.composite/ServerCompositeRegistrar { // shuttle.server.composite/ServerCompositeRegistrar|null[0]
+    abstract fun create(kotlin/Long, kotlin/Function1<shuttle.server.adapter/ResourceArgumentReader, kotlin/String>, shuttle.server.composite/CompositeOrder<*>?) // shuttle.server.composite/ServerCompositeRegistrar.create|create(kotlin.Long;kotlin.Function1<shuttle.server.adapter.ResourceArgumentReader,kotlin.String>;shuttle.server.composite.CompositeOrder<*>?){}[0]
+}
+
+abstract interface shuttle.server.function/BlockingCall { // shuttle.server.function/BlockingCall|null[0]
+    abstract suspend fun <#A1: kotlin/Any?> run(kotlin/Boolean, kotlin/Function0<#A1>): #A1 // shuttle.server.function/BlockingCall.run|run(kotlin.Boolean;kotlin.Function0<0:0>){0§<kotlin.Any?>}[0]
+}
+
+abstract interface shuttle.server/ShuttleServer : kotlin/AutoCloseable { // shuttle.server/ShuttleServer|null[0]
+    abstract suspend fun join() // shuttle.server/ShuttleServer.join|join(){}[0]
+
+    final object Companion { // shuttle.server/ShuttleServer.Companion|null[0]
+        final fun <#A2: shuttle.transport/Connection> local(shuttle.server/ServerEnvironmentFactory<#A2>, shuttle.transport/ServerTransport<#A2>, kotlin.coroutines/CoroutineContext = ..., kotlinx.coroutines/CoroutineDispatcher = ..., shuttle.server/ServerObserver<#A2> = ...): shuttle.server/ShuttleServer // shuttle.server/ShuttleServer.Companion.local|local(shuttle.server.ServerEnvironmentFactory<0:0>;shuttle.transport.ServerTransport<0:0>;kotlin.coroutines.CoroutineContext;kotlinx.coroutines.CoroutineDispatcher;shuttle.server.ServerObserver<0:0>){0§<shuttle.transport.Connection>}[0]
+        final fun <#A2: shuttle.transport/Connection> remote(shuttle.server/ServerEnvironmentFactory<#A2>, shuttle.transport/ServerTransport<#A2>, kotlin/Function1<#A2, shuttle.server/ServerLimits> = ..., kotlin.coroutines/CoroutineContext = ..., kotlinx.coroutines/CoroutineDispatcher = ..., shuttle.server/ServerObserver<#A2> = ...): shuttle.server/ShuttleServer // shuttle.server/ShuttleServer.Companion.remote|remote(shuttle.server.ServerEnvironmentFactory<0:0>;shuttle.transport.ServerTransport<0:0>;kotlin.Function1<0:0,shuttle.server.ServerLimits>;kotlin.coroutines.CoroutineContext;kotlinx.coroutines.CoroutineDispatcher;shuttle.server.ServerObserver<0:0>){0§<shuttle.transport.Connection>}[0]
+    }
+}
+
+final class <#A: kotlin/Any?> shuttle.server.composite/CompositeOrder { // shuttle.server.composite/CompositeOrder|null[0]
+    constructor <init>(kotlin/Function1<shuttle.server.adapter/ResourceArgumentReader, #A>, kotlin/Comparator<in #A>) // shuttle.server.composite/CompositeOrder.<init>|<init>(kotlin.Function1<shuttle.server.adapter.ResourceArgumentReader,1:0>;kotlin.Comparator<in|1:0>){}[0]
+}
+
+final class shuttle.server/ExpiredLambdaException : kotlin/IllegalStateException // shuttle.server/ExpiredLambdaException|null[0]
+
+final class shuttle.server/ServerLimits { // shuttle.server/ServerLimits|null[0]
+    constructor <init>(kotlin/Int = ..., kotlin/Int = ..., kotlin/Long = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin.time/Duration = ...) // shuttle.server/ServerLimits.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.Long;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.time.Duration){}[0]
+
+    final val collectionSize // shuttle.server/ServerLimits.collectionSize|{}collectionSize[0]
+        final fun <get-collectionSize>(): kotlin/Int // shuttle.server/ServerLimits.collectionSize.<get-collectionSize>|<get-collectionSize>(){}[0]
+    final val depth // shuttle.server/ServerLimits.depth|{}depth[0]
+        final fun <get-depth>(): kotlin/Int // shuttle.server/ServerLimits.depth.<get-depth>|<get-depth>(){}[0]
+    final val flowBuffer // shuttle.server/ServerLimits.flowBuffer|{}flowBuffer[0]
+        final fun <get-flowBuffer>(): kotlin/Int // shuttle.server/ServerLimits.flowBuffer.<get-flowBuffer>|<get-flowBuffer>(){}[0]
+    final val instructions // shuttle.server/ServerLimits.instructions|{}instructions[0]
+        final fun <get-instructions>(): kotlin/Long // shuttle.server/ServerLimits.instructions.<get-instructions>|<get-instructions>(){}[0]
+    final val invocations // shuttle.server/ServerLimits.invocations|{}invocations[0]
+        final fun <get-invocations>(): kotlin/Int // shuttle.server/ServerLimits.invocations.<get-invocations>|<get-invocations>(){}[0]
+    final val programs // shuttle.server/ServerLimits.programs|{}programs[0]
+        final fun <get-programs>(): kotlin/Int // shuttle.server/ServerLimits.programs.<get-programs>|<get-programs>(){}[0]
+    final val stringLength // shuttle.server/ServerLimits.stringLength|{}stringLength[0]
+        final fun <get-stringLength>(): kotlin/Int // shuttle.server/ServerLimits.stringLength.<get-stringLength>|<get-stringLength>(){}[0]
+    final val timeout // shuttle.server/ServerLimits.timeout|{}timeout[0]
+        final fun <get-timeout>(): kotlin.time/Duration // shuttle.server/ServerLimits.timeout.<get-timeout>|<get-timeout>(){}[0]
+}
+
+final fun <#A: kotlin/Any> shuttle.server.adapter/handleValue(shuttle.handle/ServerHandle<*>, kotlin.reflect/KClass<#A>): #A // shuttle.server.adapter/handleValue|handleValue(shuttle.handle.ServerHandle<*>;kotlin.reflect.KClass<0:0>){0§<kotlin.Any>}[0]
+final fun <#A: kotlin/Any?> shuttle.server.adapter/resourceHandle(kotlin/AutoCloseable): shuttle.resource/ResourceHandle<#A> // shuttle.server.adapter/resourceHandle|resourceHandle(kotlin.AutoCloseable){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> shuttle.server.adapter/serverHandle(kotlin/Any): shuttle.handle/ServerHandle<#A> // shuttle.server.adapter/serverHandle|serverHandle(kotlin.Any){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/AutoCloseable> shuttle.server.adapter/resource(shuttle.resource/ResourceHandle<*>, kotlin.reflect/KClass<#A>): #A // shuttle.server.adapter/resource|resource(shuttle.resource.ResourceHandle<*>;kotlin.reflect.KClass<0:0>){0§<kotlin.AutoCloseable>}[0]
+final fun <#A: shuttle.transport/Connection, #B: kotlin/Any?> shuttle.server.service/sharedService(#B): kotlin/Function1<#A, #B> // shuttle.server.service/sharedService|sharedService(0:1){0§<shuttle.transport.Connection>;1§<kotlin.Any?>}[0]

@@ -28,7 +28,7 @@ internal class CompiledProgram<Input, Export, Output>(
 ) {
 
     // What the client installs it by first, sending its binary only to a server missing it.
-    val hash: ByteArray by lazy { binary.hash() }
+    val hash: ByteArray by lazy { binary.hash().bytes }
 
     // Where the program raised a throwable, innermost frame first, when it has source positions.
     // The origin is the instruction raising it, then the instructions that started its task, like
@@ -44,7 +44,7 @@ internal class CompiledProgram<Input, Export, Output>(
             var started = false
 
             while (frame != null && !started) {
-                frame.position?.let { trace += ProgramFrame(frame.call.function, it.file, it.line) }
+                frame.programFrame()?.let { trace += it }
                 started = !outermost && frame.call.task
                 frame = frame.caller
             }
@@ -91,23 +91,42 @@ internal class CompiledProgram<Input, Export, Output>(
         appendLine()
         appendLine("Instructions")
 
+        val lines = instructions.map { it.toString(symbols).split('\n') }
         val width = instructions.size.toString().length
+        val codeWidth = lines.maxOfOrNull { it.first().length } ?: 0
+        var shown = emptyList<ProgramFrame>()
 
-        // Labels may also be placed after the last instruction.
+        // The instructions a source line wrote follow the frames writing it, like a stack trace a
+        // failure there shows. Labels may also be placed after the last instruction.
         for (index in 0..instructions.size) {
+            val writing = sourceFrames(index)
+
+            if (writing.isNotEmpty() && writing != shown) {
+                appendLine()
+                writing.forEach { appendLine("at $it") }
+                shown = writing
+            }
+
             symbols.instruction(index).forEach { label ->
                 appendLine("${label.name}:  ${label.scopeText()}".trimEnd())
             }
 
-            val (code, description) = instructions.getOrNull(index)
-                ?.toString(symbols)
-                ?.split('\n')
-                ?: continue
+            val (code, description) = lines.getOrNull(index) ?: continue
+            val number = index.toString().padStart(width)
 
-            appendLine("  ${index.toString().padStart(width)}  $code")
-            appendLine("  ${" ".repeat(width)}  $description")
+            appendLine("  $number  ${code.padEnd(codeWidth)}  $description".trimEnd())
         }
     }
+
+    // The frames writing an instruction that tell their line, innermost first.
+    private fun sourceFrames(instruction: Int): List<ProgramFrame> =
+        generateSequence(frames.getOrNull(instruction)) { it.caller }
+            .mapNotNull { it.programFrame() }
+            .toList()
+
+    // The frame of a stack trace, for a frame telling its line.
+    private fun SourceFrame.programFrame(): ProgramFrame? =
+        position?.let { ProgramFrame(call.function, it.file, it.line) }
 
     private fun Symbol?.scopeText(): String =
         if (this == null || scope.isEmpty()) "" else "($scope)"
@@ -129,3 +148,4 @@ internal class CompiledProgram<Input, Export, Output>(
         }
     }
 }
+

@@ -283,6 +283,13 @@ internal class ServiceNames(
         fun defaults(service: ClassId): ClassId =
             service.createNestedClassId(Name.identifier("Defaults"))
 
+        // The interface keeping the KDoc of the members of the service.
+        fun documentation(service: ClassId): ClassId =
+            service.createNestedClassId(Name.identifier("Documentation"))
+
+        // The member of Documentation keeping the KDoc of a function, by its key.
+        fun documented(function: Name, key: String): Name = Name.identifier("$function$$key")
+
         // The default function of a parameter, by the key of its function, like
         // indexOf3fa94c21StartIndex.
         fun default(function: Name, key: String, parameter: Name): Name =
@@ -822,6 +829,7 @@ private fun SignatureFunction.serviceInline(types: ServiceTypes): ServiceInline 
         member = member ?: name,
         ignorable = ignorable,
         infix = infix,
+        key = key,
         source = source
     )
 }

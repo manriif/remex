@@ -66,7 +66,8 @@ internal fun ApiProgram.withValues(): ApiProgram? {
         modifiers = modifiers,
         typeVariables = typeVariables,
         contexts = contexts,
-        annotations = annotations
+        annotations = annotations,
+        kdoc = kdoc
     )
 }
 

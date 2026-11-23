@@ -517,11 +517,11 @@ public interface StdlibService {
 
     public operator fun UByte.rem(other: UByte): UInt
 
-    public fun UByte.and(other: UByte): UByte
+    public infix fun UByte.and(other: UByte): UByte
 
-    public fun UByte.or(other: UByte): UByte
+    public infix fun UByte.or(other: UByte): UByte
 
-    public fun UByte.xor(other: UByte): UByte
+    public infix fun UByte.xor(other: UByte): UByte
 
     public fun UByte.inv(): UByte
 
@@ -546,11 +546,11 @@ public interface StdlibService {
 
     public operator fun UShort.rem(other: UShort): UInt
 
-    public fun UShort.and(other: UShort): UShort
+    public infix fun UShort.and(other: UShort): UShort
 
-    public fun UShort.or(other: UShort): UShort
+    public infix fun UShort.or(other: UShort): UShort
 
-    public fun UShort.xor(other: UShort): UShort
+    public infix fun UShort.xor(other: UShort): UShort
 
     public fun UShort.inv(): UShort
 
@@ -575,17 +575,17 @@ public interface StdlibService {
 
     public operator fun UInt.rem(other: UInt): UInt
 
-    public fun UInt.and(other: UInt): UInt
+    public infix fun UInt.and(other: UInt): UInt
 
-    public fun UInt.or(other: UInt): UInt
+    public infix fun UInt.or(other: UInt): UInt
 
-    public fun UInt.xor(other: UInt): UInt
+    public infix fun UInt.xor(other: UInt): UInt
 
     public fun UInt.inv(): UInt
 
-    public fun UInt.shl(bitCount: Int): UInt
+    public infix fun UInt.shl(bitCount: Int): UInt
 
-    public fun UInt.shr(bitCount: Int): UInt
+    public infix fun UInt.shr(bitCount: Int): UInt
 
     public fun UInt.toByte(): Byte
 
@@ -608,17 +608,17 @@ public interface StdlibService {
 
     public operator fun ULong.rem(other: ULong): ULong
 
-    public fun ULong.and(other: ULong): ULong
+    public infix fun ULong.and(other: ULong): ULong
 
-    public fun ULong.or(other: ULong): ULong
+    public infix fun ULong.or(other: ULong): ULong
 
-    public fun ULong.xor(other: ULong): ULong
+    public infix fun ULong.xor(other: ULong): ULong
 
     public fun ULong.inv(): ULong
 
-    public fun ULong.shl(bitCount: Int): ULong
+    public infix fun ULong.shl(bitCount: Int): ULong
 
-    public fun ULong.shr(bitCount: Int): ULong
+    public infix fun ULong.shr(bitCount: Int): ULong
 
     public fun ULong.toByte(): Byte
 

@@ -1,0 +1,87 @@
+// FILE: serverEnvironment.kt
+package test
+
+@ServerService(service = TestService::class)
+class TestServerService : TestServerServiceFunctions, TestServerServiceHandles, Faults {
+  companion object Companion : ServerServiceFactory<TestServerService> {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    override fun install(registrars: ServerServiceRegistrars<TestServerService>) {
+      registrars.<get-functions>().create(receiver = null, name = "twice", signature = -8857848578108606258L, call = local fun <anonymous>(service: TestServerService, reader: CallArgumentReader, writer: FunctionResultWriter) {
+        val tmp_0: Int = reader.readInt()
+        writer.writeInt(value = service.twice(value = tmp_0))
+      }
+)
+    }
+
+  }
+
+  constructor() /* primary */ {
+    super/*Any*/()
+    /* <init>() */
+
+  }
+
+  override fun twice(value: Int): Int {
+    return value.times(other = 2)
+  }
+
+}
+
+@ServerEnvironment(services = [TestServerService::class])
+interface TestEnvironment {
+  companion object Companion {
+    private constructor() /* primary */ {
+      super/*Any*/()
+      /* <init>() */
+
+    }
+
+    operator fun <C : Connection> invoke(testServerService: Function1<C, TestServerService> = sharedService<C, TestServerService>(service = TestServerService())): ServerEnvironmentFactory<C> {
+      return local fun <anonymous>(registrar: ServerServiceRegistrar<C>) {
+        registrar.install<TestServerService>(id = "test.TestService", provide = testServerService, factory = Companion)
+      }
+ /*-> ServerEnvironmentFactory<C> */
+    }
+
+  }
+
+}
+
+@Service(id = "test.TestService")
+interface TestService {
+  internal interface Documentation {
+  }
+
+  interface Faults {
+  }
+
+  abstract fun twice(value: Int): Int
+
+}
+
+fun environment(): ServerEnvironmentFactory<Connection> {
+  return Companion.invoke<Connection>(testServerService = local fun <anonymous>(it: Connection): TestServerService {
+    return TestServerService()
+  }
+)
+}
+
+// FILE: TestServerServiceFunctions.kt
+package test
+
+interface TestServerServiceFunctions {
+  abstract fun twice(value: Int): Int
+
+}
+
+// FILE: TestServerServiceHandles.kt
+package test
+
+interface TestServerServiceHandles {
+}
+

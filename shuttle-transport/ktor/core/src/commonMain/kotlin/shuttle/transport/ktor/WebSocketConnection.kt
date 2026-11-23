@@ -15,6 +15,9 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ClosedReceiveChannelException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -40,42 +43,47 @@ public abstract class WebSocketConnection(public val token: ByteArray) :
     private val mutex = Mutex()
     private val incoming = Channel<Buffer>(Channel.UNLIMITED)
 
-    // What was sent and not acknowledged yet, the oldest first.
+    // What was sent and not acknowledged yet, the oldest first, and its size.
     private val unacknowledged = ArrayDeque<ByteArray>()
+    private var unacknowledgedBytes = 0L
 
-    // How many messages the other side received, then this side, then the count this side told.
+    // How many messages the other side received, then this side, then the count this side told,
+    // with the bytes received since.
     private var acknowledged = 0L
     private var received = 0L
     private var reported = 0L
+    private var unreportedBytes = 0L
 
+    // The current socket, and how many carried the connection, the last one whose loss was told.
     private var socket: WebSocketSession? = null
+    private var attached = 0L
+    private var told = 0L
 
     // Whether the other side ended the connection, or it could not resume.
     private var ended = false
+
+    // Changes when the other side acknowledges messages and when the connection ends, which wakes
+    // the sends waiting for room.
+    private val progress = MutableStateFlow(0L)
 
     // A flow waits a round trip for its credit, so a network needs a window larger than the
     // default. At 64, a round trip of 50 ms caps a flow near a thousand elements a second.
     override val flowWindow: Int
         get() = 1024
 
+    // Waits while the other side has too much left to acknowledge, so a peer that stops
+    // acknowledging makes this side wait instead of keeping all it sends.
     override suspend fun send(message: Sink.() -> Unit) {
         val payload = FrameSink().use { it.apply(message).bytes.readByteArray() }
 
-        val sending = mutex.withLock {
-            if (closed || ended) {
-                throw ConnectionClosedException()
+        while (true) {
+            val seen = progress.value
+
+            if (mutex.withLock { queue(payload) }) {
+                return
             }
 
-            check(unacknowledged.size < MAX_UNACKNOWLEDGED) {
-                "The other side acknowledged none of the last $MAX_UNACKNOWLEDGED messages"
-            }
-
-            unacknowledged.addLast(payload)
-            socket?.also { it.write(Frames.message(report(), payload)) }
-        }
-
-        if (sending == null) {
-            lost()
+            val _ = progress.first { it != seen }
         }
     }
 
@@ -97,6 +105,7 @@ public abstract class WebSocketConnection(public val token: ByteArray) :
     // Tells the other side, then ends this one.
     override fun onClose() {
         incoming.close()
+        progress.update { it + 1 }
 
         scope.launch {
             val session = mutex.withLock { socket.also { socket = null } }
@@ -111,10 +120,14 @@ public abstract class WebSocketConnection(public val token: ByteArray) :
     // Sockets
     ///////////////////////////////////////////////////////////////////////////
 
-    // What this side does when its socket dropped and the connection goes on.
-    protected abstract fun lost()
+    // What this side does when the socket of an attachment dropped and the connection goes on,
+    // told once per attachment. It must not wait, since the connection is locked.
+    protected abstract fun lost(attachment: Long)
 
     protected suspend fun received(): Long = mutex.withLock { received }
+
+    // Whether another socket carried the connection since the attachment lost.
+    protected suspend fun resumed(after: Long): Boolean = mutex.withLock { attached > after }
 
     // A socket carries the connection on, from what the other side received: the greeting
     // first, then what it missed. A former socket is closed, and its late frames dropped.
@@ -125,6 +138,7 @@ public abstract class WebSocketConnection(public val token: ByteArray) :
     ) {
         val former = mutex.withLock {
             acknowledge(peerReceived)
+            attached++
 
             greeting?.let { session.write(it(received)) }
             unacknowledged.forEach { session.write(Frames.message(report(), it)) }
@@ -170,11 +184,10 @@ public abstract class WebSocketConnection(public val token: ByteArray) :
         }
     }
 
-    private suspend fun dropped(session: WebSocketSession) {
-        val current = mutex.withLock { (socket === session).also { if (it) socket = null } }
-
-        if (current && !closed && !ended) {
-            lost()
+    private suspend fun dropped(session: WebSocketSession) = mutex.withLock {
+        if (socket === session) {
+            socket = null
+            tell()
         }
     }
 
@@ -188,11 +201,52 @@ public abstract class WebSocketConnection(public val token: ByteArray) :
     protected suspend fun end() {
         val session = mutex.withLock {
             ended = true
+            incoming.close()
+            progress.update { it + 1 }
+
             socket.also { socket = null }
         }
 
-        incoming.close()
         session?.close()
+    }
+
+    // Keeps the payload and sends it over the current socket, unless the window is full.
+    private suspend fun queue(payload: ByteArray): Boolean {
+        if (closed || ended) {
+            throw ConnectionClosedException()
+        }
+
+        if (full(payload.size)) {
+            return false
+        }
+
+        unacknowledged.addLast(payload)
+        unacknowledgedBytes += payload.size
+
+        val current = socket
+
+        if (current == null) {
+            tell()
+        } else {
+            current.write(Frames.message(report(), payload))
+        }
+
+        return true
+    }
+
+    // A message larger than the window still leaves once what waits for an acknowledgment is
+    // below what the other side acknowledges at once, so a send never waits forever.
+    private fun full(size: Int): Boolean =
+        unacknowledged.size >= MAX_UNACKNOWLEDGED ||
+            unacknowledgedBytes >= ACKNOWLEDGE_BYTES &&
+            unacknowledgedBytes + size > MAX_UNACKNOWLEDGED_BYTES
+
+    // Tells once that the socket of the current attachment is lost, unless the connection ended.
+    private fun tell() {
+        if (told != attached && !closed && !ended) {
+            told = attached
+            lost(attached)
+        }
     }
 
     // A message of the current socket. The other side tells how many it received with it.
@@ -206,9 +260,11 @@ public abstract class WebSocketConnection(public val token: ByteArray) :
 
             acknowledge(peerReceived)
             received++
+            unreportedBytes += bytes.size
+
             incoming.trySend(bytes)
 
-            if (received - reported >= ACKNOWLEDGE_EVERY) {
+            if (received - reported >= ACKNOWLEDGE_EVERY || unreportedBytes >= ACKNOWLEDGE_BYTES) {
                 session.write(Frames.acknowledgment(report()))
             }
         }
@@ -220,12 +276,21 @@ public abstract class WebSocketConnection(public val token: ByteArray) :
             "The other side acknowledged messages never sent"
         }
 
-        repeat((count - acknowledged).toInt()) { unacknowledged.removeFirst() }
+        if (count == acknowledged) {
+            return
+        }
+
+        repeat((count - acknowledged).toInt()) {
+            unacknowledgedBytes -= unacknowledged.removeFirst().size
+        }
+
         acknowledged = count
+        progress.update { it + 1 }
     }
 
     private fun report(): Long {
         reported = received
+        unreportedBytes = 0
         return received
     }
 
@@ -248,8 +313,10 @@ private val Violations = setOf(
     CloseReason.Codes.TOO_BIG
 )
 
-// A side acknowledges at least every so many messages, so the other forgets them.
+// A side acknowledges at least every so many messages, or bytes, so the other forgets them.
 private const val ACKNOWLEDGE_EVERY = 32
+private const val ACKNOWLEDGE_BYTES = 1024 * 1024
 
-// A side whose messages the other stopped acknowledging fails past so many.
+// A side waits once the other leaves so many messages, or bytes, unacknowledged.
 private const val MAX_UNACKNOWLEDGED = 65_536
+private const val MAX_UNACKNOWLEDGED_BYTES = 16L * 1024 * 1024

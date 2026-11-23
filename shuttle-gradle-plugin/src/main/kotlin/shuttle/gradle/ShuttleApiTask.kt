@@ -71,16 +71,18 @@ public abstract class ShuttleApiTask : DefaultTask() {
     internal fun generate() {
         val output = output.get().asFile
         output.deleteRecursively()
-        output.mkdirs()
+
+        // Most source sets declare no client service, which their files tell faster than the
+        // compiler does.
+        if (apiSources.get().none { File(it).declaresClientService() }) {
+            output.dropUnwritten()
+            return
+        }
 
         val fragments = fragmentFiles()
 
         val files = fragments.flatMap { (_, files) ->
             files
-        }
-
-        if (files.isEmpty()) {
-            return
         }
 
         val arguments = compilerArguments(output, fragments, files)
@@ -93,6 +95,9 @@ public abstract class ShuttleApiTask : DefaultTask() {
             parameters.compiler.set(platform.get().compiler)
             parameters.arguments.set(arguments)
         }
+
+        queue.await()
+        output.dropUnwritten()
     }
 
     // The Kotlin files of each fragment.
@@ -180,3 +185,23 @@ public abstract class ShuttleApiTask : DefaultTask() {
         }
     }
 }
+
+///////////////////////////////////////////////////////////////////////////
+// Utilities
+///////////////////////////////////////////////////////////////////////////
+
+// Whether a Kotlin file of the directory names ClientService, like the annotation of a client
+// service does.
+private fun File.declaresClientService(): Boolean = walkTopDown().any { file ->
+    file.isFile && file.extension == "kt" && CLIENT_SERVICE in file.readText()
+}
+
+// Gradle creates the output, in the directory of its source set, before the task runs. A source
+// set without client service leaves both empty, so they go.
+private fun File.dropUnwritten() {
+    if (!exists()) {
+        parentFile.delete()
+    }
+}
+
+private const val CLIENT_SERVICE = "ClientService"

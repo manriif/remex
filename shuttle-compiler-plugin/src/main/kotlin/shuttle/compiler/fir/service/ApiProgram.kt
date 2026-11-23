@@ -4,6 +4,7 @@ import com.squareup.kotlinpoet.AnnotationSpec
 import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.CodeBlock
 import com.squareup.kotlinpoet.ContextParameter
+import com.squareup.kotlinpoet.Documentable
 import com.squareup.kotlinpoet.FileSpec
 import com.squareup.kotlinpoet.FunSpec
 import com.squareup.kotlinpoet.KModifier
@@ -27,7 +28,8 @@ internal class ApiProgram(
     val typeVariables: List<TypeVariableName> = emptyList(),
     val contexts: List<ContextParameter>? = null,
     val setter: CodeBlock? = null,
-    val annotations: List<AnnotationSpec> = emptyList()
+    val annotations: List<AnnotationSpec> = emptyList(),
+    val kdoc: String? = null
 ) {
 
     // Like a data class copy, of the parts that change. The class stays plain, since programs
@@ -36,9 +38,11 @@ internal class ApiProgram(
         name: String = this.name,
         receiver: ParameterSpec? = this.receiver,
         body: CodeBlock = this.body,
+        modifiers: List<KModifier> = this.modifiers,
         contexts: List<ContextParameter>? = this.contexts,
         setter: CodeBlock? = this.setter,
-        annotations: List<AnnotationSpec> = this.annotations
+        annotations: List<AnnotationSpec> = this.annotations,
+        kdoc: String? = this.kdoc
     ): ApiProgram = ApiProgram(
         name = name,
         receiver = receiver,
@@ -50,7 +54,8 @@ internal class ApiProgram(
         typeVariables = typeVariables,
         contexts = contexts,
         setter = setter,
-        annotations = annotations
+        annotations = annotations,
+        kdoc = kdoc
     )
 
     val erasure: String
@@ -74,6 +79,7 @@ internal class ApiProgram(
             .build()
 
         return PropertySpec.builder(name, returns)
+            .kdoc(kdoc)
             .addAnnotations(annotations)
             .contextParameters(this.contexts ?: contexts)
             .apply { receiver?.let { receiver(it.type) } }
@@ -97,6 +103,7 @@ internal class ApiProgram(
         contexts: List<ContextParameter>,
         jvmName: String?
     ): FunSpec = FunSpec.builder(name)
+        .kdoc(kdoc)
         .addAnnotations(annotations)
         .addModifiers(modifiers)
         .addTypeVariables(typeVariables)
@@ -113,6 +120,14 @@ internal class ApiProgram(
 
 // The parameter of a setter, named like the field of the value it sets.
 private const val SETTER_VALUE = "value"
+
+///////////////////////////////////////////////////////////////////////////
+// KDoc
+///////////////////////////////////////////////////////////////////////////
+
+// The KDoc of the service declaration a generated one calls, written as is.
+internal fun <T : Documentable.Builder<T>> T.kdoc(text: String?): T =
+    if (text == null) this else addKdoc("%L", text)
 
 ///////////////////////////////////////////////////////////////////////////
 // JVM names
