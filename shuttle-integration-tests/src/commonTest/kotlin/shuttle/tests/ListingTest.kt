@@ -1,7 +1,6 @@
 package shuttle.tests
 
 import shuttle.client.adapter.adapter
-import shuttle.tests.stdlib.stdlib
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -10,7 +9,7 @@ import kotlin.test.assertEquals
 class ListingTest {
 
     @Test
-    fun sourceLines() = stdlib { client ->
+    fun sourceLines() = roundTrip { client ->
         val capped by client.programs.creating(Int.adapter, Int.adapter) { value ->
             var result by value * Literal(2)
 
@@ -25,10 +24,10 @@ class ListingTest {
 
         assertEquals(
             listOf(
-                "at capped(ListingTest.kt:15)",
+                "at capped(ListingTest.kt:14)",
+                "at capped(ListingTest.kt:16)",
                 "at capped(ListingTest.kt:17)",
-                "at capped(ListingTest.kt:18)",
-                "at capped(ListingTest.kt:21)"
+                "at capped(ListingTest.kt:20)"
             ),
             sources
         )

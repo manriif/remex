@@ -1,13 +1,10 @@
 package shuttle.utils.closeable
 
-import kotlin.concurrent.Volatile
-
 /**
- * Unsafe [CloseableScope].
+ * A [CloseableScope] that only one thread uses.
  */
 public open class UnsafeCloseableScope : CloseableScope() {
 
-    @Volatile
     final override var closed: Boolean = false
         private set
 

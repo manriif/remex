@@ -40,14 +40,6 @@ class KtorTransportTest : TransportConformance<KtorServerTransport<Int>>() {
     override fun transports(block: suspend (ClientTransport, KtorServerTransport<Int>) -> Unit) =
         ktor(block = block)
 
-    // A closed transport refuses new connections.
-    @Test
-    fun closedTransport() = ktor { client, server ->
-        server.close()
-
-        assertFailsWith<ConnectionClosedException> { client.connect() }
-    }
-
     // A dropped socket loses no message: what it carried goes again over the next one, both ways,
     // in order and once. The connection keeps the metadata it opened with.
     @Test

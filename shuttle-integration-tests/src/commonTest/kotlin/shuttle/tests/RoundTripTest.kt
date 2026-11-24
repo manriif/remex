@@ -3,6 +3,7 @@ package shuttle.tests
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.test.TestResult
 import kotlinx.coroutines.test.runTest
 import shuttle.annotation.ClientEnvironment
 import shuttle.annotation.ClientService
@@ -105,21 +106,31 @@ class RoundTripTest {
 
         assertTrue("test.MissingService" in failure.message.orEmpty())
     }
+}
 
-    private fun <Services> roundTrip(
-        factory: ClientEnvironmentFactory<Services>,
-        block: suspend CoroutineScope.(ShuttleClient<Services>) -> Unit
-    ) = runTest {
-        val transport = TestTransport()
-        val server = ShuttleServer.local(RoundTripServerEnvironment(), transport)
-        val client = ShuttleClient(factory, transport)
+///////////////////////////////////////////////////////////////////////////
+// Harness
+///////////////////////////////////////////////////////////////////////////
 
-        try {
-            block(client)
-        } finally {
-            client.close()
-            server.close()
-            transport.close()
-        }
+// A client of the environment and a local server of the round-trip environment, both closed
+// after the block.
+internal fun <Services> roundTrip(
+    factory: ClientEnvironmentFactory<Services>,
+    block: suspend CoroutineScope.(ShuttleClient<Services>) -> Unit
+): TestResult = runTest {
+    val transport = TestTransport()
+    val server = ShuttleServer.local(RoundTripServerEnvironment(), transport)
+    val client = ShuttleClient(factory, transport)
+
+    try {
+        block(client)
+    } finally {
+        client.close()
+        server.close()
+        transport.close()
     }
 }
+
+internal fun roundTrip(
+    block: suspend CoroutineScope.(ShuttleClient<RoundTripClientEnvironment>) -> Unit
+): TestResult = roundTrip(RoundTripClientEnvironment(), block)

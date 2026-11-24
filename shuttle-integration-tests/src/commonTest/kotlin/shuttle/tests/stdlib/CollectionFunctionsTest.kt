@@ -33,6 +33,7 @@ import shuttle.client.stdlib.dsl.ThenDescending
 import shuttle.client.stdlib.dsl.ToSet
 import shuttle.client.stdlib.dsl.ToString
 import shuttle.reference.IntReference
+import shuttle.tests.roundTrip
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -41,7 +42,7 @@ import kotlin.test.assertNotNull
 class CollectionFunctionsTest {
 
     @Test
-    fun lists() = stdlib { client ->
+    fun lists() = roundTrip { client ->
         val computed by client.programs.creating(Int.adapter, Results) { _ ->
             val l = ListOf(Literal(3), Literal(1), Literal(4), Literal(1), Literal(5))
 
@@ -80,7 +81,7 @@ class CollectionFunctionsTest {
     }
 
     @Test
-    fun maps() = stdlib { client ->
+    fun maps() = roundTrip { client ->
         val computed by client.programs.creating(Int.adapter, Results) { _ ->
             val m = MapOf(
                 Pair(Literal("a"), Literal(1)),
@@ -128,7 +129,7 @@ class CollectionFunctionsTest {
     }
 
     @Test
-    fun comparators() = stdlib { client ->
+    fun comparators() = roundTrip { client ->
         val computed by client.programs.creating(Int.adapter, Results) { _ ->
             val l = ListOf(Literal(3), Literal(1), Literal(4), Literal(1), Literal(5), Literal(2))
             val parity = CompareBy<IntReference> { it % Literal(2) }
@@ -153,7 +154,7 @@ class CollectionFunctionsTest {
 
     // A failing function throws what Kotlin's throws, with the same message.
     @Test
-    fun failures() = stdlib { client ->
+    fun failures() = roundTrip { client ->
         val reduce by client.programs.creating(Int.adapter, Int.adapter) { _ ->
             MutableListOf(Int.adapter).Reduce { total, value -> total + value }
         }

@@ -5,8 +5,8 @@ import shuttle.client.field.leaves
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.reference.operand.emitLeaf
+import shuttle.client.toShortChecking
 import shuttle.internal.instruction.EmitStreamInstruction
-import shuttle.internal.toShortChecking
 import shuttle.internal.value.ValueType
 import shuttle.reference.FlowCollectorReference
 

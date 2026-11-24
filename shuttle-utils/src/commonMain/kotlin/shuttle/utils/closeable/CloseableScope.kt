@@ -13,12 +13,12 @@ public abstract class CloseableScope : AutoCloseable {
     /**
      * Notifies about scope closing.
      */
-    public open fun onClose(): Unit = Unit
+    protected open fun onClose(): Unit = Unit
 
     /**
      * Throws [IllegalStateException] if [closed] is `true`.
      */
-    public open fun ensureNotClosed(lazyMessage: () -> String = { "Scope is closed" }) {
+    protected inline fun ensureNotClosed(lazyMessage: () -> String = { "Scope is closed" }) {
         check(!closed, lazyMessage)
     }
 
@@ -27,10 +27,10 @@ public abstract class CloseableScope : AutoCloseable {
      */
     @IgnorableReturnValue
     public inline fun <R> notClosed(
-        crossinline lazyMessage: () -> String = { "Scope is closed" },
+        lazyMessage: () -> String = { "Scope is closed" },
         block: () -> R
     ): R {
-        ensureNotClosed { lazyMessage() }
+        check(!closed, lazyMessage)
         return block()
     }
 }

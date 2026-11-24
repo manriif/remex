@@ -2,7 +2,7 @@ package shuttle.client.fault
 
 import shuttle.adapter.ExportDescriptor
 import shuttle.adapter.TransferAdapter
-import shuttle.internal.toShortChecking
+import shuttle.client.toShortChecking
 import shuttle.utils.closeable.CloseableScope
 import kotlin.reflect.KClass
 

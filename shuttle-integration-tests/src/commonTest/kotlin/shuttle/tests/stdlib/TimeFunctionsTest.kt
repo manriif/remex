@@ -38,6 +38,7 @@ import shuttle.client.stdlib.dsl.ToIsoString
 import shuttle.client.stdlib.dsl.ToString
 import shuttle.client.stdlib.dsl.minus
 import shuttle.client.stdlib.dsl.plus
+import shuttle.tests.roundTrip
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration
@@ -55,7 +56,7 @@ import kotlin.uuid.Uuid
 class TimeFunctionsTest {
 
     @Test
-    fun durations() = stdlib { client ->
+    fun durations() = roundTrip { client ->
         val computed by client.programs.creating(Long.adapter, Results) { x ->
             val int = x.ToInt()
             val duration = x.Milliseconds
@@ -104,7 +105,7 @@ class TimeFunctionsTest {
     }
 
     @Test
-    fun instants() = stdlib { client ->
+    fun instants() = roundTrip { client ->
         val computed by client.programs.creating(Long.adapter, Results) { x ->
             val instant = Instant.FromEpochMilliseconds(x)
             val later = instant + Literal(90).Minutes
@@ -137,7 +138,7 @@ class TimeFunctionsTest {
     }
 
     @Test
-    fun uuids() = stdlib { client ->
+    fun uuids() = roundTrip { client ->
         val computed by client.programs.creating(Long.adapter, Results) { x ->
             val uuid = Uuid.FromLongs(x, Literal(42L))
 

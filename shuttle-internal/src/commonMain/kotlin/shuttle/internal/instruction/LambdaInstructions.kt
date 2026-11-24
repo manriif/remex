@@ -46,14 +46,8 @@ public class CreateLambdaInstruction(public val endIndex: Short) : LambdaInstruc
         return format("Create a lambda of the next instructions, then continue at $end", endIndex)
     }
 
-    internal companion object Codec : InstructionCodec<CreateLambdaInstruction> {
-
-        override fun BufferWriter.write(value: CreateLambdaInstruction) {
-            writeShort(value.endIndex)
-        }
-
-        override fun BufferReader.read(): CreateLambdaInstruction = CreateLambdaInstruction(
-            endIndex = readShort()
-        )
-    }
+    internal companion object Codec : ShortOperandCodec<CreateLambdaInstruction>(
+        operand = CreateLambdaInstruction::endIndex,
+        instantiate = ::CreateLambdaInstruction
+    )
 }

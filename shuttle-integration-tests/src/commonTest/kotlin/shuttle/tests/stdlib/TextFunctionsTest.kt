@@ -51,13 +51,14 @@ import shuttle.client.stdlib.dsl.TrimEnd
 import shuttle.client.stdlib.dsl.TrimStart
 import shuttle.client.stdlib.dsl.Uppercase
 import shuttle.client.stdlib.dsl.UppercaseChar
+import shuttle.tests.roundTrip
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class TextFunctionsTest {
 
     @Test
-    fun strings() = stdlib { client ->
+    fun strings() = roundTrip { client ->
         val computed by client.programs.creating(String.adapter, Results) { text ->
             Results(
                 ListOf(
@@ -110,7 +111,7 @@ class TextFunctionsTest {
 
     // The conversions that fail on what they cannot read, given what they can.
     @Test
-    fun parsing() = stdlib { client ->
+    fun parsing() = roundTrip { client ->
         val computed by client.programs.creating(String.adapter, Results) { _ ->
             Results(
                 ListOf(
@@ -135,7 +136,7 @@ class TextFunctionsTest {
     }
 
     @Test
-    fun chars() = stdlib { client ->
+    fun chars() = roundTrip { client ->
         val computed by client.programs.creating(Char.adapter, Results) { char ->
             Results(
                 ListOf(
@@ -161,7 +162,7 @@ class TextFunctionsTest {
     }
 
     @Test
-    fun regexes() = stdlib { client ->
+    fun regexes() = roundTrip { client ->
         val computed by client.programs.creating(String.adapter, Results) { text ->
             val bees = Literal("b+").ToRegex()
 

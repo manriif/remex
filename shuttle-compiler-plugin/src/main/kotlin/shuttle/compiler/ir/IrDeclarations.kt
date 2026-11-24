@@ -6,6 +6,7 @@ import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
+import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.builders.IrBlockBodyBuilder
 import org.jetbrains.kotlin.ir.builders.IrBuilderWithScope
 import org.jetbrains.kotlin.ir.builders.declarations.addBackingField
@@ -23,6 +24,8 @@ import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationParent
 import org.jetbrains.kotlin.ir.declarations.IrField
+import org.jetbrains.kotlin.ir.declarations.IrFunction
+import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.IrParameterKind.ExtensionReceiver
 import org.jetbrains.kotlin.ir.declarations.IrParameterKind.Regular
 import org.jetbrains.kotlin.ir.declarations.IrProperty
@@ -37,6 +40,9 @@ import org.jetbrains.kotlin.ir.types.classOrNull
 import org.jetbrains.kotlin.ir.types.typeWith
 import org.jetbrains.kotlin.ir.util.constructors
 import org.jetbrains.kotlin.ir.util.defaultType
+import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
+import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
+import org.jetbrains.kotlin.ir.visitors.acceptVoid
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames
@@ -59,6 +65,32 @@ internal fun IrClass.addInternalProperty(
     }
 
     addDefaultGetter(this@addInternalProperty, pluginContext.irBuiltIns)
+}
+
+// The declarations that compiler plugins generated, in the order of the module. Each IR generator
+// of Shuttle keeps those of its key.
+internal fun IrModuleFragment.generatedDeclarations(): List<IrDeclaration> = buildList {
+    acceptVoid(object : IrVisitorVoid() {
+
+        override fun visitElement(element: IrElement) {
+            if (
+                element is IrDeclaration &&
+                element.origin is IrDeclarationOrigin.GeneratedByPlugin
+            ) {
+                add(element)
+            }
+
+            element.acceptChildrenVoid(this)
+        }
+    })
+}
+
+// Gives the function the body the block builds.
+internal fun IrFunction.buildBody(
+    pluginContext: IrPluginContext,
+    block: IrBlockBodyBuilder.() -> Unit
+) {
+    body = DeclarationIrBuilder(pluginContext, symbol).irBlockBody(body = block)
 }
 
 // Whether the FIR extension of this key declared it.
@@ -114,7 +146,7 @@ internal fun IrBuilderWithScope.irLambda(
     lambda.parent = parent
 
     val values = parameters.map { (name, type) -> lambda.addValueParameter(name, type) }
-    lambda.body = DeclarationIrBuilder(pluginContext, lambda.symbol).irBlockBody { body(values) }
+    lambda.buildBody(pluginContext) { body(values) }
 
     val types = parameters.map { it.second } + returnType
     val arity = parameters.size

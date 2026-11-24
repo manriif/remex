@@ -18,10 +18,9 @@ internal class MemoryTransportImpl :
     private val job = Job()
 
     override suspend fun connect(): ClientConnection = notClosed({ "Transport is closed" }) {
-        val (client, server) = MemoryConnection.pair()
-        job.invokeOnCompletion { client.close() }
-
+        val (client, server) = MemoryConnection.pair(Job(job))
         accepted.send(server)
+
         client
     }
 

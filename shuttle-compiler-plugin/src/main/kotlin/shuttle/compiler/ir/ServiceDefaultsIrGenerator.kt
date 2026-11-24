@@ -1,9 +1,7 @@
 package shuttle.compiler.ir
 
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
-import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
 import org.jetbrains.kotlin.ir.IrElement
-import org.jetbrains.kotlin.ir.builders.irBlockBody
 import org.jetbrains.kotlin.ir.builders.irDelegatingConstructorCall
 import org.jetbrains.kotlin.ir.builders.irReturn
 import org.jetbrains.kotlin.ir.declarations.IrClass
@@ -14,7 +12,6 @@ import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.IrGetValue
 import org.jetbrains.kotlin.ir.expressions.impl.IrGetValueImpl
-import org.jetbrains.kotlin.ir.symbols.IrSymbol
 import org.jetbrains.kotlin.ir.util.classId
 import org.jetbrains.kotlin.ir.util.constructors
 import org.jetbrains.kotlin.ir.util.deepCopyWithSymbols
@@ -52,7 +49,7 @@ internal class ServiceDefaultsIrGenerator(private val pluginContext: IrPluginCon
 
     private fun implement(defaults: IrClass) {
         defaults.constructors.forEach { constructor ->
-            constructor.body = builder(constructor.symbol).irBlockBody {
+            constructor.buildBody(pluginContext) {
                 +irDelegatingConstructorCall(irBuiltIns.anyClass.owner.primaryConstructor!!)
                 +irInstanceInitializerCall(defaults)
             }
@@ -62,7 +59,7 @@ internal class ServiceDefaultsIrGenerator(private val pluginContext: IrPluginCon
 
         service.functions.mapNotNull { it.declared }.forEach { declared ->
             declared.defaults.forEach { (name, function) ->
-                function.body = builder(function.symbol).irBlockBody {
+                function.buildBody(pluginContext) {
                     +irReturn(default(declared, name, function))
                 }
             }
@@ -107,5 +104,4 @@ internal class ServiceDefaultsIrGenerator(private val pluginContext: IrPluginCon
         get() = isGeneratedBy(ServiceDeclarationExtension.Key) &&
                 name == ServiceNames.defaults(parentAsClass.classId!!).shortClassName
 
-    private fun builder(symbol: IrSymbol) = DeclarationIrBuilder(pluginContext, symbol)
 }

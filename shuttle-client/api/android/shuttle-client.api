@@ -8527,26 +8527,51 @@ public abstract interface class shuttle/client/stdlib/StdlibClientServiceInlines
 }
 
 public abstract interface class shuttle/client/stdlib/StringFunctions : shuttle/client/stdlib/StdlibClientServiceInlines {
+	public static final synthetic field $$delegatedProperties [Lkotlin/reflect/KProperty;
+	public fun all (Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lkotlin/jvm/functions/Function2;)Lshuttle/reference/BooleanReference;
+	public fun any (Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lkotlin/jvm/functions/Function2;)Lshuttle/reference/BooleanReference;
 	public fun contains (Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lshuttle/reference/StringReference;Lshuttle/reference/BooleanReference;)Lshuttle/reference/BooleanReference;
+	public fun count (Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lkotlin/jvm/functions/Function2;)Lshuttle/reference/IntReference;
+	public fun dropWhile (Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lkotlin/jvm/functions/Function2;)Lshuttle/reference/StringReference;
 	public fun endsWith (Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lshuttle/reference/StringReference;Lshuttle/reference/BooleanReference;)Lshuttle/reference/BooleanReference;
+	public fun filter (Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lkotlin/jvm/functions/Function2;)Lshuttle/reference/StringReference;
+	public fun filterNot (Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lkotlin/jvm/functions/Function2;)Lshuttle/reference/StringReference;
+	public fun forEach (Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lkotlin/jvm/functions/Function2;)V
+	public fun forEachIndexed (Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lkotlin/jvm/functions/Function3;)V
+	public fun indexOfFirst (Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lkotlin/jvm/functions/Function2;)Lshuttle/reference/IntReference;
+	public fun indexOfLast (Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lkotlin/jvm/functions/Function2;)Lshuttle/reference/IntReference;
 	public fun isEmpty (Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;)Lshuttle/reference/BooleanReference;
 	public fun isNotEmpty (Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;)Lshuttle/reference/BooleanReference;
 	public fun lines (Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;)Lshuttle/reference/ListReference;
+	public fun none (Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lkotlin/jvm/functions/Function2;)Lshuttle/reference/BooleanReference;
 	public fun split (Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lshuttle/reference/ArrayReference;Lshuttle/reference/BooleanReference;Lshuttle/reference/IntReference;)Lshuttle/reference/ListReference;
 	public fun splitByChars (Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lshuttle/reference/ArrayReference;Lshuttle/reference/BooleanReference;Lshuttle/reference/IntReference;)Lshuttle/reference/ListReference;
 	public fun startsWith (Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lshuttle/reference/StringReference;Lshuttle/reference/BooleanReference;)Lshuttle/reference/BooleanReference;
+	public fun takeWhile (Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lkotlin/jvm/functions/Function2;)Lshuttle/reference/StringReference;
 	public fun toList (Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;)Lshuttle/reference/ListReference;
 }
 
 public final class shuttle/client/stdlib/StringFunctions$DefaultImpls {
+	public static fun all (Lshuttle/client/stdlib/StringFunctions;Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lkotlin/jvm/functions/Function2;)Lshuttle/reference/BooleanReference;
+	public static fun any (Lshuttle/client/stdlib/StringFunctions;Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lkotlin/jvm/functions/Function2;)Lshuttle/reference/BooleanReference;
 	public static fun contains (Lshuttle/client/stdlib/StringFunctions;Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lshuttle/reference/StringReference;Lshuttle/reference/BooleanReference;)Lshuttle/reference/BooleanReference;
+	public static fun count (Lshuttle/client/stdlib/StringFunctions;Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lkotlin/jvm/functions/Function2;)Lshuttle/reference/IntReference;
+	public static fun dropWhile (Lshuttle/client/stdlib/StringFunctions;Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lkotlin/jvm/functions/Function2;)Lshuttle/reference/StringReference;
 	public static fun endsWith (Lshuttle/client/stdlib/StringFunctions;Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lshuttle/reference/StringReference;Lshuttle/reference/BooleanReference;)Lshuttle/reference/BooleanReference;
+	public static fun filter (Lshuttle/client/stdlib/StringFunctions;Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lkotlin/jvm/functions/Function2;)Lshuttle/reference/StringReference;
+	public static fun filterNot (Lshuttle/client/stdlib/StringFunctions;Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lkotlin/jvm/functions/Function2;)Lshuttle/reference/StringReference;
+	public static fun forEach (Lshuttle/client/stdlib/StringFunctions;Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lkotlin/jvm/functions/Function2;)V
+	public static fun forEachIndexed (Lshuttle/client/stdlib/StringFunctions;Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lkotlin/jvm/functions/Function3;)V
+	public static fun indexOfFirst (Lshuttle/client/stdlib/StringFunctions;Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lkotlin/jvm/functions/Function2;)Lshuttle/reference/IntReference;
+	public static fun indexOfLast (Lshuttle/client/stdlib/StringFunctions;Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lkotlin/jvm/functions/Function2;)Lshuttle/reference/IntReference;
 	public static fun isEmpty (Lshuttle/client/stdlib/StringFunctions;Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;)Lshuttle/reference/BooleanReference;
 	public static fun isNotEmpty (Lshuttle/client/stdlib/StringFunctions;Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;)Lshuttle/reference/BooleanReference;
 	public static fun lines (Lshuttle/client/stdlib/StringFunctions;Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;)Lshuttle/reference/ListReference;
+	public static fun none (Lshuttle/client/stdlib/StringFunctions;Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lkotlin/jvm/functions/Function2;)Lshuttle/reference/BooleanReference;
 	public static fun split (Lshuttle/client/stdlib/StringFunctions;Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lshuttle/reference/ArrayReference;Lshuttle/reference/BooleanReference;Lshuttle/reference/IntReference;)Lshuttle/reference/ListReference;
 	public static fun splitByChars (Lshuttle/client/stdlib/StringFunctions;Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lshuttle/reference/ArrayReference;Lshuttle/reference/BooleanReference;Lshuttle/reference/IntReference;)Lshuttle/reference/ListReference;
 	public static fun startsWith (Lshuttle/client/stdlib/StringFunctions;Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lshuttle/reference/StringReference;Lshuttle/reference/BooleanReference;)Lshuttle/reference/BooleanReference;
+	public static fun takeWhile (Lshuttle/client/stdlib/StringFunctions;Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;Lkotlin/jvm/functions/Function2;)Lshuttle/reference/StringReference;
 	public static fun toList (Lshuttle/client/stdlib/StringFunctions;Lshuttle/client/stdlib/StdlibClientService$Provider;Lshuttle/client/dsl/BlockScope;Lshuttle/reference/StringReference;)Lshuttle/reference/ListReference;
 }
 

@@ -3,7 +3,8 @@ package shuttle.transport.worker
 import shuttle.transport.ClientTransport
 
 // The transport of a page to the Shuttle server its worker runs. Each connection gets a message
-// channel of its own, whose port the worker receives. Closing the transport ends the worker.
+// channel of its own, whose port the worker receives. Once that server closes, connecting fails.
+// Closing the transport ends the worker.
 public interface WorkerClientTransport :
     AutoCloseable,
     ClientTransport

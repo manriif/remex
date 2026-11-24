@@ -9,7 +9,6 @@ import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
 import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.builders.IrBuilderWithScope
-import org.jetbrains.kotlin.ir.builders.irBlockBody
 import org.jetbrains.kotlin.ir.builders.irCall
 import org.jetbrains.kotlin.ir.builders.irAs
 import org.jetbrains.kotlin.ir.builders.irCallConstructor
@@ -115,7 +114,7 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
 
         val owner = declaration.parentAsClass
 
-        declaration.body = DeclarationIrBuilder(pluginContext, declaration.symbol).irBlockBody {
+        declaration.buildBody(pluginContext) {
             +irDelegatingConstructorCall(irBuiltIns.anyClass.owner.primaryConstructor!!)
             +irInstanceInitializerCall(owner)
         }
@@ -194,38 +193,8 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
         val owner = declaration.parentAsClass
         val finder = pluginContext.finderForSource(declaration.file)
 
-        // override val cases: the cases of a sealed model, or the case itself. Made at the first
-        // read, once every object of the hierarchy exists, then kept in a field.
         if (cases) {
-            property.backingField = null
-
-            val model = if (owner.isCompanion) owner.parentAsClass else owner
-            val type = declaration.returnType
-
-            val cache = pluginContext.irFactory.buildField {
-                name = Name.identifier("casesCache")
-                this.type = type.makeNullable()
-                visibility = DescriptorVisibilities.PRIVATE
-                isFinal = false
-            }
-
-            cache.parent = owner
-            caches += cache
-
-            declaration.body = DeclarationIrBuilder(pluginContext, declaration.symbol).irBlockBody {
-                val receiver = declaration.dispatchReceiverParameter!!
-                val cached = irTemporary(irGetField(irGet(receiver), cache))
-
-                val created = irBlock(resultType = type) {
-                    val made = irTemporary(cases(model, finder))
-                    +irSetField(irGet(receiver), cache, irGet(made))
-                    +irGet(made)
-                }
-
-                val known = irImplicitCast(irGet(cached), type)
-                +irReturn(irIfNull(type, irGet(cached), created, known))
-            }
-
+            generateCases(declaration, property, owner, finder)
             return
         }
 
@@ -233,7 +202,7 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
         if (declaration.name == Shuttle.Adapter.Sealed.caseTypeFunction) {
             val adapter = owner.parentAsClass.adapterObject!!
 
-            declaration.body = DeclarationIrBuilder(pluginContext, declaration.symbol).irBlockBody {
+            declaration.buildBody(pluginContext) {
                 +irReturn(irGetObject(adapter.symbol))
             }
 
@@ -247,10 +216,8 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
         }
 
         if (declaration.name == OperatorNameConventions.INVOKE) {
-            declaration.body = DeclarationIrBuilder(pluginContext, declaration.symbol).irBlockBody {
-                +irReturn(
-                    construct(declaration, model, pluginContext.finderForSource(declaration.file))
-                )
+            declaration.buildBody(pluginContext) {
+                +irReturn(construct(declaration, model, finder))
             }
 
             return
@@ -261,7 +228,7 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
         }
 
         if (field != null && declaration.parentAsClass.isCompanion) {
-            declaration.body = DeclarationIrBuilder(pluginContext, declaration.symbol).irBlockBody {
+            declaration.buildBody(pluginContext) {
                 +irReturn(default(model, field, declaration))
             }
 
@@ -269,9 +236,7 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
         }
 
         if (declaration.name == Shuttle.Adapter.Twin.layout) {
-            val finder = pluginContext.finderForSource(declaration.file)
-
-            declaration.body = DeclarationIrBuilder(pluginContext, declaration.symbol).irBlockBody {
+            declaration.buildBody(pluginContext) {
                 layout(model, declaration, finder).forEach { +it }
             }
 
@@ -281,14 +246,61 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
         val receiver = declaration.parameters.single { it.kind == ExtensionReceiver }
 
         if (model.isSealedModel) {
-            declaration.body = DeclarationIrBuilder(pluginContext, declaration.symbol).irBlockBody {
+            declaration.buildBody(pluginContext) {
                 +sealedAdapter(model, declaration, receiver, finder)
             }
 
             return
         }
 
-        declaration.body = DeclarationIrBuilder(pluginContext, declaration.symbol).irBlockBody {
+        generateAdapterFunction(declaration, model, receiver, finder)
+    }
+
+    // override val cases: the cases of a sealed model, or the case itself. Made at the first read,
+    // once every object of the hierarchy exists, then kept in a field.
+    private fun generateCases(
+        declaration: IrSimpleFunction,
+        property: IrProperty,
+        owner: IrClass,
+        finder: DeclarationFinder
+    ) {
+        property.backingField = null
+
+        val model = if (owner.isCompanion) owner.parentAsClass else owner
+        val type = declaration.returnType
+
+        val cache = pluginContext.irFactory.buildField {
+            name = Name.identifier("casesCache")
+            this.type = type.makeNullable()
+            visibility = DescriptorVisibilities.PRIVATE
+            isFinal = false
+        }
+
+        cache.parent = owner
+        caches += cache
+
+        declaration.buildBody(pluginContext) {
+            val receiver = declaration.dispatchReceiverParameter!!
+            val cached = irTemporary(irGetField(irGet(receiver), cache))
+
+            val created = irBlock(resultType = type) {
+                val made = irTemporary(cases(model, finder))
+                +irSetField(irGet(receiver), cache, irGet(made))
+                +irGet(made)
+            }
+
+            val known = irImplicitCast(irGet(cached), type)
+            +irReturn(irIfNull(type, irGet(cached), created, known))
+        }
+    }
+
+    private fun generateAdapterFunction(
+        declaration: IrSimpleFunction,
+        model: IrClass,
+        receiver: IrValueParameter,
+        finder: DeclarationFinder
+    ) {
+        declaration.buildBody(pluginContext) {
             when (receiver.type.classOrFail.owner.classId) {
                 Shuttle.Adapter.Importer.classId,
                 Shuttle.Client.Adapter.ReferenceImporter.classId -> +irReturn(
@@ -395,109 +407,127 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
         importer: IrValueParameter,
         twin: IrType,
         finder: DeclarationFinder
+    ): IrExpression = irConstruct(twin.classOrFail.owner) { parameter ->
+        importField(model, importer, twin, parameter, finder)
+    }
+
+    // import(Model::field, adapters...), or the import of a sealed, composite, callback or optional
+    // model field.
+    private fun IrBuilderWithScope.importField(
+        model: IrClass,
+        importer: IrValueParameter,
+        twin: IrType,
+        parameter: IrValueParameter,
+        finder: DeclarationFinder
     ): IrExpression {
         val importerClass = importer.type.classOrFail.owner.classId
         val reference = importerClass == Shuttle.Client.Adapter.ReferenceImporter.classId
+        val property = model.properties.single { it.name == parameter.name }
 
-        return irConstruct(twin.classOrFail.owner) { parameter ->
-            val property = model.properties.single { it.name == parameter.name }
-
-            parameter.fieldType.sealedModel?.let { (sealed, nullable) ->
-                val name = if (nullable) "importOptionalSealed" else "importSealed"
-                val modelType = model.fieldType(parameter.name)
-
-                return@irConstruct irResolvedCall(
-                    receiver = importer,
-                    name = Name.identifier(name),
-                    type = parameter.fieldType,
-                    arguments = listOf(
-                        irPropertyReference(model, property, modelType),
-                        irGetObject(sealed.adapterObject!!.symbol)
-                    )
-                )
-            }
-
-            if (parameter.fieldType.isComposite) {
-                val composite = composite(parameter.fieldType, finder)
-
-                return@irConstruct irResolvedCall(
-                    receiver = importer,
-                    name = Name.identifier("import$COMPOSITE"),
-                    type = parameter.fieldType,
-                    arguments = listOf(
-                        irPropertyReference(model, property, model.fieldType(parameter.name)),
-                        composite.mapper,
-                        composite.transfer
-                    )
-                )
-            }
-
-            // A defaulted field travels nullable, absent when a program leaves it out.
+        parameter.fieldType.sealedModel?.let { (sealed, nullable) ->
+            val name = if (nullable) "importOptionalSealed" else "importSealed"
             val modelType = model.fieldType(parameter.name)
-            val defaulted = parameter.fieldType.isOptional && !modelType.isMarkedNullable()
-            val fieldType = if (defaulted) modelType.makeNullable() else modelType
 
-            if (parameter.fieldType.isClientCallback) {
-                return@irConstruct irResolvedCall(
-                    receiver = importer,
-                    name = Name.identifier("importClientCallback"),
-                    type = parameter.fieldType,
-                    arguments = listOf(
-                        irPropertyReference(model, property, modelType),
-                        clientCallbackAdapter(modelType, finder)
-                    )
-                )
-            }
-
-            if (parameter.fieldType.isOptionalModel) {
-                return@irConstruct optional(
-                    importer = importer,
-                    model = model,
-                    property = property,
-                    type = parameter.fieldType,
-                    fieldType = fieldType,
-                    field = ModelField(twin.classOrFail.owner, parameter.name),
-                    finder = finder
-                )
-            }
-
-            irResolvedCall(
+            return irResolvedCall(
                 receiver = importer,
-                name = importName(fieldType),
+                name = Name.identifier(name),
                 type = parameter.fieldType,
-                arguments = listOf(irPropertyReference(model, property, fieldType)) + when {
-                    modelType.isPrimitiveArray -> {
-                        val element = modelElementOf(modelType, finder)
-
-                        listOf(
-                            asListLambda(modelType, element, finder),
-                            builtinAdapter(element, reference = false, finder = finder)
-                        )
-                    }
-
-                    parameter.fieldType.isMap -> {
-                        mapAdapters(parameter.fieldType, modelType, reference, finder)
-                    }
-
-                    // The elements of a collector go out, so they have export adapters.
-                    parameter.fieldType.isStream -> listOf(
-                        elementAdapter(
-                            stream = parameter.fieldType,
-                            modelType = modelType,
-                            reference = reference,
-                            finder = finder,
-                            export = parameter.fieldType.isCollector
-                        )
-                    )
-
-                    parameter.fieldType.isTuple -> {
-                        listOf(adapterOf(parameter.fieldType, modelType, reference, finder, false))
-                    }
-
-                    else -> listOfNotNull(adapter(parameter.fieldType, deep = true, finder))
-                }
+                arguments = listOf(
+                    irPropertyReference(model, property, modelType),
+                    irGetObject(sealed.adapterObject!!.symbol)
+                )
             )
         }
+
+        if (parameter.fieldType.isComposite) {
+            val composite = composite(parameter.fieldType, finder)
+
+            return irResolvedCall(
+                receiver = importer,
+                name = Name.identifier("import$COMPOSITE"),
+                type = parameter.fieldType,
+                arguments = listOf(
+                    irPropertyReference(model, property, model.fieldType(parameter.name)),
+                    composite.mapper,
+                    composite.transfer
+                )
+            )
+        }
+
+        // A defaulted field travels nullable, absent when a program leaves it out.
+        val modelType = model.fieldType(parameter.name)
+        val defaulted = parameter.fieldType.isOptional && !modelType.isMarkedNullable()
+        val fieldType = if (defaulted) modelType.makeNullable() else modelType
+
+        if (parameter.fieldType.isClientCallback) {
+            return irResolvedCall(
+                receiver = importer,
+                name = Name.identifier("importClientCallback"),
+                type = parameter.fieldType,
+                arguments = listOf(
+                    irPropertyReference(model, property, modelType),
+                    clientCallbackAdapter(modelType, finder)
+                )
+            )
+        }
+
+        if (parameter.fieldType.isOptionalModel) {
+            return optional(
+                importer = importer,
+                model = model,
+                property = property,
+                type = parameter.fieldType,
+                fieldType = fieldType,
+                field = ModelField(twin.classOrFail.owner, parameter.name),
+                finder = finder
+            )
+        }
+
+        return irResolvedCall(
+            receiver = importer,
+            name = importName(fieldType),
+            type = parameter.fieldType,
+            arguments = listOf(irPropertyReference(model, property, fieldType)) +
+                    importAdapters(parameter.fieldType, modelType, reference, finder)
+        )
+    }
+
+    // The adapters a regular import passes after the property.
+    private fun IrBuilderWithScope.importAdapters(
+        type: IrType,
+        modelType: IrType,
+        reference: Boolean,
+        finder: DeclarationFinder
+    ): List<IrExpression> = when {
+        modelType.isPrimitiveArray -> {
+            val element = modelElementOf(modelType, finder)
+
+            listOf(
+                asListLambda(modelType, element, finder),
+                builtinAdapter(element, reference = false, finder = finder)
+            )
+        }
+
+        type.isMap -> {
+            mapAdapters(type, modelType, reference, finder)
+        }
+
+        // The elements of a collector go out, so they have export adapters.
+        type.isStream -> listOf(
+            elementAdapter(
+                stream = type,
+                modelType = modelType,
+                reference = reference,
+                finder = finder,
+                export = type.isCollector
+            )
+        )
+
+        type.isTuple -> {
+            listOf(adapterOf(type, modelType, reference, finder, false))
+        }
+
+        else -> listOfNotNull(adapter(type, deep = true, finder))
     }
 
     // importOptionalModel(Model::field, adapter), or importDefaulted(Model::field, adapter) for a
@@ -1435,46 +1465,7 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
 
             val field = ModelField(twinClass, parameter.name)
 
-            val adapters = when {
-                parameter.fieldType.isComposite -> {
-                    val composite = composite(parameter.fieldType, finder)
-                    listOf(composite.mapper, composite.transfer)
-                }
-
-                parameter.fieldType.isOptionalModel -> {
-                    listOf(optionalAdapter(parameter.fieldType, field, finder, export = true))
-                }
-
-                parameter.fieldType.isMap -> mapAdapters(
-                    map = parameter.fieldType,
-                    modelType = field.modelType,
-                    reference = field.reference,
-                    finder = finder,
-                    export = true
-                )
-
-                parameter.fieldType.isCollection || parameter.fieldType.isFlow -> listOf(
-                    elementAdapter(
-                        stream = parameter.fieldType,
-                        modelType = field.modelType,
-                        reference = field.reference,
-                        finder = finder,
-                        export = true
-                    )
-                )
-
-                parameter.fieldType.isTuple -> listOf(
-                    tupleAdapter(
-                        tuple = parameter.fieldType,
-                        modelType = field.modelType,
-                        reference = field.reference,
-                        finder = finder,
-                        export = true
-                    )
-                )
-
-                else -> listOfNotNull(adapter(parameter.fieldType, deep = false, finder))
-            }
+            val adapters = exportAdapters(parameter.fieldType, field, finder)
 
             irResolvedCall(
                 receiver = exporter,
@@ -1484,6 +1475,50 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
                         adapters
             )
         }
+    }
+
+    // The adapters an export or a conversion passes for a field of its twin.
+    private fun IrBuilderWithScope.exportAdapters(
+        type: IrType,
+        field: ModelField,
+        finder: DeclarationFinder
+    ): List<IrExpression> = when {
+        type.isComposite -> {
+            val composite = composite(type, finder)
+            listOf(composite.mapper, composite.transfer)
+        }
+
+        type.isOptionalModel -> listOf(optionalAdapter(type, field, finder, export = true))
+
+        type.isMap -> mapAdapters(
+            map = type,
+            modelType = field.modelType,
+            reference = field.reference,
+            finder = finder,
+            export = true
+        )
+
+        type.isCollection || type.isFlow -> listOf(
+            elementAdapter(
+                stream = type,
+                modelType = field.modelType,
+                reference = field.reference,
+                finder = finder,
+                export = true
+            )
+        )
+
+        type.isTuple -> listOf(
+            tupleAdapter(
+                tuple = type,
+                modelType = field.modelType,
+                reference = field.reference,
+                finder = finder,
+                export = true
+            )
+        )
+
+        else -> listOfNotNull(adapter(type, deep = false, finder))
     }
 
     // Model(export.field.value, export.nested.value(Nested), ...)
@@ -1518,52 +1553,7 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
                 )
             }
 
-            val adapters = when {
-                property.type.isComposite -> {
-                    val composite = composite(property.type, finder)
-                    listOf(composite.mapper, composite.transfer)
-                }
-
-                property.type.isOptionalModel -> {
-                    val field = ModelField(twin, property.name)
-                    listOf(optionalAdapter(property.type, field, finder, export = true))
-                }
-
-                property.type.isMap -> {
-                    val field = ModelField(twin, property.name)
-
-                    mapAdapters(
-                        map = property.type,
-                        modelType = field.modelType,
-                        reference = field.reference,
-                        finder = finder,
-                        export = true
-                    )
-                }
-
-                property.type.isCollection || property.type.isFlow -> {
-                    val field = ModelField(twin, property.name)
-
-                    listOf(
-                        elementAdapter(
-                            stream = property.type,
-                            modelType = field.modelType,
-                            reference = field.reference,
-                            finder = finder,
-                            export = true
-                        )
-                    )
-                }
-
-                property.type.isTuple -> {
-                    val field = ModelField(twin, property.name)
-                    val type = property.type
-
-                    listOf(tupleAdapter(type, field.modelType, field.reference, finder, true))
-                }
-
-                else -> listOfNotNull(adapter(property.type, deep = false, finder))
-            }
+            val adapters = exportAdapters(property.type, ModelField(twin, property.name), finder)
 
             val getter = property.getter!!.symbol
             val value = irCall(getter, property.type).apply { arguments[0] = irGet(export) }

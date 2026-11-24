@@ -240,23 +240,6 @@ internal fun <R, N : NumberReference<N>> BlockScope<R>.sumLoop(
     return total
 }
 
-// The first element that beats every other, like Kotlin's max and min. An empty collection
-// throws NoSuchElementException when its first element is read.
-internal fun <R, N : NumberReference<N>> BlockScope<R>.bestLoop(
-    collection: CollectionReference<N>,
-    beats: (value: N, best: N) -> BooleanReference
-): N {
-    var best by Variable(collection.impl.first())
-
-    For(collection) { _, value ->
-        If(beats(value, best)) {
-            best = value
-        }
-    }
-
-    return best
-}
-
 internal fun <R, T, K : TypedReference<Comparable<*>>> BlockScope<R>.sortedByLoop(
     collection: CollectionReference<T>,
     selector: BlockScope<R>.(value: T) -> K,

@@ -6,20 +6,8 @@ import shuttle.internal.bytecode.Symbols
 
 public sealed class JumpInstruction(public val index: Short) : Instruction() {
 
-    override val instructionId: InstructionId
-        get() = JumpIfFalse
-
-    internal abstract class Codec<I : JumpInstruction>(private val instantiate: (Short) -> I) :
-        InstructionCodec<I> {
-
-        override fun BufferWriter.write(value: I) {
-            writeShort(value.index)
-        }
-
-        override fun BufferReader.read(): I = instantiate(
-            readShort()
-        )
-    }
+    internal abstract class Codec<I : JumpInstruction>(instantiate: (Short) -> I) :
+        ShortOperandCodec<I>(JumpInstruction::index, instantiate)
 }
 
 /**

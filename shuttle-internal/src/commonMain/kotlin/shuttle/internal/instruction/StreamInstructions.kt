@@ -17,16 +17,10 @@ public class ImportStreamInstruction(public val stream: Short) : StreamInstructi
     override fun toString(symbols: Symbols?): String =
         format("Import flow $stream", stream)
 
-    internal companion object Codec : InstructionCodec<ImportStreamInstruction> {
-
-        override fun BufferWriter.write(value: ImportStreamInstruction) {
-            writeShort(value.stream)
-        }
-
-        override fun BufferReader.read(): ImportStreamInstruction = ImportStreamInstruction(
-            stream = readShort()
-        )
-    }
+    internal companion object Codec : ShortOperandCodec<ImportStreamInstruction>(
+        operand = ImportStreamInstruction::stream,
+        instantiate = ::ImportStreamInstruction
+    )
 }
 
 /**
@@ -40,15 +34,10 @@ public class ImportNestedStreamInstruction(public val stream: Short) : StreamIns
     override fun toString(symbols: Symbols?): String =
         format("Import the nested flow $stream of the element", stream)
 
-    internal companion object Codec : InstructionCodec<ImportNestedStreamInstruction> {
-
-        override fun BufferWriter.write(value: ImportNestedStreamInstruction) {
-            writeShort(value.stream)
-        }
-
-        override fun BufferReader.read(): ImportNestedStreamInstruction =
-            ImportNestedStreamInstruction(stream = readShort())
-    }
+    internal companion object Codec : ShortOperandCodec<ImportNestedStreamInstruction>(
+        operand = ImportNestedStreamInstruction::stream,
+        instantiate = ::ImportNestedStreamInstruction
+    )
 }
 
 /**
@@ -62,15 +51,10 @@ public class ImportCollectorStreamInstruction(public val collector: Short) : Str
     override fun toString(symbols: Symbols?): String =
         format("Import flow collector $collector", collector)
 
-    internal companion object Codec : InstructionCodec<ImportCollectorStreamInstruction> {
-
-        override fun BufferWriter.write(value: ImportCollectorStreamInstruction) {
-            writeShort(value.collector)
-        }
-
-        override fun BufferReader.read(): ImportCollectorStreamInstruction =
-            ImportCollectorStreamInstruction(collector = readShort())
-    }
+    internal companion object Codec : ShortOperandCodec<ImportCollectorStreamInstruction>(
+        operand = ImportCollectorStreamInstruction::collector,
+        instantiate = ::ImportCollectorStreamInstruction
+    )
 }
 
 /**
@@ -88,16 +72,10 @@ public class ProduceStreamInstruction(public val endIndex: Short) : StreamInstru
         return format("Create a flow of the next instructions, then continue at $end", endIndex)
     }
 
-    internal companion object Codec : InstructionCodec<ProduceStreamInstruction> {
-
-        override fun BufferWriter.write(value: ProduceStreamInstruction) {
-            writeShort(value.endIndex)
-        }
-
-        override fun BufferReader.read(): ProduceStreamInstruction = ProduceStreamInstruction(
-            endIndex = readShort()
-        )
-    }
+    internal companion object Codec : ShortOperandCodec<ProduceStreamInstruction>(
+        operand = ProduceStreamInstruction::endIndex,
+        instantiate = ::ProduceStreamInstruction
+    )
 }
 
 /**
@@ -112,16 +90,10 @@ public class EmitStreamInstruction(public val fields: Short) : StreamInstruction
     override fun toString(symbols: Symbols?): String =
         format("Emit the element", fields)
 
-    internal companion object Codec : InstructionCodec<EmitStreamInstruction> {
-
-        override fun BufferWriter.write(value: EmitStreamInstruction) {
-            writeShort(value.fields)
-        }
-
-        override fun BufferReader.read(): EmitStreamInstruction = EmitStreamInstruction(
-            fields = readShort()
-        )
-    }
+    internal companion object Codec : ShortOperandCodec<EmitStreamInstruction>(
+        operand = EmitStreamInstruction::fields,
+        instantiate = ::EmitStreamInstruction
+    )
 }
 
 /**
@@ -184,16 +156,10 @@ public class PullStreamInstruction(public val field: Short) : StreamInstruction(
     override fun toString(symbols: Symbols?): String =
         format("Read field $field of the element", field)
 
-    internal companion object Codec : InstructionCodec<PullStreamInstruction> {
-
-        override fun BufferWriter.write(value: PullStreamInstruction) {
-            writeShort(value.field)
-        }
-
-        override fun BufferReader.read(): PullStreamInstruction = PullStreamInstruction(
-            field = readShort()
-        )
-    }
+    internal companion object Codec : ShortOperandCodec<PullStreamInstruction>(
+        operand = PullStreamInstruction::field,
+        instantiate = ::PullStreamInstruction
+    )
 }
 
 /**

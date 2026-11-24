@@ -17,7 +17,6 @@ import shuttle.client.program.CompiledProgram
 import shuttle.client.stream.Stream
 import shuttle.client.stream.InputCallback
 import shuttle.client.stream.StreamCollector
-import shuttle.internal.bytecode.Symbols
 import shuttle.internal.instruction.LocalPushVariableInstruction
 import shuttle.internal.session.CallbackLayouts
 import shuttle.internal.session.ProgramLayouts
@@ -68,8 +67,7 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
 
             val layouts = layouts(imports, exports, streams, collectors, callbacks)
             val outputs = exports.map { layouts.locals.getValue(it.variable.index) }
-            val symbolsBuilder = Symbols.builder()
-            val binary = compilation.toBinary(symbolsBuilder, layouts)
+            val binary = compilation.toBinary(layouts)
 
             CompiledProgram(
                 identifier = invoker.generateIdentifier(),
@@ -80,7 +78,7 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
                 streams = streams,
                 collectors = collectors,
                 callbacks = callbacks,
-                symbols = symbolsBuilder.build(),
+                symbols = compilation.symbols(),
                 frames = compilation.frames(),
                 binary = binary
             )

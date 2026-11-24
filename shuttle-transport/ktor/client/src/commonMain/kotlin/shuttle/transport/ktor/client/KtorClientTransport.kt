@@ -17,4 +17,4 @@ public fun KtorClientTransport(
     resumeTimeout: Duration = 30.seconds,
     idleTimeout: Duration = Duration.INFINITE,
     request: HttpRequestBuilder.() -> Unit = {}
-): ClientTransport = KtorClientTransportImpl(client, url, request, resumeTimeout, idleTimeout)
+): ClientTransport = KtorClientTransportImpl(client, url, resumeTimeout, idleTimeout, request)

@@ -1772,43 +1772,22 @@ internal class ClientServiceApi(
     // can list them.
     private val sealedObjectTypes: Set<ClassId> by lazy {
         val found = linkedSetOf<ClassId>()
-        val visited = mutableSetOf<ClassId>()
 
-        fun visitClass(classId: ClassId) {
-            if (!visited.add(classId)) {
-                return
-            }
-
+        walkClasses { classId ->
             val automatic = classId !in service.composites &&
                     session.ancestorMapper(classId, service.composites) == null
 
             // A subtype crosses as the objects of its root, which gets them.
-            if (automatic &&
-                session.automaticMapper(classId) == Shuttle.Adapter.SealedObjectMapper.classId
-            ) {
+            val objects = automatic &&
+                    session.automaticMapper(classId) == Shuttle.Adapter.SealedObjectMapper.classId
+
+            if (objects) {
                 found += session.sealedObjectRoot(classId)
-                return
             }
 
-            classId.heldFields(session).forEach { field ->
-                visitType(field.resolvedReturnType.fullyExpandedType(session), ::visitClass)
-            }
+            !objects
         }
 
-        fun visitSignature(type: SignatureType) {
-            visitClass(type.classId)
-            type.arguments.forEach(::visitSignature)
-        }
-
-        service.functions.forEach { function ->
-            val signature = function.signature
-            val types = listOfNotNull(signature.receiver, signature.output) +
-                    signature.parameters.map { it.second }
-
-            types.forEach(::visitSignature)
-        }
-
-        service.faults.forEach { visitClass(it.model) }
         found
     }
 
@@ -1816,15 +1795,30 @@ internal class ClientServiceApi(
     // cross through the mapper of their composite.
     private val compositeSubtypes: Set<ClassId> by lazy {
         val found = linkedSetOf<ClassId>()
+
+        walkClasses { classId ->
+            when {
+                classId in service.composites -> false
+
+                subtypeMapper(classId) != null -> {
+                    found += classId
+                    false
+                }
+
+                else -> true
+            }
+        }
+
+        found
+    }
+
+    // Visits each class the service passes once, its models and faults included. The classes the
+    // fields of a class hold are visited too when the visit of that class returns true.
+    private fun walkClasses(descends: (ClassId) -> Boolean) {
         val visited = mutableSetOf<ClassId>()
 
         fun visitClass(classId: ClassId) {
-            if (!visited.add(classId) || classId in service.composites) {
-                return
-            }
-
-            if (subtypeMapper(classId) != null) {
-                found += classId
+            if (!visited.add(classId) || !descends(classId)) {
                 return
             }
 
@@ -1847,7 +1841,6 @@ internal class ClientServiceApi(
         }
 
         service.faults.forEach { visitClass(it.model) }
-        found
     }
 
     private fun visitType(type: ConeKotlinType, visitClass: (ClassId) -> Unit) {

@@ -4,11 +4,9 @@ import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
-import org.jetbrains.kotlin.ir.IrElement
 import org.jetbrains.kotlin.ir.builders.IrBuilderWithScope
 import org.jetbrains.kotlin.ir.builders.declarations.addValueParameter
 import org.jetbrains.kotlin.ir.builders.declarations.buildFun
-import org.jetbrains.kotlin.ir.builders.irBlockBody
 import org.jetbrains.kotlin.ir.builders.irBoolean
 import org.jetbrains.kotlin.ir.builders.irCall
 import org.jetbrains.kotlin.ir.builders.irCallConstructor
@@ -26,7 +24,6 @@ import org.jetbrains.kotlin.ir.declarations.IrConstructor
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
 import org.jetbrains.kotlin.ir.declarations.IrField
-import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.declarations.IrValueParameter
 import org.jetbrains.kotlin.ir.expressions.IrExpression
@@ -48,9 +45,6 @@ import org.jetbrains.kotlin.ir.util.getPropertyGetter
 import org.jetbrains.kotlin.ir.util.parentAsClass
 import org.jetbrains.kotlin.ir.util.primaryConstructor
 import org.jetbrains.kotlin.ir.util.properties
-import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
-import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
-import org.jetbrains.kotlin.ir.visitors.acceptVoid
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames
@@ -69,19 +63,8 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
 
     private val stubs = mutableListOf<IrClass>()
 
-    fun generate(moduleFragment: IrModuleFragment) {
-        val declarations = mutableListOf<IrDeclaration>()
-
-        moduleFragment.acceptVoid(object : IrVisitorVoid() {
-
-            override fun visitElement(element: IrElement) {
-                if (element is IrDeclaration && element.isGenerated) {
-                    declarations += element
-                }
-
-                element.acceptChildrenVoid(this)
-            }
-        })
+    fun generate(generated: List<IrDeclaration>) {
+        val declarations = generated.filter { it.isGenerated }
 
         declarations.filterIsInstance<IrClass>()
             .filter { it.name == ClientServiceNames.stub }
@@ -332,7 +315,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
             val modelParameter = addValueParameter(ClientServiceNames.model, model.defaultType)
             val causeParameter = addValueParameter(ClientServiceNames.cause, cause)
 
-            body = DeclarationIrBuilder(pluginContext, symbol).irBlockBody {
+            buildBody(pluginContext) {
                 val rebuilt = irCall(reconstruction.symbol).apply {
                     arguments[0] = service(stub)
                     arguments[1] = irGet(modelParameter)
@@ -395,7 +378,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
     private fun constructor(constructor: IrConstructor) {
         val owner = constructor.parentAsClass
 
-        constructor.body = builder(constructor.symbol).irBlockBody {
+        constructor.buildBody(pluginContext) {
             +irDelegatingConstructorCall(irBuiltIns.anyClass.owner.primaryConstructor!!)
             +irInstanceInitializerCall(owner)
         }
@@ -434,7 +417,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         val finder = pluginContext.finderForSource(function.file)
         val declared = companion.parentAsClass.implementedService(finder)
 
-        function.body = builder(function.symbol).irBlockBody {
+        function.buildBody(pluginContext) {
             declared?.composites?.keys?.forEach { type ->
                 +registerComposite(registrars, type, declared)
             }
@@ -474,7 +457,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
 
         field.initializer = builder(field.symbol).irExprBody(initializer(field))
 
-        getter.body = builder(getter.symbol).irBlockBody {
+        getter.buildBody(pluginContext) {
             +irReturn(irGetField(irGet(getter.dispatchReceiverParameter!!), field))
         }
     }

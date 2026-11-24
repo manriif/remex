@@ -1,7 +1,7 @@
 package shuttle.client.field
 
+import shuttle.client.toShortChecking
 import shuttle.internal.instruction.PullExceptionInstruction
-import shuttle.internal.toShortChecking
 import shuttle.internal.value.ValueType
 import shuttle.reference.SealedReference
 import shuttle.adapter.SealedType

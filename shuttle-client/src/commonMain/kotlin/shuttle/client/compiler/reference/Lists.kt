@@ -2,6 +2,7 @@ package shuttle.client.compiler.reference
 
 import shuttle.adapter.SealedTwin
 import shuttle.client.dsl.literal.NullLiterals
+import shuttle.client.toShortChecking
 import shuttle.internal.instruction.AddAllListInstruction
 import shuttle.internal.instruction.AddArithmeticOperationInstruction
 import shuttle.internal.instruction.AddListInstruction
@@ -61,7 +62,6 @@ import shuttle.internal.instruction.ToListInstruction
 import shuttle.internal.instruction.ToMapInstruction
 import shuttle.internal.instruction.ToSetInstruction
 import shuttle.internal.instruction.ValuesMapInstruction
-import shuttle.internal.toShortChecking
 import shuttle.internal.value.ValueType
 import shuttle.reference.SealedReference
 import shuttle.client.dsl.reference.MutableEntryReference

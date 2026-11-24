@@ -23,9 +23,12 @@ internal class ShuttleIrGenerationExtension(
         adapters.addCaches()
 
         ServiceDefaultsIrGenerator(pluginContext).generate(moduleFragment)
-        ClientServiceIrGenerator(pluginContext).generate(moduleFragment)
-        ClientEnvironmentIrGenerator(pluginContext).generate(moduleFragment)
-        ServerServiceIrGenerator(pluginContext).generate(moduleFragment)
-        ServerEnvironmentIrGenerator(pluginContext).generate(moduleFragment)
+
+        val generated = moduleFragment.generatedDeclarations()
+
+        ClientServiceIrGenerator(pluginContext).generate(generated)
+        ClientEnvironmentIrGenerator(pluginContext).generate(generated)
+        ServerServiceIrGenerator(pluginContext).generate(generated)
+        ServerEnvironmentIrGenerator(pluginContext).generate(generated)
     }
 }

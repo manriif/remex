@@ -131,6 +131,7 @@ import shuttle.internal.instruction.LockMutexInstruction
 import shuttle.internal.instruction.LongConversionInstruction
 import shuttle.internal.instruction.LtComparisonOperationInstruction
 import shuttle.internal.instruction.LteComparisonOperationInstruction
+import shuttle.internal.instruction.MapInstruction
 import shuttle.internal.instruction.MarkTimeInstruction
 import shuttle.internal.instruction.MaxIndexListInstruction
 import shuttle.internal.instruction.MessageExceptionInstruction
@@ -355,6 +356,7 @@ internal class Task(
         is ConversionInstruction -> executeConversion(instruction)
         is LiteralInstruction -> executeLiteral(instruction)
         is ListInstruction -> executeList(instruction)
+        is MapInstruction -> executeMap(instruction)
         is SealedInstruction -> executeSealed(instruction)
         is ExceptionInstruction -> executeException(instruction)
         is RuntimeInstruction -> executeRuntime(instruction)
@@ -789,7 +791,13 @@ internal class Task(
                 val bytes = pop().asByteArray().toList()
                 push(invocation.handle(bytes.mapTo(ArrayList()) { leafElement(OfByte(it)) }))
             }
+        }
 
+        return true
+    }
+
+    private fun executeMap(instruction: MapInstruction): Boolean {
+        when (instruction) {
             is CreateMapInstruction -> createMap(instruction)
 
             is ToMapInstruction -> {

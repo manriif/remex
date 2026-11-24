@@ -132,20 +132,6 @@ class FuzzTest {
             connection.close()
         }
     }
-
-    private suspend fun doubled(transport: ClientTransport): Int {
-        val client = ShuttleClient(RoundTripClientEnvironment(), transport)
-
-        val doubled by client.programs.creating(Int.adapter, Int.adapter) { value ->
-            Return(value * Literal(2))
-        }
-
-        return try {
-            doubled(3)
-        } finally {
-            client.close()
-        }
-    }
 }
 
 // Keeps the values of each message its connections send, connection by connection.

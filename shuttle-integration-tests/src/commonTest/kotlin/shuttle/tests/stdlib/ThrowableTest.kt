@@ -1,7 +1,5 @@
 package shuttle.tests.stdlib
 
-import kotlinx.coroutines.test.runTest
-import shuttle.client.ShuttleClient
 import shuttle.client.adapter.adapter
 import shuttle.client.stdlib.dsl.ClassCastException
 import shuttle.client.stdlib.dsl.GetValue
@@ -10,10 +8,7 @@ import shuttle.client.stdlib.dsl.IllegalStateException
 import shuttle.client.stdlib.dsl.NoSuchElementException
 import shuttle.client.stdlib.dsl.RuntimeException
 import shuttle.client.stdlib.dsl.Throwable
-import shuttle.server.ShuttleServer
-import shuttle.tests.RoundTripClientEnvironment
-import shuttle.tests.RoundTripServerEnvironment
-import shuttle.tests.TestTransport
+import shuttle.tests.roundTrip
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -22,7 +17,7 @@ class ThrowableTest {
     // Like Kotlin, a caught throwable gives its message and its cause, which is tested and
     // narrowed to a fault with is, as and as?.
     @Test
-    fun cause() = run { client ->
+    fun cause() = roundTrip { client ->
         val cause by client.programs.creating(String.adapter, String.adapter) { text ->
             var found by "none"
             var checks by "none"
@@ -54,7 +49,7 @@ class ThrowableTest {
     // A throwable of the server, caught as any throwable, gives its Kotlin message, and as fails
     // like Kotlin's with a ClassCastException.
     @Test
-    fun anyThrowable() = run { client ->
+    fun anyThrowable() = roundTrip { client ->
         val caught by client.programs.creating(String.adapter, String.adapter) { key ->
             var message by "none"
             var cast by "none"
@@ -77,19 +72,4 @@ class ThrowableTest {
 
         assertEquals("Key z is missing in the map./cast", caught("z"))
     }
-
-    private fun run(block: suspend (ShuttleClient<RoundTripClientEnvironment>) -> Unit) =
-        runTest {
-            val transport = TestTransport()
-            val server = ShuttleServer.local(RoundTripServerEnvironment(), transport)
-            val client = ShuttleClient(RoundTripClientEnvironment(), transport)
-
-            try {
-                block(client)
-            } finally {
-                client.close()
-                server.close()
-                transport.close()
-            }
-        }
 }

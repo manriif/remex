@@ -3,6 +3,7 @@ package shuttle.compiler.fir.adapter
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.descriptors.ClassKind.OBJECT
 import org.jetbrains.kotlin.diagnostics.DiagnosticReporter
+import org.jetbrains.kotlin.diagnostics.KtDiagnosticFactory1
 import org.jetbrains.kotlin.diagnostics.reportOn
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.analysis.checkers.context.CheckerContext
@@ -38,6 +39,7 @@ import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.isNullableAny
 import org.jetbrains.kotlin.fir.types.isSubtypeOf
 import org.jetbrains.kotlin.fir.types.type
+import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import shuttle.compiler.Kotlinx
@@ -68,13 +70,56 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             return
         }
 
-        fun annotationSource(twin: Twin) =
-            declaration.getAnnotationByClassId(twin.annotation, session)?.source
+        checkAnnotations(declaration, twins, session)
 
+        val fault = FaultTwin in twins
+        val sealed = declaration.symbol.isSealedModel(session)
+
+        // A generic model is adapted by an instance its type arguments build, from the adapter
+        // of each. It has a single twin, never imports a defaulted field, and its type
+        // parameters stand for any type.
+        if (declaration.unsupportedGeneric(twins, sealed, fault)) {
+            reportOnTwins(declaration, twins, ShuttleErrors.UNSUPPORTED_GENERIC_MODEL, session)
+            return
+        }
+
+        val firstSource = declaration.annotationSource(twins.first(), session)
+
+        // A sealed model is checked through its cases.
+        if (sealed && !declaration.isInner && declaration.typeParameters.isEmpty()) {
+            checkSealed(declaration, firstSource, twins, session)
+            return
+        }
+
+        if (declaration.symbol.isSealedCase(session)) {
+            checkCase(declaration, firstSource, session)
+        }
+
+        val constructor = declaration.symbol.primaryConstructorIfAny(session)
+
+        if (declaration.invalidKind(constructor, fault)) {
+            reportOnTwins(declaration, twins, ShuttleErrors.INVALID_MODEL, session)
+            return
+        }
+
+        // Every fault descends from the builtin Throwable fault, through faults only.
+        if (fault && declaration.symbol.classId != Shuttle.Stdlib.throwable) {
+            checkFaultParent(declaration, session)
+        }
+
+        checkParameters(declaration, constructor, twins, fault, session)
+    }
+
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    private fun checkAnnotations(
+        declaration: FirRegularClass,
+        twins: List<Twin>,
+        session: FirSession
+    ) {
         // Twins sharing a name would generate the same nested class.
         twins.groupBy { it.name }.values.filter { it.size > 1 }.forEach { (first, second) ->
             reporter.reportOn(
-                annotationSource(second),
+                declaration.annotationSource(second, session),
                 ShuttleErrors.CONFLICTING_MODEL_ANNOTATIONS,
                 first.annotation,
                 second.annotation
@@ -88,7 +133,7 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
             if (transfer in twins) {
                 present.forEach { twin ->
                     reporter.reportOn(
-                        annotationSource(twin),
+                        declaration.annotationSource(twin, session),
                         ShuttleErrors.CONFLICTING_MODEL_ANNOTATIONS,
                         transfer.annotation,
                         twin.annotation
@@ -96,7 +141,7 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
                 }
             } else if (present.size == replaced.size) {
                 reporter.reportOn(
-                    annotationSource(present.last()),
+                    declaration.annotationSource(present.last(), session),
                     ShuttleErrors.TRANSFER_MODEL_EXPECTED,
                     present.first().annotation,
                     present.last().annotation,
@@ -104,76 +149,47 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
                 )
             }
         }
+    }
 
-        val constructor = declaration.symbol.primaryConstructorIfAny(session)
-        val fault = FaultTwin in twins
-
-        val sealed = declaration.symbol.isSealedModel(session)
-
-        // A generic model is adapted by an instance its type arguments build, from the adapter
-        // of each. It has a single twin, never imports a defaulted field, and its type
-        // parameters stand for any type.
-        if (declaration.typeParameters.isNotEmpty()) {
-            val bounded = declaration.typeParameters.any { parameter ->
-                parameter.symbol.resolvedBounds.any { !it.coneType.isNullableAny }
-            }
-
-            val unsupported = twins.size > 1 || bounded || sealed ||
-                    FunctionInputTwin in twins || fault
-
-            if (unsupported) {
-                twins.forEach { twin ->
-                    reporter.reportOn(
-                        annotationSource(twin),
-                        ShuttleErrors.UNSUPPORTED_GENERIC_MODEL,
-                        twin.annotation
-                    )
-                }
-
-                return
-            }
+    private fun FirRegularClass.unsupportedGeneric(
+        twins: List<Twin>,
+        sealed: Boolean,
+        fault: Boolean
+    ): Boolean {
+        if (typeParameters.isEmpty()) {
+            return false
         }
 
-        // A sealed model is checked through its cases.
-        if (sealed && !declaration.isInner && declaration.typeParameters.isEmpty()) {
-            checkSealed(declaration, annotationSource(twins.first()), twins, session)
-            return
+        val bounded = typeParameters.any { parameter ->
+            parameter.symbol.resolvedBounds.any { !it.coneType.isNullableAny }
         }
 
-        if (declaration.symbol.isSealedCase(session)) {
-            checkCase(declaration, annotationSource(twins.first()), session)
-        }
+        return twins.size > 1 || bounded || sealed || FunctionInputTwin in twins || fault
+    }
 
-        // A fault may be abstract, as a group of faults. An object is a model without fields.
-        val objectModel = declaration.classKind == OBJECT
+    // A fault may be abstract, as a group of faults. An object is a model without fields.
+    private fun FirRegularClass.invalidKind(
+        constructor: FirConstructorSymbol?,
+        fault: Boolean
+    ): Boolean {
+        val objectModel = classKind == OBJECT
 
-        if (
-            constructor == null && !objectModel ||
-            declaration.classKind != CLASS && !objectModel ||
-            (declaration.isAbstract || declaration.isSealed) && !fault ||
-            declaration.isInner
-        ) {
-            twins.forEach { twin ->
-                reporter.reportOn(
-                    annotationSource(twin),
-                    ShuttleErrors.INVALID_MODEL,
-                    twin.annotation
-                )
-            }
+        return constructor == null && !objectModel ||
+                classKind != CLASS && !objectModel ||
+                (isAbstract || isSealed) && !fault ||
+                isInner
+    }
 
-            return
-        }
-
-        // Every fault descends from the builtin Throwable fault, through faults only.
-        if (fault && declaration.symbol.classId != Shuttle.Stdlib.throwable) {
-            checkFaultParent(declaration, session)
-        }
-
+    // Each constructor parameter must be a property, of a type every twin maps.
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    private fun checkParameters(
+        declaration: FirRegularClass,
+        constructor: FirConstructorSymbol?,
+        twins: List<Twin>,
+        fault: Boolean,
+        session: FirSession
+    ) {
         val properties = mutableSetOf<FirValueParameterSymbol>()
-
-        // A type parameter stands for itself, any type its uses give it.
-        val typeParameters = declaration.symbol.typeParameterSymbols
-            .associateWith { it.defaultType }
 
         declaration.processAllDeclarations(session) { symbol ->
             (symbol as? FirPropertySymbol)?.correspondingValueParameterFromPrimaryConstructor?.let(
@@ -205,62 +221,90 @@ internal object AdapterChecker : FirDeclarationChecker<FirRegularClass>(Common) 
                 continue
             }
 
-            val type = parameter.resolvedReturnType
-
             // The compiler already reports unresolved types.
-            if (type is ConeErrorType) {
-                continue
+            if (parameter.resolvedReturnType !is ConeErrorType) {
+                checkField(declaration, parameter, twins, fault, session)
             }
-
-            val source = parameter.resolvedReturnTypeRef.source
-            val fields = twins.map { it to it.field(type, session, typeParameters) }
-
-            val unsupported = fields.any { (_, field) ->
-                field == Unsupported
-            }
-
-            if (unsupported) {
-                reporter.reportOn(source, ShuttleErrors.UNSUPPORTED_TYPE, type)
-            }
-
-            fields.forEach { (twin, field) ->
-                when (field) {
-                    Stream -> reporter.reportOn(
-                        source,
-                        ShuttleErrors.STREAM_IN_OUTPUT,
-                        twin.annotation
-                    )
-
-                    HotFlow -> reporter.reportOn(source, ShuttleErrors.HOT_FLOW)
-
-                    is Case -> {
-                        reporter.reportOn(source, ShuttleErrors.SEALED_CASE_FIELD, field.model)
-                    }
-
-                    is Unannotated -> reporter.reportOn(
-                        source,
-                        ShuttleErrors.MISSING_MODEL_ANNOTATION,
-                        field.model,
-                        field.allowed.map { it.annotation }
-                    )
-
-                    is Mapped, Unsupported -> Unit
-                }
-            }
-
-            // A model crosses as the leaves of all its fields, so one holding itself through them
-            // never ends.
-            if (type.flattens(declaration.symbol.classId, session)) {
-                reporter.reportOn(
-                    source,
-                    ShuttleErrors.RECURSIVE_MODEL_FIELD,
-                    declaration.symbol.classId
-                )
-            }
-
-            checkHeldTypes(type, source, twins, fault, session)
         }
     }
+
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    private fun checkField(
+        declaration: FirRegularClass,
+        parameter: FirValueParameterSymbol,
+        twins: List<Twin>,
+        fault: Boolean,
+        session: FirSession
+    ) {
+        val type = parameter.resolvedReturnType
+        val source = parameter.resolvedReturnTypeRef.source
+
+        // A type parameter stands for itself, any type its uses give it.
+        val typeParameters = declaration.symbol.typeParameterSymbols
+            .associateWith { it.defaultType }
+
+        val fields = twins.map { it to it.field(type, session, typeParameters) }
+
+        val unsupported = fields.any { (_, field) ->
+            field == Unsupported
+        }
+
+        if (unsupported) {
+            reporter.reportOn(source, ShuttleErrors.UNSUPPORTED_TYPE, type)
+        }
+
+        fields.forEach { (twin, field) ->
+            when (field) {
+                Stream -> reporter.reportOn(
+                    source,
+                    ShuttleErrors.STREAM_IN_OUTPUT,
+                    twin.annotation
+                )
+
+                HotFlow -> reporter.reportOn(source, ShuttleErrors.HOT_FLOW)
+
+                is Case -> {
+                    reporter.reportOn(source, ShuttleErrors.SEALED_CASE_FIELD, field.model)
+                }
+
+                is Unannotated -> reporter.reportOn(
+                    source,
+                    ShuttleErrors.MISSING_MODEL_ANNOTATION,
+                    field.model,
+                    field.allowed.map { it.annotation }
+                )
+
+                is Mapped, Unsupported -> Unit
+            }
+        }
+
+        // A model crosses as the leaves of all its fields, so one holding itself through them
+        // never ends.
+        if (type.flattens(declaration.symbol.classId, session)) {
+            reporter.reportOn(
+                source,
+                ShuttleErrors.RECURSIVE_MODEL_FIELD,
+                declaration.symbol.classId
+            )
+        }
+
+        checkHeldTypes(type, source, twins, fault, session)
+    }
+
+    context(context: CheckerContext, reporter: DiagnosticReporter)
+    private fun reportOnTwins(
+        declaration: FirRegularClass,
+        twins: List<Twin>,
+        error: KtDiagnosticFactory1<ClassId>,
+        session: FirSession
+    ) {
+        twins.forEach { twin ->
+            reporter.reportOn(declaration.annotationSource(twin, session), error, twin.annotation)
+        }
+    }
+
+    private fun FirRegularClass.annotationSource(twin: Twin, session: FirSession) =
+        getAnnotationByClassId(twin.annotation, session)?.source
 
     // What a field holds through its type arguments and nested models, at any depth.
     context(context: CheckerContext, reporter: DiagnosticReporter)

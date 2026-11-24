@@ -1,8 +1,6 @@
 package shuttle.tests.stdlib
 
-import kotlinx.coroutines.test.runTest
 import shuttle.annotation.ProgramOutput
-import shuttle.client.ShuttleClient
 import shuttle.client.adapter.adapter
 import shuttle.client.stdlib.dsl.Contains
 import shuttle.client.stdlib.dsl.ContainsMatchIn
@@ -24,10 +22,7 @@ import shuttle.client.stdlib.dsl.SplitToSequence
 import shuttle.client.stdlib.dsl.ToList
 import shuttle.client.stdlib.dsl.ToRegex
 import shuttle.client.stdlib.dsl.Value
-import shuttle.server.ShuttleServer
-import shuttle.tests.RoundTripClientEnvironment
-import shuttle.tests.RoundTripServerEnvironment
-import shuttle.tests.TestTransport
+import shuttle.tests.roundTrip
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -60,7 +55,7 @@ class RegexTest {
 
     // A match stays on the server, programs read it through its members and move to the next.
     @Test
-    fun matches() = run { client ->
+    fun matches() = roundTrip { client ->
         val matched by client.programs.creating(String.adapter, Matched) { text ->
             val regex by Literal("([a-z]+)(\\d)").ToRegex()
             val first by regex.Find(text).OrThrow()
@@ -91,7 +86,7 @@ class RegexTest {
 
     // A regex literal crosses with its options.
     @Test
-    fun searches() = run { client ->
+    fun searches() = roundTrip { client ->
         val searched by client.programs.creating(String.adapter, Searched) { text ->
             val digits by Literal(Regex("\\d+"))
             val letters by Literal(Regex("[a-z]+", RegexOption.IGNORE_CASE))
@@ -122,19 +117,4 @@ class RegexTest {
         assertEquals("[a-z]+", result.pattern)
         assertEquals(1, result.options)
     }
-
-    private fun run(block: suspend (ShuttleClient<RoundTripClientEnvironment>) -> Unit) =
-        runTest {
-            val transport = TestTransport()
-            val server = ShuttleServer.local(RoundTripServerEnvironment(), transport)
-            val client = ShuttleClient(RoundTripClientEnvironment(), transport)
-
-            try {
-                block(client)
-            } finally {
-                client.close()
-                server.close()
-                transport.close()
-            }
-        }
 }

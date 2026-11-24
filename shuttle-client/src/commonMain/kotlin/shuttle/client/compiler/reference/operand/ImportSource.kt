@@ -28,13 +28,13 @@ import shuttle.client.stream.Stream
 import shuttle.client.stream.StreamCollector
 import shuttle.client.stream.StreamLayout
 import shuttle.client.stream.StreamSource
+import shuttle.client.toShortChecking
 import shuttle.internal.instruction.ImportCallbackLambdaInstruction
 import shuttle.internal.instruction.ImportCollectorStreamInstruction
 import shuttle.internal.instruction.ImportStreamInstruction
 import shuttle.internal.instruction.NullLiteralInstruction
 import shuttle.internal.session.Leaf
 import shuttle.internal.session.leaf
-import shuttle.internal.toShortChecking
 import shuttle.internal.value.ValueType
 import shuttle.resource.ResourceHandle
 

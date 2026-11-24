@@ -25,6 +25,7 @@ import shuttle.client.stdlib.dsl.Sin
 import shuttle.client.stdlib.dsl.Tan
 import shuttle.client.stdlib.dsl.Truncate
 import shuttle.client.stdlib.dsl.WithSign
+import shuttle.tests.roundTrip
 import kotlin.math.acos
 import kotlin.math.asin
 import kotlin.math.atan
@@ -52,7 +53,7 @@ import kotlin.test.assertEquals
 class MathFunctionsTest {
 
     @Test
-    fun doubles() = stdlib { client ->
+    fun doubles() = roundTrip { client ->
         val computed by client.programs.creating(Double.adapter, Results) { x ->
             val y = Literal(0.75)
 
@@ -89,7 +90,7 @@ class MathFunctionsTest {
     }
 
     @Test
-    fun floats() = stdlib { client ->
+    fun floats() = roundTrip { client ->
         val computed by client.programs.creating(Float.adapter, Results) { x ->
             val y = Literal(0.75f)
 
@@ -127,7 +128,7 @@ class MathFunctionsTest {
 
     // Rounding, which fails on a value that is not a number, like Kotlin's.
     @Test
-    fun rounding() = stdlib { client ->
+    fun rounding() = roundTrip { client ->
         val computed by client.programs.creating(Double.adapter, Results) { x ->
             val single = x.ToFloat()
 

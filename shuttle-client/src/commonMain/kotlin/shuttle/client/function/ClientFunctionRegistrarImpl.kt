@@ -10,7 +10,7 @@ import shuttle.client.invocable.InvocableFunction
 import shuttle.client.invocable.Invoker
 import shuttle.client.adapter.UnitReferenceAdapter
 import shuttle.client.service.FunctionSignature
-import shuttle.internal.toShortChecking
+import shuttle.client.toShortChecking
 import shuttle.utils.closeable.CloseableScope
 
 internal class ClientFunctionRegistrarImpl(

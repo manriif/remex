@@ -117,8 +117,7 @@ class BlockingTest {
     private fun blocking(
         block: suspend (ShuttleClient<BlockingClientEnvironment>, BlockingServerService) -> Unit
     ) = runTest {
-        val executor = Executors.newSingleThreadExecutor { Thread(it, BLOCKING_THREAD) }
-        val dispatcher = executor.asCoroutineDispatcher()
+        val dispatcher = blockingDispatcher()
         val transport = TestTransport()
         val service = BlockingServerService()
         val server = ShuttleServer.local(
@@ -138,13 +137,18 @@ class BlockingTest {
             dispatcher.close()
         }
     }
-
-    // In debug mode, coroutines append their name to the thread name.
-    private val String.isBlocking: Boolean
-        get() = startsWith(BLOCKING_THREAD)
-
-    private companion object {
-
-        const val BLOCKING_THREAD = "blocking"
-    }
 }
+
+///////////////////////////////////////////////////////////////////////////
+// Blocking thread
+///////////////////////////////////////////////////////////////////////////
+
+// The dispatcher of blocking calls, whose single thread tells them apart.
+internal fun blockingDispatcher() =
+    Executors.newSingleThreadExecutor { Thread(it, BLOCKING_THREAD) }.asCoroutineDispatcher()
+
+// In debug mode, coroutines append their name to the thread name.
+internal val String.isBlocking: Boolean
+    get() = startsWith(BLOCKING_THREAD)
+
+private const val BLOCKING_THREAD = "blocking"

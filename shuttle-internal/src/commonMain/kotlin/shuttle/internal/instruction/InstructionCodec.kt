@@ -11,6 +11,22 @@ internal interface InstructionCodec<I : Instruction> {
 }
 
 ///////////////////////////////////////////////////////////////////////////
+// Short operand
+///////////////////////////////////////////////////////////////////////////
+
+internal abstract class ShortOperandCodec<I : Instruction>(
+    private val operand: (I) -> Short,
+    private val instantiate: (Short) -> I
+) : InstructionCodec<I> {
+
+    override fun BufferWriter.write(value: I) {
+        writeShort(operand(value))
+    }
+
+    override fun BufferReader.read(): I = instantiate(readShort())
+}
+
+///////////////////////////////////////////////////////////////////////////
 // Extensions
 ///////////////////////////////////////////////////////////////////////////
 

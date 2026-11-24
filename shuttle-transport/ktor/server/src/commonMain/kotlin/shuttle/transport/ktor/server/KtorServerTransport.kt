@@ -35,8 +35,8 @@ public interface KtorConnection<out M> : Connection {
 ///////////////////////////////////////////////////////////////////////////
 
 public fun <M> KtorServerTransport(
-    maxMessageSize: Long = DefaultMaxMessageSize,
+    maxMessageSize: Long = DEFAULT_MAX_MESSAGE_SIZE,
     resumeTimeout: Duration = 30.seconds
 ): KtorServerTransport<M> = KtorServerTransportImpl(maxMessageSize, resumeTimeout)
 
-private const val DefaultMaxMessageSize = 16L * 1024 * 1024
+private const val DEFAULT_MAX_MESSAGE_SIZE = 16L * 1024 * 1024

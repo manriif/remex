@@ -37,7 +37,6 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.shuttleTransport.ktor.shuttleTransportKtorCore)
-            implementation(projects.shuttleUtils)
             api(projects.shuttleTransport.shuttleTransportCore)
             api(libs.ktor.serverWebsockets)
         }

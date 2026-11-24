@@ -1,12 +1,13 @@
 package shuttle.tests.split
 
-import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.test.runTest
 import shuttle.client.ShuttleClient
 import shuttle.client.adapter.adapter
 import shuttle.server.ServerEnvironmentFactory
 import shuttle.server.ShuttleServer
 import shuttle.tests.TestTransport
+import shuttle.tests.blocking.blockingDispatcher
+import shuttle.tests.blocking.isBlocking
 import shuttle.tests.split.dsl.Account
 import shuttle.tests.split.dsl.Add
 import shuttle.tests.split.dsl.Balance
@@ -15,7 +16,6 @@ import shuttle.tests.split.dsl.Snapshot
 import shuttle.tests.split.dsl.ThreadName
 import shuttle.tests.split.dsl.Total
 import shuttle.transport.Connection
-import java.util.concurrent.Executors
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -72,8 +72,7 @@ class SplitTest {
         environment: ServerEnvironmentFactory<Connection>,
         block: suspend (ShuttleClient<SplitClientEnvironment>) -> Unit
     ) = runTest {
-        val executor = Executors.newSingleThreadExecutor { Thread(it, BLOCKING_THREAD) }
-        val dispatcher = executor.asCoroutineDispatcher()
+        val dispatcher = blockingDispatcher()
         val transport = TestTransport()
         val server = ShuttleServer.local(environment, transport, blockingDispatcher = dispatcher)
         val client = ShuttleClient(SplitClientEnvironment(), transport)
@@ -86,13 +85,5 @@ class SplitTest {
             transport.close()
             dispatcher.close()
         }
-    }
-
-    private val String.isBlocking: Boolean
-        get() = startsWith(BLOCKING_THREAD)
-
-    private companion object {
-
-        const val BLOCKING_THREAD = "blocking"
     }
 }

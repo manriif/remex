@@ -30,20 +30,6 @@ class InstallTest {
             transport.close()
         }
     }
-
-    private suspend fun doubled(transport: ClientTransport): Int {
-        val client = ShuttleClient(RoundTripClientEnvironment(), transport)
-
-        val doubled by client.programs.creating(Int.adapter, Int.adapter) { value ->
-            Return(value * Literal(2))
-        }
-
-        return try {
-            doubled(3)
-        } finally {
-            client.close()
-        }
-    }
 }
 
 // Counts the messages its connections send.
@@ -61,5 +47,24 @@ private class CountingTransport(private val transport: ClientTransport) : Client
                 connection.send(message)
             }
         }
+    }
+}
+
+///////////////////////////////////////////////////////////////////////////
+// Program
+///////////////////////////////////////////////////////////////////////////
+
+// Doubles a value with a program of a client over the transport.
+internal suspend fun doubled(transport: ClientTransport): Int {
+    val client = ShuttleClient(RoundTripClientEnvironment(), transport)
+
+    val doubled by client.programs.creating(Int.adapter, Int.adapter) { value ->
+        Return(value * Literal(2))
+    }
+
+    return try {
+        doubled(3)
+    } finally {
+        client.close()
     }
 }

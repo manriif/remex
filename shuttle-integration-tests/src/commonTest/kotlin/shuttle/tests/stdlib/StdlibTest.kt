@@ -1,8 +1,6 @@
 package shuttle.tests.stdlib
 
-import kotlinx.coroutines.test.runTest
 import shuttle.annotation.ProgramOutput
-import shuttle.client.ShuttleClient
 import shuttle.client.adapter.adapter
 import shuttle.client.invocable.await
 import shuttle.client.stdlib.dsl.Abs
@@ -47,10 +45,7 @@ import shuttle.client.stdlib.dsl.ToIntOrNull
 import shuttle.client.stdlib.dsl.ToIsoString
 import shuttle.client.stdlib.dsl.plus
 import shuttle.client.stdlib.dsl.unaryMinus
-import shuttle.server.ShuttleServer
-import shuttle.tests.RoundTripClientEnvironment
-import shuttle.tests.RoundTripServerEnvironment
-import shuttle.tests.TestTransport
+import shuttle.tests.roundTrip
 import kotlin.io.encoding.Base64
 import kotlin.random.Random
 import kotlin.test.Test
@@ -125,7 +120,7 @@ class Texts(
 class StdlibTest {
 
     @Test
-    fun numbers() = run { client ->
+    fun numbers() = roundTrip { client ->
         val computed by client.programs.creating(Text, Numbers) { text ->
             Return(
                 Numbers(
@@ -157,7 +152,7 @@ class StdlibTest {
 
     // A byte array literal, and unsigned literals with their arithmetic.
     @Test
-    fun bytesAndUnsigned() = run { client ->
+    fun bytesAndUnsigned() = roundTrip { client ->
         val described by client.programs.creating(Int.adapter, String.adapter) { _ ->
             val text = Literal(byteArrayOf(104, 105)).DecodeToString()
             Return(text + "/" + (Literal(2u) + Literal(3u)).ToString())
@@ -167,7 +162,7 @@ class StdlibTest {
     }
 
     @Test
-    fun encodings() = run { client ->
+    fun encodings() = roundTrip { client ->
         val encoded by client.programs.creating(Text, Encoded) { text ->
             val bytes = text.value.EncodeToByteArray()
 
@@ -196,7 +191,7 @@ class StdlibTest {
     }
 
     @Test
-    fun times() = run { client ->
+    fun times() = roundTrip { client ->
         val parsed by client.programs.creating(Text, Times) { text ->
             val duration = Duration.Parse(text.value)
             val instant = Instant.Parse(Literal("1970-01-01T00:00:10Z"))
@@ -229,7 +224,7 @@ class StdlibTest {
     }
 
     @Test
-    fun texts() = run { client ->
+    fun texts() = roundTrip { client ->
         val read by client.programs.creating(Text, Texts) { text ->
             val path = text.value
 
@@ -280,19 +275,4 @@ class StdlibTest {
         assertEquals(3, result.lastSlash)
         assertEquals(1, result.lastBefore)
     }
-
-    private fun run(block: suspend (ShuttleClient<RoundTripClientEnvironment>) -> Unit) =
-        runTest {
-            val transport = TestTransport()
-            val server = ShuttleServer.local(RoundTripServerEnvironment(), transport)
-            val client = ShuttleClient(RoundTripClientEnvironment(), transport)
-
-            try {
-                block(client)
-            } finally {
-                client.close()
-                server.close()
-                transport.close()
-            }
-        }
 }

@@ -4,14 +4,15 @@ import kotlinx.coroutines.CoroutineScope
 import shuttle.adapter.Mapper
 import shuttle.client.program.CompiledProgram
 import shuttle.client.session.SessionManager
-import shuttle.internal.getAndIncrementChecking
-import shuttle.utils.closeable.UnsafeCloseableScope
+import shuttle.client.toShortChecking
+import shuttle.utils.closeable.AtomicCloseableScope
 import kotlin.concurrent.atomics.AtomicInt
+import kotlin.concurrent.atomics.fetchAndIncrement
 
 internal class Invoker(
     private val coroutineScope: CoroutineScope,
     private val sessions: () -> SessionManager
-) : UnsafeCloseableScope() {
+) : AtomicCloseableScope() {
 
     private val nextProgramId = AtomicInt(Short.MIN_VALUE.toInt())
 
@@ -19,7 +20,7 @@ internal class Invoker(
     val composites = mutableMapOf<Mapper<*, *>, Long>()
 
     fun generateIdentifier(): Short = notClosed {
-        nextProgramId.getAndIncrementChecking(Short.MAX_VALUE) {
+        nextProgramId.fetchAndIncrement().toShortChecking {
             "Reached the maximum number of programs that can be created"
         }
     }

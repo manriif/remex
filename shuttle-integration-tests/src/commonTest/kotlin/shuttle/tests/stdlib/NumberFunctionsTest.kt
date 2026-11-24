@@ -30,6 +30,7 @@ import shuttle.client.stdlib.dsl.ToULong
 import shuttle.client.stdlib.dsl.ToUShort
 import shuttle.client.stdlib.dsl.Xor
 import shuttle.client.stdlib.dsl.rem
+import shuttle.tests.roundTrip
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -37,7 +38,7 @@ import kotlin.test.assertEquals
 class NumberFunctionsTest {
 
     @Test
-    fun ints() = stdlib { client ->
+    fun ints() = roundTrip { client ->
         val computed by client.programs.creating(Int.adapter, Results) { x ->
             Results(
                 ListOf(
@@ -68,7 +69,7 @@ class NumberFunctionsTest {
     }
 
     @Test
-    fun longs() = stdlib { client ->
+    fun longs() = roundTrip { client ->
         val computed by client.programs.creating(Long.adapter, Results) { x ->
             Results(
                 ListOf(
@@ -100,7 +101,7 @@ class NumberFunctionsTest {
     }
 
     @Test
-    fun unsigned() = stdlib { client ->
+    fun unsigned() = roundTrip { client ->
         val computed by client.programs.creating(Int.adapter, Results) { x ->
             val byte = x.ToUByte()
             val byteMask = Literal(0x0F).ToUByte()
@@ -154,7 +155,7 @@ class NumberFunctionsTest {
 
     // The random values a program draws, which only their shape tells apart from Kotlin's.
     @Test
-    fun random() = stdlib { client ->
+    fun random() = roundTrip { client ->
         val computed by client.programs.creating(Int.adapter, Results) { size ->
             val flip by Random.NextBoolean()
 

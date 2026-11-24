@@ -1,22 +1,11 @@
 package shuttle.internal.instruction
 
-import shuttle.internal.bytecode.BufferReader
-import shuttle.internal.bytecode.BufferWriter
 import shuttle.internal.bytecode.Symbols
 
 public sealed class VariableInstruction(public val index: Short) : Instruction() {
 
-    internal abstract class Codec<I : VariableInstruction>(private val instantiate: (Short) -> I) :
-        InstructionCodec<I> {
-
-        override fun BufferWriter.write(value: I) {
-            writeShort(value.index)
-        }
-
-        override fun BufferReader.read(): I = instantiate(
-            readShort()
-        )
-    }
+    internal abstract class Codec<I : VariableInstruction>(instantiate: (Short) -> I) :
+        ShortOperandCodec<I>(VariableInstruction::index, instantiate)
 }
 
 public sealed class LoadVariableInstruction(index: Short) : VariableInstruction(index)
@@ -38,8 +27,9 @@ public class ConstantLoadVariableInstruction(index: Short) : LoadVariableInstruc
     override fun toString(symbols: Symbols?): String =
         format("Read ${symbols.constantName(index)}", "C$index")
 
-    internal companion object Codec :
-        VariableInstruction.Codec<ConstantLoadVariableInstruction>(::ConstantLoadVariableInstruction)
+    internal companion object Codec : VariableInstruction.Codec<ConstantLoadVariableInstruction>(
+        ::ConstantLoadVariableInstruction
+    )
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -90,8 +80,9 @@ public class LocalDeclareVariableInstruction(index: Short) : StoreVariableInstru
         return format("Declare $local, shared with the tasks launched later", "L$index")
     }
 
-    internal companion object Codec :
-        VariableInstruction.Codec<LocalDeclareVariableInstruction>(::LocalDeclareVariableInstruction)
+    internal companion object Codec : VariableInstruction.Codec<LocalDeclareVariableInstruction>(
+        ::LocalDeclareVariableInstruction
+    )
 }
 
 /**

@@ -6,7 +6,7 @@ import shuttle.client.fault.CatchableImpl
 import shuttle.client.fault.ClientFaultRegistrarImpl
 import shuttle.client.function.ClientFunctionRegistrarImpl
 import shuttle.client.invocable.Invoker
-import shuttle.internal.getAndIncrementChecking
+import shuttle.client.toShortChecking
 import shuttle.utils.closeable.UnsafeCloseableScope
 
 internal class ClientServiceRegistrarImpl(
@@ -16,7 +16,7 @@ internal class ClientServiceRegistrarImpl(
     UnsafeCloseableScope() {
 
     private val registeredServiceIds = mutableSetOf<String>()
-    private var nextNamespaceId: Short = 0
+    private var nextNamespaceId = 0
 
     override fun <Service, Stub> register(
         id: String,
@@ -27,7 +27,7 @@ internal class ClientServiceRegistrarImpl(
             "Service $id is already registered"
         }
 
-        val namespace = getAndIncrementChecking(::nextNamespaceId) {
+        val namespace = nextNamespaceId++.toShortChecking {
             "Reached the maximum number of services"
         }
 

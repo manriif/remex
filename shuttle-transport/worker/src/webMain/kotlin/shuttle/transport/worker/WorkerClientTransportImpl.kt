@@ -2,9 +2,11 @@ package shuttle.transport.worker
 
 import kotlinx.coroutines.CompletableDeferred
 import shuttle.transport.ClientConnection
+import shuttle.transport.ConnectionClosedException
 import shuttle.utils.closeable.AtomicCloseableScope
 
-// The worker tells when its server listens, so no connection is posted before.
+// The worker tells when its server listens, so no connection is posted before, and when it
+// closes, so a new connection fails instead of waiting forever.
 internal class WorkerClientTransportImpl(
     private val worker: Endpoint,
     private val end: () -> Unit
@@ -13,10 +15,12 @@ internal class WorkerClientTransportImpl(
 
     private val ready = CompletableDeferred<Unit>()
     private val connections = mutableListOf<PortConnection>()
+    private var refused = false
 
     private val listener = messageListener { event ->
-        if (isMarker(event.data, READY)) {
-            val _ = ready.complete(Unit)
+        when {
+            isMarker(event.data, READY) -> ready.complete(Unit)
+            isMarker(event.data, CLOSED) -> refuse()
         }
     }
 
@@ -27,6 +31,10 @@ internal class WorkerClientTransportImpl(
     override suspend fun connect(): ClientConnection {
         ready.await()
 
+        if (refused) {
+            throw ConnectionClosedException()
+        }
+
         return notClosed({ "Transport is closed" }) {
             val channel = MessageChannel()
             val connection = PortConnection(channel.port1) { connections -= it }
@@ -35,6 +43,13 @@ internal class WorkerClientTransportImpl(
             worker.postMessage(CONNECT.toJsString(), transferred(channel.port2))
             connection
         }
+    }
+
+    // The server ended the connections it accepted. One posted while it closed is never accepted,
+    // so it ends here.
+    private fun refuse() {
+        refused = true
+        connections.toList().forEach { it.close() }
     }
 
     override fun onClose() {

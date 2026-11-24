@@ -474,122 +474,42 @@ internal class BlockScopeImpl<R : Any>(
     override fun <T> When(
         value: ByteReference,
         body: RangeWhenScope<R, ByteReference, Byte, T>.() -> Unit
-    ): Conditional<R, T> = notClosed {
-        // The subject is read before the when block opens.
-        val subject = value.once()
-
-        RangeWhenImpl<R, ByteReference, Byte, T>(
-            block = scopeBlock.child("when"),
-            subject = subject,
-            literal = LiteralScopeImpl::Literal,
-            within = ::numericWithin
-        ).apply(body)
-    }
+    ): Conditional<R, T> = rangeWhen(value, LiteralScopeImpl::Literal, ::numericWithin, body)
 
     override fun <T> When(
         value: ShortReference,
         body: RangeWhenScope<R, ShortReference, Short, T>.() -> Unit
-    ): Conditional<R, T> = notClosed {
-        // The subject is read before the when block opens.
-        val subject = value.once()
-
-        RangeWhenImpl<R, ShortReference, Short, T>(
-            block = scopeBlock.child("when"),
-            subject = subject,
-            literal = LiteralScopeImpl::Literal,
-            within = ::numericWithin
-        ).apply(body)
-    }
+    ): Conditional<R, T> = rangeWhen(value, LiteralScopeImpl::Literal, ::numericWithin, body)
 
     override fun <T> When(
         value: IntReference,
         body: RangeWhenScope<R, IntReference, Int, T>.() -> Unit
-    ): Conditional<R, T> = notClosed {
-        // The subject is read before the when block opens.
-        val subject = value.once()
-
-        RangeWhenImpl<R, IntReference, Int, T>(
-            block = scopeBlock.child("when"),
-            subject = subject,
-            literal = LiteralScopeImpl::Literal,
-            within = ::numericWithin
-        ).apply(body)
-    }
+    ): Conditional<R, T> = rangeWhen(value, LiteralScopeImpl::Literal, ::numericWithin, body)
 
     override fun <T> When(
         value: LongReference,
         body: RangeWhenScope<R, LongReference, Long, T>.() -> Unit
-    ): Conditional<R, T> = notClosed {
-        // The subject is read before the when block opens.
-        val subject = value.once()
-
-        RangeWhenImpl<R, LongReference, Long, T>(
-            block = scopeBlock.child("when"),
-            subject = subject,
-            literal = LiteralScopeImpl::Literal,
-            within = ::numericWithin
-        ).apply(body)
-    }
+    ): Conditional<R, T> = rangeWhen(value, LiteralScopeImpl::Literal, ::numericWithin, body)
 
     override fun <T> When(
         value: FloatReference,
         body: RangeWhenScope<R, FloatReference, Float, T>.() -> Unit
-    ): Conditional<R, T> = notClosed {
-        // The subject is read before the when block opens.
-        val subject = value.once()
-
-        RangeWhenImpl<R, FloatReference, Float, T>(
-            block = scopeBlock.child("when"),
-            subject = subject,
-            literal = LiteralScopeImpl::Literal,
-            within = ::numericWithin
-        ).apply(body)
-    }
+    ): Conditional<R, T> = rangeWhen(value, LiteralScopeImpl::Literal, ::numericWithin, body)
 
     override fun <T> When(
         value: DoubleReference,
         body: RangeWhenScope<R, DoubleReference, Double, T>.() -> Unit
-    ): Conditional<R, T> = notClosed {
-        // The subject is read before the when block opens.
-        val subject = value.once()
-
-        RangeWhenImpl<R, DoubleReference, Double, T>(
-            block = scopeBlock.child("when"),
-            subject = subject,
-            literal = LiteralScopeImpl::Literal,
-            within = ::numericWithin
-        ).apply(body)
-    }
+    ): Conditional<R, T> = rangeWhen(value, LiteralScopeImpl::Literal, ::numericWithin, body)
 
     override fun <T> When(
         value: CharReference,
         body: RangeWhenScope<R, CharReference, Char, T>.() -> Unit
-    ): Conditional<R, T> = notClosed {
-        // The subject is read before the when block opens.
-        val subject = value.once()
-
-        RangeWhenImpl<R, CharReference, Char, T>(
-            block = scopeBlock.child("when"),
-            subject = subject,
-            literal = LiteralScopeImpl::Literal,
-            within = ::charWithin
-        ).apply(body)
-    }
+    ): Conditional<R, T> = rangeWhen(value, LiteralScopeImpl::Literal, ::charWithin, body)
 
     override fun <T> When(
         value: StringReference,
         body: RangeWhenScope<R, StringReference, String, T>.() -> Unit
-    ): Conditional<R, T> = notClosed {
-        // The subject is read before the when block opens.
-        val subject = value.once()
-
-        RangeWhenImpl<R, StringReference, String, T>(
-            block = scopeBlock.child("when"),
-            subject = subject,
-            literal = LiteralScopeImpl::Literal,
-            within = ::stringWithin
-        ).apply(body)
-    }
+    ): Conditional<R, T> = rangeWhen(value, LiteralScopeImpl::Literal, ::stringWithin, body)
 
     override fun <V : Reference, K, T> When(
         value: V,
@@ -606,16 +526,18 @@ internal class BlockScopeImpl<R : Any>(
         value: CompositeReference<K, M>,
         literal: (K) -> CompositeReference<K, M>,
         body: RangeWhenScope<R, CompositeReference<K, M>, K, T>.() -> Unit
+    ): Conditional<R, T> = rangeWhen(value, literal, ::compositeWithin, body)
+
+    // The subject is read before the when block opens.
+    private fun <V : Reference, K : Comparable<K>, T> rangeWhen(
+        value: V,
+        literal: (K) -> V,
+        within: (value: V, first: V, last: V) -> BooleanReference,
+        body: RangeWhenScope<R, V, K, T>.() -> Unit
     ): Conditional<R, T> = notClosed {
-        // The subject is read before the when block opens.
         val subject = value.once()
 
-        RangeWhenImpl<R, CompositeReference<K, M>, K, T>(
-            block = scopeBlock.child("when"),
-            subject = subject,
-            literal = literal,
-            within = ::compositeWithin
-        ).apply(body)
+        RangeWhenImpl<R, V, K, T>(scopeBlock.child("when"), subject, literal, within).apply(body)
     }
 
     // A value read once into locals, like the subject of a when, so each use sees the same value.

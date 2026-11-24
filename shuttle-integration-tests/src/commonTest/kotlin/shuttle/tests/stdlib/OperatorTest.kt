@@ -1,9 +1,7 @@
 package shuttle.tests.stdlib
 
-import kotlinx.coroutines.test.runTest
 import shuttle.annotation.ProgramInput
 import shuttle.annotation.ProgramOutput
-import shuttle.client.ShuttleClient
 import shuttle.client.invocable.await
 import shuttle.client.stdlib.dsl.All
 import shuttle.client.stdlib.dsl.Any
@@ -31,10 +29,7 @@ import shuttle.client.stdlib.dsl.minus
 import shuttle.client.stdlib.dsl.plus
 import shuttle.client.stdlib.dsl.times
 import shuttle.client.stdlib.dsl.unaryMinus
-import shuttle.server.ShuttleServer
-import shuttle.tests.RoundTripClientEnvironment
-import shuttle.tests.RoundTripServerEnvironment
-import shuttle.tests.TestTransport
+import shuttle.tests.roundTrip
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -85,7 +80,7 @@ class Checked(val value: Int)
 class OperatorTest {
 
     @Test
-    fun operators() = run { client ->
+    fun operators() = roundTrip { client ->
         val computed by client.programs.creating(Text, Durations) { text ->
             val second = Literal(1.seconds)
             val half = Literal(500.milliseconds)
@@ -119,7 +114,7 @@ class OperatorTest {
     }
 
     @Test
-    fun sequences() = run { client ->
+    fun sequences() = roundTrip { client ->
         val split by client.programs.creating(Text, Pieces) { text ->
             var parts by ""
             var lines by 0
@@ -146,7 +141,7 @@ class OperatorTest {
     }
 
     @Test
-    fun lambdas() = run { client ->
+    fun lambdas() = roundTrip { client ->
         val scanned by client.programs.creating(Text, Scan) { text ->
             val value = text.value
             var visited by ""
@@ -190,7 +185,7 @@ class OperatorTest {
     }
 
     @Test
-    fun check() = run { client ->
+    fun check() = roundTrip { client ->
         val checked by client.programs.creating(Text, Checked) { text ->
             Check(text.number GreaterThan Literal(0)) { Literal("Not positive: ") + text.value }
             Return(Checked(text.number))
@@ -204,19 +199,4 @@ class OperatorTest {
 
         assertEquals("Not positive: zero", failure.message)
     }
-
-    private fun run(block: suspend (ShuttleClient<RoundTripClientEnvironment>) -> Unit) =
-        runTest {
-            val transport = TestTransport()
-            val server = ShuttleServer.local(RoundTripServerEnvironment(), transport)
-            val client = ShuttleClient(RoundTripClientEnvironment(), transport)
-
-            try {
-                block(client)
-            } finally {
-                client.close()
-                server.close()
-                transport.close()
-            }
-        }
 }

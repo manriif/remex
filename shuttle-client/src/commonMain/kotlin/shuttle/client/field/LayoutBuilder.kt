@@ -3,10 +3,10 @@ package shuttle.client.field
 import shuttle.adapter.ExportDescriptor
 import shuttle.adapter.SealedType
 import shuttle.client.stream.Stream
+import shuttle.client.toShortChecking
 import shuttle.internal.session.ElementLayout
 import shuttle.internal.session.Layout
 import shuttle.internal.session.LayoutTable
-import shuttle.internal.toShortChecking
 import kotlin.jvm.JvmName
 
 // Lays out the elements a program crosses with as its compilation meets them, into one table. An

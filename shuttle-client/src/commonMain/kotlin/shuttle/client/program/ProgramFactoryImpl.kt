@@ -7,7 +7,7 @@ import shuttle.client.invocable.Invocable
 import shuttle.client.invocable.InvocableProgram
 import shuttle.client.invocable.Invoker
 import shuttle.client.adapter.UnitReferenceAdapter
-import shuttle.utils.closeable.UnsafeCloseableScope
+import shuttle.utils.closeable.AtomicCloseableScope
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadOnlyProperty
 
@@ -15,7 +15,7 @@ internal class ProgramFactoryImpl<Environment>(
     private val invoker: Invoker,
     private val environment: Environment
 ) : ProgramFactory<Environment>,
-    UnsafeCloseableScope() {
+    AtomicCloseableScope() {
 
     override fun <Input, Import : Any, Export : Any, Output> creating(
         importAdapter: ReferenceImportAdapter<Input, Import>,

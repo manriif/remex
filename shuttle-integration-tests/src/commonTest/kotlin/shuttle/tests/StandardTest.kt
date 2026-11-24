@@ -9,10 +9,8 @@ import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
-import kotlinx.coroutines.test.runTest
 import shuttle.annotation.ProgramInput
 import shuttle.annotation.ProgramOutput
-import shuttle.client.ShuttleClient
 import shuttle.client.invocable.await
 import shuttle.client.stdlib.dsl.AbsoluteValue
 import shuttle.client.stdlib.dsl.CheckNotNull
@@ -20,7 +18,6 @@ import shuttle.client.stdlib.dsl.Literal
 import shuttle.client.stdlib.dsl.Now
 import shuttle.client.stdlib.dsl.Repeat
 import shuttle.client.stdlib.dsl.Require
-import shuttle.server.ShuttleServer
 import shuttle.client.stdlib.dsl.Count
 
 @ProgramInput
@@ -39,7 +36,7 @@ class Moment(val now: Instant)
 class StandardTest {
 
     @Test
-    fun repeat() = run { client ->
+    fun repeat() = roundTrip { client ->
         val sum by client.programs.creating(Count, Timed) { count ->
             var sum by 0
 
@@ -52,7 +49,7 @@ class StandardTest {
     }
 
     @Test
-    fun preconditions() = run { client ->
+    fun preconditions() = roundTrip { client ->
         val required by client.programs.creating(Count, Timed) { count ->
             Require(count.value GreaterThan Literal(0))
             Return(Timed(count.value, Literal(Duration.ZERO), Literal(Duration.ZERO)))
@@ -81,7 +78,7 @@ class StandardTest {
     }
 
     @Test
-    fun time() = run { client ->
+    fun time() = roundTrip { client ->
         val measured by client.programs.creating(Count, Timed) { count ->
             val (value, measured) = MeasureTimedValue {
                 Delay(Literal(20.milliseconds))
@@ -102,7 +99,7 @@ class StandardTest {
     }
 
     @Test
-    fun timeout() = run { client ->
+    fun timeout() = roundTrip { client ->
         val raced by client.programs.creating(Count, Outcome) { count ->
             val fast = WithTimeoutOrNull(Literal(5_000.milliseconds)) { count.value }
 
@@ -120,7 +117,7 @@ class StandardTest {
     }
 
     @Test
-    fun clock() = run { client ->
+    fun clock() = roundTrip { client ->
         val now by client.programs.creating(Count, Moment) { _ ->
             Return(Moment(Clock.System.Now()))
         }
@@ -130,19 +127,4 @@ class StandardTest {
 
         assertTrue(moment >= before && moment <= Clock.System.now(), "moment $moment")
     }
-
-    private fun run(block: suspend (ShuttleClient<RoundTripClientEnvironment>) -> Unit) =
-        runTest {
-            val transport = TestTransport()
-            val server = ShuttleServer.local(RoundTripServerEnvironment(), transport)
-            val client = ShuttleClient(RoundTripClientEnvironment(), transport)
-
-            try {
-                block(client)
-            } finally {
-                client.close()
-                server.close()
-                transport.close()
-            }
-        }
 }

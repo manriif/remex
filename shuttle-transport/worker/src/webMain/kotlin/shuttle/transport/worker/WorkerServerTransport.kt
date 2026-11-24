@@ -9,5 +9,5 @@ public interface WorkerServerTransport :
     AutoCloseable,
     ServerTransport<Connection>
 
-// Listens in the worker running the code, then tells the page.
+// Listens in the worker running the code, then tells the page. Closing it tells the page too.
 public fun WorkerServerTransport(): WorkerServerTransport = WorkerServerTransportImpl(self)

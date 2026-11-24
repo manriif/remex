@@ -1,12 +1,7 @@
 package shuttle.tests.stdlib
 
-import kotlinx.coroutines.test.runTest
-import shuttle.client.ShuttleClient
 import shuttle.client.adapter.adapter
-import shuttle.server.ShuttleServer
-import shuttle.tests.RoundTripClientEnvironment
-import shuttle.tests.RoundTripServerEnvironment
-import shuttle.tests.TestTransport
+import shuttle.tests.roundTrip
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -14,7 +9,7 @@ class SubjectWhenTest {
 
     // A branch takes the values it equals, as Kotlin values or references, or a range.
     @Test
-    fun ints() = run { client ->
+    fun ints() = roundTrip { client ->
         val labels by client.programs.creating(Int.adapter, String.adapter) { value ->
             val label by When(value) {
                 Equals(1, 2) { Literal("small") }
@@ -34,7 +29,7 @@ class SubjectWhenTest {
 
     // A long takes Kotlin longs and ranges, and a subject computed from the input.
     @Test
-    fun longs() = run { client ->
+    fun longs() = roundTrip { client ->
         val sizes by client.programs.creating(Long.adapter, String.adapter) { value ->
             val size by When(value * Literal(1000L)) {
                 In(0L..999L) { Literal("bytes") }
@@ -53,7 +48,7 @@ class SubjectWhenTest {
 
     // Strings and chars, a char taking ranges too.
     @Test
-    fun stringsAndChars() = run { client ->
+    fun stringsAndChars() = roundTrip { client ->
         val kinds by client.programs.creating(String.adapter, String.adapter) { text ->
             val word by When(text) {
                 Equals("yes", "y") { Literal("agreed") }
@@ -79,7 +74,7 @@ class SubjectWhenTest {
 
     // A branch takes several ranges or collections, like Kotlin's in a..b, in c ->.
     @Test
-    fun rangesAndCollections() = run { client ->
+    fun rangesAndCollections() = roundTrip { client ->
         val grades by client.programs.creating(Double.adapter, String.adapter) { score ->
             val names by ListOf(Literal("bob"), Literal("cy"))
 
@@ -108,19 +103,4 @@ class SubjectWhenTest {
     ///////////////////////////////////////////////////////////////////////////
     // Utilities
     ///////////////////////////////////////////////////////////////////////////
-
-    private fun run(block: suspend (ShuttleClient<RoundTripClientEnvironment>) -> Unit) =
-        runTest {
-            val transport = TestTransport()
-            val server = ShuttleServer.local(RoundTripServerEnvironment(), transport)
-            val client = ShuttleClient(RoundTripClientEnvironment(), transport)
-
-            try {
-                block(client)
-            } finally {
-                client.close()
-                server.close()
-                transport.close()
-            }
-        }
 }

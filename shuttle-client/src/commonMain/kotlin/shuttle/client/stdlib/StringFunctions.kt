@@ -5,6 +5,8 @@ import shuttle.client.compiler.reference.impl
 import shuttle.client.compiler.reference.lines
 import shuttle.client.compiler.reference.split
 import shuttle.client.dsl.BlockScope
+import shuttle.client.stdlib.dsl.Drop
+import shuttle.client.stdlib.dsl.Take
 import shuttle.reference.ArrayReference
 import shuttle.reference.BooleanReference
 import shuttle.reference.CharReference
@@ -12,7 +14,7 @@ import shuttle.reference.IntReference
 import shuttle.reference.ListReference
 import shuttle.reference.StringReference
 
-// The string functions of the stdlib, like those of kotlin.text, on the string instructions.
+// The string functions of the stdlib, like those of kotlin.text.
 public interface StringFunctions : StdlibClientServiceInlines {
 
     context(provider: StdlibClientService.Provider)
@@ -78,6 +80,136 @@ public interface StringFunctions : StdlibClientServiceInlines {
     override fun <Return> BlockScope<Return>.toList(
         receiver: StringReference
     ): ListReference<CharReference> = receiver.chars()
+
+    context(provider: StdlibClientService.Provider)
+    override fun <Return> BlockScope<Return>.any(
+        receiver: StringReference,
+        predicate: BlockScope<Return>.(CharReference) -> BooleanReference
+    ): BooleanReference = indexOfFirst(receiver, predicate) GreaterThanOrEqual Literal(0)
+
+    context(provider: StdlibClientService.Provider)
+    override fun <Return> BlockScope<Return>.all(
+        receiver: StringReference,
+        predicate: BlockScope<Return>.(CharReference) -> BooleanReference
+    ): BooleanReference = indexOfFirst(receiver) { predicate(it).Not() } LessThan Literal(0)
+
+    context(provider: StdlibClientService.Provider)
+    override fun <Return> BlockScope<Return>.none(
+        receiver: StringReference,
+        predicate: BlockScope<Return>.(CharReference) -> BooleanReference
+    ): BooleanReference = indexOfFirst(receiver, predicate) LessThan Literal(0)
+
+    context(provider: StdlibClientService.Provider)
+    override fun <Return> BlockScope<Return>.count(
+        receiver: StringReference,
+        predicate: BlockScope<Return>.(CharReference) -> BooleanReference
+    ): IntReference {
+        var count by 0
+
+        forEach(receiver) { If(predicate(it)) { count += Literal(1) } }
+        return count
+    }
+
+    context(provider: StdlibClientService.Provider)
+    override fun <Return> BlockScope<Return>.indexOfFirst(
+        receiver: StringReference,
+        predicate: BlockScope<Return>.(CharReference) -> BooleanReference
+    ): IntReference {
+        var found by -1
+
+        For(Literal(0) ..< receiver.Length) { control, index ->
+            If(predicate(receiver[index])) {
+                found = index
+                control.Break()
+            }
+        }
+
+        return found
+    }
+
+    context(provider: StdlibClientService.Provider)
+    override fun <Return> BlockScope<Return>.indexOfLast(
+        receiver: StringReference,
+        predicate: BlockScope<Return>.(CharReference) -> BooleanReference
+    ): IntReference {
+        var found by -1
+
+        For((receiver.Length - Literal(1)) DownTo Literal(0)) { control, index ->
+            If(predicate(receiver[index])) {
+                found = index
+                control.Break()
+            }
+        }
+
+        return found
+    }
+
+    context(provider: StdlibClientService.Provider)
+    override fun <Return> BlockScope<Return>.filter(
+        receiver: StringReference,
+        predicate: BlockScope<Return>.(CharReference) -> BooleanReference
+    ): StringReference {
+        var filtered by ""
+
+        forEach(receiver) { If(predicate(it)) { filtered += it } }
+        return filtered
+    }
+
+    context(provider: StdlibClientService.Provider)
+    override fun <Return> BlockScope<Return>.filterNot(
+        receiver: StringReference,
+        predicate: BlockScope<Return>.(CharReference) -> BooleanReference
+    ): StringReference = filter(receiver) { predicate(it).Not() }
+
+    context(provider: StdlibClientService.Provider)
+    override fun <Return> BlockScope<Return>.takeWhile(
+        receiver: StringReference,
+        predicate: BlockScope<Return>.(CharReference) -> BooleanReference
+    ): StringReference {
+        var taken by receiver
+
+        For(Literal(0) ..< receiver.Length) { control, index ->
+            If(predicate(receiver[index]).Not()) {
+                taken = receiver.Take(index)
+                control.Break()
+            }
+        }
+
+        return taken
+    }
+
+    context(provider: StdlibClientService.Provider)
+    override fun <Return> BlockScope<Return>.dropWhile(
+        receiver: StringReference,
+        predicate: BlockScope<Return>.(CharReference) -> BooleanReference
+    ): StringReference {
+        var rest by ""
+
+        For(Literal(0) ..< receiver.Length) { control, index ->
+            If(predicate(receiver[index]).Not()) {
+                rest = receiver.Drop(index)
+                control.Break()
+            }
+        }
+
+        return rest
+    }
+
+    context(provider: StdlibClientService.Provider)
+    override fun <Return> BlockScope<Return>.forEach(
+        receiver: StringReference,
+        action: BlockScope<Return>.(CharReference) -> Unit
+    ) {
+        For(Literal(0) ..< receiver.Length) { _, index -> action(receiver[index]) }
+    }
+
+    context(provider: StdlibClientService.Provider)
+    override fun <Return> BlockScope<Return>.forEachIndexed(
+        receiver: StringReference,
+        action: BlockScope<Return>.(index: IntReference, value: CharReference) -> Unit
+    ) {
+        For(Literal(0) ..< receiver.Length) { _, index -> action(index, receiver[index]) }
+    }
 }
 
 // The test of a string, which ignores the case when the program asks so as it runs. A program

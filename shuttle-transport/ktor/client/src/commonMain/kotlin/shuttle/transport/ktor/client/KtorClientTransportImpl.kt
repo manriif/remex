@@ -29,9 +29,9 @@ import kotlin.time.TimeSource
 internal class KtorClientTransportImpl(
     private val client: HttpClient,
     private val url: String,
-    private val request: HttpRequestBuilder.() -> Unit,
     private val resumeTimeout: Duration,
-    private val idleTimeout: Duration
+    private val idleTimeout: Duration,
+    private val request: HttpRequestBuilder.() -> Unit
 ) : ClientTransport {
 
     // A server refusing a new connection, like a closed one, gives a closed connection.

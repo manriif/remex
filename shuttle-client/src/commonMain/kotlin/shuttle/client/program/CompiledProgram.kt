@@ -58,11 +58,8 @@ internal class CompiledProgram<Input, Export, Output>(
     }
 
     override fun toString(): String = buildString {
-        val bytecode = binary.code
-        val instructions = bytecode.instructions().toList()
-
         append("Program $name, identifier $identifier")
-        appendLine(", protocol version ${Protocol.VERSION}, ${bytecode.size} bytes")
+        appendLine(", protocol version ${Protocol.VERSION}, ${binary.code.size} bytes")
 
         appendTable("Constants", binary.constants.mapIndexed { index, value ->
             val literal = value.toString()
@@ -88,16 +85,21 @@ internal class CompiledProgram<Input, Export, Output>(
             )
         })
 
-        appendLine()
-        appendLine("Instructions")
+        appendInstructions()
+    }
 
+    // The instructions a source line wrote follow the frames writing it, like a stack trace a
+    // failure there shows. Labels may also be placed after the last instruction.
+    private fun StringBuilder.appendInstructions() {
+        val instructions = binary.code.instructions().toList()
         val lines = instructions.map { it.toString(symbols).split('\n') }
         val width = instructions.size.toString().length
         val codeWidth = lines.maxOfOrNull { it.first().length } ?: 0
         var shown = emptyList<ProgramFrame>()
 
-        // The instructions a source line wrote follow the frames writing it, like a stack trace a
-        // failure there shows. Labels may also be placed after the last instruction.
+        appendLine()
+        appendLine("Instructions")
+
         for (index in 0..instructions.size) {
             val writing = sourceFrames(index)
 

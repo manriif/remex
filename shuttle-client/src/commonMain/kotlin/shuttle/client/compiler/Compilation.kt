@@ -16,6 +16,7 @@ import shuttle.client.compiler.variable.LocalVariable
 import shuttle.client.compiler.variable.Variable
 import shuttle.client.compiler.variable.VariableRegistry
 import shuttle.client.dsl.BlockScope
+import shuttle.client.toShortChecking
 import shuttle.internal.ShuttleBinary
 import shuttle.internal.bytecode.Bytecode
 import shuttle.internal.bytecode.Symbol
@@ -23,7 +24,6 @@ import shuttle.internal.bytecode.Symbols
 import shuttle.internal.instruction.Instruction
 import shuttle.internal.instruction.ToJumpInstruction
 import shuttle.internal.session.ProgramLayouts
-import shuttle.internal.toShortChecking
 import shuttle.internal.value.Value
 import shuttle.internal.value.ValueType
 import shuttle.utils.closeable.CloseableScope
@@ -400,10 +400,7 @@ internal class Compilation<R : Any>(
         }
     }
 
-    fun toBinary(
-        symbolBuilder: Symbols.Builder,
-        layouts: ProgramLayouts
-    ): ShuttleBinary = notClosed {
+    fun toBinary(layouts: ProgramLayouts): ShuttleBinary = notClosed {
         val code = Bytecode.build {
             InstructionResolverImpl(composites).use { resolver ->
                 resolver.optimize()
@@ -414,28 +411,23 @@ internal class Compilation<R : Any>(
             }
         }
 
-        val constants = state.constants.map { variable ->
-            symbolBuilder.addConstant(Symbol(variable.name, variable.scope))
-            variable.value
-        }
-
-        val locals = state.locals.map { variable ->
-            symbolBuilder.addLocal(Symbol(variable.name, variable.scope))
-            variable.type
-        }
-
-        state.placedLabels.forEach { label ->
-            symbolBuilder.addInstruction(
-                label.instructionIndex!!.toInt(),
-                Symbol(label.name, label.owner?.name.orEmpty())
-            )
-        }
-
         return ShuttleBinary(
             code = code,
-            constants = constants,
-            locals = locals,
+            constants = state.constants.map { it.value },
+            locals = state.locals.map { it.type },
             layouts = layouts
+        )
+    }
+
+    // The names of the labels, the constants and the locals, which the listing of a program shows.
+    fun symbols(): Symbols = notClosed {
+        Symbols(
+            instructions = state.placedLabels.groupBy(
+                keySelector = { it.instructionIndex!!.toInt() },
+                valueTransform = { Symbol(it.name, it.owner?.name.orEmpty()) }
+            ),
+            constants = state.constants.map { Symbol(it.name, it.scope) },
+            locals = state.locals.map { Symbol(it.name, it.scope) }
         )
     }
 

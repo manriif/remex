@@ -97,6 +97,7 @@ import shuttle.client.stdlib.dsl.ToString
 import shuttle.client.stdlib.dsl.Union
 import shuttle.client.stdlib.dsl.Windowed
 import shuttle.client.stdlib.dsl.Zip
+import shuttle.tests.roundTrip
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -106,7 +107,7 @@ class ArrayFunctionsTest {
     private val array = arrayOf(3, 1, 4, 1, 5)
 
     @Test
-    fun queries() = stdlib { client ->
+    fun queries() = roundTrip { client ->
         val computed by client.programs.creating(Int.adapter, Results) { _ ->
             val a = ArrayOf(Literal(3), Literal(1), Literal(4), Literal(1), Literal(5))
 
@@ -179,7 +180,7 @@ class ArrayFunctionsTest {
     }
 
     @Test
-    fun transforms() = stdlib { client ->
+    fun transforms() = roundTrip { client ->
         val computed by client.programs.creating(Int.adapter, Results) { _ ->
             val a = ArrayOf(Literal(3), Literal(1), Literal(4), Literal(1), Literal(5))
             val others = ListOf(Literal(1), Literal(9))
@@ -252,7 +253,7 @@ class ArrayFunctionsTest {
     }
 
     @Test
-    fun folds() = stdlib { client ->
+    fun folds() = roundTrip { client ->
         val computed by client.programs.creating(Int.adapter, Results) { _ ->
             val a = ArrayOf(Literal(3), Literal(1), Literal(4), Literal(1), Literal(5))
             var each by Literal(0)
@@ -291,7 +292,7 @@ class ArrayFunctionsTest {
 
     // The variants filling a given collection, which they return.
     @Test
-    fun destinations() = stdlib { client ->
+    fun destinations() = roundTrip { client ->
         val computed by client.programs.creating(Int.adapter, Results) { _ ->
             val a = ArrayOf(Literal(3), Literal(1), Literal(4), Literal(1), Literal(5))
             val others = ListOf(Literal(1), Literal(9))
@@ -346,7 +347,7 @@ class ArrayFunctionsTest {
 
     // An empty array gives the null of the functions that may find nothing.
     @Test
-    fun empty() = stdlib { client ->
+    fun empty() = roundTrip { client ->
         val computed by client.programs.creating(Int.adapter, Results) { _ ->
             val a = ArrayOf(Int.adapter)
 
@@ -382,7 +383,7 @@ class ArrayFunctionsTest {
 
     // The sum of each kind of number, which widens bytes and shorts to an Int like Kotlin's.
     @Test
-    fun sums() = stdlib { client ->
+    fun sums() = roundTrip { client ->
         val computed by client.programs.creating(Int.adapter, Results) { _ ->
             Results(
                 ListOf(
@@ -408,7 +409,7 @@ class ArrayFunctionsTest {
 
     // A random element and a shuffle keep to the elements of the array.
     @Test
-    fun random() = stdlib { client ->
+    fun random() = roundTrip { client ->
         val computed by client.programs.creating(Int.adapter, Results) { _ ->
             val a = ArrayOf(Literal(3), Literal(1), Literal(4), Literal(1), Literal(5))
 
@@ -424,7 +425,7 @@ class ArrayFunctionsTest {
     }
 
     @Test
-    fun bytes() = stdlib { client ->
+    fun bytes() = roundTrip { client ->
         val computed by client.programs.creating(Int.adapter, Results) { _ ->
             val bytes = Literal(byteArrayOf(1, 2, 3, 4))
 

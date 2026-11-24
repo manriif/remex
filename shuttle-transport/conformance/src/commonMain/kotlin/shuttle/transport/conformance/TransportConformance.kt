@@ -106,6 +106,21 @@ public abstract class TransportConformance<S> where S : ServerTransport<*>, S : 
         assertFailsWith<ConnectionClosedException> { connection.receive() }
     }
 
+    // A closed server transport refuses new connections. A client transport told late closes the
+    // connection it gave meanwhile.
+    @Test
+    public fun closedTransport(): TestResult = transports { client, server ->
+        server.close()
+
+        val connection = try {
+            client.connect()
+        } catch (_: IllegalStateException) {
+            return@transports
+        }
+
+        assertFailsWith<ConnectionClosedException> { connection.receive() }
+    }
+
     // A value read past the end fails, so does one written late.
     @Test
     public fun misuse(): TestResult = transports { client, server ->

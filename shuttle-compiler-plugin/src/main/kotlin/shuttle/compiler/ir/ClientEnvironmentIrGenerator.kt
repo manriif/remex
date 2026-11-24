@@ -2,8 +2,6 @@ package shuttle.compiler.ir
 
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
-import org.jetbrains.kotlin.ir.IrElement
-import org.jetbrains.kotlin.ir.builders.irBlockBody
 import org.jetbrains.kotlin.ir.builders.irCall
 import org.jetbrains.kotlin.ir.builders.irCallConstructor
 import org.jetbrains.kotlin.ir.builders.irDelegatingConstructorCall
@@ -16,7 +14,6 @@ import org.jetbrains.kotlin.ir.builders.irString
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrConstructor
 import org.jetbrains.kotlin.ir.declarations.IrDeclaration
-import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.declarations.IrProperty
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.types.classOrFail
@@ -26,9 +23,6 @@ import org.jetbrains.kotlin.ir.util.file
 import org.jetbrains.kotlin.ir.util.functions
 import org.jetbrains.kotlin.ir.util.parentAsClass
 import org.jetbrains.kotlin.ir.util.primaryConstructor
-import org.jetbrains.kotlin.ir.visitors.IrVisitorVoid
-import org.jetbrains.kotlin.ir.visitors.acceptChildrenVoid
-import org.jetbrains.kotlin.ir.visitors.acceptVoid
 import org.jetbrains.kotlin.util.OperatorNameConventions
 import shuttle.compiler.Shuttle.Client.Service.ClientServiceRegistrar
 import shuttle.compiler.fir.environment.ClientEnvironmentDeclarationExtension
@@ -43,19 +37,8 @@ internal class ClientEnvironmentIrGenerator(private val pluginContext: IrPluginC
     // The client service properties of each Impl, in constructor order.
     private val services = mutableMapOf<IrClass, List<IrProperty>>()
 
-    fun generate(moduleFragment: IrModuleFragment) {
-        val declarations = mutableListOf<IrDeclaration>()
-
-        moduleFragment.acceptVoid(object : IrVisitorVoid() {
-
-            override fun visitElement(element: IrElement) {
-                if (element is IrDeclaration && element.isGenerated) {
-                    declarations += element
-                }
-
-                element.acceptChildrenVoid(this)
-            }
-        })
+    fun generate(generated: List<IrDeclaration>) {
+        val declarations = generated.filter { it.isGenerated }
 
         declarations.filterIsInstance<IrClass>()
             .filter { it.name == ClientEnvironmentNames.impl }
@@ -83,7 +66,7 @@ internal class ClientEnvironmentIrGenerator(private val pluginContext: IrPluginC
     private fun constructor(constructor: IrConstructor) {
         val owner = constructor.parentAsClass
 
-        constructor.body = DeclarationIrBuilder(pluginContext, constructor.symbol).irBlockBody {
+        constructor.buildBody(pluginContext) {
             +irDelegatingConstructorCall(irBuiltIns.anyClass.owner.primaryConstructor!!)
 
             +irInstanceInitializerCall(owner)
@@ -105,7 +88,7 @@ internal class ClientEnvironmentIrGenerator(private val pluginContext: IrPluginC
             property.getter!!.returnType == function.returnType
         }
 
-        function.body = DeclarationIrBuilder(pluginContext, function.symbol).irBlockBody {
+        function.buildBody(pluginContext) {
             +irReturn(irCall(property.getter!!).apply { arguments[0] = irGet(dispatch) })
         }
     }
@@ -137,7 +120,7 @@ internal class ClientEnvironmentIrGenerator(private val pluginContext: IrPluginC
 
         val constructor = impl.primaryConstructor!!
 
-        function.body = DeclarationIrBuilder(pluginContext, function.symbol).irBlockBody {
+        function.buildBody(pluginContext) {
             val creation = irLambda(
                 pluginContext = pluginContext,
                 parent = function,

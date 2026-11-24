@@ -1,5 +1,6 @@
 package shuttle.transport.memory
 
+import kotlinx.coroutines.CompletableJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ClosedReceiveChannelException
 import kotlinx.coroutines.channels.ClosedSendChannelException
@@ -8,10 +9,12 @@ import shuttle.transport.ConnectionClosedException
 import shuttle.transport.Sink
 import shuttle.transport.Source
 
-// One end of a connection. A message is the list of the values written into it.
+// One end of a connection. A message is the list of the values written into it. Both ends share
+// their channels and their life, a child job of the transport, so closing either closes both.
 internal class MemoryConnection(
     private val incoming: Channel<List<Any>>,
-    private val outgoing: Channel<List<Any>>
+    private val outgoing: Channel<List<Any>>,
+    private val life: CompletableJob
 ) : ClientConnection {
 
     override suspend fun send(message: Sink.() -> Unit) {
@@ -31,8 +34,7 @@ internal class MemoryConnection(
     }
 
     override fun close() {
-        incoming.close()
-        outgoing.close()
+        val _ = life.complete()
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -41,14 +43,17 @@ internal class MemoryConnection(
 
     companion object {
 
-        fun pair(): Pair<MemoryConnection, MemoryConnection> {
-            lateinit var client: MemoryConnection
+        fun pair(life: CompletableJob): Pair<MemoryConnection, MemoryConnection> {
+            val toServer = Channel<List<Any>>(Channel.UNLIMITED)
+            val toClient = Channel<List<Any>>(Channel.UNLIMITED)
 
-            val toServer = Channel<List<Any>>(Channel.UNLIMITED) { client.close() }
-            val toClient = Channel<List<Any>>(Channel.UNLIMITED) { client.close() }
+            life.invokeOnCompletion {
+                toServer.close()
+                toClient.close()
+            }
 
-            client = MemoryConnection(toClient, toServer)
-            return client to MemoryConnection(toServer, toClient)
+            val client = MemoryConnection(toClient, toServer, life)
+            return client to MemoryConnection(toServer, toClient, life)
         }
     }
 }

@@ -37,6 +37,7 @@ internal class WorkerServerTransportImpl(private val scope: Endpoint) :
 
     override fun onClose() {
         scope.removeEventListener("message", listener)
+        scope.postMessage(CLOSED.toJsString(), JsArray())
         accepted.close()
         open.toList().forEach { it.close() }
     }
