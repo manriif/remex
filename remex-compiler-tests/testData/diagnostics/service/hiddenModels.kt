@@ -1,0 +1,50 @@
+// RUN_PIPELINE_TILL: FRONTEND
+
+// FILE: limits.kt
+package other
+
+import remex.annotation.FunctionInput
+
+// A model of another package, which the service reaches only as a nested field.
+@FunctionInput
+class Limit(val value: Int)
+
+// FILE: hiddenModels.kt
+package test
+
+import other.Limit
+import remex.annotation.FunctionOutput
+import remex.annotation.FunctionInput
+import remex.annotation.ProgramOutput
+import remex.annotation.Service
+
+@FunctionInput
+class Page(val text: String, val number: Int = 1)
+
+@ProgramOutput
+class Summary(val text: String)
+
+@FunctionOutput
+class Found(val text: String)
+
+@FunctionInput
+class Search(val text: String, val limit: Limit)
+
+// A program builds Page, Summary and Limit through their companion invoke, which Page(...),
+// Summary(...) and Limit(...) would hide. Found is never built by a program, and paged does not
+// clash.
+@Service(id = "test.HiddenService")
+interface HiddenService {
+
+    <!HIDDEN_MODEL!>fun page(page: Page): String<!>
+
+    <!HIDDEN_MODEL!>fun summary(value: String): Int<!>
+
+    fun found(value: String): Found
+
+    fun paged(page: Page): String
+
+    fun lookup(search: Search): String
+
+    <!HIDDEN_MODEL!>fun limit(value: Int): Int<!>
+}

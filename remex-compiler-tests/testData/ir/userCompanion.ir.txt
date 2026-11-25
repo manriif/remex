@@ -1,0 +1,166 @@
+FILE fqName:test fileName:/userCompanion.kt
+  CLASS CLASS name:Model modality:FINAL visibility:public superTypes:[kotlin.Any]
+    annotations:
+      FunctionTransfer
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Model
+    PROPERTY name:value visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:value type:kotlin.Int visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'value: kotlin.Int declared in test.Model.<init>' type=kotlin.Int origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-value> visibility:public modality:FINAL returnType:kotlin.Int
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model
+        correspondingProperty: PROPERTY name:value visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-value> (): kotlin.Int declared in test.Model'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:value type:kotlin.Int visibility:private [final]' type=kotlin.Int origin=null
+              receiver: GET_VAR '<this>: test.Model declared in test.Model.<get-value>' type=test.Model origin=null
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Transfer modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Model.Transfer>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Model.Transfer
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:value visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:value type:remex.reference.IntReference visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'value: remex.reference.IntReference declared in test.Model.Transfer.<init>' type=remex.reference.IntReference origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-value> visibility:public modality:FINAL returnType:remex.reference.IntReference
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Transfer
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:value visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-value> (): remex.reference.IntReference declared in test.Model.Transfer'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:value type:remex.reference.IntReference visibility:private [final]' type=remex.reference.IntReference origin=null
+                receiver: GET_VAR '<this>: test.Model.Transfer declared in test.Model.Transfer.<get-value>' type=test.Model.Transfer origin=null
+      CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Model.Transfer [primary]
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:0 type:remex.reference.IntReference
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Transfer modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Model.Transfer>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.Twin
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in remex.adapter.Twin
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in remex.adapter.Twin
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Model.Transfer
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Transfer
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:remex.adapter.TwinScope
+        overridden:
+          public abstract fun layout (scope: remex.adapter.TwinScope): Self of remex.adapter.Twin declared in remex.adapter.Twin
+        BLOCK_BODY
+          CALL 'public abstract fun model (name: kotlin.String): kotlin.Unit declared in remex.adapter.TwinScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Model.Transfer.layout' type=remex.adapter.TwinScope origin=null
+            ARG name: CONST String type=kotlin.String value="Model"
+          RETURN type=kotlin.Nothing from='public final fun layout (scope: remex.adapter.TwinScope): test.Model.Transfer declared in test.Model.Transfer'
+            CONSTRUCTOR_CALL 'public constructor <init> (value: remex.reference.IntReference) declared in test.Model.Transfer' type=test.Model.Transfer origin=null
+              ARG value: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=remex.reference.IntReference origin=null
+                TYPE_ARG T: remex.reference.IntReference
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Model.Transfer.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="value"
+                ARG value: CALL 'public final fun <get-value> (): remex.reference.IntReference declared in test.Model.Transfer' type=remex.reference.IntReference origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Transfer declared in test.Model.Transfer.layout' type=test.Model.Transfer origin=null
+    CLASS OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any; remex.adapter.TransferAdapter<test.Model, test.Model.Transfer>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Model.Companion
+      CONSTRUCTOR visibility:private returnType:test.Model.Companion [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[kotlin.Any; remex.adapter.TransferAdapter<test.Model, test.Model.Transfer>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.TransferAdapter
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+          public open fun hashCode (): kotlin.Int declared in remex.adapter.TransferAdapter
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+          public open fun toString (): kotlin.String declared in remex.adapter.TransferAdapter
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:convert visibility:public modality:FINAL returnType:test.Model
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Converter
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:export index:2 type:test.Model.Transfer
+        overridden:
+          public abstract fun convert (<this>: remex.adapter.Converter, export: Transfer of remex.adapter.TransferAdapter): Model of remex.adapter.TransferAdapter declared in remex.adapter.TransferAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun convert (<this>: remex.adapter.Converter, export: test.Model.Transfer): test.Model declared in test.Model.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (value: kotlin.Int) declared in test.Model' type=test.Model origin=null
+              ARG value: CALL 'public abstract fun <get-intValue> (<this>: remex.reference.IntReference): kotlin.Int declared in remex.adapter.Converter' type=kotlin.Int origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Model.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-value> (): remex.reference.IntReference declared in test.Model.Transfer' type=remex.reference.IntReference origin=null
+                  ARG <this>: GET_VAR 'export: test.Model.Transfer declared in test.Model.Companion.convert' type=test.Model.Transfer origin=null
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.Model.Transfer
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Importer<test.Model>
+        overridden:
+          public abstract fun create (<this>: remex.adapter.Importer<Model of remex.adapter.TransferAdapter>): Transfer of remex.adapter.TransferAdapter declared in remex.adapter.TransferAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun create (<this>: remex.adapter.Importer<test.Model>): test.Model.Transfer declared in test.Model.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (value: remex.reference.IntReference) declared in test.Model.Transfer' type=test.Model.Transfer origin=null
+              ARG value: CALL 'public abstract fun importInt (property: kotlin.reflect.KProperty1<Input of remex.adapter.Importer, kotlin.Int>): remex.reference.IntReference declared in remex.adapter.Importer' type=remex.reference.IntReference origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Importer<test.Model> declared in test.Model.Companion.create' type=remex.adapter.Importer<test.Model> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final value: kotlin.Int declared in test.Model' field=null getter='public final fun <get-value> (): kotlin.Int declared in test.Model' setter=null type=kotlin.reflect.KProperty1<test.Model, kotlin.Int> origin=null
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.DescriptorScope<test.Model.Transfer>
+        overridden:
+          public abstract fun describe (<this>: remex.adapter.DescriptorScope<Transfer of remex.adapter.TransferAdapter>): kotlin.Unit declared in remex.adapter.TransferAdapter
+        BLOCK_BODY
+          CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of remex.adapter.DescriptorScope, remex.reference.Reference>): kotlin.Unit declared in remex.adapter.DescriptorScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR '<this>(index:1): remex.adapter.DescriptorScope<test.Model.Transfer> declared in test.Model.Companion.describe' type=remex.adapter.DescriptorScope<test.Model.Transfer> origin=null
+            ARG property: PROPERTY_REFERENCE 'public final value: remex.reference.IntReference declared in test.Model.Transfer' field=null getter='public final fun <get-value> (): remex.reference.IntReference declared in test.Model.Transfer' setter=null type=kotlin.reflect.KProperty1<test.Model.Transfer, remex.reference.IntReference> origin=null
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.Model.Transfer
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Exporter<test.Model.Transfer>
+        overridden:
+          public abstract fun describe (<this>: remex.adapter.Exporter<Transfer of remex.adapter.TransferAdapter>): Transfer of remex.adapter.TransferAdapter declared in remex.adapter.TransferAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun describe (<this>: remex.adapter.Exporter<test.Model.Transfer>): test.Model.Transfer declared in test.Model.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (value: remex.reference.IntReference) declared in test.Model.Transfer' type=test.Model.Transfer origin=null
+              ARG value: CALL 'public abstract fun exportInt (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.IntReference>): remex.reference.IntReference declared in remex.adapter.Exporter' type=remex.reference.IntReference origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Model.Transfer> declared in test.Model.Companion.describe' type=remex.adapter.Exporter<test.Model.Transfer> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final value: remex.reference.IntReference declared in test.Model.Transfer' field=null getter='public final fun <get-value> (): remex.reference.IntReference declared in test.Model.Transfer' setter=null type=kotlin.reflect.KProperty1<test.Model.Transfer, remex.reference.IntReference> origin=null
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.Model.Transfer [operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Companion
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:1 type:remex.reference.IntReference
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun invoke (value: remex.reference.IntReference): test.Model.Transfer declared in test.Model.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (value: remex.reference.IntReference) declared in test.Model.Transfer' type=test.Model.Transfer origin=null
+              ARG value: GET_VAR 'value: remex.reference.IntReference declared in test.Model.Companion.invoke' type=remex.reference.IntReference origin=null
+      PROPERTY name:DEFAULT visibility:public modality:FINAL [const,val]
+        FIELD PROPERTY_BACKING_FIELD name:DEFAULT type:kotlin.Int visibility:public [final]
+          EXPRESSION_BODY
+            CONST Int type=kotlin.Int value=0
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-DEFAULT> visibility:public modality:FINAL returnType:kotlin.Int
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Companion
+          correspondingProperty: PROPERTY name:DEFAULT visibility:public modality:FINAL [const,val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-DEFAULT> (): kotlin.Int declared in test.Model.Companion'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:DEFAULT type:kotlin.Int visibility:public [final]' type=kotlin.Int origin=null
+                receiver: GET_VAR '<this>: test.Model.Companion declared in test.Model.Companion.<get-DEFAULT>' type=test.Model.Companion origin=null
+    CONSTRUCTOR visibility:public returnType:test.Model [primary]
+      VALUE_PARAMETER kind:Regular name:value index:0 type:kotlin.Int
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Model modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any

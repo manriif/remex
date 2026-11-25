@@ -1,0 +1,1362 @@
+FILE fqName:test fileName:/transfer.kt
+  CLASS CLASS name:Nested modality:FINAL visibility:public superTypes:[kotlin.Any]
+    annotations:
+      FunctionTransfer
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Nested
+    PROPERTY name:value visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:value type:kotlin.Long visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'value: kotlin.Long declared in test.Nested.<init>' type=kotlin.Long origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-value> visibility:public modality:FINAL returnType:kotlin.Long
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Nested
+        correspondingProperty: PROPERTY name:value visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-value> (): kotlin.Long declared in test.Nested'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:value type:kotlin.Long visibility:private [final]' type=kotlin.Long origin=null
+              receiver: GET_VAR '<this>: test.Nested declared in test.Nested.<get-value>' type=test.Nested origin=null
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Transfer modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Nested.Transfer>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Nested.Transfer
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:value visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:value type:remex.reference.LongReference visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'value: remex.reference.LongReference declared in test.Nested.Transfer.<init>' type=remex.reference.LongReference origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-value> visibility:public modality:FINAL returnType:remex.reference.LongReference
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Nested.Transfer
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:value visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-value> (): remex.reference.LongReference declared in test.Nested.Transfer'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:value type:remex.reference.LongReference visibility:private [final]' type=remex.reference.LongReference origin=null
+                receiver: GET_VAR '<this>: test.Nested.Transfer declared in test.Nested.Transfer.<get-value>' type=test.Nested.Transfer origin=null
+      CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Nested.Transfer [primary]
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:0 type:remex.reference.LongReference
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Transfer modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Nested.Transfer>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.Twin
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in remex.adapter.Twin
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in remex.adapter.Twin
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Nested.Transfer
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Nested.Transfer
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:remex.adapter.TwinScope
+        overridden:
+          public abstract fun layout (scope: remex.adapter.TwinScope): Self of remex.adapter.Twin declared in remex.adapter.Twin
+        BLOCK_BODY
+          CALL 'public abstract fun model (name: kotlin.String): kotlin.Unit declared in remex.adapter.TwinScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Nested.Transfer.layout' type=remex.adapter.TwinScope origin=null
+            ARG name: CONST String type=kotlin.String value="Nested"
+          RETURN type=kotlin.Nothing from='public final fun layout (scope: remex.adapter.TwinScope): test.Nested.Transfer declared in test.Nested.Transfer'
+            CONSTRUCTOR_CALL 'public constructor <init> (value: remex.reference.LongReference) declared in test.Nested.Transfer' type=test.Nested.Transfer origin=null
+              ARG value: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=remex.reference.LongReference origin=null
+                TYPE_ARG T: remex.reference.LongReference
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Nested.Transfer.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="value"
+                ARG value: CALL 'public final fun <get-value> (): remex.reference.LongReference declared in test.Nested.Transfer' type=remex.reference.LongReference origin=null
+                  ARG <this>: GET_VAR '<this>: test.Nested.Transfer declared in test.Nested.Transfer.layout' type=test.Nested.Transfer origin=null
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.TransferAdapter<test.Nested, test.Nested.Transfer>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Nested.Companion
+      CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Nested.Companion [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.TransferAdapter<test.Nested, test.Nested.Transfer>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.TransferAdapter
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in remex.adapter.TransferAdapter
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in remex.adapter.TransferAdapter
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:convert visibility:public modality:FINAL returnType:test.Nested
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Nested.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Converter
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:export index:2 type:test.Nested.Transfer
+        overridden:
+          public abstract fun convert (<this>: remex.adapter.Converter, export: Transfer of remex.adapter.TransferAdapter): Model of remex.adapter.TransferAdapter declared in remex.adapter.TransferAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun convert (<this>: remex.adapter.Converter, export: test.Nested.Transfer): test.Nested declared in test.Nested.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (value: kotlin.Long) declared in test.Nested' type=test.Nested origin=null
+              ARG value: CALL 'public abstract fun <get-longValue> (<this>: remex.reference.LongReference): kotlin.Long declared in remex.adapter.Converter' type=kotlin.Long origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Nested.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-value> (): remex.reference.LongReference declared in test.Nested.Transfer' type=remex.reference.LongReference origin=null
+                  ARG <this>: GET_VAR 'export: test.Nested.Transfer declared in test.Nested.Companion.convert' type=test.Nested.Transfer origin=null
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.Nested.Transfer
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Nested.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Importer<test.Nested>
+        overridden:
+          public abstract fun create (<this>: remex.adapter.Importer<Model of remex.adapter.TransferAdapter>): Transfer of remex.adapter.TransferAdapter declared in remex.adapter.TransferAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun create (<this>: remex.adapter.Importer<test.Nested>): test.Nested.Transfer declared in test.Nested.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (value: remex.reference.LongReference) declared in test.Nested.Transfer' type=test.Nested.Transfer origin=null
+              ARG value: CALL 'public abstract fun importLong (property: kotlin.reflect.KProperty1<Input of remex.adapter.Importer, kotlin.Long>): remex.reference.LongReference declared in remex.adapter.Importer' type=remex.reference.LongReference origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Importer<test.Nested> declared in test.Nested.Companion.create' type=remex.adapter.Importer<test.Nested> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final value: kotlin.Long declared in test.Nested' field=null getter='public final fun <get-value> (): kotlin.Long declared in test.Nested' setter=null type=kotlin.reflect.KProperty1<test.Nested, kotlin.Long> origin=null
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Nested.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.DescriptorScope<test.Nested.Transfer>
+        overridden:
+          public abstract fun describe (<this>: remex.adapter.DescriptorScope<Transfer of remex.adapter.TransferAdapter>): kotlin.Unit declared in remex.adapter.TransferAdapter
+        BLOCK_BODY
+          CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of remex.adapter.DescriptorScope, remex.reference.Reference>): kotlin.Unit declared in remex.adapter.DescriptorScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR '<this>(index:1): remex.adapter.DescriptorScope<test.Nested.Transfer> declared in test.Nested.Companion.describe' type=remex.adapter.DescriptorScope<test.Nested.Transfer> origin=null
+            ARG property: PROPERTY_REFERENCE 'public final value: remex.reference.LongReference declared in test.Nested.Transfer' field=null getter='public final fun <get-value> (): remex.reference.LongReference declared in test.Nested.Transfer' setter=null type=kotlin.reflect.KProperty1<test.Nested.Transfer, remex.reference.LongReference> origin=null
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.Nested.Transfer
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Nested.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Exporter<test.Nested.Transfer>
+        overridden:
+          public abstract fun describe (<this>: remex.adapter.Exporter<Transfer of remex.adapter.TransferAdapter>): Transfer of remex.adapter.TransferAdapter declared in remex.adapter.TransferAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun describe (<this>: remex.adapter.Exporter<test.Nested.Transfer>): test.Nested.Transfer declared in test.Nested.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (value: remex.reference.LongReference) declared in test.Nested.Transfer' type=test.Nested.Transfer origin=null
+              ARG value: CALL 'public abstract fun exportLong (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.LongReference>): remex.reference.LongReference declared in remex.adapter.Exporter' type=remex.reference.LongReference origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Nested.Transfer> declared in test.Nested.Companion.describe' type=remex.adapter.Exporter<test.Nested.Transfer> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final value: remex.reference.LongReference declared in test.Nested.Transfer' field=null getter='public final fun <get-value> (): remex.reference.LongReference declared in test.Nested.Transfer' setter=null type=kotlin.reflect.KProperty1<test.Nested.Transfer, remex.reference.LongReference> origin=null
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.Nested.Transfer [operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Nested.Companion
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:1 type:remex.reference.LongReference
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun invoke (value: remex.reference.LongReference): test.Nested.Transfer declared in test.Nested.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (value: remex.reference.LongReference) declared in test.Nested.Transfer' type=test.Nested.Transfer origin=null
+              ARG value: GET_VAR 'value: remex.reference.LongReference declared in test.Nested.Companion.invoke' type=remex.reference.LongReference origin=null
+    CONSTRUCTOR visibility:public returnType:test.Nested [primary]
+      VALUE_PARAMETER kind:Regular name:value index:0 type:kotlin.Long
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Nested modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+  CLASS CLASS name:ProgramNested modality:FINAL visibility:public superTypes:[kotlin.Any]
+    annotations:
+      ProgramTransfer
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.ProgramNested
+    PROPERTY name:value visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:value type:kotlin.Long visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'value: kotlin.Long declared in test.ProgramNested.<init>' type=kotlin.Long origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-value> visibility:public modality:FINAL returnType:kotlin.Long
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramNested
+        correspondingProperty: PROPERTY name:value visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-value> (): kotlin.Long declared in test.ProgramNested'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:value type:kotlin.Long visibility:private [final]' type=kotlin.Long origin=null
+              receiver: GET_VAR '<this>: test.ProgramNested declared in test.ProgramNested.<get-value>' type=test.ProgramNested origin=null
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Transfer modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.ProgramNested.Transfer>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.ProgramNested.Transfer
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:value visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:value type:remex.reference.LongReference visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'value: remex.reference.LongReference declared in test.ProgramNested.Transfer.<init>' type=remex.reference.LongReference origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-value> visibility:public modality:FINAL returnType:remex.reference.LongReference
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramNested.Transfer
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:value visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-value> (): remex.reference.LongReference declared in test.ProgramNested.Transfer'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:value type:remex.reference.LongReference visibility:private [final]' type=remex.reference.LongReference origin=null
+                receiver: GET_VAR '<this>: test.ProgramNested.Transfer declared in test.ProgramNested.Transfer.<get-value>' type=test.ProgramNested.Transfer origin=null
+      CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.ProgramNested.Transfer [primary]
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:0 type:remex.reference.LongReference
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Transfer modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.ProgramNested.Transfer>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.Twin
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in remex.adapter.Twin
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in remex.adapter.Twin
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.ProgramNested.Transfer
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramNested.Transfer
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:remex.adapter.TwinScope
+        overridden:
+          public abstract fun layout (scope: remex.adapter.TwinScope): Self of remex.adapter.Twin declared in remex.adapter.Twin
+        BLOCK_BODY
+          CALL 'public abstract fun model (name: kotlin.String): kotlin.Unit declared in remex.adapter.TwinScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.ProgramNested.Transfer.layout' type=remex.adapter.TwinScope origin=null
+            ARG name: CONST String type=kotlin.String value="ProgramNested"
+          RETURN type=kotlin.Nothing from='public final fun layout (scope: remex.adapter.TwinScope): test.ProgramNested.Transfer declared in test.ProgramNested.Transfer'
+            CONSTRUCTOR_CALL 'public constructor <init> (value: remex.reference.LongReference) declared in test.ProgramNested.Transfer' type=test.ProgramNested.Transfer origin=null
+              ARG value: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=remex.reference.LongReference origin=null
+                TYPE_ARG T: remex.reference.LongReference
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.ProgramNested.Transfer.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="value"
+                ARG value: CALL 'public final fun <get-value> (): remex.reference.LongReference declared in test.ProgramNested.Transfer' type=remex.reference.LongReference origin=null
+                  ARG <this>: GET_VAR '<this>: test.ProgramNested.Transfer declared in test.ProgramNested.Transfer.layout' type=test.ProgramNested.Transfer origin=null
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.adapter.ReferenceTransferAdapter<test.ProgramNested, test.ProgramNested.Transfer>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.ProgramNested.Companion
+      CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.ProgramNested.Companion [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.adapter.ReferenceTransferAdapter<test.ProgramNested, test.ProgramNested.Transfer>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.client.adapter.ReferenceTransferAdapter
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in remex.client.adapter.ReferenceTransferAdapter
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in remex.client.adapter.ReferenceTransferAdapter
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:convert visibility:public modality:FINAL returnType:test.ProgramNested
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramNested.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Converter
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:export index:2 type:test.ProgramNested.Transfer
+        overridden:
+          public abstract fun convert (<this>: remex.adapter.Converter, export: Transfer of remex.client.adapter.ReferenceTransferAdapter): Model of remex.client.adapter.ReferenceTransferAdapter declared in remex.client.adapter.ReferenceTransferAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun convert (<this>: remex.adapter.Converter, export: test.ProgramNested.Transfer): test.ProgramNested declared in test.ProgramNested.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (value: kotlin.Long) declared in test.ProgramNested' type=test.ProgramNested origin=null
+              ARG value: CALL 'public abstract fun <get-longValue> (<this>: remex.reference.LongReference): kotlin.Long declared in remex.adapter.Converter' type=kotlin.Long origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.ProgramNested.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-value> (): remex.reference.LongReference declared in test.ProgramNested.Transfer' type=remex.reference.LongReference origin=null
+                  ARG <this>: GET_VAR 'export: test.ProgramNested.Transfer declared in test.ProgramNested.Companion.convert' type=test.ProgramNested.Transfer origin=null
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.ProgramNested.Transfer
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramNested.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.client.adapter.ReferenceImporter<test.ProgramNested>
+        overridden:
+          public abstract fun create (<this>: remex.client.adapter.ReferenceImporter<Model of remex.client.adapter.ReferenceTransferAdapter>): Transfer of remex.client.adapter.ReferenceTransferAdapter declared in remex.client.adapter.ReferenceTransferAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun create (<this>: remex.client.adapter.ReferenceImporter<test.ProgramNested>): test.ProgramNested.Transfer declared in test.ProgramNested.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (value: remex.reference.LongReference) declared in test.ProgramNested.Transfer' type=test.ProgramNested.Transfer origin=null
+              ARG value: CALL 'public abstract fun importLong (property: kotlin.reflect.KProperty1<Input of remex.client.adapter.ReferenceImporter, kotlin.Long>): remex.reference.LongReference declared in remex.client.adapter.ReferenceImporter' type=remex.reference.LongReference origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.client.adapter.ReferenceImporter<test.ProgramNested> declared in test.ProgramNested.Companion.create' type=remex.client.adapter.ReferenceImporter<test.ProgramNested> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final value: kotlin.Long declared in test.ProgramNested' field=null getter='public final fun <get-value> (): kotlin.Long declared in test.ProgramNested' setter=null type=kotlin.reflect.KProperty1<test.ProgramNested, kotlin.Long> origin=null
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.ProgramNested.Transfer
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramNested.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Exporter<test.ProgramNested.Transfer>
+        overridden:
+          public abstract fun describe (<this>: remex.adapter.Exporter<Transfer of remex.client.adapter.ReferenceTransferAdapter>): Transfer of remex.client.adapter.ReferenceTransferAdapter declared in remex.client.adapter.ReferenceTransferAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun describe (<this>: remex.adapter.Exporter<test.ProgramNested.Transfer>): test.ProgramNested.Transfer declared in test.ProgramNested.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (value: remex.reference.LongReference) declared in test.ProgramNested.Transfer' type=test.ProgramNested.Transfer origin=null
+              ARG value: CALL 'public abstract fun exportLong (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.LongReference>): remex.reference.LongReference declared in remex.adapter.Exporter' type=remex.reference.LongReference origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.ProgramNested.Transfer> declared in test.ProgramNested.Companion.describe' type=remex.adapter.Exporter<test.ProgramNested.Transfer> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final value: remex.reference.LongReference declared in test.ProgramNested.Transfer' field=null getter='public final fun <get-value> (): remex.reference.LongReference declared in test.ProgramNested.Transfer' setter=null type=kotlin.reflect.KProperty1<test.ProgramNested.Transfer, remex.reference.LongReference> origin=null
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.ProgramNested.Transfer [operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramNested.Companion
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:1 type:remex.reference.LongReference
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun invoke (value: remex.reference.LongReference): test.ProgramNested.Transfer declared in test.ProgramNested.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (value: remex.reference.LongReference) declared in test.ProgramNested.Transfer' type=test.ProgramNested.Transfer origin=null
+              ARG value: GET_VAR 'value: remex.reference.LongReference declared in test.ProgramNested.Companion.invoke' type=remex.reference.LongReference origin=null
+    CONSTRUCTOR visibility:public returnType:test.ProgramNested [primary]
+      VALUE_PARAMETER kind:Regular name:value index:0 type:kotlin.Long
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:ProgramNested modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+  CLASS CLASS name:ProgramRow modality:FINAL visibility:public superTypes:[kotlin.Any]
+    annotations:
+      ProgramTransfer
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.ProgramRow
+    PROPERTY name:id visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:id type:kotlin.Int visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'id: kotlin.Int declared in test.ProgramRow.<init>' type=kotlin.Int origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-id> visibility:public modality:FINAL returnType:kotlin.Int
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramRow
+        correspondingProperty: PROPERTY name:id visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-id> (): kotlin.Int declared in test.ProgramRow'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:id type:kotlin.Int visibility:private [final]' type=kotlin.Int origin=null
+              receiver: GET_VAR '<this>: test.ProgramRow declared in test.ProgramRow.<get-id>' type=test.ProgramRow origin=null
+    PROPERTY name:name visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:name type:kotlin.String? visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'name: kotlin.String? declared in test.ProgramRow.<init>' type=kotlin.String? origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-name> visibility:public modality:FINAL returnType:kotlin.String?
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramRow
+        correspondingProperty: PROPERTY name:name visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-name> (): kotlin.String? declared in test.ProgramRow'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:name type:kotlin.String? visibility:private [final]' type=kotlin.String? origin=null
+              receiver: GET_VAR '<this>: test.ProgramRow declared in test.ProgramRow.<get-name>' type=test.ProgramRow origin=null
+    PROPERTY name:nested visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:nested type:test.ProgramNested visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'nested: test.ProgramNested declared in test.ProgramRow.<init>' type=test.ProgramNested origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nested> visibility:public modality:FINAL returnType:test.ProgramNested
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramRow
+        correspondingProperty: PROPERTY name:nested visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-nested> (): test.ProgramNested declared in test.ProgramRow'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nested type:test.ProgramNested visibility:private [final]' type=test.ProgramNested origin=null
+              receiver: GET_VAR '<this>: test.ProgramRow declared in test.ProgramRow.<get-nested>' type=test.ProgramRow origin=null
+    PROPERTY name:at visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:at type:kotlin.time.Instant? visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'at: kotlin.time.Instant? declared in test.ProgramRow.<init>' type=kotlin.time.Instant? origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-at> visibility:public modality:FINAL returnType:kotlin.time.Instant?
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramRow
+        correspondingProperty: PROPERTY name:at visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-at> (): kotlin.time.Instant? declared in test.ProgramRow'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:at type:kotlin.time.Instant? visibility:private [final]' type=kotlin.time.Instant? origin=null
+              receiver: GET_VAR '<this>: test.ProgramRow declared in test.ProgramRow.<get-at>' type=test.ProgramRow origin=null
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Transfer modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.ProgramRow.Transfer>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.ProgramRow.Transfer
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:id visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:id type:remex.reference.IntReference visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'id: remex.reference.IntReference declared in test.ProgramRow.Transfer.<init>' type=remex.reference.IntReference origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-id> visibility:public modality:FINAL returnType:remex.reference.IntReference
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramRow.Transfer
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:id visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-id> (): remex.reference.IntReference declared in test.ProgramRow.Transfer'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:id type:remex.reference.IntReference visibility:private [final]' type=remex.reference.IntReference origin=null
+                receiver: GET_VAR '<this>: test.ProgramRow.Transfer declared in test.ProgramRow.Transfer.<get-id>' type=test.ProgramRow.Transfer origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:name visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:name type:remex.reference.OptionalReference<remex.reference.StringReference> visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'name: remex.reference.OptionalReference<remex.reference.StringReference> declared in test.ProgramRow.Transfer.<init>' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-name> visibility:public modality:FINAL returnType:remex.reference.OptionalReference<remex.reference.StringReference>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramRow.Transfer
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:name visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-name> (): remex.reference.OptionalReference<remex.reference.StringReference> declared in test.ProgramRow.Transfer'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:name type:remex.reference.OptionalReference<remex.reference.StringReference> visibility:private [final]' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+                receiver: GET_VAR '<this>: test.ProgramRow.Transfer declared in test.ProgramRow.Transfer.<get-name>' type=test.ProgramRow.Transfer origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nested visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:nested type:test.ProgramNested.Transfer visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'nested: test.ProgramNested.Transfer declared in test.ProgramRow.Transfer.<init>' type=test.ProgramNested.Transfer origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nested> visibility:public modality:FINAL returnType:test.ProgramNested.Transfer
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramRow.Transfer
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nested visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-nested> (): test.ProgramNested.Transfer declared in test.ProgramRow.Transfer'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nested type:test.ProgramNested.Transfer visibility:private [final]' type=test.ProgramNested.Transfer origin=null
+                receiver: GET_VAR '<this>: test.ProgramRow.Transfer declared in test.ProgramRow.Transfer.<get-nested>' type=test.ProgramRow.Transfer origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:at visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:at type:remex.reference.OptionalReference<remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>> visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'at: remex.reference.OptionalReference<remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>> declared in test.ProgramRow.Transfer.<init>' type=remex.reference.OptionalReference<remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-at> visibility:public modality:FINAL returnType:remex.reference.OptionalReference<remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramRow.Transfer
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:at visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-at> (): remex.reference.OptionalReference<remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>> declared in test.ProgramRow.Transfer'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:at type:remex.reference.OptionalReference<remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>> visibility:private [final]' type=remex.reference.OptionalReference<remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>> origin=null
+                receiver: GET_VAR '<this>: test.ProgramRow.Transfer declared in test.ProgramRow.Transfer.<get-at>' type=test.ProgramRow.Transfer origin=null
+      CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.ProgramRow.Transfer [primary]
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:id index:0 type:remex.reference.IntReference
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:name index:1 type:remex.reference.OptionalReference<remex.reference.StringReference>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nested index:2 type:test.ProgramNested.Transfer
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:at index:3 type:remex.reference.OptionalReference<remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>>
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Transfer modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.ProgramRow.Transfer>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.Twin
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in remex.adapter.Twin
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in remex.adapter.Twin
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.ProgramRow.Transfer
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramRow.Transfer
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:remex.adapter.TwinScope
+        overridden:
+          public abstract fun layout (scope: remex.adapter.TwinScope): Self of remex.adapter.Twin declared in remex.adapter.Twin
+        BLOCK_BODY
+          CALL 'public abstract fun model (name: kotlin.String): kotlin.Unit declared in remex.adapter.TwinScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.ProgramRow.Transfer.layout' type=remex.adapter.TwinScope origin=null
+            ARG name: CONST String type=kotlin.String value="ProgramRow"
+          RETURN type=kotlin.Nothing from='public final fun layout (scope: remex.adapter.TwinScope): test.ProgramRow.Transfer declared in test.ProgramRow.Transfer'
+            CONSTRUCTOR_CALL 'public constructor <init> (id: remex.reference.IntReference, name: remex.reference.OptionalReference<remex.reference.StringReference>, nested: test.ProgramNested.Transfer, at: remex.reference.OptionalReference<remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>>) declared in test.ProgramRow.Transfer' type=test.ProgramRow.Transfer origin=null
+              ARG id: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=remex.reference.IntReference origin=null
+                TYPE_ARG T: remex.reference.IntReference
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.ProgramRow.Transfer.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="id"
+                ARG value: CALL 'public final fun <get-id> (): remex.reference.IntReference declared in test.ProgramRow.Transfer' type=remex.reference.IntReference origin=null
+                  ARG <this>: GET_VAR '<this>: test.ProgramRow.Transfer declared in test.ProgramRow.Transfer.layout' type=test.ProgramRow.Transfer origin=null
+              ARG name: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of remex.adapter.TwinScope.optionalField declared in remex.adapter.TwinScope' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+                TYPE_ARG T: remex.reference.OptionalReference<remex.reference.StringReference>
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.ProgramRow.Transfer.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="name"
+                ARG value: CALL 'public final fun <get-name> (): remex.reference.OptionalReference<remex.reference.StringReference> declared in test.ProgramRow.Transfer' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+                  ARG <this>: GET_VAR '<this>: test.ProgramRow.Transfer declared in test.ProgramRow.Transfer.layout' type=test.ProgramRow.Transfer origin=null
+                ARG adapter: CALL 'public final fun <get-NullableString> (): remex.adapter.TransferAdapter<kotlin.String?, remex.reference.OptionalReference<remex.reference.StringReference>> declared in remex.reference.BuiltinAdapters' type=remex.adapter.TransferAdapter<kotlin.String?, remex.reference.OptionalReference<remex.reference.StringReference>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
+              ARG nested: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=test.ProgramNested.Transfer origin=null
+                TYPE_ARG T: test.ProgramNested.Transfer
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.ProgramRow.Transfer.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nested"
+                ARG value: CALL 'public final fun <get-nested> (): test.ProgramNested.Transfer declared in test.ProgramRow.Transfer' type=test.ProgramNested.Transfer origin=null
+                  ARG <this>: GET_VAR '<this>: test.ProgramRow.Transfer declared in test.ProgramRow.Transfer.layout' type=test.ProgramRow.Transfer origin=null
+              ARG at: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of remex.adapter.TwinScope.optionalField declared in remex.adapter.TwinScope' type=remex.reference.OptionalReference<remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>> origin=null
+                TYPE_ARG T: remex.reference.OptionalReference<remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>>
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.ProgramRow.Transfer.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="at"
+                ARG value: CALL 'public final fun <get-at> (): remex.reference.OptionalReference<remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>> declared in test.ProgramRow.Transfer' type=remex.reference.OptionalReference<remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>> origin=null
+                  ARG <this>: GET_VAR '<this>: test.ProgramRow.Transfer declared in test.ProgramRow.Transfer.layout' type=test.ProgramRow.Transfer origin=null
+                ARG adapter: CONSTRUCTOR_CALL 'public constructor <init> (mapper: remex.adapter.Mapper<T of remex.reference.CompositeAdapter, X of remex.reference.CompositeAdapter>, transfer: remex.adapter.TransferAdapter<X of remex.reference.CompositeAdapter, P of remex.reference.CompositeAdapter>) declared in remex.reference.CompositeAdapter' type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> origin=null
+                  TYPE_ARG (of class) T: kotlin.time.Instant
+                  TYPE_ARG (of class) M: remex.stdlib.InstantMapper
+                  TYPE_ARG (of class) X: remex.stdlib.InstantParts
+                  TYPE_ARG (of class) P: remex.stdlib.InstantParts.Transfer
+                  ARG mapper: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:InstantMapper modality:FINAL visibility:public superTypes:[remex.adapter.Mapper<kotlin.time.Instant, remex.stdlib.InstantParts>]' type=remex.stdlib.InstantMapper
+                  ARG transfer: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.TransferAdapter<remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>]' type=remex.stdlib.InstantParts.Companion
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.adapter.ReferenceTransferAdapter<test.ProgramRow, test.ProgramRow.Transfer>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.ProgramRow.Companion
+      FIELD name:adapterCache0 type:remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? visibility:private
+      CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.ProgramRow.Companion [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.adapter.ReferenceTransferAdapter<test.ProgramRow, test.ProgramRow.Transfer>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.client.adapter.ReferenceTransferAdapter
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in remex.client.adapter.ReferenceTransferAdapter
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in remex.client.adapter.ReferenceTransferAdapter
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:convert visibility:public modality:FINAL returnType:test.ProgramRow
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramRow.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Converter
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:export index:2 type:test.ProgramRow.Transfer
+        overridden:
+          public abstract fun convert (<this>: remex.adapter.Converter, export: Transfer of remex.client.adapter.ReferenceTransferAdapter): Model of remex.client.adapter.ReferenceTransferAdapter declared in remex.client.adapter.ReferenceTransferAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun convert (<this>: remex.adapter.Converter, export: test.ProgramRow.Transfer): test.ProgramRow declared in test.ProgramRow.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (id: kotlin.Int, name: kotlin.String?, nested: test.ProgramNested, at: kotlin.time.Instant?) declared in test.ProgramRow' type=test.ProgramRow origin=null
+              ARG id: CALL 'public abstract fun <get-intValue> (<this>: remex.reference.IntReference): kotlin.Int declared in remex.adapter.Converter' type=kotlin.Int origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.ProgramRow.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-id> (): remex.reference.IntReference declared in test.ProgramRow.Transfer' type=remex.reference.IntReference origin=null
+                  ARG <this>: GET_VAR 'export: test.ProgramRow.Transfer declared in test.ProgramRow.Companion.convert' type=test.ProgramRow.Transfer origin=null
+              ARG name: CALL 'public abstract fun <get-optionalStringValue> (<this>: remex.reference.OptionalReference<remex.reference.StringReference>): kotlin.String? declared in remex.adapter.Converter' type=kotlin.String? origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.ProgramRow.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-name> (): remex.reference.OptionalReference<remex.reference.StringReference> declared in test.ProgramRow.Transfer' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+                  ARG <this>: GET_VAR 'export: test.ProgramRow.Transfer declared in test.ProgramRow.Companion.convert' type=test.ProgramRow.Transfer origin=null
+              ARG nested: CALL 'public abstract fun modelValue <T, O> (<this>: T of remex.adapter.Converter.modelValue, adapter: remex.adapter.ExportAdapter<T of remex.adapter.Converter.modelValue, O of remex.adapter.Converter.modelValue>): O of remex.adapter.Converter.modelValue declared in remex.adapter.Converter' type=test.ProgramNested origin=null
+                TYPE_ARG T: test.ProgramNested.Transfer
+                TYPE_ARG O: test.ProgramNested
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.ProgramRow.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-nested> (): test.ProgramNested.Transfer declared in test.ProgramRow.Transfer' type=test.ProgramNested.Transfer origin=null
+                  ARG <this>: GET_VAR 'export: test.ProgramRow.Transfer declared in test.ProgramRow.Companion.convert' type=test.ProgramRow.Transfer origin=null
+                ARG adapter: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.adapter.ReferenceTransferAdapter<test.ProgramNested, test.ProgramNested.Transfer>]' type=test.ProgramNested.Companion
+              ARG at: CALL 'public abstract fun optionalModelValue <T, O> (<this>: remex.reference.OptionalReference<T of remex.adapter.Converter.optionalModelValue>, adapter: remex.adapter.ExportAdapter<T of remex.adapter.Converter.optionalModelValue, O of remex.adapter.Converter.optionalModelValue>): O of remex.adapter.Converter.optionalModelValue? declared in remex.adapter.Converter' type=kotlin.time.Instant? origin=null
+                TYPE_ARG T: remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>
+                TYPE_ARG O: kotlin.time.Instant
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.ProgramRow.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-at> (): remex.reference.OptionalReference<remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>> declared in test.ProgramRow.Transfer' type=remex.reference.OptionalReference<remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>> origin=null
+                  ARG <this>: GET_VAR 'export: test.ProgramRow.Transfer declared in test.ProgramRow.Companion.convert' type=test.ProgramRow.Transfer origin=null
+                ARG adapter: BLOCK type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> origin=null
+                  VAR IR_TEMPORARY_VARIABLE name:tmp_0 type:remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? [val]
+                    GET_FIELD 'FIELD name:adapterCache0 type:remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? visibility:private declared in test.ProgramRow.Companion' type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? origin=null
+                      receiver: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.adapter.ReferenceTransferAdapter<test.ProgramRow, test.ProgramRow.Transfer>]' type=test.ProgramRow.Companion
+                  WHEN type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> origin=null
+                    BRANCH
+                      if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                        ARG arg0: GET_VAR 'val tmp_0: remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? declared in test.ProgramRow.Companion.convert' type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? origin=null
+                        ARG arg1: CONST Null type=kotlin.Nothing? value=null
+                      then: BLOCK type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> origin=null
+                        VAR IR_TEMPORARY_VARIABLE name:tmp_1 type:remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> [val]
+                          CONSTRUCTOR_CALL 'public constructor <init> (mapper: remex.adapter.Mapper<T of remex.reference.CompositeAdapter, X of remex.reference.CompositeAdapter>, transfer: remex.adapter.TransferAdapter<X of remex.reference.CompositeAdapter, P of remex.reference.CompositeAdapter>) declared in remex.reference.CompositeAdapter' type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> origin=null
+                            TYPE_ARG (of class) T: kotlin.time.Instant
+                            TYPE_ARG (of class) M: remex.stdlib.InstantMapper
+                            TYPE_ARG (of class) X: remex.stdlib.InstantParts
+                            TYPE_ARG (of class) P: remex.stdlib.InstantParts.Transfer
+                            ARG mapper: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:InstantMapper modality:FINAL visibility:public superTypes:[remex.adapter.Mapper<kotlin.time.Instant, remex.stdlib.InstantParts>]' type=remex.stdlib.InstantMapper
+                            ARG transfer: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.TransferAdapter<remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>]' type=remex.stdlib.InstantParts.Companion
+                        SET_FIELD 'FIELD name:adapterCache0 type:remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? visibility:private declared in test.ProgramRow.Companion' type=kotlin.Unit origin=null
+                          receiver: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.adapter.ReferenceTransferAdapter<test.ProgramRow, test.ProgramRow.Transfer>]' type=test.ProgramRow.Companion
+                          value: GET_VAR 'val tmp_1: remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> declared in test.ProgramRow.Companion.convert' type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> origin=null
+                        GET_VAR 'val tmp_1: remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> declared in test.ProgramRow.Companion.convert' type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> origin=null
+                    BRANCH
+                      if: CONST Boolean type=kotlin.Boolean value=true
+                      then: TYPE_OP type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> origin=IMPLICIT_CAST typeOperand=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>
+                        GET_VAR 'val tmp_0: remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? declared in test.ProgramRow.Companion.convert' type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? origin=null
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.ProgramRow.Transfer
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramRow.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.client.adapter.ReferenceImporter<test.ProgramRow>
+        overridden:
+          public abstract fun create (<this>: remex.client.adapter.ReferenceImporter<Model of remex.client.adapter.ReferenceTransferAdapter>): Transfer of remex.client.adapter.ReferenceTransferAdapter declared in remex.client.adapter.ReferenceTransferAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun create (<this>: remex.client.adapter.ReferenceImporter<test.ProgramRow>): test.ProgramRow.Transfer declared in test.ProgramRow.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (id: remex.reference.IntReference, name: remex.reference.OptionalReference<remex.reference.StringReference>, nested: test.ProgramNested.Transfer, at: remex.reference.OptionalReference<remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>>) declared in test.ProgramRow.Transfer' type=test.ProgramRow.Transfer origin=null
+              ARG id: CALL 'public abstract fun importInt (property: kotlin.reflect.KProperty1<Input of remex.client.adapter.ReferenceImporter, kotlin.Int>): remex.reference.IntReference declared in remex.client.adapter.ReferenceImporter' type=remex.reference.IntReference origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.client.adapter.ReferenceImporter<test.ProgramRow> declared in test.ProgramRow.Companion.create' type=remex.client.adapter.ReferenceImporter<test.ProgramRow> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final id: kotlin.Int declared in test.ProgramRow' field=null getter='public final fun <get-id> (): kotlin.Int declared in test.ProgramRow' setter=null type=kotlin.reflect.KProperty1<test.ProgramRow, kotlin.Int> origin=null
+              ARG name: CALL 'public abstract fun importOptionalString (property: kotlin.reflect.KProperty1<Input of remex.client.adapter.ReferenceImporter, kotlin.String?>): remex.reference.OptionalReference<remex.reference.StringReference> declared in remex.client.adapter.ReferenceImporter' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.client.adapter.ReferenceImporter<test.ProgramRow> declared in test.ProgramRow.Companion.create' type=remex.client.adapter.ReferenceImporter<test.ProgramRow> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final name: kotlin.String? declared in test.ProgramRow' field=null getter='public final fun <get-name> (): kotlin.String? declared in test.ProgramRow' setter=null type=kotlin.reflect.KProperty1<test.ProgramRow, kotlin.String?> origin=null
+              ARG nested: CALL 'public abstract fun importModel <T, I> (property: kotlin.reflect.KProperty1<Input of remex.client.adapter.ReferenceImporter, T of remex.client.adapter.ReferenceImporter.importModel>, adapter: remex.client.adapter.ReferenceImportAdapter<T of remex.client.adapter.ReferenceImporter.importModel, I of remex.client.adapter.ReferenceImporter.importModel>): I of remex.client.adapter.ReferenceImporter.importModel declared in remex.client.adapter.ReferenceImporter' type=test.ProgramNested.Transfer origin=null
+                TYPE_ARG T: test.ProgramNested
+                TYPE_ARG I: test.ProgramNested.Transfer
+                ARG <this>: GET_VAR '<this>(index:1): remex.client.adapter.ReferenceImporter<test.ProgramRow> declared in test.ProgramRow.Companion.create' type=remex.client.adapter.ReferenceImporter<test.ProgramRow> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final nested: test.ProgramNested declared in test.ProgramRow' field=null getter='public final fun <get-nested> (): test.ProgramNested declared in test.ProgramRow' setter=null type=kotlin.reflect.KProperty1<test.ProgramRow, test.ProgramNested> origin=null
+                ARG adapter: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.adapter.ReferenceTransferAdapter<test.ProgramNested, test.ProgramNested.Transfer>]' type=test.ProgramNested.Companion
+              ARG at: CALL 'public abstract fun importOptionalModel <T, I> (property: kotlin.reflect.KProperty1<Input of remex.client.adapter.ReferenceImporter, T of remex.client.adapter.ReferenceImporter.importOptionalModel?>, adapter: remex.adapter.ImportAdapter<T of remex.client.adapter.ReferenceImporter.importOptionalModel, I of remex.client.adapter.ReferenceImporter.importOptionalModel>): remex.reference.OptionalReference<I of remex.client.adapter.ReferenceImporter.importOptionalModel> declared in remex.client.adapter.ReferenceImporter' type=remex.reference.OptionalReference<remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>> origin=null
+                TYPE_ARG T: kotlin.time.Instant
+                TYPE_ARG I: remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>
+                ARG <this>: GET_VAR '<this>(index:1): remex.client.adapter.ReferenceImporter<test.ProgramRow> declared in test.ProgramRow.Companion.create' type=remex.client.adapter.ReferenceImporter<test.ProgramRow> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final at: kotlin.time.Instant? declared in test.ProgramRow' field=null getter='public final fun <get-at> (): kotlin.time.Instant? declared in test.ProgramRow' setter=null type=kotlin.reflect.KProperty1<test.ProgramRow, kotlin.time.Instant?> origin=null
+                ARG adapter: BLOCK type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> origin=null
+                  VAR IR_TEMPORARY_VARIABLE name:tmp_2 type:remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? [val]
+                    GET_FIELD 'FIELD name:adapterCache0 type:remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? visibility:private declared in test.ProgramRow.Companion' type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? origin=null
+                      receiver: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.adapter.ReferenceTransferAdapter<test.ProgramRow, test.ProgramRow.Transfer>]' type=test.ProgramRow.Companion
+                  WHEN type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> origin=null
+                    BRANCH
+                      if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                        ARG arg0: GET_VAR 'val tmp_2: remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? declared in test.ProgramRow.Companion.create' type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? origin=null
+                        ARG arg1: CONST Null type=kotlin.Nothing? value=null
+                      then: BLOCK type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> origin=null
+                        VAR IR_TEMPORARY_VARIABLE name:tmp_3 type:remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> [val]
+                          CONSTRUCTOR_CALL 'public constructor <init> (mapper: remex.adapter.Mapper<T of remex.reference.CompositeAdapter, X of remex.reference.CompositeAdapter>, transfer: remex.adapter.TransferAdapter<X of remex.reference.CompositeAdapter, P of remex.reference.CompositeAdapter>) declared in remex.reference.CompositeAdapter' type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> origin=null
+                            TYPE_ARG (of class) T: kotlin.time.Instant
+                            TYPE_ARG (of class) M: remex.stdlib.InstantMapper
+                            TYPE_ARG (of class) X: remex.stdlib.InstantParts
+                            TYPE_ARG (of class) P: remex.stdlib.InstantParts.Transfer
+                            ARG mapper: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:InstantMapper modality:FINAL visibility:public superTypes:[remex.adapter.Mapper<kotlin.time.Instant, remex.stdlib.InstantParts>]' type=remex.stdlib.InstantMapper
+                            ARG transfer: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.TransferAdapter<remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>]' type=remex.stdlib.InstantParts.Companion
+                        SET_FIELD 'FIELD name:adapterCache0 type:remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? visibility:private declared in test.ProgramRow.Companion' type=kotlin.Unit origin=null
+                          receiver: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.adapter.ReferenceTransferAdapter<test.ProgramRow, test.ProgramRow.Transfer>]' type=test.ProgramRow.Companion
+                          value: GET_VAR 'val tmp_3: remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> declared in test.ProgramRow.Companion.create' type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> origin=null
+                        GET_VAR 'val tmp_3: remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> declared in test.ProgramRow.Companion.create' type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> origin=null
+                    BRANCH
+                      if: CONST Boolean type=kotlin.Boolean value=true
+                      then: TYPE_OP type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> origin=IMPLICIT_CAST typeOperand=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>
+                        GET_VAR 'val tmp_2: remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? declared in test.ProgramRow.Companion.create' type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? origin=null
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.ProgramRow.Transfer
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramRow.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Exporter<test.ProgramRow.Transfer>
+        overridden:
+          public abstract fun describe (<this>: remex.adapter.Exporter<Transfer of remex.client.adapter.ReferenceTransferAdapter>): Transfer of remex.client.adapter.ReferenceTransferAdapter declared in remex.client.adapter.ReferenceTransferAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun describe (<this>: remex.adapter.Exporter<test.ProgramRow.Transfer>): test.ProgramRow.Transfer declared in test.ProgramRow.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (id: remex.reference.IntReference, name: remex.reference.OptionalReference<remex.reference.StringReference>, nested: test.ProgramNested.Transfer, at: remex.reference.OptionalReference<remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>>) declared in test.ProgramRow.Transfer' type=test.ProgramRow.Transfer origin=null
+              ARG id: CALL 'public abstract fun exportInt (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.IntReference>): remex.reference.IntReference declared in remex.adapter.Exporter' type=remex.reference.IntReference origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.ProgramRow.Transfer> declared in test.ProgramRow.Companion.describe' type=remex.adapter.Exporter<test.ProgramRow.Transfer> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final id: remex.reference.IntReference declared in test.ProgramRow.Transfer' field=null getter='public final fun <get-id> (): remex.reference.IntReference declared in test.ProgramRow.Transfer' setter=null type=kotlin.reflect.KProperty1<test.ProgramRow.Transfer, remex.reference.IntReference> origin=null
+              ARG name: CALL 'public abstract fun exportOptionalString (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.OptionalReference<remex.reference.StringReference>>): remex.reference.OptionalReference<remex.reference.StringReference> declared in remex.adapter.Exporter' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.ProgramRow.Transfer> declared in test.ProgramRow.Companion.describe' type=remex.adapter.Exporter<test.ProgramRow.Transfer> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final name: remex.reference.OptionalReference<remex.reference.StringReference> declared in test.ProgramRow.Transfer' field=null getter='public final fun <get-name> (): remex.reference.OptionalReference<remex.reference.StringReference> declared in test.ProgramRow.Transfer' setter=null type=kotlin.reflect.KProperty1<test.ProgramRow.Transfer, remex.reference.OptionalReference<remex.reference.StringReference>> origin=null
+              ARG nested: CALL 'public abstract fun exportModel <T> (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, T of remex.adapter.Exporter.exportModel>, adapter: remex.adapter.ExportAdapter<T of remex.adapter.Exporter.exportModel, *>): T of remex.adapter.Exporter.exportModel declared in remex.adapter.Exporter' type=test.ProgramNested.Transfer origin=null
+                TYPE_ARG T: test.ProgramNested.Transfer
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.ProgramRow.Transfer> declared in test.ProgramRow.Companion.describe' type=remex.adapter.Exporter<test.ProgramRow.Transfer> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final nested: test.ProgramNested.Transfer declared in test.ProgramRow.Transfer' field=null getter='public final fun <get-nested> (): test.ProgramNested.Transfer declared in test.ProgramRow.Transfer' setter=null type=kotlin.reflect.KProperty1<test.ProgramRow.Transfer, test.ProgramNested.Transfer> origin=null
+                ARG adapter: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.adapter.ReferenceTransferAdapter<test.ProgramNested, test.ProgramNested.Transfer>]' type=test.ProgramNested.Companion
+              ARG at: CALL 'public abstract fun exportOptionalModel <T> (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.OptionalReference<T of remex.adapter.Exporter.exportOptionalModel>>, adapter: remex.adapter.ExportAdapter<T of remex.adapter.Exporter.exportOptionalModel, *>): remex.reference.OptionalReference<T of remex.adapter.Exporter.exportOptionalModel> declared in remex.adapter.Exporter' type=remex.reference.OptionalReference<remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>> origin=null
+                TYPE_ARG T: remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.ProgramRow.Transfer> declared in test.ProgramRow.Companion.describe' type=remex.adapter.Exporter<test.ProgramRow.Transfer> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final at: remex.reference.OptionalReference<remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>> declared in test.ProgramRow.Transfer' field=null getter='public final fun <get-at> (): remex.reference.OptionalReference<remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>> declared in test.ProgramRow.Transfer' setter=null type=kotlin.reflect.KProperty1<test.ProgramRow.Transfer, remex.reference.OptionalReference<remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>>> origin=null
+                ARG adapter: BLOCK type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> origin=null
+                  VAR IR_TEMPORARY_VARIABLE name:tmp_4 type:remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? [val]
+                    GET_FIELD 'FIELD name:adapterCache0 type:remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? visibility:private declared in test.ProgramRow.Companion' type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? origin=null
+                      receiver: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.adapter.ReferenceTransferAdapter<test.ProgramRow, test.ProgramRow.Transfer>]' type=test.ProgramRow.Companion
+                  WHEN type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> origin=null
+                    BRANCH
+                      if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                        ARG arg0: GET_VAR 'val tmp_4: remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? declared in test.ProgramRow.Companion.describe' type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? origin=null
+                        ARG arg1: CONST Null type=kotlin.Nothing? value=null
+                      then: BLOCK type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> origin=null
+                        VAR IR_TEMPORARY_VARIABLE name:tmp_5 type:remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> [val]
+                          CONSTRUCTOR_CALL 'public constructor <init> (mapper: remex.adapter.Mapper<T of remex.reference.CompositeAdapter, X of remex.reference.CompositeAdapter>, transfer: remex.adapter.TransferAdapter<X of remex.reference.CompositeAdapter, P of remex.reference.CompositeAdapter>) declared in remex.reference.CompositeAdapter' type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> origin=null
+                            TYPE_ARG (of class) T: kotlin.time.Instant
+                            TYPE_ARG (of class) M: remex.stdlib.InstantMapper
+                            TYPE_ARG (of class) X: remex.stdlib.InstantParts
+                            TYPE_ARG (of class) P: remex.stdlib.InstantParts.Transfer
+                            ARG mapper: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:InstantMapper modality:FINAL visibility:public superTypes:[remex.adapter.Mapper<kotlin.time.Instant, remex.stdlib.InstantParts>]' type=remex.stdlib.InstantMapper
+                            ARG transfer: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.TransferAdapter<remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>]' type=remex.stdlib.InstantParts.Companion
+                        SET_FIELD 'FIELD name:adapterCache0 type:remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? visibility:private declared in test.ProgramRow.Companion' type=kotlin.Unit origin=null
+                          receiver: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.adapter.ReferenceTransferAdapter<test.ProgramRow, test.ProgramRow.Transfer>]' type=test.ProgramRow.Companion
+                          value: GET_VAR 'val tmp_5: remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> declared in test.ProgramRow.Companion.describe' type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> origin=null
+                        GET_VAR 'val tmp_5: remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> declared in test.ProgramRow.Companion.describe' type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> origin=null
+                    BRANCH
+                      if: CONST Boolean type=kotlin.Boolean value=true
+                      then: TYPE_OP type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> origin=IMPLICIT_CAST typeOperand=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>
+                        GET_VAR 'val tmp_4: remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? declared in test.ProgramRow.Companion.describe' type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? origin=null
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.ProgramRow.Transfer [operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramRow.Companion
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:id index:1 type:remex.reference.IntReference
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:name index:2 type:remex.reference.OptionalReference<remex.reference.StringReference>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nested index:3 type:test.ProgramNested.Transfer
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:at index:4 type:remex.reference.OptionalReference<remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>>
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun invoke (id: remex.reference.IntReference, name: remex.reference.OptionalReference<remex.reference.StringReference>, nested: test.ProgramNested.Transfer, at: remex.reference.OptionalReference<remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>>): test.ProgramRow.Transfer declared in test.ProgramRow.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (id: remex.reference.IntReference, name: remex.reference.OptionalReference<remex.reference.StringReference>, nested: test.ProgramNested.Transfer, at: remex.reference.OptionalReference<remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>>) declared in test.ProgramRow.Transfer' type=test.ProgramRow.Transfer origin=null
+              ARG id: GET_VAR 'id: remex.reference.IntReference declared in test.ProgramRow.Companion.invoke' type=remex.reference.IntReference origin=null
+              ARG name: CALL 'public final fun optionalField <T> (value: remex.reference.OptionalReference<T of remex.client.adapter.optionalField>, adapter: kotlin.Any): remex.reference.OptionalReference<T of remex.client.adapter.optionalField> declared in remex.client.adapter' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+                TYPE_ARG T: remex.reference.StringReference
+                ARG value: GET_VAR 'name: remex.reference.OptionalReference<remex.reference.StringReference> declared in test.ProgramRow.Companion.invoke' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+                ARG adapter: CALL 'public final fun <get-NullableString> (): remex.adapter.TransferAdapter<kotlin.String?, remex.reference.OptionalReference<remex.reference.StringReference>> declared in remex.reference.BuiltinAdapters' type=remex.adapter.TransferAdapter<kotlin.String?, remex.reference.OptionalReference<remex.reference.StringReference>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
+              ARG nested: GET_VAR 'nested: test.ProgramNested.Transfer declared in test.ProgramRow.Companion.invoke' type=test.ProgramNested.Transfer origin=null
+              ARG at: CALL 'public final fun optionalField <T> (value: remex.reference.OptionalReference<T of remex.client.adapter.optionalField>, adapter: kotlin.Any): remex.reference.OptionalReference<T of remex.client.adapter.optionalField> declared in remex.client.adapter' type=remex.reference.OptionalReference<remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>> origin=null
+                TYPE_ARG T: remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>
+                ARG value: GET_VAR 'at: remex.reference.OptionalReference<remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>> declared in test.ProgramRow.Companion.invoke' type=remex.reference.OptionalReference<remex.reference.CompositeReference<kotlin.time.Instant, remex.stdlib.InstantMapper>> origin=null
+                ARG adapter: BLOCK type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> origin=null
+                  VAR IR_TEMPORARY_VARIABLE name:tmp_6 type:remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? [val]
+                    GET_FIELD 'FIELD name:adapterCache0 type:remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? visibility:private declared in test.ProgramRow.Companion' type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? origin=null
+                      receiver: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.adapter.ReferenceTransferAdapter<test.ProgramRow, test.ProgramRow.Transfer>]' type=test.ProgramRow.Companion
+                  WHEN type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> origin=null
+                    BRANCH
+                      if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                        ARG arg0: GET_VAR 'val tmp_6: remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? declared in test.ProgramRow.Companion.invoke' type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? origin=null
+                        ARG arg1: CONST Null type=kotlin.Nothing? value=null
+                      then: BLOCK type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> origin=null
+                        VAR IR_TEMPORARY_VARIABLE name:tmp_7 type:remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> [val]
+                          CONSTRUCTOR_CALL 'public constructor <init> (mapper: remex.adapter.Mapper<T of remex.reference.CompositeAdapter, X of remex.reference.CompositeAdapter>, transfer: remex.adapter.TransferAdapter<X of remex.reference.CompositeAdapter, P of remex.reference.CompositeAdapter>) declared in remex.reference.CompositeAdapter' type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> origin=null
+                            TYPE_ARG (of class) T: kotlin.time.Instant
+                            TYPE_ARG (of class) M: remex.stdlib.InstantMapper
+                            TYPE_ARG (of class) X: remex.stdlib.InstantParts
+                            TYPE_ARG (of class) P: remex.stdlib.InstantParts.Transfer
+                            ARG mapper: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:InstantMapper modality:FINAL visibility:public superTypes:[remex.adapter.Mapper<kotlin.time.Instant, remex.stdlib.InstantParts>]' type=remex.stdlib.InstantMapper
+                            ARG transfer: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.TransferAdapter<remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>]' type=remex.stdlib.InstantParts.Companion
+                        SET_FIELD 'FIELD name:adapterCache0 type:remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? visibility:private declared in test.ProgramRow.Companion' type=kotlin.Unit origin=null
+                          receiver: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.adapter.ReferenceTransferAdapter<test.ProgramRow, test.ProgramRow.Transfer>]' type=test.ProgramRow.Companion
+                          value: GET_VAR 'val tmp_7: remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> declared in test.ProgramRow.Companion.invoke' type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> origin=null
+                        GET_VAR 'val tmp_7: remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> declared in test.ProgramRow.Companion.invoke' type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> origin=null
+                    BRANCH
+                      if: CONST Boolean type=kotlin.Boolean value=true
+                      then: TYPE_OP type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer> origin=IMPLICIT_CAST typeOperand=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>
+                        GET_VAR 'val tmp_6: remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? declared in test.ProgramRow.Companion.invoke' type=remex.reference.CompositeAdapter<kotlin.time.Instant, remex.stdlib.InstantMapper, remex.stdlib.InstantParts, remex.stdlib.InstantParts.Transfer>? origin=null
+    CONSTRUCTOR visibility:public returnType:test.ProgramRow [primary]
+      VALUE_PARAMETER kind:Regular name:id index:0 type:kotlin.Int
+      VALUE_PARAMETER kind:Regular name:name index:1 type:kotlin.String?
+      VALUE_PARAMETER kind:Regular name:nested index:2 type:test.ProgramNested
+      VALUE_PARAMETER kind:Regular name:at index:3 type:kotlin.time.Instant?
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:ProgramRow modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+  CLASS CLASS name:ProgramRows modality:FINAL visibility:public superTypes:[kotlin.Any]
+    annotations:
+      ProgramInput
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.ProgramRows
+    PROPERTY name:rows visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:rows type:kotlinx.coroutines.flow.Flow<test.ProgramRow> visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'rows: kotlinx.coroutines.flow.Flow<test.ProgramRow> declared in test.ProgramRows.<init>' type=kotlinx.coroutines.flow.Flow<test.ProgramRow> origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-rows> visibility:public modality:FINAL returnType:kotlinx.coroutines.flow.Flow<test.ProgramRow>
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramRows
+        correspondingProperty: PROPERTY name:rows visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-rows> (): kotlinx.coroutines.flow.Flow<test.ProgramRow> declared in test.ProgramRows'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:rows type:kotlinx.coroutines.flow.Flow<test.ProgramRow> visibility:private [final]' type=kotlinx.coroutines.flow.Flow<test.ProgramRow> origin=null
+              receiver: GET_VAR '<this>: test.ProgramRows declared in test.ProgramRows.<get-rows>' type=test.ProgramRows origin=null
+    PROPERTY name:sink visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:sink type:kotlinx.coroutines.flow.FlowCollector<test.ProgramRow> visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'sink: kotlinx.coroutines.flow.FlowCollector<test.ProgramRow> declared in test.ProgramRows.<init>' type=kotlinx.coroutines.flow.FlowCollector<test.ProgramRow> origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-sink> visibility:public modality:FINAL returnType:kotlinx.coroutines.flow.FlowCollector<test.ProgramRow>
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramRows
+        correspondingProperty: PROPERTY name:sink visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-sink> (): kotlinx.coroutines.flow.FlowCollector<test.ProgramRow> declared in test.ProgramRows'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:sink type:kotlinx.coroutines.flow.FlowCollector<test.ProgramRow> visibility:private [final]' type=kotlinx.coroutines.flow.FlowCollector<test.ProgramRow> origin=null
+              receiver: GET_VAR '<this>: test.ProgramRows declared in test.ProgramRows.<get-sink>' type=test.ProgramRows origin=null
+    PROPERTY name:first visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:first type:test.ProgramRow visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'first: test.ProgramRow declared in test.ProgramRows.<init>' type=test.ProgramRow origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-first> visibility:public modality:FINAL returnType:test.ProgramRow
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramRows
+        correspondingProperty: PROPERTY name:first visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-first> (): test.ProgramRow declared in test.ProgramRows'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:first type:test.ProgramRow visibility:private [final]' type=test.ProgramRow origin=null
+              receiver: GET_VAR '<this>: test.ProgramRows declared in test.ProgramRows.<get-first>' type=test.ProgramRows origin=null
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.ProgramRows.Import>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.ProgramRows.Import
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:rows visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:rows type:remex.reference.FlowReference<test.ProgramRow.Transfer> visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'rows: remex.reference.FlowReference<test.ProgramRow.Transfer> declared in test.ProgramRows.Import.<init>' type=remex.reference.FlowReference<test.ProgramRow.Transfer> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-rows> visibility:public modality:FINAL returnType:remex.reference.FlowReference<test.ProgramRow.Transfer>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramRows.Import
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:rows visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-rows> (): remex.reference.FlowReference<test.ProgramRow.Transfer> declared in test.ProgramRows.Import'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:rows type:remex.reference.FlowReference<test.ProgramRow.Transfer> visibility:private [final]' type=remex.reference.FlowReference<test.ProgramRow.Transfer> origin=null
+                receiver: GET_VAR '<this>: test.ProgramRows.Import declared in test.ProgramRows.Import.<get-rows>' type=test.ProgramRows.Import origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:sink visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:sink type:remex.reference.FlowCollectorReference<test.ProgramRow.Transfer> visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'sink: remex.reference.FlowCollectorReference<test.ProgramRow.Transfer> declared in test.ProgramRows.Import.<init>' type=remex.reference.FlowCollectorReference<test.ProgramRow.Transfer> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-sink> visibility:public modality:FINAL returnType:remex.reference.FlowCollectorReference<test.ProgramRow.Transfer>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramRows.Import
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:sink visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-sink> (): remex.reference.FlowCollectorReference<test.ProgramRow.Transfer> declared in test.ProgramRows.Import'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:sink type:remex.reference.FlowCollectorReference<test.ProgramRow.Transfer> visibility:private [final]' type=remex.reference.FlowCollectorReference<test.ProgramRow.Transfer> origin=null
+                receiver: GET_VAR '<this>: test.ProgramRows.Import declared in test.ProgramRows.Import.<get-sink>' type=test.ProgramRows.Import origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:first visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:first type:test.ProgramRow.Transfer visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'first: test.ProgramRow.Transfer declared in test.ProgramRows.Import.<init>' type=test.ProgramRow.Transfer origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-first> visibility:public modality:FINAL returnType:test.ProgramRow.Transfer
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramRows.Import
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:first visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-first> (): test.ProgramRow.Transfer declared in test.ProgramRows.Import'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:first type:test.ProgramRow.Transfer visibility:private [final]' type=test.ProgramRow.Transfer origin=null
+                receiver: GET_VAR '<this>: test.ProgramRows.Import declared in test.ProgramRows.Import.<get-first>' type=test.ProgramRows.Import origin=null
+      CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.ProgramRows.Import [primary]
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:rows index:0 type:remex.reference.FlowReference<test.ProgramRow.Transfer>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:sink index:1 type:remex.reference.FlowCollectorReference<test.ProgramRow.Transfer>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:first index:2 type:test.ProgramRow.Transfer
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.ProgramRows.Import>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.Twin
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in remex.adapter.Twin
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in remex.adapter.Twin
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.ProgramRows.Import
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramRows.Import
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:remex.adapter.TwinScope
+        overridden:
+          public abstract fun layout (scope: remex.adapter.TwinScope): Self of remex.adapter.Twin declared in remex.adapter.Twin
+        BLOCK_BODY
+          CALL 'public abstract fun model (name: kotlin.String): kotlin.Unit declared in remex.adapter.TwinScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.ProgramRows.Import.layout' type=remex.adapter.TwinScope origin=null
+            ARG name: CONST String type=kotlin.String value="ProgramRows"
+          RETURN type=kotlin.Nothing from='public final fun layout (scope: remex.adapter.TwinScope): test.ProgramRows.Import declared in test.ProgramRows.Import'
+            CONSTRUCTOR_CALL 'public constructor <init> (rows: remex.reference.FlowReference<test.ProgramRow.Transfer>, sink: remex.reference.FlowCollectorReference<test.ProgramRow.Transfer>, first: test.ProgramRow.Transfer) declared in test.ProgramRows.Import' type=test.ProgramRows.Import origin=null
+              ARG rows: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=remex.reference.FlowReference<test.ProgramRow.Transfer> origin=null
+                TYPE_ARG T: remex.reference.FlowReference<test.ProgramRow.Transfer>
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.ProgramRows.Import.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="rows"
+                ARG value: CALL 'public final fun <get-rows> (): remex.reference.FlowReference<test.ProgramRow.Transfer> declared in test.ProgramRows.Import' type=remex.reference.FlowReference<test.ProgramRow.Transfer> origin=null
+                  ARG <this>: GET_VAR '<this>: test.ProgramRows.Import declared in test.ProgramRows.Import.layout' type=test.ProgramRows.Import origin=null
+              ARG sink: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=remex.reference.FlowCollectorReference<test.ProgramRow.Transfer> origin=null
+                TYPE_ARG T: remex.reference.FlowCollectorReference<test.ProgramRow.Transfer>
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.ProgramRows.Import.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="sink"
+                ARG value: CALL 'public final fun <get-sink> (): remex.reference.FlowCollectorReference<test.ProgramRow.Transfer> declared in test.ProgramRows.Import' type=remex.reference.FlowCollectorReference<test.ProgramRow.Transfer> origin=null
+                  ARG <this>: GET_VAR '<this>: test.ProgramRows.Import declared in test.ProgramRows.Import.layout' type=test.ProgramRows.Import origin=null
+              ARG first: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=test.ProgramRow.Transfer origin=null
+                TYPE_ARG T: test.ProgramRow.Transfer
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.ProgramRows.Import.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="first"
+                ARG value: CALL 'public final fun <get-first> (): test.ProgramRow.Transfer declared in test.ProgramRows.Import' type=test.ProgramRow.Transfer origin=null
+                  ARG <this>: GET_VAR '<this>: test.ProgramRows.Import declared in test.ProgramRows.Import.layout' type=test.ProgramRows.Import origin=null
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.adapter.ReferenceImportAdapter<test.ProgramRows, test.ProgramRows.Import>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.ProgramRows.Companion
+      CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.ProgramRows.Companion [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.adapter.ReferenceImportAdapter<test.ProgramRows, test.ProgramRows.Import>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.client.adapter.ReferenceImportAdapter
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in remex.client.adapter.ReferenceImportAdapter
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in remex.client.adapter.ReferenceImportAdapter
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.ProgramRows.Import
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramRows.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.client.adapter.ReferenceImporter<test.ProgramRows>
+        overridden:
+          public abstract fun create (<this>: remex.client.adapter.ReferenceImporter<Input of remex.client.adapter.ReferenceImportAdapter>): Import of remex.client.adapter.ReferenceImportAdapter declared in remex.client.adapter.ReferenceImportAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun create (<this>: remex.client.adapter.ReferenceImporter<test.ProgramRows>): test.ProgramRows.Import declared in test.ProgramRows.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (rows: remex.reference.FlowReference<test.ProgramRow.Transfer>, sink: remex.reference.FlowCollectorReference<test.ProgramRow.Transfer>, first: test.ProgramRow.Transfer) declared in test.ProgramRows.Import' type=test.ProgramRows.Import origin=null
+              ARG rows: CALL 'public abstract fun importFlow <T, I> (property: kotlin.reflect.KProperty1<Input of remex.client.adapter.ReferenceImporter, kotlinx.coroutines.flow.Flow<T of remex.client.adapter.ReferenceImporter.importFlow>>, adapter: remex.client.adapter.ReferenceImportAdapter<T of remex.client.adapter.ReferenceImporter.importFlow, I of remex.client.adapter.ReferenceImporter.importFlow>): remex.reference.FlowReference<I of remex.client.adapter.ReferenceImporter.importFlow> declared in remex.client.adapter.ReferenceImporter' type=remex.reference.FlowReference<test.ProgramRow.Transfer> origin=null
+                TYPE_ARG T: test.ProgramRow
+                TYPE_ARG I: test.ProgramRow.Transfer
+                ARG <this>: GET_VAR '<this>(index:1): remex.client.adapter.ReferenceImporter<test.ProgramRows> declared in test.ProgramRows.Companion.create' type=remex.client.adapter.ReferenceImporter<test.ProgramRows> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final rows: kotlinx.coroutines.flow.Flow<test.ProgramRow> declared in test.ProgramRows' field=null getter='public final fun <get-rows> (): kotlinx.coroutines.flow.Flow<test.ProgramRow> declared in test.ProgramRows' setter=null type=kotlin.reflect.KProperty1<test.ProgramRows, kotlinx.coroutines.flow.Flow<test.ProgramRow>> origin=null
+                ARG adapter: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.adapter.ReferenceTransferAdapter<test.ProgramRow, test.ProgramRow.Transfer>]' type=test.ProgramRow.Companion
+              ARG sink: CALL 'public abstract fun importFlowCollector <T, E> (property: kotlin.reflect.KProperty1<Input of remex.client.adapter.ReferenceImporter, kotlinx.coroutines.flow.FlowCollector<T of remex.client.adapter.ReferenceImporter.importFlowCollector>>, adapter: remex.adapter.ExportAdapter<E of remex.client.adapter.ReferenceImporter.importFlowCollector, T of remex.client.adapter.ReferenceImporter.importFlowCollector>): remex.reference.FlowCollectorReference<E of remex.client.adapter.ReferenceImporter.importFlowCollector> declared in remex.client.adapter.ReferenceImporter' type=remex.reference.FlowCollectorReference<test.ProgramRow.Transfer> origin=null
+                TYPE_ARG T: test.ProgramRow
+                TYPE_ARG E: test.ProgramRow.Transfer
+                ARG <this>: GET_VAR '<this>(index:1): remex.client.adapter.ReferenceImporter<test.ProgramRows> declared in test.ProgramRows.Companion.create' type=remex.client.adapter.ReferenceImporter<test.ProgramRows> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final sink: kotlinx.coroutines.flow.FlowCollector<test.ProgramRow> declared in test.ProgramRows' field=null getter='public final fun <get-sink> (): kotlinx.coroutines.flow.FlowCollector<test.ProgramRow> declared in test.ProgramRows' setter=null type=kotlin.reflect.KProperty1<test.ProgramRows, kotlinx.coroutines.flow.FlowCollector<test.ProgramRow>> origin=null
+                ARG adapter: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.adapter.ReferenceTransferAdapter<test.ProgramRow, test.ProgramRow.Transfer>]' type=test.ProgramRow.Companion
+              ARG first: CALL 'public abstract fun importModel <T, I> (property: kotlin.reflect.KProperty1<Input of remex.client.adapter.ReferenceImporter, T of remex.client.adapter.ReferenceImporter.importModel>, adapter: remex.client.adapter.ReferenceImportAdapter<T of remex.client.adapter.ReferenceImporter.importModel, I of remex.client.adapter.ReferenceImporter.importModel>): I of remex.client.adapter.ReferenceImporter.importModel declared in remex.client.adapter.ReferenceImporter' type=test.ProgramRow.Transfer origin=null
+                TYPE_ARG T: test.ProgramRow
+                TYPE_ARG I: test.ProgramRow.Transfer
+                ARG <this>: GET_VAR '<this>(index:1): remex.client.adapter.ReferenceImporter<test.ProgramRows> declared in test.ProgramRows.Companion.create' type=remex.client.adapter.ReferenceImporter<test.ProgramRows> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final first: test.ProgramRow declared in test.ProgramRows' field=null getter='public final fun <get-first> (): test.ProgramRow declared in test.ProgramRows' setter=null type=kotlin.reflect.KProperty1<test.ProgramRows, test.ProgramRow> origin=null
+                ARG adapter: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.adapter.ReferenceTransferAdapter<test.ProgramRow, test.ProgramRow.Transfer>]' type=test.ProgramRow.Companion
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.ProgramRows.Import [operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.ProgramRows.Companion
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:rows index:1 type:remex.reference.FlowReference<test.ProgramRow.Transfer>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:sink index:2 type:remex.reference.FlowCollectorReference<test.ProgramRow.Transfer>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:first index:3 type:test.ProgramRow.Transfer
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun invoke (rows: remex.reference.FlowReference<test.ProgramRow.Transfer>, sink: remex.reference.FlowCollectorReference<test.ProgramRow.Transfer>, first: test.ProgramRow.Transfer): test.ProgramRows.Import declared in test.ProgramRows.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (rows: remex.reference.FlowReference<test.ProgramRow.Transfer>, sink: remex.reference.FlowCollectorReference<test.ProgramRow.Transfer>, first: test.ProgramRow.Transfer) declared in test.ProgramRows.Import' type=test.ProgramRows.Import origin=null
+              ARG rows: GET_VAR 'rows: remex.reference.FlowReference<test.ProgramRow.Transfer> declared in test.ProgramRows.Companion.invoke' type=remex.reference.FlowReference<test.ProgramRow.Transfer> origin=null
+              ARG sink: GET_VAR 'sink: remex.reference.FlowCollectorReference<test.ProgramRow.Transfer> declared in test.ProgramRows.Companion.invoke' type=remex.reference.FlowCollectorReference<test.ProgramRow.Transfer> origin=null
+              ARG first: GET_VAR 'first: test.ProgramRow.Transfer declared in test.ProgramRows.Companion.invoke' type=test.ProgramRow.Transfer origin=null
+    CONSTRUCTOR visibility:public returnType:test.ProgramRows [primary]
+      VALUE_PARAMETER kind:Regular name:rows index:0 type:kotlinx.coroutines.flow.Flow<test.ProgramRow>
+      VALUE_PARAMETER kind:Regular name:sink index:1 type:kotlinx.coroutines.flow.FlowCollector<test.ProgramRow>
+      VALUE_PARAMETER kind:Regular name:first index:2 type:test.ProgramRow
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:ProgramRows modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+  CLASS CLASS name:Row modality:FINAL visibility:public superTypes:[kotlin.Any]
+    annotations:
+      FunctionTransfer
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Row
+    PROPERTY name:id visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:id type:kotlin.Int visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'id: kotlin.Int declared in test.Row.<init>' type=kotlin.Int origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-id> visibility:public modality:FINAL returnType:kotlin.Int
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Row
+        correspondingProperty: PROPERTY name:id visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-id> (): kotlin.Int declared in test.Row'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:id type:kotlin.Int visibility:private [final]' type=kotlin.Int origin=null
+              receiver: GET_VAR '<this>: test.Row declared in test.Row.<get-id>' type=test.Row origin=null
+    PROPERTY name:name visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:name type:kotlin.String? visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'name: kotlin.String? declared in test.Row.<init>' type=kotlin.String? origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-name> visibility:public modality:FINAL returnType:kotlin.String?
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Row
+        correspondingProperty: PROPERTY name:name visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-name> (): kotlin.String? declared in test.Row'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:name type:kotlin.String? visibility:private [final]' type=kotlin.String? origin=null
+              receiver: GET_VAR '<this>: test.Row declared in test.Row.<get-name>' type=test.Row origin=null
+    PROPERTY name:nested visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:nested type:test.Nested visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'nested: test.Nested declared in test.Row.<init>' type=test.Nested origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nested> visibility:public modality:FINAL returnType:test.Nested
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Row
+        correspondingProperty: PROPERTY name:nested visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-nested> (): test.Nested declared in test.Row'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nested type:test.Nested visibility:private [final]' type=test.Nested origin=null
+              receiver: GET_VAR '<this>: test.Row declared in test.Row.<get-nested>' type=test.Row origin=null
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Transfer modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Row.Transfer>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Row.Transfer
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:id visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:id type:remex.reference.IntReference visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'id: remex.reference.IntReference declared in test.Row.Transfer.<init>' type=remex.reference.IntReference origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-id> visibility:public modality:FINAL returnType:remex.reference.IntReference
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Row.Transfer
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:id visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-id> (): remex.reference.IntReference declared in test.Row.Transfer'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:id type:remex.reference.IntReference visibility:private [final]' type=remex.reference.IntReference origin=null
+                receiver: GET_VAR '<this>: test.Row.Transfer declared in test.Row.Transfer.<get-id>' type=test.Row.Transfer origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:name visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:name type:remex.reference.OptionalReference<remex.reference.StringReference> visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'name: remex.reference.OptionalReference<remex.reference.StringReference> declared in test.Row.Transfer.<init>' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-name> visibility:public modality:FINAL returnType:remex.reference.OptionalReference<remex.reference.StringReference>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Row.Transfer
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:name visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-name> (): remex.reference.OptionalReference<remex.reference.StringReference> declared in test.Row.Transfer'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:name type:remex.reference.OptionalReference<remex.reference.StringReference> visibility:private [final]' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+                receiver: GET_VAR '<this>: test.Row.Transfer declared in test.Row.Transfer.<get-name>' type=test.Row.Transfer origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nested visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:nested type:test.Nested.Transfer visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'nested: test.Nested.Transfer declared in test.Row.Transfer.<init>' type=test.Nested.Transfer origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nested> visibility:public modality:FINAL returnType:test.Nested.Transfer
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Row.Transfer
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nested visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-nested> (): test.Nested.Transfer declared in test.Row.Transfer'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nested type:test.Nested.Transfer visibility:private [final]' type=test.Nested.Transfer origin=null
+                receiver: GET_VAR '<this>: test.Row.Transfer declared in test.Row.Transfer.<get-nested>' type=test.Row.Transfer origin=null
+      CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Row.Transfer [primary]
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:id index:0 type:remex.reference.IntReference
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:name index:1 type:remex.reference.OptionalReference<remex.reference.StringReference>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nested index:2 type:test.Nested.Transfer
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Transfer modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Row.Transfer>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.Twin
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in remex.adapter.Twin
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in remex.adapter.Twin
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Row.Transfer
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Row.Transfer
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:remex.adapter.TwinScope
+        overridden:
+          public abstract fun layout (scope: remex.adapter.TwinScope): Self of remex.adapter.Twin declared in remex.adapter.Twin
+        BLOCK_BODY
+          CALL 'public abstract fun model (name: kotlin.String): kotlin.Unit declared in remex.adapter.TwinScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Row.Transfer.layout' type=remex.adapter.TwinScope origin=null
+            ARG name: CONST String type=kotlin.String value="Row"
+          RETURN type=kotlin.Nothing from='public final fun layout (scope: remex.adapter.TwinScope): test.Row.Transfer declared in test.Row.Transfer'
+            CONSTRUCTOR_CALL 'public constructor <init> (id: remex.reference.IntReference, name: remex.reference.OptionalReference<remex.reference.StringReference>, nested: test.Nested.Transfer) declared in test.Row.Transfer' type=test.Row.Transfer origin=null
+              ARG id: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=remex.reference.IntReference origin=null
+                TYPE_ARG T: remex.reference.IntReference
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Row.Transfer.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="id"
+                ARG value: CALL 'public final fun <get-id> (): remex.reference.IntReference declared in test.Row.Transfer' type=remex.reference.IntReference origin=null
+                  ARG <this>: GET_VAR '<this>: test.Row.Transfer declared in test.Row.Transfer.layout' type=test.Row.Transfer origin=null
+              ARG name: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of remex.adapter.TwinScope.optionalField declared in remex.adapter.TwinScope' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+                TYPE_ARG T: remex.reference.OptionalReference<remex.reference.StringReference>
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Row.Transfer.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="name"
+                ARG value: CALL 'public final fun <get-name> (): remex.reference.OptionalReference<remex.reference.StringReference> declared in test.Row.Transfer' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Row.Transfer declared in test.Row.Transfer.layout' type=test.Row.Transfer origin=null
+                ARG adapter: CALL 'public final fun <get-NullableString> (): remex.adapter.TransferAdapter<kotlin.String?, remex.reference.OptionalReference<remex.reference.StringReference>> declared in remex.reference.BuiltinAdapters' type=remex.adapter.TransferAdapter<kotlin.String?, remex.reference.OptionalReference<remex.reference.StringReference>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
+              ARG nested: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=test.Nested.Transfer origin=null
+                TYPE_ARG T: test.Nested.Transfer
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Row.Transfer.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nested"
+                ARG value: CALL 'public final fun <get-nested> (): test.Nested.Transfer declared in test.Row.Transfer' type=test.Nested.Transfer origin=null
+                  ARG <this>: GET_VAR '<this>: test.Row.Transfer declared in test.Row.Transfer.layout' type=test.Row.Transfer origin=null
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.TransferAdapter<test.Row, test.Row.Transfer>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Row.Companion
+      CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Row.Companion [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.TransferAdapter<test.Row, test.Row.Transfer>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.TransferAdapter
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in remex.adapter.TransferAdapter
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in remex.adapter.TransferAdapter
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:convert visibility:public modality:FINAL returnType:test.Row
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Row.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Converter
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:export index:2 type:test.Row.Transfer
+        overridden:
+          public abstract fun convert (<this>: remex.adapter.Converter, export: Transfer of remex.adapter.TransferAdapter): Model of remex.adapter.TransferAdapter declared in remex.adapter.TransferAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun convert (<this>: remex.adapter.Converter, export: test.Row.Transfer): test.Row declared in test.Row.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (id: kotlin.Int, name: kotlin.String?, nested: test.Nested) declared in test.Row' type=test.Row origin=null
+              ARG id: CALL 'public abstract fun <get-intValue> (<this>: remex.reference.IntReference): kotlin.Int declared in remex.adapter.Converter' type=kotlin.Int origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Row.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-id> (): remex.reference.IntReference declared in test.Row.Transfer' type=remex.reference.IntReference origin=null
+                  ARG <this>: GET_VAR 'export: test.Row.Transfer declared in test.Row.Companion.convert' type=test.Row.Transfer origin=null
+              ARG name: CALL 'public abstract fun <get-optionalStringValue> (<this>: remex.reference.OptionalReference<remex.reference.StringReference>): kotlin.String? declared in remex.adapter.Converter' type=kotlin.String? origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Row.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-name> (): remex.reference.OptionalReference<remex.reference.StringReference> declared in test.Row.Transfer' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+                  ARG <this>: GET_VAR 'export: test.Row.Transfer declared in test.Row.Companion.convert' type=test.Row.Transfer origin=null
+              ARG nested: CALL 'public abstract fun modelValue <T, O> (<this>: T of remex.adapter.Converter.modelValue, adapter: remex.adapter.ExportAdapter<T of remex.adapter.Converter.modelValue, O of remex.adapter.Converter.modelValue>): O of remex.adapter.Converter.modelValue declared in remex.adapter.Converter' type=test.Nested origin=null
+                TYPE_ARG T: test.Nested.Transfer
+                TYPE_ARG O: test.Nested
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Row.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-nested> (): test.Nested.Transfer declared in test.Row.Transfer' type=test.Nested.Transfer origin=null
+                  ARG <this>: GET_VAR 'export: test.Row.Transfer declared in test.Row.Companion.convert' type=test.Row.Transfer origin=null
+                ARG adapter: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.TransferAdapter<test.Nested, test.Nested.Transfer>]' type=test.Nested.Companion
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.Row.Transfer
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Row.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Importer<test.Row>
+        overridden:
+          public abstract fun create (<this>: remex.adapter.Importer<Model of remex.adapter.TransferAdapter>): Transfer of remex.adapter.TransferAdapter declared in remex.adapter.TransferAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun create (<this>: remex.adapter.Importer<test.Row>): test.Row.Transfer declared in test.Row.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (id: remex.reference.IntReference, name: remex.reference.OptionalReference<remex.reference.StringReference>, nested: test.Nested.Transfer) declared in test.Row.Transfer' type=test.Row.Transfer origin=null
+              ARG id: CALL 'public abstract fun importInt (property: kotlin.reflect.KProperty1<Input of remex.adapter.Importer, kotlin.Int>): remex.reference.IntReference declared in remex.adapter.Importer' type=remex.reference.IntReference origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Importer<test.Row> declared in test.Row.Companion.create' type=remex.adapter.Importer<test.Row> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final id: kotlin.Int declared in test.Row' field=null getter='public final fun <get-id> (): kotlin.Int declared in test.Row' setter=null type=kotlin.reflect.KProperty1<test.Row, kotlin.Int> origin=null
+              ARG name: CALL 'public abstract fun importOptionalString (property: kotlin.reflect.KProperty1<Input of remex.adapter.Importer, kotlin.String?>): remex.reference.OptionalReference<remex.reference.StringReference> declared in remex.adapter.Importer' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Importer<test.Row> declared in test.Row.Companion.create' type=remex.adapter.Importer<test.Row> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final name: kotlin.String? declared in test.Row' field=null getter='public final fun <get-name> (): kotlin.String? declared in test.Row' setter=null type=kotlin.reflect.KProperty1<test.Row, kotlin.String?> origin=null
+              ARG nested: CALL 'public abstract fun importModel <T, I> (property: kotlin.reflect.KProperty1<Input of remex.adapter.Importer, T of remex.adapter.Importer.importModel>, adapter: remex.adapter.ImportAdapter<T of remex.adapter.Importer.importModel, I of remex.adapter.Importer.importModel>): I of remex.adapter.Importer.importModel declared in remex.adapter.Importer' type=test.Nested.Transfer origin=null
+                TYPE_ARG T: test.Nested
+                TYPE_ARG I: test.Nested.Transfer
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Importer<test.Row> declared in test.Row.Companion.create' type=remex.adapter.Importer<test.Row> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final nested: test.Nested declared in test.Row' field=null getter='public final fun <get-nested> (): test.Nested declared in test.Row' setter=null type=kotlin.reflect.KProperty1<test.Row, test.Nested> origin=null
+                ARG adapter: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.TransferAdapter<test.Nested, test.Nested.Transfer>]' type=test.Nested.Companion
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Row.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.DescriptorScope<test.Row.Transfer>
+        overridden:
+          public abstract fun describe (<this>: remex.adapter.DescriptorScope<Transfer of remex.adapter.TransferAdapter>): kotlin.Unit declared in remex.adapter.TransferAdapter
+        BLOCK_BODY
+          CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of remex.adapter.DescriptorScope, remex.reference.Reference>): kotlin.Unit declared in remex.adapter.DescriptorScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR '<this>(index:1): remex.adapter.DescriptorScope<test.Row.Transfer> declared in test.Row.Companion.describe' type=remex.adapter.DescriptorScope<test.Row.Transfer> origin=null
+            ARG property: PROPERTY_REFERENCE 'public final id: remex.reference.IntReference declared in test.Row.Transfer' field=null getter='public final fun <get-id> (): remex.reference.IntReference declared in test.Row.Transfer' setter=null type=kotlin.reflect.KProperty1<test.Row.Transfer, remex.reference.IntReference> origin=null
+          CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of remex.adapter.DescriptorScope, remex.reference.Reference>): kotlin.Unit declared in remex.adapter.DescriptorScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR '<this>(index:1): remex.adapter.DescriptorScope<test.Row.Transfer> declared in test.Row.Companion.describe' type=remex.adapter.DescriptorScope<test.Row.Transfer> origin=null
+            ARG property: PROPERTY_REFERENCE 'public final name: remex.reference.OptionalReference<remex.reference.StringReference> declared in test.Row.Transfer' field=null getter='public final fun <get-name> (): remex.reference.OptionalReference<remex.reference.StringReference> declared in test.Row.Transfer' setter=null type=kotlin.reflect.KProperty1<test.Row.Transfer, remex.reference.OptionalReference<remex.reference.StringReference>> origin=null
+          CALL 'public abstract fun property <T> (property: kotlin.reflect.KProperty1<Model of remex.adapter.DescriptorScope, T of remex.adapter.DescriptorScope.property>, descriptor: remex.adapter.Descriptor<T of remex.adapter.DescriptorScope.property>): kotlin.Unit declared in remex.adapter.DescriptorScope' type=kotlin.Unit origin=null
+            TYPE_ARG T: test.Nested.Transfer
+            ARG <this>: GET_VAR '<this>(index:1): remex.adapter.DescriptorScope<test.Row.Transfer> declared in test.Row.Companion.describe' type=remex.adapter.DescriptorScope<test.Row.Transfer> origin=null
+            ARG property: PROPERTY_REFERENCE 'public final nested: test.Nested.Transfer declared in test.Row.Transfer' field=null getter='public final fun <get-nested> (): test.Nested.Transfer declared in test.Row.Transfer' setter=null type=kotlin.reflect.KProperty1<test.Row.Transfer, test.Nested.Transfer> origin=null
+            ARG descriptor: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.TransferAdapter<test.Nested, test.Nested.Transfer>]' type=test.Nested.Companion
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.Row.Transfer
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Row.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Exporter<test.Row.Transfer>
+        overridden:
+          public abstract fun describe (<this>: remex.adapter.Exporter<Transfer of remex.adapter.TransferAdapter>): Transfer of remex.adapter.TransferAdapter declared in remex.adapter.TransferAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun describe (<this>: remex.adapter.Exporter<test.Row.Transfer>): test.Row.Transfer declared in test.Row.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (id: remex.reference.IntReference, name: remex.reference.OptionalReference<remex.reference.StringReference>, nested: test.Nested.Transfer) declared in test.Row.Transfer' type=test.Row.Transfer origin=null
+              ARG id: CALL 'public abstract fun exportInt (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.IntReference>): remex.reference.IntReference declared in remex.adapter.Exporter' type=remex.reference.IntReference origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Row.Transfer> declared in test.Row.Companion.describe' type=remex.adapter.Exporter<test.Row.Transfer> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final id: remex.reference.IntReference declared in test.Row.Transfer' field=null getter='public final fun <get-id> (): remex.reference.IntReference declared in test.Row.Transfer' setter=null type=kotlin.reflect.KProperty1<test.Row.Transfer, remex.reference.IntReference> origin=null
+              ARG name: CALL 'public abstract fun exportOptionalString (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.OptionalReference<remex.reference.StringReference>>): remex.reference.OptionalReference<remex.reference.StringReference> declared in remex.adapter.Exporter' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Row.Transfer> declared in test.Row.Companion.describe' type=remex.adapter.Exporter<test.Row.Transfer> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final name: remex.reference.OptionalReference<remex.reference.StringReference> declared in test.Row.Transfer' field=null getter='public final fun <get-name> (): remex.reference.OptionalReference<remex.reference.StringReference> declared in test.Row.Transfer' setter=null type=kotlin.reflect.KProperty1<test.Row.Transfer, remex.reference.OptionalReference<remex.reference.StringReference>> origin=null
+              ARG nested: CALL 'public abstract fun exportModel <T> (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, T of remex.adapter.Exporter.exportModel>, adapter: remex.adapter.ExportAdapter<T of remex.adapter.Exporter.exportModel, *>): T of remex.adapter.Exporter.exportModel declared in remex.adapter.Exporter' type=test.Nested.Transfer origin=null
+                TYPE_ARG T: test.Nested.Transfer
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Row.Transfer> declared in test.Row.Companion.describe' type=remex.adapter.Exporter<test.Row.Transfer> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final nested: test.Nested.Transfer declared in test.Row.Transfer' field=null getter='public final fun <get-nested> (): test.Nested.Transfer declared in test.Row.Transfer' setter=null type=kotlin.reflect.KProperty1<test.Row.Transfer, test.Nested.Transfer> origin=null
+                ARG adapter: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.TransferAdapter<test.Nested, test.Nested.Transfer>]' type=test.Nested.Companion
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.Row.Transfer [operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Row.Companion
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:id index:1 type:remex.reference.IntReference
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:name index:2 type:remex.reference.OptionalReference<remex.reference.StringReference>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nested index:3 type:test.Nested.Transfer
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun invoke (id: remex.reference.IntReference, name: remex.reference.OptionalReference<remex.reference.StringReference>, nested: test.Nested.Transfer): test.Row.Transfer declared in test.Row.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (id: remex.reference.IntReference, name: remex.reference.OptionalReference<remex.reference.StringReference>, nested: test.Nested.Transfer) declared in test.Row.Transfer' type=test.Row.Transfer origin=null
+              ARG id: GET_VAR 'id: remex.reference.IntReference declared in test.Row.Companion.invoke' type=remex.reference.IntReference origin=null
+              ARG name: GET_VAR 'name: remex.reference.OptionalReference<remex.reference.StringReference> declared in test.Row.Companion.invoke' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+              ARG nested: GET_VAR 'nested: test.Nested.Transfer declared in test.Row.Companion.invoke' type=test.Nested.Transfer origin=null
+    CONSTRUCTOR visibility:public returnType:test.Row [primary]
+      VALUE_PARAMETER kind:Regular name:id index:0 type:kotlin.Int
+      VALUE_PARAMETER kind:Regular name:name index:1 type:kotlin.String?
+      VALUE_PARAMETER kind:Regular name:nested index:2 type:test.Nested
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Row modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+  CLASS CLASS name:Rows modality:FINAL visibility:public superTypes:[kotlin.Any]
+    annotations:
+      FunctionInput
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Rows
+    PROPERTY name:rows visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:rows type:kotlinx.coroutines.flow.Flow<test.Row> visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'rows: kotlinx.coroutines.flow.Flow<test.Row> declared in test.Rows.<init>' type=kotlinx.coroutines.flow.Flow<test.Row> origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-rows> visibility:public modality:FINAL returnType:kotlinx.coroutines.flow.Flow<test.Row>
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Rows
+        correspondingProperty: PROPERTY name:rows visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-rows> (): kotlinx.coroutines.flow.Flow<test.Row> declared in test.Rows'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:rows type:kotlinx.coroutines.flow.Flow<test.Row> visibility:private [final]' type=kotlinx.coroutines.flow.Flow<test.Row> origin=null
+              receiver: GET_VAR '<this>: test.Rows declared in test.Rows.<get-rows>' type=test.Rows origin=null
+    PROPERTY name:sink visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:sink type:kotlinx.coroutines.flow.FlowCollector<test.Row> visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'sink: kotlinx.coroutines.flow.FlowCollector<test.Row> declared in test.Rows.<init>' type=kotlinx.coroutines.flow.FlowCollector<test.Row> origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-sink> visibility:public modality:FINAL returnType:kotlinx.coroutines.flow.FlowCollector<test.Row>
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Rows
+        correspondingProperty: PROPERTY name:sink visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-sink> (): kotlinx.coroutines.flow.FlowCollector<test.Row> declared in test.Rows'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:sink type:kotlinx.coroutines.flow.FlowCollector<test.Row> visibility:private [final]' type=kotlinx.coroutines.flow.FlowCollector<test.Row> origin=null
+              receiver: GET_VAR '<this>: test.Rows declared in test.Rows.<get-sink>' type=test.Rows origin=null
+    PROPERTY name:first visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:first type:test.Row visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'first: test.Row declared in test.Rows.<init>' type=test.Row origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-first> visibility:public modality:FINAL returnType:test.Row
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Rows
+        correspondingProperty: PROPERTY name:first visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-first> (): test.Row declared in test.Rows'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:first type:test.Row visibility:private [final]' type=test.Row origin=null
+              receiver: GET_VAR '<this>: test.Rows declared in test.Rows.<get-first>' type=test.Rows origin=null
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Rows.Import>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Rows.Import
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:rows visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:rows type:remex.reference.FlowReference<test.Row.Transfer> visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'rows: remex.reference.FlowReference<test.Row.Transfer> declared in test.Rows.Import.<init>' type=remex.reference.FlowReference<test.Row.Transfer> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-rows> visibility:public modality:FINAL returnType:remex.reference.FlowReference<test.Row.Transfer>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Rows.Import
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:rows visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-rows> (): remex.reference.FlowReference<test.Row.Transfer> declared in test.Rows.Import'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:rows type:remex.reference.FlowReference<test.Row.Transfer> visibility:private [final]' type=remex.reference.FlowReference<test.Row.Transfer> origin=null
+                receiver: GET_VAR '<this>: test.Rows.Import declared in test.Rows.Import.<get-rows>' type=test.Rows.Import origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:sink visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:sink type:remex.reference.FlowCollectorReference<test.Row.Transfer> visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'sink: remex.reference.FlowCollectorReference<test.Row.Transfer> declared in test.Rows.Import.<init>' type=remex.reference.FlowCollectorReference<test.Row.Transfer> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-sink> visibility:public modality:FINAL returnType:remex.reference.FlowCollectorReference<test.Row.Transfer>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Rows.Import
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:sink visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-sink> (): remex.reference.FlowCollectorReference<test.Row.Transfer> declared in test.Rows.Import'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:sink type:remex.reference.FlowCollectorReference<test.Row.Transfer> visibility:private [final]' type=remex.reference.FlowCollectorReference<test.Row.Transfer> origin=null
+                receiver: GET_VAR '<this>: test.Rows.Import declared in test.Rows.Import.<get-sink>' type=test.Rows.Import origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:first visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:first type:test.Row.Transfer visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'first: test.Row.Transfer declared in test.Rows.Import.<init>' type=test.Row.Transfer origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-first> visibility:public modality:FINAL returnType:test.Row.Transfer
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Rows.Import
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:first visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-first> (): test.Row.Transfer declared in test.Rows.Import'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:first type:test.Row.Transfer visibility:private [final]' type=test.Row.Transfer origin=null
+                receiver: GET_VAR '<this>: test.Rows.Import declared in test.Rows.Import.<get-first>' type=test.Rows.Import origin=null
+      CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Rows.Import [primary]
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:rows index:0 type:remex.reference.FlowReference<test.Row.Transfer>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:sink index:1 type:remex.reference.FlowCollectorReference<test.Row.Transfer>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:first index:2 type:test.Row.Transfer
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Import modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Rows.Import>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.Twin
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in remex.adapter.Twin
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in remex.adapter.Twin
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Rows.Import
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Rows.Import
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:remex.adapter.TwinScope
+        overridden:
+          public abstract fun layout (scope: remex.adapter.TwinScope): Self of remex.adapter.Twin declared in remex.adapter.Twin
+        BLOCK_BODY
+          CALL 'public abstract fun model (name: kotlin.String): kotlin.Unit declared in remex.adapter.TwinScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Rows.Import.layout' type=remex.adapter.TwinScope origin=null
+            ARG name: CONST String type=kotlin.String value="Rows"
+          RETURN type=kotlin.Nothing from='public final fun layout (scope: remex.adapter.TwinScope): test.Rows.Import declared in test.Rows.Import'
+            CONSTRUCTOR_CALL 'public constructor <init> (rows: remex.reference.FlowReference<test.Row.Transfer>, sink: remex.reference.FlowCollectorReference<test.Row.Transfer>, first: test.Row.Transfer) declared in test.Rows.Import' type=test.Rows.Import origin=null
+              ARG rows: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=remex.reference.FlowReference<test.Row.Transfer> origin=null
+                TYPE_ARG T: remex.reference.FlowReference<test.Row.Transfer>
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Rows.Import.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="rows"
+                ARG value: CALL 'public final fun <get-rows> (): remex.reference.FlowReference<test.Row.Transfer> declared in test.Rows.Import' type=remex.reference.FlowReference<test.Row.Transfer> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Rows.Import declared in test.Rows.Import.layout' type=test.Rows.Import origin=null
+              ARG sink: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=remex.reference.FlowCollectorReference<test.Row.Transfer> origin=null
+                TYPE_ARG T: remex.reference.FlowCollectorReference<test.Row.Transfer>
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Rows.Import.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="sink"
+                ARG value: CALL 'public final fun <get-sink> (): remex.reference.FlowCollectorReference<test.Row.Transfer> declared in test.Rows.Import' type=remex.reference.FlowCollectorReference<test.Row.Transfer> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Rows.Import declared in test.Rows.Import.layout' type=test.Rows.Import origin=null
+              ARG first: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=test.Row.Transfer origin=null
+                TYPE_ARG T: test.Row.Transfer
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Rows.Import.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="first"
+                ARG value: CALL 'public final fun <get-first> (): test.Row.Transfer declared in test.Rows.Import' type=test.Row.Transfer origin=null
+                  ARG <this>: GET_VAR '<this>: test.Rows.Import declared in test.Rows.Import.layout' type=test.Rows.Import origin=null
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ImportAdapter<test.Rows, test.Rows.Import>; remex.adapter.Descriptor<test.Rows.Import>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Rows.Companion
+      CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Rows.Companion [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ImportAdapter<test.Rows, test.Rows.Import>; remex.adapter.Descriptor<test.Rows.Import>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.ImportAdapter
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.Descriptor
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in remex.adapter.ImportAdapter
+          public open fun hashCode (): kotlin.Int declared in remex.adapter.Descriptor
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in remex.adapter.ImportAdapter
+          public open fun toString (): kotlin.String declared in remex.adapter.Descriptor
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.Rows.Import
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Rows.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Importer<test.Rows>
+        overridden:
+          public abstract fun create (<this>: remex.adapter.Importer<Input of remex.adapter.ImportAdapter>): Import of remex.adapter.ImportAdapter declared in remex.adapter.ImportAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun create (<this>: remex.adapter.Importer<test.Rows>): test.Rows.Import declared in test.Rows.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (rows: remex.reference.FlowReference<test.Row.Transfer>, sink: remex.reference.FlowCollectorReference<test.Row.Transfer>, first: test.Row.Transfer) declared in test.Rows.Import' type=test.Rows.Import origin=null
+              ARG rows: CALL 'public abstract fun importFlow <T, I> (property: kotlin.reflect.KProperty1<Input of remex.adapter.Importer, kotlinx.coroutines.flow.Flow<T of remex.adapter.Importer.importFlow>>, adapter: remex.adapter.ImportAdapter<T of remex.adapter.Importer.importFlow, I of remex.adapter.Importer.importFlow>): remex.reference.FlowReference<I of remex.adapter.Importer.importFlow> declared in remex.adapter.Importer' type=remex.reference.FlowReference<test.Row.Transfer> origin=null
+                TYPE_ARG T: test.Row
+                TYPE_ARG I: test.Row.Transfer
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Importer<test.Rows> declared in test.Rows.Companion.create' type=remex.adapter.Importer<test.Rows> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final rows: kotlinx.coroutines.flow.Flow<test.Row> declared in test.Rows' field=null getter='public final fun <get-rows> (): kotlinx.coroutines.flow.Flow<test.Row> declared in test.Rows' setter=null type=kotlin.reflect.KProperty1<test.Rows, kotlinx.coroutines.flow.Flow<test.Row>> origin=null
+                ARG adapter: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.TransferAdapter<test.Row, test.Row.Transfer>]' type=test.Row.Companion
+              ARG sink: CALL 'public abstract fun importFlowCollector <T, E> (property: kotlin.reflect.KProperty1<Input of remex.adapter.Importer, kotlinx.coroutines.flow.FlowCollector<T of remex.adapter.Importer.importFlowCollector>>, adapter: remex.adapter.ExportAdapter<E of remex.adapter.Importer.importFlowCollector, T of remex.adapter.Importer.importFlowCollector>): remex.reference.FlowCollectorReference<E of remex.adapter.Importer.importFlowCollector> declared in remex.adapter.Importer' type=remex.reference.FlowCollectorReference<test.Row.Transfer> origin=null
+                TYPE_ARG T: test.Row
+                TYPE_ARG E: test.Row.Transfer
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Importer<test.Rows> declared in test.Rows.Companion.create' type=remex.adapter.Importer<test.Rows> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final sink: kotlinx.coroutines.flow.FlowCollector<test.Row> declared in test.Rows' field=null getter='public final fun <get-sink> (): kotlinx.coroutines.flow.FlowCollector<test.Row> declared in test.Rows' setter=null type=kotlin.reflect.KProperty1<test.Rows, kotlinx.coroutines.flow.FlowCollector<test.Row>> origin=null
+                ARG adapter: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.TransferAdapter<test.Row, test.Row.Transfer>]' type=test.Row.Companion
+              ARG first: CALL 'public abstract fun importModel <T, I> (property: kotlin.reflect.KProperty1<Input of remex.adapter.Importer, T of remex.adapter.Importer.importModel>, adapter: remex.adapter.ImportAdapter<T of remex.adapter.Importer.importModel, I of remex.adapter.Importer.importModel>): I of remex.adapter.Importer.importModel declared in remex.adapter.Importer' type=test.Row.Transfer origin=null
+                TYPE_ARG T: test.Row
+                TYPE_ARG I: test.Row.Transfer
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Importer<test.Rows> declared in test.Rows.Companion.create' type=remex.adapter.Importer<test.Rows> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final first: test.Row declared in test.Rows' field=null getter='public final fun <get-first> (): test.Row declared in test.Rows' setter=null type=kotlin.reflect.KProperty1<test.Rows, test.Row> origin=null
+                ARG adapter: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.TransferAdapter<test.Row, test.Row.Transfer>]' type=test.Row.Companion
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Rows.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.DescriptorScope<test.Rows.Import>
+        overridden:
+          public abstract fun describe (<this>: remex.adapter.DescriptorScope<Model of remex.adapter.Descriptor>): kotlin.Unit declared in remex.adapter.Descriptor
+        BLOCK_BODY
+          CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of remex.adapter.DescriptorScope, remex.reference.Reference>): kotlin.Unit declared in remex.adapter.DescriptorScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR '<this>(index:1): remex.adapter.DescriptorScope<test.Rows.Import> declared in test.Rows.Companion.describe' type=remex.adapter.DescriptorScope<test.Rows.Import> origin=null
+            ARG property: PROPERTY_REFERENCE 'public final rows: remex.reference.FlowReference<test.Row.Transfer> declared in test.Rows.Import' field=null getter='public final fun <get-rows> (): remex.reference.FlowReference<test.Row.Transfer> declared in test.Rows.Import' setter=null type=kotlin.reflect.KProperty1<test.Rows.Import, remex.reference.FlowReference<test.Row.Transfer>> origin=null
+          CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of remex.adapter.DescriptorScope, remex.reference.Reference>): kotlin.Unit declared in remex.adapter.DescriptorScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR '<this>(index:1): remex.adapter.DescriptorScope<test.Rows.Import> declared in test.Rows.Companion.describe' type=remex.adapter.DescriptorScope<test.Rows.Import> origin=null
+            ARG property: PROPERTY_REFERENCE 'public final sink: remex.reference.FlowCollectorReference<test.Row.Transfer> declared in test.Rows.Import' field=null getter='public final fun <get-sink> (): remex.reference.FlowCollectorReference<test.Row.Transfer> declared in test.Rows.Import' setter=null type=kotlin.reflect.KProperty1<test.Rows.Import, remex.reference.FlowCollectorReference<test.Row.Transfer>> origin=null
+          CALL 'public abstract fun property <T> (property: kotlin.reflect.KProperty1<Model of remex.adapter.DescriptorScope, T of remex.adapter.DescriptorScope.property>, descriptor: remex.adapter.Descriptor<T of remex.adapter.DescriptorScope.property>): kotlin.Unit declared in remex.adapter.DescriptorScope' type=kotlin.Unit origin=null
+            TYPE_ARG T: test.Row.Transfer
+            ARG <this>: GET_VAR '<this>(index:1): remex.adapter.DescriptorScope<test.Rows.Import> declared in test.Rows.Companion.describe' type=remex.adapter.DescriptorScope<test.Rows.Import> origin=null
+            ARG property: PROPERTY_REFERENCE 'public final first: test.Row.Transfer declared in test.Rows.Import' field=null getter='public final fun <get-first> (): test.Row.Transfer declared in test.Rows.Import' setter=null type=kotlin.reflect.KProperty1<test.Rows.Import, test.Row.Transfer> origin=null
+            ARG descriptor: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.TransferAdapter<test.Row, test.Row.Transfer>]' type=test.Row.Companion
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.Rows.Import [operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Rows.Companion
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:rows index:1 type:remex.reference.FlowReference<test.Row.Transfer>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:sink index:2 type:remex.reference.FlowCollectorReference<test.Row.Transfer>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:first index:3 type:test.Row.Transfer
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun invoke (rows: remex.reference.FlowReference<test.Row.Transfer>, sink: remex.reference.FlowCollectorReference<test.Row.Transfer>, first: test.Row.Transfer): test.Rows.Import declared in test.Rows.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (rows: remex.reference.FlowReference<test.Row.Transfer>, sink: remex.reference.FlowCollectorReference<test.Row.Transfer>, first: test.Row.Transfer) declared in test.Rows.Import' type=test.Rows.Import origin=null
+              ARG rows: GET_VAR 'rows: remex.reference.FlowReference<test.Row.Transfer> declared in test.Rows.Companion.invoke' type=remex.reference.FlowReference<test.Row.Transfer> origin=null
+              ARG sink: GET_VAR 'sink: remex.reference.FlowCollectorReference<test.Row.Transfer> declared in test.Rows.Companion.invoke' type=remex.reference.FlowCollectorReference<test.Row.Transfer> origin=null
+              ARG first: GET_VAR 'first: test.Row.Transfer declared in test.Rows.Companion.invoke' type=test.Row.Transfer origin=null
+    CONSTRUCTOR visibility:public returnType:test.Rows [primary]
+      VALUE_PARAMETER kind:Regular name:rows index:0 type:kotlinx.coroutines.flow.Flow<test.Row>
+      VALUE_PARAMETER kind:Regular name:sink index:1 type:kotlinx.coroutines.flow.FlowCollector<test.Row>
+      VALUE_PARAMETER kind:Regular name:first index:2 type:test.Row
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Rows modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any

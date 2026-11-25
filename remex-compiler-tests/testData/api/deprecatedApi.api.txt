@@ -1,0 +1,112 @@
+// FILE: test/CipherClientServiceApi.kt
+
+@file:Suppress("DEPRECATION")
+
+package test
+
+import kotlin.Deprecated
+import kotlin.DeprecationLevel
+import kotlin.Int
+import kotlin.Suppress
+import remex.client.service.ServiceContainer
+
+@Deprecated(
+  "Use current",
+  level = DeprecationLevel.ERROR,
+)
+public suspend fun ServiceContainer<out CipherClientService.Provider>.legacy(): Int = services[CipherClientService].`legacy$29ec5f2b`(Unit)
+
+public suspend fun ServiceContainer<out CipherClientService.Provider>.current(): Int = services[CipherClientService].`current$10b5d312`(Unit)
+
+// FILE: test/LegacyClientServiceApi.kt
+
+@file:Suppress("DEPRECATION")
+
+package test
+
+import kotlin.Deprecated
+import kotlin.Int
+import kotlin.Suppress
+import remex.client.service.ServiceContainer
+
+@Deprecated("Use CipherService")
+public suspend fun ServiceContainer<out LegacyClientService.Provider>.count(): Int = services[LegacyClientService].`count$3c5bb3f2`(Unit)
+
+// FILE: test/dsl/CipherClientServiceDsl.kt
+
+@file:Suppress(
+  "FunctionName",
+  "DEPRECATION",
+)
+@file:OptIn(RemexGeneratedApi::class)
+
+package test.dsl
+
+import kotlin.Deprecated
+import kotlin.DeprecationLevel
+import kotlin.OptIn
+import kotlin.Suppress
+import remex.`annotation`.RemexGeneratedApi
+import remex.client.dsl.BlockScope
+import remex.reference.HandleReference
+import remex.reference.IntReference
+import test.CipherClientService
+import test.Weak
+
+@Deprecated(
+  "Use current",
+  level = DeprecationLevel.ERROR,
+)
+context(provider: CipherClientService.Provider, scope: BlockScope<*>)
+public fun Legacy(): IntReference {
+  return with(scope) { provider[CipherClientService].`legacy$29ec5f2b`() }
+}
+
+context(provider: CipherClientService.Provider, scope: BlockScope<*>)
+public fun Current(): IntReference {
+  return with(scope) { provider[CipherClientService].`current$10b5d312`() }
+}
+
+@Deprecated("Use Strong")
+context(provider: CipherClientService.Provider, scope: BlockScope<*>)
+public fun HandleReference<Weak>.Size(): IntReference {
+  return with(scope) { provider[CipherClientService].`size$c6c72a9d`(this@Size) }
+}
+
+@Deprecated("Use Strong")
+context(provider: CipherClientService.Provider, scope: BlockScope<*>)
+public fun HandleReference<Weak>.Read(): IntReference {
+  return with(scope) { provider[CipherClientService].`read$f1f4a737`(this@Read) }
+}
+
+// FILE: test/dsl/LegacyClientServiceDsl.kt
+
+@file:Suppress(
+  "FunctionName",
+  "DEPRECATION",
+)
+@file:OptIn(RemexGeneratedApi::class)
+
+package test.dsl
+
+import kotlin.Deprecated
+import kotlin.OptIn
+import kotlin.Suppress
+import remex.`annotation`.RemexGeneratedApi
+import remex.client.dsl.BlockScope
+import remex.reference.HandleReference
+import remex.reference.IntReference
+import test.Cursor
+import test.LegacyClientService
+
+@Deprecated("Use CipherService")
+context(provider: LegacyClientService.Provider, scope: BlockScope<*>)
+public fun Count(): IntReference {
+  return with(scope) { provider[LegacyClientService].`count$3c5bb3f2`() }
+}
+
+@Deprecated("Use CipherService")
+context(provider: LegacyClientService.Provider, scope: BlockScope<*>)
+public fun HandleReference<Cursor>.Next(): IntReference {
+  return with(scope) { provider[LegacyClientService].`next$659ae936`(this@Next) }
+}

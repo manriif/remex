@@ -1,0 +1,6 @@
+package remex.adapter
+
+public fun interface ImportAdapter<Input, Import> {
+
+    public fun Importer<Input>.create(): Import
+}

@@ -1,0 +1,1433 @@
+public class remex/stdlib/ArithmeticException : remex/stdlib/RuntimeException {
+	public static final field Companion Lremex/stdlib/ArithmeticException$Companion;
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class remex/stdlib/ArithmeticException$Companion : remex/adapter/TransferAdapter {
+	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/ArithmeticException$Export;)Lremex/stdlib/ArithmeticException;
+	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
+	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/ArithmeticException$Export;
+	public final fun describe (Lremex/adapter/DescriptorScope;)V
+	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
+	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/ArithmeticException$Export;
+}
+
+public final class remex/stdlib/ArithmeticException$Export : remex/adapter/Twin {
+	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun getMessage ()Lremex/reference/OptionalReference;
+	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
+	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/ArithmeticException$Export;
+}
+
+public class remex/stdlib/AssertionError : remex/stdlib/Error {
+	public static final field Companion Lremex/stdlib/AssertionError$Companion;
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class remex/stdlib/AssertionError$Companion : remex/adapter/TransferAdapter {
+	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/AssertionError$Export;)Lremex/stdlib/AssertionError;
+	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
+	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/AssertionError$Export;
+	public final fun describe (Lremex/adapter/DescriptorScope;)V
+	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
+	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/AssertionError$Export;
+}
+
+public final class remex/stdlib/AssertionError$Export : remex/adapter/Twin {
+	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun getMessage ()Lremex/reference/OptionalReference;
+	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
+	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/AssertionError$Export;
+}
+
+public class remex/stdlib/CharacterCodingException : remex/stdlib/Exception {
+	public static final field Companion Lremex/stdlib/CharacterCodingException$Companion;
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class remex/stdlib/CharacterCodingException$Companion : remex/adapter/TransferAdapter {
+	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/CharacterCodingException$Export;)Lremex/stdlib/CharacterCodingException;
+	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
+	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/CharacterCodingException$Export;
+	public final fun describe (Lremex/adapter/DescriptorScope;)V
+	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
+	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/CharacterCodingException$Export;
+}
+
+public final class remex/stdlib/CharacterCodingException$Export : remex/adapter/Twin {
+	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun getMessage ()Lremex/reference/OptionalReference;
+	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
+	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/CharacterCodingException$Export;
+}
+
+public class remex/stdlib/ClassCastException : remex/stdlib/RuntimeException {
+	public static final field Companion Lremex/stdlib/ClassCastException$Companion;
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class remex/stdlib/ClassCastException$Companion : remex/adapter/TransferAdapter {
+	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/ClassCastException$Export;)Lremex/stdlib/ClassCastException;
+	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
+	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/ClassCastException$Export;
+	public final fun describe (Lremex/adapter/DescriptorScope;)V
+	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
+	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/ClassCastException$Export;
+}
+
+public final class remex/stdlib/ClassCastException$Export : remex/adapter/Twin {
+	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun getMessage ()Lremex/reference/OptionalReference;
+	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
+	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/ClassCastException$Export;
+}
+
+public class remex/stdlib/ConcurrentModificationException : remex/stdlib/RuntimeException {
+	public static final field Companion Lremex/stdlib/ConcurrentModificationException$Companion;
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class remex/stdlib/ConcurrentModificationException$Companion : remex/adapter/TransferAdapter {
+	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/ConcurrentModificationException$Export;)Lremex/stdlib/ConcurrentModificationException;
+	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
+	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/ConcurrentModificationException$Export;
+	public final fun describe (Lremex/adapter/DescriptorScope;)V
+	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
+	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/ConcurrentModificationException$Export;
+}
+
+public final class remex/stdlib/ConcurrentModificationException$Export : remex/adapter/Twin {
+	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun getMessage ()Lremex/reference/OptionalReference;
+	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
+	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/ConcurrentModificationException$Export;
+}
+
+public final class remex/stdlib/DurationMapper : remex/adapter/Mapper {
+	public static final field INSTANCE Lremex/stdlib/DurationMapper;
+	public synthetic fun map (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun map-LRDsOJo (J)Lremex/stdlib/DurationParts;
+	public synthetic fun unmap (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun unmap-5sfh64U (Lremex/stdlib/DurationParts;)J
+}
+
+public final class remex/stdlib/DurationParts {
+	public static final field Companion Lremex/stdlib/DurationParts$Companion;
+	public fun <init> (JI)V
+	public final fun getNanoseconds ()I
+	public final fun getSeconds ()J
+}
+
+public final class remex/stdlib/DurationParts$Companion : remex/adapter/TransferAdapter {
+	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/DurationParts$Transfer;)Lremex/stdlib/DurationParts;
+	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
+	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/DurationParts$Transfer;
+	public final fun describe (Lremex/adapter/DescriptorScope;)V
+	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
+	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/DurationParts$Transfer;
+	public final fun invoke (Lremex/reference/LongReference;Lremex/reference/IntReference;)Lremex/stdlib/DurationParts$Transfer;
+}
+
+public final class remex/stdlib/DurationParts$Transfer : remex/adapter/Twin {
+	public fun <init> (Lremex/reference/LongReference;Lremex/reference/IntReference;)V
+	public final fun getNanoseconds ()Lremex/reference/IntReference;
+	public final fun getSeconds ()Lremex/reference/LongReference;
+	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
+	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/DurationParts$Transfer;
+}
+
+public final class remex/stdlib/DurationUnitMapper : remex/adapter/Mapper {
+	public static final field INSTANCE Lremex/stdlib/DurationUnitMapper;
+	public synthetic fun map (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun map (Lkotlin/time/DurationUnit;)Ljava/lang/Integer;
+	public fun unmap (I)Lkotlin/time/DurationUnit;
+	public synthetic fun unmap (Ljava/lang/Object;)Ljava/lang/Object;
+}
+
+public class remex/stdlib/Error : remex/stdlib/Throwable {
+	public static final field Companion Lremex/stdlib/Error$Companion;
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class remex/stdlib/Error$Companion : remex/adapter/TransferAdapter {
+	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/Error$Export;)Lremex/stdlib/Error;
+	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
+	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/Error$Export;
+	public final fun describe (Lremex/adapter/DescriptorScope;)V
+	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
+	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/Error$Export;
+}
+
+public final class remex/stdlib/Error$Export : remex/adapter/Twin {
+	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun getMessage ()Lremex/reference/OptionalReference;
+	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
+	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/Error$Export;
+}
+
+public class remex/stdlib/Exception : remex/stdlib/Throwable {
+	public static final field Companion Lremex/stdlib/Exception$Companion;
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class remex/stdlib/Exception$Companion : remex/adapter/TransferAdapter {
+	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/Exception$Export;)Lremex/stdlib/Exception;
+	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
+	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/Exception$Export;
+	public final fun describe (Lremex/adapter/DescriptorScope;)V
+	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
+	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/Exception$Export;
+}
+
+public final class remex/stdlib/Exception$Export : remex/adapter/Twin {
+	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun getMessage ()Lremex/reference/OptionalReference;
+	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
+	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/Exception$Export;
+}
+
+public class remex/stdlib/IllegalArgumentException : remex/stdlib/RuntimeException {
+	public static final field Companion Lremex/stdlib/IllegalArgumentException$Companion;
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class remex/stdlib/IllegalArgumentException$Companion : remex/adapter/TransferAdapter {
+	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/IllegalArgumentException$Export;)Lremex/stdlib/IllegalArgumentException;
+	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
+	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/IllegalArgumentException$Export;
+	public final fun describe (Lremex/adapter/DescriptorScope;)V
+	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
+	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/IllegalArgumentException$Export;
+}
+
+public final class remex/stdlib/IllegalArgumentException$Export : remex/adapter/Twin {
+	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun getMessage ()Lremex/reference/OptionalReference;
+	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
+	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/IllegalArgumentException$Export;
+}
+
+public class remex/stdlib/IllegalStateException : remex/stdlib/RuntimeException {
+	public static final field Companion Lremex/stdlib/IllegalStateException$Companion;
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class remex/stdlib/IllegalStateException$Companion : remex/adapter/TransferAdapter {
+	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/IllegalStateException$Export;)Lremex/stdlib/IllegalStateException;
+	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
+	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/IllegalStateException$Export;
+	public final fun describe (Lremex/adapter/DescriptorScope;)V
+	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
+	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/IllegalStateException$Export;
+}
+
+public final class remex/stdlib/IllegalStateException$Export : remex/adapter/Twin {
+	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun getMessage ()Lremex/reference/OptionalReference;
+	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
+	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/IllegalStateException$Export;
+}
+
+public class remex/stdlib/IndexOutOfBoundsException : remex/stdlib/RuntimeException {
+	public static final field Companion Lremex/stdlib/IndexOutOfBoundsException$Companion;
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class remex/stdlib/IndexOutOfBoundsException$Companion : remex/adapter/TransferAdapter {
+	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/IndexOutOfBoundsException$Export;)Lremex/stdlib/IndexOutOfBoundsException;
+	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
+	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/IndexOutOfBoundsException$Export;
+	public final fun describe (Lremex/adapter/DescriptorScope;)V
+	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
+	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/IndexOutOfBoundsException$Export;
+}
+
+public final class remex/stdlib/IndexOutOfBoundsException$Export : remex/adapter/Twin {
+	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun getMessage ()Lremex/reference/OptionalReference;
+	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
+	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/IndexOutOfBoundsException$Export;
+}
+
+public final class remex/stdlib/InstantMapper : remex/adapter/Mapper {
+	public static final field INSTANCE Lremex/stdlib/InstantMapper;
+	public synthetic fun map (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun map (Lkotlin/time/Instant;)Lremex/stdlib/InstantParts;
+	public synthetic fun unmap (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun unmap (Lremex/stdlib/InstantParts;)Lkotlin/time/Instant;
+}
+
+public final class remex/stdlib/InstantParts {
+	public static final field Companion Lremex/stdlib/InstantParts$Companion;
+	public fun <init> (JI)V
+	public final fun getEpochSeconds ()J
+	public final fun getNanosecondsOfSecond ()I
+}
+
+public final class remex/stdlib/InstantParts$Companion : remex/adapter/TransferAdapter {
+	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/InstantParts$Transfer;)Lremex/stdlib/InstantParts;
+	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
+	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/InstantParts$Transfer;
+	public final fun describe (Lremex/adapter/DescriptorScope;)V
+	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
+	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/InstantParts$Transfer;
+	public final fun invoke (Lremex/reference/LongReference;Lremex/reference/IntReference;)Lremex/stdlib/InstantParts$Transfer;
+}
+
+public final class remex/stdlib/InstantParts$Transfer : remex/adapter/Twin {
+	public fun <init> (Lremex/reference/LongReference;Lremex/reference/IntReference;)V
+	public final fun getEpochSeconds ()Lremex/reference/LongReference;
+	public final fun getNanosecondsOfSecond ()Lremex/reference/IntReference;
+	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
+	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/InstantParts$Transfer;
+}
+
+public class remex/stdlib/NoSuchElementException : remex/stdlib/RuntimeException {
+	public static final field Companion Lremex/stdlib/NoSuchElementException$Companion;
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class remex/stdlib/NoSuchElementException$Companion : remex/adapter/TransferAdapter {
+	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/NoSuchElementException$Export;)Lremex/stdlib/NoSuchElementException;
+	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
+	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/NoSuchElementException$Export;
+	public final fun describe (Lremex/adapter/DescriptorScope;)V
+	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
+	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/NoSuchElementException$Export;
+}
+
+public final class remex/stdlib/NoSuchElementException$Export : remex/adapter/Twin {
+	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun getMessage ()Lremex/reference/OptionalReference;
+	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
+	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/NoSuchElementException$Export;
+}
+
+public class remex/stdlib/NotImplementedError : remex/stdlib/Error {
+	public static final field Companion Lremex/stdlib/NotImplementedError$Companion;
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class remex/stdlib/NotImplementedError$Companion : remex/adapter/TransferAdapter {
+	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/NotImplementedError$Export;)Lremex/stdlib/NotImplementedError;
+	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
+	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/NotImplementedError$Export;
+	public final fun describe (Lremex/adapter/DescriptorScope;)V
+	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
+	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/NotImplementedError$Export;
+}
+
+public final class remex/stdlib/NotImplementedError$Export : remex/adapter/Twin {
+	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun getMessage ()Lremex/reference/OptionalReference;
+	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
+	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/NotImplementedError$Export;
+}
+
+public class remex/stdlib/NullPointerException : remex/stdlib/RuntimeException {
+	public static final field Companion Lremex/stdlib/NullPointerException$Companion;
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class remex/stdlib/NullPointerException$Companion : remex/adapter/TransferAdapter {
+	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/NullPointerException$Export;)Lremex/stdlib/NullPointerException;
+	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
+	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/NullPointerException$Export;
+	public final fun describe (Lremex/adapter/DescriptorScope;)V
+	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
+	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/NullPointerException$Export;
+}
+
+public final class remex/stdlib/NullPointerException$Export : remex/adapter/Twin {
+	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun getMessage ()Lremex/reference/OptionalReference;
+	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
+	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/NullPointerException$Export;
+}
+
+public class remex/stdlib/NumberFormatException : remex/stdlib/IllegalArgumentException {
+	public static final field Companion Lremex/stdlib/NumberFormatException$Companion;
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class remex/stdlib/NumberFormatException$Companion : remex/adapter/TransferAdapter {
+	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/NumberFormatException$Export;)Lremex/stdlib/NumberFormatException;
+	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
+	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/NumberFormatException$Export;
+	public final fun describe (Lremex/adapter/DescriptorScope;)V
+	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
+	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/NumberFormatException$Export;
+}
+
+public final class remex/stdlib/NumberFormatException$Export : remex/adapter/Twin {
+	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun getMessage ()Lremex/reference/OptionalReference;
+	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
+	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/NumberFormatException$Export;
+}
+
+public final class remex/stdlib/RegexMapper : remex/adapter/Mapper {
+	public static final field INSTANCE Lremex/stdlib/RegexMapper;
+	public synthetic fun map (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun map (Lkotlin/text/Regex;)Lremex/stdlib/RegexParts;
+	public synthetic fun unmap (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun unmap (Lremex/stdlib/RegexParts;)Lkotlin/text/Regex;
+}
+
+public final class remex/stdlib/RegexOptionMapper : remex/adapter/Mapper {
+	public static final field INSTANCE Lremex/stdlib/RegexOptionMapper;
+	public synthetic fun map (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun map (Lkotlin/text/RegexOption;)Ljava/lang/Integer;
+	public fun unmap (I)Lkotlin/text/RegexOption;
+	public synthetic fun unmap (Ljava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class remex/stdlib/RegexParts {
+	public static final field Companion Lremex/stdlib/RegexParts$Companion;
+	public fun <init> (Ljava/lang/String;I)V
+	public final fun getOptions ()I
+	public final fun getPattern ()Ljava/lang/String;
+}
+
+public final class remex/stdlib/RegexParts$Companion : remex/adapter/TransferAdapter {
+	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/RegexParts$Transfer;)Lremex/stdlib/RegexParts;
+	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
+	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/RegexParts$Transfer;
+	public final fun describe (Lremex/adapter/DescriptorScope;)V
+	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
+	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/RegexParts$Transfer;
+	public final fun invoke (Lremex/reference/StringReference;Lremex/reference/IntReference;)Lremex/stdlib/RegexParts$Transfer;
+}
+
+public final class remex/stdlib/RegexParts$Transfer : remex/adapter/Twin {
+	public fun <init> (Lremex/reference/StringReference;Lremex/reference/IntReference;)V
+	public final fun getOptions ()Lremex/reference/IntReference;
+	public final fun getPattern ()Lremex/reference/StringReference;
+	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
+	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/RegexParts$Transfer;
+}
+
+public class remex/stdlib/RuntimeException : remex/stdlib/Exception {
+	public static final field Companion Lremex/stdlib/RuntimeException$Companion;
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class remex/stdlib/RuntimeException$Companion : remex/adapter/TransferAdapter {
+	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/RuntimeException$Export;)Lremex/stdlib/RuntimeException;
+	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
+	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/RuntimeException$Export;
+	public final fun describe (Lremex/adapter/DescriptorScope;)V
+	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
+	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/RuntimeException$Export;
+}
+
+public final class remex/stdlib/RuntimeException$Export : remex/adapter/Twin {
+	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun getMessage ()Lremex/reference/OptionalReference;
+	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
+	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/RuntimeException$Export;
+}
+
+public abstract interface class remex/stdlib/StdlibFaults : remex/stdlib/StdlibService$Faults {
+	public fun arithmeticException (Ljava/lang/Throwable;)Lremex/stdlib/ArithmeticException;
+	public fun arithmeticException (Lremex/stdlib/ArithmeticException;Ljava/lang/Throwable;)Ljava/lang/ArithmeticException;
+	public synthetic fun arithmeticException (Lremex/stdlib/ArithmeticException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public fun assertionError (Ljava/lang/Throwable;)Lremex/stdlib/AssertionError;
+	public fun assertionError (Lremex/stdlib/AssertionError;Ljava/lang/Throwable;)Ljava/lang/AssertionError;
+	public synthetic fun assertionError (Lremex/stdlib/AssertionError;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public fun characterCodingException (Ljava/lang/Throwable;)Lremex/stdlib/CharacterCodingException;
+	public synthetic fun characterCodingException (Lremex/stdlib/CharacterCodingException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public fun characterCodingException (Lremex/stdlib/CharacterCodingException;Ljava/lang/Throwable;)Ljava/nio/charset/CharacterCodingException;
+	public fun classCastException (Ljava/lang/Throwable;)Lremex/stdlib/ClassCastException;
+	public fun classCastException (Lremex/stdlib/ClassCastException;Ljava/lang/Throwable;)Ljava/lang/ClassCastException;
+	public synthetic fun classCastException (Lremex/stdlib/ClassCastException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public fun concurrentModificationException (Ljava/lang/Throwable;)Lremex/stdlib/ConcurrentModificationException;
+	public synthetic fun concurrentModificationException (Lremex/stdlib/ConcurrentModificationException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public fun concurrentModificationException (Lremex/stdlib/ConcurrentModificationException;Ljava/lang/Throwable;)Ljava/util/ConcurrentModificationException;
+	public fun error (Ljava/lang/Throwable;)Lremex/stdlib/Error;
+	public fun error (Lremex/stdlib/Error;Ljava/lang/Throwable;)Ljava/lang/Error;
+	public synthetic fun error (Lremex/stdlib/Error;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public fun exception (Ljava/lang/Throwable;)Lremex/stdlib/Exception;
+	public fun exception (Lremex/stdlib/Exception;Ljava/lang/Throwable;)Ljava/lang/Exception;
+	public synthetic fun exception (Lremex/stdlib/Exception;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public fun illegalArgumentException (Ljava/lang/Throwable;)Lremex/stdlib/IllegalArgumentException;
+	public fun illegalArgumentException (Lremex/stdlib/IllegalArgumentException;Ljava/lang/Throwable;)Ljava/lang/IllegalArgumentException;
+	public synthetic fun illegalArgumentException (Lremex/stdlib/IllegalArgumentException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public fun illegalStateException (Ljava/lang/Throwable;)Lremex/stdlib/IllegalStateException;
+	public fun illegalStateException (Lremex/stdlib/IllegalStateException;Ljava/lang/Throwable;)Ljava/lang/IllegalStateException;
+	public synthetic fun illegalStateException (Lremex/stdlib/IllegalStateException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public fun indexOutOfBoundsException (Ljava/lang/Throwable;)Lremex/stdlib/IndexOutOfBoundsException;
+	public fun indexOutOfBoundsException (Lremex/stdlib/IndexOutOfBoundsException;Ljava/lang/Throwable;)Ljava/lang/IndexOutOfBoundsException;
+	public synthetic fun indexOutOfBoundsException (Lremex/stdlib/IndexOutOfBoundsException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public fun noSuchElementException (Ljava/lang/Throwable;)Lremex/stdlib/NoSuchElementException;
+	public synthetic fun noSuchElementException (Lremex/stdlib/NoSuchElementException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public fun noSuchElementException (Lremex/stdlib/NoSuchElementException;Ljava/lang/Throwable;)Ljava/util/NoSuchElementException;
+	public fun notImplementedError (Ljava/lang/Throwable;)Lremex/stdlib/NotImplementedError;
+	public synthetic fun notImplementedError (Lremex/stdlib/NotImplementedError;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public fun notImplementedError (Lremex/stdlib/NotImplementedError;Ljava/lang/Throwable;)Lkotlin/NotImplementedError;
+	public fun nullPointerException (Ljava/lang/Throwable;)Lremex/stdlib/NullPointerException;
+	public fun nullPointerException (Lremex/stdlib/NullPointerException;Ljava/lang/Throwable;)Ljava/lang/NullPointerException;
+	public synthetic fun nullPointerException (Lremex/stdlib/NullPointerException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public fun numberFormatException (Ljava/lang/Throwable;)Lremex/stdlib/NumberFormatException;
+	public fun numberFormatException (Lremex/stdlib/NumberFormatException;Ljava/lang/Throwable;)Ljava/lang/NumberFormatException;
+	public synthetic fun numberFormatException (Lremex/stdlib/NumberFormatException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public fun runtimeException (Ljava/lang/Throwable;)Lremex/stdlib/RuntimeException;
+	public fun runtimeException (Lremex/stdlib/RuntimeException;Ljava/lang/Throwable;)Ljava/lang/RuntimeException;
+	public synthetic fun runtimeException (Lremex/stdlib/RuntimeException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public fun throwable (Ljava/lang/Throwable;)Lremex/stdlib/Throwable;
+	public fun throwable (Lremex/stdlib/Throwable;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public fun unsupportedOperationException (Ljava/lang/Throwable;)Lremex/stdlib/UnsupportedOperationException;
+	public synthetic fun unsupportedOperationException (Lremex/stdlib/UnsupportedOperationException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public fun unsupportedOperationException (Lremex/stdlib/UnsupportedOperationException;Ljava/lang/Throwable;)Ljava/lang/UnsupportedOperationException;
+}
+
+public final class remex/stdlib/StdlibFaults$DefaultImpls {
+	public static fun arithmeticException (Lremex/stdlib/StdlibFaults;Ljava/lang/Throwable;)Lremex/stdlib/ArithmeticException;
+	public static fun arithmeticException (Lremex/stdlib/StdlibFaults;Lremex/stdlib/ArithmeticException;Ljava/lang/Throwable;)Ljava/lang/ArithmeticException;
+	public static fun assertionError (Lremex/stdlib/StdlibFaults;Ljava/lang/Throwable;)Lremex/stdlib/AssertionError;
+	public static fun assertionError (Lremex/stdlib/StdlibFaults;Lremex/stdlib/AssertionError;Ljava/lang/Throwable;)Ljava/lang/AssertionError;
+	public static fun characterCodingException (Lremex/stdlib/StdlibFaults;Ljava/lang/Throwable;)Lremex/stdlib/CharacterCodingException;
+	public static fun characterCodingException (Lremex/stdlib/StdlibFaults;Lremex/stdlib/CharacterCodingException;Ljava/lang/Throwable;)Ljava/nio/charset/CharacterCodingException;
+	public static fun classCastException (Lremex/stdlib/StdlibFaults;Ljava/lang/Throwable;)Lremex/stdlib/ClassCastException;
+	public static fun classCastException (Lremex/stdlib/StdlibFaults;Lremex/stdlib/ClassCastException;Ljava/lang/Throwable;)Ljava/lang/ClassCastException;
+	public static fun concurrentModificationException (Lremex/stdlib/StdlibFaults;Ljava/lang/Throwable;)Lremex/stdlib/ConcurrentModificationException;
+	public static fun concurrentModificationException (Lremex/stdlib/StdlibFaults;Lremex/stdlib/ConcurrentModificationException;Ljava/lang/Throwable;)Ljava/util/ConcurrentModificationException;
+	public static fun error (Lremex/stdlib/StdlibFaults;Ljava/lang/Throwable;)Lremex/stdlib/Error;
+	public static fun error (Lremex/stdlib/StdlibFaults;Lremex/stdlib/Error;Ljava/lang/Throwable;)Ljava/lang/Error;
+	public static fun exception (Lremex/stdlib/StdlibFaults;Ljava/lang/Throwable;)Lremex/stdlib/Exception;
+	public static fun exception (Lremex/stdlib/StdlibFaults;Lremex/stdlib/Exception;Ljava/lang/Throwable;)Ljava/lang/Exception;
+	public static fun illegalArgumentException (Lremex/stdlib/StdlibFaults;Ljava/lang/Throwable;)Lremex/stdlib/IllegalArgumentException;
+	public static fun illegalArgumentException (Lremex/stdlib/StdlibFaults;Lremex/stdlib/IllegalArgumentException;Ljava/lang/Throwable;)Ljava/lang/IllegalArgumentException;
+	public static fun illegalStateException (Lremex/stdlib/StdlibFaults;Ljava/lang/Throwable;)Lremex/stdlib/IllegalStateException;
+	public static fun illegalStateException (Lremex/stdlib/StdlibFaults;Lremex/stdlib/IllegalStateException;Ljava/lang/Throwable;)Ljava/lang/IllegalStateException;
+	public static fun indexOutOfBoundsException (Lremex/stdlib/StdlibFaults;Ljava/lang/Throwable;)Lremex/stdlib/IndexOutOfBoundsException;
+	public static fun indexOutOfBoundsException (Lremex/stdlib/StdlibFaults;Lremex/stdlib/IndexOutOfBoundsException;Ljava/lang/Throwable;)Ljava/lang/IndexOutOfBoundsException;
+	public static fun noSuchElementException (Lremex/stdlib/StdlibFaults;Ljava/lang/Throwable;)Lremex/stdlib/NoSuchElementException;
+	public static fun noSuchElementException (Lremex/stdlib/StdlibFaults;Lremex/stdlib/NoSuchElementException;Ljava/lang/Throwable;)Ljava/util/NoSuchElementException;
+	public static fun notImplementedError (Lremex/stdlib/StdlibFaults;Ljava/lang/Throwable;)Lremex/stdlib/NotImplementedError;
+	public static fun notImplementedError (Lremex/stdlib/StdlibFaults;Lremex/stdlib/NotImplementedError;Ljava/lang/Throwable;)Lkotlin/NotImplementedError;
+	public static fun nullPointerException (Lremex/stdlib/StdlibFaults;Ljava/lang/Throwable;)Lremex/stdlib/NullPointerException;
+	public static fun nullPointerException (Lremex/stdlib/StdlibFaults;Lremex/stdlib/NullPointerException;Ljava/lang/Throwable;)Ljava/lang/NullPointerException;
+	public static fun numberFormatException (Lremex/stdlib/StdlibFaults;Ljava/lang/Throwable;)Lremex/stdlib/NumberFormatException;
+	public static fun numberFormatException (Lremex/stdlib/StdlibFaults;Lremex/stdlib/NumberFormatException;Ljava/lang/Throwable;)Ljava/lang/NumberFormatException;
+	public static fun runtimeException (Lremex/stdlib/StdlibFaults;Ljava/lang/Throwable;)Lremex/stdlib/RuntimeException;
+	public static fun runtimeException (Lremex/stdlib/StdlibFaults;Lremex/stdlib/RuntimeException;Ljava/lang/Throwable;)Ljava/lang/RuntimeException;
+	public static fun throwable (Lremex/stdlib/StdlibFaults;Ljava/lang/Throwable;)Lremex/stdlib/Throwable;
+	public static fun throwable (Lremex/stdlib/StdlibFaults;Lremex/stdlib/Throwable;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public static fun unsupportedOperationException (Lremex/stdlib/StdlibFaults;Ljava/lang/Throwable;)Lremex/stdlib/UnsupportedOperationException;
+	public static fun unsupportedOperationException (Lremex/stdlib/StdlibFaults;Lremex/stdlib/UnsupportedOperationException;Ljava/lang/Throwable;)Ljava/lang/UnsupportedOperationException;
+}
+
+public abstract interface class remex/stdlib/StdlibService {
+	public abstract fun Comparator (Lkotlin/jvm/functions/Function2;)Ljava/util/Comparator;
+	public abstract fun abs (D)D
+	public abstract fun abs (F)F
+	public abstract fun abs (I)I
+	public abstract fun abs (J)J
+	public abstract fun acos (D)D
+	public abstract fun acos (F)F
+	public abstract fun all (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Z
+	public abstract fun all (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Z
+	public abstract fun all (Ljava/util/Map;Lkotlin/jvm/functions/Function1;)Z
+	public abstract fun all ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Z
+	public abstract fun and-0XyCKMk (SS)S
+	public abstract fun and-YcLip9I (II)I
+	public abstract fun and-bFBRPgc (BB)B
+	public abstract fun and-oku0oEs (JJ)J
+	public abstract fun any (Ljava/lang/Iterable;)Z
+	public abstract fun any (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Z
+	public abstract fun any (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Z
+	public abstract fun any (Ljava/util/Map;Lkotlin/jvm/functions/Function1;)Z
+	public abstract fun any ([Ljava/lang/Object;)Z
+	public abstract fun any ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Z
+	public abstract fun asFlow (Ljava/lang/Iterable;)Lkotlinx/coroutines/flow/Flow;
+	public abstract fun asFlow ([Ljava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+	public abstract fun asList ([Ljava/lang/Object;)Ljava/util/List;
+	public abstract fun asin (D)D
+	public abstract fun asin (F)F
+	public abstract fun associate (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
+	public abstract fun associate ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
+	public abstract fun associateBy (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
+	public abstract fun associateBy ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
+	public abstract fun associateByTo (Ljava/lang/Iterable;Ljava/util/Map;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
+	public abstract fun associateByTo ([Ljava/lang/Object;Ljava/util/Map;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
+	public abstract fun associateTo (Ljava/lang/Iterable;Ljava/util/Map;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
+	public abstract fun associateTo ([Ljava/lang/Object;Ljava/util/Map;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
+	public abstract fun associateWith (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
+	public abstract fun associateWith ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
+	public abstract fun associateWithTo (Ljava/lang/Iterable;Ljava/util/Map;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
+	public abstract fun associateWithTo ([Ljava/lang/Object;Ljava/util/Map;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
+	public abstract fun atan (D)D
+	public abstract fun atan (F)F
+	public abstract fun atan2 (DD)D
+	public abstract fun atan2 (FF)F
+	public abstract fun average (Ljava/lang/Iterable;)D
+	public abstract fun average ([Ljava/lang/Number;)D
+	public abstract fun cbrt (D)D
+	public abstract fun cbrt (F)F
+	public abstract fun ceil (D)D
+	public abstract fun ceil (F)F
+	public abstract fun check (Z)V
+	public abstract fun check (ZLkotlin/jvm/functions/Function0;)V
+	public abstract fun checkNotNull (Ljava/lang/Object;)Ljava/lang/Object;
+	public abstract fun checkNotNull (Ljava/lang/Object;Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
+	public abstract fun chunked (Ljava/lang/Iterable;I)Ljava/util/List;
+	public abstract fun chunked ([Ljava/lang/Object;I)Ljava/util/List;
+	public abstract fun chunkedSequence (Ljava/lang/String;I)Lkotlinx/coroutines/flow/Flow;
+	public abstract fun coerceAtLeast (DD)D
+	public abstract fun coerceAtLeast (FF)F
+	public abstract fun coerceAtLeast (II)I
+	public abstract fun coerceAtLeast (JJ)J
+	public abstract fun coerceAtLeast-e1uhKms (JJ)J
+	public abstract fun coerceAtMost (DD)D
+	public abstract fun coerceAtMost (FF)F
+	public abstract fun coerceAtMost (II)I
+	public abstract fun coerceAtMost (JJ)J
+	public abstract fun coerceAtMost-e1uhKms (JJ)J
+	public abstract fun coerceIn (DDD)D
+	public abstract fun coerceIn (FFF)F
+	public abstract fun coerceIn (III)I
+	public abstract fun coerceIn (JJJ)J
+	public abstract fun coerceIn-LTOEMTw (JJJ)J
+	public abstract fun compareBy (Lkotlin/jvm/functions/Function1;)Ljava/util/Comparator;
+	public abstract fun compareBy ([Lkotlin/jvm/functions/Function1;)Ljava/util/Comparator;
+	public abstract fun compareByDescending (Lkotlin/jvm/functions/Function1;)Ljava/util/Comparator;
+	public abstract fun compareTo (Ljava/lang/String;Ljava/lang/String;Z)I
+	public abstract fun compareValues (Ljava/lang/Comparable;Ljava/lang/Comparable;)I
+	public abstract fun contains (Ljava/lang/String;Ljava/lang/String;Z)Z
+	public abstract fun contains (Ljava/lang/String;Lkotlin/text/Regex;)Z
+	public abstract fun contains ([BB)Z
+	public abstract fun contains ([Ljava/lang/Object;Ljava/lang/Object;)Z
+	public static synthetic fun contains$default (Lremex/stdlib/StdlibService;Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Z
+	public abstract fun containsMatchIn (Lkotlin/text/Regex;Ljava/lang/String;)Z
+	public abstract fun contentEquals ([B[B)Z
+	public abstract fun contentEquals ([Ljava/lang/Object;[Ljava/lang/Object;)Z
+	public abstract fun contentToString ([B)Ljava/lang/String;
+	public abstract fun contentToString ([Ljava/lang/Object;)Ljava/lang/String;
+	public abstract fun copyOf ([B)[B
+	public abstract fun copyOf ([BI)[B
+	public abstract fun copyOfRange ([BII)[B
+	public abstract fun cos (D)D
+	public abstract fun cos (F)F
+	public abstract fun count (Ljava/lang/Iterable;)I
+	public abstract fun count (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)I
+	public abstract fun count (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)I
+	public abstract fun count (Ljava/util/Map;Lkotlin/jvm/functions/Function1;)I
+	public abstract fun count ([Ljava/lang/Object;)I
+	public abstract fun count ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)I
+	public abstract fun countLeadingZeroBits (I)I
+	public abstract fun countLeadingZeroBits (J)I
+	public abstract fun countOneBits (I)I
+	public abstract fun countOneBits (J)I
+	public abstract fun countTrailingZeroBits (I)I
+	public abstract fun countTrailingZeroBits (J)I
+	public abstract fun decode (Lkotlin/io/encoding/Base64$Default;Ljava/lang/String;)[B
+	public abstract fun decodeToString ([B)Ljava/lang/String;
+	public abstract fun decodeToString ([BIIZ)Ljava/lang/String;
+	public abstract fun digitToChar (I)C
+	public abstract fun digitToInt (C)I
+	public abstract fun digitToInt (CI)I
+	public abstract fun digitToIntOrNull (C)Ljava/lang/Integer;
+	public abstract fun digitToIntOrNull (CI)Ljava/lang/Integer;
+	public abstract fun distinct (Ljava/lang/Iterable;)Ljava/util/List;
+	public abstract fun distinct ([Ljava/lang/Object;)Ljava/util/List;
+	public abstract fun distinctBy (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public abstract fun distinctBy ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public abstract fun div-Lq0YK7o (BB)I
+	public abstract fun div-QTBD994 (JJ)D
+	public abstract fun div-UqaQ4Hc (JD)J
+	public abstract fun div-UqaQ4Hc (JI)J
+	public abstract fun div-YcLip9I (II)I
+	public abstract fun div-_sdAo9Y (SS)I
+	public abstract fun div-oku0oEs (JJ)J
+	public abstract fun drop (Ljava/lang/Iterable;I)Ljava/util/List;
+	public abstract fun drop (Ljava/lang/String;I)Ljava/lang/String;
+	public abstract fun drop ([Ljava/lang/Object;I)Ljava/util/List;
+	public abstract fun dropLast (Ljava/lang/String;I)Ljava/lang/String;
+	public abstract fun dropLast (Ljava/util/List;I)Ljava/util/List;
+	public abstract fun dropLast ([Ljava/lang/Object;I)Ljava/util/List;
+	public abstract fun dropWhile (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public abstract fun dropWhile (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Ljava/lang/String;
+	public abstract fun dropWhile ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public abstract fun encode (Lkotlin/io/encoding/Base64$Default;[B)Ljava/lang/String;
+	public abstract fun encodeToByteArray (Ljava/lang/String;)[B
+	public abstract fun encodeToByteArray (Ljava/lang/String;IIZ)[B
+	public abstract fun endsWith (Ljava/lang/String;Ljava/lang/String;Z)Z
+	public static synthetic fun endsWith$default (Lremex/stdlib/StdlibService;Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Z
+	public abstract fun equals (CCZ)Z
+	public abstract fun equals (Ljava/lang/String;Ljava/lang/String;Z)Z
+	public abstract fun escape (Lkotlin/text/Regex$Companion;Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun escapeReplacement (Lkotlin/text/Regex$Companion;Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun exp (D)D
+	public abstract fun exp (F)F
+	public abstract fun filter (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public abstract fun filter (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Ljava/lang/String;
+	public abstract fun filter (Ljava/util/Map;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
+	public abstract fun filter ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public abstract fun filterIndexed (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function2;)Ljava/util/List;
+	public abstract fun filterIndexed ([Ljava/lang/Object;Lkotlin/jvm/functions/Function2;)Ljava/util/List;
+	public abstract fun filterIndexedTo (Ljava/lang/Iterable;Ljava/util/Collection;Lkotlin/jvm/functions/Function2;)Ljava/util/Collection;
+	public abstract fun filterIndexedTo ([Ljava/lang/Object;Ljava/util/Collection;Lkotlin/jvm/functions/Function2;)Ljava/util/Collection;
+	public abstract fun filterKeys (Ljava/util/Map;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
+	public abstract fun filterNot (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public abstract fun filterNot (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Ljava/lang/String;
+	public abstract fun filterNot (Ljava/util/Map;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
+	public abstract fun filterNot ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public abstract fun filterNotTo (Ljava/lang/Iterable;Ljava/util/Collection;Lkotlin/jvm/functions/Function1;)Ljava/util/Collection;
+	public abstract fun filterNotTo (Ljava/util/Map;Ljava/util/Map;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
+	public abstract fun filterNotTo ([Ljava/lang/Object;Ljava/util/Collection;Lkotlin/jvm/functions/Function1;)Ljava/util/Collection;
+	public abstract fun filterTo (Ljava/lang/Iterable;Ljava/util/Collection;Lkotlin/jvm/functions/Function1;)Ljava/util/Collection;
+	public abstract fun filterTo (Ljava/util/Map;Ljava/util/Map;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
+	public abstract fun filterTo ([Ljava/lang/Object;Ljava/util/Collection;Lkotlin/jvm/functions/Function1;)Ljava/util/Collection;
+	public abstract fun filterValues (Ljava/util/Map;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
+	public abstract fun find (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public abstract fun find (Lkotlin/text/Regex;Ljava/lang/String;I)Lkotlin/text/MatchResult;
+	public abstract fun find ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public static synthetic fun find$default (Lremex/stdlib/StdlibService;Lkotlin/text/Regex;Ljava/lang/String;IILjava/lang/Object;)Lkotlin/text/MatchResult;
+	public abstract fun findAll (Lkotlin/text/Regex;Ljava/lang/String;I)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun findAll$default (Lremex/stdlib/StdlibService;Lkotlin/text/Regex;Ljava/lang/String;IILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+	public abstract fun findLast (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public abstract fun first (Ljava/lang/Iterable;)Ljava/lang/Object;
+	public abstract fun first (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public abstract fun first (Ljava/lang/String;)C
+	public abstract fun first ([Ljava/lang/Object;)Ljava/lang/Object;
+	public abstract fun first ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public abstract fun firstOrNull (Ljava/lang/Iterable;)Ljava/lang/Object;
+	public abstract fun firstOrNull (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public abstract fun firstOrNull (Ljava/lang/String;)Ljava/lang/Character;
+	public abstract fun firstOrNull ([Ljava/lang/Object;)Ljava/lang/Object;
+	public abstract fun firstOrNull ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public abstract fun flatMap (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public abstract fun flatMap (Ljava/util/Map;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public abstract fun flatMap ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public abstract fun flatMapTo (Ljava/lang/Iterable;Ljava/util/Collection;Lkotlin/jvm/functions/Function1;)Ljava/util/Collection;
+	public abstract fun flatMapTo (Ljava/util/Map;Ljava/util/Collection;Lkotlin/jvm/functions/Function1;)Ljava/util/Collection;
+	public abstract fun flatMapTo ([Ljava/lang/Object;Ljava/util/Collection;Lkotlin/jvm/functions/Function1;)Ljava/util/Collection;
+	public abstract fun floor (D)D
+	public abstract fun floor (F)F
+	public abstract fun floorDiv (II)I
+	public abstract fun floorDiv (JJ)J
+	public abstract fun fold (Ljava/lang/Iterable;Ljava/lang/Object;Lkotlin/jvm/functions/Function2;)Ljava/lang/Object;
+	public abstract fun fold ([Ljava/lang/Object;Ljava/lang/Object;Lkotlin/jvm/functions/Function2;)Ljava/lang/Object;
+	public abstract fun foldIndexed (Ljava/lang/Iterable;Ljava/lang/Object;Lkotlin/jvm/functions/Function3;)Ljava/lang/Object;
+	public abstract fun forEach (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)V
+	public abstract fun forEach (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public abstract fun forEach (Ljava/util/Map;Lkotlin/jvm/functions/Function1;)V
+	public abstract fun forEach ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)V
+	public abstract fun forEachIndexed (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function2;)V
+	public abstract fun forEachIndexed (Ljava/lang/String;Lkotlin/jvm/functions/Function2;)V
+	public abstract fun forEachIndexed ([Ljava/lang/Object;Lkotlin/jvm/functions/Function2;)V
+	public abstract fun fromByteArray (Lkotlin/uuid/Uuid$Companion;[B)Lkotlin/uuid/Uuid;
+	public abstract fun fromEpochMilliseconds (Lkotlin/time/Instant$Companion;J)Lkotlin/time/Instant;
+	public abstract fun fromEpochSeconds (Lkotlin/time/Instant$Companion;JI)Lkotlin/time/Instant;
+	public abstract fun fromLiteral (Lkotlin/text/Regex$Companion;Ljava/lang/String;)Lkotlin/text/Regex;
+	public abstract fun fromLongs (Lkotlin/uuid/Uuid$Companion;JJ)Lkotlin/uuid/Uuid;
+	public abstract fun getAbsoluteValue (D)D
+	public abstract fun getAbsoluteValue (F)F
+	public abstract fun getAbsoluteValue (I)I
+	public abstract fun getAbsoluteValue (J)J
+	public abstract fun getAbsoluteValue-wmV0flA (J)J
+	public abstract fun getDays-5sfh64U (D)J
+	public abstract fun getDays-5sfh64U (I)J
+	public abstract fun getDays-5sfh64U (J)J
+	public abstract fun getEpochSeconds (Lkotlin/time/Instant;)J
+	public abstract fun getGroupValues (Lkotlin/text/MatchResult;)Ljava/util/List;
+	public abstract fun getHours-5sfh64U (D)J
+	public abstract fun getHours-5sfh64U (I)J
+	public abstract fun getHours-5sfh64U (J)J
+	public abstract fun getInWholeDays-LRDsOJo (J)J
+	public abstract fun getInWholeHours-LRDsOJo (J)J
+	public abstract fun getInWholeMicroseconds-LRDsOJo (J)J
+	public abstract fun getInWholeMilliseconds-LRDsOJo (J)J
+	public abstract fun getInWholeMinutes-LRDsOJo (J)J
+	public abstract fun getInWholeNanoseconds-LRDsOJo (J)J
+	public abstract fun getInWholeSeconds-LRDsOJo (J)J
+	public abstract fun getLastIndex (Ljava/lang/String;)I
+	public abstract fun getMicroseconds-5sfh64U (D)J
+	public abstract fun getMicroseconds-5sfh64U (I)J
+	public abstract fun getMicroseconds-5sfh64U (J)J
+	public abstract fun getMilliseconds-5sfh64U (D)J
+	public abstract fun getMilliseconds-5sfh64U (I)J
+	public abstract fun getMilliseconds-5sfh64U (J)J
+	public abstract fun getMinutes-5sfh64U (D)J
+	public abstract fun getMinutes-5sfh64U (I)J
+	public abstract fun getMinutes-5sfh64U (J)J
+	public abstract fun getNanoseconds-5sfh64U (D)J
+	public abstract fun getNanoseconds-5sfh64U (I)J
+	public abstract fun getNanoseconds-5sfh64U (J)J
+	public abstract fun getNanosecondsOfSecond (Lkotlin/time/Instant;)I
+	public abstract fun getOptions (Lkotlin/text/Regex;)Ljava/util/Set;
+	public abstract fun getOrElse (Ljava/util/Map;Ljava/lang/Object;Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
+	public abstract fun getOrNull (Ljava/lang/String;I)Ljava/lang/Character;
+	public abstract fun getOrNull (Ljava/util/List;I)Ljava/lang/Object;
+	public abstract fun getOrNull ([Ljava/lang/Object;I)Ljava/lang/Object;
+	public abstract fun getOrPut (Ljava/util/Map;Ljava/lang/Object;Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
+	public abstract fun getPattern (Lkotlin/text/Regex;)Ljava/lang/String;
+	public abstract fun getSeconds-5sfh64U (D)J
+	public abstract fun getSeconds-5sfh64U (I)J
+	public abstract fun getSeconds-5sfh64U (J)J
+	public abstract fun getSign (D)D
+	public abstract fun getSign (F)F
+	public abstract fun getSign (I)I
+	public abstract fun getSign (J)I
+	public abstract fun getValue (Ljava/util/Map;Ljava/lang/Object;)Ljava/lang/Object;
+	public abstract fun getValue (Lkotlin/text/MatchResult;)Ljava/lang/String;
+	public abstract fun groupBy (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
+	public abstract fun groupBy ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
+	public abstract fun groupByTo (Ljava/lang/Iterable;Ljava/util/Map;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
+	public abstract fun hexToByteArray (Ljava/lang/String;)[B
+	public abstract fun hexToInt (Ljava/lang/String;)I
+	public abstract fun hexToLong (Ljava/lang/String;)J
+	public abstract fun hypot (DD)D
+	public abstract fun hypot (FF)F
+	public abstract fun indexOf (Ljava/lang/String;CIZ)I
+	public abstract fun indexOf (Ljava/lang/String;Ljava/lang/String;IZ)I
+	public abstract fun indexOf ([BB)I
+	public abstract fun indexOf ([Ljava/lang/Object;Ljava/lang/Object;)I
+	public static synthetic fun indexOf$default (Lremex/stdlib/StdlibService;Ljava/lang/String;CIZILjava/lang/Object;)I
+	public static synthetic fun indexOf$default (Lremex/stdlib/StdlibService;Ljava/lang/String;Ljava/lang/String;IZILjava/lang/Object;)I
+	public abstract fun indexOfFirst (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)I
+	public abstract fun indexOfFirst (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)I
+	public abstract fun indexOfFirst ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)I
+	public abstract fun indexOfLast (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)I
+	public abstract fun indexOfLast (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)I
+	public abstract fun indexOfLast ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)I
+	public abstract fun intersect (Ljava/lang/Iterable;Ljava/lang/Iterable;)Ljava/util/Set;
+	public abstract fun intersect ([Ljava/lang/Object;Ljava/lang/Iterable;)Ljava/util/Set;
+	public abstract fun inv-IKrLr70 (I)I
+	public abstract fun inv-PUiSbYQ (J)J
+	public abstract fun inv-SDdNylE (S)S
+	public abstract fun inv-UGUG2fk (B)B
+	public abstract fun isBlank (Ljava/lang/String;)Z
+	public abstract fun isDigit (C)Z
+	public abstract fun isDistantFuture (Lkotlin/time/Instant;)Z
+	public abstract fun isDistantPast (Lkotlin/time/Instant;)Z
+	public abstract fun isEmpty (Ljava/lang/String;)Z
+	public abstract fun isEmpty ([B)Z
+	public abstract fun isEmpty ([Ljava/lang/Object;)Z
+	public abstract fun isFinite (D)Z
+	public abstract fun isFinite (F)Z
+	public abstract fun isFinite-LRDsOJo (J)Z
+	public abstract fun isInfinite (D)Z
+	public abstract fun isInfinite (F)Z
+	public abstract fun isInfinite-LRDsOJo (J)Z
+	public abstract fun isLetter (C)Z
+	public abstract fun isLetterOrDigit (C)Z
+	public abstract fun isLowerCase (C)Z
+	public abstract fun isNaN (D)Z
+	public abstract fun isNaN (F)Z
+	public abstract fun isNegative-LRDsOJo (J)Z
+	public abstract fun isNotBlank (Ljava/lang/String;)Z
+	public abstract fun isNotEmpty (Ljava/lang/String;)Z
+	public abstract fun isNotEmpty (Ljava/util/Collection;)Z
+	public abstract fun isNotEmpty (Ljava/util/Map;)Z
+	public abstract fun isNotEmpty ([B)Z
+	public abstract fun isNotEmpty ([Ljava/lang/Object;)Z
+	public abstract fun isNullOrBlank (Ljava/lang/String;)Z
+	public abstract fun isNullOrEmpty (Ljava/lang/String;)Z
+	public abstract fun isPositive-LRDsOJo (J)Z
+	public abstract fun isUpperCase (C)Z
+	public abstract fun isWhitespace (C)Z
+	public abstract fun joinToString (Ljava/lang/Iterable;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Lkotlin/jvm/functions/Function1;)Ljava/lang/String;
+	public abstract fun joinToString ([Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Lkotlin/jvm/functions/Function1;)Ljava/lang/String;
+	public static synthetic fun joinToString$default (Lremex/stdlib/StdlibService;Ljava/lang/Iterable;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ljava/lang/String;
+	public static synthetic fun joinToString$default (Lremex/stdlib/StdlibService;[Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ljava/lang/String;
+	public abstract fun last (Ljava/lang/Iterable;)Ljava/lang/Object;
+	public abstract fun last (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public abstract fun last (Ljava/lang/String;)C
+	public abstract fun last ([Ljava/lang/Object;)Ljava/lang/Object;
+	public abstract fun last ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public abstract fun lastIndexOf (Ljava/lang/String;CIZ)I
+	public abstract fun lastIndexOf (Ljava/lang/String;Ljava/lang/String;IZ)I
+	public abstract fun lastIndexOf ([Ljava/lang/Object;Ljava/lang/Object;)I
+	public static synthetic fun lastIndexOf$default (Lremex/stdlib/StdlibService;Ljava/lang/String;CIZILjava/lang/Object;)I
+	public static synthetic fun lastIndexOf$default (Lremex/stdlib/StdlibService;Ljava/lang/String;Ljava/lang/String;IZILjava/lang/Object;)I
+	public abstract fun lastOrNull (Ljava/lang/Iterable;)Ljava/lang/Object;
+	public abstract fun lastOrNull (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public abstract fun lastOrNull (Ljava/lang/String;)Ljava/lang/Character;
+	public abstract fun lastOrNull ([Ljava/lang/Object;)Ljava/lang/Object;
+	public abstract fun lastOrNull ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public abstract fun lineSequence (Ljava/lang/String;)Lkotlinx/coroutines/flow/Flow;
+	public abstract fun lines (Ljava/lang/String;)Ljava/util/List;
+	public abstract fun ln (D)D
+	public abstract fun ln (F)F
+	public abstract fun log (DD)D
+	public abstract fun log (FF)F
+	public abstract fun log10 (D)D
+	public abstract fun log10 (F)F
+	public abstract fun log2 (D)D
+	public abstract fun log2 (F)F
+	public abstract fun lowercase (C)Ljava/lang/String;
+	public abstract fun lowercase (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun lowercaseChar (C)C
+	public abstract fun map (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public abstract fun map (Ljava/util/Map;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public abstract fun map ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public abstract fun mapIndexed (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function2;)Ljava/util/List;
+	public abstract fun mapIndexed ([Ljava/lang/Object;Lkotlin/jvm/functions/Function2;)Ljava/util/List;
+	public abstract fun mapIndexedTo (Ljava/lang/Iterable;Ljava/util/Collection;Lkotlin/jvm/functions/Function2;)Ljava/util/Collection;
+	public abstract fun mapIndexedTo ([Ljava/lang/Object;Ljava/util/Collection;Lkotlin/jvm/functions/Function2;)Ljava/util/Collection;
+	public abstract fun mapKeys (Ljava/util/Map;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
+	public abstract fun mapKeysTo (Ljava/util/Map;Ljava/util/Map;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
+	public abstract fun mapNotNull (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public abstract fun mapNotNull (Ljava/util/Map;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public abstract fun mapNotNull ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public abstract fun mapNotNullTo (Ljava/lang/Iterable;Ljava/util/Collection;Lkotlin/jvm/functions/Function1;)Ljava/util/Collection;
+	public abstract fun mapNotNullTo (Ljava/util/Map;Ljava/util/Collection;Lkotlin/jvm/functions/Function1;)Ljava/util/Collection;
+	public abstract fun mapNotNullTo ([Ljava/lang/Object;Ljava/util/Collection;Lkotlin/jvm/functions/Function1;)Ljava/util/Collection;
+	public abstract fun mapTo (Ljava/lang/Iterable;Ljava/util/Collection;Lkotlin/jvm/functions/Function1;)Ljava/util/Collection;
+	public abstract fun mapTo (Ljava/util/Map;Ljava/util/Collection;Lkotlin/jvm/functions/Function1;)Ljava/util/Collection;
+	public abstract fun mapTo ([Ljava/lang/Object;Ljava/util/Collection;Lkotlin/jvm/functions/Function1;)Ljava/util/Collection;
+	public abstract fun mapValues (Ljava/util/Map;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
+	public abstract fun mapValuesTo (Ljava/util/Map;Ljava/util/Map;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
+	public abstract fun matchAt (Lkotlin/text/Regex;Ljava/lang/String;I)Lkotlin/text/MatchResult;
+	public abstract fun matchEntire (Lkotlin/text/Regex;Ljava/lang/String;)Lkotlin/text/MatchResult;
+	public abstract fun matches (Ljava/lang/String;Lkotlin/text/Regex;)Z
+	public abstract fun matches (Lkotlin/text/Regex;Ljava/lang/String;)Z
+	public abstract fun matchesAt (Lkotlin/text/Regex;Ljava/lang/String;I)Z
+	public abstract fun max (DD)D
+	public abstract fun max (FF)F
+	public abstract fun max (II)I
+	public abstract fun max (JJ)J
+	public abstract fun max (Ljava/lang/Iterable;)Ljava/lang/Comparable;
+	public abstract fun max ([Ljava/lang/Comparable;)Ljava/lang/Comparable;
+	public abstract fun maxBy (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public abstract fun maxBy (Ljava/util/Map;Lkotlin/jvm/functions/Function1;)Ljava/util/Map$Entry;
+	public abstract fun maxBy ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public abstract fun maxByOrNull (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public abstract fun maxByOrNull (Ljava/util/Map;Lkotlin/jvm/functions/Function1;)Ljava/util/Map$Entry;
+	public abstract fun maxByOrNull ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public abstract fun maxOf (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Ljava/lang/Comparable;
+	public abstract fun maxOf ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/lang/Comparable;
+	public abstract fun maxOfOrNull (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Ljava/lang/Comparable;
+	public abstract fun maxOrNull (Ljava/lang/Iterable;)Ljava/lang/Comparable;
+	public abstract fun maxOrNull ([Ljava/lang/Comparable;)Ljava/lang/Comparable;
+	public abstract fun maxWith (Ljava/lang/Iterable;Ljava/util/Comparator;)Ljava/lang/Object;
+	public abstract fun maxWith ([Ljava/lang/Object;Ljava/util/Comparator;)Ljava/lang/Object;
+	public abstract fun maxWithOrNull (Ljava/lang/Iterable;Ljava/util/Comparator;)Ljava/lang/Object;
+	public abstract fun maxWithOrNull ([Ljava/lang/Object;Ljava/util/Comparator;)Ljava/lang/Object;
+	public abstract fun min (DD)D
+	public abstract fun min (FF)F
+	public abstract fun min (II)I
+	public abstract fun min (JJ)J
+	public abstract fun min (Ljava/lang/Iterable;)Ljava/lang/Comparable;
+	public abstract fun min ([Ljava/lang/Comparable;)Ljava/lang/Comparable;
+	public abstract fun minBy (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public abstract fun minBy (Ljava/util/Map;Lkotlin/jvm/functions/Function1;)Ljava/util/Map$Entry;
+	public abstract fun minBy ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public abstract fun minByOrNull (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public abstract fun minByOrNull (Ljava/util/Map;Lkotlin/jvm/functions/Function1;)Ljava/util/Map$Entry;
+	public abstract fun minByOrNull ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public abstract fun minOf (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Ljava/lang/Comparable;
+	public abstract fun minOf ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/lang/Comparable;
+	public abstract fun minOfOrNull (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Ljava/lang/Comparable;
+	public abstract fun minOrNull (Ljava/lang/Iterable;)Ljava/lang/Comparable;
+	public abstract fun minOrNull ([Ljava/lang/Comparable;)Ljava/lang/Comparable;
+	public abstract fun minWith (Ljava/lang/Iterable;Ljava/util/Comparator;)Ljava/lang/Object;
+	public abstract fun minWith ([Ljava/lang/Object;Ljava/util/Comparator;)Ljava/lang/Object;
+	public abstract fun minWithOrNull (Ljava/lang/Iterable;Ljava/util/Comparator;)Ljava/lang/Object;
+	public abstract fun minWithOrNull ([Ljava/lang/Object;Ljava/util/Comparator;)Ljava/lang/Object;
+	public abstract fun minus-3nIYWDw (Lkotlin/time/Instant;Lkotlin/time/Instant;)J
+	public abstract fun minus-HG0u8IE (Lkotlin/time/Instant;J)Lkotlin/time/Instant;
+	public abstract fun minus-Lq0YK7o (BB)I
+	public abstract fun minus-YcLip9I (II)I
+	public abstract fun minus-_sdAo9Y (SS)I
+	public abstract fun minus-e1uhKms (JJ)J
+	public abstract fun minus-oku0oEs (JJ)J
+	public abstract fun mod (II)I
+	public abstract fun mod (JJ)J
+	public abstract fun naturalOrder ()Ljava/util/Comparator;
+	public abstract fun next (Lkotlin/text/MatchResult;)Lkotlin/text/MatchResult;
+	public abstract fun nextBoolean (Lkotlin/random/Random$Default;)Z
+	public abstract fun nextBytes (Lkotlin/random/Random$Default;I)[B
+	public abstract fun nextDouble (Lkotlin/random/Random$Default;)D
+	public abstract fun nextDouble (Lkotlin/random/Random$Default;D)D
+	public abstract fun nextDouble (Lkotlin/random/Random$Default;DD)D
+	public abstract fun nextInt (Lkotlin/random/Random$Default;)I
+	public abstract fun nextInt (Lkotlin/random/Random$Default;I)I
+	public abstract fun nextInt (Lkotlin/random/Random$Default;II)I
+	public abstract fun nextLong (Lkotlin/random/Random$Default;)J
+	public abstract fun nextLong (Lkotlin/random/Random$Default;J)J
+	public abstract fun nextLong (Lkotlin/random/Random$Default;JJ)J
+	public abstract fun none (Ljava/lang/Iterable;)Z
+	public abstract fun none (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Z
+	public abstract fun none (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Z
+	public abstract fun none (Ljava/util/Map;Lkotlin/jvm/functions/Function1;)Z
+	public abstract fun none ([Ljava/lang/Object;)Z
+	public abstract fun none ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Z
+	public abstract fun now (Lkotlin/time/Clock$System;)Lkotlin/time/Instant;
+	public abstract fun onEach (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Ljava/lang/Iterable;
+	public abstract fun or-0XyCKMk (SS)S
+	public abstract fun or-YcLip9I (II)I
+	public abstract fun or-bFBRPgc (BB)B
+	public abstract fun or-oku0oEs (JJ)J
+	public abstract fun orEmpty (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun padEnd (Ljava/lang/String;IC)Ljava/lang/String;
+	public abstract fun padStart (Ljava/lang/String;IC)Ljava/lang/String;
+	public abstract fun parse (Lkotlin/time/Instant$Companion;Ljava/lang/String;)Lkotlin/time/Instant;
+	public abstract fun parse (Lkotlin/uuid/Uuid$Companion;Ljava/lang/String;)Lkotlin/uuid/Uuid;
+	public abstract fun parse-3nIYWDw (Lkotlin/time/Duration$Companion;Ljava/lang/String;)J
+	public abstract fun parseHex (Lkotlin/uuid/Uuid$Companion;Ljava/lang/String;)Lkotlin/uuid/Uuid;
+	public abstract fun parseIsoString-3nIYWDw (Lkotlin/time/Duration$Companion;Ljava/lang/String;)J
+	public abstract fun parseIsoStringOrNull-3UGz1UU (Lkotlin/time/Duration$Companion;Ljava/lang/String;)Lkotlin/time/Duration;
+	public abstract fun parseOrNull (Lkotlin/time/Instant$Companion;Ljava/lang/String;)Lkotlin/time/Instant;
+	public abstract fun parseOrNull-3UGz1UU (Lkotlin/time/Duration$Companion;Ljava/lang/String;)Lkotlin/time/Duration;
+	public abstract fun partition (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Lkotlin/Pair;
+	public abstract fun partition ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Lkotlin/Pair;
+	public abstract fun plus ([B[B)[B
+	public abstract fun plus-HG0u8IE (Lkotlin/time/Instant;J)Lkotlin/time/Instant;
+	public abstract fun plus-Lq0YK7o (BB)I
+	public abstract fun plus-YcLip9I (II)I
+	public abstract fun plus-_sdAo9Y (SS)I
+	public abstract fun plus-e1uhKms (JJ)J
+	public abstract fun plus-oku0oEs (JJ)J
+	public abstract fun pow (DD)D
+	public abstract fun pow (DI)D
+	public abstract fun pow (FF)F
+	public abstract fun pow (FI)F
+	public abstract fun random (Ljava/lang/Iterable;)Ljava/lang/Object;
+	public abstract fun random (Lkotlin/uuid/Uuid$Companion;)Lkotlin/uuid/Uuid;
+	public abstract fun random ([Ljava/lang/Object;)Ljava/lang/Object;
+	public abstract fun reduce (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function2;)Ljava/lang/Object;
+	public abstract fun reduce ([Ljava/lang/Object;Lkotlin/jvm/functions/Function2;)Ljava/lang/Object;
+	public abstract fun reduceIndexed (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function3;)Ljava/lang/Object;
+	public abstract fun reduceIndexedOrNull (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function3;)Ljava/lang/Object;
+	public abstract fun reduceOrNull (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function2;)Ljava/lang/Object;
+	public abstract fun reduceOrNull ([Ljava/lang/Object;Lkotlin/jvm/functions/Function2;)Ljava/lang/Object;
+	public abstract fun reduceRight (Ljava/util/List;Lkotlin/jvm/functions/Function2;)Ljava/lang/Object;
+	public abstract fun reduceRightOrNull (Ljava/util/List;Lkotlin/jvm/functions/Function2;)Ljava/lang/Object;
+	public abstract fun rem-Lq0YK7o (BB)I
+	public abstract fun rem-YcLip9I (II)I
+	public abstract fun rem-_sdAo9Y (SS)I
+	public abstract fun rem-oku0oEs (JJ)J
+	public abstract fun removeAll (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Z
+	public abstract fun removePrefix (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun removeSuffix (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun removeSurrounding (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun repeat (ILkotlin/jvm/functions/Function1;)V
+	public abstract fun repeat (Ljava/lang/String;I)Ljava/lang/String;
+	public abstract fun replace (Ljava/lang/String;CC)Ljava/lang/String;
+	public abstract fun replace (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun replace (Ljava/lang/String;Lkotlin/text/Regex;Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun replace (Ljava/lang/String;Lkotlin/text/Regex;Lkotlin/jvm/functions/Function1;)Ljava/lang/String;
+	public abstract fun replace (Lkotlin/text/Regex;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun replace (Lkotlin/text/Regex;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Ljava/lang/String;
+	public abstract fun replaceFirst (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun replaceFirst (Ljava/lang/String;Lkotlin/text/Regex;Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun replaceFirst (Lkotlin/text/Regex;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun require (Z)V
+	public abstract fun require (ZLkotlin/jvm/functions/Function0;)V
+	public abstract fun requireNotNull (Ljava/lang/Object;)Ljava/lang/Object;
+	public abstract fun requireNotNull (Ljava/lang/Object;Lkotlin/jvm/functions/Function0;)Ljava/lang/Object;
+	public abstract fun retainAll (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Z
+	public abstract fun reverseOrder ()Ljava/util/Comparator;
+	public abstract fun reversed (Ljava/lang/Iterable;)Ljava/util/List;
+	public abstract fun reversed (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun reversed (Ljava/util/Comparator;)Ljava/util/Comparator;
+	public abstract fun reversed ([Ljava/lang/Object;)Ljava/util/List;
+	public abstract fun rotateLeft (II)I
+	public abstract fun rotateLeft (JI)J
+	public abstract fun rotateRight (II)I
+	public abstract fun rotateRight (JI)J
+	public abstract fun round (D)D
+	public abstract fun round (F)F
+	public abstract fun roundToInt (D)I
+	public abstract fun roundToInt (F)I
+	public abstract fun roundToLong (D)J
+	public abstract fun roundToLong (F)J
+	public abstract fun runningFold (Ljava/lang/Iterable;Ljava/lang/Object;Lkotlin/jvm/functions/Function2;)Ljava/util/List;
+	public abstract fun shl-V0uzKk8 (JI)J
+	public abstract fun shl-mPSJhXU (II)I
+	public abstract fun shr-V0uzKk8 (JI)J
+	public abstract fun shr-mPSJhXU (II)I
+	public abstract fun shuffled (Ljava/lang/Iterable;)Ljava/util/List;
+	public abstract fun shuffled ([Ljava/lang/Object;)Ljava/util/List;
+	public abstract fun sin (D)D
+	public abstract fun sin (F)F
+	public abstract fun sorted (Ljava/lang/Iterable;)Ljava/util/List;
+	public abstract fun sorted ([Ljava/lang/Comparable;)Ljava/util/List;
+	public abstract fun sortedBy (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public abstract fun sortedBy ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public abstract fun sortedByDescending (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public abstract fun sortedByDescending ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public abstract fun sortedDescending (Ljava/lang/Iterable;)Ljava/util/List;
+	public abstract fun sortedDescending ([Ljava/lang/Comparable;)Ljava/util/List;
+	public abstract fun sortedWith (Ljava/lang/Iterable;Ljava/util/Comparator;)Ljava/util/List;
+	public abstract fun sortedWith ([Ljava/lang/Object;Ljava/util/Comparator;)Ljava/util/List;
+	public abstract fun split (Ljava/lang/String;Lkotlin/text/Regex;I)Ljava/util/List;
+	public abstract fun split (Ljava/lang/String;[CZI)Ljava/util/List;
+	public abstract fun split (Ljava/lang/String;[Ljava/lang/String;ZI)Ljava/util/List;
+	public abstract fun split (Lkotlin/text/Regex;Ljava/lang/String;I)Ljava/util/List;
+	public static synthetic fun split$default (Lremex/stdlib/StdlibService;Ljava/lang/String;Lkotlin/text/Regex;IILjava/lang/Object;)Ljava/util/List;
+	public static synthetic fun split$default (Lremex/stdlib/StdlibService;Ljava/lang/String;[CZIILjava/lang/Object;)Ljava/util/List;
+	public static synthetic fun split$default (Lremex/stdlib/StdlibService;Ljava/lang/String;[Ljava/lang/String;ZIILjava/lang/Object;)Ljava/util/List;
+	public static synthetic fun split$default (Lremex/stdlib/StdlibService;Lkotlin/text/Regex;Ljava/lang/String;IILjava/lang/Object;)Ljava/util/List;
+	public abstract fun splitToSequence (Ljava/lang/String;Ljava/lang/String;)Lkotlinx/coroutines/flow/Flow;
+	public abstract fun splitToSequence (Ljava/lang/String;Lkotlin/text/Regex;I)Lkotlinx/coroutines/flow/Flow;
+	public abstract fun splitToSequence (Lkotlin/text/Regex;Ljava/lang/String;I)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun splitToSequence$default (Lremex/stdlib/StdlibService;Ljava/lang/String;Lkotlin/text/Regex;IILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun splitToSequence$default (Lremex/stdlib/StdlibService;Lkotlin/text/Regex;Ljava/lang/String;IILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+	public abstract fun sqrt (D)D
+	public abstract fun sqrt (F)F
+	public abstract fun startsWith (Ljava/lang/String;Ljava/lang/String;Z)Z
+	public static synthetic fun startsWith$default (Lremex/stdlib/StdlibService;Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Z
+	public abstract fun substring (Ljava/lang/String;I)Ljava/lang/String;
+	public abstract fun substring (Ljava/lang/String;II)Ljava/lang/String;
+	public abstract fun substringAfter (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun substringAfterLast (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun substringBefore (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun substringBeforeLast (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun subtract (Ljava/lang/Iterable;Ljava/lang/Iterable;)Ljava/util/Set;
+	public abstract fun subtract ([Ljava/lang/Object;Ljava/lang/Iterable;)Ljava/util/Set;
+	public abstract fun sumOf (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Ljava/lang/Number;
+	public abstract fun sumOf ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/lang/Number;
+	public abstract fun sumOfByte (Ljava/lang/Iterable;)I
+	public abstract fun sumOfByte ([Ljava/lang/Byte;)I
+	public abstract fun sumOfDouble (Ljava/lang/Iterable;)D
+	public abstract fun sumOfDouble ([Ljava/lang/Double;)D
+	public abstract fun sumOfFloat (Ljava/lang/Iterable;)F
+	public abstract fun sumOfFloat ([Ljava/lang/Float;)F
+	public abstract fun sumOfInt (Ljava/lang/Iterable;)I
+	public abstract fun sumOfInt ([Ljava/lang/Integer;)I
+	public abstract fun sumOfLong (Ljava/lang/Iterable;)J
+	public abstract fun sumOfLong ([Ljava/lang/Long;)J
+	public abstract fun sumOfShort (Ljava/lang/Iterable;)I
+	public abstract fun sumOfShort ([Ljava/lang/Short;)I
+	public abstract fun take (Ljava/lang/Iterable;I)Ljava/util/List;
+	public abstract fun take (Ljava/lang/String;I)Ljava/lang/String;
+	public abstract fun take ([Ljava/lang/Object;I)Ljava/util/List;
+	public abstract fun takeHighestOneBit (I)I
+	public abstract fun takeHighestOneBit (J)J
+	public abstract fun takeLast (Ljava/lang/String;I)Ljava/lang/String;
+	public abstract fun takeLast (Ljava/util/List;I)Ljava/util/List;
+	public abstract fun takeLast ([Ljava/lang/Object;I)Ljava/util/List;
+	public abstract fun takeLowestOneBit (I)I
+	public abstract fun takeLowestOneBit (J)J
+	public abstract fun takeWhile (Ljava/lang/Iterable;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public abstract fun takeWhile (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Ljava/lang/String;
+	public abstract fun takeWhile ([Ljava/lang/Object;Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public abstract fun tan (D)D
+	public abstract fun tan (F)F
+	public abstract fun then (Ljava/util/Comparator;Ljava/util/Comparator;)Ljava/util/Comparator;
+	public abstract fun thenBy (Ljava/util/Comparator;Lkotlin/jvm/functions/Function1;)Ljava/util/Comparator;
+	public abstract fun thenByDescending (Ljava/util/Comparator;Lkotlin/jvm/functions/Function1;)Ljava/util/Comparator;
+	public abstract fun thenDescending (Ljava/util/Comparator;Ljava/util/Comparator;)Ljava/util/Comparator;
+	public abstract fun times-Lq0YK7o (BB)I
+	public abstract fun times-UqaQ4Hc (JD)J
+	public abstract fun times-UqaQ4Hc (JI)J
+	public abstract fun times-YcLip9I (II)I
+	public abstract fun times-_sdAo9Y (SS)I
+	public abstract fun times-oku0oEs (JJ)J
+	public abstract fun titlecase (C)Ljava/lang/String;
+	public abstract fun toBoolean (Ljava/lang/String;)Z
+	public abstract fun toBooleanStrict (Ljava/lang/String;)Z
+	public abstract fun toBooleanStrictOrNull (Ljava/lang/String;)Ljava/lang/Boolean;
+	public abstract fun toByte-7apg3OU (B)B
+	public abstract fun toByte-VKZWuLQ (J)B
+	public abstract fun toByte-WZ4Q5Ns (I)B
+	public abstract fun toByte-xj2QHRw (S)B
+	public abstract fun toByteArray (Lkotlin/uuid/Uuid;)[B
+	public abstract fun toCollection (Ljava/lang/Iterable;Ljava/util/Collection;)Ljava/util/Collection;
+	public abstract fun toCollection ([Ljava/lang/Object;Ljava/util/Collection;)Ljava/util/Collection;
+	public abstract fun toDouble (Ljava/lang/String;)D
+	public abstract fun toDouble-7apg3OU (B)D
+	public abstract fun toDouble-VKZWuLQ (J)D
+	public abstract fun toDouble-VtjQ1oo (JLkotlin/time/DurationUnit;)D
+	public abstract fun toDouble-WZ4Q5Ns (I)D
+	public abstract fun toDouble-xj2QHRw (S)D
+	public abstract fun toDoubleOrNull (Ljava/lang/String;)Ljava/lang/Double;
+	public abstract fun toDuration-3nIYWDw (DLkotlin/time/DurationUnit;)J
+	public abstract fun toDuration-3nIYWDw (ILkotlin/time/DurationUnit;)J
+	public abstract fun toDuration-3nIYWDw (JLkotlin/time/DurationUnit;)J
+	public abstract fun toEpochMilliseconds (Lkotlin/time/Instant;)J
+	public abstract fun toFloat (Ljava/lang/String;)F
+	public abstract fun toFloatOrNull (Ljava/lang/String;)Ljava/lang/Float;
+	public abstract fun toHexString (I)Ljava/lang/String;
+	public abstract fun toHexString (J)Ljava/lang/String;
+	public abstract fun toHexString (Lkotlin/uuid/Uuid;)Ljava/lang/String;
+	public abstract fun toHexString ([B)Ljava/lang/String;
+	public abstract fun toInt (Ljava/lang/String;)I
+	public abstract fun toInt (Ljava/lang/String;I)I
+	public abstract fun toInt-7apg3OU (B)I
+	public abstract fun toInt-VKZWuLQ (J)I
+	public abstract fun toInt-WZ4Q5Ns (I)I
+	public abstract fun toInt-xj2QHRw (S)I
+	public abstract fun toIntOrNull (Ljava/lang/String;)Ljava/lang/Integer;
+	public abstract fun toIntOrNull (Ljava/lang/String;I)Ljava/lang/Integer;
+	public abstract fun toIsoString-LRDsOJo (J)Ljava/lang/String;
+	public abstract fun toList (Ljava/lang/Iterable;)Ljava/util/List;
+	public abstract fun toList (Ljava/lang/String;)Ljava/util/List;
+	public abstract fun toList (Ljava/util/Map;)Ljava/util/List;
+	public abstract fun toList ([B)Ljava/util/List;
+	public abstract fun toList ([Ljava/lang/Object;)Ljava/util/List;
+	public abstract fun toLong (Ljava/lang/String;)J
+	public abstract fun toLong (Ljava/lang/String;I)J
+	public abstract fun toLong-7apg3OU (B)J
+	public abstract fun toLong-VKZWuLQ (J)J
+	public abstract fun toLong-VtjQ1oo (JLkotlin/time/DurationUnit;)J
+	public abstract fun toLong-WZ4Q5Ns (I)J
+	public abstract fun toLong-xj2QHRw (S)J
+	public abstract fun toLongOrNull (Ljava/lang/String;)Ljava/lang/Long;
+	public abstract fun toLongOrNull (Ljava/lang/String;I)Ljava/lang/Long;
+	public abstract fun toMap (Ljava/lang/Iterable;)Ljava/util/Map;
+	public abstract fun toRegex (Ljava/lang/String;)Lkotlin/text/Regex;
+	public abstract fun toRegex (Ljava/lang/String;Ljava/util/Set;)Lkotlin/text/Regex;
+	public abstract fun toRegex (Ljava/lang/String;Lkotlin/text/RegexOption;)Lkotlin/text/Regex;
+	public abstract fun toSet (Ljava/lang/Iterable;)Ljava/util/Set;
+	public abstract fun toSet ([Ljava/lang/Object;)Ljava/util/Set;
+	public abstract fun toShort-7apg3OU (B)S
+	public abstract fun toShort-VKZWuLQ (J)S
+	public abstract fun toShort-WZ4Q5Ns (I)S
+	public abstract fun toShort-xj2QHRw (S)S
+	public abstract fun toString (II)Ljava/lang/String;
+	public abstract fun toString (JI)Ljava/lang/String;
+	public abstract fun toUByte-Wa3L5BU (I)B
+	public abstract fun toUByte-Wa3L5BU (J)B
+	public abstract fun toUInt-OGnWXxg (I)I
+	public abstract fun toUInt-OGnWXxg (J)I
+	public abstract fun toULong-I7RO_PI (I)J
+	public abstract fun toULong-I7RO_PI (J)J
+	public abstract fun toUShort-BwKQO78 (I)S
+	public abstract fun toUShort-BwKQO78 (J)S
+	public abstract fun trim (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun trimEnd (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun trimStart (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun truncate (D)D
+	public abstract fun truncate (F)F
+	public abstract fun unaryMinus-wmV0flA (J)J
+	public abstract fun union (Ljava/lang/Iterable;Ljava/lang/Iterable;)Ljava/util/Set;
+	public abstract fun union ([Ljava/lang/Object;Ljava/lang/Iterable;)Ljava/util/Set;
+	public abstract fun uppercase (C)Ljava/lang/String;
+	public abstract fun uppercase (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun uppercaseChar (C)C
+	public abstract fun windowed (Ljava/lang/Iterable;IIZ)Ljava/util/List;
+	public abstract fun windowed (Ljava/lang/Iterable;IIZLkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public abstract fun windowed ([Ljava/lang/Object;IIZ)Ljava/util/List;
+	public static synthetic fun windowed$default (Lremex/stdlib/StdlibService;Ljava/lang/Iterable;IIZILjava/lang/Object;)Ljava/util/List;
+	public static synthetic fun windowed$default (Lremex/stdlib/StdlibService;Ljava/lang/Iterable;IIZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ljava/util/List;
+	public static synthetic fun windowed$default (Lremex/stdlib/StdlibService;[Ljava/lang/Object;IIZILjava/lang/Object;)Ljava/util/List;
+	public abstract fun withSign (DD)D
+	public abstract fun withSign (DI)D
+	public abstract fun withSign (FF)F
+	public abstract fun withSign (FI)F
+	public abstract fun xor-0XyCKMk (SS)S
+	public abstract fun xor-YcLip9I (II)I
+	public abstract fun xor-bFBRPgc (BB)B
+	public abstract fun xor-oku0oEs (JJ)J
+	public abstract fun zip (Ljava/lang/Iterable;Ljava/lang/Iterable;)Ljava/util/List;
+	public abstract fun zip (Ljava/lang/Iterable;Ljava/lang/Iterable;Lkotlin/jvm/functions/Function2;)Ljava/util/List;
+	public abstract fun zip ([Ljava/lang/Object;Ljava/lang/Iterable;)Ljava/util/List;
+	public abstract fun zip ([Ljava/lang/Object;Ljava/lang/Iterable;Lkotlin/jvm/functions/Function2;)Ljava/util/List;
+}
+
+public final class remex/stdlib/StdlibService$DefaultImpls {
+	public static synthetic fun contains$default (Lremex/stdlib/StdlibService;Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Z
+	public static synthetic fun endsWith$default (Lremex/stdlib/StdlibService;Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Z
+	public static synthetic fun find$default (Lremex/stdlib/StdlibService;Lkotlin/text/Regex;Ljava/lang/String;IILjava/lang/Object;)Lkotlin/text/MatchResult;
+	public static synthetic fun findAll$default (Lremex/stdlib/StdlibService;Lkotlin/text/Regex;Ljava/lang/String;IILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun indexOf$default (Lremex/stdlib/StdlibService;Ljava/lang/String;CIZILjava/lang/Object;)I
+	public static synthetic fun indexOf$default (Lremex/stdlib/StdlibService;Ljava/lang/String;Ljava/lang/String;IZILjava/lang/Object;)I
+	public static synthetic fun joinToString$default (Lremex/stdlib/StdlibService;Ljava/lang/Iterable;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ljava/lang/String;
+	public static synthetic fun joinToString$default (Lremex/stdlib/StdlibService;[Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ljava/lang/String;
+	public static synthetic fun lastIndexOf$default (Lremex/stdlib/StdlibService;Ljava/lang/String;CIZILjava/lang/Object;)I
+	public static synthetic fun lastIndexOf$default (Lremex/stdlib/StdlibService;Ljava/lang/String;Ljava/lang/String;IZILjava/lang/Object;)I
+	public static synthetic fun split$default (Lremex/stdlib/StdlibService;Ljava/lang/String;Lkotlin/text/Regex;IILjava/lang/Object;)Ljava/util/List;
+	public static synthetic fun split$default (Lremex/stdlib/StdlibService;Ljava/lang/String;[CZIILjava/lang/Object;)Ljava/util/List;
+	public static synthetic fun split$default (Lremex/stdlib/StdlibService;Ljava/lang/String;[Ljava/lang/String;ZIILjava/lang/Object;)Ljava/util/List;
+	public static synthetic fun split$default (Lremex/stdlib/StdlibService;Lkotlin/text/Regex;Ljava/lang/String;IILjava/lang/Object;)Ljava/util/List;
+	public static synthetic fun splitToSequence$default (Lremex/stdlib/StdlibService;Ljava/lang/String;Lkotlin/text/Regex;IILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun splitToSequence$default (Lremex/stdlib/StdlibService;Lkotlin/text/Regex;Ljava/lang/String;IILjava/lang/Object;)Lkotlinx/coroutines/flow/Flow;
+	public static synthetic fun startsWith$default (Lremex/stdlib/StdlibService;Ljava/lang/String;Ljava/lang/String;ZILjava/lang/Object;)Z
+	public static synthetic fun windowed$default (Lremex/stdlib/StdlibService;Ljava/lang/Iterable;IIZILjava/lang/Object;)Ljava/util/List;
+	public static synthetic fun windowed$default (Lremex/stdlib/StdlibService;Ljava/lang/Iterable;IIZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ljava/util/List;
+	public static synthetic fun windowed$default (Lremex/stdlib/StdlibService;[Ljava/lang/Object;IIZILjava/lang/Object;)Ljava/util/List;
+}
+
+public final class remex/stdlib/StdlibService$Defaults {
+	public static final field INSTANCE Lremex/stdlib/StdlibService$Defaults;
+	public final fun findAll0a43b1faStartIndex (Lkotlin/text/Regex;Ljava/lang/String;)I
+	public final fun findfa0126ceStartIndex (Lkotlin/text/Regex;Ljava/lang/String;)I
+	public final fun indexOf3e6b2ac5IgnoreCase (Ljava/lang/String;Ljava/lang/String;I)Z
+	public final fun indexOf3e6b2ac5StartIndex (Ljava/lang/String;Ljava/lang/String;)I
+	public final fun indexOfb725ade3IgnoreCase (Ljava/lang/String;CI)Z
+	public final fun indexOfb725ade3StartIndex (Ljava/lang/String;C)I
+	public final fun lastIndexOf1b923d4aIgnoreCase (Ljava/lang/String;CI)Z
+	public final fun lastIndexOf1b923d4aStartIndex (Ljava/lang/String;C)I
+	public final fun lastIndexOfcfddf4afIgnoreCase (Ljava/lang/String;Ljava/lang/String;I)Z
+	public final fun lastIndexOfcfddf4afStartIndex (Ljava/lang/String;Ljava/lang/String;)I
+	public final fun split6dd8b828Limit (Ljava/lang/String;Lkotlin/text/Regex;)I
+	public final fun split6fc1661bLimit (Lkotlin/text/Regex;Ljava/lang/String;)I
+	public final fun splitToSequence219bc86cLimit (Lkotlin/text/Regex;Ljava/lang/String;)I
+	public final fun splitToSequence6ee3f3c4Limit (Ljava/lang/String;Lkotlin/text/Regex;)I
+}
+
+public abstract interface class remex/stdlib/StdlibService$Faults {
+	public abstract fun arithmeticException (Ljava/lang/Throwable;)Lremex/stdlib/ArithmeticException;
+	public abstract fun arithmeticException (Lremex/stdlib/ArithmeticException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public abstract fun assertionError (Ljava/lang/Throwable;)Lremex/stdlib/AssertionError;
+	public abstract fun assertionError (Lremex/stdlib/AssertionError;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public abstract fun characterCodingException (Ljava/lang/Throwable;)Lremex/stdlib/CharacterCodingException;
+	public abstract fun characterCodingException (Lremex/stdlib/CharacterCodingException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public abstract fun classCastException (Ljava/lang/Throwable;)Lremex/stdlib/ClassCastException;
+	public abstract fun classCastException (Lremex/stdlib/ClassCastException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public abstract fun concurrentModificationException (Ljava/lang/Throwable;)Lremex/stdlib/ConcurrentModificationException;
+	public abstract fun concurrentModificationException (Lremex/stdlib/ConcurrentModificationException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public abstract fun error (Ljava/lang/Throwable;)Lremex/stdlib/Error;
+	public abstract fun error (Lremex/stdlib/Error;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public abstract fun exception (Ljava/lang/Throwable;)Lremex/stdlib/Exception;
+	public abstract fun exception (Lremex/stdlib/Exception;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public abstract fun illegalArgumentException (Ljava/lang/Throwable;)Lremex/stdlib/IllegalArgumentException;
+	public abstract fun illegalArgumentException (Lremex/stdlib/IllegalArgumentException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public abstract fun illegalStateException (Ljava/lang/Throwable;)Lremex/stdlib/IllegalStateException;
+	public abstract fun illegalStateException (Lremex/stdlib/IllegalStateException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public abstract fun indexOutOfBoundsException (Ljava/lang/Throwable;)Lremex/stdlib/IndexOutOfBoundsException;
+	public abstract fun indexOutOfBoundsException (Lremex/stdlib/IndexOutOfBoundsException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public abstract fun noSuchElementException (Ljava/lang/Throwable;)Lremex/stdlib/NoSuchElementException;
+	public abstract fun noSuchElementException (Lremex/stdlib/NoSuchElementException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public abstract fun notImplementedError (Ljava/lang/Throwable;)Lremex/stdlib/NotImplementedError;
+	public abstract fun notImplementedError (Lremex/stdlib/NotImplementedError;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public abstract fun nullPointerException (Ljava/lang/Throwable;)Lremex/stdlib/NullPointerException;
+	public abstract fun nullPointerException (Lremex/stdlib/NullPointerException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public abstract fun numberFormatException (Ljava/lang/Throwable;)Lremex/stdlib/NumberFormatException;
+	public abstract fun numberFormatException (Lremex/stdlib/NumberFormatException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public abstract fun runtimeException (Ljava/lang/Throwable;)Lremex/stdlib/RuntimeException;
+	public abstract fun runtimeException (Lremex/stdlib/RuntimeException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public abstract fun throwable (Ljava/lang/Throwable;)Lremex/stdlib/Throwable;
+	public abstract fun throwable (Lremex/stdlib/Throwable;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+	public abstract fun unsupportedOperationException (Ljava/lang/Throwable;)Lremex/stdlib/UnsupportedOperationException;
+	public abstract fun unsupportedOperationException (Lremex/stdlib/UnsupportedOperationException;Ljava/lang/Throwable;)Ljava/lang/Throwable;
+}
+
+public final class remex/stdlib/StdlibServiceKt {
+	public static final field STDLIB_SERVICE Ljava/lang/String;
+}
+
+public class remex/stdlib/Throwable {
+	public static final field Companion Lremex/stdlib/Throwable$Companion;
+	public fun <init> (Ljava/lang/String;)V
+	public final fun getMessage ()Ljava/lang/String;
+}
+
+public final class remex/stdlib/Throwable$Companion : remex/adapter/TransferAdapter {
+	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/Throwable$Export;)Lremex/stdlib/Throwable;
+	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
+	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/Throwable$Export;
+	public final fun describe (Lremex/adapter/DescriptorScope;)V
+	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
+	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/Throwable$Export;
+}
+
+public final class remex/stdlib/Throwable$Export : remex/adapter/Twin {
+	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun getMessage ()Lremex/reference/OptionalReference;
+	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
+	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/Throwable$Export;
+}
+
+public final class remex/stdlib/UByteMapper : remex/adapter/Mapper {
+	public static final field INSTANCE Lremex/stdlib/UByteMapper;
+	public synthetic fun map (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun map-7apg3OU (B)Ljava/lang/Short;
+	public synthetic fun unmap (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun unmap-Wa3L5BU (S)B
+}
+
+public final class remex/stdlib/UIntMapper : remex/adapter/Mapper {
+	public static final field INSTANCE Lremex/stdlib/UIntMapper;
+	public synthetic fun map (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun map-WZ4Q5Ns (I)Ljava/lang/Long;
+	public synthetic fun unmap (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun unmap-OGnWXxg (J)I
+}
+
+public final class remex/stdlib/ULongMapper : remex/adapter/Mapper {
+	public static final field INSTANCE Lremex/stdlib/ULongMapper;
+	public synthetic fun map (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun map-VKZWuLQ (J)Ljava/lang/String;
+	public synthetic fun unmap (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun unmap-I7RO_PI (Ljava/lang/String;)J
+}
+
+public final class remex/stdlib/UShortMapper : remex/adapter/Mapper {
+	public static final field INSTANCE Lremex/stdlib/UShortMapper;
+	public synthetic fun map (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun map-xj2QHRw (S)Ljava/lang/Integer;
+	public synthetic fun unmap (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun unmap-BwKQO78 (I)S
+}
+
+public class remex/stdlib/UnsupportedOperationException : remex/stdlib/RuntimeException {
+	public static final field Companion Lremex/stdlib/UnsupportedOperationException$Companion;
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class remex/stdlib/UnsupportedOperationException$Companion : remex/adapter/TransferAdapter {
+	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/UnsupportedOperationException$Export;)Lremex/stdlib/UnsupportedOperationException;
+	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
+	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/UnsupportedOperationException$Export;
+	public final fun describe (Lremex/adapter/DescriptorScope;)V
+	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
+	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/UnsupportedOperationException$Export;
+}
+
+public final class remex/stdlib/UnsupportedOperationException$Export : remex/adapter/Twin {
+	public fun <init> (Lremex/reference/OptionalReference;)V
+	public final fun getMessage ()Lremex/reference/OptionalReference;
+	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
+	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/UnsupportedOperationException$Export;
+}
+
+public final class remex/stdlib/UuidMapper : remex/adapter/Mapper {
+	public static final field INSTANCE Lremex/stdlib/UuidMapper;
+	public synthetic fun map (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun map (Lkotlin/uuid/Uuid;)Lremex/stdlib/UuidParts;
+	public synthetic fun unmap (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun unmap (Lremex/stdlib/UuidParts;)Lkotlin/uuid/Uuid;
+}
+
+public final class remex/stdlib/UuidParts {
+	public static final field Companion Lremex/stdlib/UuidParts$Companion;
+	public fun <init> (JJ)V
+	public final fun getLeastSignificantBits ()J
+	public final fun getMostSignificantBits ()J
+}
+
+public final class remex/stdlib/UuidParts$Companion : remex/adapter/TransferAdapter {
+	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
+	public final fun convert (Lremex/adapter/Converter;Lremex/stdlib/UuidParts$Transfer;)Lremex/stdlib/UuidParts;
+	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
+	public final fun create (Lremex/adapter/Importer;)Lremex/stdlib/UuidParts$Transfer;
+	public final fun describe (Lremex/adapter/DescriptorScope;)V
+	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
+	public final fun describe (Lremex/adapter/Exporter;)Lremex/stdlib/UuidParts$Transfer;
+	public final fun invoke (Lremex/reference/LongReference;Lremex/reference/LongReference;)Lremex/stdlib/UuidParts$Transfer;
+}
+
+public final class remex/stdlib/UuidParts$Transfer : remex/adapter/Twin {
+	public fun <init> (Lremex/reference/LongReference;Lremex/reference/LongReference;)V
+	public final fun getLeastSignificantBits ()Lremex/reference/LongReference;
+	public final fun getMostSignificantBits ()Lremex/reference/LongReference;
+	public synthetic fun layout (Lremex/adapter/TwinScope;)Lremex/adapter/Twin;
+	public final fun layout (Lremex/adapter/TwinScope;)Lremex/stdlib/UuidParts$Transfer;
+}
+

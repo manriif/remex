@@ -1,0 +1,105 @@
+package remex.server.interpreter
+
+import remex.server.interpreter.RuntimeValue.Numeric
+import remex.server.interpreter.RuntimeValue.OfDouble
+import remex.server.interpreter.RuntimeValue.OfFloat
+import remex.server.interpreter.RuntimeValue.OfInt
+import remex.server.interpreter.RuntimeValue.OfLong
+
+// The type Kotlin computes mixed arithmetic in, from the narrowest to the widest.
+// Byte and Short operands compute in Int, like Kotlin.
+internal enum class NumberRank {
+
+    Int {
+
+        override fun plus(left: Numeric, right: Numeric) = OfInt(left.toInt() + right.toInt())
+
+        override fun minus(left: Numeric, right: Numeric) = OfInt(left.toInt() - right.toInt())
+
+        override fun times(left: Numeric, right: Numeric) = OfInt(left.toInt() * right.toInt())
+
+        override fun div(left: Numeric, right: Numeric) = OfInt(left.toInt() / right.toInt())
+
+        override fun rem(left: Numeric, right: Numeric) = OfInt(left.toInt() % right.toInt())
+
+        override fun compare(left: Numeric, right: Numeric) = left.toInt().compareTo(right.toInt())
+
+        override fun equal(left: Numeric, right: Numeric) = left.toInt() == right.toInt()
+    },
+
+    Long {
+
+        override fun plus(left: Numeric, right: Numeric) = OfLong(left.toLong() + right.toLong())
+
+        override fun minus(left: Numeric, right: Numeric) = OfLong(left.toLong() - right.toLong())
+
+        override fun times(left: Numeric, right: Numeric) = OfLong(left.toLong() * right.toLong())
+
+        override fun div(left: Numeric, right: Numeric) = OfLong(left.toLong() / right.toLong())
+
+        override fun rem(left: Numeric, right: Numeric) = OfLong(left.toLong() % right.toLong())
+
+        override fun compare(left: Numeric, right: Numeric) =
+            left.toLong().compareTo(right.toLong())
+
+        override fun equal(left: Numeric, right: Numeric) = left.toLong() == right.toLong()
+    },
+
+    Float {
+
+        override fun plus(left: Numeric, right: Numeric) = OfFloat(left.toFloat() + right.toFloat())
+
+        override fun minus(left: Numeric, right: Numeric) =
+            OfFloat(left.toFloat() - right.toFloat())
+
+        override fun times(left: Numeric, right: Numeric) =
+            OfFloat(left.toFloat() * right.toFloat())
+
+        override fun div(left: Numeric, right: Numeric) = OfFloat(left.toFloat() / right.toFloat())
+
+        override fun rem(left: Numeric, right: Numeric) = OfFloat(left.toFloat() % right.toFloat())
+
+        override fun compare(left: Numeric, right: Numeric) =
+            left.toFloat().compareTo(right.toFloat())
+
+        override fun equal(left: Numeric, right: Numeric) = left.toFloat() == right.toFloat()
+    },
+
+    Double {
+
+        override fun plus(left: Numeric, right: Numeric) =
+            OfDouble(left.toDouble() + right.toDouble())
+
+        override fun minus(left: Numeric, right: Numeric) =
+            OfDouble(left.toDouble() - right.toDouble())
+
+        override fun times(left: Numeric, right: Numeric) =
+            OfDouble(left.toDouble() * right.toDouble())
+
+        override fun div(left: Numeric, right: Numeric) =
+            OfDouble(left.toDouble() / right.toDouble())
+
+        override fun rem(left: Numeric, right: Numeric) =
+            OfDouble(left.toDouble() % right.toDouble())
+
+        override fun compare(left: Numeric, right: Numeric) =
+            left.toDouble().compareTo(right.toDouble())
+
+        override fun equal(left: Numeric, right: Numeric) = left.toDouble() == right.toDouble()
+    };
+
+    abstract fun plus(left: Numeric, right: Numeric): RuntimeValue
+
+    abstract fun minus(left: Numeric, right: Numeric): RuntimeValue
+
+    abstract fun times(left: Numeric, right: Numeric): RuntimeValue
+
+    abstract fun div(left: Numeric, right: Numeric): RuntimeValue
+
+    abstract fun rem(left: Numeric, right: Numeric): RuntimeValue
+
+    abstract fun compare(left: Numeric, right: Numeric): kotlin.Int
+
+    // Like Kotlin == on numbers, so NaN differs from itself.
+    abstract fun equal(left: Numeric, right: Numeric): Boolean
+}

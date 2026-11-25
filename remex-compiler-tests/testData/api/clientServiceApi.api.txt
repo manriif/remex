@@ -1,0 +1,169 @@
+// FILE: test/ApiClientServiceApi.kt
+
+@file:Suppress("DEPRECATION")
+
+package test
+
+import kotlin.Int
+import kotlin.String
+import kotlin.Suppress
+import remex.`annotation`.FunctionInput
+import remex.client.service.ServiceContainer
+
+public suspend fun ServiceContainer<out ApiClientService.Provider>.ping() {
+  services[ApiClientService].`ping$ccc7282a`(Unit)
+}
+
+public suspend fun ServiceContainer<out ApiClientService.Provider>.twice(`value`: Int): Int = services[ApiClientService].`twice$72109b6f`(`value`)
+
+public suspend fun ServiceContainer<out ApiClientService.Provider>.search(text: String, limit: Int?): Page = services[ApiClientService].`search$81fa06ac`(ApiClientServiceSignatures.Search81fa06acInput(text, limit))
+
+public suspend fun ServiceContainer<out ApiClientService.Provider>.size(`receiver`: Int, end: Int): Int = services[ApiClientService].`size$b725bdf6`(ApiClientServiceSignatures.Sizeb725bdf6Input(`receiver`, end))
+
+public suspend fun ServiceContainer<out ApiClientService.Provider>.scaled(`receiver`: Int, factor: Int): Level = services[ApiClientService].`scaled$8e2e4271`(ApiClientServiceSignatures.Scaled8e2e4271Input(`receiver`, factor))
+
+context(container: ServiceContainer<out ApiClientService.Provider>)
+public suspend fun Dice.roll(): Int = container.services[ApiClientService].`roll$659aa8b7`(Unit)
+
+public suspend fun ServiceContainer<out ApiClientService.Provider>.level(`receiver`: Int): Level = services[ApiClientService].`level$02be8653`(`receiver`)
+
+context(container: ServiceContainer<out ApiClientService.Provider>)
+public suspend fun Level.Companion.of(`value`: Int): Level = container.services[ApiClientService].`of$93ed6916`(`value`)
+
+internal object ApiClientServiceSignatures {
+  @FunctionInput
+  public class Search81fa06acInput(
+    public val text: String,
+    public val limit: Int?,
+  )
+
+  @FunctionInput
+  public class Sizeb725bdf6Input(
+    public val `receiver`: Int,
+    public val end: Int,
+  )
+
+  @FunctionInput
+  public class Scaled8e2e4271Input(
+    public val `receiver`: Int,
+    public val factor: Int,
+  )
+}
+
+// FILE: test/dsl/ApiClientServiceDsl.kt
+
+@file:Suppress(
+  "FunctionName",
+  "DEPRECATION",
+)
+@file:OptIn(RemexGeneratedApi::class)
+
+package test.dsl
+
+import kotlin.Nothing
+import kotlin.OptIn
+import kotlin.Suppress
+import kotlin.Unit
+import kotlin.jvm.JvmName
+import remex.`annotation`.RemexGeneratedApi
+import remex.client.dsl.BlockScope
+import remex.client.dsl.flow.Conditional
+import remex.client.dsl.flow.SubjectWhenScope
+import remex.client.dsl.literal.LiteralScope
+import remex.client.dsl.reference.FaultReference
+import remex.client.dsl.reference.ThrowableReference
+import remex.client.fault.ConcreteCatchable
+import remex.reference.BuiltinAdapters
+import remex.reference.CompositeReference
+import remex.reference.IntReference
+import remex.reference.OptionalReference
+import remex.reference.StringReference
+import test.ApiClientService
+import test.ApiClientServiceSignatures
+import test.Dice
+import test.Failure
+import test.Level
+import test.LevelMapper
+import test.Page
+import test.SQLiteException
+import test.Timeout
+
+context(provider: ApiClientService.Provider, scope: BlockScope<*>)
+public fun Ping() {
+  with(scope) { provider[ApiClientService].`ping$ccc7282a`() }
+}
+
+context(provider: ApiClientService.Provider, scope: BlockScope<*>)
+public fun Twice(`value`: IntReference): IntReference {
+  return with(scope) { provider[ApiClientService].`twice$72109b6f`(`value`) }
+}
+
+context(provider: ApiClientService.Provider, scope: BlockScope<*>)
+public fun Search(text: StringReference, limit: OptionalReference<IntReference>): Page.Export {
+  return with(scope) { provider[ApiClientService].`search$81fa06ac`(ApiClientServiceSignatures.Search81fa06acInput.Import(text, limit)) }
+}
+
+context(provider: ApiClientService.Provider, scope: BlockScope<*>)
+public fun IntReference.Size(end: IntReference): IntReference {
+  return with(scope) { provider[ApiClientService].`size$b725bdf6`(ApiClientServiceSignatures.Sizeb725bdf6Input.Import(this@Size, end)) }
+}
+
+context(provider: ApiClientService.Provider, scope: BlockScope<*>)
+public fun IntReference.Scaled(factor: IntReference): CompositeReference<Level, LevelMapper> {
+  return with(scope) { provider[ApiClientService].`scaled$8e2e4271`(ApiClientServiceSignatures.Scaled8e2e4271Input.Import(this@Scaled, factor)) }
+}
+
+context(provider: ApiClientService.Provider, scope: BlockScope<*>)
+public fun Dice.Roll(): IntReference {
+  return with(scope) { provider[ApiClientService].`roll$659aa8b7`() }
+}
+
+context(provider: ApiClientService.Provider, scope: BlockScope<*>)
+public val IntReference.Level: CompositeReference<Level, LevelMapper>
+  get() {
+    return with(scope) { provider[ApiClientService].`level$02be8653`(this@Level) }
+  }
+
+context(provider: ApiClientService.Provider, scope: BlockScope<*>)
+public fun Level.Companion.Of(`value`: IntReference): CompositeReference<Level, LevelMapper> {
+  return with(scope) { provider[ApiClientService].`of$93ed6916`(`value`) }
+}
+
+context(provider: ApiClientService.Provider)
+public val Failure: ConcreteCatchable<Failure, Failure.Export>
+  get() = provider[ApiClientService].`failure$0`
+
+context(provider: ApiClientService.Provider)
+public val Timeout: ConcreteCatchable<Timeout, Timeout.Export>
+  get() = provider[ApiClientService].`timeout$1`
+
+context(provider: ApiClientService.Provider)
+public val SQLiteException: ConcreteCatchable<SQLiteException, SQLiteException.Export>
+  get() = provider[ApiClientService].`sqLiteException$2`
+
+context(provider: ApiClientService.Provider, scope: BlockScope<*>)
+public fun Failure(message: OptionalReference<StringReference>, cause: ThrowableReference? = null): FaultReference<Failure.Export> = with(scope) { provider[ApiClientService].`failure$0`(test.Failure.Export(message), cause) }
+
+@JvmName("ThrowTimeout")
+context(provider: ApiClientService.Provider, scope: BlockScope<*>)
+public fun Throw(fault: ConcreteCatchable<Timeout, Timeout.Export>, cause: ThrowableReference? = null): Nothing {
+  with(scope) { Throw(fault(test.Timeout.Export(), cause)) }
+}
+
+context(provider: ApiClientService.Provider, scope: BlockScope<*>)
+public fun SQLiteException(code: IntReference, cause: ThrowableReference? = null): FaultReference<SQLiteException.Export> = with(scope) { provider[ApiClientService].`sqLiteException$2`(test.SQLiteException.Export(code), cause) }
+
+public typealias LevelReference = CompositeReference<Level, LevelMapper>
+
+context(scope: LiteralScope)
+public fun Literal(`value`: Level): LevelReference = scope.CompositeLiteral(`value`, LevelMapper, BuiltinAdapters.Int)
+
+@JvmName("OptionalLiteralLevel")
+context(scope: LiteralScope)
+public fun Literal(`value`: Level?): OptionalReference<LevelReference> = scope.OptionalCompositeLiteral(`value`, LevelMapper, BuiltinAdapters.Int)
+
+context(scope: LiteralScope)
+public fun Null(type: Level.Companion): OptionalReference<LevelReference> = scope.OptionalCompositeLiteral(null, LevelMapper, BuiltinAdapters.Int)
+
+@JvmName("WhenLevel")
+public fun <R, T> BlockScope<R>.When(`value`: LevelReference, body: SubjectWhenScope<R, LevelReference, Level, T>.() -> Unit): Conditional<R, T> = When(`value`, { constant: Level -> Literal(constant) }, body)

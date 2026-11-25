@@ -1,0 +1,156 @@
+// FILE: test/ShapesClientServiceApi.kt
+
+@file:Suppress("DEPRECATION")
+@file:OptIn(RemexGeneratedApi::class)
+
+package test
+
+import kotlin.Int
+import kotlin.OptIn
+import kotlin.String
+import kotlin.Suppress
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.FlowCollector
+import remex.`annotation`.FunctionInput
+import remex.`annotation`.RemexGeneratedApi
+import remex.client.service.ServiceContainer
+import remex.client.stream.invocationFlow
+
+public fun ServiceContainer<out ShapesClientService.Provider>.splitWords(text: String): Flow<String> = invocationFlow { collector -> services[ShapesClientService].`splitWords$4cab4259`(ShapesClientServiceSignatures.SplitWords4cab4259Input(text, collector)) }
+
+public suspend fun ServiceContainer<out ShapesClientService.Provider>.plus(`receiver`: Money, other: Money): Money = services[ShapesClientService].`plus$d8e1ac17`(ShapesClientServiceSignatures.Plusd8e1ac17Input(`receiver`, other))
+
+public suspend fun ServiceContainer<out ShapesClientService.Provider>.unaryMinus(`receiver`: Money): Money = services[ShapesClientService].`unaryMinus$dce9876a`(`receiver`)
+
+public suspend fun ServiceContainer<out ShapesClientService.Provider>.compareTo(`receiver`: Money, other: Money): Int = services[ShapesClientService].`compareTo$c021bc47`(ShapesClientServiceSignatures.CompareToc021bc47Input(`receiver`, other))
+
+public fun ServiceContainer<out ShapesClientService.Provider>.wordsOf(`receiver`: String): Flow<String> = invocationFlow { collector -> services[ShapesClientService].`wordsOf$2e3ab424`(ShapesClientServiceSignatures.WordsOf2e3ab424Input(`receiver`, collector)) }
+
+internal object ShapesClientServiceSignatures {
+  @FunctionInput
+  public class SplitWords4cab4259Input(
+    public val text: String,
+    public val collector: FlowCollector<String>,
+  )
+
+  @FunctionInput
+  public class Plusd8e1ac17Input(
+    public val `receiver`: Money,
+    public val other: Money,
+  )
+
+  @FunctionInput
+  public class CompareToc021bc47Input(
+    public val `receiver`: Money,
+    public val other: Money,
+  )
+
+  @FunctionInput
+  public class WordsOf2e3ab424Input(
+    public val `receiver`: String,
+    public val collector: FlowCollector<String>,
+  )
+}
+
+// FILE: test/dsl/ShapesClientServiceDsl.kt
+
+@file:Suppress(
+  "FunctionName",
+  "DEPRECATION",
+)
+@file:OptIn(RemexGeneratedApi::class)
+
+package test.dsl
+
+import kotlin.OptIn
+import kotlin.String
+import kotlin.Suppress
+import kotlin.Unit
+import kotlin.jvm.JvmName
+import kotlin.reflect.KClass
+import remex.`annotation`.RemexGeneratedApi
+import remex.client.adapter.adapter
+import remex.client.dsl.BlockDsl
+import remex.client.dsl.BlockScope
+import remex.client.dsl.flow.Conditional
+import remex.client.dsl.flow.SubjectWhenScope
+import remex.client.dsl.literal.LiteralScope
+import remex.reference.BooleanReference
+import remex.reference.BuiltinAdapters
+import remex.reference.CharReference
+import remex.reference.CompositeReference
+import remex.reference.FlowReference
+import remex.reference.IntReference
+import remex.reference.OptionalReference
+import remex.reference.StringReference
+import test.Money
+import test.MoneyMapper
+import test.ShapesClientService
+import test.ShapesClientServiceSignatures
+
+context(provider: ShapesClientService.Provider, scope: BlockScope<*>)
+public fun SplitWords(text: StringReference): FlowReference<StringReference> = with(scope) { Produce(String.adapter) { collector -> provider[ShapesClientService].`splitWords$4cab4259`(ShapesClientServiceSignatures.SplitWords4cab4259Input.Import(text, collector)) } }
+
+context(provider: ShapesClientService.Provider, scope: BlockScope<*>)
+public operator fun CompositeReference<Money, MoneyMapper>.plus(other: CompositeReference<Money, MoneyMapper>): CompositeReference<Money, MoneyMapper> {
+  return with(scope) { provider[ShapesClientService].`plus$d8e1ac17`(ShapesClientServiceSignatures.Plusd8e1ac17Input.Import(this@plus, other)) }
+}
+
+context(provider: ShapesClientService.Provider, scope: BlockScope<*>)
+public operator fun CompositeReference<Money, MoneyMapper>.unaryMinus(): CompositeReference<Money, MoneyMapper> {
+  return with(scope) { provider[ShapesClientService].`unaryMinus$dce9876a`(this@unaryMinus) }
+}
+
+context(provider: ShapesClientService.Provider, scope: BlockScope<*>)
+public fun CompositeReference<Money, MoneyMapper>.CompareTo(other: CompositeReference<Money, MoneyMapper>): IntReference {
+  return with(scope) { provider[ShapesClientService].`compareTo$c021bc47`(ShapesClientServiceSignatures.CompareToc021bc47Input.Import(this@CompareTo, other)) }
+}
+
+context(provider: ShapesClientService.Provider, scope: BlockScope<*>)
+public infix fun CompositeReference<Money, MoneyMapper>.LessThan(other: CompositeReference<Money, MoneyMapper>): BooleanReference {
+  return with(scope) { provider[ShapesClientService].`compareTo$c021bc47`(ShapesClientServiceSignatures.CompareToc021bc47Input.Import(this@LessThan, other)).LessThan(Literal(0)) }
+}
+
+context(provider: ShapesClientService.Provider, scope: BlockScope<*>)
+public infix fun CompositeReference<Money, MoneyMapper>.LessThanOrEqual(other: CompositeReference<Money, MoneyMapper>): BooleanReference {
+  return with(scope) { provider[ShapesClientService].`compareTo$c021bc47`(ShapesClientServiceSignatures.CompareToc021bc47Input.Import(this@LessThanOrEqual, other)).LessThanOrEqual(Literal(0)) }
+}
+
+context(provider: ShapesClientService.Provider, scope: BlockScope<*>)
+public infix fun CompositeReference<Money, MoneyMapper>.GreaterThan(other: CompositeReference<Money, MoneyMapper>): BooleanReference {
+  return with(scope) { provider[ShapesClientService].`compareTo$c021bc47`(ShapesClientServiceSignatures.CompareToc021bc47Input.Import(this@GreaterThan, other)).GreaterThan(Literal(0)) }
+}
+
+context(provider: ShapesClientService.Provider, scope: BlockScope<*>)
+public infix fun CompositeReference<Money, MoneyMapper>.GreaterThanOrEqual(other: CompositeReference<Money, MoneyMapper>): BooleanReference {
+  return with(scope) { provider[ShapesClientService].`compareTo$c021bc47`(ShapesClientServiceSignatures.CompareToc021bc47Input.Import(this@GreaterThanOrEqual, other)).GreaterThanOrEqual(Literal(0)) }
+}
+
+context(provider: ShapesClientService.Provider, scope: BlockScope<*>)
+public fun StringReference.WordsOf(): FlowReference<StringReference> = with(scope) { Produce(String.adapter) { collector -> provider[ShapesClientService].`wordsOf$2e3ab424`(ShapesClientServiceSignatures.WordsOf2e3ab424Input.Import(this@WordsOf, collector)) } }
+
+context(provider: ShapesClientService.Provider, scope: BlockScope<*>)
+public fun Ensure(`value`: BooleanReference) {
+  with(provider[ShapesClientService].service) { scope.ensure(`value`) }
+}
+
+context(provider: ShapesClientService.Provider, scope: BlockScope<Return>)
+public fun <Return> StringReference.Visit(action: @BlockDsl BlockScope<Return>.(IntReference, CharReference) -> BooleanReference): IntReference {
+  return with(provider[ShapesClientService].service) { scope.visit(this@Visit, action) }
+}
+
+public typealias MoneyReference = CompositeReference<Money, MoneyMapper>
+
+context(scope: LiteralScope)
+public fun Literal(`value`: Money): MoneyReference = scope.CompositeLiteral(`value`, MoneyMapper, BuiltinAdapters.Int)
+
+@JvmName("OptionalLiteralMoney")
+context(scope: LiteralScope)
+public fun Literal(`value`: Money?): OptionalReference<MoneyReference> = scope.OptionalCompositeLiteral(`value`, MoneyMapper, BuiltinAdapters.Int)
+
+@JvmName("NullMoney")
+context(scope: LiteralScope)
+public fun Null(type: KClass<Money>): OptionalReference<MoneyReference> = scope.OptionalCompositeLiteral(null, MoneyMapper, BuiltinAdapters.Int)
+
+@JvmName("WhenMoney")
+public fun <R, T> BlockScope<R>.When(`value`: MoneyReference, body: SubjectWhenScope<R, MoneyReference, Money, T>.() -> Unit): Conditional<R, T> = When(`value`, { constant: Money -> Literal(constant) }, body)

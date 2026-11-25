@@ -1,0 +1,234 @@
+package remex.internal.instruction
+
+import remex.internal.bytecode.BufferReader
+import remex.internal.bytecode.BufferWriter
+import remex.internal.bytecode.Symbols
+
+public sealed class ExceptionInstruction : Instruction()
+
+public sealed class HandleExceptionInstruction : ExceptionInstruction()
+
+///////////////////////////////////////////////////////////////////////////
+// Catch
+///////////////////////////////////////////////////////////////////////////
+
+/**
+ * Pushes a handler on the current task.
+ * An exception thrown before the matching CatchLeave truncates the operand stack to its depth at
+ * CatchEnter, pushes the throwable and jumps to the handler.
+ */
+public class CatchEnterExceptionInstruction(public val handlerInstructionIndex: Short) :
+    ExceptionInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ExceptionCatchEnter
+
+    override fun toString(symbols: Symbols?): String {
+        val description = "Catch the exceptions at ${symbols.labelName(handlerInstructionIndex)}"
+        return format(description, handlerInstructionIndex)
+    }
+
+    internal companion object Codec : InstructionCodec<CatchEnterExceptionInstruction> {
+
+        override fun BufferWriter.write(value: CatchEnterExceptionInstruction) {
+            writeShort(value.handlerInstructionIndex)
+        }
+
+        override fun BufferReader.read() = CatchEnterExceptionInstruction(
+            handlerInstructionIndex = readShort()
+        )
+    }
+}
+
+/**
+ * Pops the innermost handler of the current task.
+ */
+public object CatchLeaveExceptionInstruction : ExceptionInstruction() {
+
+    override val instructionId: InstructionId
+        get() = InstructionId.ExceptionCatchLeave
+
+    override fun toString(symbols: Symbols?): String =
+        format("Stop catching the exceptions")
+}
+
+///////////////////////////////////////////////////////////////////////////
+// Create
+///////////////////////////////////////////////////////////////////////////
+
+/**
+ * Pops the data leaves of a fault, the first one on top like call arguments, then the cause, a
+ * throwable handle or null. Pushes a new throwable handle.
+ */
+public class CreateExceptionInstruction(
+    public val namespace: Short,
+    public val identifier: Short
+) : ExceptionInstruction() {
+
+    override val instructionId: InstructionId
+        get() = InstructionId.ExceptionCreate
+
+    override fun toString(symbols: Symbols?): String =
+        format("Create fault $identifier of service $namespace", namespace, identifier)
+
+    internal companion object Codec : InstructionCodec<CreateExceptionInstruction> {
+
+        override fun BufferWriter.write(value: CreateExceptionInstruction) {
+            writeShort(value.namespace)
+            writeShort(value.identifier)
+        }
+
+        override fun BufferReader.read() = CreateExceptionInstruction(
+            namespace = readShort(),
+            identifier = readShort()
+        )
+    }
+}
+
+///////////////////////////////////////////////////////////////////////////
+// Pull
+///////////////////////////////////////////////////////////////////////////
+
+/**
+ * Pops a throwable handle and pushes the data leaf at the index, read as the given fault.
+ * The throwable is that fault or a descendant, and the index follows the fault's Export order.
+ */
+public class PullExceptionInstruction(
+    public val namespace: Short,
+    public val identifier: Short,
+    public val field: Short
+) : HandleExceptionInstruction() {
+
+    override val instructionId: InstructionId
+        get() = InstructionId.ExceptionPull
+
+    override fun toString(symbols: Symbols?): String {
+        val description =
+            "Read field $field of the exception as fault $identifier of service $namespace"
+
+        return format(description, namespace, identifier, field)
+    }
+
+    internal companion object Codec : InstructionCodec<PullExceptionInstruction> {
+
+        override fun BufferWriter.write(value: PullExceptionInstruction) {
+            writeShort(value.namespace)
+            writeShort(value.identifier)
+            writeShort(value.field)
+        }
+
+        override fun BufferReader.read() = PullExceptionInstruction(
+            namespace = readShort(),
+            identifier = readShort(),
+            field = readShort()
+        )
+    }
+}
+
+///////////////////////////////////////////////////////////////////////////
+// Check / Throw
+///////////////////////////////////////////////////////////////////////////
+
+/**
+ * Pops a throwable handle and pushes whether it is the given fault or one of its descendants.
+ */
+public class CheckExceptionInstruction(
+    public val namespace: Short,
+    public val identifier: Short
+) : HandleExceptionInstruction() {
+
+    override val instructionId: InstructionId
+        get() = InstructionId.ExceptionCheck
+
+    override fun toString(symbols: Symbols?): String {
+        val description = "Check whether the exception is fault $identifier of service $namespace"
+        return format(description, namespace, identifier)
+    }
+
+    internal companion object Codec : InstructionCodec<CheckExceptionInstruction> {
+
+        override fun BufferWriter.write(value: CheckExceptionInstruction) {
+            writeShort(value.namespace)
+            writeShort(value.identifier)
+        }
+
+        override fun BufferReader.read() = CheckExceptionInstruction(
+            namespace = readShort(),
+            identifier = readShort()
+        )
+    }
+}
+
+/**
+ * Pops a throwable handle and pushes it when it is the given fault or one of its descendants.
+ * Otherwise it pushes null, like Kotlin's as?, or when strict fails like as, with a
+ * ClassCastException.
+ */
+public class CastExceptionInstruction(
+    public val namespace: Short,
+    public val identifier: Short,
+    public val strict: Boolean
+) : HandleExceptionInstruction() {
+
+    override val instructionId: InstructionId
+        get() = InstructionId.ExceptionCast
+
+    override fun toString(symbols: Symbols?): String {
+        val otherwise = if (strict) "fail" else "push null"
+        val description =
+            "Keep the exception if it is fault $identifier of service $namespace, else $otherwise"
+
+        return format(description, namespace, identifier, strict)
+    }
+
+    internal companion object Codec : InstructionCodec<CastExceptionInstruction> {
+
+        override fun BufferWriter.write(value: CastExceptionInstruction) {
+            writeShort(value.namespace)
+            writeShort(value.identifier)
+            writeByte(if (value.strict) 1 else 0)
+        }
+
+        override fun BufferReader.read() = CastExceptionInstruction(
+            namespace = readShort(),
+            identifier = readShort(),
+            strict = readByte() != 0.toByte()
+        )
+    }
+}
+
+/**
+ * Pops a throwable handle and pushes the handle of its cause, or null, like Kotlin's cause.
+ */
+public data object CauseExceptionInstruction : HandleExceptionInstruction() {
+
+    override val instructionId: InstructionId
+        get() = InstructionId.ExceptionCause
+
+    override fun toString(symbols: Symbols?): String =
+        format("Read the cause of the exception")
+}
+
+/**
+ * Pops a throwable handle and pushes its message, or null, like Kotlin's message.
+ */
+public data object MessageExceptionInstruction : HandleExceptionInstruction() {
+
+    override val instructionId: InstructionId
+        get() = InstructionId.ExceptionMessage
+
+    override fun toString(symbols: Symbols?): String =
+        format("Read the message of the exception")
+}
+
+/**
+ * Pops a throwable handle and throws it.
+ */
+public object ThrowExceptionInstruction : HandleExceptionInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ExceptionThrow
+
+    override fun toString(symbols: Symbols?): String =
+        format("Throw the exception")
+}

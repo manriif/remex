@@ -1,0 +1,65 @@
+// Klib ABI Dump
+// Targets: [androidNativeArm32, androidNativeArm64, androidNativeX64, androidNativeX86, iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, macosX64, mingwX64, tvosArm64, tvosSimulatorArm64, tvosX64, wasmJs, wasmWasi, watchosArm32, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64, watchosX64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.manriif.remex:remex-transport-core>
+abstract interface <#A: out remex.transport/Connection> remex.transport/ServerTransport { // remex.transport/ServerTransport|null[0]
+    abstract val connections // remex.transport/ServerTransport.connections|{}connections[0]
+        abstract fun <get-connections>(): kotlinx.coroutines.flow/Flow<#A> // remex.transport/ServerTransport.connections.<get-connections>|<get-connections>(){}[0]
+}
+
+abstract interface remex.transport/ClientConnection : remex.transport/Connection { // remex.transport/ClientConnection|null[0]
+    open fun onActive() // remex.transport/ClientConnection.onActive|onActive(){}[0]
+    open fun onIdle() // remex.transport/ClientConnection.onIdle|onIdle(){}[0]
+}
+
+abstract interface remex.transport/ClientTransport { // remex.transport/ClientTransport|null[0]
+    abstract suspend fun connect(): remex.transport/ClientConnection // remex.transport/ClientTransport.connect|connect(){}[0]
+}
+
+abstract interface remex.transport/Connection : kotlin/AutoCloseable { // remex.transport/Connection|null[0]
+    open val flowWindow // remex.transport/Connection.flowWindow|{}flowWindow[0]
+        open fun <get-flowWindow>(): kotlin/Int // remex.transport/Connection.flowWindow.<get-flowWindow>|<get-flowWindow>(){}[0]
+
+    abstract suspend fun receive(): remex.transport/Source // remex.transport/Connection.receive|receive(){}[0]
+    abstract suspend fun send(kotlin/Function1<remex.transport/Sink, kotlin/Unit>) // remex.transport/Connection.send|send(kotlin.Function1<remex.transport.Sink,kotlin.Unit>){}[0]
+}
+
+abstract interface remex.transport/Reader { // remex.transport/Reader|null[0]
+    abstract fun readBoolean(): kotlin/Boolean // remex.transport/Reader.readBoolean|readBoolean(){}[0]
+    abstract fun readByte(): kotlin/Byte // remex.transport/Reader.readByte|readByte(){}[0]
+    abstract fun readByteArray(): kotlin/ByteArray // remex.transport/Reader.readByteArray|readByteArray(){}[0]
+    abstract fun readChar(): kotlin/Char // remex.transport/Reader.readChar|readChar(){}[0]
+    abstract fun readDouble(): kotlin/Double // remex.transport/Reader.readDouble|readDouble(){}[0]
+    abstract fun readFloat(): kotlin/Float // remex.transport/Reader.readFloat|readFloat(){}[0]
+    abstract fun readInt(): kotlin/Int // remex.transport/Reader.readInt|readInt(){}[0]
+    abstract fun readLong(): kotlin/Long // remex.transport/Reader.readLong|readLong(){}[0]
+    abstract fun readShort(): kotlin/Short // remex.transport/Reader.readShort|readShort(){}[0]
+    abstract fun readString(): kotlin/String // remex.transport/Reader.readString|readString(){}[0]
+}
+
+abstract interface remex.transport/Sink : remex.transport/Writer // remex.transport/Sink|null[0]
+
+abstract interface remex.transport/Source : remex.transport/Reader { // remex.transport/Source|null[0]
+    abstract fun exhausted(): kotlin/Boolean // remex.transport/Source.exhausted|exhausted(){}[0]
+}
+
+abstract interface remex.transport/Writer { // remex.transport/Writer|null[0]
+    abstract fun writeBoolean(kotlin/Boolean) // remex.transport/Writer.writeBoolean|writeBoolean(kotlin.Boolean){}[0]
+    abstract fun writeByte(kotlin/Byte) // remex.transport/Writer.writeByte|writeByte(kotlin.Byte){}[0]
+    abstract fun writeByteArray(kotlin/ByteArray) // remex.transport/Writer.writeByteArray|writeByteArray(kotlin.ByteArray){}[0]
+    abstract fun writeChar(kotlin/Char) // remex.transport/Writer.writeChar|writeChar(kotlin.Char){}[0]
+    abstract fun writeDouble(kotlin/Double) // remex.transport/Writer.writeDouble|writeDouble(kotlin.Double){}[0]
+    abstract fun writeFloat(kotlin/Float) // remex.transport/Writer.writeFloat|writeFloat(kotlin.Float){}[0]
+    abstract fun writeInt(kotlin/Int) // remex.transport/Writer.writeInt|writeInt(kotlin.Int){}[0]
+    abstract fun writeLong(kotlin/Long) // remex.transport/Writer.writeLong|writeLong(kotlin.Long){}[0]
+    abstract fun writeShort(kotlin/Short) // remex.transport/Writer.writeShort|writeShort(kotlin.Short){}[0]
+    abstract fun writeString(kotlin/String) // remex.transport/Writer.writeString|writeString(kotlin.String){}[0]
+}
+
+final class remex.transport/ConnectionClosedException : kotlin/IllegalStateException { // remex.transport/ConnectionClosedException|null[0]
+    constructor <init>() // remex.transport/ConnectionClosedException.<init>|<init>(){}[0]
+}

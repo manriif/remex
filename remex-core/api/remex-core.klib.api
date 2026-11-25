@@ -1,0 +1,537 @@
+// Klib ABI Dump
+// Targets: [androidNativeArm32, androidNativeArm64, androidNativeX64, androidNativeX86, iosArm64, iosSimulatorArm64, iosX64, js, linuxArm64, linuxX64, macosArm64, macosX64, mingwX64, tvosArm64, tvosSimulatorArm64, tvosX64, wasmJs, wasmWasi, watchosArm32, watchosArm64, watchosDeviceArm64, watchosSimulatorArm64, watchosX64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.manriif.remex:remex-core>
+abstract fun interface <#A: kotlin/Any?, #B: kotlin/Any?> remex.adapter/ImportAdapter { // remex.adapter/ImportAdapter|null[0]
+    abstract fun (remex.adapter/Importer<#A>).create(): #B // remex.adapter/ImportAdapter.create|create@remex.adapter.Importer<1:0>(){}[0]
+}
+
+abstract fun interface <#A: kotlin/Any?> remex.adapter/Descriptor { // remex.adapter/Descriptor|null[0]
+    abstract fun (remex.adapter/DescriptorScope<#A>).describe() // remex.adapter/Descriptor.describe|describe@remex.adapter.DescriptorScope<1:0>(){}[0]
+}
+
+abstract interface <#A: in kotlin/Any?> remex.reference/FlowCollectorReference : remex.reference/OptionalReference<remex.reference/FlowCollectorReference<#A>> // remex.reference/FlowCollectorReference|null[0]
+
+abstract interface <#A: kotlin/Any, #B: remex.reference/BuiltinReference<#B>> remex.reference/BuiltinAdapter : remex.adapter/TransferAdapter<#A, #B> // remex.reference/BuiltinAdapter|null[0]
+
+abstract interface <#A: kotlin/Any?, #B: kotlin/Any?> remex.adapter/ExportAdapter : remex.adapter/ExportDescriptor<#A> { // remex.adapter/ExportAdapter|null[0]
+    abstract fun (remex.adapter/Converter).convert(#A): #B // remex.adapter/ExportAdapter.convert|convert@remex.adapter.Converter(1:0){}[0]
+}
+
+abstract interface <#A: kotlin/Any?, #B: kotlin/Any?> remex.adapter/Mapper { // remex.adapter/Mapper|null[0]
+    abstract fun map(#A): #B // remex.adapter/Mapper.map|map(1:0){}[0]
+    abstract fun unmap(#B): #A // remex.adapter/Mapper.unmap|unmap(1:1){}[0]
+}
+
+abstract interface <#A: kotlin/Any?, #B: kotlin/Any?> remex.adapter/TransferAdapter : remex.adapter/Descriptor<#B>, remex.adapter/ExportAdapter<#B, #A>, remex.adapter/ImportAdapter<#A, #B> // remex.adapter/TransferAdapter|null[0]
+
+abstract interface <#A: kotlin/Any?, #B: out kotlin/Any?> remex.reference/MapReference : remex.reference/OptionalReference<remex.reference/MapReference<#A, #B>> // remex.reference/MapReference|null[0]
+
+abstract interface <#A: kotlin/Any?> remex.adapter/DescriptorScope { // remex.adapter/DescriptorScope|null[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?, #C1: kotlin/Any?> triple(kotlin.reflect/KProperty1<#A, remex.reference/TripleReference<#A1, #B1, #C1>>, remex.adapter/Descriptor<#A1>, remex.adapter/Descriptor<#B1>, remex.adapter/Descriptor<#C1>) // remex.adapter/DescriptorScope.triple|triple(kotlin.reflect.KProperty1<1:0,remex.reference.TripleReference<0:0,0:1,0:2>>;remex.adapter.Descriptor<0:0>;remex.adapter.Descriptor<0:1>;remex.adapter.Descriptor<0:2>){0§<kotlin.Any?>;1§<kotlin.Any?>;2§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?> pair(kotlin.reflect/KProperty1<#A, remex.reference/PairReference<#A1, #B1>>, remex.adapter/Descriptor<#A1>, remex.adapter/Descriptor<#B1>) // remex.adapter/DescriptorScope.pair|pair(kotlin.reflect.KProperty1<1:0,remex.reference.PairReference<0:0,0:1>>;remex.adapter.Descriptor<0:0>;remex.adapter.Descriptor<0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: remex.adapter/Mapper<*, *>, #C1: kotlin/Any?> composite(kotlin.reflect/KProperty1<#A, remex.reference/CompositeReference<#A1, #B1>>, remex.adapter/TransferAdapter<*, #C1>) // remex.adapter/DescriptorScope.composite|composite(kotlin.reflect.KProperty1<1:0,remex.reference.CompositeReference<0:0,0:1>>;remex.adapter.TransferAdapter<*,0:2>){0§<kotlin.Any?>;1§<remex.adapter.Mapper<*,*>>;2§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> genericProperty(kotlin.reflect/KProperty1<#A, #A1>, remex.adapter/Descriptor<#A1>) // remex.adapter/DescriptorScope.genericProperty|genericProperty(kotlin.reflect.KProperty1<1:0,0:0>;remex.adapter.Descriptor<0:0>){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> optionalProperty(kotlin.reflect/KProperty1<#A, remex.reference/OptionalReference<#A1>>, remex.adapter/Descriptor<#A1>) // remex.adapter/DescriptorScope.optionalProperty|optionalProperty(kotlin.reflect.KProperty1<1:0,remex.reference.OptionalReference<0:0>>;remex.adapter.Descriptor<0:0>){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> property(kotlin.reflect/KProperty1<#A, #A1>, remex.adapter/Descriptor<#A1>) // remex.adapter/DescriptorScope.property|property(kotlin.reflect.KProperty1<1:0,0:0>;remex.adapter.Descriptor<0:0>){0§<kotlin.Any?>}[0]
+    abstract fun property(kotlin.reflect/KProperty1<#A, remex.reference/Reference>) // remex.adapter/DescriptorScope.property|property(kotlin.reflect.KProperty1<1:0,remex.reference.Reference>){}[0]
+}
+
+abstract interface <#A: kotlin/Any?> remex.adapter/ExportDescriptor { // remex.adapter/ExportDescriptor|null[0]
+    abstract fun (remex.adapter/Exporter<#A>).describe(): #A // remex.adapter/ExportDescriptor.describe|describe@remex.adapter.Exporter<1:0>(){}[0]
+}
+
+abstract interface <#A: kotlin/Any?> remex.adapter/Exporter { // remex.adapter/Exporter|null[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?, #C1: kotlin/Any?> exportTriple(kotlin.reflect/KProperty1<#A, remex.reference/TripleReference<#A1, #B1, #C1>>, remex.adapter/ExportAdapter<#A1, *>, remex.adapter/ExportAdapter<#B1, *>, remex.adapter/ExportAdapter<#C1, *>): remex.reference/TripleReference<#A1, #B1, #C1> // remex.adapter/Exporter.exportTriple|exportTriple(kotlin.reflect.KProperty1<1:0,remex.reference.TripleReference<0:0,0:1,0:2>>;remex.adapter.ExportAdapter<0:0,*>;remex.adapter.ExportAdapter<0:1,*>;remex.adapter.ExportAdapter<0:2,*>){0§<kotlin.Any?>;1§<kotlin.Any?>;2§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?> exportMap(kotlin.reflect/KProperty1<#A, remex.reference/MapReference<#A1, #B1>>, remex.adapter/ExportAdapter<#A1, *>, remex.adapter/ExportAdapter<#B1, *>): remex.reference/MapReference<#A1, #B1> // remex.adapter/Exporter.exportMap|exportMap(kotlin.reflect.KProperty1<1:0,remex.reference.MapReference<0:0,0:1>>;remex.adapter.ExportAdapter<0:0,*>;remex.adapter.ExportAdapter<0:1,*>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?> exportPair(kotlin.reflect/KProperty1<#A, remex.reference/PairReference<#A1, #B1>>, remex.adapter/ExportAdapter<#A1, *>, remex.adapter/ExportAdapter<#B1, *>): remex.reference/PairReference<#A1, #B1> // remex.adapter/Exporter.exportPair|exportPair(kotlin.reflect.KProperty1<1:0,remex.reference.PairReference<0:0,0:1>>;remex.adapter.ExportAdapter<0:0,*>;remex.adapter.ExportAdapter<0:1,*>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: remex.adapter/Mapper<*, *>, #C1: kotlin/Any?> exportComposite(kotlin.reflect/KProperty1<#A, remex.reference/CompositeReference<#A1, #B1>>, remex.adapter/Mapper<#A1, *>, remex.adapter/TransferAdapter<*, #C1>): remex.reference/CompositeReference<#A1, #B1> // remex.adapter/Exporter.exportComposite|exportComposite(kotlin.reflect.KProperty1<1:0,remex.reference.CompositeReference<0:0,0:1>>;remex.adapter.Mapper<0:0,*>;remex.adapter.TransferAdapter<*,0:2>){0§<kotlin.Any?>;1§<remex.adapter.Mapper<*,*>>;2§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> exportArray(kotlin.reflect/KProperty1<#A, remex.reference/ArrayReference<#A1>>, remex.adapter/ExportAdapter<#A1, *>): remex.reference/ArrayReference<#A1> // remex.adapter/Exporter.exportArray|exportArray(kotlin.reflect.KProperty1<1:0,remex.reference.ArrayReference<0:0>>;remex.adapter.ExportAdapter<0:0,*>){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> exportFlow(kotlin.reflect/KProperty1<#A, remex.reference/FlowReference<#A1>>, remex.adapter/ExportAdapter<#A1, *>): remex.reference/FlowReference<#A1> // remex.adapter/Exporter.exportFlow|exportFlow(kotlin.reflect.KProperty1<1:0,remex.reference.FlowReference<0:0>>;remex.adapter.ExportAdapter<0:0,*>){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> exportGeneric(kotlin.reflect/KProperty1<#A, #A1>, remex.adapter/ExportAdapter<#A1, *>): #A1 // remex.adapter/Exporter.exportGeneric|exportGeneric(kotlin.reflect.KProperty1<1:0,0:0>;remex.adapter.ExportAdapter<0:0,*>){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> exportHandle(kotlin.reflect/KProperty1<#A, remex.reference/HandleReference<#A1>>): remex.reference/HandleReference<#A1> // remex.adapter/Exporter.exportHandle|exportHandle(kotlin.reflect.KProperty1<1:0,remex.reference.HandleReference<0:0>>){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> exportList(kotlin.reflect/KProperty1<#A, remex.reference/ListReference<#A1>>, remex.adapter/ExportAdapter<#A1, *>): remex.reference/ListReference<#A1> // remex.adapter/Exporter.exportList|exportList(kotlin.reflect.KProperty1<1:0,remex.reference.ListReference<0:0>>;remex.adapter.ExportAdapter<0:0,*>){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> exportModel(kotlin.reflect/KProperty1<#A, #A1>, remex.adapter/ExportAdapter<#A1, *>): #A1 // remex.adapter/Exporter.exportModel|exportModel(kotlin.reflect.KProperty1<1:0,0:0>;remex.adapter.ExportAdapter<0:0,*>){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> exportOptionalModel(kotlin.reflect/KProperty1<#A, remex.reference/OptionalReference<#A1>>, remex.adapter/ExportAdapter<#A1, *>): remex.reference/OptionalReference<#A1> // remex.adapter/Exporter.exportOptionalModel|exportOptionalModel(kotlin.reflect.KProperty1<1:0,remex.reference.OptionalReference<0:0>>;remex.adapter.ExportAdapter<0:0,*>){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> exportOptionalSealed(kotlin.reflect/KProperty1<#A, remex.reference/SealedReference<#A1?>>, remex.adapter/SealedType<#A1>): remex.reference/SealedReference<#A1?> // remex.adapter/Exporter.exportOptionalSealed|exportOptionalSealed(kotlin.reflect.KProperty1<1:0,remex.reference.SealedReference<0:0?>>;remex.adapter.SealedType<0:0>){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> exportResource(kotlin.reflect/KProperty1<#A, remex.reference/ResourceReference<#A1>>): remex.reference/ResourceReference<#A1> // remex.adapter/Exporter.exportResource|exportResource(kotlin.reflect.KProperty1<1:0,remex.reference.ResourceReference<0:0>>){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> exportSealed(kotlin.reflect/KProperty1<#A, remex.reference/SealedReference<#A1>>, remex.adapter/SealedType<#A1>): remex.reference/SealedReference<#A1> // remex.adapter/Exporter.exportSealed|exportSealed(kotlin.reflect.KProperty1<1:0,remex.reference.SealedReference<0:0>>;remex.adapter.SealedType<0:0>){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> exportSet(kotlin.reflect/KProperty1<#A, remex.reference/SetReference<#A1>>, remex.adapter/ExportAdapter<#A1, *>): remex.reference/SetReference<#A1> // remex.adapter/Exporter.exportSet|exportSet(kotlin.reflect.KProperty1<1:0,remex.reference.SetReference<0:0>>;remex.adapter.ExportAdapter<0:0,*>){0§<kotlin.Any?>}[0]
+    abstract fun exportBoolean(kotlin.reflect/KProperty1<#A, remex.reference/BooleanReference>): remex.reference/BooleanReference // remex.adapter/Exporter.exportBoolean|exportBoolean(kotlin.reflect.KProperty1<1:0,remex.reference.BooleanReference>){}[0]
+    abstract fun exportByte(kotlin.reflect/KProperty1<#A, remex.reference/ByteReference>): remex.reference/ByteReference // remex.adapter/Exporter.exportByte|exportByte(kotlin.reflect.KProperty1<1:0,remex.reference.ByteReference>){}[0]
+    abstract fun exportByteArray(kotlin.reflect/KProperty1<#A, remex.reference/ByteArrayReference>): remex.reference/ByteArrayReference // remex.adapter/Exporter.exportByteArray|exportByteArray(kotlin.reflect.KProperty1<1:0,remex.reference.ByteArrayReference>){}[0]
+    abstract fun exportChar(kotlin.reflect/KProperty1<#A, remex.reference/CharReference>): remex.reference/CharReference // remex.adapter/Exporter.exportChar|exportChar(kotlin.reflect.KProperty1<1:0,remex.reference.CharReference>){}[0]
+    abstract fun exportDouble(kotlin.reflect/KProperty1<#A, remex.reference/DoubleReference>): remex.reference/DoubleReference // remex.adapter/Exporter.exportDouble|exportDouble(kotlin.reflect.KProperty1<1:0,remex.reference.DoubleReference>){}[0]
+    abstract fun exportFloat(kotlin.reflect/KProperty1<#A, remex.reference/FloatReference>): remex.reference/FloatReference // remex.adapter/Exporter.exportFloat|exportFloat(kotlin.reflect.KProperty1<1:0,remex.reference.FloatReference>){}[0]
+    abstract fun exportInt(kotlin.reflect/KProperty1<#A, remex.reference/IntReference>): remex.reference/IntReference // remex.adapter/Exporter.exportInt|exportInt(kotlin.reflect.KProperty1<1:0,remex.reference.IntReference>){}[0]
+    abstract fun exportLong(kotlin.reflect/KProperty1<#A, remex.reference/LongReference>): remex.reference/LongReference // remex.adapter/Exporter.exportLong|exportLong(kotlin.reflect.KProperty1<1:0,remex.reference.LongReference>){}[0]
+    abstract fun exportOptionalBoolean(kotlin.reflect/KProperty1<#A, remex.reference/OptionalReference<remex.reference/BooleanReference>>): remex.reference/OptionalReference<remex.reference/BooleanReference> // remex.adapter/Exporter.exportOptionalBoolean|exportOptionalBoolean(kotlin.reflect.KProperty1<1:0,remex.reference.OptionalReference<remex.reference.BooleanReference>>){}[0]
+    abstract fun exportOptionalByte(kotlin.reflect/KProperty1<#A, remex.reference/OptionalReference<remex.reference/ByteReference>>): remex.reference/OptionalReference<remex.reference/ByteReference> // remex.adapter/Exporter.exportOptionalByte|exportOptionalByte(kotlin.reflect.KProperty1<1:0,remex.reference.OptionalReference<remex.reference.ByteReference>>){}[0]
+    abstract fun exportOptionalByteArray(kotlin.reflect/KProperty1<#A, remex.reference/OptionalReference<remex.reference/ByteArrayReference>>): remex.reference/OptionalReference<remex.reference/ByteArrayReference> // remex.adapter/Exporter.exportOptionalByteArray|exportOptionalByteArray(kotlin.reflect.KProperty1<1:0,remex.reference.OptionalReference<remex.reference.ByteArrayReference>>){}[0]
+    abstract fun exportOptionalChar(kotlin.reflect/KProperty1<#A, remex.reference/OptionalReference<remex.reference/CharReference>>): remex.reference/OptionalReference<remex.reference/CharReference> // remex.adapter/Exporter.exportOptionalChar|exportOptionalChar(kotlin.reflect.KProperty1<1:0,remex.reference.OptionalReference<remex.reference.CharReference>>){}[0]
+    abstract fun exportOptionalDouble(kotlin.reflect/KProperty1<#A, remex.reference/OptionalReference<remex.reference/DoubleReference>>): remex.reference/OptionalReference<remex.reference/DoubleReference> // remex.adapter/Exporter.exportOptionalDouble|exportOptionalDouble(kotlin.reflect.KProperty1<1:0,remex.reference.OptionalReference<remex.reference.DoubleReference>>){}[0]
+    abstract fun exportOptionalFloat(kotlin.reflect/KProperty1<#A, remex.reference/OptionalReference<remex.reference/FloatReference>>): remex.reference/OptionalReference<remex.reference/FloatReference> // remex.adapter/Exporter.exportOptionalFloat|exportOptionalFloat(kotlin.reflect.KProperty1<1:0,remex.reference.OptionalReference<remex.reference.FloatReference>>){}[0]
+    abstract fun exportOptionalInt(kotlin.reflect/KProperty1<#A, remex.reference/OptionalReference<remex.reference/IntReference>>): remex.reference/OptionalReference<remex.reference/IntReference> // remex.adapter/Exporter.exportOptionalInt|exportOptionalInt(kotlin.reflect.KProperty1<1:0,remex.reference.OptionalReference<remex.reference.IntReference>>){}[0]
+    abstract fun exportOptionalLong(kotlin.reflect/KProperty1<#A, remex.reference/OptionalReference<remex.reference/LongReference>>): remex.reference/OptionalReference<remex.reference/LongReference> // remex.adapter/Exporter.exportOptionalLong|exportOptionalLong(kotlin.reflect.KProperty1<1:0,remex.reference.OptionalReference<remex.reference.LongReference>>){}[0]
+    abstract fun exportOptionalShort(kotlin.reflect/KProperty1<#A, remex.reference/OptionalReference<remex.reference/ShortReference>>): remex.reference/OptionalReference<remex.reference/ShortReference> // remex.adapter/Exporter.exportOptionalShort|exportOptionalShort(kotlin.reflect.KProperty1<1:0,remex.reference.OptionalReference<remex.reference.ShortReference>>){}[0]
+    abstract fun exportOptionalString(kotlin.reflect/KProperty1<#A, remex.reference/OptionalReference<remex.reference/StringReference>>): remex.reference/OptionalReference<remex.reference/StringReference> // remex.adapter/Exporter.exportOptionalString|exportOptionalString(kotlin.reflect.KProperty1<1:0,remex.reference.OptionalReference<remex.reference.StringReference>>){}[0]
+    abstract fun exportShort(kotlin.reflect/KProperty1<#A, remex.reference/ShortReference>): remex.reference/ShortReference // remex.adapter/Exporter.exportShort|exportShort(kotlin.reflect.KProperty1<1:0,remex.reference.ShortReference>){}[0]
+    abstract fun exportString(kotlin.reflect/KProperty1<#A, remex.reference/StringReference>): remex.reference/StringReference // remex.adapter/Exporter.exportString|exportString(kotlin.reflect.KProperty1<1:0,remex.reference.StringReference>){}[0]
+}
+
+abstract interface <#A: kotlin/Any?> remex.adapter/Importer { // remex.adapter/Importer|null[0]
+    abstract fun <#A1: kotlin/Any, #B1: kotlin/Any?> importModel(kotlin.reflect/KProperty1<#A, #A1>, remex.adapter/ImportAdapter<#A1, #B1>): #B1 // remex.adapter/Importer.importModel|importModel(kotlin.reflect.KProperty1<1:0,0:0>;remex.adapter.ImportAdapter<0:0,0:1>){0§<kotlin.Any>;1§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any> importOptionalSealed(kotlin.reflect/KProperty1<#A, #A1?>, remex.adapter/SealedType<#A1>): remex.reference/SealedReference<#A1?> // remex.adapter/Importer.importOptionalSealed|importOptionalSealed(kotlin.reflect.KProperty1<1:0,0:0?>;remex.adapter.SealedType<0:0>){0§<kotlin.Any>}[0]
+    abstract fun <#A1: kotlin/Any> importSealed(kotlin.reflect/KProperty1<#A, #A1>, remex.adapter/SealedType<#A1>): remex.reference/SealedReference<#A1> // remex.adapter/Importer.importSealed|importSealed(kotlin.reflect.KProperty1<1:0,0:0>;remex.adapter.SealedType<0:0>){0§<kotlin.Any>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?, #C1: kotlin/Any?, #D1: kotlin/Any?, #E1: kotlin/Any?, #F1: kotlin/Any?> importTriple(kotlin.reflect/KProperty1<#A, kotlin/Triple<#A1, #B1, #C1>>, remex.adapter/ImportAdapter<#A1, #D1>, remex.adapter/ImportAdapter<#B1, #E1>, remex.adapter/ImportAdapter<#C1, #F1>): remex.reference/TripleReference<#D1, #E1, #F1> // remex.adapter/Importer.importTriple|importTriple(kotlin.reflect.KProperty1<1:0,kotlin.Triple<0:0,0:1,0:2>>;remex.adapter.ImportAdapter<0:0,0:3>;remex.adapter.ImportAdapter<0:1,0:4>;remex.adapter.ImportAdapter<0:2,0:5>){0§<kotlin.Any?>;1§<kotlin.Any?>;2§<kotlin.Any?>;3§<kotlin.Any?>;4§<kotlin.Any?>;5§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?, #C1: kotlin/Any?, #D1: kotlin/Any?> importMap(kotlin.reflect/KProperty1<#A, kotlin.collections/Map<#A1, #B1>>, remex.adapter/ImportAdapter<#A1, #C1>, remex.adapter/ImportAdapter<#B1, #D1>): remex.reference/MapReference<#C1, #D1> // remex.adapter/Importer.importMap|importMap(kotlin.reflect.KProperty1<1:0,kotlin.collections.Map<0:0,0:1>>;remex.adapter.ImportAdapter<0:0,0:2>;remex.adapter.ImportAdapter<0:1,0:3>){0§<kotlin.Any?>;1§<kotlin.Any?>;2§<kotlin.Any?>;3§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?, #C1: kotlin/Any?, #D1: kotlin/Any?> importPair(kotlin.reflect/KProperty1<#A, kotlin/Pair<#A1, #B1>>, remex.adapter/ImportAdapter<#A1, #C1>, remex.adapter/ImportAdapter<#B1, #D1>): remex.reference/PairReference<#C1, #D1> // remex.adapter/Importer.importPair|importPair(kotlin.reflect.KProperty1<1:0,kotlin.Pair<0:0,0:1>>;remex.adapter.ImportAdapter<0:0,0:2>;remex.adapter.ImportAdapter<0:1,0:3>){0§<kotlin.Any?>;1§<kotlin.Any?>;2§<kotlin.Any?>;3§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?, #C1: kotlin/Any?> importPrimitiveArray(kotlin.reflect/KProperty1<#A, #A1>, kotlin/Function1<#A1, kotlin.collections/List<#B1>>, remex.adapter/ImportAdapter<#B1, #C1>): remex.reference/ArrayReference<#C1> // remex.adapter/Importer.importPrimitiveArray|importPrimitiveArray(kotlin.reflect.KProperty1<1:0,0:0>;kotlin.Function1<0:0,kotlin.collections.List<0:1>>;remex.adapter.ImportAdapter<0:1,0:2>){0§<kotlin.Any?>;1§<kotlin.Any?>;2§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?> importArray(kotlin.reflect/KProperty1<#A, kotlin/Array<#A1>>, remex.adapter/ImportAdapter<#A1, #B1>): remex.reference/ArrayReference<#B1> // remex.adapter/Importer.importArray|importArray(kotlin.reflect.KProperty1<1:0,kotlin.Array<0:0>>;remex.adapter.ImportAdapter<0:0,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?> importDefaulted(kotlin.reflect/KProperty1<#A, #A1>, remex.adapter/ImportAdapter<#A1, #B1>): remex.reference/OptionalReference<#B1> // remex.adapter/Importer.importDefaulted|importDefaulted(kotlin.reflect.KProperty1<1:0,0:0>;remex.adapter.ImportAdapter<0:0,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?> importFlow(kotlin.reflect/KProperty1<#A, kotlinx.coroutines.flow/Flow<#A1>>, remex.adapter/ImportAdapter<#A1, #B1>): remex.reference/FlowReference<#B1> // remex.adapter/Importer.importFlow|importFlow(kotlin.reflect.KProperty1<1:0,kotlinx.coroutines.flow.Flow<0:0>>;remex.adapter.ImportAdapter<0:0,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?> importFlowCollector(kotlin.reflect/KProperty1<#A, kotlinx.coroutines.flow/FlowCollector<#A1>>, remex.adapter/ExportAdapter<#B1, #A1>): remex.reference/FlowCollectorReference<#B1> // remex.adapter/Importer.importFlowCollector|importFlowCollector(kotlin.reflect.KProperty1<1:0,kotlinx.coroutines.flow.FlowCollector<0:0>>;remex.adapter.ExportAdapter<0:1,0:0>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?> importGeneric(kotlin.reflect/KProperty1<#A, #A1>, remex.adapter/ImportAdapter<#A1, #B1>): #B1 // remex.adapter/Importer.importGeneric|importGeneric(kotlin.reflect.KProperty1<1:0,0:0>;remex.adapter.ImportAdapter<0:0,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?> importList(kotlin.reflect/KProperty1<#A, kotlin.collections/List<#A1>>, remex.adapter/ImportAdapter<#A1, #B1>): remex.reference/ListReference<#B1> // remex.adapter/Importer.importList|importList(kotlin.reflect.KProperty1<1:0,kotlin.collections.List<0:0>>;remex.adapter.ImportAdapter<0:0,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?> importOptionalModel(kotlin.reflect/KProperty1<#A, #A1?>, remex.adapter/ImportAdapter<#A1, #B1>): remex.reference/OptionalReference<#B1> // remex.adapter/Importer.importOptionalModel|importOptionalModel(kotlin.reflect.KProperty1<1:0,0:0?>;remex.adapter.ImportAdapter<0:0,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?> importSet(kotlin.reflect/KProperty1<#A, kotlin.collections/Set<#A1>>, remex.adapter/ImportAdapter<#A1, #B1>): remex.reference/SetReference<#B1> // remex.adapter/Importer.importSet|importSet(kotlin.reflect.KProperty1<1:0,kotlin.collections.Set<0:0>>;remex.adapter.ImportAdapter<0:0,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: remex.adapter/Mapper<*, *>, #C1: kotlin/Any?, #D1: kotlin/Any?> importComposite(kotlin.reflect/KProperty1<#A, #A1>, remex.adapter/Mapper<#A1, #C1>, remex.adapter/TransferAdapter<#C1, #D1>): remex.reference/CompositeReference<#A1, #B1> // remex.adapter/Importer.importComposite|importComposite(kotlin.reflect.KProperty1<1:0,0:0>;remex.adapter.Mapper<0:0,0:2>;remex.adapter.TransferAdapter<0:2,0:3>){0§<kotlin.Any?>;1§<remex.adapter.Mapper<*,*>>;2§<kotlin.Any?>;3§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> importHandle(kotlin.reflect/KProperty1<#A, remex.handle/ServerHandle<#A1>>): remex.reference/HandleReference<#A1> // remex.adapter/Importer.importHandle|importHandle(kotlin.reflect.KProperty1<1:0,remex.handle.ServerHandle<0:0>>){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> importResource(kotlin.reflect/KProperty1<#A, remex.resource/ResourceHandle<#A1>>): remex.reference/ResourceReference<#A1> // remex.adapter/Importer.importResource|importResource(kotlin.reflect.KProperty1<1:0,remex.resource.ResourceHandle<0:0>>){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Function<*>> importClientCallback(kotlin.reflect/KProperty1<#A, #A1>, remex.adapter/ClientCallbackAdapter<#A1>): remex.reference/ClientCallbackReference<#A1> // remex.adapter/Importer.importClientCallback|importClientCallback(kotlin.reflect.KProperty1<1:0,0:0>;remex.adapter.ClientCallbackAdapter<0:0>){0§<kotlin.Function<*>>}[0]
+    abstract fun importBoolean(kotlin.reflect/KProperty1<#A, kotlin/Boolean>): remex.reference/BooleanReference // remex.adapter/Importer.importBoolean|importBoolean(kotlin.reflect.KProperty1<1:0,kotlin.Boolean>){}[0]
+    abstract fun importByte(kotlin.reflect/KProperty1<#A, kotlin/Byte>): remex.reference/ByteReference // remex.adapter/Importer.importByte|importByte(kotlin.reflect.KProperty1<1:0,kotlin.Byte>){}[0]
+    abstract fun importByteArray(kotlin.reflect/KProperty1<#A, kotlin/ByteArray>): remex.reference/ByteArrayReference // remex.adapter/Importer.importByteArray|importByteArray(kotlin.reflect.KProperty1<1:0,kotlin.ByteArray>){}[0]
+    abstract fun importChar(kotlin.reflect/KProperty1<#A, kotlin/Char>): remex.reference/CharReference // remex.adapter/Importer.importChar|importChar(kotlin.reflect.KProperty1<1:0,kotlin.Char>){}[0]
+    abstract fun importDouble(kotlin.reflect/KProperty1<#A, kotlin/Double>): remex.reference/DoubleReference // remex.adapter/Importer.importDouble|importDouble(kotlin.reflect.KProperty1<1:0,kotlin.Double>){}[0]
+    abstract fun importFloat(kotlin.reflect/KProperty1<#A, kotlin/Float>): remex.reference/FloatReference // remex.adapter/Importer.importFloat|importFloat(kotlin.reflect.KProperty1<1:0,kotlin.Float>){}[0]
+    abstract fun importInt(kotlin.reflect/KProperty1<#A, kotlin/Int>): remex.reference/IntReference // remex.adapter/Importer.importInt|importInt(kotlin.reflect.KProperty1<1:0,kotlin.Int>){}[0]
+    abstract fun importLong(kotlin.reflect/KProperty1<#A, kotlin/Long>): remex.reference/LongReference // remex.adapter/Importer.importLong|importLong(kotlin.reflect.KProperty1<1:0,kotlin.Long>){}[0]
+    abstract fun importOptionalBoolean(kotlin.reflect/KProperty1<#A, kotlin/Boolean?>): remex.reference/OptionalReference<remex.reference/BooleanReference> // remex.adapter/Importer.importOptionalBoolean|importOptionalBoolean(kotlin.reflect.KProperty1<1:0,kotlin.Boolean?>){}[0]
+    abstract fun importOptionalByte(kotlin.reflect/KProperty1<#A, kotlin/Byte?>): remex.reference/OptionalReference<remex.reference/ByteReference> // remex.adapter/Importer.importOptionalByte|importOptionalByte(kotlin.reflect.KProperty1<1:0,kotlin.Byte?>){}[0]
+    abstract fun importOptionalByteArray(kotlin.reflect/KProperty1<#A, kotlin/ByteArray?>): remex.reference/OptionalReference<remex.reference/ByteArrayReference> // remex.adapter/Importer.importOptionalByteArray|importOptionalByteArray(kotlin.reflect.KProperty1<1:0,kotlin.ByteArray?>){}[0]
+    abstract fun importOptionalChar(kotlin.reflect/KProperty1<#A, kotlin/Char?>): remex.reference/OptionalReference<remex.reference/CharReference> // remex.adapter/Importer.importOptionalChar|importOptionalChar(kotlin.reflect.KProperty1<1:0,kotlin.Char?>){}[0]
+    abstract fun importOptionalDouble(kotlin.reflect/KProperty1<#A, kotlin/Double?>): remex.reference/OptionalReference<remex.reference/DoubleReference> // remex.adapter/Importer.importOptionalDouble|importOptionalDouble(kotlin.reflect.KProperty1<1:0,kotlin.Double?>){}[0]
+    abstract fun importOptionalFloat(kotlin.reflect/KProperty1<#A, kotlin/Float?>): remex.reference/OptionalReference<remex.reference/FloatReference> // remex.adapter/Importer.importOptionalFloat|importOptionalFloat(kotlin.reflect.KProperty1<1:0,kotlin.Float?>){}[0]
+    abstract fun importOptionalInt(kotlin.reflect/KProperty1<#A, kotlin/Int?>): remex.reference/OptionalReference<remex.reference/IntReference> // remex.adapter/Importer.importOptionalInt|importOptionalInt(kotlin.reflect.KProperty1<1:0,kotlin.Int?>){}[0]
+    abstract fun importOptionalLong(kotlin.reflect/KProperty1<#A, kotlin/Long?>): remex.reference/OptionalReference<remex.reference/LongReference> // remex.adapter/Importer.importOptionalLong|importOptionalLong(kotlin.reflect.KProperty1<1:0,kotlin.Long?>){}[0]
+    abstract fun importOptionalShort(kotlin.reflect/KProperty1<#A, kotlin/Short?>): remex.reference/OptionalReference<remex.reference/ShortReference> // remex.adapter/Importer.importOptionalShort|importOptionalShort(kotlin.reflect.KProperty1<1:0,kotlin.Short?>){}[0]
+    abstract fun importOptionalString(kotlin.reflect/KProperty1<#A, kotlin/String?>): remex.reference/OptionalReference<remex.reference/StringReference> // remex.adapter/Importer.importOptionalString|importOptionalString(kotlin.reflect.KProperty1<1:0,kotlin.String?>){}[0]
+    abstract fun importShort(kotlin.reflect/KProperty1<#A, kotlin/Short>): remex.reference/ShortReference // remex.adapter/Importer.importShort|importShort(kotlin.reflect.KProperty1<1:0,kotlin.Short>){}[0]
+    abstract fun importString(kotlin.reflect/KProperty1<#A, kotlin/String>): remex.reference/StringReference // remex.adapter/Importer.importString|importString(kotlin.reflect.KProperty1<1:0,kotlin.String>){}[0]
+}
+
+abstract interface <#A: kotlin/Any?> remex.reference/ArrayReference : remex.reference/OptionalReference<remex.reference/ArrayReference<#A>> // remex.reference/ArrayReference|null[0]
+
+abstract interface <#A: out kotlin/Any?, #B: out kotlin/Any?, #C: out kotlin/Any?> remex.reference/TripleReference : remex.reference/OptionalReference<remex.reference/TripleReference<#A, #B, #C>> // remex.reference/TripleReference|null[0]
+
+abstract interface <#A: out kotlin/Any?, #B: out kotlin/Any?> remex.adapter/SealedCaseType : remex.adapter/SealedType<#A> // remex.adapter/SealedCaseType|null[0]
+
+abstract interface <#A: out kotlin/Any?, #B: out kotlin/Any?> remex.reference/PairReference : remex.reference/OptionalReference<remex.reference/PairReference<#A, #B>> // remex.reference/PairReference|null[0]
+
+abstract interface <#A: out kotlin/Any?, #B: remex.adapter/Mapper<*, *>> remex.reference/CompositeReference : remex.reference/OptionalReference<remex.reference/CompositeReference<#A, #B>>, remex.reference/TypedReference<#A> // remex.reference/CompositeReference|null[0]
+
+abstract interface <#A: out kotlin/Any?> remex.adapter/SealedType { // remex.adapter/SealedType|null[0]
+    abstract val cases // remex.adapter/SealedType.cases|{}cases[0]
+        abstract fun <get-cases>(): kotlin.collections/List<remex.adapter/SealedCase> // remex.adapter/SealedType.cases.<get-cases>|<get-cases>(){}[0]
+}
+
+abstract interface <#A: out kotlin/Any?> remex.handle/ServerHandle // remex.handle/ServerHandle|null[0]
+
+abstract interface <#A: out kotlin/Any?> remex.reference/ClientCallbackReference : remex.reference/OptionalReference<remex.reference/ClientCallbackReference<#A>> // remex.reference/ClientCallbackReference|null[0]
+
+abstract interface <#A: out kotlin/Any?> remex.reference/CollectionReference : remex.reference/Reference // remex.reference/CollectionReference|null[0]
+
+abstract interface <#A: out kotlin/Any?> remex.reference/FlowReference : remex.reference/OptionalReference<remex.reference/FlowReference<#A>> // remex.reference/FlowReference|null[0]
+
+abstract interface <#A: out kotlin/Any?> remex.reference/HandleReference : remex.reference/OptionalReference<remex.reference/HandleReference<#A>> // remex.reference/HandleReference|null[0]
+
+abstract interface <#A: out kotlin/Any?> remex.reference/ListReference : remex.reference/CollectionReference<#A>, remex.reference/OptionalReference<remex.reference/ListReference<#A>> // remex.reference/ListReference|null[0]
+
+abstract interface <#A: out kotlin/Any?> remex.reference/OptionalReference : remex.reference/Reference // remex.reference/OptionalReference|null[0]
+
+abstract interface <#A: out kotlin/Any?> remex.reference/ResourceReference : remex.reference/OptionalReference<remex.reference/ResourceReference<#A>> // remex.reference/ResourceReference|null[0]
+
+abstract interface <#A: out kotlin/Any?> remex.reference/SealedReference : remex.reference/Reference // remex.reference/SealedReference|null[0]
+
+abstract interface <#A: out kotlin/Any?> remex.reference/SetReference : remex.reference/CollectionReference<#A>, remex.reference/OptionalReference<remex.reference/SetReference<#A>> // remex.reference/SetReference|null[0]
+
+abstract interface <#A: out kotlin/Any?> remex.reference/TypedReference : remex.reference/Reference // remex.reference/TypedReference|null[0]
+
+abstract interface <#A: out kotlin/Any?> remex.resource/ResourceHandle { // remex.resource/ResourceHandle|null[0]
+    abstract suspend fun close() // remex.resource/ResourceHandle.close|close(){}[0]
+}
+
+abstract interface <#A: remex.adapter/SealedTwin<#A, #B>, #B: out kotlin/Any?> remex.adapter/SealedTwin : remex.adapter/Twin<#A>, remex.reference/SealedReference<#B> { // remex.adapter/SealedTwin|null[0]
+    abstract fun caseType(): remex.adapter/SealedCaseType<#B, #A> // remex.adapter/SealedTwin.caseType|caseType(){}[0]
+}
+
+abstract interface <#A: remex.adapter/Twin<#A>> remex.adapter/Twin : remex.reference/OptionalReference<#A> { // remex.adapter/Twin|null[0]
+    abstract fun layout(remex.adapter/TwinScope): #A // remex.adapter/Twin.layout|layout(remex.adapter.TwinScope){}[0]
+}
+
+abstract interface <#A: remex.reference/BuiltinReference<#A>> remex.reference/BuiltinReference : remex.reference/OptionalReference<#A> // remex.reference/BuiltinReference|null[0]
+
+abstract interface <#A: remex.reference/ComparableReference<#A>> remex.reference/ComparableReference : remex.reference/BuiltinReference<#A> // remex.reference/ComparableReference|null[0]
+
+abstract interface <#A: remex.reference/NumberReference<#A>> remex.reference/NumberReference : remex.reference/ComparableReference<#A> // remex.reference/NumberReference|null[0]
+
+abstract interface remex.adapter/Converter { // remex.adapter/Converter|null[0]
+    abstract val booleanValue // remex.adapter/Converter.booleanValue|@remex.reference.BooleanReference{}booleanValue[0]
+        abstract fun (remex.reference/BooleanReference).<get-booleanValue>(): kotlin/Boolean // remex.adapter/Converter.booleanValue.<get-booleanValue>|<get-booleanValue>@remex.reference.BooleanReference(){}[0]
+    abstract val byteArrayValue // remex.adapter/Converter.byteArrayValue|@remex.reference.ByteArrayReference{}byteArrayValue[0]
+        abstract fun (remex.reference/ByteArrayReference).<get-byteArrayValue>(): kotlin/ByteArray // remex.adapter/Converter.byteArrayValue.<get-byteArrayValue>|<get-byteArrayValue>@remex.reference.ByteArrayReference(){}[0]
+    abstract val byteValue // remex.adapter/Converter.byteValue|@remex.reference.ByteReference{}byteValue[0]
+        abstract fun (remex.reference/ByteReference).<get-byteValue>(): kotlin/Byte // remex.adapter/Converter.byteValue.<get-byteValue>|<get-byteValue>@remex.reference.ByteReference(){}[0]
+    abstract val charValue // remex.adapter/Converter.charValue|@remex.reference.CharReference{}charValue[0]
+        abstract fun (remex.reference/CharReference).<get-charValue>(): kotlin/Char // remex.adapter/Converter.charValue.<get-charValue>|<get-charValue>@remex.reference.CharReference(){}[0]
+    abstract val doubleValue // remex.adapter/Converter.doubleValue|@remex.reference.DoubleReference{}doubleValue[0]
+        abstract fun (remex.reference/DoubleReference).<get-doubleValue>(): kotlin/Double // remex.adapter/Converter.doubleValue.<get-doubleValue>|<get-doubleValue>@remex.reference.DoubleReference(){}[0]
+    abstract val floatValue // remex.adapter/Converter.floatValue|@remex.reference.FloatReference{}floatValue[0]
+        abstract fun (remex.reference/FloatReference).<get-floatValue>(): kotlin/Float // remex.adapter/Converter.floatValue.<get-floatValue>|<get-floatValue>@remex.reference.FloatReference(){}[0]
+    abstract val handleValue // remex.adapter/Converter.handleValue|@remex.reference.HandleReference<0:0>{0§<kotlin.Any?>}handleValue[0]
+        abstract fun <#A2: kotlin/Any?> (remex.reference/HandleReference<#A2>).<get-handleValue>(): remex.handle/ServerHandle<#A2> // remex.adapter/Converter.handleValue.<get-handleValue>|<get-handleValue>@remex.reference.HandleReference<0:0>(){0§<kotlin.Any?>}[0]
+    abstract val intValue // remex.adapter/Converter.intValue|@remex.reference.IntReference{}intValue[0]
+        abstract fun (remex.reference/IntReference).<get-intValue>(): kotlin/Int // remex.adapter/Converter.intValue.<get-intValue>|<get-intValue>@remex.reference.IntReference(){}[0]
+    abstract val longValue // remex.adapter/Converter.longValue|@remex.reference.LongReference{}longValue[0]
+        abstract fun (remex.reference/LongReference).<get-longValue>(): kotlin/Long // remex.adapter/Converter.longValue.<get-longValue>|<get-longValue>@remex.reference.LongReference(){}[0]
+    abstract val optionalBooleanValue // remex.adapter/Converter.optionalBooleanValue|@remex.reference.OptionalReference<remex.reference.BooleanReference>{}optionalBooleanValue[0]
+        abstract fun (remex.reference/OptionalReference<remex.reference/BooleanReference>).<get-optionalBooleanValue>(): kotlin/Boolean? // remex.adapter/Converter.optionalBooleanValue.<get-optionalBooleanValue>|<get-optionalBooleanValue>@remex.reference.OptionalReference<remex.reference.BooleanReference>(){}[0]
+    abstract val optionalByteArrayValue // remex.adapter/Converter.optionalByteArrayValue|@remex.reference.OptionalReference<remex.reference.ByteArrayReference>{}optionalByteArrayValue[0]
+        abstract fun (remex.reference/OptionalReference<remex.reference/ByteArrayReference>).<get-optionalByteArrayValue>(): kotlin/ByteArray? // remex.adapter/Converter.optionalByteArrayValue.<get-optionalByteArrayValue>|<get-optionalByteArrayValue>@remex.reference.OptionalReference<remex.reference.ByteArrayReference>(){}[0]
+    abstract val optionalByteValue // remex.adapter/Converter.optionalByteValue|@remex.reference.OptionalReference<remex.reference.ByteReference>{}optionalByteValue[0]
+        abstract fun (remex.reference/OptionalReference<remex.reference/ByteReference>).<get-optionalByteValue>(): kotlin/Byte? // remex.adapter/Converter.optionalByteValue.<get-optionalByteValue>|<get-optionalByteValue>@remex.reference.OptionalReference<remex.reference.ByteReference>(){}[0]
+    abstract val optionalCharValue // remex.adapter/Converter.optionalCharValue|@remex.reference.OptionalReference<remex.reference.CharReference>{}optionalCharValue[0]
+        abstract fun (remex.reference/OptionalReference<remex.reference/CharReference>).<get-optionalCharValue>(): kotlin/Char? // remex.adapter/Converter.optionalCharValue.<get-optionalCharValue>|<get-optionalCharValue>@remex.reference.OptionalReference<remex.reference.CharReference>(){}[0]
+    abstract val optionalDoubleValue // remex.adapter/Converter.optionalDoubleValue|@remex.reference.OptionalReference<remex.reference.DoubleReference>{}optionalDoubleValue[0]
+        abstract fun (remex.reference/OptionalReference<remex.reference/DoubleReference>).<get-optionalDoubleValue>(): kotlin/Double? // remex.adapter/Converter.optionalDoubleValue.<get-optionalDoubleValue>|<get-optionalDoubleValue>@remex.reference.OptionalReference<remex.reference.DoubleReference>(){}[0]
+    abstract val optionalFloatValue // remex.adapter/Converter.optionalFloatValue|@remex.reference.OptionalReference<remex.reference.FloatReference>{}optionalFloatValue[0]
+        abstract fun (remex.reference/OptionalReference<remex.reference/FloatReference>).<get-optionalFloatValue>(): kotlin/Float? // remex.adapter/Converter.optionalFloatValue.<get-optionalFloatValue>|<get-optionalFloatValue>@remex.reference.OptionalReference<remex.reference.FloatReference>(){}[0]
+    abstract val optionalIntValue // remex.adapter/Converter.optionalIntValue|@remex.reference.OptionalReference<remex.reference.IntReference>{}optionalIntValue[0]
+        abstract fun (remex.reference/OptionalReference<remex.reference/IntReference>).<get-optionalIntValue>(): kotlin/Int? // remex.adapter/Converter.optionalIntValue.<get-optionalIntValue>|<get-optionalIntValue>@remex.reference.OptionalReference<remex.reference.IntReference>(){}[0]
+    abstract val optionalLongValue // remex.adapter/Converter.optionalLongValue|@remex.reference.OptionalReference<remex.reference.LongReference>{}optionalLongValue[0]
+        abstract fun (remex.reference/OptionalReference<remex.reference/LongReference>).<get-optionalLongValue>(): kotlin/Long? // remex.adapter/Converter.optionalLongValue.<get-optionalLongValue>|<get-optionalLongValue>@remex.reference.OptionalReference<remex.reference.LongReference>(){}[0]
+    abstract val optionalShortValue // remex.adapter/Converter.optionalShortValue|@remex.reference.OptionalReference<remex.reference.ShortReference>{}optionalShortValue[0]
+        abstract fun (remex.reference/OptionalReference<remex.reference/ShortReference>).<get-optionalShortValue>(): kotlin/Short? // remex.adapter/Converter.optionalShortValue.<get-optionalShortValue>|<get-optionalShortValue>@remex.reference.OptionalReference<remex.reference.ShortReference>(){}[0]
+    abstract val optionalStringValue // remex.adapter/Converter.optionalStringValue|@remex.reference.OptionalReference<remex.reference.StringReference>{}optionalStringValue[0]
+        abstract fun (remex.reference/OptionalReference<remex.reference/StringReference>).<get-optionalStringValue>(): kotlin/String? // remex.adapter/Converter.optionalStringValue.<get-optionalStringValue>|<get-optionalStringValue>@remex.reference.OptionalReference<remex.reference.StringReference>(){}[0]
+    abstract val resourceValue // remex.adapter/Converter.resourceValue|@remex.reference.ResourceReference<0:0>{0§<kotlin.Any?>}resourceValue[0]
+        abstract fun <#A2: kotlin/Any?> (remex.reference/ResourceReference<#A2>).<get-resourceValue>(): remex.resource/ResourceHandle<#A2> // remex.adapter/Converter.resourceValue.<get-resourceValue>|<get-resourceValue>@remex.reference.ResourceReference<0:0>(){0§<kotlin.Any?>}[0]
+    abstract val shortValue // remex.adapter/Converter.shortValue|@remex.reference.ShortReference{}shortValue[0]
+        abstract fun (remex.reference/ShortReference).<get-shortValue>(): kotlin/Short // remex.adapter/Converter.shortValue.<get-shortValue>|<get-shortValue>@remex.reference.ShortReference(){}[0]
+    abstract val stringValue // remex.adapter/Converter.stringValue|@remex.reference.StringReference{}stringValue[0]
+        abstract fun (remex.reference/StringReference).<get-stringValue>(): kotlin/String // remex.adapter/Converter.stringValue.<get-stringValue>|<get-stringValue>@remex.reference.StringReference(){}[0]
+
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?, #C1: kotlin/Any?, #D1: kotlin/Any?, #E1: kotlin/Any?, #F1: kotlin/Any?> (remex.reference/TripleReference<#A1, #B1, #C1>).tripleValue(remex.adapter/ExportAdapter<#A1, #D1>, remex.adapter/ExportAdapter<#B1, #E1>, remex.adapter/ExportAdapter<#C1, #F1>): kotlin/Triple<#D1, #E1, #F1> // remex.adapter/Converter.tripleValue|tripleValue@remex.reference.TripleReference<0:0,0:1,0:2>(remex.adapter.ExportAdapter<0:0,0:3>;remex.adapter.ExportAdapter<0:1,0:4>;remex.adapter.ExportAdapter<0:2,0:5>){0§<kotlin.Any?>;1§<kotlin.Any?>;2§<kotlin.Any?>;3§<kotlin.Any?>;4§<kotlin.Any?>;5§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?, #C1: kotlin/Any?, #D1: kotlin/Any?> (remex.reference/MapReference<#A1, #B1>).mapValue(remex.adapter/ExportAdapter<#A1, #C1>, remex.adapter/ExportAdapter<#B1, #D1>): kotlin.collections/Map<#C1, #D1> // remex.adapter/Converter.mapValue|mapValue@remex.reference.MapReference<0:0,0:1>(remex.adapter.ExportAdapter<0:0,0:2>;remex.adapter.ExportAdapter<0:1,0:3>){0§<kotlin.Any?>;1§<kotlin.Any?>;2§<kotlin.Any?>;3§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?, #C1: kotlin/Any?, #D1: kotlin/Any?> (remex.reference/PairReference<#A1, #B1>).pairValue(remex.adapter/ExportAdapter<#A1, #C1>, remex.adapter/ExportAdapter<#B1, #D1>): kotlin/Pair<#C1, #D1> // remex.adapter/Converter.pairValue|pairValue@remex.reference.PairReference<0:0,0:1>(remex.adapter.ExportAdapter<0:0,0:2>;remex.adapter.ExportAdapter<0:1,0:3>){0§<kotlin.Any?>;1§<kotlin.Any?>;2§<kotlin.Any?>;3§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?> (#A1).genericValue(remex.adapter/ExportAdapter<#A1, #B1>): #B1 // remex.adapter/Converter.genericValue|genericValue@0:0(remex.adapter.ExportAdapter<0:0,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?> (#A1).modelValue(remex.adapter/ExportAdapter<#A1, #B1>): #B1 // remex.adapter/Converter.modelValue|modelValue@0:0(remex.adapter.ExportAdapter<0:0,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?> (remex.reference/ArrayReference<#A1>).arrayValue(remex.adapter/ExportAdapter<#A1, #B1>): kotlin.collections/List<#B1> // remex.adapter/Converter.arrayValue|arrayValue@remex.reference.ArrayReference<0:0>(remex.adapter.ExportAdapter<0:0,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?> (remex.reference/FlowReference<#A1>).flowValue(remex.adapter/ExportAdapter<#A1, #B1>): kotlinx.coroutines.flow/Flow<#B1> // remex.adapter/Converter.flowValue|flowValue@remex.reference.FlowReference<0:0>(remex.adapter.ExportAdapter<0:0,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?> (remex.reference/ListReference<#A1>).listValue(remex.adapter/ExportAdapter<#A1, #B1>): kotlin.collections/List<#B1> // remex.adapter/Converter.listValue|listValue@remex.reference.ListReference<0:0>(remex.adapter.ExportAdapter<0:0,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?> (remex.reference/OptionalReference<#A1>).optionalModelValue(remex.adapter/ExportAdapter<#A1, #B1>): #B1? // remex.adapter/Converter.optionalModelValue|optionalModelValue@remex.reference.OptionalReference<0:0>(remex.adapter.ExportAdapter<0:0,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?> (remex.reference/SetReference<#A1>).setValue(remex.adapter/ExportAdapter<#A1, #B1>): kotlin.collections/Set<#B1> // remex.adapter/Converter.setValue|setValue@remex.reference.SetReference<0:0>(remex.adapter.ExportAdapter<0:0,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: remex.adapter/Mapper<*, *>, #C1: kotlin/Any?, #D1: kotlin/Any?> (remex.reference/CompositeReference<#A1, #B1>).compositeValue(remex.adapter/Mapper<#A1, #C1>, remex.adapter/TransferAdapter<#C1, #D1>): #A1 // remex.adapter/Converter.compositeValue|compositeValue@remex.reference.CompositeReference<0:0,0:1>(remex.adapter.Mapper<0:0,0:2>;remex.adapter.TransferAdapter<0:2,0:3>){0§<kotlin.Any?>;1§<remex.adapter.Mapper<*,*>>;2§<kotlin.Any?>;3§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> (remex.reference/SealedReference<#A1>).sealedValue(remex.adapter/SealedType<#A1>): #A1 // remex.adapter/Converter.sealedValue|sealedValue@remex.reference.SealedReference<0:0>(remex.adapter.SealedType<0:0>){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> (remex.reference/SealedReference<#A1?>).optionalSealedValue(remex.adapter/SealedType<#A1>): #A1? // remex.adapter/Converter.optionalSealedValue|optionalSealedValue@remex.reference.SealedReference<0:0?>(remex.adapter.SealedType<0:0>){0§<kotlin.Any?>}[0]
+}
+
+abstract interface remex.adapter/TwinScope { // remex.adapter/TwinScope|null[0]
+    abstract fun <#A1: kotlin/Any?> field(kotlin/String, #A1): #A1 // remex.adapter/TwinScope.field|field(kotlin.String;0:0){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> optionalField(kotlin/String, #A1, kotlin/Any): #A1 // remex.adapter/TwinScope.optionalField|optionalField(kotlin.String;0:0;kotlin.Any){0§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?> sealedField(kotlin/String, #A1): #A1 // remex.adapter/TwinScope.sealedField|sealedField(kotlin.String;0:0){0§<kotlin.Any?>}[0]
+    abstract fun model(kotlin/String) // remex.adapter/TwinScope.model|model(kotlin.String){}[0]
+}
+
+abstract interface remex.reference/BooleanReference : remex.reference/ComparableReference<remex.reference/BooleanReference>, remex.reference/TypedReference<kotlin/Boolean> // remex.reference/BooleanReference|null[0]
+
+abstract interface remex.reference/ByteArrayReference : remex.reference/BuiltinReference<remex.reference/ByteArrayReference> // remex.reference/ByteArrayReference|null[0]
+
+abstract interface remex.reference/ByteReference : remex.reference/NumberReference<remex.reference/ByteReference>, remex.reference/TypedReference<kotlin/Byte> // remex.reference/ByteReference|null[0]
+
+abstract interface remex.reference/CharReference : remex.reference/ComparableReference<remex.reference/CharReference>, remex.reference/TypedReference<kotlin/Char> // remex.reference/CharReference|null[0]
+
+abstract interface remex.reference/DoubleReference : remex.reference/NumberReference<remex.reference/DoubleReference>, remex.reference/TypedReference<kotlin/Double> // remex.reference/DoubleReference|null[0]
+
+abstract interface remex.reference/FloatReference : remex.reference/NumberReference<remex.reference/FloatReference>, remex.reference/TypedReference<kotlin/Float> // remex.reference/FloatReference|null[0]
+
+abstract interface remex.reference/IntReference : remex.reference/NumberReference<remex.reference/IntReference>, remex.reference/TypedReference<kotlin/Int> // remex.reference/IntReference|null[0]
+
+abstract interface remex.reference/LongReference : remex.reference/NumberReference<remex.reference/LongReference>, remex.reference/TypedReference<kotlin/Long> // remex.reference/LongReference|null[0]
+
+abstract interface remex.reference/Reference // remex.reference/Reference|null[0]
+
+abstract interface remex.reference/ShortReference : remex.reference/NumberReference<remex.reference/ShortReference>, remex.reference/TypedReference<kotlin/Short> // remex.reference/ShortReference|null[0]
+
+abstract interface remex.reference/StringReference : remex.reference/ComparableReference<remex.reference/StringReference>, remex.reference/TypedReference<kotlin/String> // remex.reference/StringReference|null[0]
+
+final class <#A: kotlin/Any, #B: kotlin/Any?> remex.adapter/SubtypeMapper : remex.adapter/Mapper<#A, #B> { // remex.adapter/SubtypeMapper|null[0]
+    constructor <init>(remex.adapter/Mapper<in #A, #B>, kotlin.reflect/KClass<#A>) // remex.adapter/SubtypeMapper.<init>|<init>(remex.adapter.Mapper<in|1:0,1:1>;kotlin.reflect.KClass<1:0>){}[0]
+
+    final val root // remex.adapter/SubtypeMapper.root|{}root[0]
+        final fun <get-root>(): remex.adapter/Mapper<in #A, #B> // remex.adapter/SubtypeMapper.root.<get-root>|<get-root>(){}[0]
+
+    final fun map(#A): #B // remex.adapter/SubtypeMapper.map|map(1:0){}[0]
+    final fun unmap(#B): #A // remex.adapter/SubtypeMapper.unmap|unmap(1:1){}[0]
+}
+
+final class <#A: kotlin/Any> remex.adapter/NullableSealedAdapter : remex.adapter/TransferAdapter<#A?, remex.reference/SealedReference<#A?>> { // remex.adapter/NullableSealedAdapter|null[0]
+    constructor <init>(remex.adapter/SealedType<#A>) // remex.adapter/NullableSealedAdapter.<init>|<init>(remex.adapter.SealedType<1:0>){}[0]
+
+    final fun (remex.adapter/Converter).convert(remex.reference/SealedReference<#A?>): #A? // remex.adapter/NullableSealedAdapter.convert|convert@remex.adapter.Converter(remex.reference.SealedReference<1:0?>){}[0]
+    final fun (remex.adapter/DescriptorScope<remex.reference/SealedReference<#A?>>).describe() // remex.adapter/NullableSealedAdapter.describe|describe@remex.adapter.DescriptorScope<remex.reference.SealedReference<1:0?>>(){}[0]
+    final fun (remex.adapter/Exporter<remex.reference/SealedReference<#A?>>).describe(): remex.reference/SealedReference<#A?> // remex.adapter/NullableSealedAdapter.describe|describe@remex.adapter.Exporter<remex.reference.SealedReference<1:0?>>(){}[0]
+    final fun (remex.adapter/Importer<#A?>).create(): remex.reference/SealedReference<#A?> // remex.adapter/NullableSealedAdapter.create|create@remex.adapter.Importer<1:0?>(){}[0]
+}
+
+final class <#A: kotlin/Any> remex.adapter/SealedObjectMapper : remex.adapter/Mapper<#A, kotlin/Int> { // remex.adapter/SealedObjectMapper|null[0]
+    constructor <init>(kotlin.collections/List<#A>, kotlin.collections/List<kotlin/Int>) // remex.adapter/SealedObjectMapper.<init>|<init>(kotlin.collections.List<1:0>;kotlin.collections.List<kotlin.Int>){}[0]
+
+    final val objects // remex.adapter/SealedObjectMapper.objects|{}objects[0]
+        final fun <get-objects>(): kotlin.collections/List<#A> // remex.adapter/SealedObjectMapper.objects.<get-objects>|<get-objects>(){}[0]
+    final val sizes // remex.adapter/SealedObjectMapper.sizes|{}sizes[0]
+        final fun <get-sizes>(): kotlin.collections/List<kotlin/Int> // remex.adapter/SealedObjectMapper.sizes.<get-sizes>|<get-sizes>(){}[0]
+
+    final fun map(#A): kotlin/Int // remex.adapter/SealedObjectMapper.map|map(1:0){}[0]
+    final fun positions(#A): kotlin.ranges/IntRange // remex.adapter/SealedObjectMapper.positions|positions(1:0){}[0]
+    final fun unmap(kotlin/Int): #A // remex.adapter/SealedObjectMapper.unmap|unmap(kotlin.Int){}[0]
+}
+
+final class <#A: kotlin/Any?, #B: kotlin/Any?, #C: kotlin/Any?, #D: kotlin/Any?, #E: kotlin/Any?, #F: kotlin/Any?, #G: remex.adapter/Descriptor<#B> & remex.adapter/ImportAdapter<#A, #B>, #H: remex.adapter/Descriptor<#D> & remex.adapter/ImportAdapter<#C, #D>, #I: remex.adapter/Descriptor<#F> & remex.adapter/ImportAdapter<#E, #F>> remex.reference/TripleInputAdapter : remex.adapter/Descriptor<remex.reference/TripleReference<#B, #D, #F>>, remex.adapter/ImportAdapter<kotlin/Triple<#A, #C, #E>, remex.reference/TripleReference<#B, #D, #F>> { // remex.reference/TripleInputAdapter|null[0]
+    constructor <init>(#G, #H, #I) // remex.reference/TripleInputAdapter.<init>|<init>(1:6;1:7;1:8){}[0]
+
+    final fun (remex.adapter/DescriptorScope<remex.reference/TripleReference<#B, #D, #F>>).describe() // remex.reference/TripleInputAdapter.describe|describe@remex.adapter.DescriptorScope<remex.reference.TripleReference<1:1,1:3,1:5>>(){}[0]
+    final fun (remex.adapter/Importer<kotlin/Triple<#A, #C, #E>>).create(): remex.reference/TripleReference<#B, #D, #F> // remex.reference/TripleInputAdapter.create|create@remex.adapter.Importer<kotlin.Triple<1:0,1:2,1:4>>(){}[0]
+}
+
+final class <#A: kotlin/Any?, #B: kotlin/Any?, #C: kotlin/Any?, #D: kotlin/Any?, #E: kotlin/Any?, #F: kotlin/Any?> remex.reference/TripleOutputAdapter : remex.adapter/ExportAdapter<remex.reference/TripleReference<#A, #C, #E>, kotlin/Triple<#B, #D, #F>> { // remex.reference/TripleOutputAdapter|null[0]
+    constructor <init>(remex.adapter/ExportAdapter<#A, #B>, remex.adapter/ExportAdapter<#C, #D>, remex.adapter/ExportAdapter<#E, #F>) // remex.reference/TripleOutputAdapter.<init>|<init>(remex.adapter.ExportAdapter<1:0,1:1>;remex.adapter.ExportAdapter<1:2,1:3>;remex.adapter.ExportAdapter<1:4,1:5>){}[0]
+
+    final fun (remex.adapter/Converter).convert(remex.reference/TripleReference<#A, #C, #E>): kotlin/Triple<#B, #D, #F> // remex.reference/TripleOutputAdapter.convert|convert@remex.adapter.Converter(remex.reference.TripleReference<1:0,1:2,1:4>){}[0]
+    final fun (remex.adapter/Exporter<remex.reference/TripleReference<#A, #C, #E>>).describe(): remex.reference/TripleReference<#A, #C, #E> // remex.reference/TripleOutputAdapter.describe|describe@remex.adapter.Exporter<remex.reference.TripleReference<1:0,1:2,1:4>>(){}[0]
+}
+
+final class <#A: kotlin/Any?, #B: kotlin/Any?, #C: kotlin/Any?, #D: kotlin/Any?, #E: remex.adapter/Descriptor<#B> & remex.adapter/ImportAdapter<#A, #B>, #F: remex.adapter/Descriptor<#D> & remex.adapter/ImportAdapter<#C, #D>> remex.reference/PairInputAdapter : remex.adapter/Descriptor<remex.reference/PairReference<#B, #D>>, remex.adapter/ImportAdapter<kotlin/Pair<#A, #C>, remex.reference/PairReference<#B, #D>> { // remex.reference/PairInputAdapter|null[0]
+    constructor <init>(#E, #F) // remex.reference/PairInputAdapter.<init>|<init>(1:4;1:5){}[0]
+
+    final fun (remex.adapter/DescriptorScope<remex.reference/PairReference<#B, #D>>).describe() // remex.reference/PairInputAdapter.describe|describe@remex.adapter.DescriptorScope<remex.reference.PairReference<1:1,1:3>>(){}[0]
+    final fun (remex.adapter/Importer<kotlin/Pair<#A, #C>>).create(): remex.reference/PairReference<#B, #D> // remex.reference/PairInputAdapter.create|create@remex.adapter.Importer<kotlin.Pair<1:0,1:2>>(){}[0]
+}
+
+final class <#A: kotlin/Any?, #B: kotlin/Any?, #C: kotlin/Any?, #D: kotlin/Any?> remex.reference/MapExportAdapter : remex.adapter/ExportAdapter<remex.reference/MapReference<#B, #D>, kotlin.collections/Map<#A, #C>> { // remex.reference/MapExportAdapter|null[0]
+    constructor <init>(remex.adapter/ExportAdapter<#B, #A>, remex.adapter/ExportAdapter<#D, #C>) // remex.reference/MapExportAdapter.<init>|<init>(remex.adapter.ExportAdapter<1:1,1:0>;remex.adapter.ExportAdapter<1:3,1:2>){}[0]
+
+    final fun (remex.adapter/Converter).convert(remex.reference/MapReference<#B, #D>): kotlin.collections/Map<#A, #C> // remex.reference/MapExportAdapter.convert|convert@remex.adapter.Converter(remex.reference.MapReference<1:1,1:3>){}[0]
+    final fun (remex.adapter/Exporter<remex.reference/MapReference<#B, #D>>).describe(): remex.reference/MapReference<#B, #D> // remex.reference/MapExportAdapter.describe|describe@remex.adapter.Exporter<remex.reference.MapReference<1:1,1:3>>(){}[0]
+}
+
+final class <#A: kotlin/Any?, #B: kotlin/Any?, #C: kotlin/Any?, #D: kotlin/Any?> remex.reference/PairOutputAdapter : remex.adapter/ExportAdapter<remex.reference/PairReference<#A, #C>, kotlin/Pair<#B, #D>> { // remex.reference/PairOutputAdapter|null[0]
+    constructor <init>(remex.adapter/ExportAdapter<#A, #B>, remex.adapter/ExportAdapter<#C, #D>) // remex.reference/PairOutputAdapter.<init>|<init>(remex.adapter.ExportAdapter<1:0,1:1>;remex.adapter.ExportAdapter<1:2,1:3>){}[0]
+
+    final fun (remex.adapter/Converter).convert(remex.reference/PairReference<#A, #C>): kotlin/Pair<#B, #D> // remex.reference/PairOutputAdapter.convert|convert@remex.adapter.Converter(remex.reference.PairReference<1:0,1:2>){}[0]
+    final fun (remex.adapter/Exporter<remex.reference/PairReference<#A, #C>>).describe(): remex.reference/PairReference<#A, #C> // remex.reference/PairOutputAdapter.describe|describe@remex.adapter.Exporter<remex.reference.PairReference<1:0,1:2>>(){}[0]
+}
+
+final class <#A: kotlin/Any?, #B: kotlin/Any?, #C: kotlin/Any?> remex.reference/ArrayExportAdapter : remex.adapter/ExportAdapter<remex.reference/ArrayReference<#B>, #C> { // remex.reference/ArrayExportAdapter|null[0]
+    constructor <init>(remex.adapter/ExportAdapter<#B, #A>, kotlin/Function1<kotlin.collections/List<#A>, #C>) // remex.reference/ArrayExportAdapter.<init>|<init>(remex.adapter.ExportAdapter<1:1,1:0>;kotlin.Function1<kotlin.collections.List<1:0>,1:2>){}[0]
+
+    final fun (remex.adapter/Converter).convert(remex.reference/ArrayReference<#B>): #C // remex.reference/ArrayExportAdapter.convert|convert@remex.adapter.Converter(remex.reference.ArrayReference<1:1>){}[0]
+    final fun (remex.adapter/Exporter<remex.reference/ArrayReference<#B>>).describe(): remex.reference/ArrayReference<#B> // remex.reference/ArrayExportAdapter.describe|describe@remex.adapter.Exporter<remex.reference.ArrayReference<1:1>>(){}[0]
+}
+
+final class <#A: kotlin/Any?, #B: kotlin/Any?> remex.adapter/GenericAdapter : remex.adapter/TransferAdapter<#A, #B> { // remex.adapter/GenericAdapter|null[0]
+    constructor <init>(remex.adapter/TransferAdapter<#A, #B>) // remex.adapter/GenericAdapter.<init>|<init>(remex.adapter.TransferAdapter<1:0,1:1>){}[0]
+
+    final fun (remex.adapter/Converter).convert(#B): #A // remex.adapter/GenericAdapter.convert|convert@remex.adapter.Converter(1:1){}[0]
+    final fun (remex.adapter/DescriptorScope<#B>).describe() // remex.adapter/GenericAdapter.describe|describe@remex.adapter.DescriptorScope<1:1>(){}[0]
+    final fun (remex.adapter/Exporter<#B>).describe(): #B // remex.adapter/GenericAdapter.describe|describe@remex.adapter.Exporter<1:1>(){}[0]
+    final fun (remex.adapter/Importer<#A>).create(): #B // remex.adapter/GenericAdapter.create|create@remex.adapter.Importer<1:0>(){}[0]
+}
+
+final class <#A: kotlin/Any?, #B: kotlin/Any?> remex.reference/FlowExportAdapter : remex.adapter/ExportAdapter<remex.reference/FlowReference<#B>, kotlinx.coroutines.flow/Flow<#A>> { // remex.reference/FlowExportAdapter|null[0]
+    constructor <init>(remex.adapter/ExportAdapter<#B, #A>) // remex.reference/FlowExportAdapter.<init>|<init>(remex.adapter.ExportAdapter<1:1,1:0>){}[0]
+
+    final fun (remex.adapter/Converter).convert(remex.reference/FlowReference<#B>): kotlinx.coroutines.flow/Flow<#A> // remex.reference/FlowExportAdapter.convert|convert@remex.adapter.Converter(remex.reference.FlowReference<1:1>){}[0]
+    final fun (remex.adapter/Exporter<remex.reference/FlowReference<#B>>).describe(): remex.reference/FlowReference<#B> // remex.reference/FlowExportAdapter.describe|describe@remex.adapter.Exporter<remex.reference.FlowReference<1:1>>(){}[0]
+}
+
+final class <#A: kotlin/Any?, #B: kotlin/Any?> remex.reference/ListExportAdapter : remex.adapter/ExportAdapter<remex.reference/ListReference<#B>, kotlin.collections/List<#A>> { // remex.reference/ListExportAdapter|null[0]
+    constructor <init>(remex.adapter/ExportAdapter<#B, #A>) // remex.reference/ListExportAdapter.<init>|<init>(remex.adapter.ExportAdapter<1:1,1:0>){}[0]
+
+    final fun (remex.adapter/Converter).convert(remex.reference/ListReference<#B>): kotlin.collections/List<#A> // remex.reference/ListExportAdapter.convert|convert@remex.adapter.Converter(remex.reference.ListReference<1:1>){}[0]
+    final fun (remex.adapter/Exporter<remex.reference/ListReference<#B>>).describe(): remex.reference/ListReference<#B> // remex.reference/ListExportAdapter.describe|describe@remex.adapter.Exporter<remex.reference.ListReference<1:1>>(){}[0]
+}
+
+final class <#A: kotlin/Any?, #B: kotlin/Any?> remex.reference/OptionalAdapter : remex.adapter/Descriptor<remex.reference/OptionalReference<#B>>, remex.adapter/ImportAdapter<#A?, remex.reference/OptionalReference<#B>> { // remex.reference/OptionalAdapter|null[0]
+    constructor <init>(remex.adapter/ImportAdapter<#A, #B>, remex.adapter/Descriptor<#B>) // remex.reference/OptionalAdapter.<init>|<init>(remex.adapter.ImportAdapter<1:0,1:1>;remex.adapter.Descriptor<1:1>){}[0]
+
+    final val adapter // remex.reference/OptionalAdapter.adapter|{}adapter[0]
+        final fun <get-adapter>(): remex.adapter/ImportAdapter<#A, #B> // remex.reference/OptionalAdapter.adapter.<get-adapter>|<get-adapter>(){}[0]
+
+    final fun (remex.adapter/DescriptorScope<remex.reference/OptionalReference<#B>>).describe() // remex.reference/OptionalAdapter.describe|describe@remex.adapter.DescriptorScope<remex.reference.OptionalReference<1:1>>(){}[0]
+    final fun (remex.adapter/Importer<#A?>).create(): remex.reference/OptionalReference<#B> // remex.reference/OptionalAdapter.create|create@remex.adapter.Importer<1:0?>(){}[0]
+}
+
+final class <#A: kotlin/Any?, #B: kotlin/Any?> remex.reference/OptionalExportAdapter : remex.adapter/ExportAdapter<remex.reference/OptionalReference<#B>, #A?> { // remex.reference/OptionalExportAdapter|null[0]
+    constructor <init>(remex.adapter/ExportAdapter<#B, #A>) // remex.reference/OptionalExportAdapter.<init>|<init>(remex.adapter.ExportAdapter<1:1,1:0>){}[0]
+
+    final fun (remex.adapter/Converter).convert(remex.reference/OptionalReference<#B>): #A? // remex.reference/OptionalExportAdapter.convert|convert@remex.adapter.Converter(remex.reference.OptionalReference<1:1>){}[0]
+    final fun (remex.adapter/Exporter<remex.reference/OptionalReference<#B>>).describe(): remex.reference/OptionalReference<#B> // remex.reference/OptionalExportAdapter.describe|describe@remex.adapter.Exporter<remex.reference.OptionalReference<1:1>>(){}[0]
+}
+
+final class <#A: kotlin/Any?, #B: kotlin/Any?> remex.reference/SetExportAdapter : remex.adapter/ExportAdapter<remex.reference/SetReference<#B>, kotlin.collections/Set<#A>> { // remex.reference/SetExportAdapter|null[0]
+    constructor <init>(remex.adapter/ExportAdapter<#B, #A>) // remex.reference/SetExportAdapter.<init>|<init>(remex.adapter.ExportAdapter<1:1,1:0>){}[0]
+
+    final fun (remex.adapter/Converter).convert(remex.reference/SetReference<#B>): kotlin.collections/Set<#A> // remex.reference/SetExportAdapter.convert|convert@remex.adapter.Converter(remex.reference.SetReference<1:1>){}[0]
+    final fun (remex.adapter/Exporter<remex.reference/SetReference<#B>>).describe(): remex.reference/SetReference<#B> // remex.reference/SetExportAdapter.describe|describe@remex.adapter.Exporter<remex.reference.SetReference<1:1>>(){}[0]
+}
+
+final class <#A: kotlin/Any?, #B: remex.adapter/Mapper<*, *>, #C: kotlin/Any?, #D: kotlin/Any?> remex.reference/CompositeAdapter : remex.adapter/TransferAdapter<#A, remex.reference/CompositeReference<#A, #B>> { // remex.reference/CompositeAdapter|null[0]
+    constructor <init>(remex.adapter/Mapper<#A, #C>, remex.adapter/TransferAdapter<#C, #D>) // remex.reference/CompositeAdapter.<init>|<init>(remex.adapter.Mapper<1:0,1:2>;remex.adapter.TransferAdapter<1:2,1:3>){}[0]
+
+    final fun (remex.adapter/Converter).convert(remex.reference/CompositeReference<#A, #B>): #A // remex.reference/CompositeAdapter.convert|convert@remex.adapter.Converter(remex.reference.CompositeReference<1:0,1:1>){}[0]
+    final fun (remex.adapter/DescriptorScope<remex.reference/CompositeReference<#A, #B>>).describe() // remex.reference/CompositeAdapter.describe|describe@remex.adapter.DescriptorScope<remex.reference.CompositeReference<1:0,1:1>>(){}[0]
+    final fun (remex.adapter/Exporter<remex.reference/CompositeReference<#A, #B>>).describe(): remex.reference/CompositeReference<#A, #B> // remex.reference/CompositeAdapter.describe|describe@remex.adapter.Exporter<remex.reference.CompositeReference<1:0,1:1>>(){}[0]
+    final fun (remex.adapter/Importer<#A>).create(): remex.reference/CompositeReference<#A, #B> // remex.reference/CompositeAdapter.create|create@remex.adapter.Importer<1:0>(){}[0]
+}
+
+final class <#A: kotlin/Any?, #B: remex.reference/Reference> remex.reference/StreamAdapter : remex.adapter/Descriptor<#B>, remex.adapter/ImportAdapter<#A, #B> { // remex.reference/StreamAdapter|null[0]
+    final fun (remex.adapter/DescriptorScope<#B>).describe() // remex.reference/StreamAdapter.describe|describe@remex.adapter.DescriptorScope<1:1>(){}[0]
+    final fun (remex.adapter/Importer<#A>).create(): #B // remex.reference/StreamAdapter.create|create@remex.adapter.Importer<1:0>(){}[0]
+
+    final object Companion { // remex.reference/StreamAdapter.Companion|null[0]
+        final fun <#A2: kotlin/Any?, #B2: kotlin/Any?, #C2: kotlin/Any?, #D2: kotlin/Any?> map(remex.adapter/ImportAdapter<#A2, #C2>, remex.adapter/ImportAdapter<#B2, #D2>): remex.reference/StreamAdapter<kotlin.collections/Map<#A2, #B2>, remex.reference/MapReference<#C2, #D2>> // remex.reference/StreamAdapter.Companion.map|map(remex.adapter.ImportAdapter<0:0,0:2>;remex.adapter.ImportAdapter<0:1,0:3>){0§<kotlin.Any?>;1§<kotlin.Any?>;2§<kotlin.Any?>;3§<kotlin.Any?>}[0]
+        final fun <#A2: kotlin/Any?, #B2: kotlin/Any?, #C2: kotlin/Any?> primitiveArray(kotlin/Function1<#A2, kotlin.collections/List<#B2>>, remex.adapter/ImportAdapter<#B2, #C2>): remex.reference/StreamAdapter<#A2, remex.reference/ArrayReference<#C2>> // remex.reference/StreamAdapter.Companion.primitiveArray|primitiveArray(kotlin.Function1<0:0,kotlin.collections.List<0:1>>;remex.adapter.ImportAdapter<0:1,0:2>){0§<kotlin.Any?>;1§<kotlin.Any?>;2§<kotlin.Any?>}[0]
+        final fun <#A2: kotlin/Any?, #B2: kotlin/Any?> array(remex.adapter/ImportAdapter<#A2, #B2>): remex.reference/StreamAdapter<kotlin/Array<#A2>, remex.reference/ArrayReference<#B2>> // remex.reference/StreamAdapter.Companion.array|array(remex.adapter.ImportAdapter<0:0,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+        final fun <#A2: kotlin/Any?, #B2: kotlin/Any?> collector(remex.adapter/ExportAdapter<#B2, #A2>): remex.reference/StreamAdapter<kotlinx.coroutines.flow/FlowCollector<#A2>, remex.reference/FlowCollectorReference<#B2>> // remex.reference/StreamAdapter.Companion.collector|collector(remex.adapter.ExportAdapter<0:1,0:0>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+        final fun <#A2: kotlin/Any?, #B2: kotlin/Any?> flow(remex.adapter/ImportAdapter<#A2, #B2>): remex.reference/StreamAdapter<kotlinx.coroutines.flow/Flow<#A2>, remex.reference/FlowReference<#B2>> // remex.reference/StreamAdapter.Companion.flow|flow(remex.adapter.ImportAdapter<0:0,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+        final fun <#A2: kotlin/Any?, #B2: kotlin/Any?> list(remex.adapter/ImportAdapter<#A2, #B2>): remex.reference/StreamAdapter<kotlin.collections/List<#A2>, remex.reference/ListReference<#B2>> // remex.reference/StreamAdapter.Companion.list|list(remex.adapter.ImportAdapter<0:0,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+        final fun <#A2: kotlin/Any?, #B2: kotlin/Any?> set(remex.adapter/ImportAdapter<#A2, #B2>): remex.reference/StreamAdapter<kotlin.collections/Set<#A2>, remex.reference/SetReference<#B2>> // remex.reference/StreamAdapter.Companion.set|set(remex.adapter.ImportAdapter<0:0,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+    }
+}
+
+final class <#A: kotlin/Any?> remex.reference/HandleAdapter : remex.adapter/TransferAdapter<remex.handle/ServerHandle<#A>, remex.reference/HandleReference<#A>> { // remex.reference/HandleAdapter|null[0]
+    final fun (remex.adapter/Converter).convert(remex.reference/HandleReference<#A>): remex.handle/ServerHandle<#A> // remex.reference/HandleAdapter.convert|convert@remex.adapter.Converter(remex.reference.HandleReference<1:0>){}[0]
+    final fun (remex.adapter/DescriptorScope<remex.reference/HandleReference<#A>>).describe() // remex.reference/HandleAdapter.describe|describe@remex.adapter.DescriptorScope<remex.reference.HandleReference<1:0>>(){}[0]
+    final fun (remex.adapter/Exporter<remex.reference/HandleReference<#A>>).describe(): remex.reference/HandleReference<#A> // remex.reference/HandleAdapter.describe|describe@remex.adapter.Exporter<remex.reference.HandleReference<1:0>>(){}[0]
+    final fun (remex.adapter/Importer<remex.handle/ServerHandle<#A>>).create(): remex.reference/HandleReference<#A> // remex.reference/HandleAdapter.create|create@remex.adapter.Importer<remex.handle.ServerHandle<1:0>>(){}[0]
+
+    final object Companion { // remex.reference/HandleAdapter.Companion|null[0]
+        final fun <#A2: kotlin/Any?> of(): remex.reference/HandleAdapter<#A2> // remex.reference/HandleAdapter.Companion.of|of(){0§<kotlin.Any?>}[0]
+    }
+}
+
+final class <#A: kotlin/Any?> remex.reference/ResourceAdapter : remex.adapter/TransferAdapter<remex.resource/ResourceHandle<#A>, remex.reference/ResourceReference<#A>> { // remex.reference/ResourceAdapter|null[0]
+    final fun (remex.adapter/Converter).convert(remex.reference/ResourceReference<#A>): remex.resource/ResourceHandle<#A> // remex.reference/ResourceAdapter.convert|convert@remex.adapter.Converter(remex.reference.ResourceReference<1:0>){}[0]
+    final fun (remex.adapter/DescriptorScope<remex.reference/ResourceReference<#A>>).describe() // remex.reference/ResourceAdapter.describe|describe@remex.adapter.DescriptorScope<remex.reference.ResourceReference<1:0>>(){}[0]
+    final fun (remex.adapter/Exporter<remex.reference/ResourceReference<#A>>).describe(): remex.reference/ResourceReference<#A> // remex.reference/ResourceAdapter.describe|describe@remex.adapter.Exporter<remex.reference.ResourceReference<1:0>>(){}[0]
+    final fun (remex.adapter/Importer<remex.resource/ResourceHandle<#A>>).create(): remex.reference/ResourceReference<#A> // remex.reference/ResourceAdapter.create|create@remex.adapter.Importer<remex.resource.ResourceHandle<1:0>>(){}[0]
+
+    final object Companion { // remex.reference/ResourceAdapter.Companion|null[0]
+        final fun <#A2: kotlin/Any?> of(): remex.reference/ResourceAdapter<#A2> // remex.reference/ResourceAdapter.Companion.of|of(){0§<kotlin.Any?>}[0]
+    }
+}
+
+final class <#A: kotlin/Enum<#A>> remex.adapter/EnumMapper : remex.adapter/Mapper<#A, kotlin/Int> { // remex.adapter/EnumMapper|null[0]
+    constructor <init>(kotlin.collections/List<#A>) // remex.adapter/EnumMapper.<init>|<init>(kotlin.collections.List<1:0>){}[0]
+
+    final val entries // remex.adapter/EnumMapper.entries|{}entries[0]
+        final fun <get-entries>(): kotlin.collections/List<#A> // remex.adapter/EnumMapper.entries.<get-entries>|<get-entries>(){}[0]
+
+    final fun map(#A): kotlin/Int // remex.adapter/EnumMapper.map|map(1:0){}[0]
+    final fun unmap(kotlin/Int): #A // remex.adapter/EnumMapper.unmap|unmap(kotlin.Int){}[0]
+}
+
+final class <#A: kotlin/Function<*>> remex.adapter/ClientCallbackAdapter { // remex.adapter/ClientCallbackAdapter|null[0]
+    constructor <init>(kotlin.collections/List<remex.adapter/ExportAdapter<*, *>>, remex.adapter/ImportAdapter<*, *>?, kotlin.coroutines/SuspendFunction2<#A, kotlin.collections/List<kotlin/Any?>, kotlin/Any?>) // remex.adapter/ClientCallbackAdapter.<init>|<init>(kotlin.collections.List<remex.adapter.ExportAdapter<*,*>>;remex.adapter.ImportAdapter<*,*>?;kotlin.coroutines.SuspendFunction2<1:0,kotlin.collections.List<kotlin.Any?>,kotlin.Any?>){}[0]
+
+    final val call // remex.adapter/ClientCallbackAdapter.call|{}call[0]
+        final fun <get-call>(): kotlin.coroutines/SuspendFunction2<#A, kotlin.collections/List<kotlin/Any?>, kotlin/Any?> // remex.adapter/ClientCallbackAdapter.call.<get-call>|<get-call>(){}[0]
+    final val result // remex.adapter/ClientCallbackAdapter.result|{}result[0]
+        final fun <get-result>(): remex.adapter/ImportAdapter<*, *>? // remex.adapter/ClientCallbackAdapter.result.<get-result>|<get-result>(){}[0]
+    final val values // remex.adapter/ClientCallbackAdapter.values|{}values[0]
+        final fun <get-values>(): kotlin.collections/List<remex.adapter/ExportAdapter<*, *>> // remex.adapter/ClientCallbackAdapter.values.<get-values>|<get-values>(){}[0]
+}
+
+final class remex.adapter/SealedCase { // remex.adapter/SealedCase|null[0]
+    constructor <init>(kotlin/Short, kotlin.reflect/KClass<*>, kotlin/Any) // remex.adapter/SealedCase.<init>|<init>(kotlin.Short;kotlin.reflect.KClass<*>;kotlin.Any){}[0]
+
+    final val adapter // remex.adapter/SealedCase.adapter|{}adapter[0]
+        final fun <get-adapter>(): kotlin/Any // remex.adapter/SealedCase.adapter.<get-adapter>|<get-adapter>(){}[0]
+    final val index // remex.adapter/SealedCase.index|{}index[0]
+        final fun <get-index>(): kotlin/Short // remex.adapter/SealedCase.index.<get-index>|<get-index>(){}[0]
+    final val type // remex.adapter/SealedCase.type|{}type[0]
+        final fun <get-type>(): kotlin.reflect/KClass<*> // remex.adapter/SealedCase.type.<get-type>|<get-type>(){}[0]
+}
+
+final class remex/LimitExceededException : kotlin/IllegalStateException { // remex/LimitExceededException|null[0]
+    constructor <init>(kotlin/String) // remex/LimitExceededException.<init>|<init>(kotlin.String){}[0]
+
+    final val limit // remex/LimitExceededException.limit|{}limit[0]
+        final fun <get-limit>(): kotlin/String // remex/LimitExceededException.limit.<get-limit>|<get-limit>(){}[0]
+}
+
+final class remex/ProgramAbortedException : kotlin/IllegalStateException { // remex/ProgramAbortedException|null[0]
+    constructor <init>(kotlin/Int) // remex/ProgramAbortedException.<init>|<init>(kotlin.Int){}[0]
+
+    final val exitCode // remex/ProgramAbortedException.exitCode|{}exitCode[0]
+        final fun <get-exitCode>(): kotlin/Int // remex/ProgramAbortedException.exitCode.<get-exitCode>|<get-exitCode>(){}[0]
+}
+
+final object remex.adapter/NullableTypeArgument // remex.adapter/NullableTypeArgument|null[0]
+
+final object remex.reference/BuiltinAdapters { // remex.reference/BuiltinAdapters|null[0]
+    final val Boolean // remex.reference/BuiltinAdapters.Boolean|{}Boolean[0]
+        final fun <get-Boolean>(): remex.reference/BuiltinAdapter<kotlin/Boolean, remex.reference/BooleanReference> // remex.reference/BuiltinAdapters.Boolean.<get-Boolean>|<get-Boolean>(){}[0]
+    final val Byte // remex.reference/BuiltinAdapters.Byte|{}Byte[0]
+        final fun <get-Byte>(): remex.reference/BuiltinAdapter<kotlin/Byte, remex.reference/ByteReference> // remex.reference/BuiltinAdapters.Byte.<get-Byte>|<get-Byte>(){}[0]
+    final val ByteArray // remex.reference/BuiltinAdapters.ByteArray|{}ByteArray[0]
+        final fun <get-ByteArray>(): remex.reference/BuiltinAdapter<kotlin/ByteArray, remex.reference/ByteArrayReference> // remex.reference/BuiltinAdapters.ByteArray.<get-ByteArray>|<get-ByteArray>(){}[0]
+    final val Char // remex.reference/BuiltinAdapters.Char|{}Char[0]
+        final fun <get-Char>(): remex.reference/BuiltinAdapter<kotlin/Char, remex.reference/CharReference> // remex.reference/BuiltinAdapters.Char.<get-Char>|<get-Char>(){}[0]
+    final val Double // remex.reference/BuiltinAdapters.Double|{}Double[0]
+        final fun <get-Double>(): remex.reference/BuiltinAdapter<kotlin/Double, remex.reference/DoubleReference> // remex.reference/BuiltinAdapters.Double.<get-Double>|<get-Double>(){}[0]
+    final val Float // remex.reference/BuiltinAdapters.Float|{}Float[0]
+        final fun <get-Float>(): remex.reference/BuiltinAdapter<kotlin/Float, remex.reference/FloatReference> // remex.reference/BuiltinAdapters.Float.<get-Float>|<get-Float>(){}[0]
+    final val Int // remex.reference/BuiltinAdapters.Int|{}Int[0]
+        final fun <get-Int>(): remex.reference/BuiltinAdapter<kotlin/Int, remex.reference/IntReference> // remex.reference/BuiltinAdapters.Int.<get-Int>|<get-Int>(){}[0]
+    final val Long // remex.reference/BuiltinAdapters.Long|{}Long[0]
+        final fun <get-Long>(): remex.reference/BuiltinAdapter<kotlin/Long, remex.reference/LongReference> // remex.reference/BuiltinAdapters.Long.<get-Long>|<get-Long>(){}[0]
+    final val NullableBoolean // remex.reference/BuiltinAdapters.NullableBoolean|{}NullableBoolean[0]
+        final fun <get-NullableBoolean>(): remex.adapter/TransferAdapter<kotlin/Boolean?, remex.reference/OptionalReference<remex.reference/BooleanReference>> // remex.reference/BuiltinAdapters.NullableBoolean.<get-NullableBoolean>|<get-NullableBoolean>(){}[0]
+    final val NullableByte // remex.reference/BuiltinAdapters.NullableByte|{}NullableByte[0]
+        final fun <get-NullableByte>(): remex.adapter/TransferAdapter<kotlin/Byte?, remex.reference/OptionalReference<remex.reference/ByteReference>> // remex.reference/BuiltinAdapters.NullableByte.<get-NullableByte>|<get-NullableByte>(){}[0]
+    final val NullableByteArray // remex.reference/BuiltinAdapters.NullableByteArray|{}NullableByteArray[0]
+        final fun <get-NullableByteArray>(): remex.adapter/TransferAdapter<kotlin/ByteArray?, remex.reference/OptionalReference<remex.reference/ByteArrayReference>> // remex.reference/BuiltinAdapters.NullableByteArray.<get-NullableByteArray>|<get-NullableByteArray>(){}[0]
+    final val NullableChar // remex.reference/BuiltinAdapters.NullableChar|{}NullableChar[0]
+        final fun <get-NullableChar>(): remex.adapter/TransferAdapter<kotlin/Char?, remex.reference/OptionalReference<remex.reference/CharReference>> // remex.reference/BuiltinAdapters.NullableChar.<get-NullableChar>|<get-NullableChar>(){}[0]
+    final val NullableDouble // remex.reference/BuiltinAdapters.NullableDouble|{}NullableDouble[0]
+        final fun <get-NullableDouble>(): remex.adapter/TransferAdapter<kotlin/Double?, remex.reference/OptionalReference<remex.reference/DoubleReference>> // remex.reference/BuiltinAdapters.NullableDouble.<get-NullableDouble>|<get-NullableDouble>(){}[0]
+    final val NullableFloat // remex.reference/BuiltinAdapters.NullableFloat|{}NullableFloat[0]
+        final fun <get-NullableFloat>(): remex.adapter/TransferAdapter<kotlin/Float?, remex.reference/OptionalReference<remex.reference/FloatReference>> // remex.reference/BuiltinAdapters.NullableFloat.<get-NullableFloat>|<get-NullableFloat>(){}[0]
+    final val NullableInt // remex.reference/BuiltinAdapters.NullableInt|{}NullableInt[0]
+        final fun <get-NullableInt>(): remex.adapter/TransferAdapter<kotlin/Int?, remex.reference/OptionalReference<remex.reference/IntReference>> // remex.reference/BuiltinAdapters.NullableInt.<get-NullableInt>|<get-NullableInt>(){}[0]
+    final val NullableLong // remex.reference/BuiltinAdapters.NullableLong|{}NullableLong[0]
+        final fun <get-NullableLong>(): remex.adapter/TransferAdapter<kotlin/Long?, remex.reference/OptionalReference<remex.reference/LongReference>> // remex.reference/BuiltinAdapters.NullableLong.<get-NullableLong>|<get-NullableLong>(){}[0]
+    final val NullableShort // remex.reference/BuiltinAdapters.NullableShort|{}NullableShort[0]
+        final fun <get-NullableShort>(): remex.adapter/TransferAdapter<kotlin/Short?, remex.reference/OptionalReference<remex.reference/ShortReference>> // remex.reference/BuiltinAdapters.NullableShort.<get-NullableShort>|<get-NullableShort>(){}[0]
+    final val NullableString // remex.reference/BuiltinAdapters.NullableString|{}NullableString[0]
+        final fun <get-NullableString>(): remex.adapter/TransferAdapter<kotlin/String?, remex.reference/OptionalReference<remex.reference/StringReference>> // remex.reference/BuiltinAdapters.NullableString.<get-NullableString>|<get-NullableString>(){}[0]
+    final val Short // remex.reference/BuiltinAdapters.Short|{}Short[0]
+        final fun <get-Short>(): remex.reference/BuiltinAdapter<kotlin/Short, remex.reference/ShortReference> // remex.reference/BuiltinAdapters.Short.<get-Short>|<get-Short>(){}[0]
+    final val String // remex.reference/BuiltinAdapters.String|{}String[0]
+        final fun <get-String>(): remex.reference/BuiltinAdapter<kotlin/String, remex.reference/StringReference> // remex.reference/BuiltinAdapters.String.<get-String>|<get-String>(){}[0]
+}
+
+final val remex.adapter/self // remex.adapter/self|@0:0{0§<kotlin.Any?>}self[0]
+    final fun <#A1: kotlin/Any?> (#A1).<get-self>(): #A1 // remex.adapter/self.<get-self>|<get-self>@0:0(){0§<kotlin.Any?>}[0]
+
+final fun <#A: kotlin/Any> (remex.adapter/Importer<#A>).remex.adapter/createSealed(remex.adapter/SealedType<#A>): remex.reference/SealedReference<#A> // remex.adapter/createSealed|createSealed@remex.adapter.Importer<0:0>(remex.adapter.SealedType<0:0>){0§<kotlin.Any>}[0]
+final fun <#A: kotlin/Any?> (remex.adapter/Converter).remex.adapter/convertSealed(remex.reference/SealedReference<#A>, remex.adapter/SealedType<#A>): #A // remex.adapter/convertSealed|convertSealed@remex.adapter.Converter(remex.reference.SealedReference<0:0>;remex.adapter.SealedType<0:0>){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> (remex.adapter/DescriptorScope<remex.reference/SealedReference<#A>>).remex.adapter/describeSealedProperty() // remex.adapter/describeSealedProperty|describeSealedProperty@remex.adapter.DescriptorScope<remex.reference.SealedReference<0:0>>(){0§<kotlin.Any?>}[0]
+final fun <#A: kotlin/Any?> (remex.adapter/Exporter<remex.reference/SealedReference<#A>>).remex.adapter/describeSealed(remex.adapter/SealedType<#A>): remex.reference/SealedReference<#A> // remex.adapter/describeSealed|describeSealed@remex.adapter.Exporter<remex.reference.SealedReference<0:0>>(remex.adapter.SealedType<0:0>){0§<kotlin.Any?>}[0]

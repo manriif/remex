@@ -1,0 +1,77 @@
+// FILE: test/CipherClientServiceApi.kt
+
+@file:Suppress("DEPRECATION")
+@file:OptIn(
+  test.Internal::class,
+  test.Delicate::class,
+  Experimental::class,
+)
+
+package test
+
+import kotlin.Int
+import kotlin.OptIn
+import kotlin.Suppress
+import remex.client.service.ServiceContainer
+import test.Experimental
+
+@Internal
+@Delicate
+public suspend fun ServiceContainer<out CipherClientService.Provider>.legacy(): Int = services[CipherClientService].`legacy$29ec5f2b`(Unit)
+
+@Internal
+public suspend fun ServiceContainer<out CipherClientService.Provider>.current(): Int = services[CipherClientService].`current$10b5d312`(Unit)
+
+// FILE: test/dsl/CipherClientServiceDsl.kt
+
+@file:Suppress(
+  "FunctionName",
+  "DEPRECATION",
+)
+@file:OptIn(
+  RemexGeneratedApi::class,
+  Internal::class,
+  Delicate::class,
+  Experimental::class,
+)
+
+package test.dsl
+
+import kotlin.OptIn
+import kotlin.Suppress
+import remex.`annotation`.RemexGeneratedApi
+import remex.client.dsl.BlockScope
+import remex.reference.HandleReference
+import remex.reference.IntReference
+import test.CipherClientService
+import test.Delicate
+import test.Experimental
+import test.Internal
+import test.Raw
+
+@Internal
+@Delicate
+context(provider: CipherClientService.Provider, scope: BlockScope<*>)
+public fun Legacy(): IntReference {
+  return with(scope) { provider[CipherClientService].`legacy$29ec5f2b`() }
+}
+
+@Internal
+context(provider: CipherClientService.Provider, scope: BlockScope<*>)
+public fun Current(): IntReference {
+  return with(scope) { provider[CipherClientService].`current$10b5d312`() }
+}
+
+@Internal
+@Experimental
+context(provider: CipherClientService.Provider, scope: BlockScope<*>)
+public fun HandleReference<Raw>.Size(): IntReference {
+  return with(scope) { provider[CipherClientService].`size$c95582d5`(this@Size) }
+}
+
+@Internal
+@Experimental
+context(provider: CipherClientService.Provider, scope: BlockScope<*>)
+public fun HandleReference<Raw>.Read(): IntReference {
+  return with(scope) { provider[CipherClientService].`read$64a4e1c3`(this@Read) }
+}

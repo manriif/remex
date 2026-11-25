@@ -1,0 +1,198 @@
+public final class remex/server/ExpiredLambdaException : java/lang/IllegalStateException {
+}
+
+public abstract interface class remex/server/RemexServer : java/lang/AutoCloseable {
+	public static final field Companion Lremex/server/RemexServer$Companion;
+	public abstract fun join (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class remex/server/RemexServer$Companion {
+	public final fun local (Lremex/server/ServerEnvironmentFactory;Lremex/transport/ServerTransport;Lkotlin/coroutines/CoroutineContext;Lkotlinx/coroutines/CoroutineDispatcher;Lremex/server/ServerObserver;)Lremex/server/RemexServer;
+	public static synthetic fun local$default (Lremex/server/RemexServer$Companion;Lremex/server/ServerEnvironmentFactory;Lremex/transport/ServerTransport;Lkotlin/coroutines/CoroutineContext;Lkotlinx/coroutines/CoroutineDispatcher;Lremex/server/ServerObserver;ILjava/lang/Object;)Lremex/server/RemexServer;
+	public final fun remote (Lremex/server/ServerEnvironmentFactory;Lremex/transport/ServerTransport;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/CoroutineContext;Lkotlinx/coroutines/CoroutineDispatcher;Lremex/server/ServerObserver;)Lremex/server/RemexServer;
+	public static synthetic fun remote$default (Lremex/server/RemexServer$Companion;Lremex/server/ServerEnvironmentFactory;Lremex/transport/ServerTransport;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/CoroutineContext;Lkotlinx/coroutines/CoroutineDispatcher;Lremex/server/ServerObserver;ILjava/lang/Object;)Lremex/server/RemexServer;
+}
+
+public abstract interface class remex/server/ServerEnvironmentFactory {
+	public abstract fun install (Lremex/server/service/ServerServiceRegistrar;)V
+}
+
+public final class remex/server/ServerLimits {
+	public fun <init> ()V
+	public synthetic fun <init> (IIJIIIIJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (IIJIIIIJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getCollectionSize ()I
+	public final fun getDepth ()I
+	public final fun getFlowBuffer ()I
+	public final fun getInstructions ()J
+	public final fun getInvocations ()I
+	public final fun getPrograms ()I
+	public final fun getStringLength ()I
+	public final fun getTimeout-UwyO8pc ()J
+}
+
+public abstract interface class remex/server/ServerObserver {
+	public fun closeFailed (Ljava/lang/AutoCloseable;Ljava/lang/Throwable;)V
+	public fun closed (Lremex/transport/Connection;Ljava/lang/Throwable;)V
+	public fun completed-zkXUZaI (Lremex/transport/Connection;JJJLjava/lang/Throwable;)V
+	public fun invoked (Lremex/transport/Connection;JJ)V
+	public fun opened (Lremex/transport/Connection;J)V
+}
+
+public final class remex/server/ServerObserver$DefaultImpls {
+	public static fun closeFailed (Lremex/server/ServerObserver;Ljava/lang/AutoCloseable;Ljava/lang/Throwable;)V
+	public static fun closed (Lremex/server/ServerObserver;Lremex/transport/Connection;Ljava/lang/Throwable;)V
+	public static fun completed-zkXUZaI (Lremex/server/ServerObserver;Lremex/transport/Connection;JJJLjava/lang/Throwable;)V
+	public static fun invoked (Lremex/server/ServerObserver;Lremex/transport/Connection;JJ)V
+	public static fun opened (Lremex/server/ServerObserver;Lremex/transport/Connection;J)V
+}
+
+public abstract interface class remex/server/adapter/ArgumentReader {
+	public abstract fun readBoolean ()Z
+	public abstract fun readByte ()B
+	public abstract fun readByteArray ()[B
+	public abstract fun readChar ()C
+	public abstract fun readDouble ()D
+	public abstract fun readFloat ()F
+	public abstract fun readInt ()I
+	public abstract fun readLong ()J
+	public abstract fun readNullableBoolean ()Ljava/lang/Boolean;
+	public abstract fun readNullableByte ()Ljava/lang/Byte;
+	public abstract fun readNullableByteArray ()[B
+	public abstract fun readNullableChar ()Ljava/lang/Character;
+	public abstract fun readNullableDouble ()Ljava/lang/Double;
+	public abstract fun readNullableFloat ()Ljava/lang/Float;
+	public abstract fun readNullableInt ()Ljava/lang/Integer;
+	public abstract fun readNullableLong ()Ljava/lang/Long;
+	public abstract fun readNullableShort ()Ljava/lang/Short;
+	public abstract fun readNullableString ()Ljava/lang/String;
+	public abstract fun readShort ()S
+	public abstract fun readString ()Ljava/lang/String;
+}
+
+public abstract interface class remex/server/adapter/CallArgumentReader : remex/server/adapter/FunctionArgumentReader {
+	public abstract fun readCallback (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lkotlin/Function;
+	public abstract fun readLambda (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lkotlin/Function;
+	public abstract fun readNullableLambda (Lkotlin/jvm/functions/Function0;)Lkotlin/Function;
+}
+
+public abstract interface class remex/server/adapter/FunctionArgumentReader : remex/server/adapter/ResourceArgumentReader {
+	public abstract fun readFlow (Lkotlin/jvm/functions/Function1;)Lkotlinx/coroutines/flow/Flow;
+	public abstract fun readFlowCollector (Lkotlin/jvm/functions/Function2;)Lkotlinx/coroutines/flow/FlowCollector;
+	public abstract fun readNullableFlow (Lkotlin/jvm/functions/Function1;)Lkotlinx/coroutines/flow/Flow;
+	public abstract fun readNullableFlowCollector (Lkotlin/jvm/functions/Function2;)Lkotlinx/coroutines/flow/FlowCollector;
+}
+
+public abstract interface class remex/server/adapter/FunctionResultWriter : remex/server/adapter/ResultWriter {
+	public abstract fun writeArray ([Ljava/lang/Object;Lkotlin/jvm/functions/Function2;)V
+	public abstract fun writeGeneric (Ljava/lang/Object;)V
+	public abstract fun writeHandle (Ljava/lang/Object;)V
+	public abstract fun writeList (Ljava/util/List;Lkotlin/jvm/functions/Function2;)V
+	public abstract fun writeMap (Ljava/util/Map;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;)V
+	public abstract fun writeNullSealed ()V
+	public abstract fun writeNullableArray ([Ljava/lang/Object;Lkotlin/jvm/functions/Function2;)V
+	public abstract fun writeNullableHandle (Ljava/lang/Object;)V
+	public abstract fun writeNullableList (Ljava/util/List;Lkotlin/jvm/functions/Function2;)V
+	public abstract fun writeNullableMap (Ljava/util/Map;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;)V
+	public abstract fun writeNullableResource (Ljava/lang/AutoCloseable;)V
+	public abstract fun writeNullableSet (Ljava/util/Set;Lkotlin/jvm/functions/Function2;)V
+	public abstract fun writeResource (Ljava/lang/AutoCloseable;)V
+	public abstract fun writeSealed (SLjava/lang/Object;Lkotlin/jvm/functions/Function2;)V
+	public abstract fun writeSet (Ljava/util/Set;Lkotlin/jvm/functions/Function2;)V
+}
+
+public abstract interface class remex/server/adapter/ResourceArgumentReader : remex/server/adapter/ArgumentReader {
+	public abstract fun readGeneric ()Ljava/lang/Object;
+	public abstract fun readHandle (Lkotlin/reflect/KClass;)Ljava/lang/Object;
+	public abstract fun readList (Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public abstract fun readMap (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
+	public abstract fun readNullableHandle (Lkotlin/reflect/KClass;)Ljava/lang/Object;
+	public abstract fun readNullableList (Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public abstract fun readNullableMap (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
+	public abstract fun readNullableResource (Lkotlin/reflect/KClass;)Ljava/lang/AutoCloseable;
+	public abstract fun readNullableSealed (SILkotlin/jvm/functions/Function2;)Ljava/lang/Object;
+	public abstract fun readNullableSet (Lkotlin/jvm/functions/Function1;)Ljava/util/Set;
+	public abstract fun readResource (Lkotlin/reflect/KClass;)Ljava/lang/AutoCloseable;
+	public abstract fun readSealed (SILkotlin/jvm/functions/Function2;)Ljava/lang/Object;
+	public abstract fun readSet (Lkotlin/jvm/functions/Function1;)Ljava/util/Set;
+}
+
+public final class remex/server/adapter/ResourceHandlesKt {
+	public static final fun resource (Lremex/resource/ResourceHandle;Lkotlin/reflect/KClass;)Ljava/lang/AutoCloseable;
+	public static final fun resourceHandle (Ljava/lang/AutoCloseable;)Lremex/resource/ResourceHandle;
+}
+
+public abstract interface class remex/server/adapter/ResultWriter {
+	public abstract fun writeBoolean (Z)V
+	public abstract fun writeByte (B)V
+	public abstract fun writeByteArray ([B)V
+	public abstract fun writeChar (C)V
+	public abstract fun writeDouble (D)V
+	public abstract fun writeFloat (F)V
+	public abstract fun writeInt (I)V
+	public abstract fun writeLong (J)V
+	public abstract fun writeNullableBoolean (Ljava/lang/Boolean;)V
+	public abstract fun writeNullableByte (Ljava/lang/Byte;)V
+	public abstract fun writeNullableByteArray ([B)V
+	public abstract fun writeNullableChar (Ljava/lang/Character;)V
+	public abstract fun writeNullableDouble (Ljava/lang/Double;)V
+	public abstract fun writeNullableFloat (Ljava/lang/Float;)V
+	public abstract fun writeNullableInt (Ljava/lang/Integer;)V
+	public abstract fun writeNullableLong (Ljava/lang/Long;)V
+	public abstract fun writeNullableShort (Ljava/lang/Short;)V
+	public abstract fun writeNullableString (Ljava/lang/String;)V
+	public abstract fun writeShort (S)V
+	public abstract fun writeString (Ljava/lang/String;)V
+}
+
+public final class remex/server/adapter/ServerHandlesKt {
+	public static final fun handleValue (Lremex/handle/ServerHandle;Lkotlin/reflect/KClass;)Ljava/lang/Object;
+	public static final fun serverHandle (Ljava/lang/Object;)Lremex/handle/ServerHandle;
+}
+
+public abstract interface class remex/server/adapter/ServiceLambdaCall {
+	public abstract fun call (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public abstract fun callSuspend (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class remex/server/composite/CompositeOrder {
+	public fun <init> (Lkotlin/jvm/functions/Function1;Ljava/util/Comparator;)V
+}
+
+public abstract interface class remex/server/composite/ServerCompositeRegistrar {
+	public abstract fun create (JLkotlin/jvm/functions/Function1;Lremex/server/composite/CompositeOrder;)V
+}
+
+public abstract interface class remex/server/fault/ServerFaultRegistrar {
+	public abstract fun create (Ljava/lang/String;JLkotlin/reflect/KClass;Lkotlin/reflect/KClass;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;)V
+	public abstract fun createAbstract (Ljava/lang/String;JLkotlin/reflect/KClass;Lkotlin/reflect/KClass;Lkotlin/jvm/functions/Function2;)V
+}
+
+public abstract interface class remex/server/function/BlockingCall {
+	public abstract fun run (ZLkotlin/jvm/functions/Function0;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class remex/server/function/ServerFunctionRegistrar {
+	public abstract fun create (Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function3;)V
+	public abstract fun create (Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function4;)V
+	public abstract fun createBlocking (Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/functions/Function5;)V
+}
+
+public abstract interface class remex/server/service/ServerServiceFactory {
+	public abstract fun install (Lremex/server/service/ServerServiceRegistrars;)V
+}
+
+public abstract interface class remex/server/service/ServerServiceRegistrar {
+	public abstract fun install (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lremex/server/service/ServerServiceFactory;)V
+}
+
+public final class remex/server/service/ServerServiceRegistrarKt {
+	public static final fun sharedService (Ljava/lang/Object;)Lkotlin/jvm/functions/Function1;
+}
+
+public abstract interface class remex/server/service/ServerServiceRegistrars {
+	public abstract fun getComposites ()Lremex/server/composite/ServerCompositeRegistrar;
+	public abstract fun getFaults ()Lremex/server/fault/ServerFaultRegistrar;
+	public abstract fun getFunctions ()Lremex/server/function/ServerFunctionRegistrar;
+}
+

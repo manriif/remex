@@ -34,9 +34,9 @@ jobs:
       - name: Publish to Maven Central
         run: |
           ./gradlew publishToMavenCentral \
-            :shuttle-annotations:publishToMavenCentral \
-            :shuttle-compiler-plugin:publishToMavenCentral \
-            :shuttle-gradle-plugin:publishToMavenCentral
+            :remex-annotations:publishToMavenCentral \
+            :remex-compiler-plugin:publishToMavenCentral \
+            :remex-gradle-plugin:publishToMavenCentral
         env:
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}

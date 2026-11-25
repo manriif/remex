@@ -1,0 +1,7 @@
+public abstract interface class remex/transport/memory/MemoryTransport : java/lang/AutoCloseable, remex/transport/ClientTransport, remex/transport/ServerTransport {
+}
+
+public final class remex/transport/memory/MemoryTransportKt {
+	public static final fun MemoryTransport ()Lremex/transport/memory/MemoryTransport;
+}
+

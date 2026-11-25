@@ -1,0 +1,74 @@
+package remex.server.interpreter
+
+// An element of a flow or a collection, its leaves in field order.
+// An element of a client flow knows where it comes from, to open its nested flows.
+// An element of a list a function returned reads its leaves when first used.
+// Elements are equal when every leaf is, like models, so sets and searches compare them so.
+internal sealed class Element(val parent: FlowSource.Parent?) {
+
+    abstract val leaves: List<RuntimeValue>
+
+    private class Known(
+        override val leaves: List<RuntimeValue>,
+        parent: FlowSource.Parent?
+    ) : Element(parent)
+
+    // Read on the invocation dispatcher only, so its first read needs no lock.
+    private class Read(read: () -> List<RuntimeValue>) : Element(null) {
+
+        override val leaves: List<RuntimeValue> by lazy(LazyThreadSafetyMode.NONE, read)
+    }
+
+    companion object {
+
+        operator fun invoke(read: () -> List<RuntimeValue>): Element = Read(read)
+
+        operator fun invoke(
+            leaves: List<RuntimeValue>,
+            parent: FlowSource.Parent? = null
+        ): Element = Known(leaves, parent)
+    }
+
+    override fun equals(other: Any?): Boolean {
+        if (other !is Element) {
+            return false
+        }
+
+        val leaves = leaves
+        val otherLeaves = other.leaves
+
+        if (leaves.size != otherLeaves.size) {
+            return false
+        }
+
+        for (index in leaves.indices) {
+            if (!leaves[index].equalLeaf(otherLeaves[index])) {
+                return false
+            }
+        }
+
+        return true
+    }
+
+    override fun hashCode(): Int = leaves.fold(1) { hash, leaf -> 31 * hash + leaf.leafHash() }
+}
+
+// A value of a sealed hierarchy: its case and the fields of that case. Equal when both are, like
+// two data classes of the same class.
+internal class SealedValue(val case: Short, val fields: Element) {
+
+    override fun equals(other: Any?): Boolean =
+        other is SealedValue && case == other.case && fields == other.fields
+
+    override fun hashCode(): Int = 31 * case + fields.hashCode()
+}
+
+// Null equals only null. Numbers of any type are equal by value, so they hash by it.
+internal fun RuntimeValue.equalLeaf(other: RuntimeValue): Boolean =
+    if (this is RuntimeValue.Null || other is RuntimeValue.Null) this == other else equalTo(other)
+
+private fun RuntimeValue.leafHash(): Int = when (this) {
+    is RuntimeValue.Null -> 0
+    is RuntimeValue.Numeric -> toDouble().hashCode()
+    else -> value.hashCode()
+}

@@ -1,0 +1,18 @@
+public abstract interface class remex/transport/ktor/server/KtorConnection : remex/transport/Connection {
+	public abstract fun getCall ()Lio/ktor/server/application/ApplicationCall;
+	public abstract fun getMetadata ()Ljava/lang/Object;
+}
+
+public final class remex/transport/ktor/server/KtorConnection$DefaultImpls {
+	public static fun getFlowWindow (Lremex/transport/ktor/server/KtorConnection;)I
+}
+
+public abstract interface class remex/transport/ktor/server/KtorServerTransport : java/lang/AutoCloseable, remex/transport/ServerTransport {
+	public abstract fun serve (Lio/ktor/server/websocket/DefaultWebSocketServerSession;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class remex/transport/ktor/server/KtorServerTransportKt {
+	public static final fun KtorServerTransport-HG0u8IE (JJ)Lremex/transport/ktor/server/KtorServerTransport;
+	public static synthetic fun KtorServerTransport-HG0u8IE$default (JJILjava/lang/Object;)Lremex/transport/ktor/server/KtorServerTransport;
+}
+

@@ -1,0 +1,423 @@
+FILE fqName:test fileName:/sourceService.kt
+  CLASS CLASS name:Failure modality:FINAL visibility:public superTypes:[remex.stdlib.IllegalStateException]
+    annotations:
+      Fault
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Failure
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Failure.Export>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Failure.Export
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:message visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:message type:remex.reference.OptionalReference<remex.reference.StringReference> visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'message: remex.reference.OptionalReference<remex.reference.StringReference> declared in test.Failure.Export.<init>' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-message> visibility:public modality:FINAL returnType:remex.reference.OptionalReference<remex.reference.StringReference>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Failure.Export
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:message visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-message> (): remex.reference.OptionalReference<remex.reference.StringReference> declared in test.Failure.Export'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:message type:remex.reference.OptionalReference<remex.reference.StringReference> visibility:private [final]' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+                receiver: GET_VAR '<this>: test.Failure.Export declared in test.Failure.Export.<get-message>' type=test.Failure.Export origin=null
+      CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Failure.Export [primary]
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:message index:0 type:remex.reference.OptionalReference<remex.reference.StringReference>
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Failure.Export>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.Twin
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in remex.adapter.Twin
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in remex.adapter.Twin
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Failure.Export
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Failure.Export
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:remex.adapter.TwinScope
+        overridden:
+          public abstract fun layout (scope: remex.adapter.TwinScope): Self of remex.adapter.Twin declared in remex.adapter.Twin
+        BLOCK_BODY
+          CALL 'public abstract fun model (name: kotlin.String): kotlin.Unit declared in remex.adapter.TwinScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Failure.Export.layout' type=remex.adapter.TwinScope origin=null
+            ARG name: CONST String type=kotlin.String value="Failure"
+          RETURN type=kotlin.Nothing from='public final fun layout (scope: remex.adapter.TwinScope): test.Failure.Export declared in test.Failure.Export'
+            CONSTRUCTOR_CALL 'public constructor <init> (message: remex.reference.OptionalReference<remex.reference.StringReference>) declared in test.Failure.Export' type=test.Failure.Export origin=null
+              ARG message: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of remex.adapter.TwinScope.optionalField declared in remex.adapter.TwinScope' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+                TYPE_ARG T: remex.reference.OptionalReference<remex.reference.StringReference>
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Failure.Export.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="message"
+                ARG value: CALL 'public final fun <get-message> (): remex.reference.OptionalReference<remex.reference.StringReference> declared in test.Failure.Export' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Failure.Export declared in test.Failure.Export.layout' type=test.Failure.Export origin=null
+                ARG adapter: CALL 'public final fun <get-NullableString> (): remex.adapter.TransferAdapter<kotlin.String?, remex.reference.OptionalReference<remex.reference.StringReference>> declared in remex.reference.BuiltinAdapters' type=remex.adapter.TransferAdapter<kotlin.String?, remex.reference.OptionalReference<remex.reference.StringReference>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.TransferAdapter<test.Failure, test.Failure.Export>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Failure.Companion
+      CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Failure.Companion [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.TransferAdapter<test.Failure, test.Failure.Export>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.TransferAdapter
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in remex.adapter.TransferAdapter
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in remex.adapter.TransferAdapter
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:convert visibility:public modality:FINAL returnType:test.Failure
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Failure.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Converter
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:export index:2 type:test.Failure.Export
+        overridden:
+          public abstract fun convert (<this>: remex.adapter.Converter, export: Transfer of remex.adapter.TransferAdapter): Model of remex.adapter.TransferAdapter declared in remex.adapter.TransferAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun convert (<this>: remex.adapter.Converter, export: test.Failure.Export): test.Failure declared in test.Failure.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (message: kotlin.String?) declared in test.Failure' type=test.Failure origin=null
+              ARG message: CALL 'public abstract fun <get-optionalStringValue> (<this>: remex.reference.OptionalReference<remex.reference.StringReference>): kotlin.String? declared in remex.adapter.Converter' type=kotlin.String? origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Failure.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-message> (): remex.reference.OptionalReference<remex.reference.StringReference> declared in test.Failure.Export' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+                  ARG <this>: GET_VAR 'export: test.Failure.Export declared in test.Failure.Companion.convert' type=test.Failure.Export origin=null
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.Failure.Export
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Failure.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Importer<test.Failure>
+        overridden:
+          public abstract fun create (<this>: remex.adapter.Importer<Model of remex.adapter.TransferAdapter>): Transfer of remex.adapter.TransferAdapter declared in remex.adapter.TransferAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun create (<this>: remex.adapter.Importer<test.Failure>): test.Failure.Export declared in test.Failure.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (message: remex.reference.OptionalReference<remex.reference.StringReference>) declared in test.Failure.Export' type=test.Failure.Export origin=null
+              ARG message: CALL 'public abstract fun importOptionalString (property: kotlin.reflect.KProperty1<Input of remex.adapter.Importer, kotlin.String?>): remex.reference.OptionalReference<remex.reference.StringReference> declared in remex.adapter.Importer' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Importer<test.Failure> declared in test.Failure.Companion.create' type=remex.adapter.Importer<test.Failure> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final message: kotlin.String? declared in test.Failure' field=null getter='public final fun <get-message> (): kotlin.String? declared in test.Failure' setter=null type=kotlin.reflect.KProperty1<test.Failure, kotlin.String?> origin=null
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:kotlin.Unit
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Failure.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.DescriptorScope<test.Failure.Export>
+        overridden:
+          public abstract fun describe (<this>: remex.adapter.DescriptorScope<Transfer of remex.adapter.TransferAdapter>): kotlin.Unit declared in remex.adapter.TransferAdapter
+        BLOCK_BODY
+          CALL 'public abstract fun property (property: kotlin.reflect.KProperty1<Model of remex.adapter.DescriptorScope, remex.reference.Reference>): kotlin.Unit declared in remex.adapter.DescriptorScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR '<this>(index:1): remex.adapter.DescriptorScope<test.Failure.Export> declared in test.Failure.Companion.describe' type=remex.adapter.DescriptorScope<test.Failure.Export> origin=null
+            ARG property: PROPERTY_REFERENCE 'public final message: remex.reference.OptionalReference<remex.reference.StringReference> declared in test.Failure.Export' field=null getter='public final fun <get-message> (): remex.reference.OptionalReference<remex.reference.StringReference> declared in test.Failure.Export' setter=null type=kotlin.reflect.KProperty1<test.Failure.Export, remex.reference.OptionalReference<remex.reference.StringReference>> origin=null
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.Failure.Export
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Failure.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Exporter<test.Failure.Export>
+        overridden:
+          public abstract fun describe (<this>: remex.adapter.Exporter<Transfer of remex.adapter.TransferAdapter>): Transfer of remex.adapter.TransferAdapter declared in remex.adapter.TransferAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun describe (<this>: remex.adapter.Exporter<test.Failure.Export>): test.Failure.Export declared in test.Failure.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (message: remex.reference.OptionalReference<remex.reference.StringReference>) declared in test.Failure.Export' type=test.Failure.Export origin=null
+              ARG message: CALL 'public abstract fun exportOptionalString (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.OptionalReference<remex.reference.StringReference>>): remex.reference.OptionalReference<remex.reference.StringReference> declared in remex.adapter.Exporter' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Failure.Export> declared in test.Failure.Companion.describe' type=remex.adapter.Exporter<test.Failure.Export> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final message: remex.reference.OptionalReference<remex.reference.StringReference> declared in test.Failure.Export' field=null getter='public final fun <get-message> (): remex.reference.OptionalReference<remex.reference.StringReference> declared in test.Failure.Export' setter=null type=kotlin.reflect.KProperty1<test.Failure.Export, remex.reference.OptionalReference<remex.reference.StringReference>> origin=null
+    CONSTRUCTOR visibility:public returnType:test.Failure [primary]
+      VALUE_PARAMETER kind:Regular name:message index:0 type:kotlin.String?
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> (message: kotlin.String?) declared in remex.stdlib.IllegalStateException'
+          ARG message: GET_VAR 'message: kotlin.String? declared in test.Failure.<init>' type=kotlin.String? origin=null
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Failure modality:FINAL visibility:public superTypes:[remex.stdlib.IllegalStateException]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.stdlib.IllegalStateException
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in remex.stdlib.IllegalStateException
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in remex.stdlib.IllegalStateException
+    PROPERTY FAKE_OVERRIDE name:message visibility:public modality:FINAL [fake_override,val]
+      overridden:
+        public final message: kotlin.String? declared in remex.stdlib.IllegalStateException
+      FUN FAKE_OVERRIDE name:<get-message> visibility:public modality:FINAL returnType:kotlin.String? [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:remex.stdlib.IllegalStateException
+        correspondingProperty: PROPERTY FAKE_OVERRIDE name:message visibility:public modality:FINAL [fake_override,val]
+        overridden:
+          public final fun <get-message> (): kotlin.String? declared in remex.stdlib.IllegalStateException
+  CLASS CLASS name:LocalClientService modality:FINAL visibility:public superTypes:[kotlin.Any; test.LocalService.Faults; test.LocalClientServiceInlines]
+    annotations:
+      ClientService(service = LocalService::class, dependencies = <null>)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.LocalClientService
+    CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] CLASS name:Stub modality:FINAL visibility:public superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.LocalClientService.Stub
+      PROPERTY GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:service visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:service type:test.LocalClientService visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'service: test.LocalClientService declared in test.LocalClientService.Stub.<init>' type=test.LocalClientService origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-service> visibility:public modality:FINAL returnType:test.LocalClientService
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.LocalClientService.Stub
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:service visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-service> (): test.LocalClientService declared in test.LocalClientService.Stub'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:service type:test.LocalClientService visibility:private [final]' type=test.LocalClientService origin=null
+                receiver: GET_VAR '<this>: test.LocalClientService.Stub declared in test.LocalClientService.Stub.<get-service>' type=test.LocalClientService.Stub origin=null
+      PROPERTY GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:twice$72109b6f visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:twice$72109b6f type:remex.client.invocable.Invocable<kotlin.Int, remex.reference.IntReference, remex.reference.IntReference, kotlin.Int> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun create <Input, Import, Export, Output> (receiver: kotlin.String?, name: kotlin.String, signature: kotlin.Long, suspend: kotlin.Boolean, importAdapter: remex.adapter.ImportAdapter<Input of remex.client.function.ClientFunctionRegistrar.create, Import of remex.client.function.ClientFunctionRegistrar.create>, descriptor: remex.adapter.Descriptor<Import of remex.client.function.ClientFunctionRegistrar.create>, exportAdapter: remex.adapter.ExportAdapter<Export of remex.client.function.ClientFunctionRegistrar.create, Output of remex.client.function.ClientFunctionRegistrar.create>): remex.client.invocable.Invocable<Input of remex.client.function.ClientFunctionRegistrar.create, Import of remex.client.function.ClientFunctionRegistrar.create, Export of remex.client.function.ClientFunctionRegistrar.create, Output of remex.client.function.ClientFunctionRegistrar.create> declared in remex.client.function.ClientFunctionRegistrar' type=remex.client.invocable.Invocable<kotlin.Int, remex.reference.IntReference, remex.reference.IntReference, kotlin.Int> origin=null
+              TYPE_ARG Input: kotlin.Int
+              TYPE_ARG Import: remex.reference.IntReference
+              TYPE_ARG Export: remex.reference.IntReference
+              TYPE_ARG Output: kotlin.Int
+              ARG <this>: CALL 'public abstract fun <get-functions> (): remex.client.function.ClientFunctionRegistrar declared in remex.client.service.ClientServiceRegistrars' type=remex.client.function.ClientFunctionRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: remex.client.service.ClientServiceRegistrars declared in test.LocalClientService.Stub.<init>' type=remex.client.service.ClientServiceRegistrars origin=null
+              ARG receiver: CONST Null type=kotlin.Nothing? value=null
+              ARG name: CONST String type=kotlin.String value="twice"
+              ARG signature: CONST Long type=kotlin.Long value=-8857848578108606258
+              ARG suspend: CONST Boolean type=kotlin.Boolean value=false
+              ARG importAdapter: CALL 'public final fun <get-Int> (): remex.reference.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> declared in remex.reference.BuiltinAdapters' type=remex.reference.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
+              ARG descriptor: CALL 'public final fun <get-Int> (): remex.reference.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> declared in remex.reference.BuiltinAdapters' type=remex.reference.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
+              ARG exportAdapter: CALL 'public final fun <get-Int> (): remex.reference.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> declared in remex.reference.BuiltinAdapters' type=remex.reference.BuiltinAdapter<kotlin.Int, remex.reference.IntReference> origin=null
+                ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-twice$72109b6f> visibility:internal modality:FINAL returnType:remex.client.invocable.Invocable<kotlin.Int, remex.reference.IntReference, remex.reference.IntReference, kotlin.Int>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.LocalClientService.Stub
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:twice$72109b6f visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-twice$72109b6f> (): remex.client.invocable.Invocable<kotlin.Int, remex.reference.IntReference, remex.reference.IntReference, kotlin.Int> declared in test.LocalClientService.Stub'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:twice$72109b6f type:remex.client.invocable.Invocable<kotlin.Int, remex.reference.IntReference, remex.reference.IntReference, kotlin.Int> visibility:private [final]' type=remex.client.invocable.Invocable<kotlin.Int, remex.reference.IntReference, remex.reference.IntReference, kotlin.Int> origin=null
+                receiver: GET_VAR '<this>: test.LocalClientService.Stub declared in test.LocalClientService.Stub.<get-twice$72109b6f>' type=test.LocalClientService.Stub origin=null
+      PROPERTY GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:failure$0 visibility:internal modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:failure$0 type:remex.client.fault.ConcreteCatchable<test.Failure, test.Failure.Export> visibility:private [final]
+          EXPRESSION_BODY
+            CALL 'public abstract fun create <Model, Export> (name: kotlin.String, signature: kotlin.Long, model: kotlin.reflect.KClass<Model of remex.client.fault.ClientFaultRegistrar.create>, parent: kotlin.reflect.KClass<*>?, adapter: remex.adapter.TransferAdapter<Model of remex.client.fault.ClientFaultRegistrar.create, Export of remex.client.fault.ClientFaultRegistrar.create>, reconstructor: remex.client.fault.FaultReconstructor<Model of remex.client.fault.ClientFaultRegistrar.create>, match: kotlin.Function1<@[ParameterName(name = "throwable")] kotlin.Throwable, Model of remex.client.fault.ClientFaultRegistrar.create?>): remex.client.fault.ConcreteCatchable<Model of remex.client.fault.ClientFaultRegistrar.create, Export of remex.client.fault.ClientFaultRegistrar.create> declared in remex.client.fault.ClientFaultRegistrar' type=remex.client.fault.ConcreteCatchable<test.Failure, test.Failure.Export> origin=null
+              TYPE_ARG Model: test.Failure
+              TYPE_ARG Export: test.Failure.Export
+              ARG <this>: CALL 'public abstract fun <get-faults> (): remex.client.fault.ClientFaultRegistrar declared in remex.client.service.ClientServiceRegistrars' type=remex.client.fault.ClientFaultRegistrar origin=null
+                ARG <this>: GET_VAR 'registrars: remex.client.service.ClientServiceRegistrars declared in test.LocalClientService.Stub.<init>' type=remex.client.service.ClientServiceRegistrars origin=null
+              ARG name: CONST String type=kotlin.String value="failure"
+              ARG signature: CONST Long type=kotlin.Long value=-958133212022953586
+              ARG model: CLASS_REFERENCE 'CLASS CLASS name:Failure modality:FINAL visibility:public superTypes:[remex.stdlib.IllegalStateException]' type=kotlin.reflect.KClass<test.Failure>
+              ARG parent: CLASS_REFERENCE 'CLASS IR_EXTERNAL_DECLARATION_STUB CLASS name:IllegalStateException modality:OPEN visibility:public superTypes:[remex.stdlib.RuntimeException]' type=kotlin.reflect.KClass<remex.stdlib.IllegalStateException>
+              ARG adapter: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.TransferAdapter<test.Failure, test.Failure.Export>]' type=test.Failure.Companion
+              ARG reconstructor: TYPE_OP type=remex.client.fault.FaultReconstructor<test.Failure> origin=SAM_CONVERSION typeOperand=remex.client.fault.FaultReconstructor<test.Failure>
+                FUN_EXPR type=kotlin.Function2<test.Failure, kotlin.Throwable?, kotlin.Throwable> origin=LAMBDA
+                  FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Throwable
+                    VALUE_PARAMETER kind:Regular name:model index:0 type:test.Failure
+                    VALUE_PARAMETER kind:Regular name:cause index:1 type:kotlin.Throwable?
+                    BLOCK_BODY
+                      RETURN type=kotlin.Nothing from='local final fun <anonymous> (model: test.Failure, cause: kotlin.Throwable?): kotlin.Throwable declared in test.LocalClientService.Stub.failure$0'
+                        CALL 'public open fun failure (model: test.Failure, cause: kotlin.Throwable?): kotlin.Throwable declared in test.LocalClientService' type=kotlin.Throwable origin=null
+                          ARG <this>: CALL 'public final fun <get-service> (): test.LocalClientService declared in test.LocalClientService.Stub' type=test.LocalClientService origin=null
+                            ARG <this>: GET_VAR '<this>: test.LocalClientService.Stub declared in test.LocalClientService.Stub' type=test.LocalClientService.Stub origin=null
+                          ARG model: GET_VAR 'model: test.Failure declared in test.LocalClientService.Stub.failure$0.<anonymous>' type=test.Failure origin=null
+                          ARG cause: GET_VAR 'cause: kotlin.Throwable? declared in test.LocalClientService.Stub.failure$0.<anonymous>' type=kotlin.Throwable? origin=null
+              ARG match: FUN_EXPR type=kotlin.Function1<kotlin.Throwable, test.Failure?> origin=LAMBDA
+                FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:test.Failure?
+                  VALUE_PARAMETER kind:Regular name:throwable index:0 type:kotlin.Throwable
+                  BLOCK_BODY
+                    RETURN type=kotlin.Nothing from='local final fun <anonymous> (throwable: kotlin.Throwable): test.Failure? declared in test.LocalClientService.Stub.failure$0'
+                      CALL 'public open fun failure (throwable: kotlin.Throwable): test.Failure? declared in test.LocalClientService' type=test.Failure? origin=null
+                        ARG <this>: CALL 'public final fun <get-service> (): test.LocalClientService declared in test.LocalClientService.Stub' type=test.LocalClientService origin=null
+                          ARG <this>: GET_VAR '<this>: test.LocalClientService.Stub declared in test.LocalClientService.Stub' type=test.LocalClientService.Stub origin=null
+                        ARG throwable: GET_VAR 'throwable: kotlin.Throwable declared in test.LocalClientService.Stub.failure$0.<anonymous>' type=kotlin.Throwable origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-failure$0> visibility:internal modality:FINAL returnType:remex.client.fault.ConcreteCatchable<test.Failure, test.Failure.Export>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.LocalClientService.Stub
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:failure$0 visibility:internal modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='internal final fun <get-failure$0> (): remex.client.fault.ConcreteCatchable<test.Failure, test.Failure.Export> declared in test.LocalClientService.Stub'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:failure$0 type:remex.client.fault.ConcreteCatchable<test.Failure, test.Failure.Export> visibility:private [final]' type=remex.client.fault.ConcreteCatchable<test.Failure, test.Failure.Export> origin=null
+                receiver: GET_VAR '<this>: test.LocalClientService.Stub declared in test.LocalClientService.Stub.<get-failure$0>' type=test.LocalClientService.Stub origin=null
+      CONSTRUCTOR GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] visibility:internal returnType:test.LocalClientService.Stub [primary]
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:service index:0 type:test.LocalClientService
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:registrars index:1 type:remex.client.service.ClientServiceRegistrars
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] CLASS name:Stub modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+    CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] INTERFACE name:Provider modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.LocalClientService.Provider
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+      FUN GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:get visibility:public modality:ABSTRACT returnType:test.LocalClientService.Stub [operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.LocalClientService.Provider
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:key index:1 type:test.LocalClientService.Companion
+    CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.service.ClientServiceFactory<test.LocalClientService, test.LocalClientService.Stub>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.LocalClientService.Companion
+      CONSTRUCTOR GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] visibility:private returnType:test.LocalClientService.Companion [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.service.ClientServiceFactory<test.LocalClientService, test.LocalClientService.Stub>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.client.service.ClientServiceFactory
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in remex.client.service.ClientServiceFactory
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in remex.client.service.ClientServiceFactory
+      FUN GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] name:create visibility:public modality:FINAL returnType:test.LocalClientService.Stub
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.LocalClientService.Companion
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:service index:1 type:test.LocalClientService
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] kind:Regular name:registrars index:2 type:remex.client.service.ClientServiceRegistrars
+        overridden:
+          public abstract fun create (service: Service of remex.client.service.ClientServiceFactory, registrars: remex.client.service.ClientServiceRegistrars): Stub of remex.client.service.ClientServiceFactory declared in remex.client.service.ClientServiceFactory
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun create (service: test.LocalClientService, registrars: remex.client.service.ClientServiceRegistrars): test.LocalClientService.Stub declared in test.LocalClientService.Companion'
+            CONSTRUCTOR_CALL 'internal constructor <init> (service: test.LocalClientService, registrars: remex.client.service.ClientServiceRegistrars) declared in test.LocalClientService.Stub' type=test.LocalClientService.Stub origin=null
+              ARG service: GET_VAR 'service: test.LocalClientService declared in test.LocalClientService.Companion.create' type=test.LocalClientService origin=null
+              ARG registrars: GET_VAR 'registrars: remex.client.service.ClientServiceRegistrars declared in test.LocalClientService.Companion.create' type=remex.client.service.ClientServiceRegistrars origin=null
+    CONSTRUCTOR visibility:public returnType:test.LocalClientService [primary]
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:LocalClientService modality:FINAL visibility:public superTypes:[kotlin.Any; test.LocalService.Faults; test.LocalClientServiceInlines]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.LocalService.Faults
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in test.LocalClientServiceInlines
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+        public open fun hashCode (): kotlin.Int declared in test.LocalService.Faults
+        public open fun hashCode (): kotlin.Int declared in test.LocalClientServiceInlines
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+        public open fun toString (): kotlin.String declared in test.LocalService.Faults
+        public open fun toString (): kotlin.String declared in test.LocalClientServiceInlines
+    FUN name:failure visibility:public modality:OPEN returnType:kotlin.Throwable
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.LocalClientService
+      VALUE_PARAMETER kind:Regular name:model index:1 type:test.Failure
+      VALUE_PARAMETER kind:Regular name:cause index:2 type:kotlin.Throwable?
+      overridden:
+        public abstract fun failure (model: test.Failure, cause: kotlin.Throwable?): kotlin.Throwable declared in test.LocalService.Faults
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public open fun failure (model: test.Failure, cause: kotlin.Throwable?): kotlin.Throwable declared in test.LocalClientService'
+          CONSTRUCTOR_CALL 'public constructor <init> (p0: @[FlexibleNullability] kotlin.String?) declared in java.lang.IllegalStateException' type=java.lang.IllegalStateException origin=null
+            ARG p0: CALL 'public final fun <get-message> (): kotlin.String? declared in test.Failure' type=kotlin.String? origin=GET_PROPERTY
+              ARG <this>: GET_VAR 'model: test.Failure declared in test.LocalClientService.failure' type=test.Failure origin=null
+    FUN name:failure visibility:public modality:OPEN returnType:test.Failure?
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.LocalClientService
+      VALUE_PARAMETER kind:Regular name:throwable index:1 type:kotlin.Throwable
+      overridden:
+        public abstract fun failure (throwable: kotlin.Throwable): test.Failure? declared in test.LocalService.Faults
+      BLOCK_BODY
+        RETURN type=kotlin.Nothing from='public open fun failure (throwable: kotlin.Throwable): test.Failure? declared in test.LocalClientService'
+          CONST Null type=kotlin.Nothing? value=null
+  CLASS INTERFACE name:LocalService modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    annotations:
+      Service(id = "test.LocalService", faults = [Failure::class] type=kotlin.Array<kotlin.reflect.KClass<*>> varargElementType=kotlin.reflect.KClass<*>, dependencies = <null>, composites = <null>, resources = <null>, handles = <null>)
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.LocalService
+    CLASS GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] INTERFACE name:Documentation modality:ABSTRACT visibility:internal superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.LocalService.Documentation
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+    CLASS GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] INTERFACE name:Faults modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.LocalService.Faults
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in kotlin.Any
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in kotlin.Any
+      FUN GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] name:failure visibility:public modality:ABSTRACT returnType:kotlin.Throwable
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.LocalService.Faults
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] kind:Regular name:model index:1 type:test.Failure
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] kind:Regular name:cause index:2 type:kotlin.Throwable?
+      FUN GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] name:failure visibility:public modality:ABSTRACT returnType:test.Failure?
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.LocalService.Faults
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.service.ServiceDeclarationExtension.Key] kind:Regular name:throwable index:1 type:kotlin.Throwable
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+    FUN name:twice visibility:public modality:ABSTRACT returnType:kotlin.Int
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.LocalService
+      VALUE_PARAMETER kind:Regular name:value index:1 type:kotlin.Int
+  FUN name:direct visibility:public modality:FINAL returnType:kotlin.Int [suspend]
+    VALUE_PARAMETER kind:Regular name:client index:0 type:remex.client.service.ServiceContainer<out test.LocalClientService.Provider>
+    BLOCK_BODY
+      RETURN type=kotlin.Nothing from='public final fun direct (client: remex.client.service.ServiceContainer<out test.LocalClientService.Provider>): kotlin.Int declared in test'
+        CALL 'public abstract fun invoke (input: Input of remex.client.invocable.Invocable): Output of remex.client.invocable.Invocable declared in remex.client.invocable.Invocable' type=kotlin.Int origin=null
+          ARG <this>: CALL 'internal final fun <get-twice$72109b6f> (): remex.client.invocable.Invocable<kotlin.Int, remex.reference.IntReference, remex.reference.IntReference, kotlin.Int> declared in test.LocalClientService.Stub' type=remex.client.invocable.Invocable<kotlin.Int, remex.reference.IntReference, remex.reference.IntReference, kotlin.Int> origin=GET_PROPERTY
+            ARG <this>: CALL 'public abstract fun get (key: test.LocalClientService.Companion): test.LocalClientService.Stub declared in test.LocalClientService.Provider' type=test.LocalClientService.Stub origin=GET_ARRAY_ELEMENT
+              ARG <this>: CALL 'public abstract fun <get-services> (): Services of remex.client.service.ServiceContainer declared in remex.client.service.ServiceContainer' type=test.LocalClientService.Provider origin=GET_PROPERTY
+                ARG <this>: GET_VAR 'client: remex.client.service.ServiceContainer<out test.LocalClientService.Provider> declared in test.direct' type=remex.client.service.ServiceContainer<out test.LocalClientService.Provider> origin=null
+              ARG key: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.service.ClientServiceDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.client.service.ClientServiceFactory<test.LocalClientService, test.LocalClientService.Stub>]' type=test.LocalClientService.Companion
+          ARG input: CONST Int type=kotlin.Int value=2
+FILE fqName:test fileName:test/LocalClientServiceInlines.kt
+  CLASS GENERATED[remex.compiler.fir.service.ClientServiceInlinesExtension.Key] INTERFACE name:LocalClientServiceInlines modality:ABSTRACT visibility:public superTypes:[kotlin.Any]
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.LocalClientServiceInlines
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any

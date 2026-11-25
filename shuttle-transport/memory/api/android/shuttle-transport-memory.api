@@ -1,7 +1,0 @@
-public abstract interface class shuttle/transport/memory/MemoryTransport : java/lang/AutoCloseable, shuttle/transport/ClientTransport, shuttle/transport/ServerTransport {
-}
-
-public final class shuttle/transport/memory/MemoryTransportKt {
-	public static final fun MemoryTransport ()Lshuttle/transport/memory/MemoryTransport;
-}
-

@@ -30,23 +30,23 @@ plugins {
 }
 
 local {
-    name = "Shuttle"
+    name = "Remex"
 }
 
 dependencies {
-    dokka(projects.shuttleClient)
-    dokka(projects.shuttleCore)
-    dokka(projects.shuttleInternal)
-    dokka(projects.shuttleServer)
-    dokka(projects.shuttleStdlib)
-    dokka(projects.shuttleUtils)
-    dokka(projects.shuttleTransport.shuttleTransportCore)
-    dokka(projects.shuttleTransport.shuttleTransportMemory)
-    dokka(projects.shuttleTransport.shuttleTransportWorker)
-    dokka(projects.shuttleTransport.ktor.shuttleTransportKtorCore)
-    dokka(projects.shuttleTransport.ktor.shuttleTransportKtorClient)
-    dokka(projects.shuttleTransport.ktor.shuttleTransportKtorServer)
-    dokka(libs.shuttle.annotations)
-    dokka(libs.shuttle.compilerPlugin)
-    dokka(libs.shuttle.gradlePlugin)
+    dokka(projects.remexClient)
+    dokka(projects.remexCore)
+    dokka(projects.remexInternal)
+    dokka(projects.remexServer)
+    dokka(projects.remexStdlib)
+    dokka(projects.remexUtils)
+    dokka(projects.remexTransport.remexTransportCore)
+    dokka(projects.remexTransport.remexTransportMemory)
+    dokka(projects.remexTransport.remexTransportWorker)
+    dokka(projects.remexTransport.ktor.remexTransportKtorCore)
+    dokka(projects.remexTransport.ktor.remexTransportKtorClient)
+    dokka(projects.remexTransport.ktor.remexTransportKtorServer)
+    dokka(libs.remex.annotations)
+    dokka(libs.remex.compilerPlugin)
+    dokka(libs.remex.gradlePlugin)
 }

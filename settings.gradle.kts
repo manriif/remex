@@ -36,31 +36,31 @@ plugins {
     id("io.github.manriif.konventions")
 }
 
-rootProject.name = "shuttle"
+rootProject.name = "remex"
 
 konventions {
-    repository = "shuttle"
+    repository = "remex"
     inceptionYear = 2026
     license = Mit
 }
 
-includeBuild("shuttle-annotations")
-includeBuild("shuttle-compiler-plugin")
-includeBuild("shuttle-gradle-plugin")
+includeBuild("remex-annotations")
+includeBuild("remex-compiler-plugin")
+includeBuild("remex-gradle-plugin")
 
-includeProject("shuttle-core")
-includeProject("shuttle-stdlib")
-includeProject("shuttle-internal")
-includeProject("shuttle-client")
-includeProject("shuttle-server")
-includeProject("shuttle-compiler-tests")
-includeProject("shuttle-integration-tests")
-includeProject("shuttle-utils")
+includeProject("remex-core")
+includeProject("remex-stdlib")
+includeProject("remex-internal")
+includeProject("remex-client")
+includeProject("remex-server")
+includeProject("remex-compiler-tests")
+includeProject("remex-integration-tests")
+includeProject("remex-utils")
 
-includeProject("shuttle-transport", "core")
-includeProject("shuttle-transport", "conformance")
-includeProject("shuttle-transport", "memory")
-includeProject("shuttle-transport", "worker")
-includeProject("shuttle-transport", "ktor", "core")
-includeProject("shuttle-transport", "ktor", "client")
-includeProject("shuttle-transport", "ktor", "server")
+includeProject("remex-transport", "core")
+includeProject("remex-transport", "conformance")
+includeProject("remex-transport", "memory")
+includeProject("remex-transport", "worker")
+includeProject("remex-transport", "ktor", "core")
+includeProject("remex-transport", "ktor", "client")
+includeProject("remex-transport", "ktor", "server")

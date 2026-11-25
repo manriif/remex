@@ -1,0 +1,240 @@
+FILE fqName:test fileName:/programBody.kt
+  FUN name:body visibility:public modality:FINAL returnType:kotlin.Unit
+    VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:remex.client.dsl.BlockScope<kotlin.Unit>
+    VALUE_PARAMETER kind:Regular name:value index:1 type:remex.reference.IntReference
+    BLOCK_BODY
+      VAR IR_TEMPORARY_VARIABLE name:tmp_0 type:remex.client.dsl.SourceCall [val]
+        CALL 'public abstract fun SourceEnter (function: kotlin.String?, enclosing: remex.client.dsl.SourceCall?): remex.client.dsl.SourceCall declared in remex.client.dsl.BlockScope' type=remex.client.dsl.SourceCall origin=null
+          ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.body' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+          ARG function: CONST String type=kotlin.String value="body"
+          ARG enclosing: CONST Null type=kotlin.Nothing? value=null
+      TRY type=kotlin.Unit
+        try: BLOCK type=kotlin.Unit origin=null
+          CALL 'public abstract fun SourceLine (call: remex.client.dsl.SourceCall, file: kotlin.String, line: kotlin.Int): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.body' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+            ARG call: GET_VAR 'val tmp_0: remex.client.dsl.SourceCall declared in test.body' type=remex.client.dsl.SourceCall origin=null
+            ARG file: CONST String type=kotlin.String value="programBody.kt"
+            ARG line: CONST Int type=kotlin.Int value=9
+          CALL 'public abstract fun Echo (message: kotlin.String): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.body' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=IMPLICIT_ARGUMENT
+            ARG message: CONST String type=kotlin.String value="first"
+          CALL 'public abstract fun SourceLine (call: remex.client.dsl.SourceCall, file: kotlin.String, line: kotlin.Int): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.body' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+            ARG call: GET_VAR 'val tmp_0: remex.client.dsl.SourceCall declared in test.body' type=remex.client.dsl.SourceCall origin=null
+            ARG file: CONST String type=kotlin.String value="programBody.kt"
+            ARG line: CONST Int type=kotlin.Int value=11
+          TYPE_OP type=kotlin.Unit origin=IMPLICIT_COERCION_TO_UNIT typeOperand=kotlin.Unit
+            CALL 'public abstract fun If <T> (condition: remex.reference.BooleanReference, body: @[BlockDsl] @[ExtensionFunctionType] kotlin.Function1<remex.client.dsl.BlockScope<Return of remex.client.dsl.BlockScope>, T of remex.client.dsl.BlockScope.If>): remex.client.dsl.flow.If<Return of remex.client.dsl.BlockScope, T of remex.client.dsl.BlockScope.If> declared in remex.client.dsl.BlockScope' type=remex.client.dsl.flow.If<kotlin.Unit, kotlin.Unit> origin=null
+              TYPE_ARG T: kotlin.Unit
+              ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.body' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=IMPLICIT_ARGUMENT
+              ARG condition: CALL 'public open fun GreaterThan <N> (<this>: N of remex.client.dsl.BlockScope.GreaterThan, other: remex.reference.NumberReference<*>): remex.reference.BooleanReference declared in remex.client.dsl.BlockScope' type=remex.reference.BooleanReference origin=null
+                TYPE_ARG N: remex.reference.IntReference
+                ARG <this>(index:0): GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.body' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=IMPLICIT_ARGUMENT
+                ARG <this>(index:1): GET_VAR 'value: remex.reference.IntReference declared in test.body' type=remex.reference.IntReference origin=null
+                ARG other: CALL 'public abstract fun Literal (value: kotlin.Int): remex.reference.IntReference declared in remex.client.dsl.BlockScope' type=remex.reference.IntReference origin=null
+                  ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.body' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=IMPLICIT_ARGUMENT
+                  ARG value: CONST Int type=kotlin.Int value=0
+              ARG body: FUN_EXPR type=@[ExtensionFunctionType] kotlin.Function1<remex.client.dsl.BlockScope<kotlin.Unit>, kotlin.Unit> origin=LAMBDA
+                FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+                  VALUE_PARAMETER kind:ExtensionReceiver name:$this$If index:0 type:remex.client.dsl.BlockScope<kotlin.Unit>
+                  BLOCK_BODY
+                    CALL 'public abstract fun SourceLine (call: remex.client.dsl.SourceCall, file: kotlin.String, line: kotlin.Int): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+                      ARG <this>: GET_VAR '$this$If: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.body.<anonymous>' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+                      ARG call: GET_VAR 'val tmp_0: remex.client.dsl.SourceCall declared in test.body' type=remex.client.dsl.SourceCall origin=null
+                      ARG file: CONST String type=kotlin.String value="programBody.kt"
+                      ARG line: CONST Int type=kotlin.Int value=12
+                    CALL 'public abstract fun Echo (message: kotlin.String): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+                      ARG <this>: GET_VAR '$this$If: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.body.<anonymous>' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=IMPLICIT_ARGUMENT
+                      ARG message: CONST String type=kotlin.String value="nested"
+        finally: CALL 'public abstract fun SourceExit (call: remex.client.dsl.SourceCall): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+          ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.body' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+          ARG call: GET_VAR 'val tmp_0: remex.client.dsl.SourceCall declared in test.body' type=remex.client.dsl.SourceCall origin=null
+  FUN name:contextBody visibility:public modality:FINAL returnType:kotlin.Unit
+    VALUE_PARAMETER kind:Context name:scope index:0 type:remex.client.dsl.BlockScope<kotlin.Unit>
+    BLOCK_BODY
+      VAR IR_TEMPORARY_VARIABLE name:tmp_1 type:remex.client.dsl.SourceCall [val]
+        CALL 'public abstract fun SourceEnter (function: kotlin.String?, enclosing: remex.client.dsl.SourceCall?): remex.client.dsl.SourceCall declared in remex.client.dsl.BlockScope' type=remex.client.dsl.SourceCall origin=null
+          ARG <this>: GET_VAR 'scope: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.contextBody' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+          ARG function: CONST String type=kotlin.String value="contextBody"
+          ARG enclosing: CONST Null type=kotlin.Nothing? value=null
+      TRY type=kotlin.Unit
+        try: BLOCK type=kotlin.Unit origin=null
+          CALL 'public abstract fun SourceLine (call: remex.client.dsl.SourceCall, file: kotlin.String, line: kotlin.Int): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR 'scope: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.contextBody' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+            ARG call: GET_VAR 'val tmp_1: remex.client.dsl.SourceCall declared in test.contextBody' type=remex.client.dsl.SourceCall origin=null
+            ARG file: CONST String type=kotlin.String value="programBody.kt"
+            ARG line: CONST Int type=kotlin.Int value=44
+          CALL 'public abstract fun Echo (message: kotlin.String): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR 'scope: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.contextBody' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+            ARG message: CONST String type=kotlin.String value="context"
+        finally: CALL 'public abstract fun SourceExit (call: remex.client.dsl.SourceCall): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+          ARG <this>: GET_VAR 'scope: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.contextBody' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+          ARG call: GET_VAR 'val tmp_1: remex.client.dsl.SourceCall declared in test.contextBody' type=remex.client.dsl.SourceCall origin=null
+  FUN name:inPlace visibility:public modality:FINAL returnType:kotlin.Unit
+    VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:remex.client.dsl.BlockScope<kotlin.Unit>
+    BLOCK_BODY
+      VAR IR_TEMPORARY_VARIABLE name:tmp_2 type:remex.client.dsl.SourceCall [val]
+        CALL 'public abstract fun SourceEnter (function: kotlin.String?, enclosing: remex.client.dsl.SourceCall?): remex.client.dsl.SourceCall declared in remex.client.dsl.BlockScope' type=remex.client.dsl.SourceCall origin=null
+          ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.inPlace' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+          ARG function: CONST String type=kotlin.String value="inPlace"
+          ARG enclosing: CONST Null type=kotlin.Nothing? value=null
+      TRY type=kotlin.Unit
+        try: BLOCK type=kotlin.Unit origin=null
+          CALL 'public abstract fun SourceLine (call: remex.client.dsl.SourceCall, file: kotlin.String, line: kotlin.Int): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.inPlace' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+            ARG call: GET_VAR 'val tmp_2: remex.client.dsl.SourceCall declared in test.inPlace' type=remex.client.dsl.SourceCall origin=null
+            ARG file: CONST String type=kotlin.String value="programBody.kt"
+            ARG line: CONST Int type=kotlin.Int value=49
+          CALL 'public final fun with <T, R> (receiver: T of kotlin.with, block: @[ExtensionFunctionType] kotlin.Function1<T of kotlin.with, R of kotlin.with>): R of kotlin.with declared in kotlin' type=kotlin.Unit origin=null
+            TYPE_ARG T: remex.client.dsl.BlockScope<kotlin.Unit>
+            TYPE_ARG R: kotlin.Unit
+            ARG receiver: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.inPlace' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+            ARG block: FUN_EXPR type=@[ExtensionFunctionType] kotlin.Function1<remex.client.dsl.BlockScope<kotlin.Unit>, kotlin.Unit> origin=LAMBDA
+              FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+                VALUE_PARAMETER kind:ExtensionReceiver name:$this$with index:0 type:remex.client.dsl.BlockScope<kotlin.Unit>
+                BLOCK_BODY
+                  CALL 'public abstract fun SourceLine (call: remex.client.dsl.SourceCall, file: kotlin.String, line: kotlin.Int): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+                    ARG <this>: GET_VAR '$this$with: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.inPlace.<anonymous>' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+                    ARG call: GET_VAR 'val tmp_2: remex.client.dsl.SourceCall declared in test.inPlace' type=remex.client.dsl.SourceCall origin=null
+                    ARG file: CONST String type=kotlin.String value="programBody.kt"
+                    ARG line: CONST Int type=kotlin.Int value=50
+                  CALL 'public abstract fun Echo (message: kotlin.String): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+                    ARG <this>: GET_VAR '$this$with: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.inPlace.<anonymous>' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=IMPLICIT_ARGUMENT
+                    ARG message: CONST String type=kotlin.String value="in place"
+        finally: CALL 'public abstract fun SourceExit (call: remex.client.dsl.SourceCall): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+          ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.inPlace' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+          ARG call: GET_VAR 'val tmp_2: remex.client.dsl.SourceCall declared in test.inPlace' type=remex.client.dsl.SourceCall origin=null
+  FUN name:kotlinCode visibility:public modality:FINAL returnType:kotlin.Unit
+    VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:remex.client.dsl.BlockScope<kotlin.Unit>
+    VALUE_PARAMETER kind:Regular name:values index:1 type:kotlin.collections.List<kotlin.Int>
+    BLOCK_BODY
+      VAR IR_TEMPORARY_VARIABLE name:tmp_3 type:remex.client.dsl.SourceCall [val]
+        CALL 'public abstract fun SourceEnter (function: kotlin.String?, enclosing: remex.client.dsl.SourceCall?): remex.client.dsl.SourceCall declared in remex.client.dsl.BlockScope' type=remex.client.dsl.SourceCall origin=null
+          ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.kotlinCode' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+          ARG function: CONST String type=kotlin.String value="kotlinCode"
+          ARG enclosing: CONST Null type=kotlin.Nothing? value=null
+      TRY type=kotlin.Unit
+        try: BLOCK type=kotlin.Unit origin=null
+          CALL 'public abstract fun SourceLine (call: remex.client.dsl.SourceCall, file: kotlin.String, line: kotlin.Int): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.kotlinCode' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+            ARG call: GET_VAR 'val tmp_3: remex.client.dsl.SourceCall declared in test.kotlinCode' type=remex.client.dsl.SourceCall origin=null
+            ARG file: CONST String type=kotlin.String value="programBody.kt"
+            ARG line: CONST Int type=kotlin.Int value=18
+          CALL 'public final fun forEach <T> (<this>: kotlin.collections.Iterable<T of kotlin.collections.forEach>, action: kotlin.Function1<T of kotlin.collections.forEach, kotlin.Unit>): kotlin.Unit declared in kotlin.collections' type=kotlin.Unit origin=null
+            TYPE_ARG T: kotlin.Int
+            ARG <this>: GET_VAR 'values: kotlin.collections.List<kotlin.Int> declared in test.kotlinCode' type=kotlin.collections.List<kotlin.Int> origin=null
+            ARG action: FUN_EXPR type=kotlin.Function1<kotlin.Int, kotlin.Unit> origin=LAMBDA
+              FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+                VALUE_PARAMETER kind:Regular name:value index:0 type:kotlin.Int
+                BLOCK_BODY
+                  CALL 'public abstract fun SourceLine (call: remex.client.dsl.SourceCall, file: kotlin.String, line: kotlin.Int): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+                    ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.kotlinCode' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+                    ARG call: GET_VAR 'val tmp_3: remex.client.dsl.SourceCall declared in test.kotlinCode' type=remex.client.dsl.SourceCall origin=null
+                    ARG file: CONST String type=kotlin.String value="programBody.kt"
+                    ARG line: CONST Int type=kotlin.Int value=19
+                  WHEN type=kotlin.Unit origin=IF
+                    BRANCH
+                      if: CALL 'public final fun greater (arg0: kotlin.Int, arg1: kotlin.Int): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=GT
+                        ARG arg0: GET_VAR 'value: kotlin.Int declared in test.kotlinCode.<anonymous>' type=kotlin.Int origin=null
+                        ARG arg1: CONST Int type=kotlin.Int value=0
+                      then: BLOCK type=kotlin.Unit origin=null
+                        CALL 'public abstract fun SourceLine (call: remex.client.dsl.SourceCall, file: kotlin.String, line: kotlin.Int): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+                          ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.kotlinCode' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+                          ARG call: GET_VAR 'val tmp_3: remex.client.dsl.SourceCall declared in test.kotlinCode' type=remex.client.dsl.SourceCall origin=null
+                          ARG file: CONST String type=kotlin.String value="programBody.kt"
+                          ARG line: CONST Int type=kotlin.Int value=20
+                        CALL 'public abstract fun Echo (message: kotlin.String): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+                          ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.kotlinCode' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=IMPLICIT_ARGUMENT
+                          ARG message: CONST String type=kotlin.String value="positive"
+        finally: CALL 'public abstract fun SourceExit (call: remex.client.dsl.SourceCall): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+          ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.kotlinCode' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+          ARG call: GET_VAR 'val tmp_3: remex.client.dsl.SourceCall declared in test.kotlinCode' type=remex.client.dsl.SourceCall origin=null
+  FUN name:outside visibility:public modality:FINAL returnType:kotlin.Unit
+    VALUE_PARAMETER kind:Regular name:scope index:0 type:remex.client.dsl.BlockScope<kotlin.Unit>
+    BLOCK_BODY
+      CALL 'public abstract fun Echo (message: kotlin.String): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+        ARG <this>: GET_VAR 'scope: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.outside' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+        ARG message: CONST String type=kotlin.String value="outside"
+  FUN name:task visibility:public modality:FINAL returnType:kotlin.Unit
+    VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:remex.client.dsl.BlockScope<kotlin.Unit>
+    BLOCK_BODY
+      VAR IR_TEMPORARY_VARIABLE name:tmp_4 type:remex.client.dsl.SourceCall [val]
+        CALL 'public abstract fun SourceEnter (function: kotlin.String?, enclosing: remex.client.dsl.SourceCall?): remex.client.dsl.SourceCall declared in remex.client.dsl.BlockScope' type=remex.client.dsl.SourceCall origin=null
+          ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.task' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+          ARG function: CONST String type=kotlin.String value="task"
+          ARG enclosing: CONST Null type=kotlin.Nothing? value=null
+      TRY type=kotlin.Unit
+        try: BLOCK type=kotlin.Unit origin=null
+          CALL 'public abstract fun SourceLine (call: remex.client.dsl.SourceCall, file: kotlin.String, line: kotlin.Int): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.task' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+            ARG call: GET_VAR 'val tmp_4: remex.client.dsl.SourceCall declared in test.task' type=remex.client.dsl.SourceCall origin=null
+            ARG file: CONST String type=kotlin.String value="programBody.kt"
+            ARG line: CONST Int type=kotlin.Int value=27
+          VAR name:job type:remex.client.dsl.reference.JobReference [val]
+            CALL 'public abstract fun Launch (supervised: kotlin.Boolean, body: @[BlockDsl] @[ExtensionFunctionType] kotlin.Function1<remex.client.dsl.BlockScope<kotlin.Nothing>, kotlin.Unit>): remex.client.dsl.reference.JobReference declared in remex.client.dsl.BlockScope' type=remex.client.dsl.reference.JobReference origin=null
+              ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.task' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=IMPLICIT_ARGUMENT
+              ARG body: FUN_EXPR type=@[ExtensionFunctionType] kotlin.Function1<remex.client.dsl.BlockScope<kotlin.Nothing>, kotlin.Unit> origin=LAMBDA
+                FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
+                  VALUE_PARAMETER kind:ExtensionReceiver name:$this$Launch index:0 type:remex.client.dsl.BlockScope<kotlin.Nothing>
+                  BLOCK_BODY
+                    VAR IR_TEMPORARY_VARIABLE name:tmp_5 type:remex.client.dsl.SourceCall [val]
+                      CALL 'public abstract fun SourceEnter (function: kotlin.String?, enclosing: remex.client.dsl.SourceCall?): remex.client.dsl.SourceCall declared in remex.client.dsl.BlockScope' type=remex.client.dsl.SourceCall origin=null
+                        ARG <this>: GET_VAR '$this$Launch: remex.client.dsl.BlockScope<kotlin.Nothing> declared in test.task.<anonymous>' type=remex.client.dsl.BlockScope<kotlin.Nothing> origin=null
+                        ARG function: CONST Null type=kotlin.Nothing? value=null
+                        ARG enclosing: GET_VAR 'val tmp_4: remex.client.dsl.SourceCall declared in test.task' type=remex.client.dsl.SourceCall origin=null
+                    TRY type=kotlin.Unit
+                      try: BLOCK type=kotlin.Unit origin=null
+                        CALL 'public abstract fun SourceLine (call: remex.client.dsl.SourceCall, file: kotlin.String, line: kotlin.Int): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+                          ARG <this>: GET_VAR '$this$Launch: remex.client.dsl.BlockScope<kotlin.Nothing> declared in test.task.<anonymous>' type=remex.client.dsl.BlockScope<kotlin.Nothing> origin=null
+                          ARG call: GET_VAR 'val tmp_5: remex.client.dsl.SourceCall declared in test.task.<anonymous>' type=remex.client.dsl.SourceCall origin=null
+                          ARG file: CONST String type=kotlin.String value="programBody.kt"
+                          ARG line: CONST Int type=kotlin.Int value=28
+                        CALL 'public abstract fun Echo (message: kotlin.String): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+                          ARG <this>: GET_VAR '$this$Launch: remex.client.dsl.BlockScope<kotlin.Nothing> declared in test.task.<anonymous>' type=remex.client.dsl.BlockScope<kotlin.Nothing> origin=IMPLICIT_ARGUMENT
+                          ARG message: CONST String type=kotlin.String value="task"
+                      finally: CALL 'public abstract fun SourceExit (call: remex.client.dsl.SourceCall): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+                        ARG <this>: GET_VAR '$this$Launch: remex.client.dsl.BlockScope<kotlin.Nothing> declared in test.task.<anonymous>' type=remex.client.dsl.BlockScope<kotlin.Nothing> origin=null
+                        ARG call: GET_VAR 'val tmp_5: remex.client.dsl.SourceCall declared in test.task.<anonymous>' type=remex.client.dsl.SourceCall origin=null
+          CALL 'public abstract fun SourceLine (call: remex.client.dsl.SourceCall, file: kotlin.String, line: kotlin.Int): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.task' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+            ARG call: GET_VAR 'val tmp_4: remex.client.dsl.SourceCall declared in test.task' type=remex.client.dsl.SourceCall origin=null
+            ARG file: CONST String type=kotlin.String value="programBody.kt"
+            ARG line: CONST Int type=kotlin.Int value=31
+          CALL 'public abstract fun Join (<this>: remex.client.dsl.reference.JobReference): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+            ARG <this>(index:0): GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.task' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=IMPLICIT_ARGUMENT
+            ARG <this>(index:1): GET_VAR 'val job: remex.client.dsl.reference.JobReference declared in test.task' type=remex.client.dsl.reference.JobReference origin=null
+        finally: CALL 'public abstract fun SourceExit (call: remex.client.dsl.SourceCall): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+          ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.task' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+          ARG call: GET_VAR 'val tmp_4: remex.client.dsl.SourceCall declared in test.task' type=remex.client.dsl.SourceCall origin=null
+  PROPERTY name:property visibility:public modality:FINAL [val]
+    FUN name:<get-property> visibility:public modality:FINAL returnType:remex.reference.IntReference
+      VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:0 type:remex.client.dsl.BlockScope<kotlin.Unit>
+      correspondingProperty: PROPERTY name:property visibility:public modality:FINAL [val]
+      BLOCK_BODY
+        VAR IR_TEMPORARY_VARIABLE name:tmp_6 type:remex.client.dsl.SourceCall [val]
+          CALL 'public abstract fun SourceEnter (function: kotlin.String?, enclosing: remex.client.dsl.SourceCall?): remex.client.dsl.SourceCall declared in remex.client.dsl.BlockScope' type=remex.client.dsl.SourceCall origin=null
+            ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.<get-property>' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+            ARG function: CONST String type=kotlin.String value="getProperty"
+            ARG enclosing: CONST Null type=kotlin.Nothing? value=null
+        TRY type=kotlin.Unit
+          try: BLOCK type=kotlin.Unit origin=null
+            CALL 'public abstract fun SourceLine (call: remex.client.dsl.SourceCall, file: kotlin.String, line: kotlin.Int): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+              ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.<get-property>' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+              ARG call: GET_VAR 'val tmp_6: remex.client.dsl.SourceCall declared in test.<get-property>' type=remex.client.dsl.SourceCall origin=null
+              ARG file: CONST String type=kotlin.String value="programBody.kt"
+              ARG line: CONST Int type=kotlin.Int value=37
+            CALL 'public abstract fun Echo (message: kotlin.String): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+              ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.<get-property>' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=IMPLICIT_ARGUMENT
+              ARG message: CONST String type=kotlin.String value="property"
+            CALL 'public abstract fun SourceLine (call: remex.client.dsl.SourceCall, file: kotlin.String, line: kotlin.Int): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+              ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.<get-property>' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+              ARG call: GET_VAR 'val tmp_6: remex.client.dsl.SourceCall declared in test.<get-property>' type=remex.client.dsl.SourceCall origin=null
+              ARG file: CONST String type=kotlin.String value="programBody.kt"
+              ARG line: CONST Int type=kotlin.Int value=38
+            RETURN type=kotlin.Nothing from='public final fun <get-property> (<this>: remex.client.dsl.BlockScope<kotlin.Unit>): remex.reference.IntReference declared in test'
+              CALL 'public abstract fun Literal (value: kotlin.Int): remex.reference.IntReference declared in remex.client.dsl.BlockScope' type=remex.reference.IntReference origin=null
+                ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.<get-property>' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=IMPLICIT_ARGUMENT
+                ARG value: CONST Int type=kotlin.Int value=1
+          finally: CALL 'public abstract fun SourceExit (call: remex.client.dsl.SourceCall): kotlin.Unit declared in remex.client.dsl.BlockScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR '<this>: remex.client.dsl.BlockScope<kotlin.Unit> declared in test.<get-property>' type=remex.client.dsl.BlockScope<kotlin.Unit> origin=null
+            ARG call: GET_VAR 'val tmp_6: remex.client.dsl.SourceCall declared in test.<get-property>' type=remex.client.dsl.SourceCall origin=null

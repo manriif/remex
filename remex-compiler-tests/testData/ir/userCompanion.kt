@@ -1,0 +1,12 @@
+package test
+
+import remex.annotation.FunctionTransfer
+
+@FunctionTransfer
+class Model(val value: Int) {
+
+    companion object {
+
+        const val DEFAULT: Int = 0
+    }
+}

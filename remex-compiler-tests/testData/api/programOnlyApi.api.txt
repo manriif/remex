@@ -1,0 +1,64 @@
+// FILE: test/TextClientServiceApi.kt
+
+@file:Suppress("DEPRECATION")
+
+package test
+
+import kotlin.String
+import kotlin.Suppress
+import remex.client.service.ServiceContainer
+import remex.resource.ResourceHandle
+
+public suspend fun ServiceContainer<out TextClientService.Provider>.version(): String = services[TextClientService].`version$85b19fde`(Unit)
+
+public suspend fun ServiceContainer<out TextClientService.Provider>.close(`receiver`: ResourceHandle<Connection>) {
+  services[TextClientService].`close$ff3fd62f`(`receiver`)
+}
+
+// FILE: test/dsl/TextClientServiceDsl.kt
+
+@file:Suppress(
+  "FunctionName",
+  "DEPRECATION",
+)
+@file:OptIn(RemexGeneratedApi::class)
+
+package test.dsl
+
+import kotlin.OptIn
+import kotlin.Suppress
+import remex.`annotation`.RemexGeneratedApi
+import remex.client.dsl.BlockScope
+import remex.reference.BooleanReference
+import remex.reference.IntReference
+import remex.reference.ResourceReference
+import remex.reference.StringReference
+import test.Connection
+import test.Statement
+import test.TextClientService
+
+context(provider: TextClientService.Provider, scope: BlockScope<*>)
+public fun StringReference.Trim(): StringReference {
+  return with(scope) { provider[TextClientService].`trim$db2df33b`(this@Trim) }
+}
+
+context(provider: TextClientService.Provider, scope: BlockScope<*>)
+public val StringReference.Size: IntReference
+  get() {
+    return with(scope) { provider[TextClientService].`size$2afee80c`(this@Size) }
+  }
+
+context(provider: TextClientService.Provider, scope: BlockScope<*>)
+public fun Version(): StringReference {
+  return with(scope) { provider[TextClientService].`version$85b19fde`() }
+}
+
+context(provider: TextClientService.Provider, scope: BlockScope<*>)
+public fun ResourceReference<Connection>.Close() {
+  with(scope) { provider[TextClientService].`close$ff3fd62f`(this@Close) }
+}
+
+context(provider: TextClientService.Provider, scope: BlockScope<*>)
+public fun ResourceReference<Statement>.Step(): BooleanReference {
+  return with(scope) { provider[TextClientService].`step$e38e1dea`(this@Step) }
+}

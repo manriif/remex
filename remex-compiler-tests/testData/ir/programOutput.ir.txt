@@ -1,0 +1,1108 @@
+FILE fqName:test fileName:/programOutput.kt
+  CLASS CLASS name:Model modality:FINAL visibility:public superTypes:[kotlin.Any]
+    annotations:
+      ProgramOutput
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Model
+    PROPERTY name:boolean visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:boolean type:kotlin.Boolean visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'boolean: kotlin.Boolean declared in test.Model.<init>' type=kotlin.Boolean origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-boolean> visibility:public modality:FINAL returnType:kotlin.Boolean
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model
+        correspondingProperty: PROPERTY name:boolean visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-boolean> (): kotlin.Boolean declared in test.Model'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:boolean type:kotlin.Boolean visibility:private [final]' type=kotlin.Boolean origin=null
+              receiver: GET_VAR '<this>: test.Model declared in test.Model.<get-boolean>' type=test.Model origin=null
+    PROPERTY name:byte visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:byte type:kotlin.Byte visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'byte: kotlin.Byte declared in test.Model.<init>' type=kotlin.Byte origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-byte> visibility:public modality:FINAL returnType:kotlin.Byte
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model
+        correspondingProperty: PROPERTY name:byte visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-byte> (): kotlin.Byte declared in test.Model'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:byte type:kotlin.Byte visibility:private [final]' type=kotlin.Byte origin=null
+              receiver: GET_VAR '<this>: test.Model declared in test.Model.<get-byte>' type=test.Model origin=null
+    PROPERTY name:short visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:short type:kotlin.Short visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'short: kotlin.Short declared in test.Model.<init>' type=kotlin.Short origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-short> visibility:public modality:FINAL returnType:kotlin.Short
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model
+        correspondingProperty: PROPERTY name:short visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-short> (): kotlin.Short declared in test.Model'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:short type:kotlin.Short visibility:private [final]' type=kotlin.Short origin=null
+              receiver: GET_VAR '<this>: test.Model declared in test.Model.<get-short>' type=test.Model origin=null
+    PROPERTY name:int visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:int type:kotlin.Int visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'int: kotlin.Int declared in test.Model.<init>' type=kotlin.Int origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-int> visibility:public modality:FINAL returnType:kotlin.Int
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model
+        correspondingProperty: PROPERTY name:int visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-int> (): kotlin.Int declared in test.Model'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:int type:kotlin.Int visibility:private [final]' type=kotlin.Int origin=null
+              receiver: GET_VAR '<this>: test.Model declared in test.Model.<get-int>' type=test.Model origin=null
+    PROPERTY name:long visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:long type:kotlin.Long visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'long: kotlin.Long declared in test.Model.<init>' type=kotlin.Long origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-long> visibility:public modality:FINAL returnType:kotlin.Long
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model
+        correspondingProperty: PROPERTY name:long visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-long> (): kotlin.Long declared in test.Model'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:long type:kotlin.Long visibility:private [final]' type=kotlin.Long origin=null
+              receiver: GET_VAR '<this>: test.Model declared in test.Model.<get-long>' type=test.Model origin=null
+    PROPERTY name:float visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:float type:kotlin.Float visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'float: kotlin.Float declared in test.Model.<init>' type=kotlin.Float origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-float> visibility:public modality:FINAL returnType:kotlin.Float
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model
+        correspondingProperty: PROPERTY name:float visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-float> (): kotlin.Float declared in test.Model'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:float type:kotlin.Float visibility:private [final]' type=kotlin.Float origin=null
+              receiver: GET_VAR '<this>: test.Model declared in test.Model.<get-float>' type=test.Model origin=null
+    PROPERTY name:double visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:double type:kotlin.Double visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'double: kotlin.Double declared in test.Model.<init>' type=kotlin.Double origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-double> visibility:public modality:FINAL returnType:kotlin.Double
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model
+        correspondingProperty: PROPERTY name:double visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-double> (): kotlin.Double declared in test.Model'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:double type:kotlin.Double visibility:private [final]' type=kotlin.Double origin=null
+              receiver: GET_VAR '<this>: test.Model declared in test.Model.<get-double>' type=test.Model origin=null
+    PROPERTY name:char visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:char type:kotlin.Char visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'char: kotlin.Char declared in test.Model.<init>' type=kotlin.Char origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-char> visibility:public modality:FINAL returnType:kotlin.Char
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model
+        correspondingProperty: PROPERTY name:char visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-char> (): kotlin.Char declared in test.Model'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:char type:kotlin.Char visibility:private [final]' type=kotlin.Char origin=null
+              receiver: GET_VAR '<this>: test.Model declared in test.Model.<get-char>' type=test.Model origin=null
+    PROPERTY name:string visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:string type:kotlin.String visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'string: kotlin.String declared in test.Model.<init>' type=kotlin.String origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-string> visibility:public modality:FINAL returnType:kotlin.String
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model
+        correspondingProperty: PROPERTY name:string visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-string> (): kotlin.String declared in test.Model'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:string type:kotlin.String visibility:private [final]' type=kotlin.String origin=null
+              receiver: GET_VAR '<this>: test.Model declared in test.Model.<get-string>' type=test.Model origin=null
+    PROPERTY name:byteArray visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:byteArray type:kotlin.ByteArray visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'byteArray: kotlin.ByteArray declared in test.Model.<init>' type=kotlin.ByteArray origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-byteArray> visibility:public modality:FINAL returnType:kotlin.ByteArray
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model
+        correspondingProperty: PROPERTY name:byteArray visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-byteArray> (): kotlin.ByteArray declared in test.Model'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:byteArray type:kotlin.ByteArray visibility:private [final]' type=kotlin.ByteArray origin=null
+              receiver: GET_VAR '<this>: test.Model declared in test.Model.<get-byteArray>' type=test.Model origin=null
+    PROPERTY name:nullableBoolean visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:nullableBoolean type:kotlin.Boolean? visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'nullableBoolean: kotlin.Boolean? declared in test.Model.<init>' type=kotlin.Boolean? origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableBoolean> visibility:public modality:FINAL returnType:kotlin.Boolean?
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model
+        correspondingProperty: PROPERTY name:nullableBoolean visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-nullableBoolean> (): kotlin.Boolean? declared in test.Model'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableBoolean type:kotlin.Boolean? visibility:private [final]' type=kotlin.Boolean? origin=null
+              receiver: GET_VAR '<this>: test.Model declared in test.Model.<get-nullableBoolean>' type=test.Model origin=null
+    PROPERTY name:nullableByte visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:nullableByte type:kotlin.Byte? visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'nullableByte: kotlin.Byte? declared in test.Model.<init>' type=kotlin.Byte? origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableByte> visibility:public modality:FINAL returnType:kotlin.Byte?
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model
+        correspondingProperty: PROPERTY name:nullableByte visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-nullableByte> (): kotlin.Byte? declared in test.Model'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableByte type:kotlin.Byte? visibility:private [final]' type=kotlin.Byte? origin=null
+              receiver: GET_VAR '<this>: test.Model declared in test.Model.<get-nullableByte>' type=test.Model origin=null
+    PROPERTY name:nullableShort visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:nullableShort type:kotlin.Short? visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'nullableShort: kotlin.Short? declared in test.Model.<init>' type=kotlin.Short? origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableShort> visibility:public modality:FINAL returnType:kotlin.Short?
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model
+        correspondingProperty: PROPERTY name:nullableShort visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-nullableShort> (): kotlin.Short? declared in test.Model'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableShort type:kotlin.Short? visibility:private [final]' type=kotlin.Short? origin=null
+              receiver: GET_VAR '<this>: test.Model declared in test.Model.<get-nullableShort>' type=test.Model origin=null
+    PROPERTY name:nullableInt visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:nullableInt type:kotlin.Int? visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'nullableInt: kotlin.Int? declared in test.Model.<init>' type=kotlin.Int? origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableInt> visibility:public modality:FINAL returnType:kotlin.Int?
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model
+        correspondingProperty: PROPERTY name:nullableInt visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-nullableInt> (): kotlin.Int? declared in test.Model'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableInt type:kotlin.Int? visibility:private [final]' type=kotlin.Int? origin=null
+              receiver: GET_VAR '<this>: test.Model declared in test.Model.<get-nullableInt>' type=test.Model origin=null
+    PROPERTY name:nullableLong visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:nullableLong type:kotlin.Long? visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'nullableLong: kotlin.Long? declared in test.Model.<init>' type=kotlin.Long? origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableLong> visibility:public modality:FINAL returnType:kotlin.Long?
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model
+        correspondingProperty: PROPERTY name:nullableLong visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-nullableLong> (): kotlin.Long? declared in test.Model'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableLong type:kotlin.Long? visibility:private [final]' type=kotlin.Long? origin=null
+              receiver: GET_VAR '<this>: test.Model declared in test.Model.<get-nullableLong>' type=test.Model origin=null
+    PROPERTY name:nullableFloat visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:nullableFloat type:kotlin.Float? visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'nullableFloat: kotlin.Float? declared in test.Model.<init>' type=kotlin.Float? origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableFloat> visibility:public modality:FINAL returnType:kotlin.Float?
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model
+        correspondingProperty: PROPERTY name:nullableFloat visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-nullableFloat> (): kotlin.Float? declared in test.Model'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableFloat type:kotlin.Float? visibility:private [final]' type=kotlin.Float? origin=null
+              receiver: GET_VAR '<this>: test.Model declared in test.Model.<get-nullableFloat>' type=test.Model origin=null
+    PROPERTY name:nullableDouble visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:nullableDouble type:kotlin.Double? visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'nullableDouble: kotlin.Double? declared in test.Model.<init>' type=kotlin.Double? origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableDouble> visibility:public modality:FINAL returnType:kotlin.Double?
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model
+        correspondingProperty: PROPERTY name:nullableDouble visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-nullableDouble> (): kotlin.Double? declared in test.Model'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableDouble type:kotlin.Double? visibility:private [final]' type=kotlin.Double? origin=null
+              receiver: GET_VAR '<this>: test.Model declared in test.Model.<get-nullableDouble>' type=test.Model origin=null
+    PROPERTY name:nullableChar visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:nullableChar type:kotlin.Char? visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'nullableChar: kotlin.Char? declared in test.Model.<init>' type=kotlin.Char? origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableChar> visibility:public modality:FINAL returnType:kotlin.Char?
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model
+        correspondingProperty: PROPERTY name:nullableChar visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-nullableChar> (): kotlin.Char? declared in test.Model'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableChar type:kotlin.Char? visibility:private [final]' type=kotlin.Char? origin=null
+              receiver: GET_VAR '<this>: test.Model declared in test.Model.<get-nullableChar>' type=test.Model origin=null
+    PROPERTY name:nullableString visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:nullableString type:kotlin.String? visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'nullableString: kotlin.String? declared in test.Model.<init>' type=kotlin.String? origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableString> visibility:public modality:FINAL returnType:kotlin.String?
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model
+        correspondingProperty: PROPERTY name:nullableString visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-nullableString> (): kotlin.String? declared in test.Model'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableString type:kotlin.String? visibility:private [final]' type=kotlin.String? origin=null
+              receiver: GET_VAR '<this>: test.Model declared in test.Model.<get-nullableString>' type=test.Model origin=null
+    PROPERTY name:nullableByteArray visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:nullableByteArray type:kotlin.ByteArray? visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'nullableByteArray: kotlin.ByteArray? declared in test.Model.<init>' type=kotlin.ByteArray? origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableByteArray> visibility:public modality:FINAL returnType:kotlin.ByteArray?
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model
+        correspondingProperty: PROPERTY name:nullableByteArray visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-nullableByteArray> (): kotlin.ByteArray? declared in test.Model'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableByteArray type:kotlin.ByteArray? visibility:private [final]' type=kotlin.ByteArray? origin=null
+              receiver: GET_VAR '<this>: test.Model declared in test.Model.<get-nullableByteArray>' type=test.Model origin=null
+    PROPERTY name:nested visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:nested type:test.Nested visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'nested: test.Nested declared in test.Model.<init>' type=test.Nested origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nested> visibility:public modality:FINAL returnType:test.Nested
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model
+        correspondingProperty: PROPERTY name:nested visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-nested> (): test.Nested declared in test.Model'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nested type:test.Nested visibility:private [final]' type=test.Nested origin=null
+              receiver: GET_VAR '<this>: test.Model declared in test.Model.<get-nested>' type=test.Model origin=null
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Model.Export>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Model.Export
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:boolean visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:boolean type:remex.reference.BooleanReference visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'boolean: remex.reference.BooleanReference declared in test.Model.Export.<init>' type=remex.reference.BooleanReference origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-boolean> visibility:public modality:FINAL returnType:remex.reference.BooleanReference
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Export
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:boolean visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-boolean> (): remex.reference.BooleanReference declared in test.Model.Export'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:boolean type:remex.reference.BooleanReference visibility:private [final]' type=remex.reference.BooleanReference origin=null
+                receiver: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.<get-boolean>' type=test.Model.Export origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:byte visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:byte type:remex.reference.ByteReference visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'byte: remex.reference.ByteReference declared in test.Model.Export.<init>' type=remex.reference.ByteReference origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-byte> visibility:public modality:FINAL returnType:remex.reference.ByteReference
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Export
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:byte visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-byte> (): remex.reference.ByteReference declared in test.Model.Export'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:byte type:remex.reference.ByteReference visibility:private [final]' type=remex.reference.ByteReference origin=null
+                receiver: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.<get-byte>' type=test.Model.Export origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:short visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:short type:remex.reference.ShortReference visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'short: remex.reference.ShortReference declared in test.Model.Export.<init>' type=remex.reference.ShortReference origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-short> visibility:public modality:FINAL returnType:remex.reference.ShortReference
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Export
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:short visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-short> (): remex.reference.ShortReference declared in test.Model.Export'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:short type:remex.reference.ShortReference visibility:private [final]' type=remex.reference.ShortReference origin=null
+                receiver: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.<get-short>' type=test.Model.Export origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:int visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:int type:remex.reference.IntReference visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'int: remex.reference.IntReference declared in test.Model.Export.<init>' type=remex.reference.IntReference origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-int> visibility:public modality:FINAL returnType:remex.reference.IntReference
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Export
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:int visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-int> (): remex.reference.IntReference declared in test.Model.Export'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:int type:remex.reference.IntReference visibility:private [final]' type=remex.reference.IntReference origin=null
+                receiver: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.<get-int>' type=test.Model.Export origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:long visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:long type:remex.reference.LongReference visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'long: remex.reference.LongReference declared in test.Model.Export.<init>' type=remex.reference.LongReference origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-long> visibility:public modality:FINAL returnType:remex.reference.LongReference
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Export
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:long visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-long> (): remex.reference.LongReference declared in test.Model.Export'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:long type:remex.reference.LongReference visibility:private [final]' type=remex.reference.LongReference origin=null
+                receiver: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.<get-long>' type=test.Model.Export origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:float visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:float type:remex.reference.FloatReference visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'float: remex.reference.FloatReference declared in test.Model.Export.<init>' type=remex.reference.FloatReference origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-float> visibility:public modality:FINAL returnType:remex.reference.FloatReference
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Export
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:float visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-float> (): remex.reference.FloatReference declared in test.Model.Export'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:float type:remex.reference.FloatReference visibility:private [final]' type=remex.reference.FloatReference origin=null
+                receiver: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.<get-float>' type=test.Model.Export origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:double visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:double type:remex.reference.DoubleReference visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'double: remex.reference.DoubleReference declared in test.Model.Export.<init>' type=remex.reference.DoubleReference origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-double> visibility:public modality:FINAL returnType:remex.reference.DoubleReference
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Export
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:double visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-double> (): remex.reference.DoubleReference declared in test.Model.Export'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:double type:remex.reference.DoubleReference visibility:private [final]' type=remex.reference.DoubleReference origin=null
+                receiver: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.<get-double>' type=test.Model.Export origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:char visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:char type:remex.reference.CharReference visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'char: remex.reference.CharReference declared in test.Model.Export.<init>' type=remex.reference.CharReference origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-char> visibility:public modality:FINAL returnType:remex.reference.CharReference
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Export
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:char visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-char> (): remex.reference.CharReference declared in test.Model.Export'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:char type:remex.reference.CharReference visibility:private [final]' type=remex.reference.CharReference origin=null
+                receiver: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.<get-char>' type=test.Model.Export origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:string visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:string type:remex.reference.StringReference visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'string: remex.reference.StringReference declared in test.Model.Export.<init>' type=remex.reference.StringReference origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-string> visibility:public modality:FINAL returnType:remex.reference.StringReference
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Export
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:string visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-string> (): remex.reference.StringReference declared in test.Model.Export'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:string type:remex.reference.StringReference visibility:private [final]' type=remex.reference.StringReference origin=null
+                receiver: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.<get-string>' type=test.Model.Export origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:byteArray visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:byteArray type:remex.reference.ByteArrayReference visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'byteArray: remex.reference.ByteArrayReference declared in test.Model.Export.<init>' type=remex.reference.ByteArrayReference origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-byteArray> visibility:public modality:FINAL returnType:remex.reference.ByteArrayReference
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Export
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:byteArray visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-byteArray> (): remex.reference.ByteArrayReference declared in test.Model.Export'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:byteArray type:remex.reference.ByteArrayReference visibility:private [final]' type=remex.reference.ByteArrayReference origin=null
+                receiver: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.<get-byteArray>' type=test.Model.Export origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableBoolean visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:nullableBoolean type:remex.reference.OptionalReference<remex.reference.BooleanReference> visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'nullableBoolean: remex.reference.OptionalReference<remex.reference.BooleanReference> declared in test.Model.Export.<init>' type=remex.reference.OptionalReference<remex.reference.BooleanReference> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableBoolean> visibility:public modality:FINAL returnType:remex.reference.OptionalReference<remex.reference.BooleanReference>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Export
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableBoolean visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-nullableBoolean> (): remex.reference.OptionalReference<remex.reference.BooleanReference> declared in test.Model.Export'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableBoolean type:remex.reference.OptionalReference<remex.reference.BooleanReference> visibility:private [final]' type=remex.reference.OptionalReference<remex.reference.BooleanReference> origin=null
+                receiver: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.<get-nullableBoolean>' type=test.Model.Export origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableByte visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:nullableByte type:remex.reference.OptionalReference<remex.reference.ByteReference> visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'nullableByte: remex.reference.OptionalReference<remex.reference.ByteReference> declared in test.Model.Export.<init>' type=remex.reference.OptionalReference<remex.reference.ByteReference> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableByte> visibility:public modality:FINAL returnType:remex.reference.OptionalReference<remex.reference.ByteReference>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Export
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableByte visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-nullableByte> (): remex.reference.OptionalReference<remex.reference.ByteReference> declared in test.Model.Export'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableByte type:remex.reference.OptionalReference<remex.reference.ByteReference> visibility:private [final]' type=remex.reference.OptionalReference<remex.reference.ByteReference> origin=null
+                receiver: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.<get-nullableByte>' type=test.Model.Export origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableShort visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:nullableShort type:remex.reference.OptionalReference<remex.reference.ShortReference> visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'nullableShort: remex.reference.OptionalReference<remex.reference.ShortReference> declared in test.Model.Export.<init>' type=remex.reference.OptionalReference<remex.reference.ShortReference> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableShort> visibility:public modality:FINAL returnType:remex.reference.OptionalReference<remex.reference.ShortReference>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Export
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableShort visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-nullableShort> (): remex.reference.OptionalReference<remex.reference.ShortReference> declared in test.Model.Export'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableShort type:remex.reference.OptionalReference<remex.reference.ShortReference> visibility:private [final]' type=remex.reference.OptionalReference<remex.reference.ShortReference> origin=null
+                receiver: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.<get-nullableShort>' type=test.Model.Export origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableInt visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:nullableInt type:remex.reference.OptionalReference<remex.reference.IntReference> visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'nullableInt: remex.reference.OptionalReference<remex.reference.IntReference> declared in test.Model.Export.<init>' type=remex.reference.OptionalReference<remex.reference.IntReference> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableInt> visibility:public modality:FINAL returnType:remex.reference.OptionalReference<remex.reference.IntReference>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Export
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableInt visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-nullableInt> (): remex.reference.OptionalReference<remex.reference.IntReference> declared in test.Model.Export'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableInt type:remex.reference.OptionalReference<remex.reference.IntReference> visibility:private [final]' type=remex.reference.OptionalReference<remex.reference.IntReference> origin=null
+                receiver: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.<get-nullableInt>' type=test.Model.Export origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableLong visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:nullableLong type:remex.reference.OptionalReference<remex.reference.LongReference> visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'nullableLong: remex.reference.OptionalReference<remex.reference.LongReference> declared in test.Model.Export.<init>' type=remex.reference.OptionalReference<remex.reference.LongReference> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableLong> visibility:public modality:FINAL returnType:remex.reference.OptionalReference<remex.reference.LongReference>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Export
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableLong visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-nullableLong> (): remex.reference.OptionalReference<remex.reference.LongReference> declared in test.Model.Export'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableLong type:remex.reference.OptionalReference<remex.reference.LongReference> visibility:private [final]' type=remex.reference.OptionalReference<remex.reference.LongReference> origin=null
+                receiver: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.<get-nullableLong>' type=test.Model.Export origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableFloat visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:nullableFloat type:remex.reference.OptionalReference<remex.reference.FloatReference> visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'nullableFloat: remex.reference.OptionalReference<remex.reference.FloatReference> declared in test.Model.Export.<init>' type=remex.reference.OptionalReference<remex.reference.FloatReference> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableFloat> visibility:public modality:FINAL returnType:remex.reference.OptionalReference<remex.reference.FloatReference>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Export
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableFloat visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-nullableFloat> (): remex.reference.OptionalReference<remex.reference.FloatReference> declared in test.Model.Export'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableFloat type:remex.reference.OptionalReference<remex.reference.FloatReference> visibility:private [final]' type=remex.reference.OptionalReference<remex.reference.FloatReference> origin=null
+                receiver: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.<get-nullableFloat>' type=test.Model.Export origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableDouble visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:nullableDouble type:remex.reference.OptionalReference<remex.reference.DoubleReference> visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'nullableDouble: remex.reference.OptionalReference<remex.reference.DoubleReference> declared in test.Model.Export.<init>' type=remex.reference.OptionalReference<remex.reference.DoubleReference> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableDouble> visibility:public modality:FINAL returnType:remex.reference.OptionalReference<remex.reference.DoubleReference>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Export
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableDouble visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-nullableDouble> (): remex.reference.OptionalReference<remex.reference.DoubleReference> declared in test.Model.Export'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableDouble type:remex.reference.OptionalReference<remex.reference.DoubleReference> visibility:private [final]' type=remex.reference.OptionalReference<remex.reference.DoubleReference> origin=null
+                receiver: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.<get-nullableDouble>' type=test.Model.Export origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableChar visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:nullableChar type:remex.reference.OptionalReference<remex.reference.CharReference> visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'nullableChar: remex.reference.OptionalReference<remex.reference.CharReference> declared in test.Model.Export.<init>' type=remex.reference.OptionalReference<remex.reference.CharReference> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableChar> visibility:public modality:FINAL returnType:remex.reference.OptionalReference<remex.reference.CharReference>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Export
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableChar visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-nullableChar> (): remex.reference.OptionalReference<remex.reference.CharReference> declared in test.Model.Export'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableChar type:remex.reference.OptionalReference<remex.reference.CharReference> visibility:private [final]' type=remex.reference.OptionalReference<remex.reference.CharReference> origin=null
+                receiver: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.<get-nullableChar>' type=test.Model.Export origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableString visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:nullableString type:remex.reference.OptionalReference<remex.reference.StringReference> visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'nullableString: remex.reference.OptionalReference<remex.reference.StringReference> declared in test.Model.Export.<init>' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableString> visibility:public modality:FINAL returnType:remex.reference.OptionalReference<remex.reference.StringReference>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Export
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableString visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-nullableString> (): remex.reference.OptionalReference<remex.reference.StringReference> declared in test.Model.Export'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableString type:remex.reference.OptionalReference<remex.reference.StringReference> visibility:private [final]' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+                receiver: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.<get-nullableString>' type=test.Model.Export origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableByteArray visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:nullableByteArray type:remex.reference.OptionalReference<remex.reference.ByteArrayReference> visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'nullableByteArray: remex.reference.OptionalReference<remex.reference.ByteArrayReference> declared in test.Model.Export.<init>' type=remex.reference.OptionalReference<remex.reference.ByteArrayReference> origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nullableByteArray> visibility:public modality:FINAL returnType:remex.reference.OptionalReference<remex.reference.ByteArrayReference>
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Export
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nullableByteArray visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-nullableByteArray> (): remex.reference.OptionalReference<remex.reference.ByteArrayReference> declared in test.Model.Export'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nullableByteArray type:remex.reference.OptionalReference<remex.reference.ByteArrayReference> visibility:private [final]' type=remex.reference.OptionalReference<remex.reference.ByteArrayReference> origin=null
+                receiver: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.<get-nullableByteArray>' type=test.Model.Export origin=null
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nested visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:nested type:test.Nested.Export visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'nested: test.Nested.Export declared in test.Model.Export.<init>' type=test.Nested.Export origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-nested> visibility:public modality:FINAL returnType:test.Nested.Export
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Export
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:nested visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-nested> (): test.Nested.Export declared in test.Model.Export'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:nested type:test.Nested.Export visibility:private [final]' type=test.Nested.Export origin=null
+                receiver: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.<get-nested>' type=test.Model.Export origin=null
+      CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Model.Export [primary]
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:boolean index:0 type:remex.reference.BooleanReference
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:byte index:1 type:remex.reference.ByteReference
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:short index:2 type:remex.reference.ShortReference
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:int index:3 type:remex.reference.IntReference
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:long index:4 type:remex.reference.LongReference
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:float index:5 type:remex.reference.FloatReference
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:double index:6 type:remex.reference.DoubleReference
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:char index:7 type:remex.reference.CharReference
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:string index:8 type:remex.reference.StringReference
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:byteArray index:9 type:remex.reference.ByteArrayReference
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableBoolean index:10 type:remex.reference.OptionalReference<remex.reference.BooleanReference>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableByte index:11 type:remex.reference.OptionalReference<remex.reference.ByteReference>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableShort index:12 type:remex.reference.OptionalReference<remex.reference.ShortReference>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableInt index:13 type:remex.reference.OptionalReference<remex.reference.IntReference>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableLong index:14 type:remex.reference.OptionalReference<remex.reference.LongReference>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableFloat index:15 type:remex.reference.OptionalReference<remex.reference.FloatReference>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableDouble index:16 type:remex.reference.OptionalReference<remex.reference.DoubleReference>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableChar index:17 type:remex.reference.OptionalReference<remex.reference.CharReference>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableString index:18 type:remex.reference.OptionalReference<remex.reference.StringReference>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableByteArray index:19 type:remex.reference.OptionalReference<remex.reference.ByteArrayReference>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nested index:20 type:test.Nested.Export
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Model.Export>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.Twin
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in remex.adapter.Twin
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in remex.adapter.Twin
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Model.Export
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Export
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:remex.adapter.TwinScope
+        overridden:
+          public abstract fun layout (scope: remex.adapter.TwinScope): Self of remex.adapter.Twin declared in remex.adapter.Twin
+        BLOCK_BODY
+          CALL 'public abstract fun model (name: kotlin.String): kotlin.Unit declared in remex.adapter.TwinScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Model.Export.layout' type=remex.adapter.TwinScope origin=null
+            ARG name: CONST String type=kotlin.String value="Model"
+          RETURN type=kotlin.Nothing from='public final fun layout (scope: remex.adapter.TwinScope): test.Model.Export declared in test.Model.Export'
+            CONSTRUCTOR_CALL 'public constructor <init> (boolean: remex.reference.BooleanReference, byte: remex.reference.ByteReference, short: remex.reference.ShortReference, int: remex.reference.IntReference, long: remex.reference.LongReference, float: remex.reference.FloatReference, double: remex.reference.DoubleReference, char: remex.reference.CharReference, string: remex.reference.StringReference, byteArray: remex.reference.ByteArrayReference, nullableBoolean: remex.reference.OptionalReference<remex.reference.BooleanReference>, nullableByte: remex.reference.OptionalReference<remex.reference.ByteReference>, nullableShort: remex.reference.OptionalReference<remex.reference.ShortReference>, nullableInt: remex.reference.OptionalReference<remex.reference.IntReference>, nullableLong: remex.reference.OptionalReference<remex.reference.LongReference>, nullableFloat: remex.reference.OptionalReference<remex.reference.FloatReference>, nullableDouble: remex.reference.OptionalReference<remex.reference.DoubleReference>, nullableChar: remex.reference.OptionalReference<remex.reference.CharReference>, nullableString: remex.reference.OptionalReference<remex.reference.StringReference>, nullableByteArray: remex.reference.OptionalReference<remex.reference.ByteArrayReference>, nested: test.Nested.Export) declared in test.Model.Export' type=test.Model.Export origin=null
+              ARG boolean: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=remex.reference.BooleanReference origin=null
+                TYPE_ARG T: remex.reference.BooleanReference
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Model.Export.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="boolean"
+                ARG value: CALL 'public final fun <get-boolean> (): remex.reference.BooleanReference declared in test.Model.Export' type=remex.reference.BooleanReference origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+              ARG byte: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=remex.reference.ByteReference origin=null
+                TYPE_ARG T: remex.reference.ByteReference
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Model.Export.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="byte"
+                ARG value: CALL 'public final fun <get-byte> (): remex.reference.ByteReference declared in test.Model.Export' type=remex.reference.ByteReference origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+              ARG short: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=remex.reference.ShortReference origin=null
+                TYPE_ARG T: remex.reference.ShortReference
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Model.Export.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="short"
+                ARG value: CALL 'public final fun <get-short> (): remex.reference.ShortReference declared in test.Model.Export' type=remex.reference.ShortReference origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+              ARG int: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=remex.reference.IntReference origin=null
+                TYPE_ARG T: remex.reference.IntReference
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Model.Export.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="int"
+                ARG value: CALL 'public final fun <get-int> (): remex.reference.IntReference declared in test.Model.Export' type=remex.reference.IntReference origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+              ARG long: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=remex.reference.LongReference origin=null
+                TYPE_ARG T: remex.reference.LongReference
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Model.Export.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="long"
+                ARG value: CALL 'public final fun <get-long> (): remex.reference.LongReference declared in test.Model.Export' type=remex.reference.LongReference origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+              ARG float: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=remex.reference.FloatReference origin=null
+                TYPE_ARG T: remex.reference.FloatReference
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Model.Export.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="float"
+                ARG value: CALL 'public final fun <get-float> (): remex.reference.FloatReference declared in test.Model.Export' type=remex.reference.FloatReference origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+              ARG double: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=remex.reference.DoubleReference origin=null
+                TYPE_ARG T: remex.reference.DoubleReference
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Model.Export.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="double"
+                ARG value: CALL 'public final fun <get-double> (): remex.reference.DoubleReference declared in test.Model.Export' type=remex.reference.DoubleReference origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+              ARG char: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=remex.reference.CharReference origin=null
+                TYPE_ARG T: remex.reference.CharReference
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Model.Export.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="char"
+                ARG value: CALL 'public final fun <get-char> (): remex.reference.CharReference declared in test.Model.Export' type=remex.reference.CharReference origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+              ARG string: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=remex.reference.StringReference origin=null
+                TYPE_ARG T: remex.reference.StringReference
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Model.Export.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="string"
+                ARG value: CALL 'public final fun <get-string> (): remex.reference.StringReference declared in test.Model.Export' type=remex.reference.StringReference origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+              ARG byteArray: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=remex.reference.ByteArrayReference origin=null
+                TYPE_ARG T: remex.reference.ByteArrayReference
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Model.Export.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="byteArray"
+                ARG value: CALL 'public final fun <get-byteArray> (): remex.reference.ByteArrayReference declared in test.Model.Export' type=remex.reference.ByteArrayReference origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+              ARG nullableBoolean: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of remex.adapter.TwinScope.optionalField declared in remex.adapter.TwinScope' type=remex.reference.OptionalReference<remex.reference.BooleanReference> origin=null
+                TYPE_ARG T: remex.reference.OptionalReference<remex.reference.BooleanReference>
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Model.Export.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableBoolean"
+                ARG value: CALL 'public final fun <get-nullableBoolean> (): remex.reference.OptionalReference<remex.reference.BooleanReference> declared in test.Model.Export' type=remex.reference.OptionalReference<remex.reference.BooleanReference> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+                ARG adapter: CALL 'public final fun <get-NullableBoolean> (): remex.adapter.TransferAdapter<kotlin.Boolean?, remex.reference.OptionalReference<remex.reference.BooleanReference>> declared in remex.reference.BuiltinAdapters' type=remex.adapter.TransferAdapter<kotlin.Boolean?, remex.reference.OptionalReference<remex.reference.BooleanReference>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
+              ARG nullableByte: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of remex.adapter.TwinScope.optionalField declared in remex.adapter.TwinScope' type=remex.reference.OptionalReference<remex.reference.ByteReference> origin=null
+                TYPE_ARG T: remex.reference.OptionalReference<remex.reference.ByteReference>
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Model.Export.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableByte"
+                ARG value: CALL 'public final fun <get-nullableByte> (): remex.reference.OptionalReference<remex.reference.ByteReference> declared in test.Model.Export' type=remex.reference.OptionalReference<remex.reference.ByteReference> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+                ARG adapter: CALL 'public final fun <get-NullableByte> (): remex.adapter.TransferAdapter<kotlin.Byte?, remex.reference.OptionalReference<remex.reference.ByteReference>> declared in remex.reference.BuiltinAdapters' type=remex.adapter.TransferAdapter<kotlin.Byte?, remex.reference.OptionalReference<remex.reference.ByteReference>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
+              ARG nullableShort: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of remex.adapter.TwinScope.optionalField declared in remex.adapter.TwinScope' type=remex.reference.OptionalReference<remex.reference.ShortReference> origin=null
+                TYPE_ARG T: remex.reference.OptionalReference<remex.reference.ShortReference>
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Model.Export.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableShort"
+                ARG value: CALL 'public final fun <get-nullableShort> (): remex.reference.OptionalReference<remex.reference.ShortReference> declared in test.Model.Export' type=remex.reference.OptionalReference<remex.reference.ShortReference> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+                ARG adapter: CALL 'public final fun <get-NullableShort> (): remex.adapter.TransferAdapter<kotlin.Short?, remex.reference.OptionalReference<remex.reference.ShortReference>> declared in remex.reference.BuiltinAdapters' type=remex.adapter.TransferAdapter<kotlin.Short?, remex.reference.OptionalReference<remex.reference.ShortReference>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
+              ARG nullableInt: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of remex.adapter.TwinScope.optionalField declared in remex.adapter.TwinScope' type=remex.reference.OptionalReference<remex.reference.IntReference> origin=null
+                TYPE_ARG T: remex.reference.OptionalReference<remex.reference.IntReference>
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Model.Export.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableInt"
+                ARG value: CALL 'public final fun <get-nullableInt> (): remex.reference.OptionalReference<remex.reference.IntReference> declared in test.Model.Export' type=remex.reference.OptionalReference<remex.reference.IntReference> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+                ARG adapter: CALL 'public final fun <get-NullableInt> (): remex.adapter.TransferAdapter<kotlin.Int?, remex.reference.OptionalReference<remex.reference.IntReference>> declared in remex.reference.BuiltinAdapters' type=remex.adapter.TransferAdapter<kotlin.Int?, remex.reference.OptionalReference<remex.reference.IntReference>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
+              ARG nullableLong: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of remex.adapter.TwinScope.optionalField declared in remex.adapter.TwinScope' type=remex.reference.OptionalReference<remex.reference.LongReference> origin=null
+                TYPE_ARG T: remex.reference.OptionalReference<remex.reference.LongReference>
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Model.Export.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableLong"
+                ARG value: CALL 'public final fun <get-nullableLong> (): remex.reference.OptionalReference<remex.reference.LongReference> declared in test.Model.Export' type=remex.reference.OptionalReference<remex.reference.LongReference> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+                ARG adapter: CALL 'public final fun <get-NullableLong> (): remex.adapter.TransferAdapter<kotlin.Long?, remex.reference.OptionalReference<remex.reference.LongReference>> declared in remex.reference.BuiltinAdapters' type=remex.adapter.TransferAdapter<kotlin.Long?, remex.reference.OptionalReference<remex.reference.LongReference>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
+              ARG nullableFloat: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of remex.adapter.TwinScope.optionalField declared in remex.adapter.TwinScope' type=remex.reference.OptionalReference<remex.reference.FloatReference> origin=null
+                TYPE_ARG T: remex.reference.OptionalReference<remex.reference.FloatReference>
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Model.Export.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableFloat"
+                ARG value: CALL 'public final fun <get-nullableFloat> (): remex.reference.OptionalReference<remex.reference.FloatReference> declared in test.Model.Export' type=remex.reference.OptionalReference<remex.reference.FloatReference> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+                ARG adapter: CALL 'public final fun <get-NullableFloat> (): remex.adapter.TransferAdapter<kotlin.Float?, remex.reference.OptionalReference<remex.reference.FloatReference>> declared in remex.reference.BuiltinAdapters' type=remex.adapter.TransferAdapter<kotlin.Float?, remex.reference.OptionalReference<remex.reference.FloatReference>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
+              ARG nullableDouble: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of remex.adapter.TwinScope.optionalField declared in remex.adapter.TwinScope' type=remex.reference.OptionalReference<remex.reference.DoubleReference> origin=null
+                TYPE_ARG T: remex.reference.OptionalReference<remex.reference.DoubleReference>
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Model.Export.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableDouble"
+                ARG value: CALL 'public final fun <get-nullableDouble> (): remex.reference.OptionalReference<remex.reference.DoubleReference> declared in test.Model.Export' type=remex.reference.OptionalReference<remex.reference.DoubleReference> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+                ARG adapter: CALL 'public final fun <get-NullableDouble> (): remex.adapter.TransferAdapter<kotlin.Double?, remex.reference.OptionalReference<remex.reference.DoubleReference>> declared in remex.reference.BuiltinAdapters' type=remex.adapter.TransferAdapter<kotlin.Double?, remex.reference.OptionalReference<remex.reference.DoubleReference>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
+              ARG nullableChar: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of remex.adapter.TwinScope.optionalField declared in remex.adapter.TwinScope' type=remex.reference.OptionalReference<remex.reference.CharReference> origin=null
+                TYPE_ARG T: remex.reference.OptionalReference<remex.reference.CharReference>
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Model.Export.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableChar"
+                ARG value: CALL 'public final fun <get-nullableChar> (): remex.reference.OptionalReference<remex.reference.CharReference> declared in test.Model.Export' type=remex.reference.OptionalReference<remex.reference.CharReference> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+                ARG adapter: CALL 'public final fun <get-NullableChar> (): remex.adapter.TransferAdapter<kotlin.Char?, remex.reference.OptionalReference<remex.reference.CharReference>> declared in remex.reference.BuiltinAdapters' type=remex.adapter.TransferAdapter<kotlin.Char?, remex.reference.OptionalReference<remex.reference.CharReference>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
+              ARG nullableString: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of remex.adapter.TwinScope.optionalField declared in remex.adapter.TwinScope' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+                TYPE_ARG T: remex.reference.OptionalReference<remex.reference.StringReference>
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Model.Export.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableString"
+                ARG value: CALL 'public final fun <get-nullableString> (): remex.reference.OptionalReference<remex.reference.StringReference> declared in test.Model.Export' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+                ARG adapter: CALL 'public final fun <get-NullableString> (): remex.adapter.TransferAdapter<kotlin.String?, remex.reference.OptionalReference<remex.reference.StringReference>> declared in remex.reference.BuiltinAdapters' type=remex.adapter.TransferAdapter<kotlin.String?, remex.reference.OptionalReference<remex.reference.StringReference>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
+              ARG nullableByteArray: CALL 'public abstract fun optionalField <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.optionalField, adapter: kotlin.Any): T of remex.adapter.TwinScope.optionalField declared in remex.adapter.TwinScope' type=remex.reference.OptionalReference<remex.reference.ByteArrayReference> origin=null
+                TYPE_ARG T: remex.reference.OptionalReference<remex.reference.ByteArrayReference>
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Model.Export.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nullableByteArray"
+                ARG value: CALL 'public final fun <get-nullableByteArray> (): remex.reference.OptionalReference<remex.reference.ByteArrayReference> declared in test.Model.Export' type=remex.reference.OptionalReference<remex.reference.ByteArrayReference> origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+                ARG adapter: CALL 'public final fun <get-NullableByteArray> (): remex.adapter.TransferAdapter<kotlin.ByteArray?, remex.reference.OptionalReference<remex.reference.ByteArrayReference>> declared in remex.reference.BuiltinAdapters' type=remex.adapter.TransferAdapter<kotlin.ByteArray?, remex.reference.OptionalReference<remex.reference.ByteArrayReference>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
+              ARG nested: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=test.Nested.Export origin=null
+                TYPE_ARG T: test.Nested.Export
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Model.Export.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="nested"
+                ARG value: CALL 'public final fun <get-nested> (): test.Nested.Export declared in test.Model.Export' type=test.Nested.Export origin=null
+                  ARG <this>: GET_VAR '<this>: test.Model.Export declared in test.Model.Export.layout' type=test.Model.Export origin=null
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ExportAdapter<test.Model.Export, test.Model>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Model.Companion
+      CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Model.Companion [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ExportAdapter<test.Model.Export, test.Model>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.ExportAdapter
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in remex.adapter.ExportAdapter
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in remex.adapter.ExportAdapter
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:convert visibility:public modality:FINAL returnType:test.Model
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Converter
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:export index:2 type:test.Model.Export
+        overridden:
+          public abstract fun convert (<this>: remex.adapter.Converter, export: Export of remex.adapter.ExportAdapter): Output of remex.adapter.ExportAdapter declared in remex.adapter.ExportAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun convert (<this>: remex.adapter.Converter, export: test.Model.Export): test.Model declared in test.Model.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (boolean: kotlin.Boolean, byte: kotlin.Byte, short: kotlin.Short, int: kotlin.Int, long: kotlin.Long, float: kotlin.Float, double: kotlin.Double, char: kotlin.Char, string: kotlin.String, byteArray: kotlin.ByteArray, nullableBoolean: kotlin.Boolean?, nullableByte: kotlin.Byte?, nullableShort: kotlin.Short?, nullableInt: kotlin.Int?, nullableLong: kotlin.Long?, nullableFloat: kotlin.Float?, nullableDouble: kotlin.Double?, nullableChar: kotlin.Char?, nullableString: kotlin.String?, nullableByteArray: kotlin.ByteArray?, nested: test.Nested) declared in test.Model' type=test.Model origin=null
+              ARG boolean: CALL 'public abstract fun <get-booleanValue> (<this>: remex.reference.BooleanReference): kotlin.Boolean declared in remex.adapter.Converter' type=kotlin.Boolean origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Model.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-boolean> (): remex.reference.BooleanReference declared in test.Model.Export' type=remex.reference.BooleanReference origin=null
+                  ARG <this>: GET_VAR 'export: test.Model.Export declared in test.Model.Companion.convert' type=test.Model.Export origin=null
+              ARG byte: CALL 'public abstract fun <get-byteValue> (<this>: remex.reference.ByteReference): kotlin.Byte declared in remex.adapter.Converter' type=kotlin.Byte origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Model.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-byte> (): remex.reference.ByteReference declared in test.Model.Export' type=remex.reference.ByteReference origin=null
+                  ARG <this>: GET_VAR 'export: test.Model.Export declared in test.Model.Companion.convert' type=test.Model.Export origin=null
+              ARG short: CALL 'public abstract fun <get-shortValue> (<this>: remex.reference.ShortReference): kotlin.Short declared in remex.adapter.Converter' type=kotlin.Short origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Model.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-short> (): remex.reference.ShortReference declared in test.Model.Export' type=remex.reference.ShortReference origin=null
+                  ARG <this>: GET_VAR 'export: test.Model.Export declared in test.Model.Companion.convert' type=test.Model.Export origin=null
+              ARG int: CALL 'public abstract fun <get-intValue> (<this>: remex.reference.IntReference): kotlin.Int declared in remex.adapter.Converter' type=kotlin.Int origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Model.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-int> (): remex.reference.IntReference declared in test.Model.Export' type=remex.reference.IntReference origin=null
+                  ARG <this>: GET_VAR 'export: test.Model.Export declared in test.Model.Companion.convert' type=test.Model.Export origin=null
+              ARG long: CALL 'public abstract fun <get-longValue> (<this>: remex.reference.LongReference): kotlin.Long declared in remex.adapter.Converter' type=kotlin.Long origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Model.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-long> (): remex.reference.LongReference declared in test.Model.Export' type=remex.reference.LongReference origin=null
+                  ARG <this>: GET_VAR 'export: test.Model.Export declared in test.Model.Companion.convert' type=test.Model.Export origin=null
+              ARG float: CALL 'public abstract fun <get-floatValue> (<this>: remex.reference.FloatReference): kotlin.Float declared in remex.adapter.Converter' type=kotlin.Float origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Model.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-float> (): remex.reference.FloatReference declared in test.Model.Export' type=remex.reference.FloatReference origin=null
+                  ARG <this>: GET_VAR 'export: test.Model.Export declared in test.Model.Companion.convert' type=test.Model.Export origin=null
+              ARG double: CALL 'public abstract fun <get-doubleValue> (<this>: remex.reference.DoubleReference): kotlin.Double declared in remex.adapter.Converter' type=kotlin.Double origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Model.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-double> (): remex.reference.DoubleReference declared in test.Model.Export' type=remex.reference.DoubleReference origin=null
+                  ARG <this>: GET_VAR 'export: test.Model.Export declared in test.Model.Companion.convert' type=test.Model.Export origin=null
+              ARG char: CALL 'public abstract fun <get-charValue> (<this>: remex.reference.CharReference): kotlin.Char declared in remex.adapter.Converter' type=kotlin.Char origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Model.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-char> (): remex.reference.CharReference declared in test.Model.Export' type=remex.reference.CharReference origin=null
+                  ARG <this>: GET_VAR 'export: test.Model.Export declared in test.Model.Companion.convert' type=test.Model.Export origin=null
+              ARG string: CALL 'public abstract fun <get-stringValue> (<this>: remex.reference.StringReference): kotlin.String declared in remex.adapter.Converter' type=kotlin.String origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Model.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-string> (): remex.reference.StringReference declared in test.Model.Export' type=remex.reference.StringReference origin=null
+                  ARG <this>: GET_VAR 'export: test.Model.Export declared in test.Model.Companion.convert' type=test.Model.Export origin=null
+              ARG byteArray: CALL 'public abstract fun <get-byteArrayValue> (<this>: remex.reference.ByteArrayReference): kotlin.ByteArray declared in remex.adapter.Converter' type=kotlin.ByteArray origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Model.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-byteArray> (): remex.reference.ByteArrayReference declared in test.Model.Export' type=remex.reference.ByteArrayReference origin=null
+                  ARG <this>: GET_VAR 'export: test.Model.Export declared in test.Model.Companion.convert' type=test.Model.Export origin=null
+              ARG nullableBoolean: CALL 'public abstract fun <get-optionalBooleanValue> (<this>: remex.reference.OptionalReference<remex.reference.BooleanReference>): kotlin.Boolean? declared in remex.adapter.Converter' type=kotlin.Boolean? origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Model.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-nullableBoolean> (): remex.reference.OptionalReference<remex.reference.BooleanReference> declared in test.Model.Export' type=remex.reference.OptionalReference<remex.reference.BooleanReference> origin=null
+                  ARG <this>: GET_VAR 'export: test.Model.Export declared in test.Model.Companion.convert' type=test.Model.Export origin=null
+              ARG nullableByte: CALL 'public abstract fun <get-optionalByteValue> (<this>: remex.reference.OptionalReference<remex.reference.ByteReference>): kotlin.Byte? declared in remex.adapter.Converter' type=kotlin.Byte? origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Model.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-nullableByte> (): remex.reference.OptionalReference<remex.reference.ByteReference> declared in test.Model.Export' type=remex.reference.OptionalReference<remex.reference.ByteReference> origin=null
+                  ARG <this>: GET_VAR 'export: test.Model.Export declared in test.Model.Companion.convert' type=test.Model.Export origin=null
+              ARG nullableShort: CALL 'public abstract fun <get-optionalShortValue> (<this>: remex.reference.OptionalReference<remex.reference.ShortReference>): kotlin.Short? declared in remex.adapter.Converter' type=kotlin.Short? origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Model.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-nullableShort> (): remex.reference.OptionalReference<remex.reference.ShortReference> declared in test.Model.Export' type=remex.reference.OptionalReference<remex.reference.ShortReference> origin=null
+                  ARG <this>: GET_VAR 'export: test.Model.Export declared in test.Model.Companion.convert' type=test.Model.Export origin=null
+              ARG nullableInt: CALL 'public abstract fun <get-optionalIntValue> (<this>: remex.reference.OptionalReference<remex.reference.IntReference>): kotlin.Int? declared in remex.adapter.Converter' type=kotlin.Int? origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Model.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-nullableInt> (): remex.reference.OptionalReference<remex.reference.IntReference> declared in test.Model.Export' type=remex.reference.OptionalReference<remex.reference.IntReference> origin=null
+                  ARG <this>: GET_VAR 'export: test.Model.Export declared in test.Model.Companion.convert' type=test.Model.Export origin=null
+              ARG nullableLong: CALL 'public abstract fun <get-optionalLongValue> (<this>: remex.reference.OptionalReference<remex.reference.LongReference>): kotlin.Long? declared in remex.adapter.Converter' type=kotlin.Long? origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Model.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-nullableLong> (): remex.reference.OptionalReference<remex.reference.LongReference> declared in test.Model.Export' type=remex.reference.OptionalReference<remex.reference.LongReference> origin=null
+                  ARG <this>: GET_VAR 'export: test.Model.Export declared in test.Model.Companion.convert' type=test.Model.Export origin=null
+              ARG nullableFloat: CALL 'public abstract fun <get-optionalFloatValue> (<this>: remex.reference.OptionalReference<remex.reference.FloatReference>): kotlin.Float? declared in remex.adapter.Converter' type=kotlin.Float? origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Model.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-nullableFloat> (): remex.reference.OptionalReference<remex.reference.FloatReference> declared in test.Model.Export' type=remex.reference.OptionalReference<remex.reference.FloatReference> origin=null
+                  ARG <this>: GET_VAR 'export: test.Model.Export declared in test.Model.Companion.convert' type=test.Model.Export origin=null
+              ARG nullableDouble: CALL 'public abstract fun <get-optionalDoubleValue> (<this>: remex.reference.OptionalReference<remex.reference.DoubleReference>): kotlin.Double? declared in remex.adapter.Converter' type=kotlin.Double? origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Model.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-nullableDouble> (): remex.reference.OptionalReference<remex.reference.DoubleReference> declared in test.Model.Export' type=remex.reference.OptionalReference<remex.reference.DoubleReference> origin=null
+                  ARG <this>: GET_VAR 'export: test.Model.Export declared in test.Model.Companion.convert' type=test.Model.Export origin=null
+              ARG nullableChar: CALL 'public abstract fun <get-optionalCharValue> (<this>: remex.reference.OptionalReference<remex.reference.CharReference>): kotlin.Char? declared in remex.adapter.Converter' type=kotlin.Char? origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Model.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-nullableChar> (): remex.reference.OptionalReference<remex.reference.CharReference> declared in test.Model.Export' type=remex.reference.OptionalReference<remex.reference.CharReference> origin=null
+                  ARG <this>: GET_VAR 'export: test.Model.Export declared in test.Model.Companion.convert' type=test.Model.Export origin=null
+              ARG nullableString: CALL 'public abstract fun <get-optionalStringValue> (<this>: remex.reference.OptionalReference<remex.reference.StringReference>): kotlin.String? declared in remex.adapter.Converter' type=kotlin.String? origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Model.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-nullableString> (): remex.reference.OptionalReference<remex.reference.StringReference> declared in test.Model.Export' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+                  ARG <this>: GET_VAR 'export: test.Model.Export declared in test.Model.Companion.convert' type=test.Model.Export origin=null
+              ARG nullableByteArray: CALL 'public abstract fun <get-optionalByteArrayValue> (<this>: remex.reference.OptionalReference<remex.reference.ByteArrayReference>): kotlin.ByteArray? declared in remex.adapter.Converter' type=kotlin.ByteArray? origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Model.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-nullableByteArray> (): remex.reference.OptionalReference<remex.reference.ByteArrayReference> declared in test.Model.Export' type=remex.reference.OptionalReference<remex.reference.ByteArrayReference> origin=null
+                  ARG <this>: GET_VAR 'export: test.Model.Export declared in test.Model.Companion.convert' type=test.Model.Export origin=null
+              ARG nested: CALL 'public abstract fun modelValue <T, O> (<this>: T of remex.adapter.Converter.modelValue, adapter: remex.adapter.ExportAdapter<T of remex.adapter.Converter.modelValue, O of remex.adapter.Converter.modelValue>): O of remex.adapter.Converter.modelValue declared in remex.adapter.Converter' type=test.Nested origin=null
+                TYPE_ARG T: test.Nested.Export
+                TYPE_ARG O: test.Nested
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Model.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-nested> (): test.Nested.Export declared in test.Model.Export' type=test.Nested.Export origin=null
+                  ARG <this>: GET_VAR 'export: test.Model.Export declared in test.Model.Companion.convert' type=test.Model.Export origin=null
+                ARG adapter: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ExportAdapter<test.Nested.Export, test.Nested>]' type=test.Nested.Companion
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.Model.Export
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Exporter<test.Model.Export>
+        overridden:
+          public abstract fun describe (<this>: remex.adapter.Exporter<Export of remex.adapter.ExportAdapter>): Export of remex.adapter.ExportAdapter declared in remex.adapter.ExportAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun describe (<this>: remex.adapter.Exporter<test.Model.Export>): test.Model.Export declared in test.Model.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (boolean: remex.reference.BooleanReference, byte: remex.reference.ByteReference, short: remex.reference.ShortReference, int: remex.reference.IntReference, long: remex.reference.LongReference, float: remex.reference.FloatReference, double: remex.reference.DoubleReference, char: remex.reference.CharReference, string: remex.reference.StringReference, byteArray: remex.reference.ByteArrayReference, nullableBoolean: remex.reference.OptionalReference<remex.reference.BooleanReference>, nullableByte: remex.reference.OptionalReference<remex.reference.ByteReference>, nullableShort: remex.reference.OptionalReference<remex.reference.ShortReference>, nullableInt: remex.reference.OptionalReference<remex.reference.IntReference>, nullableLong: remex.reference.OptionalReference<remex.reference.LongReference>, nullableFloat: remex.reference.OptionalReference<remex.reference.FloatReference>, nullableDouble: remex.reference.OptionalReference<remex.reference.DoubleReference>, nullableChar: remex.reference.OptionalReference<remex.reference.CharReference>, nullableString: remex.reference.OptionalReference<remex.reference.StringReference>, nullableByteArray: remex.reference.OptionalReference<remex.reference.ByteArrayReference>, nested: test.Nested.Export) declared in test.Model.Export' type=test.Model.Export origin=null
+              ARG boolean: CALL 'public abstract fun exportBoolean (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.BooleanReference>): remex.reference.BooleanReference declared in remex.adapter.Exporter' type=remex.reference.BooleanReference origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Model.Export> declared in test.Model.Companion.describe' type=remex.adapter.Exporter<test.Model.Export> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final boolean: remex.reference.BooleanReference declared in test.Model.Export' field=null getter='public final fun <get-boolean> (): remex.reference.BooleanReference declared in test.Model.Export' setter=null type=kotlin.reflect.KProperty1<test.Model.Export, remex.reference.BooleanReference> origin=null
+              ARG byte: CALL 'public abstract fun exportByte (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.ByteReference>): remex.reference.ByteReference declared in remex.adapter.Exporter' type=remex.reference.ByteReference origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Model.Export> declared in test.Model.Companion.describe' type=remex.adapter.Exporter<test.Model.Export> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final byte: remex.reference.ByteReference declared in test.Model.Export' field=null getter='public final fun <get-byte> (): remex.reference.ByteReference declared in test.Model.Export' setter=null type=kotlin.reflect.KProperty1<test.Model.Export, remex.reference.ByteReference> origin=null
+              ARG short: CALL 'public abstract fun exportShort (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.ShortReference>): remex.reference.ShortReference declared in remex.adapter.Exporter' type=remex.reference.ShortReference origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Model.Export> declared in test.Model.Companion.describe' type=remex.adapter.Exporter<test.Model.Export> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final short: remex.reference.ShortReference declared in test.Model.Export' field=null getter='public final fun <get-short> (): remex.reference.ShortReference declared in test.Model.Export' setter=null type=kotlin.reflect.KProperty1<test.Model.Export, remex.reference.ShortReference> origin=null
+              ARG int: CALL 'public abstract fun exportInt (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.IntReference>): remex.reference.IntReference declared in remex.adapter.Exporter' type=remex.reference.IntReference origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Model.Export> declared in test.Model.Companion.describe' type=remex.adapter.Exporter<test.Model.Export> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final int: remex.reference.IntReference declared in test.Model.Export' field=null getter='public final fun <get-int> (): remex.reference.IntReference declared in test.Model.Export' setter=null type=kotlin.reflect.KProperty1<test.Model.Export, remex.reference.IntReference> origin=null
+              ARG long: CALL 'public abstract fun exportLong (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.LongReference>): remex.reference.LongReference declared in remex.adapter.Exporter' type=remex.reference.LongReference origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Model.Export> declared in test.Model.Companion.describe' type=remex.adapter.Exporter<test.Model.Export> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final long: remex.reference.LongReference declared in test.Model.Export' field=null getter='public final fun <get-long> (): remex.reference.LongReference declared in test.Model.Export' setter=null type=kotlin.reflect.KProperty1<test.Model.Export, remex.reference.LongReference> origin=null
+              ARG float: CALL 'public abstract fun exportFloat (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.FloatReference>): remex.reference.FloatReference declared in remex.adapter.Exporter' type=remex.reference.FloatReference origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Model.Export> declared in test.Model.Companion.describe' type=remex.adapter.Exporter<test.Model.Export> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final float: remex.reference.FloatReference declared in test.Model.Export' field=null getter='public final fun <get-float> (): remex.reference.FloatReference declared in test.Model.Export' setter=null type=kotlin.reflect.KProperty1<test.Model.Export, remex.reference.FloatReference> origin=null
+              ARG double: CALL 'public abstract fun exportDouble (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.DoubleReference>): remex.reference.DoubleReference declared in remex.adapter.Exporter' type=remex.reference.DoubleReference origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Model.Export> declared in test.Model.Companion.describe' type=remex.adapter.Exporter<test.Model.Export> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final double: remex.reference.DoubleReference declared in test.Model.Export' field=null getter='public final fun <get-double> (): remex.reference.DoubleReference declared in test.Model.Export' setter=null type=kotlin.reflect.KProperty1<test.Model.Export, remex.reference.DoubleReference> origin=null
+              ARG char: CALL 'public abstract fun exportChar (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.CharReference>): remex.reference.CharReference declared in remex.adapter.Exporter' type=remex.reference.CharReference origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Model.Export> declared in test.Model.Companion.describe' type=remex.adapter.Exporter<test.Model.Export> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final char: remex.reference.CharReference declared in test.Model.Export' field=null getter='public final fun <get-char> (): remex.reference.CharReference declared in test.Model.Export' setter=null type=kotlin.reflect.KProperty1<test.Model.Export, remex.reference.CharReference> origin=null
+              ARG string: CALL 'public abstract fun exportString (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.StringReference>): remex.reference.StringReference declared in remex.adapter.Exporter' type=remex.reference.StringReference origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Model.Export> declared in test.Model.Companion.describe' type=remex.adapter.Exporter<test.Model.Export> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final string: remex.reference.StringReference declared in test.Model.Export' field=null getter='public final fun <get-string> (): remex.reference.StringReference declared in test.Model.Export' setter=null type=kotlin.reflect.KProperty1<test.Model.Export, remex.reference.StringReference> origin=null
+              ARG byteArray: CALL 'public abstract fun exportByteArray (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.ByteArrayReference>): remex.reference.ByteArrayReference declared in remex.adapter.Exporter' type=remex.reference.ByteArrayReference origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Model.Export> declared in test.Model.Companion.describe' type=remex.adapter.Exporter<test.Model.Export> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final byteArray: remex.reference.ByteArrayReference declared in test.Model.Export' field=null getter='public final fun <get-byteArray> (): remex.reference.ByteArrayReference declared in test.Model.Export' setter=null type=kotlin.reflect.KProperty1<test.Model.Export, remex.reference.ByteArrayReference> origin=null
+              ARG nullableBoolean: CALL 'public abstract fun exportOptionalBoolean (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.OptionalReference<remex.reference.BooleanReference>>): remex.reference.OptionalReference<remex.reference.BooleanReference> declared in remex.adapter.Exporter' type=remex.reference.OptionalReference<remex.reference.BooleanReference> origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Model.Export> declared in test.Model.Companion.describe' type=remex.adapter.Exporter<test.Model.Export> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final nullableBoolean: remex.reference.OptionalReference<remex.reference.BooleanReference> declared in test.Model.Export' field=null getter='public final fun <get-nullableBoolean> (): remex.reference.OptionalReference<remex.reference.BooleanReference> declared in test.Model.Export' setter=null type=kotlin.reflect.KProperty1<test.Model.Export, remex.reference.OptionalReference<remex.reference.BooleanReference>> origin=null
+              ARG nullableByte: CALL 'public abstract fun exportOptionalByte (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.OptionalReference<remex.reference.ByteReference>>): remex.reference.OptionalReference<remex.reference.ByteReference> declared in remex.adapter.Exporter' type=remex.reference.OptionalReference<remex.reference.ByteReference> origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Model.Export> declared in test.Model.Companion.describe' type=remex.adapter.Exporter<test.Model.Export> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final nullableByte: remex.reference.OptionalReference<remex.reference.ByteReference> declared in test.Model.Export' field=null getter='public final fun <get-nullableByte> (): remex.reference.OptionalReference<remex.reference.ByteReference> declared in test.Model.Export' setter=null type=kotlin.reflect.KProperty1<test.Model.Export, remex.reference.OptionalReference<remex.reference.ByteReference>> origin=null
+              ARG nullableShort: CALL 'public abstract fun exportOptionalShort (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.OptionalReference<remex.reference.ShortReference>>): remex.reference.OptionalReference<remex.reference.ShortReference> declared in remex.adapter.Exporter' type=remex.reference.OptionalReference<remex.reference.ShortReference> origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Model.Export> declared in test.Model.Companion.describe' type=remex.adapter.Exporter<test.Model.Export> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final nullableShort: remex.reference.OptionalReference<remex.reference.ShortReference> declared in test.Model.Export' field=null getter='public final fun <get-nullableShort> (): remex.reference.OptionalReference<remex.reference.ShortReference> declared in test.Model.Export' setter=null type=kotlin.reflect.KProperty1<test.Model.Export, remex.reference.OptionalReference<remex.reference.ShortReference>> origin=null
+              ARG nullableInt: CALL 'public abstract fun exportOptionalInt (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.OptionalReference<remex.reference.IntReference>>): remex.reference.OptionalReference<remex.reference.IntReference> declared in remex.adapter.Exporter' type=remex.reference.OptionalReference<remex.reference.IntReference> origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Model.Export> declared in test.Model.Companion.describe' type=remex.adapter.Exporter<test.Model.Export> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final nullableInt: remex.reference.OptionalReference<remex.reference.IntReference> declared in test.Model.Export' field=null getter='public final fun <get-nullableInt> (): remex.reference.OptionalReference<remex.reference.IntReference> declared in test.Model.Export' setter=null type=kotlin.reflect.KProperty1<test.Model.Export, remex.reference.OptionalReference<remex.reference.IntReference>> origin=null
+              ARG nullableLong: CALL 'public abstract fun exportOptionalLong (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.OptionalReference<remex.reference.LongReference>>): remex.reference.OptionalReference<remex.reference.LongReference> declared in remex.adapter.Exporter' type=remex.reference.OptionalReference<remex.reference.LongReference> origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Model.Export> declared in test.Model.Companion.describe' type=remex.adapter.Exporter<test.Model.Export> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final nullableLong: remex.reference.OptionalReference<remex.reference.LongReference> declared in test.Model.Export' field=null getter='public final fun <get-nullableLong> (): remex.reference.OptionalReference<remex.reference.LongReference> declared in test.Model.Export' setter=null type=kotlin.reflect.KProperty1<test.Model.Export, remex.reference.OptionalReference<remex.reference.LongReference>> origin=null
+              ARG nullableFloat: CALL 'public abstract fun exportOptionalFloat (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.OptionalReference<remex.reference.FloatReference>>): remex.reference.OptionalReference<remex.reference.FloatReference> declared in remex.adapter.Exporter' type=remex.reference.OptionalReference<remex.reference.FloatReference> origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Model.Export> declared in test.Model.Companion.describe' type=remex.adapter.Exporter<test.Model.Export> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final nullableFloat: remex.reference.OptionalReference<remex.reference.FloatReference> declared in test.Model.Export' field=null getter='public final fun <get-nullableFloat> (): remex.reference.OptionalReference<remex.reference.FloatReference> declared in test.Model.Export' setter=null type=kotlin.reflect.KProperty1<test.Model.Export, remex.reference.OptionalReference<remex.reference.FloatReference>> origin=null
+              ARG nullableDouble: CALL 'public abstract fun exportOptionalDouble (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.OptionalReference<remex.reference.DoubleReference>>): remex.reference.OptionalReference<remex.reference.DoubleReference> declared in remex.adapter.Exporter' type=remex.reference.OptionalReference<remex.reference.DoubleReference> origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Model.Export> declared in test.Model.Companion.describe' type=remex.adapter.Exporter<test.Model.Export> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final nullableDouble: remex.reference.OptionalReference<remex.reference.DoubleReference> declared in test.Model.Export' field=null getter='public final fun <get-nullableDouble> (): remex.reference.OptionalReference<remex.reference.DoubleReference> declared in test.Model.Export' setter=null type=kotlin.reflect.KProperty1<test.Model.Export, remex.reference.OptionalReference<remex.reference.DoubleReference>> origin=null
+              ARG nullableChar: CALL 'public abstract fun exportOptionalChar (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.OptionalReference<remex.reference.CharReference>>): remex.reference.OptionalReference<remex.reference.CharReference> declared in remex.adapter.Exporter' type=remex.reference.OptionalReference<remex.reference.CharReference> origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Model.Export> declared in test.Model.Companion.describe' type=remex.adapter.Exporter<test.Model.Export> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final nullableChar: remex.reference.OptionalReference<remex.reference.CharReference> declared in test.Model.Export' field=null getter='public final fun <get-nullableChar> (): remex.reference.OptionalReference<remex.reference.CharReference> declared in test.Model.Export' setter=null type=kotlin.reflect.KProperty1<test.Model.Export, remex.reference.OptionalReference<remex.reference.CharReference>> origin=null
+              ARG nullableString: CALL 'public abstract fun exportOptionalString (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.OptionalReference<remex.reference.StringReference>>): remex.reference.OptionalReference<remex.reference.StringReference> declared in remex.adapter.Exporter' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Model.Export> declared in test.Model.Companion.describe' type=remex.adapter.Exporter<test.Model.Export> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final nullableString: remex.reference.OptionalReference<remex.reference.StringReference> declared in test.Model.Export' field=null getter='public final fun <get-nullableString> (): remex.reference.OptionalReference<remex.reference.StringReference> declared in test.Model.Export' setter=null type=kotlin.reflect.KProperty1<test.Model.Export, remex.reference.OptionalReference<remex.reference.StringReference>> origin=null
+              ARG nullableByteArray: CALL 'public abstract fun exportOptionalByteArray (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.OptionalReference<remex.reference.ByteArrayReference>>): remex.reference.OptionalReference<remex.reference.ByteArrayReference> declared in remex.adapter.Exporter' type=remex.reference.OptionalReference<remex.reference.ByteArrayReference> origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Model.Export> declared in test.Model.Companion.describe' type=remex.adapter.Exporter<test.Model.Export> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final nullableByteArray: remex.reference.OptionalReference<remex.reference.ByteArrayReference> declared in test.Model.Export' field=null getter='public final fun <get-nullableByteArray> (): remex.reference.OptionalReference<remex.reference.ByteArrayReference> declared in test.Model.Export' setter=null type=kotlin.reflect.KProperty1<test.Model.Export, remex.reference.OptionalReference<remex.reference.ByteArrayReference>> origin=null
+              ARG nested: CALL 'public abstract fun exportModel <T> (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, T of remex.adapter.Exporter.exportModel>, adapter: remex.adapter.ExportAdapter<T of remex.adapter.Exporter.exportModel, *>): T of remex.adapter.Exporter.exportModel declared in remex.adapter.Exporter' type=test.Nested.Export origin=null
+                TYPE_ARG T: test.Nested.Export
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Model.Export> declared in test.Model.Companion.describe' type=remex.adapter.Exporter<test.Model.Export> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final nested: test.Nested.Export declared in test.Model.Export' field=null getter='public final fun <get-nested> (): test.Nested.Export declared in test.Model.Export' setter=null type=kotlin.reflect.KProperty1<test.Model.Export, test.Nested.Export> origin=null
+                ARG adapter: GET_OBJECT 'CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ExportAdapter<test.Nested.Export, test.Nested>]' type=test.Nested.Companion
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.Model.Export [operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Model.Companion
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:boolean index:1 type:remex.reference.BooleanReference
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:byte index:2 type:remex.reference.ByteReference
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:short index:3 type:remex.reference.ShortReference
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:int index:4 type:remex.reference.IntReference
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:long index:5 type:remex.reference.LongReference
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:float index:6 type:remex.reference.FloatReference
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:double index:7 type:remex.reference.DoubleReference
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:char index:8 type:remex.reference.CharReference
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:string index:9 type:remex.reference.StringReference
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:byteArray index:10 type:remex.reference.ByteArrayReference
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableBoolean index:11 type:remex.reference.OptionalReference<remex.reference.BooleanReference>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableByte index:12 type:remex.reference.OptionalReference<remex.reference.ByteReference>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableShort index:13 type:remex.reference.OptionalReference<remex.reference.ShortReference>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableInt index:14 type:remex.reference.OptionalReference<remex.reference.IntReference>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableLong index:15 type:remex.reference.OptionalReference<remex.reference.LongReference>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableFloat index:16 type:remex.reference.OptionalReference<remex.reference.FloatReference>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableDouble index:17 type:remex.reference.OptionalReference<remex.reference.DoubleReference>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableChar index:18 type:remex.reference.OptionalReference<remex.reference.CharReference>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableString index:19 type:remex.reference.OptionalReference<remex.reference.StringReference>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nullableByteArray index:20 type:remex.reference.OptionalReference<remex.reference.ByteArrayReference>
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:nested index:21 type:test.Nested.Export
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun invoke (boolean: remex.reference.BooleanReference, byte: remex.reference.ByteReference, short: remex.reference.ShortReference, int: remex.reference.IntReference, long: remex.reference.LongReference, float: remex.reference.FloatReference, double: remex.reference.DoubleReference, char: remex.reference.CharReference, string: remex.reference.StringReference, byteArray: remex.reference.ByteArrayReference, nullableBoolean: remex.reference.OptionalReference<remex.reference.BooleanReference>, nullableByte: remex.reference.OptionalReference<remex.reference.ByteReference>, nullableShort: remex.reference.OptionalReference<remex.reference.ShortReference>, nullableInt: remex.reference.OptionalReference<remex.reference.IntReference>, nullableLong: remex.reference.OptionalReference<remex.reference.LongReference>, nullableFloat: remex.reference.OptionalReference<remex.reference.FloatReference>, nullableDouble: remex.reference.OptionalReference<remex.reference.DoubleReference>, nullableChar: remex.reference.OptionalReference<remex.reference.CharReference>, nullableString: remex.reference.OptionalReference<remex.reference.StringReference>, nullableByteArray: remex.reference.OptionalReference<remex.reference.ByteArrayReference>, nested: test.Nested.Export): test.Model.Export declared in test.Model.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (boolean: remex.reference.BooleanReference, byte: remex.reference.ByteReference, short: remex.reference.ShortReference, int: remex.reference.IntReference, long: remex.reference.LongReference, float: remex.reference.FloatReference, double: remex.reference.DoubleReference, char: remex.reference.CharReference, string: remex.reference.StringReference, byteArray: remex.reference.ByteArrayReference, nullableBoolean: remex.reference.OptionalReference<remex.reference.BooleanReference>, nullableByte: remex.reference.OptionalReference<remex.reference.ByteReference>, nullableShort: remex.reference.OptionalReference<remex.reference.ShortReference>, nullableInt: remex.reference.OptionalReference<remex.reference.IntReference>, nullableLong: remex.reference.OptionalReference<remex.reference.LongReference>, nullableFloat: remex.reference.OptionalReference<remex.reference.FloatReference>, nullableDouble: remex.reference.OptionalReference<remex.reference.DoubleReference>, nullableChar: remex.reference.OptionalReference<remex.reference.CharReference>, nullableString: remex.reference.OptionalReference<remex.reference.StringReference>, nullableByteArray: remex.reference.OptionalReference<remex.reference.ByteArrayReference>, nested: test.Nested.Export) declared in test.Model.Export' type=test.Model.Export origin=null
+              ARG boolean: GET_VAR 'boolean: remex.reference.BooleanReference declared in test.Model.Companion.invoke' type=remex.reference.BooleanReference origin=null
+              ARG byte: GET_VAR 'byte: remex.reference.ByteReference declared in test.Model.Companion.invoke' type=remex.reference.ByteReference origin=null
+              ARG short: GET_VAR 'short: remex.reference.ShortReference declared in test.Model.Companion.invoke' type=remex.reference.ShortReference origin=null
+              ARG int: GET_VAR 'int: remex.reference.IntReference declared in test.Model.Companion.invoke' type=remex.reference.IntReference origin=null
+              ARG long: GET_VAR 'long: remex.reference.LongReference declared in test.Model.Companion.invoke' type=remex.reference.LongReference origin=null
+              ARG float: GET_VAR 'float: remex.reference.FloatReference declared in test.Model.Companion.invoke' type=remex.reference.FloatReference origin=null
+              ARG double: GET_VAR 'double: remex.reference.DoubleReference declared in test.Model.Companion.invoke' type=remex.reference.DoubleReference origin=null
+              ARG char: GET_VAR 'char: remex.reference.CharReference declared in test.Model.Companion.invoke' type=remex.reference.CharReference origin=null
+              ARG string: GET_VAR 'string: remex.reference.StringReference declared in test.Model.Companion.invoke' type=remex.reference.StringReference origin=null
+              ARG byteArray: GET_VAR 'byteArray: remex.reference.ByteArrayReference declared in test.Model.Companion.invoke' type=remex.reference.ByteArrayReference origin=null
+              ARG nullableBoolean: CALL 'public final fun optionalField <T> (value: remex.reference.OptionalReference<T of remex.client.adapter.optionalField>, adapter: kotlin.Any): remex.reference.OptionalReference<T of remex.client.adapter.optionalField> declared in remex.client.adapter' type=remex.reference.OptionalReference<remex.reference.BooleanReference> origin=null
+                TYPE_ARG T: remex.reference.BooleanReference
+                ARG value: GET_VAR 'nullableBoolean: remex.reference.OptionalReference<remex.reference.BooleanReference> declared in test.Model.Companion.invoke' type=remex.reference.OptionalReference<remex.reference.BooleanReference> origin=null
+                ARG adapter: CALL 'public final fun <get-NullableBoolean> (): remex.adapter.TransferAdapter<kotlin.Boolean?, remex.reference.OptionalReference<remex.reference.BooleanReference>> declared in remex.reference.BuiltinAdapters' type=remex.adapter.TransferAdapter<kotlin.Boolean?, remex.reference.OptionalReference<remex.reference.BooleanReference>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
+              ARG nullableByte: CALL 'public final fun optionalField <T> (value: remex.reference.OptionalReference<T of remex.client.adapter.optionalField>, adapter: kotlin.Any): remex.reference.OptionalReference<T of remex.client.adapter.optionalField> declared in remex.client.adapter' type=remex.reference.OptionalReference<remex.reference.ByteReference> origin=null
+                TYPE_ARG T: remex.reference.ByteReference
+                ARG value: GET_VAR 'nullableByte: remex.reference.OptionalReference<remex.reference.ByteReference> declared in test.Model.Companion.invoke' type=remex.reference.OptionalReference<remex.reference.ByteReference> origin=null
+                ARG adapter: CALL 'public final fun <get-NullableByte> (): remex.adapter.TransferAdapter<kotlin.Byte?, remex.reference.OptionalReference<remex.reference.ByteReference>> declared in remex.reference.BuiltinAdapters' type=remex.adapter.TransferAdapter<kotlin.Byte?, remex.reference.OptionalReference<remex.reference.ByteReference>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
+              ARG nullableShort: CALL 'public final fun optionalField <T> (value: remex.reference.OptionalReference<T of remex.client.adapter.optionalField>, adapter: kotlin.Any): remex.reference.OptionalReference<T of remex.client.adapter.optionalField> declared in remex.client.adapter' type=remex.reference.OptionalReference<remex.reference.ShortReference> origin=null
+                TYPE_ARG T: remex.reference.ShortReference
+                ARG value: GET_VAR 'nullableShort: remex.reference.OptionalReference<remex.reference.ShortReference> declared in test.Model.Companion.invoke' type=remex.reference.OptionalReference<remex.reference.ShortReference> origin=null
+                ARG adapter: CALL 'public final fun <get-NullableShort> (): remex.adapter.TransferAdapter<kotlin.Short?, remex.reference.OptionalReference<remex.reference.ShortReference>> declared in remex.reference.BuiltinAdapters' type=remex.adapter.TransferAdapter<kotlin.Short?, remex.reference.OptionalReference<remex.reference.ShortReference>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
+              ARG nullableInt: CALL 'public final fun optionalField <T> (value: remex.reference.OptionalReference<T of remex.client.adapter.optionalField>, adapter: kotlin.Any): remex.reference.OptionalReference<T of remex.client.adapter.optionalField> declared in remex.client.adapter' type=remex.reference.OptionalReference<remex.reference.IntReference> origin=null
+                TYPE_ARG T: remex.reference.IntReference
+                ARG value: GET_VAR 'nullableInt: remex.reference.OptionalReference<remex.reference.IntReference> declared in test.Model.Companion.invoke' type=remex.reference.OptionalReference<remex.reference.IntReference> origin=null
+                ARG adapter: CALL 'public final fun <get-NullableInt> (): remex.adapter.TransferAdapter<kotlin.Int?, remex.reference.OptionalReference<remex.reference.IntReference>> declared in remex.reference.BuiltinAdapters' type=remex.adapter.TransferAdapter<kotlin.Int?, remex.reference.OptionalReference<remex.reference.IntReference>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
+              ARG nullableLong: CALL 'public final fun optionalField <T> (value: remex.reference.OptionalReference<T of remex.client.adapter.optionalField>, adapter: kotlin.Any): remex.reference.OptionalReference<T of remex.client.adapter.optionalField> declared in remex.client.adapter' type=remex.reference.OptionalReference<remex.reference.LongReference> origin=null
+                TYPE_ARG T: remex.reference.LongReference
+                ARG value: GET_VAR 'nullableLong: remex.reference.OptionalReference<remex.reference.LongReference> declared in test.Model.Companion.invoke' type=remex.reference.OptionalReference<remex.reference.LongReference> origin=null
+                ARG adapter: CALL 'public final fun <get-NullableLong> (): remex.adapter.TransferAdapter<kotlin.Long?, remex.reference.OptionalReference<remex.reference.LongReference>> declared in remex.reference.BuiltinAdapters' type=remex.adapter.TransferAdapter<kotlin.Long?, remex.reference.OptionalReference<remex.reference.LongReference>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
+              ARG nullableFloat: CALL 'public final fun optionalField <T> (value: remex.reference.OptionalReference<T of remex.client.adapter.optionalField>, adapter: kotlin.Any): remex.reference.OptionalReference<T of remex.client.adapter.optionalField> declared in remex.client.adapter' type=remex.reference.OptionalReference<remex.reference.FloatReference> origin=null
+                TYPE_ARG T: remex.reference.FloatReference
+                ARG value: GET_VAR 'nullableFloat: remex.reference.OptionalReference<remex.reference.FloatReference> declared in test.Model.Companion.invoke' type=remex.reference.OptionalReference<remex.reference.FloatReference> origin=null
+                ARG adapter: CALL 'public final fun <get-NullableFloat> (): remex.adapter.TransferAdapter<kotlin.Float?, remex.reference.OptionalReference<remex.reference.FloatReference>> declared in remex.reference.BuiltinAdapters' type=remex.adapter.TransferAdapter<kotlin.Float?, remex.reference.OptionalReference<remex.reference.FloatReference>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
+              ARG nullableDouble: CALL 'public final fun optionalField <T> (value: remex.reference.OptionalReference<T of remex.client.adapter.optionalField>, adapter: kotlin.Any): remex.reference.OptionalReference<T of remex.client.adapter.optionalField> declared in remex.client.adapter' type=remex.reference.OptionalReference<remex.reference.DoubleReference> origin=null
+                TYPE_ARG T: remex.reference.DoubleReference
+                ARG value: GET_VAR 'nullableDouble: remex.reference.OptionalReference<remex.reference.DoubleReference> declared in test.Model.Companion.invoke' type=remex.reference.OptionalReference<remex.reference.DoubleReference> origin=null
+                ARG adapter: CALL 'public final fun <get-NullableDouble> (): remex.adapter.TransferAdapter<kotlin.Double?, remex.reference.OptionalReference<remex.reference.DoubleReference>> declared in remex.reference.BuiltinAdapters' type=remex.adapter.TransferAdapter<kotlin.Double?, remex.reference.OptionalReference<remex.reference.DoubleReference>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
+              ARG nullableChar: CALL 'public final fun optionalField <T> (value: remex.reference.OptionalReference<T of remex.client.adapter.optionalField>, adapter: kotlin.Any): remex.reference.OptionalReference<T of remex.client.adapter.optionalField> declared in remex.client.adapter' type=remex.reference.OptionalReference<remex.reference.CharReference> origin=null
+                TYPE_ARG T: remex.reference.CharReference
+                ARG value: GET_VAR 'nullableChar: remex.reference.OptionalReference<remex.reference.CharReference> declared in test.Model.Companion.invoke' type=remex.reference.OptionalReference<remex.reference.CharReference> origin=null
+                ARG adapter: CALL 'public final fun <get-NullableChar> (): remex.adapter.TransferAdapter<kotlin.Char?, remex.reference.OptionalReference<remex.reference.CharReference>> declared in remex.reference.BuiltinAdapters' type=remex.adapter.TransferAdapter<kotlin.Char?, remex.reference.OptionalReference<remex.reference.CharReference>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
+              ARG nullableString: CALL 'public final fun optionalField <T> (value: remex.reference.OptionalReference<T of remex.client.adapter.optionalField>, adapter: kotlin.Any): remex.reference.OptionalReference<T of remex.client.adapter.optionalField> declared in remex.client.adapter' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+                TYPE_ARG T: remex.reference.StringReference
+                ARG value: GET_VAR 'nullableString: remex.reference.OptionalReference<remex.reference.StringReference> declared in test.Model.Companion.invoke' type=remex.reference.OptionalReference<remex.reference.StringReference> origin=null
+                ARG adapter: CALL 'public final fun <get-NullableString> (): remex.adapter.TransferAdapter<kotlin.String?, remex.reference.OptionalReference<remex.reference.StringReference>> declared in remex.reference.BuiltinAdapters' type=remex.adapter.TransferAdapter<kotlin.String?, remex.reference.OptionalReference<remex.reference.StringReference>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
+              ARG nullableByteArray: CALL 'public final fun optionalField <T> (value: remex.reference.OptionalReference<T of remex.client.adapter.optionalField>, adapter: kotlin.Any): remex.reference.OptionalReference<T of remex.client.adapter.optionalField> declared in remex.client.adapter' type=remex.reference.OptionalReference<remex.reference.ByteArrayReference> origin=null
+                TYPE_ARG T: remex.reference.ByteArrayReference
+                ARG value: GET_VAR 'nullableByteArray: remex.reference.OptionalReference<remex.reference.ByteArrayReference> declared in test.Model.Companion.invoke' type=remex.reference.OptionalReference<remex.reference.ByteArrayReference> origin=null
+                ARG adapter: CALL 'public final fun <get-NullableByteArray> (): remex.adapter.TransferAdapter<kotlin.ByteArray?, remex.reference.OptionalReference<remex.reference.ByteArrayReference>> declared in remex.reference.BuiltinAdapters' type=remex.adapter.TransferAdapter<kotlin.ByteArray?, remex.reference.OptionalReference<remex.reference.ByteArrayReference>> origin=null
+                  ARG <this>: GET_OBJECT 'CLASS IR_EXTERNAL_DECLARATION_STUB OBJECT name:BuiltinAdapters modality:FINAL visibility:public superTypes:[kotlin.Any]' type=remex.reference.BuiltinAdapters
+              ARG nested: GET_VAR 'nested: test.Nested.Export declared in test.Model.Companion.invoke' type=test.Nested.Export origin=null
+    CONSTRUCTOR visibility:public returnType:test.Model [primary]
+      VALUE_PARAMETER kind:Regular name:boolean index:0 type:kotlin.Boolean
+      VALUE_PARAMETER kind:Regular name:byte index:1 type:kotlin.Byte
+      VALUE_PARAMETER kind:Regular name:short index:2 type:kotlin.Short
+      VALUE_PARAMETER kind:Regular name:int index:3 type:kotlin.Int
+      VALUE_PARAMETER kind:Regular name:long index:4 type:kotlin.Long
+      VALUE_PARAMETER kind:Regular name:float index:5 type:kotlin.Float
+      VALUE_PARAMETER kind:Regular name:double index:6 type:kotlin.Double
+      VALUE_PARAMETER kind:Regular name:char index:7 type:kotlin.Char
+      VALUE_PARAMETER kind:Regular name:string index:8 type:kotlin.String
+      VALUE_PARAMETER kind:Regular name:byteArray index:9 type:kotlin.ByteArray
+      VALUE_PARAMETER kind:Regular name:nullableBoolean index:10 type:kotlin.Boolean?
+      VALUE_PARAMETER kind:Regular name:nullableByte index:11 type:kotlin.Byte?
+      VALUE_PARAMETER kind:Regular name:nullableShort index:12 type:kotlin.Short?
+      VALUE_PARAMETER kind:Regular name:nullableInt index:13 type:kotlin.Int?
+      VALUE_PARAMETER kind:Regular name:nullableLong index:14 type:kotlin.Long?
+      VALUE_PARAMETER kind:Regular name:nullableFloat index:15 type:kotlin.Float?
+      VALUE_PARAMETER kind:Regular name:nullableDouble index:16 type:kotlin.Double?
+      VALUE_PARAMETER kind:Regular name:nullableChar index:17 type:kotlin.Char?
+      VALUE_PARAMETER kind:Regular name:nullableString index:18 type:kotlin.String?
+      VALUE_PARAMETER kind:Regular name:nullableByteArray index:19 type:kotlin.ByteArray?
+      VALUE_PARAMETER kind:Regular name:nested index:20 type:test.Nested
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Model modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any
+  CLASS CLASS name:Nested modality:FINAL visibility:public superTypes:[kotlin.Any]
+    annotations:
+      ProgramOutput
+    thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Nested
+    PROPERTY name:value visibility:public modality:FINAL [val]
+      FIELD PROPERTY_BACKING_FIELD name:value type:kotlin.Int visibility:private [final]
+        EXPRESSION_BODY
+          GET_VAR 'value: kotlin.Int declared in test.Nested.<init>' type=kotlin.Int origin=INITIALIZE_PROPERTY_FROM_PARAMETER
+      FUN DEFAULT_PROPERTY_ACCESSOR name:<get-value> visibility:public modality:FINAL returnType:kotlin.Int
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Nested
+        correspondingProperty: PROPERTY name:value visibility:public modality:FINAL [val]
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun <get-value> (): kotlin.Int declared in test.Nested'
+            GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:value type:kotlin.Int visibility:private [final]' type=kotlin.Int origin=null
+              receiver: GET_VAR '<this>: test.Nested declared in test.Nested.<get-value>' type=test.Nested origin=null
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Nested.Export>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Nested.Export
+      PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:value visibility:public modality:FINAL [val]
+        FIELD PROPERTY_BACKING_FIELD name:value type:remex.reference.IntReference visibility:private [final]
+          EXPRESSION_BODY
+            GET_VAR 'value: remex.reference.IntReference declared in test.Nested.Export.<init>' type=remex.reference.IntReference origin=null
+        FUN DEFAULT_PROPERTY_ACCESSOR name:<get-value> visibility:public modality:FINAL returnType:remex.reference.IntReference
+          VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Nested.Export
+          correspondingProperty: PROPERTY GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:value visibility:public modality:FINAL [val]
+          BLOCK_BODY
+            RETURN type=kotlin.Nothing from='public final fun <get-value> (): remex.reference.IntReference declared in test.Nested.Export'
+              GET_FIELD 'FIELD PROPERTY_BACKING_FIELD name:value type:remex.reference.IntReference visibility:private [final]' type=remex.reference.IntReference origin=null
+                receiver: GET_VAR '<this>: test.Nested.Export declared in test.Nested.Export.<get-value>' type=test.Nested.Export origin=null
+      CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:public returnType:test.Nested.Export [primary]
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:0 type:remex.reference.IntReference
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] CLASS name:Export modality:FINAL visibility:public superTypes:[remex.adapter.Twin<test.Nested.Export>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.Twin
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in remex.adapter.Twin
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in remex.adapter.Twin
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:layout visibility:public modality:FINAL returnType:test.Nested.Export
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Nested.Export
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:scope index:1 type:remex.adapter.TwinScope
+        overridden:
+          public abstract fun layout (scope: remex.adapter.TwinScope): Self of remex.adapter.Twin declared in remex.adapter.Twin
+        BLOCK_BODY
+          CALL 'public abstract fun model (name: kotlin.String): kotlin.Unit declared in remex.adapter.TwinScope' type=kotlin.Unit origin=null
+            ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Nested.Export.layout' type=remex.adapter.TwinScope origin=null
+            ARG name: CONST String type=kotlin.String value="Nested"
+          RETURN type=kotlin.Nothing from='public final fun layout (scope: remex.adapter.TwinScope): test.Nested.Export declared in test.Nested.Export'
+            CONSTRUCTOR_CALL 'public constructor <init> (value: remex.reference.IntReference) declared in test.Nested.Export' type=test.Nested.Export origin=null
+              ARG value: CALL 'public abstract fun field <T> (name: kotlin.String, value: T of remex.adapter.TwinScope.field): T of remex.adapter.TwinScope.field declared in remex.adapter.TwinScope' type=remex.reference.IntReference origin=null
+                TYPE_ARG T: remex.reference.IntReference
+                ARG <this>: GET_VAR 'scope: remex.adapter.TwinScope declared in test.Nested.Export.layout' type=remex.adapter.TwinScope origin=null
+                ARG name: CONST String type=kotlin.String value="value"
+                ARG value: CALL 'public final fun <get-value> (): remex.reference.IntReference declared in test.Nested.Export' type=remex.reference.IntReference origin=null
+                  ARG <this>: GET_VAR '<this>: test.Nested.Export declared in test.Nested.Export.layout' type=test.Nested.Export origin=null
+    CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ExportAdapter<test.Nested.Export, test.Nested>]
+      thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Nested.Companion
+      CONSTRUCTOR GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Nested.Companion [primary]
+        BLOCK_BODY
+          DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+          INSTANCE_INITIALIZER_CALL classDescriptor='CLASS GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[remex.adapter.ExportAdapter<test.Nested.Export, test.Nested>]' type=kotlin.Unit
+      FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+        overridden:
+          public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in remex.adapter.ExportAdapter
+      FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun hashCode (): kotlin.Int declared in remex.adapter.ExportAdapter
+      FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+        overridden:
+          public open fun toString (): kotlin.String declared in remex.adapter.ExportAdapter
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:convert visibility:public modality:FINAL returnType:test.Nested
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Nested.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Converter
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:export index:2 type:test.Nested.Export
+        overridden:
+          public abstract fun convert (<this>: remex.adapter.Converter, export: Export of remex.adapter.ExportAdapter): Output of remex.adapter.ExportAdapter declared in remex.adapter.ExportAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun convert (<this>: remex.adapter.Converter, export: test.Nested.Export): test.Nested declared in test.Nested.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (value: kotlin.Int) declared in test.Nested' type=test.Nested origin=null
+              ARG value: CALL 'public abstract fun <get-intValue> (<this>: remex.reference.IntReference): kotlin.Int declared in remex.adapter.Converter' type=kotlin.Int origin=null
+                ARG <this>(index:0): GET_VAR '<this>(index:1): remex.adapter.Converter declared in test.Nested.Companion.convert' type=remex.adapter.Converter origin=null
+                ARG <this>(index:1): CALL 'public final fun <get-value> (): remex.reference.IntReference declared in test.Nested.Export' type=remex.reference.IntReference origin=null
+                  ARG <this>: GET_VAR 'export: test.Nested.Export declared in test.Nested.Companion.convert' type=test.Nested.Export origin=null
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.Nested.Export
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Nested.Companion
+        VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:remex.adapter.Exporter<test.Nested.Export>
+        overridden:
+          public abstract fun describe (<this>: remex.adapter.Exporter<Export of remex.adapter.ExportAdapter>): Export of remex.adapter.ExportAdapter declared in remex.adapter.ExportAdapter
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun describe (<this>: remex.adapter.Exporter<test.Nested.Export>): test.Nested.Export declared in test.Nested.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (value: remex.reference.IntReference) declared in test.Nested.Export' type=test.Nested.Export origin=null
+              ARG value: CALL 'public abstract fun exportInt (property: kotlin.reflect.KProperty1<Export of remex.adapter.Exporter, remex.reference.IntReference>): remex.reference.IntReference declared in remex.adapter.Exporter' type=remex.reference.IntReference origin=null
+                ARG <this>: GET_VAR '<this>(index:1): remex.adapter.Exporter<test.Nested.Export> declared in test.Nested.Companion.describe' type=remex.adapter.Exporter<test.Nested.Export> origin=null
+                ARG property: PROPERTY_REFERENCE 'public final value: remex.reference.IntReference declared in test.Nested.Export' field=null getter='public final fun <get-value> (): remex.reference.IntReference declared in test.Nested.Export' setter=null type=kotlin.reflect.KProperty1<test.Nested.Export, remex.reference.IntReference> origin=null
+      FUN GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:invoke visibility:public modality:FINAL returnType:test.Nested.Export [operator]
+        VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Nested.Companion
+        VALUE_PARAMETER GENERATED[remex.compiler.fir.adapter.AdapterDeclarationExtension.Key] kind:Regular name:value index:1 type:remex.reference.IntReference
+        BLOCK_BODY
+          RETURN type=kotlin.Nothing from='public final fun invoke (value: remex.reference.IntReference): test.Nested.Export declared in test.Nested.Companion'
+            CONSTRUCTOR_CALL 'public constructor <init> (value: remex.reference.IntReference) declared in test.Nested.Export' type=test.Nested.Export origin=null
+              ARG value: GET_VAR 'value: remex.reference.IntReference declared in test.Nested.Companion.invoke' type=remex.reference.IntReference origin=null
+    CONSTRUCTOR visibility:public returnType:test.Nested [primary]
+      VALUE_PARAMETER kind:Regular name:value index:0 type:kotlin.Int
+      BLOCK_BODY
+        DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
+        INSTANCE_INITIALIZER_CALL classDescriptor='CLASS CLASS name:Nested modality:FINAL visibility:public superTypes:[kotlin.Any]' type=kotlin.Unit
+    FUN FAKE_OVERRIDE name:equals visibility:public modality:OPEN returnType:kotlin.Boolean [fake_override,operator]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      VALUE_PARAMETER kind:Regular name:other index:1 type:kotlin.Any?
+      overridden:
+        public open fun equals (other: kotlin.Any?): kotlin.Boolean declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:hashCode visibility:public modality:OPEN returnType:kotlin.Int [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun hashCode (): kotlin.Int declared in kotlin.Any
+    FUN FAKE_OVERRIDE name:toString visibility:public modality:OPEN returnType:kotlin.String [fake_override]
+      VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:kotlin.Any
+      overridden:
+        public open fun toString (): kotlin.String declared in kotlin.Any

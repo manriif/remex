@@ -1,7 +1,7 @@
 [versions]
 
 # Project version
-shuttle = "0.0.1"
+remex = "0.0.1"
 
 # JVM
 jvm-toolchain = "17"
@@ -19,8 +19,8 @@ squareup-kotlinpoet = "2.4.0"
 
 [plugins]
 
-conventions-kmp = { id = "conventions-kmp", version.ref = "shuttle" }
-shuttle = { id = "io.github.manriif.shuttle", version.ref = "shuttle" }
+conventions-kmp = { id = "conventions-kmp", version.ref = "remex" }
+remex = { id = "io.github.manriif.remex", version.ref = "remex" }
 
 android-multiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "android-gradlePlugin" }
 gmazzo-buildConfig = { id = "com.github.gmazzo.buildconfig", version.ref = "gmazzo-buildConfig" }
@@ -29,9 +29,9 @@ kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref 
 
 [libraries]
 
-shuttle-annotations = { module = "io.github.manriif.shuttle:shuttle-annotations", version.ref = "shuttle" }
-shuttle-compilerPlugin = { module = "io.github.manriif.shuttle:shuttle-compiler-plugin", version.ref = "shuttle" }
-shuttle-gradlePlugin = { module = "io.github.manriif.shuttle:shuttle-gradle-plugin", version.ref = "shuttle" }
+remex-annotations = { module = "io.github.manriif.remex:remex-annotations", version.ref = "remex" }
+remex-compilerPlugin = { module = "io.github.manriif.remex:remex-compiler-plugin", version.ref = "remex" }
+remex-gradlePlugin = { module = "io.github.manriif.remex:remex-gradle-plugin", version.ref = "remex" }
 
 kotlin-annotationsJvm = { module = "org.jetbrains.kotlin:kotlin-annotations-jvm", version.ref = "kotlin" }
 kotlin-compiler = { module = "org.jetbrains.kotlin:kotlin-compiler", version.ref = "kotlin" }
