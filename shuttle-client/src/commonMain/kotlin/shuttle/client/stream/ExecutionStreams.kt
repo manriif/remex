@@ -13,7 +13,7 @@ internal interface ExecutionStreams {
 
     suspend fun emit(message: Reader)
 
-    suspend fun call(message: Reader)
+    fun call(message: Reader)
 }
 
 // The streams of a program whose input has no flow, collector or callback, which the server never
@@ -28,7 +28,7 @@ internal object NoStreams : ExecutionStreams {
 
     override suspend fun emit(message: Reader) = unexpected()
 
-    override suspend fun call(message: Reader) = unexpected()
+    override fun call(message: Reader) = unexpected()
 
     private fun unexpected(): Nothing = error("The server asked about a stream the program lacks")
 }

@@ -140,7 +140,7 @@ internal class InvocationStreams<Input>(
     // The callback, the call, then the leaves of its values. The callback runs in its own
     // coroutine, so the invocation keeps serving the server meanwhile. Its reply holds its result,
     // or the fault it failed with.
-    override suspend fun call(message: Reader) {
+    override fun call(message: Reader) {
         val index = message.readShort().toInt()
 
         @Suppress("UNCHECKED_CAST")

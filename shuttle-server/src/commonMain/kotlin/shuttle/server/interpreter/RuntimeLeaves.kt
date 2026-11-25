@@ -19,29 +19,16 @@ internal class Export(val layout: Layout, private val value: RuntimeValue) {
 
 // The leaf of a value a fault holds, which is never a resource, a handle nor a flow, since a fault
 // outlives the call raising it.
-@Suppress("UNCHECKED_CAST")
-internal fun RuntimeValue.faultLeaf(): Leaf? = when (this) {
-    is RuntimeValue.OfHandle -> when (val handle = value) {
-        is SealedValue -> Leaf.OfSealed(handle.case, handle.fields.faultLeaves())
-        is Set<*> -> Leaf.OfSet((handle as Elements).map { it.faultLeaves() })
+internal fun RuntimeValue.faultLeaf(): Leaf? {
+    val held = mutableListOf<Any>()
+    collectHeld(held)
 
-        is Map<*, *> -> Leaf.OfMap(
-            (handle as Map<Element, Element>).entries.map { (key, value) ->
-                key.faultLeaves() to value.faultLeaves()
-            }
-        )
-
-        is Collection<*> -> Leaf.OfList((handle as Elements).map {
-            it.faultLeaves()
-        })
-
-        else -> invalid("A fault cannot hold a resource, a handle or a flow")
+    if (held.isNotEmpty()) {
+        invalid("A fault cannot hold a resource or a flow")
     }
 
-    else -> asLeafValue().leaf?.let(Leaf::OfValue)
+    return leafOf(emptyMap())
 }
-
-private fun Element.faultLeaves(): List<Leaf?> = leaves.map { it.faultLeaf() }
 
 // A leaf leaving the invocation. A resource leaves by the id the session keeps it under, a
 // collection as the leaves of its elements, a flow as its closure, a sealed value as its case and

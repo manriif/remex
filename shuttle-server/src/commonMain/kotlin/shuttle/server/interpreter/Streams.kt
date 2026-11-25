@@ -119,12 +119,9 @@ internal sealed interface CollectorTarget {
 // An open collection of a flow. Elements are read one at a time.
 internal sealed interface FlowCollection {
 
-    // Counts the elements like the client does, so a nested flow names its element. It reads them
-    // from the flow the host opened.
-    class Client(val id: Long, val elements: ClientElements) : FlowCollection {
-
-        var sequence = 0
-    }
+    // Reads the elements from the flow the host opened, which counts them like the client does,
+    // so a nested flow names its element.
+    class Client(val id: Long, val elements: ClientElements) : FlowCollection
 
     class Produced(val handoff: Handoff, val producer: Job) : FlowCollection
 
@@ -135,7 +132,7 @@ internal sealed interface FlowCollection {
 
         private var ended = false
 
-        suspend fun next(consumer: Task?, current: Job? = null): Element? {
+        suspend fun next(consumer: Task, current: Job? = null): Element? {
             if (ended) {
                 return null
             }
@@ -155,7 +152,7 @@ internal sealed interface FlowCollection {
 
         // The emit of the producer fails with a cancellation, so its finally blocks run, like the
         // emit of a Kotlin flow whose collection stopped. One emitting again fails again.
-        suspend fun close(consumer: Task?) {
+        suspend fun close(consumer: Task) {
             val stop = CancellationException("The collection of the flow stopped")
 
             while (!ended) {
@@ -182,6 +179,8 @@ internal sealed interface FlowCollection {
 
 // The elements a flow of the client sends, read one at a time on the invocation dispatcher.
 internal interface ClientElements {
+
+    val taken: Int
 
     suspend fun next(): StreamReply
 }

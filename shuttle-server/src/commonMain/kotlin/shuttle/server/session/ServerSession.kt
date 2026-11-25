@@ -651,10 +651,15 @@ internal class ServerSession private constructor(
                     ?: invalid("Flow ${source.stream} does not exist")
             }
 
-            val elements = lock.withLock { streams[parent.collection] }?.layout
-                ?: invalid("The parent of a nested flow is not open")
+            // A nested flow opens from the current element of its parent only, like the client
+            // keeps only that element.
+            val stream = lock.withLock { streams[parent.collection] }
 
-            return layouts.table.nested(elements, source.stream.toInt())
+            check(stream != null && stream.taken == parent.element + 1) {
+                "A nested flow is read only while its element is the current one"
+            }
+
+            return layouts.table.nested(stream.layout, source.stream.toInt())
         }
 
         override suspend fun close(collection: Long) {
@@ -679,8 +684,10 @@ internal class ServerSession private constructor(
         ) : ClientElements {
 
             private val replies = SingleConsumerQueue<StreamReply>()
-            private var taken = 0
             private var untold = 0
+
+            override var taken = 0
+                private set
 
             // The credit the client got, and the elements it sent.
             @Volatile
@@ -784,7 +791,7 @@ internal class ServerSession private constructor(
 
             // Without capacity, the emits waiting for their element to be taken, oldest first,
             // each completed with the failure of the collector, if any.
-            private val waiting = Channel<CompletableDeferred<RuntimeThrowable?>>(Channel.UNLIMITED)
+            private val waiting = SingleConsumerQueue<CompletableDeferred<RuntimeThrowable?>>()
 
             // With a capacity, the room the collector has left. An unlimited one always has some.
             private val room = when (capacity) {
@@ -816,7 +823,7 @@ internal class ServerSession private constructor(
 
                 val taken = CompletableDeferred<RuntimeThrowable?>()
 
-                waiting.send(taken)
+                waiting.add(taken)
                 deliver(listOf(leaves))
                 taken.await()?.let { throw ProgramException(it) }
             }
@@ -828,7 +835,7 @@ internal class ServerSession private constructor(
 
                 repeat(count) { index ->
                     if (sender == null) {
-                        val taken = checkNotNull(waiting.tryReceive().getOrNull()) {
+                        val taken = checkNotNull(waiting.poll()) {
                             "Collector $collector took elements it was never sent"
                         }
 
@@ -904,25 +911,15 @@ internal class ServerSession private constructor(
             return RuntimeThrowable.Fault(FaultMatch(fault, model, faults), cause)
         }
 
-        // Faults hold no resources nor flows, which would outlive the call raising them.
-        private fun faultValue(leaf: Leaf?): RuntimeValue = when (leaf) {
-            null -> RuntimeValue.Null
-            is Leaf.OfValue -> RuntimeValue.of(leaf.builtin)
-            is Leaf.OfResource -> invalid("A fault cannot hold a resource")
-            is Leaf.OfFlow -> invalid("A fault cannot hold a flow")
-            is Leaf.OfSealed -> sealedHandle(leaf.case, leaf.leaves.map(::faultValue))
-            is Leaf.OfList -> collectionHandle(ValueType.OfList, faultElements(leaf.elements))
-            is Leaf.OfSet -> collectionHandle(ValueType.OfSet, faultElements(leaf.elements))
+        // Faults hold no resources nor flows, which would outlive the call raising them. A flow is
+        // refused like any flow outside a captured local.
+        private fun faultValue(leaf: Leaf?): RuntimeValue {
+            if (leaf.holdsResource()) {
+                invalid("A fault cannot hold a resource")
+            }
 
-            is Leaf.OfMap -> mapHandle(
-                leaf.entries.map { (key, value) ->
-                    key.map(::faultValue) to value.map(::faultValue)
-                }
-            )
+            return valueOf(leaf, emptyMap())
         }
-
-        private fun faultElements(elements: List<List<Leaf?>>): List<List<RuntimeValue>> =
-            elements.map { it.map(::faultValue) }
 
         private fun service(namespace: Short): ConnectedService =
             services.getOrNull(namespace.toInt()) ?: invalid("Service $namespace does not exist")

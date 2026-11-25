@@ -19,7 +19,7 @@ import shuttle.server.adapter.FunctionArgumentReader
 internal class CallStreams(private val invocation: Invocation, private val task: Task) {
 
     private var active = true
-    private val failures = mutableListOf<RuntimeThrowable>()
+    private var failures = emptyList<RuntimeThrowable>()
 
     fun end() {
         active = false

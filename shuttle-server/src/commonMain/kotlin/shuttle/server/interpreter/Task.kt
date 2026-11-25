@@ -296,6 +296,9 @@ internal class Task(
     // called then finds it as its caller through the task of the coroutine.
     private var stepping: Task? = null
 
+    // What the functions it calls write their results with, made at its first call.
+    private var resultWriter: StackFunctionResultWriter? = null
+
     fun running(): Task = stepping?.running() ?: this
 
     // Runs the block, which runs this task, for its caller: a lambda body for the task whose call
@@ -477,7 +480,6 @@ internal class Task(
             is OpenStreamInstruction -> open()
             is NextStreamInstruction -> next(instruction)
             is CloseStreamInstruction -> close()
-            is CloseResourceInstruction -> invocation.close(resolve<AutoCloseable>(pop()))
             else -> error("${instruction::class.simpleName} never suspends")
         }
     }
@@ -1147,8 +1149,12 @@ internal class Task(
         return true
     }
 
-    private fun executeResource(instruction: ResourceInstruction): Boolean = when (instruction) {
-        is CloseResourceInstruction -> false
+    private fun executeResource(instruction: ResourceInstruction): Boolean {
+        when (instruction) {
+            is CloseResourceInstruction -> invocation.close(resolve<AutoCloseable>(pop()))
+        }
+
+        return true
     }
 
     // The duration runs out at worst once, then the task is cancelled and joined.
@@ -1330,7 +1336,8 @@ internal class Task(
     ) {
         val streams = CallStreams(invocation, this)
         val arguments = StackFunctionArgumentReader(stack, streams)
-        val results = StackFunctionResultWriter(stack, invocation)
+        val results = resultWriter
+            ?: StackFunctionResultWriter(stack, invocation).also { resultWriter = it }
 
         try {
             invocation.calling(this, alone) { call(arguments, results) }

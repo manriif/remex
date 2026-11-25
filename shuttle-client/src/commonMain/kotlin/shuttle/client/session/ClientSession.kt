@@ -72,19 +72,7 @@ internal class ClientSession private constructor(
 
     suspend fun send(message: Writer.() -> Unit) = connection.send(message)
 
-    // Best effort, the connection may be lost meanwhile. The server then closes it anyway.
-    suspend fun release(id: Long) {
-        if (closed) {
-            return
-        }
-
-        val _ = runCatching {
-            send {
-                MessageKind.encode(Release)
-                writeLong(id)
-            }
-        }
-    }
+    suspend fun release(id: Long) = tell(Release, id)
 
     // Sent once per session, before the first invocation of the program: its hash, so a server
     // that knows it runs it without its binary crossing again.
@@ -126,13 +114,19 @@ internal class ClientSession private constructor(
     suspend fun <R> exchange(
         block: suspend (id: Long, inbox: SingleConsumerQueue<Incoming>) -> R
     ): R {
-        val (id, inbox) = register()
+        val inbox = SingleConsumerQueue<Incoming>()
+
+        val id = lock.withLock {
+            failure?.let { throw it }
+
+            nextInvocation++.also { inboxes[it] = inbox }
+        }
 
         try {
             return block(id, inbox)
         } catch (cause: Throwable) {
             withContext(NonCancellable) {
-                cancel(id)
+                tell(Cancel, id)
             }
 
             throw cause
@@ -141,24 +135,16 @@ internal class ClientSession private constructor(
         }
     }
 
-    private fun register(): Pair<Long, SingleConsumerQueue<Incoming>> = lock.withLock {
-        failure?.let { throw it }
-
-        val id = nextInvocation++
-        val inbox = SingleConsumerQueue<Incoming>()
-        inboxes[id] = inbox
-        id to inbox
-    }
-
-    private suspend fun cancel(id: Long) {
+    // Best effort, the connection may be lost meanwhile. The server then releases and cancels
+    // anyway.
+    private suspend fun tell(kind: MessageKind, id: Long) {
         if (closed) {
             return
         }
 
-        // The connection may be lost meanwhile, there is nothing left to cancel then.
         val _ = runCatching {
             send {
-                MessageKind.encode(Cancel)
+                MessageKind.encode(kind)
                 writeLong(id)
             }
         }
