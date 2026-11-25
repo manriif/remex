@@ -16,7 +16,6 @@ import org.jetbrains.kotlin.ir.types.classOrNull
 import org.jetbrains.kotlin.ir.types.isUnit
 import org.jetbrains.kotlin.ir.util.isFunction
 import org.jetbrains.kotlin.ir.util.isSuspendFunction
-import shuttle.compiler.fir.adapter.KotlinPrimitiveArrays
 import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.ir.builders.IrBlockBodyBuilder
@@ -26,10 +25,13 @@ import org.jetbrains.kotlin.ir.builders.IrStatementsBuilder
 import org.jetbrains.kotlin.ir.builders.irBlock
 import org.jetbrains.kotlin.ir.builders.irCall
 import org.jetbrains.kotlin.ir.builders.irCallConstructor
+import org.jetbrains.kotlin.ir.builders.irElseBranch
+import org.jetbrains.kotlin.ir.builders.irEquals
 import org.jetbrains.kotlin.ir.builders.irGet
 import org.jetbrains.kotlin.ir.builders.irGetObjectValue
 import org.jetbrains.kotlin.ir.builders.irIfNull
 import org.jetbrains.kotlin.ir.builders.irImplicitCast
+import org.jetbrains.kotlin.ir.builders.irInt
 import org.jetbrains.kotlin.ir.builders.irNull
 import org.jetbrains.kotlin.ir.builders.irReturn
 import org.jetbrains.kotlin.ir.builders.irString
@@ -68,11 +70,12 @@ import org.jetbrains.kotlin.ir.util.substitute
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.StandardClassIds
+import shuttle.compiler.KotlinBuiltins
+import shuttle.compiler.KotlinCollections
+import shuttle.compiler.KotlinPrimitiveArrays
+import shuttle.compiler.KotlinTuples
 import shuttle.compiler.Kotlinx
 import shuttle.compiler.Shuttle
-import shuttle.compiler.fir.adapter.KotlinBuiltins
-import shuttle.compiler.fir.adapter.KotlinCollections
-import shuttle.compiler.fir.adapter.KotlinTuples
 
 // Reads and writes the leaves of a function value on the server, inline.
 // A model's leaves follow its primary constructor, the order the client adapters use.
@@ -1605,8 +1608,9 @@ internal class ServerCodec(
         return function
     }
 
-    // reader.readSealed(first, listOf({ fields -> Integer(fields.readLong()) }, ...)), one reader
-    // per case in the order of their indexes. A nullable read is null below an absent model too.
+    // reader.readSealed(first, count) { index, fields -> when (index) { 0 -> Integer(fields
+    // .readLong()) ... else -> ... } }, one branch per case in the order of their indexes, the last
+    // one taking the index the reader left. A nullable read is null below an absent model too.
     private fun IrBuilderWithScope.readSealed(
         type: IrType,
         reader: IrValueDeclaration,
@@ -1618,22 +1622,34 @@ internal class ServerCodec(
         val name = if (nullable) "readNullableSealed" else "readSealed"
         val function = resourceArgumentReader.functions.single { it.name.asString() == name }
         val parent = scope.getLocalDeclarationParent()
-        val fields = listOf(Name.identifier("fields") to resourceArgumentReader.defaultType)
 
-        val readers = cases.map { (_, case) ->
-            irLambda(pluginContext, parent, fields, modelType, suspend = false) { (caseReader) ->
-                +irReturn(read(case.defaultType, caseReader))
+        val parameters = listOf(
+            Name.identifier("index") to pluginContext.irBuiltIns.intType,
+            Name.identifier("fields") to resourceArgumentReader.defaultType
+        )
+
+        val read = irLambda(pluginContext, parent, parameters, modelType, suspend = false) {
+            val (index, fields) = it
+
+            val branches = cases.mapIndexed { position, (_, case) ->
+                val value = read(case.defaultType, fields)
+
+                if (position == cases.lastIndex) {
+                    irElseBranch(value)
+                } else {
+                    irBranch(irEquals(irGet(index), irInt(position)), value)
+                }
             }
-        }
 
-        val readerType = pluginContext.irBuiltIns.functionN(1)
-            .typeWith(resourceArgumentReader.defaultType, modelType)
+            +irReturn(irWhen(modelType, branches))
+        }
 
         return irCall(function.symbol, if (nullable) type.makeNullable() else type, 1).apply {
             typeArguments[0] = modelType
             arguments[0] = irGet(reader)
             arguments[1] = irShort(cases.first().first)
-            arguments[2] = irList(readerType, readers, finder)
+            arguments[2] = irInt(cases.size)
+            arguments[3] = read
         }
     }
 

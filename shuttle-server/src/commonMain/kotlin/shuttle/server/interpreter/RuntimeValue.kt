@@ -129,7 +129,7 @@ internal sealed class RuntimeValue {
         override fun text(): String = "null"
     }
 
-    class OfBoolean(override val value: Boolean) : LeafValue() {
+    class OfBoolean private constructor(override val value: Boolean) : LeafValue() {
 
         override val leaf: Value.OfBoolean
             get() = Value.OfBoolean(value)
@@ -143,31 +143,40 @@ internal sealed class RuntimeValue {
         override fun xor(other: RuntimeValue): RuntimeValue = OfBoolean(value xor other.asBoolean())
 
         override fun compareTo(other: RuntimeValue): Int = value.compareTo(other.asBoolean())
+
+        companion object {
+
+            private val True = OfBoolean(true)
+            private val False = OfBoolean(false)
+
+            // Nothing compares values by identity, so two instances serve every program.
+            operator fun invoke(value: Boolean): OfBoolean = if (value) True else False
+        }
     }
 
     ///////////////////////////////////////////////////////////////////////////
     // Numbers
     ///////////////////////////////////////////////////////////////////////////
 
-    // Mixed operands are promoted like Kotlin: to Int at least, then to the wider rank.
-    sealed class Numeric : LeafValue() {
+    // Mixed operands are promoted like Kotlin: to the wider rank, Int at least, which Byte and
+    // Short rank as. The narrow conversions go through Int, like Kotlin advises.
+    sealed class Numeric(val rank: NumberRank) : LeafValue() {
 
         abstract override val value: Number
-        abstract val rank: NumberRank
 
-        override fun toByte(): Byte = value.toByte()
+        abstract override fun toInt(): Int
 
-        override fun toShort(): Short = value.toShort()
+        abstract override fun toLong(): Long
 
-        override fun toInt(): Int = value.toInt()
+        abstract override fun toFloat(): Float
 
-        override fun toLong(): Long = value.toLong()
+        abstract override fun toDouble(): Double
 
-        override fun toFloat(): Float = value.toFloat()
+        override fun toByte(): Byte = toInt().toByte()
 
-        override fun toDouble(): Double = value.toDouble()
+        override fun toShort(): Short = toInt().toShort()
 
-        override fun toChar(): Char = value.toInt().toChar()
+        override fun toChar(): Char = toInt().toChar()
 
         override fun plus(other: RuntimeValue): RuntimeValue =
             rank(other).plus(this, numeric(other))
@@ -188,141 +197,192 @@ internal sealed class RuntimeValue {
         override fun equalTo(other: RuntimeValue): Boolean =
             other is Numeric && rank(other).equal(this, other)
 
-        private fun rank(other: RuntimeValue): NumberRank =
-            maxOf(NumberRank.Int, rank, numeric(other).rank)
+        // By position, which costs no call to compareTo on JS.
+        private fun rank(other: RuntimeValue): NumberRank {
+            val otherRank = numeric(other).rank
+            return if (rank.ordinal >= otherRank.ordinal) rank else otherRank
+        }
 
         private fun numeric(other: RuntimeValue): Numeric =
             other as? Numeric ?: invalid("Expected a number, found ${other::class.simpleName}")
     }
 
-    class OfByte(override val value: Byte) : Numeric() {
+    class OfByte(private val byte: Byte) : Numeric(NumberRank.Int) {
 
-        override val rank: NumberRank
-            get() = NumberRank.Int
+        override val value: Byte
+            get() = byte
 
         override val leaf: Value.OfByte
-            get() = Value.OfByte(value)
+            get() = Value.OfByte(byte)
 
-        override fun asByte(): Byte = value
+        override fun toInt(): Int = byte.toInt()
 
-        override fun negate(): RuntimeValue = OfInt(-value)
+        override fun toLong(): Long = byte.toLong()
 
-        override fun increment(): RuntimeValue = OfByte(value.inc())
+        override fun toFloat(): Float = byte.toFloat()
 
-        override fun decrement(): RuntimeValue = OfByte(value.dec())
+        override fun toDouble(): Double = byte.toDouble()
+
+        override fun asByte(): Byte = byte
+
+        override fun negate(): RuntimeValue = OfInt(-byte)
+
+        override fun increment(): RuntimeValue = OfByte(byte.inc())
+
+        override fun decrement(): RuntimeValue = OfByte(byte.dec())
     }
 
-    class OfShort(override val value: Short) : Numeric() {
+    class OfShort(private val short: Short) : Numeric(NumberRank.Int) {
 
-        override val rank: NumberRank
-            get() = NumberRank.Int
+        override val value: Short
+            get() = short
 
         override val leaf: Value.OfShort
-            get() = Value.OfShort(value)
+            get() = Value.OfShort(short)
 
-        override fun asShort(): Short = value
+        override fun toInt(): Int = short.toInt()
 
-        override fun negate(): RuntimeValue = OfInt(-value)
+        override fun toLong(): Long = short.toLong()
 
-        override fun increment(): RuntimeValue = OfShort(value.inc())
+        override fun toFloat(): Float = short.toFloat()
 
-        override fun decrement(): RuntimeValue = OfShort(value.dec())
+        override fun toDouble(): Double = short.toDouble()
+
+        override fun asShort(): Short = short
+
+        override fun negate(): RuntimeValue = OfInt(-short)
+
+        override fun increment(): RuntimeValue = OfShort(short.inc())
+
+        override fun decrement(): RuntimeValue = OfShort(short.dec())
     }
 
-    class OfInt(override val value: Int) : Numeric() {
+    class OfInt(private val int: Int) : Numeric(NumberRank.Int) {
 
-        override val rank: NumberRank
-            get() = NumberRank.Int
+        override val value: Int
+            get() = int
 
         override val leaf: Value.OfInt
-            get() = Value.OfInt(value)
+            get() = Value.OfInt(int)
 
-        override fun asInt(): Int = value
+        override fun toInt(): Int = int
 
-        override fun negate(): RuntimeValue = OfInt(-value)
+        override fun toLong(): Long = int.toLong()
 
-        override fun increment(): RuntimeValue = OfInt(value.inc())
+        override fun toFloat(): Float = int.toFloat()
 
-        override fun decrement(): RuntimeValue = OfInt(value.dec())
+        override fun toDouble(): Double = int.toDouble()
 
-        override fun and(other: RuntimeValue): RuntimeValue = OfInt(value and other.asInt())
+        override fun asInt(): Int = int
 
-        override fun or(other: RuntimeValue): RuntimeValue = OfInt(value or other.asInt())
+        override fun negate(): RuntimeValue = OfInt(-int)
 
-        override fun xor(other: RuntimeValue): RuntimeValue = OfInt(value xor other.asInt())
+        override fun increment(): RuntimeValue = OfInt(int.inc())
 
-        override fun inv(): RuntimeValue = OfInt(value.inv())
+        override fun decrement(): RuntimeValue = OfInt(int.dec())
 
-        override fun shl(count: Int): RuntimeValue = OfInt(value shl count)
+        override fun and(other: RuntimeValue): RuntimeValue = OfInt(int and other.asInt())
 
-        override fun shr(count: Int): RuntimeValue = OfInt(value shr count)
+        override fun or(other: RuntimeValue): RuntimeValue = OfInt(int or other.asInt())
 
-        override fun ushr(count: Int): RuntimeValue = OfInt(value ushr count)
+        override fun xor(other: RuntimeValue): RuntimeValue = OfInt(int xor other.asInt())
+
+        override fun inv(): RuntimeValue = OfInt(int.inv())
+
+        override fun shl(count: Int): RuntimeValue = OfInt(int shl count)
+
+        override fun shr(count: Int): RuntimeValue = OfInt(int shr count)
+
+        override fun ushr(count: Int): RuntimeValue = OfInt(int ushr count)
     }
 
-    class OfLong(override val value: Long) : Numeric() {
+    class OfLong(private val long: Long) : Numeric(NumberRank.Long) {
 
-        override val rank: NumberRank
-            get() = NumberRank.Long
+        override val value: Long
+            get() = long
 
         override val leaf: Value.OfLong
-            get() = Value.OfLong(value)
+            get() = Value.OfLong(long)
 
-        override fun asLong(): Long = value
+        override fun toInt(): Int = long.toInt()
 
-        override fun negate(): RuntimeValue = OfLong(-value)
+        override fun toLong(): Long = long
 
-        override fun increment(): RuntimeValue = OfLong(value.inc())
+        override fun toFloat(): Float = long.toFloat()
 
-        override fun decrement(): RuntimeValue = OfLong(value.dec())
+        override fun toDouble(): Double = long.toDouble()
 
-        override fun and(other: RuntimeValue): RuntimeValue = OfLong(value and other.asLong())
+        override fun asLong(): Long = long
 
-        override fun or(other: RuntimeValue): RuntimeValue = OfLong(value or other.asLong())
+        override fun negate(): RuntimeValue = OfLong(-long)
 
-        override fun xor(other: RuntimeValue): RuntimeValue = OfLong(value xor other.asLong())
+        override fun increment(): RuntimeValue = OfLong(long.inc())
 
-        override fun inv(): RuntimeValue = OfLong(value.inv())
+        override fun decrement(): RuntimeValue = OfLong(long.dec())
 
-        override fun shl(count: Int): RuntimeValue = OfLong(value shl count)
+        override fun and(other: RuntimeValue): RuntimeValue = OfLong(long and other.asLong())
 
-        override fun shr(count: Int): RuntimeValue = OfLong(value shr count)
+        override fun or(other: RuntimeValue): RuntimeValue = OfLong(long or other.asLong())
 
-        override fun ushr(count: Int): RuntimeValue = OfLong(value ushr count)
+        override fun xor(other: RuntimeValue): RuntimeValue = OfLong(long xor other.asLong())
+
+        override fun inv(): RuntimeValue = OfLong(long.inv())
+
+        override fun shl(count: Int): RuntimeValue = OfLong(long shl count)
+
+        override fun shr(count: Int): RuntimeValue = OfLong(long shr count)
+
+        override fun ushr(count: Int): RuntimeValue = OfLong(long ushr count)
     }
 
-    class OfFloat(override val value: Float) : Numeric() {
+    class OfFloat(private val float: Float) : Numeric(NumberRank.Float) {
 
-        override val rank: NumberRank
-            get() = NumberRank.Float
+        override val value: Float
+            get() = float
 
         override val leaf: Value.OfFloat
-            get() = Value.OfFloat(value)
+            get() = Value.OfFloat(float)
 
-        override fun asFloat(): Float = value
+        override fun toInt(): Int = float.toInt()
 
-        override fun negate(): RuntimeValue = OfFloat(-value)
+        override fun toLong(): Long = float.toLong()
 
-        override fun increment(): RuntimeValue = OfFloat(value.inc())
+        override fun toFloat(): Float = float
 
-        override fun decrement(): RuntimeValue = OfFloat(value.dec())
+        override fun toDouble(): Double = float.toDouble()
+
+        override fun asFloat(): Float = float
+
+        override fun negate(): RuntimeValue = OfFloat(-float)
+
+        override fun increment(): RuntimeValue = OfFloat(float.inc())
+
+        override fun decrement(): RuntimeValue = OfFloat(float.dec())
     }
 
-    class OfDouble(override val value: Double) : Numeric() {
+    class OfDouble(private val double: Double) : Numeric(NumberRank.Double) {
 
-        override val rank: NumberRank
-            get() = NumberRank.Double
+        override val value: Double
+            get() = double
 
         override val leaf: Value.OfDouble
-            get() = Value.OfDouble(value)
+            get() = Value.OfDouble(double)
 
-        override fun asDouble(): Double = value
+        override fun toInt(): Int = double.toInt()
 
-        override fun negate(): RuntimeValue = OfDouble(-value)
+        override fun toLong(): Long = double.toLong()
 
-        override fun increment(): RuntimeValue = OfDouble(value.inc())
+        override fun toFloat(): Float = double.toFloat()
 
-        override fun decrement(): RuntimeValue = OfDouble(value.dec())
+        override fun toDouble(): Double = double
+
+        override fun asDouble(): Double = double
+
+        override fun negate(): RuntimeValue = OfDouble(-double)
+
+        override fun increment(): RuntimeValue = OfDouble(double.inc())
+
+        override fun decrement(): RuntimeValue = OfDouble(double.dec())
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -330,37 +390,40 @@ internal sealed class RuntimeValue {
     ///////////////////////////////////////////////////////////////////////////
 
     // Char + Int gives a Char, Char - Char gives an Int, like Kotlin.
-    class OfChar(override val value: Char) : LeafValue() {
+    class OfChar(private val char: Char) : LeafValue() {
+
+        override val value: Char
+            get() = char
 
         override val leaf: Value.OfChar
-            get() = Value.OfChar(value)
+            get() = Value.OfChar(char)
 
-        override fun asChar(): Char = value
+        override fun asChar(): Char = char
 
-        override fun toByte(): Byte = value.code.toByte()
+        override fun toByte(): Byte = char.code.toByte()
 
-        override fun toShort(): Short = value.code.toShort()
+        override fun toShort(): Short = char.code.toShort()
 
-        override fun toInt(): Int = value.code
+        override fun toInt(): Int = char.code
 
-        override fun toLong(): Long = value.code.toLong()
+        override fun toLong(): Long = char.code.toLong()
 
-        override fun toFloat(): Float = value.code.toFloat()
+        override fun toFloat(): Float = char.code.toFloat()
 
-        override fun toDouble(): Double = value.code.toDouble()
+        override fun toDouble(): Double = char.code.toDouble()
 
-        override fun toChar(): Char = value
+        override fun toChar(): Char = char
 
-        override fun plus(other: RuntimeValue): RuntimeValue = OfChar(value + other.asInt())
+        override fun plus(other: RuntimeValue): RuntimeValue = OfChar(char + other.asInt())
 
         override fun minus(other: RuntimeValue): RuntimeValue =
-            if (other is OfChar) OfInt(value - other.value) else OfChar(value - other.asInt())
+            if (other is OfChar) OfInt(char - other.char) else OfChar(char - other.asInt())
 
-        override fun increment(): RuntimeValue = OfChar(value.inc())
+        override fun increment(): RuntimeValue = OfChar(char.inc())
 
-        override fun decrement(): RuntimeValue = OfChar(value.dec())
+        override fun decrement(): RuntimeValue = OfChar(char.dec())
 
-        override fun compareTo(other: RuntimeValue): Int = value.compareTo(other.asChar())
+        override fun compareTo(other: RuntimeValue): Int = char.compareTo(other.asChar())
     }
 
     // A String on the left concatenates anything, like Kotlin String.plus(Any?).
@@ -458,4 +521,8 @@ internal fun RuntimeValue.asLeafValue(): RuntimeValue.LeafValue =
     this as? RuntimeValue.LeafValue ?: invalid("A handle cannot leave the server")
 
 internal inline fun <T> RuntimeValue.orNull(read: RuntimeValue.() -> T): T? =
-    if (this == Null) null else read()
+    if (this is Null) null else read()
+
+// The object a handle holds. The client types every handle, so another type is invalid bytecode.
+internal inline fun <reified T> resolve(handle: RuntimeValue): T =
+    handle.asHandle() as? T ?: invalid("The handle is not a ${T::class.simpleName}")

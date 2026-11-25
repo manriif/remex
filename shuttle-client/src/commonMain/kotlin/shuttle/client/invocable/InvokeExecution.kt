@@ -1,15 +1,16 @@
 package shuttle.client.invocable
 
-import kotlinx.coroutines.channels.ReceiveChannel
+import shuttle.client.field.Shapes
 import shuttle.client.field.decode
 import shuttle.client.program.CompiledProgram
 import shuttle.client.session.ClientSession
 import shuttle.client.session.SessionManager
 import shuttle.client.stream.InvocationStreams
+import shuttle.client.stream.NoStreams
 import shuttle.client.stream.encodeCollectors
-import shuttle.internal.codec.encodeCollection
 import shuttle.internal.session.MessageKind
 import shuttle.transport.Writer
+import shuttle.utils.concurrent.SingleConsumerQueue
 
 // Invokes a program with its input. A flow of its output collects through the same program.
 // Once sent, the invocation is named by its session and its id there.
@@ -24,37 +25,41 @@ internal class InvokeExecution<Input, Export, Output>(
     override val kind: MessageKind
         get() = Invoke
 
-    // The inputs are read once, now, and sent with the invocation, then the collectors.
+    // The collectors, then the inputs, read once, now, and sent in the order of the program.
     override fun Writer.request(
         program: CompiledProgram<Input, Export, Output>,
         session: ClientSession
     ) {
-        val layouts = program.binary.layouts
-
-        encodeCollection(program.encoders.entries) { (index, encoder) ->
-            writeShort(index)
-            layouts.table.encode(this, encoder.leaf(input, session), layouts.locals.getValue(index))
-        }
-
         encodeCollectors(program, input, session.flowWindow)
+        program.encoders.forEach { encoder -> encoder.write(this, input, session) }
     }
 
     override suspend fun receive(
         session: ClientSession,
         program: CompiledProgram<Input, Export, Output>,
         id: Long,
-        inbox: ReceiveChannel<ClientSession.Incoming>
+        inbox: SingleConsumerQueue<ClientSession.Incoming>
     ): Output {
         onSent(session.resourceSession, id)
 
-        val flows = ProgramFlows(lazyProgram, sessions, input)
+        val flows = ProgramFlows(lazyProgram, sessions, input, session)
 
-        return InvocationStreams.create(program, input, session, id, flows).use { streams ->
-            read(session, program, inbox, streams) { message ->
+        // A program without flows, collectors or callbacks of its input needs no streams, since the
+        // server never asks about one.
+        val streams = if (program.streams.isEmpty() && program.collectors.isEmpty() &&
+            program.callbacks.isEmpty()
+        ) {
+            null
+        } else {
+            InvocationStreams.create(program, input, session, id, flows)
+        }
+
+        return streams.use {
+            read(session, program, inbox, streams ?: NoStreams) { message ->
                 val table = program.binary.layouts.table
-                val leaves = program.outputs.map { table.decode(message, it) }
+                val leaves = table.decodeLeaves(message, program.outputs)
 
-                program.exportAdapter.decode(leaves.iterator(), session, flows)
+                program.exportAdapter.decode(leaves.iterator(), session, flows, Shapes())
             }
         }
     }

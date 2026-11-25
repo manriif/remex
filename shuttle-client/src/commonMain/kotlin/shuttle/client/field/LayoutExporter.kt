@@ -22,6 +22,7 @@ import shuttle.client.compiler.reference.SealedReferenceImpl
 import shuttle.client.compiler.reference.SetReferenceImpl
 import shuttle.client.compiler.reference.TripleReferenceImpl
 import shuttle.client.compiler.reference.operand.ElementHandle
+import shuttle.client.toShortChecking
 import shuttle.internal.session.Layout
 import shuttle.internal.value.ValueType
 import shuttle.reference.ArrayReference
@@ -40,11 +41,9 @@ import shuttle.reference.TripleReference
 
 // Lays out the leaves of an export in the adapter order, one layout per leaf, like the client reads
 // a received export. A collection, a map, a sealed value or a flow points to the elements it holds.
-// Below a nullable model every leaf is nullable.
 internal class LayoutExporter<Export>(
     private val layouts: LayoutBuilder,
-    private val leaves: MutableList<Layout>,
-    private val nullable: Boolean = false
+    private val leaves: MutableList<Layout>
 ) : BuiltinExporter<Export> {
 
     private fun <R> leaf(layout: Layout, twin: R): R {
@@ -52,8 +51,8 @@ internal class LayoutExporter<Export>(
         return twin
     }
 
-    private fun <T> nested(adapter: ExportAdapter<T, *>, nullable: Boolean = this.nullable): T =
-        adapter.run { LayoutExporter<T>(layouts, leaves, nullable).describe() }
+    private fun <T> nested(adapter: ExportAdapter<T, *>): T =
+        adapter.run { LayoutExporter<T>(layouts, leaves).describe() }
 
     override fun <T> exportModel(property: KProperty1<Export, T>, adapter: ExportAdapter<T, *>): T =
         nested(adapter)
@@ -75,7 +74,7 @@ internal class LayoutExporter<Export>(
         property: KProperty1<Export, FlowReference<T>>,
         adapter: ExportAdapter<T, *>
     ): FlowReference<T> = leaf(
-        Layout.Flow(layouts.exported(adapter), nullable),
+        Layout.Flow(layouts.exported(adapter), nullable = false),
         FlowReferenceImpl(LaidOut) { error(LAID_OUT) }
     )
 
@@ -84,7 +83,7 @@ internal class LayoutExporter<Export>(
         property: KProperty1<Export, T>,
         adapter: ExportAdapter<T, *>
     ): T = leaf(
-        Layout.Sealed(GENERIC_CASE, listOf(layouts.exported(adapter)), nullable),
+        Layout.Sealed(GENERIC_CASE, listOf(layouts.exported(adapter)), nullable = false),
         adapter.shape()
     )
 
@@ -92,7 +91,7 @@ internal class LayoutExporter<Export>(
         property: KProperty1<Export, SealedReference<M>>,
         type: SealedType<M>
     ): SealedReference<M> = leaf(
-        layouts.exported(type, nullable),
+        layouts.exported(type, nullable = false),
         SealedReferenceImpl(LaidOut, nullable = false, type)
     )
 
@@ -107,7 +106,7 @@ internal class LayoutExporter<Export>(
     override fun <P : BuiltinReference<P>> exportRegular(
         property: KProperty1<Export, P>,
         type: BuiltinType<*, P>
-    ): P = leaf(Layout.Value(type.valueType, nullable), type(LaidOut))
+    ): P = leaf(Layout.Value(type.valueType, nullable = false), type(LaidOut))
 
     override fun <P : BuiltinReference<P>> exportOptional(
         property: KProperty1<Export, OptionalReference<P>>,
@@ -117,7 +116,7 @@ internal class LayoutExporter<Export>(
 
     override fun <T> exportResource(
         property: KProperty1<Export, ResourceReference<T>>
-    ): ResourceReference<T> = leaf(Layout.Resource(nullable), ResourceReferenceImpl(LaidOut))
+    ): ResourceReference<T> = leaf(Layout.Resource(false), ResourceReferenceImpl(LaidOut))
 
     override fun <T> exportHandle(
         property: KProperty1<Export, HandleReference<T>>
@@ -129,20 +128,26 @@ internal class LayoutExporter<Export>(
         transfer: TransferAdapter<*, P>
     ): CompositeReference<T, M> = CompositeReferenceImpl(nested(transfer), mapper)
 
-    // The presence, then the model, whose leaves are all nullable.
+    // The presence, then the model, whose leaves cross only when it is present, so they keep their
+    // own nullability.
     override fun <T> exportOptionalModel(
         property: KProperty1<Export, OptionalReference<T>>,
         adapter: ExportAdapter<T, *>
     ): OptionalReference<T> {
-        leaves += Layout.Value(ValueType.OfBoolean, nullable = true)
-        return OptionalReferenceImpl.presence(LaidOut, nested(adapter, nullable = true))
+        val presence = leaves.size
+        leaves += Layout.Presence(0)
+
+        val model = nested(adapter)
+        leaves[presence] = Layout.Presence((leaves.size - presence - 1).toShortChecking())
+
+        return OptionalReferenceImpl.presence(LaidOut, model)
     }
 
     private fun <T, C> collection(
         kind: ValueType.Elements,
         adapter: ExportAdapter<T, *>,
         twin: (Operand, (ElementHandle) -> T) -> C
-    ): C = leaf(Layout.Elements(kind, layouts.exported(adapter), nullable), twin(LaidOut) {
+    ): C = leaf(Layout.Elements(kind, layouts.exported(adapter), nullable = false), twin(LaidOut) {
         error(LAID_OUT)
     })
 
@@ -166,7 +171,7 @@ internal class LayoutExporter<Export>(
         key: ExportAdapter<K, *>,
         value: ExportAdapter<V, *>
     ): MapReference<K, V> = leaf(
-        Layout.Map(layouts.exported(key), layouts.exported(value), nullable),
+        Layout.Map(layouts.exported(key), layouts.exported(value), nullable = false),
         MapReferenceImpl(
             operand = LaidOut,
             key = { error(LAID_OUT) },

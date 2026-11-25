@@ -10,7 +10,6 @@ import shuttle.client.ShuttleClient
 import shuttle.client.adapter.adapter
 import shuttle.client.adapter.flow
 import shuttle.server.ShuttleServer
-import shuttle.tests.sealed.Expr
 import shuttle.tests.sealed.SealedClientEnvironment
 import shuttle.tests.sealed.SealedServerEnvironment
 import shuttle.tests.sealed.SqlValue

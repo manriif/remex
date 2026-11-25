@@ -7,6 +7,7 @@ import shuttle.internal.instruction.LtComparisonOperationInstruction
 import shuttle.internal.value.ValueType
 import shuttle.reference.PairReference
 import shuttle.reference.DoubleReference
+import shuttle.client.compiler.reference.ComparatorKey
 import shuttle.client.compiler.reference.PairReferenceImpl
 import shuttle.client.compiler.reference.toMap
 import shuttle.client.compiler.reference.required
@@ -37,7 +38,6 @@ import shuttle.client.compiler.reference.textOf
 import shuttle.client.compiler.reference.zipLeaves
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.reference.ComparatorReference
-import shuttle.client.dsl.reference.ComparatorKey
 import shuttle.reference.BooleanReference
 import shuttle.reference.CollectionReference
 import shuttle.reference.IntReference
@@ -101,15 +101,16 @@ internal fun <R, T> BlockScope<R>.joinLoop(
     collection: CollectionReference<T>,
     separator: StringReference,
     prefix: StringReference,
-    postfix: StringReference,
-    limit: IntReference,
+    postfix: StringReference?,
+    limit: IntReference?,
     truncated: StringReference,
     transform: (BlockScope<R>.(value: T) -> StringReference)?
 ): StringReference {
     var text by prefix
     var count by 0
 
-    // Like Kotlin, the separator comes before the element the limit stops at.
+    // Like Kotlin, the separator comes before the element the limit stops at. Without a limit or a
+    // postfix, nothing checks or adds them.
     For(collection) { control, value ->
         count++
 
@@ -117,18 +118,22 @@ internal fun <R, T> BlockScope<R>.joinLoop(
             text += separator
         }
 
-        If((limit GreaterThanOrEqual Literal(0)) And (count GreaterThan limit)) {
-            control.Break()
+        if (limit != null) {
+            If((limit GreaterThanOrEqual Literal(0)) And (count GreaterThan limit)) {
+                control.Break()
+            }
         }
 
         text += transform?.invoke(this, value) ?: textOf(value)
     }
 
-    If((limit GreaterThanOrEqual Literal(0)) And (count GreaterThan limit)) {
-        text += truncated
+    if (limit != null) {
+        If((limit GreaterThanOrEqual Literal(0)) And (count GreaterThan limit)) {
+            text += truncated
+        }
     }
 
-    return text + postfix
+    return if (postfix == null) text else text + postfix
 }
 
 // Stops at the first element the predicate holds for.
@@ -346,7 +351,7 @@ private fun <R, T> BlockScope<R>.mergeSortedLoop(
 
 // The order of two values by the comparator, negative when the first one comes first. The first
 // key that tells them apart decides.
-internal fun <R, T> BlockScope<R>.compareLoop(
+private fun <R, T> BlockScope<R>.compareLoop(
     comparator: ComparatorReference<T>,
     first: T,
     second: T

@@ -1,8 +1,6 @@
 package shuttle.server.interpreter
 
-import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.withContext
 import shuttle.server.function.BlockingCall
 
@@ -34,7 +32,7 @@ internal expect fun <T> blockOn(block: suspend () -> T): T
 internal expect var BlockingTask: Task?
 
 // Runs a blocking implementation of the task's call, the calling thread marked as running it.
-internal fun <T> Task.markedBlocking(block: () -> T): T {
+private fun <T> Task.markedBlocking(block: () -> T): T {
     val previous = BlockingTask
     BlockingTask = this
 
@@ -58,7 +56,7 @@ internal val Invocation.blockingTask: Task?
 internal class BlockingCallImpl(private val task: Task) : BlockingCall {
 
     override suspend fun <T> run(interruptible: Boolean, implementation: () -> T): T {
-        if (currentCoroutineContext()[InPlace] != null) {
+        if (task.inPlace) {
             return implementation()
         }
 
@@ -70,11 +68,4 @@ internal class BlockingCallImpl(private val task: Task) : BlockingCall {
 
         return withContext(dispatcher) { task.markedBlocking(implementation) }
     }
-}
-
-// Marks the run of a lambda body that is not suspend, where blocking calls run in place.
-internal object InPlace : CoroutineContext.Element, CoroutineContext.Key<InPlace> {
-
-    override val key: CoroutineContext.Key<*>
-        get() = this
 }

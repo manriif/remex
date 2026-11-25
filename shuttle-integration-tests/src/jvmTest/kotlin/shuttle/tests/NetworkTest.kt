@@ -107,14 +107,19 @@ class NetworkTest {
             }
         }
 
-        repeat(100) { round ->
+        // At least 100 rounds, and as many more as the sockets need to drop ten times.
+        var round = 0
+
+        while (round < 100 || sockets.size <= 10) {
+            val shift = round
             val shifted by client.programs.creating(Int.adapter, Int.adapter) { value ->
-                Return(value + Literal(round))
+                Return(value + Literal(shift))
             }
 
-            assertEquals(round + 1, shifted(1))
+            assertEquals(shift + 1, shifted(1))
             assertEquals(List(500) { it }, client.ticks(500).map { it.index }.toList())
             assertEquals(10, client.progress(10) { _, _ -> })
+            round++
         }
 
         dropping.cancel()

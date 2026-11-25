@@ -3,7 +3,6 @@ package shuttle.client.compiler.reference
 import shuttle.client.compiler.reference.capability.BitwiseOperable
 import shuttle.client.compiler.literal.LiteralScopeImpl
 import shuttle.client.compiler.block.Operand
-import shuttle.client.compiler.reference.operand.operation
 import shuttle.client.compiler.range.LongReferenceRangeImpl
 import shuttle.client.compiler.range.ProgressionImpl
 import shuttle.client.compiler.range.ProgressionKind

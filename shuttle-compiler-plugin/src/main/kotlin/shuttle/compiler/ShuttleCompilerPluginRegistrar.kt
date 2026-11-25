@@ -4,7 +4,7 @@ import org.jetbrains.kotlin.backend.common.extensions.IrGenerationExtension
 import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrarAdapter
-import shuttle.compiler.fir.service.ApiGeneration
+import shuttle.compiler.fir.service.api.ApiGeneration
 import shuttle.compiler.ir.ShuttleIrGenerationExtension
 import java.io.File
 

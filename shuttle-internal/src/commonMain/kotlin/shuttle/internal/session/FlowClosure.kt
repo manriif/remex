@@ -24,6 +24,10 @@ public class FlowClosure(
         public val variable: Int? = null
     )
 
+    // Whether a capture holds a resource, which only the session that sent it resolves.
+    public fun holdsResource(): Boolean =
+        locals.any { it.leaf.holdsResource() } || inputs.any { it.leaf.holdsResource() }
+
     public companion object {
 
         // The collector a collected closure emits to, apart from the collectors of the input.

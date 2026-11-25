@@ -41,10 +41,10 @@ internal val Instruction.suspends: Boolean
         DelayTimeInstruction,
         DelayDurationTimeInstruction,
         OpenStreamInstruction,
-        NextStreamInstruction,
         CloseStreamInstruction,
         ToListInstruction,
         CloseResourceInstruction,
+        is NextStreamInstruction,
         is EmitStreamInstruction -> true
 
         else -> false

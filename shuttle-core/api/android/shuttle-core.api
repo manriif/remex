@@ -3,6 +3,11 @@ public final class shuttle/LimitExceededException : java/lang/IllegalStateExcept
 	public final fun getLimit ()Ljava/lang/String;
 }
 
+public final class shuttle/ProgramAbortedException : java/lang/IllegalStateException {
+	public fun <init> (I)V
+	public final fun getExitCode ()I
+}
+
 public final class shuttle/adapter/ClientCallbackAdapter {
 	public fun <init> (Ljava/util/List;Lshuttle/adapter/ImportAdapter;Lkotlin/jvm/functions/Function3;)V
 	public final fun getCall ()Lkotlin/jvm/functions/Function3;
@@ -14,6 +19,7 @@ public abstract interface class shuttle/adapter/Converter {
 	public abstract fun arrayValue (Lshuttle/reference/ArrayReference;Lshuttle/adapter/ExportAdapter;)Ljava/util/List;
 	public abstract fun compositeValue (Lshuttle/reference/CompositeReference;Lshuttle/adapter/Mapper;Lshuttle/adapter/TransferAdapter;)Ljava/lang/Object;
 	public abstract fun flowValue (Lshuttle/reference/FlowReference;Lshuttle/adapter/ExportAdapter;)Lkotlinx/coroutines/flow/Flow;
+	public abstract fun genericValue (Ljava/lang/Object;Lshuttle/adapter/ExportAdapter;)Ljava/lang/Object;
 	public abstract fun getBooleanValue (Lshuttle/reference/BooleanReference;)Z
 	public abstract fun getByteArrayValue (Lshuttle/reference/ByteArrayReference;)[B
 	public abstract fun getByteValue (Lshuttle/reference/ByteReference;)B

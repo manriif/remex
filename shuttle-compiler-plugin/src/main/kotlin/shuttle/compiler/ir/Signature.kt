@@ -15,12 +15,12 @@ import org.jetbrains.kotlin.ir.util.defaultType
 import org.jetbrains.kotlin.ir.util.primaryConstructor
 import org.jetbrains.kotlin.ir.util.substitute
 import org.jetbrains.kotlin.name.StandardClassIds
+import shuttle.compiler.KotlinBuiltins
+import shuttle.compiler.KotlinCollections
+import shuttle.compiler.KotlinPrimitiveArrays
+import shuttle.compiler.KotlinTuples
 import shuttle.compiler.Kotlinx
 import shuttle.compiler.Shuttle
-import shuttle.compiler.fir.adapter.KotlinBuiltins
-import shuttle.compiler.fir.adapter.KotlinCollections
-import shuttle.compiler.fir.adapter.KotlinPrimitiveArrays
-import shuttle.compiler.fir.adapter.KotlinTuples
 import java.security.MessageDigest
 import org.jetbrains.kotlin.ir.symbols.IrTypeParameterSymbol
 import org.jetbrains.kotlin.ir.types.classifierOrNull

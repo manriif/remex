@@ -72,6 +72,19 @@ public sealed interface Leaf {
     }
 }
 
+// Whether a resource is among the leaves, nested ones included.
+public fun Leaf?.holdsResource(): Boolean = when (this) {
+    null, is Leaf.OfValue -> false
+    is Leaf.OfResource -> true
+    is Leaf.OfList -> elements.any { leaves -> leaves.any { it.holdsResource() } }
+    is Leaf.OfSet -> elements.any { leaves -> leaves.any { it.holdsResource() } }
+    is Leaf.OfMap -> entries.any { (keys, values) ->
+        keys.any { it.holdsResource() } || values.any { it.holdsResource() }
+    }
+    is Leaf.OfFlow -> closure.holdsResource()
+    is Leaf.OfSealed -> leaves.any { it.holdsResource() }
+}
+
 // A presence flag, then the type and the value when present.
 public fun Writer.encodeLeaf(leaf: Leaf?) {
     writeBoolean(leaf != null)

@@ -2,7 +2,6 @@ package shuttle.compiler.fir.service
 
 import org.jetbrains.kotlin.KtSourceElement
 import org.jetbrains.kotlin.fir.declarations.toAnnotationClassIdSafe
-import org.jetbrains.kotlin.fir.moduleData
 import org.jetbrains.kotlin.fir.types.FirUserTypeRef
 import shuttle.compiler.fir.heldFields
 import shuttle.compiler.fir.isSealedModel
@@ -21,7 +20,6 @@ import org.jetbrains.kotlin.fir.expressions.FirCall
 import org.jetbrains.kotlin.fir.expressions.FirCollectionLiteral
 import org.jetbrains.kotlin.fir.expressions.FirExpression
 import org.jetbrains.kotlin.fir.expressions.FirGetClassCall
-import org.jetbrains.kotlin.fir.expressions.FirLiteralExpression
 import org.jetbrains.kotlin.fir.expressions.FirNamedArgumentExpression
 import org.jetbrains.kotlin.fir.expressions.FirQualifiedAccessExpression
 import org.jetbrains.kotlin.fir.expressions.FirResolvedQualifier
@@ -43,15 +41,14 @@ import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.fir.types.type
-import java.security.MessageDigest
 import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.types.Variance.INVARIANT
+import shuttle.compiler.KotlinBuiltins
+import shuttle.compiler.KotlinPrimitiveArrays
 import shuttle.compiler.Shuttle
-import shuttle.compiler.fir.adapter.KotlinBuiltins
-import shuttle.compiler.fir.adapter.KotlinPrimitiveArrays
 import shuttle.compiler.fir.classIdIn
 import shuttle.compiler.fir.classLiteral
 import shuttle.compiler.fir.declaringFile
@@ -263,62 +260,6 @@ internal class ServiceDescription(
     val declaredComposites: Map<ClassId, ClassId>,
     val dependencies: List<ClassId>
 )
-
-// The names of a service's functions, with their keys, and of its faults. Its markers, and the
-// names of the functions each declares, the service body's under null. They are readable before
-// annotation arguments are resolved.
-internal class ServiceNames(
-    val functions: List<Pair<Name, String>>,
-    val faults: List<Name>,
-    val markers: List<ClassId>,
-    val members: Map<ClassId?, Set<Name>>
-) {
-
-    companion object {
-
-        // The function Shuttle generates for every resource.
-        val close = Name.identifier("close")
-
-        // The object holding the functions computing the defaults of the service body.
-        fun defaults(service: ClassId): ClassId =
-            service.createNestedClassId(Name.identifier("Defaults"))
-
-        // The interface keeping the KDoc of the members of the service.
-        fun documentation(service: ClassId): ClassId =
-            service.createNestedClassId(Name.identifier("Documentation"))
-
-        // The member of Documentation keeping the KDoc of a function, by its key.
-        fun documented(function: Name, key: String): Name = Name.identifier("$function$$key")
-
-        // The default function of a parameter, by the key of its function, like
-        // indexOf3fa94c21StartIndex.
-        fun default(function: Name, key: String, parameter: Name): Name =
-            Name.identifier("$function$key${ClientServiceNames.program(parameter)}")
-
-        // A function as Kotlin tells its overloads apart, written like val Int.half or
-        // kotlin/String.indexOf(kotlin/Char,kotlin/Int), hashed to eight hex digits. Generated
-        // names carry it, so they never depend on the order of the declarations.
-        fun key(canonical: String): String =
-            MessageDigest.getInstance("SHA-256").digest(canonical.toByteArray())
-                .take(4)
-                .joinToString("") { byte -> (byte.toInt() and 0xFF).toString(16).padStart(2, '0') }
-
-        // The input fields of the receiver of a function declared in the service body, of the
-        // collector of a flow function, and of the value a var property sets.
-        val receiver = Name.identifier("receiver")
-        val collector = Name.identifier("collector")
-        val value = Name.identifier("value")
-
-        val throwable = Name.identifier("throwable")
-        val model = Name.identifier("model")
-        val cause = Name.identifier("cause")
-
-        // The interface nested in every service, matching throwables to its concrete faults.
-        // Client and server services implement it, so its matchers can be written once.
-        fun faults(service: ClassId): ClassId =
-            service.createNestedClassId(Name.identifier("Faults"))
-    }
-}
 
 // The id of the service a client or server service names in its annotation, read as written.
 internal fun FirClassSymbol<*>.implementedServiceId(session: FirSession): ClassId? {
@@ -986,12 +927,6 @@ private fun FirExpression.rawArgument(name: Name, position: Int): FirExpression?
 internal fun FirExpression.elements(name: Name, position: Int): List<FirExpression> =
     (rawArgument(name, position) as? FirCollectionLiteral)?.argumentList?.arguments.orEmpty()
 
-private fun FirExpression.string(name: Name, position: Int): String? =
-    (rawArgument(name, position) as? FirLiteralExpression)?.value as? String
-
-private fun FirExpression.boolean(name: Name, position: Int): Boolean? =
-    (rawArgument(name, position) as? FirLiteralExpression)?.value as? Boolean
-
 // A class literal argument, resolved in the scope of the file declaring the annotation.
 internal fun FirExpression.classLiteral(
     name: Name,
@@ -1023,9 +958,6 @@ internal fun ServiceType.value(): ConeClassLikeType = when (this) {
     is Composite -> type.type()
 }
 
-// What a model holds of a resource or of a handle, which stands for its marker.
-private val HandleTypes = setOf(Shuttle.Resource.handle, Shuttle.Handle.serverHandle)
-
 ///////////////////////////////////////////////////////////////////////////
 // Composites
 ///////////////////////////////////////////////////////////////////////////
@@ -1033,7 +965,7 @@ private val HandleTypes = setOf(Shuttle.Resource.handle, Shuttle.Handle.serverHa
 // The composites a module sees, by type with their mapper: those of the services it declares,
 // implements or lists in an environment, of the services they depend on, and of the stdlib service.
 // Twins have no service of their own, so this is how they tell a composite field.
-internal fun FirSession.visibleComposites(): Map<ClassId, ClassId> =
+private fun FirSession.visibleComposites(): Map<ClassId, ClassId> =
     serviceCache.composites.getValue()
 
 internal fun FirSession.readVisibleComposites(): Map<ClassId, ClassId> {

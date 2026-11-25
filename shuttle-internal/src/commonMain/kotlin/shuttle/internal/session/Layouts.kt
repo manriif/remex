@@ -6,6 +6,7 @@ import shuttle.internal.codec.decode
 import shuttle.internal.codec.decodeList
 import shuttle.internal.codec.encode
 import shuttle.internal.codec.encodeCollection
+import shuttle.internal.value.Value
 import shuttle.internal.value.ValueType
 import shuttle.transport.Reader
 import shuttle.transport.Writer
@@ -13,7 +14,7 @@ import shuttle.transport.Writer
 // How a leaf crosses without its type, which the program gives both sides once: a nullable leaf
 // starts with its presence, then comes the value alone. A collection, a map, a sealed value or a
 // flow holds elements, each laid out by the element layout at its place in the table, so a model
-// may hold itself through them.
+// may hold itself through them. An absent optional model sends none of its leaves.
 public sealed class Layout {
 
     public abstract val nullable: Boolean
@@ -40,8 +41,8 @@ public sealed class Layout {
         override val nullable: Boolean
     ) : Layout()
 
-    // The case, then the fields of that case. The cases follow each other from the first. A value
-    // of a type parameter is the one case of its group.
+    // The case, then the fields of that case. The cases follow each other from the first. A single
+    // case, like the one group of the value of a type parameter, sends no case.
     public class Sealed(
         public val first: Short,
         public val cases: List<Short>,
@@ -50,6 +51,13 @@ public sealed class Layout {
 
     // A flow leaving the server: the closure of its producer, or the collection it reads.
     public class Flow(public val element: Short, override val nullable: Boolean) : Layout()
+
+    // The presence of an optional model, followed by its leaves, which it sends only when present.
+    public class Presence(public val leaves: Short) : Layout() {
+
+        override val nullable: Boolean
+            get() = true
+    }
 
     ///////////////////////////////////////////////////////////////////////////
     // Codec
@@ -63,6 +71,7 @@ public sealed class Layout {
         private const val MAP: Byte = 3
         private const val SEALED: Byte = 4
         private const val FLOW: Byte = 5
+        private const val PRESENCE: Byte = 6
 
         override fun Writer.encode(value: Layout) {
             val kind = when (value) {
@@ -72,6 +81,7 @@ public sealed class Layout {
                 is Map -> MAP
                 is Sealed -> SEALED
                 is Flow -> FLOW
+                is Presence -> PRESENCE
             }
 
             writeByte(kind)
@@ -97,6 +107,7 @@ public sealed class Layout {
                 }
 
                 is Flow -> writeShort(value.element)
+                is Presence -> writeShort(value.leaves)
             }
         }
 
@@ -117,6 +128,7 @@ public sealed class Layout {
                 MAP -> Map(readShort(), readShort(), nullable)
                 SEALED -> Sealed(readShort(), decodeList { readShort() }, nullable)
                 FLOW -> Flow(readShort(), nullable)
+                PRESENCE -> Presence(readShort())
                 else -> error("Unknown layout $kind")
             }
         }
@@ -154,7 +166,7 @@ public class LayoutTable(private val elements: List<ElementLayout>) {
     // Fails for a layout pointing out of the table.
     public fun check(layout: Layout) {
         when (layout) {
-            is Layout.Value, is Layout.Resource -> Unit
+            is Layout.Value, is Layout.Resource, is Layout.Presence -> Unit
             is Layout.Elements -> check(layout.element)
 
             is Layout.Map -> {
@@ -219,9 +231,13 @@ public class LayoutTable(private val elements: List<ElementLayout>) {
 
             is Layout.Sealed -> {
                 val sealed = leaf as? Leaf.OfSealed ?: mismatch("sealed", leaf)
+                val case = layout.case(sealed.case)
 
-                writer.writeShort(sealed.case)
-                encodeElement(writer, sealed.leaves, layout.case(sealed.case))
+                if (layout.cases.size > 1) {
+                    writer.writeShort(sealed.case)
+                }
+
+                encodeElement(writer, sealed.leaves, case)
             }
 
             // A flow leaves the server as its closure, or as the collection it reads.
@@ -234,6 +250,9 @@ public class LayoutTable(private val elements: List<ElementLayout>) {
                     encodeElements(writer, leaf, layout.element)
                 }
             }
+
+            // The presence says it all.
+            is Layout.Presence -> Unit
         }
     }
 
@@ -258,7 +277,7 @@ public class LayoutTable(private val elements: List<ElementLayout>) {
             )
 
             is Layout.Sealed -> {
-                val case = reader.readShort()
+                val case = if (layout.cases.size > 1) reader.readShort() else layout.first
                 Leaf.OfSealed(case, decodeElement(reader, layout.case(case)))
             }
 
@@ -267,7 +286,53 @@ public class LayoutTable(private val elements: List<ElementLayout>) {
             } else {
                 Leaf.OfList(decodeElements(reader, layout.element))
             }
+
+            is Layout.Presence -> Leaf.OfValue(Value.OfBoolean(true))
         }
+    }
+
+    // Leaves in order, each by its layout. An absent optional model sends none of its leaves.
+    public fun encodeLeaves(writer: Writer, leaves: List<Leaf?>, layouts: List<Layout>) {
+        check(leaves.size == layouts.size) { "${leaves.size} leaves for ${layouts.size} layouts" }
+
+        var index = 0
+
+        while (index < layouts.size) {
+            val layout = layouts[index]
+            val leaf = leaves[index]
+
+            encode(writer, leaf, layout)
+            index += 1 + absent(layout, leaf, layouts.size - index - 1)
+        }
+    }
+
+    // The leaves an absent optional model holds read as null.
+    public fun decodeLeaves(reader: Reader, layouts: List<Layout>): List<Leaf?> {
+        val leaves = ArrayList<Leaf?>(layouts.size)
+
+        while (leaves.size < layouts.size) {
+            val layout = layouts[leaves.size]
+            val leaf = decode(reader, layout)
+            val absent = absent(layout, leaf, layouts.size - leaves.size - 1)
+
+            leaves += leaf
+            repeat(absent) { leaves += null }
+        }
+
+        return leaves
+    }
+
+    // The leaves after an absent optional model, which it holds.
+    private fun absent(layout: Layout, leaf: Leaf?, following: Int): Int {
+        if (layout !is Layout.Presence || leaf != null) {
+            return 0
+        }
+
+        check(layout.leaves in 0..following) {
+            "An optional model holds ${layout.leaves} leaves, $following follow it"
+        }
+
+        return layout.leaves.toInt()
     }
 
     // A set may stand for a list, which its receiver builds from the same elements.
@@ -297,13 +362,7 @@ public class LayoutTable(private val elements: List<ElementLayout>) {
     // The leaves alone, their count known from the layout, or each with its type.
     public fun encodeElement(writer: Writer, leaves: List<Leaf?>, element: Short) {
         when (val layout = elements[element.toInt()]) {
-            is ElementLayout.Untyped -> {
-                check(leaves.size == layout.leaves.size) {
-                    "An element has ${leaves.size} leaves, its layout ${layout.leaves.size}"
-                }
-
-                leaves.forEachIndexed { index, leaf -> encode(writer, leaf, layout.leaves[index]) }
-            }
+            is ElementLayout.Untyped -> encodeLeaves(writer, leaves, layout.leaves)
 
             ElementLayout.Typed -> writer.encodeCollection(leaves) { encodeLeaf(it) }
         }
@@ -311,7 +370,7 @@ public class LayoutTable(private val elements: List<ElementLayout>) {
 
     public fun decodeElement(reader: Reader, element: Short): List<Leaf?> =
         when (val layout = elements[element.toInt()]) {
-            is ElementLayout.Untyped -> layout.leaves.map { decode(reader, it) }
+            is ElementLayout.Untyped -> decodeLeaves(reader, layout.leaves)
             ElementLayout.Typed -> reader.decodeList { decodeLeaf() }
         }
 
@@ -349,18 +408,24 @@ public class LayoutTable(private val elements: List<ElementLayout>) {
 // The element layouts of a callback: its values, then its result.
 public class CallbackLayouts(public val values: Short, public val result: Short)
 
-// How the values of a program cross: the layout of each local holding an input or an export, then
-// the element layouts of each flow and collector of the input, and of each callback.
+// The local an input goes to, and its layout.
+public class InputLayout(public val local: Short, public val layout: Layout)
+
+// How the values of a program cross: its inputs in the order an invocation sends them, the layout
+// of each local holding an export, then the element layouts of each flow and collector of the
+// input, and of each callback.
 public class ProgramLayouts(
     public val table: LayoutTable,
-    public val locals: Map<Short, Layout>,
+    public val inputs: List<InputLayout>,
+    public val exports: Map<Short, Layout>,
     public val streams: List<Short>,
     public val collectors: List<Short>,
     public val callbacks: List<CallbackLayouts>
 ) {
 
     init {
-        locals.values.forEach(table::check)
+        inputs.forEach { table.check(it.layout) }
+        exports.values.forEach(table::check)
         streams.forEach(table::check)
         collectors.forEach(table::check)
 
@@ -375,7 +440,12 @@ public class ProgramLayouts(
         override fun Writer.encode(value: ProgramLayouts) {
             LayoutTable.encode(this, value.table)
 
-            encodeCollection(value.locals.entries) { (index, layout) ->
+            encodeCollection(value.inputs) { input ->
+                writeShort(input.local)
+                Layout.encode(this, input.layout)
+            }
+
+            encodeCollection(value.exports.entries) { (index, layout) ->
                 writeShort(index)
                 Layout.encode(this, layout)
             }
@@ -391,7 +461,8 @@ public class ProgramLayouts(
 
         override fun Reader.decode(): ProgramLayouts = ProgramLayouts(
             table = LayoutTable.decode(this),
-            locals = decodeList { readShort() to Layout.decode(this) }.toMap(),
+            inputs = decodeList { InputLayout(readShort(), Layout.decode(this)) },
+            exports = decodeList { readShort() to Layout.decode(this) }.toMap(),
             streams = decodeList { readShort() },
             collectors = decodeList { readShort() },
             callbacks = decodeList { CallbackLayouts(readShort(), readShort()) }

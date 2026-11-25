@@ -7,7 +7,6 @@ import io.ktor.websocket.FrameTooBigException
 import io.ktor.websocket.WebSocketSession
 import io.ktor.websocket.close
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -22,13 +21,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlinx.io.Buffer
-import kotlinx.io.readByteArray
 import shuttle.transport.Connection
 import shuttle.transport.ConnectionClosedException
 import shuttle.transport.Sink
 import shuttle.transport.Source
 import shuttle.utils.closeable.AtomicCloseableScope
+import shuttle.utils.concurrent.DefaultDispatcher
+import kotlin.coroutines.cancellation.CancellationException
 
 // A connection over successive WebSocket sessions, each message one binary frame. A message is
 // kept until the other side acknowledges it, so when a socket drops, what it lost goes again
@@ -38,10 +37,10 @@ public abstract class WebSocketConnection(public val token: ByteArray) :
     Connection,
     AtomicCloseableScope() {
 
-    protected val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    protected val scope: CoroutineScope = CoroutineScope(SupervisorJob() + DefaultDispatcher)
 
     private val mutex = Mutex()
-    private val incoming = Channel<Buffer>(Channel.UNLIMITED)
+    private val incoming = Channel<FrameSource>(Channel.UNLIMITED)
 
     // What was sent and not acknowledged yet, the oldest first, and its size.
     private val unacknowledged = ArrayDeque<ByteArray>()
@@ -74,7 +73,7 @@ public abstract class WebSocketConnection(public val token: ByteArray) :
     // Waits while the other side has too much left to acknowledge, so a peer that stops
     // acknowledging makes this side wait instead of keeping all it sends.
     override suspend fun send(message: Sink.() -> Unit) {
-        val payload = FrameSink().use { it.apply(message).bytes.readByteArray() }
+        val payload = FrameSink().use { it.apply(message).toByteArray() }
 
         while (true) {
             val seen = progress.value
@@ -92,14 +91,12 @@ public abstract class WebSocketConnection(public val token: ByteArray) :
             throw ConnectionClosedException()
         }
 
-        val bytes = try {
+        return try {
             incoming.receive()
         } catch (_: ClosedReceiveChannelException) {
             close()
             throw ConnectionClosedException()
         }
-
-        return FrameSource(bytes)
     }
 
     // Tells the other side, then ends this one.
@@ -162,11 +159,11 @@ public abstract class WebSocketConnection(public val token: ByteArray) :
             for (frame in session.incoming) {
                 check(frame is Frame.Binary) { "Expected a binary frame" }
 
-                val bytes = Buffer().apply { write(frame.data) }
+                val bytes = FrameSource(frame.data)
 
                 when (bytes.readByte()) {
                     Frames.MESSAGE -> deliver(session, bytes)
-                    Frames.ACKNOWLEDGMENT -> mutex.withLock { acknowledge(bytes.readLong()) }
+                    Frames.ACKNOWLEDGMENT -> mutex.withLock { acknowledge(bytes.readVarLong()) }
                     Frames.END -> return end()
                     else -> error("Expected a message, an acknowledgment or an end")
                 }
@@ -177,6 +174,8 @@ public abstract class WebSocketConnection(public val token: ByteArray) :
             }
         } catch (_: FrameTooBigException) {
             return end()
+        } catch (cause: CancellationException) {
+            throw cause
         } catch (_: Exception) {
             // A failing socket is a lost one, like a dropped one.
         } finally {
@@ -250,8 +249,8 @@ public abstract class WebSocketConnection(public val token: ByteArray) :
     }
 
     // A message of the current socket. The other side tells how many it received with it.
-    private suspend fun deliver(session: WebSocketSession, bytes: Buffer) {
-        val peerReceived = bytes.readLong()
+    private suspend fun deliver(session: WebSocketSession, bytes: FrameSource) {
+        val peerReceived = bytes.readVarLong()
 
         mutex.withLock {
             if (socket !== session) {
@@ -260,7 +259,7 @@ public abstract class WebSocketConnection(public val token: ByteArray) :
 
             acknowledge(peerReceived)
             received++
-            unreportedBytes += bytes.size
+            unreportedBytes += bytes.remaining
 
             incoming.trySend(bytes)
 

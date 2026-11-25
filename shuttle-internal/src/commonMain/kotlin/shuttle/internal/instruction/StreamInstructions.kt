@@ -58,24 +58,40 @@ public class ImportCollectorStreamInstruction(public val collector: Short) : Str
 }
 
 /**
- * Starts a producer task at the next instruction with a copy of the current frame.
- * Its operand stack holds the collector handle of a new channel.
- * The current task pushes the flow handle of the channel and continues at the end index.
+ * Pushes a flow of the next instructions and continues at the end index. Each collection runs
+ * them as a producer task, from a copy of the current frame, with the collector handle on its
+ * stack. A stepped producer emits only from its own task, so its collection runs it in place, one
+ * element at a time.
  */
-public class ProduceStreamInstruction(public val endIndex: Short) : StreamInstruction() {
+public class ProduceStreamInstruction(
+    public val endIndex: Short,
+    public val stepped: Boolean
+) : StreamInstruction() {
 
     override val instructionId: InstructionId
         get() = StreamProduce
 
     override fun toString(symbols: Symbols?): String {
         val end = symbols.labelName(endIndex)
-        return format("Create a flow of the next instructions, then continue at $end", endIndex)
+        val run = if (stepped) "stepped by its collection" else "run apart"
+
+        val description = "Create a flow of the next instructions, $run, then continue at $end"
+
+        return format(description, endIndex, stepped)
     }
 
-    internal companion object Codec : ShortOperandCodec<ProduceStreamInstruction>(
-        operand = ProduceStreamInstruction::endIndex,
-        instantiate = ::ProduceStreamInstruction
-    )
+    internal companion object Codec : InstructionCodec<ProduceStreamInstruction> {
+
+        override fun BufferWriter.write(value: ProduceStreamInstruction) {
+            writeShort(value.endIndex)
+            writeByte(if (value.stepped) 1 else 0)
+        }
+
+        override fun BufferReader.read(): ProduceStreamInstruction = ProduceStreamInstruction(
+            endIndex = readShort(),
+            stepped = readByte() != 0.toByte()
+        )
+    }
 }
 
 /**
@@ -133,16 +149,39 @@ public data object OpenStreamInstruction : StreamInstruction() {
 }
 
 /**
- * Pops a collection, suspends until its next element, and pushes whether it has one.
- * Then pushes the element handle, or null at the end.
+ * Suspends until the next element of the collection in a local. Writes its handle, or null at the
+ * end, to the element local, then continues at the instruction index when there was one.
  */
-public data object NextStreamInstruction : StreamInstruction() {
+public class NextStreamInstruction(
+    public val collection: Short,
+    public val element: Short,
+    public val index: Short
+) : StreamInstruction() {
 
     override val instructionId: InstructionId
         get() = StreamNext
 
-    override fun toString(symbols: Symbols?): String =
-        format("Wait for the next element")
+    override fun toString(symbols: Symbols?): String {
+        val description = "Wait for the next element of ${symbols.localName(collection)} into " +
+                "${symbols.localName(element)}, then jump to ${symbols.labelName(index)} if any"
+
+        return format(description, "L$collection", "L$element", index)
+    }
+
+    internal companion object Codec : InstructionCodec<NextStreamInstruction> {
+
+        override fun BufferWriter.write(value: NextStreamInstruction) {
+            writeShort(value.collection)
+            writeShort(value.element)
+            writeShort(value.index)
+        }
+
+        override fun BufferReader.read(): NextStreamInstruction = NextStreamInstruction(
+            collection = readShort(),
+            element = readShort(),
+            index = readShort()
+        )
+    }
 }
 
 /**
@@ -160,6 +199,32 @@ public class PullStreamInstruction(public val field: Short) : StreamInstruction(
         operand = PullStreamInstruction::field,
         instantiate = ::PullStreamInstruction
     )
+}
+
+/**
+ * Pushes the field at the index of the element whose handle is in the local.
+ */
+public class PullLocalStreamInstruction(
+    public val local: Short,
+    public val field: Short
+) : StreamInstruction() {
+
+    override val instructionId: InstructionId
+        get() = StreamPullLocal
+
+    override fun toString(symbols: Symbols?): String =
+        format("Read field $field of the element in ${symbols.localName(local)}", "L$local", field)
+
+    internal companion object Codec : InstructionCodec<PullLocalStreamInstruction> {
+
+        override fun BufferWriter.write(value: PullLocalStreamInstruction) {
+            writeShort(value.local)
+            writeShort(value.field)
+        }
+
+        override fun BufferReader.read(): PullLocalStreamInstruction =
+            PullLocalStreamInstruction(local = readShort(), field = readShort())
+    }
 }
 
 /**

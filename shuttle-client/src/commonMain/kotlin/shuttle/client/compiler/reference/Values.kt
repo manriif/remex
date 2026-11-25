@@ -21,7 +21,6 @@ import shuttle.adapter.TwinScope
 import shuttle.reference.CompositeReference
 import shuttle.reference.OptionalAdapter
 import shuttle.reference.OptionalReference
-import shuttle.annotation.ShuttleGeneratedApi
 import shuttle.client.compiler.block.HasOperand
 import shuttle.client.compiler.block.InstructionOperand.Companion.toOperand
 import shuttle.client.compiler.block.Operand
@@ -54,7 +53,6 @@ internal fun <T> T.mapLeaves(transform: (Leaf) -> Operand): T =
 internal fun <T> T.zipLeaves(other: T?, combine: (Leaf, Leaf?) -> Operand): T =
     zip(this, other, combine) as T
 
-@OptIn(ShuttleGeneratedApi::class)
 private fun zip(value: Any?, other: Any?, combine: (Leaf, Leaf?) -> Operand): Any? =
     when (value) {
         // Values of two cases, or a case and a sealed value, combine as sealed values. Two
@@ -151,7 +149,6 @@ private fun SealedReference<*>.sealedWith(other: SealedReference<*>): Boolean =
 // Like Kotlin's toString. A twin reads like a data class, Range(start=1, end=null).
 // Resources and streams stay on the server, so only their kind is written.
 // A twin, a composite or a resource is its own optional, so it is read before optionals.
-@OptIn(ShuttleGeneratedApi::class)
 internal fun textOf(value: Any?): StringReference = when (value) {
     is ResourceReference<*> -> LiteralScopeImpl.Literal("Resource")
     is HandleReference<*> -> LiteralScopeImpl.Literal("Handle")
@@ -198,7 +195,6 @@ internal fun equalsOf(value: Any?, other: Any?): BooleanReference {
 // Scopes
 ///////////////////////////////////////////////////////////////////////////
 
-@OptIn(ShuttleGeneratedApi::class)
 private class ZipScope(
     private val others: Iterator<Any?>?,
     private val combine: (Leaf, Leaf?) -> Operand
@@ -218,7 +214,6 @@ private class ZipScope(
 }
 
 // The fields of the other side of a zip, Null shaped like the field it fills.
-@OptIn(ShuttleGeneratedApi::class)
 private class FieldScope(private val fields: MutableList<Any?>) : TwinScope {
 
     override fun model(name: String) = Unit
@@ -232,7 +227,6 @@ private class FieldScope(private val fields: MutableList<Any?>) : TwinScope {
         value.also { fields += (it as SealedReference<*>).sealed() }
 }
 
-@OptIn(ShuttleGeneratedApi::class)
 private class TextScope : TwinScope {
 
     private var model = ""
@@ -324,7 +318,7 @@ internal fun describesOptional(adapter: Any): Boolean =
 // An export adapter describes the twin from null fields, an import adapter creates it from a
 // null source. A transfer adapter is both.
 @Suppress("UNCHECKED_CAST")
-internal fun absentTwin(adapter: Any): Any? = when (adapter) {
+private fun absentTwin(adapter: Any): Any? = when (adapter) {
     is ExportAdapter<*, *> -> {
         val nulls = ExportFields<Any?> { _, _, _ -> Null }
 
@@ -377,7 +371,6 @@ private fun leaf(value: Any): Leaf = (value as ReferenceInternal<*>).leaf
 private fun optional(value: Any): OptionalReferenceInternal<*> =
     optionalOf(value as OptionalReference<Any?>)
 
-@OptIn(ShuttleGeneratedApi::class)
 private fun fieldsOf(twin: Any): List<Any?> = buildList {
     val _ = (twin as Twin<*>).layout(FieldScope(this))
 }

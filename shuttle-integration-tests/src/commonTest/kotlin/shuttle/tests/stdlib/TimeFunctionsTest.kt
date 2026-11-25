@@ -5,7 +5,6 @@ import shuttle.client.stdlib.dsl.AbsoluteValue
 import shuttle.client.stdlib.dsl.ContentToString
 import shuttle.client.stdlib.dsl.Days
 import shuttle.client.stdlib.dsl.EpochSeconds
-import shuttle.client.stdlib.dsl.Equals
 import shuttle.client.stdlib.dsl.FromByteArray
 import shuttle.client.stdlib.dsl.FromEpochMilliseconds
 import shuttle.client.stdlib.dsl.FromLongs
@@ -30,12 +29,9 @@ import shuttle.client.stdlib.dsl.NanosecondsOfSecond
 import shuttle.client.stdlib.dsl.ParseIsoStringOrNull
 import shuttle.client.stdlib.dsl.Random
 import shuttle.client.stdlib.dsl.ToByteArray
-import shuttle.client.stdlib.dsl.ToDouble
 import shuttle.client.stdlib.dsl.ToEpochMilliseconds
 import shuttle.client.stdlib.dsl.ToHexString
-import shuttle.client.stdlib.dsl.ToInt
 import shuttle.client.stdlib.dsl.ToIsoString
-import shuttle.client.stdlib.dsl.ToString
 import shuttle.client.stdlib.dsl.minus
 import shuttle.client.stdlib.dsl.plus
 import shuttle.tests.roundTrip

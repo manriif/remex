@@ -1,67 +1,18 @@
 package shuttle.server.interpreter
 
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.FlowCollector
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.currentCoroutineContext
-import kotlin.coroutines.ContinuationInterceptor
+import shuttle.internal.instruction.Instruction
+import shuttle.internal.instruction.LocalDecVariableInstruction
+import shuttle.internal.instruction.LocalIncVariableInstruction
 import shuttle.internal.instruction.LocalLoadVariableInstruction
 import shuttle.internal.instruction.LocalPullVariableInstruction
+import shuttle.internal.instruction.NextStreamInstruction
+import shuttle.internal.instruction.PullLocalStreamInstruction
 import shuttle.internal.session.FlowClosure
 import shuttle.internal.session.Leaf
-import shuttle.server.adapter.FunctionResultWriter
-import shuttle.server.adapter.FunctionArgumentReader
 import shuttle.server.resource.SessionResources
-
-// An element of a flow or a collection, its leaves in field order.
-// An element of a client flow knows where it comes from, to open its nested flows.
-// An element of a list a function returned reads its leaves when first used.
-// Elements are equal when every leaf is, like models, so sets and searches compare them so.
-internal class Element private constructor(
-    private val read: Lazy<List<RuntimeValue>>,
-    val parent: FlowSource.Parent?
-) {
-
-    constructor(read: () -> List<RuntimeValue>, parent: FlowSource.Parent? = null) :
-        this(lazy(read), parent)
-
-    // Known leaves need no lazy reading.
-    constructor(leaves: List<RuntimeValue>, parent: FlowSource.Parent? = null) :
-        this(lazyOf(leaves), parent)
-
-    val leaves: List<RuntimeValue>
-        get() = read.value
-
-    override fun equals(other: Any?): Boolean =
-        other is Element && leaves.size == other.leaves.size &&
-                leaves.zip(other.leaves).all { (leaf, otherLeaf) -> leaf.equalLeaf(otherLeaf) }
-
-    override fun hashCode(): Int = leaves.fold(1) { hash, leaf -> 31 * hash + leaf.leafHash() }
-}
-
-// A value of a sealed hierarchy: its case and the fields of that case. Equal when both are, like
-// two data classes of the same class.
-internal class SealedValue(val case: Short, val fields: Element) {
-
-    override fun equals(other: Any?): Boolean =
-        other is SealedValue && case == other.case && fields == other.fields
-
-    override fun hashCode(): Int = 31 * case + fields.hashCode()
-}
-
-// Null equals only null. Numbers of any type are equal by value, so they hash by it.
-internal fun RuntimeValue.equalLeaf(other: RuntimeValue): Boolean =
-    if (this == RuntimeValue.Null || other == RuntimeValue.Null) this == other else equalTo(other)
-
-private fun RuntimeValue.leafHash(): Int = when (this) {
-    RuntimeValue.Null -> 0
-    is RuntimeValue.Numeric -> value.toDouble().hashCode()
-    else -> value.hashCode()
-}
+import kotlin.coroutines.cancellation.CancellationException
 
 // What a flow handle points to. The capacity is the one the program buffered it with, if any.
 internal sealed interface FlowSource {
@@ -77,25 +28,26 @@ internal sealed interface FlowSource {
 
     // A Produce. Each collection runs its producer in a new task, from a copy of the locals it
     // was created with. Variables stay shared, like the ones a Kotlin flow builder captures.
+    // A stepped producer emits only from its own task.
     class Produced(
         private val invocation: Invocation,
         val entry: Int,
         private val end: Int,
         val locals: Array<Any?>,
+        val stepped: Boolean,
         val capacity: Int? = null
     ) : FlowSource {
 
         override fun buffered(capacity: Int): FlowSource =
-            Produced(invocation, entry, end, locals, capacity)
+            Produced(invocation, entry, end, locals, stepped, capacity)
 
         // What the code of the producer reads: the locals that held a value, and the inputs.
         // A flow among them leaves as its own closure. The flows and collectors of the input
         // need nothing, the client serves them again at each collection.
-        suspend fun closure(resources: SessionResources): FlowClosure {
+        fun closure(resources: SessionResources): FlowClosure {
             val code = invocation.program.instructions.subList(entry, end)
 
-            val loaded = code.filterIsInstance<LocalLoadVariableInstruction>()
-                .mapTo(linkedSetOf()) { it.index }
+            val loaded = code.mapNotNullTo(linkedSetOf()) { it.loadedLocal() }
 
             val pulled = code.filterIsInstance<LocalPullVariableInstruction>()
                 .mapTo(linkedSetOf()) { it.index }
@@ -120,7 +72,7 @@ internal sealed interface FlowSource {
 
         // A resource the flow reads must be one the client holds, so the client can release it.
         // A handle never leaves the server, so the flow must get it again at each collection.
-        private suspend fun capture(value: RuntimeValue, resources: SessionResources): Leaf? {
+        private fun capture(value: RuntimeValue, resources: SessionResources): Leaf? {
             if ((value as? RuntimeValue.OfHandle)?.value is HeldObject) {
                 invalid(
                     "A returned flow reads a handle the program got before it, which never " +
@@ -159,21 +111,73 @@ internal sealed interface CollectorTarget {
     class Client(val collector: Short) : CollectorTarget
 
     class Produced(val handoff: Handoff) : CollectorTarget
+
+    // The collector of a producer its collection runs in place.
+    class Stepped(val producer: Task) : CollectorTarget
 }
 
 // An open collection of a flow. Elements are read one at a time.
-internal sealed interface Collection {
+internal sealed interface FlowCollection {
 
     // Counts the elements like the client does, so a nested flow names its element. It reads them
     // from the flow the host opened.
-    class Client(val id: Long, val elements: ClientElements) : Collection {
+    class Client(val id: Long, val elements: ClientElements) : FlowCollection {
 
         var sequence = 0
     }
 
-    class Produced(val handoff: Handoff, val producer: Job) : Collection
+    class Produced(val handoff: Handoff, val producer: Job) : FlowCollection
 
-    class Listed(val elements: Iterator<Element>) : Collection
+    // Runs a producer that emits only from its own task in place, until its next element, like a
+    // Kotlin flow emits inside the collection of its collector. Its failure is the failure of its
+    // collection.
+    class Stepped(private val producer: Task) : FlowCollection {
+
+        private var ended = false
+
+        suspend fun next(consumer: Task?, current: Job? = null): Element? {
+            if (ended) {
+                return null
+            }
+
+            try {
+                val _ = producer.runFor(consumer, current) { job -> producer.run(job) }
+            } catch (cause: Throwable) {
+                ended = true
+                throw cause
+            }
+
+            val element = producer.takeEmitted()
+            ended = element == null
+
+            return element
+        }
+
+        // The emit of the producer fails with a cancellation, so its finally blocks run, like the
+        // emit of a Kotlin flow whose collection stopped. One emitting again fails again.
+        suspend fun close(consumer: Task?) {
+            val stop = CancellationException("The collection of the flow stopped")
+
+            while (!ended) {
+                ended = true
+
+                try {
+                    producer.stop(stop)
+                    val _ = producer.runFor(consumer) { job -> producer.run(job) }
+                    ended = producer.takeEmitted() == null
+                } catch (stopped: CancellationException) {
+                    if (stopped !== stop) {
+                        throw stopped
+                    }
+                }
+            }
+        }
+    }
+
+    class Listed(private val elements: Iterator<Element>) : FlowCollection {
+
+        fun next(): Element? = if (elements.hasNext()) elements.next() else null
+    }
 }
 
 // The elements a flow of the client sends, read one at a time on the invocation dispatcher.
@@ -233,87 +237,15 @@ internal sealed interface StreamReply {
 }
 
 ///////////////////////////////////////////////////////////////////////////
-// Function streams
+// Locals
 ///////////////////////////////////////////////////////////////////////////
 
-// The streams a service function receives, as Kotlin flows and collectors.
-// They work only during the call, since the invocation state behind them ends with it.
-// The invocation state is touched on the invocation dispatcher, whatever context collects.
-// A failing stream throws the Kotlin throwable of its program throwable into the function.
-// A function rethrowing it fails with that program throwable, not with a new match.
-// A flow it opens is called from the call of the task, like a Kotlin flow from its collection.
-internal class CallStreams(private val invocation: Invocation, private val task: Task) {
-
-    private var active = true
-    private val failures = mutableListOf<RuntimeThrowable>()
-
-    fun end() {
-        active = false
-    }
-
-    // The program throwable a stream failed with, when the function rethrows its throwable.
-    fun failure(throwable: Throwable): RuntimeThrowable? = failures.standingFor(throwable)
-
-    fun <T> flow(handle: RuntimeValue, element: (elements: FunctionArgumentReader) -> T): Flow<T> =
-        flow(invocation.source(handle), element)
-
-    // Like a program loop, the collection closes on every way out, after its end included.
-    fun <T> flow(source: FlowSource, element: (elements: FunctionArgumentReader) -> T): Flow<T> =
-        flow {
-            val collection = onInvocation { invocation.open(source, task) }
-
-            try {
-                while (true) {
-                    val next = onInvocation { invocation.next(collection) } ?: break
-                    emit(element(ElementArgumentReader(next.leaves, next.parent, this@CallStreams)))
-                }
-            } finally {
-                withContext(NonCancellable) { onInvocation { invocation.close(collection) } }
-            }
-        }
-
-    fun <T> collector(
-        handle: RuntimeValue,
-        element: (value: T, results: FunctionResultWriter) -> Unit
-    ): FlowCollector<T> {
-        val target = resolve<CollectorTarget>(handle)
-
-        // The invocation owns a resource an element holds, like one a function returns.
-        return FlowCollector { value ->
-            val leaves = ArrayDeque<RuntimeValue>()
-            element(value, StackFunctionResultWriter(leaves, invocation))
-            onInvocation { invocation.emit(target, leaves) }
-        }
-    }
-
-    private suspend fun <T> onInvocation(block: suspend () -> T): T {
-        check(active) {
-            "A stream of a service function was used after the function returned"
-        }
-
-        // The throwable is rebuilt and kept on the invocation dispatcher, then thrown here.
-        // Thrown out of withContext, coroutines could recover it as a copy, which is not the
-        // throwable kept. A function already on the invocation dispatcher runs the block in place.
-        val dispatcher = currentCoroutineContext()[ContinuationInterceptor]
-
-        val failure = try {
-            return if (dispatcher === invocation.dispatcher) {
-                kept(block)
-            } else {
-                withContext(invocation.dispatcher) { kept(block) }
-            }
-        } catch (cause: ProgramException) {
-            cause
-        }
-
-        throw failure.throwable.throwable
-    }
-
-    private suspend fun <T> kept(block: suspend () -> T): T = try {
-        block()
-    } catch (cause: ProgramException) {
-        failures += cause.throwable
-        val _ = cause.throwable.throwable
-        throw cause
-    }
+// The local an instruction reads, which a producer captures when it holds a value.
+private fun Instruction.loadedLocal(): Short? = when (this) {
+    is LocalLoadVariableInstruction -> index
+    is LocalIncVariableInstruction -> index
+    is LocalDecVariableInstruction -> index
+    is PullLocalStreamInstruction -> local
+    is NextStreamInstruction -> collection
+    else -> null
 }

@@ -42,18 +42,17 @@ import org.jetbrains.kotlin.fir.types.FirUserTypeRef
 import org.jetbrains.kotlin.fir.types.isExtensionFunctionType
 import org.jetbrains.kotlin.fir.types.classId
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
-import org.jetbrains.kotlin.fir.types.isMarkedNullable
 import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.types.ConstantValueKind
 import org.jetbrains.kotlin.types.Variance
+import shuttle.compiler.KotlinCollections
+import shuttle.compiler.KotlinPrimitiveArrays
+import shuttle.compiler.KotlinTuples
 import shuttle.compiler.Kotlinx
 import shuttle.compiler.Shuttle
-import shuttle.compiler.fir.adapter.KotlinCollections
-import shuttle.compiler.fir.adapter.KotlinPrimitiveArrays
-import shuttle.compiler.fir.adapter.KotlinTuples
 import shuttle.compiler.fir.declaringFile
 import shuttle.compiler.fir.resolveIn
 
@@ -520,7 +519,6 @@ private fun FirNamedFunction.signature(
 
     val parameters = valueParameters.map { parameter ->
         val written = parameter.returnTypeRef.signatureType(file, generic) ?: return null
-
 
         // Once resolved, the type of a vararg parameter is its array.
         val type = if (parameter.isVararg && parameter.returnTypeRef !is FirResolvedTypeRef) {

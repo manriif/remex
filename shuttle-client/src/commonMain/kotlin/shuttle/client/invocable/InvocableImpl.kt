@@ -19,6 +19,7 @@ import shuttle.client.stream.InputCallback
 import shuttle.client.stream.StreamCollector
 import shuttle.internal.instruction.LocalPushVariableInstruction
 import shuttle.internal.session.CallbackLayouts
+import shuttle.internal.session.InputLayout
 import shuttle.internal.session.ProgramLayouts
 
 internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
@@ -55,9 +56,7 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
 
             expandInPlace(block, import, exports)
 
-            val encoders = imports.associate { entry ->
-                entry.variable.index to entry.encoder
-            }
+            val encoders = imports.map { it.encoder }
 
             compilation.rootLabel.place()
 
@@ -66,7 +65,7 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
             }
 
             val layouts = layouts(imports, exports, streams, collectors, callbacks)
-            val outputs = exports.map { layouts.locals.getValue(it.variable.index) }
+            val outputs = exports.map { layouts.exports.getValue(it.variable.index) }
             val binary = compilation.toBinary(layouts)
 
             CompiledProgram(
@@ -101,13 +100,9 @@ internal sealed class InvocableImpl<Input, Import, Export : Any, Output>(
             "The program exports ${exports.size} leaves, its output has ${outputs.size}"
         }
 
-        val locals = buildMap {
-            imports.forEach { put(it.variable.index, it.encoder.layout(layouts)) }
-            exports.forEachIndexed { index, export -> put(export.variable.index, outputs[index]) }
-        }
-
         return ProgramLayouts(
-            locals = locals,
+            inputs = imports.map { InputLayout(it.variable.index, it.encoder.layout(layouts)) },
+            exports = exports.indices.associate { exports[it].variable.index to outputs[it] },
             streams = streams.map(layouts::stream),
             collectors = collectors.map { layouts.exported(it.adapter) },
             callbacks = callbacks.map { callback ->

@@ -602,6 +602,7 @@ FILE fqName:test fileName:/genericModel.kt
                   ARG <this>: GET_VAR '<this>: test.Users.Export declared in test.Users.Export.layout' type=test.Users.Export origin=null
     CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<test.Users.Export, test.Users>]
       thisReceiver: VALUE_PARAMETER INSTANCE_RECEIVER kind:DispatchReceiver name:<this> type:test.Users.Companion
+      FIELD name:adapterCache0 type:test.Page.Adapter<test.User, test.User.Export>? visibility:private
       CONSTRUCTOR GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] visibility:private returnType:test.Users.Companion [primary]
         BLOCK_BODY
           DELEGATING_CONSTRUCTOR_CALL 'public constructor <init> () declared in kotlin.Any'
@@ -634,10 +635,29 @@ FILE fqName:test fileName:/genericModel.kt
                 ARG <this>(index:0): GET_VAR '<this>(index:1): shuttle.adapter.Converter declared in test.Users.Companion.convert' type=shuttle.adapter.Converter origin=null
                 ARG <this>(index:1): CALL 'public final fun <get-page> (): test.Page.Export<test.User.Export> declared in test.Users.Export' type=test.Page.Export<test.User.Export> origin=null
                   ARG <this>: GET_VAR 'export: test.Users.Export declared in test.Users.Companion.convert' type=test.Users.Export origin=null
-                ARG adapter: CONSTRUCTOR_CALL 'public constructor <init> (t: shuttle.adapter.ExportAdapter<TTwin of test.Page.Adapter, T of test.Page.Adapter>) declared in test.Page.Adapter' type=test.Page.Adapter<test.User, test.User.Export> origin=null
-                  TYPE_ARG (of class) T: test.User
-                  TYPE_ARG (of class) TTwin: test.User.Export
-                  ARG t: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<test.User.Export, test.User>]' type=test.User.Companion
+                ARG adapter: BLOCK type=test.Page.Adapter<test.User, test.User.Export> origin=null
+                  VAR IR_TEMPORARY_VARIABLE name:tmp_0 type:test.Page.Adapter<test.User, test.User.Export>? [val]
+                    GET_FIELD 'FIELD name:adapterCache0 type:test.Page.Adapter<test.User, test.User.Export>? visibility:private declared in test.Users.Companion' type=test.Page.Adapter<test.User, test.User.Export>? origin=null
+                      receiver: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<test.Users.Export, test.Users>]' type=test.Users.Companion
+                  WHEN type=test.Page.Adapter<test.User, test.User.Export> origin=null
+                    BRANCH
+                      if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                        ARG arg0: GET_VAR 'val tmp_0: test.Page.Adapter<test.User, test.User.Export>? declared in test.Users.Companion.convert' type=test.Page.Adapter<test.User, test.User.Export>? origin=null
+                        ARG arg1: CONST Null type=kotlin.Nothing? value=null
+                      then: BLOCK type=test.Page.Adapter<test.User, test.User.Export> origin=null
+                        VAR IR_TEMPORARY_VARIABLE name:tmp_1 type:test.Page.Adapter<test.User, test.User.Export> [val]
+                          CONSTRUCTOR_CALL 'public constructor <init> (t: shuttle.adapter.ExportAdapter<TTwin of test.Page.Adapter, T of test.Page.Adapter>) declared in test.Page.Adapter' type=test.Page.Adapter<test.User, test.User.Export> origin=null
+                            TYPE_ARG (of class) T: test.User
+                            TYPE_ARG (of class) TTwin: test.User.Export
+                            ARG t: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<test.User.Export, test.User>]' type=test.User.Companion
+                        SET_FIELD 'FIELD name:adapterCache0 type:test.Page.Adapter<test.User, test.User.Export>? visibility:private declared in test.Users.Companion' type=kotlin.Unit origin=null
+                          receiver: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<test.Users.Export, test.Users>]' type=test.Users.Companion
+                          value: GET_VAR 'val tmp_1: test.Page.Adapter<test.User, test.User.Export> declared in test.Users.Companion.convert' type=test.Page.Adapter<test.User, test.User.Export> origin=null
+                        GET_VAR 'val tmp_1: test.Page.Adapter<test.User, test.User.Export> declared in test.Users.Companion.convert' type=test.Page.Adapter<test.User, test.User.Export> origin=null
+                    BRANCH
+                      if: CONST Boolean type=kotlin.Boolean value=true
+                      then: TYPE_OP type=test.Page.Adapter<test.User, test.User.Export> origin=IMPLICIT_CAST typeOperand=test.Page.Adapter<test.User, test.User.Export>
+                        GET_VAR 'val tmp_0: test.Page.Adapter<test.User, test.User.Export>? declared in test.Users.Companion.convert' type=test.Page.Adapter<test.User, test.User.Export>? origin=null
       FUN GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] name:describe visibility:public modality:FINAL returnType:test.Users.Export
         VALUE_PARAMETER kind:DispatchReceiver name:<this> index:0 type:test.Users.Companion
         VALUE_PARAMETER kind:ExtensionReceiver name:<this> index:1 type:shuttle.adapter.Exporter<test.Users.Export>
@@ -650,10 +670,29 @@ FILE fqName:test fileName:/genericModel.kt
                 TYPE_ARG T: test.Page.Export<test.User.Export>
                 ARG <this>: GET_VAR '<this>(index:1): shuttle.adapter.Exporter<test.Users.Export> declared in test.Users.Companion.describe' type=shuttle.adapter.Exporter<test.Users.Export> origin=null
                 ARG property: PROPERTY_REFERENCE 'public final page: test.Page.Export<test.User.Export> declared in test.Users.Export' field=null getter='public final fun <get-page> (): test.Page.Export<test.User.Export> declared in test.Users.Export' setter=null type=kotlin.reflect.KProperty1<test.Users.Export, test.Page.Export<test.User.Export>> origin=null
-                ARG adapter: CONSTRUCTOR_CALL 'public constructor <init> (t: shuttle.adapter.ExportAdapter<TTwin of test.Page.Adapter, T of test.Page.Adapter>) declared in test.Page.Adapter' type=test.Page.Adapter<test.User, test.User.Export> origin=null
-                  TYPE_ARG (of class) T: test.User
-                  TYPE_ARG (of class) TTwin: test.User.Export
-                  ARG t: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<test.User.Export, test.User>]' type=test.User.Companion
+                ARG adapter: BLOCK type=test.Page.Adapter<test.User, test.User.Export> origin=null
+                  VAR IR_TEMPORARY_VARIABLE name:tmp_2 type:test.Page.Adapter<test.User, test.User.Export>? [val]
+                    GET_FIELD 'FIELD name:adapterCache0 type:test.Page.Adapter<test.User, test.User.Export>? visibility:private declared in test.Users.Companion' type=test.Page.Adapter<test.User, test.User.Export>? origin=null
+                      receiver: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<test.Users.Export, test.Users>]' type=test.Users.Companion
+                  WHEN type=test.Page.Adapter<test.User, test.User.Export> origin=null
+                    BRANCH
+                      if: CALL 'public final fun EQEQ (arg0: kotlin.Any?, arg1: kotlin.Any?): kotlin.Boolean declared in kotlin.internal.ir' type=kotlin.Boolean origin=EQEQ
+                        ARG arg0: GET_VAR 'val tmp_2: test.Page.Adapter<test.User, test.User.Export>? declared in test.Users.Companion.describe' type=test.Page.Adapter<test.User, test.User.Export>? origin=null
+                        ARG arg1: CONST Null type=kotlin.Nothing? value=null
+                      then: BLOCK type=test.Page.Adapter<test.User, test.User.Export> origin=null
+                        VAR IR_TEMPORARY_VARIABLE name:tmp_3 type:test.Page.Adapter<test.User, test.User.Export> [val]
+                          CONSTRUCTOR_CALL 'public constructor <init> (t: shuttle.adapter.ExportAdapter<TTwin of test.Page.Adapter, T of test.Page.Adapter>) declared in test.Page.Adapter' type=test.Page.Adapter<test.User, test.User.Export> origin=null
+                            TYPE_ARG (of class) T: test.User
+                            TYPE_ARG (of class) TTwin: test.User.Export
+                            ARG t: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<test.User.Export, test.User>]' type=test.User.Companion
+                        SET_FIELD 'FIELD name:adapterCache0 type:test.Page.Adapter<test.User, test.User.Export>? visibility:private declared in test.Users.Companion' type=kotlin.Unit origin=null
+                          receiver: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ExportAdapter<test.Users.Export, test.Users>]' type=test.Users.Companion
+                          value: GET_VAR 'val tmp_3: test.Page.Adapter<test.User, test.User.Export> declared in test.Users.Companion.describe' type=test.Page.Adapter<test.User, test.User.Export> origin=null
+                        GET_VAR 'val tmp_3: test.Page.Adapter<test.User, test.User.Export> declared in test.Users.Companion.describe' type=test.Page.Adapter<test.User, test.User.Export> origin=null
+                    BRANCH
+                      if: CONST Boolean type=kotlin.Boolean value=true
+                      then: TYPE_OP type=test.Page.Adapter<test.User, test.User.Export> origin=IMPLICIT_CAST typeOperand=test.Page.Adapter<test.User, test.User.Export>
+                        GET_VAR 'val tmp_2: test.Page.Adapter<test.User, test.User.Export>? declared in test.Users.Companion.describe' type=test.Page.Adapter<test.User, test.User.Export>? origin=null
     CONSTRUCTOR visibility:public returnType:test.Users [primary]
       VALUE_PARAMETER kind:Regular name:page index:0 type:test.Page<test.User>
       BLOCK_BODY

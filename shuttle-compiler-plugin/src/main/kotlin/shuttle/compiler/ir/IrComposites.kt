@@ -22,8 +22,8 @@ import org.jetbrains.kotlin.ir.util.companionObject
 import org.jetbrains.kotlin.ir.util.defaultType
 import org.jetbrains.kotlin.ir.util.getPropertyGetter
 import org.jetbrains.kotlin.ir.util.primaryConstructor
+import shuttle.compiler.KotlinBuiltins
 import shuttle.compiler.Shuttle
-import shuttle.compiler.fir.adapter.KotlinBuiltins
 
 // The mapper object of a composite, and the adapter of its transfer.
 internal class IrComposite(val mapper: IrExpression, val transfer: IrExpression)
@@ -42,7 +42,7 @@ private val IrClass.mapperValue: IrClass?
 
 // Whether the mapper maps a supertype of the type, which then goes through a SubtypeMapper of it:
 // a declared composite above it, or the root of its sealed hierarchy of objects.
-internal fun IrClass.mapsSupertypeOf(type: IrType): Boolean = when (classId) {
+private fun IrClass.mapsSupertypeOf(type: IrType): Boolean = when (classId) {
     Shuttle.Adapter.EnumMapper.classId -> false
     Shuttle.Adapter.SealedObjectMapper.classId -> type.mapped(this) != type.classOrNull?.owner
     else -> mapperValue != type.classOrNull?.owner

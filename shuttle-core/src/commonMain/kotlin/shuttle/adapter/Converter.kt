@@ -36,6 +36,9 @@ public interface Converter {
 
     public fun <T, O> T.modelValue(adapter: ExportAdapter<T, O>): O
 
+    // The value of a type parameter, converted by the adapter of its type argument.
+    public fun <T, O> T.genericValue(adapter: ExportAdapter<T, O>): O
+
     public fun <T, O> OptionalReference<T>.optionalModelValue(adapter: ExportAdapter<T, O>): O?
 
     public fun <T, O> ListReference<T>.listValue(adapter: ExportAdapter<T, O>): List<O>

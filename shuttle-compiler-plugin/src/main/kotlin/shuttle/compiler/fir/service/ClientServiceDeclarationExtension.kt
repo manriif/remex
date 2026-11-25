@@ -269,10 +269,6 @@ internal class ClientServiceDeclarationExtension(session: FirSession) :
         return functions + faults
     }
 
-    private fun clientServices(): List<FirRegularClassSymbol> = session.predicateBasedProvider
-        .getSymbolsByPredicate(ClientService.predicate)
-        .filterIsInstance<FirRegularClassSymbol>()
-
     private val FirClassSymbol<*>.isClientService: Boolean
         get() = session.predicateBasedProvider.matches(ClientService.predicate, this)
 

@@ -41,10 +41,10 @@ import org.jetbrains.kotlin.fir.types.isSubtypeOf
 import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
-import org.jetbrains.kotlin.name.StandardClassIds
+import shuttle.compiler.KotlinBuiltins
+import shuttle.compiler.KotlinCollections
 import shuttle.compiler.Kotlinx
 import shuttle.compiler.Shuttle
-import shuttle.compiler.fir.HeldType
 import shuttle.compiler.fir.ShuttleErrors
 import shuttle.compiler.fir.faultParent
 import shuttle.compiler.fir.flattens

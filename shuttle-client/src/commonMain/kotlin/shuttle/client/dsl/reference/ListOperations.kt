@@ -3,8 +3,6 @@
 package shuttle.client.dsl.reference
 
 import shuttle.annotation.Suspending
-import shuttle.client.compiler.reference.dropLast
-import shuttle.client.compiler.reference.takeLast
 import shuttle.client.compiler.reference.without
 import shuttle.client.adapter.ReferenceImportAdapter
 import shuttle.client.compiler.literal.LiteralScopeImpl
@@ -13,12 +11,10 @@ import shuttle.client.compiler.reference.equalTo
 import shuttle.client.compiler.reference.elementAt
 import shuttle.client.compiler.reference.append
 import shuttle.client.compiler.reference.concat
-import shuttle.client.compiler.reference.getOrNull
 import shuttle.client.compiler.reference.impl
 import shuttle.client.compiler.reference.indexOf
 import shuttle.client.compiler.reference.lastIndexOf
 import shuttle.client.compiler.reference.listOfElements
-import shuttle.client.compiler.reference.reversed
 import shuttle.client.compiler.reference.mutableSubList
 import shuttle.client.compiler.reference.subList
 import shuttle.client.compiler.reference.text
@@ -28,7 +24,6 @@ import shuttle.reference.CollectionReference
 import shuttle.reference.FlowReference
 import shuttle.reference.IntReference
 import shuttle.reference.ListReference
-import shuttle.reference.OptionalReference
 import shuttle.reference.StringReference
 
 // A list, which programs read in any order. Like Kotlin's List, it is read-only.

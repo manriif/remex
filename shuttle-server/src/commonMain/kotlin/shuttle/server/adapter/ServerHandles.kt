@@ -22,5 +22,4 @@ public fun <R : Any> handleValue(handle: ServerHandle<*>, type: KClass<R>): R {
     return value as R
 }
 
-@OptIn(ShuttleGeneratedApi::class)
 private class ObjectHandle<T>(val value: Any) : ServerHandle<T>

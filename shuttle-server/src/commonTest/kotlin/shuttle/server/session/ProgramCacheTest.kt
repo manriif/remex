@@ -14,7 +14,7 @@ import kotlin.test.assertSame
 
 class ProgramCacheTest {
 
-    // The binaries are kept by their hash, the least recently used dropped first.
+    // The programs are kept by the hash of their binary, the least recently used dropped first.
     @Test
     fun leastRecentlyUsed() = runTest {
         val one = binary("one")
@@ -22,15 +22,15 @@ class ProgramCacheTest {
         val six = binary("six")
         val cache = ProgramCache(capacity = 2 * one.weight)
 
-        cache.put(one)
-        cache.put(two)
-        assertSame(one, cache.get(one.hash().bytes))
+        val installedOne = cache.put(one)
+        val _ = cache.put(two)
+        assertSame(installedOne, cache.get(one.hash().bytes))
 
-        cache.put(six)
+        val installedSix = cache.put(six)
 
         assertNull(cache.get(two.hash().bytes))
-        assertSame(one, cache.get(one.hash().bytes))
-        assertSame(six, cache.get(six.hash().bytes))
+        assertSame(installedOne, cache.get(one.hash().bytes))
+        assertSame(installedSix, cache.get(six.hash().bytes))
     }
 
     @Test
@@ -38,7 +38,7 @@ class ProgramCacheTest {
         val binary = binary("heavy")
         val cache = ProgramCache(capacity = binary.weight - 1)
 
-        cache.put(binary)
+        val _ = cache.put(binary)
 
         assertNull(cache.get(binary.hash().bytes))
     }
@@ -52,7 +52,8 @@ class ProgramCacheTest {
         locals = emptyList(),
         layouts = ProgramLayouts(
             table = LayoutTable(emptyList()),
-            locals = emptyMap(),
+            inputs = emptyList(),
+            exports = emptyMap(),
             streams = emptyList(),
             collectors = emptyList(),
             callbacks = emptyList()

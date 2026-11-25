@@ -21,7 +21,39 @@ import shuttle.internal.ShuttleBinary
 import shuttle.internal.bytecode.Bytecode
 import shuttle.internal.bytecode.Symbol
 import shuttle.internal.bytecode.Symbols
+import shuttle.internal.instruction.CompareJumpInstruction
+import shuttle.internal.instruction.Comparison
+import shuttle.internal.instruction.ConstantLoadVariableInstruction
+import shuttle.internal.instruction.DecArithmeticOperationInstruction
+import shuttle.internal.instruction.DropStackInstruction
+import shuttle.internal.instruction.DupStackInstruction
+import shuttle.internal.instruction.EqComparisonOperationInstruction
+import shuttle.internal.instruction.GtComparisonOperationInstruction
+import shuttle.internal.instruction.GteComparisonOperationInstruction
+import shuttle.internal.instruction.IfFalseJumpInstruction
+import shuttle.internal.instruction.IfNotNullJumpInstruction
+import shuttle.internal.instruction.IfNullJumpInstruction
+import shuttle.internal.instruction.IfTrueJumpInstruction
+import shuttle.internal.instruction.IncArithmeticOperationInstruction
 import shuttle.internal.instruction.Instruction
+import shuttle.internal.instruction.IsNotNullComparisonOperationInstruction
+import shuttle.internal.instruction.IsNullComparisonOperationInstruction
+import shuttle.internal.instruction.JumpInstruction
+import shuttle.internal.instruction.LocalDecVariableInstruction
+import shuttle.internal.instruction.LocalDeclareVariableInstruction
+import shuttle.internal.instruction.LocalIncVariableInstruction
+import shuttle.internal.instruction.LocalLoadVariableInstruction
+import shuttle.internal.instruction.LocalPullVariableInstruction
+import shuttle.internal.instruction.LocalPushVariableInstruction
+import shuttle.internal.instruction.LocalStoreVariableInstruction
+import shuttle.internal.instruction.LtComparisonOperationInstruction
+import shuttle.internal.instruction.LteComparisonOperationInstruction
+import shuttle.internal.instruction.NeqComparisonOperationInstruction
+import shuttle.internal.instruction.NextStreamInstruction
+import shuttle.internal.instruction.NotLogicalOperationInstruction
+import shuttle.internal.instruction.NullLiteralInstruction
+import shuttle.internal.instruction.PullLocalStreamInstruction
+import shuttle.internal.instruction.PullStreamInstruction
 import shuttle.internal.instruction.ToJumpInstruction
 import shuttle.internal.session.ProgramLayouts
 import shuttle.internal.value.Value
@@ -331,18 +363,22 @@ internal class Compilation<R : Any>(
     // Label
     ///////////////////////////////////////////////////////////////////////////
 
+    // Records the labels the instructions use, the only places a jump lands on.
     private class InstructionResolverImpl(
         private val composites: Map<Mapper<*, *>, Long>
     ) : InstructionResolver,
         UnsafeCloseableScope() {
 
+        val used = mutableSetOf<LabelImpl>()
+
         override val Label.index: Short
             get() {
-                val index = when (this) {
-                    is LabelImpl -> instructionIndex
+                val label = when (this) {
+                    is LabelImpl -> this
                 }
 
-                return checkNotNull(index) { "Unplaced instruction label: $this" }
+                used += label
+                return checkNotNull(label.instructionIndex) { "Unplaced instruction label: $this" }
             }
 
         override val Mapper<*, *>.compositeKey: Long
@@ -382,21 +418,218 @@ internal class Compilation<R : Any>(
     // Compile
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun InstructionResolver.optimize() {
-        for (index in state.instructionNodes.indices.reversed()) {
-            val instruction = state.instructionNodes[index].resolve(this)
+    // One pass over the instructions. Each one joins those kept, whose end then folds into fewer
+    // instructions while it can. An instruction a jump lands on stays the first of what it folds
+    // into, and the labels move with the instructions they land on.
+    private fun InstructionResolverImpl.optimize() {
+        val nodes = state.instructionNodes
+        val instructions = nodes.map { it.resolve(this) }
+        val targets = BooleanArray(nodes.size + 1)
 
-            if (instruction !is ToJumpInstruction || instruction.index.toInt() != index + 1) {
+        used.forEach { label -> targets[label.instructionIndex!!.toInt()] = true }
+
+        val locals = LocalUses(state.locals.size, instructions)
+        val kept = ArrayList<Kept>(nodes.size)
+        val moved = IntArray(nodes.size + 1)
+
+        for (index in nodes.indices) {
+            moved[index] = kept.size
+            val instruction = instructions[index]
+
+            // A jump to the next instruction does nothing.
+            if (instruction is ToJumpInstruction && instruction.index.toInt() == index + 1) {
                 continue
             }
 
-            state.instructionNodes.removeAt(index)
+            kept += Kept(nodes[index], instruction, targets[index])
+            var folding = true
 
-            state.placedLabels.forEach { label ->
-                if (label.instructionIndex!! > index) {
-                    label.instructionIndex = (label.instructionIndex!! - 1).toShort()
+            while (folding) {
+                folding = fold(kept, locals)
+            }
+        }
+
+        moved[nodes.size] = kept.size
+
+        state.placedLabels.forEach { label ->
+            label.instructionIndex = moved[label.instructionIndex!!.toInt()].toShort()
+        }
+
+        nodes.clear()
+        kept.mapTo(nodes) { it.node }
+    }
+
+    // Folds the last instructions kept, those after the first of them reached by no jump.
+    private fun InstructionResolverImpl.fold(kept: MutableList<Kept>, locals: LocalUses): Boolean {
+        val last = kept.last()
+        val instruction = last.instruction
+
+        // A value stored to a local that nothing reads is dropped.
+        if (instruction is LocalStoreVariableInstruction && locals.unread(instruction.index)) {
+            kept[kept.lastIndex] = replaced(last, last.node.frame) { DropStackInstruction }
+            return true
+        }
+
+        if (last.target || kept.size < 2) {
+            return false
+        }
+
+        val previous = kept[kept.lastIndex - 1]
+        val first = kept.getOrNull(kept.lastIndex - 2)?.takeUnless { previous.target }
+
+        val tripled = first?.let { tripled(it, previous, last) }
+
+        if (tripled != null) {
+            repeat(2) { kept.removeAt(kept.lastIndex) }
+            kept[kept.lastIndex] = tripled
+            return true
+        }
+
+        val paired = paired(previous, last, locals) ?: return false
+
+        repeat(2) { kept.removeAt(kept.lastIndex) }
+        kept += paired
+        return true
+    }
+
+    // A local loaded, stepped and stored back is stepped in place.
+    private fun InstructionResolver.tripled(first: Kept, second: Kept, third: Kept): Kept? {
+        val load = first.instruction as? LocalLoadVariableInstruction ?: return null
+        val store = third.instruction as? LocalStoreVariableInstruction ?: return null
+
+        if (load.index != store.index) {
+            return null
+        }
+
+        return when (second.instruction) {
+            IncArithmeticOperationInstruction -> replaced(first, second.node.frame) {
+                LocalIncVariableInstruction(load.index)
+            }
+
+            DecArithmeticOperationInstruction -> replaced(first, second.node.frame) {
+                LocalDecVariableInstruction(load.index)
+            }
+
+            else -> null
+        }
+    }
+
+    // The instructions replacing two, none when they cancel out, null when they do not fold.
+    private fun InstructionResolver.paired(
+        previous: Kept,
+        last: Kept,
+        locals: LocalUses
+    ): List<Kept>? {
+        val first = previous.instruction
+        val second = last.instruction
+        val comparison = first.comparison
+        val frame = previous.node.frame
+
+        return when {
+            comparison != null && second is NotLogicalOperationInstruction ->
+                listOf(replaced(previous, frame) { comparison.negated.instruction })
+
+            comparison != null && second is IfTrueJumpInstruction -> listOf(
+                replaced(previous, frame) { CompareJumpInstruction(comparison, last.index(this)) }
+            )
+
+            comparison != null && second is IfFalseJumpInstruction -> listOf(
+                replaced(previous, frame) {
+                    CompareJumpInstruction(comparison.negated, last.index(this))
+                }
+            )
+
+            first is NotLogicalOperationInstruction && second is IfTrueJumpInstruction ->
+                listOf(replaced(previous, frame) { IfFalseJumpInstruction(last.index(this)) })
+
+            first is NotLogicalOperationInstruction && second is IfFalseJumpInstruction ->
+                listOf(replaced(previous, frame) { IfTrueJumpInstruction(last.index(this)) })
+
+            first is IsNullComparisonOperationInstruction && second is IfTrueJumpInstruction ||
+                    first is IsNotNullComparisonOperationInstruction &&
+                    second is IfFalseJumpInstruction ->
+                listOf(replaced(previous, frame) { IfNullJumpInstruction(last.index(this)) })
+
+            first is IsNullComparisonOperationInstruction && second is IfFalseJumpInstruction ||
+                    first is IsNotNullComparisonOperationInstruction &&
+                    second is IfTrueJumpInstruction ->
+                listOf(replaced(previous, frame) { IfNotNullJumpInstruction(last.index(this)) })
+
+            first is LocalLoadVariableInstruction && second is PullStreamInstruction -> listOf(
+                replaced(previous, last.node.frame) {
+                    PullLocalStreamInstruction(first.index, second.field)
+                }
+            )
+
+            // A temporary read once, right after its only store, stays on the stack.
+            first is LocalStoreVariableInstruction && second is LocalLoadVariableInstruction &&
+                    first.index == second.index && locals.single(first.index) -> emptyList()
+
+            // A value pushed only to be dropped.
+            second is DropStackInstruction && first.pushesOnly -> emptyList()
+
+            else -> null
+        }
+    }
+
+    // An instruction the optimization keeps, and whether a jump lands on it.
+    private class Kept(
+        val node: InstructionNode,
+        val instruction: Instruction,
+        val target: Boolean
+    ) {
+
+        // The target of the jump, resolved once the labels moved.
+        fun index(resolver: InstructionResolver): Short =
+            (node.resolve(resolver) as JumpInstruction).index
+    }
+
+    // The instruction replacing a sequence, where its first instruction was, with the frames of
+    // the instruction that may fail.
+    private fun InstructionResolver.replaced(
+        first: Kept,
+        frame: SourceFrame?,
+        provider: InstructionResolver.() -> Instruction
+    ): Kept = Kept(InstructionNode.Resolvable(provider, frame), provider(), first.target)
+
+    // How the program uses each local. A local some instruction uses in another way than a plain
+    // load or store is pinned: its stores stay.
+    private class LocalUses(count: Int, instructions: List<Instruction>) {
+
+        private val reads = IntArray(count)
+        private val writes = IntArray(count)
+        private val pinned = BooleanArray(count)
+
+        init {
+            instructions.forEach { instruction ->
+                when (instruction) {
+                    is LocalLoadVariableInstruction -> reads[instruction.index.toInt()]++
+                    is LocalStoreVariableInstruction -> writes[instruction.index.toInt()]++
+                    is LocalDeclareVariableInstruction -> pin(instruction.index)
+                    is LocalPullVariableInstruction -> pin(instruction.index)
+                    is LocalPushVariableInstruction -> pin(instruction.index)
+                    is LocalIncVariableInstruction -> pin(instruction.index)
+                    is LocalDecVariableInstruction -> pin(instruction.index)
+                    is PullLocalStreamInstruction -> pin(instruction.local)
+
+                    is NextStreamInstruction -> {
+                        pin(instruction.collection)
+                        pin(instruction.element)
+                    }
+
+                    else -> Unit
                 }
             }
+        }
+
+        // Stored once and read once.
+        fun single(index: Short): Boolean =
+            !pinned[index.toInt()] && reads[index.toInt()] == 1 && writes[index.toInt()] == 1
+
+        fun unread(index: Short): Boolean = !pinned[index.toInt()] && reads[index.toInt()] == 0
+
+        private fun pin(index: Short) {
+            pinned[index.toInt()] = true
         }
     }
 
@@ -443,3 +676,46 @@ internal class Compilation<R : Any>(
         const val ROOT_BLOCK_NAME = "<root>"
     }
 }
+
+///////////////////////////////////////////////////////////////////////////
+// Optimization
+///////////////////////////////////////////////////////////////////////////
+
+private val Instruction.comparison: Comparison?
+    get() = when (this) {
+        EqComparisonOperationInstruction -> Equal
+        NeqComparisonOperationInstruction -> NotEqual
+        LtComparisonOperationInstruction -> Less
+        LteComparisonOperationInstruction -> LessOrEqual
+        GtComparisonOperationInstruction -> Greater
+        GteComparisonOperationInstruction -> GreaterOrEqual
+        else -> null
+    }
+
+private val Comparison.instruction: Instruction
+    get() = when (this) {
+        Equal -> EqComparisonOperationInstruction
+        NotEqual -> NeqComparisonOperationInstruction
+        Less -> LtComparisonOperationInstruction
+        LessOrEqual -> LteComparisonOperationInstruction
+        Greater -> GtComparisonOperationInstruction
+        GreaterOrEqual -> GteComparisonOperationInstruction
+    }
+
+// The server orders values through one compareTo, so the opposite is exact, NaN included.
+private val Comparison.negated: Comparison
+    get() = when (this) {
+        Equal -> NotEqual
+        NotEqual -> Equal
+        Less -> GreaterOrEqual
+        LessOrEqual -> Greater
+        Greater -> LessOrEqual
+        GreaterOrEqual -> Less
+    }
+
+// Pushes a value and does nothing else.
+private val Instruction.pushesOnly: Boolean
+    get() = this is LocalLoadVariableInstruction ||
+            this is ConstantLoadVariableInstruction ||
+            this == NullLiteralInstruction ||
+            this == DupStackInstruction

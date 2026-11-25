@@ -6,10 +6,10 @@ import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.types.Variance
+import shuttle.compiler.KotlinPair
+import shuttle.compiler.KotlinTriple
 import shuttle.compiler.Kotlinx
 import shuttle.compiler.Shuttle
-import shuttle.compiler.fir.adapter.KotlinPair
-import shuttle.compiler.fir.adapter.KotlinTriple
 
 // An inline function of the service body, which the client service writes with the program DSL.
 // Its receiver and its parameters are its values, its trailing function-typed parameters its

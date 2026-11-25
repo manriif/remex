@@ -9,8 +9,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import shuttle.client.ShuttleClient
-import shuttle.client.invocable.await
 import shuttle.client.adapter.adapter
+import shuttle.client.stdlib.dsl.IllegalStateException
 import shuttle.server.ShuttleServer
 import shuttle.tests.TestTransport
 import shuttle.tests.stream.dsl.Batches
@@ -285,6 +285,57 @@ class StreamTest {
         assertEquals(6, result.input)
         assertEquals(30, result.produced)
         assertEquals(6, result.counted)
+    }
+
+    // Like a Kotlin flow, a producer fails its collection, where the program catches the failure.
+    @Test
+    fun caughtProducerFailure() = stream { client ->
+        val read by client.programs.creating(Int.adapter, Int.adapter) { value ->
+            val produced by Produce(Int.adapter) { collector ->
+                collector.Emit(value)
+                Throw(IllegalStateException(Literal("broken")))
+            }
+
+            var total by 0
+
+            Try<Unit> {
+                For(produced) { _, element ->
+                    total += element
+                }
+            }.Catch(IllegalStateException) { _ ->
+                total += Literal(100)
+            }
+
+            total
+        }
+
+        assertEquals(105, read(5))
+    }
+
+    // A collection that stops early stops its producer at its emit, so its finally blocks run,
+    // like the emit of a Kotlin flow whose collection stopped.
+    @Test
+    fun stoppedProducer() = stream { client ->
+        val read by client.programs.creating(Int.adapter, Int.adapter) { value ->
+            var cleaned by 0
+
+            val produced by Produce(Int.adapter) { collector ->
+                Try<Unit> {
+                    collector.Emit(value)
+                    collector.Emit(value)
+                }.Finally {
+                    cleaned = Literal(1)
+                }
+            }
+
+            For(produced) { loop, _ ->
+                loop.Break()
+            }
+
+            cleaned
+        }
+
+        assertEquals(1, read(5))
     }
 
     // A flow function emits models, nullable values and collections.

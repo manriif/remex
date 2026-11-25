@@ -59,7 +59,7 @@ FILE fqName:test fileName:/compositeService.kt
                 ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.CompositeClientService.Stub.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
               ARG receiver: CONST String type=kotlin.String value="Status"
               ARG name: CONST String type=kotlin.String value="label"
-              ARG signature: CONST Long type=kotlin.Long value=-6252068996586636224
+              ARG signature: CONST Long type=kotlin.Long value=8731563338231839765
               ARG suspend: CONST Boolean type=kotlin.Boolean value=false
               ARG importAdapter: CONSTRUCTOR_CALL 'public constructor <init> (mapper: shuttle.adapter.Mapper<T of shuttle.reference.CompositeAdapter, X of shuttle.reference.CompositeAdapter>, transfer: shuttle.adapter.TransferAdapter<X of shuttle.reference.CompositeAdapter, P of shuttle.reference.CompositeAdapter>) declared in shuttle.reference.CompositeAdapter' type=shuttle.reference.CompositeAdapter<test.Status, test.StatusMapper, kotlin.Int, shuttle.reference.IntReference> origin=null
                 TYPE_ARG (of class) T: test.Status
@@ -253,7 +253,7 @@ FILE fqName:test fileName:/compositeService.kt
               ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars<test.CompositeServerService> declared in test.CompositeServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars<test.CompositeServerService> origin=null
             ARG receiver: CONST String type=kotlin.String value="Status"
             ARG name: CONST String type=kotlin.String value="label"
-            ARG signature: CONST Long type=kotlin.Long value=-6252068996586636224
+            ARG signature: CONST Long type=kotlin.Long value=8731563338231839765
             ARG call: FUN_EXPR type=kotlin.Function3<test.CompositeServerService, shuttle.server.adapter.CallArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
                 VALUE_PARAMETER kind:Regular name:service index:0 type:test.CompositeServerService

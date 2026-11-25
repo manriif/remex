@@ -34,12 +34,14 @@ internal abstract class ConditionalFlow<R, T>(protected val block: Block<R>) :
             "Flow has been finalized"
         }
 
-        // A statement has no value to store, so its branches land directly on the end.
-        branches.forEach { (label, result) ->
+        // A statement has no value to store, so its branches land directly on the end. The value of
+        // an expression is stored after its branches in reverse, so the last branch falls into its
+        // store and the last store into the end. An interrupted branch stores nothing.
+        branches.asReversed().forEach { (label, result) ->
             label.place()
 
-            if (handle != null) {
-                result.onSuccess { value -> handle(block, value) }
+            if (handle != null && result.isSuccess) {
+                handle(block, result.getOrThrow())
                 block.addInstruction { ToJumpInstruction(endLabel.index) }
             }
         }
@@ -62,7 +64,10 @@ internal abstract class ConditionalFlow<R, T>(protected val block: Block<R>) :
         val bodyResult = block.scoped(body)
 
         branches.add(returnLabel to bodyResult)
-        block.addInstruction { ToJumpInstruction(returnLabel.index) }
+
+        if (bodyResult.isSuccess) {
+            block.addInstruction { ToJumpInstruction(returnLabel.index) }
+        }
     }
 
     protected fun applyBranch(

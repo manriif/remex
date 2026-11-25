@@ -25,7 +25,6 @@ public fun <R : AutoCloseable> resource(handle: ResourceHandle<*>, type: KClass<
 }
 
 // Closing it closes the resource. Shuttle closes it again quietly, at most.
-@OptIn(ShuttleGeneratedApi::class)
 private class ServerResourceHandle<T>(val resource: AutoCloseable) : ResourceHandle<T> {
 
     override suspend fun close() = resource.close()

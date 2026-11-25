@@ -2,8 +2,6 @@ package shuttle.client.session
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -20,11 +18,14 @@ import shuttle.internal.codec.decodeList
 import shuttle.internal.codec.encode
 import shuttle.internal.codec.encodeCollection
 import shuttle.internal.session.MessageKind
+import shuttle.internal.session.Refusal
 import shuttle.transport.ClientConnection
 import shuttle.transport.ClientTransport
 import shuttle.transport.Reader
 import shuttle.transport.Writer
 import shuttle.utils.closeable.AtomicCloseableScope
+import shuttle.utils.concurrent.SingleConsumerQueue
+import shuttle.utils.concurrent.SpinLock
 
 // One connection after its handshake, with the programs installed through it.
 // The resource session is the id the server stamps the resources it keeps for this one.
@@ -35,13 +36,16 @@ internal class ClientSession private constructor(
     private val scope: CoroutineScope
 ) : AtomicCloseableScope() {
 
-    private val inboxes = mutableMapOf<Long, Channel<Incoming>>()
+    private val inboxes = mutableMapOf<Long, SingleConsumerQueue<Incoming>>()
     private var failure: Throwable? = null
     private var nextInvocation = 0L
-    private val mutex = Mutex()
+    private val lock = SpinLock()
 
-    // Separate from the inboxes, so the reader never waits for an install to be sent.
+    // The programs installed, and those whose install left, which the next executions skip.
+    // Installs wait for each other, so an execution never leaves before the install of its
+    // program.
     private val installed = mutableMapOf<Short, CompiledProgram<*, *, *>>()
+    private val sent = mutableSetOf<Short>()
     private val installMutex = Mutex()
 
     val flowWindow: Int
@@ -84,27 +88,34 @@ internal class ClientSession private constructor(
 
     // Sent once per session, before the first invocation of the program: its hash, so a server
     // that knows it runs it without its binary crossing again.
-    suspend fun install(program: CompiledProgram<*, *, *>) = installMutex.withLock {
-        if (installed.put(program.identifier, program) == null) {
-            send {
-                MessageKind.encode(Install)
-                writeShort(program.identifier)
-                writeByteArray(program.hash)
-                writeBoolean(false)
+    suspend fun install(program: CompiledProgram<*, *, *>) {
+        val identifier = program.identifier
+
+        if (lock.withLock { identifier in sent }) {
+            return
+        }
+
+        installMutex.withLock {
+            if (lock.withLock { installed.put(identifier, program) } == null) {
+                send {
+                    MessageKind.encode(Install)
+                    writeShort(identifier)
+                    writeByteArray(program.hash)
+                }
             }
+
+            lock.withLock { sent += identifier }
         }
     }
 
     // The binary of a program the server misses. Its executions wait for it on the server.
     private suspend fun installBinary(identifier: Short) {
-        val program = installMutex.withLock { installed[identifier] }
+        val program = lock.withLock { installed[identifier] }
             ?: error("The server misses program $identifier, which was never installed")
 
         send {
-            MessageKind.encode(Install)
+            MessageKind.encode(Binary)
             writeShort(identifier)
-            writeByteArray(program.hash)
-            writeBoolean(true)
             ShuttleBinary.encode(program.binary)
         }
     }
@@ -112,7 +123,9 @@ internal class ClientSession private constructor(
     // Gives the block an invocation id and the messages the server sends for it.
     // A block leaving early, cancelled or failing, cancels the invocation on the server, without
     // any guarantee. The server ignores it for an invocation that already ended.
-    suspend fun <R> exchange(block: suspend (id: Long, inbox: ReceiveChannel<Incoming>) -> R): R {
+    suspend fun <R> exchange(
+        block: suspend (id: Long, inbox: SingleConsumerQueue<Incoming>) -> R
+    ): R {
         val (id, inbox) = register()
 
         try {
@@ -124,17 +137,15 @@ internal class ClientSession private constructor(
 
             throw cause
         } finally {
-            withContext(NonCancellable) {
-                mutex.withLock { inboxes.remove(id) }
-            }
+            lock.withLock { inboxes.remove(id) }
         }
     }
 
-    private suspend fun register(): Pair<Long, Channel<Incoming>> = mutex.withLock {
+    private fun register(): Pair<Long, SingleConsumerQueue<Incoming>> = lock.withLock {
         failure?.let { throw it }
 
         val id = nextInvocation++
-        val inbox = Channel<Incoming>(Channel.UNLIMITED)
+        val inbox = SingleConsumerQueue<Incoming>()
         inboxes[id] = inbox
         id to inbox
     }
@@ -196,12 +207,10 @@ internal class ClientSession private constructor(
 
         close()
 
-        withContext(NonCancellable) {
-            mutex.withLock {
-                failure = cause
-                inboxes.values.forEach { it.close(cause) }
-                inboxes.clear()
-            }
+        lock.withLock {
+            failure = cause
+            inboxes.values.forEach { it.close(cause) }
+            inboxes.clear()
         }
     }
 
@@ -212,7 +221,7 @@ internal class ClientSession private constructor(
     }
 
     // A missed program is sent apart, so the reader goes on meanwhile.
-    private suspend fun dispatch(message: Reader) {
+    private fun dispatch(message: Reader) {
         val kind = MessageKind.decode(message)
         val id = message.readLong()
 
@@ -224,8 +233,9 @@ internal class ClientSession private constructor(
             return
         }
 
-        val inbox = mutex.withLock { inboxes[id] }
-        val _ = inbox?.trySend(Incoming(kind, message)) // TODO: maybe log failures ?
+        val inbox = lock.withLock { inboxes[id] }
+        // Only a failed session closes its inboxes, and its executions already fail.
+        inbox?.add(Incoming(kind, message))
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -243,7 +253,7 @@ internal class ClientSession private constructor(
 
             val resourceSession = try {
                 connection.send { handshake(services) }
-                accept(connection.receive())
+                accept(connection.receive(), services)
             } catch (cause: Throwable) {
                 connection.close()
                 throw cause
@@ -259,46 +269,71 @@ internal class ClientSession private constructor(
         ///////////////////////////////////////////////////////////////////////////
 
         // The protocol version comes first, so an incompatible server stops before the rest.
+        // A function or a fault is its signature, which holds its name and its wire types, and a
+        // function its receiver too. An ancestor of a fault is its namespace and identifier.
         private fun Writer.handshake(services: List<RegisteredService>) {
             writeShort(Protocol.VERSION)
 
             encodeCollection(services) { service ->
                 writeString(service.id)
-
-                encodeCollection(service.functionSignatures) { signature ->
-                    writeReceiver(signature.receiver)
-                    writeString(signature.name)
-                    writeLong(signature.signature)
-                }
+                encodeCollection(service.functionSignatures) { writeLong(it.signature) }
 
                 encodeCollection(service.faults) { fault ->
-                    writeString(fault.name)
                     writeLong(fault.signature)
 
                     encodeCollection(services.ancestors(fault)) { ancestor ->
-                        writeString(services[ancestor.namespace.toInt()].id)
-                        writeString(ancestor.name)
+                        writeShort(ancestor.namespace)
+                        writeShort(ancestor.identifier)
                     }
                 }
             }
         }
 
-        // The type a function belongs to, absent for a service function.
-        private fun Writer.writeReceiver(receiver: String?) {
-            writeBoolean(receiver != null)
-
-            if (receiver != null) {
-                writeString(receiver)
-            }
-        }
-
         // The resource session of an accepted connection.
-        private fun accept(message: Reader): Long {
+        private fun accept(message: Reader, services: List<RegisteredService>): Long {
             if (!message.readBoolean()) {
-                error("The server refused the connection: ${message.readString()}")
+                val reason = services.reason(Refusal.decode(message))
+                error("The server refused the connection: $reason")
             }
 
             return message.readLong()
+        }
+
+        // The server tells an entry by its place, this side names it.
+        private fun List<RegisteredService>.reason(refusal: Refusal): String = when (refusal) {
+            is Refusal.Reason -> refusal.text
+
+            is Refusal.Function -> {
+                val service = this[refusal.service.toInt()]
+                val function = service.functionSignatures[refusal.function]
+                val name = function.receiver?.let { "$it.${function.name}" } ?: function.name
+
+                "Function $name of service ${service.id} is not offered, or has another " +
+                        "signature on the server"
+            }
+
+            is Refusal.Fault -> {
+                val service = this[refusal.service.toInt()]
+                val fault = "Fault ${service.faults[refusal.fault].name} at ${refusal.fault}"
+
+                if (refusal.offered) {
+                    "$fault of service ${service.id} is another fault or has other fields on the " +
+                            "server"
+                } else {
+                    "$fault of service ${service.id} is not offered"
+                }
+            }
+
+            is Refusal.Ancestor -> {
+                val service = this[refusal.service.toInt()]
+                val fault = service.faults[refusal.fault]
+                val ancestorService = this[refusal.ancestorService.toInt()]
+                val ancestor = ancestorService.faults[refusal.ancestor.toInt()]
+
+                "The ancestors of fault ${fault.name} of service ${service.id} changed, " +
+                        "${ancestor.name} of service ${ancestorService.id} is missing or out " +
+                        "of order"
+            }
         }
     }
 }

@@ -24,7 +24,6 @@ import shuttle.adapter.ExportDescriptor
 import shuttle.adapter.Mapper
 import shuttle.adapter.TransferAdapter
 import shuttle.client.compiler.block.Block
-import shuttle.client.compiler.block.HasOperand
 import shuttle.client.compiler.block.Operand
 import shuttle.client.compiler.reference.BuiltinType
 import shuttle.client.compiler.reference.CompositeReferenceImpl
@@ -56,7 +55,6 @@ import shuttle.client.compiler.reference.MapReferenceImpl
 import shuttle.reference.SetReference
 import shuttle.reference.LongReference
 import shuttle.reference.OptionalReference
-import shuttle.reference.Reference
 import shuttle.reference.ResourceReference
 import shuttle.reference.ShortReference
 import shuttle.reference.StringReference
@@ -65,45 +63,36 @@ import shuttle.transport.Reader
 import shuttle.reference.BuiltinReference
 import shuttle.client.adapter.BuiltinExporter
 
-private fun <Export, Output> ExportAdapter<Export, Output>.decodeOutput(
-    handle: (ResourceId) -> ResourceHandle<*>,
-    flows: ReturnedFlows,
-    leaves: Iterator<Leaf?>
-): Output {
-    val export = DecodingExporter<Export> { type -> leaves.next().valueOf(type) }.describe()
-    return with(DecodedConverter(handle, flows)) { convert(export) }
-}
-
-// Reads the received leaves of an export in the adapter order, then converts the export, leaving
-// the leaves after it to the next one.
+// Converts the received leaves of an export in the adapter order, leaving the leaves after it to
+// the next one. The shapes of what it holds come from those of its execution, so the values that
+// follow reuse them.
 // A resource becomes a handle of the session, which only accepts its own.
 // A flow collects through the program that returned it.
 internal fun <Export, Output> ExportAdapter<Export, Output>.decode(
     leaves: Iterator<Leaf?>,
     session: ClientSession,
-    flows: ReturnedFlows
-): Output = decodeOutput(handle = session::handle, flows = flows, leaves = leaves)
+    flows: ReturnedFlows,
+    shapes: Shapes,
+    shape: Export = shapes.of(this)
+): Output = LeafConverter(leaves, session::handle, flows, shapes).convert(shape)
 
 // Same, for fault data, whose leaves carry their type and never hold resources.
-internal fun <Export, Output> ExportAdapter<Export, Output>.decodeLeaves(
-    reader: Reader
-): Output = decodeOutput(
-    handle = { error("A fault cannot hold a resource") },
-    flows = NoFlows,
-    leaves = object : Iterator<Leaf?> {
+internal fun <Export, Output> ExportAdapter<Export, Output>.decodeLeaves(reader: Reader): Output {
+    val leaves = object : Iterator<Leaf?> {
 
         override fun hasNext(): Boolean = true
 
         override fun next(): Leaf? = reader.decodeLeaf()
     }
-)
+
+    val handle = { _: ResourceId -> error("A fault cannot hold a resource") }
+    val converter = LeafConverter(leaves, handle, NoFlows, Shapes())
+
+    return converter.convert(shape())
+}
 
 // An export holding no value, which only gives the shape of its twin.
 internal fun <T> ExportDescriptor<T>.shape(): T = run { DecodingExporter<T> { null }.describe() }
-
-// What a leaf holds. A flow is its leaf, the closure of its producer or the collection it reads.
-private fun Leaf?.valueOf(type: ValueType<*>): Any? =
-    if (type.nonNullable == ValueType.OfFlow) this else this?.value
 
 // Faults hold no flows.
 private object NoFlows : ReturnedFlows {
@@ -112,13 +101,8 @@ private object NoFlows : ReturnedFlows {
         error("A fault cannot hold a flow")
 }
 
-private fun ClientSession.handle(id: ResourceId): ResourceHandle<*> {
-    check(id.session == resourceSession) {
-        "The server sent a resource of another connection"
-    }
-
-    return SessionResourceHandle<Any>(id, this)
-}
+private fun ClientSession.handle(id: ResourceId): ResourceHandle<*> =
+    SessionResourceHandle<Any>(id, this)
 
 ///////////////////////////////////////////////////////////////////////////
 // Decoded values
@@ -290,16 +274,20 @@ private class DecodingExporter<Export>(private val leaf: (ValueType<*>) -> Any?)
     )
 }
 
-private class DecodedConverter(
+// Converts received leaves in the adapter order. Since convert() asks for the fields of a model in
+// the order describe() lays them out, each value reads the next leaf, whatever reference of the
+// shape it is asked for. The shape of an element or a case is built once per decoded value.
+private class LeafConverter(
+    private val leaves: Iterator<Leaf?>,
     private val handle: (ResourceId) -> ResourceHandle<*>,
-    private val flows: ReturnedFlows
+    private val flows: ReturnedFlows,
+    private val shapes: Shapes
 ) : Converter {
 
+    private fun nextLeaf(): Leaf? = leaves.next()
+
     @Suppress("UNCHECKED_CAST")
-    private fun <T> Reference.decoded(): T {
-        val operand = (this as HasOperand).operand as DecodedOperand
-        return operand.value as T
-    }
+    private fun <T> next(): T = nextLeaf()?.value as T
 
     ///////////////////////////////////////////////////////////////////////////
     // Regular
@@ -315,14 +303,16 @@ private class DecodedConverter(
 
     // The adapter of its case converts the leaves of that case.
     override fun <M> SealedReference<M>.sealedValue(type: SealedType<M>): M =
-        caseValue(type, decoded())
+        caseValue(type, nextLeaf() as Leaf.OfSealed)
 
     override fun <M> SealedReference<M?>.optionalSealedValue(type: SealedType<M>): M? =
-        decoded<Leaf.OfSealed?>()?.let { caseValue(type, it) }
+        (nextLeaf() as Leaf.OfSealed?)?.let { caseValue(type, it) }
 
+    // The cases follow each other from the first.
     @Suppress("UNCHECKED_CAST")
     private fun <M> caseValue(type: SealedType<M>, leaf: Leaf.OfSealed): M {
-        val case = type.cases.firstOrNull { it.index == leaf.case }
+        val case = type.cases.getOrNull(leaf.case - type.cases.first().index)
+            ?.takeIf { it.index == leaf.case }
             ?: error("The server sent case ${leaf.case}, which is not one of the sealed class")
 
         val adapter = case.adapter as? ExportAdapter<Any?, *>
@@ -333,11 +323,11 @@ private class DecodedConverter(
 
     // A collection read as a flow came whole, its elements are known already.
     override fun <T, O> FlowReference<T>.flowValue(adapter: ExportAdapter<T, O>): Flow<O> =
-        when (val leaf = decoded<Leaf>()) {
+        when (val leaf = nextLeaf()) {
             is Leaf.OfFlow -> flows.flow(leaf.closure, adapter)
             is Leaf.OfList -> leaf.elements.map { adapter.decodedFrom(it) }.asFlow()
             is Leaf.OfSet -> leaf.elements.map { adapter.decodedFrom(it) }.asFlow()
-            else -> error("The server sent a ${leaf::class.simpleName} leaf for a flow")
+            else -> error("The server sent a ${leaf?.let { it::class.simpleName }} leaf for a flow")
         }
 
     override fun <A, B, C, AO, BO, CO> TripleReference<A, B, C>.tripleValue(
@@ -351,68 +341,68 @@ private class DecodedConverter(
     )
 
     override val BooleanReference.booleanValue: Boolean
-        get() = decoded()
+        get() = next()
 
     override val ByteReference.byteValue: Byte
-        get() = decoded()
+        get() = next()
 
     override val ShortReference.shortValue: Short
-        get() = decoded()
+        get() = next()
 
     override val IntReference.intValue: Int
-        get() = decoded()
+        get() = next()
 
     override val LongReference.longValue: Long
-        get() = decoded()
+        get() = next()
 
     override val FloatReference.floatValue: Float
-        get() = decoded()
+        get() = next()
 
     override val DoubleReference.doubleValue: Double
-        get() = decoded()
+        get() = next()
 
     override val CharReference.charValue: Char
-        get() = decoded()
+        get() = next()
 
     override val StringReference.stringValue: String
-        get() = decoded()
+        get() = next()
 
     override val ByteArrayReference.byteArrayValue: ByteArray
-        get() = decoded()
+        get() = next()
 
     ///////////////////////////////////////////////////////////////////////////
     // Optional
     ///////////////////////////////////////////////////////////////////////////
 
     override val OptionalReference<BooleanReference>.optionalBooleanValue: Boolean?
-        get() = decoded()
+        get() = next()
 
     override val OptionalReference<ByteReference>.optionalByteValue: Byte?
-        get() = decoded()
+        get() = next()
 
     override val OptionalReference<ShortReference>.optionalShortValue: Short?
-        get() = decoded()
+        get() = next()
 
     override val OptionalReference<IntReference>.optionalIntValue: Int?
-        get() = decoded()
+        get() = next()
 
     override val OptionalReference<LongReference>.optionalLongValue: Long?
-        get() = decoded()
+        get() = next()
 
     override val OptionalReference<FloatReference>.optionalFloatValue: Float?
-        get() = decoded()
+        get() = next()
 
     override val OptionalReference<DoubleReference>.optionalDoubleValue: Double?
-        get() = decoded()
+        get() = next()
 
     override val OptionalReference<CharReference>.optionalCharValue: Char?
-        get() = decoded()
+        get() = next()
 
     override val OptionalReference<StringReference>.optionalStringValue: String?
-        get() = decoded()
+        get() = next()
 
     override val OptionalReference<ByteArrayReference>.optionalByteArrayValue: ByteArray?
-        get() = decoded()
+        get() = next()
 
     ///////////////////////////////////////////////////////////////////////////
     // Resource
@@ -420,7 +410,7 @@ private class DecodedConverter(
 
     @Suppress("UNCHECKED_CAST")
     override val <T> ResourceReference<T>.resourceValue: ResourceHandle<T>
-        get() = handle(decoded()) as ResourceHandle<T>
+        get() = handle(next()) as ResourceHandle<T>
 
     override val <T> HandleReference<T>.handleValue: ServerHandle<T>
         get() = error(HANDLE_TO_CLIENT)
@@ -442,14 +432,32 @@ private class DecodedConverter(
     // Optional model
     ///////////////////////////////////////////////////////////////////////////
 
+    // The leaves of an absent model read as null, and are read past.
     @Suppress("UNCHECKED_CAST")
     override fun <T, O> OptionalReference<T>.optionalModelValue(
         adapter: ExportAdapter<T, O>
     ): O? {
         val optional = this as OptionalReferenceInternal<T>
-        val present = optional.decoded<Boolean?>() != null
 
-        return if (present) adapter.run { convert(optional.value) } else null
+        if (next<Boolean?>() != null) {
+            return adapter.run { convert(optional.value) }
+        }
+
+        val _ = adapter.run { DecodingExporter<T> { val _ = nextLeaf(); null }.describe() }
+        return null
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Generic
+    ///////////////////////////////////////////////////////////////////////////
+
+    // The group of a value of a type parameter: its leaves, converted like a value of their own.
+    // An absent value has no leaf, so they read as null.
+    override fun <T, O> T.genericValue(adapter: ExportAdapter<T, O>): O {
+        val group = (nextLeaf() as Leaf.OfSealed?)?.leaves.orEmpty()
+        val converter = LeafConverter(Padded(group), handle, flows, shapes)
+
+        return adapter.run { converter.convert(this@genericValue) }
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -460,7 +468,7 @@ private class DecodedConverter(
         elements(adapter)
 
     override fun <T, O> SetReference<T>.setValue(adapter: ExportAdapter<T, O>): Set<O> =
-        elements(adapter).toSet()
+        next<List<List<Leaf?>>>().mapTo(LinkedHashSet()) { adapter.decodedFrom(it) }
 
     override fun <T, O> ArrayReference<T>.arrayValue(adapter: ExportAdapter<T, O>): List<O> =
         elements(adapter)
@@ -469,15 +477,45 @@ private class DecodedConverter(
     override fun <K, V, KO, VO> MapReference<K, V>.mapValue(
         key: ExportAdapter<K, KO>,
         value: ExportAdapter<V, VO>
-    ): Map<KO, VO> = decoded<List<Pair<List<Leaf?>, List<Leaf?>>>>().associate { (keys, values) ->
+    ): Map<KO, VO> = next<List<Pair<List<Leaf?>, List<Leaf?>>>>().associate { (keys, values) ->
         key.decodedFrom(keys) to value.decodedFrom(values)
     }
 
-    private fun <T, O> Reference.elements(adapter: ExportAdapter<T, O>): List<O> =
-        decoded<List<List<Leaf?>>>().map { element -> adapter.decodedFrom(element) }
+    private fun <T, O> elements(adapter: ExportAdapter<T, O>): List<O> =
+        next<List<List<Leaf?>>>().map { element -> adapter.decodedFrom(element) }
 
+    // The leaves of an element or a case, converted like a value of their own through the shape of
+    // their adapter.
     private fun <T, O> ExportAdapter<T, O>.decodedFrom(leaves: List<Leaf?>): O =
-        decodeOutput(handle, flows, leaves.iterator())
+        LeafConverter(leaves.iterator(), handle, flows, shapes).convert(shapes.of(this))
 }
 
+// The shapes of the values an execution converts, by adapter, each built once. An adapter built
+// anew at each conversion, like one a generic adapter makes from its argument, would grow them, so
+// they start over past a bound.
+internal class Shapes {
+
+    private val shapes = HashMap<ExportAdapter<*, *>, Any?>()
+
+    @Suppress("UNCHECKED_CAST")
+    fun <T> of(adapter: ExportAdapter<T, *>): T {
+        if (shapes.size >= MAX_SHAPES) {
+            shapes.clear()
+        }
+
+        return shapes.getOrPut(adapter) { adapter.shape() } as T
+    }
+}
+
+// The leaves of a group, then nulls, since an absent value of a type parameter has no leaf.
+private class Padded(private val leaves: List<Leaf?>) : Iterator<Leaf?> {
+
+    private var next = 0
+
+    override fun hasNext(): Boolean = true
+
+    override fun next(): Leaf? = leaves.getOrNull(next++)
+}
+
+private const val MAX_SHAPES = 64
 private const val HANDLE_TO_CLIENT = "A handle never leaves the server"

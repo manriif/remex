@@ -23,7 +23,6 @@ import org.jetbrains.kotlin.ir.types.classOrNull
 import org.jetbrains.kotlin.ir.types.isMarkedNullable
 import org.jetbrains.kotlin.ir.types.typeOrNull
 import org.jetbrains.kotlin.ir.util.classId
-import org.jetbrains.kotlin.ir.util.companionObject
 import org.jetbrains.kotlin.ir.util.defaultType
 import org.jetbrains.kotlin.ir.util.functions
 import org.jetbrains.kotlin.ir.util.getAnnotation
@@ -31,12 +30,11 @@ import org.jetbrains.kotlin.ir.util.hasAnnotation
 import org.jetbrains.kotlin.ir.util.isFunction
 import org.jetbrains.kotlin.ir.util.isSuspendFunction
 import org.jetbrains.kotlin.ir.util.parentAsClass
-import org.jetbrains.kotlin.ir.util.primaryConstructor
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
-import shuttle.compiler.fir.adapter.KotlinPrimitiveArrays
 import shuttle.compiler.fir.service.isStandard
+import shuttle.compiler.KotlinPrimitiveArrays
 import shuttle.compiler.Kotlinx
 import shuttle.compiler.Shuttle
 import shuttle.compiler.fir.service.ClientServiceNames
@@ -99,14 +97,22 @@ internal class IrDeclaredFunction(
     fun wireLambdas(service: IrService, finder: DeclarationFinder): List<IrType> =
         lambdas.map { it.wire(service, finder) }
 
-    // A defaulted input is marked, it travels behind a presence. The lambdas follow the inputs.
-    fun signature(name: Name, service: IrService, finder: DeclarationFinder): Long {
+    // The key of a function in its service, by its receiver, its name and its wire types. A
+    // defaulted input is marked, it travels behind a presence. The lambdas follow the inputs.
+    fun signature(
+        receiver: IrClass?,
+        name: Name,
+        service: IrService,
+        finder: DeclarationFinder
+    ): Long {
         val inputs = wireInputs(service, finder).map { (field, type) ->
             type to (field in defaults)
         } + wireLambdas(service, finder).map { it to false }
 
-        return Signature(service.composites)
-            .function(name.asString(), inputs, wireOutput(service, finder))
+        val qualified = receiver?.let { "${it.name}.$name" } ?: name.asString()
+        val output = wireOutput(service, finder)
+
+        return Signature(service.composites).function(qualified, inputs, output)
     }
 }
 

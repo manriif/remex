@@ -31,7 +31,6 @@ import shuttle.client.stdlib.dsl.Sum
 import shuttle.client.stdlib.dsl.ThenBy
 import shuttle.client.stdlib.dsl.ThenDescending
 import shuttle.client.stdlib.dsl.ToSet
-import shuttle.client.stdlib.dsl.ToString
 import shuttle.reference.IntReference
 import shuttle.tests.roundTrip
 import kotlin.test.Test

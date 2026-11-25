@@ -1,7 +1,7 @@
 package shuttle.client.invocable
 
-import kotlinx.coroutines.channels.ReceiveChannel
 import shuttle.LimitExceededException
+import shuttle.ProgramAbortedException
 import shuttle.client.program.CompiledProgram
 import shuttle.client.session.ClientSession
 import shuttle.client.session.SessionManager
@@ -11,6 +11,7 @@ import shuttle.internal.codec.encode
 import shuttle.internal.session.MessageKind
 import shuttle.transport.Reader
 import shuttle.transport.Writer
+import shuttle.utils.concurrent.SingleConsumerQueue
 
 // Runs a program once on the server, in the calling coroutine. Leaving it early, by cancellation
 // or by a failing collector, cancels the execution on the server.
@@ -47,22 +48,21 @@ internal sealed class ProgramExecution<P : CompiledProgram<*, *, *>, R>(
         session: ClientSession,
         program: P,
         id: Long,
-        inbox: ReceiveChannel<ClientSession.Incoming>
+        inbox: SingleConsumerQueue<ClientSession.Incoming>
     ): R
 
     protected open suspend fun echo(message: String) = Unit
 
     // Serves the messages of the execution until its end.
-    // TODO: create specific exceptions for some message kinds
     protected suspend fun read(
         session: ClientSession,
         program: P,
-        inbox: ReceiveChannel<ClientSession.Incoming>,
+        inbox: SingleConsumerQueue<ClientSession.Incoming>,
         streams: ExecutionStreams,
         executed: (Reader) -> R
     ): R {
         while (true) {
-            val incoming = inbox.receive()
+            val incoming = checkNotNull(inbox.take()) { "The session closed its inbox" }
             val message = incoming.message
 
             when (incoming.kind) {
@@ -70,8 +70,7 @@ internal sealed class ProgramExecution<P : CompiledProgram<*, *, *>, R>(
                 MessageKind.Executed -> return executed(message)
                 MessageKind.Failed -> throw session.fault(message, program)
 
-                Aborted ->
-                    error("Program ${program.name} aborted with exit code ${message.readInt()}")
+                Aborted -> throw ProgramAbortedException(message.readInt())
 
                 Crashed -> throw crash(message, program)
                 Limited -> throw LimitExceededException(message.readString())

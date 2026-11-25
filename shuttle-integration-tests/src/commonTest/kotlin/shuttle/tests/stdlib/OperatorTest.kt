@@ -2,7 +2,6 @@ package shuttle.tests.stdlib
 
 import shuttle.annotation.ProgramInput
 import shuttle.annotation.ProgramOutput
-import shuttle.client.invocable.await
 import shuttle.client.stdlib.dsl.All
 import shuttle.client.stdlib.dsl.Any
 import shuttle.client.stdlib.dsl.Check

@@ -8,7 +8,7 @@ import shuttle.internal.instruction.IfNotNullJumpInstruction
 import shuttle.internal.instruction.IfNullJumpInstruction
 import shuttle.internal.instruction.RequireNotNullRuntimeInstruction
 
-internal class OrElseOperand(
+private class OrElseOperand(
     private val value: Operand,
     private val fallback: Operand
 ) : Operand {

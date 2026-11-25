@@ -58,7 +58,6 @@ internal class ServerServiceRegistrarImpl<C : Connection>(
                 factory.install(
                     registrars = ServerServiceRegistrarsImpl(
                         functions = ServerFunctionRegistrarImpl(
-                            serviceId = id,
                             functions = functions,
                             scope = scope,
                         ),

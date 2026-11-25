@@ -3,17 +3,16 @@ package shuttle.tests
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import shuttle.ProgramAbortedException
 import shuttle.annotation.ProgramInput
 import shuttle.annotation.ProgramOutput
 import shuttle.client.ShuttleClient
-import shuttle.client.invocable.await
 import shuttle.client.stdlib.dsl.IllegalStateException
 import shuttle.client.stdlib.dsl.Map
 import shuttle.server.ShuttleServer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertTrue
 
 @ProgramInput
 class Limit(val value: Int)
@@ -189,11 +188,11 @@ class InterpreterTest {
             Abort(limit.value)
         }
 
-        val failure = assertFailsWith<IllegalStateException> {
+        val failure = assertFailsWith<ProgramAbortedException> {
             aborting(Limit(3))
         }
 
-        assertTrue(failure.message.orEmpty().endsWith("exit code 3"), failure.message)
+        assertEquals(3, failure.exitCode)
     }
 
     private fun interpret(block: suspend (ShuttleClient<RoundTripClientEnvironment>) -> Unit) =

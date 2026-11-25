@@ -32,7 +32,6 @@ import shuttle.client.stdlib.dsl.ReduceIndexed
 import shuttle.client.stdlib.dsl.RunningFold
 import shuttle.client.stdlib.dsl.Windowed
 import shuttle.client.stdlib.dsl.UnsupportedOperationException
-import shuttle.client.invocable.await
 import shuttle.server.ShuttleServer
 import shuttle.tests.TestTransport
 import shuttle.tests.collection.dsl.Doubled

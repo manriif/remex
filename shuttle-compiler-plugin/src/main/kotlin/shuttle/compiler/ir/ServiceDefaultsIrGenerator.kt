@@ -57,7 +57,7 @@ internal class ServiceDefaultsIrGenerator(private val pluginContext: IrPluginCon
 
         val service = defaults.parentAsClass.declaredService() ?: return
 
-        service.functions.mapNotNull { it.declared }.forEach { declared ->
+        service.functions.map { it.declared }.forEach { declared ->
             declared.defaults.forEach { (name, function) ->
                 function.buildBody(pluginContext) {
                     +irReturn(default(declared, name, function))

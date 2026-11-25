@@ -11,14 +11,12 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 import shuttle.annotation.ProgramInput
 import shuttle.annotation.ProgramOutput
-import shuttle.client.invocable.await
 import shuttle.client.stdlib.dsl.AbsoluteValue
 import shuttle.client.stdlib.dsl.CheckNotNull
 import shuttle.client.stdlib.dsl.Literal
 import shuttle.client.stdlib.dsl.Now
 import shuttle.client.stdlib.dsl.Repeat
 import shuttle.client.stdlib.dsl.Require
-import shuttle.client.stdlib.dsl.Count
 
 @ProgramInput
 class Count(val value: Int)
@@ -55,7 +53,7 @@ class StandardTest {
             Return(Timed(count.value, Literal(Duration.ZERO), Literal(Duration.ZERO)))
         }
 
-        val checked by client.programs.creating(Count, Timed) { count ->
+        val checked by client.programs.creating(Count, Timed) { _ ->
             val missing: Int? = null
             val zero = Literal(Duration.ZERO)
 

@@ -9,7 +9,13 @@ import shuttle.internal.value.ValueType
 internal class InstalledProgram(binary: ShuttleBinary) {
 
     val instructions: List<Instruction> = binary.code.instructions().toList()
-    val constants: List<RuntimeValue> = binary.constants.map { RuntimeValue.of(it.type, it.value) }
+    private val constants = binary.constants.map { RuntimeValue.of(it.type, it.value) }
     val locals: List<ValueType<*>> = binary.locals
     val layouts: ProgramLayouts = binary.layouts
+
+    // A byte array is mutable, so each load of a literal gets its own copy.
+    fun constant(index: Short): RuntimeValue = when (val constant = constants[index.toInt()]) {
+        is RuntimeValue.OfByteArray -> RuntimeValue.OfByteArray(constant.value.copyOf())
+        else -> constant
+    }
 }

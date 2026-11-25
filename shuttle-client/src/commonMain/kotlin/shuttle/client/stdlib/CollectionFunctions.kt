@@ -185,8 +185,8 @@ public interface CollectionFunctions : StdlibClientServiceInlines {
             collection = receiver,
             separator = separator ?: Literal(", "),
             prefix = prefix ?: Literal(""),
-            postfix = postfix ?: Literal(""),
-            limit = limit ?: Literal(-1),
+            postfix = postfix,
+            limit = limit,
             truncated = truncated ?: Literal("..."),
             transform = transform
         )

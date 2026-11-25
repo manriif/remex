@@ -1,12 +1,11 @@
 package shuttle.client.session
 
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 import shuttle.client.service.RegisteredService
 import shuttle.transport.ClientTransport
+import shuttle.utils.concurrent.SpinLock
 
 // Shares one session between the running invocations.
 // Its connection is told when invocations start and stop, the transport decides what to do then.
@@ -19,7 +18,10 @@ internal class SessionManager(
 
     private var session: ClientSession? = null
     private var users = 0
-    private val mutex = Mutex()
+
+    // The users of the session count without waiting. Opening one waits for the others.
+    private val lock = SpinLock()
+    private val opening = Mutex()
 
     suspend fun <R> use(block: suspend (ClientSession) -> R): R {
         val session = acquire()
@@ -27,9 +29,7 @@ internal class SessionManager(
         try {
             return block(session)
         } finally {
-            withContext(NonCancellable) {
-                release(session)
-            }
+            release(session)
         }
     }
 
@@ -39,14 +39,11 @@ internal class SessionManager(
         }
     }
 
-    private suspend fun acquire(): ClientSession = mutex.withLock {
-        val current = session?.takeUnless(ClientSession::closed)
-            ?: ClientSession.open(transport, services, coroutineScope)
+    private suspend fun acquire(): ClientSession = enter() ?: opening.withLock { enter() ?: open() }
 
-        if (current !== session) {
-            session = current
-            users = 0
-        }
+    // The current session, used once more, unless it closed.
+    private fun enter(): ClientSession? = lock.withLock {
+        val current = session?.takeUnless(ClientSession::closed) ?: return null
 
         if (users++ == 0) {
             current.onActive()
@@ -55,8 +52,20 @@ internal class SessionManager(
         current
     }
 
+    private suspend fun open(): ClientSession {
+        val opened = ClientSession.open(transport, services, coroutineScope)
+
+        lock.withLock {
+            session = opened
+            users = 1
+            opened.onActive()
+        }
+
+        return opened
+    }
+
     // Users of a replaced session do not count for the current one.
-    private suspend fun release(released: ClientSession) = mutex.withLock {
+    private fun release(released: ClientSession) = lock.withLock {
         if (released === session && --users == 0) {
             released.onIdle()
         }

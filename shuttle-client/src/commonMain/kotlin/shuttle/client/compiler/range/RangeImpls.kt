@@ -1,6 +1,5 @@
 package shuttle.client.compiler.range
 
-import shuttle.annotation.ShuttleGeneratedApi
 import shuttle.client.compiler.literal.LiteralScopeImpl
 import shuttle.client.dsl.range.CharReferenceRange
 import shuttle.client.dsl.range.DoubleReferenceRange
@@ -14,7 +13,6 @@ import shuttle.reference.FloatReference
 import shuttle.reference.IntReference
 import shuttle.reference.LongReference
 
-@OptIn(ShuttleGeneratedApi::class)
 internal class CharReferenceRangeImpl(
     start: CharReference,
     end: CharReference,
@@ -24,7 +22,6 @@ internal class CharReferenceRangeImpl(
     CharReferenceRange,
     Range<CharReference> by RangeImpl(start, end, endExclusive)
 
-@OptIn(ShuttleGeneratedApi::class)
 internal class IntReferenceRangeImpl(
     start: IntReference,
     end: IntReference,
@@ -34,7 +31,6 @@ internal class IntReferenceRangeImpl(
     IntReferenceRange,
     Range<IntReference> by RangeImpl(start, end, endExclusive)
 
-@OptIn(ShuttleGeneratedApi::class)
 internal class LongReferenceRangeImpl(
     start: LongReference,
     end: LongReference,
@@ -44,7 +40,6 @@ internal class LongReferenceRangeImpl(
     LongReferenceRange,
     Range<LongReference> by RangeImpl(start, end, endExclusive)
 
-@OptIn(ShuttleGeneratedApi::class)
 internal class FloatReferenceRangeImpl(
     start: FloatReference,
     end: FloatReference,
@@ -52,7 +47,6 @@ internal class FloatReferenceRangeImpl(
 ) : FloatReferenceRange,
     Range<FloatReference> by RangeImpl(start, end, endExclusive)
 
-@OptIn(ShuttleGeneratedApi::class)
 internal class DoubleReferenceRangeImpl(
     start: DoubleReference,
     end: DoubleReference,

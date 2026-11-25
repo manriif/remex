@@ -4,7 +4,7 @@ package shuttle.server.interpreter
 // a map a Map of key elements to value elements, so sets and maps find elements by their hash.
 // Read as a collection, a map gives its entries, each the leaves of its key then of its value.
 
-internal typealias Elements = kotlin.collections.Collection<Element>
+internal typealias Elements = Collection<Element>
 
 // The entry of a map as one element, its key leaves then its value leaves.
 internal fun entryOf(key: Element, value: Element): Element =

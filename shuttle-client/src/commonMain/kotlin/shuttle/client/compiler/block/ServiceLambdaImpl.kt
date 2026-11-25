@@ -52,7 +52,7 @@ internal val ServiceLambda.impl: ServiceLambdaImpl
 
 // The body of a lambda. Its values are read like the results of a call, its result pushed like
 // the arguments of one.
-internal class LambdaBody(private val task: Block<Nothing>) : ServiceLambdaScope {
+private class LambdaBody(private val task: Block<Nothing>) : ServiceLambdaScope {
 
     private val values = mutableListOf<ExportField<*>>()
 

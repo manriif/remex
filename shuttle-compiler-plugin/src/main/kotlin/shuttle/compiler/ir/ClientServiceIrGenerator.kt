@@ -48,9 +48,9 @@ import org.jetbrains.kotlin.ir.util.properties
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames
+import shuttle.compiler.KotlinBuiltins
 import shuttle.compiler.Shuttle
 import shuttle.compiler.Shuttle.Client.Service.ClientServiceRegistrars
-import shuttle.compiler.fir.adapter.KotlinBuiltins
 import shuttle.compiler.fir.service.ClientServiceDeclarationExtension
 import shuttle.compiler.fir.service.ClientServiceNames
 import shuttle.compiler.fir.service.ServiceNames
@@ -176,7 +176,7 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         val receiver = function.receiver?.name?.asString()
         val name = function.name.asString()
         val declared = function.declared
-        val signature = declared.signature(function.name, types.service, finder)
+        val signature = declared.signature(function.receiver, function.name, types.service, finder)
 
         return irCall(create.symbol, types.invocable(finder), typeArguments.size).apply {
             typeArguments.forEachIndexed { index, type ->
@@ -208,12 +208,13 @@ internal class ClientServiceIrGenerator(private val pluginContext: IrPluginConte
         val createGeneric = Shuttle.Client.FunctionRegistrar.createGeneric
         val create = owner.functions.single { it.name == createGeneric }
         val declared = function.declared
+        val signature = declared.signature(function.receiver, function.name, service, finder)
 
         return irCall(create.symbol).apply {
             arguments[0] = functionsRegistrar
             arguments[1] = function.receiver?.name?.asString()?.let(::irString) ?: irNull()
             arguments[2] = irString(function.name.asString())
-            arguments[3] = irLong(declared.signature(function.name, service, finder))
+            arguments[3] = irLong(signature)
             arguments[4] = irBoolean(declared.function.isSuspend || declared.flowElement != null)
         }
     }

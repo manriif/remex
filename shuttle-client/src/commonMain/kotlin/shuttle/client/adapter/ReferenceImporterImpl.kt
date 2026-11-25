@@ -37,7 +37,6 @@ import shuttle.client.compiler.reference.operand.ImportSource
 import shuttle.client.field.FieldGetter
 import shuttle.client.field.NullableBoolean
 import shuttle.client.field.orNullable
-import shuttle.client.stream.StreamSource
 import shuttle.resource.ResourceHandle
 import shuttle.utils.closeable.UnsafeCloseableScope
 import shuttle.reference.BuiltinReference
@@ -217,7 +216,7 @@ internal class ReferenceImporterImpl<Root, Input>(
     // A flow, a collection or an array, read by the program as a flow.
     private fun <T, E> importFlowReference(
         property: KProperty1<Input, *>,
-        streamSource: FieldGetter<Root, StreamSource<T>>,
+        streamSource: FieldGetter<Root, Flow<T>>,
         adapter: Any,
         convertElement: (ReferenceImporterImpl<T, T>) -> E
     ): FlowReference<E> = import(property) { path ->
@@ -238,21 +237,17 @@ internal class ReferenceImporterImpl<Root, Input>(
         }
     }
 
-    private fun <T> flowSource(
-        property: KProperty1<Input, Flow<T>>
-    ): FieldGetter<Root, StreamSource<T>> = getter.then(property).map { StreamSource.OfFlow(it) }
-
     override fun <T, E> importFlow(
         property: KProperty1<Input, Flow<T>>,
         adapter: ImportAdapter<T, E>
-    ): FlowReference<E> = importFlowReference(property, flowSource(property), adapter) { scope ->
+    ): FlowReference<E> = importFlowReference(property, getter.then(property), adapter) { scope ->
         adapter.run { scope.create() }
     }
 
     override fun <T, E> importFlow(
         property: KProperty1<Input, Flow<T>>,
         adapter: ReferenceImportAdapter<T, E>
-    ): FlowReference<E> = importFlowReference(property, flowSource(property), adapter) { scope ->
+    ): FlowReference<E> = importFlowReference(property, getter.then(property), adapter) { scope ->
         adapter.run { scope.create() }
     }
 

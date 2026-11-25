@@ -10,7 +10,6 @@ import shuttle.client.compiler.reference.withoutKey
 import shuttle.client.compiler.reference.withoutKeys
 import shuttle.client.compiler.reference.withEntry
 import shuttle.client.compiler.reference.merged
-import shuttle.client.compiler.reference.pairs
 import shuttle.client.compiler.reference.entries
 import shuttle.client.compiler.reference.emptyMap
 import shuttle.client.compiler.reference.containsValue
@@ -26,7 +25,6 @@ import shuttle.client.compiler.reference.text
 import shuttle.client.compiler.reference.values
 import shuttle.reference.BooleanReference
 import shuttle.reference.IntReference
-import shuttle.reference.ListReference
 import shuttle.reference.MapReference
 import shuttle.reference.OptionalReference
 import shuttle.reference.PairReference

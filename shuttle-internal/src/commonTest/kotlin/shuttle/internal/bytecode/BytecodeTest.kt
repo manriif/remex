@@ -2,10 +2,15 @@ package shuttle.internal.bytecode
 
 import shuttle.internal.Message
 import shuttle.internal.codec.encode
+import shuttle.internal.instruction.CompareJumpInstruction
+import shuttle.internal.instruction.Comparison
 import shuttle.internal.instruction.ConstantLoadVariableInstruction
 import shuttle.internal.instruction.DropStackInstruction
 import shuttle.internal.instruction.DupStackInstruction
 import shuttle.internal.instruction.Instruction
+import shuttle.internal.instruction.LocalIncVariableInstruction
+import shuttle.internal.instruction.NextStreamInstruction
+import shuttle.internal.instruction.PullLocalStreamInstruction
 import shuttle.internal.instruction.SwitchSealedInstruction
 import shuttle.internal.instruction.ToJumpInstruction
 import kotlin.test.Test
@@ -22,7 +27,11 @@ class BytecodeTest {
         ToJumpInstruction(3),
         ConstantLoadVariableInstruction(7),
         SwitchSealedInstruction(first = 1, targets = listOf(4, 5), default = 6),
-        DupStackInstruction
+        DupStackInstruction,
+        NextStreamInstruction(collection = 1, element = 2, index = 0),
+        PullLocalStreamInstruction(local = 2, field = 3),
+        CompareJumpInstruction(Comparison.LessOrEqual, 1),
+        LocalIncVariableInstruction(4)
     )
 
     // Decoding then encoding again gives the same bytes.

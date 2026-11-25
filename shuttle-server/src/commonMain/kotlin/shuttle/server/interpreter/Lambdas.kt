@@ -4,7 +4,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.withContext
 import shuttle.server.adapter.FunctionArgumentReader
 import shuttle.server.adapter.FunctionResultWriter
 import shuttle.server.adapter.ServiceLambdaCall
@@ -50,19 +49,24 @@ internal class Lambda(
         caller: Task?,
         event: Boolean = false
     ): R {
-        val task = task(values, caller)
-        val job = Job()
+        val task = task(values, caller, inPlace = true)
         var outcome: Result<RuntimeValue?>? = null
 
         if (!event) {
             invocation.calledLambda()
         }
 
+        // The body stops with the job of its caller, which the crash of a body that suspended
+        // cancels. An event has a job of its own.
+        val job = caller?.job ?: Job()
         val body: suspend () -> RuntimeValue? = { task.run() }
-        body.startCoroutine(Continuation(job + InPlace + task) { outcome = it })
+        body.startCoroutine(Continuation(job + task) { outcome = it })
 
         val ended = outcome ?: run {
-            job.cancel()
+            if (caller == null) {
+                job.cancel()
+            }
+
             invalid("A lambda that is not suspend suspended")
         }
 
@@ -81,7 +85,7 @@ internal class Lambda(
             return invocation.event { suspending(values, result, caller = null, event = true) }
         }
 
-        return suspending(values, result, currentCoroutineContext()[Task])
+        return suspending(values, result, currentCoroutineContext()[Task]?.running())
     }
 
     private suspend fun <R> suspending(
@@ -94,13 +98,13 @@ internal class Lambda(
 
         // The throwable is rebuilt on the invocation dispatcher, then thrown here. Thrown out of
         // withContext, coroutines could recover it as a copy, which is not the throwable kept.
-        val failure = withContext(invocation.dispatcher + task) {
+        val failure = task.runFor(caller) { job ->
             if (!event) {
                 invocation.calledLambda()
             }
 
             try {
-                val _ = task.run()
+                val _ = task.run(job)
                 null
             } catch (cause: ProgramException) {
                 invocation.lambdaFailed(cause.throwable)
@@ -116,11 +120,15 @@ internal class Lambda(
 
     // The values are pushed like the results of a call, which the body reads the same way.
     // The body is called from the call of its caller, like a Kotlin lambda.
-    private fun task(values: (results: FunctionResultWriter) -> Unit, caller: Task?): Task {
-        val stack = mutableListOf<RuntimeValue>()
+    private fun task(
+        values: (results: FunctionResultWriter) -> Unit,
+        caller: Task?,
+        inPlace: Boolean = false
+    ): Task {
+        val stack = ArrayDeque<RuntimeValue>()
         values(StackFunctionResultWriter(stack, invocation))
 
-        return Task(invocation, entry, locals.copyOf(), stack, caller?.frames.orEmpty())
+        return Task(invocation, entry, locals.copyOf(), stack, caller?.frames.orEmpty(), inPlace)
     }
 
     // A program throwable reaches the service function as the throwable it stands for. The
@@ -140,7 +148,7 @@ internal class Lambda(
         val streams = CallStreams(invocation, task)
 
         return try {
-            result(StackFunctionArgumentReader(task.remaining, streams, invocation))
+            result(StackFunctionArgumentReader(task.remaining, streams))
         } finally {
             streams.end()
         }
@@ -206,9 +214,9 @@ internal sealed interface CallbackReply {
     class Failed(val throwable: RuntimeThrowable) : CallbackReply
 }
 
-// Reads the result of a callback, its first leaf on top, which holds no flow.
-internal class CallbackResultReader(stack: ArrayDeque<RuntimeValue>) :
-    StackResourceArgumentReader(stack),
+// Reads the result of a callback, which holds no flow.
+internal class CallbackResultReader(leaves: List<RuntimeValue>) :
+    LeavesArgumentReader(leaves),
     FunctionArgumentReader {
 
     override fun <T> readFlow(element: (elements: FunctionArgumentReader) -> T): Flow<T> =

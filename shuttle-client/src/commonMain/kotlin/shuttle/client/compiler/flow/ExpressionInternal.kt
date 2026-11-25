@@ -1,10 +1,8 @@
 package shuttle.client.compiler.flow
 
-import shuttle.annotation.ShuttleGeneratedApi
 import shuttle.client.compiler.block.Block
 import shuttle.client.dsl.Expression
 
-@OptIn(ShuttleGeneratedApi::class)
 internal interface ExpressionInternal<R, T> : Expression<T> {
 
     fun handleBranches(handle: (Block<R>, T) -> Unit)

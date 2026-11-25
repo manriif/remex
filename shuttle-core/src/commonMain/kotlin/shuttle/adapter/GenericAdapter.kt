@@ -15,5 +15,5 @@ public class GenericAdapter<Model, Transfer>(
 
     override fun Exporter<Transfer>.describe(): Transfer = exportGeneric(self(), adapter)
 
-    override fun Converter.convert(export: Transfer): Model = adapter.run { convert(export) }
+    override fun Converter.convert(export: Transfer): Model = export.genericValue(adapter)
 }

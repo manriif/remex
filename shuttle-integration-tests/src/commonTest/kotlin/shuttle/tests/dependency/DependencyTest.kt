@@ -2,7 +2,6 @@ package shuttle.tests.dependency
 
 import kotlinx.coroutines.test.runTest
 import shuttle.client.ShuttleClient
-import shuttle.client.invocable.await
 import shuttle.server.ShuttleServer
 import shuttle.tests.TestTransport
 import shuttle.tests.dependency.clock.dsl.Now

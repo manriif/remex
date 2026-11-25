@@ -10,8 +10,6 @@ import shuttle.compiler.fir.environment.ClientEnvironmentDeclarationExtension
 import shuttle.compiler.fir.environment.ClientEnvironmentSupertypeExtension
 import shuttle.compiler.fir.environment.ServerEnvironmentDeclarationExtension
 import shuttle.compiler.fir.environment.ServerEnvironmentSupertypeExtension
-import shuttle.compiler.fir.service.ApiGeneration
-import shuttle.compiler.fir.service.ClientServiceApiExtension
 import shuttle.compiler.fir.service.ClientServiceDeclarationExtension
 import shuttle.compiler.fir.service.ClientServiceInlinesExtension
 import shuttle.compiler.fir.service.ClientServiceSupertypeExtension
@@ -19,6 +17,8 @@ import shuttle.compiler.fir.service.ServerServiceDeclarationExtension
 import shuttle.compiler.fir.service.ServerServiceSupertypeExtension
 import shuttle.compiler.fir.service.ServiceCache
 import shuttle.compiler.fir.service.ServiceDeclarationExtension
+import shuttle.compiler.fir.service.api.ApiGeneration
+import shuttle.compiler.fir.service.api.ClientServiceApiExtension
 
 internal class ShuttleFirExtensionRegistrar(private val generation: ApiGeneration?) :
     FirExtensionRegistrar() {

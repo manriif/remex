@@ -10,11 +10,13 @@ import shuttle.internal.instruction.FloatConversionInstruction
 import shuttle.internal.instruction.GtComparisonOperationInstruction
 import shuttle.internal.instruction.GteComparisonOperationInstruction
 import shuttle.internal.instruction.IncArithmeticOperationInstruction
+import shuttle.internal.instruction.Instruction
 import shuttle.internal.instruction.IntConversionInstruction
 import shuttle.internal.instruction.LongConversionInstruction
 import shuttle.internal.instruction.LtComparisonOperationInstruction
 import shuttle.internal.instruction.LteComparisonOperationInstruction
 import shuttle.internal.instruction.NegArithmeticOperationInstruction
+import shuttle.internal.instruction.UnaryOperationInstruction
 import shuttle.reference.DoubleReference
 import shuttle.reference.FloatReference
 import shuttle.reference.IntReference
@@ -47,15 +49,20 @@ internal class NumericImpl<N: NumberReference<N>>(
     override fun GreaterThanOrEqual(other: NumberReference<*>) =
         BuiltinType.Boolean(operation(other, GteComparisonOperationInstruction))
 
-    override fun ToInt(): IntReference =
-        BuiltinType.Int(operation(IntConversionInstruction))
+    override fun ToInt(): IntReference = converted(BuiltinType.Int, IntConversionInstruction)
 
-    override fun ToLong(): LongReference =
-        BuiltinType.Long(operation(LongConversionInstruction))
+    override fun ToLong(): LongReference = converted(BuiltinType.Long, LongConversionInstruction)
 
     override fun ToFloat(): FloatReference =
-        BuiltinType.Float(operation(FloatConversionInstruction))
+        converted(BuiltinType.Float, FloatConversionInstruction)
 
     override fun ToDouble(): DoubleReference =
-        BuiltinType.Double(operation(DoubleConversionInstruction))
+        converted(BuiltinType.Double, DoubleConversionInstruction)
+
+    // A number of the target type is already converted.
+    private fun <R : NumberReference<R>, I> converted(
+        target: BuiltinType<*, R>,
+        instruction: I
+    ): R where I : Instruction, I : UnaryOperationInstruction =
+        target(if (type == target) operand else operation(instruction))
 }

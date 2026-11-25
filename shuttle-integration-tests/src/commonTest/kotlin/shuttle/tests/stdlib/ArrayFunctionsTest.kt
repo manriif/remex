@@ -24,7 +24,6 @@ import shuttle.client.stdlib.dsl.DistinctBy
 import shuttle.client.stdlib.dsl.Drop
 import shuttle.client.stdlib.dsl.DropLast
 import shuttle.client.stdlib.dsl.DropWhile
-import shuttle.client.stdlib.dsl.Equals
 import shuttle.client.stdlib.dsl.Filter
 import shuttle.client.stdlib.dsl.FilterIndexed
 import shuttle.client.stdlib.dsl.FilterIndexedTo
@@ -93,7 +92,6 @@ import shuttle.client.stdlib.dsl.TakeWhile
 import shuttle.client.stdlib.dsl.ToCollection
 import shuttle.client.stdlib.dsl.ToList
 import shuttle.client.stdlib.dsl.ToSet
-import shuttle.client.stdlib.dsl.ToString
 import shuttle.client.stdlib.dsl.Union
 import shuttle.client.stdlib.dsl.Windowed
 import shuttle.client.stdlib.dsl.Zip

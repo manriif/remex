@@ -18,19 +18,16 @@ internal class ServerService<S>(
     val composites: Map<Long, ServerComposite>
 ) {
 
-    val functionsByKey: Map<FunctionKey, ServiceFunction<S>> = functions.associateBy {
-        FunctionKey(it.receiver, it.name, it.signature)
-    }
-
-    init {
-        check(functionsByKey.size == functions.size) {
-            "Service $id declares two functions with the same receiver, name and signature"
+    // By signature, which holds the receiver, the name and the wire types of a function.
+    val functionsByKey: Map<Long, ServiceFunction<S>> = buildMap {
+        functions.forEach { function ->
+            require(put(function.signature, function) == null) {
+                "Service $id declares the function ${function.name} twice"
+            }
         }
     }
 }
 
-// What identifies a function in its service, like a Kotlin signature.
-internal data class FunctionKey(val receiver: String?, val name: String, val signature: Long)
 
 // A service of an environment, with how a session gets its instance from its connection.
 internal class ServiceEntry<in C : Connection, S>(

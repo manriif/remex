@@ -7,8 +7,9 @@ import shuttle.transport.Writer
 // The first field of every message after the handshake.
 public enum class MessageKind {
 
-    // Client to server
+    // Client to server, a program by its hash, then its binary if the server misses it
     Install,
+    Binary,
     Invoke,
     Collect,
     Cancel,

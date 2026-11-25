@@ -1,7 +1,6 @@
 package shuttle.client.compiler.reference
 
 import shuttle.client.compiler.block.Operand
-import shuttle.client.compiler.reference.operand.operation
 import shuttle.client.compiler.range.DoubleReferenceRangeImpl
 import shuttle.client.compiler.reference.capability.NumericImpl
 import shuttle.client.dsl.range.DoubleReferenceRange

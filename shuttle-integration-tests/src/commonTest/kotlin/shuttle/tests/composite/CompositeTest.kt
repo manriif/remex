@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import shuttle.client.ShuttleClient
 import shuttle.client.adapter.adapter
-import shuttle.client.invocable.await
 import shuttle.client.stdlib.dsl.FromEpochSeconds
 import shuttle.client.stdlib.dsl.Literal
 import shuttle.client.stdlib.dsl.plus

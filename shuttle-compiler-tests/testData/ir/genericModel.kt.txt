@@ -218,6 +218,7 @@ class Users {
   }
 
   companion object Companion : ExportAdapter<Export, Users> {
+    private var adapterCache0: Adapter<User, Export>?
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
@@ -225,11 +226,31 @@ class Users {
     }
 
     override fun Converter.convert(export: Export): Users {
-      return Users(page = <this>.modelValue<Export<Export>, Page<User>>(/* <this> = export.<get-page>(), */ adapter = Adapter<User, Export>(t = Companion)))
+      return Users(page = <this>.modelValue<Export<Export>, Page<User>>(/* <this> = export.<get-page>(), */ adapter = { // BLOCK
+        val tmp_0: Adapter<User, Export>? = Companion.#adapterCache0
+        when {
+          EQEQ(arg0 = tmp_0, arg1 = null) -> { // BLOCK
+            val tmp_1: Adapter<User, Export> = Adapter<User, Export>(t = Companion)
+            Companion.#adapterCache0 = tmp_1
+            tmp_1
+          }
+          else -> tmp_0 /*as Adapter<User, Export> */
+        }
+      }))
     }
 
     override fun Exporter<Export>.describe(): Export {
-      return Export(page = <this>.exportModel<Export<Export>>(property = Export::page, adapter = Adapter<User, Export>(t = Companion)))
+      return Export(page = <this>.exportModel<Export<Export>>(property = Export::page, adapter = { // BLOCK
+        val tmp_2: Adapter<User, Export>? = Companion.#adapterCache0
+        when {
+          EQEQ(arg0 = tmp_2, arg1 = null) -> { // BLOCK
+            val tmp_3: Adapter<User, Export> = Adapter<User, Export>(t = Companion)
+            Companion.#adapterCache0 = tmp_3
+            tmp_3
+          }
+          else -> tmp_2 /*as Adapter<User, Export> */
+        }
+      }))
     }
 
   }

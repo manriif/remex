@@ -321,7 +321,7 @@ internal class ServerServiceIrGenerator(private val pluginContext: IrPluginConte
             lambdas = lambdas,
             output = declared.wireOutput(service, finder)?.held(),
             collect = collect,
-            signature = declared.signature(function.name, service, finder)
+            signature = declared.signature(function.receiver, function.name, service, finder)
         )
     }
 

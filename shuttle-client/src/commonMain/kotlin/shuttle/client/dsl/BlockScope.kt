@@ -24,9 +24,6 @@ import shuttle.client.dsl.flow.Try
 import shuttle.client.dsl.flow.WhenScope
 import shuttle.client.dsl.literal.LiteralScope
 import shuttle.client.dsl.reference.Condition
-import shuttle.client.dsl.reference.DeferredReference
-import shuttle.client.dsl.reference.JobReference
-import shuttle.client.dsl.reference.MutexReference
 import shuttle.client.dsl.reference.FaultReference
 import shuttle.client.dsl.reference.ThrowableReference
 import shuttle.client.fault.ConcreteCatchable
@@ -49,12 +46,10 @@ import shuttle.reference.Reference
 import shuttle.reference.ResourceReference
 import shuttle.reference.ShortReference
 import shuttle.reference.StringReference
-import shuttle.stdlib.DurationMapper
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadWriteProperty
 import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KProperty
-import kotlin.time.Duration
 import shuttle.client.dsl.range.Progression
 import shuttle.reference.BuiltinReference
 

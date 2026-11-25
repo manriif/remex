@@ -1,10 +1,10 @@
 package shuttle.server
 
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import shuttle.server.interpreter.DefaultBlockingDispatcher
 import shuttle.transport.Connection
 import shuttle.transport.ServerTransport
+import shuttle.utils.concurrent.DefaultDispatcher
 import kotlin.coroutines.CoroutineContext
 
 // Serves every connection of the transport until closed. Closing it cancels its sessions, each
@@ -22,7 +22,7 @@ public interface ShuttleServer : AutoCloseable {
         public fun <C : Connection> local(
             factory: ServerEnvironmentFactory<C>,
             transport: ServerTransport<C>,
-            coroutineContext: CoroutineContext = Dispatchers.Default,
+            coroutineContext: CoroutineContext = DefaultDispatcher,
             blockingDispatcher: CoroutineDispatcher = DefaultBlockingDispatcher,
             observer: ServerObserver<C> = object : ServerObserver<C> {}
         ): ShuttleServer = ShuttleServerImpl(
@@ -40,7 +40,7 @@ public interface ShuttleServer : AutoCloseable {
             factory: ServerEnvironmentFactory<C>,
             transport: ServerTransport<C>,
             limits: (connection: C) -> ServerLimits = { ServerLimits() },
-            coroutineContext: CoroutineContext = Dispatchers.Default,
+            coroutineContext: CoroutineContext = DefaultDispatcher,
             blockingDispatcher: CoroutineDispatcher = DefaultBlockingDispatcher,
             observer: ServerObserver<C> = object : ServerObserver<C> {}
         ): ShuttleServer = ShuttleServerImpl(

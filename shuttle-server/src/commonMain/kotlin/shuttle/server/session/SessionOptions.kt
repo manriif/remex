@@ -7,6 +7,8 @@ import kotlin.time.Duration
 // What the server gives each of its sessions.
 internal class SessionOptions(
     val limits: ServerLimits,
+    // The dispatcher of the server. Each invocation runs on one thread of it.
+    val dispatcher: CoroutineDispatcher,
     val blockingDispatcher: CoroutineDispatcher,
     val programs: ProgramCache,
     val onCloseFailure: (resource: AutoCloseable, cause: Throwable) -> Unit,

@@ -6,6 +6,7 @@ import shuttle.annotation.HandleBinding
 import shuttle.annotation.ServerService
 import shuttle.server.ServerLimits
 import shuttle.server.interpreter.checkLength
+import shuttle.server.interpreter.checkSize
 import shuttle.server.service.ServerServiceRegistrarImpl
 import shuttle.stdlib.STDLIB_SERVICE
 import shuttle.stdlib.StdlibFaults
@@ -412,8 +413,17 @@ internal class StdlibServerService(private val limits: ServerLimits) : StdlibFau
     override fun removeSuffix(receiver: String, other: String): String =
         receiver.removeSuffix(other)
 
-    override fun replace(receiver: String, oldValue: String, newValue: String): String =
-        receiver.replace(oldValue, newValue)
+    // A replacement may grow a string past the limit, which is refused before it exists.
+    override fun replace(receiver: String, oldValue: String, newValue: String): String {
+        if (newValue.length > oldValue.length) {
+            val count = if (oldValue.isEmpty()) receiver.length + 1 else receiver.occurrences(oldValue)
+            val growth = count.toLong() * (newValue.length - oldValue.length)
+
+            limits.checkLength(receiver.length + growth)
+        }
+
+        return receiver.replace(oldValue, newValue)
+    }
 
     override fun padStart(receiver: String, length: Int, padChar: Char): String {
         limits.checkLength(length.toLong())
@@ -526,7 +536,10 @@ internal class StdlibServerService(private val limits: ServerLimits) : StdlibFau
     override fun contentEquals(receiver: ByteArray, other: ByteArray): Boolean =
         receiver.contentEquals(other)
 
-    override fun plus(receiver: ByteArray, other: ByteArray): ByteArray = receiver + other
+    override fun plus(receiver: ByteArray, other: ByteArray): ByteArray {
+        limits.checkSize(receiver.size.toLong() + other.size)
+        return receiver + other
+    }
 
     override fun decodeToString(receiver: ByteArray): String = receiver.decodeToString()
 
@@ -539,7 +552,10 @@ internal class StdlibServerService(private val limits: ServerLimits) : StdlibFau
 
     override fun copyOf(receiver: ByteArray): ByteArray = receiver.copyOf()
 
-    override fun copyOf(receiver: ByteArray, newSize: Int): ByteArray = receiver.copyOf(newSize)
+    override fun copyOf(receiver: ByteArray, newSize: Int): ByteArray {
+        limits.checkSize(newSize)
+        return receiver.copyOf(newSize)
+    }
 
     override fun indexOf(receiver: ByteArray, element: Byte): Int = receiver.indexOf(element)
 
@@ -916,17 +932,21 @@ internal class StdlibServerService(private val limits: ServerLimits) : StdlibFau
     override fun matchAt(receiver: Regex, input: String, index: Int): MatchResult? =
         receiver.matchAt(input, index)
 
-    override fun replace(receiver: Regex, input: String, replacement: String): String =
-        receiver.replace(input, replacement)
+    override fun replace(receiver: Regex, input: String, replacement: String): String {
+        receiver.checkReplaced(input, replacement)
+        return receiver.replace(input, replacement)
+    }
 
     override fun replace(
         receiver: Regex,
         input: String,
         transform: (MatchResult) -> String
-    ): String = receiver.replace(input, transform)
+    ): String = receiver.replace(input, checked(input, transform))
 
-    override fun replaceFirst(receiver: Regex, input: String, replacement: String): String =
-        receiver.replaceFirst(input, replacement)
+    override fun replaceFirst(receiver: Regex, input: String, replacement: String): String {
+        receiver.checkReplaced(input, replacement, matches = 1)
+        return receiver.replaceFirst(input, replacement)
+    }
 
     override fun split(receiver: Regex, input: String, limit: Int): List<String> =
         receiver.split(input, limit)
@@ -938,17 +958,54 @@ internal class StdlibServerService(private val limits: ServerLimits) : StdlibFau
 
     override fun contains(receiver: String, regex: Regex): Boolean = regex in receiver
 
-    override fun replace(receiver: String, regex: Regex, replacement: String): String =
-        receiver.replace(regex, replacement)
+    override fun replace(receiver: String, regex: Regex, replacement: String): String {
+        regex.checkReplaced(receiver, replacement)
+        return receiver.replace(regex, replacement)
+    }
 
     override fun replace(
         receiver: String,
         regex: Regex,
         transform: (MatchResult) -> String
-    ): String = receiver.replace(regex, transform)
+    ): String = receiver.replace(regex, checked(receiver, transform))
 
-    override fun replaceFirst(receiver: String, regex: Regex, replacement: String): String =
-        receiver.replaceFirst(regex, replacement)
+    override fun replaceFirst(receiver: String, regex: Regex, replacement: String): String {
+        regex.checkReplaced(receiver, replacement, matches = 1)
+        return receiver.replaceFirst(regex, replacement)
+    }
+
+    // The replaced text may grow past the limit, which is refused before it exists. A group
+    // reference stands for at most its whole match, so the bound may refuse a text that fits.
+    private fun Regex.checkReplaced(
+        input: String,
+        replacement: String,
+        matches: Int = Int.MAX_VALUE
+    ) {
+        val references = replacement.count { it == '$' }
+        var length = input.length.toLong()
+
+        findAll(input).take(matches).forEach { match ->
+            val matched = match.range.last - match.range.first + 1
+            length += replacement.length - matched + references.toLong() * matched
+        }
+
+        limits.checkLength(length)
+    }
+
+    // Checks the length of the text as each match is replaced.
+    private fun checked(
+        input: String,
+        transform: (MatchResult) -> String
+    ): (MatchResult) -> String {
+        var length = input.length.toLong()
+
+        return { match ->
+            val replaced = transform(match)
+            length += replaced.length - match.value.length
+            limits.checkLength(length)
+            replaced
+        }
+    }
 
     override fun split(receiver: String, regex: Regex, limit: Int): List<String> =
         receiver.split(regex, limit)
@@ -994,8 +1051,10 @@ internal class StdlibServerService(private val limits: ServerLimits) : StdlibFau
 
     override fun nextBoolean(receiver: Random.Default): Boolean = receiver.nextBoolean()
 
-    override fun nextBytes(receiver: Random.Default, value: Int): ByteArray =
-        receiver.nextBytes(value)
+    override fun nextBytes(receiver: Random.Default, value: Int): ByteArray {
+        limits.checkSize(value)
+        return receiver.nextBytes(value)
+    }
 
     ///////////////////////////////////////////////////////////////////////////
     // Base64
@@ -1004,4 +1063,21 @@ internal class StdlibServerService(private val limits: ServerLimits) : StdlibFau
     override fun encode(receiver: Base64.Default, value: ByteArray): String = receiver.encode(value)
 
     override fun decode(receiver: Base64.Default, value: String): ByteArray = receiver.decode(value)
+}
+
+///////////////////////////////////////////////////////////////////////////
+// Utilities
+///////////////////////////////////////////////////////////////////////////
+
+// The occurrences of a text that is not empty, without overlaps, like replace finds them.
+private fun String.occurrences(value: String): Int {
+    var count = 0
+    var index = indexOf(value)
+
+    while (index >= 0) {
+        count++
+        index = indexOf(value, index + value.length)
+    }
+
+    return count
 }

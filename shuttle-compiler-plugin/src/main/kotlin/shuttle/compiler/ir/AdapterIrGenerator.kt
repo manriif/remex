@@ -3,7 +3,6 @@ package shuttle.compiler.ir
 import org.jetbrains.kotlin.ir.types.isUnit
 import org.jetbrains.kotlin.ir.builders.irShort
 import org.jetbrains.kotlin.descriptors.ClassKind
-import shuttle.compiler.fir.adapter.KotlinPrimitiveArrays
 import org.jetbrains.kotlin.backend.common.extensions.DeclarationFinder
 import org.jetbrains.kotlin.backend.common.extensions.IrPluginContext
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
@@ -76,11 +75,12 @@ import org.jetbrains.kotlin.name.CallableId
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.util.OperatorNameConventions
+import shuttle.compiler.KotlinBuiltins
+import shuttle.compiler.KotlinPrimitiveArrays
+import shuttle.compiler.KotlinTuples
 import shuttle.compiler.Kotlinx
 import shuttle.compiler.Shuttle
 import shuttle.compiler.fir.adapter.AdapterDeclarationExtension
-import shuttle.compiler.fir.adapter.KotlinBuiltins
-import shuttle.compiler.fir.adapter.KotlinTuples
 
 internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : IrVisitorVoid() {
 
@@ -96,8 +96,12 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
     // The fields keeping the cases of sealed models, added once the traversal is done, since it
     // walks the declarations they join.
     private val caches = mutableListOf<IrField>()
+    private val adapterCaches = AdapterCaches(pluginContext)
 
-    fun addCaches() = caches.forEach { field -> field.parentAsClass.declarations += field }
+    fun addCaches() {
+        caches.forEach { field -> field.parentAsClass.declarations += field }
+        adapterCaches.add()
+    }
 
     override fun visitElement(element: IrElement) {
         if (element is IrDeclaration || element is IrFile) {
@@ -134,6 +138,10 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
         try {
             enter(declaration)
             generate(declaration)
+
+            if (declaration.isGenerated) {
+                adapterCaches.cache(declaration)
+            }
         } finally {
             substitution = emptyMap()
             argumentAdapters = emptyMap()
@@ -1729,6 +1737,17 @@ internal class AdapterIrGenerator(private val pluginContext: IrPluginContext) : 
 
         val twinArguments = (twin as IrSimpleType).arguments.map { it.typeOrFail }
         val modelArguments = twinArguments.map { kotlinType(it, finder) }
+
+        // The adapter building a generic model is that of a field of the same model with the same
+        // arguments, so a model holding itself, like Tree<T>.children, keeps one adapter.
+        val self = argumentAdapters.values.firstOrNull()?.first
+        val own = adapter.typeParameters.filterIndexed { index, _ -> index % 2 == 1 }
+
+        if (self?.type?.classOrNull?.owner == adapter &&
+            twinArguments.map { (it as? IrSimpleType)?.classifier } == own.map { it.symbol }
+        ) {
+            return irGet(self)
+        }
 
         val adapters = twinArguments.zip(modelArguments) { argument, modelArgument ->
             adapterOf(argument, modelArgument, reference, finder, export)

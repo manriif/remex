@@ -1,11 +1,12 @@
 package shuttle.client.stream
 
+import kotlinx.coroutines.flow.Flow
 import shuttle.client.field.FieldEncoder
 import shuttle.client.field.FieldGetter
 
 // The adapter of its elements finds their layout again in a flow nesting itself.
 internal class Stream<Input, T>(
-    private val getter: FieldGetter<Input, StreamSource<T>>,
+    private val getter: FieldGetter<Input, Flow<T>>,
     val adapter: Any,
     layout: () -> StreamLayout<T>
 ) {
@@ -19,5 +20,5 @@ internal class Stream<Input, T>(
         get() = layout.streams
 
     // Read anew on each collection.
-    fun source(input: Input): StreamSource<T> = getter.get(input)
+    fun source(input: Input): Flow<T> = getter.get(input)
 }

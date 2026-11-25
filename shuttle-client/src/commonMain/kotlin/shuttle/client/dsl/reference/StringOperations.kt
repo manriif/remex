@@ -2,11 +2,6 @@
 
 package shuttle.client.dsl.reference
 
-import shuttle.reference.ListReference
-import shuttle.client.compiler.literal.LiteralScopeImpl
-import shuttle.client.compiler.reference.chars
-import shuttle.client.compiler.reference.lines
-import shuttle.client.compiler.reference.split
 import shuttle.client.compiler.reference.impl
 import shuttle.reference.BooleanReference
 import shuttle.reference.CharReference

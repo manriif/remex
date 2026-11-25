@@ -12,7 +12,7 @@ import org.jetbrains.kotlin.fir.types.ConeKotlinType
 import org.jetbrains.kotlin.fir.types.constructClassLikeType
 import org.jetbrains.kotlin.fir.types.type
 import org.jetbrains.kotlin.name.ClassId
-import shuttle.compiler.fir.adapter.KotlinTuples
+import shuttle.compiler.KotlinTuples
 import shuttle.compiler.fir.adapter.Twin
 
 // A type a value holds, with the types holding it, outermost first: those it is a type argument

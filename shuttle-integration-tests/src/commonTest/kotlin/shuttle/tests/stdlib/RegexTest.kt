@@ -19,7 +19,6 @@ import shuttle.client.stdlib.dsl.Replace
 import shuttle.client.stdlib.dsl.ReplaceFirst
 import shuttle.client.stdlib.dsl.Split
 import shuttle.client.stdlib.dsl.SplitToSequence
-import shuttle.client.stdlib.dsl.ToList
 import shuttle.client.stdlib.dsl.ToRegex
 import shuttle.client.stdlib.dsl.Value
 import shuttle.tests.roundTrip

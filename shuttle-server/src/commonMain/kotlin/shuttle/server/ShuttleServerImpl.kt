@@ -20,6 +20,8 @@ import shuttle.transport.Connection
 import shuttle.transport.ConnectionClosedException
 import shuttle.transport.ServerTransport
 import shuttle.utils.closeable.AtomicCloseableScope
+import shuttle.utils.concurrent.DefaultDispatcher
+import kotlin.coroutines.ContinuationInterceptor
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
@@ -35,6 +37,9 @@ internal class ShuttleServerImpl<C : Connection>(
     AtomicCloseableScope() {
 
     private val coroutineScope = CoroutineScope(coroutineContext + SupervisorJob())
+
+    private val dispatcher =
+        coroutineContext[ContinuationInterceptor] as? CoroutineDispatcher ?: DefaultDispatcher
     private val services = factory.entries()
     private val counter = ResourceCounter()
     private val programs = ProgramCache(PROGRAM_CACHE_BYTES)
@@ -83,6 +88,7 @@ internal class ShuttleServerImpl<C : Connection>(
 
     private fun options(connection: C) = SessionOptions(
         limits = limits(connection),
+        dispatcher = dispatcher,
         blockingDispatcher = blockingDispatcher,
         programs = programs,
         onCloseFailure = observer::closeFailed,

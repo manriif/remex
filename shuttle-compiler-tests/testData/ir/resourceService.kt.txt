@@ -13,11 +13,11 @@ class DatabaseClientService : DatabaseClientServiceInlines, Faults {
       internal get
 
     internal val name$b8dceb48: Invocable<ResourceHandle<Connection>, ResourceReference<Connection>, StringReference, String>
-      field = registrars.<get-functions>().create<ResourceHandle<Connection>, ResourceReference<Connection>, StringReference, String>(receiver = "Connection", name = "name", signature = -929764353306366631L, suspend = false, importAdapter = Companion.of<Connection>(), descriptor = Companion.of<Connection>(), exportAdapter = BuiltinAdapters.<get-String>())
+      field = registrars.<get-functions>().create<ResourceHandle<Connection>, ResourceReference<Connection>, StringReference, String>(receiver = "Connection", name = "name", signature = 3035469629968515690L, suspend = false, importAdapter = Companion.of<Connection>(), descriptor = Companion.of<Connection>(), exportAdapter = BuiltinAdapters.<get-String>())
       internal get
 
     internal val query$ad99b496: Invocable<Queryad99b496Input, Import, IntReference, Int>
-      field = registrars.<get-functions>().create<Queryad99b496Input, Import, IntReference, Int>(receiver = "Connection", name = "query", signature = -1882075946134826760L, suspend = false, importAdapter = Companion, descriptor = Companion, exportAdapter = BuiltinAdapters.<get-Int>())
+      field = registrars.<get-functions>().create<Queryad99b496Input, Import, IntReference, Int>(receiver = "Connection", name = "query", signature = -1698330285617836860L, suspend = false, importAdapter = Companion, descriptor = Companion, exportAdapter = BuiltinAdapters.<get-Int>())
       internal get
 
     internal constructor(service: DatabaseClientService, registrars: ClientServiceRegistrars) /* primary */ {
@@ -85,12 +85,12 @@ class DatabaseServerService : DatabaseServerServiceFunctions, Connection, Databa
         writer.writeResource(value = service.open(value = tmp_0))
       }
 )
-      registrars.<get-functions>().create(receiver = "Connection", name = "name", signature = -929764353306366631L, call = local fun <anonymous>(service: DatabaseServerService, reader: CallArgumentReader, writer: FunctionResultWriter) {
+      registrars.<get-functions>().create(receiver = "Connection", name = "name", signature = 3035469629968515690L, call = local fun <anonymous>(service: DatabaseServerService, reader: CallArgumentReader, writer: FunctionResultWriter) {
         val tmp_1: DatabaseConnection = reader.readResource<DatabaseConnection>(type = DatabaseConnection::class)
         writer.writeString(value = service.name(receiver = tmp_1))
       }
 )
-      registrars.<get-functions>().create(receiver = "Connection", name = "query", signature = -1882075946134826760L, call = local fun <anonymous>(service: DatabaseServerService, reader: CallArgumentReader, writer: FunctionResultWriter) {
+      registrars.<get-functions>().create(receiver = "Connection", name = "query", signature = -1698330285617836860L, call = local fun <anonymous>(service: DatabaseServerService, reader: CallArgumentReader, writer: FunctionResultWriter) {
         val tmp_2: DatabaseConnection = reader.readResource<DatabaseConnection>(type = DatabaseConnection::class)
         val tmp_3: String = reader.readString()
         writer.writeInt(value = service.query(receiver = tmp_2, sql = tmp_3))
@@ -244,4 +244,3 @@ interface DatabaseServerServiceHandles {
     get
 
 }
-

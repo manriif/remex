@@ -3,17 +3,11 @@
 package shuttle.client.dsl
 
 import shuttle.reference.CharReference
-import kotlin.jvm.JvmName
 import shuttle.client.dsl.reference.StringBuilderReference
 import shuttle.reference.SetReference
-import shuttle.reference.DoubleReference
-import shuttle.reference.ShortReference
 import shuttle.reference.ByteReference
 import shuttle.client.dsl.reference.MutableEntryReference
-import shuttle.client.compiler.reference.view
-import shuttle.client.compiler.reference.impl
 import shuttle.client.adapter.ReferenceImportAdapter
-import shuttle.client.compiler.literal.LiteralScopeImpl
 import shuttle.client.dsl.reference.ComparatorReference
 import shuttle.client.dsl.reference.MutableCollectionReference
 import shuttle.client.dsl.reference.MutableListReference
@@ -26,7 +20,6 @@ import shuttle.reference.CollectionReference
 import shuttle.reference.IntReference
 import shuttle.reference.ListReference
 import shuttle.reference.MapReference
-import shuttle.reference.NumberReference
 import shuttle.reference.OptionalReference
 import shuttle.reference.StringReference
 import shuttle.reference.ByteArrayReference

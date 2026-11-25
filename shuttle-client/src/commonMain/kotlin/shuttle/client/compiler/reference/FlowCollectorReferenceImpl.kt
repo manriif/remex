@@ -4,7 +4,9 @@ import shuttle.adapter.ExportAdapter
 import shuttle.client.field.leaves
 import shuttle.client.compiler.block.Block
 import shuttle.client.compiler.block.Operand
+import shuttle.client.compiler.block.Task
 import shuttle.client.compiler.reference.operand.emitLeaf
+import shuttle.client.compiler.variable.LocalVariable
 import shuttle.client.toShortChecking
 import shuttle.internal.instruction.EmitStreamInstruction
 import shuttle.internal.value.ValueType
@@ -26,8 +28,13 @@ internal class FlowCollectorReferenceImpl<E>(
 
     fun emit(block: Block<*>, element: E) {
         val fields = leaves(element)
+        val operand = operand
 
-        operand.emit(block)
+        if (operand is ProducerCollector && block.task === operand.task) {
+            operand.load(block)
+        } else {
+            operand.emit(block)
+        }
 
         fields.asReversed().forEach { field ->
             field.emit(block)
@@ -49,6 +56,23 @@ internal class FlowCollectorReferenceImpl<E>(
             leavesOf(element).map { it.operand }
         }
     }
+}
+
+// The collector of a producer. When only its own task emits through it, its collection may run
+// the producer in place. Any other use lets it escape: another task, a lambda or a function may
+// emit through it while the producer runs.
+internal class ProducerCollector(private val local: LocalVariable<*>, val task: Task) : Operand {
+
+    var escapes: Boolean = false
+        private set
+
+    override fun emit(block: Block<*>) {
+        escapes = true
+        local.emit(block)
+    }
+
+    // An emit of its own task.
+    fun load(block: Block<*>) = local.emit(block)
 }
 
 @Suppress("UNCHECKED_CAST")

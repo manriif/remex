@@ -110,10 +110,10 @@ public abstract interface class shuttle/server/adapter/ResourceArgumentReader : 
 	public abstract fun readNullableList (Lkotlin/jvm/functions/Function1;)Ljava/util/List;
 	public abstract fun readNullableMap (Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Ljava/util/Map;
 	public abstract fun readNullableResource (Lkotlin/reflect/KClass;)Ljava/lang/AutoCloseable;
-	public abstract fun readNullableSealed (SLjava/util/List;)Ljava/lang/Object;
+	public abstract fun readNullableSealed (SILkotlin/jvm/functions/Function2;)Ljava/lang/Object;
 	public abstract fun readNullableSet (Lkotlin/jvm/functions/Function1;)Ljava/util/Set;
 	public abstract fun readResource (Lkotlin/reflect/KClass;)Ljava/lang/AutoCloseable;
-	public abstract fun readSealed (SLjava/util/List;)Ljava/lang/Object;
+	public abstract fun readSealed (SILkotlin/jvm/functions/Function2;)Ljava/lang/Object;
 	public abstract fun readSet (Lkotlin/jvm/functions/Function1;)Ljava/util/Set;
 }
 

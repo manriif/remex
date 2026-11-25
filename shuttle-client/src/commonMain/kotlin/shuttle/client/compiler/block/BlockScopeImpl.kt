@@ -29,14 +29,11 @@ import shuttle.client.compiler.reference.FaultReferenceImpl
 import shuttle.client.compiler.reference.OptionalReferenceImpl
 import shuttle.client.compiler.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.client.compiler.reference.capability.numeric
-import shuttle.client.compiler.reference.emptyList
-import shuttle.client.compiler.reference.first
 import shuttle.client.compiler.reference.impl
 import shuttle.client.compiler.reference.leavesOf
 import shuttle.client.compiler.reference.mapLeaves
 import shuttle.client.compiler.reference.operand.CreateThrowableOperand
 import shuttle.client.compiler.reference.optionalOf
-import shuttle.client.compiler.reference.zip
 import shuttle.client.compiler.variable.LocalVariable
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.BlockScope.MutableProperty
@@ -72,7 +69,6 @@ import shuttle.client.invocable.InvocableImpl.Companion.impl
 import shuttle.client.invocable.InvocableProgram
 import shuttle.internal.instruction.CloseResourceInstruction
 import shuttle.internal.instruction.EchoRuntimeInstruction
-import shuttle.internal.instruction.IfFalseJumpInstruction
 import shuttle.internal.instruction.IfTrueJumpInstruction
 import shuttle.internal.instruction.ToJumpInstruction
 import shuttle.reference.ArrayReference
@@ -639,14 +635,13 @@ internal class BlockScopeImpl<R : Any>(
         val block = scopeBlock.child("while")
         val flow = IterationFlow(block)
 
+        // The condition comes after the body, so an iteration takes a single jump.
+        block.addInstruction { ToJumpInstruction(flow.conditionLabel.index) }
+        flow.applyBody(body)
+
         flow.applyCondition {
             condition.impl.operand.emit(block)
-            block.addInstruction { IfFalseJumpInstruction(flow.endLabel.index) }
-        }
-
-        flow.applyBody { loop ->
-            body(loop)
-            block.addInstruction { ToJumpInstruction(flow.conditionLabel.index) }
+            block.addInstruction { IfTrueJumpInstruction(flow.bodyLabel.index) }
         }
     }
 
@@ -668,21 +663,21 @@ internal class BlockScopeImpl<R : Any>(
         collection: CollectionReference<T>,
         body: BlockScope<R>.(control: LoopControl, value: T) -> Unit
     ) = notClosed {
-        collection.impl.asFlow().loop(scopeBlock.child("for"), body)
+        collection.impl.asFlow().loop(scopeBlock.child("for"), body, closes = false)
     }
 
     override fun <K, V> For(
         map: MapReference<K, V>,
         body: BlockScope<R>.(control: LoopControl, entry: Map.Entry<K, V>) -> Unit
     ) = notClosed {
-        map.impl.asFlow().loop(scopeBlock.child("for"), body)
+        map.impl.asFlow().loop(scopeBlock.child("for"), body, closes = false)
     }
 
     override fun <T> For(
         array: ArrayReference<T>,
         body: BlockScope<R>.(control: LoopControl, value: T) -> Unit
     ) = notClosed {
-        array.impl.asFlow().loop(scopeBlock.child("for"), body)
+        array.impl.asFlow().loop(scopeBlock.child("for"), body, closes = false)
     }
     ///////////////////////////////////////////////////////////////////////////
     // Resources

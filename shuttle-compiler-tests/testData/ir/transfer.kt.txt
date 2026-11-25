@@ -167,6 +167,7 @@ class ProgramRow {
   }
 
   companion object Companion : ReferenceTransferAdapter<ProgramRow, Transfer> {
+    private var adapterCache0: CompositeAdapter<Instant, InstantMapper, InstantParts, Transfer>?
     private constructor() /* primary */ {
       super/*Any*/()
       /* <init>() */
@@ -174,19 +175,59 @@ class ProgramRow {
     }
 
     override fun Converter.convert(export: Transfer): ProgramRow {
-      return ProgramRow(id = <this>.<get-intValue>(/* <this> = export.<get-id>() */), name = <this>.<get-optionalStringValue>(/* <this> = export.<get-name>() */), nested = <this>.modelValue<Transfer, ProgramNested>(/* <this> = export.<get-nested>(), */ adapter = Companion), at = <this>.optionalModelValue<CompositeReference<Instant, InstantMapper>, Instant>(/* <this> = export.<get-at>(), */ adapter = CompositeAdapter<Instant, InstantMapper, InstantParts, Transfer>(mapper = InstantMapper, transfer = Companion)))
+      return ProgramRow(id = <this>.<get-intValue>(/* <this> = export.<get-id>() */), name = <this>.<get-optionalStringValue>(/* <this> = export.<get-name>() */), nested = <this>.modelValue<Transfer, ProgramNested>(/* <this> = export.<get-nested>(), */ adapter = Companion), at = <this>.optionalModelValue<CompositeReference<Instant, InstantMapper>, Instant>(/* <this> = export.<get-at>(), */ adapter = { // BLOCK
+        val tmp_0: CompositeAdapter<Instant, InstantMapper, InstantParts, Transfer>? = Companion.#adapterCache0
+        when {
+          EQEQ(arg0 = tmp_0, arg1 = null) -> { // BLOCK
+            val tmp_1: CompositeAdapter<Instant, InstantMapper, InstantParts, Transfer> = CompositeAdapter<Instant, InstantMapper, InstantParts, Transfer>(mapper = InstantMapper, transfer = Companion)
+            Companion.#adapterCache0 = tmp_1
+            tmp_1
+          }
+          else -> tmp_0 /*as CompositeAdapter<Instant, InstantMapper, InstantParts, Transfer> */
+        }
+      }))
     }
 
     override fun ReferenceImporter<ProgramRow>.create(): Transfer {
-      return Transfer(id = <this>.importInt(property = ProgramRow::id), name = <this>.importOptionalString(property = ProgramRow::name), nested = <this>.importModel<ProgramNested, Transfer>(property = ProgramRow::nested, adapter = Companion), at = <this>.importOptionalModel<Instant, CompositeReference<Instant, InstantMapper>>(property = ProgramRow::at, adapter = CompositeAdapter<Instant, InstantMapper, InstantParts, Transfer>(mapper = InstantMapper, transfer = Companion)))
+      return Transfer(id = <this>.importInt(property = ProgramRow::id), name = <this>.importOptionalString(property = ProgramRow::name), nested = <this>.importModel<ProgramNested, Transfer>(property = ProgramRow::nested, adapter = Companion), at = <this>.importOptionalModel<Instant, CompositeReference<Instant, InstantMapper>>(property = ProgramRow::at, adapter = { // BLOCK
+        val tmp_2: CompositeAdapter<Instant, InstantMapper, InstantParts, Transfer>? = Companion.#adapterCache0
+        when {
+          EQEQ(arg0 = tmp_2, arg1 = null) -> { // BLOCK
+            val tmp_3: CompositeAdapter<Instant, InstantMapper, InstantParts, Transfer> = CompositeAdapter<Instant, InstantMapper, InstantParts, Transfer>(mapper = InstantMapper, transfer = Companion)
+            Companion.#adapterCache0 = tmp_3
+            tmp_3
+          }
+          else -> tmp_2 /*as CompositeAdapter<Instant, InstantMapper, InstantParts, Transfer> */
+        }
+      }))
     }
 
     override fun Exporter<Transfer>.describe(): Transfer {
-      return Transfer(id = <this>.exportInt(property = Transfer::id), name = <this>.exportOptionalString(property = Transfer::name), nested = <this>.exportModel<Transfer>(property = Transfer::nested, adapter = Companion), at = <this>.exportOptionalModel<CompositeReference<Instant, InstantMapper>>(property = Transfer::at, adapter = CompositeAdapter<Instant, InstantMapper, InstantParts, Transfer>(mapper = InstantMapper, transfer = Companion)))
+      return Transfer(id = <this>.exportInt(property = Transfer::id), name = <this>.exportOptionalString(property = Transfer::name), nested = <this>.exportModel<Transfer>(property = Transfer::nested, adapter = Companion), at = <this>.exportOptionalModel<CompositeReference<Instant, InstantMapper>>(property = Transfer::at, adapter = { // BLOCK
+        val tmp_4: CompositeAdapter<Instant, InstantMapper, InstantParts, Transfer>? = Companion.#adapterCache0
+        when {
+          EQEQ(arg0 = tmp_4, arg1 = null) -> { // BLOCK
+            val tmp_5: CompositeAdapter<Instant, InstantMapper, InstantParts, Transfer> = CompositeAdapter<Instant, InstantMapper, InstantParts, Transfer>(mapper = InstantMapper, transfer = Companion)
+            Companion.#adapterCache0 = tmp_5
+            tmp_5
+          }
+          else -> tmp_4 /*as CompositeAdapter<Instant, InstantMapper, InstantParts, Transfer> */
+        }
+      }))
     }
 
     operator fun invoke(id: IntReference, name: OptionalReference<StringReference>, nested: Transfer, at: OptionalReference<CompositeReference<Instant, InstantMapper>>): Transfer {
-      return Transfer(id = id, name = optionalField<StringReference>(value = name, adapter = BuiltinAdapters.<get-NullableString>()), nested = nested, at = optionalField<CompositeReference<Instant, InstantMapper>>(value = at, adapter = CompositeAdapter<Instant, InstantMapper, InstantParts, Transfer>(mapper = InstantMapper, transfer = Companion)))
+      return Transfer(id = id, name = optionalField<StringReference>(value = name, adapter = BuiltinAdapters.<get-NullableString>()), nested = nested, at = optionalField<CompositeReference<Instant, InstantMapper>>(value = at, adapter = { // BLOCK
+        val tmp_6: CompositeAdapter<Instant, InstantMapper, InstantParts, Transfer>? = Companion.#adapterCache0
+        when {
+          EQEQ(arg0 = tmp_6, arg1 = null) -> { // BLOCK
+            val tmp_7: CompositeAdapter<Instant, InstantMapper, InstantParts, Transfer> = CompositeAdapter<Instant, InstantMapper, InstantParts, Transfer>(mapper = InstantMapper, transfer = Companion)
+            Companion.#adapterCache0 = tmp_7
+            tmp_7
+          }
+          else -> tmp_6 /*as CompositeAdapter<Instant, InstantMapper, InstantParts, Transfer> */
+        }
+      }))
     }
 
   }

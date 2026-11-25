@@ -8,8 +8,6 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Deferred
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
@@ -21,45 +19,49 @@ import kotlinx.coroutines.withContext
 import shuttle.LimitExceededException
 import shuttle.internal.instruction.ProduceStreamInstruction
 import shuttle.internal.session.FlowClosure
-import shuttle.internal.session.Layout
 import shuttle.internal.session.Leaf
 import shuttle.internal.value.ValueType
 import shuttle.server.ExpiredLambdaException
 import shuttle.server.ServerLimits
 import shuttle.server.adapter.FunctionArgumentReader
 import shuttle.server.adapter.FunctionResultWriter
-import shuttle.server.adapter.ResourceArgumentReader
-import shuttle.server.composite.CompositeOrder
-import shuttle.server.fault.BoundFaults
-import shuttle.server.fault.ServerFault
-import shuttle.server.function.ServerFunction
 import shuttle.server.resource.ResourceKey
-import shuttle.server.resource.SessionResources
-import shuttle.transport.Writer
 
 // One run of an installed program: its tasks, the handles they share and the exports.
-// Tasks run concurrently on a single thread, so they share their state without locks.
+// Tasks run concurrently on its dispatcher, a single thread, so they share their state without
+// locks. So do the streams a service function reads or writes.
 internal class Invocation(
     val program: InstalledProgram,
     val host: InvocationHost,
+    val dispatcher: CoroutineDispatcher,
     val blockingDispatcher: CoroutineDispatcher,
     val limits: ServerLimits
 ) {
 
-    // Tasks run on it, and so do the streams a service function reads or writes.
-    val dispatcher = Dispatchers.Default.limitedParallelism(1)
-
     // The instructions left before the invocation fails. Each flow element it exchanges with the
-    // client gives them back, and so does each event of its lambdas.
+    // client gives them back, and so does each event of its lambdas. They are spent from an Int
+    // slice, since Kotlin/JS emulates the arithmetic of a Long.
+    private var slice = 0
     private var budget = limits.instructions
 
     fun spend() {
-        if (--budget < 0) {
-            throw LimitExceededException(ServerLimits::instructions.name)
+        if (--slice < 0) {
+            nextSlice()
         }
     }
 
+    private fun nextSlice() {
+        if (budget <= 0) {
+            throw LimitExceededException(ServerLimits::instructions.name)
+        }
+
+        val taken = minOf(budget, Int.MAX_VALUE.toLong()).toInt()
+        budget -= taken
+        slice = taken - 1
+    }
+
     private fun refill() {
+        slice = 0
         budget = limits.instructions
     }
 
@@ -67,7 +69,7 @@ internal class Invocation(
     private var nextCollection = 0L
 
     // The open collections of client flows, whose current elements open nested flows.
-    private val clientCollections = mutableMapOf<Long, Collection.Client>()
+    private val clientCollections = mutableMapOf<Long, FlowCollection.Client>()
     private var nextVariable = 0
 
     // The variables a collected closure restored, by the id they had when it was captured.
@@ -98,7 +100,7 @@ internal class Invocation(
     suspend fun collect(closure: FlowClosure) {
         val flow = produced(closure)
         val collector = handle(CollectorTarget.Client(FlowClosure.COLLECTOR))
-        val task = Task(this, flow.entry, flow.locals.copyOf(), listOf(collector))
+        val task = Task(this, flow.entry, flow.locals.copyOf(), ArrayDeque(listOf(collector)))
 
         val _ = execute(task) { task.run() }
     }
@@ -122,7 +124,7 @@ internal class Invocation(
     fun variable(value: RuntimeValue): Task.Cell = Task.Cell(nextVariable++, value)
 
     fun export(index: Short, value: RuntimeValue) {
-        val layout = program.layouts.locals[index] ?: invalid("Local $index is not an export")
+        val layout = program.layouts.exports[index] ?: invalid("Local $index is not an export")
         exports += Export(layout, value)
     }
 
@@ -136,7 +138,7 @@ internal class Invocation(
     }
 
     // A resource the program closed. Shuttle no longer keeps it.
-    suspend fun close(resource: AutoCloseable) {
+    fun close(resource: AutoCloseable) {
         owned -= ResourceKey(resource)
         host.forget(resource)
         resource.close()
@@ -160,10 +162,10 @@ internal class Invocation(
 
     // The tasks whose service function calls are in progress. A lambda runs only during one of
     // them, so never once the program left its functions.
-    private val callers = mutableListOf<Task>()
+    internal val callers = mutableListOf<Task>()
 
     // The task of the call running alone, one that never suspends.
-    private var aloneTask: Task? = null
+    internal var aloneTask: Task? = null
 
     // The call a lambda that is not suspend comes from: the one running alone, else the only one
     // in progress. Unknown while several tasks are in calls that suspend.
@@ -173,7 +175,7 @@ internal class Invocation(
     // The program throwables lambdas failed with, as service functions saw them.
     private val lambdaFailures = mutableListOf<RuntimeThrowable>()
 
-    suspend fun <T> calling(task: Task, alone: Boolean, call: suspend () -> T): T {
+    inline fun <T> calling(task: Task, alone: Boolean, call: () -> T): T {
         val previous = aloneTask
         callers += task
 
@@ -253,17 +255,28 @@ internal class Invocation(
     }
 
     // Closes the resources functions returned during an event, which nothing exports.
-    private suspend fun closeCreated(before: Set<ResourceKey>) {
+    private fun closeCreated(before: Set<ResourceKey>) {
         val created = owned.filter { it !in before }
         owned.removeAll(created.toSet())
 
-        withContext(NonCancellable) { host.closeUnkept(created.map { it.resource }) }
+        host.closeUnkept(created.map { it.resource })
     }
 
-    // The throwable the service function sees, rebuilt here once.
+    // The throwable the service function sees, rebuilt here once. Kept while a call may rethrow
+    // it.
     fun lambdaFailed(throwable: RuntimeThrowable): Throwable {
-        lambdaFailures += throwable
+        if (callers.isNotEmpty()) {
+            lambdaFailures += throwable
+        }
+
         return throwable.throwable
+    }
+
+    // A call ended. Once none is in progress, no function rethrows a lambda failure.
+    fun leftCall() {
+        if (callers.isEmpty()) {
+            lambdaFailures.clear()
+        }
     }
 
     // The program throwable a lambda failed with, when the function rethrows its throwable.
@@ -286,7 +299,7 @@ internal class Invocation(
 
         when (val reply = host.callback(callback.index, leaves)) {
             is CallbackReply.Result -> {
-                result(CallbackResultReader(ArrayDeque(reply.leaves.asReversed())))
+                result(CallbackResultReader(reply.leaves))
             }
 
             is CallbackReply.Failed -> throw lambdaFailed(reply.throwable)
@@ -299,20 +312,39 @@ internal class Invocation(
 
     // The producer starts with the collector on its stack, called from what opens it like a Kotlin
     // flow. It ends the handoff when it ends, with its failure if it failed.
-    private fun produce(source: FlowSource.Produced, opener: Task?): Collection.Produced {
+    private fun produce(source: FlowSource.Produced, opener: Task?): FlowCollection.Produced {
         source.capacity?.let(limits::checkBuffer)
 
         val handoff = Handoff(source.capacity)
         val collector = handle(CollectorTarget.Produced(handoff))
         val caller = opener?.frames.orEmpty()
-        val task = Task(this, source.entry, source.locals.copyOf(), listOf(collector), caller)
+
+        val task = Task(
+            invocation = this,
+            next = source.entry,
+            locals = source.locals.copyOf(),
+            stack = ArrayDeque(listOf(collector)),
+            caller = caller
+        )
+
         val producer = scope.async(task) { task.run() }
 
         producer.invokeOnCompletion { cause ->
             handoff.close(cause?.takeUnless { it is CancellationException })
         }
 
-        return Collection.Produced(handoff, producer)
+        return FlowCollection.Produced(handoff, producer)
+    }
+
+    // A producer emitting only from its own task runs inside its collection, one element at a
+    // time, like a Kotlin flow inside the collection of its collector.
+    private fun stepped(source: FlowSource.Produced, opener: Task?): FlowCollection.Stepped {
+        val stack = ArrayDeque<RuntimeValue>()
+        val caller = opener?.frames.orEmpty()
+        val producer = Task(this, source.entry, source.locals.copyOf(), stack, caller)
+
+        stack += handle(CollectorTarget.Stepped(producer))
+        return FlowCollection.Stepped(producer)
     }
 
     // The flow of a closure, with its captured locals. A flow among them is a closure too.
@@ -341,7 +373,14 @@ internal class Invocation(
         }
 
         val end = produce.endIndex.toInt()
-        return FlowSource.Produced(this, closure.entry, end, locals, closure.capacity)
+        return FlowSource.Produced(
+            invocation = this,
+            entry = closure.entry,
+            end = end,
+            locals = locals,
+            stepped = produce.stepped,
+            capacity = closure.capacity
+        )
     }
 
     // A captured value. A flow becomes a producer again, inside a collection too.
@@ -367,7 +406,7 @@ internal class Invocation(
 
     // A nested flow opens from the current element of its collection only, like the client keeps
     // only that element.
-    suspend fun open(source: FlowSource, opener: Task?): Collection = when (source) {
+    suspend fun open(source: FlowSource, opener: Task?): FlowCollection = when (source) {
         is Client -> {
             source.parent?.let { parent ->
                 val collection = clientCollections[parent.collection]
@@ -378,16 +417,20 @@ internal class Invocation(
             }
 
             val id = nextCollection++
-            Collection.Client(id, host.open(id, source)).also { clientCollections[id] = it }
+            FlowCollection.Client(id, host.open(id, source)).also { clientCollections[id] = it }
         }
 
-        is Produced -> produce(source, opener)
-        is FlowSource.Listed -> Collection.Listed(source.elements.iterator())
+        is Produced -> if (source.stepped && source.capacity == null) {
+            stepped(source, opener)
+        } else {
+            produce(source, opener)
+        }
+        is FlowSource.Listed -> FlowCollection.Listed(source.elements.iterator())
     }
 
     // The next element, or null at the end.
     // A failed client flow fails here with its fault, a failed producer rethrows its failure.
-    suspend fun next(collection: Collection): Element? = when (collection) {
+    suspend fun next(collection: FlowCollection, consumer: Task?): Element? = when (collection) {
         is Client -> when (val reply = collection.elements.next()) {
             is Next -> {
                 val parent = FlowSource.Parent(collection.id, collection.sequence++)
@@ -401,11 +444,12 @@ internal class Invocation(
         }
 
         is Produced -> collection.handoff.next()
-        is Collection.Listed -> collection.elements.takeIf { it.hasNext() }?.next()
+        is FlowCollection.Stepped -> collection.next(consumer)
+        is FlowCollection.Listed -> collection.next()
     }
 
     // Closing a channel before its end cancels its producer.
-    suspend fun close(collection: Collection) = when (collection) {
+    suspend fun close(collection: FlowCollection, consumer: Task?) = when (collection) {
         is Client -> {
             clientCollections -= collection.id
             host.close(collection.id)
@@ -416,7 +460,9 @@ internal class Invocation(
             collection.producer.cancel()
         }
 
-        is Collection.Listed -> Unit
+        is FlowCollection.Stepped -> collection.close(consumer)
+
+        is FlowCollection.Listed -> Unit
     }
 
     suspend fun emit(target: CollectorTarget, leaves: List<RuntimeValue>) = when (target) {
@@ -426,6 +472,10 @@ internal class Invocation(
         }
 
         is Produced -> target.handoff.emit(Element(leaves))
+
+        is CollectorTarget.Stepped -> {
+            invalid("A flow its collection runs in place emits only from its own task")
+        }
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -435,7 +485,7 @@ internal class Invocation(
     // A collection gets a handle when the program builds it, so its size is checked here.
     fun handle(value: Any): RuntimeValue {
         when (value) {
-            is kotlin.collections.Collection<*> -> limits.checkSize(value.size)
+            is Collection<*> -> limits.checkSize(value.size)
             is Map<*, *> -> limits.checkSize(value.size)
         }
 
@@ -467,7 +517,7 @@ internal class Invocation(
     // The elements of a list or set, or the entries of a map.
     @Suppress("UNCHECKED_CAST")
     fun elements(handle: RuntimeValue): Elements = when (val value = handle.asHandle()) {
-        is kotlin.collections.Collection<*> -> value as Elements
+        is Collection<*> -> value as Elements
         is Map<*, *> -> EntryElements(value as Map<Element, Element>)
         else -> invalid("The handle is not a collection")
     }
@@ -475,7 +525,7 @@ internal class Invocation(
     // What a flow handle reads. A collection or a map reads as a flow too.
     fun source(handle: RuntimeValue): FlowSource = when (val value = handle.asHandle()) {
         is FlowSource -> value
-        is kotlin.collections.Collection<*>, is Map<*, *> -> FlowSource.Listed(elements(handle))
+        is Collection<*>, is Map<*, *> -> FlowSource.Listed(elements(handle))
         else -> invalid("The handle is not a flow")
     }
 
@@ -483,217 +533,3 @@ internal class Invocation(
     fun task(handle: RuntimeValue): Deferred<RuntimeValue?> =
         resolve<Deferred<*>>(handle) as Deferred<RuntimeValue?>
 }
-
-///////////////////////////////////////////////////////////////////////////
-// Host
-///////////////////////////////////////////////////////////////////////////
-
-// What an invocation reaches outside its program.
-internal interface InvocationHost {
-
-    // The input of the local, which the client sent with the invocation.
-    suspend fun import(index: Short): RuntimeValue
-
-    suspend fun echo(message: String)
-
-    fun function(namespace: Short, identifier: Short): ServerFunction
-
-    fun fault(namespace: Short, identifier: Short): ServerFault<*>
-
-    // The concrete faults the session bound to its instances of the services.
-    val faults: BoundFaults
-
-    // The text of a composite one of the services declares, read from its transfer.
-    fun compositeText(key: Long): (ResourceArgumentReader) -> String
-
-    // The order of a composite of a comparable type one of the services declares.
-    fun compositeOrder(key: Long): CompositeOrder<*>
-
-    // The most specific fault that fits, among those of the namespace and of the stdlib service.
-    fun match(throwable: Throwable, namespace: Short?): FaultMatch
-
-    // The nearest concrete fault the client knows, from the matched one up, with its leaves.
-    fun encode(writer: Writer, match: FaultMatch, invocation: Invocation)
-
-    // A flow of the client, whose elements the collection reads.
-    suspend fun open(collection: Long, source: FlowSource.Client): ClientElements
-
-    suspend fun close(collection: Long)
-
-    // The session keeps a resource an element holds, the client receives its id.
-    // A failing client collector fails here with its fault.
-    suspend fun emit(collector: Short, leaves: List<RuntimeValue>)
-
-    // The value of a leaf the client sent, a resource by its id included.
-    suspend fun value(leaf: Leaf?): RuntimeValue
-
-    // A resource closed by the program, which the session may keep.
-    suspend fun forget(resource: AutoCloseable)
-
-    // Whether the invocation ended. A lambda it passed then runs as an event, and the client no
-    // longer answers its requests.
-    val ended: Boolean
-
-    // Whether the session ended, which expires the lambdas of its programs.
-    val expired: Boolean
-
-    // Sends a call of a callback of the client with its values, then waits for its reply.
-    suspend fun callback(index: Short, values: List<RuntimeValue>): CallbackReply
-
-    // The job of the session, below which an event run in place leaves its tasks. The end of the
-    // session cancels and awaits them.
-    val session: Job
-
-    // Closes the resources an event created and nothing kept.
-    suspend fun closeUnkept(resources: List<AutoCloseable>)
-}
-
-// A pushed export, encoded by the layout of its local.
-internal class Export(val layout: Layout, private val value: RuntimeValue) {
-
-    val isFlow: Boolean
-        get() = layout is Layout.Flow
-
-    // A resource leaves the invocation by the id the session keeps it under, a collection as the
-    // leaves of its elements, a flow as its closure or the collection it reads.
-    suspend fun leaf(resources: SessionResources): Leaf? = value.leaf(resources)
-}
-
-// The leaf of a value a fault holds, which is never a resource, a handle nor a flow, since a fault
-// outlives the call raising it.
-@Suppress("UNCHECKED_CAST")
-internal fun RuntimeValue.faultLeaf(): Leaf? = when (this) {
-    is RuntimeValue.OfHandle -> when (val handle = value) {
-        is SealedValue -> Leaf.OfSealed(handle.case, handle.fields.faultLeaves())
-        is Set<*> -> Leaf.OfSet((handle as Elements).map { it.faultLeaves() })
-
-        is Map<*, *> -> Leaf.OfMap(
-            (handle as Map<Element, Element>).entries.map { (key, value) ->
-                key.faultLeaves() to value.faultLeaves()
-            }
-        )
-
-        is kotlin.collections.Collection<*> -> Leaf.OfList((handle as Elements).map {
-            it.faultLeaves()
-        })
-
-        else -> invalid("A fault cannot hold a resource, a handle or a flow")
-    }
-
-    else -> asLeafValue().leaf?.let(Leaf::OfValue)
-}
-
-private fun Element.faultLeaves(): List<Leaf?> = leaves.map { it.faultLeaf() }
-
-// A leaf leaving the invocation. A resource leaves by the id the session keeps it under, a
-// collection as the leaves of its elements, a flow as its closure, a sealed value as its case and
-// the leaves of its fields.
-internal suspend fun RuntimeValue.leaf(resources: SessionResources): Leaf? =
-    if (this is RuntimeValue.OfHandle) handleLeaf(this, resources) else valueLeaf()
-
-// The resources a handle holds are kept first, then its flows closed over, so a flow finds the
-// resources it reads kept. The leaves are built after, without suspending for each of them.
-private suspend fun handleLeaf(handle: RuntimeValue.OfHandle, resources: SessionResources): Leaf? {
-    val held = mutableListOf<Any>()
-    handle.collectHeld(held)
-
-    val kept = HashMap<Any, Leaf>()
-
-    held.forEach { value ->
-        if (value is AutoCloseable) {
-            kept[ResourceKey(value)] = Leaf.OfResource(resources.keep(value))
-        }
-    }
-
-    held.forEach { value ->
-        if (value is FlowSource.Produced) {
-            kept[value] = Leaf.OfFlow(value.closure(resources))
-        }
-    }
-
-    return handle.leafOf(kept)
-}
-
-private fun RuntimeValue.valueLeaf(): Leaf? = asLeafValue().leaf?.let(Leaf::OfValue)
-
-// The resources and flows a value holds, in its elements too.
-@Suppress("UNCHECKED_CAST")
-private fun RuntimeValue.collectHeld(held: MutableList<Any>) {
-    if (this !is RuntimeValue.OfHandle) {
-        return
-    }
-
-    when (val handle = value) {
-        is HeldObject -> invalid("A handle never leaves the server")
-        is FlowSource.Produced -> held += handle
-        is SealedValue -> handle.fields.collectHeld(held)
-        is FlowSource.Client -> invalid("A flow of the client cannot leave the server")
-        is AutoCloseable -> held += handle
-
-        is Map<*, *> -> (handle as Map<Element, Element>).forEach { (key, value) ->
-            key.collectHeld(held)
-            value.collectHeld(held)
-        }
-
-        is kotlin.collections.Collection<*> -> (handle as Elements).forEach { it.collectHeld(held) }
-        else -> invalid("A handle cannot leave the server")
-    }
-}
-
-private fun Element.collectHeld(held: MutableList<Any>) = leaves.forEach { it.collectHeld(held) }
-
-// The leaf of a value whose resources and flows have theirs already.
-@Suppress("UNCHECKED_CAST")
-private fun RuntimeValue.leafOf(kept: Map<Any, Leaf>): Leaf? = when (this) {
-    is RuntimeValue.OfHandle -> when (val handle = value) {
-        is FlowSource.Produced -> kept.getValue(handle)
-        is SealedValue -> Leaf.OfSealed(handle.case, handle.fields.leafOf(kept))
-        is AutoCloseable -> kept.getValue(ResourceKey(handle))
-        is Set<*> -> Leaf.OfSet((handle as Elements).map { it.leafOf(kept) })
-
-        is Map<*, *> -> Leaf.OfMap(
-            (handle as Map<Element, Element>).entries.map { (key, value) ->
-                key.leafOf(kept) to value.leafOf(kept)
-            }
-        )
-
-        // A list, an array, or a view like the values of a map.
-        is kotlin.collections.Collection<*> -> {
-            Leaf.OfList((handle as Elements).map { it.leafOf(kept) })
-        }
-
-        else -> invalid("A handle cannot leave the server")
-    }
-
-    else -> valueLeaf()
-}
-
-private fun Element.leafOf(kept: Map<Any, Leaf>): List<Leaf?> = leaves.map { it.leafOf(kept) }
-
-// A collection of the kind, each element given by its leaves. A program may change it.
-internal fun collectionHandle(
-    type: ValueType<*>,
-    elements: List<List<RuntimeValue>>
-): RuntimeValue = RuntimeValue.OfHandle(
-    when (type.nonNullable) {
-        ValueType.OfSet -> elements.mapTo(LinkedHashSet(elements.size), ::Element)
-        else -> elements.mapTo(ArrayList(elements.size), ::Element)
-    }
-)
-
-// A map of the entries, each given by the leaves of its key and of its value.
-internal fun mapHandle(
-    entries: List<Pair<List<RuntimeValue>, List<RuntimeValue>>>
-): RuntimeValue = RuntimeValue.OfHandle(
-    entries.associateTo(LinkedHashMap(entries.size)) { (key, value) ->
-        Element(key) to Element(value)
-    }
-)
-
-// A value of a sealed hierarchy, its case given by the leaves of its fields.
-internal fun sealedHandle(case: Short, fields: List<RuntimeValue>): RuntimeValue =
-    RuntimeValue.OfHandle(SealedValue(case, Element(fields)))
-
-// The object a handle holds. The client types every handle, so another type is invalid bytecode.
-internal inline fun <reified T> resolve(handle: RuntimeValue): T =
-    handle.asHandle() as? T ?: invalid("The handle is not a ${T::class.simpleName}")

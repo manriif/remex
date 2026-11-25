@@ -3,7 +3,7 @@ package shuttle.internal.codec
 import shuttle.transport.Reader
 import shuttle.transport.Writer
 
-public fun <T> Writer.encodeCollection(
+public inline fun <T> Writer.encodeCollection(
     collection: Collection<T>,
     encodeItem: Writer.(T) -> Unit
 ) {
@@ -16,7 +16,7 @@ public fun <T> Writer.encodeCollection(
 
 // The size is not trusted ahead: the list grows as its items are read, so a forged size fails at
 // the end of the message instead of allocating what it claims.
-public fun <T> Reader.decodeList(
+public inline fun <T> Reader.decodeList(
     decodeItem: Reader.(index: Int) -> T
 ): List<T> {
     val size = readInt()
@@ -31,4 +31,5 @@ public fun <T> Reader.decodeList(
     return items
 }
 
-private const val PREALLOCATED_ITEMS = 1024
+@PublishedApi
+internal const val PREALLOCATED_ITEMS: Int = 1024

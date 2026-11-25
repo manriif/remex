@@ -56,7 +56,7 @@ FILE fqName:test fileName:/resourceService.kt
                 ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.DatabaseClientService.Stub.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
               ARG receiver: CONST String type=kotlin.String value="Connection"
               ARG name: CONST String type=kotlin.String value="name"
-              ARG signature: CONST Long type=kotlin.Long value=-929764353306366631
+              ARG signature: CONST Long type=kotlin.Long value=3035469629968515690
               ARG suspend: CONST Boolean type=kotlin.Boolean value=false
               ARG importAdapter: CALL 'public final fun of <T> (): shuttle.reference.ResourceAdapter<T of shuttle.reference.ResourceAdapter.Companion.of> declared in shuttle.reference.ResourceAdapter.Companion' type=shuttle.reference.ResourceAdapter<test.Connection> origin=null
                 TYPE_ARG T: test.Connection
@@ -85,7 +85,7 @@ FILE fqName:test fileName:/resourceService.kt
                 ARG <this>: GET_VAR 'registrars: shuttle.client.service.ClientServiceRegistrars declared in test.DatabaseClientService.Stub.<init>' type=shuttle.client.service.ClientServiceRegistrars origin=null
               ARG receiver: CONST String type=kotlin.String value="Connection"
               ARG name: CONST String type=kotlin.String value="query"
-              ARG signature: CONST Long type=kotlin.Long value=-1882075946134826760
+              ARG signature: CONST Long type=kotlin.Long value=-1698330285617836860
               ARG suspend: CONST Boolean type=kotlin.Boolean value=false
               ARG importAdapter: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.DatabaseClientServiceSignatures.Queryad99b496Input, test.DatabaseClientServiceSignatures.Queryad99b496Input.Import>; shuttle.adapter.Descriptor<test.DatabaseClientServiceSignatures.Queryad99b496Input.Import>]' type=test.DatabaseClientServiceSignatures.Queryad99b496Input.Companion
               ARG descriptor: GET_OBJECT 'CLASS GENERATED[shuttle.compiler.fir.adapter.AdapterDeclarationExtension.Key] OBJECT name:Companion modality:FINAL visibility:public [companion] superTypes:[shuttle.adapter.ImportAdapter<test.DatabaseClientServiceSignatures.Queryad99b496Input, test.DatabaseClientServiceSignatures.Queryad99b496Input.Import>; shuttle.adapter.Descriptor<test.DatabaseClientServiceSignatures.Queryad99b496Input.Import>]' type=test.DatabaseClientServiceSignatures.Queryad99b496Input.Companion
@@ -278,7 +278,7 @@ FILE fqName:test fileName:/resourceService.kt
               ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars<test.DatabaseServerService> declared in test.DatabaseServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars<test.DatabaseServerService> origin=null
             ARG receiver: CONST String type=kotlin.String value="Connection"
             ARG name: CONST String type=kotlin.String value="name"
-            ARG signature: CONST Long type=kotlin.Long value=-929764353306366631
+            ARG signature: CONST Long type=kotlin.Long value=3035469629968515690
             ARG call: FUN_EXPR type=kotlin.Function3<test.DatabaseServerService, shuttle.server.adapter.CallArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
                 VALUE_PARAMETER kind:Regular name:service index:0 type:test.DatabaseServerService
@@ -300,7 +300,7 @@ FILE fqName:test fileName:/resourceService.kt
               ARG <this>: GET_VAR 'registrars: shuttle.server.service.ServerServiceRegistrars<test.DatabaseServerService> declared in test.DatabaseServerService.Companion.install' type=shuttle.server.service.ServerServiceRegistrars<test.DatabaseServerService> origin=null
             ARG receiver: CONST String type=kotlin.String value="Connection"
             ARG name: CONST String type=kotlin.String value="query"
-            ARG signature: CONST Long type=kotlin.Long value=-1882075946134826760
+            ARG signature: CONST Long type=kotlin.Long value=-1698330285617836860
             ARG call: FUN_EXPR type=kotlin.Function3<test.DatabaseServerService, shuttle.server.adapter.CallArgumentReader, shuttle.server.adapter.FunctionResultWriter, kotlin.Unit> origin=LAMBDA
               FUN LOCAL_FUNCTION_FOR_LAMBDA name:<anonymous> visibility:local modality:FINAL returnType:kotlin.Unit
                 VALUE_PARAMETER kind:Regular name:service index:0 type:test.DatabaseServerService

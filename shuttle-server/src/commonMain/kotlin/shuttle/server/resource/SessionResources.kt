@@ -1,14 +1,12 @@
 package shuttle.server.resource
 
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import shuttle.internal.value.ResourceId
+import shuttle.utils.concurrent.SpinLock
 import kotlin.random.Random
 
 // The resources a session keeps for its client: those its invocations exported.
 // They live until the client closes them or the connection ends.
-// Ids are unique in the server. The random session id tells apart the handles of a connection
-// to a previous run of the server.
+// Ids are unique in the server, and a session resolves only its own.
 internal class SessionResources(
     private val counter: ResourceCounter,
     private val onCloseFailure: (resource: AutoCloseable, cause: Throwable) -> Unit
@@ -16,7 +14,7 @@ internal class SessionResources(
 
     val session = Random.nextLong()
 
-    private val mutex = Mutex()
+    private val lock = SpinLock()
     private val resources = mutableMapOf<Long, ResourceKey>()
     private val ids = mutableMapOf<ResourceKey, Long>()
 
@@ -25,7 +23,7 @@ internal class SessionResources(
     private val refused = mutableMapOf<ResourceKey, Throwable>()
 
     // The id of a resource leaving its invocation. The session keeps it from now on.
-    suspend fun keep(resource: AutoCloseable): ResourceId = mutex.withLock {
+    fun keep(resource: AutoCloseable): ResourceId = lock.withLock {
         val key = ResourceKey(resource)
 
         val id = ids.getOrPut(key) {
@@ -34,40 +32,41 @@ internal class SessionResources(
             id
         }
 
-        ResourceId(session, id)
+        ResourceId(id)
     }
 
     // The id of a resource the session keeps already, which the client holds.
-    suspend fun kept(resource: AutoCloseable): ResourceId? = mutex.withLock {
-        ids[ResourceKey(resource)]?.let { ResourceId(session, it) }
+    fun kept(resource: AutoCloseable): ResourceId? = lock.withLock {
+        ids[ResourceKey(resource)]?.let(::ResourceId)
     }
 
-    // The resource a client handle stands for.
-    suspend fun resolve(id: ResourceId): AutoCloseable {
-        check(id.session == session) {
-            "The resource belongs to another connection"
+    // The keys of the resources the client handles stand for, those the session keeps.
+    fun keys(ids: List<ResourceId>): Map<ResourceId, ResourceKey> {
+        if (ids.isEmpty()) {
+            return emptyMap()
         }
 
-        val key = mutex.withLock { resources[id.id] }
-
-        return checkNotNull(key) {
-            "The resource is closed or belongs to another connection"
-        }.resource
+        return lock.withLock {
+            buildMap {
+                ids.forEach { id -> resources[id.id]?.let { put(id, it) } }
+            }
+        }
     }
 
     // A resource a program closed, which the session no longer keeps.
-    suspend fun forget(resource: AutoCloseable) {
-        mutex.withLock {
+    fun forget(resource: AutoCloseable) {
+        lock.withLock {
             val id = ids.remove(ResourceKey(resource)) ?: return
-            val _ = resources.remove(id)
+            resources.remove(id)?.released = true
         }
     }
 
     // A resource the client closed.
-    suspend fun release(id: Long) {
-        val key = mutex.withLock {
+    fun release(id: Long) {
+        val key = lock.withLock {
             val key = resources.remove(id) ?: return
             val _ = ids.remove(key)
+            key.released = true
             key
         }
 
@@ -75,17 +74,19 @@ internal class SessionResources(
     }
 
     // The resources of an ended invocation that the session does not keep.
-    suspend fun closeUnkept(resources: Collection<AutoCloseable>) {
-        val unkept = mutex.withLock {
-            resources.filter { ResourceKey(it) !in ids }
+    fun closeUnkept(resources: Collection<AutoCloseable>) {
+        val unkept = if (resources.isEmpty()) {
+            emptyList()
+        } else {
+            lock.withLock { resources.filter { ResourceKey(it) !in ids } }
         }
 
         close(unkept)
     }
 
     // Every resource, once the connection ends. One still refusing is reported.
-    suspend fun closeAll() {
-        val all = mutex.withLock {
+    fun closeAll() {
+        val all = lock.withLock {
             val all = resources.values.map { it.resource }
             resources.clear()
             ids.clear()
@@ -94,7 +95,7 @@ internal class SessionResources(
 
         close(all)
 
-        val failures = mutex.withLock {
+        val failures = lock.withLock {
             val failures = refused.toMap()
             refused.clear()
             failures
@@ -106,14 +107,20 @@ internal class SessionResources(
     // Closes the resources, given in creation order, the last one first, like nested use. A
     // statement then closes before the connection it runs on. Then tries again those that refused
     // before. One refusing is kept.
-    private suspend fun close(resources: List<AutoCloseable>) {
-        val earlier = mutex.withLock { refused.keys.map { it.resource } }
+    private fun close(resources: List<AutoCloseable>) {
+        val earlier = lock.withLock {
+            if (refused.isEmpty()) emptyList() else refused.keys.map { it.resource }
+        }
+
+        if (resources.isEmpty() && earlier.isEmpty()) {
+            return
+        }
 
         (resources.asReversed() + earlier).distinctBy(::ResourceKey).forEach { resource ->
             val cause = runCatching { resource.close() }.exceptionOrNull()
             val key = ResourceKey(resource)
 
-            mutex.withLock {
+            lock.withLock {
                 if (cause == null) {
                     val _ = refused.remove(key)
                 } else {

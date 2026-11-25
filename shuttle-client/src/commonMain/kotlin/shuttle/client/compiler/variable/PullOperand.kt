@@ -8,6 +8,5 @@ internal class PullOperand(private val variable: LocalVariable<*>) : Operand {
 
     override fun emit(block: Block<*>) {
         block.addInstruction(LocalPullVariableInstruction(variable.index))
-        variable.emit(block)
     }
 }

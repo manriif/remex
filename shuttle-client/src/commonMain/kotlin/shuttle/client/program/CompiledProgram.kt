@@ -17,7 +17,7 @@ internal class CompiledProgram<Input, Export, Output>(
     val identifier: Short,
     val name: String,
     val exportAdapter: ExportAdapter<Export, Output>,
-    val encoders: Map<Short, FieldEncoder<Input>>,
+    val encoders: List<FieldEncoder<Input>>,
     val outputs: List<Layout>,
     val streams: List<Stream<Input, *>>,
     val collectors: List<StreamCollector<Input, *>>,

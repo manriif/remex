@@ -9,7 +9,6 @@ import shuttle.client.compiler.reference.operand.StreamIteration
 import shuttle.client.dsl.BlockScope
 import shuttle.client.dsl.flow.LoopControl
 import shuttle.internal.instruction.CloseStreamInstruction
-import shuttle.internal.instruction.IfFalseJumpInstruction
 import shuttle.internal.instruction.NextStreamInstruction
 import shuttle.internal.instruction.OpenStreamInstruction
 import shuttle.internal.instruction.ToJumpInstruction
@@ -32,9 +31,13 @@ internal class FlowReferenceImpl<E>(
     // way.
     fun element(element: ElementHandle): E = createElement(element)
 
+    // A collection in memory needs no closing, so its loop goes without the try that closes a
+    // flow on every way out of the loop, jumps and exceptions included. The condition comes after
+    // the body, so an iteration takes a single jump.
     fun <R> loop(
         block: Block<R>,
-        body: BlockScope<R>.(control: LoopControl, value: E) -> Unit
+        body: BlockScope<R>.(control: LoopControl, value: E) -> Unit,
+        closes: Boolean = true
     ) {
         val collection = block.variables.createLocal("collection", ValueType.OfFlowCollection)
 
@@ -50,26 +53,33 @@ internal class FlowReferenceImpl<E>(
         block.addInstruction(OpenStreamInstruction)
         collection.store(block)
 
-        // The collection closes on every way out of the loop, jumps and exceptions included.
-        TryImpl(block) { tryBlock ->
-            val flow = IterationFlow(tryBlock)
+        fun iterate(loopBlock: Block<R>) {
+            val flow = IterationFlow(loopBlock)
+            loopBlock.addInstruction { ToJumpInstruction(flow.conditionLabel.index) }
+
+            flow.applyBody { loop -> body(loop, element) }
 
             flow.applyCondition {
-                collection.emit(tryBlock)
-                tryBlock.addInstruction(NextStreamInstruction)
-                iteration.element.store(tryBlock)
-                tryBlock.addInstruction { IfFalseJumpInstruction(flow.endLabel.index) }
+                loopBlock.addInstruction {
+                    NextStreamInstruction(
+                        collection = collection.index,
+                        element = iteration.element.index,
+                        index = flow.bodyLabel.index
+                    )
+                }
             }
+        }
 
-            flow.applyBody { loop ->
-                body(loop, element)
-                tryBlock.addInstruction { ToJumpInstruction(flow.conditionLabel.index) }
+        if (closes) {
+            TryImpl(block) { tryBlock ->
+                iterate(tryBlock)
+                Result.success(Unit)
+            }.finally { finallyBlock ->
+                collection.emit(finallyBlock)
+                finallyBlock.addInstruction(CloseStreamInstruction)
             }
-
-            Result.success(Unit)
-        }.finally { finallyBlock ->
-            collection.emit(finallyBlock)
-            finallyBlock.addInstruction(CloseStreamInstruction)
+        } else {
+            iterate(block)
         }
 
         iteration.active = false

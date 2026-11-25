@@ -1,5 +1,8 @@
 package shuttle.internal.value
 
-// A resource by the session that keeps it and its id there.
-// The session tells a resource of another connection apart.
-public data class ResourceId(val session: Long, val id: Long)
+import kotlin.jvm.JvmInline
+
+// A resource by its id in the session that keeps it. A session resolves only its own ids, and only
+// the session that received a resource sends it back.
+@JvmInline
+public value class ResourceId(public val id: Long)

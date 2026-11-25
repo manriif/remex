@@ -16,8 +16,8 @@ class HandshakeTest {
     @Test
     fun retypedFunction() = refused(
         environment = RetypedServerEnvironment { RetypedServerService() },
-        reason = "Function echo of service test.HandshakeService has another signature on " +
-                "the server, its parameter types, defaults or return type differ"
+        reason = "Function echo of service test.HandshakeService is not offered, or has " +
+                "another signature on the server"
     )
 
     @Test
@@ -29,13 +29,15 @@ class HandshakeTest {
     @Test
     fun reorderedFaults() = refused(
         environment = ReorderedServerEnvironment { ReorderedServerService() },
-        reason = "Fault group at 0 of service test.HandshakeService is other on the server"
+        reason = "Fault group at 0 of service test.HandshakeService is another fault or has " +
+                "other fields on the server"
     )
 
     @Test
     fun changedFault() = refused(
         environment = ChangedServerEnvironment { ChangedServerService() },
-        reason = "Fault group at 0 of service test.HandshakeService has other fields on the server"
+        reason = "Fault group at 0 of service test.HandshakeService is another fault or has " +
+                "other fields on the server"
     )
 
     ///////////////////////////////////////////////////////////////////////////

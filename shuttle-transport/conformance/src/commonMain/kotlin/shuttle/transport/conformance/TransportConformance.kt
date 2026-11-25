@@ -6,6 +6,7 @@ import shuttle.transport.ClientTransport
 import shuttle.transport.ConnectionClosedException
 import shuttle.transport.ServerTransport
 import shuttle.transport.Sink
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -114,6 +115,8 @@ public abstract class TransportConformance<S> where S : ServerTransport<*>, S : 
 
         val connection = try {
             client.connect()
+        } catch (cause: CancellationException) {
+            throw cause
         } catch (_: IllegalStateException) {
             return@transports
         }

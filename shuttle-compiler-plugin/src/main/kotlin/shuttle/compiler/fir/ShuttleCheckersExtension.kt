@@ -19,12 +19,12 @@ import shuttle.compiler.fir.program.ReferenceToStringChecker
 import shuttle.compiler.fir.program.SuspendingCallChecker
 import shuttle.compiler.fir.program.TaskCrossingChecker
 import shuttle.compiler.fir.program.ValueKindChecker
-import shuttle.compiler.fir.service.BindingChecker
-import shuttle.compiler.fir.service.BlockingChecker
-import shuttle.compiler.fir.service.DependencyChecker
-import shuttle.compiler.fir.service.ServiceChecker
-import shuttle.compiler.fir.service.ServiceFaultsChecker
-import shuttle.compiler.fir.service.WaitingCallbackChecker
+import shuttle.compiler.fir.service.check.BindingChecker
+import shuttle.compiler.fir.service.check.BlockingChecker
+import shuttle.compiler.fir.service.check.DependencyChecker
+import shuttle.compiler.fir.service.check.ServiceChecker
+import shuttle.compiler.fir.service.check.ServiceFaultsChecker
+import shuttle.compiler.fir.service.check.WaitingCallbackChecker
 
 internal class ShuttleCheckersExtension(session: FirSession) :
     FirAdditionalCheckersExtension(session) {

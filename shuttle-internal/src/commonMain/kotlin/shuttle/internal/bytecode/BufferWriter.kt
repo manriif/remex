@@ -1,12 +1,55 @@
 package shuttle.internal.bytecode
 
-internal interface BufferWriter {
+internal class BufferWriter {
 
-    fun writeByte(value: Byte)
+    private var buffer = ByteArray(32)
+    private var size = 0
 
-    fun writeShort(value: Short)
+    private fun ensureCapacity(minCapacity: Int) {
+        if (minCapacity <= buffer.size) {
+            return
+        }
 
-    fun writeInt(value: Int)
+        var newCapacity = buffer.size + (buffer.size shr 1)
 
-    fun writeLong(value: Long)
+        if (newCapacity < minCapacity) {
+            newCapacity = minCapacity
+        }
+
+        buffer = buffer.copyOf(newCapacity)
+    }
+
+    fun writeByte(value: Byte) {
+        ensureCapacity(size + 1)
+        buffer[size++] = value
+    }
+
+    fun writeShort(value: Short) {
+        ensureCapacity(size + 2)
+        val v = value.toInt()
+        buffer[size++] = (v ushr 8).toByte()
+        buffer[size++] = v.toByte()
+    }
+
+    fun writeInt(value: Int) {
+        ensureCapacity(size + 4)
+        buffer[size++] = (value ushr 24).toByte()
+        buffer[size++] = (value ushr 16).toByte()
+        buffer[size++] = (value ushr 8).toByte()
+        buffer[size++] = value.toByte()
+    }
+
+    fun writeLong(value: Long) {
+        ensureCapacity(size + 8)
+        buffer[size++] = (value ushr 56).toByte()
+        buffer[size++] = (value ushr 48).toByte()
+        buffer[size++] = (value ushr 40).toByte()
+        buffer[size++] = (value ushr 32).toByte()
+        buffer[size++] = (value ushr 24).toByte()
+        buffer[size++] = (value ushr 16).toByte()
+        buffer[size++] = (value ushr 8).toByte()
+        buffer[size++] = value.toByte()
+    }
+
+    fun toByteArray() = if (size == buffer.size) buffer else buffer.copyOf(size)
 }

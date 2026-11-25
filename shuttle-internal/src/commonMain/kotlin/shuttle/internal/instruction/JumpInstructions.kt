@@ -84,6 +84,49 @@ public class IfNotNullJumpInstruction(index: Short) : JumpInstruction(index) {
         JumpInstruction.Codec<IfNotNullJumpInstruction>(::IfNotNullJumpInstruction)
 }
 /**
+ * Pops two values and continues at the instruction index when the first compares to the second as
+ * stated, like the comparison instruction then a jump if true.
+ */
+public class CompareJumpInstruction(
+    public val comparison: Comparison,
+    index: Short
+) : JumpInstruction(index) {
+
+    override val instructionId: InstructionId
+        get() = JumpIfCompare
+
+    override fun toString(symbols: Symbols?): String =
+        format("Jump to ${symbols.labelName(index)} if $comparison", comparison, index)
+
+    internal companion object Codec : InstructionCodec<CompareJumpInstruction> {
+
+        override fun BufferWriter.write(value: CompareJumpInstruction) {
+            writeByte(value.comparison.ordinal.toByte())
+            writeShort(value.index)
+        }
+
+        override fun BufferReader.read(): CompareJumpInstruction {
+            val comparison = Comparison.entries.getOrNull(readByte().toInt())
+            checkNotNull(comparison) { "Unknown comparison" }
+
+            return CompareJumpInstruction(comparison, readShort())
+        }
+    }
+}
+
+/**
+ * How a compare and jump instruction compares its values, like the comparison instructions.
+ */
+public enum class Comparison {
+    Equal,
+    NotEqual,
+    Less,
+    LessOrEqual,
+    Greater,
+    GreaterOrEqual
+}
+
+/**
  * Pops an Int and continues at its target, the first target being the one of the first value.
  * A value without target, or null, continues at the default index.
  */

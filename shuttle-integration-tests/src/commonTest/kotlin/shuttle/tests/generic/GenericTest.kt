@@ -20,7 +20,6 @@ import shuttle.tests.generic.dsl.Tags
 import shuttle.tests.generic.dsl.Tree
 import shuttle.tests.generic.dsl.Unbox
 import shuttle.tests.generic.dsl.Users
-import shuttle.tests.generic.dsl.Weigh
 import shuttle.tests.generic.dsl.Wrap
 import kotlin.test.Test
 import kotlin.test.assertEquals

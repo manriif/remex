@@ -3,7 +3,6 @@ package shuttle.tests.payment
 import kotlinx.coroutines.test.runTest
 import shuttle.client.ClientEnvironmentFactory
 import shuttle.client.ShuttleClient
-import shuttle.client.invocable.await
 import shuttle.client.stdlib.dsl.IllegalStateException
 import shuttle.server.ServerEnvironmentFactory
 import shuttle.server.ShuttleServer

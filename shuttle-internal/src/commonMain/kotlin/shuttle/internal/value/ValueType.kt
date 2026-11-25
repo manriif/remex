@@ -250,12 +250,9 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     // A resource stays on the server. It travels as the id its session gives it.
     public object OfResource : NonNullable<ResourceId>(RESOURCE_ID) {
 
-        override fun Writer.encode(value: ResourceId) {
-            writeLong(value.session)
-            writeLong(value.id)
-        }
+        override fun Writer.encode(value: ResourceId): Unit = writeLong(value.id)
 
-        override fun Reader.decode(): ResourceId = ResourceId(readLong(), readLong())
+        override fun Reader.decode(): ResourceId = ResourceId(readLong())
 
         override fun toString(): String = "Resource"
     }

@@ -86,7 +86,7 @@ public class LocalDeclareVariableInstruction(index: Short) : StoreVariableInstru
 }
 
 /**
- * Pulls the imported value of the local from the client into the local. The stack is unchanged.
+ * Pulls the imported value of the local from the client and pushes it. The local stays empty.
  */
 public class LocalPullVariableInstruction(index: Short) : VariableInstruction(index) {
 
@@ -98,6 +98,36 @@ public class LocalPullVariableInstruction(index: Short) : VariableInstruction(in
 
     internal companion object Codec :
         VariableInstruction.Codec<LocalPullVariableInstruction>(::LocalPullVariableInstruction)
+}
+
+/**
+ * Adds one to the number in the local. A local holding a cell changes the cell value.
+ */
+public class LocalIncVariableInstruction(index: Short) : VariableInstruction(index) {
+
+    override val instructionId: InstructionId
+        get() = LocalInc
+
+    override fun toString(symbols: Symbols?): String =
+        format("Increment ${symbols.localName(index)}", "L$index")
+
+    internal companion object Codec :
+        VariableInstruction.Codec<LocalIncVariableInstruction>(::LocalIncVariableInstruction)
+}
+
+/**
+ * Subtracts one from the number in the local. A local holding a cell changes the cell value.
+ */
+public class LocalDecVariableInstruction(index: Short) : VariableInstruction(index) {
+
+    override val instructionId: InstructionId
+        get() = LocalDec
+
+    override fun toString(symbols: Symbols?): String =
+        format("Decrement ${symbols.localName(index)}", "L$index")
+
+    internal companion object Codec :
+        VariableInstruction.Codec<LocalDecVariableInstruction>(::LocalDecVariableInstruction)
 }
 
 /**

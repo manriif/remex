@@ -2,7 +2,6 @@ package shuttle.tests.stdlib
 
 import shuttle.annotation.ProgramOutput
 import shuttle.client.adapter.adapter
-import shuttle.client.invocable.await
 import shuttle.client.stdlib.dsl.Abs
 import shuttle.client.stdlib.dsl.Contains
 import shuttle.client.stdlib.dsl.ContentToString

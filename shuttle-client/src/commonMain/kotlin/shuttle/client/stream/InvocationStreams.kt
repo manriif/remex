@@ -8,23 +8,27 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
-import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import shuttle.adapter.ExportAdapter
+import shuttle.client.field.Shapes
 import shuttle.client.field.decode
+import shuttle.client.field.write
 import shuttle.client.invocable.ReturnedFlows
 import shuttle.client.program.CompiledProgram
 import shuttle.client.session.ClientSession
 import shuttle.internal.codec.encode
 import shuttle.internal.codec.encodeCollection
+import shuttle.internal.session.FlowClosure
 import shuttle.internal.session.MessageKind
 import shuttle.internal.session.StreamStatus
 import shuttle.transport.ConnectionClosedException
 import shuttle.transport.Reader
 import shuttle.transport.Writer
+import shuttle.utils.concurrent.DefaultDispatcher
+import shuttle.utils.concurrent.SingleConsumerQueue
 import kotlin.math.max
 
 // Serves the flows and collectors of one invocation to the server.
@@ -43,8 +47,12 @@ internal class InvocationStreams<Input>(
     private val mutex = Mutex()
     private val layouts = program.binary.layouts
 
-    // The elements each collector took since the server last heard of it.
-    private val untold = mutableMapOf<Short, Int>()
+    // The elements each collector took since the server last heard of it, the collector of a
+    // collected flow first.
+    private val untold = IntArray(program.collectors.size + 1)
+
+    // What the elements of each collector and the values of each callback are converted through.
+    private val shapes = Shapes()
 
     override fun close() {
         scope.cancel()
@@ -72,13 +80,7 @@ internal class InvocationStreams<Input>(
             Triple(stream, stream.source(input), layouts.streams[streamIndex])
         }
 
-        // A collection reads like a flow of its elements.
-        val flow = when (source) {
-            is StreamSource.OfFlow -> source.flow
-            is StreamSource.OfIterator -> source.iterator.asFlow()
-        }
-
-        collections[collection] = Collection(collection, stream, layout, flow, capacity)
+        collections[collection] = Collection(collection, stream, layout, source, capacity)
     }
 
     // The credit the server gives, then the element it reads, before which none is kept.
@@ -111,15 +113,16 @@ internal class InvocationStreams<Input>(
         }
 
         val layout = layouts.collectors[index.toInt()]
+        val capacity = target.capacity(input, session.flowWindow)
 
         repeat(message.readInt()) {
             val leaves = layouts.table.decodeElement(message, layout)
-            val value = adapter.decode(leaves.iterator(), session, flows)
+            val value = adapter.decode(leaves.iterator(), session, flows, shapes)
 
             // The flow returned to the caller fails its own collection, like a Kotlin flow.
             if (collector is DownstreamCollector) {
                 collector.emit(value)
-                took(index, target.capacity(input, session.flowWindow))
+                took(index, capacity)
             } else {
                 val failure = try {
                     collector.emit(value)
@@ -149,7 +152,8 @@ internal class InvocationStreams<Input>(
 
         val values = target.adapter.values.map { adapter ->
             @Suppress("UNCHECKED_CAST")
-            (adapter as ExportAdapter<Any?, Any?>).decode(leaves, session, flows)
+            val value = adapter as ExportAdapter<Any?, Any?>
+            value.decode(leaves, session, flows, shapes)
         }
 
         val _ = scope.launchSending {
@@ -170,8 +174,7 @@ internal class InvocationStreams<Input>(
                 writeBoolean(failure == null)
 
                 if (failure == null) {
-                    val results = target.results.map { it.leaf(result, session) }
-                    layouts.table.encodeElement(this, results, layout.result)
+                    target.results.write(this, result, session)
                 } else {
                     session.encodeFault(this, failure)
                 }
@@ -186,14 +189,15 @@ internal class InvocationStreams<Input>(
             return
         }
 
-        val count = (untold[collector] ?: 0) + 1
+        val slot = collector - FlowClosure.COLLECTOR
+        val count = untold[slot] + 1
 
         if (count < max(1, capacity / 2)) {
-            untold[collector] = count
+            untold[slot] = count
             return
         }
 
-        untold -= collector
+        untold[slot] = 0
         ack(collector, count)
     }
 
@@ -224,7 +228,7 @@ internal class InvocationStreams<Input>(
     ) {
 
         private val credits = Channel<Int>(Channel.UNLIMITED)
-        private val elements = Channel<Any?>(Channel.UNLIMITED)
+        private val elements = SingleConsumerQueue<Any?>()
 
         // The elements sent from the sequence of the first one on, when they have nested flows.
         private val kept = ArrayDeque<Any?>()
@@ -240,7 +244,7 @@ internal class InvocationStreams<Input>(
                     }
 
                     credit--
-                    elements.send(value)
+                    elements.add(value)
                 }
 
                 null
@@ -249,25 +253,20 @@ internal class InvocationStreams<Input>(
                 cause
             }
 
-            val _ = elements.close(failure)
+            elements.close(failure)
         }
 
         private val sender = scope.launchSending {
             do {
-                val batch = mutableListOf<Any?>()
-                var next = elements.receiveCatching()
-
-                while (next.isSuccess) {
-                    batch += next.getOrNull()
-                    next = elements.tryReceive()
-                }
+                val batch = ArrayList<Any?>()
+                val ended = elements.drain(batch)
 
                 if (stream.streams.isNotEmpty()) {
                     mutex.withLock { kept.addAll(batch) }
                 }
 
-                send(batch, next.isClosed, next.exceptionOrNull())
-            } while (!next.isClosed)
+                send(batch, ended, if (ended) elements.failure else null)
+            } while (!ended)
         }
 
         // Under the mutex of the streams.
@@ -301,10 +300,7 @@ internal class InvocationStreams<Input>(
                 writeLong(id)
                 writeLong(collection)
 
-                encodeCollection(batch) { value ->
-                    val leaves = stream.encoders.map { it.leaf(value, session) }
-                    layouts.table.encodeElement(this, leaves, layout)
-                }
+                encodeCollection(batch) { value -> stream.encoders.write(this, value, session) }
 
                 val status = when {
                     !ended -> StreamStatus.Open
@@ -331,7 +327,8 @@ internal class InvocationStreams<Input>(
             id: Long,
             flows: ReturnedFlows
         ): InvocationStreams<Input> {
-            val scope = CoroutineScope(SupervisorJob(currentCoroutineContext().job))
+            val job = SupervisorJob(currentCoroutineContext().job)
+            val scope = CoroutineScope(DefaultDispatcher + job)
             return InvocationStreams(program, input, session, id, flows, scope)
         }
     }
@@ -361,4 +358,4 @@ internal fun <Input> Writer.encodeCollectors(
     program: CompiledProgram<Input, *, *>,
     input: Input,
     window: Int
-) = encodeCollection(program.collectors) { writeInt(it.capacity(input, window)) }
+) = program.collectors.forEach { writeInt(it.capacity(input, window)) }

@@ -18,7 +18,7 @@ import shuttle.reference.OptionalReference
 import shuttle.reference.StringReference
 
 // A throwable of any fault, the one a program reads as the cause of another.
-internal class ThrowableReferenceImpl(override val operand: Operand) : ThrowableReference() {
+private class ThrowableReferenceImpl(override val operand: Operand) : ThrowableReference() {
 
     override val valueType: ValueType<*>
         get() = ValueType.OfThrowable

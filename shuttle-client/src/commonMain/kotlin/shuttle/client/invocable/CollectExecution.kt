@@ -1,9 +1,9 @@
 package shuttle.client.invocable
 
-import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.flow.FlowCollector
 import shuttle.adapter.ExportAdapter
 import shuttle.client.field.LayoutBuilder
+import shuttle.client.field.Shapes
 import shuttle.client.field.decode
 import shuttle.client.program.CompiledProgram
 import shuttle.client.session.ClientSession
@@ -19,6 +19,7 @@ import shuttle.internal.session.crossingCapacity
 import shuttle.internal.session.encodeClosure
 import shuttle.transport.Reader
 import shuttle.transport.Writer
+import shuttle.utils.concurrent.SingleConsumerQueue
 
 // Collects a flow a program returned. The server runs its producer again from the closure, and
 // each element goes to the collector. The flows and collectors of the input serve it too.
@@ -27,6 +28,7 @@ internal class CollectExecution<Input, E, T>(
     sessions: SessionManager,
     private val input: Input,
     private val closure: FlowClosure,
+    private val returnedThrough: ClientSession,
     private val element: ExportAdapter<E, T>,
     private val collector: FlowCollector<T>
 ) : ProgramExecution<CompiledProgram<Input, *, *>, Unit>(lazyProgram, sessions) {
@@ -39,13 +41,19 @@ internal class CollectExecution<Input, E, T>(
     private val layouts = LayoutBuilder()
     private val laidOut = layouts.exported(element)
     private val table = layouts.table()
+    private val shapes = Shapes()
 
     // The server runs the flow ahead of its collector like a flow crossing, by what this side
     // sends, so both sides count the same credit.
     private fun capacity(session: ClientSession): Int =
         crossingCapacity(closure.capacity, session.flowWindow)
 
+    // A resource the closure holds resolves only in the session that returned the flow.
     override fun Writer.request(program: CompiledProgram<Input, *, *>, session: ClientSession) {
+        check(session === returnedThrough || !closure.holdsResource()) {
+            "A returned flow holding a resource collects only through its own connection"
+        }
+
         encodeClosure(closure)
         LayoutTable.encode(this, table)
         writeShort(laidOut)
@@ -57,9 +65,9 @@ internal class CollectExecution<Input, E, T>(
         session: ClientSession,
         program: CompiledProgram<Input, *, *>,
         id: Long,
-        inbox: ReceiveChannel<ClientSession.Incoming>
+        inbox: SingleConsumerQueue<ClientSession.Incoming>
     ) {
-        val flows = ProgramFlows(lazyProgram, sessions, input)
+        val flows = ProgramFlows(lazyProgram, sessions, input, session)
 
         InvocationStreams.create(program, input, session, id, flows).use { streams ->
             read(session, program, inbox, Streams(session, flows, streams)) {}
@@ -81,10 +89,12 @@ internal class CollectExecution<Input, E, T>(
                 return streams.emit(index, message)
             }
 
+            val capacity = capacity(session)
+
             repeat(message.readInt()) {
                 val leaves = table.decodeElement(message, laidOut)
-                collector.emit(element.decode(leaves.iterator(), session, flows))
-                streams.took(index, capacity(session))
+                collector.emit(element.decode(leaves.iterator(), session, flows, shapes))
+                streams.took(index, capacity)
             }
         }
     }

@@ -9,7 +9,6 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.test.runTest
 import shuttle.annotation.ProgramOutput
 import shuttle.client.ShuttleClient
-import shuttle.client.invocable.await
 import shuttle.client.stdlib.dsl.Literal
 import shuttle.client.stdlib.dsl.RequireNotNull
 import shuttle.server.ShuttleServer

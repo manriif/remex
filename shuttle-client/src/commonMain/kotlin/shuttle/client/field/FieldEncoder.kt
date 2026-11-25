@@ -6,18 +6,25 @@ import shuttle.adapter.SealedType
 import shuttle.client.compiler.reference.GENERIC_CASE
 import shuttle.client.resource.idIn
 import shuttle.client.session.ClientSession
+import shuttle.internal.codec.encode
+import shuttle.internal.codec.encodeCollection
 import shuttle.internal.session.Layout
 import shuttle.internal.session.Leaf
 import shuttle.internal.session.leaf
 import shuttle.internal.value.ResourceId
 import shuttle.internal.value.ValueType
 import shuttle.resource.ResourceHandle
+import shuttle.transport.Writer
 
 // The leaf of one field of an input, a value, a resource, a collection or a sealed value, for the
 // session that sends it, and its layout, which the program gives the server.
 internal sealed interface FieldEncoder<Input> {
 
     fun leaf(input: Input, session: ClientSession): Leaf?
+
+    // The leaf as its layout writes it, without building it. The layout comes from this encoder,
+    // so it needs no table: its elements are the leaves of their encoders.
+    fun write(writer: Writer, input: Input, session: ClientSession)
 
     fun layout(layouts: LayoutBuilder): Layout
 }
@@ -28,6 +35,10 @@ internal class ValueEncoder<Input, T>(
 ) : FieldEncoder<Input> {
 
     override fun leaf(input: Input, session: ClientSession): Leaf? = type.leaf(getter.get(input))
+
+    // A nullable value type writes its presence first, like a nullable layout.
+    override fun write(writer: Writer, input: Input, session: ClientSession) =
+        type.encode(writer, getter.get(input))
 
     override fun layout(layouts: LayoutBuilder): Layout =
         when (val builtin = type.nonNullable) {
@@ -46,6 +57,9 @@ internal class ResourceEncoder<Input>(
     private val type = resourceType(nullable)
 
     override fun leaf(input: Input, session: ClientSession): Leaf? = type.leaf(id(input, session))
+
+    override fun write(writer: Writer, input: Input, session: ClientSession) =
+        type.encode(writer, id(input, session))
 
     override fun layout(layouts: LayoutBuilder): Layout = Layout.Resource(nullable)
 
@@ -73,6 +87,11 @@ internal class CollectionEncoder<Input, T>(
     override fun leaf(input: Input, session: ClientSession): Leaf? =
         type.leaf(elements(input, session))
 
+    override fun write(writer: Writer, input: Input, session: ClientSession) =
+        writer.present(getter.get(input), nullable) { elements ->
+            encodeCollection(elements) { element -> encoders.write(this, element, session) }
+        }
+
     override fun layout(layouts: LayoutBuilder): Layout =
         Layout.Elements(kind, layouts.imported(adapter) { encoders }, nullable)
 
@@ -98,6 +117,14 @@ internal class MapEncoder<Input, K, V>(
 
     override fun leaf(input: Input, session: ClientSession): Leaf? =
         type.leaf(entries(input, session))
+
+    override fun write(writer: Writer, input: Input, session: ClientSession) =
+        writer.present(getter.get(input), nullable) { map ->
+            encodeCollection(map.entries) { (key, value) ->
+                keys.write(this, key, session)
+                values.write(this, value, session)
+            }
+        }
 
     override fun layout(layouts: LayoutBuilder): Layout = Layout.Map(
         key = layouts.imported(keyAdapter) { keys },
@@ -127,17 +154,31 @@ internal class SealedEncoder<Input, T>(
     override fun leaf(input: Input, session: ClientSession): Leaf? =
         type.leaf(sealed(input, session))
 
+    // A single case writes no case.
+    override fun write(writer: Writer, input: Input, session: ClientSession) =
+        writer.present(getter.get(input), nullable) { value ->
+            val (case, encoders) = caseOf(value)
+
+            if (cases.size > 1) {
+                writeShort(case.index)
+            }
+
+            encoders.value.write(this, value, session)
+        }
+
     override fun layout(layouts: LayoutBuilder): Layout =
         layouts.imported(sealedType, nullable) { index -> cases[index].second.value }
 
     private fun sealed(input: Input, session: ClientSession): Leaf.OfSealed? {
         val value = getter.get(input) ?: return null
-
-        val (case, encoders) = cases.firstOrNull { (case, _) -> case.type.isInstance(value) }
-            ?: error("${value::class.simpleName} is not a case of its sealed class")
+        val (case, encoders) = caseOf(value)
 
         return Leaf.OfSealed(case.index, encoders.value.leaves(value, session))
     }
+
+    private fun caseOf(value: T & Any) =
+        cases.firstOrNull { (case, _) -> case.type.isInstance(value) }
+            ?: error("${value::class.simpleName} is not a case of its sealed class")
 }
 
 // A value of a type parameter of a function: one sealed leaf of the generic case holding the
@@ -154,6 +195,15 @@ internal class GenericEncoder<Input, T>(
     override fun leaf(input: Input, session: ClientSession): Leaf? =
         type.leaf(group(input, session))
 
+    // The one group is always present, and its single case writes no case.
+    override fun write(writer: Writer, input: Input, session: ClientSession) {
+        if (nullable) {
+            writer.writeBoolean(true)
+        }
+
+        encoders.write(writer, getter.get(input), session)
+    }
+
     override fun layout(layouts: LayoutBuilder): Layout =
         Layout.Sealed(GENERIC_CASE, listOf(layouts.element(encoders)), nullable)
 
@@ -163,6 +213,27 @@ internal class GenericEncoder<Input, T>(
 
 private fun <T> List<FieldEncoder<T>>.leaves(value: T, session: ClientSession): List<Leaf?> =
     map { it.leaf(value, session) }
+
+// The leaves of an element, in the order of its encoders.
+internal fun <T> List<FieldEncoder<T>>.write(writer: Writer, value: T, session: ClientSession) =
+    forEach { it.write(writer, value, session) }
+
+// A value after its presence, when it may be absent.
+private inline fun <T : Any> Writer.present(
+    value: T?,
+    nullable: Boolean,
+    write: Writer.(value: T) -> Unit
+) {
+    if (nullable) {
+        writeBoolean(value != null)
+    }
+
+    if (value != null) {
+        write(value)
+    } else {
+        check(nullable) { "A leaf that is not nullable is null" }
+    }
+}
 
 @Suppress("UNCHECKED_CAST")
 private fun <T : Any> nullableType(

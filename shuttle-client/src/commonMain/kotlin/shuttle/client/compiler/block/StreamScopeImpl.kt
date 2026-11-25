@@ -6,6 +6,7 @@ import shuttle.client.compiler.range.impl
 import shuttle.client.compiler.reference.BuiltinType
 import shuttle.client.compiler.reference.FlowCollectorReferenceImpl
 import shuttle.client.compiler.reference.FlowReferenceImpl
+import shuttle.client.compiler.reference.ProducerCollector
 import shuttle.client.compiler.reference.ReferenceInternal.Companion.referenceImpl
 import shuttle.client.compiler.reference.first
 import shuttle.client.compiler.reference.firstOrNull
@@ -45,11 +46,16 @@ internal interface StreamScopeImpl<R : Any> : ScopeContext<R> {
     ): FlowReference<T> = notClosed {
         val handle = scopeBlock.variables.createLocal("collector", ValueType.OfFlowCollector)
         val endLabel = scopeBlock.label("produce_end")
-        scopeBlock.addInstruction { ProduceStreamInstruction(endLabel.index) }
+        lateinit var emitted: ProducerCollector
+
+        scopeBlock.addInstruction {
+            ProduceStreamInstruction(endLabel.index, stepped = !emitted.escapes)
+        }
 
         val block = scopeBlock.task("produce")
+        emitted = ProducerCollector(handle, block.task)
         handle.store(block)
-        block.scoped { body(collector(handle)) }
+        block.scoped { body(collector(emitted)) }
         block.addInstruction(EndTaskInstruction)
         endLabel.place()
 

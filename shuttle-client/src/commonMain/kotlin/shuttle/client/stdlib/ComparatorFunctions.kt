@@ -1,10 +1,10 @@
 package shuttle.client.stdlib
 
 import shuttle.client.compiler.block.compareKeys
+import shuttle.client.compiler.reference.ComparatorKey.Comparison
+import shuttle.client.compiler.reference.ComparatorKey.Selector
 import shuttle.client.compiler.reference.OptionalReferenceImpl
 import shuttle.client.dsl.BlockScope
-import shuttle.client.dsl.reference.ComparatorKey.Comparison
-import shuttle.client.dsl.reference.ComparatorKey.Selector
 import shuttle.client.dsl.reference.ComparatorReference
 import shuttle.reference.IntReference
 import shuttle.reference.OptionalReference

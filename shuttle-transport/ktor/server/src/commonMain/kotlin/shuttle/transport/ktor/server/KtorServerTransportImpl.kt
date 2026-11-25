@@ -21,6 +21,7 @@ import shuttle.transport.ktor.receiveHandshake
 import shuttle.transport.ktor.sendEnd
 import shuttle.transport.ktor.welcome
 import shuttle.utils.closeable.AtomicCloseableScope
+import shuttle.utils.concurrent.DefaultDispatcher
 import kotlin.time.Duration
 import kotlin.uuid.Uuid
 
@@ -33,7 +34,7 @@ internal class KtorServerTransportImpl<M>(
     AtomicCloseableScope() {
 
     private val job = SupervisorJob()
-    private val transportScope = CoroutineScope(job)
+    private val transportScope = CoroutineScope(job + DefaultDispatcher)
     private val accepted = Channel<KtorConnection<M>>(Channel.UNLIMITED) { it.close() }
     private val resumable = mutableMapOf<Uuid, KtorConnectionImpl>()
     private val mutex = Mutex()
