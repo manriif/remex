@@ -27,11 +27,13 @@ pluginManagement {
 
     plugins {
         id("io.github.manriif.konventions") version file("../konventions.version").readText().trim()
+        id("org.jetbrains.kotlin.compiler.plugin.devkit") version "0.1.0"
     }
 }
 
 plugins {
     id("io.github.manriif.konventions")
+    id("org.jetbrains.kotlin.compiler.plugin.devkit")
 }
 
 rootProject.name = "remex-compiler-plugin"

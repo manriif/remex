@@ -20,10 +20,10 @@
  * SOFTWARE.
  */
 plugins {
-    alias(libs.plugins.gmazzo.buildConfig)
-    alias(libs.plugins.kotlin.jvm)
-    alias(konventionsLibs.plugins.common)
-    alias(konventionsLibs.plugins.jvm)
+    alias(libs.plugins.kotlin.multiplatform)
+    alias(konventionsLibs.plugins.internal)
+    alias(konventionsLibs.plugins.kmp)
+    pluginDevKit("compiler-plugin")
 }
 
 local {
@@ -31,21 +31,21 @@ local {
     description = "The Kotlin compiler plugin that writes the code of Remex services and models."
 }
 
+pluginDevKit {
+    pluginPackage = libs.plugins.remex.get().pluginId
+    componentRegistrar = "remex.compiler.RemexCompilerPluginRegistrar"
+    commandLineProcessor = "remex.compiler.RemexCommandLineProcessor"
+
+    // The tests live in remex-compiler-tests, next to the Remex libraries their sources use.
+    generateTestsEnabled = false
+
+    // Kotlin 2.4 is the first that reads the Remex libraries.
+    cliVersions("2.4.0")
+    ideaVersions("262", includeRc = true, includeEap = true)
+}
+
 kotlin {
-    compilerOptions {
-        optIn.add("com.squareup.kotlinpoet.ExperimentalKotlinPoetApi")
-        optIn.add("org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi")
-        optIn.add("org.jetbrains.kotlin.ir.symbols.UnsafeDuringIrConstructionAPI")
+    sourceSets.commonMain.dependencies {
+        implementation(libs.squareup.kotlinpoet)
     }
-}
-
-buildConfig {
-    packageName("remex.compiler")
-    className("RemexBuildConfig")
-    buildConfigField("COMPILER_PLUGIN_ID", libs.plugins.remex.get().pluginId)
-}
-
-dependencies {
-    compileOnly(libs.kotlin.compiler)
-    implementation(libs.squareup.kotlinpoet)
 }

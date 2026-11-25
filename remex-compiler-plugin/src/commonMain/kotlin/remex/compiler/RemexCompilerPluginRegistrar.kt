@@ -2,18 +2,16 @@ package remex.compiler
 
 import org.jetbrains.kotlin.backend.common.extensions.IrGenerationExtension
 import org.jetbrains.kotlin.compiler.plugin.CompilerPluginRegistrar
+import org.jetbrains.kotlin.compiler.plugin.devkit.DevKitComponentRegistrar
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.fir.extensions.FirExtensionRegistrarAdapter
 import remex.compiler.fir.service.api.ApiGeneration
 import remex.compiler.ir.RemexIrGenerationExtension
 import java.io.File
 
-internal class RemexCompilerPluginRegistrar : CompilerPluginRegistrar() {
+internal class RemexCompilerPluginRegistrar : DevKitComponentRegistrar {
 
-    override val pluginId: String = RemexBuildConfig.COMPILER_PLUGIN_ID
-    override val supportsK2: Boolean = true
-
-    override fun ExtensionStorage.registerExtensions(configuration: CompilerConfiguration) {
+    override fun CompilerPluginRegistrar.ExtensionStorage.registerExtensions(configuration: CompilerConfiguration) {
         val apiOutput = configuration[RemexOptions.apiOutput]
         val apiSources = configuration.getList(RemexOptions.apiSources)
         val sourcePositions = configuration[RemexOptions.sourcePositions, false]

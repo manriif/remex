@@ -16,7 +16,8 @@ internal fun TestConfigurationBuilder.configureSourcePositions() {
 private class SourcePositionConfigurator(testServices: TestServices) :
     EnvironmentConfigurator(testServices) {
 
-    private val processor = ServiceLoader.load(CommandLineProcessor::class.java).single()
+    private val processor =
+        ServiceLoader.load(CommandLineProcessor::class.java, PluginClassLoader).single()
 
     override fun configureCompilerConfiguration(
         configuration: CompilerConfiguration,

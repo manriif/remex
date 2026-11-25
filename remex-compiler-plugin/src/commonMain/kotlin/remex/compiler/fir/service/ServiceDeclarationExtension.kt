@@ -283,7 +283,8 @@ internal class ServiceDeclarationExtension(session: FirSession) :
 // delimiters and the stars starting its lines.
 private val KtSourceElement.kdoc: String?
     get() {
-        val text = text?.toString()?.takeIf { it.startsWith(KDOC_START) } ?: return null
+        // Some compilers give a nullable text. A null one reads "null", which starts no KDoc.
+        val text = text.toString().takeIf { it.startsWith(KDOC_START) } ?: return null
         val end = text.indexOf(KDOC_END).takeIf { it >= 0 } ?: return null
 
         return text.substring(KDOC_START.length, end).lines()

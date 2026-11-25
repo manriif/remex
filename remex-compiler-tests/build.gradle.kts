@@ -35,12 +35,22 @@ val testGenDirectory = layout.buildDirectory.dir("test-gen")
 
 val testDataClasspath = configurations.create("testDataClasspath")
 
+// Resolves the plugin jar like the Kotlin Gradle plugin does, which gets the jar holding a build of
+// the plugin for each Kotlin version.
+val compilerPlugin = configurations.create("compilerPlugin") {
+    attributes {
+        attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
+        attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category.LIBRARY))
+        attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, objects.named(LibraryElements.JAR))
+    }
+}
+
 dependencies {
     testFixturesApi(libs.kotlin.compiler)
     testFixturesApi(libs.kotlin.compilerTestFramework)
     testFixturesApi(libs.kotlin.testJunit5)
 
-    testRuntimeOnly(libs.remex.compilerPlugin)
+    compilerPlugin(libs.remex.compilerPlugin)
 
     testDataClasspath(libs.kotlin.annotationsJvm)
     testDataClasspath(libs.kotlin.reflect)
@@ -75,8 +85,10 @@ sourceSets.test {
 
 tasks.test {
     val classpath = files(testDataClasspath)
+    val plugin = files(compilerPlugin)
 
     inputs.files(classpath)
+    inputs.files(plugin)
     inputs.dir(testDataDirectory)
 
     // Each test runs the Kotlin compiler, which outgrows the default heap of a test worker.
@@ -93,7 +105,8 @@ tasks.test {
             "-Dorg.jetbrains.kotlin.test.kotlin-script-runtime=${library("kotlin-script-runtime")}",
             "-Dorg.jetbrains.kotlin.test.kotlin-stdlib=${library("kotlin-stdlib")}",
             "-Dorg.jetbrains.kotlin.test.kotlin-test=${library("kotlin-test")}",
-            "-Dremex.testData.classpath=${classpath.asPath}"
+            "-Dremex.testData.classpath=${classpath.asPath}",
+            "-Dremex.compilerPlugin=${plugin.asPath}"
         )
     })
 }

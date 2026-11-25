@@ -25,7 +25,8 @@ private val TestServices.apiOutput: File
 private class ApiConfigurator(testServices: TestServices) :
     EnvironmentConfigurator(testServices) {
 
-    private val processor = ServiceLoader.load(CommandLineProcessor::class.java).single()
+    private val processor =
+        ServiceLoader.load(CommandLineProcessor::class.java, PluginClassLoader).single()
 
     override fun configureCompilerConfiguration(
         configuration: CompilerConfiguration,

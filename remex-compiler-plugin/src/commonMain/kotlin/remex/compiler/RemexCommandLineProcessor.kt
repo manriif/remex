@@ -2,13 +2,11 @@ package remex.compiler
 
 import org.jetbrains.kotlin.compiler.plugin.AbstractCliOption
 import org.jetbrains.kotlin.compiler.plugin.CliOption
-import org.jetbrains.kotlin.compiler.plugin.CommandLineProcessor
+import org.jetbrains.kotlin.compiler.plugin.devkit.DevKitCLP
 import org.jetbrains.kotlin.config.CompilerConfiguration
 import org.jetbrains.kotlin.config.CompilerConfigurationKey
 
-internal class RemexCommandLineProcessor : CommandLineProcessor {
-
-    override val pluginId: String = RemexBuildConfig.COMPILER_PLUGIN_ID
+internal class RemexCommandLineProcessor : DevKitCLP {
 
     override val pluginOptions: Collection<AbstractCliOption> = listOf(
         CliOption(
@@ -45,7 +43,7 @@ internal class RemexCommandLineProcessor : CommandLineProcessor {
     ) {
         when (option.optionName) {
             RemexOptions.API_OUTPUT -> configuration.put(RemexOptions.apiOutput, value)
-            RemexOptions.API_SOURCE -> configuration.appendList(RemexOptions.apiSources, value)
+            RemexOptions.API_SOURCE -> configuration.add(RemexOptions.apiSources, value)
 
             RemexOptions.SOURCE_POSITIONS -> {
                 configuration.put(RemexOptions.sourcePositions, value.toBooleanStrict())
