@@ -50,16 +50,16 @@ open annotation class remex.annotation/Fault : kotlin/Annotation { // remex.anno
     constructor <init>() // remex.annotation/Fault.<init>|<init>(){}[0]
 }
 
+open annotation class remex.annotation/FunctionInOut : kotlin/Annotation { // remex.annotation/FunctionInOut|null[0]
+    constructor <init>() // remex.annotation/FunctionInOut.<init>|<init>(){}[0]
+}
+
 open annotation class remex.annotation/FunctionInput : kotlin/Annotation { // remex.annotation/FunctionInput|null[0]
     constructor <init>() // remex.annotation/FunctionInput.<init>|<init>(){}[0]
 }
 
 open annotation class remex.annotation/FunctionOutput : kotlin/Annotation { // remex.annotation/FunctionOutput|null[0]
     constructor <init>() // remex.annotation/FunctionOutput.<init>|<init>(){}[0]
-}
-
-open annotation class remex.annotation/FunctionTransfer : kotlin/Annotation { // remex.annotation/FunctionTransfer|null[0]
-    constructor <init>() // remex.annotation/FunctionTransfer.<init>|<init>(){}[0]
 }
 
 open annotation class remex.annotation/HandleBinding : kotlin/Annotation { // remex.annotation/HandleBinding|null[0]
@@ -85,6 +85,10 @@ open annotation class remex.annotation/KDoc : kotlin/Annotation { // remex.annot
         final fun <get-text>(): kotlin/String // remex.annotation/KDoc.text.<get-text>|<get-text>(){}[0]
 }
 
+open annotation class remex.annotation/ProgramInOut : kotlin/Annotation { // remex.annotation/ProgramInOut|null[0]
+    constructor <init>() // remex.annotation/ProgramInOut.<init>|<init>(){}[0]
+}
+
 open annotation class remex.annotation/ProgramInput : kotlin/Annotation { // remex.annotation/ProgramInput|null[0]
     constructor <init>() // remex.annotation/ProgramInput.<init>|<init>(){}[0]
 }
@@ -95,10 +99,6 @@ open annotation class remex.annotation/ProgramOnly : kotlin/Annotation { // reme
 
 open annotation class remex.annotation/ProgramOutput : kotlin/Annotation { // remex.annotation/ProgramOutput|null[0]
     constructor <init>() // remex.annotation/ProgramOutput.<init>|<init>(){}[0]
-}
-
-open annotation class remex.annotation/ProgramTransfer : kotlin/Annotation { // remex.annotation/ProgramTransfer|null[0]
-    constructor <init>() // remex.annotation/ProgramTransfer.<init>|<init>(){}[0]
 }
 
 open annotation class remex.annotation/RemexGeneratedApi : kotlin/Annotation { // remex.annotation/RemexGeneratedApi|null[0]

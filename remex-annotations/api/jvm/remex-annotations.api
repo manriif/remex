@@ -25,13 +25,13 @@ public abstract interface annotation class remex/annotation/Crossinline : java/l
 public abstract interface annotation class remex/annotation/Fault : java/lang/annotation/Annotation {
 }
 
+public abstract interface annotation class remex/annotation/FunctionInOut : java/lang/annotation/Annotation {
+}
+
 public abstract interface annotation class remex/annotation/FunctionInput : java/lang/annotation/Annotation {
 }
 
 public abstract interface annotation class remex/annotation/FunctionOutput : java/lang/annotation/Annotation {
-}
-
-public abstract interface annotation class remex/annotation/FunctionTransfer : java/lang/annotation/Annotation {
 }
 
 public abstract interface annotation class remex/annotation/HandleBinding : java/lang/annotation/Annotation {
@@ -47,6 +47,9 @@ public abstract interface annotation class remex/annotation/KDoc : java/lang/ann
 	public abstract fun text ()Ljava/lang/String;
 }
 
+public abstract interface annotation class remex/annotation/ProgramInOut : java/lang/annotation/Annotation {
+}
+
 public abstract interface annotation class remex/annotation/ProgramInput : java/lang/annotation/Annotation {
 }
 
@@ -54,9 +57,6 @@ public abstract interface annotation class remex/annotation/ProgramOnly : java/l
 }
 
 public abstract interface annotation class remex/annotation/ProgramOutput : java/lang/annotation/Annotation {
-}
-
-public abstract interface annotation class remex/annotation/ProgramTransfer : java/lang/annotation/Annotation {
 }
 
 public abstract interface annotation class remex/annotation/RemexGeneratedApi : java/lang/annotation/Annotation {

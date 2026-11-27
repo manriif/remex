@@ -1,7 +1,13 @@
 package remex.annotation
 
-// The KDoc of a service declaration, which does not survive compilation without it. The compiler
-// plugin keeps it in the compiled service, and the client API of another module takes it back.
+/**
+ * Holds the KDoc of a service declaration, which compilation drops otherwise.
+ *
+ * The compiler plugin adds it to the compiled service, and the client API that another module
+ * generates prints it back.
+ *
+ * @property text the text of the KDoc, without its delimiters and leading stars
+ */
 @RemexGeneratedApi
 @Target(FUNCTION)
 @Retention(BINARY)
