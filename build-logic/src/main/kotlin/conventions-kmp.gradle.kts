@@ -19,7 +19,6 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
-// What a KMP module of Remex adds to the `kmp` convention of Konventions
 plugins {
     org.jetbrains.kotlin.multiplatform
 }

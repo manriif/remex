@@ -9,5 +9,5 @@ package remex.annotation
     level = ERROR
 )
 @Retention(BINARY)
-@Target(CLASS, FUNCTION, PROPERTY)
+@Target(CLASS, CONSTRUCTOR, FUNCTION, PROPERTY)
 public annotation class RemexGeneratedApi

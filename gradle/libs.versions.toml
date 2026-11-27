@@ -9,12 +9,14 @@ jvm-toolchain = "17"
 # Android
 android-sdk-compile = "36"
 android-sdk-min = "21"
-android-gradlePlugin = "9.5.1"
+android-gradlePlugin = "9.5.3"
 
 gmazzo-buildConfig = "6.1.2"
 kotlin = "2.4.21"
+kotlin-min = "2.4.0"
 kotlinx-coroutines = "1.11.0"
 ktor = "3.6.1"
+idea-min = "262"
 squareup-kotlinpoet = "2.4.0"
 
 [plugins]
@@ -32,6 +34,7 @@ kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref 
 remex-annotations = { module = "io.github.manriif.remex:remex-annotations", version.ref = "remex" }
 remex-compilerPlugin = { module = "io.github.manriif.remex:remex-compiler-plugin", version.ref = "remex" }
 remex-gradlePlugin = { module = "io.github.manriif.remex:remex-gradle-plugin", version.ref = "remex" }
+remex-stdlib = { module = "io.github.manriif.remex:remex-stdlib", version.ref = "remex" }
 
 kotlin-annotationsJvm = { module = "org.jetbrains.kotlin:kotlin-annotations-jvm", version.ref = "kotlin" }
 kotlin-compiler = { module = "org.jetbrains.kotlin:kotlin-compiler", version.ref = "kotlin" }
