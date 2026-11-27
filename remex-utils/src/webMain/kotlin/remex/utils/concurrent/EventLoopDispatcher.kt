@@ -1,4 +1,5 @@
 @file:OptIn(ExperimentalWasmJsInterop::class)
+@file:Suppress("UNUSED_PARAMETER")
 
 package remex.utils.concurrent
 
@@ -7,10 +8,12 @@ import kotlinx.coroutines.Runnable
 import kotlin.coroutines.CoroutineContext
 import kotlin.js.ExperimentalWasmJsInterop
 
-// Runs coroutines on the event loop, many in a row. Dispatchers.Default yields to the loop every
-// 16 of them with setTimeout, which waits a millisecond on Node and up to four in a browser. This
-// one starts in a microtask and yields with setImmediate on Node, or a message elsewhere, which no
-// timer delays.
+/**
+ * Runs coroutines on the event loop, many in a row. Dispatchers.Default yields to the loop every
+ * 16 of them with setTimeout, which waits a millisecond on Node and up to four in a browser. This
+ * one starts in a microtask and yields with setImmediate on Node, or a message elsewhere, which no
+ * timer delays.
+ */
 internal object EventLoopDispatcher : CoroutineDispatcher() {
 
     private val queue = ArrayDeque<Runnable>()

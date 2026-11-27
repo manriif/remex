@@ -22,6 +22,9 @@ public class SingleConsumerQueue<T> {
     public var failure: Throwable? = null
         private set
 
+    /**
+     * Adds [element] for the consumer.
+     */
     public fun add(element: T) {
         check(offer(element)) { "The queue is closed" }
     }
@@ -43,6 +46,9 @@ public class SingleConsumerQueue<T> {
         return true
     }
 
+    /**
+     * Adds every element of [batch] for the consumer, in order.
+     */
     public fun addAll(batch: Collection<T>) {
         if (batch.isEmpty()) {
             return
@@ -55,7 +61,9 @@ public class SingleConsumerQueue<T> {
         }?.resume(Unit)
     }
 
-    // Closing twice keeps the first failure.
+    /**
+     * Closing twice keeps the first failure.
+     */
     public fun close(cause: Throwable? = null) {
         lock.withLock {
             if (closed) {

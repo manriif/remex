@@ -12,6 +12,9 @@ public class SpinLock {
     @PublishedApi
     internal val held: AtomicBoolean = AtomicBoolean(false)
 
+    /**
+     * Runs [block] while holding the lock, which it releases after the block whatever happens.
+     */
     @IgnorableReturnValue
     public inline fun <T> withLock(block: () -> T): T {
         while (!held.compareAndSet(expectedValue = false, newValue = true)) {
