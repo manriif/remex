@@ -6,6 +6,11 @@ import remex.annotation.Fault
 // They are named like those throwables, so a service fault extends one like an exception would.
 // A file importing them refers to the Kotlin throwables through the kotlin package.
 
+/**
+ * The fault of [kotlin.Throwable], which every fault extends.
+ *
+ * @property message the message of the throwable
+ */
 @Fault
 public open class Throwable(public val message: String?)
 
@@ -13,12 +18,21 @@ public open class Throwable(public val message: String?)
 // Errors
 ///////////////////////////////////////////////////////////////////////////
 
+/**
+ * The fault of [kotlin.Error].
+ */
 @Fault
 public open class Error(message: String?) : Throwable(message)
 
+/**
+ * The fault of [kotlin.AssertionError].
+ */
 @Fault
 public open class AssertionError(message: String?) : Error(message)
 
+/**
+ * The fault of [kotlin.NotImplementedError].
+ */
 @Fault
 public open class NotImplementedError(message: String?) : Error(message)
 
@@ -26,41 +40,80 @@ public open class NotImplementedError(message: String?) : Error(message)
 // Exceptions
 ///////////////////////////////////////////////////////////////////////////
 
+/**
+ * The fault of [kotlin.Exception].
+ */
 @Fault
 public open class Exception(message: String?) : Throwable(message)
 
+/**
+ * The fault of [kotlin.text.CharacterCodingException].
+ */
 @Fault
 public open class CharacterCodingException(message: String?) : Exception(message)
 
+/**
+ * The fault of [kotlin.RuntimeException].
+ */
 @Fault
 public open class RuntimeException(message: String?) : Exception(message)
 
+/**
+ * The fault of [kotlin.ArithmeticException].
+ */
 @Fault
 public open class ArithmeticException(message: String?) : RuntimeException(message)
 
+/**
+ * The fault of [kotlin.ClassCastException].
+ */
 @Fault
 public open class ClassCastException(message: String?) : RuntimeException(message)
 
+/**
+ * The fault of [kotlin.ConcurrentModificationException].
+ */
 @Fault
 public open class ConcurrentModificationException(message: String?) : RuntimeException(message)
 
+/**
+ * The fault of [kotlin.IllegalArgumentException].
+ */
 @Fault
 public open class IllegalArgumentException(message: String?) : RuntimeException(message)
 
+/**
+ * The fault of [kotlin.NumberFormatException].
+ */
 @Fault
 public open class NumberFormatException(message: String?) : IllegalArgumentException(message)
 
+/**
+ * The fault of [kotlin.IllegalStateException].
+ */
 @Fault
 public open class IllegalStateException(message: String?) : RuntimeException(message)
 
+/**
+ * The fault of [kotlin.IndexOutOfBoundsException].
+ */
 @Fault
 public open class IndexOutOfBoundsException(message: String?) : RuntimeException(message)
 
+/**
+ * The fault of [kotlin.NoSuchElementException].
+ */
 @Fault
 public open class NoSuchElementException(message: String?) : RuntimeException(message)
 
+/**
+ * The fault of [kotlin.NullPointerException].
+ */
 @Fault
 public open class NullPointerException(message: String?) : RuntimeException(message)
 
+/**
+ * The fault of [kotlin.UnsupportedOperationException].
+ */
 @Fault
 public open class UnsupportedOperationException(message: String?) : RuntimeException(message)

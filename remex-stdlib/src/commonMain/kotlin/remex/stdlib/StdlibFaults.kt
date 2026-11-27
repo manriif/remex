@@ -1,7 +1,9 @@
 package remex.stdlib
 
-
-// Both directions of the stdlib faults, written once for the stdlib client and server services.
+/**
+ * Converts the stdlib faults to Kotlin throwables and back, once for the stdlib client and server
+ * services.
+ */
 public interface StdlibFaults : StdlibService.Faults {
 
     ///////////////////////////////////////////////////////////////////////////
