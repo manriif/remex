@@ -1,16 +1,15 @@
-package remex.reference
+package remex.adapter
 
-import remex.adapter.Converter
-import remex.adapter.DescriptorScope
-import remex.adapter.Exporter
-import remex.adapter.Importer
-import remex.adapter.TransferAdapter
-import remex.adapter.self
-import remex.resource.ResourceHandle
+import remex.annotation.RemexGeneratedApi
+import remex.reference.ResourceReference
+import remex.handle.ResourceHandle
 
-// Adapts a resource to function inputs and outputs, on both the client and the server.
+/**
+ * Adapts a resource to the inputs and outputs of functions, on both the client and the server.
+ */
+@RemexGeneratedApi
 public class ResourceAdapter<T> private constructor() :
-    TransferAdapter<ResourceHandle<T>, ResourceReference<T>> {
+    InOutAdapter<ResourceHandle<T>, ResourceReference<T>> {
 
     override fun Importer<ResourceHandle<T>>.create(): ResourceReference<T> =
         importResource(ResourceHandle<T>::self)
@@ -25,11 +24,18 @@ public class ResourceAdapter<T> private constructor() :
     override fun Converter.convert(export: ResourceReference<T>): ResourceHandle<T> =
         export.resourceValue
 
+    ///////////////////////////////////////////////////////////////////////////
+    // Companion
+    ///////////////////////////////////////////////////////////////////////////
+
     public companion object {
 
         private val Instance = ResourceAdapter<Any>()
 
-        // The adapter holds no state, so one instance serves every resource type.
+        /**
+         * Returns the adapter of the resources of [T]. It holds no state, so one instance serves
+         * every resource type.
+         */
         @Suppress("UNCHECKED_CAST")
         public fun <T> of(): ResourceAdapter<T> = Instance as ResourceAdapter<T>
     }

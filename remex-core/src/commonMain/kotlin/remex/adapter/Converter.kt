@@ -1,71 +1,42 @@
 package remex.adapter
 
-import remex.reference.HandleReference
-import remex.handle.ServerHandle
+import kotlinx.coroutines.flow.Flow
 import remex.annotation.RemexGeneratedApi
+import remex.handle.ResourceHandle
+import remex.handle.ServerHandle
+import remex.reference.ArrayReference
 import remex.reference.BooleanReference
 import remex.reference.ByteArrayReference
 import remex.reference.ByteReference
 import remex.reference.CharReference
 import remex.reference.CompositeReference
 import remex.reference.DoubleReference
-import kotlinx.coroutines.flow.Flow
 import remex.reference.FloatReference
 import remex.reference.FlowReference
+import remex.reference.HandleReference
 import remex.reference.IntReference
 import remex.reference.ListReference
-import remex.reference.MapReference
-import remex.reference.ArrayReference
-import remex.reference.SetReference
 import remex.reference.LongReference
+import remex.reference.MapReference
 import remex.reference.OptionalReference
 import remex.reference.PairReference
-import remex.reference.TripleReference
 import remex.reference.ResourceReference
 import remex.reference.SealedReference
+import remex.reference.SetReference
 import remex.reference.ShortReference
 import remex.reference.StringReference
-import remex.resource.ResourceHandle
+import remex.reference.TripleReference
 
+/**
+ * Converts the leaves of a received export to Kotlin values, for [ExportAdapter.convert]. Each
+ * kind of leaf has its own function.
+ */
 @RemexGeneratedApi
 public interface Converter {
 
     ///////////////////////////////////////////////////////////////////////////
-    // Regular
+    // Builtin
     ///////////////////////////////////////////////////////////////////////////
-
-    public fun <T, O> T.modelValue(adapter: ExportAdapter<T, O>): O
-
-    // The value of a type parameter, converted by the adapter of its type argument.
-    public fun <T, O> T.genericValue(adapter: ExportAdapter<T, O>): O
-
-    public fun <T, O> OptionalReference<T>.optionalModelValue(adapter: ExportAdapter<T, O>): O?
-
-    public fun <T, O> ListReference<T>.listValue(adapter: ExportAdapter<T, O>): List<O>
-
-    public fun <T, O> SetReference<T>.setValue(adapter: ExportAdapter<T, O>): Set<O>
-
-    public fun <K, V, KO, VO> MapReference<K, V>.mapValue(
-        key: ExportAdapter<K, KO>,
-        value: ExportAdapter<V, VO>
-    ): Map<KO, VO>
-
-    // The elements in order, which the caller turns into an array of their type.
-    public fun <T, O> ArrayReference<T>.arrayValue(adapter: ExportAdapter<T, O>): List<O>
-
-    public fun <A, B, AO, BO> PairReference<A, B>.pairValue(
-        first: ExportAdapter<A, AO>,
-        second: ExportAdapter<B, BO>
-    ): Pair<AO, BO>
-
-    // A cold flow. Each collection runs it again on the server.
-    public fun <T, O> FlowReference<T>.flowValue(adapter: ExportAdapter<T, O>): Flow<O>
-
-    public fun <A, B, C, AO, BO, CO> TripleReference<A, B, C>.tripleValue(
-        first: ExportAdapter<A, AO>,
-        second: ExportAdapter<B, BO>,
-        third: ExportAdapter<C, CO>
-    ): Triple<AO, BO, CO>
 
     public val BooleanReference.booleanValue: Boolean
 
@@ -112,30 +83,88 @@ public interface Converter {
     public val OptionalReference<ByteArrayReference>.optionalByteArrayValue: ByteArray?
 
     ///////////////////////////////////////////////////////////////////////////
-    // Resource
+    // Handle
     ///////////////////////////////////////////////////////////////////////////
+
+    /**
+     * Converts a handle. Only the server converts one, since the client never receives it.
+     */
+    public val <T> HandleReference<T>.handleValue: ServerHandle<T>
 
     public val <T> ResourceReference<T>.resourceValue: ResourceHandle<T>
 
     ///////////////////////////////////////////////////////////////////////////
-    // Handle
+    // Model
     ///////////////////////////////////////////////////////////////////////////
 
-    // Only the server converts a handle, the client never receives one.
-    public val <T> HandleReference<T>.handleValue: ServerHandle<T>
+    public fun <T, O> T.modelValue(adapter: ExportAdapter<T, O>): O
+
+    public fun <T, O> OptionalReference<T>.optionalModelValue(adapter: ExportAdapter<T, O>): O?
+
+    /**
+     * Converts a value of a type parameter with the adapter of its type argument.
+     */
+    public fun <T, O> T.genericValue(adapter: ExportAdapter<T, O>): O
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Flow
+    ///////////////////////////////////////////////////////////////////////////
+
+    /**
+     * Converts a flow to a cold flow. Each collection runs it again on the server.
+     */
+    public fun <T, O> FlowReference<T>.flowValue(adapter: ExportAdapter<T, O>): Flow<O>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Collection
+    ///////////////////////////////////////////////////////////////////////////
+
+    public fun <T, O> ListReference<T>.listValue(adapter: ExportAdapter<T, O>): List<O>
+
+    public fun <T, O> SetReference<T>.setValue(adapter: ExportAdapter<T, O>): Set<O>
+
+    public fun <K, V, KO, VO> MapReference<K, V>.mapValue(
+        key: ExportAdapter<K, KO>,
+        value: ExportAdapter<V, VO>
+    ): Map<KO, VO>
+
+    /**
+     * Converts an array to its elements in order, which the caller turns into an array of their
+     * type.
+     */
+    public fun <T, O> ArrayReference<T>.arrayValue(adapter: ExportAdapter<T, O>): List<O>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Tuple
+    ///////////////////////////////////////////////////////////////////////////
+
+    public fun <A, B, AO, BO> PairReference<A, B>.pairValue(
+        first: ExportAdapter<A, AO>,
+        second: ExportAdapter<B, BO>
+    ): Pair<AO, BO>
+
+    public fun <A, B, C, AO, BO, CO> TripleReference<A, B, C>.tripleValue(
+        first: ExportAdapter<A, AO>,
+        second: ExportAdapter<B, BO>,
+        third: ExportAdapter<C, CO>
+    ): Triple<AO, BO, CO>
 
     ///////////////////////////////////////////////////////////////////////////
     // Composite
     ///////////////////////////////////////////////////////////////////////////
 
-    // The case of the value, converted by its adapter.
+    /**
+     * Converts a sealed value with the adapter of its case.
+     */
     public fun <M> SealedReference<M>.sealedValue(type: SealedType<M>): M
 
     public fun <M> SealedReference<M?>.optionalSealedValue(type: SealedType<M>): M?
 
-    // The transfer is converted, then unmapped.
+    /**
+     * Converts a composite: its transfer is converted, then unmapped.
+     */
     public fun <T, M : Mapper<*, *>, X, P> CompositeReference<T, M>.compositeValue(
         mapper: Mapper<T, X>,
-        transfer: TransferAdapter<X, P>
+        transfer: InOutAdapter<X, P>
     ): T
 }

@@ -1,11 +1,16 @@
-package remex.reference
+package remex.adapter
 
-import remex.adapter.Converter
-import remex.adapter.DescriptorScope
-import remex.adapter.Exporter
-import remex.adapter.Importer
-import remex.adapter.TransferAdapter
-import remex.adapter.self
+import remex.reference.BooleanReference
+import remex.reference.ByteArrayReference
+import remex.reference.ByteReference
+import remex.reference.CharReference
+import remex.reference.DoubleReference
+import remex.reference.FloatReference
+import remex.reference.IntReference
+import remex.reference.LongReference
+import remex.reference.OptionalReference
+import remex.reference.ShortReference
+import remex.reference.StringReference
 
 ///////////////////////////////////////////////////////////////////////////
 // Boolean
@@ -26,7 +31,7 @@ internal object BooleanAdapter : BuiltinAdapter<Boolean, BooleanReference> {
 }
 
 internal object NullableBooleanAdapter :
-    TransferAdapter<Boolean?, OptionalReference<BooleanReference>> {
+    InOutAdapter<Boolean?, OptionalReference<BooleanReference>> {
 
     override fun Importer<Boolean?>.create(): OptionalReference<BooleanReference> =
         importOptionalBoolean(Boolean?::self)
@@ -61,7 +66,7 @@ internal object ByteAdapter : BuiltinAdapter<Byte, ByteReference> {
     override fun Converter.convert(export: ByteReference): Byte = export.byteValue
 }
 
-internal object NullableByteAdapter : TransferAdapter<Byte?, OptionalReference<ByteReference>> {
+internal object NullableByteAdapter : InOutAdapter<Byte?, OptionalReference<ByteReference>> {
 
     override fun Importer<Byte?>.create(): OptionalReference<ByteReference> =
         importOptionalByte(Byte?::self)
@@ -97,7 +102,7 @@ internal object ShortAdapter : BuiltinAdapter<Short, ShortReference> {
     override fun Converter.convert(export: ShortReference): Short = export.shortValue
 }
 
-internal object NullableShortAdapter : TransferAdapter<Short?, OptionalReference<ShortReference>> {
+internal object NullableShortAdapter : InOutAdapter<Short?, OptionalReference<ShortReference>> {
 
     override fun Importer<Short?>.create(): OptionalReference<ShortReference> =
         importOptionalShort(Short?::self)
@@ -132,7 +137,7 @@ internal object IntAdapter : BuiltinAdapter<Int, IntReference> {
     override fun Converter.convert(export: IntReference): Int = export.intValue
 }
 
-internal object NullableIntAdapter : TransferAdapter<Int?, OptionalReference<IntReference>> {
+internal object NullableIntAdapter : InOutAdapter<Int?, OptionalReference<IntReference>> {
 
     override fun Importer<Int?>.create(): OptionalReference<IntReference> =
         importOptionalInt(Int?::self)
@@ -165,7 +170,7 @@ internal object LongAdapter : BuiltinAdapter<Long, LongReference> {
     override fun Converter.convert(export: LongReference): Long = export.longValue
 }
 
-internal object NullableLongAdapter : TransferAdapter<Long?, OptionalReference<LongReference>> {
+internal object NullableLongAdapter : InOutAdapter<Long?, OptionalReference<LongReference>> {
 
     override fun Importer<Long?>.create(): OptionalReference<LongReference> =
         importOptionalLong(Long?::self)
@@ -201,7 +206,7 @@ internal object FloatAdapter : BuiltinAdapter<Float, FloatReference> {
     override fun Converter.convert(export: FloatReference): Float = export.floatValue
 }
 
-internal object NullableFloatAdapter : TransferAdapter<Float?, OptionalReference<FloatReference>> {
+internal object NullableFloatAdapter : InOutAdapter<Float?, OptionalReference<FloatReference>> {
 
     override fun Importer<Float?>.create(): OptionalReference<FloatReference> =
         importOptionalFloat(Float?::self)
@@ -238,7 +243,7 @@ internal object DoubleAdapter : BuiltinAdapter<Double, DoubleReference> {
 }
 
 internal object NullableDoubleAdapter :
-    TransferAdapter<Double?, OptionalReference<DoubleReference>> {
+    InOutAdapter<Double?, OptionalReference<DoubleReference>> {
 
     override fun Importer<Double?>.create(): OptionalReference<DoubleReference> =
         importOptionalDouble(Double?::self)
@@ -273,7 +278,7 @@ internal object CharAdapter : BuiltinAdapter<Char, CharReference> {
     override fun Converter.convert(export: CharReference): Char = export.charValue
 }
 
-internal object NullableCharAdapter : TransferAdapter<Char?, OptionalReference<CharReference>> {
+internal object NullableCharAdapter : InOutAdapter<Char?, OptionalReference<CharReference>> {
 
     override fun Importer<Char?>.create(): OptionalReference<CharReference> =
         importOptionalChar(Char?::self)
@@ -310,7 +315,7 @@ internal object StringAdapter : BuiltinAdapter<String, StringReference> {
 }
 
 internal object NullableStringAdapter :
-    TransferAdapter<String?, OptionalReference<StringReference>> {
+    InOutAdapter<String?, OptionalReference<StringReference>> {
 
     override fun Importer<String?>.create(): OptionalReference<StringReference> =
         importOptionalString(String?::self)
@@ -347,7 +352,7 @@ internal object ByteArrayAdapter : BuiltinAdapter<ByteArray, ByteArrayReference>
 }
 
 internal object NullableByteArrayAdapter :
-    TransferAdapter<ByteArray?, OptionalReference<ByteArrayReference>> {
+    InOutAdapter<ByteArray?, OptionalReference<ByteArrayReference>> {
 
     override fun Importer<ByteArray?>.create(): OptionalReference<ByteArrayReference> =
         importOptionalByteArray(ByteArray?::self)

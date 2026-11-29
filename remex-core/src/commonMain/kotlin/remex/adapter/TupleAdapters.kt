@@ -1,18 +1,20 @@
-package remex.reference
+package remex.adapter
 
-import remex.adapter.Converter
-import remex.adapter.Descriptor
-import remex.adapter.DescriptorScope
-import remex.adapter.ExportAdapter
-import remex.adapter.Exporter
-import remex.adapter.ImportAdapter
-import remex.adapter.Importer
-import remex.adapter.self
+import remex.annotation.RemexGeneratedApi
+import remex.reference.PairReference
+import remex.reference.TripleReference
 
-// Adapt a Pair or a Triple from the adapters of its parts. Remex uses them like the companion
-// of a model: an input adapter imports and describes, an output adapter exports and converts.
-// A part of a function input has an adapter that also describes, like every companion.
+///////////////////////////////////////////////////////////////////////////
+// Pair
+///////////////////////////////////////////////////////////////////////////
 
+/**
+ * Adapts a `Pair` that an invocation takes, from the adapters of its parts. Remex uses it like
+ * the companion of a model.
+ *
+ * Each part of a function input has an adapter that also describes, like every companion.
+ */
+@RemexGeneratedApi
 public class PairInputAdapter<A, AI, B, BI, F, S>(
     private val first: F,
     private val second: S
@@ -29,6 +31,11 @@ public class PairInputAdapter<A, AI, B, BI, F, S>(
     }
 }
 
+/**
+ * Adapts a `Pair` that an invocation returns or emits, from the adapters of its parts. Remex uses
+ * it like the companion of a model.
+ */
+@RemexGeneratedApi
 public class PairOutputAdapter<A, AO, B, BO>(
     private val first: ExportAdapter<A, AO>,
     private val second: ExportAdapter<B, BO>
@@ -41,6 +48,17 @@ public class PairOutputAdapter<A, AO, B, BO>(
         export.pairValue(first, second)
 }
 
+///////////////////////////////////////////////////////////////////////////
+// Triple
+///////////////////////////////////////////////////////////////////////////
+
+/**
+ * Adapts a `Triple` that an invocation takes, from the adapters of its parts. Remex uses it like
+ * the companion of a model.
+ *
+ * Each part of a function input has an adapter that also describes, like every companion.
+ */
+@RemexGeneratedApi
 public class TripleInputAdapter<A, AI, B, BI, C, CI, F, S, T>(
     private val first: F,
     private val second: S,
@@ -59,6 +77,11 @@ public class TripleInputAdapter<A, AI, B, BI, C, CI, F, S, T>(
     }
 }
 
+/**
+ * Adapts a `Triple` that an invocation returns or emits, from the adapters of its parts. Remex
+ * uses it like the companion of a model.
+ */
+@RemexGeneratedApi
 public class TripleOutputAdapter<A, AO, B, BO, C, CO>(
     private val first: ExportAdapter<A, AO>,
     private val second: ExportAdapter<B, BO>,

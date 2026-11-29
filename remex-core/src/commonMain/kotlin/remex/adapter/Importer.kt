@@ -29,31 +29,21 @@ import remex.reference.ResourceReference
 import remex.reference.SealedReference
 import remex.reference.ShortReference
 import remex.reference.StringReference
-import remex.resource.ResourceHandle
+import remex.handle.ResourceHandle
 
+/**
+ * Imports the properties of an input model as the fields of its twin, for [ImportAdapter.create].
+ * Each kind of property has its own function, which takes the property and returns the reference
+ * that the twin holds.
+ *
+ * @param Input the type of the model
+ */
 @RemexGeneratedApi
 public interface Importer<Input> {
 
     ///////////////////////////////////////////////////////////////////////////
-    // Regular
+    // Builtin
     ///////////////////////////////////////////////////////////////////////////
-
-    public fun <T : Any, I> importModel(
-        property: KProperty1<Input, T>,
-        adapter: ImportAdapter<T, I>
-    ): I
-
-    // A presence leaf, then the leaves of the model, each nullable.
-    public fun <T, I> importOptionalModel(
-        property: KProperty1<Input, T?>,
-        adapter: ImportAdapter<T, I>
-    ): OptionalReference<I>
-
-    // A defaulted nullable field, given even when null: a true presence, then its value.
-    public fun <T, I> importDefaulted(
-        property: KProperty1<Input, T>,
-        adapter: ImportAdapter<T, I>
-    ): OptionalReference<I>
 
     public fun importBoolean(property: KProperty1<Input, Boolean>): BooleanReference
 
@@ -118,6 +108,50 @@ public interface Importer<Input> {
     ): OptionalReference<ByteArrayReference>
 
     ///////////////////////////////////////////////////////////////////////////
+    // Handle
+    ///////////////////////////////////////////////////////////////////////////
+
+    /**
+     * Imports a handle. Only programs pass handles, since the client never has one.
+     */
+    public fun <T> importHandle(property: KProperty1<Input, ServerHandle<T>>): HandleReference<T>
+
+    public fun <T> importResource(
+        property: KProperty1<Input, ResourceHandle<T>>
+    ): ResourceReference<T>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Model
+    ///////////////////////////////////////////////////////////////////////////
+
+    public fun <T : Any, I> importModel(
+        property: KProperty1<Input, T>,
+        adapter: ImportAdapter<T, I>
+    ): I
+
+    /**
+     * Imports a nullable model: a presence leaf, then the leaves of the model, each nullable.
+     */
+    public fun <T, I> importOptionalModel(
+        property: KProperty1<Input, T?>,
+        adapter: ImportAdapter<T, I>
+    ): OptionalReference<I>
+
+    /**
+     * Imports a defaulted nullable field, given even when `null`: a true presence, then its value.
+     */
+    public fun <T, I> importDefaulted(
+        property: KProperty1<Input, T>,
+        adapter: ImportAdapter<T, I>
+    ): OptionalReference<I>
+
+    /**
+     * Imports a value of a type parameter of a function, as one leaf that holds the leaves of
+     * [adapter].
+     */
+    public fun <T, I> importGeneric(property: KProperty1<Input, T>, adapter: ImportAdapter<T, I>): I
+
+    ///////////////////////////////////////////////////////////////////////////
     // Flow
     ///////////////////////////////////////////////////////////////////////////
 
@@ -126,11 +160,18 @@ public interface Importer<Input> {
         adapter: ImportAdapter<T, I>
     ): FlowReference<I>
 
+    public fun <T, E> importFlowCollector(
+        property: KProperty1<Input, FlowCollector<T>>,
+        adapter: ExportAdapter<E, T>
+    ): FlowCollectorReference<E>
+
     ///////////////////////////////////////////////////////////////////////////
     // Collection
     ///////////////////////////////////////////////////////////////////////////
 
-    // A collection travels whole, with the other inputs.
+    /**
+     * Imports a list, which travels whole with the other inputs.
+     */
     public fun <T, I> importList(
         property: KProperty1<Input, List<T>>,
         adapter: ImportAdapter<T, I>
@@ -152,7 +193,10 @@ public interface Importer<Input> {
         adapter: ImportAdapter<T, I>
     ): ArrayReference<I>
 
-    // An IntArray or another primitive array, read as the list of its elements.
+    /**
+     * Imports a primitive array, like an `IntArray`, read through [elements] as the list of its
+     * elements.
+     */
     public fun <P, T, I> importPrimitiveArray(
         property: KProperty1<Input, P>,
         elements: (P) -> List<T>,
@@ -160,10 +204,12 @@ public interface Importer<Input> {
     ): ArrayReference<I>
 
     ///////////////////////////////////////////////////////////////////////////
-    // Pair and Triple
+    // Tuple
     ///////////////////////////////////////////////////////////////////////////
 
-    // The leaves of each part, in order.
+    /**
+     * Imports a pair: the leaves of each part, in order.
+     */
     public fun <A, B, AI, BI> importPair(
         property: KProperty1<Input, Pair<A, B>>,
         first: ImportAdapter<A, AI>,
@@ -178,43 +224,12 @@ public interface Importer<Input> {
     ): TripleReference<AI, BI, CI>
 
     ///////////////////////////////////////////////////////////////////////////
-    // Flow collector
+    // Composite
     ///////////////////////////////////////////////////////////////////////////
 
-    public fun <T, E> importFlowCollector(
-        property: KProperty1<Input, FlowCollector<T>>,
-        adapter: ExportAdapter<E, T>
-    ): FlowCollectorReference<E>
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Client callback
-    ///////////////////////////////////////////////////////////////////////////
-
-    public fun <F : Function<*>> importClientCallback(
-        property: KProperty1<Input, F>,
-        adapter: ClientCallbackAdapter<F>
-    ): ClientCallbackReference<F>
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Resource
-    ///////////////////////////////////////////////////////////////////////////
-
-    public fun <T> importResource(
-        property: KProperty1<Input, ResourceHandle<T>>
-    ): ResourceReference<T>
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Handle
-    ///////////////////////////////////////////////////////////////////////////
-
-    // Only programs pass handles, the client never has one.
-    public fun <T> importHandle(property: KProperty1<Input, ServerHandle<T>>): HandleReference<T>
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Sealed
-    ///////////////////////////////////////////////////////////////////////////
-
-    // One leaf, the case of the value then the leaves of that case.
+    /**
+     * Imports a sealed value as one leaf: its case, then the leaves of that case.
+     */
     public fun <M : Any> importSealed(
         property: KProperty1<Input, M>,
         type: SealedType<M>
@@ -225,21 +240,21 @@ public interface Importer<Input> {
         type: SealedType<M>
     ): SealedReference<M?>
 
-    ///////////////////////////////////////////////////////////////////////////
-    // Generic
-    ///////////////////////////////////////////////////////////////////////////
-
-    // A value of a type parameter of a function, as one leaf holding the leaves of the adapter.
-    public fun <T, I> importGeneric(property: KProperty1<Input, T>, adapter: ImportAdapter<T, I>): I
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Composite
-    ///////////////////////////////////////////////////////////////////////////
-
-    // The value is mapped, then imported like its transfer.
+    /**
+     * Imports a composite: the value is mapped, then imported like its transfer.
+     */
     public fun <T, M : Mapper<*, *>, X, P> importComposite(
         property: KProperty1<Input, T>,
         mapper: Mapper<T, X>,
-        transfer: TransferAdapter<X, P>
+        transfer: InOutAdapter<X, P>
     ): CompositeReference<T, M>
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Client callback
+    ///////////////////////////////////////////////////////////////////////////
+
+    public fun <F : Function<*>> importClientCallback(
+        property: KProperty1<Input, F>,
+        adapter: ClientCallbackAdapter<F>
+    ): ClientCallbackReference<F>
 }

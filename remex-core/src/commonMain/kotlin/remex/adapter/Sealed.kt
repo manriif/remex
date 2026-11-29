@@ -4,21 +4,40 @@ import kotlin.reflect.KClass
 import remex.annotation.RemexGeneratedApi
 import remex.reference.SealedReference
 
-// A class of a sealed hierarchy, which programs test values against. A sealed class covers the
-// cases below it, a case only itself. Remex implements it on the companion of each class, or on
-// the object of a case.
+/**
+ * A class of a sealed hierarchy, which programs test values against. A sealed class covers the
+ * cases below it, and a case covers only itself.
+ *
+ * Remex implements it on the companion of each class, or on the object of a case.
+ *
+ * @param M the type of the class
+ */
 public interface SealedType<out M> {
 
-    // In the order of their indexes, which follow each other.
+    /**
+     * The cases that this class covers, in the order of their indexes, which follow each other.
+     */
     @RemexGeneratedApi
     public val cases: List<SealedCase>
 }
 
-// A case, a concrete class or an object, which programs narrow a value to and read as its twin.
+/**
+ * A case of a sealed hierarchy, a concrete class or an object, which programs narrow a value to
+ * and read as its twin.
+ *
+ * @param M the type of the case
+ * @param T the type of its twin
+ */
 public interface SealedCaseType<out M, out T> : SealedType<M>
 
-// A case: its index among the cases of its hierarchy, numbered depth-first with siblings by name,
-// its class, and its adapter, the companion of the class or the object itself.
+/**
+ * A case of a sealed hierarchy, as its generated code describes it.
+ *
+ * @property index the index of the case among the cases of its hierarchy, numbered depth-first
+ * with siblings by name
+ * @property type the class of the case
+ * @property adapter the adapter of the case, the companion of its class or the object itself
+ */
 @RemexGeneratedApi
 public class SealedCase(
     public val index: Short,
@@ -49,11 +68,15 @@ public fun <M : Any> Importer<M>.createSealed(type: SealedType<M>): SealedRefere
 public fun <M> DescriptorScope<SealedReference<M>>.describeSealedProperty(): Unit =
     property(self())
 
-// The adapter of a nullable sealed element, like one of a List<SqlValue?>: one leaf, null for an
-// absent value, like a nullable sealed field. Remex uses it like the companion of the class.
+/**
+ * Adapts a nullable sealed element, like one of a `List<SqlValue?>`.
+ *
+ * It is one leaf, `null` for an absent value, like a nullable sealed field. Remex uses it like the
+ * companion of the class.
+ */
 @RemexGeneratedApi
 public class NullableSealedAdapter<M : Any>(private val type: SealedType<M>) :
-    TransferAdapter<M?, SealedReference<M?>> {
+    InOutAdapter<M?, SealedReference<M?>> {
 
     override fun Importer<M?>.create(): SealedReference<M?> = importOptionalSealed(self(), type)
 

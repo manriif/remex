@@ -2,9 +2,14 @@ package remex.adapter
 
 import remex.annotation.RemexGeneratedApi
 
-// How the client answers the server calling one of its callbacks back: the adapters its values are
-// read with, like the elements of a collector, the adapter its result is written with, like the
-// elements of a flow, null for Unit, and the call of the callback with the values read.
+/**
+ * Tells how the client answers the server that calls one of its callbacks back.
+ *
+ * @property values the adapters that read the values of a call, like the elements of a collector
+ * @property result the adapter that writes the result, like the elements of a flow, or `null` for
+ * `Unit`
+ * @property call calls the callback with the values read
+ */
 @RemexGeneratedApi
 public class ClientCallbackAdapter<F : Function<*>>(
     public val values: List<ExportAdapter<*, *>>,

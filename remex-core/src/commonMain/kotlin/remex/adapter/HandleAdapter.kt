@@ -1,16 +1,15 @@
-package remex.reference
+package remex.adapter
 
-import remex.adapter.Converter
-import remex.adapter.DescriptorScope
-import remex.adapter.Exporter
-import remex.adapter.Importer
-import remex.adapter.TransferAdapter
-import remex.adapter.self
+import remex.annotation.RemexGeneratedApi
 import remex.handle.ServerHandle
+import remex.reference.HandleReference
 
-// Adapts a handle to function inputs and outputs, which only programs use.
+/**
+ * Adapts a handle to the inputs and outputs of functions, which only programs use.
+ */
+@RemexGeneratedApi
 public class HandleAdapter<T> private constructor() :
-    TransferAdapter<ServerHandle<T>, HandleReference<T>> {
+    InOutAdapter<ServerHandle<T>, HandleReference<T>> {
 
     override fun Importer<ServerHandle<T>>.create(): HandleReference<T> =
         importHandle(ServerHandle<T>::self)
@@ -25,11 +24,18 @@ public class HandleAdapter<T> private constructor() :
     override fun Converter.convert(export: HandleReference<T>): ServerHandle<T> =
         export.handleValue
 
+    ///////////////////////////////////////////////////////////////////////////
+    // Companion
+    ///////////////////////////////////////////////////////////////////////////
+
     public companion object {
 
         private val Instance = HandleAdapter<Any>()
 
-        // The adapter holds no state, so one instance serves every handle type.
+        /**
+         * Returns the adapter of the handles of [T]. It holds no state, so one instance serves
+         * every handle type.
+         */
         @Suppress("UNCHECKED_CAST")
         public fun <T> of(): HandleAdapter<T> = Instance as HandleAdapter<T>
     }
