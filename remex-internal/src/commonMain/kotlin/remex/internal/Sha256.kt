@@ -1,15 +1,24 @@
 package remex.internal
 
-// SHA-256, which common Kotlin lacks, for the hashes of programs.
+/**
+ * SHA-256, which common Kotlin lacks, for the hashes of programs.
+ */
 public class Sha256 {
 
     private val state = InitialState.map { it.toInt() }.toIntArray()
     private val block = ByteArray(BLOCK_SIZE)
     private val words = IntArray(ROUNDS)
     private var filled = 0
+
+    /**
+     * How many bytes were given so far.
+     */
     public var length: Long = 0L
         private set
 
+    /**
+     * Gives one more byte to hash.
+     */
     public fun update(byte: Byte) {
         block[filled++] = byte
         length++
@@ -20,11 +29,16 @@ public class Sha256 {
         }
     }
 
+    /**
+     * Gives more bytes to hash.
+     */
     public fun update(bytes: ByteArray) {
         bytes.forEach(::update)
     }
 
-    // The hash of what was given, after which the hasher is spent.
+    /**
+     * Returns the hash of what was given. The hasher is spent afterwards.
+     */
     public fun digest(): ByteArray {
         val bits = length * Byte.SIZE_BITS
 

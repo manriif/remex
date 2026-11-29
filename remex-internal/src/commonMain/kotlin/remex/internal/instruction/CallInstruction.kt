@@ -6,6 +6,9 @@ import remex.internal.bytecode.Symbols
 
 /**
  * Pops the arguments, the first one on top, calls the function and pushes its result.
+ *
+ * @property namespace the namespace of the service of the function
+ * @property identifier the identifier of the function in its service
  */
 public class CallInstruction(
     public val namespace: Short,

@@ -2,6 +2,9 @@ package remex.internal.instruction
 
 import remex.internal.bytecode.Symbols
 
+/**
+ * The instructions that push constants.
+ */
 public sealed class LiteralInstruction : Instruction()
 
 /**

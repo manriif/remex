@@ -1,15 +1,21 @@
 package remex.internal
 
+import remex.internal.codec.encode
 import remex.transport.Writer
 
-// The SHA-256 of a binary, over a canonical form of its values: each after its type, numbers in
-// big-endian, strings as their chars. The server hashes what it decoded itself, so no client can
-// pass a binary off as another. The size of that form weighs the binary.
+/**
+ * The SHA-256 of a binary, over a canonical form of its values: each after its type, numbers in
+ * big-endian, strings as their chars. The server hashes what it decoded itself, so no client can
+ * pass a binary off as another. The size of that form weighs the binary.
+ */
 public class ProgramHash(public val bytes: ByteArray, public val size: Long)
 
+/**
+ * Returns the hash of this binary, over a canonical form of its values.
+ */
 public fun RemexBinary.hash(): ProgramHash {
     val writer = HashWriter()
-    with(RemexBinary) { writer.encode(this@hash) }
+    RemexBinary.encode(writer, this)
 
     val size = writer.sha256.length
     return ProgramHash(writer.sha256.digest(), size)

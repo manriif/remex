@@ -4,8 +4,10 @@ import remex.internal.bytecode.BufferReader
 import remex.internal.bytecode.BufferWriter
 import remex.internal.bytecode.Symbols
 
-// A lambda is a handle a program passes to a service function, which calls it. It never leaves
-// the server.
+/**
+ * The instructions of lambdas. A lambda is a handle that a program passes to a service function,
+ * which calls it. It never leaves the server.
+ */
 public sealed class LambdaInstruction : Instruction()
 
 /**

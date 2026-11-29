@@ -1,9 +1,16 @@
 package remex.internal.bytecode
 
+/**
+ * Reads the numbers of a bytecode as [BufferWriter] wrote them, the high byte of a number first.
+ * A read past the end fails with an [IllegalArgumentException].
+ */
 internal class BufferReader(private val buffer: ByteArray) {
 
     private var position = 0
 
+    /**
+     * Whether bytes remain to be read.
+     */
     val hasRemaining
         get() = position < buffer.size
 
@@ -13,11 +20,17 @@ internal class BufferReader(private val buffer: ByteArray) {
         }
     }
 
+    /**
+     * Reads a `Byte`.
+     */
     fun readByte(): Byte {
         ensureRemaining(1)
         return buffer[position++]
     }
 
+    /**
+     * Reads a `Short`.
+     */
     fun readShort(): Short {
         ensureRemaining(2)
 
@@ -28,6 +41,9 @@ internal class BufferReader(private val buffer: ByteArray) {
         return v.toShort()
     }
 
+    /**
+     * Reads an `Int`.
+     */
     fun readInt(): Int {
         ensureRemaining(4)
 
@@ -40,6 +56,9 @@ internal class BufferReader(private val buffer: ByteArray) {
         return v
     }
 
+    /**
+     * Reads a `Long`.
+     */
     fun readLong(): Long {
         ensureRemaining(8)
         var v = 0L

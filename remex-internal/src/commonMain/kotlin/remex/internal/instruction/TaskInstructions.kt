@@ -4,11 +4,17 @@ import remex.internal.bytecode.BufferReader
 import remex.internal.bytecode.BufferWriter
 import remex.internal.bytecode.Symbols
 
+/**
+ * The instructions that launch and await tasks.
+ */
 public sealed class TaskInstruction : Instruction()
 
 /**
  * Starts a task at the next instruction with a copy of the current frame.
  * The current task pushes the task handle and continues at the end index.
+ *
+ * @property endIndex the instruction index after the task
+ * @property supervised whether a failure of the task only ends it
  */
 public class LaunchTaskInstruction(
     public val endIndex: Short,

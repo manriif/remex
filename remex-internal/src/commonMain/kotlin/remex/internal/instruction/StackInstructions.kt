@@ -2,7 +2,10 @@ package remex.internal.instruction
 
 import remex.internal.bytecode.Symbols
 
-public sealed class StackInstruction: Instruction()
+/**
+ * The instructions that move values on the operand stack.
+ */
+public sealed class StackInstruction : Instruction()
 
 /**
  * Pops the top value.

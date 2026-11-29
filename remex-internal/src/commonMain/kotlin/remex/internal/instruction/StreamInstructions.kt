@@ -4,6 +4,9 @@ import remex.internal.bytecode.BufferReader
 import remex.internal.bytecode.BufferWriter
 import remex.internal.bytecode.Symbols
 
+/**
+ * The instructions that produce, collect and emit flows.
+ */
 public sealed class StreamInstruction : Instruction()
 
 /**
@@ -62,6 +65,10 @@ public class ImportCollectorStreamInstruction(public val collector: Short) : Str
  * them as a producer task, from a copy of the current frame, with the collector handle on its
  * stack. A stepped producer emits only from its own task, so its collection runs it in place, one
  * element at a time.
+ *
+ * @property endIndex the instruction index after the producer
+ * @property stepped whether the producer emits only from its own task, so that its collection runs
+ * it in place
  */
 public class ProduceStreamInstruction(
     public val endIndex: Short,
@@ -151,6 +158,10 @@ public data object OpenStreamInstruction : StreamInstruction() {
 /**
  * Suspends until the next element of the collection in a local. Writes its handle, or null at the
  * end, to the element local, then continues at the instruction index when there was one.
+ *
+ * @property collection the local of the collection
+ * @property element the local that receives the handle of the element
+ * @property index the instruction index to continue at when there was an element
  */
 public class NextStreamInstruction(
     public val collection: Short,
@@ -186,6 +197,8 @@ public class NextStreamInstruction(
 
 /**
  * Pops an element handle and pushes its field at the index.
+ *
+ * @property field the index of the field
  */
 public class PullStreamInstruction(public val field: Short) : StreamInstruction() {
 
@@ -203,6 +216,9 @@ public class PullStreamInstruction(public val field: Short) : StreamInstruction(
 
 /**
  * Pushes the field at the index of the element whose handle is in the local.
+ *
+ * @property local the local of the handle of the element
+ * @property field the index of the field
  */
 public class PullLocalStreamInstruction(
     public val local: Short,

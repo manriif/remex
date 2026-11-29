@@ -1,7 +1,6 @@
 package remex.internal.session
 
-import remex.internal.codec.Decoder
-import remex.internal.codec.Encoder
+import remex.internal.codec.Codec
 import remex.internal.codec.decode
 import remex.internal.codec.decodeList
 import remex.internal.codec.encode
@@ -11,48 +10,79 @@ import remex.internal.value.ValueType
 import remex.transport.Reader
 import remex.transport.Writer
 
-// How a leaf crosses without its type, which the program gives both sides once: a nullable leaf
-// starts with its presence, then comes the value alone. A collection, a map, a sealed value or a
-// flow holds elements, each laid out by the element layout at its place in the table, so a model
-// may hold itself through them. An absent optional model sends none of its leaves.
+/**
+ * How a leaf crosses without its type, which the program gives both sides once: a nullable leaf
+ * starts with its presence, then comes the value alone. A collection, a map, a sealed value or a
+ * flow holds elements, each laid out by the element layout at its place in the table, so a model
+ * may hold itself through them. An absent optional model sends none of its leaves.
+ */
 public sealed class Layout {
 
+    /**
+     * Whether the leaf may be `null`, and so starts with its presence.
+     */
     public abstract val nullable: Boolean
 
+    /**
+     * A builtin value.
+     *
+     * @property type the builtin type of the value
+     */
     public class Value(
         public val type: ValueType.Builtin<*>,
         override val nullable: Boolean
     ) : Layout()
 
-    // A resource, by the id its session gives it.
+    /**
+     * A resource, by the id its session gives it.
+     */
     public class Resource(override val nullable: Boolean) : Layout()
 
-    // A list, an array or a set.
+    /**
+     * A list, an array or a set.
+     *
+     * @property kind the kind of collection
+     * @property element the place of the layout of its elements in the table
+     */
     public class Elements(
         public val kind: ValueType.Elements,
         public val element: Short,
         override val nullable: Boolean
     ) : Layout()
 
-    // Each entry is its key, then its value.
+    /**
+     * Each entry is its key, then its value.
+     *
+     * @property key the place of the layout of its keys in the table
+     * @property value the place of the layout of its values in the table
+     */
     public class Map(
         public val key: Short,
         public val value: Short,
         override val nullable: Boolean
     ) : Layout()
 
-    // The case, then the fields of that case. The cases follow each other from the first. A single
-    // case, like the one group of the value of a type parameter, sends no case.
+    /**
+     * The case, then the fields of that case. The cases follow each other from the first. A single
+     * case, like the one group of the value of a type parameter, sends no case.
+     *
+     * @property first the first case
+     * @property cases the place of the layout of each case in the table, from [first]
+     */
     public class Sealed(
         public val first: Short,
         public val cases: List<Short>,
         override val nullable: Boolean
     ) : Layout()
 
-    // A flow leaving the server: the closure of its producer, or the collection it reads.
+    /**
+     * A flow leaving the server: the closure of its producer, or the collection it reads.
+     */
     public class Flow(public val element: Short, override val nullable: Boolean) : Layout()
 
-    // The presence of an optional model, followed by its leaves, which it sends only when present.
+    /**
+     * The presence of an optional model, followed by its leaves, which it sends only when present.
+     */
     public class Presence(public val leaves: Short) : Layout() {
 
         override val nullable: Boolean
@@ -63,7 +93,7 @@ public sealed class Layout {
     // Codec
     ///////////////////////////////////////////////////////////////////////////
 
-    public companion object Codec : Encoder<Layout>, Decoder<Layout> {
+    public companion object : Codec<Layout> {
 
         private const val VALUE: Byte = 0
         private const val RESOURCE: Byte = 1
@@ -135,18 +165,30 @@ public sealed class Layout {
     }
 }
 
-// The leaves of an element in field order, then the elements of its nested flows by their place
-// among them, which a flow of the client serves apart. A typed element carries the type of each
-// leaf, where the layouts of a model holding itself are not known, and so do its nested flows.
+/**
+ * The leaves of an element in field order, then the elements of its nested flows by their place
+ * among them, which a flow of the client serves apart. A typed element carries the type of each
+ * leaf, where the layouts of a model holding itself are not known, and so do its nested flows.
+ */
 public sealed class ElementLayout {
 
-    public class Untyped(public val leaves: List<Layout>, public val streams: List<Short>) :
-        ElementLayout()
+    /**
+     * An element whose leaves cross alone, each by its layout.
+     */
+    public class Untyped(
+        public val leaves: List<Layout>,
+        public val streams: List<Short>
+    ) : ElementLayout()
 
+    /**
+     * An element whose leaves cross each with its type.
+     */
     public data object Typed : ElementLayout()
 }
 
-// The element layouts of a program by their place, which every layout points into.
+/**
+ * The element layouts of a program by their place, which every layout points into.
+ */
 public class LayoutTable(private val elements: List<ElementLayout>) {
 
     init {
@@ -158,12 +200,16 @@ public class LayoutTable(private val elements: List<ElementLayout>) {
         }
     }
 
-    // Fails for a place out of the table.
+    /**
+     * Fails for a place out of the table.
+     */
     public fun check(element: Short) {
         require(element.toInt() in elements.indices) { "Layout $element does not exist" }
     }
 
-    // Fails for a layout pointing out of the table.
+    /**
+     * Fails for a layout pointing out of the table.
+     */
     public fun check(layout: Layout) {
         when (layout) {
             is Layout.Value, is Layout.Resource, is Layout.Presence -> Unit
@@ -179,7 +225,9 @@ public class LayoutTable(private val elements: List<ElementLayout>) {
         }
     }
 
-    // The element layout of a nested flow of the element, by its place among them.
+    /**
+     * The element layout of a nested flow of the element, by its place among them.
+     */
     public fun nested(element: Short, position: Int): Short =
         when (val layout = elements[element.toInt()]) {
             is ElementLayout.Untyped -> requireNotNull(layout.streams.getOrNull(position)) {
@@ -193,7 +241,9 @@ public class LayoutTable(private val elements: List<ElementLayout>) {
     // Leaves
     ///////////////////////////////////////////////////////////////////////////
 
-    // Fails for a leaf that does not fit its layout.
+    /**
+     * Fails for a leaf that does not fit its layout.
+     */
     public fun encode(writer: Writer, leaf: Leaf?, layout: Layout) {
         if (layout.nullable) {
             writer.writeBoolean(leaf != null)
@@ -256,6 +306,9 @@ public class LayoutTable(private val elements: List<ElementLayout>) {
         }
     }
 
+    /**
+     * Decodes a leaf by its [layout].
+     */
     public fun decode(reader: Reader, layout: Layout): Leaf? {
         if (layout.nullable && !reader.readBoolean()) {
             return null
@@ -291,7 +344,10 @@ public class LayoutTable(private val elements: List<ElementLayout>) {
         }
     }
 
-    // Leaves in order, each by its layout. An absent optional model sends none of its leaves.
+    /**
+     * Encodes leaves in order, each by its layout. An absent optional model sends none of its
+     * leaves.
+     */
     public fun encodeLeaves(writer: Writer, leaves: List<Leaf?>, layouts: List<Layout>) {
         check(leaves.size == layouts.size) { "${leaves.size} leaves for ${layouts.size} layouts" }
 
@@ -306,7 +362,10 @@ public class LayoutTable(private val elements: List<ElementLayout>) {
         }
     }
 
-    // The leaves an absent optional model holds read as null.
+    /**
+     * Decodes leaves by their layouts. The leaves that an absent optional model holds read as
+     * `null`.
+     */
     public fun decodeLeaves(reader: Reader, layouts: List<Layout>): List<Leaf?> {
         val leaves = ArrayList<Leaf?>(layouts.size)
 
@@ -359,7 +418,10 @@ public class LayoutTable(private val elements: List<ElementLayout>) {
     // Elements
     ///////////////////////////////////////////////////////////////////////////
 
-    // The leaves alone, their count known from the layout, or each with its type.
+    /**
+     * Encodes the leaves of an element alone, their count known from the layout, or each with its
+     * type.
+     */
     public fun encodeElement(writer: Writer, leaves: List<Leaf?>, element: Short) {
         when (val layout = elements[element.toInt()]) {
             is ElementLayout.Untyped -> encodeLeaves(writer, leaves, layout.leaves)
@@ -368,6 +430,9 @@ public class LayoutTable(private val elements: List<ElementLayout>) {
         }
     }
 
+    /**
+     * Decodes the leaves of an element, laid out by the element layout at the place [element].
+     */
     public fun decodeElement(reader: Reader, element: Short): List<Leaf?> =
         when (val layout = elements[element.toInt()]) {
             is ElementLayout.Untyped -> decodeLeaves(reader, layout.leaves)
@@ -378,7 +443,7 @@ public class LayoutTable(private val elements: List<ElementLayout>) {
     // Codec
     ///////////////////////////////////////////////////////////////////////////
 
-    public companion object Codec : Encoder<LayoutTable>, Decoder<LayoutTable> {
+    public companion object : Codec<LayoutTable> {
 
         override fun Writer.encode(value: LayoutTable): Unit =
             encodeCollection(value.elements) { element ->
@@ -405,15 +470,28 @@ public class LayoutTable(private val elements: List<ElementLayout>) {
     }
 }
 
-// The element layouts of a callback: its values, then its result.
+/**
+ * The element layouts of a callback: its values, then its result.
+ */
 public class CallbackLayouts(public val values: Short, public val result: Short)
 
-// The local an input goes to, and its layout.
+/**
+ * The local an input goes to, and its layout.
+ */
 public class InputLayout(public val local: Short, public val layout: Layout)
 
-// How the values of a program cross: its inputs in the order an invocation sends them, the layout
-// of each local holding an export, then the element layouts of each flow and collector of the
-// input, and of each callback.
+/**
+ * How the values of a program cross: its inputs in the order an invocation sends them, the layout
+ * of each local holding an export, then the element layouts of each flow and collector of the
+ * input, and of each callback.
+ *
+ * @property table the element layouts that the other layouts point into
+ * @property inputs the inputs, in the order that an invocation sends them
+ * @property exports the layout of each local that holds an export
+ * @property streams the element layout of each flow of the input
+ * @property collectors the element layout of each collector of the input
+ * @property callbacks the element layouts of each callback of the input
+ */
 public class ProgramLayouts(
     public val table: LayoutTable,
     public val inputs: List<InputLayout>,
@@ -435,7 +513,11 @@ public class ProgramLayouts(
         }
     }
 
-    public companion object Codec : Encoder<ProgramLayouts>, Decoder<ProgramLayouts> {
+    ///////////////////////////////////////////////////////////////////////////
+    // Codec
+    ///////////////////////////////////////////////////////////////////////////
+
+    public companion object : Codec<ProgramLayouts> {
 
         override fun Writer.encode(value: ProgramLayouts) {
             LayoutTable.encode(this, value.table)

@@ -2,6 +2,9 @@ package remex.internal.instruction
 
 import remex.internal.bytecode.Symbols
 
+/**
+ * The instructions that create, lock and unlock mutexes.
+ */
 public sealed class MutexInstruction : Instruction()
 
 /**

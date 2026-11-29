@@ -5,11 +5,18 @@ import remex.internal.codec.encodeCollection
 import remex.transport.Reader
 import remex.transport.Writer
 
-// A flow a program returned, which the server runs again at each collection.
-// Its producer starts at the entry, with the locals and inputs it reads, as they were when the
-// program returned. A flow it reads is a closure too.
-// A local holding a variable names it, so the closures sharing it share it again when collected.
-// The capacity is the one the program buffered the flow with, if any.
+/**
+ * A flow a program returned, which the server runs again at each collection.
+ * Its producer starts at the entry, with the locals and inputs it reads, as they were when the
+ * program returned. A flow it reads is a closure too.
+ * A local holding a variable names it, so the closures sharing it share it again when collected.
+ * The capacity is the one the program buffered the flow with, if any.
+ *
+ * @property entry the instruction index where the producer starts
+ * @property locals the locals that the producer reads
+ * @property inputs the inputs that the producer reads
+ * @property capacity the capacity that the program buffered the flow with, if any
+ */
 public class FlowClosure(
     public val entry: Int,
     public val locals: List<Capture>,
@@ -17,24 +24,37 @@ public class FlowClosure(
     public val capacity: Int?
 ) {
 
-    // The value of a local, by its index, and the variable holding it, if any.
+    /**
+     * The value of a local, by its index, and the variable holding it, if any.
+     *
+     * @property index the index of the local
+     * @property leaf the value of the local
+     * @property variable the variable that holds the value, if any
+     */
     public class Capture(
         public val index: Short,
         public val leaf: Leaf?,
         public val variable: Int? = null
     )
 
-    // Whether a capture holds a resource, which only the session that sent it resolves.
+    /**
+     * Whether a capture holds a resource, which only the session that sent it resolves.
+     */
     public fun holdsResource(): Boolean =
         locals.any { it.leaf.holdsResource() } || inputs.any { it.leaf.holdsResource() }
 
     public companion object {
 
-        // The collector a collected closure emits to, apart from the collectors of the input.
+        /**
+         * The collector a collected closure emits to, apart from the collectors of the input.
+         */
         public const val COLLECTOR: Short = -1
     }
 }
 
+/**
+ * Encodes [closure].
+ */
 public fun Writer.encodeClosure(closure: FlowClosure) {
     writeInt(closure.entry)
     encodeCaptures(closure.locals)
@@ -43,6 +63,9 @@ public fun Writer.encodeClosure(closure: FlowClosure) {
     closure.capacity?.let(::writeInt)
 }
 
+/**
+ * Decodes a closure.
+ */
 public fun Reader.decodeClosure(): FlowClosure = FlowClosure(
     entry = readInt(),
     locals = decodeCaptures(),

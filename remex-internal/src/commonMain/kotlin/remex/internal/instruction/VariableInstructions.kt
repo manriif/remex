@@ -2,14 +2,23 @@ package remex.internal.instruction
 
 import remex.internal.bytecode.Symbols
 
+/**
+ * The instructions that read and write variables.
+ */
 public sealed class VariableInstruction(public val index: Short) : Instruction() {
 
     internal abstract class Codec<I : VariableInstruction>(instantiate: (Short) -> I) :
         ShortOperandCodec<I>(VariableInstruction::index, instantiate)
 }
 
+/**
+ * Pushes the value of the variable in the local.
+ */
 public sealed class LoadVariableInstruction(index: Short) : VariableInstruction(index)
 
+/**
+ * Pops a value and stores it in the variable in the local.
+ */
 public sealed class StoreVariableInstruction(index: Short) : VariableInstruction(index)
 
 ///////////////////////////////////////////////////////////////////////////

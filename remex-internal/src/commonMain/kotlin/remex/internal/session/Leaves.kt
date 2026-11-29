@@ -13,14 +13,22 @@ import remex.transport.Writer
 // The server does not know whether a fault or element leaf is nullable.
 // Neither does it know the client element types.
 
-// A builtin value, a resource by the id its session gives it, or a collection as the leaves of its
-// elements, so an element may hold collections too. A map is the leaves of its entries.
-// A flow leaves the server as the closure of its producer, a sealed value as its case and the
-// leaves of its fields.
+/**
+ * A builtin value, a resource by the id its session gives it, or a collection as the leaves of its
+ * elements, so an element may hold collections too. A map is the leaves of its entries.
+ * A flow leaves the server as the closure of its producer, a sealed value as its case and the
+ * leaves of its fields.
+ */
 public sealed interface Leaf {
 
+    /**
+     * The builtin value.
+     */
     public val value: Any
 
+    /**
+     * A builtin value.
+     */
     @JvmInline
     public value class OfValue(public val builtin: Value<*>) : Leaf {
 
@@ -28,6 +36,9 @@ public sealed interface Leaf {
             get() = builtin.value
     }
 
+    /**
+     * A resource, by the id that its session gives it.
+     */
     @JvmInline
     public value class OfResource(public val id: ResourceId) : Leaf {
 
@@ -35,6 +46,9 @@ public sealed interface Leaf {
             get() = id
     }
 
+    /**
+     * A list, as the leaves of its elements.
+     */
     @JvmInline
     public value class OfList(public val elements: List<List<Leaf?>>) : Leaf {
 
@@ -42,6 +56,9 @@ public sealed interface Leaf {
             get() = elements
     }
 
+    /**
+     * A set, as the leaves of its elements.
+     */
     @JvmInline
     public value class OfSet(public val elements: List<List<Leaf?>>) : Leaf {
 
@@ -49,6 +66,9 @@ public sealed interface Leaf {
             get() = elements
     }
 
+    /**
+     * A map, as the leaves of its keys and its values.
+     */
     @JvmInline
     public value class OfMap(public val entries: List<Pair<List<Leaf?>, List<Leaf?>>>) : Leaf {
 
@@ -56,7 +76,9 @@ public sealed interface Leaf {
             get() = entries
     }
 
-    // The flow type decodes to its leaf, so the leaf is its own value.
+    /**
+     * The flow type decodes to its leaf, so the leaf is its own value.
+     */
     @JvmInline
     public value class OfFlow(public val closure: FlowClosure) : Leaf {
 
@@ -64,7 +86,9 @@ public sealed interface Leaf {
             get() = this
     }
 
-    // Like a flow, the sealed type decodes to its leaf.
+    /**
+     * Like a flow, the sealed type decodes to its leaf.
+     */
     public class OfSealed(public val case: Short, public val leaves: List<Leaf?>) : Leaf {
 
         override val value: Any
@@ -72,7 +96,9 @@ public sealed interface Leaf {
     }
 }
 
-// Whether a resource is among the leaves, nested ones included.
+/**
+ * Whether a resource is among the leaves, nested ones included.
+ */
 public fun Leaf?.holdsResource(): Boolean = when (this) {
     null, is Leaf.OfValue -> false
     is Leaf.OfResource -> true
@@ -85,7 +111,9 @@ public fun Leaf?.holdsResource(): Boolean = when (this) {
     is Leaf.OfSealed -> leaves.any { it.holdsResource() }
 }
 
-// A presence flag, then the type and the value when present.
+/**
+ * Encodes a leaf: a presence flag, then its type and its value when present.
+ */
 public fun Writer.encodeLeaf(leaf: Leaf?) {
     writeBoolean(leaf != null)
 
@@ -135,6 +163,9 @@ internal fun Writer.encodePresentLeaf(leaf: Leaf) {
     }
 }
 
+/**
+ * Decodes a leaf: a presence flag, then its type and its value when present.
+ */
 public fun Reader.decodeLeaf(): Leaf? = if (readBoolean()) decodePresentLeaf() else null
 
 internal fun Reader.decodePresentLeaf(): Leaf =
@@ -149,8 +180,10 @@ internal fun Reader.decodePresentLeaf(): Leaf =
         else -> error("A $type value is not a leaf")
     }
 
-// The leaf of a value typed with a builtin, resource, collection, flow or sealed type, nullable or
-// not.
+/**
+ * Returns the leaf of a value typed with a builtin, resource, collection, flow or sealed type,
+ * nullable or not.
+ */
 public fun ValueType<*>.leaf(value: Any?): Leaf? {
     if (value == null) {
         return null

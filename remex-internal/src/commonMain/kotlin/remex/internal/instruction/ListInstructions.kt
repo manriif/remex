@@ -4,15 +4,21 @@ import remex.internal.bytecode.BufferReader
 import remex.internal.bytecode.BufferWriter
 import remex.internal.bytecode.Symbols
 
-// A collection is a handle to its elements, each read like the element of a flow, with
-// PullStreamInstruction. A list or an array is a Kotlin list, a set a Kotlin set, so a set finds
-// an element by its hash. Size applies to every collection and map, Get to lists. An element given
-// as an operand is popped like call arguments, its first field on top. An instruction that reads
-// a list also reads a set, in its order, like Kotlin's Iterable functions.
+/**
+ * The instructions of collections. A collection is a handle to its elements, each read like the
+ * element of a flow, with PullStreamInstruction. A list or an array is a Kotlin list, a set a
+ * Kotlin set, so a set finds an element by its hash. Size applies to every collection and map, Get
+ * to lists. An element given as an operand is popped like call arguments, its first field on top.
+ * An instruction that reads a list also reads a set, in its order, like Kotlin's Iterable
+ * functions.
+ */
 public sealed class ListInstruction : Instruction()
 
 /**
  * Pops the elements, the last one on top, each made of the fields, and pushes a list of them.
+ *
+ * @property size the number of elements
+ * @property fields the number of fields of each element
  */
 public class CreateListInstruction(
     public val size: Short,
@@ -485,6 +491,9 @@ public data object SortByDescendingListInstruction : ListInstruction() {
  * each among them as an Int, equal ones sharing one, so the ranks sort like the composites. An
  * optional composite has its presence first, and a null one gets a null rank. The key is the one
  * their service declared the composite under.
+ *
+ * @property key the key that their service declared the composite under
+ * @property optional whether the composites are nullable, each behind its presence
  */
 public class RankCompositeListInstruction(
     public val key: Long,

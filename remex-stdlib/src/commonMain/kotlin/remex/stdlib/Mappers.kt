@@ -72,24 +72,26 @@ public object DurationMapper : Mapper<Duration, DurationParts> {
 }
 
 /**
- * Maps a `DurationUnit` to a fixed code, its position in the list of units, so that the wire does
- * not depend on the order of the entries.
+ * Maps a `DurationUnit` to a code of its own, so that the wire does not depend on the order of the
+ * entries. A code never changes once released.
  */
 public object DurationUnitMapper : Mapper<DurationUnit, Int> {
 
-    private val Units = listOf(
-        DurationUnit.NANOSECONDS,
-        DurationUnit.MICROSECONDS,
-        DurationUnit.MILLISECONDS,
-        DurationUnit.SECONDS,
-        DurationUnit.MINUTES,
-        DurationUnit.HOURS,
-        DurationUnit.DAYS
+    private val Codes = mapOf(
+        DurationUnit.NANOSECONDS to 0,
+        DurationUnit.MICROSECONDS to 1,
+        DurationUnit.MILLISECONDS to 2,
+        DurationUnit.SECONDS to 3,
+        DurationUnit.MINUTES to 4,
+        DurationUnit.HOURS to 5,
+        DurationUnit.DAYS to 6
     )
 
-    override fun map(value: DurationUnit): Int = Units.indexOf(value)
+    private val Units = Codes.entries.associate { (unit, code) -> code to unit }
 
-    override fun unmap(transfer: Int): DurationUnit = Units.getOrNull(transfer)
+    override fun map(value: DurationUnit): Int = Codes.getValue(value)
+
+    override fun unmap(transfer: Int): DurationUnit = Units[transfer]
         ?: throw kotlin.IllegalArgumentException("Unknown duration unit $transfer")
 }
 
@@ -145,7 +147,7 @@ public object RegexMapper : Mapper<Regex, RegexParts> {
     }
 
     override fun unmap(transfer: RegexParts): Regex {
-        val options = RegexOptionMapper.Names.indices
+        val options = RegexOptionMapper.Codes.values
             .filter { code -> transfer.options and (1 shl code) != 0 }
             .mapTo(mutableSetOf(), RegexOptionMapper::unmap)
 
@@ -154,26 +156,32 @@ public object RegexMapper : Mapper<Regex, RegexParts> {
 }
 
 /**
- * Maps a `RegexOption` to a fixed code, its position in the list of the options of every
- * platform. The JVM has options that the others lack, so the entries differ between platforms.
+ * Maps a `RegexOption` to a code of its own, the bit of the option among the options of a regex.
+ * The JVM has options that the others lack, so the entries differ between platforms, and an
+ * option goes by its name. A code never changes once released.
  */
 public object RegexOptionMapper : Mapper<RegexOption, Int> {
 
-    internal val Names = listOf(
-        "IGNORE_CASE",
-        "MULTILINE",
-        "LITERAL",
-        "UNIX_LINES",
-        "COMMENTS",
-        "DOT_MATCHES_ALL",
-        "CANON_EQ"
+    /**
+     * The code of each option, by name.
+     */
+    internal val Codes = mapOf(
+        "IGNORE_CASE" to 0,
+        "MULTILINE" to 1,
+        "LITERAL" to 2,
+        "UNIX_LINES" to 3,
+        "COMMENTS" to 4,
+        "DOT_MATCHES_ALL" to 5,
+        "CANON_EQ" to 6
     )
 
-    override fun map(value: RegexOption): Int = Names.indexOf(value.name).takeIf { it >= 0 }
+    private val Names = Codes.entries.associate { (name, code) -> code to name }
+
+    override fun map(value: RegexOption): Int = Codes[value.name]
         ?: throw kotlin.IllegalArgumentException("Unknown regex option ${value.name}")
 
     override fun unmap(transfer: Int): RegexOption {
-        val name = Names.getOrNull(transfer)
+        val name = Names[transfer]
 
         return RegexOption.entries.firstOrNull { it.name == name }
             ?: throw kotlin.IllegalArgumentException("Unknown regex option $transfer")

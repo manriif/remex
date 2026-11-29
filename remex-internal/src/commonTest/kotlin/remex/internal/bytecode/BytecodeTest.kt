@@ -49,7 +49,7 @@ class BytecodeTest {
     fun truncated() {
         val bytes = instructions.bytes()
 
-        for (size in 0 until bytes.size) {
+        for (size in bytes.indices) {
             try {
                 val _ = Bytecode(bytes.copyOf(size)).instructions().toList()
             } catch (_: InvalidBytecodeException) {

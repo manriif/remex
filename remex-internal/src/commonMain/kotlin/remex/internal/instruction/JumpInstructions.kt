@@ -3,7 +3,11 @@ package remex.internal.instruction
 import remex.internal.bytecode.BufferReader
 import remex.internal.bytecode.BufferWriter
 import remex.internal.bytecode.Symbols
+import remex.internal.codec.byCode
 
+/**
+ * The instructions that continue at another instruction.
+ */
 public sealed class JumpInstruction(public val index: Short) : Instruction() {
 
     internal abstract class Codec<I : JumpInstruction>(instantiate: (Short) -> I) :
@@ -86,6 +90,8 @@ public class IfNotNullJumpInstruction(index: Short) : JumpInstruction(index) {
 /**
  * Pops two values and continues at the instruction index when the first compares to the second as
  * stated, like the comparison instruction then a jump if true.
+ *
+ * @property comparison how the first value must compare to the second for the jump
  */
 public class CompareJumpInstruction(
     public val comparison: Comparison,
@@ -101,12 +107,12 @@ public class CompareJumpInstruction(
     internal companion object Codec : InstructionCodec<CompareJumpInstruction> {
 
         override fun BufferWriter.write(value: CompareJumpInstruction) {
-            writeByte(value.comparison.ordinal.toByte())
+            writeByte(value.comparison.code.toByte())
             writeShort(value.index)
         }
 
         override fun BufferReader.read(): CompareJumpInstruction {
-            val comparison = Comparison.entries.getOrNull(readByte().toInt())
+            val comparison = Comparison.of(readByte().toUByte())
             checkNotNull(comparison) { "Unknown comparison" }
 
             return CompareJumpInstruction(comparison, readShort())
@@ -115,20 +121,39 @@ public class CompareJumpInstruction(
 }
 
 /**
- * How a compare and jump instruction compares its values, like the comparison instructions.
+ * How a compare and jump instruction compares its values, like the comparison instructions. The
+ * code of a comparison is its encoding, whatever its place, so a new comparison takes the next
+ * free code, and a code never changes once released.
+ *
+ * @property code the byte that encodes the comparison, unique among them
  */
-public enum class Comparison {
-    Equal,
-    NotEqual,
-    Less,
-    LessOrEqual,
-    Greater,
-    GreaterOrEqual
+public enum class Comparison(public val code: UByte) {
+
+    Equal(0u),
+    NotEqual(1u),
+    Less(2u),
+    LessOrEqual(3u),
+    Greater(4u),
+    GreaterOrEqual(5u);
+
+    internal companion object {
+
+        private val byCode = entries.byCode { it.code }
+
+        /**
+         * Returns the comparison that [code] encodes, or `null` when none does.
+         */
+        fun of(code: UByte): Comparison? = byCode[code.toInt()]
+    }
 }
 
 /**
  * Pops an Int and continues at its target, the first target being the one of the first value.
  * A value without target, or null, continues at the default index.
+ *
+ * @property first the value of the first target
+ * @property targets the instruction index of each value from [first]
+ * @property default the instruction index of a value without target, or of `null`
  */
 public class SwitchJumpInstruction(
     public val first: Int,

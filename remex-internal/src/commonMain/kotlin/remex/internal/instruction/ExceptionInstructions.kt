@@ -4,8 +4,14 @@ import remex.internal.bytecode.BufferReader
 import remex.internal.bytecode.BufferWriter
 import remex.internal.bytecode.Symbols
 
+/**
+ * The instructions that create, check and read throwables.
+ */
 public sealed class ExceptionInstruction : Instruction()
 
+/**
+ * The instructions that read a throwable through its handle.
+ */
 public sealed class HandleExceptionInstruction : ExceptionInstruction()
 
 ///////////////////////////////////////////////////////////////////////////
@@ -59,6 +65,9 @@ public object CatchLeaveExceptionInstruction : ExceptionInstruction() {
 /**
  * Pops the data leaves of a fault, the first one on top like call arguments, then the cause, a
  * throwable handle or null. Pushes a new throwable handle.
+ *
+ * @property namespace the namespace of the service that declares the fault
+ * @property identifier the identifier of the fault in its service
  */
 public class CreateExceptionInstruction(
     public val namespace: Short,
@@ -92,6 +101,10 @@ public class CreateExceptionInstruction(
 /**
  * Pops a throwable handle and pushes the data leaf at the index, read as the given fault.
  * The throwable is that fault or a descendant, and the index follows the fault's Export order.
+ *
+ * @property namespace the namespace of the service that declares the fault
+ * @property identifier the identifier of the fault in its service
+ * @property field the index of the data leaf, in the order of the twin of the fault
  */
 public class PullExceptionInstruction(
     public val namespace: Short,
@@ -131,6 +144,9 @@ public class PullExceptionInstruction(
 
 /**
  * Pops a throwable handle and pushes whether it is the given fault or one of its descendants.
+ *
+ * @property namespace the namespace of the service that declares the fault
+ * @property identifier the identifier of the fault in its service
  */
 public class CheckExceptionInstruction(
     public val namespace: Short,
@@ -163,6 +179,10 @@ public class CheckExceptionInstruction(
  * Pops a throwable handle and pushes it when it is the given fault or one of its descendants.
  * Otherwise it pushes null, like Kotlin's as?, or when strict fails like as, with a
  * ClassCastException.
+ *
+ * @property namespace the namespace of the service that declares the fault
+ * @property identifier the identifier of the fault in its service
+ * @property strict whether a throwable of another fault fails instead of giving `null`
  */
 public class CastExceptionInstruction(
     public val namespace: Short,

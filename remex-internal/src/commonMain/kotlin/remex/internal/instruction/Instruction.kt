@@ -26,7 +26,9 @@ public sealed class Instruction {
 // Description
 ///////////////////////////////////////////////////////////////////////////
 
-// The mnemonic and the raw operands, then what the instruction does on a new line.
+/**
+ * Formats the mnemonic and the raw operands, then what the instruction does, on a new line.
+ */
 internal fun Instruction.format(description: String, vararg operands: Any): String = buildString {
     append(instructionId.name)
     operands.forEach { append(' ').append(it) }
@@ -47,22 +49,27 @@ internal fun Symbols?.localName(index: Short): String =
 // Codecs
 ///////////////////////////////////////////////////////////////////////////
 
-// An instruction id is an unsigned byte, so there may be up to 256 instructions.
+/**
+ * Writes an instruction: its code, an unsigned byte, then its operands. So there may be up to 256
+ * instructions.
+ */
 @Suppress("UNCHECKED_CAST")
 internal fun BufferWriter.writeInstruction(instruction: Instruction) {
-    val id = instruction.instructionId.ordinal
-    val codec = instruction.instructionId.codec as InstructionCodec<Instruction>
+    val id = instruction.instructionId
+    val codec = id.codec as InstructionCodec<Instruction>
 
-    check(id <= UByte.MAX_VALUE.toInt()) { "Reached the maximum number of instructions" }
-
-    writeByte(id.toUByte().toByte())
+    writeByte(id.code.toByte())
     codec.write(instruction)
 }
 
+/**
+ * Reads an instruction, its code first.
+ *
+ * @throws IllegalStateException if no instruction has the code
+ */
 internal fun BufferReader.readInstruction(): Instruction {
-    val id = InstructionId.entries.getOrElse(readByte().toUByte().toInt()) { id ->
-        throw IllegalStateException("Unknown instruction identifier: $id")
-    }
+    val code = readByte().toUByte()
+    val id = InstructionId.of(code) ?: throw IllegalStateException("Unknown instruction $code")
 
     return id.codec.read()
 }

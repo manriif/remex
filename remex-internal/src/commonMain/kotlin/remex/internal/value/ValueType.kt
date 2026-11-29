@@ -13,9 +13,14 @@ import remex.internal.session.encodePresentLeaf
 import remex.transport.Reader
 import remex.transport.Writer
 
+/**
+ * The type of a value that a program holds, which tells how it is encoded.
+ */
 public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
 
-    // The type without its nullability.
+    /**
+     * The type without its nullability.
+     */
     public val nonNullable: NonNullable<*>
         get() = when (this) {
             is NonNullable<*> -> this
@@ -26,13 +31,25 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     // Builtins
     ///////////////////////////////////////////////////////////////////////////
 
+    /**
+     * The type of a builtin value.
+     */
     public sealed class Builtin<T : Any>(id: Byte) : NonNullable<T>(id) {
 
+        /**
+         * Decodes a value of this type from [reader].
+         */
         public abstract fun decodeValue(reader: Reader): Value<T>
 
+        /**
+         * Wraps [value] as a value of this type.
+         */
         public abstract fun toValue(value: T): Value<T>
     }
 
+    /**
+     * The type of a `Boolean`.
+     */
     public object OfBoolean : Builtin<Boolean>(BOOLEAN_ID) {
 
         override fun Writer.encode(value: Boolean): Unit = writeBoolean(value)
@@ -48,6 +65,9 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "Boolean"
     }
 
+    /**
+     * The type of a `Byte`.
+     */
     public object OfByte : Builtin<Byte>(BYTE_ID) {
 
         override fun Writer.encode(value: Byte): Unit = writeByte(value)
@@ -62,6 +82,9 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "Byte"
     }
 
+    /**
+     * The type of a `Short`.
+     */
     public object OfShort : Builtin<Short>(SHORT_ID) {
 
         override fun Writer.encode(value: Short): Unit = writeShort(value)
@@ -76,6 +99,9 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "Short"
     }
 
+    /**
+     * The type of an `Int`.
+     */
     public object OfInt : Builtin<Int>(INT_ID) {
 
         override fun Writer.encode(value: Int): Unit = writeInt(value)
@@ -90,6 +116,9 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "Int"
     }
 
+    /**
+     * The type of a `Long`.
+     */
     public object OfLong : Builtin<Long>(LONG_ID) {
 
         override fun Writer.encode(value: Long): Unit = writeLong(value)
@@ -104,6 +133,9 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "Long"
     }
 
+    /**
+     * The type of a `Float`.
+     */
     public object OfFloat : Builtin<Float>(FLOAT_ID) {
 
         override fun Writer.encode(value: Float): Unit = writeFloat(value)
@@ -118,6 +150,9 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "Float"
     }
 
+    /**
+     * The type of a `Double`.
+     */
     public object OfDouble : Builtin<Double>(DOUBLE_ID) {
 
         override fun Writer.encode(value: Double): Unit = writeDouble(value)
@@ -133,6 +168,9 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "Double"
     }
 
+    /**
+     * The type of a `Char`.
+     */
     public object OfChar : Builtin<Char>(CHAR_ID) {
 
         override fun Writer.encode(value: Char): Unit = writeChar(value)
@@ -147,6 +185,9 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "Char"
     }
 
+    /**
+     * The type of a `String`.
+     */
     public object OfString : Builtin<String>(STRING_ID) {
 
         override fun Writer.encode(value: String): Unit = writeString(value)
@@ -162,6 +203,9 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun toString(): String = "String"
     }
 
+    /**
+     * The type of a `ByteArray`.
+     */
     public object OfByteArray : Builtin<ByteArray>(BYTEARRAY_ID) {
 
         override fun Writer.encode(value: ByteArray): Unit = writeByteArray(value)
@@ -181,7 +225,9 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     // Handles
     ///////////////////////////////////////////////////////////////////////////
 
-    // A handle travels as the index the server gives it.
+    /**
+     * A handle travels as the index the server gives it.
+     */
     public sealed class Handle(id: Byte) : NonNullable<Int>(id) {
 
         override fun Writer.encode(value: Int): Unit = writeInt(value)
@@ -189,55 +235,86 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun Reader.decode(): Int = readInt()
     }
 
+    /**
+     * The type of a throwable.
+     */
     public object OfThrowable : Handle(THROWABLE_ID) {
 
         override fun toString(): String = "Throwable"
     }
 
+    /**
+     * The type of a flow collector.
+     */
     public object OfFlowCollector : Handle(FLOW_COLLECTOR_ID) {
 
         override fun toString(): String = "FlowCollector"
     }
 
+    /**
+     * The type of the collection of a flow.
+     */
     public object OfFlowCollection : Handle(FLOW_COLLECTION_ID) {
 
         override fun toString(): String = "FlowCollection"
     }
 
+    /**
+     * The type of an element of a flow.
+     */
     public object OfFlowElement : Handle(FLOW_ELEMENT_ID) {
 
         override fun toString(): String = "FlowElement"
     }
 
+    /**
+     * The type of a mutex.
+     */
     public object OfMutex : Handle(MUTEX_ID) {
 
         override fun toString(): String = "Mutex"
     }
 
+    /**
+     * The type of a mark of time, to measure the time that passed.
+     */
     public object OfTimeMark : Handle(TIME_MARK_ID) {
 
         override fun toString(): String = "TimeMark"
     }
 
-    // An object the server owns, which never leaves it.
+    /**
+     * An object the server owns, which never leaves it.
+     */
     public object OfServerHandle : Handle(SERVER_HANDLE_ID) {
 
         override fun toString(): String = "ServerHandle"
     }
 
-    // A lambda a program passes to a service function, which never leaves the server.
+    /**
+     * A lambda a program passes to a service function, which never leaves the server.
+     */
     public object OfLambda : Handle(LAMBDA_ID) {
 
         override fun toString(): String = "Lambda"
     }
 
+    /**
+     * The type of a handle to a task.
+     */
     public sealed class JobHandle(id: Byte): Handle(id)
 
+    /**
+     * The type of the job of a task.
+     */
     public object OfJob : JobHandle(JOB_ID) {
 
         override fun toString(): String = "Job"
     }
 
+    /**
+     * The type of the job of a task that gives a value.
+     */
     public object OfDeferred : JobHandle(DEFERRED_ID) {
 
         override fun toString(): String = "Deferred"
@@ -247,7 +324,9 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     // Resource
     ///////////////////////////////////////////////////////////////////////////
 
-    // A resource stays on the server. It travels as the id its session gives it.
+    /**
+     * A resource stays on the server. It travels as the id its session gives it.
+     */
     public object OfResource : NonNullable<ResourceId>(RESOURCE_ID) {
 
         override fun Writer.encode(value: ResourceId): Unit = writeLong(value.id)
@@ -261,8 +340,10 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     // Collections
     ///////////////////////////////////////////////////////////////////////////
 
-    // A collection travels whole: the typed leaves of each element, in order. Its kind tells the
-    // server how to hold it. On the server it is a handle, like any value too large for a leaf.
+    /**
+     * A collection travels whole: the typed leaves of each element, in order. Its kind tells the
+     * server how to hold it. On the server it is a handle, like any value too large for a leaf.
+     */
     public sealed class Elements(id: Byte) : NonNullable<List<List<Leaf?>>>(id) {
 
         override fun Writer.encode(value: List<List<Leaf?>>): Unit =
@@ -271,19 +352,25 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
         override fun Reader.decode(): List<List<Leaf?>> = decodeList { decodeLeaves() }
     }
 
-    // A list or an array.
+    /**
+     * A list or an array.
+     */
     public object OfList : Elements(LIST_ID) {
 
         override fun toString(): String = "List"
     }
 
-    // A set, whose elements are distinct.
+    /**
+     * A set, whose elements are distinct.
+     */
     public object OfSet : Elements(SET_ID) {
 
         override fun toString(): String = "Set"
     }
 
-    // A map travels as its entries, each the leaves of its key, then those of its value.
+    /**
+     * A map travels as its entries, each the leaves of its key, then those of its value.
+     */
     public object OfMap : NonNullable<List<Pair<List<Leaf?>, List<Leaf?>>>>(MAP_ID) {
 
         override fun Writer.encode(value: List<Pair<List<Leaf?>, List<Leaf?>>>): Unit =
@@ -302,7 +389,9 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     // Flow
     ///////////////////////////////////////////////////////////////////////////
 
-    // A flow travels as a leaf: the closure of its producer, or the collection it reads.
+    /**
+     * A flow travels as a leaf: the closure of its producer, or the collection it reads.
+     */
     public object OfFlow : NonNullable<Leaf>(FLOW_ID) {
 
         override fun Writer.encode(value: Leaf): Unit = encodePresentLeaf(value)
@@ -316,7 +405,9 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     // Sealed
     ///////////////////////////////////////////////////////////////////////////
 
-    // A value of a sealed hierarchy travels as its case, then the typed leaves of that case only.
+    /**
+     * A value of a sealed hierarchy travels as its case, then the typed leaves of that case only.
+     */
     public object OfSealed : NonNullable<Leaf.OfSealed>(SEALED_ID) {
 
         override fun Writer.encode(value: Leaf.OfSealed) {
@@ -333,12 +424,21 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     // Nullable
     ///////////////////////////////////////////////////////////////////////////
 
+    /**
+     * A type whose values are never `null`.
+     */
     public sealed class NonNullable<T: Any>(id: Byte): ValueType<T>(id) {
 
-        // Made once, since programs and leaves ask for it at each use.
+        /**
+         * The nullable form of this type, made once, since programs and leaves ask for it at each
+         * use.
+         */
         internal val nullable: OfNullable<T> = OfNullable(this)
     }
 
+    /**
+     * The nullable form of a type.
+     */
     public class OfNullable<T : Any> internal constructor(public val inner: NonNullable<T>) :
         ValueType<T?>((inner.id.toInt() or NULLABLE_FLAG).toByte()) {
 
@@ -432,6 +532,9 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
             ).associateBy(ValueType<*>::id)
         }
 
+        /**
+         * Encodes and decodes the builtin types.
+         */
         public val BuiltinCodec: Codec<Builtin<*>> = object : Codec<Builtin<*>> {
 
             override fun Writer.encode(value: Builtin<*>): Unit = writeByte(value.id)
@@ -445,6 +548,9 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
             }
         }
 
+        /**
+         * Encodes and decodes every value type.
+         */
         public val Codec: Codec<ValueType<*>> = object : Codec<ValueType<*>> {
 
             override fun Writer.encode(value: ValueType<*>): Unit = writeByte(value.id)
@@ -461,6 +567,9 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
             }
         }
 
+        /**
+         * Returns the nullable form of [inner].
+         */
         public fun <T : Any> nullable(inner: NonNullable<T>): ValueType<T?> = inner.nullable
     }
 }

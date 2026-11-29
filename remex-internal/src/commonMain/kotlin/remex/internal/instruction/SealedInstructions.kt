@@ -4,12 +4,18 @@ import remex.internal.bytecode.BufferReader
 import remex.internal.bytecode.BufferWriter
 import remex.internal.bytecode.Symbols
 
-// A sealed value is a handle holding its case and the fields of that case. Cases are numbered
-// depth-first through the hierarchy, so the cases below a sealed class form a range.
+/**
+ * The instructions of sealed values. A sealed value is a handle holding its case and the fields
+ * of that case. Cases are numbered depth-first through the hierarchy, so the cases below a sealed
+ * class form a range.
+ */
 public sealed class SealedInstruction : Instruction()
 
 /**
  * Pops the fields of the case, the first one on top, and pushes a sealed value of the case.
+ *
+ * @property case the index of the case
+ * @property fields the number of fields of the case
  */
 public class CreateSealedInstruction(
     public val case: Short,
@@ -40,6 +46,10 @@ public class CreateSealedInstruction(
  * Pops a sealed value and pushes it when its case is between first and last. Otherwise it pushes
  * null, like Kotlin's as?, or when strict fails like as: with a NullPointerException for null,
  * with a ClassCastException for another case.
+ *
+ * @property first the first case that it accepts
+ * @property last the last case that it accepts
+ * @property strict whether `null` or another case fails instead of giving `null`
  */
 public class CaseSealedInstruction(
     public val first: Short,
@@ -77,6 +87,10 @@ public class CaseSealedInstruction(
 /**
  * Pops a sealed value and continues at the target of its case, the first target being that of
  * case first. A null value, or a case without target, continues at the default.
+ *
+ * @property first the case of the first target
+ * @property targets the instruction index of each case from [first]
+ * @property default the instruction index of `null`, or of a case without target
  */
 public class SwitchSealedInstruction(
     public val first: Short,

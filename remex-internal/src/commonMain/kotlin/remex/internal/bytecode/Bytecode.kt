@@ -1,20 +1,31 @@
 package remex.internal.bytecode
 
-import remex.internal.codec.Decoder
-import remex.internal.codec.Encoder
+import remex.internal.codec.Codec
 import remex.internal.instruction.Instruction
 import remex.internal.instruction.readInstruction
 import remex.transport.Reader
 import remex.transport.Writer
 import kotlin.jvm.JvmInline
 
+/**
+ * The instructions of a program, encoded.
+ */
 @Suppress("ArrayInDataClass")
 @JvmInline
 public value class Bytecode(private val code: ByteArray) {
 
+    /**
+     * The number of bytes of the bytecode.
+     */
     public val size: Int
         get() = code.size
 
+    /**
+     * Decodes the instructions in order.
+     *
+     * @throws InvalidBytecodeException if an instruction is unknown, has an invalid operand, or is
+     * cut short by the end of the bytes
+     */
     public fun instructions(): Sequence<Instruction> = sequence {
         val reader = BufferReader(code)
 
@@ -23,7 +34,7 @@ public value class Bytecode(private val code: ByteArray) {
                 try {
                     reader.readInstruction()
                 } catch (cause: Throwable) {
-                    throw InvalidBytecodeException("Incomplete instruction", cause)
+                    throw InvalidBytecodeException("Invalid instruction: ${cause.message}", cause)
                 }
             )
         }
@@ -35,8 +46,14 @@ public value class Bytecode(private val code: ByteArray) {
     // Builder
     ///////////////////////////////////////////////////////////////////////////
 
+    /**
+     * Adds instructions to a bytecode that it builds.
+     */
     public interface Builder {
 
+        /**
+         * Adds [instruction] after the previous ones.
+         */
         public fun addInstruction(instruction: Instruction)
     }
 
@@ -44,9 +61,12 @@ public value class Bytecode(private val code: ByteArray) {
     // Companion
     ///////////////////////////////////////////////////////////////////////////
 
-    public companion object Codec : Encoder<Bytecode>, Decoder<Bytecode> {
+    public companion object : Codec<Bytecode> {
 
-        // Programs carry no version, the handshake checks the protocol once per session.
+        /**
+         * Builds the bytecode of a program with [block]. Programs carry no version, since the
+         * handshake checks the protocol once per session.
+         */
         public fun build(block: Builder.() -> Unit): Bytecode = BytecodeBuilder().use { builder ->
             builder.apply(block).build()
         }

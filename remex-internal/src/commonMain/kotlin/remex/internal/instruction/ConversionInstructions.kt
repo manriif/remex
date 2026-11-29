@@ -4,6 +4,9 @@ import remex.internal.bytecode.BufferReader
 import remex.internal.bytecode.BufferWriter
 import remex.internal.bytecode.Symbols
 
+/**
+ * The instructions that convert numbers.
+ */
 public sealed class ConversionInstruction : Instruction()
 
 /**

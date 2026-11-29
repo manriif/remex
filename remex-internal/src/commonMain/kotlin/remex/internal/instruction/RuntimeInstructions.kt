@@ -2,6 +2,9 @@ package remex.internal.instruction
 
 import remex.internal.bytecode.Symbols
 
+/**
+ * The instructions that act on the run of the program, like returning or echoing.
+ */
 public sealed class RuntimeInstruction : Instruction()
 
 /**

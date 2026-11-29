@@ -1,8 +1,7 @@
 package remex.internal
 
 import remex.internal.bytecode.Bytecode
-import remex.internal.codec.Decoder
-import remex.internal.codec.Encoder
+import remex.internal.codec.Codec
 import remex.internal.codec.decode
 import remex.internal.codec.decodeList
 import remex.internal.codec.encode
@@ -13,6 +12,14 @@ import remex.internal.value.ValueType
 import remex.transport.Reader
 import remex.transport.Writer
 
+/**
+ * A compiled program, as the client installs it on the server.
+ *
+ * @property code the instructions of the program
+ * @property constants the constants that the instructions load
+ * @property locals the type of each local
+ * @property layouts how the values of the program cross
+ */
 public class RemexBinary(
     public val code: Bytecode,
     public val constants: List<Value<*>>,
@@ -24,7 +31,7 @@ public class RemexBinary(
     // Companion
     ///////////////////////////////////////////////////////////////////////////
 
-    public companion object Codec : Encoder<RemexBinary>, Decoder<RemexBinary> {
+    public companion object : Codec<RemexBinary> {
 
         override fun Writer.encode(value: RemexBinary) {
             Bytecode.encode(value.code)

@@ -4,14 +4,20 @@ import remex.internal.bytecode.BufferReader
 import remex.internal.bytecode.BufferWriter
 import remex.internal.bytecode.Symbols
 
-// A map is a Kotlin map of keys to values, each an element, found by the hash of its key. It
-// keeps the order its keys were first put in. Read as a collection, its elements are its
-// entries, each the fields of its key, then those of its value.
+/**
+ * The instructions of maps. A map is a Kotlin map of keys to values, each an element, found by the
+ * hash of its key. It keeps the order its keys were first put in. Read as a collection, its
+ * elements are its entries, each the fields of its key, then those of its value.
+ */
 public sealed class MapInstruction : Instruction()
 
 /**
  * Pops the entries, the last one on top, each a key then a value, and pushes a map of them.
  * A repeated key keeps its first place and its last value, like Kotlin's mapOf.
+ *
+ * @property size the number of entries
+ * @property keyFields the number of fields of each key
+ * @property valueFields the number of fields of each value
  */
 public class CreateMapInstruction(
     public val size: Short,
@@ -172,6 +178,9 @@ public data object PlusMapInstruction : MapInstruction() {
 /**
  * Pops an entry of the key fields and the value fields, then a map, and pushes a new map with the
  * entry put.
+ *
+ * @property keyFields the number of fields of each key
+ * @property valueFields the number of fields of each value
  */
 public class PlusEntryMapInstruction(
     public val keyFields: Short,
@@ -229,6 +238,9 @@ public data object MinusKeysMapInstruction : MapInstruction() {
 /**
  * Pops an entry of the key fields and the value fields, then a mutable map, and puts the entry.
  * A present key keeps its place. Pushes the handle of the value it replaced, or null.
+ *
+ * @property keyFields the number of fields of each key
+ * @property valueFields the number of fields of each value
  */
 public class PutMapInstruction(
     public val keyFields: Short,

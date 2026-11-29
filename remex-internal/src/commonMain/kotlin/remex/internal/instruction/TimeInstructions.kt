@@ -2,6 +2,9 @@ package remex.internal.instruction
 
 import remex.internal.bytecode.Symbols
 
+/**
+ * The instructions that delay and measure time.
+ */
 public sealed class TimeInstruction : Instruction()
 
 /**

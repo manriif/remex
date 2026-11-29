@@ -4,18 +4,28 @@ import remex.internal.bytecode.BufferReader
 import remex.internal.bytecode.BufferWriter
 import remex.internal.bytecode.Symbols
 
+/**
+ * The instructions that compute values from operands.
+ */
 public sealed class OperationInstruction : Instruction()
 
-// Pops one operand.
+/**
+ * An operation on one operand, which it pops.
+ */
 public sealed interface UnaryOperationInstruction
 
-// Pops the right operand, then the left one.
+/**
+ * An operation on two operands, which pops the right one, then the left one.
+ */
 public sealed interface BinaryOperationInstruction
 
 ///////////////////////////////////////////////////////////////////////////
 // Arithmetic
 ///////////////////////////////////////////////////////////////////////////
 
+/**
+ * The instructions that compute arithmetic, like Kotlin.
+ */
 public sealed class ArithmeticOperationInstruction : OperationInstruction()
 
 /**
@@ -135,6 +145,9 @@ public data object DecArithmeticOperationInstruction :
 // Bitwise
 ///////////////////////////////////////////////////////////////////////////
 
+/**
+ * The instructions that combine the bits of integers.
+ */
 public sealed class BitwiseOperationInstruction : OperationInstruction()
 
 /**
@@ -241,6 +254,9 @@ public data object UshrShiftBitwiseOperationInstruction :
 // Comparison
 ///////////////////////////////////////////////////////////////////////////
 
+/**
+ * The instructions that compare two values.
+ */
 public sealed class ComparisonOperationInstruction : OperationInstruction()
 
 /**
@@ -363,6 +379,8 @@ public data object ContainsUntilComparisonOperationInstruction : ComparisonOpera
  * top, and pushes the Int order of the left one to the right one, like Kotlin's compareTo. The
  * key is the one their service declared the composite under, from its type, its mapper and the
  * layout of its transfer.
+ *
+ * @property key the key that their service declared the composite under
  */
 public class CompositeComparisonOperationInstruction(
     public val key: Long
@@ -415,6 +433,9 @@ public data object IsNotNullComparisonOperationInstruction :
 // Logical
 ///////////////////////////////////////////////////////////////////////////
 
+/**
+ * The instructions that combine conditions.
+ */
 public sealed class LogicalOperationInstruction : OperationInstruction()
 
 /**
