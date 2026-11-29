@@ -3,10 +3,13 @@ package remex.transport.worker
 import kotlinx.coroutines.CompletableDeferred
 import remex.transport.ClientConnection
 import remex.transport.ConnectionClosedException
+import remex.transport.RemexTransportApi
 import remex.utils.closeable.AtomicCloseableScope
 
-// The worker tells when its server listens, so no connection is posted before, and when it
-// closes, so a new connection fails instead of waiting forever.
+/**
+ * The worker tells when its server listens, so no connection is posted before, and when it
+ * closes, so a new connection fails instead of waiting forever.
+ */
 internal class WorkerClientTransportImpl(
     private val worker: Endpoint,
     private val end: () -> Unit
@@ -28,6 +31,7 @@ internal class WorkerClientTransportImpl(
         worker.addEventListener("message", listener)
     }
 
+    @RemexTransportApi
     override suspend fun connect(): ClientConnection {
         ready.await()
 

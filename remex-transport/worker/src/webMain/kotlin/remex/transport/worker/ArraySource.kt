@@ -2,7 +2,11 @@ package remex.transport.worker
 
 import remex.transport.Source
 
-// The values of a received message, each checked against the type it is read as.
+private const val LOW_BITS = 0xFFFFFFFFL
+
+/**
+ * Reads the values of a received message, each checked against the type that it is read as.
+ */
 internal class ArraySource(private val values: JsArray<JsAny?>) : Source {
 
     private var index = 0
@@ -45,5 +49,3 @@ internal class ArraySource(private val values: JsArray<JsAny?>) : Source {
 
     override fun readByteArray(): ByteArray = next("byte array", ::isInt8Array).toByteArray()
 }
-
-private const val LOW_BITS = 0xFFFFFFFFL

@@ -1,5 +1,7 @@
 package remex.transport
 
-// What a connection throws once closed, from either side, so a peer leaving is told apart from a
-// failure.
+/**
+ * Thrown by a connection once it is closed, from either side, so that a peer that leaves is told
+ * apart from a failure.
+ */
 public class ConnectionClosedException : IllegalStateException("The connection is closed")

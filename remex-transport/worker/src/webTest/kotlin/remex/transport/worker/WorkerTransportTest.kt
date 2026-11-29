@@ -1,9 +1,12 @@
+@file:OptIn(RemexTransportApi::class)
+
 package remex.transport.worker
 
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import remex.transport.ClientTransport
 import remex.transport.ConnectionClosedException
+import remex.transport.RemexTransportApi
 import remex.transport.conformance.TransportConformance
 import kotlin.test.Test
 import kotlin.test.assertFailsWith
@@ -46,8 +49,9 @@ class WorkerTransportTest : TransportConformance<WorkerServerTransport>() {
         block: suspend (WorkerClientTransportImpl, WorkerServerTransport) -> Unit
     ) = runTest {
         val channel = MessageChannel()
-        val server = WorkerServerTransportImpl(channel.port2.unsafeCast<Endpoint>())
-        val client = WorkerClientTransportImpl(channel.port1.unsafeCast<Endpoint>()) {
+        val server = WorkerServerTransportImpl(channel.port2.unsafeCast())
+
+        val client = WorkerClientTransportImpl(channel.port1.unsafeCast()) {
             channel.port1.close()
         }
 

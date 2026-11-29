@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestResult
 import remex.transport.ClientTransport
 import remex.transport.ConnectionClosedException
+import remex.transport.RemexTransportApi
 import remex.transport.ServerTransport
 import remex.transport.Sink
 import kotlin.coroutines.cancellation.CancellationException
@@ -14,15 +15,22 @@ import kotlin.test.assertFails
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
-// What every transport does, which each transport module checks its own against, beside the tests
-// of what only it does.
+/**
+ * What every transport does, which each transport module checks its own against, beside the tests
+ * of what only it does.
+ */
+@OptIn(RemexTransportApi::class)
 public abstract class TransportConformance<S> where S : ServerTransport<*>, S : AutoCloseable {
 
-    // Runs the block over a client and a server transport connected to each other, then closes
-    // both.
+    /**
+     * Runs the block over a client and a server transport connected to each other, then closes
+     * both.
+     */
     protected abstract fun transports(block: suspend (ClientTransport, S) -> Unit): TestResult
 
-    // Every value crosses as it was written, both ways.
+    /**
+     * Every value crosses as it was written, both ways.
+     */
     @Test
     public fun values(): TestResult = transports { client, server ->
         val connection = client.connect()
@@ -50,7 +58,9 @@ public abstract class TransportConformance<S> where S : ServerTransport<*>, S : 
         }
     }
 
-    // Messages arrive in order, and each connection only gets its own.
+    /**
+     * Messages arrive in order, and each connection only gets its own.
+     */
     @Test
     public fun order(): TestResult = transports { client, server ->
         val first = client.connect()
@@ -69,7 +79,9 @@ public abstract class TransportConformance<S> where S : ServerTransport<*>, S : 
         }
     }
 
-    // A closed side ends the other once its earlier messages are read.
+    /**
+     * A closed side ends the other once its earlier messages are read.
+     */
     @Test
     public fun closing(): TestResult = transports { client, server ->
         val connection = client.connect()
@@ -84,6 +96,9 @@ public abstract class TransportConformance<S> where S : ServerTransport<*>, S : 
         assertFailsWith<ConnectionClosedException> { connection.send { writeInt(3) } }
     }
 
+    /**
+     * A closed server connection ends the client one once its earlier messages are read.
+     */
     @Test
     public fun serverClosing(): TestResult = transports { client, server ->
         val connection = client.connect()
@@ -96,7 +111,9 @@ public abstract class TransportConformance<S> where S : ServerTransport<*>, S : 
         assertFailsWith<ConnectionClosedException> { connection.receive() }
     }
 
-    // Closing the server transport ends its connections.
+    /**
+     * Closing the server transport ends its connections.
+     */
     @Test
     public fun transportClosing(): TestResult = transports { client, server ->
         val connection = client.connect()
@@ -107,8 +124,10 @@ public abstract class TransportConformance<S> where S : ServerTransport<*>, S : 
         assertFailsWith<ConnectionClosedException> { connection.receive() }
     }
 
-    // A closed server transport refuses new connections. A client transport told late closes the
-    // connection it gave meanwhile.
+    /**
+     * A closed server transport refuses new connections. A client transport told late closes the
+     * connection it gave meanwhile.
+     */
     @Test
     public fun closedTransport(): TestResult = transports { client, server ->
         server.close()
@@ -124,7 +143,9 @@ public abstract class TransportConformance<S> where S : ServerTransport<*>, S : 
         assertFailsWith<ConnectionClosedException> { connection.receive() }
     }
 
-    // A value read past the end fails, so does one written late.
+    /**
+     * A value read past the end fails, so does one written late.
+     */
     @Test
     public fun misuse(): TestResult = transports { client, server ->
         val connection = client.connect()

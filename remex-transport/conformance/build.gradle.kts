@@ -38,8 +38,7 @@ kotlin {
             api(libs.kotlinx.coroutinesTest)
         }
 
-        // The JVM and Android tests run on JUnit 4, which kotlin-test needs named outside tests.
-        named("javaMain") {
+        javaMain {
             dependencies {
                 api(libs.kotlin.testJunit)
             }

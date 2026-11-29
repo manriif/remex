@@ -1,6 +1,10 @@
+@file:Suppress("UNUSED_PARAMETER")
+
 package remex.transport.worker
 
-// The bytes of Wasm live apart from JS, so they are copied one by one.
+/**
+ * The bytes of Wasm live apart from JS, so they are copied one by one.
+ */
 internal actual fun ByteArray.toInt8Array(): JsAny {
     val array = newInt8Array(size)
 

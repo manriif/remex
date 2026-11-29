@@ -3,17 +3,19 @@ package remex.transport.worker
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
-import remex.transport.Connection
+import remex.transport.RemexTransportApi
+import remex.transport.ServerConnection
 import remex.utils.closeable.AtomicCloseableScope
 
 internal class WorkerServerTransportImpl(private val scope: Endpoint) :
     WorkerServerTransport,
     AtomicCloseableScope() {
 
-    private val accepted = Channel<Connection>(Channel.UNLIMITED) { it.close() }
+    private val accepted = Channel<ServerConnection<Unit>>(Channel.UNLIMITED) { it.close() }
     private val open = mutableListOf<PortConnection>()
 
-    override val connections: Flow<Connection> = accepted.receiveAsFlow()
+    @RemexTransportApi
+    override val connections: Flow<ServerConnection<Unit>> = accepted.receiveAsFlow()
 
     private val listener = messageListener { event ->
         val port = firstPort(event)

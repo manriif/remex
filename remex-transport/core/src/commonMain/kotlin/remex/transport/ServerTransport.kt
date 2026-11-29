@@ -2,9 +2,16 @@ package remex.transport
 
 import kotlinx.coroutines.flow.Flow
 
-// Gives the connections of its clients, typed by what it tells of them, like the call that opened
-// a connection of a web server.
-public interface ServerTransport<out C : Connection> {
+/**
+ * Gives a server the connections of its clients.
+ *
+ * @param M the type of the metadata of the connections
+ */
+public interface ServerTransport<out M> {
 
-    public val connections: Flow<C>
+    /**
+     * The connections of the clients, as they open.
+     */
+    @RemexTransportApi
+    public val connections: Flow<ServerConnection<M>>
 }

@@ -3,9 +3,12 @@ package remex.transport.worker
 import remex.transport.Sink
 import remex.utils.closeable.UnsafeCloseableScope
 
-// The values of a message as a JS array, each a value a message carries as it is: a number, a
-// string, a boolean or a byte array. A long is two numbers, its high half then its low one, a char
-// its code. Closed once the message is sent.
+/**
+ * Writes the values of a message into a JS array, each as a value that a message carries as it
+ * is: a number, a string, a boolean or a byte array. It is closed once the message is sent.
+ *
+ * A long is two numbers, its high half then its low one, and a char is its code.
+ */
 internal class ArraySink :
     Sink,
     UnsafeCloseableScope() {

@@ -8,7 +8,7 @@
 // Library unique name: <io.github.manriif.remex:remex-transport-worker>
 abstract interface remex.transport.worker/WorkerClientTransport : kotlin/AutoCloseable, remex.transport/ClientTransport // remex.transport.worker/WorkerClientTransport|null[0]
 
-abstract interface remex.transport.worker/WorkerServerTransport : kotlin/AutoCloseable, remex.transport/ServerTransport<remex.transport/Connection> // remex.transport.worker/WorkerServerTransport|null[0]
+abstract interface remex.transport.worker/WorkerServerTransport : kotlin/AutoCloseable, remex.transport/ServerTransport<kotlin/Unit> // remex.transport.worker/WorkerServerTransport|null[0]
 
 final fun remex.transport.worker/WorkerClientTransport(kotlin/String, kotlin/Boolean = ...): remex.transport.worker/WorkerClientTransport // remex.transport.worker/WorkerClientTransport|WorkerClientTransport(kotlin.String;kotlin.Boolean){}[0]
 final fun remex.transport.worker/WorkerServerTransport(): remex.transport.worker/WorkerServerTransport // remex.transport.worker/WorkerServerTransport|WorkerServerTransport(){}[0]

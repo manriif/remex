@@ -3,7 +3,9 @@ package remex.transport.memory
 import remex.transport.Sink
 import remex.utils.closeable.UnsafeCloseableScope
 
-// Closed once the message is sent.
+/**
+ * Collects the values of a message. It is closed once the message is sent.
+ */
 internal class MemorySink :
     Sink,
     UnsafeCloseableScope() {

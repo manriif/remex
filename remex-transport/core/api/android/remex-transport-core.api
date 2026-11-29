@@ -40,6 +40,17 @@ public abstract interface class remex/transport/Reader {
 	public abstract fun readString ()Ljava/lang/String;
 }
 
+public abstract interface annotation class remex/transport/RemexTransportApi : java/lang/annotation/Annotation {
+}
+
+public abstract interface class remex/transport/ServerConnection : remex/transport/Connection {
+	public abstract fun getMetadata ()Ljava/lang/Object;
+}
+
+public final class remex/transport/ServerConnection$DefaultImpls {
+	public static fun getFlowWindow (Lremex/transport/ServerConnection;)I
+}
+
 public abstract interface class remex/transport/ServerTransport {
 	public abstract fun getConnections ()Lkotlinx/coroutines/flow/Flow;
 }

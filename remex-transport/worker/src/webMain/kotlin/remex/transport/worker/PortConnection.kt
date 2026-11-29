@@ -4,16 +4,23 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ClosedReceiveChannelException
 import remex.transport.ClientConnection
 import remex.transport.ConnectionClosedException
+import remex.transport.ServerConnection
 import remex.transport.Sink
 import remex.transport.Source
 
-// A connection over a message port: each message one JS array of its values, a null message its
-// end. Closing either side ends both, after the messages sent before. A page or a worker runs on
-// one thread, so its state needs no lock.
+/**
+ * A connection over a message port: each message one JS array of its values, a null message its
+ * end. Closing either side ends both, after the messages sent before. A page or a worker runs on
+ * one thread, so its state needs no lock.
+ */
 internal class PortConnection(
     private val port: MessagePort,
     private val onEnd: (PortConnection) -> Unit
-) : ClientConnection {
+) : ClientConnection,
+    ServerConnection<Unit> {
+
+    override val metadata: Unit
+        get() = Unit
 
     private val incoming = Channel<JsArray<JsAny?>>(Channel.UNLIMITED)
     private var ended = false
@@ -23,6 +30,7 @@ internal class PortConnection(
             val data = event.data
 
             if (data != null && isArray(data)) {
+                @Suppress("RemoveExplicitTypeArguments")
                 val _ = incoming.trySend(data.unsafeCast<JsArray<JsAny?>>())
             } else {
                 end()

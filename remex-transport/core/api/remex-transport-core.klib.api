@@ -6,9 +6,18 @@
 // - Show declarations: true
 
 // Library unique name: <io.github.manriif.remex:remex-transport-core>
-abstract interface <#A: out remex.transport/Connection> remex.transport/ServerTransport { // remex.transport/ServerTransport|null[0]
+open annotation class remex.transport/RemexTransportApi : kotlin/Annotation { // remex.transport/RemexTransportApi|null[0]
+    constructor <init>() // remex.transport/RemexTransportApi.<init>|<init>(){}[0]
+}
+
+abstract interface <#A: out kotlin/Any?> remex.transport/ServerConnection : remex.transport/Connection { // remex.transport/ServerConnection|null[0]
+    abstract val metadata // remex.transport/ServerConnection.metadata|{}metadata[0]
+        abstract fun <get-metadata>(): #A // remex.transport/ServerConnection.metadata.<get-metadata>|<get-metadata>(){}[0]
+}
+
+abstract interface <#A: out kotlin/Any?> remex.transport/ServerTransport { // remex.transport/ServerTransport|null[0]
     abstract val connections // remex.transport/ServerTransport.connections|{}connections[0]
-        abstract fun <get-connections>(): kotlinx.coroutines.flow/Flow<#A> // remex.transport/ServerTransport.connections.<get-connections>|<get-connections>(){}[0]
+        abstract fun <get-connections>(): kotlinx.coroutines.flow/Flow<remex.transport/ServerConnection<#A>> // remex.transport/ServerTransport.connections.<get-connections>|<get-connections>(){}[0]
 }
 
 abstract interface remex.transport/ClientConnection : remex.transport/Connection { // remex.transport/ClientConnection|null[0]
