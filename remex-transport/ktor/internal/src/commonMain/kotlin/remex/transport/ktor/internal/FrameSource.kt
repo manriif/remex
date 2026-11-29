@@ -1,10 +1,13 @@
-package remex.transport.ktor
+package remex.transport.ktor.internal
 
 import remex.transport.Source
 
-// The values of a received frame, read in place from its bytes. Each read first checks the bytes
-// left, so a hostile peer cannot make the reader allocate more than its frame holds, nor read
-// past it.
+/**
+ * Reads the values of a received frame in place, from its bytes.
+ *
+ * Each read first checks the bytes left, so a hostile peer cannot make the reader allocate more
+ * than its frame holds, nor read past it.
+ */
 internal class FrameSource(private val bytes: ByteArray) : Source {
 
     private var position = 0
@@ -48,7 +51,9 @@ internal class FrameSource(private val bytes: ByteArray) : Source {
         return bytes.copyOfRange(start, start + size)
     }
 
-    // An unsigned LEB128 of up to five bytes, the last one carrying the four high bits.
+    /**
+     * An unsigned LEB128 of up to five bytes, the last one carrying the four high bits.
+     */
     fun readVarInt(): Int {
         var value = 0
 
@@ -64,7 +69,9 @@ internal class FrameSource(private val bytes: ByteArray) : Source {
         error("A number longer than five bytes")
     }
 
-    // An unsigned LEB128 of up to ten bytes.
+    /**
+     * An unsigned LEB128 of up to ten bytes.
+     */
     fun readVarLong(): Long {
         var value = 0L
 

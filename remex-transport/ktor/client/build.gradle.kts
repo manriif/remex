@@ -36,7 +36,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.remexTransport.ktor.remexTransportKtorCore)
+            implementation(projects.remexTransport.ktor.remexTransportKtorInternal)
             api(projects.remexTransport.remexTransportCore)
             api(libs.ktor.clientCore)
         }

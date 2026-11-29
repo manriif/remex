@@ -1,6 +1,5 @@
 package remex.transport.ktor.server
 
-import io.ktor.server.application.ApplicationCall
 import io.ktor.server.websocket.DefaultWebSocketServerSession
 import io.ktor.websocket.WebSocketSession
 import kotlinx.coroutines.CompletableJob
@@ -14,19 +13,25 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import remex.transport.ktor.Handshake
-import remex.transport.ktor.TOKEN_SIZE
-import remex.transport.ktor.WebSocketConnection
-import remex.transport.ktor.receiveHandshake
-import remex.transport.ktor.sendEnd
-import remex.transport.ktor.welcome
+import remex.transport.RemexTransportApi
+import remex.transport.ServerConnection
+import remex.transport.ktor.internal.Handshake
+import remex.transport.ktor.internal.TOKEN_SIZE
+import remex.transport.ktor.internal.WebSocketConnection
+import remex.transport.ktor.internal.receiveHandshake
+import remex.transport.ktor.internal.sendEnd
+import remex.transport.ktor.internal.welcome
 import remex.utils.closeable.AtomicCloseableScope
 import remex.utils.concurrent.DefaultDispatcher
 import kotlin.time.Duration
 import kotlin.uuid.Uuid
 
-// Each connection lives in a child of the transport's job, so closing the transport ends them all
-// without a list to guard. The connections a client may resume are kept by their token.
+/**
+ * The transport that [KtorServerTransport] creates.
+ *
+ * Each connection lives in a child of the job of the transport, so closing the transport ends them
+ * all without a list to guard. The connections that a client may resume are kept by their token.
+ */
 internal class KtorServerTransportImpl<M>(
     private val maxMessageSize: Long,
     private val resumeTimeout: Duration
@@ -35,11 +40,12 @@ internal class KtorServerTransportImpl<M>(
 
     private val job = SupervisorJob()
     private val transportScope = CoroutineScope(job + DefaultDispatcher)
-    private val accepted = Channel<KtorConnection<M>>(Channel.UNLIMITED) { it.close() }
+    private val accepted = Channel<ServerConnection<M>>(Channel.UNLIMITED) { it.close() }
     private val resumable = mutableMapOf<Uuid, KtorConnectionImpl>()
     private val mutex = Mutex()
 
-    override val connections: Flow<KtorConnection<M>> = accepted.receiveAsFlow()
+    @RemexTransportApi
+    override val connections: Flow<ServerConnection<M>> = accepted.receiveAsFlow()
 
     // A hello without token opens a connection, one with the token of a connection resumes it.
     override suspend fun serve(session: DefaultWebSocketServerSession, metadata: M) {
@@ -48,7 +54,7 @@ internal class KtorServerTransportImpl<M>(
         val hello = session.receiveHandshake()
 
         val connection = if (hello.token.isEmpty()) {
-            open(session.call, metadata)
+            open(metadata)
         } else {
             resumed(hello.token)
         }
@@ -60,9 +66,9 @@ internal class KtorServerTransportImpl<M>(
         }
     }
 
-    private suspend fun open(call: ApplicationCall, metadata: M): KtorConnectionImpl? {
+    private suspend fun open(metadata: M): KtorConnectionImpl? {
         val token = Uuid.random()
-        val connection = KtorConnectionImpl(token, call, metadata, Job(job))
+        val connection = KtorConnectionImpl(token, metadata, Job(job))
 
         mutex.withLock { resumable[token] = connection }
 
@@ -82,13 +88,16 @@ internal class KtorServerTransportImpl<M>(
         job.cancel()
     }
 
+    ///////////////////////////////////////////////////////////////////////////
+    // Connection
+    ///////////////////////////////////////////////////////////////////////////
+
     private inner class KtorConnectionImpl(
         private val id: Uuid,
-        override val call: ApplicationCall,
         override val metadata: M,
         private val life: CompletableJob
     ) : WebSocketConnection(id.toByteArray()),
-        KtorConnection<M> {
+        ServerConnection<M> {
 
         init {
             life.invokeOnCompletion { close() }

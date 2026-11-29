@@ -6,15 +6,8 @@
 // - Show declarations: true
 
 // Library unique name: <io.github.manriif.remex:remex-transport-ktor-server>
-abstract interface <#A: kotlin/Any?> remex.transport.ktor.server/KtorServerTransport : kotlin/AutoCloseable, remex.transport/ServerTransport<remex.transport.ktor.server/KtorConnection<#A>> { // remex.transport.ktor.server/KtorServerTransport|null[0]
+abstract interface <#A: kotlin/Any?> remex.transport.ktor.server/KtorServerTransport : kotlin/AutoCloseable, remex.transport/ServerTransport<#A> { // remex.transport.ktor.server/KtorServerTransport|null[0]
     abstract suspend fun serve(io.ktor.server.websocket/DefaultWebSocketServerSession, #A) // remex.transport.ktor.server/KtorServerTransport.serve|serve(io.ktor.server.websocket.DefaultWebSocketServerSession;1:0){}[0]
-}
-
-abstract interface <#A: out kotlin/Any?> remex.transport.ktor.server/KtorConnection : remex.transport/Connection { // remex.transport.ktor.server/KtorConnection|null[0]
-    abstract val call // remex.transport.ktor.server/KtorConnection.call|{}call[0]
-        abstract fun <get-call>(): io.ktor.server.application/ApplicationCall // remex.transport.ktor.server/KtorConnection.call.<get-call>|<get-call>(){}[0]
-    abstract val metadata // remex.transport.ktor.server/KtorConnection.metadata|{}metadata[0]
-        abstract fun <get-metadata>(): #A // remex.transport.ktor.server/KtorConnection.metadata.<get-metadata>|<get-metadata>(){}[0]
 }
 
 final fun <#A: kotlin/Any?> remex.transport.ktor.server/KtorServerTransport(kotlin/Long = ..., kotlin.time/Duration = ...): remex.transport.ktor.server/KtorServerTransport<#A> // remex.transport.ktor.server/KtorServerTransport|KtorServerTransport(kotlin.Long;kotlin.time.Duration){0§<kotlin.Any?>}[0]

@@ -1,11 +1,15 @@
-package remex.transport.ktor
+package remex.transport.ktor.internal
 
 import remex.transport.Sink
 import remex.utils.closeable.UnsafeCloseableScope
 
-// The values of a message as the bytes of one frame, without their types: ints and longs in
-// zigzag LEB128, since most are small, other numbers big-endian in fixed width, a char as its
-// code, strings in UTF-8 and byte arrays after their size. Closed once the message is sent.
+/**
+ * Writes the values of a message as the bytes of one frame, without their types. It is closed
+ * once the message is sent.
+ *
+ * Ints and longs take zigzag LEB128, since most are small. Other numbers are big-endian in fixed
+ * width, a char is its code, a string is in UTF-8, and a byte array follows its size.
+ */
 internal class FrameSink(capacity: Int = INITIAL_CAPACITY) :
     Sink,
     UnsafeCloseableScope() {
@@ -153,7 +157,9 @@ private fun String.utf8Size(): Int {
     return size
 }
 
-// The bytes of a number in unsigned LEB128.
+/**
+ * Returns how many bytes a number takes in unsigned LEB128.
+ */
 internal fun varLongSize(value: Long): Int =
     maxOf(1, (Long.SIZE_BITS + 6 - value.countLeadingZeroBits()) / 7)
 

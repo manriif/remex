@@ -26,9 +26,9 @@ plugins {
 }
 
 local {
-    name = "Remex Transport Ktor"
+    name = "Remex Transport Ktor Internal"
     description = "What the Ktor transports of Remex share."
-    namespace = "remex.transport.ktor"
+    namespace = "remex.transport.ktor.internal"
 }
 
 kotlin {

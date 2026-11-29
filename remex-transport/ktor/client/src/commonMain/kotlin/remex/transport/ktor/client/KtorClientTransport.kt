@@ -6,11 +6,20 @@ import remex.transport.ClientTransport
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-// Connects over WebSockets, through a client that installed Ktor's WebSockets plugin. The request
-// carries what the server asks for, like a header or a parameter.
-// A dropped socket resumes over another, unless the server forgot the connection or resuming
-// takes longer than resumeTimeout. An idle connection closes its socket after idleTimeout,
-// without end by default, and resumes once used again.
+/**
+ * Creates a transport that connects to a Remex server over WebSockets, through a Ktor [client]
+ * that installed the WebSockets plugin.
+ *
+ * A dropped socket resumes over another, unless the server forgot the connection or resuming takes
+ * longer than [resumeTimeout].
+ *
+ * @param url the URL of the WebSocket route of the server
+ * @param resumeTimeout how long a connection tries to resume over a new socket before it closes
+ * @param idleTimeout how long an idle connection keeps its socket, without end by default. It
+ * resumes once it is used again.
+ * @param request what the request carries for the server, like a header or a parameter
+ */
+@Suppress("FunctionName")
 public fun KtorClientTransport(
     client: HttpClient,
     url: String,

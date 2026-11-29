@@ -1,4 +1,4 @@
-package remex.transport.ktor
+package remex.transport.ktor.internal
 
 import kotlin.test.Test
 import kotlin.test.assertContentEquals

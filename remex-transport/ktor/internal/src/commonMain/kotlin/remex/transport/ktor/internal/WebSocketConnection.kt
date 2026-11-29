@@ -1,4 +1,4 @@
-package remex.transport.ktor
+package remex.transport.ktor.internal
 
 import io.ktor.websocket.CloseReason
 import io.ktor.websocket.DefaultWebSocketSession
@@ -29,10 +29,20 @@ import remex.utils.closeable.AtomicCloseableScope
 import remex.utils.concurrent.DefaultDispatcher
 import kotlin.coroutines.cancellation.CancellationException
 
-// A connection over successive WebSocket sessions, each message one binary frame. A message is
-// kept until the other side acknowledges it, so when a socket drops, what it lost goes again
-// over the next one and the connection goes on. Closing either side ends both, after the
-// messages sent before.
+// A side acknowledges at least every so many messages, or bytes, so the other forgets them.
+private const val ACKNOWLEDGE_EVERY = 32
+private const val ACKNOWLEDGE_BYTES = 1024 * 1024
+
+// A side waits once the other leaves so many messages, or bytes, unacknowledged.
+private const val MAX_UNACKNOWLEDGED = 65_536
+private const val MAX_UNACKNOWLEDGED_BYTES = 16L * 1024 * 1024
+
+/**
+ * A connection over successive WebSocket sessions, each message one binary frame. A message is
+ * kept until the other side acknowledges it, so when a socket drops, what it lost goes again
+ * over the next one and the connection goes on. Closing either side ends both, after the
+ * messages sent before.
+ */
 public abstract class WebSocketConnection(public val token: ByteArray) :
     Connection,
     AtomicCloseableScope() {
@@ -105,7 +115,9 @@ public abstract class WebSocketConnection(public val token: ByteArray) :
         progress.update { it + 1 }
 
         scope.launch {
-            val session = mutex.withLock { socket.also { socket = null } }
+            val session = mutex.withLock {
+                socket.also { socket = null }
+            }
 
             session?.write(Frames.end())
             session?.close()
@@ -117,17 +129,23 @@ public abstract class WebSocketConnection(public val token: ByteArray) :
     // Sockets
     ///////////////////////////////////////////////////////////////////////////
 
-    // What this side does when the socket of an attachment dropped and the connection goes on,
-    // told once per attachment. It must not wait, since the connection is locked.
+    /**
+     * Called once per attachment when its socket dropped and the connection goes on. It must not
+     * wait, since the connection is locked.
+     */
     protected abstract fun lost(attachment: Long)
 
     protected suspend fun received(): Long = mutex.withLock { received }
 
-    // Whether another socket carried the connection since the attachment lost.
+    /**
+     * Tells whether another socket carried the connection since the attachment [after] was lost.
+     */
     protected suspend fun resumed(after: Long): Boolean = mutex.withLock { attached > after }
 
-    // A socket carries the connection on, from what the other side received: the greeting
-    // first, then what it missed. A former socket is closed, and its late frames dropped.
+    /**
+     * Carries the connection on over a socket, from what the other side received: the greeting
+     * first, then what it missed. A former socket is closed, and its late frames are dropped.
+     */
     protected suspend fun attach(
         session: WebSocketSession,
         peerReceived: Long,
@@ -146,14 +164,18 @@ public abstract class WebSocketConnection(public val token: ByteArray) :
         former?.close()
     }
 
-    // Closes the socket without ending the connection, which resumes later over another.
+    /**
+     * Closes the socket without ending the connection, which resumes later over another.
+     */
     protected suspend fun detach() {
         val session = mutex.withLock { socket.also { socket = null } }
         session?.close()
     }
 
-    // Reads the socket until it drops or the connection ends. A socket closed for a broken rule,
-    // like a message too big, ends the connection instead of resuming.
+    /**
+     * Reads the socket until it drops or the connection ends. A socket closed for a broken rule,
+     * like a message too big, ends the connection instead of resuming.
+     */
     protected suspend fun read(session: WebSocketSession) {
         try {
             for (frame in session.incoming) {
@@ -195,8 +217,10 @@ public abstract class WebSocketConnection(public val token: ByteArray) :
         return reason.knownReason in Violations
     }
 
-    // The other side ended the connection, or it could not resume. What arrived before is still
-    // read.
+    /**
+     * Ends the connection, which the other side ended or which could not resume. What arrived
+     * before is still read.
+     */
     protected suspend fun end() {
         val session = mutex.withLock {
             ended = true
@@ -311,11 +335,3 @@ private val Violations = setOf(
     CloseReason.Codes.VIOLATED_POLICY,
     CloseReason.Codes.TOO_BIG
 )
-
-// A side acknowledges at least every so many messages, or bytes, so the other forgets them.
-private const val ACKNOWLEDGE_EVERY = 32
-private const val ACKNOWLEDGE_BYTES = 1024 * 1024
-
-// A side waits once the other leaves so many messages, or bytes, unacknowledged.
-private const val MAX_UNACKNOWLEDGED = 65_536
-private const val MAX_UNACKNOWLEDGED_BYTES = 16L * 1024 * 1024

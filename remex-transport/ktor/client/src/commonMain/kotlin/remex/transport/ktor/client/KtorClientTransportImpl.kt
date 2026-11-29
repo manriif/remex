@@ -4,7 +4,6 @@ import io.ktor.client.HttpClient
 import io.ktor.client.plugins.websocket.webSocketSession
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.websocket.WebSocketSession
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
@@ -15,17 +14,22 @@ import kotlinx.coroutines.sync.Mutex
 import remex.transport.ClientConnection
 import remex.transport.ClientTransport
 import remex.transport.ConnectionClosedException
-import remex.transport.ktor.Handshake
-import remex.transport.ktor.ResumeRefusedException
-import remex.transport.ktor.WebSocketConnection
-import remex.transport.ktor.receiveHandshake
-import remex.transport.ktor.sendHello
+import remex.transport.RemexTransportApi
+import remex.transport.ktor.internal.Handshake
+import remex.transport.ktor.internal.ResumeRefusedException
+import remex.transport.ktor.internal.WebSocketConnection
+import remex.transport.ktor.internal.receiveHandshake
+import remex.transport.ktor.internal.sendHello
 import kotlin.concurrent.Volatile
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 
+/**
+ * The transport that [KtorClientTransport] creates.
+ */
 internal class KtorClientTransportImpl(
     private val client: HttpClient,
     private val url: String,
@@ -35,6 +39,7 @@ internal class KtorClientTransportImpl(
 ) : ClientTransport {
 
     // A server refusing a new connection, like a closed one, gives a closed connection.
+    @RemexTransportApi
     override suspend fun connect(): ClientConnection {
         val (session, welcome) = try {
             open(Handshake(ByteArray(0), 0))
@@ -63,6 +68,10 @@ internal class KtorClientTransportImpl(
             throw if (cause is CancellationException) ConnectionClosedException() else cause
         }
     }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Connection
+    ///////////////////////////////////////////////////////////////////////////
 
     private inner class KtorClientConnection(token: ByteArray) :
         WebSocketConnection(token),
@@ -124,9 +133,7 @@ internal class KtorClientTransportImpl(
                 while (!closed && deadline.hasNotPassedNow()) {
                     try {
                         val (session, welcome) = open(Handshake(token, received()))
-
-                        start(session, welcome.received)
-                        return
+                        return start(session, welcome.received)
                     } catch (cause: CancellationException) {
                         throw cause
                     } catch (_: ResumeRefusedException) {

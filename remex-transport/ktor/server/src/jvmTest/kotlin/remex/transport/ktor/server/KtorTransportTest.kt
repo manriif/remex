@@ -1,3 +1,5 @@
+@file:OptIn(RemexTransportApi::class)
+
 package remex.transport.ktor.server
 
 import io.ktor.client.HttpClient
@@ -17,13 +19,14 @@ import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withTimeout
 import remex.transport.ClientTransport
 import remex.transport.ConnectionClosedException
+import remex.transport.RemexTransportApi
 import remex.transport.conformance.TransportConformance
-import remex.transport.ktor.Handshake
-import remex.transport.ktor.ResumeRefusedException
-import remex.transport.ktor.TOKEN_SIZE
 import remex.transport.ktor.client.KtorClientTransport
-import remex.transport.ktor.receiveHandshake
-import remex.transport.ktor.sendHello
+import remex.transport.ktor.internal.Handshake
+import remex.transport.ktor.internal.ResumeRefusedException
+import remex.transport.ktor.internal.TOKEN_SIZE
+import remex.transport.ktor.internal.receiveHandshake
+import remex.transport.ktor.internal.sendHello
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -33,6 +36,8 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+
+private const val MAX_MESSAGE_SIZE = 1024
 
 // A client and a server over Ktor's test engine, which opens no port.
 class KtorTransportTest : TransportConformance<KtorServerTransport<Int>>() {
@@ -170,13 +175,14 @@ class KtorTransportTest : TransportConformance<KtorServerTransport<Int>>() {
         assertFailsWith<ConnectionClosedException> { connection.receive() }
     }
 
-    // A connection carries the call that opened it, and the metadata its route gave.
+    // The route reads the headers that the client added to the call, and the connection keeps the
+    // metadata that the route gave.
     @Test
     fun call() = ktor { client, server ->
         val _ = client.connect()
         val served = server.connections.first()
 
-        assertEquals("ada", served.call.request.headers["X-User"])
+        assertEquals("ada", sockets.single().call.request.headers["X-User"])
         assertEquals(1, served.metadata)
     }
 
@@ -211,6 +217,7 @@ class KtorTransportTest : TransportConformance<KtorServerTransport<Int>>() {
         }
 
         http = createClient { install(ClientWebSockets) }
+
         val client = KtorClientTransport(http, "/remex", idleTimeout = idleTimeout) {
             headers.append("X-User", "ada")
         }
@@ -222,5 +229,3 @@ class KtorTransportTest : TransportConformance<KtorServerTransport<Int>>() {
         }
     }
 }
-
-private const val MAX_MESSAGE_SIZE = 1024
