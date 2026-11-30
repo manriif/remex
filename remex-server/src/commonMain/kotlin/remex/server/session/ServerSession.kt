@@ -41,11 +41,11 @@ import remex.internal.value.ValueType
 import remex.server.ServerLimits
 import remex.server.adapter.ResourceArgumentReader
 import remex.server.composite.CompositeOrder
-import remex.server.composite.ServerComposite
+import remex.server.composite.RegisteredComposite
 import remex.server.fault.BoundFaults
-import remex.server.fault.ServerFault
+import remex.server.fault.RegisteredFault
 import remex.server.function.ServerFunction
-import remex.server.function.ServiceFunction
+import remex.server.function.RegisteredFunction
 import remex.server.interpreter.AbortException
 import remex.server.interpreter.Export
 import remex.server.interpreter.FaultMatch
@@ -72,21 +72,29 @@ import remex.server.interpreter.match
 import remex.server.resource.ResourceCounter
 import remex.server.resource.ResourceKey
 import remex.server.resource.SessionResources
-import remex.server.stdlib.StdlibServer
-import remex.server.service.ServerService
-import remex.server.service.ServiceEntry
+import remex.server.stdlib.RegisteredStdlib
+import remex.server.interpreter.KnownFields
+import remex.server.interpreter.SessionTables
+import remex.server.service.CaseTable
+import remex.server.service.RegisteredService
+import remex.server.service.EnvironmentService
+import remex.server.service.UnknownCaseException
 import remex.transport.Connection
 import remex.transport.Reader
+import remex.transport.ServerConnection
 import remex.transport.Writer
 import remex.utils.concurrent.SingleConsumerQueue
 import remex.utils.concurrent.SpinLock
 import kotlin.time.TimeSource
 
-// One connection after its handshake: installs programs and runs their invocations.
+/**
+ * One connection after its handshake: installs programs and runs their invocations.
+ */
 internal class ServerSession private constructor(
     private val connection: Connection,
     private val services: List<ConnectedService>,
     private val stdlib: Short,
+    private val tables: SessionTables,
     counter: ResourceCounter,
     private val options: SessionOptions
 ) {
@@ -120,17 +128,25 @@ internal class ServerSession private constructor(
     // The resources exported to the client, closed when the connection ends.
     private val resources = SessionResources(counter, options.onCloseFailure)
 
+    /**
+     * The id of the session, the one that the calls of its client show.
+     */
+    val id: Long
+        get() = resources.session
+
     // Each composite the services declare, by its key.
-    private val composites = services.flatMap { it.service.composites.entries }.associate {
-        it.key to it.value
-    }
+    private val composites = services
+        .flatMap { it.service.composites.entries }
+        .associate { it.key to it.value }
 
     ///////////////////////////////////////////////////////////////////////////
     // Messages
     ///////////////////////////////////////////////////////////////////////////
 
-    // Serves the client until the connection is lost or the client breaks the protocol.
-    // Running invocations are cancelled then, and the resources the client held are closed.
+    /**
+     * Serves the client until the connection is lost or the client breaks the protocol.
+     * Running invocations are cancelled then, and the resources the client held are closed.
+     */
     suspend fun run() {
         try {
             serve()
@@ -344,6 +360,7 @@ internal class ServerSession private constructor(
     ) {
         val keys = resources.keys(buildList { inputs.values.forEach { it.collectResources(this) } })
         val host = Host(id, program, inputs, keys, capacities, collected, this)
+
         val invocation = Invocation(
             program = program,
             host = host,
@@ -352,7 +369,7 @@ internal class ServerSession private constructor(
             limits = options.limits
         )
 
-        val started = TimeSource.Monotonic.markNow()
+        val started = options.events?.let { TimeSource.Monotonic.markNow() }
         var cause: Throwable? = null
         var closed = false
 
@@ -373,7 +390,7 @@ internal class ServerSession private constructor(
         }
 
         lock.withLock { invocations.getValue(id).host = host }
-        options.events.invoked(resources.session, id)
+        options.events?.invoked(resources.session, id)
 
         try {
             val timeout = options.limits.timeout
@@ -423,7 +440,9 @@ internal class ServerSession private constructor(
             closeUnkept()
             lock.withLock { invocations.remove(id) }
 
-            options.events.completed(resources.session, id, started.elapsedNow(), cause)
+            if (started != null) {
+                options.events.completed(resources.session, id, started.elapsedNow(), cause)
+            }
         }
     }
 
@@ -452,6 +471,10 @@ internal class ServerSession private constructor(
             body()
         }
     }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Host
+    ///////////////////////////////////////////////////////////////////////////
 
     // The capacities are those of the collectors of the client, by index, then the collector of a
     // collected flow. The senders of the collectors run in the scope.
@@ -519,9 +542,11 @@ internal class ServerSession private constructor(
             return reply.await()
         }
 
-        // The call, then whether the callback gave its result, its leaves, or failed, its fault.
-        // The leaves are decoded in the session loop, which owns the message, so a reply to a call
-        // no longer waited for is dropped before.
+        /**
+         * The call, then whether the callback gave its result, its leaves, or failed, its fault.
+         * The leaves are decoded in the session loop, which owns the message, so a reply to a call
+         * no longer waited for is dropped before.
+         */
         fun reply(message: Reader) {
             val call = message.readLong()
             val (reply, result) = lock.withLock { calls.remove(call) } ?: return
@@ -535,7 +560,9 @@ internal class ServerSession private constructor(
             reply.complete(outcome)
         }
 
-        // The senders stop with the invocation, along with what they still hold.
+        /**
+         * The senders stop with the invocation, along with what they still hold.
+         */
         fun end() {
             ended = true
             scope.coroutineContext.cancelChildren()
@@ -569,7 +596,7 @@ internal class ServerSession private constructor(
             service(namespace).functions.getOrNull(identifier.toInt())
                 ?: invalid("Function $identifier of service $namespace does not exist")
 
-        override fun fault(namespace: Short, identifier: Short): ServerFault<*> =
+        override fun fault(namespace: Short, identifier: Short): RegisteredFault<*> =
             service(namespace).faults.getOrNull(identifier.toInt())
                 ?: invalid("Fault $identifier of service $namespace does not exist")
 
@@ -582,7 +609,10 @@ internal class ServerSession private constructor(
         override fun compositeOrder(key: Long): CompositeOrder<*> =
             composite(key).order ?: invalid("The composite $key has no order")
 
-        private fun composite(key: Long): ServerComposite =
+        override val tables: SessionTables
+            get() = this@ServerSession.tables
+
+        private fun composite(key: Long): RegisteredComposite =
             composites[key] ?: invalid("No service declares the composite $key")
 
         // Every fault of the server is tried, even those the client does not know.
@@ -598,17 +628,33 @@ internal class ServerSession private constructor(
                 ?: error("No fault fits $throwable")
         }
 
-        // An older client may not know the fault, so its nearest known ancestor is sent.
-        // The model is an instance of every ancestor, and every client knows the root.
+        // An older client may not know the fault, so its nearest known ancestor is sent. Nor may
+        // it know the case of a value that the fault holds, then the nearest ancestor without that
+        // value is sent. The model is an instance of every ancestor, and every client knows the
+        // root.
         override fun encode(writer: Writer, match: FaultMatch, invocation: Invocation) {
-            val fault = generateSequence(match.fault) { it.parent }
-                .first { it is Concrete && it in positions }
+            val (fault, leaves) = generateSequence(match.fault) { it.parent }
+                .filter { it is Concrete && it in positions }
+                .firstNotNullOf { fault ->
+                    fault.knownLeaves(match.model, invocation)?.let { fault to it }
+                }
 
             val (namespace, identifier) = positions.getValue(fault)
 
             writer.writeShort(namespace)
             writer.writeShort(identifier)
-            fault.leaves(match.model, invocation).forEach { writer.encodeLeaf(it.faultLeaf()) }
+            leaves.forEach { writer.encodeLeaf(it) }
+        }
+
+        // The leaves of the model as the fault holds them, null when one holds a case that the
+        // client does not know.
+        private fun RegisteredFault<*>.knownLeaves(
+            model: Any,
+            invocation: Invocation
+        ): List<Leaf?>? = try {
+            leaves(model, invocation).map { it.faultLeaf() }
+        } catch (_: UnknownCaseException) {
+            null
         }
 
         ///////////////////////////////////////////////////////////////////////////
@@ -645,11 +691,8 @@ internal class ServerSession private constructor(
         // The elements of a root flow, or of a nested flow of the elements of its parent.
         private fun layout(source: FlowSource.Client): Short {
             val parent = source.parent
-
-            if (parent == null) {
-                return layouts.streams.getOrNull(source.stream.toInt())
-                    ?: invalid("Flow ${source.stream} does not exist")
-            }
+                ?: return layouts.streams.getOrNull(source.stream.toInt())
+                ?: invalid("Flow ${source.stream} does not exist")
 
             // A nested flow opens from the current element of its parent only, like the client
             // keeps only that element.
@@ -667,8 +710,10 @@ internal class ServerSession private constructor(
             send(StreamClose, id) { writeLong(collection) }
         }
 
-        // Elements of a client flow, decoded in the session loop, which owns the message. Those
-        // of a flow the program stopped reading are dropped.
+        /**
+         * Elements of a client flow, decoded in the session loop, which owns the message. Those
+         * of a flow the program stopped reading are dropped.
+         */
         fun elements(message: Reader) {
             val collection = message.readLong()
             lock.withLock { streams[collection] }?.receive(message)
@@ -694,7 +739,9 @@ internal class ServerSession private constructor(
             private var granted = capacity.toLong()
             private var received = 0L
 
-            // The elements, then whether the flow ended.
+            /**
+             * The elements, then whether the flow ended.
+             */
             fun receive(message: Reader) {
                 val count = message.readInt()
                 received += count
@@ -767,13 +814,17 @@ internal class ServerSession private constructor(
             outbox.emit(leaves.map { it.leaf(resources) })
         }
 
-        // How many elements a collector took, decoded in the session loop.
+        /**
+         * How many elements a collector took, decoded in the session loop.
+         */
         fun ack(message: Reader) {
             val collector = message.readShort()
             checkNotNull(outboxes[collector]) { "Collector $collector does not exist" }.ack(message)
         }
 
-        // Sends what the collectors still hold.
+        /**
+         * Sends what the collectors still hold.
+         */
         suspend fun flush() = outboxes.values.forEach { it.flush() }
 
         // The elements the program emits to a client collector, sent in batches as it goes on.
@@ -828,7 +879,9 @@ internal class ServerSession private constructor(
                 taken.await()?.let { throw ProgramException(it) }
             }
 
-            // The count of elements, then whether the last one failed, with its fault.
+            /**
+             * The count of elements, then whether the last one failed, with its fault.
+             */
             fun ack(message: Reader) {
                 val count = message.readInt()
                 val failure = if (message.readBoolean()) message.decodeFault() else null
@@ -896,17 +949,24 @@ internal class ServerSession private constructor(
             }
 
         // A concrete fault the client knows, its typed leaves, then its cause, down to the root.
-        // The model is built here, like the one of a fault a program creates.
+        // The model is built here, like the one of a fault a program creates, once the message is
+        // read. A model that the client cannot give, like one with a field it does not know and
+        // that has no default, fails like a Kotlin exception.
         private fun Reader.decodeFault(): RuntimeThrowable {
             val namespace = readShort()
             val identifier = readShort()
 
-            val fault = fault(namespace, identifier) as? ServerFault.Concrete
+            val fault = fault(namespace, identifier) as? RegisteredFault.Concrete
                 ?: invalid("Fault $identifier of service $namespace is abstract")
 
             val leaves = decodeList { decodeLeaf() }.map(::faultValue)
-            val model = fault.read(LeavesArgumentReader(leaves))
             val cause = if (readBoolean()) decodeFault() else null
+
+            val model = try {
+                fault.read(LeavesArgumentReader(leaves, tables))
+            } catch (failure: IllegalArgumentException) {
+                return RuntimeThrowable.Kotlin(failure, namespace)
+            }
 
             return RuntimeThrowable.Fault(FaultMatch(fault, model, faults), cause)
         }
@@ -931,11 +991,13 @@ internal class ServerSession private constructor(
 
     companion object {
 
-        // Answers the handshake. A refused client gets the reason and no session. The client
-        // stamps its resource handles with the session id, which names the session too.
-        suspend fun <C : Connection> open(
-            connection: C,
-            services: Map<String, ServiceEntry<C, *>>,
+        /**
+         * Answers the handshake. A refused client gets the reason and no session. The client
+         * stamps its resource handles with the session id, which names the session too.
+         */
+        suspend fun <M> open(
+            connection: ServerConnection<M>,
+            services: Map<String, EnvironmentService<M, *>>,
             counter: ResourceCounter,
             options: SessionOptions
         ): ServerSession? {
@@ -957,7 +1019,7 @@ internal class ServerSession private constructor(
                 writeLong(session.resources.session)
             }
 
-            options.events.opened(session.resources.session)
+            options.events?.opened(session.resources.session)
             return session
         }
 
@@ -970,16 +1032,18 @@ internal class ServerSession private constructor(
         // A fault at its place in the lists of the client, and the ancestors the client knows, by
         // namespace and identifier.
         private class Ancestry(
-            val fault: ServerFault<*>,
+            val fault: RegisteredFault<*>,
             val namespace: Short,
             val index: Int,
             val known: List<Pair<Short, Short>>
         ) {
 
-            // Like Kotlin binary compatibility, a server may insert ancestors but never remove one.
-            // So the ancestors the client knows appear in the same order among those of the server.
-            // False while one of them is not read yet.
-            fun check(faultAt: (namespace: Int, identifier: Int) -> ServerFault<*>?): Boolean {
+            /**
+             * Like Kotlin binary compatibility, a server may insert ancestors but never remove one.
+             * So the ancestors the client knows appear in the same order among those of the server.
+             * False while one of them is not read yet.
+             */
+            fun check(faultAt: (namespace: Int, identifier: Int) -> RegisteredFault<*>?): Boolean {
                 val ancestors = generateSequence(fault.parent) { it.parent }
                     .map { it.service to it.name }
                     .iterator()
@@ -1003,9 +1067,9 @@ internal class ServerSession private constructor(
 
         // The protocol version comes first, so an incompatible client stops before the rest.
         // Every service, function and fault the client knows must exist here, unchanged.
-        private fun <C : Connection> Reader.handshake(
-            connection: C,
-            services: Map<String, ServiceEntry<C, *>>,
+        private fun <M> Reader.handshake(
+            connection: ServerConnection<M>,
+            services: Map<String, EnvironmentService<M, *>>,
             counter: ResourceCounter,
             options: SessionOptions
         ): ServerSession {
@@ -1021,12 +1085,23 @@ internal class ServerSession private constructor(
 
             val earlier = mutableListOf<ConnectedService>()
             val waiting = mutableListOf<Ancestry>()
+            val cases = mutableMapOf<Long, CaseTable>()
+            val models = mutableMapOf<Long, KnownFields>()
 
             val connected = decodeList {
                 val id = readString()
-                val entry = services[id] ?: refuse("Service $id is not offered")
+                val offered = services[id] ?: refuse("Service $id is not offered")
 
-                resolve(entry, connection, earlier, waiting).also { earlier += it }
+                val connected = resolve(
+                    offered,
+                    connection.metadata,
+                    earlier,
+                    waiting,
+                    cases,
+                    models
+                )
+
+                connected.also { earlier += it }
             }
 
             waiting.forEach { ancestry ->
@@ -1039,26 +1114,34 @@ internal class ServerSession private constructor(
                 }
             }
 
-            val stdlib = connected.indexOfFirst { it.service === StdlibServer }
+            val stdlib = connected.indexOfFirst { it.service === RegisteredStdlib }
                 .takeIf { it >= 0 }
                 ?: refuse("The client does not declare the stdlib service")
 
-            return ServerSession(connection, connected, stdlib.toShort(), counter, options)
+            val tables = SessionTables(cases, models)
+            return ServerSession(connection, connected, stdlib.toShort(), tables, counter, options)
         }
 
         // The service as the client knows it, with only the entries it lists, bound to the
-        // instance the session gets from its connection.
-        private fun <C : Connection, S> Reader.resolve(
-            entry: ServiceEntry<C, S>,
-            connection: C,
+        // instance the session gets from the metadata of its connection.
+        private fun <M, S> Reader.resolve(
+            offered: EnvironmentService<M, S>,
+            metadata: M,
             earlier: List<ConnectedService>,
-            waiting: MutableList<Ancestry>
+            waiting: MutableList<Ancestry>,
+            cases: MutableMap<Long, CaseTable>,
+            models: MutableMap<Long, KnownFields>
         ): ConnectedService {
-            val service = entry.service
+            val service = offered.service
             val namespace = earlier.size.toShort()
             val functions = functions(service, namespace)
             val faults = faults(service, namespace, earlier, waiting)
-            val instance = entry.instance(connection)
+
+            cases(service, cases)
+            models(service, namespace, models)
+            composites(service, namespace)
+
+            val instance = offered.instance(metadata)
 
             return ConnectedService(
                 service = service,
@@ -1068,27 +1151,21 @@ internal class ServerSession private constructor(
             )
         }
 
-        // Faults only grow by appending, so the client lists a prefix of the server faults.
-        // Removing or reordering one needs a new service, the new major. The ancestors of a fault
-        // are checked with it when the client listed them before, else once every service is read.
-        // A fault comes as its signature, which holds its name and its fields.
+        // A fault is matched by its signature, which holds its name and its model, in any order
+        // like a function. Removing one needs a new service, the new major. The ancestors of a
+        // fault are checked with it when the client listed them before, else once every service
+        // is read.
         private fun Reader.faults(
-            service: ServerService<*>,
+            service: RegisteredService<*>,
             namespace: Short,
             earlier: List<ConnectedService>,
             waiting: MutableList<Ancestry>
-        ): List<ServerFault<*>> {
-            val read = mutableListOf<ServerFault<*>>()
+        ): List<RegisteredFault<*>> {
+            val read = mutableListOf<RegisteredFault<*>>()
 
             return decodeList { index ->
-                val signature = readLong()
-
-                val fault = service.faults.getOrNull(index)
-                    ?: refuse(Refusal.Fault(namespace, index, offered = false))
-
-                if (fault.signature != signature) {
-                    refuse(Refusal.Fault(namespace, index, offered = true))
-                }
+                val fault = service.faultsBySignature[readLong()]
+                    ?: refuse(Refusal.Fault(namespace, index))
 
                 val known = decodeList { readShort() to readShort() }
                 val ancestry = Ancestry(fault, namespace, index, known)
@@ -1114,10 +1191,63 @@ internal class ServerSession private constructor(
         // types, like Kotlin binary compatibility where members have no order. Entries keep the
         // client order, the order its calls refer to.
         private fun <S> Reader.functions(
-            service: ServerService<S>,
+            service: RegisteredService<S>,
             namespace: Short
-        ): List<ServiceFunction<S>> = decodeList { index ->
+        ): List<RegisteredFunction<S>> = decodeList { index ->
             service.functionsByKey[readLong()] ?: refuse(Refusal.Function(namespace, index))
+        }
+
+        // The cases of the enums and sealed hierarchies of the service, matched by key with those
+        // that the client lists in the order of its positions, like Kotlin binary compatibility
+        // where adding a case breaks no caller. A hierarchy the client does not list has no case
+        // it knows.
+        private fun Reader.cases(
+            service: RegisteredService<*>,
+            tables: MutableMap<Long, CaseTable>
+        ) {
+            val client = decodeList { readLong() to decodeList { readLong() } }.toMap()
+
+            service.cases.forEach { (key, cases) ->
+                tables[key] = cases.table(client[key])
+            }
+        }
+
+        // The fields of the models of the service, matched by key with those that the client lists
+        // in its order. The client may lack fields, which the server skips or fills with their
+        // defaults, like Kotlin binary compatibility where adding a property breaks no reader. It
+        // may not hold a field that the server lacks, nor hold them in another order, since their
+        // leaves would not line up.
+        private fun Reader.models(
+            service: RegisteredService<*>,
+            namespace: Short,
+            known: MutableMap<Long, KnownFields>
+        ) {
+            val client = decodeList { index -> readLong() to (index to decodeList { readLong() }) }
+                .toMap()
+
+            service.models.forEach { (key, model) ->
+                val listed = client[key]
+
+                // A model that the client does not list is never sent to it.
+                val fields = if (listed == null) {
+                    BooleanArray(model.size)
+                } else {
+                    model.known(listed.second) ?: refuse(Refusal.Model(namespace, listed.first))
+                }
+
+                known[key] = KnownFields(model, fields)
+            }
+        }
+
+        // The composites of the service that the client lists, by the key of their type, mapper and
+        // transfer, so that a client whose composite changed is refused before a program asks for
+        // its text or its order.
+        private fun Reader.composites(service: RegisteredService<*>, namespace: Short) {
+            val _ = decodeList { index ->
+                if (readLong() !in service.composites) {
+                    refuse(Refusal.Composite(namespace, index))
+                }
+            }
         }
 
         private fun refuse(reason: String): Nothing = refuse(Refusal.Reason(reason))

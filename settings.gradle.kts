@@ -57,10 +57,15 @@ includeProject("remex-compiler-tests")
 includeProject("remex-integration-tests")
 includeProject("remex-utils")
 
-includeProject("remex-transport", "core")
-includeProject("remex-transport", "conformance")
-includeProject("remex-transport", "memory")
-includeProject("remex-transport", "worker")
-includeProject("remex-transport", "ktor", "core")
-includeProject("remex-transport", "ktor", "client")
-includeProject("remex-transport", "ktor", "server")
+folder("remex-transport") {
+    includeProject("core")
+    includeProject("conformance")
+    includeProject("memory")
+    includeProject("worker")
+
+    folder("ktor") {
+        includeProject("internal")
+        includeProject("client")
+        includeProject("server")
+    }
+}

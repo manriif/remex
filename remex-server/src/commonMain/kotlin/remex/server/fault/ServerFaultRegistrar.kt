@@ -5,13 +5,20 @@ import remex.server.adapter.ResourceArgumentReader
 import remex.server.adapter.FunctionResultWriter
 import kotlin.reflect.KClass
 
+/**
+ * Registers the faults of a service.
+ */
 @RemexGeneratedApi
 public interface ServerFaultRegistrar<Service> {
 
-    // The matcher gives null for a throwable the fault does not fit.
-    // The reconstruction gives the throwable a function sees when a stream it reads fails with
-    // the fault. Both get the instance of the service their session bound.
-    public fun <Model : Any> create(
+    /**
+     * Registers a concrete fault.
+     *
+     * [match] gives the model of a throwable that the fault fits, or `null`. [reconstruct] gives
+     * the throwable that a function sees when a stream that it reads fails with the fault. Both
+     * get the instance of the service that their session bound.
+     */
+    public fun <Model : Any> register(
         name: String,
         signature: Long,
         model: KClass<Model>,
@@ -22,9 +29,11 @@ public interface ServerFaultRegistrar<Service> {
         reconstruct: (service: Service, model: Model, cause: Throwable?) -> Throwable
     )
 
-    // An abstract fault is caught but never created or sent, so it is neither read, matched nor
-    // rebuilt.
-    public fun <Model : Any> createAbstract(
+    /**
+     * Registers an abstract fault, which is caught but never created nor sent. So it is never
+     * read, matched nor rebuilt.
+     */
+    public fun <Model : Any> registerAbstract(
         name: String,
         signature: Long,
         model: KClass<Model>,

@@ -1,33 +1,33 @@
 package remex.server.service
 
-import remex.server.ServerEnvironmentFactory
-import remex.server.composite.ServerComposite
+import remex.server.ServerEnvironmentDefinition
+import remex.server.composite.RegisteredComposite
 import remex.server.composite.ServerCompositeRegistrarImpl
 import remex.server.fault.FaultBinding
-import remex.server.fault.ServerFault
+import remex.server.fault.RegisteredFault
 import remex.server.fault.ServerFaultRegistrarImpl
+import remex.server.function.RegisteredFunction
 import remex.server.function.ServerFunctionRegistrarImpl
-import remex.server.function.ServiceFunction
-import remex.server.stdlib.StdlibServer
+import remex.server.stdlib.RegisteredStdlib
 import remex.stdlib.STDLIB_SERVICE
-import remex.transport.Connection
 import remex.utils.closeable.UnsafeCloseableScope
 
-internal class ServerServiceRegistrarImpl<C : Connection>(
-    private val services: MutableMap<String, ServiceEntry<C, *>>
-) : ServerServiceRegistrar<C>,
+internal class ServerServiceRegistrarImpl<M>(
+    private val services: MutableMap<String, EnvironmentService<M, *>>
+) : ServerServiceRegistrar<M>,
     UnsafeCloseableScope() {
 
-    override fun <Service> install(
+    override fun <Service> register(
         id: String,
-        provide: (connection: C) -> Service,
-        factory: ServerServiceFactory<Service>
+        provide: (metadata: M) -> Service,
+        definition: ServerServiceDefinition<Service>
     ) = notClosed({ "Registrar is closed" }) {
         check(id !in services && id != STDLIB_SERVICE) {
             "Service $id is already registered"
         }
 
-        services[id] = ServiceEntry(register(id, factory, StdlibServer.faults), provide)
+        val service = buildService(id, definition, RegisteredStdlib.faults)
+        services[id] = EnvironmentService(service, provide)
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -36,27 +36,33 @@ internal class ServerServiceRegistrarImpl<C : Connection>(
 
     companion object {
 
-        // The services of an environment, by id.
-        fun <C : Connection> ServerEnvironmentFactory<C>.entries() =
-            buildMap<String, ServiceEntry<C, *>> {
-                ServerServiceRegistrarImpl(this).use { it.install() }
+        /**
+         * The services of an environment, by id.
+         */
+        fun <M> ServerEnvironmentDefinition<M>.services() =
+            buildMap<String, EnvironmentService<M, *>> {
+                ServerServiceRegistrarImpl(this).use { it.registerServices() }
             }
 
-        // The tables of a service, built once. The parent of a fault is in the same service, or in
-        // the stdlib service.
-        fun <S> register(
+        /**
+         * The tables of a service, built once. The parent of a fault is in the same service, or in
+         * the stdlib service.
+         */
+        fun <S> buildService(
             id: String,
-            factory: ServerServiceFactory<S>,
-            stdlib: List<ServerFault<*>>
-        ): ServerService<S> {
-            val functions = mutableListOf<ServiceFunction<S>>()
-            val faults = mutableListOf<ServerFault<*>>()
+            definition: ServerServiceDefinition<S>,
+            stdlib: List<RegisteredFault<*>>
+        ): RegisteredService<S> {
+            val functions = mutableListOf<RegisteredFunction<S>>()
+            val faults = mutableListOf<RegisteredFault<*>>()
             val bindings = mutableListOf<FaultBinding<*, S>>()
-            val composites = mutableMapOf<Long, ServerComposite>()
+            val composites = mutableMapOf<Long, RegisteredComposite>()
+            val cases = mutableMapOf<Long, RegisteredCases>()
+            val models = mutableMapOf<Long, RegisteredModel>()
 
             UnsafeCloseableScope().use { scope ->
-                factory.install(
-                    registrars = ServerServiceRegistrarsImpl(
+                definition.register(
+                    registrars = ServerEntryRegistrarsImpl(
                         functions = ServerFunctionRegistrarImpl(
                             functions = functions,
                             scope = scope,
@@ -71,6 +77,16 @@ internal class ServerServiceRegistrarImpl<C : Connection>(
                             serviceId = id,
                             composites = composites,
                             scope = scope
+                        ),
+                        cases = ServerCaseRegistrarImpl(
+                            serviceId = id,
+                            cases = cases,
+                            scope = scope
+                        ),
+                        models = ServerModelRegistrarImpl(
+                            serviceId = id,
+                            models = models,
+                            scope = scope
                         )
                     )
                 )
@@ -84,12 +100,14 @@ internal class ServerServiceRegistrarImpl<C : Connection>(
                     ?: error("The parent of fault ${fault.name} of service $id is not registered")
             }
 
-            return ServerService(
+            return RegisteredService(
                 id = id,
                 functions = functions.toList(),
                 faults = faults.toList(),
                 bindings = bindings.toList(),
-                composites = composites.toMap()
+                composites = composites.toMap(),
+                cases = cases.toMap(),
+                models = models.toMap()
             )
         }
     }

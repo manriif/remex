@@ -1,21 +1,27 @@
 package remex.server.service
 
 import remex.annotation.RemexGeneratedApi
-import remex.transport.Connection
 
-// Each session gets its instance of a service from provide, given its connection.
+/**
+ * Registers the services of a server environment.
+ */
 @RemexGeneratedApi
-public interface ServerServiceRegistrar<out C : Connection> {
+public interface ServerServiceRegistrar<out M> {
 
-    public fun <Service> install(
+    /**
+     * Registers the service of [id]. Each session gets its instance from [provide], given the
+     * metadata of its connection.
+     */
+    public fun <Service> register(
         id: String,
-        provide: (connection: C) -> Service,
-        factory: ServerServiceFactory<Service>
+        provide: (metadata: M) -> Service,
+        definition: ServerServiceDefinition<Service>
     )
 }
 
-// The default of a service parameter of a generated environment: one instance every session
-// shares.
+/**
+ * Returns the default of a service parameter of a generated environment: one instance that every
+ * session shares.
+ */
 @RemexGeneratedApi
-public fun <C : Connection, Service> sharedService(service: Service): (connection: C) -> Service =
-    { service }
+public fun <M, Service> sharedService(service: Service): (metadata: M) -> Service = { service }

@@ -7,32 +7,36 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import remex.server.resource.ResourceCounter
-import remex.server.service.ServerServiceRegistrarImpl.Companion.entries
-import remex.server.service.ServiceEntry
+import remex.server.service.EnvironmentService
+import remex.server.service.ServerServiceRegistrarImpl.Companion.services
 import remex.server.session.ProgramCache
 import remex.server.session.ServerSession
-import remex.server.session.SessionEvents
+import remex.server.session.SessionEventsObserver
 import remex.server.session.SessionOptions
-import remex.server.stdlib.StdlibServer
+import remex.server.stdlib.RegisteredStdlib
 import remex.server.stdlib.StdlibServerService
 import remex.stdlib.STDLIB_SERVICE
-import remex.transport.Connection
 import remex.transport.ConnectionClosedException
+import remex.transport.RemexTransportApi
+import remex.transport.ServerConnection
 import remex.transport.ServerTransport
 import remex.utils.closeable.AtomicCloseableScope
 import remex.utils.concurrent.DefaultDispatcher
 import kotlin.coroutines.ContinuationInterceptor
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.cancellation.CancellationException
-import kotlin.time.Duration
 
-internal class RemexServerImpl<C : Connection>(
-    factory: ServerEnvironmentFactory<C>,
-    transport: ServerTransport<C>,
+// How much the binaries a server keeps across its sessions weigh.
+private const val PROGRAM_CACHE_BYTES = 64L * 1024 * 1024
+
+@OptIn(RemexTransportApi::class)
+internal class RemexServerImpl<M>(
+    environment: ServerEnvironmentDefinition<M>,
+    transport: ServerTransport<M>,
     coroutineContext: CoroutineContext,
-    private val limits: (connection: C) -> ServerLimits,
+    private val limits: (metadata: M) -> ServerLimits,
     private val blockingDispatcher: CoroutineDispatcher,
-    private val observer: ServerObserver<C>
+    private val observer: ServerObserver<M>?
 ) : RemexServer,
     AtomicCloseableScope() {
 
@@ -40,7 +44,8 @@ internal class RemexServerImpl<C : Connection>(
 
     private val dispatcher =
         coroutineContext[ContinuationInterceptor] as? CoroutineDispatcher ?: DefaultDispatcher
-    private val services = factory.entries()
+
+    private val services = environment.services()
     private val counter = ResourceCounter()
     private val programs = ProgramCache(PROGRAM_CACHE_BYTES)
 
@@ -60,54 +65,36 @@ internal class RemexServerImpl<C : Connection>(
 
     // A closed connection ends the session quietly. A failure, like a client breaking the
     // protocol, ends it too and reaches the observer. The client sees the connection close.
-    private suspend fun serve(connection: C) {
+    private suspend fun serve(connection: ServerConnection<M>) {
+        val metadata = connection.metadata
+        var session: ServerSession? = null
         var cause: Throwable? = null
 
         try {
-            val options = options(connection)
-            ServerSession.open(connection, entries(options), counter, options)?.run()
+            val options = SessionOptions(
+                limits = limits(metadata),
+                dispatcher = dispatcher,
+                blockingDispatcher = blockingDispatcher,
+                programs = programs,
+                onCloseFailure = observer?.let { it::closeFailed },
+                events = observer?.let { SessionEventsObserver(it, metadata) }
+            )
+
+            val stdlib = EnvironmentService<M, StdlibServerService>(RegisteredStdlib) {
+                StdlibServerService(options.limits)
+            }
+
+            val sessionServices = services + (STDLIB_SERVICE to stdlib)
+
+            session = ServerSession.open(connection, sessionServices, counter, options)
+            session?.run()
         } catch (failure: CancellationException) {
             throw failure
         } catch (failure: Exception) {
             cause = failure.takeUnless { it is ConnectionClosedException }
         } finally {
             connection.close()
-            observer.closed(connection, cause)
+            observer?.closed(metadata, session?.id, cause)
         }
     }
-
-    // The services of the environment, then the stdlib service, which knows the limits of the
-    // session.
-    private fun entries(options: SessionOptions): Map<String, ServiceEntry<C, *>> {
-        val stdlib = ServiceEntry<C, StdlibServerService>(StdlibServer) {
-            StdlibServerService(options.limits)
-        }
-
-        return services + (STDLIB_SERVICE to stdlib)
-    }
-
-    private fun options(connection: C) = SessionOptions(
-        limits = limits(connection),
-        dispatcher = dispatcher,
-        blockingDispatcher = blockingDispatcher,
-        programs = programs,
-        onCloseFailure = observer::closeFailed,
-        events = object : SessionEvents {
-
-            override fun opened(session: Long) = observer.opened(connection, session)
-
-            override fun invoked(session: Long, invocation: Long) =
-                observer.invoked(connection, session, invocation)
-
-            override fun completed(
-                session: Long,
-                invocation: Long,
-                duration: Duration,
-                cause: Throwable?
-            ) = observer.completed(connection, session, invocation, duration, cause)
-        }
-    )
 }
-
-// How much the binaries a server keeps across its sessions weigh.
-private const val PROGRAM_CACHE_BYTES = 64L * 1024 * 1024

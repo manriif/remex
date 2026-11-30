@@ -5,7 +5,7 @@ import remex.server.adapter.FunctionResultWriter
 import remex.utils.closeable.CloseableScope
 
 internal class ServerFunctionRegistrarImpl<S>(
-    private val functions: MutableList<ServiceFunction<S>>,
+    private val functions: MutableList<RegisteredFunction<S>>,
     private val scope: CloseableScope
 ) : ServerFunctionRegistrar<S> {
 
@@ -15,10 +15,23 @@ internal class ServerFunctionRegistrarImpl<S>(
         signature: Long,
         bind: (service: S) -> ServerFunction
     ) = scope.notClosed({ "Registrar is closed" }) {
-        functions += ServiceFunction(receiver, name, signature, bind)
+        functions += RegisteredFunction(receiver, name, signature, alias = false, bind)
     }
 
-    override fun create(
+    override fun alias(signature: Long, alias: Long, unknownInputs: Int) =
+        scope.notClosed({ "Registrar is closed" }) {
+            val function = functions.single { !it.alias && it.signature == signature }
+
+            functions += RegisteredFunction(function.receiver, function.name, alias, alias = true) {
+                when (val bound = function.bind(it)) {
+                    is ServerFunction.Regular -> ServerFunction.Regular(unknownInputs, bound.call)
+                    is ServerFunction.Suspend -> ServerFunction.Suspend(unknownInputs, bound.call)
+                    is ServerFunction.Blocking -> ServerFunction.Blocking(unknownInputs, bound.call)
+                }
+            }
+        }
+
+    override fun register(
         receiver: String?,
         name: String,
         signature: Long,
@@ -31,7 +44,7 @@ internal class ServerFunctionRegistrarImpl<S>(
         }
     }
 
-    override fun create(
+    override fun register(
         receiver: String?,
         name: String,
         signature: Long,
@@ -48,7 +61,7 @@ internal class ServerFunctionRegistrarImpl<S>(
         }
     }
 
-    override fun createBlocking(
+    override fun registerBlocking(
         receiver: String?,
         name: String,
         signature: Long,

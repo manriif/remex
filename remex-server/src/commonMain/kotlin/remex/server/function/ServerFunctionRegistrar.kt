@@ -4,12 +4,20 @@ import remex.annotation.RemexGeneratedApi
 import remex.server.adapter.CallArgumentReader
 import remex.server.adapter.FunctionResultWriter
 
-// The receiver is the name of the type a function belongs to, null for a service function.
-// A call gets the instance of the service its session bound.
+/**
+ * Registers the functions of a service. A call gets the instance of the service that its session
+ * bound.
+ *
+ * The receiver of each function is the name of the type that the function belongs to, or `null`
+ * for a function of the service itself.
+ */
 @RemexGeneratedApi
 public interface ServerFunctionRegistrar<Service> {
 
-    public fun create(
+    /**
+     * Registers a regular function, called without suspending.
+     */
+    public fun register(
         receiver: String?,
         name: String,
         signature: Long,
@@ -20,7 +28,10 @@ public interface ServerFunctionRegistrar<Service> {
         ) -> Unit
     )
 
-    public fun create(
+    /**
+     * Registers a suspend function.
+     */
+    public fun register(
         receiver: String?,
         name: String,
         signature: Long,
@@ -31,8 +42,16 @@ public interface ServerFunctionRegistrar<Service> {
         ) -> Unit
     )
 
-    // A blocking function, whose call runs its implementation through the blocking call.
-    public fun createBlocking(
+    /**
+     * Registers [alias], the signature of the function of [signature] as an older client knows
+     * it, without its [unknownInputs] last inputs, which have defaults.
+     */
+    public fun alias(signature: Long, alias: Long, unknownInputs: Int)
+
+    /**
+     * Registers a blocking function, whose call runs its implementation through [BlockingCall].
+     */
+    public fun registerBlocking(
         receiver: String?,
         name: String,
         signature: Long,

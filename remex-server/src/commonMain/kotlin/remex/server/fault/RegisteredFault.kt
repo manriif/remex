@@ -7,9 +7,11 @@ import remex.server.interpreter.Invocation
 import remex.server.interpreter.StackFunctionResultWriter
 import kotlin.reflect.KClass
 
-// A service fault: the model of a matching throwable, written as the fault leaves.
-// Faults form a tree through their parents, like Kotlin exceptions through their superclasses.
-internal sealed class ServerFault<Model : Any>(
+/**
+ * A service fault: the model of a matching throwable, written as the fault leaves.
+ * Faults form a tree through their parents, like Kotlin exceptions through their superclasses.
+ */
+internal sealed class RegisteredFault<Model : Any>(
     // The id of the service declaring it.
     val service: String,
     val name: String,
@@ -21,16 +23,20 @@ internal sealed class ServerFault<Model : Any>(
 ) {
 
     // Resolved once the service and the stdlib service are registered.
-    var parent: ServerFault<*>? = null
+    var parent: RegisteredFault<*>? = null
 
     val depth: Int by lazy { generateSequence(parent) { it.parent }.count() }
 
-    // Whether this fault is the other one or one of its descendants.
-    fun isA(other: ServerFault<*>): Boolean =
-        generateSequence<ServerFault<*>>(this) { it.parent }.any { it === other }
+    /**
+     * Whether this fault is the other one or one of its descendants.
+     */
+    fun isA(other: RegisteredFault<*>): Boolean =
+        generateSequence<RegisteredFault<*>>(this) { it.parent }.any { it === other }
 
-    // The leaves of a model of this fault or of a descendant. Its sealed values and collections
-    // are handles of the invocation.
+    /**
+     * The leaves of a model of this fault or of a descendant. Its sealed values and collections
+     * are handles of the invocation.
+     */
     @Suppress("UNCHECKED_CAST")
     fun leaves(model: Any, invocation: Invocation): List<RuntimeValue> {
         val leaves = mutableListOf<RuntimeValue>()
@@ -42,8 +48,10 @@ internal sealed class ServerFault<Model : Any>(
     // Kinds
     ///////////////////////////////////////////////////////////////////////////
 
-    // A fault programs create and the server sends. Its session matches and rebuilds its
-    // throwables, see FaultBinding.
+    /**
+     * A fault programs create and the server sends. Its session matches and rebuilds its
+     * throwables, see FaultBinding.
+     */
     class Concrete<Model : Any>(
         service: String,
         name: String,
@@ -53,9 +61,11 @@ internal sealed class ServerFault<Model : Any>(
         write: (model: Model, results: FunctionResultWriter) -> Unit,
         // Builds the model from the leaves a program pops.
         val read: (arguments: ResourceArgumentReader) -> Model
-    ) : ServerFault<Model>(service, name, signature, model, parentModel, write)
+    ) : RegisteredFault<Model>(service, name, signature, model, parentModel, write)
 
-    // A group of faults. Programs catch it but it is never created or sent.
+    /**
+     * A group of faults. Programs catch it but it is never created or sent.
+     */
     class Abstract<Model : Any>(
         service: String,
         name: String,
@@ -63,5 +73,5 @@ internal sealed class ServerFault<Model : Any>(
         model: KClass<Model>,
         parentModel: KClass<*>?,
         write: (model: Model, results: FunctionResultWriter) -> Unit
-    ) : ServerFault<Model>(service, name, signature, model, parentModel, write)
+    ) : RegisteredFault<Model>(service, name, signature, model, parentModel, write)
 }

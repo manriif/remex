@@ -2,15 +2,22 @@ package remex.server.adapter
 
 import kotlin.reflect.KClass
 import remex.annotation.RemexGeneratedApi
-import remex.resource.ResourceHandle
+import remex.handle.ResourceHandle
 
-// The handle of a resource in a model on the server, like a field of an output or a nested
-// input. The client receives a handle of its own connection in its place.
+/**
+ * Returns the handle of a resource in a model on the server, like a field of an output or a
+ * nested input. The client receives a handle of its own connection in its place.
+ */
 @RemexGeneratedApi
 public fun <T> resourceHandle(resource: AutoCloseable): ResourceHandle<T> =
     ServerResourceHandle(resource)
 
-// The resource of a handle the server holds, of the type bound to the handle's marker.
+/**
+ * Returns the resource of a handle that the server holds.
+ *
+ * @throws IllegalArgumentException if the resource is not of [type], the type bound to the marker
+ * of the handle
+ */
 @RemexGeneratedApi
 public fun <R : AutoCloseable> resource(handle: ResourceHandle<*>, type: KClass<R>): R {
     val resource = when (handle) {

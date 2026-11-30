@@ -7,12 +7,12 @@ import kotlin.reflect.KClass
 
 internal class ServerFaultRegistrarImpl<S>(
     private val serviceId: String,
-    private val faults: MutableList<ServerFault<*>>,
+    private val faults: MutableList<RegisteredFault<*>>,
     private val bindings: MutableList<FaultBinding<*, S>>,
     private val scope: CloseableScope
 ) : ServerFaultRegistrar<S> {
 
-    override fun <Model : Any> create(
+    override fun <Model : Any> register(
         name: String,
         signature: Long,
         model: KClass<Model>,
@@ -22,7 +22,7 @@ internal class ServerFaultRegistrarImpl<S>(
         match: (service: S, throwable: Throwable) -> Model?,
         reconstruct: (service: S, model: Model, cause: Throwable?) -> Throwable
     ) {
-        val fault = ServerFault.Concrete(
+        val fault = RegisteredFault.Concrete(
             service = serviceId,
             name = name,
             signature = signature,
@@ -36,17 +36,17 @@ internal class ServerFaultRegistrarImpl<S>(
         bindings += FaultBinding(fault, match, reconstruct)
     }
 
-    override fun <Model : Any> createAbstract(
+    override fun <Model : Any> registerAbstract(
         name: String,
         signature: Long,
         model: KClass<Model>,
         parent: KClass<*>?,
         write: (model: Model, results: FunctionResultWriter) -> Unit
     ) {
-        add(ServerFault.Abstract(serviceId, name, signature, model, parent, write))
+        add(RegisteredFault.Abstract(serviceId, name, signature, model, parent, write))
     }
 
-    private fun add(fault: ServerFault<*>) = scope.notClosed({ "Registrar is closed" }) {
+    private fun add(fault: RegisteredFault<*>) = scope.notClosed({ "Registrar is closed" }) {
         require(faults.none { it.name == fault.name }) {
             "Service $serviceId declares the fault ${fault.name} twice"
         }

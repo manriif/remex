@@ -4,12 +4,14 @@ import remex.internal.value.ResourceId
 import remex.utils.concurrent.SpinLock
 import kotlin.random.Random
 
-// The resources a session keeps for its client: those its invocations exported.
-// They live until the client closes them or the connection ends.
-// Ids are unique in the server, and a session resolves only its own.
+/**
+ * The resources a session keeps for its client: those its invocations exported.
+ * They live until the client closes them or the connection ends.
+ * Ids are unique in the server, and a session resolves only its own.
+ */
 internal class SessionResources(
     private val counter: ResourceCounter,
-    private val onCloseFailure: (resource: AutoCloseable, cause: Throwable) -> Unit
+    private val onCloseFailure: ((resource: AutoCloseable, cause: Throwable) -> Unit)?
 ) {
 
     val session = Random.nextLong()
@@ -22,7 +24,9 @@ internal class SessionResources(
     // session keeps still references. Each close of the session tries them again.
     private val refused = mutableMapOf<ResourceKey, Throwable>()
 
-    // The id of a resource leaving its invocation. The session keeps it from now on.
+    /**
+     * The id of a resource leaving its invocation. The session keeps it from now on.
+     */
     fun keep(resource: AutoCloseable): ResourceId = lock.withLock {
         val key = ResourceKey(resource)
 
@@ -35,12 +39,16 @@ internal class SessionResources(
         ResourceId(id)
     }
 
-    // The id of a resource the session keeps already, which the client holds.
+    /**
+     * The id of a resource the session keeps already, which the client holds.
+     */
     fun kept(resource: AutoCloseable): ResourceId? = lock.withLock {
         ids[ResourceKey(resource)]?.let(::ResourceId)
     }
 
-    // The keys of the resources the client handles stand for, those the session keeps.
+    /**
+     * The keys of the resources the client handles stand for, those the session keeps.
+     */
     fun keys(ids: List<ResourceId>): Map<ResourceId, ResourceKey> {
         if (ids.isEmpty()) {
             return emptyMap()
@@ -53,7 +61,9 @@ internal class SessionResources(
         }
     }
 
-    // A resource a program closed, which the session no longer keeps.
+    /**
+     * A resource a program closed, which the session no longer keeps.
+     */
     fun forget(resource: AutoCloseable) {
         lock.withLock {
             val id = ids.remove(ResourceKey(resource)) ?: return
@@ -61,7 +71,9 @@ internal class SessionResources(
         }
     }
 
-    // A resource the client closed.
+    /**
+     * A resource the client closed.
+     */
     fun release(id: Long) {
         val key = lock.withLock {
             val key = resources.remove(id) ?: return
@@ -73,7 +85,9 @@ internal class SessionResources(
         close(listOf(key.resource))
     }
 
-    // The resources of an ended invocation that the session does not keep.
+    /**
+     * The resources of an ended invocation that the session does not keep.
+     */
     fun closeUnkept(resources: Collection<AutoCloseable>) {
         val unkept = if (resources.isEmpty()) {
             emptyList()
@@ -84,7 +98,9 @@ internal class SessionResources(
         close(unkept)
     }
 
-    // Every resource, once the connection ends. One still refusing is reported.
+    /**
+     * Every resource, once the connection ends. One still refusing is reported.
+     */
     fun closeAll() {
         val all = lock.withLock {
             val all = resources.values.map { it.resource }
@@ -101,7 +117,7 @@ internal class SessionResources(
             failures
         }
 
-        failures.forEach { (key, cause) -> onCloseFailure(key.resource, cause) }
+        failures.forEach { (key, cause) -> onCloseFailure?.invoke(key.resource, cause) }
     }
 
     // Closes the resources, given in creation order, the last one first, like nested use. A

@@ -35,10 +35,15 @@ import kotlin.time.isDistantPast
 import kotlin.time.toDuration
 import kotlin.uuid.Uuid
 
-// The stdlib service, which every session serves, and the fault fallback of every session. Each
-// session binds its own instance, which knows the limits of the session.
-internal val StdlibServer =
-    ServerServiceRegistrarImpl.register(STDLIB_SERVICE, StdlibServerService, stdlib = emptyList())
+/**
+ * The stdlib service, which every session serves, and the fault fallback of every session. Each
+ * session binds its own instance, which knows the limits of the session.
+ */
+internal val RegisteredStdlib = ServerServiceRegistrarImpl.buildService(
+    STDLIB_SERVICE,
+    StdlibServerService,
+    stdlib = emptyList()
+)
 
 ///////////////////////////////////////////////////////////////////////////
 // Stdlib
@@ -416,9 +421,13 @@ internal class StdlibServerService(private val limits: ServerLimits) : StdlibFau
     // A replacement may grow a string past the limit, which is refused before it exists.
     override fun replace(receiver: String, oldValue: String, newValue: String): String {
         if (newValue.length > oldValue.length) {
-            val count = if (oldValue.isEmpty()) receiver.length + 1 else receiver.occurrences(oldValue)
-            val growth = count.toLong() * (newValue.length - oldValue.length)
+            val count = if (oldValue.isEmpty()) {
+                receiver.length + 1
+            } else {
+                receiver.occurrences(oldValue)
+            }
 
+            val growth = count.toLong() * (newValue.length - oldValue.length)
             limits.checkLength(receiver.length + growth)
         }
 

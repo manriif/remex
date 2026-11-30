@@ -9,7 +9,9 @@ internal actual var BlockingTask: Task?
     get() = CurrentBlockingTask.get()
     set(value) = CurrentBlockingTask.set(value)
 
-// Like Kotlin's runInterruptible.
+/**
+ * Like Kotlin's runInterruptible.
+ */
 internal actual suspend fun <T> runInterruptibleOn(
     dispatcher: CoroutineDispatcher,
     block: () -> T

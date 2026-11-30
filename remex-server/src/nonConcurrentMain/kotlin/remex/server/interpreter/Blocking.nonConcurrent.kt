@@ -7,6 +7,11 @@ import kotlinx.coroutines.withContext
 internal actual val DefaultBlockingDispatcher: CoroutineDispatcher
     get() = Dispatchers.Unconfined
 
+/**
+ * The only thread runs the program and its blocking implementations alike.
+ */
+internal actual var BlockingTask: Task? = null
+
 internal actual fun <T> runBlockingOn(dispatcher: CoroutineDispatcher, block: () -> T): T =
     block()
 
@@ -15,10 +20,9 @@ internal actual fun <T> Invocation.runEvent(block: () -> T): T = eventInPlace(bl
 internal actual fun <T> blockOn(block: suspend () -> T): T =
     error("A server without threads cannot wait for a callback that is not suspend")
 
-// The only thread runs the program and its blocking implementations alike.
-internal actual var BlockingTask: Task? = null
-
-// The only thread cannot be interrupted, so the call ends on its own.
+/**
+ * The only thread cannot be interrupted, so the call ends on its own.
+ */
 internal actual suspend fun <T> runInterruptibleOn(
     dispatcher: CoroutineDispatcher,
     block: () -> T

@@ -3,15 +3,19 @@ package remex.server.composite
 import remex.annotation.RemexGeneratedApi
 import remex.server.adapter.ResourceArgumentReader
 
-// The order of a composite of a comparable type, like Kotlin's compareTo: its values read back from
-// their transfers, then compared.
+/**
+ * The order of a composite of a comparable type, like Kotlin's `compareTo`. Its values are read
+ * back from their transfers, then compared.
+ */
 @RemexGeneratedApi
 public class CompositeOrder<T>(
     private val read: (transfer: ResourceArgumentReader) -> T,
     private val comparator: Comparator<in T>
 ) {
 
-    // Reads the right value, then the left one, like a binary operation pops them.
+    /**
+     * Reads the right value, then the left one, like a binary operation pops them.
+     */
     internal fun compare(transfers: ResourceArgumentReader): Int {
         val right = read(transfers)
         val left = read(transfers)
@@ -19,7 +23,9 @@ public class CompositeOrder<T>(
         return comparator.compare(left, right)
     }
 
-    // The rank of each value among them, equal values sharing one, a missing value none.
+    /**
+     * The rank of each value among them, equal values sharing one, a missing value none.
+     */
     internal fun ranks(transfers: List<ResourceArgumentReader?>): List<Int?> {
         val values = transfers.withIndex().mapNotNull { (index, transfer) ->
             transfer?.let { IndexedValue(index, read(it)) }
@@ -44,8 +50,10 @@ public class CompositeOrder<T>(
     }
 }
 
-// A composite a service declares: its text, and its order when its type is comparable.
-internal class ServerComposite(
+/**
+ * A composite a service declares: its text, and its order when its type is comparable.
+ */
+internal class RegisteredComposite(
     val text: (transfer: ResourceArgumentReader) -> String,
     val order: CompositeOrder<*>?
 )

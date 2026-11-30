@@ -43,7 +43,7 @@ dependencies {
     dokka(projects.remexTransport.remexTransportCore)
     dokka(projects.remexTransport.remexTransportMemory)
     dokka(projects.remexTransport.remexTransportWorker)
-    dokka(projects.remexTransport.ktor.remexTransportKtorCore)
+    dokka(projects.remexTransport.ktor.remexTransportKtorInternal)
     dokka(projects.remexTransport.ktor.remexTransportKtorClient)
     dokka(projects.remexTransport.ktor.remexTransportKtorServer)
     dokka(libs.remex.annotations)

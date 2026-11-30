@@ -1,33 +1,62 @@
 package remex.server
 
+import remex.LimitExceededException
 import kotlin.time.Duration
 
-// What a remote server lets one session use. An invocation over a limit fails, and its caller
-// gets a LimitExceededException naming it. A session installing more programs than allowed
-// closes.
+/**
+ * The limits that a remote server sets on each session.
+ *
+ * An invocation that goes over a limit fails, and its caller gets a [LimitExceededException] that
+ * names it. A session that installs more programs than allowed closes.
+ */
 public class ServerLimits(
-    // Programs a session installs.
+    /**
+     * How many programs a session installs.
+     */
     public val programs: Int = 256,
-    // Invocations a session runs at once.
+
+    /**
+     * How many invocations a session runs at once.
+     */
     public val invocations: Int = 64,
-    // Instructions an invocation runs. Each flow element it exchanges with the client gives them
-    // back, so a long subscription goes on while a runaway loop stops.
+
+    /**
+     * How many instructions an invocation runs. Each flow element that it exchanges with the
+     * client gives them back, so a long subscription goes on while a runaway loop stops.
+     */
     public val instructions: Long = 10_000_000,
-    // Lambdas and tasks running one inside another.
+
+    /**
+     * How many lambdas and tasks run one inside another.
+     */
     public val depth: Int = 64,
-    // Elements of a collection a program builds, or bytes of a byte array.
+
+    /**
+     * How many elements a collection that a program builds holds, or bytes a byte array holds.
+     */
     public val collectionSize: Int = 1_000_000,
-    // Characters of a string a program builds.
+
+    /**
+     * How many characters a string that a program builds holds.
+     */
     public val stringLength: Int = 10_000_000,
-    // Elements a flow runs ahead of its collection.
+
+    /**
+     * How many elements a flow runs ahead of its collection.
+     */
     public val flowBuffer: Int = 4096,
-    // How long an invocation runs. Without end by default.
+
+    /**
+     * How long an invocation runs, without end by default.
+     */
     public val timeout: Duration = Duration.INFINITE
 ) {
 
     internal companion object {
 
-        // The limits of a local server: none.
+        /**
+         * The limits of a local server: none.
+         */
         val Unlimited = ServerLimits(
             programs = Int.MAX_VALUE,
             invocations = Int.MAX_VALUE,

@@ -3,13 +3,21 @@ package remex.server.composite
 import remex.annotation.RemexGeneratedApi
 import remex.server.adapter.ResourceArgumentReader
 
-// The composites a service declares, by the key of their type, mapper and transfer. A program
-// reads the text of one like Kotlin's toString, and orders one of a comparable type like Kotlin's
-// compareTo: its value, read back from its transfer.
+/**
+ * Registers the composites that a service declares, by the key of their type, mapper and
+ * transfer.
+ *
+ * A program reads the text of a composite like Kotlin's `toString`, and orders one of a
+ * comparable type like Kotlin's `compareTo`, on its value read back from its transfer.
+ */
 @RemexGeneratedApi
 public interface ServerCompositeRegistrar {
 
-    public fun create(
+    /**
+     * Registers a composite, with its [text] and its [order], or `null` when its type is not
+     * comparable.
+     */
+    public fun register(
         key: Long,
         text: (transfer: ResourceArgumentReader) -> String,
         order: CompositeOrder<*>?
