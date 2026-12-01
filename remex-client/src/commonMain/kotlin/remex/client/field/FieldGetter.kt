@@ -30,7 +30,9 @@ internal fun interface FieldGetter<Input, T> {
     }
 }
 
-// A part of the value, null below an absent nullable model like the value.
+/**
+ * A part of the value, null below an absent nullable model like the value.
+ */
 @Suppress("UNCHECKED_CAST")
 internal fun <Input, T, P> FieldGetter<Input, T>.part(read: (T & Any) -> P): FieldGetter<Input, P> =
     map { value -> value?.let(read) as P }

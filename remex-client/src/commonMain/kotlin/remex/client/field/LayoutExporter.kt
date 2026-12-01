@@ -4,7 +4,7 @@ import kotlin.reflect.KProperty1
 import remex.adapter.ExportAdapter
 import remex.adapter.Mapper
 import remex.adapter.SealedType
-import remex.adapter.TransferAdapter
+import remex.adapter.InOutAdapter
 import remex.client.adapter.BuiltinExporter
 import remex.client.compiler.block.Block
 import remex.client.compiler.block.Operand
@@ -39,8 +39,10 @@ import remex.reference.SealedReference
 import remex.reference.SetReference
 import remex.reference.TripleReference
 
-// Lays out the leaves of an export in the adapter order, one layout per leaf, like the client reads
-// a received export. A collection, a map, a sealed value or a flow points to the elements it holds.
+/**
+ * Lays out the leaves of an export in the adapter order, one layout per leaf, like the client reads
+ * a received export. A collection, a map, a sealed value or a flow points to the elements it holds.
+ */
 internal class LayoutExporter<Export>(
     private val layouts: LayoutBuilder,
     private val leaves: MutableList<Layout>
@@ -125,7 +127,7 @@ internal class LayoutExporter<Export>(
     override fun <T, M : Mapper<*, *>, P> exportComposite(
         property: KProperty1<Export, CompositeReference<T, M>>,
         mapper: Mapper<T, *>,
-        transfer: TransferAdapter<*, P>
+        transfer: InOutAdapter<*, P>
     ): CompositeReference<T, M> = CompositeReferenceImpl(nested(transfer), mapper)
 
     // The presence, then the model, whose leaves cross only when it is present, so they keep their

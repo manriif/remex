@@ -13,17 +13,21 @@ import remex.internal.session.Leaf
 import remex.internal.session.leaf
 import remex.internal.value.ResourceId
 import remex.internal.value.ValueType
-import remex.resource.ResourceHandle
+import remex.handle.ResourceHandle
 import remex.transport.Writer
 
-// The leaf of one field of an input, a value, a resource, a collection or a sealed value, for the
-// session that sends it, and its layout, which the program gives the server.
+/**
+ * The leaf of one field of an input, a value, a resource, a collection or a sealed value, for the
+ * session that sends it, and its layout, which the program gives the server.
+ */
 internal sealed interface FieldEncoder<Input> {
 
     fun leaf(input: Input, session: ClientSession): Leaf?
 
-    // The leaf as its layout writes it, without building it. The layout comes from this encoder,
-    // so it needs no table: its elements are the leaves of their encoders.
+    /**
+     * The leaf as its layout writes it, without building it. The layout comes from this encoder,
+     * so it needs no table: its elements are the leaves of their encoders.
+     */
     fun write(writer: Writer, input: Input, session: ClientSession)
 
     fun layout(layouts: LayoutBuilder): Layout
@@ -47,8 +51,10 @@ internal class ValueEncoder<Input, T>(
         }
 }
 
-// A handle travels as its id, only through the session that received it.
-// A nullable one is null for a nullable handle, or below an absent model.
+/**
+ * A handle travels as its id, only through the session that received it.
+ * A nullable one is null for a nullable handle, or below an absent model.
+ */
 internal class ResourceEncoder<Input>(
     private val getter: FieldGetter<Input, ResourceHandle<*>?>,
     private val nullable: Boolean
@@ -67,9 +73,11 @@ internal class ResourceEncoder<Input>(
         getter.get(input)?.idIn(session)
 }
 
-// A list, a set or an array travels whole: the leaves of each element, in the order of its layout.
-// Its kind tells the server which collection to make.
-// A nullable one is null for a nullable collection, or below an absent model.
+/**
+ * A list, a set or an array travels whole: the leaves of each element, in the order of its layout.
+ * Its kind tells the server which collection to make.
+ * A nullable one is null for a nullable collection, or below an absent model.
+ */
 internal class CollectionEncoder<Input, T>(
     private val getter: FieldGetter<Input, List<T>?>,
     private val kind: ValueType.Elements,
@@ -99,7 +107,9 @@ internal class CollectionEncoder<Input, T>(
         getter.get(input)?.map { element -> encoders.leaves(element, session) }
 }
 
-// A map travels whole: the leaves of the key, then of the value, of each entry.
+/**
+ * A map travels whole: the leaves of the key, then of the value, of each entry.
+ */
 internal class MapEncoder<Input, K, V>(
     private val getter: FieldGetter<Input, Map<K, V>?>,
     private val nullable: Boolean,
@@ -140,8 +150,10 @@ internal class MapEncoder<Input, K, V>(
     }
 }
 
-// A sealed value travels as its case, then the leaves of that case only. The encoders of a case
-// are found once, when a value of it is first sent or the program is laid out.
+/**
+ * A sealed value travels as its case, then the leaves of that case only. The encoders of a case
+ * are found once, when a value of it is first sent or the program is laid out.
+ */
 internal class SealedEncoder<Input, T>(
     private val getter: FieldGetter<Input, T?>,
     private val sealedType: SealedType<*>,
@@ -181,8 +193,10 @@ internal class SealedEncoder<Input, T>(
             ?: error("${value::class.simpleName} is not a case of its sealed class")
 }
 
-// A value of a type parameter of a function: one sealed leaf of the generic case holding the
-// leaves of its adapter, even for a null value of a nullable type argument.
+/**
+ * A value of a type parameter of a function: one sealed leaf of the generic case holding the
+ * leaves of its adapter, even for a null value of a nullable type argument.
+ */
 internal class GenericEncoder<Input, T>(
     private val getter: FieldGetter<Input, T>,
     adapter: ImportAdapter<*, *>,
@@ -214,7 +228,9 @@ internal class GenericEncoder<Input, T>(
 private fun <T> List<FieldEncoder<T>>.leaves(value: T, session: ClientSession): List<Leaf?> =
     map { it.leaf(value, session) }
 
-// The leaves of an element, in the order of its encoders.
+/**
+ * The leaves of an element, in the order of its encoders.
+ */
 internal fun <T> List<FieldEncoder<T>>.write(writer: Writer, value: T, session: ClientSession) =
     forEach { it.write(writer, value, session) }
 
@@ -241,7 +257,9 @@ private fun <T : Any> nullableType(
     nullable: Boolean
 ): ValueType<T?> = if (nullable) ValueType.nullable(type) else type as ValueType<T?>
 
-// The type of a resource leaf, which a nullable one widens.
+/**
+ * The type of a resource leaf, which a nullable one widens.
+ */
 @Suppress("UNCHECKED_CAST")
 internal fun resourceType(nullable: Boolean): ValueType<ResourceId?> = if (nullable) {
     ValueType.nullable(ValueType.OfResource)

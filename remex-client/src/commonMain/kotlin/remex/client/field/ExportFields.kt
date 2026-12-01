@@ -15,7 +15,7 @@ import remex.reference.PairReference
 import kotlin.reflect.KProperty1
 import remex.adapter.ExportAdapter
 import remex.adapter.ExportDescriptor
-import remex.adapter.TransferAdapter
+import remex.adapter.InOutAdapter
 import remex.client.adapter.ExporterImpl
 import remex.client.compiler.block.Operand
 import remex.client.compiler.reference.operand.ElementHandle
@@ -39,7 +39,9 @@ import remex.client.compiler.reference.BuiltinType
 import remex.client.compiler.reference.genericLeaf
 import remex.reference.BuiltinReference
 
-// Receives each exported field and gives the operand that reads it.
+/**
+ * Receives each exported field and gives the operand that reads it.
+ */
 internal fun interface ExportFields<Root> {
 
     fun add(path: String, valueType: ValueType<*>, getter: FieldGetter<Root, Reference?>): Operand
@@ -58,7 +60,9 @@ internal fun interface ExportFields<Root> {
     }
 }
 
-// Each field reads its leaf from the throwable when used, as this fault.
+/**
+ * Each field reads its leaf from the throwable when used, as this fault.
+ */
 internal fun <T> CatchableImpl<*, T>.pulledFrom(throwable: Operand): T {
     var field = 0
 
@@ -76,7 +80,9 @@ internal fun <T> CatchableImpl<*, T>.pulledFrom(throwable: Operand): T {
     }
 }
 
-// An export read field by field from the handle of an element, like the element of a list.
+/**
+ * An export read field by field from the handle of an element, like the element of a list.
+ */
 internal fun <T> ExportAdapter<T, *>.pulledFrom(element: ElementHandle, firstField: Int = 0): T {
     var field = firstField
 
@@ -90,8 +96,10 @@ internal fun <T> ExportAdapter<T, *>.pulledFrom(element: ElementHandle, firstFie
     }
 }
 
-// The leaves of an export in the adapter order, read from its fields.
-// Below an absent nullable model, the export and its leaves are null.
+/**
+ * The leaves of an export in the adapter order, read from its fields.
+ * Below an absent nullable model, the export and its leaves are null.
+ */
 internal fun <T> ExportDescriptor<T>.leaves(export: T): List<Reference?> = buildList {
     val _ = LeafExporter(export, this).describe()
 }
@@ -193,7 +201,7 @@ private class LeafExporter<Export>(
     ): OptionalReference<P> = leaf(property)
 
     ///////////////////////////////////////////////////////////////////////////
-    // Resource
+    // Handle
     ///////////////////////////////////////////////////////////////////////////
 
     override fun <T> exportResource(
@@ -213,7 +221,7 @@ private class LeafExporter<Export>(
     override fun <T, M : Mapper<*, *>, P> exportComposite(
         property: KProperty1<Export, CompositeReference<T, M>>,
         mapper: Mapper<T, *>,
-        transfer: TransferAdapter<*, P>
+        transfer: InOutAdapter<*, P>
     ): CompositeReference<T, M> {
         val composite = get(property)
         val _ = transfer.run { LeafExporter(transferOf(composite) as P, leaves).describe() }
@@ -238,6 +246,10 @@ private class LeafExporter<Export>(
 
         return value
     }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Collection
+    ///////////////////////////////////////////////////////////////////////////
 
     override fun <T> exportList(
         property: KProperty1<Export, ListReference<T>>,

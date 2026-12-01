@@ -9,10 +9,12 @@ import remex.internal.session.Layout
 import remex.internal.session.LayoutTable
 import kotlin.jvm.JvmName
 
-// Lays out the elements a program crosses with as its compilation meets them, into one table. An
-// element laid out once is found again by its adapter or its sealed class, so a model holding
-// itself points to its own element. Another adapter of a class being laid out, like the adapter of
-// a generic model holding itself, which is built anew for each use, gives the typed element.
+/**
+ * Lays out the elements a program crosses with as its compilation meets them, into one table. An
+ * element laid out once is found again by its adapter or its sealed class, so a model holding
+ * itself points to its own element. Another adapter of a class being laid out, like the adapter of
+ * a generic model holding itself, which is built anew for each use, gives the typed element.
+ */
 internal class LayoutBuilder {
 
     private val elements = mutableListOf<ElementLayout?>()
@@ -30,7 +32,9 @@ internal class LayoutBuilder {
 
     fun table(): LayoutTable = LayoutTable(elements.map { checkNotNull(it) })
 
-    // A new element of the leaves.
+    /**
+     * A new element of the leaves.
+     */
     fun element(leaves: List<Layout>): Short = add(ElementLayout.Untyped(leaves, emptyList()))
 
     // Same, of the leaves of the encoders.
@@ -38,7 +42,9 @@ internal class LayoutBuilder {
     @JvmName("encoded")
     fun element(encoders: List<FieldEncoder<*>>): Short = element(encoders.map { it.layout(this) })
 
-    // The element of a flow of the client, then those of its nested flows.
+    /**
+     * The element of a flow of the client, then those of its nested flows.
+     */
     fun stream(stream: Stream<*, *>): Short = laidOut(stream.adapter, streams) {
         ElementLayout.Untyped(
             leaves = stream.encoders.map { it.layout(this) },
@@ -46,18 +52,24 @@ internal class LayoutBuilder {
         )
     }
 
-    // The element of what the adapter imports, of the leaves of the encoders.
+    /**
+     * The element of what the adapter imports, of the leaves of the encoders.
+     */
     fun imported(adapter: Any, encoders: () -> List<FieldEncoder<*>>): Short =
         laidOut(adapter, imports) {
             ElementLayout.Untyped(encoders().map { it.layout(this) }, emptyList())
         }
 
-    // The element of what the adapter exports.
+    /**
+     * The element of what the adapter exports.
+     */
     fun exported(adapter: ExportDescriptor<*>): Short = laidOut(adapter, exports) {
         ElementLayout.Untyped(leaves(adapter), emptyList())
     }
 
-    // The leaves of what the adapter exports, in its order.
+    /**
+     * The leaves of what the adapter exports, in its order.
+     */
     fun <T> leaves(adapter: ExportDescriptor<T>): List<Layout> = buildList {
         val _ = adapter.run { LayoutExporter<T>(this@LayoutBuilder, this@buildList).describe() }
     }
@@ -66,7 +78,9 @@ internal class LayoutBuilder {
     // Sealed
     ///////////////////////////////////////////////////////////////////////////
 
-    // A sealed value sent, each case by the encoders of its place among the cases.
+    /**
+     * A sealed value sent, each case by the encoders of its place among the cases.
+     */
     fun imported(
         type: SealedType<*>,
         nullable: Boolean,
@@ -75,8 +89,10 @@ internal class LayoutBuilder {
         ElementLayout.Untyped(encoders(index).map { it.layout(this) }, emptyList())
     }
 
-    // A sealed value received. A case the client never receives has no export, so its leaves
-    // carry their types, before the client refuses it.
+    /**
+     * A sealed value received. A case the client never receives has no export, so its leaves
+     * carry their types, before the client refuses it.
+     */
     fun exported(type: SealedType<*>, nullable: Boolean): Layout.Sealed =
         sealed(type, nullable, exportedCases) { index ->
             when (val adapter = type.cases[index].adapter) {
