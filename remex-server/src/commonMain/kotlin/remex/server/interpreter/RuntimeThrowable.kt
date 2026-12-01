@@ -2,43 +2,57 @@ package remex.server.interpreter
 
 import remex.internal.codec.encodeCollection
 import remex.server.fault.BoundFaults
-import remex.server.fault.ServerFault
+import remex.server.fault.RegisteredFault
 import remex.transport.Writer
 import kotlin.coroutines.cancellation.CancellationException
 
-// A throwable a program holds through a handle: a fault with its model, then its cause.
+/**
+ * A throwable a program holds through a handle: a fault with its model, then its cause.
+ */
 internal sealed class RuntimeThrowable {
 
     abstract val cause: RuntimeThrowable?
 
-    // What a service function sees when a stream it reads fails with it.
+    /**
+     * What a service function sees when a stream it reads fails with it.
+     */
     abstract val throwable: Throwable
 
-    // The frames of the instruction that created or first raised it, innermost first, which the
-    // client maps to the source lines of the program. Empty for a cause from a service function.
+    /**
+     * The frames of the instruction that created or first raised it, innermost first, which the
+     * client maps to the source lines of the program. Empty for a cause from a service function.
+     */
     var origin: List<Int> = emptyList()
         private set
 
     abstract fun match(host: InvocationHost): FaultMatch
 
-    // Keeps the first frames, like a Kotlin throwable keeps the stack trace it was created with
-    // when it is rethrown.
+    /**
+     * Keeps the first frames, like a Kotlin throwable keeps the stack trace it was created with
+     * when it is rethrown.
+     */
     fun raisedAt(frames: List<Int>) {
         if (origin.isEmpty()) {
             origin = frames
         }
     }
 
-    // Whether it is the fault or one of its descendants, like a Kotlin catch clause.
-    open fun isFault(fault: ServerFault<*>, host: InvocationHost): Boolean =
+    /**
+     * Whether it is the fault or one of its descendants, like a Kotlin catch clause.
+     */
+    open fun isFault(fault: RegisteredFault<*>, host: InvocationHost): Boolean =
         match(host).fault.isA(fault)
 
-    // The data leaves, read as the fault, which is the matched one or one of its ancestors.
-    fun leaves(fault: ServerFault<*>, invocation: Invocation): List<RuntimeValue> =
+    /**
+     * The data leaves, read as the fault, which is the matched one or one of its ancestors.
+     */
+    fun leaves(fault: RegisteredFault<*>, invocation: Invocation): List<RuntimeValue> =
         fault.leaves(match(invocation.host).model, invocation)
 
-    // The fault as the client knows it: its origin, its leaves, then its cause, down to the root
-    // cause.
+    /**
+     * The fault as the client knows it: its origin, its leaves, then its cause, down to the root
+     * cause.
+     */
     fun encode(writer: Writer, invocation: Invocation) {
         val host = invocation.host
 
@@ -54,7 +68,9 @@ internal sealed class RuntimeThrowable {
     // Kinds
     ///////////////////////////////////////////////////////////////////////////
 
-    // A fault the program created.
+    /**
+     * A fault the program created.
+     */
     class Fault(
         private val match: FaultMatch,
         override val cause: RuntimeThrowable?
@@ -66,8 +82,10 @@ internal sealed class RuntimeThrowable {
         override val throwable: Throwable by lazy { match.rebuild(cause?.throwable) }
     }
 
-    // A Kotlin throwable, from a service function or an instruction. Cancellation is no fault.
-    // The faults of the called service are tried with the stdlib ones, once.
+    /**
+     * A Kotlin throwable, from a service function or an instruction. Cancellation is no fault.
+     * The faults of the called service are tried with the stdlib ones, once.
+     */
     class Kotlin(
         override val throwable: Throwable,
         private val namespace: Short?
@@ -82,7 +100,7 @@ internal sealed class RuntimeThrowable {
         override fun match(host: InvocationHost): FaultMatch =
             match ?: host.match(throwable, namespace).also { match = it }
 
-        override fun isFault(fault: ServerFault<*>, host: InvocationHost): Boolean =
+        override fun isFault(fault: RegisteredFault<*>, host: InvocationHost): Boolean =
             throwable !is CancellationException && super.isFault(fault, host)
     }
 }
@@ -91,23 +109,29 @@ internal sealed class RuntimeThrowable {
 // Faults
 ///////////////////////////////////////////////////////////////////////////
 
-// The fault of a throwable, with its model, and the faults its session bound.
+/**
+ * The fault of a throwable, with its model, and the faults its session bound.
+ */
 internal class FaultMatch(
-    val fault: ServerFault<*>,
+    val fault: RegisteredFault<*>,
     val model: Any,
     private val bound: BoundFaults
 ) {
 
-    // The throwable of the model, rebuilt by the nearest concrete fault from the matched one up.
-    // The model is an instance of every ancestor, and the root is concrete.
+    /**
+     * The throwable of the model, rebuilt by the nearest concrete fault from the matched one up.
+     * The model is an instance of every ancestor, and the root is concrete.
+     */
     fun rebuild(cause: Throwable?): Throwable = generateSequence(fault) { it.parent }
         .firstNotNullOf { bound.of(it) }
         .rebuild(model, cause)
 }
 
-// The most specific fault that fits the throwable. A fault loses to a fitting descendant,
-// then the first declared wins. The runtime class of the model refines it to a listed subclass.
-internal fun List<ServerFault<*>>.match(throwable: Throwable, bound: BoundFaults): FaultMatch? {
+/**
+ * The most specific fault that fits the throwable. A fault loses to a fitting descendant,
+ * then the first declared wins. The runtime class of the model refines it to a listed subclass.
+ */
+internal fun List<RegisteredFault<*>>.match(throwable: Throwable, bound: BoundFaults): FaultMatch? {
     val matches = mapNotNull { fault ->
         bound.of(fault)?.match(throwable)?.let { model -> refine(fault, model, bound) }
     }
@@ -118,8 +142,8 @@ internal fun List<ServerFault<*>>.match(throwable: Throwable, bound: BoundFaults
 }
 
 // The deepest listed fault the model is an instance of, at least the matching fault.
-private fun List<ServerFault<*>>.refine(
-    fault: ServerFault<*>,
+private fun List<RegisteredFault<*>>.refine(
+    fault: RegisteredFault<*>,
     model: Any,
     bound: BoundFaults
 ): FaultMatch {
@@ -131,15 +155,21 @@ private fun List<ServerFault<*>>.refine(
 // Exceptions
 ///////////////////////////////////////////////////////////////////////////
 
-// Carries a program throwable through Kotlin code: tasks, awaits and channels.
+/**
+ * Carries a program throwable through Kotlin code: tasks, awaits and channels.
+ */
 internal class ProgramException(val throwable: RuntimeThrowable) : Exception()
 
-// The program aborted with an exit code. Programs cannot catch it.
+/**
+ * The program aborted with an exit code. Programs cannot catch it.
+ */
 internal class AbortException(val code: Int) : Exception()
 
-// The program throwable a service function rethrows, as it saw it. Across a coroutine boundary of
-// the function, coroutines may recover the throwable as a copy of the same class and message,
-// caused by the original. The copy stands for it too.
+/**
+ * The program throwable a service function rethrows, as it saw it. Across a coroutine boundary of
+ * the function, coroutines may recover the throwable as a copy of the same class and message,
+ * caused by the original. The copy stands for it too.
+ */
 internal fun List<RuntimeThrowable>.standingFor(throwable: Throwable): RuntimeThrowable? =
     firstOrNull { failure ->
         val original = failure.throwable

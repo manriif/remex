@@ -3,11 +3,15 @@ package remex.server.interpreter
 import remex.internal.value.Value
 import remex.internal.value.ValueType
 
-// A value the interpreter holds in its locals and on its stack.
-// Each kind implements the operations Kotlin defines for it. Anything else is invalid bytecode.
+/**
+ * A value the interpreter holds in its locals and on its stack.
+ * Each kind implements the operations Kotlin defines for it. Anything else is invalid bytecode.
+ */
 internal sealed class RuntimeValue {
 
-    // The value as its ValueType codec reads and writes it.
+    /**
+     * The value as its ValueType codec reads and writes it.
+     */
     abstract val value: Any?
 
     ///////////////////////////////////////////////////////////////////////////
@@ -54,7 +58,9 @@ internal sealed class RuntimeValue {
 
     open fun toChar(): Char = unsupported("toChar")
 
-    // Like Kotlin toString().
+    /**
+     * Like Kotlin toString().
+     */
     open fun text(): String = value.toString()
 
     ///////////////////////////////////////////////////////////////////////////
@@ -93,7 +99,9 @@ internal sealed class RuntimeValue {
 
     open fun compareTo(other: RuntimeValue): Int = unsupported("compareTo")
 
-    // Like Kotlin ==.
+    /**
+     * Like Kotlin ==.
+     */
     open fun equalTo(other: RuntimeValue): Boolean = value == other.value
 
     open fun size(): Int = unsupported("size")
@@ -110,10 +118,14 @@ internal sealed class RuntimeValue {
     // Leaves
     ///////////////////////////////////////////////////////////////////////////
 
-    // A value that can leave the server. Handles stay on it.
+    /**
+     * A value that can leave the server. Handles stay on it.
+     */
     sealed class LeafValue : RuntimeValue() {
 
-        // The value with its type, as typed leaves carry it. Null for null.
+        /**
+         * The value with its type, as typed leaves carry it. Null for null.
+         */
         abstract val leaf: Value<*>?
     }
 
@@ -158,8 +170,10 @@ internal sealed class RuntimeValue {
     // Numbers
     ///////////////////////////////////////////////////////////////////////////
 
-    // Mixed operands are promoted like Kotlin: to the wider rank, Int at least, which Byte and
-    // Short rank as. The narrow conversions go through Int, like Kotlin advises.
+    /**
+     * Mixed operands are promoted like Kotlin: to the wider rank, Int at least, which Byte and
+     * Short rank as. The narrow conversions go through Int, like Kotlin advises.
+     */
     sealed class Numeric(val rank: NumberRank) : LeafValue() {
 
         abstract override val value: Number
@@ -389,7 +403,9 @@ internal sealed class RuntimeValue {
     // Text
     ///////////////////////////////////////////////////////////////////////////
 
-    // Char + Int gives a Char, Char - Char gives an Int, like Kotlin.
+    /**
+     * Char + Int gives a Char, Char - Char gives an Int, like Kotlin.
+     */
     class OfChar(private val char: Char) : LeafValue() {
 
         override val value: Char
@@ -426,7 +442,6 @@ internal sealed class RuntimeValue {
         override fun compareTo(other: RuntimeValue): Int = char.compareTo(other.asChar())
     }
 
-    // A String on the left concatenates anything, like Kotlin String.plus(Any?).
     class OfString(override val value: String) : LeafValue() {
 
         override val leaf: Value.OfString
@@ -435,8 +450,6 @@ internal sealed class RuntimeValue {
         override fun asString(): String = value
 
         override fun text(): String = value
-
-        override fun plus(other: RuntimeValue): RuntimeValue = OfString(value + other.text())
 
         override fun compareTo(other: RuntimeValue): Int = value.compareTo(other.asString())
 
@@ -463,10 +476,12 @@ internal sealed class RuntimeValue {
     // Handles
     ///////////////////////////////////////////////////////////////////////////
 
-    // A task, mutex, throwable, flow, collector or collection, held directly.
-    // Handles never leave the server, so the program drops them like any other value.
-    // Handles compare like Kotlin's ==, by the objects they hold, so a resource passed as a handle
-    // equals the resource.
+    /**
+     * A task, mutex, throwable, flow, collector or collection, held directly.
+     * Handles never leave the server, so the program drops them like any other value.
+     * Handles compare like Kotlin's ==, by the objects they hold, so a resource passed as a handle
+     * equals the resource.
+     */
     class OfHandle(override val value: Any) : RuntimeValue() {
 
         override fun asHandle(): Any = value
@@ -483,8 +498,10 @@ internal sealed class RuntimeValue {
 
     companion object {
 
-        // Wraps a value decoded with its type.
-        // The type decides, since Kotlin/JS cannot tell a Byte from an Int at runtime.
+        /**
+         * Wraps a value decoded with its type.
+         * The type decides, since Kotlin/JS cannot tell a Byte from an Int at runtime.
+         */
         fun of(type: ValueType<*>, value: Any?): RuntimeValue = when (type) {
             is ValueType.OfNullable<*> -> if (value == null) Null else of(type.inner, value)
             ValueType.OfBoolean -> OfBoolean(value as Boolean)
@@ -516,13 +533,18 @@ internal sealed class RuntimeValue {
 // Extensions
 ///////////////////////////////////////////////////////////////////////////
 
-// A program only the client checked decides what leaves the server, so a handle is invalid.
+/**
+ * Returns this value as a leaf that leaves the server. A program that only the client checked
+ * decides what leaves, so a handle is invalid bytecode.
+ */
 internal fun RuntimeValue.asLeafValue(): RuntimeValue.LeafValue =
     this as? RuntimeValue.LeafValue ?: invalid("A handle cannot leave the server")
 
 internal inline fun <T> RuntimeValue.orNull(read: RuntimeValue.() -> T): T? =
     if (this is Null) null else read()
 
-// The object a handle holds. The client types every handle, so another type is invalid bytecode.
+/**
+ * The object a handle holds. The client types every handle, so another type is invalid bytecode.
+ */
 internal inline fun <reified T> resolve(handle: RuntimeValue): T =
     handle.asHandle() as? T ?: invalid("The handle is not a ${T::class.simpleName}")

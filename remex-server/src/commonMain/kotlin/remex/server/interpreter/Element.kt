@@ -1,9 +1,11 @@
 package remex.server.interpreter
 
-// An element of a flow or a collection, its leaves in field order.
-// An element of a client flow knows where it comes from, to open its nested flows.
-// An element of a list a function returned reads its leaves when first used.
-// Elements are equal when every leaf is, like models, so sets and searches compare them so.
+/**
+ * An element of a flow or a collection, its leaves in field order.
+ * An element of a client flow knows where it comes from, to open its nested flows.
+ * An element of a list a function returned reads its leaves when first used.
+ * Elements are equal when every leaf is, like models, so sets and searches compare them so.
+ */
 internal sealed class Element(val parent: FlowSource.Parent?) {
 
     abstract val leaves: List<RuntimeValue>
@@ -53,8 +55,10 @@ internal sealed class Element(val parent: FlowSource.Parent?) {
     override fun hashCode(): Int = leaves.fold(1) { hash, leaf -> 31 * hash + leaf.leafHash() }
 }
 
-// A value of a sealed hierarchy: its case and the fields of that case. Equal when both are, like
-// two data classes of the same class.
+/**
+ * A value of a sealed hierarchy: its case and the fields of that case. Equal when both are, like
+ * two data classes of the same class.
+ */
 internal class SealedValue(val case: Short, val fields: Element) {
 
     override fun equals(other: Any?): Boolean =
@@ -63,7 +67,10 @@ internal class SealedValue(val case: Short, val fields: Element) {
     override fun hashCode(): Int = 31 * case + fields.hashCode()
 }
 
-// Null equals only null. Numbers of any type are equal by value, so they hash by it.
+/**
+ * Tells whether two leaves are equal. Null equals only null. Numbers of any type are equal by
+ * value, so they hash by it.
+ */
 internal fun RuntimeValue.equalLeaf(other: RuntimeValue): Boolean =
     if (this is RuntimeValue.Null || other is RuntimeValue.Null) this == other else equalTo(other)
 

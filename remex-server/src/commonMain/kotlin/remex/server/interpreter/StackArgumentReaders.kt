@@ -10,9 +10,11 @@ import remex.server.adapter.FunctionResultWriter
 import remex.server.adapter.ResourceArgumentReader
 import remex.server.adapter.ServiceLambdaCall
 
-// Pops values in field order: the arguments of a call from the operand stack, or the leaves of an
-// element.
-internal abstract class StackArgumentReader : ArgumentReader {
+/**
+ * Pops values in field order: the arguments of a call from the operand stack, or the leaves of an
+ * element. The position of a case comes as the client numbers it, so the session translates it.
+ */
+internal abstract class StackArgumentReader(protected val tables: SessionTables) : ArgumentReader {
 
     override fun readBoolean(): Boolean = pop().asBoolean()
 
@@ -54,15 +56,30 @@ internal abstract class StackArgumentReader : ArgumentReader {
 
     override fun readNullableByteArray(): ByteArray? = pop().orNull { asByteArray() }
 
+    override fun readCase(key: Long): Int = tables.serverCase(key, readInt())
+
+    override fun readNullableCase(key: Long): Int? =
+        readNullableInt()?.let { tables.serverCase(key, it) }
+
+    override fun knownFields(key: Long): BooleanArray = tables.knownFields(key)
+
+    override fun missingField(key: Long, position: Int): Nothing =
+        tables.missingField(key, position)
+
     protected abstract fun pop(): RuntimeValue
 }
 
-// Pops the arguments of a service function, whose streams live as long as the call.
+/**
+ * Pops the arguments of a service function, whose streams live as long as the call.
+ */
 internal class StackFunctionArgumentReader(
     stack: ArrayDeque<RuntimeValue>,
-    private val streams: CallStreams
-) : OperandArgumentReader(stack),
+    private val streams: CallStreams,
+    private val unknownInputs: Int = 0
+) : OperandArgumentReader(stack, streams.tables),
     CallArgumentReader {
+
+    override fun knowsInput(index: Int, inputs: Int): Boolean = index < inputs - unknownInputs
 
     override fun <T> readFlow(element: (elements: FunctionArgumentReader) -> T): Flow<T> =
         streams.flow(pop(), element)
@@ -78,6 +95,8 @@ internal class StackFunctionArgumentReader(
     override fun <T> readNullableFlowCollector(
         element: (value: T, results: FunctionResultWriter) -> Unit
     ): FlowCollector<T>? = pop().orNull { streams.collector(this, element) }
+
+    override fun absent(): CallArgumentReader = tables.absent
 
     ///////////////////////////////////////////////////////////////////////////
     // Lambdas
@@ -109,15 +128,17 @@ internal class StackFunctionArgumentReader(
     }
 }
 
-// Pops the leaves of an element of a flow a service function reads.
-// A flow of the element has no leaf. The client lays it out after the others, in field order, and
-// the server opens it from the element. A nullable one is read whatever its presence, which
-// decides whether it is used.
+/**
+ * Pops the leaves of an element of a flow a service function reads.
+ * A flow of the element has no leaf. The client lays it out after the others, in field order, and
+ * the server opens it from the element. A nullable one is read whatever its presence, which
+ * decides whether it is used.
+ */
 internal class ElementArgumentReader(
     leaves: List<RuntimeValue>,
     private val parent: FlowSource.Parent?,
     private val streams: CallStreams
-) : LeavesArgumentReader(leaves),
+) : LeavesArgumentReader(leaves, streams.tables),
     FunctionArgumentReader {
 
     private var nextStream = 0
@@ -139,11 +160,15 @@ internal class ElementArgumentReader(
     override fun <T> readNullableFlowCollector(
         element: (value: T, results: FunctionResultWriter) -> Unit
     ): FlowCollector<T> = invalid("An element of a flow holds no collector")
+
+    override fun absent(): FunctionArgumentReader = tables.absent
 }
 
-// Pops a value that may hold resources: a function input or a flow element.
-internal abstract class StackResourceArgumentReader :
-    StackArgumentReader(),
+/**
+ * Pops a value that may hold resources: a function input or a flow element.
+ */
+internal abstract class StackResourceArgumentReader(tables: SessionTables) :
+    StackArgumentReader(tables),
     ResourceArgumentReader {
 
     override fun <T : AutoCloseable> readResource(type: KClass<T>): T = pop().resource(type)
@@ -178,30 +203,35 @@ internal abstract class StackResourceArgumentReader :
     ): Map<K, V>? = pop().orNull { map(this, key, value) }
 
     override fun <T> readSealed(
+        key: Long,
         first: Short,
         cases: Int,
         read: (index: Int, fields: ResourceArgumentReader) -> T
-    ): T = sealed(pop(), first, cases, read)
+    ): T = sealed(pop(), key, first, cases, read)
 
     override fun <T> readNullableSealed(
+        key: Long,
         first: Short,
         cases: Int,
         read: (index: Int, fields: ResourceArgumentReader) -> T
-    ): T? = pop().orNull { sealed(this, first, cases, read) }
+    ): T? = pop().orNull { sealed(this, key, first, cases, read) }
 
     // The sealed value holding it, which the client made of the leaves of its type argument.
     override fun readGeneric(): Any? = pop().orNull { resolve<SealedValue>(this) }
 
+    override fun absent(): ResourceArgumentReader = tables.absent
+
     private fun <T> sealed(
         handle: RuntimeValue,
+        key: Long,
         first: Short,
-        cases: Int,
+        count: Int,
         read: (index: Int, fields: ResourceArgumentReader) -> T
     ): T {
         val value = resolve<SealedValue>(handle)
-        val index = value.case - first
+        val index = tables.serverCase(key, value.case.toInt()) - first
 
-        if (index !in 0..<cases) {
+        if (index !in 0..<count) {
             invalid("Case ${value.case} is not one of the sealed class")
         }
 
@@ -227,7 +257,7 @@ internal abstract class StackResourceArgumentReader :
     }
 
     private inline fun <T> Element.read(element: (ResourceArgumentReader) -> T): T =
-        element(LeavesArgumentReader(leaves))
+        element(LeavesArgumentReader(leaves, tables))
 
     // A resource is a handle of every marker it extends, held as itself.
     @Suppress("UNCHECKED_CAST")
@@ -255,18 +285,26 @@ internal abstract class StackResourceArgumentReader :
     }
 }
 
-// Pops values from the operand stack, the first one on top. The client pushes them in reverse.
-internal open class OperandArgumentReader(private val stack: ArrayDeque<RuntimeValue>) :
-    StackResourceArgumentReader() {
+/**
+ * Pops values from the operand stack, the first one on top. The client pushes them in reverse.
+ */
+internal open class OperandArgumentReader(
+    private val stack: ArrayDeque<RuntimeValue>,
+    tables: SessionTables
+) : StackResourceArgumentReader(tables) {
 
     override fun pop(): RuntimeValue = stack.removeLast()
 
     protected fun peek(): RuntimeValue = stack.last()
 }
 
-// Reads the leaves of an element in field order, without copying them.
-internal open class LeavesArgumentReader(private val leaves: List<RuntimeValue>) :
-    StackResourceArgumentReader() {
+/**
+ * Reads the leaves of an element in field order, without copying them.
+ */
+internal open class LeavesArgumentReader(
+    private val leaves: List<RuntimeValue>,
+    tables: SessionTables
+) : StackResourceArgumentReader(tables) {
 
     private var next = 0
 

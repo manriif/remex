@@ -6,19 +6,25 @@ import remex.internal.value.ValueType
 import remex.server.resource.ResourceKey
 import remex.server.resource.SessionResources
 
-// A pushed export, encoded by the layout of its local.
+/**
+ * A pushed export, encoded by the layout of its local.
+ */
 internal class Export(val layout: Layout, private val value: RuntimeValue) {
 
     val isFlow: Boolean
         get() = layout is Layout.Flow
 
-    // A resource leaves the invocation by the id the session keeps it under, a collection as the
-    // leaves of its elements, a flow as its closure or the collection it reads.
+    /**
+     * A resource leaves the invocation by the id the session keeps it under, a collection as the
+     * leaves of its elements, a flow as its closure or the collection it reads.
+     */
     fun leaf(resources: SessionResources): Leaf? = value.leaf(resources)
 }
 
-// The leaf of a value a fault holds, which is never a resource, a handle nor a flow, since a fault
-// outlives the call raising it.
+/**
+ * The leaf of a value a fault holds, which is never a resource, a handle nor a flow, since a fault
+ * outlives the call raising it.
+ */
 internal fun RuntimeValue.faultLeaf(): Leaf? {
     val held = mutableListOf<Any>()
     collectHeld(held)
@@ -30,9 +36,11 @@ internal fun RuntimeValue.faultLeaf(): Leaf? {
     return leafOf(emptyMap())
 }
 
-// A leaf leaving the invocation. A resource leaves by the id the session keeps it under, a
-// collection as the leaves of its elements, a flow as its closure, a sealed value as its case and
-// the leaves of its fields.
+/**
+ * A leaf leaving the invocation. A resource leaves by the id the session keeps it under, a
+ * collection as the leaves of its elements, a flow as its closure, a sealed value as its case and
+ * the leaves of its fields.
+ */
 internal fun RuntimeValue.leaf(resources: SessionResources): Leaf? {
     if (this !is RuntimeValue.OfHandle) {
         return valueLeaf()
@@ -111,10 +119,7 @@ private fun RuntimeValue.leafOf(kept: Map<Any, Leaf>): Leaf? = when (this) {
         )
 
         // A list, an array, or a view like the values of a map.
-        is Collection<*> -> {
-            Leaf.OfList((handle as Elements).map { it.leafOf(kept) })
-        }
-
+        is Collection<*> -> Leaf.OfList((handle as Elements).map { it.leafOf(kept) })
         else -> invalid("A handle cannot leave the server")
     }
 
@@ -123,7 +128,9 @@ private fun RuntimeValue.leafOf(kept: Map<Any, Leaf>): Leaf? = when (this) {
 
 private fun Element.leafOf(kept: Map<Any, Leaf>): List<Leaf?> = leaves.map { it.leafOf(kept) }
 
-// A collection of the kind, each element given by its leaves. A program may change it.
+/**
+ * A collection of the kind, each element given by its leaves. A program may change it.
+ */
 internal fun collectionHandle(
     type: ValueType<*>,
     elements: List<List<RuntimeValue>>
@@ -134,7 +141,9 @@ internal fun collectionHandle(
     }
 )
 
-// A map of the entries, each given by the leaves of its key and of its value.
+/**
+ * A map of the entries, each given by the leaves of its key and of its value.
+ */
 internal fun mapHandle(
     entries: List<Pair<List<RuntimeValue>, List<RuntimeValue>>>
 ): RuntimeValue = RuntimeValue.OfHandle(
@@ -143,6 +152,8 @@ internal fun mapHandle(
     }
 )
 
-// A value of a sealed hierarchy, its case given by the leaves of its fields.
+/**
+ * A value of a sealed hierarchy, its case given by the leaves of its fields.
+ */
 internal fun sealedHandle(case: Short, fields: List<RuntimeValue>): RuntimeValue =
     RuntimeValue.OfHandle(SealedValue(case, Element(fields)))

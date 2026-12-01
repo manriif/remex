@@ -27,9 +27,11 @@ import remex.server.adapter.FunctionArgumentReader
 import remex.server.adapter.FunctionResultWriter
 import remex.server.resource.ResourceKey
 
-// One run of an installed program: its tasks, the handles they share and the exports.
-// Tasks run concurrently on its dispatcher, a single thread, so they share their state without
-// locks. So do the streams a service function reads or writes.
+/**
+ * One run of an installed program: its tasks, the handles they share and the exports.
+ * Tasks run concurrently on its dispatcher, a single thread, so they share their state without
+ * locks. So do the streams a service function reads or writes.
+ */
 internal class Invocation(
     val program: InstalledProgram,
     val host: InvocationHost,
@@ -43,6 +45,25 @@ internal class Invocation(
     // slice, since Kotlin/JS emulates the arithmetic of a Long.
     private var slice = 0
     private var budget = limits.instructions
+
+    private val exports = mutableListOf<Export>()
+    private var nextCollection = 0L
+    private var nextVariable = 0
+
+    // The variables a collected closure restored, by the id they had when it was captured.
+    private val restored = mutableMapOf<Int, Task.Cell>()
+
+    // The resources functions returned during this run, by identity.
+    private val owned = mutableSetOf<ResourceKey>()
+
+    // The callbacks of the input, by index, each passed as the same one.
+    private val clientCallbacks = mutableMapOf<Short, ClientCallback>()
+
+    val resources: List<AutoCloseable>
+        get() = owned.map { it.resource }
+
+    private lateinit var scope: CoroutineScope
+    private lateinit var supervisor: CompletableJob
 
     fun spend() {
         if (--slice < 0) {
@@ -65,40 +86,24 @@ internal class Invocation(
         budget = limits.instructions
     }
 
-    private val exports = mutableListOf<Export>()
-    private var nextCollection = 0L
-    private var nextVariable = 0
-
-    // The variables a collected closure restored, by the id they had when it was captured.
-    private val restored = mutableMapOf<Int, Task.Cell>()
-
-    // The resources functions returned during this run, by identity.
-    private val owned = mutableSetOf<ResourceKey>()
-
-    // The callbacks of the input, by index, each passed as the same one.
-    private val clientCallbacks = mutableMapOf<Short, ClientCallback>()
-
-    val resources: List<AutoCloseable>
-        get() = owned.map { it.resource }
-
-    private lateinit var scope: CoroutineScope
-    private lateinit var supervisor: CompletableJob
-
-    // The exports, in push order.
+    /**
+     * The exports, in push order.
+     */
     suspend fun run(): List<Export> {
         val task = Task(this, 0, arrayOfNulls(program.locals.size))
-
         val _ = execute(task) { task.run() }
+
         return exports
     }
 
-    // Runs a flow the program returned, from its closure, like a collection of it.
-    // Its elements go to the collector of the closure on the client.
+    /**
+     * Runs a flow the program returned, from its closure, like a collection of it.
+     * Its elements go to the collector of the closure on the client.
+     */
     suspend fun collect(closure: FlowClosure) {
         val flow = produced(closure)
         val collector = handle(CollectorTarget.Client(FlowClosure.COLLECTOR))
         val task = Task(this, flow.entry, flow.locals, ArrayDeque(listOf(collector)))
-
         val _ = execute(task) { task.run() }
     }
 
@@ -129,12 +134,16 @@ internal class Invocation(
     // Resources
     ///////////////////////////////////////////////////////////////////////////
 
-    // A resource a function returned. The run owns it until an export takes it.
+    /**
+     * A resource a function returned. The run owns it until an export takes it.
+     */
     fun own(resource: AutoCloseable) {
         owned += ResourceKey(resource)
     }
 
-    // A resource the program closed. Remex no longer keeps it.
+    /**
+     * A resource the program closed. Remex no longer keeps it.
+     */
     fun close(resource: AutoCloseable) {
         owned -= ResourceKey(resource)
         host.forget(resource)
@@ -145,7 +154,9 @@ internal class Invocation(
     // Tasks
     ///////////////////////////////////////////////////////////////////////////
 
-    // A supervised task only affects itself. Its failure reaches only who awaits it.
+    /**
+     * A supervised task only affects itself. Its failure reaches only who awaits it.
+     */
     fun launch(task: Task, supervised: Boolean): RuntimeValue {
         val context = if (supervised) supervisor else EmptyCoroutineContext
         val deferred = scope.async(context + task) { task.run() }
@@ -157,15 +168,21 @@ internal class Invocation(
     // Lambdas
     ///////////////////////////////////////////////////////////////////////////
 
-    // The tasks whose service function calls are in progress. A lambda runs only during one of
-    // them, so never once the program left its functions.
+    /**
+     * The tasks whose service function calls are in progress. A lambda runs only during one of
+     * them, so never once the program left its functions.
+     */
     internal val callers = mutableListOf<Task>()
 
-    // The task of the call running alone, one that never suspends.
+    /**
+     * The task of the call running alone, one that never suspends.
+     */
     internal var aloneTask: Task? = null
 
-    // The call a lambda that is not suspend comes from: the one running alone, else the only one
-    // in progress. Unknown while several tasks are in calls that suspend.
+    /**
+     * The call a lambda that is not suspend comes from: the one running alone, else the only one
+     * in progress. Unknown while several tasks are in calls that suspend.
+     */
     val callingTask: Task?
         get() = aloneTask ?: callers.singleOrNull()
 
@@ -200,9 +217,11 @@ internal class Invocation(
     // One event at a time, so the variables lambdas share never race.
     private val events = Mutex()
 
-    // A lambda called once its program ended runs as an event: alone, in a scope of its own on
-    // the program dispatcher. The resources functions return during it are closed after it,
-    // since nothing exports them. Once the session ended, the lambda expired.
+    /**
+     * A lambda called once its program ended runs as an event: alone, in a scope of its own on
+     * the program dispatcher. The resources functions return during it are closed after it,
+     * since nothing exports them. Once the session ended, the lambda expired.
+     */
     suspend fun <T> event(run: suspend () -> T): T = events.withLock {
         if (host.expired) {
             throw ExpiredLambdaException()
@@ -259,8 +278,10 @@ internal class Invocation(
         host.closeUnkept(created.map { it.resource })
     }
 
-    // The throwable the service function sees, rebuilt here once. Kept while a call may rethrow
-    // it.
+    /**
+     * The throwable the service function sees, rebuilt here once. Kept while a call may rethrow
+     * it.
+     */
     fun lambdaFailed(throwable: RuntimeThrowable): Throwable {
         if (callers.isNotEmpty()) {
             lambdaFailures += throwable
@@ -269,23 +290,29 @@ internal class Invocation(
         return throwable.throwable
     }
 
-    // A call ended. Once none is in progress, no function rethrows a lambda failure.
+    /**
+     * A call ended. Once none is in progress, no function rethrows a lambda failure.
+     */
     fun leftCall() {
         if (callers.isEmpty()) {
             lambdaFailures.clear()
         }
     }
 
-    // The program throwable a lambda failed with, when the function rethrows its throwable.
+    /**
+     * The program throwable a lambda failed with, when the function rethrows its throwable.
+     */
     fun lambdaFailure(throwable: Throwable): RuntimeThrowable? =
         lambdaFailures.standingFor(throwable)
 
     fun clientCallback(index: Short): ClientCallback =
         clientCallbacks.getOrPut(index) { ClientCallback(this, index) }
 
-    // Calls back a callback of the client, on the program thread. Its values leave like results,
-    // and the client answers with its result, read like arguments, or with the fault it failed
-    // with, which the function sees like the failure of a lambda.
+    /**
+     * Calls back a callback of the client, on the program thread. Its values leave like results,
+     * and the client answers with its result, read like arguments, or with the fault it failed
+     * with, which the function sees like the failure of a lambda.
+     */
     suspend fun <R> callback(
         callback: ClientCallback,
         values: (results: FunctionResultWriter) -> Unit,
@@ -295,10 +322,7 @@ internal class Invocation(
         values(StackFunctionResultWriter(leaves, this@Invocation))
 
         when (val reply = host.callback(callback.index, leaves)) {
-            is CallbackReply.Result -> {
-                result(CallbackResultReader(reply.leaves))
-            }
-
+            is CallbackReply.Result -> result(CallbackResultReader(reply.leaves, host.tables))
             is CallbackReply.Failed -> throw lambdaFailed(reply.throwable)
         }
     }
@@ -368,6 +392,7 @@ internal class Invocation(
         }
 
         val end = produce.endIndex.toInt()
+
         return FlowSource.Produced(
             invocation = this,
             entry = closure.entry,
@@ -385,9 +410,8 @@ internal class Invocation(
         is Leaf.OfList -> collectionHandle(ValueType.OfList, leaf.elements.map { restore(it) })
         is Leaf.OfSet -> collectionHandle(ValueType.OfSet, leaf.elements.map { restore(it) })
 
-        is Leaf.OfMap -> mapHandle(
-            leaf.entries.map { (key, value) -> restore(key) to restore(value) }
-        )
+        is Leaf.OfMap ->
+            mapHandle(leaf.entries.map { (key, value) -> restore(key) to restore(value) })
 
         else -> host.value(leaf)
     }
@@ -410,11 +434,14 @@ internal class Invocation(
         } else {
             produce(source, opener)
         }
+
         is FlowSource.Listed -> FlowCollection.Listed(source.elements.iterator())
     }
 
-    // The next element, or null at the end.
-    // A failed client flow fails here with its fault, a failed producer rethrows its failure.
+    /**
+     * The next element, or null at the end.
+     * A failed client flow fails here with its fault, a failed producer rethrows its failure.
+     */
     suspend fun next(collection: FlowCollection, consumer: Task): Element? = when (collection) {
         is Client -> when (val reply = collection.elements.next()) {
             is Next -> {
@@ -433,7 +460,9 @@ internal class Invocation(
         is FlowCollection.Listed -> collection.next()
     }
 
-    // Closing a channel before its end cancels its producer.
+    /**
+     * Closing a channel before its end cancels its producer.
+     */
     suspend fun close(collection: FlowCollection, consumer: Task) = when (collection) {
         is Client -> host.close(collection.id)
 
@@ -443,7 +472,6 @@ internal class Invocation(
         }
 
         is FlowCollection.Stepped -> collection.close(consumer)
-
         is FlowCollection.Listed -> Unit
     }
 
@@ -455,9 +483,8 @@ internal class Invocation(
 
         is Produced -> target.handoff.emit(Element(leaves))
 
-        is CollectorTarget.Stepped -> {
+        is CollectorTarget.Stepped ->
             invalid("A flow its collection runs in place emits only from its own task")
-        }
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -496,7 +523,9 @@ internal class Invocation(
     fun mutableMap(handle: RuntimeValue): MutableMap<Element, Element> =
         resolve<MutableMap<*, *>>(handle) as MutableMap<Element, Element>
 
-    // The elements of a list or set, or the entries of a map.
+    /**
+     * The elements of a list or set, or the entries of a map.
+     */
     @Suppress("UNCHECKED_CAST")
     fun elements(handle: RuntimeValue): Elements = when (val value = handle.asHandle()) {
         is Collection<*> -> value as Elements
@@ -504,7 +533,9 @@ internal class Invocation(
         else -> invalid("The handle is not a collection")
     }
 
-    // What a flow handle reads. A collection or a map reads as a flow too.
+    /**
+     * What a flow handle reads. A collection or a map reads as a flow too.
+     */
     fun source(handle: RuntimeValue): FlowSource = when (val value = handle.asHandle()) {
         is FlowSource -> value
         is Collection<*>, is Map<*, *> -> FlowSource.Listed(elements(handle))

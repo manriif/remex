@@ -10,9 +10,11 @@ import remex.server.adapter.ServiceLambdaCall
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.startCoroutine
 
-// A lambda a program passes to a service function: its body and the frame it captured.
-// Each call runs the body as a task on its own copy of the frame. Variables stay shared, like
-// those a Kotlin lambda captures.
+/**
+ * A lambda a program passes to a service function: its body and the frame it captured.
+ * Each call runs the body as a task on its own copy of the frame. Variables stay shared, like
+ * those a Kotlin lambda captures.
+ */
 internal class Lambda(
     private val invocation: Invocation,
     private val entry: Int,
@@ -159,9 +161,11 @@ internal class Lambda(
 // Functions
 ///////////////////////////////////////////////////////////////////////////
 
-// The functions service functions get for a lambda of a program, one per Kotlin function type,
-// created once. Every call passing the lambda then gets the same function, like to remove a
-// listener it added.
+/**
+ * The functions service functions get for a lambda of a program, one per Kotlin function type,
+ * created once. Every call passing the lambda then gets the same function, like to remove a
+ * listener it added.
+ */
 internal class ServiceFunctions {
 
     private val functions = mutableMapOf<String, Function<*>>()
@@ -176,9 +180,11 @@ internal class ServiceFunctions {
 // Client callbacks
 ///////////////////////////////////////////////////////////////////////////
 
-// A callback of the client a program passes to a service function, by its index among the
-// callbacks of the input. Each call is a round trip to the client. The invocation keeps one per
-// index, so passing the same callback gives the same function.
+/**
+ * A callback of the client a program passes to a service function, by its index among the
+ * callbacks of the input. Each call is a round trip to the client. The invocation keeps one per
+ * index, so passing the same callback gives the same function.
+ */
 internal class ClientCallback(
     private val invocation: Invocation,
     val index: Short
@@ -205,18 +211,24 @@ internal class ClientCallback(
     ): R = invocation.callback(this, values, result)
 }
 
-// What the client answers to a call of one of its callbacks.
+/**
+ * What the client answers to a call of one of its callbacks.
+ */
 internal sealed interface CallbackReply {
 
     class Result(val leaves: List<RuntimeValue>) : CallbackReply
 
-    // The fault the client matched to the failure of its callback.
+    /**
+     * The fault the client matched to the failure of its callback.
+     */
     class Failed(val throwable: RuntimeThrowable) : CallbackReply
 }
 
-// Reads the result of a callback, which holds no flow.
-internal class CallbackResultReader(leaves: List<RuntimeValue>) :
-    LeavesArgumentReader(leaves),
+/**
+ * Reads the result of a callback, which holds no flow.
+ */
+internal class CallbackResultReader(leaves: List<RuntimeValue>, tables: SessionTables) :
+    LeavesArgumentReader(leaves, tables),
     FunctionArgumentReader {
 
     override fun <T> readFlow(element: (elements: FunctionArgumentReader) -> T): Flow<T> =
@@ -233,6 +245,8 @@ internal class CallbackResultReader(leaves: List<RuntimeValue>) :
     override fun <T> readNullableFlowCollector(
         element: (value: T, results: FunctionResultWriter) -> Unit
     ): FlowCollector<T>? = invalid(NO_FLOW)
+
+    override fun absent(): FunctionArgumentReader = tables.absent
 
     private companion object {
 

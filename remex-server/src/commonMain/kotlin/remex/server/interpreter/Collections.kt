@@ -6,16 +6,24 @@ package remex.server.interpreter
 
 internal typealias Elements = Collection<Element>
 
-// The entry of a map as one element, its key leaves then its value leaves.
-internal fun entryOf(key: Element, value: Element): Element =
-    Element({ key.leaves + value.leaves })
+/**
+ * The entry of a map as one element, its key leaves then its value leaves.
+ */
+internal fun entryOf(key: Element, value: Element): Element = Element { key.leaves + value.leaves }
 
-// The element made of the first leaves of another, or of the leaves after them.
-internal fun Element.key(fields: Int): Element = Element({ leaves.take(fields) })
+/**
+ * Returns the key of an entry, made of its first [fields] leaves.
+ */
+internal fun Element.key(fields: Int): Element = Element { leaves.take(fields) }
 
-internal fun Element.value(fields: Int): Element = Element({ leaves.drop(fields) })
+/**
+ * Returns the value of an entry, made of its leaves after the first [fields].
+ */
+internal fun Element.value(fields: Int): Element = Element { leaves.drop(fields) }
 
-// The entries of a map, each made when read.
+/**
+ * The entries of a map, each made when read.
+ */
 internal class EntryElements(
     private val map: Map<Element, Element>
 ) : AbstractCollection<Element>() {
@@ -33,8 +41,10 @@ internal class EntryElements(
     }
 }
 
-// The entries of a map as a set, each made when read, like Kotlin's entries. It finds an entry by
-// the hash of its key.
+/**
+ * The entries of a map as a set, each made when read, like Kotlin's entries. It finds an entry by
+ * the hash of its key.
+ */
 internal class EntrySet(
     private val map: Map<Element, Element>,
     private val keyFields: Int
@@ -48,8 +58,10 @@ internal class EntrySet(
     override fun contains(element: Element): Boolean = map.holds(element, keyFields)
 }
 
-// The entries of a mutable map, which removing an entry changes. Like Kotlin, an entry is put in
-// the map, never added to its entries.
+/**
+ * The entries of a mutable map, which removing an entry changes. Like Kotlin, an entry is put in
+ * the map, never added to its entries.
+ */
 internal class MutableEntrySet(
     private val map: MutableMap<Element, Element>,
     private val keyFields: Int
@@ -82,8 +94,10 @@ internal class MutableEntrySet(
 private fun Map<Element, Element>.holds(entry: Element, keyFields: Int): Boolean =
     this[entry.key(keyFields)] == entry.value(keyFields)
 
-// The pairs or entries of a collection as a new map, each element a key then a value.
-// A repeated key keeps its first place and its last value, like Kotlin's toMap.
+/**
+ * The pairs or entries of a collection as a new map, each element a key then a value.
+ * A repeated key keeps its first place and its last value, like Kotlin's toMap.
+ */
 internal fun Elements.toElementMap(keyFields: Int): MutableMap<Element, Element> =
     associateTo(LinkedHashMap(size)) { element ->
         element.key(keyFields) to element.value(keyFields)
@@ -93,8 +107,10 @@ internal fun Elements.toElementMap(keyFields: Int): MutableMap<Element, Element>
 // Returned collections
 ///////////////////////////////////////////////////////////////////////////
 
-// The elements of a list a function returned, each converted to leaves when first read.
-// The list is kept as it is, so it is never copied. Its size is the one it had when returned.
+/**
+ * The elements of a list a function returned, each converted to leaves when first read.
+ * The list is kept as it is, so it is never copied. Its size is the one it had when returned.
+ */
 internal class ReturnedElements<T>(
     private val list: List<T>,
     private val leaves: (T) -> List<RuntimeValue>
@@ -106,18 +122,20 @@ internal class ReturnedElements<T>(
         get() = elements.size
 
     override fun get(index: Int): Element =
-        elements[index] ?: Element({ leaves(list[index]) }).also { elements[index] = it }
+        elements[index] ?: Element { leaves(list[index]) }.also { elements[index] = it }
 }
 
-// The elements of a set a function returned. A set finds an element by its hash, which needs its
-// leaves, so every element is converted once the set is first read.
+/**
+ * The elements of a set a function returned. A set finds an element by its hash, which needs its
+ * leaves, so every element is converted once the set is first read.
+ */
 internal class ReturnedSet<T>(
     set: Set<T>,
     leaves: (T) -> List<RuntimeValue>
 ) : AbstractSet<Element>() {
 
     private val elements by lazy {
-        set.mapTo(LinkedHashSet(set.size)) { item -> Element({ leaves(item) }) }
+        set.mapTo(LinkedHashSet(set.size)) { item -> Element { leaves(item) } }
     }
 
     override val size: Int
@@ -128,8 +146,10 @@ internal class ReturnedSet<T>(
     override fun contains(element: Element): Boolean = element in elements
 }
 
-// The entries of a map a function returned. Every key is converted once the map is first read,
-// each value when first read.
+/**
+ * The entries of a map a function returned. Every key is converted once the map is first read,
+ * each value when first read.
+ */
 internal class ReturnedMap<K, V>(
     map: Map<K, V>,
     key: (K) -> List<RuntimeValue>,
@@ -138,7 +158,7 @@ internal class ReturnedMap<K, V>(
 
     private val elements by lazy {
         map.entries.associateTo(LinkedHashMap(map.size)) { entry ->
-            Element({ key(entry.key) }) to Element({ value(entry.value) })
+            Element { key(entry.key) } to Element { value(entry.value) }
         }
     }
 

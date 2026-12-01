@@ -2,8 +2,10 @@ package remex.server.interpreter
 
 import remex.server.adapter.FunctionResultWriter
 
-// Pushes the results of a service function in order, which the client stores in reverse. The
-// invocation owns a resource it returns.
+/**
+ * Pushes the results of a service function in order, which the client stores in reverse. The
+ * invocation owns a resource it returns. The position of a case leaves as the client numbers it.
+ */
 internal class StackFunctionResultWriter(
     private val stack: MutableList<RuntimeValue>,
     private val invocation: Invocation
@@ -56,6 +58,13 @@ internal class StackFunctionResultWriter(
     }
 
     override fun writeNullableString(value: String?) = writeOrNull(value, ::writeString)
+
+    override fun writeCase(key: Long, case: Int) =
+        writeInt(invocation.host.tables.clientCase(key, case))
+
+    override fun writeNullableCase(key: Long, case: Int?) = writeOrNull(case) { writeCase(key, it) }
+
+    override fun knownFields(key: Long): BooleanArray = invocation.host.tables.knownFields(key)
 
     override fun writeResource(value: AutoCloseable) {
         invocation.own(value)
@@ -127,11 +136,13 @@ internal class StackFunctionResultWriter(
     ) = writeOrNull(value) { writeArray(it, element) }
 
     override fun <T> writeSealed(
+        key: Long,
         case: Short,
         value: T,
         fields: (value: T, results: FunctionResultWriter) -> Unit
     ) {
-        stack += RuntimeValue.OfHandle(SealedValue(case, Element({ leaves(value, fields) })))
+        val client = invocation.host.tables.clientCase(key, case.toInt()).toShort()
+        stack += RuntimeValue.OfHandle(SealedValue(client, Element({ leaves(value, fields) })))
     }
 
     override fun writeNullSealed() {

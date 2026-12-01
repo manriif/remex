@@ -10,13 +10,21 @@ import kotlin.coroutines.ContinuationInterceptor
 import remex.server.adapter.FunctionResultWriter
 import remex.server.adapter.FunctionArgumentReader
 
-// The streams a service function receives, as Kotlin flows and collectors.
-// They work only during the call, since the invocation state behind them ends with it.
-// The invocation state is touched on the invocation dispatcher, whatever context collects.
-// A failing stream throws the Kotlin throwable of its program throwable into the function.
-// A function rethrowing it fails with that program throwable, not with a new match.
-// A flow it opens is called from the call of the task, like a Kotlin flow from its collection.
+/**
+ * The streams a service function receives, as Kotlin flows and collectors.
+ * They work only during the call, since the invocation state behind them ends with it.
+ * The invocation state is touched on the invocation dispatcher, whatever context collects.
+ * A failing stream throws the Kotlin throwable of its program throwable into the function.
+ * A function rethrowing it fails with that program throwable, not with a new match.
+ * A flow it opens is called from the call of the task, like a Kotlin flow from its collection.
+ */
 internal class CallStreams(private val invocation: Invocation, private val task: Task) {
+
+    /**
+     * How the client declares what crosses, for the readers of the call.
+     */
+    val tables: SessionTables
+        get() = invocation.host.tables
 
     private var active = true
     private var failures = emptyList<RuntimeThrowable>()
@@ -25,13 +33,17 @@ internal class CallStreams(private val invocation: Invocation, private val task:
         active = false
     }
 
-    // The program throwable a stream failed with, when the function rethrows its throwable.
+    /**
+     * The program throwable a stream failed with, when the function rethrows its throwable.
+     */
     fun failure(throwable: Throwable): RuntimeThrowable? = failures.standingFor(throwable)
 
     fun <T> flow(handle: RuntimeValue, element: (elements: FunctionArgumentReader) -> T): Flow<T> =
         flow(invocation.source(handle), element)
 
-    // Like a program loop, the collection closes on every way out, after its end included.
+    /**
+     * Like a program loop, the collection closes on every way out, after its end included.
+     */
     fun <T> flow(source: FlowSource, element: (elements: FunctionArgumentReader) -> T): Flow<T> =
         flow {
             val collection = onInvocation { invocation.open(source, task) }

@@ -6,8 +6,10 @@ import remex.server.interpreter.RuntimeValue.OfFloat
 import remex.server.interpreter.RuntimeValue.OfInt
 import remex.server.interpreter.RuntimeValue.OfLong
 
-// The type Kotlin computes mixed arithmetic in, from the narrowest to the widest.
-// Byte and Short operands compute in Int, like Kotlin.
+/**
+ * The type Kotlin computes mixed arithmetic in, from the narrowest to the widest.
+ * Byte and Short operands compute in Int, like Kotlin.
+ */
 internal enum class NumberRank {
 
     Int {
@@ -100,6 +102,8 @@ internal enum class NumberRank {
 
     abstract fun compare(left: Numeric, right: Numeric): kotlin.Int
 
-    // Like Kotlin == on numbers, so NaN differs from itself.
+    /**
+     * Like Kotlin == on numbers, so NaN differs from itself.
+     */
     abstract fun equal(left: Numeric, right: Numeric): Boolean
 }

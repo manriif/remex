@@ -49,6 +49,7 @@ import remex.internal.instruction.CompareJumpInstruction
 import remex.internal.instruction.Comparison
 import remex.internal.instruction.CompositeComparisonOperationInstruction
 import remex.internal.instruction.CompositeStringConversionInstruction
+import remex.internal.instruction.ConcatStringOperationInstruction
 import remex.internal.instruction.ConstantLoadVariableInstruction
 import remex.internal.instruction.ContainsAllListInstruction
 import remex.internal.instruction.ContainsComparisonOperationInstruction
@@ -116,6 +117,7 @@ import remex.internal.instruction.IsCompletedTaskInstruction
 import remex.internal.instruction.IsNotNullComparisonOperationInstruction
 import remex.internal.instruction.IsNullComparisonOperationInstruction
 import remex.internal.instruction.JoinTaskInstruction
+import remex.internal.instruction.JoinToStringListInstruction
 import remex.internal.instruction.JumpInstruction
 import remex.internal.instruction.KeysMapInstruction
 import remex.internal.instruction.LambdaInstruction
@@ -205,6 +207,7 @@ import remex.internal.instruction.StreamInstruction
 import remex.internal.instruction.StringConversionInstruction
 import remex.internal.instruction.SubArithmeticOperationInstruction
 import remex.internal.instruction.SubListInstruction
+import remex.internal.instruction.SumListInstruction
 import remex.internal.instruction.SwitchJumpInstruction
 import remex.internal.instruction.SwitchSealedInstruction
 import remex.internal.instruction.TakeLastListInstruction
@@ -224,7 +227,9 @@ import remex.internal.instruction.WindowedListInstruction
 import remex.internal.instruction.XorBitwiseOperationInstruction
 import remex.internal.instruction.ZipListInstruction
 import remex.server.ServerLimits
-import remex.server.fault.ServerFault
+import remex.server.fault.RegisteredFault
+import remex.server.function.ServerFunction
+import remex.server.interpreter.RuntimeValue.Numeric
 import remex.server.interpreter.RuntimeValue.OfBoolean
 import remex.server.interpreter.RuntimeValue.OfByte
 import remex.server.interpreter.RuntimeValue.OfChar
@@ -235,10 +240,16 @@ import remex.server.interpreter.RuntimeValue.OfLong
 import remex.server.interpreter.RuntimeValue.OfShort
 import remex.server.interpreter.RuntimeValue.OfString
 
-// One task of an invocation: a frame of locals, an operand stack and its catch handlers.
-// The root task starts at the first instruction, launched tasks after their launch instruction.
-// It is the coroutine context element of the coroutine running it, so the lambdas its suspending
-// calls call know which call they come from.
+// A loop checks whether its task was cancelled every so many iterations, since each check reads
+// the job.
+private const val JUMPS_PER_CHECK = 256
+
+/**
+ * One task of an invocation: a frame of locals, an operand stack and its catch handlers.
+ * The root task starts at the first instruction, launched tasks after their launch instruction.
+ * It is the coroutine context element of the coroutine running it, so the lambdas its suspending
+ * calls call know which call they come from.
+ */
 internal class Task(
     val invocation: Invocation,
     private var next: Int,
@@ -254,7 +265,6 @@ internal class Task(
 
     private val program = invocation.program
     private val host = invocation.host
-
     private val handlers = ArrayDeque<Handler>()
 
     private var ended = false
@@ -263,27 +273,35 @@ internal class Task(
     // The instruction running, where the throwables it raises come from.
     private var current = 0
 
-    // The frames of the instruction running, innermost first: it, then those that started the task.
+    /**
+     * The frames of the instruction running, innermost first: it, then those that started the task.
+     */
     val frames: List<Int>
         get() = listOf(current) + caller
 
-    // The job of the coroutine running the task, which a loop checks so it still stops when
-    // cancelled.
+    /**
+     * The job of the coroutine running the task, which a loop checks so it still stops when
+     * cancelled.
+     */
     var job: Job? = null
         private set
 
     // The backward jumps left before the loop checks whether the task was cancelled.
     private var untilCheck = 1
 
-    // What the task left on its stack once it ended, like the result fields of a lambda.
+    /**
+     * What the task left on its stack once it ended, like the result fields of a lambda.
+     */
     val remaining: ArrayDeque<RuntimeValue>
         get() = stack
 
     // A handler jumps to its index with the stack truncated to its depth.
     private class Handler(val index: Int, val depth: Int)
 
-    // A mutable variable shared with the tasks launched after its declaration.
-    // Its id tells the flows sharing it apart from those having their own.
+    /**
+     * A mutable variable shared with the tasks launched after its declaration.
+     * Its id tells the flows sharing it apart from those having their own.
+     */
     class Cell(val id: Int, var value: RuntimeValue)
 
     // The element this producer emitted last, when its collection steps it. Its run stops there
@@ -301,12 +319,14 @@ internal class Task(
 
     fun running(): Task = stepping?.running() ?: this
 
-    // Runs the block, which runs this task, for its caller: a lambda body for the task whose call
-    // calls it, a producer for the task collecting it. From the very coroutine of the caller,
-    // where nothing else runs meanwhile, it runs in place, which costs no new coroutine. From any
-    // other, like one a service function launched, it runs with this task in its context, on the
-    // invocation dispatcher. The block gets the job the task stops with. A caller that knows the
-    // job of the current coroutine gives it. Inline, so a step of a producer costs no lambda.
+    /**
+     * Runs the block, which runs this task, for its caller: a lambda body for the task whose call
+     * calls it, a producer for the task collecting it. From the very coroutine of the caller,
+     * where nothing else runs meanwhile, it runs in place, which costs no new coroutine. From any
+     * other, like one a service function launched, it runs with this task in its context, on the
+     * invocation dispatcher. The block gets the job the task stops with. A caller that knows the
+     * job of the current coroutine gives it. Inline, so a step of a producer costs no lambda.
+     */
     suspend inline fun <T> runFor(
         caller: Task?,
         current: Job? = null,
@@ -327,8 +347,10 @@ internal class Task(
         }
     }
 
-    // The collection of this producer stopped, so its emit fails with the cancellation. A finally
-    // block runs, then the task goes on, or the cancellation leaves it.
+    /**
+     * The collection of this producer stopped, so its emit fails with the cancellation. A finally
+     * block runs, then the task goes on, or the cancellation leaves it.
+     */
     fun stop(cause: CancellationException) = recover(cause)
 
     // A task inside more tasks than its session allows fails before it runs.
@@ -338,8 +360,10 @@ internal class Task(
         }
     }
 
-    // Runs until the task ends or returns, or until the end of the program.
-    // A stepped producer runs under the job of its consumer, which stops it when cancelled.
+    /**
+     * Runs until the task ends or returns, or until the end of the program.
+     * A stepped producer runs under the job of its consumer, which stops it when cancelled.
+     */
     suspend fun run(job: Job? = null): RuntimeValue? {
         this.job = job ?: currentCoroutineContext()[Job]
 
@@ -465,6 +489,7 @@ internal class Task(
     }
 
     // Runs an instruction that may suspend.
+    @Suppress("ConvertLongToDuration")
     private suspend fun suspending(instruction: Instruction) {
         when (instruction) {
             is CallInstruction -> call(instruction)
@@ -518,11 +543,7 @@ internal class Task(
 
     private fun executeOperation(instruction: OperationInstruction): Boolean {
         when (instruction) {
-            is AddArithmeticOperationInstruction -> {
-                binary(RuntimeValue::plus)
-                checkText(peek())
-            }
-
+            is AddArithmeticOperationInstruction -> binary(RuntimeValue::plus)
             is SubArithmeticOperationInstruction -> binary(RuntimeValue::minus)
             is MulArithmeticOperationInstruction -> binary(RuntimeValue::times)
             is DivArithmeticOperationInstruction -> binary(RuntimeValue::div)
@@ -556,7 +577,7 @@ internal class Task(
 
             is CompositeComparisonOperationInstruction -> {
                 val order = host.compositeOrder(instruction.key)
-                push(OfInt(order.compare(OperandArgumentReader(stack))))
+                push(OfInt(order.compare(OperandArgumentReader(stack, host.tables))))
             }
 
             is IsNullComparisonOperationInstruction -> push(OfBoolean(pop() is Null))
@@ -569,6 +590,14 @@ internal class Task(
             is GetOperationInstruction -> {
                 val index = pop().asInt()
                 push(get(pop(), index))
+            }
+
+            is ConcatStringOperationInstruction -> {
+                val other = pop().text()
+                val receiver = pop().asString()
+
+                invocation.limits.checkLength(receiver.length.toLong() + other.length)
+                push(OfString(receiver + other))
             }
 
             is ContainsStringOperationInstruction -> text { receiver, other ->
@@ -600,7 +629,7 @@ internal class Task(
 
             is CompositeStringConversionInstruction -> {
                 val text = host.compositeText(instruction.key)
-                pushText(text(OperandArgumentReader(stack)))
+                pushText(text(OperandArgumentReader(stack, host.tables)))
             }
         }
 
@@ -836,10 +865,17 @@ internal class Task(
             is InsertAllListInstruction -> {
                 val other = elements(pop()).toList()
                 val index = pop().asInt()
-
                 val list = growing(invocation.mutableList(pop()), other.size)
+
                 push(OfBoolean(list.addAll(index, other)))
             }
+
+            is SumListInstruction -> {
+                val start = pop()
+                push(sum(start, elements(pop())))
+            }
+
+            is JoinToStringListInstruction -> joinToString()
 
             is SplitStringListInstruction -> {
                 val limit = pop().asInt()
@@ -1141,9 +1177,8 @@ internal class Task(
         when (instruction) {
             is CreateLambdaInstruction -> lambda(instruction)
 
-            is ImportCallbackLambdaInstruction -> {
+            is ImportCallbackLambdaInstruction ->
                 push(invocation.handle(invocation.clientCallback(instruction.callback)))
-            }
         }
 
         return true
@@ -1175,13 +1210,6 @@ internal class Task(
     ///////////////////////////////////////////////////////////////////////////
 
     private fun push(value: RuntimeValue) = stack.addLast(value)
-
-    // A string the program built, which its session limits.
-    private fun checkText(value: RuntimeValue) {
-        if (value is OfString) {
-            invocation.limits.checkLength(value.value.length.toLong())
-        }
-    }
 
     private fun pushText(text: String) {
         invocation.limits.checkLength(text.length.toLong())
@@ -1308,18 +1336,21 @@ internal class Task(
             return false
         }
 
-        call(instruction, alone = true) { arguments, results -> function.call(arguments, results) }
+        call(instruction, function, alone = true) { arguments, results ->
+            function.call(arguments, results)
+        }
+
         return true
     }
 
     private suspend fun call(instruction: CallInstruction) {
         val function = host.function(instruction.namespace, instruction.identifier)
 
-        call(instruction, alone = inPlace) { arguments, results ->
+        call(instruction, function, alone = inPlace) { arguments, results ->
             when (function) {
-                is Regular -> function.call(arguments, results)
                 is Suspend -> function.call(arguments, results)
                 is Blocking -> function.call(arguments, results, BlockingCallImpl(this))
+                is Regular -> function.call(arguments, results)
             }
         }
     }
@@ -1331,11 +1362,13 @@ internal class Task(
     // coroutine context.
     private inline fun call(
         instruction: CallInstruction,
+        function: ServerFunction,
         alone: Boolean,
         call: (arguments: StackFunctionArgumentReader, results: StackFunctionResultWriter) -> Unit
     ) {
         val streams = CallStreams(invocation, this)
-        val arguments = StackFunctionArgumentReader(stack, streams)
+        val arguments = StackFunctionArgumentReader(stack, streams, function.unknownInputs)
+
         val results = resultWriter
             ?: StackFunctionResultWriter(stack, invocation).also { resultWriter = it }
 
@@ -1371,10 +1404,10 @@ internal class Task(
         val namespace = instruction.namespace
         val identifier = instruction.identifier
 
-        val fault = host.fault(namespace, identifier) as? ServerFault.Concrete
+        val fault = host.fault(namespace, identifier) as? RegisteredFault.Concrete
             ?: invalid("Fault $identifier of service $namespace is abstract")
 
-        val model = fault.read(OperandArgumentReader(stack))
+        val model = fault.read(OperandArgumentReader(stack, host.tables))
         val cause = pop().takeUnless { it is Null }?.let { resolve<RuntimeThrowable>(it) }
         val throwable = RuntimeThrowable.Fault(FaultMatch(fault, model, host.faults), cause)
 
@@ -1418,7 +1451,6 @@ internal class Task(
     // The flow is cold. Its producer runs only when it is collected.
     private fun produce(instruction: ProduceStreamInstruction) {
         val end = instruction.endIndex.toInt()
-
         val stepped = instruction.stepped
         val source = FlowSource.Produced(invocation, next, end, locals.copyOf(), stepped)
 
@@ -1649,7 +1681,7 @@ internal class Task(
             val leaves = if (instruction.optional) element.leaves.drop(1) else element.leaves
             val absent = instruction.optional && element.key is Null
 
-            if (absent) null else LeavesArgumentReader(leaves)
+            if (absent) null else LeavesArgumentReader(leaves, host.tables)
         }
 
         val ranks = order.ranks(transfers).map { rank ->
@@ -1681,6 +1713,86 @@ internal class Task(
         }
 
         return best
+    }
+
+    // Like Kotlin's sum, in the type of the start value, so that each step adds a primitive.
+    // Kotlin has no sumOf for floats.
+    private fun sum(start: RuntimeValue, elements: Elements): RuntimeValue {
+        val rank = (start as? Numeric ?: invalid("A sum starts from a number")).rank
+
+        return when (rank) {
+            NumberRank.Int -> OfInt(start.toInt() + elements.sumOf { it.number(rank).toInt() })
+            NumberRank.Long -> OfLong(start.toLong() + elements.sumOf { it.number(rank).toLong() })
+
+            NumberRank.Float -> {
+                var total = start.toFloat()
+
+                for (element in elements) {
+                    total += element.number(rank).toFloat()
+                }
+
+                OfFloat(total)
+            }
+
+            NumberRank.Double ->
+                OfDouble(start.toDouble() + elements.sumOf { it.number(rank).toDouble() })
+        }
+    }
+
+    // A number no wider than the sum, since Kotlin's sum keeps its type.
+    private fun Element.number(rank: NumberRank): Numeric {
+        val number = leaves.singleOrNull() as? Numeric
+
+        if (number == null || number.rank.ordinal > rank.ordinal) {
+            invalid("A sum adds numbers no wider than its start value")
+        }
+
+        return number
+    }
+
+    // Like Kotlin's joinToString. The length is checked at each part, so a text too long fails
+    // before it is built.
+    private fun joinToString() {
+        val truncated = pop().asString()
+        val limit = pop().asInt()
+        val postfix = pop().asString()
+        val prefix = pop().asString()
+        val separator = pop().asString()
+        val handle = pop()
+        val entries = handle.asHandle() is Map<*, *>
+        var length = prefix.length.toLong() + postfix.length
+        var parts = 0
+
+        val text = elements(handle).joinToString(
+            separator = separator,
+            prefix = prefix,
+            postfix = postfix,
+            limit = limit,
+            truncated = truncated
+        ) { element ->
+            val part = element.text(entry = entries)
+
+            if (parts++ > 0) {
+                length += separator.length
+            }
+
+            length += part.length
+            invocation.limits.checkLength(length)
+            part
+        }
+
+        pushText(text)
+    }
+
+    // A builtin as its text, or an entry of a map as its key=value.
+    private fun Element.text(entry: Boolean): String {
+        val leaves = leaves
+
+        return when {
+            !entry && leaves.size == 1 -> leaves[0].text()
+            entry && leaves.size == 2 -> leaves[0].text() + "=" + leaves[1].text()
+            else -> invalid("A joined element is a builtin or a map entry of builtins")
+        }
     }
 
     // An element of a single leaf, like a String of a split.
@@ -1741,7 +1853,3 @@ internal class Task(
 
     companion object Key : CoroutineContext.Key<Task>
 }
-
-// A loop checks whether its task was cancelled every so many iterations, since each check reads
-// the job.
-private const val JUMPS_PER_CHECK = 256

@@ -14,21 +14,29 @@ import remex.internal.session.Leaf
 import remex.server.resource.SessionResources
 import kotlin.coroutines.cancellation.CancellationException
 
-// What a flow handle points to. The capacity is the one the program buffered it with, if any.
+/**
+ * What a flow handle points to. The capacity is the one the program buffered it with, if any.
+ */
 internal sealed interface FlowSource {
 
-    // The same flow, run ahead of its collections like a Kotlin flow through buffer.
+    /**
+     * The same flow, run ahead of its collections like a Kotlin flow through buffer.
+     */
     fun buffered(capacity: Int): FlowSource
 
-    // A flow of the client input, or a flow field of an element of a client flow.
+    /**
+     * A flow of the client input, or a flow field of an element of a client flow.
+     */
     class Client(val stream: Short, val parent: Parent?, val capacity: Int? = null) : FlowSource {
 
         override fun buffered(capacity: Int): FlowSource = Client(stream, parent, capacity)
     }
 
-    // A Produce. Each collection runs its producer in a new task, from a copy of the locals it
-    // was created with. Variables stay shared, like the ones a Kotlin flow builder captures.
-    // A stepped producer emits only from its own task.
+    /**
+     * A Produce. Each collection runs its producer in a new task, from a copy of the locals it
+     * was created with. Variables stay shared, like the ones a Kotlin flow builder captures.
+     * A stepped producer emits only from its own task.
+     */
     class Produced(
         private val invocation: Invocation,
         val entry: Int,
@@ -41,12 +49,13 @@ internal sealed interface FlowSource {
         override fun buffered(capacity: Int): FlowSource =
             Produced(invocation, entry, end, locals, stepped, capacity)
 
-        // What the code of the producer reads: the locals that held a value, and the inputs.
-        // A flow among them leaves as its own closure. The flows and collectors of the input
-        // need nothing, the client serves them again at each collection.
+        /**
+         * What the code of the producer reads: the locals that held a value, and the inputs.
+         * A flow among them leaves as its own closure. The flows and collectors of the input
+         * need nothing, the client serves them again at each collection.
+         */
         fun closure(resources: SessionResources): FlowClosure {
             val code = invocation.program.instructions.subList(entry, end)
-
             val loaded = code.mapNotNullTo(linkedSetOf()) { it.loadedLocal() }
 
             val pulled = code.filterIsInstance<LocalPullVariableInstruction>()
@@ -54,9 +63,8 @@ internal sealed interface FlowSource {
 
             val captured = loaded.mapNotNull { index ->
                 when (val local = locals.getOrNull(index.toInt())) {
-                    is Task.Cell -> {
+                    is Task.Cell ->
                         FlowClosure.Capture(index, capture(local.value, resources), local.id)
-                    }
 
                     is RuntimeValue -> FlowClosure.Capture(index, capture(local, resources))
                     else -> null
@@ -94,40 +102,54 @@ internal sealed interface FlowSource {
         }
     }
 
-    // A collection or a map read as a flow, from its start at each collection. It has no
-    // producer to run ahead.
+    /**
+     * A collection or a map read as a flow, from its start at each collection. It has no
+     * producer to run ahead.
+     */
     class Listed(val elements: Elements) : FlowSource {
 
         override fun buffered(capacity: Int): FlowSource = this
     }
 
-    // The element of a client collection that holds a nested flow, by its sequence.
+    /**
+     * The element of a client collection that holds a nested flow, by its sequence.
+     */
     class Parent(val collection: Long, val element: Int)
 }
 
-// What a collector handle points to.
+/**
+ * What a collector handle points to.
+ */
 internal sealed interface CollectorTarget {
 
     class Client(val collector: Short) : CollectorTarget
 
     class Produced(val handoff: Handoff) : CollectorTarget
 
-    // The collector of a producer its collection runs in place.
+    /**
+     * The collector of a producer its collection runs in place.
+     */
     class Stepped(val producer: Task) : CollectorTarget
 }
 
-// An open collection of a flow. Elements are read one at a time.
+/**
+ * An open collection of a flow. Elements are read one at a time.
+ */
 internal sealed interface FlowCollection {
 
-    // Reads the elements from the flow the host opened, which counts them like the client does,
-    // so a nested flow names its element.
+    /**
+     * Reads the elements from the flow the host opened, which counts them like the client does,
+     * so a nested flow names its element.
+     */
     class Client(val id: Long, val elements: ClientElements) : FlowCollection
 
     class Produced(val handoff: Handoff, val producer: Job) : FlowCollection
 
-    // Runs a producer that emits only from its own task in place, until its next element, like a
-    // Kotlin flow emits inside the collection of its collector. Its failure is the failure of its
-    // collection.
+    /**
+     * Runs a producer that emits only from its own task in place, until its next element, like a
+     * Kotlin flow emits inside the collection of its collector. Its failure is the failure of its
+     * collection.
+     */
     class Stepped(private val producer: Task) : FlowCollection {
 
         private var ended = false
@@ -150,8 +172,10 @@ internal sealed interface FlowCollection {
             return element
         }
 
-        // The emit of the producer fails with a cancellation, so its finally blocks run, like the
-        // emit of a Kotlin flow whose collection stopped. One emitting again fails again.
+        /**
+         * The emit of the producer fails with a cancellation, so its finally blocks run, like the
+         * emit of a Kotlin flow whose collection stopped. One emitting again fails again.
+         */
         suspend fun close(consumer: Task) {
             val stop = CancellationException("The collection of the flow stopped")
 
@@ -177,7 +201,9 @@ internal sealed interface FlowCollection {
     }
 }
 
-// The elements a flow of the client sends, read one at a time on the invocation dispatcher.
+/**
+ * The elements a flow of the client sends, read one at a time on the invocation dispatcher.
+ */
 internal interface ClientElements {
 
     val taken: Int
@@ -185,10 +211,12 @@ internal interface ClientElements {
     suspend fun next(): StreamReply
 }
 
-// Hands each element of a producer to its collection. Like a Kotlin emit, the emit of the
-// producer returns only once the collection is done with the element and asks for the next one.
-// A buffered producer runs up to its capacity ahead, like a Kotlin flow through buffer.
-// The producer and its collection run on the invocation dispatcher, one at a time.
+/**
+ * Hands each element of a producer to its collection. Like a Kotlin emit, the emit of the
+ * producer returns only once the collection is done with the element and asks for the next one.
+ * A buffered producer runs up to its capacity ahead, like a Kotlin flow through buffer.
+ * The producer and its collection run on the invocation dispatcher, one at a time.
+ */
 internal class Handoff(capacity: Int?) {
 
     private val elements = Channel<Element>(capacity ?: Channel.RENDEZVOUS)
@@ -200,7 +228,9 @@ internal class Handoff(capacity: Int?) {
         resumes?.receive()
     }
 
-    // The next element, or null at the end. A failed producer rethrows its failure.
+    /**
+     * The next element, or null at the end. A failed producer rethrows its failure.
+     */
     suspend fun next(): Element? {
         if (taken) {
             val _ = resumes?.trySend(Unit)
@@ -213,7 +243,9 @@ internal class Handoff(capacity: Int?) {
         return received.getOrNull()
     }
 
-    // The producer ended, with its failure if it failed.
+    /**
+     * The producer ended, with its failure if it failed.
+     */
     fun close(cause: Throwable?) {
         val _ = elements.close(cause)
     }
@@ -224,14 +256,18 @@ internal class Handoff(capacity: Int?) {
     }
 }
 
-// What the client answers to a request for the next element.
+/**
+ * What the client answers to a request for the next element.
+ */
 internal sealed interface StreamReply {
 
     class Next(val leaves: List<Leaf?>) : StreamReply
 
     data object End : StreamReply
 
-    // The fault the client matched to the failure of its flow.
+    /**
+     * The fault the client matched to the failure of its flow.
+     */
     class Failed(val throwable: RuntimeThrowable) : StreamReply
 }
 
