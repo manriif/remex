@@ -16,7 +16,9 @@ import remex.reference.OptionalReference
 import remex.reference.ShortReference
 import remex.reference.StringReference
 
-// The builtin exports of an exporter, which differ only by their type.
+/**
+ * The builtin exports of an exporter, which differ only by their type.
+ */
 internal interface BuiltinExporter<Export> : Exporter<Export> {
 
     fun <P : BuiltinReference<P>> exportRegular(
@@ -30,7 +32,7 @@ internal interface BuiltinExporter<Export> : Exporter<Export> {
     ): OptionalReference<P>
 
     ///////////////////////////////////////////////////////////////////////////
-    // Regular
+    // Builtin
     ///////////////////////////////////////////////////////////////////////////
 
     override fun exportBoolean(property: KProperty1<Export, BooleanReference>): BooleanReference =

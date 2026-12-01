@@ -7,7 +7,7 @@ import remex.reference.PairReference
 import kotlin.reflect.KProperty1
 import remex.adapter.Descriptor
 import remex.adapter.DescriptorScope
-import remex.adapter.TransferAdapter
+import remex.adapter.InOutAdapter
 import remex.client.compiler.reference.modelOf
 import remex.client.compiler.reference.presenceOf
 import remex.client.compiler.reference.transferOf
@@ -43,12 +43,12 @@ internal class DescriptorScopeImpl<Root, Import>(
         property: KProperty1<Import, T>,
         descriptor: Descriptor<T>
     ) = notClosed {
-        properties += getter.then(property).map<Reference?> { genericLeaf(descriptor.leavesOf(it)) }
+        properties += getter.then(property).map { genericLeaf(descriptor.leavesOf(it)) }
     }
 
     override fun <T, M : Mapper<*, *>, P> composite(
         property: KProperty1<Import, CompositeReference<T, M>>,
-        transfer: TransferAdapter<*, P>
+        transfer: InOutAdapter<*, P>
     ) = notClosed {
         @Suppress("UNCHECKED_CAST")
         val inner = getter.then<CompositeReference<T, M>?>(property).map { transferOf(it) as P }
@@ -111,7 +111,7 @@ internal class DescriptorScopeImpl<Root, Import>(
 private fun <T> Descriptor<T>.leavesOf(value: T): List<Reference?> {
     val getters = mutableListOf<FieldGetter<T, Reference?>>()
 
-    DescriptorScopeImpl(FieldGetter.self<T>(), getters).use { scope ->
+    DescriptorScopeImpl(FieldGetter.self(), getters).use { scope ->
         run { scope.describe() }
     }
 

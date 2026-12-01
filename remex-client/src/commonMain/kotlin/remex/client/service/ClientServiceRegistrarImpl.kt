@@ -21,7 +21,7 @@ internal class ClientServiceRegistrarImpl(
     override fun <Service, Stub> register(
         id: String,
         service: Service,
-        factory: ClientServiceFactory<Service, Stub>
+        factory: ClientStubFactory<Service, Stub>
     ): Stub = notClosed({ "Registrar is closed" }) {
         check(registeredServiceIds.add(id)) {
             "Service $id is already registered"
@@ -31,16 +31,19 @@ internal class ClientServiceRegistrarImpl(
             "Reached the maximum number of services"
         }
 
-        val functionSignatures = mutableListOf<FunctionSignature>()
+        val functions = mutableListOf<RegisteredFunction>()
         val faults = mutableListOf<CatchableImpl<*, *>>()
+        val cases = mutableListOf<RegisteredCases>()
+        val models = mutableListOf<RegisteredModel>()
+        val composites = mutableListOf<RegisteredComposite>()
 
         val stub = UnsafeCloseableScope().use { scope ->
             factory.create(
                 service,
-                ClientServiceRegistrarsImpl(
+                ClientEntryRegistrarsImpl(
                     functions = ClientFunctionRegistrarImpl(
                         invoker = invoker,
-                        signatures = functionSignatures,
+                        functions = functions,
                         namespace = namespace,
                         scope = scope,
                     ),
@@ -51,6 +54,15 @@ internal class ClientServiceRegistrarImpl(
                     ),
                     composites = ClientCompositeRegistrarImpl(
                         composites = invoker.composites,
+                        registered = composites,
+                        scope = scope
+                    ),
+                    cases = ClientCaseRegistrarImpl(
+                        cases = cases,
+                        scope = scope
+                    ),
+                    models = ClientModelRegistrarImpl(
+                        models = models,
                         scope = scope
                     )
                 )
@@ -60,8 +72,11 @@ internal class ClientServiceRegistrarImpl(
         services.add(
             RegisteredService(
                 id = id,
-                functionSignatures = functionSignatures.toList(),
-                faults = faults.toList()
+                functions = functions.toList(),
+                faults = faults.toList(),
+                cases = cases.toList(),
+                models = models.toList(),
+                composites = composites.toList()
             )
         )
 

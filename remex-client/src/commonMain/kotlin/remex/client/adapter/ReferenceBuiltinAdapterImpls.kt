@@ -1,10 +1,10 @@
 package remex.client.adapter
 
+import remex.adapter.BuiltinAdapter
+import remex.adapter.BuiltinAdapters
 import remex.adapter.ExportAdapter
 import remex.adapter.self
 import remex.reference.BooleanReference
-import remex.reference.BuiltinAdapter
-import remex.reference.BuiltinAdapters
 import remex.reference.ByteArrayReference
 import remex.reference.ByteReference
 import remex.reference.CharReference

@@ -5,8 +5,10 @@ import remex.adapter.ExportAdapter
 import remex.adapter.Exporter
 import remex.annotation.RemexGeneratedApi
 
-// The output of a function declared in a service body, received through the model wrapping it
-// and converted to the value it wraps.
+/**
+ * The output of a function declared in a service body, received through the model wrapping it
+ * and converted to the value it wraps.
+ */
 @RemexGeneratedApi
 public class ValueExportAdapter<Export, Wrapper, Value>(
     private val adapter: ExportAdapter<Export, Wrapper>,

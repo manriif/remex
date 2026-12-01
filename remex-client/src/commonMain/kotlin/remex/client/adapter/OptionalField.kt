@@ -8,8 +8,10 @@ import remex.client.compiler.reference.optionalOf
 import remex.client.dsl.literal.NullLiterals
 import remex.reference.OptionalReference
 
-// A value given to a nullable field of a program twin, which holds an optional reference.
-// A non-null value is present, Null takes the shape the adapter of the field gives.
+/**
+ * A value given to a nullable field of a program twin, which holds an optional reference.
+ * A non-null value is present, Null takes the shape the adapter of the field gives.
+ */
 @RemexGeneratedApi
 @Suppress("UNCHECKED_CAST")
 public fun <T> optionalField(value: OptionalReference<T>, adapter: Any): OptionalReference<T> =
