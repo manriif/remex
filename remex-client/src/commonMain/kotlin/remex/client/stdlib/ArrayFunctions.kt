@@ -1,9 +1,6 @@
 package remex.client.stdlib
 
-import remex.client.compiler.block.EMPTY
 import remex.client.compiler.block.reduceLoop
-import remex.client.compiler.block.required
-import remex.client.compiler.reference.bestOrNull
 import remex.client.compiler.reference.bytes
 import remex.client.compiler.reference.chunked
 import remex.client.compiler.reference.contains
@@ -60,7 +57,9 @@ import remex.reference.StringReference
 import remex.reference.TypedReference
 import remex.client.stdlib.dsl.UnsupportedOperationException as UnsupportedOperationFault
 
-// The array functions of the stdlib, which read the array like a collection.
+/**
+ * The array functions of the stdlib, which read the array like a collection.
+ */
 public interface ArrayFunctions : CollectionFunctions {
 
     context(provider: StdlibClientService.Provider)
@@ -559,22 +558,22 @@ public interface ArrayFunctions : CollectionFunctions {
     context(provider: StdlibClientService.Provider)
     override fun <Return, T : TypedReference<Comparable<*>>> BlockScope<Return>.max(
         receiver: ArrayReference<T>
-    ): T = required(receiver.impl.bestOrNull(max = true), EMPTY)
+    ): T = max(receiver.impl.view())
 
     context(provider: StdlibClientService.Provider)
     override fun <Return, T : TypedReference<Comparable<*>>> BlockScope<Return>.min(
         receiver: ArrayReference<T>
-    ): T = required(receiver.impl.bestOrNull(max = false), EMPTY)
+    ): T = min(receiver.impl.view())
 
     context(provider: StdlibClientService.Provider)
     override fun <Return, T : TypedReference<Comparable<*>>> BlockScope<Return>.maxOrNull(
         receiver: ArrayReference<T>
-    ): OptionalReference<T> = receiver.impl.bestOrNull(max = true)
+    ): OptionalReference<T> = maxOrNull(receiver.impl.view())
 
     context(provider: StdlibClientService.Provider)
     override fun <Return, T : TypedReference<Comparable<*>>> BlockScope<Return>.minOrNull(
         receiver: ArrayReference<T>
-    ): OptionalReference<T> = receiver.impl.bestOrNull(max = false)
+    ): OptionalReference<T> = minOrNull(receiver.impl.view())
 
     context(provider: StdlibClientService.Provider)
     override fun <Return, T> BlockScope<Return>.toList(

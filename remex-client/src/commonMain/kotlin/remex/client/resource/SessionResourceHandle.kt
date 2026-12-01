@@ -2,10 +2,12 @@ package remex.client.resource
 
 import remex.client.session.ClientSession
 import remex.internal.value.ResourceId
-import remex.resource.ResourceHandle
+import remex.handle.ResourceHandle
 
-// A handle of a resource the server keeps for one client session.
-// Only its session sends it back, since another one keeps other resources under the same ids.
+/**
+ * A handle of a resource the server keeps for one client session.
+ * Only its session sends it back, since another one keeps other resources under the same ids.
+ */
 internal class SessionResourceHandle<T>(
     private val id: ResourceId,
     private val owner: ClientSession
@@ -27,6 +29,8 @@ internal class SessionResourceHandle<T>(
     }
 }
 
-// The interface lives in core for the shared models, but only the client implements it.
+/**
+ * The interface lives in core for the shared models, but only the client implements it.
+ */
 internal fun ResourceHandle<*>.idIn(session: ClientSession): ResourceId =
     (this as SessionResourceHandle<*>).idIn(session)

@@ -34,7 +34,7 @@ abstract interface <#A: kotlin/Any?, #B: kotlin/Any, #C: remex.reference/Referen
     abstract fun Is(#B, kotlin/Array<out #B>..., kotlin/Function1<remex.client.dsl/BlockScope<#A>, #D>) // remex.client.dsl.flow/SealedObjectWhenScope.Is|Is(1:1;kotlin.Array<out|1:1>...;kotlin.Function1<remex.client.dsl.BlockScope<1:0>,1:3>){}[0]
 }
 
-abstract interface <#A: kotlin/Any?, #B: kotlin/Any?> remex.client.adapter/ReferenceTransferAdapter : remex.adapter/ExportAdapter<#B, #A>, remex.client.adapter/ReferenceImportAdapter<#A, #B> // remex.client.adapter/ReferenceTransferAdapter|null[0]
+abstract interface <#A: kotlin/Any?, #B: kotlin/Any?> remex.client.adapter/ReferenceInOutAdapter : remex.adapter/ExportAdapter<#B, #A>, remex.client.adapter/ReferenceImportAdapter<#A, #B> // remex.client.adapter/ReferenceInOutAdapter|null[0]
 
 abstract interface <#A: kotlin/Any?, #B: kotlin/Any?> remex.client.dsl.flow/Conditional { // remex.client.dsl.flow/Conditional|null[0]
     abstract fun Else(kotlin/Function1<remex.client.dsl/BlockScope<#A>, #B>): remex.client.dsl/Expression<#B> // remex.client.dsl.flow/Conditional.Else|Else(kotlin.Function1<remex.client.dsl.BlockScope<1:0>,1:1>){}[0]
@@ -56,8 +56,8 @@ abstract interface <#A: kotlin/Any?, #B: kotlin/Any?> remex.client.dsl.reference
 
 abstract interface <#A: kotlin/Any?, #B: kotlin/Any?> remex.client.dsl.reference/MutableMapReference : remex.reference/MapReference<#A, #B> // remex.client.dsl.reference/MutableMapReference|null[0]
 
-abstract interface <#A: kotlin/Any?, #B: kotlin/Any?> remex.client.service/ClientServiceFactory { // remex.client.service/ClientServiceFactory|null[0]
-    abstract fun create(#A, remex.client.service/ClientServiceRegistrars): #B // remex.client.service/ClientServiceFactory.create|create(1:0;remex.client.service.ClientServiceRegistrars){}[0]
+abstract interface <#A: kotlin/Any?, #B: kotlin/Any?> remex.client.service/ClientStubFactory { // remex.client.service/ClientStubFactory|null[0]
+    abstract fun create(#A, remex.client.service/ClientEntryRegistrars): #B // remex.client.service/ClientStubFactory.create|create(1:0;remex.client.service.ClientEntryRegistrars){}[0]
 }
 
 abstract interface <#A: kotlin/Any?, #B: kotlin/Enum<#B>, #C: kotlin/Any?> remex.client.dsl.flow/EnumWhenScope { // remex.client.dsl.flow/EnumWhenScope|null[0]
@@ -288,7 +288,7 @@ abstract interface <#A: kotlin/Any?> remex.client/RemexClient : kotlin/AutoClose
 }
 
 abstract interface remex.client.composite/ClientCompositeRegistrar { // remex.client.composite/ClientCompositeRegistrar|null[0]
-    abstract fun create(kotlin/Long, remex.adapter/Mapper<*, *>) // remex.client.composite/ClientCompositeRegistrar.create|create(kotlin.Long;remex.adapter.Mapper<*,*>){}[0]
+    abstract fun register(kotlin/Long, kotlin/String, remex.adapter/Mapper<*, *>) // remex.client.composite/ClientCompositeRegistrar.register|register(kotlin.Long;kotlin.String;remex.adapter.Mapper<*,*>){}[0]
 }
 
 abstract interface remex.client.dsl.flow/DoWhileCondition // remex.client.dsl.flow/DoWhileCondition|null[0]
@@ -303,8 +303,8 @@ abstract interface remex.client.dsl.literal/LiteralScope : remex.client.dsl.refe
         abstract fun <get-Null>(): remex.client.dsl.literal/NullLiterals // remex.client.dsl.literal/LiteralScope.Null.<get-Null>|<get-Null>(){}[0]
 
     abstract fun (remex.adapter/Twin<*>).ToString(): remex.reference/StringReference // remex.client.dsl.literal/LiteralScope.ToString|ToString@remex.adapter.Twin<*>(){}[0]
-    abstract fun <#A1: kotlin/Any?, #B1: remex.adapter/Mapper<*, *>, #C1: kotlin/Any?, #D1: kotlin/Any?> CompositeLiteral(#A1, remex.adapter/Mapper<#A1, #C1>, remex.adapter/TransferAdapter<#C1, #D1>): remex.reference/CompositeReference<#A1, #B1> // remex.client.dsl.literal/LiteralScope.CompositeLiteral|CompositeLiteral(0:0;remex.adapter.Mapper<0:0,0:2>;remex.adapter.TransferAdapter<0:2,0:3>){0§<kotlin.Any?>;1§<remex.adapter.Mapper<*,*>>;2§<kotlin.Any?>;3§<kotlin.Any?>}[0]
-    abstract fun <#A1: kotlin/Any?, #B1: remex.adapter/Mapper<*, *>, #C1: kotlin/Any?, #D1: kotlin/Any?> OptionalCompositeLiteral(#A1?, remex.adapter/Mapper<#A1, #C1>, remex.adapter/TransferAdapter<#C1, #D1>): remex.reference/OptionalReference<remex.reference/CompositeReference<#A1, #B1>> // remex.client.dsl.literal/LiteralScope.OptionalCompositeLiteral|OptionalCompositeLiteral(0:0?;remex.adapter.Mapper<0:0,0:2>;remex.adapter.TransferAdapter<0:2,0:3>){0§<kotlin.Any?>;1§<remex.adapter.Mapper<*,*>>;2§<kotlin.Any?>;3§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: remex.adapter/Mapper<*, *>, #C1: kotlin/Any?, #D1: kotlin/Any?> CompositeLiteral(#A1, remex.adapter/Mapper<#A1, #C1>, remex.adapter/InOutAdapter<#C1, #D1>): remex.reference/CompositeReference<#A1, #B1> // remex.client.dsl.literal/LiteralScope.CompositeLiteral|CompositeLiteral(0:0;remex.adapter.Mapper<0:0,0:2>;remex.adapter.InOutAdapter<0:2,0:3>){0§<kotlin.Any?>;1§<remex.adapter.Mapper<*,*>>;2§<kotlin.Any?>;3§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: remex.adapter/Mapper<*, *>, #C1: kotlin/Any?, #D1: kotlin/Any?> OptionalCompositeLiteral(#A1?, remex.adapter/Mapper<#A1, #C1>, remex.adapter/InOutAdapter<#C1, #D1>): remex.reference/OptionalReference<remex.reference/CompositeReference<#A1, #B1>> // remex.client.dsl.literal/LiteralScope.OptionalCompositeLiteral|OptionalCompositeLiteral(0:0?;remex.adapter.Mapper<0:0,0:2>;remex.adapter.InOutAdapter<0:2,0:3>){0§<kotlin.Any?>;1§<remex.adapter.Mapper<*,*>>;2§<kotlin.Any?>;3§<kotlin.Any?>}[0]
     abstract fun <#A1: remex.adapter/Twin<#A1>> (#A1).Equals(#A1): remex.reference/BooleanReference // remex.client.dsl.literal/LiteralScope.Equals|Equals@0:0(0:0){0§<remex.adapter.Twin<0:0>>}[0]
     abstract fun <#A1: remex.adapter/Twin<#A1>> (#A1).NotEquals(#A1): remex.reference/BooleanReference // remex.client.dsl.literal/LiteralScope.NotEquals|NotEquals@0:0(0:0){0§<remex.adapter.Twin<0:0>>}[0]
     abstract fun <#A1: remex.adapter/Twin<#A1>> Null(remex.adapter/ExportAdapter<#A1, *>): remex.reference/OptionalReference<#A1> // remex.client.dsl.literal/LiteralScope.Null|Null(remex.adapter.ExportAdapter<0:0,*>){0§<remex.adapter.Twin<0:0>>}[0]
@@ -1176,16 +1176,16 @@ abstract interface remex.client.dsl/StreamScope { // remex.client.dsl/StreamScop
 }
 
 abstract interface remex.client.fault/ClientFaultRegistrar { // remex.client.fault/ClientFaultRegistrar|null[0]
-    abstract fun <#A1: kotlin/Any, #B1: kotlin/Any> create(kotlin/String, kotlin/Long, kotlin.reflect/KClass<#A1>, kotlin.reflect/KClass<*>?, remex.adapter/TransferAdapter<#A1, #B1>, remex.client.fault/FaultReconstructor<#A1>, kotlin/Function1<kotlin/Throwable, #A1?>): remex.client.fault/ConcreteCatchable<#A1, #B1> // remex.client.fault/ClientFaultRegistrar.create|create(kotlin.String;kotlin.Long;kotlin.reflect.KClass<0:0>;kotlin.reflect.KClass<*>?;remex.adapter.TransferAdapter<0:0,0:1>;remex.client.fault.FaultReconstructor<0:0>;kotlin.Function1<kotlin.Throwable,0:0?>){0§<kotlin.Any>;1§<kotlin.Any>}[0]
-    abstract fun <#A1: kotlin/Any, #B1: kotlin/Any> createAbstract(kotlin/String, kotlin/Long, kotlin.reflect/KClass<#A1>, kotlin.reflect/KClass<*>?, remex.adapter/ExportDescriptor<#B1>): remex.client.fault/Catchable<#A1, #B1> // remex.client.fault/ClientFaultRegistrar.createAbstract|createAbstract(kotlin.String;kotlin.Long;kotlin.reflect.KClass<0:0>;kotlin.reflect.KClass<*>?;remex.adapter.ExportDescriptor<0:1>){0§<kotlin.Any>;1§<kotlin.Any>}[0]
+    abstract fun <#A1: kotlin/Any, #B1: kotlin/Any> register(kotlin/String, kotlin/Long, kotlin.reflect/KClass<#A1>, kotlin.reflect/KClass<*>?, remex.adapter/InOutAdapter<#A1, #B1>, remex.client.fault/FaultReconstructor<#A1>, kotlin/Function1<kotlin/Throwable, #A1?>): remex.client.fault/ConcreteCatchable<#A1, #B1> // remex.client.fault/ClientFaultRegistrar.register|register(kotlin.String;kotlin.Long;kotlin.reflect.KClass<0:0>;kotlin.reflect.KClass<*>?;remex.adapter.InOutAdapter<0:0,0:1>;remex.client.fault.FaultReconstructor<0:0>;kotlin.Function1<kotlin.Throwable,0:0?>){0§<kotlin.Any>;1§<kotlin.Any>}[0]
+    abstract fun <#A1: kotlin/Any, #B1: kotlin/Any> registerAbstract(kotlin/String, kotlin/Long, kotlin.reflect/KClass<#A1>, kotlin.reflect/KClass<*>?, remex.adapter/ExportDescriptor<#B1>): remex.client.fault/Catchable<#A1, #B1> // remex.client.fault/ClientFaultRegistrar.registerAbstract|registerAbstract(kotlin.String;kotlin.Long;kotlin.reflect.KClass<0:0>;kotlin.reflect.KClass<*>?;remex.adapter.ExportDescriptor<0:1>){0§<kotlin.Any>;1§<kotlin.Any>}[0]
 }
 
 abstract interface remex.client.function/ClientFunctionRegistrar { // remex.client.function/ClientFunctionRegistrar|null[0]
-    abstract fun <#A1: kotlin/Any, #B1: kotlin/Any?> create(kotlin/String?, kotlin/String, kotlin/Long, kotlin/Boolean, remex.adapter/ExportAdapter<#A1, #B1>): remex.client.invocable/Invocable<kotlin/Unit, kotlin/Unit, #A1, #B1> // remex.client.function/ClientFunctionRegistrar.create|create(kotlin.String?;kotlin.String;kotlin.Long;kotlin.Boolean;remex.adapter.ExportAdapter<0:0,0:1>){0§<kotlin.Any>;1§<kotlin.Any?>}[0]
-    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any, #C1: kotlin/Any, #D1: kotlin/Any?> create(kotlin/String?, kotlin/String, kotlin/Long, kotlin/Boolean, remex.adapter/ImportAdapter<#A1, #B1>, remex.adapter/Descriptor<#B1>, remex.adapter/ExportAdapter<#C1, #D1>): remex.client.invocable/Invocable<#A1, #B1, #C1, #D1> // remex.client.function/ClientFunctionRegistrar.create|create(kotlin.String?;kotlin.String;kotlin.Long;kotlin.Boolean;remex.adapter.ImportAdapter<0:0,0:1>;remex.adapter.Descriptor<0:1>;remex.adapter.ExportAdapter<0:2,0:3>){0§<kotlin.Any?>;1§<kotlin.Any>;2§<kotlin.Any>;3§<kotlin.Any?>}[0]
-    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any> create(kotlin/String?, kotlin/String, kotlin/Long, kotlin/Boolean, remex.adapter/ImportAdapter<#A1, #B1>, remex.adapter/Descriptor<#B1>): remex.client.invocable/Invocable<#A1, #B1, kotlin/Unit, kotlin/Unit> // remex.client.function/ClientFunctionRegistrar.create|create(kotlin.String?;kotlin.String;kotlin.Long;kotlin.Boolean;remex.adapter.ImportAdapter<0:0,0:1>;remex.adapter.Descriptor<0:1>){0§<kotlin.Any?>;1§<kotlin.Any>}[0]
-    abstract fun create(kotlin/String?, kotlin/String, kotlin/Long, kotlin/Boolean): remex.client.invocable/Invocable<kotlin/Unit, kotlin/Unit, kotlin/Unit, kotlin/Unit> // remex.client.function/ClientFunctionRegistrar.create|create(kotlin.String?;kotlin.String;kotlin.Long;kotlin.Boolean){}[0]
-    abstract fun createGeneric(kotlin/String?, kotlin/String, kotlin/Long, kotlin/Boolean): remex.client.function/GenericFunction // remex.client.function/ClientFunctionRegistrar.createGeneric|createGeneric(kotlin.String?;kotlin.String;kotlin.Long;kotlin.Boolean){}[0]
+    abstract fun <#A1: kotlin/Any, #B1: kotlin/Any?> register(kotlin/String?, kotlin/String, kotlin/Long, kotlin/Boolean, remex.adapter/ExportAdapter<#A1, #B1>): remex.client.invocable/Invocable<kotlin/Unit, kotlin/Unit, #A1, #B1> // remex.client.function/ClientFunctionRegistrar.register|register(kotlin.String?;kotlin.String;kotlin.Long;kotlin.Boolean;remex.adapter.ExportAdapter<0:0,0:1>){0§<kotlin.Any>;1§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any, #C1: kotlin/Any, #D1: kotlin/Any?> register(kotlin/String?, kotlin/String, kotlin/Long, kotlin/Boolean, remex.adapter/ImportAdapter<#A1, #B1>, remex.adapter/Descriptor<#B1>, remex.adapter/ExportAdapter<#C1, #D1>): remex.client.invocable/Invocable<#A1, #B1, #C1, #D1> // remex.client.function/ClientFunctionRegistrar.register|register(kotlin.String?;kotlin.String;kotlin.Long;kotlin.Boolean;remex.adapter.ImportAdapter<0:0,0:1>;remex.adapter.Descriptor<0:1>;remex.adapter.ExportAdapter<0:2,0:3>){0§<kotlin.Any?>;1§<kotlin.Any>;2§<kotlin.Any>;3§<kotlin.Any?>}[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any> register(kotlin/String?, kotlin/String, kotlin/Long, kotlin/Boolean, remex.adapter/ImportAdapter<#A1, #B1>, remex.adapter/Descriptor<#B1>): remex.client.invocable/Invocable<#A1, #B1, kotlin/Unit, kotlin/Unit> // remex.client.function/ClientFunctionRegistrar.register|register(kotlin.String?;kotlin.String;kotlin.Long;kotlin.Boolean;remex.adapter.ImportAdapter<0:0,0:1>;remex.adapter.Descriptor<0:1>){0§<kotlin.Any?>;1§<kotlin.Any>}[0]
+    abstract fun register(kotlin/String?, kotlin/String, kotlin/Long, kotlin/Boolean): remex.client.invocable/Invocable<kotlin/Unit, kotlin/Unit, kotlin/Unit, kotlin/Unit> // remex.client.function/ClientFunctionRegistrar.register|register(kotlin.String?;kotlin.String;kotlin.Long;kotlin.Boolean){}[0]
+    abstract fun registerGeneric(kotlin/String?, kotlin/String, kotlin/Long, kotlin/Boolean): remex.client.function/GenericFunction // remex.client.function/ClientFunctionRegistrar.registerGeneric|registerGeneric(kotlin.String?;kotlin.String;kotlin.Long;kotlin.Boolean){}[0]
 }
 
 abstract interface remex.client.function/GenericFunction { // remex.client.function/GenericFunction|null[0]
@@ -1194,17 +1194,29 @@ abstract interface remex.client.function/GenericFunction { // remex.client.funct
     abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any> invocable(remex.adapter/ImportAdapter<#A1, #B1>, remex.adapter/Descriptor<#B1>): remex.client.invocable/Invocable<#A1, #B1, kotlin/Unit, kotlin/Unit> // remex.client.function/GenericFunction.invocable|invocable(remex.adapter.ImportAdapter<0:0,0:1>;remex.adapter.Descriptor<0:1>){0§<kotlin.Any?>;1§<kotlin.Any>}[0]
 }
 
-abstract interface remex.client.service/ClientServiceRegistrar { // remex.client.service/ClientServiceRegistrar|null[0]
-    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?> register(kotlin/String, #A1, remex.client.service/ClientServiceFactory<#A1, #B1>): #B1 // remex.client.service/ClientServiceRegistrar.register|register(kotlin.String;0:0;remex.client.service.ClientServiceFactory<0:0,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
+abstract interface remex.client.service/ClientCaseRegistrar { // remex.client.service/ClientCaseRegistrar|null[0]
+    abstract fun register(kotlin/Long, kotlin.collections/List<kotlin/Long>) // remex.client.service/ClientCaseRegistrar.register|register(kotlin.Long;kotlin.collections.List<kotlin.Long>){}[0]
 }
 
-abstract interface remex.client.service/ClientServiceRegistrars { // remex.client.service/ClientServiceRegistrars|null[0]
-    abstract val composites // remex.client.service/ClientServiceRegistrars.composites|{}composites[0]
-        abstract fun <get-composites>(): remex.client.composite/ClientCompositeRegistrar // remex.client.service/ClientServiceRegistrars.composites.<get-composites>|<get-composites>(){}[0]
-    abstract val faults // remex.client.service/ClientServiceRegistrars.faults|{}faults[0]
-        abstract fun <get-faults>(): remex.client.fault/ClientFaultRegistrar // remex.client.service/ClientServiceRegistrars.faults.<get-faults>|<get-faults>(){}[0]
-    abstract val functions // remex.client.service/ClientServiceRegistrars.functions|{}functions[0]
-        abstract fun <get-functions>(): remex.client.function/ClientFunctionRegistrar // remex.client.service/ClientServiceRegistrars.functions.<get-functions>|<get-functions>(){}[0]
+abstract interface remex.client.service/ClientEntryRegistrars { // remex.client.service/ClientEntryRegistrars|null[0]
+    abstract val cases // remex.client.service/ClientEntryRegistrars.cases|{}cases[0]
+        abstract fun <get-cases>(): remex.client.service/ClientCaseRegistrar // remex.client.service/ClientEntryRegistrars.cases.<get-cases>|<get-cases>(){}[0]
+    abstract val composites // remex.client.service/ClientEntryRegistrars.composites|{}composites[0]
+        abstract fun <get-composites>(): remex.client.composite/ClientCompositeRegistrar // remex.client.service/ClientEntryRegistrars.composites.<get-composites>|<get-composites>(){}[0]
+    abstract val faults // remex.client.service/ClientEntryRegistrars.faults|{}faults[0]
+        abstract fun <get-faults>(): remex.client.fault/ClientFaultRegistrar // remex.client.service/ClientEntryRegistrars.faults.<get-faults>|<get-faults>(){}[0]
+    abstract val functions // remex.client.service/ClientEntryRegistrars.functions|{}functions[0]
+        abstract fun <get-functions>(): remex.client.function/ClientFunctionRegistrar // remex.client.service/ClientEntryRegistrars.functions.<get-functions>|<get-functions>(){}[0]
+    abstract val models // remex.client.service/ClientEntryRegistrars.models|{}models[0]
+        abstract fun <get-models>(): remex.client.service/ClientModelRegistrar // remex.client.service/ClientEntryRegistrars.models.<get-models>|<get-models>(){}[0]
+}
+
+abstract interface remex.client.service/ClientModelRegistrar { // remex.client.service/ClientModelRegistrar|null[0]
+    abstract fun register(kotlin/Long, kotlin/String, kotlin.collections/List<kotlin/Long>) // remex.client.service/ClientModelRegistrar.register|register(kotlin.Long;kotlin.String;kotlin.collections.List<kotlin.Long>){}[0]
+}
+
+abstract interface remex.client.service/ClientServiceRegistrar { // remex.client.service/ClientServiceRegistrar|null[0]
+    abstract fun <#A1: kotlin/Any?, #B1: kotlin/Any?> register(kotlin/String, #A1, remex.client.service/ClientStubFactory<#A1, #B1>): #B1 // remex.client.service/ClientServiceRegistrar.register|register(kotlin.String;0:0;remex.client.service.ClientStubFactory<0:0,0:1>){0§<kotlin.Any?>;1§<kotlin.Any?>}[0]
 }
 
 abstract interface remex.client.stdlib/ArrayFunctions : remex.client.stdlib/CollectionFunctions { // remex.client.stdlib/ArrayFunctions|null[0]
@@ -1798,7 +1810,7 @@ abstract interface remex.client.stdlib/StringFunctions : remex.client.stdlib/Std
     open fun <#A1: kotlin/Any?> (context(remex.client.stdlib/StdlibClientService.Provider), remex.client.dsl/BlockScope<#A1>).toList(remex.reference/StringReference): remex.reference/ListReference<remex.reference/CharReference> // remex.client.stdlib/StringFunctions.toList|toList(remex.client.stdlib.StdlibClientService.Provider)@remex.client.dsl.BlockScope<0:0>(remex.reference.StringReference){0§<kotlin.Any?>}[0]
 }
 
-sealed interface <#A: kotlin/Any, #B: remex.reference/BuiltinReference<#B>> remex.client.adapter/ReferenceBuiltinAdapter : remex.client.adapter/ReferenceValueAdapter<#A, #B>, remex.reference/BuiltinAdapter<#A, #B> { // remex.client.adapter/ReferenceBuiltinAdapter|null[0]
+sealed interface <#A: kotlin/Any, #B: remex.reference/BuiltinReference<#B>> remex.client.adapter/ReferenceBuiltinAdapter : remex.adapter/BuiltinAdapter<#A, #B>, remex.client.adapter/ReferenceValueAdapter<#A, #B> { // remex.client.adapter/ReferenceBuiltinAdapter|null[0]
     abstract val nullable // remex.client.adapter/ReferenceBuiltinAdapter.nullable|{}nullable[0]
         abstract fun <get-nullable>(): remex.client.adapter/ReferenceValueAdapter<#A?, remex.reference/OptionalReference<#B>> // remex.client.adapter/ReferenceBuiltinAdapter.nullable.<get-nullable>|<get-nullable>(){}[0]
 }
@@ -1811,7 +1823,7 @@ sealed interface <#A: kotlin/Any?, #B: kotlin/Any?, #C: kotlin/Any?, #D: kotlin/
 
 sealed interface <#A: kotlin/Any?, #B: kotlin/Any?> remex.client.adapter/ReferenceFlowAdapter : remex.adapter/ExportAdapter<remex.reference/FlowReference<#B>, kotlinx.coroutines.flow/Flow<#A>>, remex.client.adapter/ReferenceImportAdapter<kotlinx.coroutines.flow/Flow<#A>, remex.reference/FlowReference<#B>> // remex.client.adapter/ReferenceFlowAdapter|null[0]
 
-sealed interface <#A: kotlin/Any?, #B: kotlin/Any?> remex.client.adapter/ReferenceValueAdapter : remex.client.adapter/ReferenceTransferAdapter<#A, #B> { // remex.client.adapter/ReferenceValueAdapter|null[0]
+sealed interface <#A: kotlin/Any?, #B: kotlin/Any?> remex.client.adapter/ReferenceValueAdapter : remex.client.adapter/ReferenceInOutAdapter<#A, #B> { // remex.client.adapter/ReferenceValueAdapter|null[0]
     open val collector // remex.client.adapter/ReferenceValueAdapter.collector|{}collector[0]
         open fun <get-collector>(): remex.client.adapter/ReferenceImportAdapter<kotlinx.coroutines.flow/FlowCollector<#A>, remex.reference/FlowCollectorReference<#B>> // remex.client.adapter/ReferenceValueAdapter.collector.<get-collector>|<get-collector>(){}[0]
     open val flow // remex.client.adapter/ReferenceValueAdapter.flow|{}flow[0]
@@ -1879,8 +1891,8 @@ abstract class <#A: kotlin/Any?, #B: kotlin/Any?> remex.client.dsl.flow/Try : re
 }
 
 abstract class <#A: kotlin/Any?> remex.client.dsl.reference/FaultReference : remex.client.dsl.reference/ThrowableReference { // remex.client.dsl.reference/FaultReference|null[0]
-    abstract val data // remex.client.dsl.reference/FaultReference.data|{}data[0]
-        abstract fun <get-data>(): #A // remex.client.dsl.reference/FaultReference.data.<get-data>|<get-data>(){}[0]
+    abstract val Data // remex.client.dsl.reference/FaultReference.Data|{}Data[0]
+        abstract fun <get-Data>(): #A // remex.client.dsl.reference/FaultReference.Data.<get-Data>|<get-Data>(){}[0]
 }
 
 abstract class <#A: out kotlin/Any?> remex.client.dsl.reference/DeferredReference : remex.client.dsl.reference/JobReference // remex.client.dsl.reference/DeferredReference|null[0]
@@ -1889,12 +1901,9 @@ abstract class remex.client.dsl.reference/JobReference : remex.client.compiler.r
     abstract fun IsActive(): remex.reference/BooleanReference // remex.client.dsl.reference/JobReference.IsActive|IsActive(){}[0]
     abstract fun IsCancelled(): remex.reference/BooleanReference // remex.client.dsl.reference/JobReference.IsCancelled|IsCancelled(){}[0]
     abstract fun IsCompleted(): remex.reference/BooleanReference // remex.client.dsl.reference/JobReference.IsCompleted|IsCompleted(){}[0]
-    final fun toString(): kotlin/String // remex.client.dsl.reference/JobReference.toString|toString(){}[0]
 }
 
-abstract class remex.client.dsl.reference/MutexReference : remex.client.compiler.reference/ReferenceInternal<remex.client.dsl.reference/MutexReference> { // remex.client.dsl.reference/MutexReference|null[0]
-    final fun toString(): kotlin/String // remex.client.dsl.reference/MutexReference.toString|toString(){}[0]
-}
+abstract class remex.client.dsl.reference/MutexReference : remex.client.compiler.reference/ReferenceInternal<remex.client.dsl.reference/MutexReference> // remex.client.dsl.reference/MutexReference|null[0]
 
 abstract class remex.client.dsl.reference/ThrowableReference : remex.client.compiler.reference/ReferenceInternal<remex.client.dsl.reference/ThrowableReference> { // remex.client.dsl.reference/ThrowableReference|null[0]
     abstract val Cause // remex.client.dsl.reference/ThrowableReference.Cause|{}Cause[0]
@@ -1905,12 +1914,11 @@ abstract class remex.client.dsl.reference/ThrowableReference : remex.client.comp
     abstract fun <#A1: kotlin/Any?> As(remex.client.fault/Catchable<*, #A1>): remex.client.dsl.reference/FaultReference<#A1> // remex.client.dsl.reference/ThrowableReference.As|As(remex.client.fault.Catchable<*,0:0>){0§<kotlin.Any?>}[0]
     abstract fun <#A1: kotlin/Any?> AsOrNull(remex.client.fault/Catchable<*, #A1>): remex.reference/OptionalReference<remex.client.dsl.reference/FaultReference<#A1>> // remex.client.dsl.reference/ThrowableReference.AsOrNull|AsOrNull(remex.client.fault.Catchable<*,0:0>){0§<kotlin.Any?>}[0]
     abstract fun Is(remex.client.fault/Catchable<*, *>): remex.reference/BooleanReference // remex.client.dsl.reference/ThrowableReference.Is|Is(remex.client.fault.Catchable<*,*>){}[0]
-    final fun toString(): kotlin/String // remex.client.dsl.reference/ThrowableReference.toString|toString(){}[0]
 }
 
 final class <#A: in kotlin/Any?> remex.client.dsl.reference/ComparatorReference // remex.client.dsl.reference/ComparatorReference|null[0]
 
-final class <#A: kotlin/Any> remex.client.adapter/ReferenceNullableSealedAdapter : remex.client.adapter/ReferenceTransferAdapter<#A?, remex.reference/SealedReference<#A?>> { // remex.client.adapter/ReferenceNullableSealedAdapter|null[0]
+final class <#A: kotlin/Any> remex.client.adapter/ReferenceNullableSealedAdapter : remex.client.adapter/ReferenceInOutAdapter<#A?, remex.reference/SealedReference<#A?>> { // remex.client.adapter/ReferenceNullableSealedAdapter|null[0]
     constructor <init>(remex.adapter/SealedType<#A>) // remex.client.adapter/ReferenceNullableSealedAdapter.<init>|<init>(remex.adapter.SealedType<1:0>){}[0]
 
     final fun (remex.adapter/Converter).convert(remex.reference/SealedReference<#A?>): #A? // remex.client.adapter/ReferenceNullableSealedAdapter.convert|convert@remex.adapter.Converter(remex.reference.SealedReference<1:0?>){}[0]
@@ -2025,8 +2033,8 @@ final class remex.client.stdlib/StdlibClientService : remex.client.stdlib/ArrayF
             final fun <get-service>(): remex.client.stdlib/StdlibClientService // remex.client.stdlib/StdlibClientService.Stub.service.<get-service>|<get-service>(){}[0]
     }
 
-    final object Companion : remex.client.service/ClientServiceFactory<remex.client.stdlib/StdlibClientService, remex.client.stdlib/StdlibClientService.Stub> { // remex.client.stdlib/StdlibClientService.Companion|null[0]
-        final fun create(remex.client.stdlib/StdlibClientService, remex.client.service/ClientServiceRegistrars): remex.client.stdlib/StdlibClientService.Stub // remex.client.stdlib/StdlibClientService.Companion.create|create(remex.client.stdlib.StdlibClientService;remex.client.service.ClientServiceRegistrars){}[0]
+    final object Companion : remex.client.service/ClientStubFactory<remex.client.stdlib/StdlibClientService, remex.client.stdlib/StdlibClientService.Stub> { // remex.client.stdlib/StdlibClientService.Companion|null[0]
+        final fun create(remex.client.stdlib/StdlibClientService, remex.client.service/ClientEntryRegistrars): remex.client.stdlib/StdlibClientService.Stub // remex.client.stdlib/StdlibClientService.Companion.create|create(remex.client.stdlib.StdlibClientService;remex.client.service.ClientEntryRegistrars){}[0]
     }
 }
 

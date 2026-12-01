@@ -10,8 +10,10 @@ import remex.reference.IntReference
 import remex.reference.OptionalReference
 import remex.reference.TypedReference
 
-// The comparators of the stdlib, like those of kotlin.comparisons, made of the keys their
-// selectors give, or of their own comparisons.
+/**
+ * The comparators of the stdlib, like those of kotlin.comparisons, made of the keys their
+ * selectors give, or of their own comparisons.
+ */
 public interface ComparatorFunctions : StdlibClientServiceInlines {
 
     context(provider: StdlibClientService.Provider)

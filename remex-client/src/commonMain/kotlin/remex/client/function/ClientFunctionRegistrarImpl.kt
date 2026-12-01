@@ -51,7 +51,7 @@ internal class ClientFunctionRegistrarImpl(
         exportAdapter = exportAdapter
     )
 
-    override fun <Input, Import : Any, Export : Any, Output> create(
+    override fun <Input, Import : Any, Export : Any, Output> register(
         receiver: String?,
         name: String,
         signature: Long,
@@ -69,7 +69,7 @@ internal class ClientFunctionRegistrarImpl(
         exportAdapter = exportAdapter
     )
 
-    override fun <Export : Any, Output> create(
+    override fun <Export : Any, Output> register(
         receiver: String?,
         name: String,
         signature: Long,
@@ -85,7 +85,7 @@ internal class ClientFunctionRegistrarImpl(
         exportAdapter = exportAdapter
     )
 
-    override fun <Input, Import : Any> create(
+    override fun <Input, Import : Any> register(
         receiver: String?,
         name: String,
         signature: Long,
@@ -102,7 +102,7 @@ internal class ClientFunctionRegistrarImpl(
         exportAdapter = UnitReferenceAdapter
     )
 
-    override fun create(
+    override fun register(
         receiver: String?,
         name: String,
         signature: Long,
@@ -117,7 +117,7 @@ internal class ClientFunctionRegistrarImpl(
         exportAdapter = UnitReferenceAdapter
     )
 
-    override fun createGeneric(
+    override fun registerGeneric(
         receiver: String?,
         name: String,
         signature: Long,

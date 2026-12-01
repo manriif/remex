@@ -31,7 +31,9 @@ import remex.reference.PairReference
 import remex.reference.TypedReference
 import remex.client.stdlib.dsl.NoSuchElementException as NoSuchElementFault
 
-// The map functions of the stdlib, like those of kotlin.collections, over the entries of a map.
+/**
+ * The map functions of the stdlib, like those of kotlin.collections, over the entries of a map.
+ */
 public interface MapFunctions : StdlibClientServiceInlines {
 
     context(provider: StdlibClientService.Provider)

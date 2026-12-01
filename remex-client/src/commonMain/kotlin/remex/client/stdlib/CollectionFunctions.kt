@@ -4,8 +4,8 @@ import remex.client.compiler.block.EMPTY
 import remex.client.compiler.block.NO_MATCH
 import remex.client.compiler.block.anyLoop
 import remex.client.compiler.block.associateLoop
-import remex.client.compiler.block.averageLoop
 import remex.client.compiler.block.bestByLoop
+import remex.client.compiler.block.bestOrNull
 import remex.client.compiler.block.bestWithOrNullLoop
 import remex.client.compiler.block.bestOfLoop
 import remex.client.compiler.block.countLoop
@@ -21,7 +21,6 @@ import remex.client.compiler.block.forEachIndexedLoop
 import remex.client.compiler.block.getOrElseLoop
 import remex.client.compiler.block.groupByLoop
 import remex.client.compiler.block.indexOfLoop
-import remex.client.compiler.block.joinLoop
 import remex.client.compiler.block.mapIndexedLoop
 import remex.client.compiler.block.mapLoop
 import remex.client.compiler.block.mapNotNullLoop
@@ -31,10 +30,9 @@ import remex.client.compiler.block.reduceOrNullLoop
 import remex.client.compiler.block.required
 import remex.client.compiler.block.sortedByLoop
 import remex.client.compiler.block.sortedWithLoop
-import remex.client.compiler.block.sumLoop
 import remex.client.compiler.block.takeWhileLoop
+import remex.client.compiler.block.textsLoop
 import remex.client.compiler.reference.PairReferenceImpl
-import remex.client.compiler.reference.bestOrNull
 import remex.client.compiler.reference.chunked
 import remex.client.compiler.reference.copy
 import remex.client.compiler.reference.distinct
@@ -44,8 +42,10 @@ import remex.client.compiler.reference.emptied
 import remex.client.compiler.reference.first
 import remex.client.compiler.reference.firstOrNull
 import remex.client.compiler.reference.getOrNull
+import remex.client.compiler.reference.holdsBuiltins
 import remex.client.compiler.reference.impl
 import remex.client.compiler.reference.intersect
+import remex.client.compiler.reference.joinToString
 import remex.client.compiler.reference.last
 import remex.client.compiler.reference.lastOrNull
 import remex.client.compiler.reference.random
@@ -54,8 +54,10 @@ import remex.client.compiler.reference.shuffled
 import remex.client.compiler.reference.size
 import remex.client.compiler.reference.sorted
 import remex.client.compiler.reference.subtract
+import remex.client.compiler.reference.sum
 import remex.client.compiler.reference.take
 import remex.client.compiler.reference.takeLast
+import remex.client.compiler.reference.textOf
 import remex.client.compiler.reference.toMap
 import remex.client.compiler.reference.toSet
 import remex.client.compiler.reference.unionOf
@@ -85,7 +87,9 @@ import remex.reference.StringReference
 import remex.reference.TypedReference
 import remex.client.stdlib.dsl.UnsupportedOperationException as UnsupportedOperationFault
 
-// The collection functions of the stdlib, like those of kotlin.collections, written with the DSL.
+/**
+ * The collection functions of the stdlib, like those of kotlin.collections, written with the DSL.
+ */
 public interface CollectionFunctions : StdlibClientServiceInlines {
 
     context(provider: StdlibClientService.Provider)
@@ -181,14 +185,20 @@ public interface CollectionFunctions : StdlibClientServiceInlines {
         truncated: StringReference?,
         transform: (BlockScope<Return>.(T) -> StringReference)?
     ): StringReference {
-        return joinLoop(
-            collection = receiver,
+        val collection = receiver.impl
+
+        val texts = if (transform == null && collection.holdsBuiltins) {
+            collection
+        } else {
+            textsLoop(receiver, limit, transform ?: { textOf(it) }).impl
+        }
+
+        return texts.joinToString(
             separator = separator ?: Literal(", "),
             prefix = prefix ?: Literal(""),
-            postfix = postfix,
-            limit = limit,
-            truncated = truncated ?: Literal("..."),
-            transform = transform
+            postfix = postfix ?: Literal(""),
+            limit = limit ?: Literal(-1),
+            truncated = truncated ?: Literal("...")
         )
     }
 
@@ -297,43 +307,44 @@ public interface CollectionFunctions : StdlibClientServiceInlines {
     context(provider: StdlibClientService.Provider)
     override fun <Return> BlockScope<Return>.sumOfByte(
         receiver: CollectionReference<ByteReference>
-    ): IntReference = sumLoop(mapLoop(receiver) { it.ToInt() })
+    ): IntReference = receiver.impl.sum(Literal(0))
 
     context(provider: StdlibClientService.Provider)
     override fun <Return> BlockScope<Return>.sumOfShort(
         receiver: CollectionReference<ShortReference>
-    ): IntReference = sumLoop(mapLoop(receiver) { it.ToInt() })
+    ): IntReference = receiver.impl.sum(Literal(0))
 
     context(provider: StdlibClientService.Provider)
     override fun <Return> BlockScope<Return>.sumOfInt(
         receiver: CollectionReference<IntReference>
-    ): IntReference = sumLoop(receiver)
+    ): IntReference = receiver.impl.sum(Literal(0))
 
     context(provider: StdlibClientService.Provider)
     override fun <Return> BlockScope<Return>.sumOfLong(
         receiver: CollectionReference<LongReference>
-    ): LongReference = sumLoop(receiver)
+    ): LongReference = receiver.impl.sum(Literal(0L))
 
     context(provider: StdlibClientService.Provider)
     override fun <Return> BlockScope<Return>.sumOfFloat(
         receiver: CollectionReference<FloatReference>
-    ): FloatReference = sumLoop(receiver)
+    ): FloatReference = receiver.impl.sum(Literal(0f))
 
     context(provider: StdlibClientService.Provider)
     override fun <Return> BlockScope<Return>.sumOfDouble(
         receiver: CollectionReference<DoubleReference>
-    ): DoubleReference = sumLoop(receiver)
+    ): DoubleReference = receiver.impl.sum(Literal(0.0))
 
     context(provider: StdlibClientService.Provider)
     override fun <Return, T, N : NumberReference<N>> BlockScope<Return>.sumOf(
         receiver: CollectionReference<T>,
         selector: BlockScope<Return>.(T) -> N
-    ): N = sumLoop(mapLoop(receiver, selector))
+    ): N = mapLoop(receiver, selector).impl.sum()
 
+    // An empty collection gives 0.0 / 0.0, which is NaN, like Kotlin.
     context(provider: StdlibClientService.Provider)
     override fun <Return, N : NumberReference<N>> BlockScope<Return>.average(
         receiver: CollectionReference<N>
-    ): DoubleReference = averageLoop(receiver)
+    ): DoubleReference = receiver.impl.sum(Literal(0.0)) / receiver.impl.size.ToDouble()
 
     context(provider: StdlibClientService.Provider)
     override fun <Return, T, K> BlockScope<Return>.distinctBy(
@@ -576,7 +587,7 @@ public interface CollectionFunctions : StdlibClientServiceInlines {
         receiver: CollectionReference<T>,
         destination: C
     ): C {
-        For(receiver) { _, value -> destination.Add(value) }
+        val _ = destination.AddAll(receiver)
         return destination
     }
 
@@ -590,13 +601,13 @@ public interface CollectionFunctions : StdlibClientServiceInlines {
     override fun <Return, T, R : TypedReference<Comparable<*>>> BlockScope<Return>.maxOfOrNull(
         receiver: CollectionReference<T>,
         selector: BlockScope<Return>.(T) -> R
-    ): OptionalReference<R> = mapLoop(receiver, selector).impl.bestOrNull(max = true)
+    ): OptionalReference<R> = bestOrNull(mapLoop(receiver, selector), max = true)
 
     context(provider: StdlibClientService.Provider)
     override fun <Return, T, R : TypedReference<Comparable<*>>> BlockScope<Return>.minOfOrNull(
         receiver: CollectionReference<T>,
         selector: BlockScope<Return>.(T) -> R
-    ): OptionalReference<R> = mapLoop(receiver, selector).impl.bestOrNull(max = false)
+    ): OptionalReference<R> = bestOrNull(mapLoop(receiver, selector), max = false)
 
     context(provider: StdlibClientService.Provider)
     override fun <Return, T, R> BlockScope<Return>.foldIndexed(
@@ -741,22 +752,22 @@ public interface CollectionFunctions : StdlibClientServiceInlines {
     context(provider: StdlibClientService.Provider)
     override fun <Return, T : TypedReference<Comparable<*>>> BlockScope<Return>.max(
         receiver: CollectionReference<T>
-    ): T = required(receiver.impl.bestOrNull(max = true), EMPTY)
+    ): T = required(bestOrNull(receiver, max = true), EMPTY)
 
     context(provider: StdlibClientService.Provider)
     override fun <Return, T : TypedReference<Comparable<*>>> BlockScope<Return>.min(
         receiver: CollectionReference<T>
-    ): T = required(receiver.impl.bestOrNull(max = false), EMPTY)
+    ): T = required(bestOrNull(receiver, max = false), EMPTY)
 
     context(provider: StdlibClientService.Provider)
     override fun <Return, T : TypedReference<Comparable<*>>> BlockScope<Return>.maxOrNull(
         receiver: CollectionReference<T>
-    ): OptionalReference<T> = receiver.impl.bestOrNull(max = true)
+    ): OptionalReference<T> = bestOrNull(receiver, max = true)
 
     context(provider: StdlibClientService.Provider)
     override fun <Return, T : TypedReference<Comparable<*>>> BlockScope<Return>.minOrNull(
         receiver: CollectionReference<T>
-    ): OptionalReference<T> = receiver.impl.bestOrNull(max = false)
+    ): OptionalReference<T> = bestOrNull(receiver, max = false)
 
     context(provider: StdlibClientService.Provider)
     override fun <Return, T> BlockScope<Return>.toList(

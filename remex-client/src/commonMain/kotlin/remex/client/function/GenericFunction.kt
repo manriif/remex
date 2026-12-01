@@ -6,21 +6,32 @@ import remex.adapter.ImportAdapter
 import remex.annotation.RemexGeneratedApi
 import remex.client.invocable.Invocable
 
-// A function with type parameters, registered once like any other. Each call takes the invocable
-// of its adapters, made of those of its type arguments.
+/**
+ * A function with type parameters, registered once like any other. Each call takes the invocable
+ * of its adapters, made of those of its type arguments.
+ */
 @RemexGeneratedApi
 public interface GenericFunction {
 
+    /**
+     * Returns the invocable of the function for the adapters of its type arguments.
+     */
     public fun <Input, Import : Any, Export : Any, Output> invocable(
         importAdapter: ImportAdapter<Input, Import>,
         descriptor: Descriptor<Import>,
         exportAdapter: ExportAdapter<Export, Output>
     ): Invocable<Input, Import, Export, Output>
 
+    /**
+     * Returns the invocable of the function for the adapters of its type arguments.
+     */
     public fun <Export : Any, Output> invocable(
         exportAdapter: ExportAdapter<Export, Output>
     ): Invocable<Unit, Unit, Export, Output>
 
+    /**
+     * Returns the invocable of the function for the adapters of its type arguments.
+     */
     public fun <Input, Import : Any> invocable(
         importAdapter: ImportAdapter<Input, Import>,
         descriptor: Descriptor<Import>

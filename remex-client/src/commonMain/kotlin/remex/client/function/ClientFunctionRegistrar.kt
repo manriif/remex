@@ -6,11 +6,17 @@ import remex.adapter.ImportAdapter
 import remex.annotation.RemexGeneratedApi
 import remex.client.invocable.Invocable
 
-// The receiver is the name of the type a function belongs to, null for a service function.
+/**
+ * The receiver is the name of the type a function belongs to, null for a service function.
+ */
 @RemexGeneratedApi
 public interface ClientFunctionRegistrar {
 
-    public fun <Input, Import : Any, Export : Any, Output> create(
+    /**
+     * Registers the function [name] of [receiver], or of the service itself when it is `null`, with
+     * the adapters of its input and its output.
+     */
+    public fun <Input, Import : Any, Export : Any, Output> register(
         receiver: String?,
         name: String,
         signature: Long,
@@ -20,7 +26,11 @@ public interface ClientFunctionRegistrar {
         exportAdapter: ExportAdapter<Export, Output>,
     ): Invocable<Input, Import, Export, Output>
 
-    public fun <Export : Any, Output> create(
+    /**
+     * Registers the function [name] of [receiver], or of the service itself when it is `null`, with
+     * the adapters of its input and its output.
+     */
+    public fun <Export : Any, Output> register(
         receiver: String?,
         name: String,
         signature: Long,
@@ -28,7 +38,11 @@ public interface ClientFunctionRegistrar {
         exportAdapter: ExportAdapter<Export, Output>,
     ): Invocable<Unit, Unit, Export, Output>
 
-    public fun <Input, Import : Any> create(
+    /**
+     * Registers the function [name] of [receiver], or of the service itself when it is `null`, with
+     * the adapters of its input and its output.
+     */
+    public fun <Input, Import : Any> register(
         receiver: String?,
         name: String,
         signature: Long,
@@ -37,16 +51,22 @@ public interface ClientFunctionRegistrar {
         descriptor: Descriptor<Import>,
     ): Invocable<Input, Import, Unit, Unit>
 
-    public fun create(
+    /**
+     * Registers the function [name] of [receiver], or of the service itself when it is `null`, with
+     * the adapters of its input and its output.
+     */
+    public fun register(
         receiver: String?,
         name: String,
         signature: Long,
         suspend: Boolean
     ): Invocable<Unit, Unit, Unit, Unit>
 
-    // A function with type parameters, whose adapters each call builds from those of its type
-    // arguments.
-    public fun createGeneric(
+    /**
+     * A function with type parameters, whose adapters each call builds from those of its type
+     * arguments.
+     */
+    public fun registerGeneric(
         receiver: String?,
         name: String,
         signature: Long,

@@ -15,7 +15,7 @@ public final class remex/client/adapter/OptionalFieldKt {
 	public static final fun optionalField (Lremex/reference/OptionalReference;Ljava/lang/Object;)Lremex/reference/OptionalReference;
 }
 
-public abstract interface class remex/client/adapter/ReferenceBuiltinAdapter : remex/client/adapter/ReferenceValueAdapter, remex/reference/BuiltinAdapter {
+public abstract interface class remex/client/adapter/ReferenceBuiltinAdapter : remex/adapter/BuiltinAdapter, remex/client/adapter/ReferenceValueAdapter {
 	public abstract fun getNullable ()Lremex/client/adapter/ReferenceValueAdapter;
 }
 
@@ -62,7 +62,10 @@ public abstract interface class remex/client/adapter/ReferenceImporter : remex/a
 	public abstract fun importTriple (Lkotlin/reflect/KProperty1;Lremex/client/adapter/ReferenceImportAdapter;Lremex/client/adapter/ReferenceImportAdapter;Lremex/client/adapter/ReferenceImportAdapter;)Lremex/reference/TripleReference;
 }
 
-public final class remex/client/adapter/ReferenceNullableSealedAdapter : remex/client/adapter/ReferenceTransferAdapter {
+public abstract interface class remex/client/adapter/ReferenceInOutAdapter : remex/adapter/ExportAdapter, remex/client/adapter/ReferenceImportAdapter {
+}
+
+public final class remex/client/adapter/ReferenceNullableSealedAdapter : remex/client/adapter/ReferenceInOutAdapter {
 	public fun <init> (Lremex/adapter/SealedType;)V
 	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
 	public fun convert (Lremex/adapter/Converter;Lremex/reference/SealedReference;)Ljava/lang/Object;
@@ -97,16 +100,13 @@ public final class remex/client/adapter/ReferenceStreamAdapter$Companion {
 	public final fun set (Lremex/client/adapter/ReferenceImportAdapter;)Lremex/client/adapter/ReferenceStreamAdapter;
 }
 
-public abstract interface class remex/client/adapter/ReferenceTransferAdapter : remex/adapter/ExportAdapter, remex/client/adapter/ReferenceImportAdapter {
-}
-
 public final class remex/client/adapter/ReferenceTripleAdapter : remex/client/adapter/ReferenceImportAdapter {
 	public fun <init> (Lremex/client/adapter/ReferenceImportAdapter;Lremex/client/adapter/ReferenceImportAdapter;Lremex/client/adapter/ReferenceImportAdapter;)V
 	public synthetic fun create (Lremex/client/adapter/ReferenceImporter;)Ljava/lang/Object;
 	public fun create (Lremex/client/adapter/ReferenceImporter;)Lremex/reference/TripleReference;
 }
 
-public abstract interface class remex/client/adapter/ReferenceValueAdapter : remex/client/adapter/ReferenceTransferAdapter {
+public abstract interface class remex/client/adapter/ReferenceValueAdapter : remex/client/adapter/ReferenceInOutAdapter {
 	public fun getCollector ()Lremex/client/adapter/ReferenceImportAdapter;
 	public fun getFlow ()Lremex/client/adapter/ReferenceFlowAdapter;
 }
@@ -128,7 +128,7 @@ public final class remex/client/adapter/VarargKt {
 }
 
 public abstract interface class remex/client/composite/ClientCompositeRegistrar {
-	public abstract fun create (JLremex/adapter/Mapper;)V
+	public abstract fun register (JLjava/lang/String;Lremex/adapter/Mapper;)V
 }
 
 public abstract interface annotation class remex/client/dsl/BlockDsl : java/lang/annotation/Annotation {
@@ -4703,7 +4703,7 @@ public final class remex/client/dsl/flow/WhenScope$DefaultImpls {
 }
 
 public abstract interface class remex/client/dsl/literal/LiteralScope : remex/client/dsl/reference/ArrayOperations, remex/client/dsl/reference/BooleanOperations, remex/client/dsl/reference/ByteArrayOperations, remex/client/dsl/reference/ByteOperations, remex/client/dsl/reference/CharOperations, remex/client/dsl/reference/CollectionOperations, remex/client/dsl/reference/CompositeOperations, remex/client/dsl/reference/DoubleOperations, remex/client/dsl/reference/EnumOperations, remex/client/dsl/reference/FloatOperations, remex/client/dsl/reference/IntOperations, remex/client/dsl/reference/ListOperations, remex/client/dsl/reference/LongOperations, remex/client/dsl/reference/MapOperations, remex/client/dsl/reference/NumberOperations, remex/client/dsl/reference/OptionalOperations, remex/client/dsl/reference/PairOperations, remex/client/dsl/reference/SealedOperations, remex/client/dsl/reference/SetOperations, remex/client/dsl/reference/ShortOperations, remex/client/dsl/reference/StringOperations {
-	public abstract fun CompositeLiteral (Ljava/lang/Object;Lremex/adapter/Mapper;Lremex/adapter/TransferAdapter;)Lremex/reference/CompositeReference;
+	public abstract fun CompositeLiteral (Ljava/lang/Object;Lremex/adapter/Mapper;Lremex/adapter/InOutAdapter;)Lremex/reference/CompositeReference;
 	public abstract fun Equals (Lremex/adapter/Twin;Lremex/adapter/Twin;)Lremex/reference/BooleanReference;
 	public abstract fun Literal (B)Lremex/reference/ByteReference;
 	public abstract fun Literal (C)Lremex/reference/CharReference;
@@ -4736,7 +4736,7 @@ public abstract interface class remex/client/dsl/literal/LiteralScope : remex/cl
 	public abstract fun Null (Lkotlin/jvm/internal/StringCompanionObject;)Lremex/reference/OptionalReference;
 	public abstract fun Null (Lkotlin/reflect/KClass;)Lremex/reference/OptionalReference;
 	public abstract fun Null (Lremex/adapter/ExportAdapter;)Lremex/reference/OptionalReference;
-	public abstract fun OptionalCompositeLiteral (Ljava/lang/Object;Lremex/adapter/Mapper;Lremex/adapter/TransferAdapter;)Lremex/reference/OptionalReference;
+	public abstract fun OptionalCompositeLiteral (Ljava/lang/Object;Lremex/adapter/Mapper;Lremex/adapter/InOutAdapter;)Lremex/reference/OptionalReference;
 	public abstract fun ToString (Lremex/adapter/Twin;)Lremex/reference/StringReference;
 	public abstract fun getNull ()Lremex/client/dsl/literal/NullLiterals;
 }
@@ -6259,7 +6259,6 @@ public abstract class remex/client/dsl/reference/JobReference : remex/client/com
 	public abstract fun IsActive ()Lremex/reference/BooleanReference;
 	public abstract fun IsCancelled ()Lremex/reference/BooleanReference;
 	public abstract fun IsCompleted ()Lremex/reference/BooleanReference;
-	public final fun toString ()Ljava/lang/String;
 }
 
 public abstract interface class remex/client/dsl/reference/ListOperations {
@@ -6570,7 +6569,6 @@ public abstract interface class remex/client/dsl/reference/MutableSetReference :
 }
 
 public abstract class remex/client/dsl/reference/MutexReference : remex/client/compiler/reference/ReferenceInternal {
-	public final fun toString ()Ljava/lang/String;
 }
 
 public abstract interface class remex/client/dsl/reference/NumberOperations {
@@ -7066,15 +7064,14 @@ public abstract class remex/client/dsl/reference/ThrowableReference : remex/clie
 	public abstract fun Is (Lremex/client/fault/Catchable;)Lremex/reference/BooleanReference;
 	public abstract fun getCause ()Lremex/reference/OptionalReference;
 	public abstract fun getMessage ()Lremex/reference/OptionalReference;
-	public final fun toString ()Ljava/lang/String;
 }
 
 public abstract interface class remex/client/fault/Catchable {
 }
 
 public abstract interface class remex/client/fault/ClientFaultRegistrar {
-	public abstract fun create (Ljava/lang/String;JLkotlin/reflect/KClass;Lkotlin/reflect/KClass;Lremex/adapter/TransferAdapter;Lremex/client/fault/FaultReconstructor;Lkotlin/jvm/functions/Function1;)Lremex/client/fault/ConcreteCatchable;
-	public abstract fun createAbstract (Ljava/lang/String;JLkotlin/reflect/KClass;Lkotlin/reflect/KClass;Lremex/adapter/ExportDescriptor;)Lremex/client/fault/Catchable;
+	public abstract fun register (Ljava/lang/String;JLkotlin/reflect/KClass;Lkotlin/reflect/KClass;Lremex/adapter/InOutAdapter;Lremex/client/fault/FaultReconstructor;Lkotlin/jvm/functions/Function1;)Lremex/client/fault/ConcreteCatchable;
+	public abstract fun registerAbstract (Ljava/lang/String;JLkotlin/reflect/KClass;Lkotlin/reflect/KClass;Lremex/adapter/ExportDescriptor;)Lremex/client/fault/Catchable;
 }
 
 public abstract interface class remex/client/fault/ConcreteCatchable : remex/client/fault/Catchable {
@@ -7085,11 +7082,11 @@ public abstract interface class remex/client/fault/FaultReconstructor {
 }
 
 public abstract interface class remex/client/function/ClientFunctionRegistrar {
-	public abstract fun create (Ljava/lang/String;Ljava/lang/String;JZ)Lremex/client/invocable/Invocable;
-	public abstract fun create (Ljava/lang/String;Ljava/lang/String;JZLremex/adapter/ExportAdapter;)Lremex/client/invocable/Invocable;
-	public abstract fun create (Ljava/lang/String;Ljava/lang/String;JZLremex/adapter/ImportAdapter;Lremex/adapter/Descriptor;)Lremex/client/invocable/Invocable;
-	public abstract fun create (Ljava/lang/String;Ljava/lang/String;JZLremex/adapter/ImportAdapter;Lremex/adapter/Descriptor;Lremex/adapter/ExportAdapter;)Lremex/client/invocable/Invocable;
-	public abstract fun createGeneric (Ljava/lang/String;Ljava/lang/String;JZ)Lremex/client/function/GenericFunction;
+	public abstract fun register (Ljava/lang/String;Ljava/lang/String;JZ)Lremex/client/invocable/Invocable;
+	public abstract fun register (Ljava/lang/String;Ljava/lang/String;JZLremex/adapter/ExportAdapter;)Lremex/client/invocable/Invocable;
+	public abstract fun register (Ljava/lang/String;Ljava/lang/String;JZLremex/adapter/ImportAdapter;Lremex/adapter/Descriptor;)Lremex/client/invocable/Invocable;
+	public abstract fun register (Ljava/lang/String;Ljava/lang/String;JZLremex/adapter/ImportAdapter;Lremex/adapter/Descriptor;Lremex/adapter/ExportAdapter;)Lremex/client/invocable/Invocable;
+	public abstract fun registerGeneric (Ljava/lang/String;Ljava/lang/String;JZ)Lremex/client/function/GenericFunction;
 }
 
 public abstract interface class remex/client/function/GenericFunction {
@@ -7195,18 +7192,28 @@ public final class remex/client/program/ProgramStackTrace : java/lang/Throwable 
 	public final fun getFrames ()Ljava/util/List;
 }
 
-public abstract interface class remex/client/service/ClientServiceFactory {
-	public abstract fun create (Ljava/lang/Object;Lremex/client/service/ClientServiceRegistrars;)Ljava/lang/Object;
+public abstract interface class remex/client/service/ClientCaseRegistrar {
+	public abstract fun register (JLjava/util/List;)V
 }
 
-public abstract interface class remex/client/service/ClientServiceRegistrar {
-	public abstract fun register (Ljava/lang/String;Ljava/lang/Object;Lremex/client/service/ClientServiceFactory;)Ljava/lang/Object;
-}
-
-public abstract interface class remex/client/service/ClientServiceRegistrars {
+public abstract interface class remex/client/service/ClientEntryRegistrars {
+	public abstract fun getCases ()Lremex/client/service/ClientCaseRegistrar;
 	public abstract fun getComposites ()Lremex/client/composite/ClientCompositeRegistrar;
 	public abstract fun getFaults ()Lremex/client/fault/ClientFaultRegistrar;
 	public abstract fun getFunctions ()Lremex/client/function/ClientFunctionRegistrar;
+	public abstract fun getModels ()Lremex/client/service/ClientModelRegistrar;
+}
+
+public abstract interface class remex/client/service/ClientModelRegistrar {
+	public abstract fun register (JLjava/lang/String;Ljava/util/List;)V
+}
+
+public abstract interface class remex/client/service/ClientServiceRegistrar {
+	public abstract fun register (Ljava/lang/String;Ljava/lang/Object;Lremex/client/service/ClientStubFactory;)Ljava/lang/Object;
+}
+
+public abstract interface class remex/client/service/ClientStubFactory {
+	public abstract fun create (Ljava/lang/Object;Lremex/client/service/ClientEntryRegistrars;)Ljava/lang/Object;
 }
 
 public abstract interface class remex/client/service/ServiceContainer {
@@ -8219,9 +8226,9 @@ public final class remex/client/stdlib/StdlibClientService : remex/client/stdlib
 	public fun zip (Lremex/client/stdlib/StdlibClientService$Provider;Lremex/client/dsl/BlockScope;Lremex/reference/CollectionReference;Lremex/reference/CollectionReference;Lkotlin/jvm/functions/Function3;)Lremex/reference/ListReference;
 }
 
-public final class remex/client/stdlib/StdlibClientService$Companion : remex/client/service/ClientServiceFactory {
-	public synthetic fun create (Ljava/lang/Object;Lremex/client/service/ClientServiceRegistrars;)Ljava/lang/Object;
-	public final fun create (Lremex/client/stdlib/StdlibClientService;Lremex/client/service/ClientServiceRegistrars;)Lremex/client/stdlib/StdlibClientService$Stub;
+public final class remex/client/stdlib/StdlibClientService$Companion : remex/client/service/ClientStubFactory {
+	public synthetic fun create (Ljava/lang/Object;Lremex/client/service/ClientEntryRegistrars;)Ljava/lang/Object;
+	public final fun create (Lremex/client/stdlib/StdlibClientService;Lremex/client/service/ClientEntryRegistrars;)Lremex/client/stdlib/StdlibClientService$Stub;
 }
 
 public abstract interface class remex/client/stdlib/StdlibClientService$Provider {

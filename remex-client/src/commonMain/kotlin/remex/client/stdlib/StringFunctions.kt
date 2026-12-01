@@ -14,7 +14,9 @@ import remex.reference.IntReference
 import remex.reference.ListReference
 import remex.reference.StringReference
 
-// The string functions of the stdlib, like those of kotlin.text.
+/**
+ * The string functions of the stdlib, like those of kotlin.text.
+ */
 public interface StringFunctions : StdlibClientServiceInlines {
 
     context(provider: StdlibClientService.Provider)

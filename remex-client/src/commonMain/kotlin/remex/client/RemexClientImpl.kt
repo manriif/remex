@@ -12,7 +12,7 @@ import remex.transport.ClientTransport
 import remex.utils.closeable.AtomicCloseableScope
 
 internal class RemexClientImpl<Services>(
-    factory: ClientEnvironmentFactory<Services>,
+    environment: ClientEnvironmentFactory<Services>,
     transport: ClientTransport,
     coroutineContext: CoroutineContext
 ) : RemexClient<Services>,
@@ -27,7 +27,7 @@ internal class RemexClientImpl<Services>(
 
     init {
         val registeredServices = buildList {
-            services = factory.create(invoker, this)
+            services = environment.create(invoker, this)
         }
 
         programs = ProgramFactoryImpl(invoker, services)
