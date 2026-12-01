@@ -2,7 +2,9 @@ package remex.client.stream
 
 import remex.transport.Reader
 
-// Answers what the server asks about the flows, collectors and callbacks of an execution.
+/**
+ * Answers what the server asks about the flows, collectors and callbacks of an execution.
+ */
 internal interface ExecutionStreams {
 
     suspend fun open(message: Reader)
@@ -16,8 +18,10 @@ internal interface ExecutionStreams {
     fun call(message: Reader)
 }
 
-// The streams of a program whose input has no flow, collector or callback, which the server never
-// asks about.
+/**
+ * The streams of a program whose input has no flow, collector or callback, which the server never
+ * asks about.
+ */
 internal object NoStreams : ExecutionStreams {
 
     override suspend fun open(message: Reader) = unexpected()

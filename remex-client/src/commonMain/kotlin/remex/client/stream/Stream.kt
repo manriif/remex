@@ -4,7 +4,9 @@ import kotlinx.coroutines.flow.Flow
 import remex.client.field.FieldEncoder
 import remex.client.field.FieldGetter
 
-// The adapter of its elements finds their layout again in a flow nesting itself.
+/**
+ * The adapter of its elements finds their layout again in a flow nesting itself.
+ */
 internal class Stream<Input, T>(
     private val getter: FieldGetter<Input, Flow<T>>,
     val adapter: Any,

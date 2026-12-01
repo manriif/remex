@@ -22,13 +22,16 @@ import remex.internal.session.Refusal
 import remex.transport.ClientConnection
 import remex.transport.ClientTransport
 import remex.transport.Reader
+import remex.transport.RemexTransportApi
 import remex.transport.Writer
 import remex.utils.closeable.AtomicCloseableScope
 import remex.utils.concurrent.SingleConsumerQueue
 import remex.utils.concurrent.SpinLock
 
-// One connection after its handshake, with the programs installed through it.
-// The resource session is the id the server stamps the resources it keeps for this one.
+/**
+ * One connection after its handshake, with the programs installed through it.
+ * The resource session is the id the server stamps the resources it keeps for this one.
+ */
 internal class ClientSession private constructor(
     private val connection: ClientConnection,
     private val services: List<RegisteredService>,
@@ -74,8 +77,10 @@ internal class ClientSession private constructor(
 
     suspend fun release(id: Long) = tell(Release, id)
 
-    // Sent once per session, before the first invocation of the program: its hash, so a server
-    // that knows it runs it without its binary crossing again.
+    /**
+     * Sent once per session, before the first invocation of the program: its hash, so a server
+     * that knows it runs it without its binary crossing again.
+     */
     suspend fun install(program: CompiledProgram<*, *, *>) {
         val identifier = program.identifier
 
@@ -108,9 +113,11 @@ internal class ClientSession private constructor(
         }
     }
 
-    // Gives the block an invocation id and the messages the server sends for it.
-    // A block leaving early, cancelled or failing, cancels the invocation on the server, without
-    // any guarantee. The server ignores it for an invocation that already ended.
+    /**
+     * Gives the block an invocation id and the messages the server sends for it.
+     * A block leaving early, cancelled or failing, cancels the invocation on the server, without
+     * any guarantee. The server ignores it for an invocation that already ended.
+     */
     suspend fun <R> exchange(
         block: suspend (id: Long, inbox: SingleConsumerQueue<Incoming>) -> R
     ): R {
@@ -150,7 +157,9 @@ internal class ClientSession private constructor(
         }
     }
 
-    // The fault that fits a throwable, then its cause when there is one, down to the root cause.
+    /**
+     * The fault that fits a throwable, then its cause when there is one, down to the root cause.
+     */
     fun encodeFault(writer: Writer, throwable: Throwable) {
         services.match(throwable).encode(writer, this)
 
@@ -159,12 +168,15 @@ internal class ClientSession private constructor(
         cause?.let { encodeFault(writer, it) }
     }
 
-    // A known fault the program raised, then its cause when there is one, down to the root cause.
-    // Each carries the source line the program raised it at, when the program has source
-    // positions.
+    /**
+     * A known fault the program raised, then its cause when there is one, down to the root cause.
+     * Each carries the source line the program raised it at, when the program has source
+     * positions.
+     */
     fun fault(message: Reader, program: CompiledProgram<*, *, *>): Throwable {
         val origin = message.decodeList { readInt() }
         val service = services[message.readShort().toInt()]
+
         // The server only sends concrete faults this client declared.
         val catchable = service.faults[message.readShort().toInt()] as? CatchableImpl.Concrete
             ?: error("The server sent an abstract fault")
@@ -230,6 +242,7 @@ internal class ClientSession private constructor(
 
     companion object {
 
+        @OptIn(RemexTransportApi::class)
         suspend fun open(
             transport: ClientTransport,
             services: List<RegisteredService>,
@@ -256,13 +269,15 @@ internal class ClientSession private constructor(
 
         // The protocol version comes first, so an incompatible server stops before the rest.
         // A function or a fault is its signature, which holds its name and its wire types, and a
-        // function its receiver too. An ancestor of a fault is its namespace and identifier.
+        // function its receiver too. An ancestor of a fault is its namespace and identifier. The
+        // cases of an enum or a sealed hierarchy follow the order of their positions here, and the
+        // fields of a model the order of its primary constructor.
         private fun Writer.handshake(services: List<RegisteredService>) {
             writeShort(Protocol.VERSION)
 
             encodeCollection(services) { service ->
                 writeString(service.id)
-                encodeCollection(service.functionSignatures) { writeLong(it.signature) }
+                encodeCollection(service.functions) { writeLong(it.signature) }
 
                 encodeCollection(service.faults) { fault ->
                     writeLong(fault.signature)
@@ -272,6 +287,18 @@ internal class ClientSession private constructor(
                         writeShort(ancestor.identifier)
                     }
                 }
+
+                encodeCollection(service.cases) { cases ->
+                    writeLong(cases.key)
+                    encodeCollection(cases.cases) { writeLong(it) }
+                }
+
+                encodeCollection(service.models) { model ->
+                    writeLong(model.key)
+                    encodeCollection(model.fields) { writeLong(it) }
+                }
+
+                encodeCollection(service.composites) { writeLong(it.key) }
             }
         }
 
@@ -291,7 +318,7 @@ internal class ClientSession private constructor(
 
             is Refusal.Function -> {
                 val service = this[refusal.service.toInt()]
-                val function = service.functionSignatures[refusal.function]
+                val function = service.functions[refusal.function]
                 val name = function.receiver?.let { "$it.${function.name}" } ?: function.name
 
                 "Function $name of service ${service.id} is not offered, or has another " +
@@ -300,14 +327,25 @@ internal class ClientSession private constructor(
 
             is Refusal.Fault -> {
                 val service = this[refusal.service.toInt()]
-                val fault = "Fault ${service.faults[refusal.fault].name} at ${refusal.fault}"
+                val fault = service.faults[refusal.fault].name
 
-                if (refusal.offered) {
-                    "$fault of service ${service.id} is another fault or has other fields on the " +
-                            "server"
-                } else {
-                    "$fault of service ${service.id} is not offered"
-                }
+                "Fault $fault of service ${service.id} is not offered"
+            }
+
+            is Refusal.Model -> {
+                val service = this[refusal.service.toInt()]
+                val model = service.models[refusal.model].name
+
+                "Model $model of service ${service.id} has fields that the server lacks, or in " +
+                        "another order"
+            }
+
+            is Refusal.Composite -> {
+                val service = this[refusal.service.toInt()]
+                val composite = service.composites[refusal.composite].name
+
+                "Composite $composite of service ${service.id} is not declared by the server, " +
+                        "or with another mapper or transfer"
             }
 
             is Refusal.Ancestor -> {

@@ -7,9 +7,11 @@ import remex.client.service.RegisteredService
 import remex.transport.ClientTransport
 import remex.utils.concurrent.SpinLock
 
-// Shares one session between the running invocations.
-// Its connection is told when invocations start and stop, the transport decides what to do then.
-// A closed session is replaced by a new one at the next invocation.
+/**
+ * Shares one session between the running invocations.
+ * Its connection is told when invocations start and stop, the transport decides what to do then.
+ * A closed session is replaced by a new one at the next invocation.
+ */
 internal class SessionManager(
     private val transport: ClientTransport,
     private val services: List<RegisteredService>,

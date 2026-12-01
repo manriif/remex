@@ -31,8 +31,10 @@ import remex.utils.concurrent.DefaultDispatcher
 import remex.utils.concurrent.SingleConsumerQueue
 import kotlin.math.max
 
-// Serves the flows and collectors of one invocation to the server.
-// A failing flow or collector fails only where the program uses it, with the fault that fits.
+/**
+ * Serves the flows and collectors of one invocation to the server.
+ * A failing flow or collector fails only where the program uses it, with the fault that fits.
+ */
 internal class InvocationStreams<Input>(
     private val program: CompiledProgram<Input, *, *>,
     private val input: Input,
@@ -108,6 +110,7 @@ internal class InvocationStreams<Input>(
 
         @Suppress("UNCHECKED_CAST")
         val adapter = target.adapter as ExportAdapter<Any?, Any?>
+
         val collector: FlowCollector<Any?> = checkNotNull(target.collector(input)) {
             "The server emitted to collector $index, which the input does not give"
         }
@@ -235,6 +238,7 @@ internal class InvocationStreams<Input>(
         private var keptFrom = 0
 
         private val producer = scope.launch {
+            @Suppress("CanBeVal")
             var credit = capacity
 
             val failure = try {
@@ -353,7 +357,9 @@ private fun CoroutineScope.launchSending(block: suspend CoroutineScope.() -> Uni
 // Collectors
 ///////////////////////////////////////////////////////////////////////////
 
-// How far the server runs ahead of each collector of the input, sent with the execution.
+/**
+ * How far the server runs ahead of each collector of the input, sent with the execution.
+ */
 internal fun <Input> Writer.encodeCollectors(
     program: CompiledProgram<Input, *, *>,
     input: Input,
