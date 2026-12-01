@@ -1,7 +1,7 @@
 package remex.client.fault
 
 import remex.adapter.ExportDescriptor
-import remex.adapter.TransferAdapter
+import remex.adapter.InOutAdapter
 import remex.client.toShortChecking
 import remex.utils.closeable.CloseableScope
 import kotlin.reflect.KClass
@@ -20,12 +20,12 @@ internal class ClientFaultRegistrarImpl(
         fault
     }
 
-    override fun <Model : Any, Export : Any> create(
+    override fun <Model : Any, Export : Any> register(
         name: String,
         signature: Long,
         model: KClass<Model>,
         parent: KClass<*>?,
-        adapter: TransferAdapter<Model, Export>,
+        adapter: InOutAdapter<Model, Export>,
         reconstructor: FaultReconstructor<Model>,
         match: (throwable: Throwable) -> Model?
     ): ConcreteCatchable<Model, Export> = add { identifier ->
@@ -42,7 +42,7 @@ internal class ClientFaultRegistrarImpl(
         )
     }
 
-    override fun <Model : Any, Export : Any> createAbstract(
+    override fun <Model : Any, Export : Any> registerAbstract(
         name: String,
         signature: Long,
         model: KClass<Model>,

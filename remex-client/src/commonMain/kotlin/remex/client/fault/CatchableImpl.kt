@@ -1,7 +1,7 @@
 package remex.client.fault
 
 import remex.adapter.ExportDescriptor
-import remex.adapter.TransferAdapter
+import remex.adapter.InOutAdapter
 import remex.client.compiler.reference.operand.encoders
 import remex.client.field.FieldEncoder
 import remex.client.field.decodeLeaves
@@ -19,11 +19,15 @@ internal sealed class CatchableImpl<Model : Any, Export>(
     val parent: KClass<*>?
 ) : Catchable<Model, Export> {
 
-    // Describes the fields a catch reads.
+    /**
+     * Describes the fields a catch reads.
+     */
     abstract val exportDescriptor: ExportDescriptor<Export>
 
-    // A fault the server sends, which the client rebuilds.
-    // The client sends one back for the throwable of a failing stream.
+    /**
+     * A fault the server sends, which the client rebuilds.
+     * The client sends one back for the throwable of a failing stream.
+     */
     class Concrete<Model : Any, Export>(
         name: String,
         signature: Long,
@@ -31,7 +35,7 @@ internal sealed class CatchableImpl<Model : Any, Export>(
         identifier: Short,
         model: KClass<Model>,
         parent: KClass<*>?,
-        private val adapter: TransferAdapter<Model, Export>,
+        private val adapter: InOutAdapter<Model, Export>,
         private val reconstructor: FaultReconstructor<Model>,
         private val matcher: (throwable: Throwable) -> Model?
     ) : CatchableImpl<Model, Export>(name, signature, namespace, identifier, model, parent),
@@ -56,7 +60,9 @@ internal sealed class CatchableImpl<Model : Any, Export>(
             model.safeCast(value)?.let { FaultMatch(this, it) }
     }
 
-    // A group of faults, only caught.
+    /**
+     * A group of faults, only caught.
+     */
     class Abstract<Model : Any, Export>(
         name: String,
         signature: Long,

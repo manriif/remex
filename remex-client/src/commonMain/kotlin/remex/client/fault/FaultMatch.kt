@@ -7,13 +7,17 @@ import remex.internal.session.encodeLeaf
 import remex.stdlib.STDLIB_SERVICE
 import remex.transport.Writer
 
-// A concrete fault that fits a throwable, with its model.
+/**
+ * A concrete fault that fits a throwable, with its model.
+ */
 internal class FaultMatch<Model : Any>(
     val fault: CatchableImpl.Concrete<Model, *>,
     val model: Model
 ) {
 
-    // The fault, then its typed leaves, as the server reads a fault it receives.
+    /**
+     * The fault, then its typed leaves, as the server reads a fault it receives.
+     */
     fun encode(writer: Writer, session: ClientSession) {
         writer.writeShort(fault.namespace)
         writer.writeShort(fault.identifier)
@@ -25,8 +29,10 @@ internal class FaultMatch<Model : Any>(
 // Matching
 ///////////////////////////////////////////////////////////////////////////
 
-// The most specific fault that fits, like on the server. The faults of the services come first.
-// The stdlib faults are tried only when none of them fits, and the stdlib throwable fits any.
+/**
+ * The most specific fault that fits, like on the server. The faults of the services come first.
+ * The stdlib faults are tried only when none of them fits, and the stdlib throwable fits any.
+ */
 internal fun List<RegisteredService>.match(throwable: Throwable): FaultMatch<*> {
     val (stdlib, own) = partition { it.id == STDLIB_SERVICE }
 
@@ -55,7 +61,9 @@ private fun List<RegisteredService>.match(
     }
 }
 
-// The ancestors of a fault, nearest first. A parent is in the same service or in the stdlib one.
+/**
+ * The ancestors of a fault, nearest first. A parent is in the same service or in the stdlib one.
+ */
 internal fun List<RegisteredService>.ancestors(
     fault: CatchableImpl<*, *>
 ): List<CatchableImpl<*, *>> {
