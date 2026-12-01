@@ -56,55 +56,6 @@ internal class LayoutExporter<Export>(
     private fun <T> nested(adapter: ExportAdapter<T, *>): T =
         adapter.run { LayoutExporter<T>(layouts, leaves).describe() }
 
-    override fun <T> exportModel(property: KProperty1<Export, T>, adapter: ExportAdapter<T, *>): T =
-        nested(adapter)
-
-    override fun <A, B> exportPair(
-        property: KProperty1<Export, PairReference<A, B>>,
-        first: ExportAdapter<A, *>,
-        second: ExportAdapter<B, *>
-    ): PairReference<A, B> = PairReferenceImpl(nested(first), nested(second))
-
-    override fun <A, B, C> exportTriple(
-        property: KProperty1<Export, TripleReference<A, B, C>>,
-        first: ExportAdapter<A, *>,
-        second: ExportAdapter<B, *>,
-        third: ExportAdapter<C, *>
-    ): TripleReference<A, B, C> = TripleReferenceImpl(nested(first), nested(second), nested(third))
-
-    override fun <T> exportFlow(
-        property: KProperty1<Export, FlowReference<T>>,
-        adapter: ExportAdapter<T, *>
-    ): FlowReference<T> = leaf(
-        Layout.Flow(layouts.exported(adapter), nullable = false),
-        FlowReferenceImpl(LaidOut) { error(LAID_OUT) }
-    )
-
-    // One leaf, the group of the leaves of its adapter.
-    override fun <T> exportGeneric(
-        property: KProperty1<Export, T>,
-        adapter: ExportAdapter<T, *>
-    ): T = leaf(
-        Layout.Sealed(GENERIC_CASE, listOf(layouts.exported(adapter)), nullable = false),
-        adapter.shape()
-    )
-
-    override fun <M> exportSealed(
-        property: KProperty1<Export, SealedReference<M>>,
-        type: SealedType<M>
-    ): SealedReference<M> = leaf(
-        layouts.exported(type, nullable = false),
-        SealedReferenceImpl(LaidOut, nullable = false, type)
-    )
-
-    override fun <M> exportOptionalSealed(
-        property: KProperty1<Export, SealedReference<M?>>,
-        type: SealedType<M>
-    ): SealedReference<M?> = leaf(
-        layouts.exported(type, nullable = true),
-        SealedReferenceImpl(LaidOut, nullable = true, type)
-    )
-
     override fun <P : BuiltinReference<P>> exportRegular(
         property: KProperty1<Export, P>,
         type: BuiltinType<*, P>
@@ -116,19 +67,24 @@ internal class LayoutExporter<Export>(
     ): OptionalReference<P> =
         leaf(Layout.Value(type.valueType, nullable = true), OptionalReferenceImpl.of(type, LaidOut))
 
-    override fun <T> exportResource(
-        property: KProperty1<Export, ResourceReference<T>>
-    ): ResourceReference<T> = leaf(Layout.Resource(false), ResourceReferenceImpl(LaidOut))
+    ///////////////////////////////////////////////////////////////////////////
+    // Handle
+    ///////////////////////////////////////////////////////////////////////////
 
     override fun <T> exportHandle(
         property: KProperty1<Export, HandleReference<T>>
     ): HandleReference<T> = error("A handle never leaves the server")
 
-    override fun <T, M : Mapper<*, *>, P> exportComposite(
-        property: KProperty1<Export, CompositeReference<T, M>>,
-        mapper: Mapper<T, *>,
-        transfer: InOutAdapter<*, P>
-    ): CompositeReference<T, M> = CompositeReferenceImpl(nested(transfer), mapper)
+    override fun <T> exportResource(
+        property: KProperty1<Export, ResourceReference<T>>
+    ): ResourceReference<T> = leaf(Layout.Resource(false), ResourceReferenceImpl(LaidOut))
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Model
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun <T> exportModel(property: KProperty1<Export, T>, adapter: ExportAdapter<T, *>): T =
+        nested(adapter)
 
     // The presence, then the model, whose leaves cross only when it is present, so they keep their
     // own nullability.
@@ -144,6 +100,31 @@ internal class LayoutExporter<Export>(
 
         return OptionalReferenceImpl.presence(LaidOut, model)
     }
+
+    // One leaf, the group of the leaves of its adapter.
+    override fun <T> exportGeneric(
+        property: KProperty1<Export, T>,
+        adapter: ExportAdapter<T, *>
+    ): T = leaf(
+        Layout.Sealed(GENERIC_CASE, listOf(layouts.exported(adapter)), nullable = false),
+        adapter.shape()
+    )
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Flow
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun <T> exportFlow(
+        property: KProperty1<Export, FlowReference<T>>,
+        adapter: ExportAdapter<T, *>
+    ): FlowReference<T> = leaf(
+        Layout.Flow(layouts.exported(adapter), nullable = false),
+        FlowReferenceImpl(LaidOut) { error(LAID_OUT) }
+    )
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Collection
+    ///////////////////////////////////////////////////////////////////////////
 
     private fun <T, C> collection(
         kind: ValueType.Elements,
@@ -180,6 +161,49 @@ internal class LayoutExporter<Export>(
             value = { _, _ -> error(LAID_OUT) }
         )
     )
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Tuple
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun <A, B> exportPair(
+        property: KProperty1<Export, PairReference<A, B>>,
+        first: ExportAdapter<A, *>,
+        second: ExportAdapter<B, *>
+    ): PairReference<A, B> = PairReferenceImpl(nested(first), nested(second))
+
+    override fun <A, B, C> exportTriple(
+        property: KProperty1<Export, TripleReference<A, B, C>>,
+        first: ExportAdapter<A, *>,
+        second: ExportAdapter<B, *>,
+        third: ExportAdapter<C, *>
+    ): TripleReference<A, B, C> = TripleReferenceImpl(nested(first), nested(second), nested(third))
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Composite
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun <M> exportSealed(
+        property: KProperty1<Export, SealedReference<M>>,
+        type: SealedType<M>
+    ): SealedReference<M> = leaf(
+        layouts.exported(type, nullable = false),
+        SealedReferenceImpl(LaidOut, nullable = false, type)
+    )
+
+    override fun <M> exportOptionalSealed(
+        property: KProperty1<Export, SealedReference<M?>>,
+        type: SealedType<M>
+    ): SealedReference<M?> = leaf(
+        layouts.exported(type, nullable = true),
+        SealedReferenceImpl(LaidOut, nullable = true, type)
+    )
+
+    override fun <T, M : Mapper<*, *>, P> exportComposite(
+        property: KProperty1<Export, CompositeReference<T, M>>,
+        mapper: Mapper<T, *>,
+        transfer: InOutAdapter<*, P>
+    ): CompositeReference<T, M> = CompositeReferenceImpl(nested(transfer), mapper)
 }
 
 // The operand of every leaf of a laid out export, which never enters a program.

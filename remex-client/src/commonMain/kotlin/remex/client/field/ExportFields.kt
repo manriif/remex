@@ -46,6 +46,10 @@ internal fun interface ExportFields<Root> {
 
     fun add(path: String, valueType: ValueType<*>, getter: FieldGetter<Root, Reference?>): Operand
 
+    ///////////////////////////////////////////////////////////////////////////
+    // Companion
+    ///////////////////////////////////////////////////////////////////////////
+
     companion object {
 
         // Into new locals, which the invocable writes before returning.
@@ -115,11 +119,108 @@ private class LeafExporter<Export>(
     private fun <P : Reference> leaf(property: KProperty1<Export, P>): P =
         get(property).also(leaves::add)
 
+    override fun <P : BuiltinReference<P>> exportRegular(
+        property: KProperty1<Export, P>,
+        type: BuiltinType<*, P>
+    ): P = leaf(property)
+
+    override fun <P : BuiltinReference<P>> exportOptional(
+        property: KProperty1<Export, OptionalReference<P>>,
+        type: BuiltinType<*, P>
+    ): OptionalReference<P> = leaf(property)
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Handle
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun <T> exportHandle(
+        property: KProperty1<Export, HandleReference<T>>
+    ): HandleReference<T> = leaf(property)
+
+    override fun <T> exportResource(
+        property: KProperty1<Export, ResourceReference<T>>
+    ): ResourceReference<T> = leaf(property)
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Model
+    ///////////////////////////////////////////////////////////////////////////
+
     override fun <T> exportModel(property: KProperty1<Export, T>, adapter: ExportAdapter<T, *>): T {
         val model = get(property)
         val _ = adapter.run { LeafExporter(model, leaves).describe() }
         return model
     }
+
+    // The presence, then the leaves of the model. An adapter describing an optional takes the value
+    // of a defaulted nullable field, given even when null.
+    override fun <T> exportOptionalModel(
+        property: KProperty1<Export, OptionalReference<T>>,
+        adapter: ExportAdapter<T, *>
+    ): OptionalReference<T> {
+        val value = get(property)
+        leaves.add(presenceOf(value, adapter))
+
+        @Suppress("UNCHECKED_CAST")
+        val _ = adapter.run { LeafExporter(modelOf(value) as T, leaves).describe() }
+
+        return value
+    }
+
+    // The group of the leaves of the value.
+    override fun <T> exportGeneric(
+        property: KProperty1<Export, T>,
+        adapter: ExportAdapter<T, *>
+    ): T {
+        val value = get(property)
+        leaves += genericLeaf(adapter.leaves(value))
+
+        return value
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Flow
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun <T> exportFlow(
+        property: KProperty1<Export, FlowReference<T>>,
+        adapter: ExportAdapter<T, *>
+    ): FlowReference<T> = leaf(property)
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Collection
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun <T> exportList(
+        property: KProperty1<Export, ListReference<T>>,
+        adapter: ExportAdapter<T, *>
+    ): ListReference<T> = leaf(property)
+
+    override fun <T> exportSet(
+        property: KProperty1<Export, SetReference<T>>,
+        adapter: ExportAdapter<T, *>
+    ): SetReference<T> = leaf(property)
+
+    override fun <K, V> exportMap(
+        property: KProperty1<Export, MapReference<K, V>>,
+        key: ExportAdapter<K, *>,
+        value: ExportAdapter<V, *>
+    ): MapReference<K, V> = leaf(property)
+
+    override fun <T> exportArray(
+        property: KProperty1<Export, ArrayReference<T>>,
+        adapter: ExportAdapter<T, *>
+    ): ArrayReference<T> = leaf(property)
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Tuple
+    ///////////////////////////////////////////////////////////////////////////
+
+    // Null below an absent nullable model.
+    private fun <A, B> partsOf(pair: PairReference<A, B>?): PairReferenceImpl<A, B>? = pair?.impl
+
+    private fun <A, B, C> partsOf(
+        triple: TripleReference<A, B, C>?
+    ): TripleReferenceImpl<A, B, C>? = triple?.impl
 
     override fun <A, B> exportPair(
         property: KProperty1<Export, PairReference<A, B>>,
@@ -149,21 +250,9 @@ private class LeafExporter<Export>(
         return triple
     }
 
-    override fun <T> exportFlow(
-        property: KProperty1<Export, FlowReference<T>>,
-        adapter: ExportAdapter<T, *>
-    ): FlowReference<T> = leaf(property)
-
-    // The group of the leaves of the value.
-    override fun <T> exportGeneric(
-        property: KProperty1<Export, T>,
-        adapter: ExportAdapter<T, *>
-    ): T {
-        val value = get(property)
-        leaves += genericLeaf(adapter.leaves(value))
-
-        return value
-    }
+    ///////////////////////////////////////////////////////////////////////////
+    // Composite
+    ///////////////////////////////////////////////////////////////////////////
 
     override fun <M> exportSealed(
         property: KProperty1<Export, SealedReference<M>>,
@@ -174,47 +263,6 @@ private class LeafExporter<Export>(
         property: KProperty1<Export, SealedReference<M?>>,
         type: SealedType<M>
     ): SealedReference<M?> = leaf(property)
-
-    // Null below an absent nullable model.
-    private fun <A, B> partsOf(pair: PairReference<A, B>?): PairReferenceImpl<A, B>? = pair?.impl
-
-    private fun <A, B, C> partsOf(
-        triple: TripleReference<A, B, C>?
-    ): TripleReferenceImpl<A, B, C>? = triple?.impl
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Regular
-    ///////////////////////////////////////////////////////////////////////////
-
-    override fun <P : BuiltinReference<P>> exportRegular(
-        property: KProperty1<Export, P>,
-        type: BuiltinType<*, P>
-    ): P = leaf(property)
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Optional
-    ///////////////////////////////////////////////////////////////////////////
-
-    override fun <P : BuiltinReference<P>> exportOptional(
-        property: KProperty1<Export, OptionalReference<P>>,
-        type: BuiltinType<*, P>
-    ): OptionalReference<P> = leaf(property)
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Handle
-    ///////////////////////////////////////////////////////////////////////////
-
-    override fun <T> exportResource(
-        property: KProperty1<Export, ResourceReference<T>>
-    ): ResourceReference<T> = leaf(property)
-
-    override fun <T> exportHandle(
-        property: KProperty1<Export, HandleReference<T>>
-    ): HandleReference<T> = leaf(property)
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Composite
-    ///////////////////////////////////////////////////////////////////////////
 
     // The leaves of a composite are those of its transfer.
     @Suppress("UNCHECKED_CAST")
@@ -227,48 +275,4 @@ private class LeafExporter<Export>(
         val _ = transfer.run { LeafExporter(transferOf(composite) as P, leaves).describe() }
         return composite
     }
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Optional model
-    ///////////////////////////////////////////////////////////////////////////
-
-    // The presence, then the leaves of the model. An adapter describing an optional takes the value
-    // of a defaulted nullable field, given even when null.
-    override fun <T> exportOptionalModel(
-        property: KProperty1<Export, OptionalReference<T>>,
-        adapter: ExportAdapter<T, *>
-    ): OptionalReference<T> {
-        val value = get(property)
-        leaves.add(presenceOf(value, adapter))
-
-        @Suppress("UNCHECKED_CAST")
-        val _ = adapter.run { LeafExporter(modelOf(value) as T, leaves).describe() }
-
-        return value
-    }
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Collection
-    ///////////////////////////////////////////////////////////////////////////
-
-    override fun <T> exportList(
-        property: KProperty1<Export, ListReference<T>>,
-        adapter: ExportAdapter<T, *>
-    ): ListReference<T> = leaf(property)
-
-    override fun <T> exportSet(
-        property: KProperty1<Export, SetReference<T>>,
-        adapter: ExportAdapter<T, *>
-    ): SetReference<T> = leaf(property)
-
-    override fun <K, V> exportMap(
-        property: KProperty1<Export, MapReference<K, V>>,
-        key: ExportAdapter<K, *>,
-        value: ExportAdapter<V, *>
-    ): MapReference<K, V> = leaf(property)
-
-    override fun <T> exportArray(
-        property: KProperty1<Export, ArrayReference<T>>,
-        adapter: ExportAdapter<T, *>
-    ): ArrayReference<T> = leaf(property)
 }

@@ -21,8 +21,10 @@ public class ServerLimits(
     public val invocations: Int = 64,
 
     /**
-     * How many instructions an invocation runs. Each flow element that it exchanges with the
-     * client gives them back, so a long subscription goes on while a runaway loop stops.
+     * How many instructions an invocation runs. A step through many elements, like a sort or a
+     * search, spends one per element, and building a value one per 64 bytes. Each flow element
+     * that the invocation exchanges with the client gives them back, so a long subscription goes
+     * on while a runaway loop stops.
      */
     public val instructions: Long = 10_000_000,
 
@@ -40,6 +42,12 @@ public class ServerLimits(
      * How many characters a string that a program builds holds.
      */
     public val stringLength: Int = 10_000_000,
+
+    /**
+     * How many bytes the values of an invocation hold, as an estimate: its collections, strings,
+     * byte arrays, tasks and frames. The values that it no longer reaches do not count.
+     */
+    public val memory: Long = 256L * 1024 * 1024,
 
     /**
      * How many elements a flow runs ahead of its collection.
@@ -64,6 +72,7 @@ public class ServerLimits(
             depth = Int.MAX_VALUE,
             collectionSize = Int.MAX_VALUE,
             stringLength = Int.MAX_VALUE,
+            memory = Long.MAX_VALUE,
             flowBuffer = Int.MAX_VALUE
         )
     }

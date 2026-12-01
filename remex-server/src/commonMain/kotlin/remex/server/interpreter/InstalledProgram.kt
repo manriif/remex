@@ -16,10 +16,8 @@ internal class InstalledProgram(binary: RemexBinary) {
     val layouts: ProgramLayouts = binary.layouts
 
     /**
-     * A byte array is mutable, so each load of a literal gets its own copy.
+     * The constant at the index, shared by every load. A load copies a byte array, which a
+     * program may change.
      */
-    fun constant(index: Short): RuntimeValue = when (val constant = constants[index.toInt()]) {
-        is RuntimeValue.OfByteArray -> RuntimeValue.OfByteArray(constant.value.copyOf())
-        else -> constant
-    }
+    fun constant(index: Short): RuntimeValue = constants[index.toInt()]
 }

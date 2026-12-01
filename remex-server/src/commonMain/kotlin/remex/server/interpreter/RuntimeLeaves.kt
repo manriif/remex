@@ -9,7 +9,7 @@ import remex.server.resource.SessionResources
 /**
  * A pushed export, encoded by the layout of its local.
  */
-internal class Export(val layout: Layout, private val value: RuntimeValue) {
+internal class Export(val layout: Layout, val value: RuntimeValue) {
 
     val isFlow: Boolean
         get() = layout is Layout.Flow

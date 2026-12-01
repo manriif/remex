@@ -12,8 +12,10 @@ import remex.internal.session.MessageKind
 import remex.transport.Writer
 import remex.utils.concurrent.SingleConsumerQueue
 
-// Invokes a program with its input. A flow of its output collects through the same program.
-// Once sent, the invocation is named by its session and its id there.
+/**
+ * Invokes a program with its input. A flow of its output collects through the same program.
+ * Once sent, the invocation is named by its session and its id there.
+ */
 internal class InvokeExecution<Input, Export, Output>(
     lazyProgram: Lazy<CompiledProgram<Input, Export, Output>>,
     sessions: SessionManager,
@@ -46,7 +48,9 @@ internal class InvokeExecution<Input, Export, Output>(
 
         // A program without flows, collectors or callbacks of its input needs no streams, since the
         // server never asks about one.
-        val streams = if (program.streams.isEmpty() && program.collectors.isEmpty() &&
+        val streams = if (
+            program.streams.isEmpty() &&
+            program.collectors.isEmpty() &&
             program.callbacks.isEmpty()
         ) {
             null

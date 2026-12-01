@@ -18,7 +18,11 @@ import kotlin.coroutines.startCoroutine
 internal class Lambda(
     private val invocation: Invocation,
     private val entry: Int,
-    private val locals: Array<Any?>
+
+    /**
+     * The frame the lambda captured, which each call copies.
+     */
+    val locals: Array<Any?>
 ) : ServiceLambdaCall {
 
     val functions = ServiceFunctions()
@@ -62,7 +66,10 @@ internal class Lambda(
         // cancels. An event has a job of its own.
         val job = caller?.job ?: Job()
         val body: suspend () -> RuntimeValue? = { task.run() }
-        body.startCoroutine(Continuation(job + task) { outcome = it })
+
+        invocation.running(task) {
+            body.startCoroutine(Continuation(job + task) { outcome = it })
+        }
 
         val ended = outcome ?: run {
             if (caller == null) {
@@ -100,16 +107,18 @@ internal class Lambda(
 
         // The throwable is rebuilt on the invocation dispatcher, then thrown here. Thrown out of
         // withContext, coroutines could recover it as a copy, which is not the throwable kept.
-        val failure = task.runFor(caller) { job ->
-            if (!event) {
-                invocation.calledLambda()
-            }
+        val failure = invocation.running(task) {
+            task.runFor(caller) { job ->
+                if (!event) {
+                    invocation.calledLambda()
+                }
 
-            try {
-                val _ = task.run(job)
-                null
-            } catch (cause: ProgramException) {
-                invocation.lambdaFailed(cause.throwable)
+                try {
+                    val _ = task.run(job)
+                    null
+                } catch (cause: ProgramException) {
+                    invocation.lambdaFailed(cause.throwable)
+                }
             }
         }
 

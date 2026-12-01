@@ -193,7 +193,7 @@ final class <#A: kotlin/Any?> remex.server.composite/CompositeOrder { // remex.s
 final class remex.server/ExpiredLambdaException : kotlin/IllegalStateException // remex.server/ExpiredLambdaException|null[0]
 
 final class remex.server/ServerLimits { // remex.server/ServerLimits|null[0]
-    constructor <init>(kotlin/Int = ..., kotlin/Int = ..., kotlin/Long = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin.time/Duration = ...) // remex.server/ServerLimits.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.Long;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.time.Duration){}[0]
+    constructor <init>(kotlin/Int = ..., kotlin/Int = ..., kotlin/Long = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Long = ..., kotlin/Int = ..., kotlin.time/Duration = ...) // remex.server/ServerLimits.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.Long;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Long;kotlin.Int;kotlin.time.Duration){}[0]
 
     final val collectionSize // remex.server/ServerLimits.collectionSize|{}collectionSize[0]
         final fun <get-collectionSize>(): kotlin/Int // remex.server/ServerLimits.collectionSize.<get-collectionSize>|<get-collectionSize>(){}[0]
@@ -205,6 +205,8 @@ final class remex.server/ServerLimits { // remex.server/ServerLimits|null[0]
         final fun <get-instructions>(): kotlin/Long // remex.server/ServerLimits.instructions.<get-instructions>|<get-instructions>(){}[0]
     final val invocations // remex.server/ServerLimits.invocations|{}invocations[0]
         final fun <get-invocations>(): kotlin/Int // remex.server/ServerLimits.invocations.<get-invocations>|<get-invocations>(){}[0]
+    final val memory // remex.server/ServerLimits.memory|{}memory[0]
+        final fun <get-memory>(): kotlin/Long // remex.server/ServerLimits.memory.<get-memory>|<get-memory>(){}[0]
     final val programs // remex.server/ServerLimits.programs|{}programs[0]
         final fun <get-programs>(): kotlin/Int // remex.server/ServerLimits.programs.<get-programs>|<get-programs>(){}[0]
     final val stringLength // remex.server/ServerLimits.stringLength|{}stringLength[0]

@@ -65,6 +65,7 @@ import remex.server.interpreter.faultLeaf
 import remex.server.interpreter.collectionHandle
 import remex.server.interpreter.mapHandle
 import remex.server.interpreter.leaf
+import remex.server.interpreter.leavesBytes
 import remex.server.interpreter.StreamReply
 import remex.server.interpreter.checkBuffer
 import remex.server.interpreter.invalid
@@ -739,10 +740,25 @@ internal class ServerSession private constructor(
             private var granted = capacity.toLong()
             private var received = 0L
 
+            // The bytes of the elements received, and of those the program took, each counted
+            // by one side. The credit counts elements, each as large as a message, so the bytes
+            // waiting are bounded apart.
+            private var receivedBytes = 0L
+
+            @Volatile
+            private var takenBytes = 0L
+
+            private var exceeded = false
+
             /**
-             * The elements, then whether the flow ended.
+             * The elements, then whether the flow ended. Past the memory budget of the
+             * invocation, the flow stops, and the program fails when it reads that far.
              */
             fun receive(message: Reader) {
+                if (exceeded) {
+                    return
+                }
+
                 val count = message.readInt()
                 received += count
 
@@ -753,13 +769,22 @@ internal class ServerSession private constructor(
                 val batch = ArrayList<StreamReply>(count + 1)
 
                 repeat(count) {
-                    batch += StreamReply.Next(layouts.table.decodeElement(message, layout))
+                    val leaves = layouts.table.decodeElement(message, layout)
+                    val bytes = leavesBytes(leaves)
+
+                    receivedBytes += bytes
+                    batch += StreamReply.Next(leaves, bytes)
                 }
 
-                when (StreamStatus.decode(message)) {
-                    Open -> Unit
-                    End -> batch += StreamReply.End
-                    Failed -> batch += StreamReply.Failed(message.decodeFault())
+                if (receivedBytes - takenBytes > options.limits.memory) {
+                    exceeded = true
+                    batch += StreamReply.Exceeded
+                } else {
+                    when (StreamStatus.decode(message)) {
+                        Open -> Unit
+                        End -> batch += StreamReply.End
+                        Failed -> batch += StreamReply.Failed(message.decodeFault())
+                    }
                 }
 
                 replies.addAll(batch)
@@ -780,6 +805,7 @@ internal class ServerSession private constructor(
                 if (reply is StreamReply.Next) {
                     taken++
                     untold++
+                    takenBytes += reply.bytes
 
                     if (capacity > 0 && untold >= max(1, capacity / 2)) {
                         request(untold)

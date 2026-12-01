@@ -65,8 +65,34 @@ internal class Invocation(
     private lateinit var scope: CoroutineScope
     private lateinit var supervisor: CompletableJob
 
+    /**
+     * Whether the instructions are limited, so a long step spends them as it goes.
+     */
+    val limited: Boolean = limits.instructions != Long.MAX_VALUE
+
+    /**
+     * Whether the memory is limited, so the invocation measures what it holds.
+     */
+    val measured: Boolean = limits.memory != Long.MAX_VALUE
+
+    /**
+     * Whether new values count, which a server without limits skips.
+     */
+    val counted: Boolean = limited || measured
+
     fun spend() {
         if (--slice < 0) {
+            nextSlice()
+        }
+    }
+
+    /**
+     * Spends the instructions of a step through [count] elements, one each.
+     */
+    fun spend(count: Int) {
+        slice -= count
+
+        while (slice < 0) {
             nextSlice()
         }
     }
@@ -78,7 +104,7 @@ internal class Invocation(
 
         val taken = minOf(budget, Int.MAX_VALUE.toLong()).toInt()
         budget -= taken
-        slice = taken - 1
+        slice += taken
     }
 
     private fun refill() {
@@ -91,7 +117,7 @@ internal class Invocation(
      */
     suspend fun run(): List<Export> {
         val task = Task(this, 0, arrayOfNulls(program.locals.size))
-        val _ = execute(task) { task.run() }
+        val _ = execute(task) { running(task) { task.run() } }
 
         return exports
     }
@@ -104,7 +130,12 @@ internal class Invocation(
         val flow = produced(closure)
         val collector = handle(CollectorTarget.Client(FlowClosure.COLLECTOR))
         val task = Task(this, flow.entry, flow.locals, ArrayDeque(listOf(collector)))
-        val _ = execute(task) { task.run() }
+
+        // Counted on the program thread, like every value of the invocation.
+        val _ = execute(task) {
+            allocate { TASK_BYTES + frameBytes(flow.locals.size) }
+            running(task) { task.run() }
+        }
     }
 
     // Runs the block on the program dispatcher. The tasks it launched are awaited after it.
@@ -127,7 +158,110 @@ internal class Invocation(
 
     fun export(index: Short, value: RuntimeValue) {
         val layout = program.layouts.exports[index] ?: invalid("Local $index is not an export")
+
+        allocate { OBJECT_BYTES }
         exports += Export(layout, value)
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Memory
+    ///////////////////////////////////////////////////////////////////////////
+
+    // The newest task running, linked to the older ones, whose frames and stacks hold the values
+    // of the program.
+    private var newest: Task? = null
+
+    // The bytes left to count before the invocation measures what it holds. An Int, like the
+    // instruction slice.
+    private var room = room(held = 0)
+
+    /**
+     * Runs a task, whose values count meanwhile.
+     */
+    inline fun <T> running(task: Task, run: () -> T): T {
+        if (!measured) {
+            return run()
+        }
+
+        started(task)
+
+        try {
+            return run()
+        } finally {
+            ended(task)
+        }
+    }
+
+    /**
+     * Links a task that starts running.
+     */
+    fun started(task: Task) {
+        task.older = newest
+        newest?.newer = task
+        newest = task
+    }
+
+    /**
+     * Unlinks a task that ended.
+     */
+    fun ended(task: Task) {
+        task.older?.newer = task.newer
+        task.newer?.older = task.older
+
+        if (newest === task) {
+            newest = task.older
+        }
+
+        task.older = null
+        task.newer = null
+    }
+
+    /**
+     * Counts the bytes of a new value, as an estimate, which a server without limits never
+     * computes. Building the value also spends an instruction per 64 bytes, since its time grows
+     * with its size. Once the count passes the room left, the invocation measures what it still
+     * holds, which fails past the budget.
+     */
+    inline fun allocate(bytes: () -> Int) {
+        if (counted) {
+            count(bytes())
+        }
+    }
+
+    /**
+     * Counts the bytes of a new value, for [allocate].
+     */
+    fun count(bytes: Int) {
+        if (bytes >= 64) {
+            spend(bytes ushr 6)
+        }
+
+        room -= bytes
+
+        if (room < 0) {
+            measure()
+        }
+    }
+
+    // Without a budget, nothing is measured. A measure spends an instruction per 16 values it
+    // visits, so measuring often costs like running.
+    private fun measure() {
+        if (!measured) {
+            room = Int.MAX_VALUE
+            return
+        }
+
+        val measure = MemoryMeasure(limits.memory)
+        val held = measure.measure(newest, exports)
+
+        room = room(held)
+        spend(measure.visits ushr 4)
+    }
+
+    // A quarter of the budget at least, so an invocation near it does not measure at each value.
+    private fun room(held: Long): Int {
+        val room = maxOf(limits.memory - held, limits.memory / 4)
+        return minOf(room, Int.MAX_VALUE.toLong()).toInt()
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -159,7 +293,7 @@ internal class Invocation(
      */
     fun launch(task: Task, supervised: Boolean): RuntimeValue {
         val context = if (supervised) supervisor else EmptyCoroutineContext
-        val deferred = scope.async(context + task) { task.run() }
+        val deferred = scope.async(context + task) { running(task) { task.run() } }
 
         return handle(deferred)
     }
@@ -339,6 +473,8 @@ internal class Invocation(
         val handoff = Handoff(source.capacity)
         val collector = handle(CollectorTarget.Produced(handoff))
 
+        allocate { TASK_BYTES + frameBytes(source.locals.size) }
+
         val task = Task(
             invocation = this,
             next = source.entry,
@@ -347,7 +483,7 @@ internal class Invocation(
             caller = opener.frames
         )
 
-        val producer = scope.async(task) { task.run() }
+        val producer = scope.async(task) { running(task) { task.run() } }
 
         producer.invokeOnCompletion { cause ->
             handoff.close(cause?.takeUnless { it is CancellationException })
@@ -359,6 +495,8 @@ internal class Invocation(
     // A producer emitting only from its own task runs inside its collection, one element at a
     // time, like a Kotlin flow inside the collection of its collector.
     private fun stepped(source: FlowSource.Produced, opener: Task): FlowCollection.Stepped {
+        allocate { TASK_BYTES + frameBytes(source.locals.size) }
+
         val stack = ArrayDeque<RuntimeValue>()
         val producer = Task(this, source.entry, source.locals.copyOf(), stack, opener.frames)
 
@@ -448,11 +586,13 @@ internal class Invocation(
                 val parent = FlowSource.Parent(collection.id, collection.elements.taken - 1)
 
                 refill()
+                allocate { reply.bytes }
                 Element(reply.leaves.map { host.value(it) }, parent)
             }
 
             End -> null
             is Failed -> throw ProgramException(reply.throwable)
+            Exceeded -> throw LimitExceededException(ServerLimits::memory.name)
         }
 
         is Produced -> collection.handoff.next()
@@ -481,7 +621,10 @@ internal class Invocation(
             refill()
         }
 
-        is Produced -> target.handoff.emit(Element(leaves))
+        is Produced -> {
+            allocate { elementBytes(leaves.size) }
+            target.handoff.emit(Element(leaves))
+        }
 
         is CollectorTarget.Stepped ->
             invalid("A flow its collection runs in place emits only from its own task")
@@ -491,14 +634,27 @@ internal class Invocation(
     // Handles
     ///////////////////////////////////////////////////////////////////////////
 
-    // A collection gets a handle when the program builds it, so its size is checked here.
+    // A collection gets a handle when the program builds it, so its size is checked and its slots
+    // counted here. Its elements count where they are made, since a copy shares them.
     fun handle(value: Any): RuntimeValue {
         when (value) {
-            is Collection<*> -> limits.checkSize(value.size)
-            is Map<*, *> -> limits.checkSize(value.size)
+            is List<*> -> created(value.size, SLOT_BYTES)
+            is Collection<*> -> created(value.size, ENTRY_BYTES)
+            is Map<*, *> -> created(value.size, ENTRY_BYTES)
         }
 
         return RuntimeValue.OfHandle(value)
+    }
+
+    /**
+     * A view of a collection that the program holds, like the keys of a map, which costs nothing
+     * more.
+     */
+    fun view(value: Any): RuntimeValue = RuntimeValue.OfHandle(value)
+
+    private fun created(size: Int, each: Int) {
+        limits.checkSize(size)
+        allocate { bytes(size, each, OBJECT_BYTES) }
     }
 
     // Every collection of a program holds elements, every map key and value elements.

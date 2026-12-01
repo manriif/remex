@@ -121,6 +121,12 @@ internal class ReturnedElements<T>(
     override val size: Int
         get() = elements.size
 
+    /**
+     * The elements read so far, null for the others.
+     */
+    val read: List<Element?>
+        get() = elements.asList()
+
     override fun get(index: Int): Element =
         elements[index] ?: Element { leaves(list[index]) }.also { elements[index] = it }
 }
@@ -134,16 +140,22 @@ internal class ReturnedSet<T>(
     leaves: (T) -> List<RuntimeValue>
 ) : AbstractSet<Element>() {
 
-    private val elements by lazy {
+    private val elements = lazy {
         set.mapTo(LinkedHashSet(set.size)) { item -> Element { leaves(item) } }
     }
 
     override val size: Int
-        get() = elements.size
+        get() = elements.value.size
 
-    override fun iterator(): Iterator<Element> = elements.iterator()
+    /**
+     * The elements, once read.
+     */
+    val read: Set<Element>?
+        get() = if (elements.isInitialized()) elements.value else null
 
-    override fun contains(element: Element): Boolean = element in elements
+    override fun iterator(): Iterator<Element> = elements.value.iterator()
+
+    override fun contains(element: Element): Boolean = element in elements.value
 }
 
 /**
@@ -156,16 +168,22 @@ internal class ReturnedMap<K, V>(
     value: (V) -> List<RuntimeValue>
 ) : AbstractMap<Element, Element>() {
 
-    private val elements by lazy {
+    private val elements = lazy {
         map.entries.associateTo(LinkedHashMap(map.size)) { entry ->
             Element { key(entry.key) } to Element { value(entry.value) }
         }
     }
 
     override val entries: Set<Map.Entry<Element, Element>>
-        get() = elements.entries
+        get() = elements.value.entries
 
-    override fun get(key: Element): Element? = elements[key]
+    /**
+     * The entries, once read.
+     */
+    val read: Map<Element, Element>?
+        get() = if (elements.isInitialized()) elements.value else null
 
-    override fun containsKey(key: Element): Boolean = key in elements
+    override fun get(key: Element): Element? = elements.value[key]
+
+    override fun containsKey(key: Element): Boolean = key in elements.value
 }

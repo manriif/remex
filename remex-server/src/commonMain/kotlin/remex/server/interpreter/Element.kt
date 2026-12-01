@@ -10,15 +10,38 @@ internal sealed class Element(val parent: FlowSource.Parent?) {
 
     abstract val leaves: List<RuntimeValue>
 
+    /**
+     * The leaves, once read. A measure of memory reads no element, which would make its leaves.
+     */
+    abstract val known: List<RuntimeValue>?
+
+    // The measure of memory that counted the element last.
+    private var counter: Any? = null
+
+    /**
+     * Whether the measure counted the element already. It is counted from now on.
+     */
+    fun counted(measure: Any): Boolean = (counter === measure).also { counter = measure }
+
     private class Known(
         override val leaves: List<RuntimeValue>,
         parent: FlowSource.Parent?
-    ) : Element(parent)
+    ) : Element(parent) {
+
+        override val known: List<RuntimeValue>
+            get() = leaves
+    }
 
     // Read on the invocation dispatcher only, so its first read needs no lock.
     private class Read(read: () -> List<RuntimeValue>) : Element(null) {
 
-        override val leaves: List<RuntimeValue> by lazy(LazyThreadSafetyMode.NONE, read)
+        private val lazyLeaves = lazy(LazyThreadSafetyMode.NONE, read)
+
+        override val leaves: List<RuntimeValue>
+            get() = lazyLeaves.value
+
+        override val known: List<RuntimeValue>?
+            get() = if (lazyLeaves.isInitialized()) lazyLeaves.value else null
     }
 
     companion object {

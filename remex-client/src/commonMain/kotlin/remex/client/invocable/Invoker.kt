@@ -16,7 +16,9 @@ internal class Invoker(
 
     private val nextProgramId = AtomicInt(Short.MIN_VALUE.toInt())
 
-    // The keys of the composites the services of the client declare, by mapper.
+    /**
+     * The keys of the composites the services of the client declare, by mapper.
+     */
     val composites = mutableMapOf<Mapper<*, *>, Long>()
 
     fun generateIdentifier(): Short = notClosed {
@@ -25,7 +27,9 @@ internal class Invoker(
         }
     }
 
-    // Runs the program in the calling coroutine.
+    /**
+     * Runs the program in the calling coroutine.
+     */
     suspend operator fun <Input, Export, Output> invoke(
         lazyProgram: Lazy<CompiledProgram<Input, Export, Output>>,
         input: Input

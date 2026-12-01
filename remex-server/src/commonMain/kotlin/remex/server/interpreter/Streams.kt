@@ -150,7 +150,12 @@ internal sealed interface FlowCollection {
      * Kotlin flow emits inside the collection of its collector. Its failure is the failure of its
      * collection.
      */
-    class Stepped(private val producer: Task) : FlowCollection {
+    class Stepped(
+        /**
+         * The task of the producer, which keeps its frame and stack between its elements.
+         */
+        val producer: Task
+    ) : FlowCollection {
 
         private var ended = false
 
@@ -160,7 +165,9 @@ internal sealed interface FlowCollection {
             }
 
             try {
-                val _ = producer.runFor(consumer, current) { job -> producer.run(job) }
+                val _ = producer.invocation.running(producer) {
+                    producer.runFor(consumer, current) { job -> producer.run(job) }
+                }
             } catch (cause: Throwable) {
                 ended = true
                 throw cause
@@ -184,7 +191,11 @@ internal sealed interface FlowCollection {
 
                 try {
                     producer.stop(stop)
-                    val _ = producer.runFor(consumer) { job -> producer.run(job) }
+
+                    val _ = producer.invocation.running(producer) {
+                        producer.runFor(consumer) { job -> producer.run(job) }
+                    }
+
                     ended = producer.takeEmitted() == null
                 } catch (stopped: CancellationException) {
                     if (stopped !== stop) {
@@ -261,9 +272,18 @@ internal class Handoff(capacity: Int?) {
  */
 internal sealed interface StreamReply {
 
-    class Next(val leaves: List<Leaf?>) : StreamReply
+    /**
+     * An element, with the bytes it takes once read, as an estimate.
+     */
+    class Next(val leaves: List<Leaf?>, val bytes: Int) : StreamReply
 
     data object End : StreamReply
+
+    /**
+     * The elements the client sent and the program did not take yet took more than the memory
+     * budget of the invocation, so the flow stopped.
+     */
+    data object Exceeded : StreamReply
 
     /**
      * The fault the client matched to the failure of its flow.

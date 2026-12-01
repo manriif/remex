@@ -286,8 +286,24 @@ internal class Task(
     var job: Job? = null
         private set
 
+    /**
+     * The tasks running before and after this one, which the invocation links, so a measure of
+     * memory finds them.
+     */
+    var older: Task? = null
+    var newer: Task? = null
+
     // The backward jumps left before the loop checks whether the task was cancelled.
     private var untilCheck = 1
+
+    // Whether the instructions are limited, whether new values count, and whether the memory
+    // does, like for the invocation.
+    private val limited = invocation.limited
+    private val counted = invocation.counted
+    private val measured = invocation.measured
+
+    // The values of the stack counted as memory, which only a loop that keeps them grows.
+    private var grown = 0
 
     /**
      * What the task left on its stack once it ended, like the result fields of a lambda.
@@ -302,13 +318,27 @@ internal class Task(
      * A mutable variable shared with the tasks launched after its declaration.
      * Its id tells the flows sharing it apart from those having their own.
      */
-    class Cell(val id: Int, var value: RuntimeValue)
+    class Cell(val id: Int, var value: RuntimeValue) {
+
+        // The measure of memory that counted the cell last.
+        private var counter: Any? = null
+
+        /**
+         * Whether the measure counted the cell already. It is counted from now on.
+         */
+        fun counted(measure: Any): Boolean = (counter === measure).also { counter = measure }
+    }
 
     // The element this producer emitted last, when its collection steps it. Its run stops there
     // until the collection asks for the next element.
     private var emitted: Element? = null
 
     fun takeEmitted(): Element? = emitted.also { emitted = null }
+
+    /**
+     * Counts what the task holds: its frame, its stack and its handlers.
+     */
+    fun measure(measure: MemoryMeasure) = measure.task(this, locals, stack, handlers.size)
 
     // The task, a lambda body or a producer, this one runs in place meanwhile. A suspend lambda
     // called then finds it as its caller through the task of the coroutine.
@@ -382,6 +412,24 @@ internal class Task(
     // whose locals Kotlin/JS keeps as fields. Returns the next one that may suspend, or null once
     // the task ended or emitted.
     private fun steps(): Instruction? {
+        if (!limited) {
+            return runSteps()
+        }
+
+        // The functions it calls spend from the budget of its invocation. Restoring the previous
+        // one serves the steps that a lambda interrupted, and leaves none behind for the next
+        // invocation on the thread.
+        val previous = RunningInvocation
+        RunningInvocation = invocation
+
+        try {
+            return runSteps()
+        } finally {
+            RunningInvocation = previous
+        }
+    }
+
+    private fun runSteps(): Instruction? {
         val instructions = program.instructions
         val size = instructions.size
 
@@ -511,7 +559,7 @@ internal class Task(
 
     private fun executeVariable(instruction: VariableInstruction): Boolean {
         when (instruction) {
-            is ConstantLoadVariableInstruction -> push(program.constant(instruction.index))
+            is ConstantLoadVariableInstruction -> push(constant(instruction.index))
             is LocalLoadVariableInstruction -> push(load(instruction.index))
             is LocalStoreVariableInstruction -> store(instruction.index, pop())
 
@@ -597,11 +645,12 @@ internal class Task(
                 val receiver = pop().asString()
 
                 invocation.limits.checkLength(receiver.length.toLong() + other.length)
+                allocate { textBytes(receiver.length + other.length) }
                 push(OfString(receiver + other))
             }
 
             is ContainsStringOperationInstruction -> text { receiver, other ->
-                receiver.contains(other, instruction.ignoreCase)
+                invocation.searched(receiver, other.length).contains(other, instruction.ignoreCase)
             }
 
             is StartsWithStringOperationInstruction -> text { receiver, other ->
@@ -649,13 +698,13 @@ internal class Task(
             is CreateListInstruction -> createList(instruction)
             is ToListInstruction -> return false
             is FirstListInstruction -> push(invocation.handle(elements(pop()).first()))
-            is LastListInstruction -> push(invocation.handle(elements(pop()).last()))
+            is LastListInstruction -> push(invocation.handle(walked(pop()).last()))
             is FirstOrNullListInstruction -> push(handleOrNull(elements(pop()).firstOrNull()))
-            is LastOrNullListInstruction -> push(handleOrNull(elements(pop()).lastOrNull()))
+            is LastOrNullListInstruction -> push(handleOrNull(walked(pop()).lastOrNull()))
 
             is GetOrNullListInstruction -> {
                 val index = pop().asInt()
-                push(handleOrNull(elements(pop()).elementAtOrNull(index)))
+                push(handleOrNull(walked(pop()).elementAtOrNull(index)))
             }
 
             is IndexOfListInstruction -> indexOf(instruction.fields, last = false)
@@ -663,13 +712,13 @@ internal class Task(
 
             is ContainsListInstruction -> {
                 val element = element(instruction.fields)
-                push(OfBoolean(element in elements(pop())))
+                push(OfBoolean(element in scanned(pop())))
             }
 
             is SubListInstruction -> {
                 val end = pop().asInt()
                 val start = pop().asInt()
-                push(invocation.handle(list(pop()).subList(start, end)))
+                push(invocation.view(list(pop()).subList(start, end)))
             }
 
             is PlusListInstruction -> {
@@ -678,7 +727,7 @@ internal class Task(
             }
 
             is PlusElementListInstruction -> {
-                val element = element(instruction.fields)
+                val element = stored(instruction.fields)
                 push(invocation.handle(collection(pop()) { it + element }))
             }
 
@@ -696,60 +745,81 @@ internal class Task(
 
             is EqualsListInstruction -> {
                 val other = pop().asHandle()
-                push(OfBoolean(pop().asHandle() == other))
+                val receiver = pop()
+
+                invocation.spend(size(receiver))
+                push(OfBoolean(receiver.asHandle() == other))
             }
 
             is ToSetInstruction -> push(invocation.handle(LinkedHashSet(elements(pop()))))
             is CopyListInstruction -> push(invocation.handle(ArrayList(elements(pop()))))
 
             is SetListInstruction -> {
-                val element = element(instruction.fields)
+                val element = stored(instruction.fields)
                 val index = pop().asInt()
                 push(invocation.handle(invocation.mutableList(pop()).set(index, element)))
             }
 
             is AddListInstruction -> {
-                val element = element(instruction.fields)
+                val element = stored(instruction.fields)
                 growing(invocation.mutableList(pop())).add(element)
             }
 
             is AddSetInstruction -> {
-                val element = element(instruction.fields)
-                push(OfBoolean(growing(invocation.mutableCollection(pop())).add(element)))
+                val element = stored(instruction.fields)
+                val collection = invocation.mutableCollection(pop())
+                push(OfBoolean(growing(collection, each = slotOf(collection)).add(element)))
             }
 
+            // Inserting moves the elements after it.
             is InsertListInstruction -> {
-                val element = element(instruction.fields)
+                val element = stored(instruction.fields)
                 val index = pop().asInt()
-                growing(invocation.mutableList(pop())).add(index, element)
+                val list = growing(invocation.mutableList(pop()))
+
+                invocation.spend(list.size)
+                list.add(index, element)
             }
 
             is RemoveListInstruction -> {
                 val element = element(instruction.fields)
-                push(OfBoolean(invocation.mutableCollection(pop()).remove(element)))
+                val collection = invocation.mutableCollection(pop())
+
+                scan(collection)
+                push(OfBoolean(collection.remove(element)))
             }
 
             is RemoveAtListInstruction -> {
                 val index = pop().asInt()
-                push(invocation.handle(invocation.mutableList(pop()).removeAt(index)))
+                val list = invocation.mutableList(pop())
+
+                invocation.spend(list.size)
+                push(invocation.handle(list.removeAt(index)))
             }
 
             // The elements are copied first, so a collection may add itself.
             is AddAllListInstruction -> {
                 val other = elements(pop()).toList()
-                val collection = growing(invocation.mutableCollection(pop()), other.size)
+                val target = invocation.mutableCollection(pop())
+                val collection = growing(target, other.size, slotOf(target))
 
                 push(OfBoolean(collection.addAll(other)))
             }
 
             is RemoveAllListInstruction -> {
                 val other = elements(pop()).toHashSet()
-                push(OfBoolean(invocation.mutableCollection(pop()).removeAll(other)))
+                val collection = invocation.mutableCollection(pop())
+
+                invocation.spend(collection.size + other.size)
+                push(OfBoolean(collection.removeAll(other)))
             }
 
             is RetainAllListInstruction -> {
                 val other = elements(pop()).toHashSet()
-                push(OfBoolean(invocation.mutableCollection(pop()).retainAll(other)))
+                val collection = invocation.mutableCollection(pop())
+
+                invocation.spend(collection.size + other.size)
+                push(OfBoolean(collection.retainAll(other)))
             }
 
             is ClearListInstruction -> when (val handle = pop().asHandle()) {
@@ -759,8 +829,11 @@ internal class Task(
             }
 
             is FillListInstruction -> {
-                val element = element(instruction.fields)
-                invocation.mutableList(pop()).fill(element)
+                val element = stored(instruction.fields)
+                val list = invocation.mutableList(pop())
+
+                invocation.spend(list.size)
+                list.fill(element)
             }
 
             // The elements are copied first, so a list may replace itself.
@@ -772,6 +845,7 @@ internal class Task(
                     invalid("A list is replaced by as many elements as it holds")
                 }
 
+                invocation.spend(list.size)
                 other.forEachIndexed { index, element -> list[index] = element }
             }
 
@@ -793,14 +867,22 @@ internal class Task(
             is MaxIndexListInstruction -> push(OfInt(bestIndex(pop(), max = true)))
             is MinIndexListInstruction -> push(OfInt(bestIndex(pop(), max = false)))
 
+            // A list looks for each element of the other through all of its own.
             is ContainsAllListInstruction -> {
                 val other = elements(pop())
-                push(OfBoolean(elements(pop()).containsAll(other)))
+                val elements = elements(pop())
+                val steps = other.size.toLong() * if (elements is Set<*>) 1 else elements.size
+
+                invocation.spend(minOf(steps, Int.MAX_VALUE.toLong()).toInt())
+                push(OfBoolean(elements.containsAll(other)))
             }
 
             is DistinctByListInstruction -> {
                 val keys = list(pop())
                 val seen = HashSet<Element>()
+
+                invocation.spend(keys.size)
+
                 val elements = elements(pop()).filterIndexedTo(ArrayList()) { index, _ ->
                     seen.add(keys[index])
                 }
@@ -810,12 +892,19 @@ internal class Task(
 
             is IntersectListInstruction -> {
                 val other = elements(pop()).toHashSet()
-                push(invocation.handle(elements(pop()).filterTo(LinkedHashSet()) { it in other }))
+                val elements = elements(pop())
+
+                invocation.spend(elements.size + other.size)
+                push(invocation.handle(elements.filterTo(LinkedHashSet()) { it in other }))
             }
 
+            // Each pair is an element of its own.
             is ZipListInstruction -> {
                 val other = elements(pop())
-                push(invocation.handle(elements(pop()).zip(other, ::entryOf)))
+                val elements = elements(pop())
+
+                allocate { bytes(minOf(elements.size, other.size), ELEMENT_BYTES) }
+                push(invocation.handle(elements.zip(other, ::entryOf)))
             }
 
             is ChunkedListInstruction -> {
@@ -858,15 +947,23 @@ internal class Task(
             }
 
             is ShuffledListInstruction -> push(invocation.handle(elements(pop()).shuffled()))
-            is RandomListInstruction -> push(invocation.handle(elements(pop()).random()))
-            is ShuffleListInstruction -> invocation.mutableList(pop()).shuffle()
+            is RandomListInstruction -> push(invocation.handle(walked(pop()).random()))
 
-            // The elements are copied first, so a list may insert itself.
+            is ShuffleListInstruction -> {
+                val list = invocation.mutableList(pop())
+
+                invocation.spend(list.size)
+                list.shuffle()
+            }
+
+            // The elements are copied first, so a list may insert itself. Inserting moves the
+            // elements after them.
             is InsertAllListInstruction -> {
                 val other = elements(pop()).toList()
                 val index = pop().asInt()
                 val list = growing(invocation.mutableList(pop()), other.size)
 
+                invocation.spend(list.size)
                 push(OfBoolean(list.addAll(index, other)))
             }
 
@@ -882,30 +979,38 @@ internal class Task(
                 val ignoreCase = pop().asBoolean()
                 val delimiters = invocation.elements(pop()).map { it.leaves.single().text() }
                 val text = pop().asString()
+                val longest = delimiters.maxOfOrNull { it.length } ?: 0
+                val searched = invocation.searched(text, longest)
+                val separators = delimiters.toTypedArray()
 
-                val parts = text.split(
-                    delimiters = delimiters.toTypedArray(),
-                    ignoreCase = ignoreCase,
-                    limit = limit
-                )
+                // A text cut between all its chars gives two parts more than its length.
+                val parts = if (text.length + 2L <= invocation.limits.collectionSize) {
+                    searched.split(*separators, ignoreCase = ignoreCase, limit = limit).asSequence()
+                } else {
+                    searched.splitToSequence(*separators, ignoreCase = ignoreCase, limit = limit)
+                }
 
-                push(invocation.handle(parts.mapTo(ArrayList()) { leafElement(OfString(it)) }))
+                push(texts(text, parts))
             }
 
             is LinesStringListInstruction -> {
-                val lines = pop().asString().lines()
-                push(invocation.handle(lines.mapTo(ArrayList()) { leafElement(OfString(it)) }))
+                val text = pop().asString()
+                push(texts(text, text.lineSequence()))
             }
 
             is CharsStringListInstruction -> {
-                val chars = pop().asString().toList()
-                push(invocation.handle(chars.mapTo(ArrayList()) { leafElement(OfChar(it)) }))
+                val text = pop().asString()
+                invocation.limits.checkSize(text.length)
+
+                val chars = text.mapTo(ArrayList(text.length)) { leafElement(OfChar(it)) }
+                push(invocation.handle(chars))
             }
 
             is CreateByteArrayInstruction -> {
                 val size = pop().asInt()
-                invocation.limits.checkSize(size)
 
+                invocation.limits.checkSize(size)
+                allocate { arrayBytes(size) }
                 push(RuntimeValue.OfByteArray(ByteArray(size)))
             }
 
@@ -916,8 +1021,10 @@ internal class Task(
             }
 
             is BytesListInstruction -> {
-                val bytes = pop().asByteArray().toList()
-                push(invocation.handle(bytes.mapTo(ArrayList()) { leafElement(OfByte(it)) }))
+                val bytes = pop().asByteArray()
+                val elements = bytes.mapTo(ArrayList(bytes.size)) { leafElement(OfByte(it)) }
+
+                push(invocation.handle(elements))
             }
         }
 
@@ -928,9 +1035,13 @@ internal class Task(
         when (instruction) {
             is CreateMapInstruction -> createMap(instruction)
 
+            // Each entry makes a key and a value of its own.
             is ToMapInstruction -> {
                 val fields = instruction.keyFields.toInt()
-                push(invocation.handle(elements(pop()).toElementMap(fields)))
+                val elements = elements(pop())
+
+                allocate { bytes(elements.size, 2 * ELEMENT_BYTES) }
+                push(invocation.handle(elements.toElementMap(fields)))
             }
 
             is GetMapInstruction -> {
@@ -945,11 +1056,14 @@ internal class Task(
 
             is ContainsValueMapInstruction -> {
                 val value = element(instruction.valueFields)
-                push(OfBoolean(map(pop()).containsValue(value)))
+                val map = map(pop())
+
+                invocation.spend(map.size)
+                push(OfBoolean(map.containsValue(value)))
             }
 
-            is KeysMapInstruction -> push(invocation.handle(map(pop()).keys))
-            is ValuesMapInstruction -> push(invocation.handle(map(pop()).values))
+            is KeysMapInstruction -> push(invocation.view(map(pop()).keys))
+            is ValuesMapInstruction -> push(invocation.view(map(pop()).values))
 
             is EntriesMapInstruction -> {
                 val fields = instruction.keyFields.toInt()
@@ -959,7 +1073,7 @@ internal class Task(
                     else -> EntrySet(map, fields)
                 }
 
-                push(invocation.handle(entries))
+                push(invocation.view(entries))
             }
 
             is CopyMapInstruction -> push(invocation.handle(LinkedHashMap(map(pop()))))
@@ -974,8 +1088,8 @@ internal class Task(
 
             // The key was pushed last, so it is on top.
             is PlusEntryMapInstruction -> {
-                val key = element(instruction.keyFields)
-                val value = element(instruction.valueFields)
+                val key = stored(instruction.keyFields)
+                val value = stored(instruction.valueFields)
                 val entries = LinkedHashMap(map(pop()))
 
                 entries[key] = value
@@ -994,13 +1108,14 @@ internal class Task(
                 val keys = elements(pop()).toHashSet()
                 val entries = LinkedHashMap(map(pop()))
 
+                invocation.spend(keys.size)
                 entries.keys.removeAll(keys)
                 push(invocation.handle(entries))
             }
 
             is PutMapInstruction -> {
-                val key = element(instruction.keyFields)
-                val value = element(instruction.valueFields)
+                val key = stored(instruction.keyFields)
+                val value = stored(instruction.valueFields)
                 push(handleOrNull(growing(invocation.mutableMap(pop())).put(key, value)))
             }
 
@@ -1022,7 +1137,7 @@ internal class Task(
     private fun executeSealed(instruction: SealedInstruction): Boolean {
         when (instruction) {
             is CreateSealedInstruction ->
-                push(invocation.handle(SealedValue(instruction.case, element(instruction.fields))))
+                push(invocation.handle(SealedValue(instruction.case, stored(instruction.fields))))
 
             is CaseSealedInstruction -> case(instruction)
             is SwitchSealedInstruction -> switch(instruction)
@@ -1033,8 +1148,10 @@ internal class Task(
 
     private fun executeException(instruction: ExceptionInstruction): Boolean {
         when (instruction) {
-            is CatchEnterExceptionInstruction ->
+            is CatchEnterExceptionInstruction -> {
+                allocate { OBJECT_BYTES }
                 handlers.addLast(Handler(instruction.handlerInstructionIndex.toInt(), stack.size))
+            }
 
             is CatchLeaveExceptionInstruction -> handlers.removeLast()
 
@@ -1095,6 +1212,8 @@ internal class Task(
     private fun executeTask(instruction: TaskInstruction): Boolean {
         when (instruction) {
             is LaunchTaskInstruction -> {
+                allocate { TASK_BYTES + frameBytes(locals.size) }
+
                 val task = Task(invocation, next, locals.copyOf(), caller = frames)
                 push(invocation.launch(task, instruction.supervised))
                 next = instruction.endIndex.toInt()
@@ -1211,19 +1330,44 @@ internal class Task(
 
     private fun push(value: RuntimeValue) = stack.addLast(value)
 
+    // Counts a new value like the invocation, which a server without limits skips.
+    private inline fun allocate(bytes: () -> Int) {
+        if (counted) {
+            invocation.count(bytes())
+        }
+    }
+
     private fun pushText(text: String) {
         invocation.limits.checkLength(text.length.toLong())
+        allocate { textBytes(text.length) }
         push(OfString(text))
     }
 
-    // A collection the program grows, checked before it does.
-    private fun <C : Collection<*>> growing(collection: C, by: Int = 1): C {
+    // A byte array is mutable, so each load of a literal gets its own copy.
+    private fun constant(index: Short): RuntimeValue = when (val value = program.constant(index)) {
+        is RuntimeValue.OfByteArray -> {
+            allocate { arrayBytes(value.value.size) }
+            RuntimeValue.OfByteArray(value.value.copyOf())
+        }
+
+        else -> value
+    }
+
+    // A collection the program grows, checked and counted before it does. Each element takes a
+    // slot of a list unless told.
+    private fun <C : Collection<*>> growing(collection: C, by: Int = 1, each: Int = SLOT_BYTES): C {
         invocation.limits.checkSize(collection.size + by)
+        allocate { bytes(by, each) }
         return collection
     }
 
+    // A list holds its elements in slots, a set in entries.
+    private fun slotOf(collection: Collection<*>): Int =
+        if (collection is List<*>) SLOT_BYTES else ENTRY_BYTES
+
     private fun <M : Map<*, *>> growing(map: M, by: Int = 1): M {
         invocation.limits.checkSize(map.size + by)
+        allocate { bytes(by, ENTRY_BYTES) }
         return map
     }
 
@@ -1432,6 +1576,7 @@ internal class Task(
 
     // The body runs only when a service function calls the lambda.
     private fun lambda(instruction: CreateLambdaInstruction) {
+        allocate { OBJECT_BYTES + frameBytes(locals.size) }
         push(invocation.handle(Lambda(invocation, next, locals.copyOf())))
         next = instruction.endIndex.toInt()
     }
@@ -1452,6 +1597,9 @@ internal class Task(
     private fun produce(instruction: ProduceStreamInstruction) {
         val end = instruction.endIndex.toInt()
         val stepped = instruction.stepped
+
+        allocate { OBJECT_BYTES + frameBytes(locals.size) }
+
         val source = FlowSource.Produced(invocation, next, end, locals.copyOf(), stepped)
 
         push(invocation.handle(source))
@@ -1482,6 +1630,7 @@ internal class Task(
         val leaves = List(fields) { pop() }
         val _ = pop()
 
+        allocate { elementBytes(fields) }
         emitted = Element(leaves)
         return true
     }
@@ -1605,14 +1754,26 @@ internal class Task(
     }
 
     // Only a jump backward can loop, so only it checks for a cancellation, which stops a loop
-    // without suspension point.
+    // without suspension point. A loop that keeps values on its stack, which only a forged
+    // program does, counts them as memory at each turn.
     private fun jumpTo(target: Int) {
-        if (target <= current && --untilCheck == 0) {
-            untilCheck = JUMPS_PER_CHECK
-            job?.ensureActive()
+        if (target <= current) {
+            if (measured && stack.size > grown) {
+                grew()
+            }
+
+            if (--untilCheck == 0) {
+                untilCheck = JUMPS_PER_CHECK
+                job?.ensureActive()
+            }
         }
 
         next = target
+    }
+
+    private fun grew() {
+        invocation.count(bytes(stack.size - grown, SLOT_BYTES))
+        grown = stack.size
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -1622,6 +1783,23 @@ internal class Task(
     private fun list(handle: RuntimeValue): List<Element> = invocation.list(handle)
 
     private fun elements(handle: RuntimeValue): Elements = invocation.elements(handle)
+
+    // A search through a collection spends an instruction per element. A set finds an element
+    // by its hash. A list is tried first, since a type check that fails costs more.
+    private fun scan(elements: Collection<*>) {
+        if (elements is List<*> || elements !is Set<*>) {
+            invocation.spend(elements.size)
+        }
+    }
+
+    private fun scanned(handle: RuntimeValue): Elements = elements(handle).also(::scan)
+
+    // A step to an element walks to it, except in a list, which reaches it directly.
+    private fun walked(handle: RuntimeValue): Elements = elements(handle).also { elements ->
+        if (elements !is List<*>) {
+            invocation.spend(elements.size)
+        }
+    }
 
     // The elements as a list, a set copied in its order.
     private fun Elements.asList(): List<Element> = this as? List<Element> ?: toList()
@@ -1648,7 +1826,7 @@ internal class Task(
 
     // A list reads its element directly, a set walks to it, like Kotlin's elementAt.
     private fun get(value: RuntimeValue, index: Int): RuntimeValue = when (value) {
-        is OfHandle -> invocation.handle(elements(value).elementAt(index))
+        is OfHandle -> invocation.handle(walked(value).elementAt(index))
         else -> value.get(index)
     }
 
@@ -1660,6 +1838,9 @@ internal class Task(
     private fun sortBy(descending: Boolean) {
         val keys = list(pop())
         val elements = elements(pop()).toList()
+
+        invocation.spend(elements.size)
+
         val ascending = Comparator<Int> { left, right -> compareKeys(keys[left], keys[right]) }
 
         // Not Comparator.reversed, a Java member that Android lacks before API 24.
@@ -1676,8 +1857,11 @@ internal class Task(
     // optional one. A null one has no rank.
     private fun rank(instruction: RankCompositeListInstruction) {
         val order = host.compositeOrder(instruction.key)
+        val elements = list(pop())
 
-        val transfers = list(pop()).map { element ->
+        invocation.spend(elements.size)
+
+        val transfers = elements.map { element ->
             val leaves = if (instruction.optional) element.leaves.drop(1) else element.leaves
             val absent = instruction.optional && element.key is Null
 
@@ -1704,6 +1888,8 @@ internal class Task(
         val keys = elements(handle).asList()
         var best = if (keys.isEmpty()) -1 else 0
 
+        invocation.spend(keys.size)
+
         for (index in 1 until keys.size) {
             val order = compareKeys(keys[index], keys[best])
 
@@ -1719,6 +1905,8 @@ internal class Task(
     // Kotlin has no sumOf for floats.
     private fun sum(start: RuntimeValue, elements: Elements): RuntimeValue {
         val rank = (start as? Numeric ?: invalid("A sum starts from a number")).rank
+
+        invocation.spend(elements.size)
 
         return when (rank) {
             NumberRank.Int -> OfInt(start.toInt() + elements.sumOf { it.number(rank).toInt() })
@@ -1760,10 +1948,13 @@ internal class Task(
         val separator = pop().asString()
         val handle = pop()
         val entries = handle.asHandle() is Map<*, *>
+        val elements = elements(handle)
         var length = prefix.length.toLong() + postfix.length
         var parts = 0
 
-        val text = elements(handle).joinToString(
+        invocation.spend(elements.size)
+
+        val text = elements.joinToString(
             separator = separator,
             prefix = prefix,
             postfix = postfix,
@@ -1795,8 +1986,28 @@ internal class Task(
         }
     }
 
-    // An element of a single leaf, like a String of a split.
-    private fun leafElement(value: RuntimeValue): Element = Element(listOf(value))
+    // An element of a single leaf, like a String of a split, kept in a collection.
+    private fun leafElement(value: RuntimeValue): Element {
+        allocate { elementBytes(1) }
+        return Element(listOf(value))
+    }
+
+    // The parts of a text, each a new string. Their chars, at most those of the text, count once.
+    // They are checked as they come, so a text cut in more parts than a list holds fails before
+    // it is cut whole.
+    private fun texts(text: String, parts: Sequence<String>): RuntimeValue {
+        val texts = ArrayList<Element>()
+
+        allocate { bytes(text.length, 2) }
+
+        for (part in parts) {
+            invocation.limits.checkSize(texts.size + 1)
+            texts += Element(listOf(OfString(part)))
+        }
+
+        allocate { bytes(texts.size, elementBytes(1) + OBJECT_BYTES) }
+        return invocation.handle(texts)
+    }
 
     // An element holding a list, like a chunk.
     private fun nested(elements: List<Element>): Element = leafElement(invocation.handle(elements))
@@ -1807,16 +2018,27 @@ internal class Task(
         val entryFields = (instruction.keyFields + instruction.valueFields).toShort()
         val pushed = List(instruction.size.toInt()) { element(entryFields) }.asReversed()
 
+        allocate { bytes(pushed.size, 2 * ELEMENT_BYTES + entryFields * LEAF_BYTES) }
         push(invocation.handle(pushed.toElementMap(instruction.keyFields.toInt())))
     }
 
     private fun element(fields: Short): Element =
         Element(if (fields.toInt() == 1) listOf(pop()) else List(fields.toInt()) { pop() })
 
+    // An element the program keeps, in a collection or a sealed value, unlike one it looks for.
+    private fun stored(fields: Short): Element {
+        allocate { elementBytes(fields.toInt()) }
+        return element(fields)
+    }
+
     // The elements were pushed in order, so the last one is on top.
     // The list is mutable, as an array built by a program is.
     private fun createList(instruction: CreateListInstruction) {
-        val elements = MutableList(instruction.size.toInt()) { element(instruction.fields) }
+        val size = instruction.size.toInt()
+
+        allocate { bytes(size, elementBytes(instruction.fields.toInt())) }
+
+        val elements = MutableList(size) { element(instruction.fields) }
         elements.reverse()
         push(invocation.handle(elements))
     }
@@ -1825,25 +2047,34 @@ internal class Task(
         val element = element(fields)
         val elements = list(pop())
 
+        invocation.spend(elements.size)
+
         val index = if (last) elements.lastIndexOf(element) else elements.indexOf(element)
 
         push(OfInt(index))
     }
 
-    // Collects the whole flow, closing the collection on every way out.
+    // Collects the whole flow, closing the collection on every way out. The size is checked at
+    // each element, so a flow that never ends fails at the limit. The list stays on the stack
+    // meanwhile, where a measure of memory finds it.
     private suspend fun toList() {
         val collection = invocation.open(invocation.source(pop()), this)
+        val elements = ArrayList<Element>()
 
-        val elements = try {
-            buildList {
-                while (true) {
-                    add(invocation.next(collection, this@Task) ?: break)
-                }
+        push(RuntimeValue.OfHandle(elements))
+
+        try {
+            while (true) {
+                val element = invocation.next(collection, this) ?: break
+
+                invocation.limits.checkSize(elements.size + 1)
+                elements += element
             }
         } finally {
             invocation.close(collection, this)
         }
 
+        val _ = pop()
         push(invocation.handle(elements))
     }
 

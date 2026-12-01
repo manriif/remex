@@ -447,6 +447,14 @@ internal sealed class RuntimeValue {
         override val leaf: Value.OfString
             get() = Value.OfString(value)
 
+        // The measure of memory that counted the value last.
+        private var counter: Any? = null
+
+        /**
+         * Whether the measure counted the value already. It is counted from now on.
+         */
+        fun counted(measure: Any): Boolean = (counter === measure).also { counter = measure }
+
         override fun asString(): String = value
 
         override fun text(): String = value
@@ -462,6 +470,14 @@ internal sealed class RuntimeValue {
 
         override val leaf: Value.OfByteArray
             get() = Value.OfByteArray(value)
+
+        // The measure of memory that counted the value last.
+        private var counter: Any? = null
+
+        /**
+         * Whether the measure counted the value already. It is counted from now on.
+         */
+        fun counted(measure: Any): Boolean = (counter === measure).also { counter = measure }
 
         override fun asByteArray(): ByteArray = value
 
@@ -483,6 +499,14 @@ internal sealed class RuntimeValue {
      * equals the resource.
      */
     class OfHandle(override val value: Any) : RuntimeValue() {
+
+        // The measure of memory that counted the value last.
+        private var counter: Any? = null
+
+        /**
+         * Whether the measure counted the value already. It is counted from now on.
+         */
+        fun counted(measure: Any): Boolean = (counter === measure).also { counter = measure }
 
         override fun asHandle(): Any = value
 

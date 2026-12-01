@@ -125,34 +125,50 @@ private class DecodedOperand(val value: Any?) : Operand {
 private class DecodingExporter<Export>(private val leaf: (ValueType<*>) -> Any?) :
     BuiltinExporter<Export> {
 
+    override fun <P : BuiltinReference<P>> exportRegular(
+        property: KProperty1<Export, P>,
+        type: BuiltinType<*, P>
+    ): P = type(DecodedOperand(leaf(type.valueType)))
+
+
+    override fun <P : BuiltinReference<P>> exportOptional(
+        property: KProperty1<Export, OptionalReference<P>>,
+        type: BuiltinType<*, P>
+    ): OptionalReference<P> {
+        val value = leaf(ValueType.nullable(type.valueType))
+        return OptionalReferenceImpl.of(type, DecodedOperand(value))
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Handle
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun <T> exportHandle(
+        property: KProperty1<Export, HandleReference<T>>
+    ): HandleReference<T> = error(HANDLE_TO_CLIENT)
+
+    // The decoded id stands for a resource of any type.
+    override fun <T> exportResource(
+        property: KProperty1<Export, ResourceReference<T>>
+    ): ResourceReference<T> = ResourceReferenceImpl(DecodedOperand(leaf(ValueType.OfResource)))
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Model
+    ///////////////////////////////////////////////////////////////////////////
+
     override fun <T> exportModel(property: KProperty1<Export, T>, adapter: ExportAdapter<T, *>): T =
         adapter.run { DecodingExporter<T>(leaf).describe() }
 
-    override fun <A, B> exportPair(
-        property: KProperty1<Export, PairReference<A, B>>,
-        first: ExportAdapter<A, *>,
-        second: ExportAdapter<B, *>
-    ): PairReference<A, B> = PairReferenceImpl(
-        first.run { DecodingExporter<A>(leaf).describe() },
-        second.run { DecodingExporter<B>(leaf).describe() }
-    )
-
-    override fun <A, B, C> exportTriple(
-        property: KProperty1<Export, TripleReference<A, B, C>>,
-        first: ExportAdapter<A, *>,
-        second: ExportAdapter<B, *>,
-        third: ExportAdapter<C, *>
-    ): TripleReference<A, B, C> = TripleReferenceImpl(
-        first.run { DecodingExporter<A>(leaf).describe() },
-        second.run { DecodingExporter<B>(leaf).describe() },
-        third.run { DecodingExporter<C>(leaf).describe() }
-    )
-
-    override fun <T> exportFlow(
-        property: KProperty1<Export, FlowReference<T>>,
+    // The presence, then the model, whose leaves are all nullable.
+    override fun <T> exportOptionalModel(
+        property: KProperty1<Export, OptionalReference<T>>,
         adapter: ExportAdapter<T, *>
-    ): FlowReference<T> = FlowReferenceImpl(DecodedOperand(leaf(ValueType.OfFlow))) {
-        error("A decoded flow never enters a program")
+    ): OptionalReference<T> {
+        val presence = DecodedOperand(leaf(NullableBoolean))
+        val nullableLeaf = { type: ValueType<*> -> leaf(type.orNullable()) }
+        val model = adapter.run { DecodingExporter<T>(nullableLeaf).describe() }
+
+        return OptionalReferenceImpl.presence(presence, model)
     }
 
     // The group, then the value decoded from the typed leaves it holds.
@@ -167,83 +183,15 @@ private class DecodingExporter<Export>(private val leaf: (ValueType<*>) -> Any?)
         return adapter.run { DecodingExporter<T>(inner).describe() }
     }
 
-    override fun <M> exportSealed(
-        property: KProperty1<Export, SealedReference<M>>,
-        type: SealedType<M>
-    ): SealedReference<M> {
-        val value = leaf(ValueType.OfSealed)
-        return SealedReferenceImpl(DecodedOperand(value), nullable = false, type)
-    }
-
-    override fun <M> exportOptionalSealed(
-        property: KProperty1<Export, SealedReference<M?>>,
-        type: SealedType<M>
-    ): SealedReference<M?> {
-        val value = leaf(ValueType.nullable(ValueType.OfSealed))
-        return SealedReferenceImpl(DecodedOperand(value), nullable = true, type)
-    }
-
     ///////////////////////////////////////////////////////////////////////////
-    // Regular
+    // Flow
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun <P : BuiltinReference<P>> exportRegular(
-        property: KProperty1<Export, P>,
-        type: BuiltinType<*, P>
-    ): P = type(DecodedOperand(leaf(type.valueType)))
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Optional
-    ///////////////////////////////////////////////////////////////////////////
-
-    override fun <P : BuiltinReference<P>> exportOptional(
-        property: KProperty1<Export, OptionalReference<P>>,
-        type: BuiltinType<*, P>
-    ): OptionalReference<P> {
-        val value = leaf(ValueType.nullable(type.valueType))
-        return OptionalReferenceImpl.of(type, DecodedOperand(value))
-    }
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Handle
-    ///////////////////////////////////////////////////////////////////////////
-
-    // The decoded id stands for a resource of any type.
-    override fun <T> exportResource(
-        property: KProperty1<Export, ResourceReference<T>>
-    ): ResourceReference<T> = ResourceReferenceImpl(DecodedOperand(leaf(ValueType.OfResource)))
-
-    override fun <T> exportHandle(
-        property: KProperty1<Export, HandleReference<T>>
-    ): HandleReference<T> = error(HANDLE_TO_CLIENT)
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Composite
-    ///////////////////////////////////////////////////////////////////////////
-
-    override fun <T, M : Mapper<*, *>, P> exportComposite(
-        property: KProperty1<Export, CompositeReference<T, M>>,
-        mapper: Mapper<T, *>,
-        transfer: InOutAdapter<*, P>
-    ): CompositeReference<T, M> {
-        val inner = transfer.run { DecodingExporter<P>(leaf).describe() }
-        return CompositeReferenceImpl(inner, mapper)
-    }
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Optional model
-    ///////////////////////////////////////////////////////////////////////////
-
-    // The presence, then the model, whose leaves are all nullable.
-    override fun <T> exportOptionalModel(
-        property: KProperty1<Export, OptionalReference<T>>,
+    override fun <T> exportFlow(
+        property: KProperty1<Export, FlowReference<T>>,
         adapter: ExportAdapter<T, *>
-    ): OptionalReference<T> {
-        val presence = DecodedOperand(leaf(NullableBoolean))
-        val nullableLeaf = { type: ValueType<*> -> leaf(type.orNullable()) }
-        val model = adapter.run { DecodingExporter<T>(nullableLeaf).describe() }
-
-        return OptionalReferenceImpl.presence(presence, model)
+    ): FlowReference<T> = FlowReferenceImpl(DecodedOperand(leaf(ValueType.OfFlow))) {
+        error("A decoded flow never enters a program")
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -282,6 +230,59 @@ private class DecodingExporter<Export>(private val leaf: (ValueType<*>) -> Any?)
         key = { error("A decoded map never enters a program") },
         value = { _, _ -> error("A decoded map never enters a program") }
     )
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Tuple
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun <A, B> exportPair(
+        property: KProperty1<Export, PairReference<A, B>>,
+        first: ExportAdapter<A, *>,
+        second: ExportAdapter<B, *>
+    ): PairReference<A, B> = PairReferenceImpl(
+        first.run { DecodingExporter<A>(leaf).describe() },
+        second.run { DecodingExporter<B>(leaf).describe() }
+    )
+
+    override fun <A, B, C> exportTriple(
+        property: KProperty1<Export, TripleReference<A, B, C>>,
+        first: ExportAdapter<A, *>,
+        second: ExportAdapter<B, *>,
+        third: ExportAdapter<C, *>
+    ): TripleReference<A, B, C> = TripleReferenceImpl(
+        first.run { DecodingExporter<A>(leaf).describe() },
+        second.run { DecodingExporter<B>(leaf).describe() },
+        third.run { DecodingExporter<C>(leaf).describe() }
+    )
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Composite
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun <M> exportSealed(
+        property: KProperty1<Export, SealedReference<M>>,
+        type: SealedType<M>
+    ): SealedReference<M> {
+        val value = leaf(ValueType.OfSealed)
+        return SealedReferenceImpl(DecodedOperand(value), nullable = false, type)
+    }
+
+    override fun <M> exportOptionalSealed(
+        property: KProperty1<Export, SealedReference<M?>>,
+        type: SealedType<M>
+    ): SealedReference<M?> {
+        val value = leaf(ValueType.nullable(ValueType.OfSealed))
+        return SealedReferenceImpl(DecodedOperand(value), nullable = true, type)
+    }
+
+    override fun <T, M : Mapper<*, *>, P> exportComposite(
+        property: KProperty1<Export, CompositeReference<T, M>>,
+        mapper: Mapper<T, *>,
+        transfer: InOutAdapter<*, P>
+    ): CompositeReference<T, M> {
+        val inner = transfer.run { DecodingExporter<P>(leaf).describe() }
+        return CompositeReferenceImpl(inner, mapper)
+    }
 }
 
 // Converts received leaves in the adapter order. Since convert() asks for the fields of a model in
@@ -298,6 +299,11 @@ private class LeafConverter(
 
     @Suppress("UNCHECKED_CAST")
     private fun <T> next(): T = nextLeaf()?.value as T
+
+    // The leaves of an element or a case, converted like a value of their own through the shape of
+    // their adapter.
+    private fun <T, O> ExportAdapter<T, O>.decodedFrom(leaves: List<Leaf?>): O =
+        LeafConverter(leaves.iterator(), handle, flows, shapes).convert(shapes.of(this))
 
     ///////////////////////////////////////////////////////////////////////////
     // Builtin
@@ -334,7 +340,7 @@ private class LeafConverter(
         get() = next()
 
     ///////////////////////////////////////////////////////////////////////////
-    // Optional builtin
+    // Optional
     ///////////////////////////////////////////////////////////////////////////
 
     override val OptionalReference<BooleanReference>.optionalBooleanValue: Boolean?
@@ -446,11 +452,6 @@ private class LeafConverter(
     private fun <T, O> elements(adapter: ExportAdapter<T, O>): List<O> =
         next<List<List<Leaf?>>>().map { element -> adapter.decodedFrom(element) }
 
-    // The leaves of an element or a case, converted like a value of their own through the shape of
-    // their adapter.
-    private fun <T, O> ExportAdapter<T, O>.decodedFrom(leaves: List<Leaf?>): O =
-        LeafConverter(leaves.iterator(), handle, flows, shapes).convert(shapes.of(this))
-
     ///////////////////////////////////////////////////////////////////////////
     // Tuple
     ///////////////////////////////////////////////////////////////////////////
@@ -474,13 +475,6 @@ private class LeafConverter(
     // Composite
     ///////////////////////////////////////////////////////////////////////////
 
-    // The adapter of its case converts the leaves of that case.
-    override fun <M> SealedReference<M>.sealedValue(type: SealedType<M>): M =
-        caseValue(type, nextLeaf() as Leaf.OfSealed)
-
-    override fun <M> SealedReference<M?>.optionalSealedValue(type: SealedType<M>): M? =
-        (nextLeaf() as Leaf.OfSealed?)?.let { caseValue(type, it) }
-
     // The cases follow each other from the first.
     @Suppress("UNCHECKED_CAST")
     private fun <M> caseValue(type: SealedType<M>, leaf: Leaf.OfSealed): M {
@@ -493,6 +487,13 @@ private class LeafConverter(
 
         return adapter.decodedFrom(leaf.leaves) as M
     }
+
+    // The adapter of its case converts the leaves of that case.
+    override fun <M> SealedReference<M>.sealedValue(type: SealedType<M>): M =
+        caseValue(type, nextLeaf() as Leaf.OfSealed)
+
+    override fun <M> SealedReference<M?>.optionalSealedValue(type: SealedType<M>): M? =
+        (nextLeaf() as Leaf.OfSealed?)?.let { caseValue(type, it) }
 
     @Suppress("UNCHECKED_CAST")
     override fun <T, M : Mapper<*, *>, X, P> CompositeReference<T, M>.compositeValue(

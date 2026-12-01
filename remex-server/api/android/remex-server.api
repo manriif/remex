@@ -19,13 +19,14 @@ public abstract interface class remex/server/ServerEnvironmentDefinition {
 
 public final class remex/server/ServerLimits {
 	public fun <init> ()V
-	public synthetic fun <init> (IIJIIIIJILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (IIJIIIIJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (IIJIIIJIJILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (IIJIIIJIJLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun getCollectionSize ()I
 	public final fun getDepth ()I
 	public final fun getFlowBuffer ()I
 	public final fun getInstructions ()J
 	public final fun getInvocations ()I
+	public final fun getMemory ()J
 	public final fun getPrograms ()I
 	public final fun getStringLength ()I
 	public final fun getTimeout-UwyO8pc ()J

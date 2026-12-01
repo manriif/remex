@@ -14,6 +14,10 @@ internal fun interface FieldGetter<Input, T> {
     fun <V> map(transform: (T) -> V): FieldGetter<Input, V> =
         FieldGetter { transform(get(it)) }
 
+    ///////////////////////////////////////////////////////////////////////////
+    // Companion
+    ///////////////////////////////////////////////////////////////////////////
+
     companion object {
 
         private object Self : FieldGetter<Any?, Any?> {

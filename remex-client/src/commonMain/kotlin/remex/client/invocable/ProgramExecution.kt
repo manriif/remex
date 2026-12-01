@@ -13,14 +13,18 @@ import remex.transport.Reader
 import remex.transport.Writer
 import remex.utils.concurrent.SingleConsumerQueue
 
-// Runs a program once on the server, in the calling coroutine. Leaving it early, by cancellation
-// or by a failing collector, cancels the execution on the server.
+/**
+ * Runs a program once on the server, in the calling coroutine. Leaving it early, by cancellation
+ * or by a failing collector, cancels the execution on the server.
+ */
 internal sealed class ProgramExecution<P : CompiledProgram<*, *, *>, R>(
     protected val lazyProgram: Lazy<P>,
     protected val sessions: SessionManager
 ) {
 
-    // The message starting the execution.
+    /**
+     * The message starting the execution.
+     */
     protected abstract val kind: MessageKind
 
     suspend fun run(): R = sessions.use(::execute)
@@ -41,7 +45,9 @@ internal sealed class ProgramExecution<P : CompiledProgram<*, *, *>, R>(
         }
     }
 
-    // What the execution needs, after the program identifier.
+    /**
+     * What the execution needs, after the program identifier.
+     */
     protected abstract fun Writer.request(program: P, session: ClientSession)
 
     protected abstract suspend fun receive(
@@ -53,7 +59,9 @@ internal sealed class ProgramExecution<P : CompiledProgram<*, *, *>, R>(
 
     protected open suspend fun echo(message: String) = Unit
 
-    // Serves the messages of the execution until its end.
+    /**
+     * Serves the messages of the execution until its end.
+     */
     protected suspend fun read(
         session: ClientSession,
         program: P,
@@ -67,11 +75,9 @@ internal sealed class ProgramExecution<P : CompiledProgram<*, *, *>, R>(
 
             when (incoming.kind) {
                 Echo -> echo(message.readString())
-                MessageKind.Executed -> return executed(message)
-                MessageKind.Failed -> throw session.fault(message, program)
-
+                Executed -> return executed(message)
+                Failed -> throw session.fault(message, program)
                 Aborted -> throw ProgramAbortedException(message.readInt())
-
                 Crashed -> throw crash(message, program)
                 Limited -> throw LimitExceededException(message.readString())
                 StreamOpen -> streams.open(message)

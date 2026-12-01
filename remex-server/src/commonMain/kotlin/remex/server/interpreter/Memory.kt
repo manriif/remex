@@ -1,0 +1,258 @@
+package remex.server.interpreter
+
+import remex.LimitExceededException
+import remex.internal.session.Leaf
+import remex.server.ServerLimits
+
+// What the values of a program take in memory, as an estimate. The sizes are rounded for a 64-bit
+// JVM with compressed references, each platform laying its objects out its own way.
+
+/**
+ * A reference in an array, a list, a frame or a stack.
+ */
+internal const val SLOT_BYTES = 8
+
+/**
+ * An element and the list of its leaves, without them.
+ */
+internal const val ELEMENT_BYTES = 32
+
+/**
+ * A leaf of an element: its value and its place among the leaves.
+ */
+internal const val LEAF_BYTES = 24
+
+/**
+ * An entry of a set or a map.
+ */
+internal const val ENTRY_BYTES = 48
+
+/**
+ * A string or a byte array without its content, a collection without its slots, or any other
+ * object that a program holds through a handle.
+ */
+internal const val OBJECT_BYTES = 48
+
+/**
+ * A task without its frame: its coroutine, its stack and its handlers.
+ */
+internal const val TASK_BYTES = 256
+
+/**
+ * The bytes of [count] items of [each] bytes, after [base] bytes. Saturates at Int.MAX_VALUE,
+ * which only a server without limits reaches. Small counts, the most frequent, cost no division.
+ */
+internal fun bytes(count: Int, each: Int, base: Int = 0): Int = when {
+    count <= 0xFFFF && each <= 0x7FFF && base <= 0xFFFF -> base + count * each
+    count > (Int.MAX_VALUE - base) / each -> Int.MAX_VALUE
+    else -> base + count * each
+}
+
+/**
+ * The bytes of a string of [length] chars.
+ */
+internal fun textBytes(length: Int): Int = bytes(length, 2, OBJECT_BYTES)
+
+/**
+ * The bytes of a byte array of [size] bytes.
+ */
+internal fun arrayBytes(size: Int): Int = bytes(size, 1, OBJECT_BYTES)
+
+/**
+ * The bytes of an element of [leaves] leaves, without what its leaves hold.
+ */
+internal fun elementBytes(leaves: Int): Int = bytes(leaves, LEAF_BYTES, ELEMENT_BYTES)
+
+/**
+ * The bytes of a frame of [locals] locals, without what they hold.
+ */
+internal fun frameBytes(locals: Int): Int = bytes(locals, SLOT_BYTES, OBJECT_BYTES)
+
+/**
+ * The bytes of an element that the client sends, once read, with the strings, byte arrays and
+ * collections it holds.
+ */
+internal fun leavesBytes(leaves: List<Leaf?>): Int =
+    minOf(elementLeavesBytes(leaves), Int.MAX_VALUE.toLong()).toInt()
+
+private fun elementLeavesBytes(leaves: List<Leaf?>): Long =
+    elementBytes(leaves.size) + leaves.sumOf(::leafBytes)
+
+private fun leafBytes(leaf: Leaf?): Long = when (leaf) {
+    is Leaf.OfValue -> when (val value = leaf.builtin.value) {
+        is String -> textBytes(value.length).toLong()
+        is ByteArray -> arrayBytes(value.size).toLong()
+        else -> 0
+    }
+
+    is Leaf.OfList -> OBJECT_BYTES + leaf.elements.sumOf { SLOT_BYTES + elementLeavesBytes(it) }
+    is Leaf.OfSet -> OBJECT_BYTES + leaf.elements.sumOf { ENTRY_BYTES + elementLeavesBytes(it) }
+
+    is Leaf.OfMap -> OBJECT_BYTES + leaf.entries.sumOf { (key, value) ->
+        ENTRY_BYTES + elementLeavesBytes(key) + elementLeavesBytes(value)
+    }
+
+    is Leaf.OfSealed -> OBJECT_BYTES + elementLeavesBytes(leaf.leaves)
+    else -> OBJECT_BYTES.toLong()
+}
+
+///////////////////////////////////////////////////////////////////////////
+// Measure
+///////////////////////////////////////////////////////////////////////////
+
+/**
+ * Measures what an invocation holds: the tasks it runs, its exports, and every value they reach,
+ * each counted once. It fails as soon as the count passes the budget, so it never walks more than
+ * the budget holds.
+ */
+internal class MemoryMeasure(private val budget: Long) {
+
+    // Marks what this measure counted, so a value reached twice counts once.
+    private val mark = Any()
+
+    // What is left to visit. A collection or a frame goes one item at a time through its
+    // iterator, so a deep value neither deepens the call stack nor fills this.
+    private val pending = ArrayDeque<Any>()
+
+    private var bytes = 0L
+
+    // The tasks counted, which a producer stepped in place may reach twice.
+    private val tasks = HashSet<Task>()
+
+    /**
+     * The values it visited, which the invocation spends instructions for.
+     */
+    var visits = 0
+        private set
+
+    /**
+     * The bytes that the tasks running, from the newest, and the exports hold.
+     */
+    fun measure(newest: Task?, exports: List<Export>): Long {
+        var task = newest
+
+        while (task != null) {
+            task.measure(this)
+            task = task.older
+        }
+
+        count(bytes(exports.size, OBJECT_BYTES))
+        exports.forEach { export -> pending.addLast(export.value) }
+
+        while (true) {
+            visit(pending.removeLastOrNull() ?: return bytes)
+        }
+    }
+
+    /**
+     * Counts a task once: itself, its frame, its handlers and the values of its stack.
+     */
+    fun task(task: Task, locals: Array<Any?>, stack: ArrayDeque<RuntimeValue>, handlers: Int) {
+        if (!tasks.add(task)) {
+            return
+        }
+
+        count(TASK_BYTES)
+        count(bytes(handlers, OBJECT_BYTES))
+        count(bytes(stack.size, SLOT_BYTES))
+        frame(locals)
+        pending.addLast(stack.iterator())
+    }
+
+    private fun frame(locals: Array<Any?>) {
+        count(frameBytes(locals.size))
+        pending.addLast(locals.iterator())
+    }
+
+    private fun visit(item: Any) {
+        visits++
+
+        when (item) {
+            is Iterator<*> -> if (item.hasNext()) {
+                pending.addLast(item)
+                item.next()?.let(pending::addLast)
+            }
+
+            is RuntimeValue -> value(item)
+            is Element -> element(item)
+
+            is Map.Entry<*, *> -> {
+                item.key?.let(pending::addLast)
+                item.value?.let(pending::addLast)
+            }
+
+            is Task.Cell -> if (!item.counted(mark)) {
+                count(OBJECT_BYTES)
+                pending.addLast(item.value)
+            }
+        }
+    }
+
+    // A number, a boolean or a char counts with its slot.
+    private fun value(value: RuntimeValue) {
+        when (value) {
+            is RuntimeValue.OfString ->
+                if (!value.counted(mark)) count(textBytes(value.value.length))
+
+            is RuntimeValue.OfByteArray ->
+                if (!value.counted(mark)) count(arrayBytes(value.value.size))
+
+            is RuntimeValue.OfHandle -> if (!value.counted(mark)) held(value.value)
+            else -> Unit
+        }
+    }
+
+    // An element not read yet holds what a service function keeps, which it limits itself.
+    private fun element(element: Element) {
+        if (element.counted(mark)) {
+            return
+        }
+
+        val leaves = element.known
+
+        if (leaves == null) {
+            count(ELEMENT_BYTES)
+            return
+        }
+
+        count(elementBytes(leaves.size))
+        pending.addLast(leaves.iterator())
+    }
+
+    // A collection a service function returned counts what the program read of it, the rest
+    // being what the function keeps. A view of a map, like its entries, counts its slots only,
+    // since the map holds its elements, and reading the entries would make them. A server object,
+    // like a mutex, counts as one object.
+    private fun held(value: Any) {
+        count(OBJECT_BYTES)
+
+        when (value) {
+            is Element -> pending.addLast(value)
+            is SealedValue -> pending.addLast(value.fields)
+            is ReturnedElements<*> -> collection(value.size, SLOT_BYTES, value.read)
+            is ReturnedSet<*> -> value.read?.let { collection(it.size, ENTRY_BYTES, it) }
+            is ReturnedMap<*, *> -> value.read?.let { collection(it.size, ENTRY_BYTES, it.entries) }
+            is EntryElements, is EntrySet, is MutableEntrySet -> collection(value.size, SLOT_BYTES)
+            is Map<*, *> -> collection(value.size, ENTRY_BYTES, value.entries)
+            is Set<*> -> collection(value.size, ENTRY_BYTES, value)
+            is Collection<*> -> collection(value.size, SLOT_BYTES, value)
+            is Lambda -> frame(value.locals)
+            is FlowSource.Produced -> frame(value.locals)
+            is FlowSource.Listed -> held(value.elements)
+            is FlowCollection.Stepped -> value.producer.measure(this)
+        }
+    }
+
+    private fun collection(size: Int, each: Int, items: Iterable<*>? = null) {
+        count(bytes(size, each))
+        items?.let { pending.addLast(it.iterator()) }
+    }
+
+    private fun count(value: Int) {
+        bytes += value
+
+        if (bytes > budget) {
+            throw LimitExceededException(ServerLimits::memory.name)
+        }
+    }
+}

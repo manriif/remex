@@ -1,11 +1,12 @@
 package remex.client.field
 
 import remex.adapter.ImportAdapter
-import remex.client.compiler.reference.operand.caseEncoders
 import remex.adapter.SealedType
 import remex.client.compiler.reference.GENERIC_CASE
+import remex.client.compiler.reference.operand.caseEncoders
 import remex.client.resource.idIn
 import remex.client.session.ClientSession
+import remex.handle.ResourceHandle
 import remex.internal.codec.encode
 import remex.internal.codec.encodeCollection
 import remex.internal.session.Layout
@@ -13,7 +14,6 @@ import remex.internal.session.Leaf
 import remex.internal.session.leaf
 import remex.internal.value.ResourceId
 import remex.internal.value.ValueType
-import remex.handle.ResourceHandle
 import remex.transport.Writer
 
 /**
@@ -44,11 +44,10 @@ internal class ValueEncoder<Input, T>(
     override fun write(writer: Writer, input: Input, session: ClientSession) =
         type.encode(writer, getter.get(input))
 
-    override fun layout(layouts: LayoutBuilder): Layout =
-        when (val builtin = type.nonNullable) {
-            is ValueType.Builtin<*> -> Layout.Value(builtin, type is ValueType.OfNullable<*>)
-            else -> error("A $type field is not a value")
-        }
+    override fun layout(layouts: LayoutBuilder): Layout = when (val builtin = type.nonNullable) {
+        is ValueType.Builtin<*> -> Layout.Value(builtin, type is ValueType.OfNullable<*>)
+        else -> error("A $type field is not a value")
+    }
 }
 
 /**

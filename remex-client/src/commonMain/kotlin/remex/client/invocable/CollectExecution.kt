@@ -21,8 +21,10 @@ import remex.transport.Reader
 import remex.transport.Writer
 import remex.utils.concurrent.SingleConsumerQueue
 
-// Collects a flow a program returned. The server runs its producer again from the closure, and
-// each element goes to the collector. The flows and collectors of the input serve it too.
+/**
+ * Collects a flow a program returned. The server runs its producer again from the closure, and
+ * each element goes to the collector. The flows and collectors of the input serve it too.
+ */
 internal class CollectExecution<Input, E, T>(
     lazyProgram: Lazy<CompiledProgram<Input, *, *>>,
     sessions: SessionManager,

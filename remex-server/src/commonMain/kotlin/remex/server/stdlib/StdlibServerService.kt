@@ -5,8 +5,11 @@ import kotlinx.coroutines.flow.asFlow
 import remex.annotation.HandleBinding
 import remex.annotation.ServerService
 import remex.server.ServerLimits
+import remex.server.interpreter.RunningInvocation
 import remex.server.interpreter.checkLength
 import remex.server.interpreter.checkSize
+import remex.server.interpreter.matched
+import remex.server.interpreter.searched
 import remex.server.service.ServerServiceRegistrarImpl
 import remex.stdlib.STDLIB_SERVICE
 import remex.stdlib.StdlibFaults
@@ -393,7 +396,7 @@ internal class StdlibServerService(private val limits: ServerLimits) : StdlibFau
         string: String,
         startIndex: Int,
         ignoreCase: Boolean
-    ): Int = receiver.indexOf(string, startIndex, ignoreCase)
+    ): Int = searched(receiver, string).indexOf(string, startIndex, ignoreCase)
 
     override fun indexOf(receiver: String, char: Char, startIndex: Int, ignoreCase: Boolean): Int =
         receiver.indexOf(char, startIndex, ignoreCase)
@@ -403,7 +406,7 @@ internal class StdlibServerService(private val limits: ServerLimits) : StdlibFau
         string: String,
         startIndex: Int,
         ignoreCase: Boolean
-    ): Int = receiver.lastIndexOf(string, startIndex, ignoreCase)
+    ): Int = searched(receiver, string).lastIndexOf(string, startIndex, ignoreCase)
 
     override fun lastIndexOf(
         receiver: String,
@@ -418,13 +421,16 @@ internal class StdlibServerService(private val limits: ServerLimits) : StdlibFau
     override fun removeSuffix(receiver: String, other: String): String =
         receiver.removeSuffix(other)
 
-    // A replacement may grow a string past the limit, which is refused before it exists.
+    // A replacement may grow a string past the limit, which is refused before it exists. A long
+    // search counts the occurrences first, spending as it goes, which bounds the replacement.
     override fun replace(receiver: String, oldValue: String, newValue: String): String {
-        if (newValue.length > oldValue.length) {
+        val text = searched(receiver, oldValue)
+
+        if (newValue.length > oldValue.length || text !== receiver) {
             val count = if (oldValue.isEmpty()) {
                 receiver.length + 1
             } else {
-                receiver.occurrences(oldValue)
+                text.occurrences(oldValue)
             }
 
             val growth = count.toLong() * (newValue.length - oldValue.length)
@@ -466,16 +472,28 @@ internal class StdlibServerService(private val limits: ServerLimits) : StdlibFau
         receiver.compareTo(other, ignoreCase)
 
     override fun substringBefore(receiver: String, delimiter: String): String =
-        receiver.substringBefore(delimiter)
+        when (val index = searched(receiver, delimiter).indexOf(delimiter)) {
+            -1 -> receiver
+            else -> receiver.substring(0, index)
+        }
 
     override fun substringAfter(receiver: String, delimiter: String): String =
-        receiver.substringAfter(delimiter)
+        when (val index = searched(receiver, delimiter).indexOf(delimiter)) {
+            -1 -> receiver
+            else -> receiver.substring(index + delimiter.length)
+        }
 
     override fun substringBeforeLast(receiver: String, delimiter: String): String =
-        receiver.substringBeforeLast(delimiter)
+        when (val index = searched(receiver, delimiter).lastIndexOf(delimiter)) {
+            -1 -> receiver
+            else -> receiver.substring(0, index)
+        }
 
     override fun substringAfterLast(receiver: String, delimiter: String): String =
-        receiver.substringAfterLast(delimiter)
+        when (val index = searched(receiver, delimiter).lastIndexOf(delimiter)) {
+            -1 -> receiver
+            else -> receiver.substring(index + delimiter.length)
+        }
 
     override fun removeSurrounding(receiver: String, delimiter: String): String =
         receiver.removeSurrounding(delimiter)
@@ -484,7 +502,10 @@ internal class StdlibServerService(private val limits: ServerLimits) : StdlibFau
         receiver.replace(oldChar, newChar)
 
     override fun replaceFirst(receiver: String, oldValue: String, newValue: String): String =
-        receiver.replaceFirst(oldValue, newValue)
+        when (val index = searched(receiver, oldValue).indexOf(oldValue)) {
+            -1 -> receiver
+            else -> receiver.replaceRange(index, index + oldValue.length, newValue)
+        }
 
     override fun getOrNull(receiver: String, other: Int): Char? = receiver.getOrNull(other)
 
@@ -528,7 +549,7 @@ internal class StdlibServerService(private val limits: ServerLimits) : StdlibFau
     override fun orEmpty(receiver: String?): String = receiver.orEmpty()
 
     override fun splitToSequence(receiver: String, delimiter: String): Flow<String> =
-        receiver.splitToSequence(delimiter).asFlow()
+        searched(receiver, delimiter).splitToSequence(delimiter).asFlow()
 
     override fun lineSequence(receiver: String): Flow<String> = receiver.lineSequence().asFlow()
 
@@ -921,66 +942,69 @@ internal class StdlibServerService(private val limits: ServerLimits) : StdlibFau
 
     override fun options(receiver: Regex): Set<RegexOption> = receiver.options
 
-    override fun matches(receiver: Regex, input: String): Boolean = receiver.matches(input)
+    override fun matches(receiver: Regex, input: String): Boolean =
+        receiver.matches(matched(input))
 
     override fun containsMatchIn(receiver: Regex, input: String): Boolean =
-        receiver.containsMatchIn(input)
+        receiver.containsMatchIn(matched(input))
 
     override fun matchesAt(receiver: Regex, input: String, index: Int): Boolean =
-        receiver.matchesAt(input, index)
+        receiver.matchesAt(matched(input), index)
 
     override fun find(receiver: Regex, input: String, startIndex: Int): MatchResult? =
-        receiver.find(input, startIndex)
+        receiver.find(matched(input), startIndex)
 
     override fun findAll(receiver: Regex, input: String, startIndex: Int): Flow<MatchResult> =
-        receiver.findAll(input, startIndex).asFlow()
+        receiver.findAll(matched(input), startIndex).asFlow()
 
     override fun matchEntire(receiver: Regex, input: String): MatchResult? =
-        receiver.matchEntire(input)
+        receiver.matchEntire(matched(input))
 
     override fun matchAt(receiver: Regex, input: String, index: Int): MatchResult? =
-        receiver.matchAt(input, index)
+        receiver.matchAt(matched(input), index)
 
     override fun replace(receiver: Regex, input: String, replacement: String): String {
         receiver.checkReplaced(input, replacement)
-        return receiver.replace(input, replacement)
+        return receiver.replace(matched(input), replacement)
     }
 
     override fun replace(
         receiver: Regex,
         input: String,
         transform: (MatchResult) -> String
-    ): String = receiver.replace(input, checked(input, transform))
+    ): String = receiver.replace(matched(input), checked(input, transform))
 
     override fun replaceFirst(receiver: Regex, input: String, replacement: String): String {
         receiver.checkReplaced(input, replacement, matches = 1)
-        return receiver.replaceFirst(input, replacement)
+        return receiver.replaceFirst(matched(input), replacement)
     }
 
     override fun split(receiver: Regex, input: String, limit: Int): List<String> =
-        receiver.split(input, limit)
+        receiver.splitToSequence(matched(input), limit).parts()
 
     override fun splitToSequence(receiver: Regex, input: String, limit: Int): Flow<String> =
-        receiver.splitToSequence(input, limit).asFlow()
+        receiver.splitToSequence(matched(input), limit).asFlow()
 
-    override fun matches(receiver: String, regex: Regex): Boolean = receiver.matches(regex)
+    override fun matches(receiver: String, regex: Regex): Boolean =
+        regex.matches(matched(receiver))
 
-    override fun contains(receiver: String, regex: Regex): Boolean = regex in receiver
+    override fun contains(receiver: String, regex: Regex): Boolean =
+        regex.containsMatchIn(matched(receiver))
 
     override fun replace(receiver: String, regex: Regex, replacement: String): String {
         regex.checkReplaced(receiver, replacement)
-        return receiver.replace(regex, replacement)
+        return regex.replace(matched(receiver), replacement)
     }
 
     override fun replace(
         receiver: String,
         regex: Regex,
         transform: (MatchResult) -> String
-    ): String = receiver.replace(regex, checked(receiver, transform))
+    ): String = regex.replace(matched(receiver), checked(receiver, transform))
 
     override fun replaceFirst(receiver: String, regex: Regex, replacement: String): String {
         regex.checkReplaced(receiver, replacement, matches = 1)
-        return receiver.replaceFirst(regex, replacement)
+        return regex.replaceFirst(matched(receiver), replacement)
     }
 
     // The replaced text may grow past the limit, which is refused before it exists. A group
@@ -993,7 +1017,7 @@ internal class StdlibServerService(private val limits: ServerLimits) : StdlibFau
         val references = replacement.count { it == '$' }
         var length = input.length.toLong()
 
-        findAll(input).take(matches).forEach { match ->
+        findAll(matched(input)).take(matches).forEach { match ->
             val matched = match.range.last - match.range.first + 1
             length += replacement.length - matched + references.toLong() * matched
         }
@@ -1017,10 +1041,30 @@ internal class StdlibServerService(private val limits: ServerLimits) : StdlibFau
     }
 
     override fun split(receiver: String, regex: Regex, limit: Int): List<String> =
-        receiver.split(regex, limit)
+        regex.splitToSequence(matched(receiver), limit).parts()
 
     override fun splitToSequence(receiver: String, regex: Regex, limit: Int): Flow<String> =
-        receiver.splitToSequence(regex, limit).asFlow()
+        regex.splitToSequence(matched(receiver), limit).asFlow()
+
+    // The parts of a split, checked as they come, so a text cut in more parts than a list holds
+    // fails before it is cut whole.
+    private fun Sequence<String>.parts(): List<String> {
+        val parts = ArrayList<String>()
+
+        forEach { part ->
+            limits.checkSize(parts.size + 1)
+            parts += part
+        }
+
+        return parts
+    }
+
+    // The text that a regex reads, which spends the instructions of the invocation as it goes.
+    private fun matched(input: String): CharSequence = RunningInvocation.matched(input)
+
+    // The text that a search for the pattern reads, which spends as it goes when long.
+    private fun searched(text: String, pattern: String): CharSequence =
+        RunningInvocation.searched(text, pattern.length)
 
     ///////////////////////////////////////////////////////////////////////////
     // MatchResult
@@ -1079,7 +1123,7 @@ internal class StdlibServerService(private val limits: ServerLimits) : StdlibFau
 ///////////////////////////////////////////////////////////////////////////
 
 // The occurrences of a text that is not empty, without overlaps, like replace finds them.
-private fun String.occurrences(value: String): Int {
+private fun CharSequence.occurrences(value: String): Int {
     var count = 0
     var index = indexOf(value)
 

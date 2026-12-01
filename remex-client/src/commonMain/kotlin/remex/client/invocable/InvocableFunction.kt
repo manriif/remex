@@ -46,8 +46,10 @@ internal class InvocableFunction<Input, Import, Export : Any, Output>(
         expandInPlace(block, import, exports, lambdas = emptyList())
     }
 
-    // The lambdas go below the input, which the server reads first. Each is read in order, an
-    // absent one as null.
+    /**
+     * The lambdas go below the input, which the server reads first. Each is read in order, an
+     * absent one as null.
+     */
     fun expandInPlace(
         block: Block<Export>,
         import: Import,

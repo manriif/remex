@@ -30,6 +30,7 @@ internal class StackFunctionResultWriter(
     // A byte array a function returns is checked like one the program builds.
     override fun writeByteArray(value: ByteArray) {
         invocation.limits.checkSize(value.size)
+        invocation.allocate { arrayBytes(value.size) }
         push(RuntimeValue.OfByteArray(value))
     }
 
@@ -54,6 +55,7 @@ internal class StackFunctionResultWriter(
     // A string a function returns is checked like one the program builds.
     override fun writeString(value: String) {
         invocation.limits.checkLength(value.length.toLong())
+        invocation.allocate { textBytes(value.length) }
         stack += RuntimeValue.OfString(value)
     }
 
@@ -79,10 +81,12 @@ internal class StackFunctionResultWriter(
 
     override fun writeNullableResource(value: AutoCloseable?) = writeOrNull(value, ::writeResource)
 
+    // The elements of a returned collection count once made, what they hold once read.
     override fun <T> writeList(
         value: List<T>,
         element: (value: T, results: FunctionResultWriter) -> Unit
     ) {
+        invocation.allocate { bytes(value.size, SLOT_BYTES + ELEMENT_BYTES, OBJECT_BYTES) }
         stack += RuntimeValue.OfHandle(ReturnedElements(value) { leaves(it, element) })
     }
 
@@ -96,6 +100,8 @@ internal class StackFunctionResultWriter(
         key: (key: K, results: FunctionResultWriter) -> Unit,
         value: (value: V, results: FunctionResultWriter) -> Unit
     ) {
+        invocation.allocate { bytes(map.size, ENTRY_BYTES + 2 * ELEMENT_BYTES, OBJECT_BYTES) }
+
         stack += RuntimeValue.OfHandle(
             ReturnedMap(map, key = { leaves(it, key) }, value = { leaves(it, value) })
         )
@@ -111,6 +117,7 @@ internal class StackFunctionResultWriter(
         value: Set<T>,
         element: (value: T, results: FunctionResultWriter) -> Unit
     ) {
+        invocation.allocate { bytes(value.size, ENTRY_BYTES + ELEMENT_BYTES, OBJECT_BYTES) }
         stack += RuntimeValue.OfHandle(ReturnedSet(value) { leaves(it, element) })
     }
 
@@ -123,6 +130,8 @@ internal class StackFunctionResultWriter(
         value: Array<T>,
         element: (value: T, results: FunctionResultWriter) -> Unit
     ) {
+        invocation.allocate { bytes(value.size, SLOT_BYTES + ELEMENT_BYTES, OBJECT_BYTES) }
+
         val elements = value.mapTo(ArrayList(value.size)) { item ->
             Element({ leaves(item, element) })
         }
@@ -142,6 +151,8 @@ internal class StackFunctionResultWriter(
         fields: (value: T, results: FunctionResultWriter) -> Unit
     ) {
         val client = invocation.host.tables.clientCase(key, case.toInt()).toShort()
+
+        invocation.allocate { OBJECT_BYTES + ELEMENT_BYTES }
         stack += RuntimeValue.OfHandle(SealedValue(client, Element({ leaves(value, fields) })))
     }
 
