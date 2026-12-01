@@ -722,6 +722,32 @@ public data object InsertAllListInstruction : ListInstruction() {
     override fun toString(symbols: Symbols?): String = format("Insert the elements at the index")
 }
 
+/**
+ * Pops a start value, then a collection of numbers, and pushes the start value plus every number,
+ * like Kotlin's sum. The start value gives the type of the sum, as an Int does for bytes.
+ */
+public data object SumListInstruction : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ListSum
+
+    override fun toString(symbols: Symbols?): String = format("Sum the elements")
+}
+
+/**
+ * Pops a String truncated, an Int limit, a String postfix, a String prefix, a String separator,
+ * then a collection, and pushes its text like Kotlin's joinToString. Each element is a builtin,
+ * written like StringConversionInstruction. A map gives each entry as its key, "=", then its
+ * value.
+ */
+public data object JoinToStringListInstruction : ListInstruction() {
+
+    override val instructionId: InstructionId
+        get() = ListJoinToString
+
+    override fun toString(symbols: Symbols?): String = format("Join the elements")
+}
+
 ///////////////////////////////////////////////////////////////////////////
 // Strings and byte arrays
 ///////////////////////////////////////////////////////////////////////////

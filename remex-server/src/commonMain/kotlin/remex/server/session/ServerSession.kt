@@ -508,6 +508,12 @@ internal class ServerSession private constructor(
             }
         }
 
+        override val faults: BoundFaults
+            get() = this@ServerSession.faults
+
+        override val tables: SessionTables
+            get() = this@ServerSession.tables
+
         @Volatile
         override var ended = false
             private set
@@ -600,17 +606,11 @@ internal class ServerSession private constructor(
             service(namespace).faults.getOrNull(identifier.toInt())
                 ?: invalid("Fault $identifier of service $namespace does not exist")
 
-        override val faults: BoundFaults
-            get() = this@ServerSession.faults
-
         override fun compositeText(key: Long): (ResourceArgumentReader) -> String =
             composite(key).text
 
         override fun compositeOrder(key: Long): CompositeOrder<*> =
             composite(key).order ?: invalid("The composite $key has no order")
-
-        override val tables: SessionTables
-            get() = this@ServerSession.tables
 
         private fun composite(key: Long): RegisteredComposite =
             composites[key] ?: invalid("No service declares the composite $key")

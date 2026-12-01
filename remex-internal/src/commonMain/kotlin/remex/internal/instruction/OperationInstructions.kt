@@ -30,7 +30,6 @@ public sealed class ArithmeticOperationInstruction : OperationInstruction()
 
 /**
  * Pops the right operand, then the left one, and pushes their sum.
- * A String on the left concatenates, like Kotlin String.plus(Any?).
  */
 public data object AddArithmeticOperationInstruction :
     ArithmeticOperationInstruction(),
@@ -557,6 +556,21 @@ public data object GetOperationInstruction : OperationInstruction(), BinaryOpera
 ///////////////////////////////////////////////////////////////////////////
 // String
 ///////////////////////////////////////////////////////////////////////////
+
+/**
+ * Pops a value, then the receiver String, and pushes the receiver followed by the text of the
+ * value, like Kotlin String.plus(Any?). Null gives "null".
+ */
+public data object ConcatStringOperationInstruction :
+    OperationInstruction(),
+    BinaryOperationInstruction {
+
+    override val instructionId: InstructionId
+        get() = StringConcat
+
+    override fun toString(symbols: Symbols?): String =
+        format("Concatenate the string and the text of the value")
+}
 
 /**
  * Pops the other String, then the receiver, and pushes whether the receiver contains it.

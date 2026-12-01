@@ -147,6 +147,7 @@ internal enum class InstructionId(val code: UByte, val codec: InstructionCodec<*
     // String
     ///////////////////////////////////////////////////////////////////////////
 
+    StringConcat(185u, ConcatStringOperationInstruction),
     StringContains(59u, ContainsStringOperationInstruction.Codec),
     StringStartsWith(60u, StartsWithStringOperationInstruction.Codec),
     StringEndsWith(61u, EndsWithStringOperationInstruction.Codec),
@@ -299,6 +300,8 @@ internal enum class InstructionId(val code: UByte, val codec: InstructionCodec<*
     ListRandom(163u, RandomListInstruction),
     ListShuffle(164u, ShuffleListInstruction),
     ListInsertAll(165u, InsertAllListInstruction),
+    ListSum(186u, SumListInstruction),
+    ListJoinToString(187u, JoinToStringListInstruction),
 
     ///////////////////////////////////////////////////////////////////////////
     // Map
