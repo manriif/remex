@@ -27,14 +27,18 @@ internal class CompiledProgram<Input, Export, Output>(
     val binary: RemexBinary
 ) {
 
-    // What the client installs it by first, sending its binary only to a server missing it.
+    /**
+     * What the client installs it by first, sending its binary only to a server missing it.
+     */
     val hash: ByteArray by lazy { binary.hash().bytes }
 
-    // Where the program raised a throwable, innermost frame first, when it has source positions.
-    // The origin is the instruction raising it, then the instructions that started its task, like
-    // the Call whose function called a lambda. A task shows its frames up to its own, then those of
-    // what started it. A task written without positions shows the frames it was written in, which
-    // hold where it starts already.
+    /**
+     * Where the program raised a throwable, innermost frame first, when it has source positions.
+     * The origin is the instruction raising it, then the instructions that started its task, like
+     * the Call whose function called a lambda. A task shows its frames up to its own, then those of
+     * what started it. A task written without positions shows the frames it was written in, which
+     * hold where it starts already.
+     */
     fun stackTrace(origin: List<Int>): ProgramStackTrace? {
         val trace = mutableListOf<ProgramFrame>()
 

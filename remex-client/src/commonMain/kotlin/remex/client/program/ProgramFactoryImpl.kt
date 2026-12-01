@@ -51,10 +51,7 @@ internal class ProgramFactoryImpl<Environment>(
     ): Invocable.Provider<Input, Import, Unit, Unit> = creating(
         importAdapter = importAdapter,
         exportAdapter = UnitReferenceAdapter,
-        build = { import ->
-            build(import)
-            Return(Unit)
-        }
+        build = build
     )
 
     override fun creating(
@@ -62,9 +59,6 @@ internal class ProgramFactoryImpl<Environment>(
     ): Invocable.Provider<Unit, Unit, Unit, Unit> = creating(
         importAdapter = UnitReferenceAdapter,
         exportAdapter = UnitReferenceAdapter,
-        build = {
-            build()
-            Return(Unit)
-        }
+        build = { build() }
     )
 }

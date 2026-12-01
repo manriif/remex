@@ -9,13 +9,13 @@ import remex.client.invocable.Invocable
 import remex.client.invocable.InvocableFunction
 import remex.client.invocable.Invoker
 import remex.client.adapter.UnitReferenceAdapter
-import remex.client.service.FunctionSignature
+import remex.client.service.RegisteredFunction
 import remex.client.toShortChecking
 import remex.utils.closeable.CloseableScope
 
 internal class ClientFunctionRegistrarImpl(
     private val invoker: Invoker,
-    private val signatures: MutableList<FunctionSignature>,
+    private val functions: MutableList<RegisteredFunction>,
     private val namespace: Short,
     private val scope: CloseableScope
 ) : ClientFunctionRegistrar {
@@ -26,8 +26,8 @@ internal class ClientFunctionRegistrarImpl(
         name: String,
         signature: Long
     ): Short = scope.notClosed({ "Registrar is closed" }) {
-        val identifier = signatures.size.toShortChecking()
-        signatures.add(FunctionSignature(receiver, name, signature))
+        val identifier = functions.size.toShortChecking()
+        functions.add(RegisteredFunction(receiver, name, signature))
 
         identifier
     }
