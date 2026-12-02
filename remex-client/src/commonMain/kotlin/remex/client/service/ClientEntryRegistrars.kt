@@ -6,8 +6,8 @@ import remex.client.fault.ClientFaultRegistrar
 import remex.client.function.ClientFunctionRegistrar
 
 /**
- * The registrars that a client service fills with its entries: its functions, faults, composites,
- * cases and models.
+ * The registrars that the generated stub of a client service fills with its functions, faults,
+ * composites, cases and models.
  */
 @RemexGeneratedApi
 public interface ClientEntryRegistrars {

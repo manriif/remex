@@ -9,8 +9,9 @@ import remex.client.dsl.literal.NullLiterals
 import remex.reference.OptionalReference
 
 /**
- * A value given to a nullable field of a program twin, which holds an optional reference.
- * A non-null value is present, Null takes the shape the adapter of the field gives.
+ * Gives [value] to a nullable field of a model in a program. A non-null value is present, and
+ * `Null` takes the type that the [adapter] of the field gives. The generated constructors of the
+ * models call it.
  */
 @RemexGeneratedApi
 @Suppress("UNCHECKED_CAST")

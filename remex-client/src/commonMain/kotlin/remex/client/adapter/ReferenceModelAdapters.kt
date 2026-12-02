@@ -11,12 +11,9 @@ import remex.reference.PairReference
 import remex.reference.SealedReference
 import remex.reference.TripleReference
 
-// Adapt a Pair, a Triple or a nullable element of a program input from the adapters of what they
-// hold. Remex uses them like the companion of a model.
-
 /**
- * Adapts a `Pair` of a program input from the adapters of its parts. Remex uses it like the
- * companion of a model.
+ * The adapter of a `Pair` in a program input, from the adapters of its parts. The generated
+ * adapters use it like the companion of a model.
  */
 public class ReferencePairAdapter<A, AI, B, BI>(
     private val first: ReferenceImportAdapter<A, AI>,
@@ -28,8 +25,8 @@ public class ReferencePairAdapter<A, AI, B, BI>(
 }
 
 /**
- * Adapts a `Triple` of a program input from the adapters of its parts. Remex uses it like the
- * companion of a model.
+ * The adapter of a `Triple` in a program input, from the adapters of its parts. The generated
+ * adapters use it like the companion of a model.
  */
 public class ReferenceTripleAdapter<A, AI, B, BI, C, CI>(
     private val first: ReferenceImportAdapter<A, AI>,
@@ -42,8 +39,8 @@ public class ReferenceTripleAdapter<A, AI, B, BI, C, CI>(
 }
 
 /**
- * Adapts a nullable element of a program input, behind its presence, from the adapter of what
- * it holds.
+ * The adapter of a nullable element in a program input, like an element of a `List<Note?>`, from
+ * the adapter of what it holds. The generated adapters use it.
  */
 public class ReferenceOptionalAdapter<T, I>(private val adapter: ReferenceImportAdapter<T, I>) :
     ReferenceImportAdapter<T?, OptionalReference<I>> {
@@ -53,8 +50,8 @@ public class ReferenceOptionalAdapter<T, I>(private val adapter: ReferenceImport
 }
 
 /**
- * Adapts a nullable sealed element of a program value, like one of a List<Shape?>, from its sealed
- * class, both ways.
+ * The adapter of a nullable sealed element of a program value, like an element of a `List<Shape?>`,
+ * from its sealed class. It reads inputs and writes outputs. The generated adapters use it.
  */
 public class ReferenceNullableSealedAdapter<M : Any>(private val type: SealedType<M>) :
     ReferenceInOutAdapter<M?, SealedReference<M?>> {
@@ -70,8 +67,8 @@ public class ReferenceNullableSealedAdapter<M : Any>(private val type: SealedTyp
 }
 
 /**
- * Adapts a composite or a resource handle held by an element of a program input, from the adapter
- * functions use. A reference importer is an importer too.
+ * The adapter of a composite or a resource handle held by an element of a program input, from the
+ * adapter that service functions use. The generated adapters use it.
  */
 public class ReferenceFunctionAdapter<T, I>(private val adapter: ImportAdapter<T, I>) :
     ReferenceImportAdapter<T, I> {

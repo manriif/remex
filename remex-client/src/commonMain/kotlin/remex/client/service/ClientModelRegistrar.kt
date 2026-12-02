@@ -3,8 +3,9 @@ package remex.client.service
 import remex.annotation.RemexGeneratedApi
 
 /**
- * The models that a service crosses, with the keys of their fields. The handshake sends them, so
- * that the server skips the fields that the client lacks, or fills them with their defaults.
+ * Registers the models that a service crosses, with the keys of their fields. The handshake sends
+ * them, so the server skips the fields that the client lacks, or fills them with their defaults.
+ * The generated stub of the service calls it.
  */
 @RemexGeneratedApi
 public interface ClientModelRegistrar {

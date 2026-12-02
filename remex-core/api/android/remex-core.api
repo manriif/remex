@@ -85,7 +85,7 @@ public abstract interface class remex/adapter/Converter {
 	public abstract fun getOptionalLongValue (Lremex/reference/OptionalReference;)Ljava/lang/Long;
 	public abstract fun getOptionalShortValue (Lremex/reference/OptionalReference;)Ljava/lang/Short;
 	public abstract fun getOptionalStringValue (Lremex/reference/OptionalReference;)Ljava/lang/String;
-	public abstract fun getResourceValue (Lremex/reference/ResourceReference;)Lremex/resource/ResourceHandle;
+	public abstract fun getResourceValue (Lremex/reference/ResourceReference;)Lremex/handle/ResourceHandle;
 	public abstract fun getShortValue (Lremex/reference/ShortReference;)S
 	public abstract fun getStringValue (Lremex/reference/StringReference;)Ljava/lang/String;
 	public abstract fun listValue (Lremex/reference/ListReference;Lremex/adapter/ExportAdapter;)Ljava/util/List;
@@ -248,6 +248,11 @@ public abstract interface class remex/adapter/Importer {
 public abstract interface class remex/adapter/InOutAdapter : remex/adapter/Descriptor, remex/adapter/ExportAdapter, remex/adapter/ImportAdapter {
 }
 
+public final class remex/adapter/LeafDescriptor : remex/adapter/Descriptor {
+	public fun <init> ()V
+	public fun describe (Lremex/adapter/DescriptorScope;)V
+}
+
 public final class remex/adapter/ListExportAdapter : remex/adapter/ExportAdapter {
 	public fun <init> (Lremex/adapter/ExportAdapter;)V
 	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
@@ -292,12 +297,22 @@ public final class remex/adapter/OptionalAdapter : remex/adapter/Descriptor, rem
 	public final fun getAdapter ()Lremex/adapter/ImportAdapter;
 }
 
+public final class remex/adapter/OptionalDescriptor : remex/adapter/Descriptor {
+	public fun <init> (Lremex/adapter/Descriptor;)V
+	public fun describe (Lremex/adapter/DescriptorScope;)V
+}
+
 public final class remex/adapter/OptionalExportAdapter : remex/adapter/ExportAdapter {
 	public fun <init> (Lremex/adapter/ExportAdapter;)V
 	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
 	public fun convert (Lremex/adapter/Converter;Lremex/reference/OptionalReference;)Ljava/lang/Object;
 	public synthetic fun describe (Lremex/adapter/Exporter;)Ljava/lang/Object;
 	public fun describe (Lremex/adapter/Exporter;)Lremex/reference/OptionalReference;
+}
+
+public final class remex/adapter/PairDescriptor : remex/adapter/Descriptor {
+	public fun <init> (Lremex/adapter/Descriptor;Lremex/adapter/Descriptor;)V
+	public fun describe (Lremex/adapter/DescriptorScope;)V
 }
 
 public final class remex/adapter/PairInputAdapter : remex/adapter/Descriptor, remex/adapter/ImportAdapter {
@@ -318,7 +333,7 @@ public final class remex/adapter/PairOutputAdapter : remex/adapter/ExportAdapter
 public final class remex/adapter/ResourceAdapter : remex/adapter/InOutAdapter {
 	public static final field Companion Lremex/adapter/ResourceAdapter$Companion;
 	public synthetic fun convert (Lremex/adapter/Converter;Ljava/lang/Object;)Ljava/lang/Object;
-	public fun convert (Lremex/adapter/Converter;Lremex/reference/ResourceReference;)Lremex/resource/ResourceHandle;
+	public fun convert (Lremex/adapter/Converter;Lremex/reference/ResourceReference;)Lremex/handle/ResourceHandle;
 	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
 	public fun create (Lremex/adapter/Importer;)Lremex/reference/ResourceReference;
 	public fun describe (Lremex/adapter/DescriptorScope;)V
@@ -402,6 +417,11 @@ public final class remex/adapter/SubtypeMapper : remex/adapter/Mapper {
 	public fun unmap (Ljava/lang/Object;)Ljava/lang/Object;
 }
 
+public final class remex/adapter/TripleDescriptor : remex/adapter/Descriptor {
+	public fun <init> (Lremex/adapter/Descriptor;Lremex/adapter/Descriptor;Lremex/adapter/Descriptor;)V
+	public fun describe (Lremex/adapter/DescriptorScope;)V
+}
+
 public final class remex/adapter/TripleInputAdapter : remex/adapter/Descriptor, remex/adapter/ImportAdapter {
 	public fun <init> (Lremex/adapter/ImportAdapter;Lremex/adapter/ImportAdapter;Lremex/adapter/ImportAdapter;)V
 	public synthetic fun create (Lremex/adapter/Importer;)Ljava/lang/Object;
@@ -426,6 +446,10 @@ public abstract interface class remex/adapter/TwinScope {
 	public abstract fun model (Ljava/lang/String;)V
 	public abstract fun optionalField (Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 	public abstract fun sealedField (Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/Object;
+}
+
+public abstract interface class remex/handle/ResourceHandle {
+	public abstract fun close (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public abstract interface class remex/handle/ServerHandle {
@@ -519,9 +543,5 @@ public abstract interface class remex/reference/TripleReference : remex/referenc
 }
 
 public abstract interface class remex/reference/TypedReference : remex/reference/Reference {
-}
-
-public abstract interface class remex/resource/ResourceHandle {
-	public abstract fun close (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 

@@ -6,8 +6,10 @@ import kotlinx.coroutines.flow.flow
 import remex.annotation.RemexGeneratedApi
 
 /**
- * A cold flow running one invocation per collection, which emits into its collector.
- * A failure downstream leaves the invocation, which cancels it on the server.
+ * A cold flow that runs [call] once per collection, emitting into its collector. The generated
+ * direct calls of a function that returns a flow use it.
+ *
+ * A failure downstream, like a `take` that stops the collection, cancels the run on the server.
  */
 @RemexGeneratedApi
 public fun <T> invocationFlow(call: suspend (FlowCollector<T>) -> Unit): Flow<T> = flow {

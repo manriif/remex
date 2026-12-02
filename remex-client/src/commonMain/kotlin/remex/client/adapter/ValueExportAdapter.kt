@@ -6,8 +6,8 @@ import remex.adapter.Exporter
 import remex.annotation.RemexGeneratedApi
 
 /**
- * The output of a function declared in a service body, received through the model wrapping it
- * and converted to the value it wraps.
+ * Reads the output of a service function through the model that wraps it, and gives the value that
+ * it wraps. The generated direct calls use it.
  */
 @RemexGeneratedApi
 public class ValueExportAdapter<Export, Wrapper, Value>(

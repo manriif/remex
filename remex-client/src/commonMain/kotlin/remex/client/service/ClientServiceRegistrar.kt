@@ -3,7 +3,8 @@ package remex.client.service
 import remex.annotation.RemexGeneratedApi
 
 /**
- * Registers the client services of an environment.
+ * Registers the client services of an environment, for a [remex.client.ClientEnvironmentFactory].
+ * The generated environment calls it.
  */
 @RemexGeneratedApi
 public interface ClientServiceRegistrar {

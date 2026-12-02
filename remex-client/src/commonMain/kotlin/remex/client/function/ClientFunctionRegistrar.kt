@@ -7,7 +7,10 @@ import remex.annotation.RemexGeneratedApi
 import remex.client.invocable.Invocable
 
 /**
- * The receiver is the name of the type a function belongs to, null for a service function.
+ * Registers the functions of a client service, each as an [Invocable] that its generated API calls.
+ *
+ * The receiver of a function is the name of the type that it belongs to, or null for a function of
+ * the service itself.
  */
 @RemexGeneratedApi
 public interface ClientFunctionRegistrar {
@@ -63,8 +66,8 @@ public interface ClientFunctionRegistrar {
     ): Invocable<Unit, Unit, Unit, Unit>
 
     /**
-     * A function with type parameters, whose adapters each call builds from those of its type
-     * arguments.
+     * Registers a function with type parameters, whose adapters each call builds from those of its
+     * type arguments.
      */
     public fun registerGeneric(
         receiver: String?,

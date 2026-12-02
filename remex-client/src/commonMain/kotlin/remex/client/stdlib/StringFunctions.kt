@@ -15,7 +15,8 @@ import remex.reference.ListReference
 import remex.reference.StringReference
 
 /**
- * The string functions of the stdlib, like those of kotlin.text.
+ * The bodies of the string functions of the stdlib, like those of `kotlin.text`. Programs call them
+ * through the stdlib API, like `text.Trim()`, which documents each function.
  */
 public interface StringFunctions : StdlibClientServiceInlines {
 

@@ -3,7 +3,8 @@ package remex.client.adapter
 import remex.adapter.ExportAdapter
 
 /**
- * Adapts a program model that crosses in both directions through a single twin of references.
+ * The adapter of a `@ProgramInOut` model, which is both an input and an output of programs. The
+ * compiler plugin generates it on the companion of the model.
  */
 public interface ReferenceInOutAdapter<Model, InOut> :
     ReferenceImportAdapter<Model, InOut>,

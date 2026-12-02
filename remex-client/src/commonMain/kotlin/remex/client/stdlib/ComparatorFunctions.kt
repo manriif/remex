@@ -11,8 +11,9 @@ import remex.reference.OptionalReference
 import remex.reference.TypedReference
 
 /**
- * The comparators of the stdlib, like those of kotlin.comparisons, made of the keys their
- * selectors give, or of their own comparisons.
+ * The bodies of the comparators of the stdlib, like those of `kotlin.comparisons`, made of the keys
+ * that their selectors give, or of their own comparisons. Programs call them through the stdlib
+ * API, like `CompareBy { ... }`, which documents each function.
  */
 public interface ComparatorFunctions : StdlibClientServiceInlines {
 

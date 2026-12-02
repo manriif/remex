@@ -7,8 +7,8 @@ import remex.annotation.RemexGeneratedApi
 import remex.client.invocable.Invocable
 
 /**
- * A function with type parameters, registered once like any other. Each call takes the invocable
- * of its adapters, made of those of its type arguments.
+ * A service function with type parameters, registered once like any other. Each call gets the
+ * invocable for the adapters of its type arguments. The generated API calls it.
  */
 @RemexGeneratedApi
 public interface GenericFunction {

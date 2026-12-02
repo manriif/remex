@@ -25,7 +25,6 @@ import remex.internal.instruction.AddArithmeticOperationInstruction
 import remex.internal.instruction.AddListInstruction
 import remex.internal.instruction.AddSetInstruction
 import remex.internal.instruction.AndBitwiseOperationInstruction
-import remex.internal.instruction.AndLogicalOperationInstruction
 import remex.internal.instruction.AwaitTaskInstruction
 import remex.internal.instruction.AwaitTimeoutTaskInstruction
 import remex.internal.instruction.BufferStreamInstruction
@@ -159,7 +158,6 @@ import remex.internal.instruction.NullLiteralInstruction
 import remex.internal.instruction.OpenStreamInstruction
 import remex.internal.instruction.OperationInstruction
 import remex.internal.instruction.OrBitwiseOperationInstruction
-import remex.internal.instruction.OrLogicalOperationInstruction
 import remex.internal.instruction.PlusElementListInstruction
 import remex.internal.instruction.PlusEntryMapInstruction
 import remex.internal.instruction.PlusListInstruction
@@ -606,8 +604,6 @@ internal class Task(
             is ShlShiftBitwiseOperationInstruction -> shift(RuntimeValue::shl)
             is ShrShiftBitwiseOperationInstruction -> shift(RuntimeValue::shr)
             is UshrShiftBitwiseOperationInstruction -> shift(RuntimeValue::ushr)
-            is AndLogicalOperationInstruction -> binary(RuntimeValue::and)
-            is OrLogicalOperationInstruction -> binary(RuntimeValue::or)
             is NotLogicalOperationInstruction -> push(OfBoolean(!pop().asBoolean()))
 
             is EqComparisonOperationInstruction ->
@@ -1229,7 +1225,6 @@ internal class Task(
             is JoinTaskInstruction,
             is AwaitTaskInstruction,
             is AwaitTimeoutTaskInstruction -> return false
-
             is CancelTaskInstruction -> invocation.task(pop()).cancel()
             is IsActiveTaskInstruction -> push(OfBoolean(invocation.task(pop()).isActive))
             is IsCompletedTaskInstruction -> push(OfBoolean(invocation.task(pop()).isCompleted))

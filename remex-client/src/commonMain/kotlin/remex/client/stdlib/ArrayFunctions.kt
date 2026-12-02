@@ -58,7 +58,8 @@ import remex.reference.TypedReference
 import remex.client.stdlib.dsl.UnsupportedOperationException as UnsupportedOperationFault
 
 /**
- * The array functions of the stdlib, which read the array like a collection.
+ * The bodies of the array functions of the stdlib, which read an array like a collection. Programs
+ * call them through the stdlib API, which documents each function.
  */
 public interface ArrayFunctions : CollectionFunctions {
 

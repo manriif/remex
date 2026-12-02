@@ -3,9 +3,9 @@ package remex.client.service
 import remex.annotation.RemexGeneratedApi
 
 /**
- * The enums and sealed hierarchies that a service crosses, with the keys of their cases. The
- * handshake sends them, so that the server matches the cases by name and translates the positions
- * that cross.
+ * Registers the enums and the sealed hierarchies that a service crosses, with the keys of their
+ * cases. The handshake sends them, so the server matches the cases by name and translates their
+ * positions. The generated stub of the service calls it.
  */
 @RemexGeneratedApi
 public interface ClientCaseRegistrar {

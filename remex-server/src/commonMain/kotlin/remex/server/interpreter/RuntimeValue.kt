@@ -148,10 +148,6 @@ internal sealed class RuntimeValue {
 
         override fun asBoolean(): Boolean = value
 
-        override fun and(other: RuntimeValue): RuntimeValue = OfBoolean(value and other.asBoolean())
-
-        override fun or(other: RuntimeValue): RuntimeValue = OfBoolean(value or other.asBoolean())
-
         override fun xor(other: RuntimeValue): RuntimeValue = OfBoolean(value xor other.asBoolean())
 
         override fun compareTo(other: RuntimeValue): Int = value.compareTo(other.asBoolean())

@@ -6,14 +6,15 @@ import remex.annotation.RemexGeneratedApi
 import kotlin.reflect.KClass
 
 /**
- * Registers the faults of a client service.
+ * Registers the faults of a client service. The generated stub of the service calls it.
  */
 @RemexGeneratedApi
 public interface ClientFaultRegistrar {
 
     /**
-     * The client receives a concrete fault and sends it for a failing stream, so the adapter
-     * carries it both ways. The matcher gives null for a throwable the fault does not fit.
+     * Registers a concrete fault, which the client rebuilds when it receives it, and sends when a
+     * stream that it feeds fails, so [adapter] carries it both ways. The matcher gives null for a
+     * throwable that the fault does not fit.
      */
     public fun <Model : Any, Export : Any> register(
         name: String,
@@ -26,8 +27,8 @@ public interface ClientFaultRegistrar {
     ): ConcreteCatchable<Model, Export>
 
     /**
-     * An abstract fault is caught but never sent either way, so it is neither converted, rebuilt
-     * nor matched.
+     * Registers an abstract fault, which programs catch but which never crosses on its own, so it
+     * is neither converted, rebuilt nor matched.
      */
     public fun <Model : Any, Export : Any> registerAbstract(
         name: String,

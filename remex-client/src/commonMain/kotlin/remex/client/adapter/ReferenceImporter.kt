@@ -13,10 +13,10 @@ import remex.reference.OptionalReference
 import remex.reference.FlowReference
 
 /**
- * Imports the properties of a program input as the references of its twin, for
- * [ReferenceImportAdapter.create]. Each kind of property has its own function.
+ * Imports the properties of a program input as references, for [ReferenceImportAdapter.create]. The
+ * generated adapters call one function per property, by its kind.
  *
- * @param Input the type of the model
+ * @param Input the type of the input
  */
 public interface ReferenceImporter<Input> : Importer<Input> {
 

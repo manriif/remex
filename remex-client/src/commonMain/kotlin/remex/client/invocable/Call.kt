@@ -8,36 +8,52 @@ import kotlinx.coroutines.flow.first
 import remex.client.invocable.CallState.Completed
 
 /**
- * A call of a program or of a service function that runs in its own coroutine, which it follows.
+ * A program or a service function running on its own, which [Invocable.call] returns.
+ *
+ * It tells the [state] of the run and gives the [echoes] of the program. [cancel] stops it, and
+ * [await] suspends until its output.
+ *
+ * ```kotlin
+ * val call = purge.call("draft")
+ *
+ * call.echoes.collect { message -> println(message) }
+ *
+ * val deleted = call.await()
+ * ```
  *
  * @param T the type of its output
  */
 public sealed interface Call<T> {
 
     /**
-     * The state of the call, from queued to completed.
+     * The state of the call, from [CallState.Queued] to [CallState.Running], then a
+     * [CallState.Completed] with its output or its failure.
      */
     public val state: StateFlow<CallState<T>>
 
     /**
-     * The messages that the program sends with `Echo`, as they arrive.
+     * The messages that the program writes with `Echo`, as they arrive.
+     *
+     * The flow completes when the call ends. A message waits for a collector, so collecting after
+     * the call started misses none. Each message goes to a single collector.
      */
     public val echoes: Flow<String>
 
     /**
-     * The session the call ran in and its invocation there, the ids the observer of the server
-     * sees. Null until the call reached the server.
+     * The number of the session that runs the call on the server, as the observer of the server
+     * sees it. Null until the call reaches the server.
      */
     public val session: Long?
 
     /**
-     * The id of the invocation of the call in its session, or `null` until the call reached the
-     * server.
+     * The number of the run of the call in its [session], as the observer of the server sees it.
+     * Null until the call reaches the server.
      */
     public val invocation: Long?
 
     /**
-     * Cancels the call and its invocation on the server.
+     * Cancels the call, which stops its run on the server. Its state then becomes a
+     * [CallState.Failed] with a `CancellationException`.
      */
     public fun cancel(cause: CancellationException? = null)
 }
@@ -47,7 +63,9 @@ public sealed interface Call<T> {
 ///////////////////////////////////////////////////////////////////////////
 
 /**
- * Suspends until the call completes, and returns its value or throws its failure.
+ * Suspends until the call completes, then returns its output or throws its failure.
+ *
+ * Cancelling the coroutine that waits stops the wait, not the call. [Call.cancel] stops the call.
  */
 public suspend fun <T> Call<T>.await(): T {
     return when (val state = state.filterIsInstance<Completed<T>>().first()) {

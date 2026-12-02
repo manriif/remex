@@ -10,9 +10,9 @@ import remex.reference.ListReference
 import remex.reference.SetReference
 
 /**
- * Adapts a nullable stream or collection of a program input, behind its presence, from the
- * adapter of its elements. Remex uses it like the companion of a nullable model.
- * A flow collector takes the export adapter of its elements, so it uses StreamAdapter.
+ * The adapter of a nullable flow or collection in a program input, like a `List<Note>?` field, from
+ * the adapter of its elements. The generated adapters use it like the companion of a nullable
+ * model.
  */
 public class ReferenceStreamAdapter<Value, Stream> private constructor(
     private val import: ReferenceImporter<Value>.(self: KProperty1<Value, Value>) -> Stream

@@ -6,13 +6,46 @@ import remex.client.dsl.BlockScope
 import remex.client.invocable.Invocable
 
 /**
- * A program body gives its output as its last expression, or returns it early with Return.
+ * Creates the programs of a client, from the adapters of their input and output and from their
+ * body.
+ *
+ * A program is the delegate of a `val`, whose name it takes. Its body is written with the program
+ * DSL, and gives the output as its last expression, or returns it early with `Return(value)`. The
+ * client builds the program at its first call, and installs it on the server once per session.
+ *
+ * ```kotlin
+ * val purge by client.programs.creating(String.adapter, Int.adapter) { query ->
+ *     var deleted by 0
+ *
+ *     For(Search(query)) { _, note ->
+ *         Delete(note.Id)
+ *         deleted += Literal(1)
+ *     }
+ *
+ *     deleted
+ * }
+ *
+ * val deleted = purge("draft")
+ * ```
+ *
+ * @param Environment the services of the client, which the body calls
  */
 public interface ProgramFactory<Environment> {
 
     /**
-     * Creates a program from [build], as the delegate of a `val`, like `val report by
-     * client.programs.creating { }`.
+     * Creates a program that takes an input and gives an output.
+     *
+     * [importAdapter] reads the input, like `String.adapter` or the companion of a `@ProgramInput`
+     * model. [exportAdapter] writes the output, like `Int.adapter`, or `Int.adapter.flow` for a
+     * flow. [build] gets the input as a reference.
+     *
+     * ```kotlin
+     * val count by client.programs.creating(String.adapter, Int.adapter) { query ->
+     *     Search(query).Size
+     * }
+     *
+     * val total = count("kotlin")
+     * ```
      */
     public fun <Input, Import : Any, Export : Any, Output> creating(
         importAdapter: ReferenceImportAdapter<Input, Import>,
@@ -21,8 +54,10 @@ public interface ProgramFactory<Environment> {
     ): Invocable.Provider<Input, Import, Export, Output>
 
     /**
-     * Creates a program from [build], as the delegate of a `val`, like `val report by
-     * client.programs.creating { }`.
+     * Creates a program without input that gives an output, which runs with `program(Unit)`.
+     *
+     * Name the parameter, as in `creating(exportAdapter = Int.adapter) { ... }`, since a builtin
+     * adapter fits an input as well.
      */
     public fun <Export : Any, Output> creating(
         exportAdapter: ExportAdapter<Export, Output>,
@@ -30,8 +65,8 @@ public interface ProgramFactory<Environment> {
     ): Invocable.Provider<Unit, Unit, Export, Output>
 
     /**
-     * Creates a program from [build], as the delegate of a `val`, like `val report by
-     * client.programs.creating { }`.
+     * Creates a program that takes an input and gives no output, like
+     * `creating(String.adapter) { query -> ... }`.
      */
     public fun <Input, Import : Any> creating(
         importAdapter: ReferenceImportAdapter<Input, Import>,
@@ -39,8 +74,7 @@ public interface ProgramFactory<Environment> {
     ): Invocable.Provider<Input, Import, Unit, Unit>
 
     /**
-     * Creates a program from [build], as the delegate of a `val`, like `val report by
-     * client.programs.creating { }`.
+     * Creates a program with neither input nor output, which runs with `program(Unit)`.
      */
     public fun creating(
         build: context(Environment) BlockScope<Unit>.() -> Unit

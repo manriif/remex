@@ -87,8 +87,13 @@ import remex.reference.StringReference
 import remex.reference.TypedReference
 import remex.client.stdlib.dsl.UnsupportedOperationException as UnsupportedOperationFault
 
+private const val EMPTY_REDUCE = "Empty collection can't be reduced."
+private const val EMPTY_LIST_REDUCE = "Empty list can't be reduced."
+
 /**
- * The collection functions of the stdlib, like those of kotlin.collections, written with the DSL.
+ * The bodies of the collection functions of the stdlib, like those of `kotlin.collections`, written
+ * with the program DSL. Programs call them through the stdlib API, like `list.Map { ... }`, which
+ * documents each function.
  */
 public interface CollectionFunctions : StdlibClientServiceInlines {
 
@@ -944,6 +949,3 @@ public interface CollectionFunctions : StdlibClientServiceInlines {
         return destination
     }
 }
-
-private const val EMPTY_REDUCE = "Empty collection can't be reduced."
-private const val EMPTY_LIST_REDUCE = "Empty list can't be reduced."

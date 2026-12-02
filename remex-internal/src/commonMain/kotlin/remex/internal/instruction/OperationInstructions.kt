@@ -433,37 +433,10 @@ public data object IsNotNullComparisonOperationInstruction :
 ///////////////////////////////////////////////////////////////////////////
 
 /**
- * The instructions that combine conditions.
+ * The instructions on conditions. A logical and or or compiles to jumps instead, so its right side
+ * runs only when the left one does not decide.
  */
 public sealed class LogicalOperationInstruction : OperationInstruction()
-
-/**
- * Pops two Booleans and pushes whether both are true.
- */
-public data object AndLogicalOperationInstruction :
-    LogicalOperationInstruction(),
-    BinaryOperationInstruction {
-
-    override val instructionId: InstructionId
-        get() = LogicalAnd
-
-    override fun toString(symbols: Symbols?): String =
-        format("Logical and")
-}
-
-/**
- * Pops two Booleans and pushes whether one of them is true.
- */
-public data object OrLogicalOperationInstruction :
-    LogicalOperationInstruction(),
-    BinaryOperationInstruction {
-
-    override val instructionId: InstructionId
-        get() = LogicalOr
-
-    override fun toString(symbols: Symbols?): String =
-        format("Logical or")
-}
 
 /**
  * Pops a Boolean and pushes its negation.

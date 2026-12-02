@@ -119,8 +119,6 @@ internal enum class InstructionId(val code: UByte, val codec: InstructionCodec<*
     // Logical
     ///////////////////////////////////////////////////////////////////////////
 
-    LogicalAnd(51u, AndLogicalOperationInstruction),
-    LogicalOr(52u, OrLogicalOperationInstruction),
     LogicalNot(53u, NotLogicalOperationInstruction),
 
     ///////////////////////////////////////////////////////////////////////////

@@ -4,8 +4,9 @@ import remex.adapter.Mapper
 import remex.annotation.RemexGeneratedApi
 
 /**
- * The composites a service declares, by the key of their type, mapper and transfer. A program
- * reading the text of one asks the server, which reads its value back from its transfer.
+ * Registers the composites that a service declares, by the key of their type, mapper and transfer.
+ * The server rebuilds their Kotlin values from them, like to give the text of one. The generated
+ * stub of the service calls it.
  */
 @RemexGeneratedApi
 public interface ClientCompositeRegistrar {

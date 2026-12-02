@@ -1,9 +1,12 @@
 package remex.client.program
 
 /**
- * Where a program raised a throwable, in the source that wrote it, innermost frame first. The
- * throwable a failed invocation throws carries it as a suppressed exception, as does each of its
- * causes the program raised, when the program was compiled with source positions.
+ * Where a program failed in its source, like a Kotlin stack trace, the innermost frame first.
+ *
+ * The exception that a failed call throws carries it as a suppressed exception, as does each cause
+ * that the program raised. The client records the source lines unless the program is compiled for
+ * a release, which the `remex { sourcePositions }` setting can change. A failure outside the
+ * instructions of the program, like an internal error, has no frame.
  */
 public class ProgramStackTrace internal constructor(
     /**
@@ -13,8 +16,10 @@ public class ProgramStackTrace internal constructor(
 ) : Throwable(frames.joinToString(separator = "\n") { "at $it" })
 
 /**
- * A line of a program, like a frame of a Kotlin stack trace. The function of a program body is the
- * program, a lambda running as a task of its own belongs to the function writing it.
+ * A line of a program, like a frame of a Kotlin stack trace, shown as `function(file:line)`.
+ *
+ * The function of a program body is the program, named after its `val`. A lambda that runs as a
+ * task of its own belongs to the function that writes it.
  */
 public data class ProgramFrame(val function: String, val file: String, val line: Int) {
 

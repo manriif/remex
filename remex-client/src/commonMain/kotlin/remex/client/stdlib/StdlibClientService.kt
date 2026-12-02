@@ -13,8 +13,10 @@ import remex.client.stdlib.dsl.IllegalArgumentException as IllegalArgumentFault
 import remex.client.stdlib.dsl.IllegalStateException as IllegalStateFault
 
 /**
- * The client side of the standard library, which every client environment holds. It writes the
- * inline functions of [remex.stdlib.StdlibService] with the program DSL.
+ * The client side of the standard library, which every client environment holds, so programs call
+ * the functions of the stdlib like those of any service.
+ *
+ * It writes the inline functions of [remex.stdlib.StdlibService] with the program DSL.
  */
 @ClientService(StdlibService::class)
 public class StdlibClientService :
