@@ -2,9 +2,10 @@ package remex.client.dsl
 
 import remex.annotation.RemexGeneratedApi
 
-// A call of a function writing program statements. Its statements and the lambdas written in it
-// name it, so a lambda another function runs is a frame of its own, like in a Kotlin stack trace.
-// A task is a lambda running as a task of its own.
+/**
+ * A frame of the program source, which the compiler plugin enters for each function that writes
+ * statements. A failure then tells the line of each frame, like a Kotlin stack trace.
+ */
 @RemexGeneratedApi
 public class SourceCall internal constructor(
     internal val function: String,

@@ -1,53 +1,52 @@
 package remex.client.adapter
 
-import remex.client.compiler.reference.SealedReferenceImpl
-import remex.internal.value.ValueType
-import remex.reference.SealedReference
-import remex.adapter.SealedType
-import remex.reference.HandleReference
-import remex.client.compiler.reference.HandleReferenceImpl
-import remex.client.field.part
-import remex.client.compiler.reference.impl
-import remex.client.compiler.reference.TripleReferenceImpl
-import remex.client.compiler.reference.PairReferenceImpl
-import remex.reference.TripleReference
-import remex.reference.PairReference
-import kotlin.reflect.KProperty1
 import remex.adapter.ExportAdapter
 import remex.adapter.InOutAdapter
+import remex.adapter.Mapper
+import remex.adapter.SealedType
 import remex.client.compiler.block.Operand
+import remex.client.compiler.reference.ArrayReferenceImpl
 import remex.client.compiler.reference.BuiltinType
 import remex.client.compiler.reference.CompositeReferenceImpl
 import remex.client.compiler.reference.FlowReferenceImpl
-import remex.client.compiler.reference.ArrayReferenceImpl
+import remex.client.compiler.reference.HandleReferenceImpl
 import remex.client.compiler.reference.ListReferenceImpl
-import remex.client.compiler.reference.SetReferenceImpl
-import remex.client.compiler.reference.operand.ElementHandle
-import remex.client.compiler.reference.OptionalReferenceImpl
-import remex.client.field.pulledFrom
-import remex.reference.ArrayReference
-import remex.reference.ListReference
-import remex.reference.MapReference
 import remex.client.compiler.reference.MapReferenceImpl
-import remex.reference.SetReference
+import remex.client.compiler.reference.OptionalReferenceImpl
+import remex.client.compiler.reference.PairReferenceImpl
 import remex.client.compiler.reference.ResourceReferenceImpl
+import remex.client.compiler.reference.SealedReferenceImpl
+import remex.client.compiler.reference.SetReferenceImpl
+import remex.client.compiler.reference.TripleReferenceImpl
+import remex.client.compiler.reference.flatModelOf
+import remex.client.compiler.reference.impl
 import remex.client.compiler.reference.modelOf
+import remex.client.compiler.reference.operand.ElementHandle
 import remex.client.compiler.reference.presenceOf
 import remex.client.compiler.reference.transferOf
 import remex.client.field.ExportFields
 import remex.client.field.FieldGetter
 import remex.client.field.NullableBoolean
 import remex.client.field.orNullable
-import remex.adapter.Mapper
-import remex.client.compiler.reference.genericLeaf
-import remex.client.field.leaves
+import remex.client.field.part
+import remex.client.field.pulledFrom
+import remex.internal.value.ValueType
+import remex.reference.ArrayReference
+import remex.reference.BuiltinReference
 import remex.reference.CompositeReference
 import remex.reference.FlowReference
+import remex.reference.HandleReference
+import remex.reference.ListReference
+import remex.reference.MapReference
 import remex.reference.OptionalReference
+import remex.reference.PairReference
 import remex.reference.Reference
 import remex.reference.ResourceReference
+import remex.reference.SealedReference
+import remex.reference.SetReference
+import remex.reference.TripleReference
 import remex.utils.closeable.UnsafeCloseableScope
-import remex.reference.BuiltinReference
+import kotlin.reflect.KProperty1
 
 /**
  * Below a nullable model, the exporter is nullable: its leaves are absent with the model.
@@ -123,14 +122,46 @@ internal class ExporterImpl<Root, Export>(
         }
     }
 
-    // The presence, true or null, then the model with every leaf nullable. An adapter describing an
-    // optional takes the value of a defaulted nullable field, given even when null.
+    // A builtin is its own optional. A value that takes the null itself is laid out alone, its
+    // leaves nullable by their own types.
+    @Suppress("UNCHECKED_CAST")
     override fun <T> exportOptionalModel(
         property: KProperty1<Export, OptionalReference<T>>,
         adapter: ExportAdapter<T, *>
+    ): OptionalReference<T> = when (val form = nullableFormOf(adapter)) {
+        is NullableForm.Builtin -> exportModel(property, nullableOf(form.adapter))
+
+        is NullableForm.Itself -> export(property) { path ->
+            val inner = ExporterImpl(
+                getter = getter.then<OptionalReference<T>?>(property).map { flatModelOf(it) },
+                fields = fields,
+                parentPath = path,
+                nullable = nullable
+            ).use { scope ->
+                (form.adapter as ExportAdapter<Any?, *>).run { scope.describe() }
+            }
+
+            OptionalReferenceImpl.present(inner) as OptionalReference<T>
+        }
+
+        NullableForm.Presence -> exportPresent(property, adapter, given = false)
+    }
+
+    override fun <T> exportDefaulted(
+        property: KProperty1<Export, OptionalReference<T>>,
+        adapter: ExportAdapter<T, *>
+    ): OptionalReference<T> = exportPresent(property, adapter, given = true)
+
+    // The presence, true or null, then the model with every leaf nullable. A given defaulted field
+    // is present even when null.
+    private fun <T> exportPresent(
+        property: KProperty1<Export, OptionalReference<T>>,
+        adapter: ExportAdapter<T, *>,
+        given: Boolean
     ): OptionalReference<T> = export(property) { path ->
         val value = getter.then<OptionalReference<T>?>(property)
-        val presence = fields.add("$path?", NullableBoolean, value.map { presenceOf(it, adapter) })
+        val present = value.map<Reference?> { presenceOf(it, given) }
+        val presence = fields.add("$path?", NullableBoolean, present)
 
         @Suppress("UNCHECKED_CAST")
         val model = ExporterImpl(
@@ -143,18 +174,6 @@ internal class ExporterImpl<Root, Export>(
         }
 
         OptionalReferenceImpl.presence(presence, model)
-    }
-
-    // One leaf, the group, the value read from its fields through the adapter. A returned value
-    // stores its group into it.
-    override fun <T> exportGeneric(
-        property: KProperty1<Export, T>,
-        adapter: ExportAdapter<T, *>
-    ): T = export(property) { path ->
-        val leaf = getter.then(property).map<Reference?> { genericLeaf(adapter.leaves(it)) }
-        val group = add(path, ValueType.OfSealed, leaf)
-
-        adapter.pulledFrom(ElementHandle(group::emit))
     }
 
     ///////////////////////////////////////////////////////////////////////////

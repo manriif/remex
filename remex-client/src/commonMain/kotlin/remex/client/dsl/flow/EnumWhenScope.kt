@@ -1,16 +1,34 @@
+@file:Suppress("FunctionName")
+
 package remex.client.dsl.flow
 
 import remex.client.dsl.BlockDsl
 import remex.client.dsl.BlockScope
+import remex.client.dsl.ExpressionScope
 import remex.reference.CollectionReference
 import remex.reference.EnumReference
 
-// The branches of a when on an enum, each taking its entries, like Kotlin's A, B ->, or the
-// collections holding the subject, like Kotlin's in allowed ->.
-public interface EnumWhenScope<R, E : Enum<E>, T> {
+/**
+ * The branches of a `When` on an enum. A branch takes entries, like Kotlin's `A, B ->`, or the
+ * collections that may hold the entry, like Kotlin's `in allowed ->`.
+ *
+ * The collections may come from a function, like one of a service, which runs only when the
+ * program tests its branch, as in Kotlin.
+ *
+ * @param R the type that `Return` gives back inside the branches
+ * @param E the enum
+ * @param T the type of the value of each branch
+ */
+public interface EnumWhenScope<R, E : Enum<E>, T> : ExpressionScope<R> {
 
+    /**
+     * Adds a branch that runs [body] when the subject is one of the entries.
+     */
     public fun Is(first: E, vararg rest: E, body: @BlockDsl BlockScope<R>.() -> T)
 
+    /**
+     * Adds a branch that runs [body] when one of the collections holds the subject.
+     */
     public fun In(
         first: CollectionReference<EnumReference<E>>,
         vararg rest: CollectionReference<EnumReference<E>>,

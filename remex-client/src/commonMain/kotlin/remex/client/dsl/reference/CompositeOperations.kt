@@ -3,46 +3,75 @@
 package remex.client.dsl.reference
 
 import remex.adapter.Mapper
-import remex.client.compiler.literal.LiteralScopeImpl
+import remex.client.compiler.literal.Literals
 import remex.client.compiler.reference.impl
 import remex.reference.BooleanReference
 import remex.reference.CompositeReference
 import remex.reference.IntReference
 import remex.reference.StringReference
 
-// A composite as programs hold it: its transfer, a builtin reference or the twin of a model.
+/**
+ * The operations of composites, the Kotlin types that a mapper turns into a builtin or a model,
+ * like the `Instant` and the `Duration` of the stdlib.
+ *
+ * A program holds a composite as the value that it maps to, and compares it through that value.
+ */
 public interface CompositeOperations {
 
+    /**
+     * Tells whether this value equals [other], like Kotlin's `==`.
+     */
     public infix fun <T, M : Mapper<*, *>> CompositeReference<T, M>.Equals(
         other: CompositeReference<T, M>
     ): BooleanReference = impl.Equals(other)
 
+    /**
+     * Tells whether this value differs from [other], like Kotlin's `!=`.
+     */
     public infix fun <T, M : Mapper<*, *>> CompositeReference<T, M>.NotEquals(
         other: CompositeReference<T, M>
     ): BooleanReference = impl.NotEquals(other)
 
-    // The members of its transfer, like a data class.
+    /**
+     * Returns the text of the value that the composite maps to, like the `toString` of a data
+     * class.
+     */
     public fun <T, M : Mapper<*, *>> CompositeReference<T, M>.ToString(): StringReference =
         impl.ToString()
 
-    // The order of two values of a comparable type, like Kotlin's compareTo: an enum by its entry,
-    // another composite by its value, which the server reads back from its transfer.
+    /**
+     * Compares this value with [other], like Kotlin's `compareTo`, and gives a negative number,
+     * zero or a positive number. An enum compares by its entry, and another composite by its Kotlin
+     * value, which the server rebuilds.
+     */
     public fun <T : Comparable<T>, M : Mapper<*, *>> CompositeReference<T, M>.CompareTo(
         other: CompositeReference<T, M>
     ): IntReference = impl.CompareTo(other)
 
+    /**
+     * Tells whether this value comes before [other], like Kotlin's `<`.
+     */
     public infix fun <T : Comparable<T>, M : Mapper<*, *>> CompositeReference<T, M>.LessThan(
         other: CompositeReference<T, M>
     ): BooleanReference = impl.CompareTo(other).impl.LessThan(Zero)
 
+    /**
+     * Tells whether this value comes before [other] or equals it, like Kotlin's `<=`.
+     */
     public infix fun <T : Comparable<T>, M : Mapper<*, *>> CompositeReference<T, M>.LessThanOrEqual(
         other: CompositeReference<T, M>
     ): BooleanReference = impl.CompareTo(other).impl.LessThanOrEqual(Zero)
 
+    /**
+     * Tells whether this value comes after [other], like Kotlin's `>`.
+     */
     public infix fun <T : Comparable<T>, M : Mapper<*, *>> CompositeReference<T, M>.GreaterThan(
         other: CompositeReference<T, M>
     ): BooleanReference = impl.CompareTo(other).impl.GreaterThan(Zero)
 
+    /**
+     * Tells whether this value comes after [other] or equals it, like Kotlin's `>=`.
+     */
     public infix fun <T, M : Mapper<*, *>> CompositeReference<T, M>.GreaterThanOrEqual(
         other: CompositeReference<T, M>
     ): BooleanReference where T : Comparable<T> =
@@ -50,4 +79,4 @@ public interface CompositeOperations {
 }
 
 private val Zero: IntReference
-    get() = LiteralScopeImpl.Literal(0)
+    get() = Literals.Literal(0)

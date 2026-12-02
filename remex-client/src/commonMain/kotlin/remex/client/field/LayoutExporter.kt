@@ -1,18 +1,19 @@
 package remex.client.field
 
-import kotlin.reflect.KProperty1
 import remex.adapter.ExportAdapter
+import remex.adapter.InOutAdapter
 import remex.adapter.Mapper
 import remex.adapter.SealedType
-import remex.adapter.InOutAdapter
 import remex.client.adapter.BuiltinExporter
+import remex.client.adapter.NullableForm
+import remex.client.adapter.nullableFormOf
+import remex.client.adapter.nullableOf
 import remex.client.compiler.block.Block
 import remex.client.compiler.block.Operand
 import remex.client.compiler.reference.ArrayReferenceImpl
 import remex.client.compiler.reference.BuiltinType
 import remex.client.compiler.reference.CompositeReferenceImpl
 import remex.client.compiler.reference.FlowReferenceImpl
-import remex.client.compiler.reference.GENERIC_CASE
 import remex.client.compiler.reference.ListReferenceImpl
 import remex.client.compiler.reference.MapReferenceImpl
 import remex.client.compiler.reference.OptionalReferenceImpl
@@ -38,6 +39,7 @@ import remex.reference.ResourceReference
 import remex.reference.SealedReference
 import remex.reference.SetReference
 import remex.reference.TripleReference
+import kotlin.reflect.KProperty1
 
 /**
  * Lays out the leaves of an export in the adapter order, one layout per leaf, like the client reads
@@ -86,12 +88,30 @@ internal class LayoutExporter<Export>(
     override fun <T> exportModel(property: KProperty1<Export, T>, adapter: ExportAdapter<T, *>): T =
         nested(adapter)
 
-    // The presence, then the model, whose leaves cross only when it is present, so they keep their
-    // own nullability.
+    // A builtin is its own optional, and so is a value that takes the null itself, laid out alone.
+    @Suppress("UNCHECKED_CAST")
     override fun <T> exportOptionalModel(
         property: KProperty1<Export, OptionalReference<T>>,
         adapter: ExportAdapter<T, *>
-    ): OptionalReference<T> {
+    ): OptionalReference<T> = when (val form = nullableFormOf(adapter)) {
+        is NullableForm.Builtin -> exportModel(property, nullableOf(form.adapter))
+
+        is NullableForm.Itself -> {
+            val inner = nested(form.adapter as ExportAdapter<Any?, *>)
+            OptionalReferenceImpl.present(inner) as OptionalReference<T>
+        }
+
+        NullableForm.Presence -> exportPresent(adapter)
+    }
+
+    override fun <T> exportDefaulted(
+        property: KProperty1<Export, OptionalReference<T>>,
+        adapter: ExportAdapter<T, *>
+    ): OptionalReference<T> = exportPresent(adapter)
+
+    // The presence, then the model, whose leaves cross only when it is present, so they keep their
+    // own nullability.
+    private fun <T> exportPresent(adapter: ExportAdapter<T, *>): OptionalReference<T> {
         val presence = leaves.size
         leaves += Layout.Presence(0)
 
@@ -100,15 +120,6 @@ internal class LayoutExporter<Export>(
 
         return OptionalReferenceImpl.presence(LaidOut, model)
     }
-
-    // One leaf, the group of the leaves of its adapter.
-    override fun <T> exportGeneric(
-        property: KProperty1<Export, T>,
-        adapter: ExportAdapter<T, *>
-    ): T = leaf(
-        Layout.Sealed(GENERIC_CASE, listOf(layouts.exported(adapter)), nullable = false),
-        adapter.shape()
-    )
 
     ///////////////////////////////////////////////////////////////////////////
     // Flow

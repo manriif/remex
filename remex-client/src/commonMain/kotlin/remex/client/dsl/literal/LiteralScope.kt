@@ -3,7 +3,7 @@
 package remex.client.dsl.literal
 
 import remex.adapter.ExportAdapter
-import remex.adapter.TransferAdapter
+import remex.adapter.InOutAdapter
 import remex.adapter.Twin
 import remex.annotation.RemexGeneratedApi
 import remex.client.dsl.BlockDsl
@@ -29,6 +29,12 @@ import remex.client.dsl.reference.SetOperations
 import remex.client.dsl.reference.MapOperations
 import remex.client.dsl.reference.PairOperations
 import kotlin.reflect.KClass
+import remex.client.compiler.literal.Literals
+import remex.client.compiler.literal.NullLiteralsImpl
+import remex.client.compiler.reference.BuiltinType
+import remex.client.compiler.reference.equalsOf
+import remex.client.compiler.reference.impl
+import remex.client.compiler.reference.textOf
 import remex.adapter.Mapper
 import remex.reference.OptionalReference
 import remex.reference.BooleanReference
@@ -43,7 +49,20 @@ import remex.reference.StringReference
 import remex.reference.ByteArrayReference
 import remex.reference.CompositeReference
 
-// Programs reach the operations of their references through it, like the operators of Kotlin.
+/**
+ * The literals of a program and the operations of its references, like the operators and the
+ * functions of the Kotlin types.
+ *
+ * Every scope of a program offers it. [Literal] turns a Kotlin value into a reference. The
+ * operations of a reference keep their Kotlin names, capitalized, like `Trim()` or `Size`. A
+ * comparison is an infix function, like `GreaterThan` or `Equals`, since the comparison operators
+ * of Kotlin return a `Boolean` that only the client could compute.
+ *
+ * ```kotlin
+ * val name by order.Customer.Trim().Lowercase()
+ * val large by total GreaterThan Literal(500)
+ * ```
+ */
 @BlockDsl
 public interface LiteralScope :
     BooleanOperations,
@@ -68,110 +87,267 @@ public interface LiteralScope :
     ArrayOperations,
     PairOperations {
 
+    ///////////////////////////////////////////////////////////////////////////
+    // Null
+    ///////////////////////////////////////////////////////////////////////////
+
+    /**
+     * The `null` of a program, like Kotlin's `null`, which takes the type of the value that it is
+     * compared with or that it fills.
+     *
+     * It fits a nullable field of a model, as in `Summary(title = Null)`. Where nothing gives it a
+     * type, like a `var`, a typed `null` such as `Null(Int)` takes its place.
+     */
     public val Null: NullLiterals
+        get() = NullLiteralsImpl
 
-    // An absent model with the shape of its twin, so a var holding it can later hold a model.
-    // Called with the model's companion, like Null(Span).
-    public fun <M : Twin<M>> Null(adapter: ExportAdapter<M, *>): OptionalReference<M>
+    /**
+     * Returns an absent model, typed by the companion of the model, like `Null(Span)`.
+     *
+     * A `var` that starts with it can later hold a model, as in `var later by Null(Span)`.
+     */
+    public fun <M : Twin<M>> Null(adapter: ExportAdapter<M, *>): OptionalReference<M> =
+        Literals.Null(adapter)
 
-    // A typed null, called with the builtin's companion, like Null(Int).
-    public fun Null(type: Boolean.Companion): OptionalReference<BooleanReference>
+    /**
+     * Returns a typed `null`, called with the companion of the type, like `Null(Int)`, for a place
+     * that gives `null` no type, like a `var` that later holds a value.
+     */
+    public fun Null(type: Boolean.Companion): OptionalReference<BooleanReference> =
+        NullLiteralsImpl.of(BuiltinType.Boolean)
 
-    public fun Null(type: Byte.Companion): OptionalReference<ByteReference>
+    /**
+     * Returns a typed `null`, called with the companion of the type, like `Null(Int)`, for a place
+     * that gives `null` no type, like a `var` that later holds a value.
+     */
+    public fun Null(type: Byte.Companion): OptionalReference<ByteReference> =
+        NullLiteralsImpl.of(BuiltinType.Byte)
 
-    public fun Null(type: Short.Companion): OptionalReference<ShortReference>
+    /**
+     * Returns a typed `null`, called with the companion of the type, like `Null(Int)`, for a place
+     * that gives `null` no type, like a `var` that later holds a value.
+     */
+    public fun Null(type: Short.Companion): OptionalReference<ShortReference> =
+        NullLiteralsImpl.of(BuiltinType.Short)
 
-    public fun Null(type: Int.Companion): OptionalReference<IntReference>
+    /**
+     * Returns a typed `null`, called with the companion of the type, like `Null(Int)`, for a place
+     * that gives `null` no type, like a `var` that later holds a value.
+     */
+    public fun Null(type: Int.Companion): OptionalReference<IntReference> =
+        NullLiteralsImpl.of(BuiltinType.Int)
 
-    public fun Null(type: Long.Companion): OptionalReference<LongReference>
+    /**
+     * Returns a typed `null`, called with the companion of the type, like `Null(Int)`, for a place
+     * that gives `null` no type, like a `var` that later holds a value.
+     */
+    public fun Null(type: Long.Companion): OptionalReference<LongReference> =
+        NullLiteralsImpl.of(BuiltinType.Long)
 
-    public fun Null(type: Float.Companion): OptionalReference<FloatReference>
+    /**
+     * Returns a typed `null`, called with the companion of the type, like `Null(Int)`, for a place
+     * that gives `null` no type, like a `var` that later holds a value.
+     */
+    public fun Null(type: Float.Companion): OptionalReference<FloatReference> =
+        NullLiteralsImpl.of(BuiltinType.Float)
 
-    public fun Null(type: Double.Companion): OptionalReference<DoubleReference>
+    /**
+     * Returns a typed `null`, called with the companion of the type, like `Null(Int)`, for a place
+     * that gives `null` no type, like a `var` that later holds a value.
+     */
+    public fun Null(type: Double.Companion): OptionalReference<DoubleReference> =
+        NullLiteralsImpl.of(BuiltinType.Double)
 
-    public fun Null(type: Char.Companion): OptionalReference<CharReference>
+    /**
+     * Returns a typed `null`, called with the companion of the type, like `Null(Int)`, for a place
+     * that gives `null` no type, like a `var` that later holds a value.
+     */
+    public fun Null(type: Char.Companion): OptionalReference<CharReference> =
+        NullLiteralsImpl.of(BuiltinType.Char)
 
-    public fun Null(type: String.Companion): OptionalReference<StringReference>
+    /**
+     * Returns a typed `null`, called with the companion of the type, like `Null(Int)`, for a place
+     * that gives `null` no type, like a `var` that later holds a value.
+     */
+    public fun Null(type: String.Companion): OptionalReference<StringReference> =
+        NullLiteralsImpl.of(BuiltinType.String)
 
-    // ByteArray has no companion, so its class stands for it, like for any such type.
-    public fun Null(type: KClass<ByteArray>): OptionalReference<ByteArrayReference>
+    /**
+     * Returns a typed `null` for a byte array, as in `Null(ByteArray::class)`, since `ByteArray`
+     * has no companion.
+     */
+    public fun Null(type: KClass<ByteArray>): OptionalReference<ByteArrayReference> =
+        NullLiteralsImpl.of(BuiltinType.ByteArray)
 
     ///////////////////////////////////////////////////////////////////////////
-    // Regular
+    // Builtin
     ///////////////////////////////////////////////////////////////////////////
 
-    public fun Literal(value: Boolean): BooleanReference
+    /**
+     * Turns the Kotlin [value] into a reference, as a constant of the program, like
+     * `Literal(true)`.
+     */
+    public fun Literal(value: Boolean): BooleanReference = Literals.Literal(value)
 
-    public fun Literal(value: Byte): ByteReference
+    /**
+     * Turns the Kotlin [value] into a reference, as a constant of the program.
+     */
+    public fun Literal(value: Byte): ByteReference = Literals.Literal(value)
 
-    public fun Literal(value: Short): ShortReference
+    /**
+     * Turns the Kotlin [value] into a reference, as a constant of the program.
+     */
+    public fun Literal(value: Short): ShortReference = Literals.Literal(value)
 
-    public fun Literal(value: Int): IntReference
+    /**
+     * Turns the Kotlin [value] into a reference, as a constant of the program.
+     */
+    public fun Literal(value: Int): IntReference = Literals.Literal(value)
 
-    public fun Literal(value: Long): LongReference
+    /**
+     * Turns the Kotlin [value] into a reference, as a constant of the program.
+     */
+    public fun Literal(value: Long): LongReference = Literals.Literal(value)
 
-    public fun Literal(value: Float): FloatReference
+    /**
+     * Turns the Kotlin [value] into a reference, as a constant of the program.
+     */
+    public fun Literal(value: Float): FloatReference = Literals.Literal(value)
 
-    public fun Literal(value: Double): DoubleReference
+    /**
+     * Turns the Kotlin [value] into a reference, as a constant of the program.
+     */
+    public fun Literal(value: Double): DoubleReference = Literals.Literal(value)
 
-    public fun Literal(value: Char): CharReference
+    /**
+     * Turns the Kotlin [value] into a reference, as a constant of the program.
+     */
+    public fun Literal(value: Char): CharReference = Literals.Literal(value)
 
-    public fun Literal(value: String): StringReference
+    /**
+     * Turns the Kotlin [value] into a reference, as a constant of the program.
+     */
+    public fun Literal(value: String): StringReference = Literals.Literal(value)
 
-    // The program holds a copy, so later changes to the array do not reach it.
-    public fun Literal(value: ByteArray): ByteArrayReference
+    /**
+     * Turns the Kotlin [value] into a reference, as a constant of the program.
+     *
+     * The program holds a copy, so later changes to the array do not reach it.
+     */
+    public fun Literal(value: ByteArray): ByteArrayReference = Literals.Literal(value)
 
     ///////////////////////////////////////////////////////////////////////////
-    // Optional
+    // Optional builtin
     ///////////////////////////////////////////////////////////////////////////
 
-    public fun Literal(value: Boolean?): OptionalReference<BooleanReference>
+    /**
+     * Turns the nullable Kotlin [value] into a reference, as a constant of the program, absent
+     * when it is null.
+     */
+    public fun Literal(value: Boolean?): OptionalReference<BooleanReference> =
+        Literals.Literal(value)
 
-    public fun Literal(value: Byte?): OptionalReference<ByteReference>
+    /**
+     * Turns the nullable Kotlin [value] into a reference, as a constant of the program, absent
+     * when it is null.
+     */
+    public fun Literal(value: Byte?): OptionalReference<ByteReference> =
+        Literals.Literal(value)
 
-    public fun Literal(value: Short?): OptionalReference<ShortReference>
+    /**
+     * Turns the nullable Kotlin [value] into a reference, as a constant of the program, absent
+     * when it is null.
+     */
+    public fun Literal(value: Short?): OptionalReference<ShortReference> =
+        Literals.Literal(value)
 
-    public fun Literal(value: Int?): OptionalReference<IntReference>
+    /**
+     * Turns the nullable Kotlin [value] into a reference, as a constant of the program, absent
+     * when it is null.
+     */
+    public fun Literal(value: Int?): OptionalReference<IntReference> =
+        Literals.Literal(value)
 
-    public fun Literal(value: Long?): OptionalReference<LongReference>
+    /**
+     * Turns the nullable Kotlin [value] into a reference, as a constant of the program, absent
+     * when it is null.
+     */
+    public fun Literal(value: Long?): OptionalReference<LongReference> =
+        Literals.Literal(value)
 
-    public fun Literal(value: Float?): OptionalReference<FloatReference>
+    /**
+     * Turns the nullable Kotlin [value] into a reference, as a constant of the program, absent
+     * when it is null.
+     */
+    public fun Literal(value: Float?): OptionalReference<FloatReference> =
+        Literals.Literal(value)
 
-    public fun Literal(value: Double?): OptionalReference<DoubleReference>
+    /**
+     * Turns the nullable Kotlin [value] into a reference, as a constant of the program, absent
+     * when it is null.
+     */
+    public fun Literal(value: Double?): OptionalReference<DoubleReference> =
+        Literals.Literal(value)
 
-    public fun Literal(value: Char?): OptionalReference<CharReference>
+    /**
+     * Turns the nullable Kotlin [value] into a reference, as a constant of the program, absent
+     * when it is null.
+     */
+    public fun Literal(value: Char?): OptionalReference<CharReference> =
+        Literals.Literal(value)
 
-    public fun Literal(value: String?): OptionalReference<StringReference>
+    /**
+     * Turns the nullable Kotlin [value] into a reference, as a constant of the program, absent
+     * when it is null.
+     */
+    public fun Literal(value: String?): OptionalReference<StringReference> =
+        Literals.Literal(value)
 
     ///////////////////////////////////////////////////////////////////////////
     // Composite
     ///////////////////////////////////////////////////////////////////////////
 
-    // The literal of a composite, built by the Literal function its service generates.
+    /**
+     * Turns [value] into a reference of its composite, through [mapper] and [transfer]. The
+     * generated `Literal` of each composite calls it, as in `Literal(5.seconds)`.
+     */
     @RemexGeneratedApi
     public fun <T, M : Mapper<*, *>, X, P> CompositeLiteral(
         value: T,
         mapper: Mapper<T, X>,
-        transfer: TransferAdapter<X, P>
-    ): CompositeReference<T, M>
+        transfer: InOutAdapter<X, P>
+    ): CompositeReference<T, M> = Literals.CompositeLiteral(value, mapper, transfer)
 
-    // The literal of a nullable composite, absent with the shape of its transfer.
+    /**
+     * Turns the nullable [value] into a reference of its composite, absent when it is null. The
+     * generated `Literal` of each composite calls it.
+     */
     @RemexGeneratedApi
     public fun <T, M : Mapper<*, *>, X, P> OptionalCompositeLiteral(
         value: T?,
         mapper: Mapper<T, X>,
-        transfer: TransferAdapter<X, P>
-    ): OptionalReference<CompositeReference<T, M>>
+        transfer: InOutAdapter<X, P>
+    ): OptionalReference<CompositeReference<T, M>> =
+        Literals.OptionalCompositeLiteral(value, mapper, transfer)
 
     ///////////////////////////////////////////////////////////////////////////
     // Model
     ///////////////////////////////////////////////////////////////////////////
 
-    // Like a data class: Range(start=1, end=null).
-    public fun Twin<*>.ToString(): StringReference
+    /**
+     * Gives the text of this model, like the `toString` of a data class, as in
+     * `Range(start=1, end=null)`.
+     */
+    public fun Twin<*>.ToString(): StringReference = textOf(this)
 
-    // Equal when every field is.
-    public infix fun <T : Twin<T>> T.Equals(other: T): BooleanReference
+    /**
+     * Tells whether this model equals [other], field by field, like data classes.
+     */
+    public infix fun <T : Twin<T>> T.Equals(other: T): BooleanReference = equalsOf(this, other)
 
-    public infix fun <T : Twin<T>> T.NotEquals(other: T): BooleanReference
+    /**
+     * Tells whether this model differs from [other] in a field, like data classes.
+     */
+    public infix fun <T : Twin<T>> T.NotEquals(other: T): BooleanReference =
+        equalsOf(this, other).impl.Not()
 }

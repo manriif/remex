@@ -3,12 +3,16 @@ package remex.client.function
 import remex.adapter.Descriptor
 import remex.adapter.ExportAdapter
 import remex.adapter.ImportAdapter
+import remex.adapter.InOutAdapter
+import remex.client.adapter.NullableForm
 import remex.client.adapter.ReferenceImportAdapter
 import remex.client.adapter.ReferenceImporter
+import remex.client.adapter.UnitReferenceAdapter
+import remex.client.adapter.leafCount
+import remex.client.adapter.nullableFormOf
 import remex.client.invocable.Invocable
 import remex.client.invocable.InvocableFunction
 import remex.client.invocable.Invoker
-import remex.client.adapter.UnitReferenceAdapter
 import remex.client.service.RegisteredFunction
 import remex.client.toShortChecking
 import remex.utils.closeable.CloseableScope
@@ -132,6 +136,7 @@ internal class ClientFunctionRegistrarImpl(
     ) : GenericFunction {
 
         private fun <Input, Import : Any, Export : Any, Output> invocable(
+            typeArguments: List<InOutAdapter<*, *>>,
             importAdapter: ReferenceImportAdapter<Input, Import>,
             descriptor: Descriptor<Import>,
             exportAdapter: ExportAdapter<Export, Output>
@@ -143,29 +148,54 @@ internal class ClientFunctionRegistrarImpl(
             suspend = suspend,
             importAdapter = importAdapter,
             descriptor = descriptor,
-            exportAdapter = exportAdapter
+            exportAdapter = exportAdapter,
+            shapes = typeArguments.map(::shapeOf)
         )
 
         override fun <Input, Import : Any, Export : Any, Output> invocable(
+            typeArguments: List<InOutAdapter<*, *>>,
             importAdapter: ImportAdapter<Input, Import>,
             descriptor: Descriptor<Import>,
             exportAdapter: ExportAdapter<Export, Output>
-        ): Invocable<Input, Import, Export, Output> =
-            invocable(FunctionReferenceImportAdapter(importAdapter), descriptor, exportAdapter)
+        ): Invocable<Input, Import, Export, Output> = invocable(
+            typeArguments,
+            FunctionReferenceImportAdapter(importAdapter),
+            descriptor,
+            exportAdapter
+        )
 
         override fun <Export : Any, Output> invocable(
+            typeArguments: List<InOutAdapter<*, *>>,
             exportAdapter: ExportAdapter<Export, Output>
         ): Invocable<Unit, Unit, Export, Output> =
-            invocable(UnitReferenceAdapter, UnitReferenceAdapter, exportAdapter)
+            invocable(typeArguments, UnitReferenceAdapter, UnitReferenceAdapter, exportAdapter)
 
         override fun <Input, Import : Any> invocable(
+            typeArguments: List<InOutAdapter<*, *>>,
             importAdapter: ImportAdapter<Input, Import>,
             descriptor: Descriptor<Import>
         ): Invocable<Input, Import, Unit, Unit> = invocable(
+            typeArguments,
             FunctionReferenceImportAdapter(importAdapter),
             descriptor,
             UnitReferenceAdapter
         )
+
+        override fun invocable(
+            typeArguments: List<InOutAdapter<*, *>>
+        ): Invocable<Unit, Unit, Unit, Unit> = invocable(
+            typeArguments,
+            UnitReferenceAdapter,
+            UnitReferenceAdapter,
+            UnitReferenceAdapter
+        )
+    }
+
+    // How a value of the type argument crosses, which the server reads it by: the number of its
+    // leaves, negative for an argument that takes the null itself.
+    private fun shapeOf(adapter: InOutAdapter<*, *>): Int {
+        val leaves = adapter.leafCount()
+        return if (nullableFormOf(adapter) == NullableForm.Presence) leaves else -leaves
     }
 
     ///////////////////////////////////////////////////////////////////////////

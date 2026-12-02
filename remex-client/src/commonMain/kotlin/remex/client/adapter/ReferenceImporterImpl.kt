@@ -1,65 +1,66 @@
 package remex.client.adapter
 
-import remex.client.compiler.reference.ClientCallbackReferenceImpl
-import remex.internal.value.ValueType
-import remex.reference.ClientCallbackReference
-import remex.adapter.ClientCallbackAdapter
-import remex.client.compiler.reference.SealedReferenceImpl
-import remex.reference.SealedReference
-import remex.adapter.SealedType
-import remex.reference.HandleReference
-import remex.handle.ServerHandle
-import remex.client.compiler.reference.HandleReferenceImpl
-import remex.client.compiler.reference.TripleReferenceImpl
-import remex.client.compiler.reference.PairReferenceImpl
-import remex.reference.TripleReference
-import remex.reference.PairReference
-import kotlin.reflect.KProperty1
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
+import remex.adapter.BuiltinAdapter
+import remex.adapter.ClientCallbackAdapter
 import remex.adapter.ExportAdapter
 import remex.adapter.ImportAdapter
-import remex.adapter.Mapper
 import remex.adapter.InOutAdapter
+import remex.adapter.Mapper
+import remex.adapter.SealedType
 import remex.client.compiler.block.Operand
+import remex.client.compiler.reference.ArrayReferenceImpl
 import remex.client.compiler.reference.BuiltinType
+import remex.client.compiler.reference.ClientCallbackReferenceImpl
 import remex.client.compiler.reference.CompositeReferenceImpl
 import remex.client.compiler.reference.FlowCollectorReferenceImpl
 import remex.client.compiler.reference.FlowReferenceImpl
-import remex.client.compiler.reference.ArrayReferenceImpl
+import remex.client.compiler.reference.HandleReferenceImpl
 import remex.client.compiler.reference.ListReferenceImpl
-import remex.client.compiler.reference.SetReferenceImpl
-import remex.client.compiler.reference.operand.ElementHandle
+import remex.client.compiler.reference.MapReferenceImpl
 import remex.client.compiler.reference.OptionalReferenceImpl
+import remex.client.compiler.reference.PairReferenceImpl
 import remex.client.compiler.reference.ResourceReferenceImpl
+import remex.client.compiler.reference.SealedReferenceImpl
+import remex.client.compiler.reference.SetReferenceImpl
+import remex.client.compiler.reference.TripleReferenceImpl
+import remex.client.compiler.reference.operand.ElementHandle
 import remex.client.compiler.reference.operand.ElementImportSource
 import remex.client.compiler.reference.operand.ImportSource
 import remex.client.field.FieldGetter
 import remex.client.field.NullableBoolean
 import remex.client.field.orNullable
 import remex.handle.ResourceHandle
-import remex.utils.closeable.UnsafeCloseableScope
-import remex.reference.BuiltinReference
+import remex.handle.ServerHandle
+import remex.internal.value.ValueType
 import remex.reference.ArrayReference
-import remex.reference.ListReference
-import remex.reference.MapReference
-import remex.client.compiler.reference.MapReferenceImpl
-import remex.reference.SetReference
-import remex.reference.OptionalReference
 import remex.reference.BooleanReference
-import remex.reference.ByteReference
-import remex.reference.ShortReference
-import remex.reference.IntReference
-import remex.reference.LongReference
-import remex.reference.FloatReference
-import remex.reference.DoubleReference
-import remex.reference.CharReference
-import remex.reference.StringReference
+import remex.reference.BuiltinReference
 import remex.reference.ByteArrayReference
-import remex.reference.FlowReference
-import remex.reference.FlowCollectorReference
-import remex.reference.ResourceReference
+import remex.reference.ByteReference
+import remex.reference.CharReference
+import remex.reference.ClientCallbackReference
 import remex.reference.CompositeReference
+import remex.reference.DoubleReference
+import remex.reference.FloatReference
+import remex.reference.FlowCollectorReference
+import remex.reference.FlowReference
+import remex.reference.HandleReference
+import remex.reference.IntReference
+import remex.reference.ListReference
+import remex.reference.LongReference
+import remex.reference.MapReference
+import remex.reference.OptionalReference
+import remex.reference.PairReference
+import remex.reference.ResourceReference
+import remex.reference.SealedReference
+import remex.reference.SetReference
+import remex.reference.ShortReference
+import remex.reference.StringReference
+import remex.reference.TripleReference
+import remex.utils.closeable.UnsafeCloseableScope
+import kotlin.reflect.KProperty1
 
 /**
  * Below a nullable model, the importer is nullable: its leaves are absent with the model.
@@ -208,7 +209,7 @@ internal class ReferenceImporterImpl<Root, Input>(
     // Model
     ///////////////////////////////////////////////////////////////////////////
 
-    private inline fun <T : Any, I> importNested(
+    private inline fun <T, I> importNested(
         property: KProperty1<Input, T>,
         create: (ReferenceImporterImpl<Root, T>) -> I
     ): I = import(property) { path ->
@@ -261,15 +262,53 @@ internal class ReferenceImporterImpl<Root, Input>(
     override fun <T, I> importOptionalModel(
         property: KProperty1<Input, T?>,
         adapter: ImportAdapter<T, I>
-    ): OptionalReference<I> = importOptional(property, given = false) { scope ->
-        adapter.run { scope.create() }
+    ): OptionalReference<I> = when (val form = nullableFormOf(adapter)) {
+        is NullableForm.Builtin -> importBuiltin(property, form.adapter)
+        is NullableForm.Itself -> importItself(property, form.adapter)
+
+        NullableForm.Presence -> importOptional(property, given = false) { scope ->
+            adapter.run { scope.create() }
+        }
     }
 
     override fun <T, I> importOptionalModel(
         property: KProperty1<Input, T?>,
         adapter: ReferenceImportAdapter<T, I>
-    ): OptionalReference<I> = importOptional(property, given = false) { scope ->
-        adapter.run { scope.create() }
+    ): OptionalReference<I> = when (val form = nullableFormOf(adapter)) {
+        is NullableForm.Builtin -> importBuiltin(property, form.adapter)
+        is NullableForm.Itself -> importItself(property, form.adapter)
+
+        NullableForm.Presence -> importOptional(property, given = false) { scope ->
+            adapter.run { scope.create() }
+        }
+    }
+
+    // A builtin is its own optional, one leaf that takes the null.
+    private fun <T, I> importBuiltin(
+        property: KProperty1<Input, T?>,
+        adapter: BuiltinAdapter<*, *>
+    ): OptionalReference<I> {
+        val nullable = nullableOf<ImportAdapter<T?, OptionalReference<I>>>(adapter)
+        return importNested(property) { scope -> nullable.run { scope.create() } }
+    }
+
+    // A value that takes the null itself is its own optional, its leaves alone.
+    @Suppress("UNCHECKED_CAST")
+    private fun <T, I> importItself(
+        property: KProperty1<Input, T?>,
+        adapter: Any
+    ): OptionalReference<I> {
+        val inner = importNested(property) { scope ->
+            when (adapter) {
+                is ReferenceImportAdapter<*, *> -> {
+                    (adapter as ReferenceImportAdapter<T?, Any?>).run { scope.create() }
+                }
+
+                else -> (adapter as ImportAdapter<T?, Any?>).run { scope.create() }
+            }
+        }
+
+        return OptionalReferenceImpl.present(inner) as OptionalReference<I>
     }
 
     override fun <T, I> importDefaulted(
@@ -277,19 +316,6 @@ internal class ReferenceImporterImpl<Root, Input>(
         adapter: ImportAdapter<T, I>
     ): OptionalReference<I> = importOptional(property, given = true) { scope ->
         adapter.run { scope.create() }
-    }
-
-    // One leaf, the group, the value read back from its fields through the adapter.
-    override fun <T, I> importGeneric(
-        property: KProperty1<Input, T>,
-        adapter: ImportAdapter<T, I>
-    ): I = import(property) { path ->
-        val group = source.generic(path, getter.then(property), adapter, nullable)
-        val element = ElementImportSource<T>(ElementHandle(group::emit))
-
-        ReferenceImporterImpl(element, FieldGetter.self()).use { importer ->
-            adapter.run { importer.create() }
-        }
     }
 
     ///////////////////////////////////////////////////////////////////////////

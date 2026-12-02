@@ -5,15 +5,22 @@ import remex.adapter.ExportAdapter
 import remex.annotation.RemexGeneratedApi
 import remex.client.compiler.block.ServiceLambdaImpl
 
-// A lambda a program passes to a service function, which calls it on the server. Its values are
-// read like the output of a function, its result passed like the input of one. Without a result
-// descriptor, it returns nothing.
+/**
+ * A lambda that a program passes to a service function, which the server calls while it runs or
+ * keeps to call later. The generated function of the service creates it from the Kotlin lambda of
+ * the program.
+ */
 @RemexGeneratedApi
 public interface ServiceLambda
 
-// The values are read in order, then the result is returned, like
-// ServiceLambda(suspend, lambda) { val a = value(Int.adapter); returning(result) { lambda(a) } }.
-// A lambda the program defined once is passed as that one.
+/**
+ * Creates a [ServiceLambda] from [lambda]. The generated function of the service calls it.
+ *
+ * [body] reads the values of each call in order, like the output of a function, then passes the
+ * result, like the input of one, as in
+ * `ServiceLambda(suspend, lambda) { val a = value(Int.adapter); returning(result) { lambda(a) } }`.
+ * A lambda that the program defined once with `Lambda` is passed as that one.
+ */
 @RemexGeneratedApi
 public fun ServiceLambda(
     suspend: Boolean,
@@ -21,12 +28,20 @@ public fun ServiceLambda(
     body: ServiceLambdaScope.() -> Unit
 ): ServiceLambda = ServiceLambdaImpl(suspend, lambda, body)
 
-// Builds the body of a lambda: its values, then its result.
+/**
+ * Builds the body of a [ServiceLambda]: its values, then its result.
+ */
 @RemexGeneratedApi
 public interface ServiceLambdaScope {
 
+    /**
+     * Reads the next value of the call with [adapter].
+     */
     public fun <A> value(adapter: ExportAdapter<A, *>): A
 
-    // A body that never ends normally, like one throwing, pushes no result.
+    /**
+     * Passes the value of [body] as the result, described by [result], or nothing when [result] is
+     * null. A body that never ends normally, like one that throws, passes no result.
+     */
     public fun <R> returning(result: Descriptor<R>?, body: @BlockDsl BlockScope<Nothing>.() -> R)
 }

@@ -1,45 +1,48 @@
 package remex.client.field
 
-import remex.client.compiler.reference.SealedReferenceImpl
-import remex.internal.session.FlowClosure
-import remex.internal.session.Leaf
-import remex.internal.session.decodeLeaf
-import remex.internal.value.ResourceId
-import remex.internal.value.ValueType
-import remex.reference.SealedReference
-import remex.adapter.SealedType
-import remex.reference.HandleReference
-import remex.handle.ServerHandle
-import remex.client.compiler.reference.impl
-import remex.client.compiler.reference.TripleReferenceImpl
-import remex.client.compiler.reference.PairReferenceImpl
-import remex.reference.TripleReference
-import remex.reference.PairReference
-import kotlin.reflect.KProperty1
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow
 import remex.adapter.Converter
 import remex.adapter.ExportAdapter
 import remex.adapter.ExportDescriptor
-import remex.adapter.Mapper
 import remex.adapter.InOutAdapter
+import remex.adapter.Mapper
+import remex.adapter.SealedType
+import remex.client.adapter.BuiltinExporter
+import remex.client.adapter.NullableForm
+import remex.client.adapter.nullableFormOf
+import remex.client.adapter.nullableOf
 import remex.client.compiler.block.Block
 import remex.client.compiler.block.Operand
+import remex.client.compiler.reference.ArrayReferenceImpl
 import remex.client.compiler.reference.BuiltinType
 import remex.client.compiler.reference.CompositeReferenceImpl
 import remex.client.compiler.reference.FlowReferenceImpl
-import remex.client.invocable.ReturnedFlows
-import remex.client.compiler.reference.ArrayReferenceImpl
 import remex.client.compiler.reference.ListReferenceImpl
-import remex.client.compiler.reference.SetReferenceImpl
-import remex.client.compiler.reference.operand.ElementHandle
+import remex.client.compiler.reference.MapReferenceImpl
 import remex.client.compiler.reference.OptionalReferenceImpl
-import remex.client.compiler.reference.ResourceReferenceImpl
-import remex.client.compiler.reference.transfer
 import remex.client.compiler.reference.OptionalReferenceInternal
+import remex.client.compiler.reference.PairReferenceImpl
+import remex.client.compiler.reference.ResourceReferenceImpl
+import remex.client.compiler.reference.SealedReferenceImpl
+import remex.client.compiler.reference.SetReferenceImpl
+import remex.client.compiler.reference.TripleReferenceImpl
+import remex.client.compiler.reference.impl
+import remex.client.compiler.reference.operand.ElementHandle
+import remex.client.compiler.reference.transfer
+import remex.client.invocable.ReturnedFlows
 import remex.client.resource.SessionResourceHandle
 import remex.client.session.ClientSession
+import remex.handle.ResourceHandle
+import remex.handle.ServerHandle
+import remex.internal.session.FlowClosure
+import remex.internal.session.Leaf
+import remex.internal.session.decodeLeaf
+import remex.internal.value.ResourceId
+import remex.internal.value.ValueType
+import remex.reference.ArrayReference
 import remex.reference.BooleanReference
+import remex.reference.BuiltinReference
 import remex.reference.ByteArrayReference
 import remex.reference.ByteReference
 import remex.reference.CharReference
@@ -47,21 +50,21 @@ import remex.reference.CompositeReference
 import remex.reference.DoubleReference
 import remex.reference.FloatReference
 import remex.reference.FlowReference
+import remex.reference.HandleReference
 import remex.reference.IntReference
-import remex.reference.ArrayReference
 import remex.reference.ListReference
-import remex.reference.MapReference
-import remex.client.compiler.reference.MapReferenceImpl
-import remex.reference.SetReference
 import remex.reference.LongReference
+import remex.reference.MapReference
 import remex.reference.OptionalReference
+import remex.reference.PairReference
 import remex.reference.ResourceReference
+import remex.reference.SealedReference
+import remex.reference.SetReference
 import remex.reference.ShortReference
 import remex.reference.StringReference
-import remex.handle.ResourceHandle
+import remex.reference.TripleReference
 import remex.transport.Reader
-import remex.reference.BuiltinReference
-import remex.client.adapter.BuiltinExporter
+import kotlin.reflect.KProperty1
 
 /**
  * Converts the received leaves of an export in the adapter order, leaving the leaves after it to
@@ -159,28 +162,37 @@ private class DecodingExporter<Export>(private val leaf: (ValueType<*>) -> Any?)
     override fun <T> exportModel(property: KProperty1<Export, T>, adapter: ExportAdapter<T, *>): T =
         adapter.run { DecodingExporter<T>(leaf).describe() }
 
-    // The presence, then the model, whose leaves are all nullable.
+    // A builtin is its own optional, and so is a value that takes the null itself, decoded alone.
+    @Suppress("UNCHECKED_CAST")
     override fun <T> exportOptionalModel(
         property: KProperty1<Export, OptionalReference<T>>,
         adapter: ExportAdapter<T, *>
-    ): OptionalReference<T> {
+    ): OptionalReference<T> = when (val form = nullableFormOf(adapter)) {
+        is NullableForm.Builtin -> exportModel(property, nullableOf(form.adapter))
+
+        is NullableForm.Itself -> {
+            val inner = (form.adapter as ExportAdapter<Any?, *>).run {
+                DecodingExporter<Any?>(leaf).describe()
+            }
+
+            OptionalReferenceImpl.present(inner) as OptionalReference<T>
+        }
+
+        NullableForm.Presence -> exportPresent(adapter)
+    }
+
+    override fun <T> exportDefaulted(
+        property: KProperty1<Export, OptionalReference<T>>,
+        adapter: ExportAdapter<T, *>
+    ): OptionalReference<T> = exportPresent(adapter)
+
+    // The presence, then the model, whose leaves are all nullable.
+    private fun <T> exportPresent(adapter: ExportAdapter<T, *>): OptionalReference<T> {
         val presence = DecodedOperand(leaf(NullableBoolean))
         val nullableLeaf = { type: ValueType<*> -> leaf(type.orNullable()) }
         val model = adapter.run { DecodingExporter<T>(nullableLeaf).describe() }
 
         return OptionalReferenceImpl.presence(presence, model)
-    }
-
-    // The group, then the value decoded from the typed leaves it holds.
-    override fun <T> exportGeneric(
-        property: KProperty1<Export, T>,
-        adapter: ExportAdapter<T, *>
-    ): T {
-        val group = leaf(ValueType.OfSealed) as Leaf.OfSealed?
-        val leaves = group?.leaves.orEmpty().iterator()
-        val inner = { _: ValueType<*> -> if (leaves.hasNext()) leaves.next()?.value else null }
-
-        return adapter.run { DecodingExporter<T>(inner).describe() }
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -391,11 +403,36 @@ private class LeafConverter(
     override fun <T, O> T.modelValue(adapter: ExportAdapter<T, O>): O =
         adapter.run { convert(this@modelValue) }
 
-    // The leaves of an absent model read as null, and are read past.
+    // A builtin is its own optional, and so is a value that takes the null itself, converted
+    // alone. Its shape tells whether an adapter describes one, built once for the execution.
     @Suppress("UNCHECKED_CAST")
     override fun <T, O> OptionalReference<T>.optionalModelValue(
         adapter: ExportAdapter<T, O>
     ): O? {
+        val form = nullableFormOf(adapter) { sampled ->
+            shapes.of(sampled as ExportAdapter<*, *>) is OptionalReferenceInternal<*>
+        }
+
+        return when (form) {
+            is NullableForm.Builtin -> {
+                modelValue(nullableOf<ExportAdapter<OptionalReference<T>, O?>>(form.adapter))
+            }
+
+            is NullableForm.Itself -> {
+                val inner = (this as OptionalReferenceInternal<T>).value
+                inner.modelValue(form.adapter as ExportAdapter<T, O?>)
+            }
+
+            NullableForm.Presence -> presentValue(adapter)
+        }
+    }
+
+    override fun <T, O> OptionalReference<T>.defaultedValue(adapter: ExportAdapter<T, O>): O? =
+        presentValue(adapter)
+
+    // The leaves of an absent model read as null, and are read past.
+    @Suppress("UNCHECKED_CAST")
+    private fun <T, O> OptionalReference<T>.presentValue(adapter: ExportAdapter<T, O>): O? {
         val optional = this as OptionalReferenceInternal<T>
 
         if (next<Boolean?>() != null) {
@@ -404,15 +441,6 @@ private class LeafConverter(
 
         val _ = adapter.run { DecodingExporter<T> { val _ = nextLeaf(); null }.describe() }
         return null
-    }
-
-    // The group of a value of a type parameter: its leaves, converted like a value of their own.
-    // An absent value has no leaf, so they read as null.
-    override fun <T, O> T.genericValue(adapter: ExportAdapter<T, O>): O {
-        val group = (nextLeaf() as Leaf.OfSealed?)?.leaves.orEmpty()
-        val converter = LeafConverter(Padded(group), handle, flows, shapes)
-
-        return adapter.run { converter.convert(this@genericValue) }
     }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -522,16 +550,6 @@ internal class Shapes {
 
         return shapes.getOrPut(adapter) { adapter.shape() } as T
     }
-}
-
-// The leaves of a group, then nulls, since an absent value of a type parameter has no leaf.
-private class Padded(private val leaves: List<Leaf?>) : Iterator<Leaf?> {
-
-    private var next = 0
-
-    override fun hasNext(): Boolean = true
-
-    override fun next(): Leaf? = leaves.getOrNull(next++)
 }
 
 private const val MAX_SHAPES = 64

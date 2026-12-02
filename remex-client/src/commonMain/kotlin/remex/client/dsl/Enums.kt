@@ -11,13 +11,20 @@ import remex.reference.EnumReference
 import remex.reference.StringReference
 import kotlin.enums.enumEntries
 
-// The entry of an enum no composite maps. A composite mapping the enum gives its own Literal,
-// which Kotlin prefers when both are imported.
+/**
+ * Turns the enum entry [value] into a reference, as a constant of the program, like
+ * `Literal(Level.High)`.
+ *
+ * An enum that a composite maps has a `Literal` of its own, which Kotlin prefers when both are
+ * imported.
+ */
 context(_: LiteralScope)
 public inline fun <reified E : Enum<E>> Literal(value: E): EnumReference<E> =
     enumLiteral(value, enumEntries<E>().map { it.name })
 
-// The name of its entry, like Kotlin's name, read from the names of the entries by position.
+/**
+ * The name of the entry, like Kotlin's `name`, as in `Echo(level.Name)`.
+ */
 context(scope: LiteralScope)
 public inline val <reified E : Enum<E>> EnumReference<E>.Name: StringReference
     get() = with(scope) {

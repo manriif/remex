@@ -15,8 +15,12 @@ import remex.reference.CompositeReference
 import remex.reference.IntReference
 import remex.reference.SealedObjectReference
 
-// Whether it is one of the objects the value stands for, like Kotlin's is: the object itself, or
-// any object of the class of a companion. Its generated Is passes the objects.
+/**
+ * Tells whether [reference] is one of the objects that [value] stands for, like Kotlin's `is`.
+ *
+ * A plain object stands for itself, and the companion of a class for every object of that class.
+ * The generated `Is` of the hierarchy calls it with its [objects].
+ */
 @RemexGeneratedApi
 public fun <M : Any> sealedObjectIs(
     reference: SealedObjectReference<M>,
@@ -32,9 +36,13 @@ public fun <M : Any> sealedObjectIs(
     return from.impl.And(to)
 }
 
-// Whether it is one of the objects the value stands for, like Kotlin's is, for a hierarchy a
-// composite maps: compared through what the composite maps each object to, so the wire keeps the
-// transfer. Its generated Is passes the objects and the literal of the type.
+/**
+ * Tells whether [reference] is one of the objects that [value] stands for, like [sealedObjectIs],
+ * for a hierarchy that a composite maps.
+ *
+ * It compares what the composite maps each object to. The generated `Is` of the hierarchy calls it
+ * with its [objects] and [literal].
+ */
 @RemexGeneratedApi
 public fun <M : Any, P : Mapper<M, *>> mappedObjectIs(
     reference: CompositeReference<M, P>,

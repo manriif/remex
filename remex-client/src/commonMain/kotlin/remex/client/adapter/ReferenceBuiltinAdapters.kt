@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.FlowCollector
 import remex.adapter.BuiltinAdapter
 import remex.adapter.ExportAdapter
 import remex.adapter.FlowExportAdapter
+import remex.adapter.InOutAdapter
 import remex.adapter.self
 import remex.reference.BooleanReference
 import remex.reference.BuiltinReference
@@ -25,13 +26,15 @@ import remex.reference.StringReference
  * The adapter of a builtin value or of its nullable form, which reads it as the input of a program
  * and writes it as its output, like `Int.adapter` or `Int.adapter.nullable`.
  *
- * It also fits a type argument of a generic model, as in `Page.Adapter(Int.adapter)`.
+ * It also fits a type argument of a generic model or function, as in `Page.Adapter(Int.adapter)`
+ * or `client.echo(Int.adapter.nullable, null)`.
  *
  * @param Value the Kotlin type, like `Int`
  * @param Reference the reference that programs hold, like `IntReference`
  */
 public sealed interface ReferenceValueAdapter<Value, Reference> :
-    ReferenceInOutAdapter<Value, Reference> {
+    ReferenceInOutAdapter<Value, Reference>,
+    InOutAdapter<Value, Reference> {
 
     /**
      * The adapter of a flow of these values, for a program that takes or returns a flow, as in
@@ -152,14 +155,16 @@ public val ByteArrayAdapter: ReferenceBuiltinAdapter<ByteArray, ByteArrayReferen
 // Flow
 ///////////////////////////////////////////////////////////////////////////
 
-// Seen as a reference adapter only, so the reference import is picked.
 private class ReferenceFlowAdapterImpl<Value, Reference>(
     private val element: ReferenceValueAdapter<Value, Reference>
 ) : ReferenceFlowAdapter<Value, Reference>,
     ExportAdapter<FlowReference<Reference>, Flow<Value>> by FlowExportAdapter(element) {
 
-    override fun ReferenceImporter<Flow<Value>>.create(): FlowReference<Reference> =
-        importFlow(Flow<Value>::self, element)
+    // Seen as a reference adapter only, so the reference import is picked.
+    override fun ReferenceImporter<Flow<Value>>.create(): FlowReference<Reference> {
+        val reference: ReferenceImportAdapter<Value, Reference> = element
+        return importFlow(Flow<Value>::self, reference)
+    }
 }
 
 /**

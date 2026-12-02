@@ -5,7 +5,7 @@ package remex.client.dsl.reference
 import remex.annotation.Suspending
 import remex.client.compiler.reference.without
 import remex.client.adapter.ReferenceImportAdapter
-import remex.client.compiler.literal.LiteralScopeImpl
+import remex.client.compiler.literal.Literals
 import remex.client.compiler.reference.emptyList
 import remex.client.compiler.reference.equalTo
 import remex.client.compiler.reference.elementAt
@@ -26,38 +26,74 @@ import remex.reference.IntReference
 import remex.reference.ListReference
 import remex.reference.StringReference
 
-// A list, which programs read in any order. Like Kotlin's List, it is read-only.
-// A mutable list changes in a block.
+/**
+ * The operations of read-only lists, like Kotlin's `List`.
+ *
+ * A list from a model, from a function or from `ListOf` never changes. `MutableListOf` creates a
+ * list that the program changes.
+ */
 public interface ListOperations {
 
-    // Like Kotlin's listOf, the elements in order.
-    public fun <E> ListOf(first: E, vararg rest: E): ListReference<E> =
-        listOfElements(first, rest.toList())
-
-    // Like Kotlin's emptyList<T>(), the adapter giving the type of the elements.
+    /**
+     * Returns an empty read-only list, like Kotlin's `emptyList`, whose elements have the type of
+     * [adapter], as in `EmptyList(String.adapter)`.
+     */
     public fun <T, E> EmptyList(adapter: ReferenceImportAdapter<T, E>): ListReference<E> =
         emptyList(adapter)
+
+    /**
+     * Creates a read-only list of the elements, in order, like Kotlin's `listOf`.
+     */
+    public fun <E> ListOf(first: E, vararg rest: E): ListReference<E> =
+        listOfElements(first, rest.toList())
 
     ///////////////////////////////////////////////////////////////////////////
     // Access
     ///////////////////////////////////////////////////////////////////////////
 
+    /**
+     * Returns the element at [index], like Kotlin's `get`.
+     *
+     * @throws IndexOutOfBoundsException if the index is out of bounds
+     */
     public fun <E> ListReference<E>.Get(index: IntReference): E = impl.elementAt(index)
 
+    /**
+     * Returns the element at [index], as in `list[index]`.
+     *
+     * @throws IndexOutOfBoundsException if the index is out of bounds
+     */
     public operator fun <E> ListReference<E>.get(index: IntReference): E = Get(index)
 
+    /**
+     * Returns the element at [index], like Kotlin's `get`.
+     *
+     * @throws IndexOutOfBoundsException if the index is out of bounds
+     */
     public fun <E> ListReference<E>.Get(index: Int): E =
-        impl.elementAt(LiteralScopeImpl.Literal(index))
+        impl.elementAt(Literals.Literal(index))
 
+    /**
+     * Returns the element at [index], as in `list[0]`.
+     *
+     * @throws IndexOutOfBoundsException if the index is out of bounds
+     */
     public operator fun <E> ListReference<E>.get(index: Int): E = Get(index)
 
     ///////////////////////////////////////////////////////////////////////////
     // Search
     ///////////////////////////////////////////////////////////////////////////
 
-    // Elements are equal when every field is, like models.
+    /**
+     * Returns the index of the first [element], or -1 if the list holds none, like Kotlin's
+     * `indexOf`. Models are equal when their fields are.
+     */
     public fun <E> ListReference<E>.IndexOf(element: E): IntReference = impl.indexOf(element)
 
+    /**
+     * Returns the index of the last [element], or -1 if the list holds none, like Kotlin's
+     * `lastIndexOf`.
+     */
     public fun <E> ListReference<E>.LastIndexOf(element: E): IntReference =
         impl.lastIndexOf(element)
 
@@ -65,57 +101,103 @@ public interface ListOperations {
     // Lists
     ///////////////////////////////////////////////////////////////////////////
 
+    /**
+     * Returns a new list of the elements from [fromIndex], included, to [toIndex], excluded, like
+     * Kotlin's `subList`.
+     *
+     * @throws IndexOutOfBoundsException if an index is out of bounds
+     */
     public fun <E> ListReference<E>.SubList(
         fromIndex: IntReference,
         toIndex: IntReference
     ): ListReference<E> = impl.subList(fromIndex, toIndex)
 
-    // A view, like Kotlin's subList of a mutable list: changing one changes the other.
+    /**
+     * Returns a view of the elements from [fromIndex], included, to [toIndex], excluded, like the
+     * `subList` of a Kotlin mutable list. Changing the view changes this list, and the other way
+     * around.
+     *
+     * @throws IndexOutOfBoundsException if an index is out of bounds
+     */
     public fun <E> MutableListReference<E>.SubList(
         fromIndex: IntReference,
         toIndex: IntReference
     ): MutableListReference<E> = impl.mutableSubList(fromIndex, toIndex)
 
+    /**
+     * Returns a new list of the elements, then those of [other], like Kotlin's `plus`.
+     */
     public fun <E> ListReference<E>.Plus(other: CollectionReference<E>): ListReference<E> =
         impl.concat(other)
 
+    /**
+     * Returns a new list of the elements, then those of [other], as in `list + other`.
+     */
     public operator fun <E> ListReference<E>.plus(
         other: CollectionReference<E>
     ): ListReference<E> = Plus(other)
 
+    /**
+     * Returns a new list of the elements, then [element], like Kotlin's `plus`.
+     */
     public fun <E> ListReference<E>.Plus(element: E): ListReference<E> = impl.append(element)
 
+    /**
+     * Returns a new list of the elements, then [element], as in `list + element`.
+     */
     public operator fun <E> ListReference<E>.plus(element: E): ListReference<E> = Plus(element)
 
-    // The elements without those of the other collection, or without the first occurrence of the
-    // element, like Kotlin's minus.
+    /**
+     * Returns a new list of the elements that [other] does not hold, like Kotlin's `minus`.
+     */
     public fun <E> ListReference<E>.Minus(other: CollectionReference<E>): ListReference<E> =
         impl.without(other.impl)
 
+    /**
+     * Returns a new list of the elements that [other] does not hold, as in `list - other`.
+     */
     public operator fun <E> ListReference<E>.minus(
         other: CollectionReference<E>
     ): ListReference<E> = Minus(other)
 
+    /**
+     * Returns a new list of the elements without the first occurrence of [element], like Kotlin's
+     * `minus`.
+     */
     public fun <E> ListReference<E>.Minus(element: E): ListReference<E> =
         impl.without(element)
 
+    /**
+     * Returns a new list of the elements without the first occurrence of [element], as in `list -
+     * element`.
+     */
     public operator fun <E> ListReference<E>.minus(element: E): ListReference<E> = Minus(element)
 
     ///////////////////////////////////////////////////////////////////////////
     // Conversions
     ///////////////////////////////////////////////////////////////////////////
 
-    // Collects the flow to its end, like Kotlin's Flow.toList.
+    /**
+     * Collects this flow to its end into a new list, like Kotlin's `toList`.
+     */
     @Suspending
     public fun <E> FlowReference<E>.ToList(): ListReference<E> = toList()
 
-    // Like Kotlin's toString: [a, b].
+    /**
+     * Returns the text of the list, like Kotlin's `toString`, as in `[a, b]`.
+     */
     public fun <E> ListReference<E>.ToString(): StringReference = impl.text()
 
-    // Equal when the elements are, in the same order.
+    /**
+     * Tells whether this list equals [other], like Kotlin's `==`, with equal elements in the same
+     * order.
+     */
     public infix fun <E> ListReference<E>.Equals(other: ListReference<E>): BooleanReference =
         impl.equalTo(other.impl)
 
+    /**
+     * Tells whether this list differs from [other], in its size or an element.
+     */
     public infix fun <E> ListReference<E>.NotEquals(other: ListReference<E>): BooleanReference =
         impl.equalTo(other.impl).impl.Not()
 }

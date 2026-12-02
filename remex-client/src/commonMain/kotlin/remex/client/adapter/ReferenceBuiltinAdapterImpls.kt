@@ -2,8 +2,11 @@ package remex.client.adapter
 
 import remex.adapter.BuiltinAdapter
 import remex.adapter.BuiltinAdapters
-import remex.adapter.ExportAdapter
+import remex.adapter.InOutAdapter
 import remex.adapter.self
+import remex.client.compiler.reference.BuiltinReferenceInternal
+import remex.client.compiler.reference.BuiltinType
+import remex.client.field.shape
 import remex.reference.BooleanReference
 import remex.reference.ByteArrayReference
 import remex.reference.ByteReference
@@ -33,7 +36,7 @@ internal object BooleanReferenceAdapter :
 
 internal object NullableBooleanReferenceAdapter :
     ReferenceValueAdapter<Boolean?, OptionalReference<BooleanReference>>,
-    ExportAdapter<OptionalReference<BooleanReference>, Boolean?> by
+    InOutAdapter<Boolean?, OptionalReference<BooleanReference>> by
     BuiltinAdapters.NullableBoolean {
 
     override fun ReferenceImporter<Boolean?>.create(): OptionalReference<BooleanReference> =
@@ -56,7 +59,7 @@ internal object ByteReferenceAdapter :
 
 internal object NullableByteReferenceAdapter :
     ReferenceValueAdapter<Byte?, OptionalReference<ByteReference>>,
-    ExportAdapter<OptionalReference<ByteReference>, Byte?> by BuiltinAdapters.NullableByte {
+    InOutAdapter<Byte?, OptionalReference<ByteReference>> by BuiltinAdapters.NullableByte {
 
     override fun ReferenceImporter<Byte?>.create(): OptionalReference<ByteReference> =
         importOptionalByte(Byte?::self)
@@ -78,7 +81,7 @@ internal object ShortReferenceAdapter :
 
 internal object NullableShortReferenceAdapter :
     ReferenceValueAdapter<Short?, OptionalReference<ShortReference>>,
-    ExportAdapter<OptionalReference<ShortReference>, Short?> by BuiltinAdapters.NullableShort {
+    InOutAdapter<Short?, OptionalReference<ShortReference>> by BuiltinAdapters.NullableShort {
 
     override fun ReferenceImporter<Short?>.create(): OptionalReference<ShortReference> =
         importOptionalShort(Short?::self)
@@ -100,7 +103,7 @@ internal object IntReferenceAdapter :
 
 internal object NullableIntReferenceAdapter :
     ReferenceValueAdapter<Int?, OptionalReference<IntReference>>,
-    ExportAdapter<OptionalReference<IntReference>, Int?> by BuiltinAdapters.NullableInt {
+    InOutAdapter<Int?, OptionalReference<IntReference>> by BuiltinAdapters.NullableInt {
 
     override fun ReferenceImporter<Int?>.create(): OptionalReference<IntReference> =
         importOptionalInt(Int?::self)
@@ -122,7 +125,7 @@ internal object LongReferenceAdapter :
 
 internal object NullableLongReferenceAdapter :
     ReferenceValueAdapter<Long?, OptionalReference<LongReference>>,
-    ExportAdapter<OptionalReference<LongReference>, Long?> by BuiltinAdapters.NullableLong {
+    InOutAdapter<Long?, OptionalReference<LongReference>> by BuiltinAdapters.NullableLong {
 
     override fun ReferenceImporter<Long?>.create(): OptionalReference<LongReference> =
         importOptionalLong(Long?::self)
@@ -144,7 +147,7 @@ internal object FloatReferenceAdapter :
 
 internal object NullableFloatReferenceAdapter :
     ReferenceValueAdapter<Float?, OptionalReference<FloatReference>>,
-    ExportAdapter<OptionalReference<FloatReference>, Float?> by BuiltinAdapters.NullableFloat {
+    InOutAdapter<Float?, OptionalReference<FloatReference>> by BuiltinAdapters.NullableFloat {
 
     override fun ReferenceImporter<Float?>.create(): OptionalReference<FloatReference> =
         importOptionalFloat(Float?::self)
@@ -166,7 +169,7 @@ internal object DoubleReferenceAdapter :
 
 internal object NullableDoubleReferenceAdapter :
     ReferenceValueAdapter<Double?, OptionalReference<DoubleReference>>,
-    ExportAdapter<OptionalReference<DoubleReference>, Double?> by BuiltinAdapters.NullableDouble {
+    InOutAdapter<Double?, OptionalReference<DoubleReference>> by BuiltinAdapters.NullableDouble {
 
     override fun ReferenceImporter<Double?>.create(): OptionalReference<DoubleReference> =
         importOptionalDouble(Double?::self)
@@ -188,7 +191,7 @@ internal object CharReferenceAdapter :
 
 internal object NullableCharReferenceAdapter :
     ReferenceValueAdapter<Char?, OptionalReference<CharReference>>,
-    ExportAdapter<OptionalReference<CharReference>, Char?> by BuiltinAdapters.NullableChar {
+    InOutAdapter<Char?, OptionalReference<CharReference>> by BuiltinAdapters.NullableChar {
 
     override fun ReferenceImporter<Char?>.create(): OptionalReference<CharReference> =
         importOptionalChar(Char?::self)
@@ -210,7 +213,7 @@ internal object StringReferenceAdapter :
 
 internal object NullableStringReferenceAdapter :
     ReferenceValueAdapter<String?, OptionalReference<StringReference>>,
-    ExportAdapter<OptionalReference<StringReference>, String?> by BuiltinAdapters.NullableString {
+    InOutAdapter<String?, OptionalReference<StringReference>> by BuiltinAdapters.NullableString {
 
     override fun ReferenceImporter<String?>.create(): OptionalReference<StringReference> =
         importOptionalString(String?::self)
@@ -233,9 +236,34 @@ internal object ByteArrayReferenceAdapter :
 
 internal object NullableByteArrayReferenceAdapter :
     ReferenceValueAdapter<ByteArray?, OptionalReference<ByteArrayReference>>,
-    ExportAdapter<OptionalReference<ByteArrayReference>, ByteArray?> by
+    InOutAdapter<ByteArray?, OptionalReference<ByteArrayReference>> by
     BuiltinAdapters.NullableByteArray {
 
     override fun ReferenceImporter<ByteArray?>.create(): OptionalReference<ByteArrayReference> =
         importOptionalByteArray(ByteArray?::self)
 }
+
+///////////////////////////////////////////////////////////////////////////
+// Nullable forms
+///////////////////////////////////////////////////////////////////////////
+
+/**
+ * The adapter of the nullable form of a builtin, like `BuiltinAdapters.NullableInt` for an `Int`:
+ * one leaf, which takes the null. A nullable type parameter whose argument is a builtin crosses
+ * through it, like a nullable builtin of any model. It is typed like the adapter its caller takes.
+ */
+@Suppress("UNCHECKED_CAST")
+internal fun <A> nullableOf(adapter: BuiltinAdapter<*, *>): A =
+    when ((adapter.shape() as BuiltinReferenceInternal<*>).type) {
+        BuiltinType.Boolean -> BuiltinAdapters.NullableBoolean
+        BuiltinType.Byte -> BuiltinAdapters.NullableByte
+        BuiltinType.Short -> BuiltinAdapters.NullableShort
+        BuiltinType.Int -> BuiltinAdapters.NullableInt
+        BuiltinType.Long -> BuiltinAdapters.NullableLong
+        BuiltinType.Float -> BuiltinAdapters.NullableFloat
+        BuiltinType.Double -> BuiltinAdapters.NullableDouble
+        BuiltinType.Char -> BuiltinAdapters.NullableChar
+        BuiltinType.String -> BuiltinAdapters.NullableString
+        BuiltinType.ByteArray -> BuiltinAdapters.NullableByteArray
+        else -> error("$adapter is not the adapter of a builtin")
+    } as A

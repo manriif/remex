@@ -17,15 +17,25 @@ import remex.reference.CollectionReference
 import remex.reference.SetReference
 import remex.reference.StringReference
 
-// A set, its elements distinct, in order of first insertion. Like Kotlin's Set, it is read-only.
-// A mutable set changes in a block.
+/**
+ * The operations of read-only sets, like Kotlin's `Set`, whose elements are distinct and keep the
+ * order of their first insertion.
+ *
+ * `MutableSetOf` creates a set that the program changes.
+ */
 public interface SetOperations {
 
-    // Like Kotlin's setOf, the distinct elements in order.
+    /**
+     * Creates a read-only set of the distinct elements, in their first order, like Kotlin's
+     * `setOf`.
+     */
     public fun <E> SetOf(first: E, vararg rest: E): SetReference<E> =
         listOfElements(first, rest.toList()).impl.toSet()
 
-    // Like Kotlin's emptySet<T>(), the adapter giving the type of the elements.
+    /**
+     * Returns an empty read-only set, like Kotlin's `emptySet`, whose elements have the type of
+     * [adapter].
+     */
     public fun <T, E> EmptySet(adapter: ReferenceImportAdapter<T, E>): SetReference<E> =
         emptySet(adapter)
 
@@ -33,39 +43,70 @@ public interface SetOperations {
     // Sets
     ///////////////////////////////////////////////////////////////////////////
 
+    /**
+     * Returns a new set of the elements, then those of [other] that it lacks, like Kotlin's `plus`.
+     */
     public fun <E> SetReference<E>.Plus(other: CollectionReference<E>): SetReference<E> =
         impl.union(other.impl)
 
+    /**
+     * Returns a new set of the elements, then those of [other] that it lacks, as in `set + other`.
+     */
     public operator fun <E> SetReference<E>.plus(
         other: CollectionReference<E>
     ): SetReference<E> = Plus(other)
 
+    /**
+     * Returns a new set of the elements, then [element] when it is absent, like Kotlin's `plus`.
+     */
     public fun <E> SetReference<E>.Plus(element: E): SetReference<E> = impl.including(element)
 
+    /**
+     * Returns a new set of the elements, then [element] when it is absent, as in `set + element`.
+     */
     public operator fun <E> SetReference<E>.plus(element: E): SetReference<E> = Plus(element)
 
+    /**
+     * Returns a new set of the elements that [other] does not hold, like Kotlin's `minus`.
+     */
     public fun <E> SetReference<E>.Minus(other: CollectionReference<E>): SetReference<E> =
         impl.excluding(other.impl)
 
+    /**
+     * Returns a new set of the elements that [other] does not hold, as in `set - other`.
+     */
     public operator fun <E> SetReference<E>.minus(
         other: CollectionReference<E>
     ): SetReference<E> = Minus(other)
 
+    /**
+     * Returns a new set of the elements without [element], like Kotlin's `minus`.
+     */
     public fun <E> SetReference<E>.Minus(element: E): SetReference<E> = impl.excluding(element)
 
+    /**
+     * Returns a new set of the elements without [element], as in `set - element`.
+     */
     public operator fun <E> SetReference<E>.minus(element: E): SetReference<E> = Minus(element)
 
     ///////////////////////////////////////////////////////////////////////////
     // Text and equality
     ///////////////////////////////////////////////////////////////////////////
 
-    // Like Kotlin's toString: [a, b].
+    /**
+     * Returns the text of the set, like Kotlin's `toString`, as in `[a, b]`.
+     */
     public fun <E> SetReference<E>.ToString(): StringReference = impl.text()
 
-    // Equal when they hold equal elements, in any order.
+    /**
+     * Tells whether this set equals [other], like Kotlin's `==`, with equal elements in any order.
+     */
     public infix fun <E> SetReference<E>.Equals(other: SetReference<E>): BooleanReference =
         impl.sameElements(other.impl)
 
+    /**
+     * Tells whether this set differs from [other] in an element.
+     */
     public infix fun <E> SetReference<E>.NotEquals(other: SetReference<E>): BooleanReference =
         impl.sameElements(other.impl).impl.Not()
 }

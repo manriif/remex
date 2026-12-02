@@ -23,51 +23,98 @@ import remex.reference.OptionalReference
 import remex.reference.SealedReference
 import remex.reference.StringReference
 
-// A value of a sealed hierarchy, tested and narrowed by the companion of a class of it, or by the
-// object of a case: SqlValue.Text, SqlValue.Null.
+/**
+ * The operations of the values of a sealed model, like Kotlin's `is`, `as` and `as?`.
+ *
+ * A case is named by the companion of its class, or by its object for an object case, like
+ * `Shape.Circle` or `Shape.Empty`. A sealed class below the root is named the same way.
+ *
+ * ```kotlin
+ * If(shape.Is(Shape.Circle)) {
+ *     val circle by shape.As(Shape.Circle)
+ *     Echo(circle.Radius.ToString())
+ * }
+ * ```
+ */
 public interface SealedOperations {
 
-    // Like Kotlin's is: whether the value is of the case, or of a case below the sealed class.
-    // Null is of none.
+    /**
+     * Tells whether this value is of [type], a case or a sealed class below the root, like Kotlin's
+     * `is`. A `null` value is of none.
+     */
     public fun <M : Any, S : M> SealedReference<M?>.Is(type: SealedType<S>): BooleanReference =
         isOf(type)
 
-    // Like Kotlin's as: the value read as the case. It fails with a NullPointerException when
-    // null, with a ClassCastException when of another case.
+    /**
+     * Returns this value as [case], to read its fields, like Kotlin's `as`. It throws a
+     * `NullPointerException` when the value is `null`, and a `ClassCastException` when it is
+     * another case.
+     */
     public fun <M : Any, C : M, T> SealedReference<M?>.As(case: SealedCaseType<C, T>): T =
         asCase(case)
 
-    // Like Kotlin's as?: absent when null or of another case.
+    /**
+     * Returns this value as [case], or `null` when it is another case or `null`, like Kotlin's
+     * `as?`.
+     */
     public fun <M : Any, C : M, T> SealedReference<M?>.AsOrNull(
         case: SealedCaseType<C, T>
     ): OptionalReference<T> = asCaseOrNull(case)
 
-    // Like as and as? with a sealed class, the value narrowed to it.
+    /**
+     * Returns this value as the sealed class [type], like Kotlin's `as`. It throws a
+     * `NullPointerException` when the value is `null`, and a `ClassCastException` when its case is
+     * not below [type].
+     */
     public fun <M : Any, S : M> SealedReference<M?>.As(type: SealedType<S>): SealedReference<S> =
         asType(type)
 
+    /**
+     * Returns this value as the sealed class [type], or `null` when its case is not below [type] or
+     * it is `null`, like Kotlin's `as?`.
+     */
     public fun <M : Any, S : M> SealedReference<M?>.AsOrNull(
         type: SealedType<S>
     ): SealedReference<S?> = asTypeOrNull(type)
 
-    // A null value of the sealed class, like a variable starting null: var found by Null(Shape).
+    /**
+     * Returns a typed `null` of the sealed class [type], for a variable that starts `null`, as in
+     * `var found by Null(Shape)`.
+     */
     public fun <M : Any> Null(type: SealedType<M>): SealedReference<M?> = sealedNull(type)
 
+    /**
+     * Tells whether this value is `null`, like Kotlin's `== null`.
+     */
     public fun <M : Any> SealedReference<M?>.IsNull(): BooleanReference = isNull()
 
+    /**
+     * Tells whether this value is not `null`, like Kotlin's `!= null`.
+     */
     public fun <M : Any> SealedReference<M?>.IsNotNull(): BooleanReference = isNotNull()
 
-    // Like Kotlin's !!, a null value fails with a NullPointerException.
+    /**
+     * Returns this value, or throws a `NullPointerException` when it is `null`, like Kotlin's `!!`.
+     */
     public fun <M : Any> SealedReference<M?>.OrThrow(): SealedReference<M> = orThrow()
 
-    // Like the toString of a data class, the text of its case, or "null".
+    /**
+     * Returns the text of this value, like the `toString` of a data class, or `null` when it is
+     * absent.
+     */
     public fun SealedReference<*>.ToString(): StringReference = textOf(sealed())
 
-    // Equal when of the same case with equal fields, like data classes, or both null.
+    /**
+     * Tells whether this value equals [other], like data classes. Two values are equal when they
+     * have the same case and equal fields, or are both `null`.
+     */
     public infix fun <M : Any> SealedReference<M?>.Equals(
         other: SealedReference<M?>
     ): BooleanReference = equalsOf(sealed(), other.sealed())
 
+    /**
+     * Tells whether this value differs from [other], like data classes.
+     */
     public infix fun <M : Any> SealedReference<M?>.NotEquals(
         other: SealedReference<M?>
     ): BooleanReference = Equals(other).impl.Not()
@@ -79,15 +126,32 @@ public interface SealedOperations {
     // The twin of a case is a model and a sealed value at once, so these take it before the
     // operations of either.
 
+    /**
+     * Returns the text of this value, like the `toString` of a data class.
+     */
     public fun SealedTwin<*, *>.ToString(): StringReference = textOf(this)
 
+    /**
+     * Does not compile, since this value is never `null`. Kotlin warns about the same check on a
+     * non-null value.
+     */
     public fun SealedTwin<*, *>.IsNull(): BooleanReference = isNull()
 
+    /**
+     * Does not compile, since this value is never `null`. Kotlin warns about the same check on a
+     * non-null value.
+     */
     public fun SealedTwin<*, *>.IsNotNull(): BooleanReference = isNotNull()
 
+    /**
+     * Tells whether this value equals [other], like data classes.
+     */
     public infix fun SealedTwin<*, *>.Equals(other: SealedReference<*>): BooleanReference =
         equalsOf(sealed(), other.sealed())
 
+    /**
+     * Tells whether this value differs from [other], like data classes.
+     */
     public infix fun SealedTwin<*, *>.NotEquals(other: SealedReference<*>): BooleanReference =
         Equals(other).impl.Not()
 }

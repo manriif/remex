@@ -1,8 +1,6 @@
 package remex.client.field
 
-import remex.adapter.ImportAdapter
 import remex.adapter.SealedType
-import remex.client.compiler.reference.GENERIC_CASE
 import remex.client.compiler.reference.operand.caseEncoders
 import remex.client.resource.idIn
 import remex.client.session.ClientSession
@@ -190,38 +188,6 @@ internal class SealedEncoder<Input, T>(
     private fun caseOf(value: T & Any) =
         cases.firstOrNull { (case, _) -> case.type.isInstance(value) }
             ?: error("${value::class.simpleName} is not a case of its sealed class")
-}
-
-/**
- * A value of a type parameter of a function: one sealed leaf of the generic case holding the
- * leaves of its adapter, even for a null value of a nullable type argument.
- */
-internal class GenericEncoder<Input, T>(
-    private val getter: FieldGetter<Input, T>,
-    adapter: ImportAdapter<*, *>,
-    private val nullable: Boolean
-) : FieldEncoder<Input> {
-
-    private val type = nullableType(ValueType.OfSealed, nullable)
-    private val encoders by lazy { caseEncoders(adapter) }
-
-    override fun leaf(input: Input, session: ClientSession): Leaf? =
-        type.leaf(group(input, session))
-
-    // The one group is always present, and its single case writes no case.
-    override fun write(writer: Writer, input: Input, session: ClientSession) {
-        if (nullable) {
-            writer.writeBoolean(true)
-        }
-
-        encoders.write(writer, getter.get(input), session)
-    }
-
-    override fun layout(layouts: LayoutBuilder): Layout =
-        Layout.Sealed(GENERIC_CASE, listOf(layouts.element(encoders)), nullable)
-
-    private fun group(input: Input, session: ClientSession): Leaf.OfSealed =
-        Leaf.OfSealed(GENERIC_CASE, encoders.leaves(getter.get(input), session))
 }
 
 private fun <T> List<FieldEncoder<T>>.leaves(value: T, session: ClientSession): List<Leaf?> =

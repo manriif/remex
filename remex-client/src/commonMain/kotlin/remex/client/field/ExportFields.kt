@@ -1,43 +1,46 @@
 package remex.client.field
 
-import remex.client.toShortChecking
-import remex.internal.instruction.PullExceptionInstruction
-import remex.internal.value.ValueType
-import remex.reference.SealedReference
-import remex.adapter.SealedType
-import remex.reference.FlowReference
-import remex.reference.HandleReference
-import remex.client.compiler.reference.TripleReferenceImpl
-import remex.client.compiler.reference.PairReferenceImpl
-import remex.client.compiler.reference.impl
-import remex.reference.TripleReference
-import remex.reference.PairReference
-import kotlin.reflect.KProperty1
 import remex.adapter.ExportAdapter
 import remex.adapter.ExportDescriptor
 import remex.adapter.InOutAdapter
+import remex.adapter.Mapper
+import remex.adapter.SealedType
+import remex.client.adapter.BuiltinExporter
 import remex.client.adapter.ExporterImpl
+import remex.client.adapter.NullableForm
+import remex.client.adapter.nullableFormOf
+import remex.client.adapter.nullableOf
 import remex.client.compiler.block.Operand
+import remex.client.compiler.reference.BuiltinType
+import remex.client.compiler.reference.PairReferenceImpl
+import remex.client.compiler.reference.TripleReferenceImpl
+import remex.client.compiler.reference.flatModelOf
+import remex.client.compiler.reference.impl
+import remex.client.compiler.reference.modelOf
 import remex.client.compiler.reference.operand.ElementHandle
 import remex.client.compiler.reference.operand.StreamPullOperand
-import remex.client.compiler.reference.modelOf
 import remex.client.compiler.reference.presenceOf
 import remex.client.compiler.reference.transferOf
 import remex.client.compiler.variable.VariableRegistry
 import remex.client.fault.CatchableImpl
-import remex.adapter.Mapper
-import remex.reference.CompositeReference
+import remex.client.toShortChecking
+import remex.internal.instruction.PullExceptionInstruction
+import remex.internal.value.ValueType
 import remex.reference.ArrayReference
+import remex.reference.BuiltinReference
+import remex.reference.CompositeReference
+import remex.reference.FlowReference
+import remex.reference.HandleReference
 import remex.reference.ListReference
 import remex.reference.MapReference
-import remex.reference.SetReference
 import remex.reference.OptionalReference
+import remex.reference.PairReference
 import remex.reference.Reference
 import remex.reference.ResourceReference
-import remex.client.adapter.BuiltinExporter
-import remex.client.compiler.reference.BuiltinType
-import remex.client.compiler.reference.genericLeaf
-import remex.reference.BuiltinReference
+import remex.reference.SealedReference
+import remex.reference.SetReference
+import remex.reference.TripleReference
+import kotlin.reflect.KProperty1
 
 /**
  * Receives each exported field and gives the operand that reads it.
@@ -151,28 +154,43 @@ private class LeafExporter<Export>(
         return model
     }
 
-    // The presence, then the leaves of the model. An adapter describing an optional takes the value
-    // of a defaulted nullable field, given even when null.
+    // A builtin is its own optional, and so is a value that takes the null itself, whose leaves
+    // come alone.
+    @Suppress("UNCHECKED_CAST")
     override fun <T> exportOptionalModel(
         property: KProperty1<Export, OptionalReference<T>>,
         adapter: ExportAdapter<T, *>
+    ): OptionalReference<T> = when (val form = nullableFormOf(adapter)) {
+        is NullableForm.Builtin -> exportModel(property, nullableOf(form.adapter))
+
+        is NullableForm.Itself -> {
+            val value = get(property)
+            val inner = form.adapter as ExportAdapter<Any?, *>
+            val _ = inner.run { LeafExporter<Any?>(flatModelOf(value), leaves).describe() }
+
+            value
+        }
+
+        NullableForm.Presence -> exportPresent(property, adapter, given = false)
+    }
+
+    override fun <T> exportDefaulted(
+        property: KProperty1<Export, OptionalReference<T>>,
+        adapter: ExportAdapter<T, *>
+    ): OptionalReference<T> = exportPresent(property, adapter, given = true)
+
+    // The presence, then the leaves of the model. A given defaulted field is present even when
+    // null.
+    private fun <T> exportPresent(
+        property: KProperty1<Export, OptionalReference<T>>,
+        adapter: ExportAdapter<T, *>,
+        given: Boolean
     ): OptionalReference<T> {
         val value = get(property)
-        leaves.add(presenceOf(value, adapter))
+        leaves.add(presenceOf(value, given))
 
         @Suppress("UNCHECKED_CAST")
         val _ = adapter.run { LeafExporter(modelOf(value) as T, leaves).describe() }
-
-        return value
-    }
-
-    // The group of the leaves of the value.
-    override fun <T> exportGeneric(
-        property: KProperty1<Export, T>,
-        adapter: ExportAdapter<T, *>
-    ): T {
-        val value = get(property)
-        leaves += genericLeaf(adapter.leaves(value))
 
         return value
     }

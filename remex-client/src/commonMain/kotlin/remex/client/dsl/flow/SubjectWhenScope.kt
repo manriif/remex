@@ -1,17 +1,37 @@
+@file:Suppress("FunctionName")
+
 package remex.client.dsl.flow
 
 import remex.client.dsl.BlockDsl
 import remex.client.dsl.BlockScope
-import remex.client.dsl.literal.LiteralScope
+import remex.client.dsl.ExpressionScope
+import remex.client.dsl.literal.NullLiterals
 import remex.reference.CollectionReference
 import remex.reference.Reference
 
-// The branches of a when with a subject, which is read once. A branch takes the references it
-// equals, like Kotlin's a, b ->, or the collections holding it, like in a, in b ->.
-public interface ReferenceWhenScope<R, V : Reference, T> : LiteralScope {
+/**
+ * The branches of a `When` with a subject. Each branch takes the values that the subject may
+ * equal, or the collections that may hold it, and the first branch that matches runs.
+ *
+ * The subject is read once, before the branches. The values of a branch may come from a function,
+ * like one of a service, which runs only when the program tests its branch, as in Kotlin.
+ *
+ * @param R the type that `Return` gives back inside the branches
+ * @param V the type of the subject
+ * @param T the type of the value of each branch
+ */
+public interface ReferenceWhenScope<R, V : Reference, T> : ExpressionScope<R> {
 
+    /**
+     * Adds a branch that runs [body] when the subject equals one of the values, like Kotlin's
+     * `a, b ->`.
+     */
     public fun Equals(first: V, vararg rest: V, body: @BlockDsl BlockScope<R>.() -> T)
 
+    /**
+     * Adds a branch that runs [body] when one of the collections holds the subject, like Kotlin's
+     * `in a, in b ->`.
+     */
     public fun In(
         first: CollectionReference<V>,
         vararg rest: CollectionReference<V>,
@@ -19,20 +39,52 @@ public interface ReferenceWhenScope<R, V : Reference, T> : LiteralScope {
     )
 }
 
-// A subject with Kotlin values, which a branch also takes as they are. A subject is a reference,
-// so both Equals erase differently, which Wasm needs to tell them apart.
+// The subject is a reference, so the two Equals erase differently, which Wasm needs to tell them
+// apart.
+
+/**
+ * The branches of a `When` whose subject has a Kotlin type, like a `StringReference`. A branch
+ * also takes Kotlin values, as in `Equals("draft", "new") { ... }`.
+ *
+ * @param K the Kotlin type of the subject, like `String`
+ */
 public interface SubjectWhenScope<R, V : Reference, K, T> : ReferenceWhenScope<R, V, T> {
 
+    /**
+     * Adds a branch that runs [body] when the subject equals one of the Kotlin values, like
+     * Kotlin's `a, b ->`.
+     */
     public fun Equals(first: K, vararg rest: K, body: @BlockDsl BlockScope<R>.() -> T)
 }
 
-// A subject compared by order. A branch also takes ranges, like Kotlin's in a..b, in c..d ->.
+/**
+ * The branches of a `When` whose subject has an order, like a number or a text. A branch also
+ * takes Kotlin ranges, as in `In(1..9) { ... }`.
+ */
 public interface RangeWhenScope<R, V : Reference, K : Comparable<K>, T> :
     SubjectWhenScope<R, V, K, T> {
 
+    /**
+     * Adds a branch that runs [body] when one of the Kotlin ranges holds the subject, like Kotlin's
+     * `in a..b ->`.
+     */
     public fun In(
         first: ClosedRange<K>,
         vararg rest: ClosedRange<K>,
         body: @BlockDsl BlockScope<R>.() -> T
     )
+}
+
+/**
+ * The branches of a `When` whose subject is a builtin that may be null, like Kotlin's `when` on an
+ * `Int?`. A null subject matches only a branch of `Equals(Null)`, or goes to `Else`, so no range
+ * holds it.
+ */
+public interface NullableWhenScope<R, V : Reference, K : Comparable<K>, T> :
+    RangeWhenScope<R, V, K, T> {
+
+    /**
+     * Adds a branch that runs [body] when the subject is null, like Kotlin's `null ->`.
+     */
+    public fun Equals(value: NullLiterals, body: @BlockDsl BlockScope<R>.() -> T)
 }
