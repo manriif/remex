@@ -36,7 +36,7 @@ plugins {
     id("io.github.manriif.konventions")
 }
 
-rootProject.name = "remex"
+rootProject.name = "remex-project"
 
 konventions {
     repository = "remex"

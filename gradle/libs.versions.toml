@@ -4,7 +4,7 @@
 remex = "0.0.1"
 
 # JVM
-jvm-toolchain = "17"
+jvm-toolchain-default = "17"
 
 # Android
 android-sdk-compile = "36"
@@ -12,10 +12,11 @@ android-sdk-min = "21"
 android-gradlePlugin = "9.5.3"
 
 gmazzo-buildConfig = "6.1.2"
-kotlin = "2.4.21"
-kotlin-min = "2.4.0"
+gradle-pluginPublish = "2.2.1"
+kotlin = "2.5.0"
+kotlin-min = "2.5.0"
 kotlinx-coroutines = "1.11.0"
-ktor = "3.6.1"
+ktor = "3.6.2"
 idea-min = "262"
 squareup-kotlinpoet = "2.4.0"
 
@@ -26,6 +27,7 @@ remex = { id = "io.github.manriif.remex", version.ref = "remex" }
 
 android-multiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "android-gradlePlugin" }
 gmazzo-buildConfig = { id = "com.github.gmazzo.buildconfig", version.ref = "gmazzo-buildConfig" }
+gradle-pluginPublish = { id = "com.gradle.plugin-publish", version.ref = "gradle-pluginPublish" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 

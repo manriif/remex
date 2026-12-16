@@ -26,7 +26,7 @@ plugins {
     alias(konventionsLibs.plugins.internal) apply false
     alias(konventionsLibs.plugins.jvm) apply false
     alias(konventionsLibs.plugins.kmp) apply false
-    alias(konventionsLibs.plugins.dokka)
+    alias(konventionsLibs.plugins.root)
 }
 
 local {
@@ -47,6 +47,10 @@ dependencies {
     dokka(projects.remexTransport.ktor.remexTransportKtorClient)
     dokka(projects.remexTransport.ktor.remexTransportKtorServer)
     dokka(libs.remex.annotations)
-    dokka(libs.remex.compilerPlugin)
     dokka(libs.remex.gradlePlugin)
+}
+
+tasks.check {
+    dependsOn(gradle.includedBuild("remex-annotations").task(":checkKotlinAbi"))
+    dependsOn(gradle.includedBuild("remex-gradle-plugin").task(":check"))
 }
