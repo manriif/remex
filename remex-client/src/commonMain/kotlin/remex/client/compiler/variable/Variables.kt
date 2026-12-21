@@ -2,7 +2,9 @@ package remex.client.compiler.variable
 
 import remex.client.compiler.block.Block
 import remex.client.compiler.block.CurrentBlock
+import remex.client.compiler.reference.inShapeOf
 import remex.client.compiler.reference.leavesOf
+import remex.client.dsl.literal.NullLiterals
 import remex.client.compiler.block.Operand
 import remex.internal.instruction.ConstantLoadVariableInstruction
 import remex.internal.instruction.LocalDeclareVariableInstruction
@@ -14,17 +16,17 @@ import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KMutableProperty
 import kotlin.reflect.KProperty
 
+private const val SHAPELESS_VARIABLE = "This variable holds a Null that nothing shapes, so it " +
+        "takes no other value. Declare it with a typed null, like Null(Int)."
+
 /**
  * Base for all [Variable] implementations.
  */
 internal sealed interface Variable<T> : Operand {
 
     val index: Short
-
     val name: String
-
     val scope: String
-
     val type: ValueType<T>
 
     /**
@@ -75,7 +77,9 @@ internal class LocalVariable<T>(
         block.addInstruction(LocalStoreVariableInstruction(index))
     }
 
-    // A var is shared with the tasks launched after its declaration, like a captured Kotlin var.
+    /**
+     * A var is shared with the tasks launched after its declaration, like a captured Kotlin var.
+     */
     fun initialize(block: Block<*>, property: KProperty<*>) {
         if (property is KMutableProperty<*>) {
             declare(block)
@@ -84,12 +88,18 @@ internal class LocalVariable<T>(
         }
     }
 
-    // Pops the value and puts it in a new cell, so tasks launched later share the variable.
+    /**
+     * Pops the value and puts it in a new cell, so tasks launched later share the variable.
+     */
     fun declare(block: Block<*>) {
         block.addInstruction(LocalDeclareVariableInstruction(index))
     }
 
-    // A value held in one local per leaf. Setting it stores the leaves of the new value.
+    /**
+     * A value held in one local per leaf. Setting it stores the leaves of the new value, in the
+     * shape of the held one, like Kotlin assigning null or a value that is not null to a nullable
+     * type.
+     */
     class Property<T>(
         private val currentBlock: CurrentBlock,
         private val variables: List<LocalVariable<*>>,
@@ -107,13 +117,21 @@ internal class LocalVariable<T>(
             value: T
         ) {
             val current = currentBlock()
-            val leaves = leavesOf(value)
+            val held = this.value
+
+            // A Null that nothing shapes, like the value of a Let whose transform always returns,
+            // has no leaf, so its variable takes Null only, like a Kotlin variable typed Nothing?.
+            if (held is NullLiterals) {
+                return check(value is NullLiterals) { SHAPELESS_VARIABLE }
+            }
+
+            val leaves = leavesOf(value.inShapeOf(held))
 
             check(leaves.size == variables.size) {
                 "A value of another shape cannot be stored"
             }
 
-            leaves.zip(variables).forEach { (leaf, variable) ->
+            leaves.zip(variables).forEach { [leaf, variable] ->
                 leaf.operand.emit(current)
                 variable.store(current)
             }

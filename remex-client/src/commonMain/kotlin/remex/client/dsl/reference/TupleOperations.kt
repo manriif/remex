@@ -23,7 +23,7 @@ import remex.reference.TripleReference
  * val (low, high) = range
  * ```
  */
-public interface PairOperations {
+public interface TupleOperations {
 
     ///////////////////////////////////////////////////////////////////////////
     // Pair

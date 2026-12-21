@@ -1,3 +1,5 @@
+@file:Suppress("FunctionName")
+
 package remex.client.compiler.reference
 
 import remex.client.compiler.reference.capability.BitwiseOperable
@@ -24,8 +26,6 @@ internal class IntReferenceImpl(operand: Operand) :
 
     fun ToChar(): CharReference =
         BuiltinType.Char(operation(CharConversionInstruction))
-
-    override fun toString(): String = referenceToString()
 }
 
 internal val IntReference.impl: IntReferenceImpl

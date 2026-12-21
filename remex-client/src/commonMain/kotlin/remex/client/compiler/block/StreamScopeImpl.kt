@@ -1,8 +1,6 @@
 package remex.client.compiler.block
 
-import remex.adapter.ExportAdapter
-import remex.client.compiler.flow.ExpressionInternal.Companion.impl
-import remex.client.compiler.range.impl
+import remex.adapter.Adapter
 import remex.client.compiler.reference.BuiltinType
 import remex.client.compiler.reference.FlowCollectorReferenceImpl
 import remex.client.compiler.reference.FlowReferenceImpl
@@ -12,12 +10,9 @@ import remex.client.compiler.reference.first
 import remex.client.compiler.reference.firstOrNull
 import remex.client.compiler.reference.impl
 import remex.client.compiler.reference.operand.ElementHandle
+import remex.client.compiler.reference.pulled
 import remex.client.compiler.variable.LocalVariable
 import remex.client.dsl.BlockScope
-import remex.client.dsl.flow.If
-import remex.client.fault.CatchableImpl.Companion.impl
-import remex.client.field.pulledFrom
-import remex.client.invocable.InvocableImpl.Companion.impl
 import kotlinx.coroutines.channels.Channel
 import remex.internal.instruction.BufferStreamInstruction
 import remex.internal.instruction.EndTaskInstruction
@@ -31,8 +26,10 @@ import remex.reference.IntReference
 import remex.reference.OptionalReference
 import remex.reference.StringReference
 
-// The flows a block scope produces, emits into and derives.
-internal interface StreamScopeImpl<R : Any> : ScopeContext<R> {
+/**
+ * The flows a block scope produces, emits into and derives.
+ */
+internal interface StreamScopeImpl<R : Any> : ScopeContext<R>, BlockScope<R> {
 
     ///////////////////////////////////////////////////////////////////////////
     // Streams
@@ -76,11 +73,11 @@ internal interface StreamScopeImpl<R : Any> : ScopeContext<R> {
 
     // The collector takes what the adapter exports, the elements are read like an output.
     override fun <T, M> Produce(
-        adapter: ExportAdapter<T, M>,
+        adapter: Adapter<M, T>,
         body: BlockScope<Nothing>.(collector: FlowCollectorReference<T>) -> Unit
     ): FlowReference<T> = produce(
         collector = { FlowCollectorReferenceImpl.of(it, adapter) },
-        element = { element -> adapter.pulledFrom(element) },
+        element = { element -> pulled(adapter, element) },
         body = body
     )
 
@@ -95,6 +92,10 @@ internal interface StreamScopeImpl<R : Any> : ScopeContext<R> {
             collector.Emit(value)
         }
     }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Operators
+    ///////////////////////////////////////////////////////////////////////////
 
     // The counter is a temporary, so delegating the result names it instead of copying it.
     override fun FlowReference<*>.Count(): IntReference = notClosed {
@@ -112,9 +113,10 @@ internal interface StreamScopeImpl<R : Any> : ScopeContext<R> {
         reference
     }
 
-    ///////////////////////////////////////////////////////////////////////////
-    // Operators
-    ///////////////////////////////////////////////////////////////////////////
+    override fun <T> FlowReference<T>.First(): T = Take(Literal(1)).ToList().impl.first()
+
+    override fun <T> FlowReference<T>.FirstOrNull(): OptionalReference<T> =
+        Take(Literal(1)).ToList().impl.firstOrNull()
 
     // Like Kotlin, a capacity that is neither positive, zero nor BUFFERED throws
     // IllegalArgumentException right away.
@@ -133,7 +135,7 @@ internal interface StreamScopeImpl<R : Any> : ScopeContext<R> {
     }
 
     override fun <T, U, M> FlowReference<T>.Map(
-        adapter: ExportAdapter<U, M>,
+        adapter: Adapter<M, U>,
         transform: BlockScope<Nothing>.(value: T) -> U
     ): FlowReference<U> = Produce(adapter) { collector ->
         For(this@Map) { _, value ->
@@ -239,9 +241,4 @@ internal interface StreamScopeImpl<R : Any> : ScopeContext<R> {
             collector.Emit(value)
         }
     }
-
-    override fun <T> FlowReference<T>.First(): T = Take(Literal(1)).ToList().impl.first()
-
-    override fun <T> FlowReference<T>.FirstOrNull(): OptionalReference<T> =
-        Take(Literal(1)).ToList().impl.firstOrNull()
 }

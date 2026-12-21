@@ -33,8 +33,10 @@ internal class RequireNotNullOperand(private val value: Operand) : Operand {
     }
 }
 
-// The present operand when the check is not null, the absent one otherwise.
-// A value that is its own check is read once, like Kotlin's ?: operator.
+/**
+ * The present operand when the check is not null, the absent one otherwise.
+ * A value that is its own check is read once, like Kotlin's ?: operator.
+ */
 internal class SelectOperand(
     private val check: Operand,
     private val present: Operand,
@@ -60,7 +62,9 @@ internal class SelectOperand(
     }
 }
 
-// The leaf, after a check that fails the program when the value is absent.
+/**
+ * The leaf, after a check that fails the program when the value is absent.
+ */
 internal class GuardOperand(private val check: Operand, private val leaf: Operand) : Operand {
 
     override fun emit(block: Block<*>) {

@@ -1,26 +1,19 @@
 package remex.client.compiler.reference
 
-import remex.adapter.ExportAdapter
-import remex.adapter.ImportAdapter
+import remex.adapter.Adapter
 import remex.adapter.SealedCase
 import remex.adapter.SealedCaseType
 import remex.adapter.SealedTwin
 import remex.adapter.SealedType
-import remex.client.adapter.ReferenceImportAdapter
-import remex.client.adapter.ReferenceImporterImpl
 import remex.client.compiler.Label
 import remex.client.compiler.block.Block
 import remex.client.compiler.block.InstructionOperand.Companion.toOperand
 import remex.client.compiler.block.Operand
-import remex.client.compiler.literal.LiteralScopeImpl
+import remex.client.compiler.literal.Literals
 import remex.client.compiler.reference.operand.ElementHandle
-import remex.client.compiler.reference.operand.ElementImportSource
 import remex.client.compiler.reference.operand.RequireNotNullOperand
 import remex.client.compiler.reference.operand.SelectOperand
-import remex.client.compiler.reference.operand.emitLeaf
 import remex.client.dsl.literal.NullLiterals
-import remex.client.field.FieldGetter
-import remex.client.field.pulledFrom
 import remex.client.toShortChecking
 import remex.internal.instruction.CaseSealedInstruction
 import remex.internal.instruction.CreateSealedInstruction
@@ -32,12 +25,13 @@ import remex.internal.instruction.SwitchSealedInstruction
 import remex.internal.value.ValueType
 import remex.reference.BooleanReference
 import remex.reference.OptionalReference
-import remex.reference.Reference
 import remex.reference.SealedReference
 import remex.reference.StringReference
 
-// A sealed value as one leaf, a handle holding its case and the fields of that case, or null for
-// a nullable one. Its type lists the cases it may hold.
+/**
+ * A sealed value as one leaf, a handle holding its case and the fields of that case, or null for
+ * a nullable one. Its type lists the cases it may hold.
+ */
 internal class SealedReferenceImpl<M>(
     override val operand: Operand,
     val nullable: Boolean,
@@ -58,8 +52,6 @@ internal class SealedReferenceImpl<M>(
 
         return SealedReferenceImpl(operand, nullable, SealedCases(cases.sortedBy { it.index }))
     }
-
-    override fun toString(): String = referenceToString()
 }
 
 // The cases a value may hold when it came from several places.
@@ -96,17 +88,21 @@ internal fun <S> SealedReference<*>.asType(type: SealedType<S>): SealedReference
 internal fun <S> SealedReference<*>.asTypeOrNull(type: SealedType<S>): SealedReference<S?> =
     SealedReferenceImpl(narrowed(type, strict = false), nullable = true, type)
 
-// The twin of the case, its fields read from the narrowed value, each read checking the case.
+/**
+ * The twin of the case, its fields read from the narrowed value, each read checking the case.
+ */
 @Suppress("UNCHECKED_CAST")
 internal fun <T> SealedReference<*>.asCase(case: SealedCaseType<*, T>): T {
     val narrowed = narrowed(case, strict = true)
     return twinOf(case.cases.single().adapter, ElementHandle(narrowed::emit)) as T
 }
 
-// Absent for another case, whose fields read null.
+/**
+ * Absent for another case, whose fields read null.
+ */
 internal fun <T> SealedReference<*>.asCaseOrNull(case: SealedCaseType<*, T>): OptionalReference<T> {
     val narrowed = narrowed(case, strict = false)
-    val presence = SelectOperand(narrowed, LiteralScopeImpl.Literal(true).impl.operand, Null)
+    val presence = SelectOperand(narrowed, Literals.Literal(true).impl.operand, Null)
 
     @Suppress("UNCHECKED_CAST")
     val twin = twinOf(case.cases.single().adapter, ElementHandle(narrowed::emit)) as T
@@ -120,35 +116,39 @@ internal fun SealedReference<*>.isNull(): BooleanReference =
 internal fun SealedReference<*>.isNotNull(): BooleanReference =
     BuiltinType.Boolean(sealedOperand.then(IsNotNullComparisonOperationInstruction))
 
-// Like Kotlin's !!, a null value fails the program with a NullPointerException.
+/**
+ * Like Kotlin's !!, a null value fails the program with a NullPointerException.
+ */
 internal fun <M> SealedReference<M?>.orThrow(): SealedReference<M> {
     val value = sealed()
     return SealedReferenceImpl(RequireNotNullOperand(value.operand), nullable = false, value.type)
 }
 
-// Like the toString of a data class, the text of its case, or null.
-internal fun SealedReferenceImpl<*>.text(): StringReference = BuiltinType.String(
-    Operand { block ->
-        val value = block.variables.createLocal("sealed", valueType, temporary = true)
-        val absent = block.label("sealed_text_null")
-        val end = block.label("sealed_text_end")
+/**
+ * Like the toString of a data class, the text of its case, or null.
+ */
+internal fun SealedReferenceImpl<*>.text(): StringReference = BuiltinType.String { block ->
+    val value = block.variables.createLocal("sealed", valueType, temporary = true)
+    val absent = block.label("sealed_text_null")
+    val end = block.label("sealed_text_end")
 
-        operand.emit(block)
-        value.store(block)
+    operand.emit(block)
+    value.store(block)
 
-        switch(block, type.cases, ElementHandle(value::emit), absent) { _, twin ->
-            textOf(twin).impl.operand.emit(block)
-            block.jump(end)
-        }
-
-        absent.place()
-        LiteralScopeImpl.Literal("null").impl.operand.emit(block)
-        end.place()
+    switch(block, type.cases, ElementHandle(value::emit), absent) { _, twin ->
+        textOf(twin).impl.operand.emit(block)
+        block.jump(end)
     }
-)
 
-// Jumps by the case of the value the element pushes, then emits each case read as its twin.
-// A null value, or a case without branch, jumps to the default.
+    absent.place()
+    Literals.Literal("null").impl.operand.emit(block)
+    end.place()
+}
+
+/**
+ * Jumps by the case of the value the element pushes, then emits each case read as its twin.
+ * A null value, or a case without branch, jumps to the default.
+ */
 internal fun switch(
     block: Block<*>,
     cases: List<SealedCase>,
@@ -177,7 +177,9 @@ internal fun switch(
 // Conversions
 ///////////////////////////////////////////////////////////////////////////
 
-// A sealed value as one leaf. The twin of a case becomes a value of its case, Null stays null.
+/**
+ * A sealed value as one leaf. The twin of a case becomes a value of its case, Null stays null.
+ */
 internal fun <M> SealedReference<M>.sealed(): SealedReferenceImpl<M> = when (this) {
     is SealedReferenceImpl<*> -> SealedReferenceImpl(operand, nullable, type)
     is NullLiterals -> SealedReferenceImpl(Null, nullable = true, SealedCases(emptyList()))
@@ -185,23 +187,9 @@ internal fun <M> SealedReference<M>.sealed(): SealedReferenceImpl<M> = when (thi
     else -> error("${this::class.simpleName} is not a reference of the Remex client")
 }
 
-// A value of a type parameter of a function, as the one leaf the server holds without its type:
-// a sealed value of the generic case holding the leaves of the value, the first one on top.
-internal fun genericLeaf(leaves: List<Reference?>): Reference {
-    val fields = leaves.size.toShortChecking { "Reached the maximum number of fields" }
-
-    val operand = Operand { block ->
-        leaves.asReversed().forEach { it.emitLeaf(block) }
-        block.addInstruction(CreateSealedInstruction(GENERIC_CASE, fields))
-    }
-
-    return SealedReferenceImpl<Nothing>(operand, nullable = false, SealedCases(emptyList()))
-}
-
-// The single case of the sealed value holding a value of a type parameter.
-internal const val GENERIC_CASE: Short = 0
-
-// The operand of the one leaf of a sealed value.
+/**
+ * The operand of the one leaf of a sealed value.
+ */
 internal val SealedReference<*>.sealedOperand: Operand
     get() = sealed().operand
 
@@ -217,31 +205,17 @@ private fun caseOperand(twin: SealedTwin<*, *>): Operand {
     }
 }
 
-// The twin of a case read from a value of it, through the adapter of the case.
-@Suppress("UNCHECKED_CAST")
-internal fun twinOf(adapter: Any, element: ElementHandle): Any? = when (adapter) {
-    is ExportAdapter<*, *> -> (adapter as ExportAdapter<Any?, *>).pulledFrom(element)
-
-    is ReferenceImportAdapter<*, *> -> imported(element) { importer ->
-        (adapter as ReferenceImportAdapter<Any?, *>).run { importer.create() }
-    }
-
-    is ImportAdapter<*, *> -> imported(element) { importer ->
-        (adapter as ImportAdapter<Any?, *>).run { importer.create() }
-    }
-
-    else -> error("$adapter is not an adapter")
-}
-
-private fun imported(
-    element: ElementHandle,
-    create: (ReferenceImporterImpl<Any?, Any?>) -> Any?
-): Any? = ReferenceImporterImpl(ElementImportSource<Any?>(element), FieldGetter.self<Any?>())
-    .use(create)
+/**
+ * The twin of a case read from a value of it, through the adapter of the case.
+ */
+internal fun twinOf(adapter: Adapter<*, *>, element: ElementHandle): Any? =
+    pulled(adapter, element)
 
 private val Null: Operand = NullLiteralInstruction.toOperand()
 
-// A null value of the sealed class, which a variable may start from.
+/**
+ * A null value of the sealed class, which a variable may start from.
+ */
 internal fun <M : Any> sealedNull(type: SealedType<M>): SealedReference<M?> =
     SealedReferenceImpl(Null, nullable = true, type)
 

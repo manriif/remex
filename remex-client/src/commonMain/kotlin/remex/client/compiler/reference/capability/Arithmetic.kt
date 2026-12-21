@@ -13,9 +13,11 @@ import remex.internal.instruction.SubArithmeticOperationInstruction
 import remex.reference.BuiltinReference
 import remex.reference.NumberReference
 
-// An operation of two numbers. Like Kotlin's numeric promotion, its result is of the widest of
-// both types and Int, which the signature of each operation states. Adding or subtracting a
-// literal one to a number of the type of the result increments or decrements it.
+/**
+ * An operation of two numbers. Like Kotlin's numeric promotion, its result is of the widest of
+ * both types and Int, which the signature of each operation states. Adding or subtracting a
+ * literal one to a number of the type of the result increments or decrements it.
+ */
 internal fun <R : BuiltinReference<R>, I> NumberReference<*>.arithmetic(
     other: NumberReference<*>,
     instruction: I,

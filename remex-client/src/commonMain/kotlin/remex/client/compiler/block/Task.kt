@@ -1,6 +1,7 @@
 package remex.client.compiler.block
 
 import remex.internal.instruction.AwaitTaskInstruction
+import remex.internal.instruction.AwaitValuesTaskInstruction
 import remex.internal.instruction.AwaitTimeoutTaskInstruction
 import remex.internal.instruction.CloseResourceInstruction
 import remex.internal.instruction.CloseStreamInstruction
@@ -14,11 +15,15 @@ import remex.internal.instruction.NextStreamInstruction
 import remex.internal.instruction.OpenStreamInstruction
 import remex.internal.instruction.ToListInstruction
 
-// A task that may not suspend is the body of a lambda that is not suspend, which its caller runs
-// without suspending. The tasks it launches may.
+/**
+ * A task that may not suspend is the body of a lambda that is not suspend, which its caller runs
+ * without suspending. The tasks it launches may.
+ */
 internal class Task(private val name: String, val suspending: Boolean = true) {
 
-    // Whether the task holds a suspending instruction.
+    /**
+     * Whether the task holds a suspending instruction.
+     */
     var suspends: Boolean = false
         private set
 
@@ -31,12 +36,15 @@ internal class Task(private val name: String, val suspending: Boolean = true) {
     override fun toString(): String = name
 }
 
-// The instructions the server runs suspending: waits, locks, delays and streams.
+/**
+ * The instructions the server runs suspending: waits, locks, delays and streams.
+ */
 internal val Instruction.suspends: Boolean
     get() = when (this) {
         JoinTaskInstruction,
         AwaitTaskInstruction,
         AwaitTimeoutTaskInstruction,
+        is AwaitValuesTaskInstruction,
         LockMutexInstruction,
         DelayTimeInstruction,
         DelayDurationTimeInstruction,

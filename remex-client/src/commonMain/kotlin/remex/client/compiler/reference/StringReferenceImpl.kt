@@ -1,10 +1,12 @@
+@file:Suppress("FunctionName", "PropertyName")
+
 package remex.client.compiler.reference
 
 import remex.client.compiler.block.Operand
-import remex.client.compiler.literal.LiteralScopeImpl
+import remex.client.compiler.literal.Literals
 import remex.client.compiler.reference.operand.operation
 import remex.client.compiler.reference.ReferenceInternal.Companion.referenceImpl
-import remex.internal.instruction.AddArithmeticOperationInstruction
+import remex.internal.instruction.ConcatStringOperationInstruction
 import remex.internal.instruction.ContainsStringOperationInstruction
 import remex.internal.instruction.EndsWithStringOperationInstruction
 import remex.internal.instruction.GetOperationInstruction
@@ -30,31 +32,31 @@ internal class StringReferenceImpl(operand: Operand) :
     fun Get(index: IntReference): CharReference =
         BuiltinType.Char(operation(index.referenceImpl, GetOperationInstruction))
 
-    fun Get(index: Int): CharReference = Get(LiteralScopeImpl.Literal(index))
+    fun Get(index: Int): CharReference = Get(Literals.Literal(index))
 
     fun IsEmpty(): BooleanReference =
-        Length.impl.Equals(LiteralScopeImpl.Literal(0))
+        Length.impl.Equals(Literals.Literal(0))
 
     fun IsNotEmpty(): BooleanReference =
-        Length.impl.NotEquals(LiteralScopeImpl.Literal(0))
+        Length.impl.NotEquals(Literals.Literal(0))
 
     fun Contains(other: StringReference, ignoreCase: Boolean): BooleanReference =
         BuiltinType.Boolean(operation(other, ContainsStringOperationInstruction(ignoreCase)))
 
     fun Contains(other: String, ignoreCase: Boolean): BooleanReference =
-        Contains(LiteralScopeImpl.Literal(other), ignoreCase)
+        Contains(Literals.Literal(other), ignoreCase)
 
     fun StartsWith(other: StringReference, ignoreCase: Boolean): BooleanReference =
         BuiltinType.Boolean(operation(other, StartsWithStringOperationInstruction(ignoreCase)))
 
     fun StartsWith(other: String, ignoreCase: Boolean): BooleanReference =
-        StartsWith(LiteralScopeImpl.Literal(other), ignoreCase)
+        StartsWith(Literals.Literal(other), ignoreCase)
 
     fun EndsWith(other: StringReference, ignoreCase: Boolean): BooleanReference =
         BuiltinType.Boolean(operation(other, EndsWithStringOperationInstruction(ignoreCase)))
 
     fun EndsWith(other: String, ignoreCase: Boolean): BooleanReference =
-        EndsWith(LiteralScopeImpl.Literal(other), ignoreCase)
+        EndsWith(Literals.Literal(other), ignoreCase)
 
     fun LessThan(other: StringReference): BooleanReference =
         BuiltinType.Boolean(operation(other, LtComparisonOperationInstruction))
@@ -69,12 +71,10 @@ internal class StringReferenceImpl(operand: Operand) :
         BuiltinType.Boolean(operation(other, GteComparisonOperationInstruction))
 
     fun Plus(other: OptionalReference<*>): StringReference =
-        BuiltinType.String(operation(other.referenceImpl, AddArithmeticOperationInstruction))
+        BuiltinType.String(operation(other.referenceImpl, ConcatStringOperationInstruction))
 
     fun Plus(other: String): StringReference =
-        Plus(LiteralScopeImpl.Literal(other))
-
-    override fun toString(): String = referenceToString()
+        Plus(Literals.Literal(other))
 }
 
 internal val StringReference.impl: StringReferenceImpl

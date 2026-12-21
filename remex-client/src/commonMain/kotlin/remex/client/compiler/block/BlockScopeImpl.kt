@@ -2,17 +2,18 @@ package remex.client.compiler.block
 
 import remex.adapter.Mapper
 import remex.adapter.SealedObjectMapper
-import remex.adapter.Twin
-import remex.client.adapter.ExporterImpl
 import remex.client.compiler.Label
 import remex.client.compiler.SourceFrame
 import remex.client.compiler.SourcePosition
 import remex.client.compiler.exit
+import remex.client.compiler.flow.GuardedWhenImpl
+import remex.client.compiler.flow.KnownRangeWhenImpl
+import remex.client.compiler.flow.KnownWhenImpl
+import remex.client.compiler.flow.NullableWhenImpl
 import remex.client.compiler.line
 import remex.client.compiler.flow.DoWhileConditionImpl
 import remex.client.compiler.flow.DoWhileScopeImpl
 import remex.client.compiler.flow.EnumWhenImpl
-import remex.client.compiler.flow.ExpressionInternal.Companion.impl
 import remex.client.compiler.flow.IfImpl
 import remex.client.compiler.flow.IterationFlow
 import remex.client.compiler.flow.MappedObjectWhenImpl
@@ -22,18 +23,17 @@ import remex.client.compiler.flow.SealedWhenImpl
 import remex.client.compiler.flow.SubjectWhenImpl
 import remex.client.compiler.flow.TryImpl
 import remex.client.compiler.flow.WhenScopeImpl
-import remex.client.compiler.literal.LiteralScopeImpl
+import remex.client.compiler.literal.Literals
 import remex.client.compiler.range.impl
 import remex.client.compiler.reference.BuiltinType
-import remex.client.compiler.reference.FaultReferenceImpl
-import remex.client.compiler.reference.OptionalReferenceImpl
 import remex.client.compiler.reference.ReferenceInternal.Companion.referenceImpl
 import remex.client.compiler.reference.capability.numeric
 import remex.client.compiler.reference.impl
 import remex.client.compiler.reference.leavesOf
-import remex.client.compiler.reference.mapLeaves
-import remex.client.compiler.reference.operand.CreateThrowableOperand
+import remex.client.compiler.reference.mutableEntryView
+import remex.client.compiler.reference.optional
 import remex.client.compiler.reference.optionalOf
+import remex.client.compiler.reference.ordinal
 import remex.client.compiler.variable.LocalVariable
 import remex.client.dsl.BlockScope
 import remex.client.dsl.BlockScope.MutableProperty
@@ -44,29 +44,28 @@ import remex.client.dsl.flow.Conditional
 import remex.client.dsl.flow.DoWhileCondition
 import remex.client.dsl.flow.DoWhileScope
 import remex.client.dsl.flow.EnumWhenScope
+import remex.client.dsl.flow.ExhaustiveWhen
 import remex.client.dsl.flow.If
 import remex.client.dsl.flow.LoopControl
+import remex.client.dsl.flow.NullableEnumWhenScope
+import remex.client.dsl.flow.NullableSealedObjectWhenScope
+import remex.client.dsl.flow.NullableSealedWhenScope
+import remex.client.dsl.flow.NullableWhenScope
 import remex.client.dsl.flow.RangeWhenScope
 import remex.client.dsl.flow.SealedObjectWhenScope
 import remex.client.dsl.flow.SealedWhenScope
 import remex.client.dsl.flow.SubjectWhenScope
 import remex.client.dsl.flow.Try
 import remex.client.dsl.flow.WhenScope
-import remex.client.dsl.literal.LiteralScope
+import remex.client.dsl.literal.NullLiterals
+import remex.client.dsl.position
 import remex.client.dsl.range.Progression
 import remex.client.dsl.reference.Condition
-import remex.client.dsl.reference.FaultReference
+import remex.client.dsl.reference.MutableEntryReference
+import remex.client.dsl.reference.MutableMapReference
 import remex.client.dsl.reference.ThrowableReference
-import remex.client.fault.CatchableImpl.Companion.impl
-import remex.client.fault.ConcreteCatchable
-import remex.client.field.ExportField
-import remex.client.field.ExportFields
-import remex.client.field.FieldGetter
 import remex.client.invocable.Invocable
-import remex.client.invocable.InvocableFunction
-import remex.client.invocable.InvocableImpl
 import remex.client.invocable.InvocableImpl.Companion.impl
-import remex.client.invocable.InvocableProgram
 import remex.internal.instruction.CloseResourceInstruction
 import remex.internal.instruction.EchoRuntimeInstruction
 import remex.internal.instruction.IfTrueJumpInstruction
@@ -78,6 +77,7 @@ import remex.reference.ByteArrayReference
 import remex.reference.ByteReference
 import remex.reference.CharReference
 import remex.reference.CollectionReference
+import remex.reference.ComparableReference
 import remex.reference.CompositeReference
 import remex.reference.DoubleReference
 import remex.reference.EnumReference
@@ -94,26 +94,38 @@ import remex.reference.SealedObjectReference
 import remex.reference.SealedReference
 import remex.reference.ShortReference
 import remex.reference.StringReference
-import remex.utils.closeable.UnsafeCloseableScope
 import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KMutableProperty
 import kotlin.reflect.KProperty
+import remex.reference.TypedReference
 
-
-internal class BlockScopeImpl<R : Any>(
-    override val scopeBlock: Block<R>,
-    private val scopeInterceptor: ReturnInterceptor<R>,
-    private val scopeReturnLabel: Label,
-    override val currentBlock: CurrentBlock
-) : CollectionScopeImpl<R>,
+/**
+ * The scope of a block of a program, which writes its statements on top of its expressions.
+ */
+internal open class BlockScopeImpl<R : Any>(
+    scopeBlock: Block<R>,
+    scopeInterceptor: ReturnInterceptor<R>,
+    scopeReturnLabel: Label,
+    currentBlock: CurrentBlock
+) : ExpressionScopeImpl<R>(scopeBlock, scopeInterceptor, scopeReturnLabel, currentBlock),
+    CollectionScopeImpl<R>,
     ConcurrentScopeImpl<R>,
     StreamScopeImpl<R>,
-    TimeScopeImpl<R>,
-    LiteralScope by LiteralScopeImpl,
-    UnsafeCloseableScope() {
+    TimeScopeImpl<R> {
 
-    override fun checkOpen() = ensureNotClosed()
+    /**
+     * A scope writing in [block], a child of the block of [around], whose returns it keeps.
+     */
+    constructor(block: Block<R>, around: ExpressionScopeImpl<R>) : this(
+        scopeBlock = block,
+        scopeInterceptor = around.scopeInterceptor,
+        scopeReturnLabel = around.scopeReturnLabel,
+        currentBlock = around.currentBlock
+    )
+
+    // A block holds statements, so it writes a block of statements directly.
+    override fun <T> InBlock(body: BlockScope<R>.() -> T): T = notClosed { body() }
 
     ///////////////////////////////////////////////////////////////////////////
     // Runtime
@@ -169,70 +181,48 @@ internal class BlockScopeImpl<R : Any>(
     // Invocation
     ///////////////////////////////////////////////////////////////////////////
 
-    private fun <In, Im, E : Any> invoke(
-        invocable: InvocableImpl<In, Im, E, *>,
-        import: Im,
-        lambdas: List<ServiceLambda?> = emptyList()
-    ): E = notClosed {
-        val exports = mutableListOf<ExportField<E>>()
-        val interceptor = ExportInterceptor(exports)
-
-        val export = ExporterImpl(
-            getter = FieldGetter.self(),
-            fields = ExportFields.locals(scopeBlock.variables, exports)
-        ).use { scope ->
-            invocable.exportAdapter.run { scope.describe() }
-        }
-
-        val returnLabel = scopeBlock.label("${invocable.name}_return")
-        val block = scopeBlock.child(invocable.name, interceptor, returnLabel)
-
-        when (invocable) {
-            is InvocableFunction -> invocable.expandInPlace(block, import, exports, lambdas)
-
-            is InvocableProgram<*, *, *, *, *> -> {
-                check(lambdas.isEmpty()) { "A program takes no lambda" }
-                invocable.expandInPlace(block, import, exports)
-            }
-        }
-
-        returnLabel.place()
-
-        return export
-    }
-
-    override fun <I, E : Any> Invocable<*, I, E, *>.invoke(import: I): E = invoke(impl, import)
-
-    override fun <E : Any> Invocable<Unit, Unit, E, *>.invoke(): E = invoke(impl, Unit)
-
     override fun <I> Invocable<*, I, Unit, Unit>.invoke(import: I) = invoke(impl, import)
 
     override fun Invocable<Unit, Unit, Unit, Unit>.invoke() = invoke(impl, Unit)
 
-    override fun <I, E : Any> Invocable<*, I, E, *>.invoke(
+    override fun <I> Invocable<*, I, Unit, Unit>.invoke(
         import: I,
         lambdas: List<ServiceLambda?>
-    ): E = invoke(impl, import, lambdas)
+    ) = invoke(impl, import, lambdas)
 
     ///////////////////////////////////////////////////////////////////////////
-    // Throwable
+    // Resources
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun <T> ConcreteCatchable<*, T>.invoke(
-        data: T,
-        cause: ThrowableReference?
-    ): FaultReference<T> = notClosed {
-        val operand = CreateThrowableOperand(impl, data, cause?.referenceImpl?.operand)
-        FaultReferenceImpl(operand, impl, data)
+    override fun ResourceReference<*>.Close() = notClosed {
+        referenceImpl.operand.emit(scopeBlock)
+        scopeBlock.addInstruction(CloseResourceInstruction)
+    }
+
+    // The resource is read once, like the receiver of Kotlin's use.
+    override fun <S : ResourceReference<*>, T> S.Use(
+        body: BlockScope<R>.(resource: S) -> T
+    ): Expression<T> = notClosed {
+        val resource = once()
+
+        Try { body(resource) }.Finally { resource.Close() }
     }
 
     ///////////////////////////////////////////////////////////////////////////
-    // Optional references
+    // Variables and lambdas
     ///////////////////////////////////////////////////////////////////////////
 
-    override fun <T> Optional(value: T): OptionalReference<T> = notClosed {
-        OptionalReferenceImpl.present(value)
-    }
+    // A var of any program value, for the loops written with this scope.
+    override fun <T> Variable(value: T): PropertyDelegateProvider<Any?, MutableProperty<T>> =
+        PropertyDelegateProvider { _, property -> value.held(property) }
+
+    override fun <B : Function<*>> Lambda(
+        body: B
+    ): PropertyDelegateProvider<Any?, ReadOnlyProperty<Any?, B>> =
+        PropertyDelegateProvider { _, property ->
+            notClosed { scopeBlock.define(body, property.name) }
+            ReadOnlyProperty { _, _ -> body }
+        }
 
     ///////////////////////////////////////////////////////////////////////////
     // Kotlin values
@@ -314,18 +304,6 @@ internal class BlockScopeImpl<R : Any>(
         held(BuiltinType.ByteArray, this, property)
     }
 
-    // A var of any program value, for the loops written with this scope.
-    override fun <T> Variable(value: T): PropertyDelegateProvider<Any?, MutableProperty<T>> =
-        PropertyDelegateProvider { _, property -> value.held(property) }
-
-    override fun <B : Function<*>> Lambda(
-        body: B
-    ): PropertyDelegateProvider<Any?, ReadOnlyProperty<Any?, B>> =
-        PropertyDelegateProvider { _, property ->
-            notClosed { scopeBlock.define(body, property.name) }
-            ReadOnlyProperty { _, _ -> body }
-        }
-
     ///////////////////////////////////////////////////////////////////////////
     // Snapshots
     ///////////////////////////////////////////////////////////////////////////
@@ -335,11 +313,6 @@ internal class BlockScopeImpl<R : Any>(
         property: KProperty<*>
     ): MutableProperty<R> = notClosed { held(property) }
 
-    override fun <T : Twin<T>> T.provideDelegate(
-        thisRef: Any?,
-        property: KProperty<*>
-    ): MutableProperty<T> = notClosed { held(property) }
-
     override fun <T, M : Mapper<*, *>> CompositeReference<T, M>.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
@@ -348,6 +321,12 @@ internal class BlockScopeImpl<R : Any>(
     // One local per leaf. A val names a temporary result in place instead of copying it.
     // A var still needs its own cell.
     private fun <T> T.held(property: KProperty<*>): MutableProperty<T> {
+        // A Null that nothing shapes, like the value of a Let whose transform always returns, is
+        // always null, so it needs no local.
+        if (this is NullLiterals) {
+            return LocalVariable.Property(currentBlock, emptyList(), this)
+        }
+
         val variables = leavesOf(this).map { leaf ->
             val temporary = leaf.operand as? LocalVariable<*>
 
@@ -370,49 +349,20 @@ internal class BlockScopeImpl<R : Any>(
         return LocalVariable.Property(currentBlock, variables, readFrom(variables))
     }
 
-    // Every branch stores its leaves into the locals the first branch creates.
-    // A value of a sealed hierarchy is stored as one leaf, read back as a twin when every branch
-    // gives the same case.
     override fun <T> Expression<T>.provideDelegate(
         thisRef: Any?,
         property: KProperty<*>
     ): MutableProperty<T> = notClosed {
-        val values = BranchValues()
-        var variables: List<LocalVariable<*>>? = null
+        val [locals, value] = store(
+            local = { scopeBlock.variables.createLocal(property.name, it.valueType) },
+            initialize = { variable, block -> variable.initialize(block, property) }
+        )
 
-        impl.handleBranches { contextBlock, given ->
-            val leaves = leavesOf(values.stored(given))
-
-            val locals = variables ?: leaves
-                .map { scopeBlock.variables.createLocal(property.name, it.valueType) }
-                .also { variables = it }
-
-            check(leaves.size == locals.size) {
-                "Every branch must yield a value of the same shape"
-            }
-
-            leaves.zip(locals).forEach { (leaf, variable) ->
-                leaf.operand.emit(contextBlock)
-                variable.initialize(contextBlock, property)
-            }
-        }
-
-        val locals = checkNotNull(variables) {
-            "Expression never yields a value: every branch returns, aborts or throws"
-        }
-
-        @Suppress("UNCHECKED_CAST")
-        LocalVariable.Property(currentBlock, locals, values.read(locals) as T)
-    }
-
-    // The same value, its leaves read from the variables in order.
-    private fun <T> T.readFrom(variables: List<LocalVariable<*>>): T {
-        val remaining = variables.iterator()
-        return mapLeaves { remaining.next() }
+        LocalVariable.Property(currentBlock, locals, value)
     }
 
     ///////////////////////////////////////////////////////////////////////////
-    // Control flow
+    // Control flows
     ///////////////////////////////////////////////////////////////////////////
 
     override fun <T> Try(body: BlockScope<R>.() -> T): Try<R, T> = notClosed {
@@ -427,85 +377,107 @@ internal class BlockScopeImpl<R : Any>(
     }
 
     override fun <T> When(body: WhenScope<R, T>.() -> Unit) = notClosed {
-        WhenScopeImpl<R, T>(scopeBlock.child("when")).apply(body)
+        val block = scopeBlock.child("when")
+        val scope = WhenScopeImpl<R, T>(block, this)
+
+        block.scoped { scope.use(body) }
+        scope
     }
 
     override fun <M : Any, T> When(
-        value: SealedReference<M?>,
+        value: SealedReference<M>,
         body: SealedWhenScope<R, M, T>.() -> Unit
-    ): Conditional<R, T> = notClosed {
-        SealedWhenImpl<R, M, T>(scopeBlock.child("when"), value).apply(body)
+    ): ExhaustiveWhen<R, T> = sealedWhen(value, body)
+
+    // The extension receiver of When is a scope too, whose DSL marker hides the members of this.
+    override fun <M : Any, T> BlockScope<R>.When(
+        value: SealedReference<M?>,
+        body: NullableSealedWhenScope<R, M, T>.() -> Unit
+    ): ExhaustiveWhen<R, T> = this@BlockScopeImpl.sealedWhen(value, body)
+
+    private fun <M : Any, T> sealedWhen(
+        value: SealedReference<M?>,
+        body: NullableSealedWhenScope<R, M, T>.() -> Unit
+    ): ExhaustiveWhen<R, T> = notClosed {
+        branches({ SealedWhenImpl(it, this, value) }, body)
     }
 
     override fun <E : Enum<E>, T> When(
         value: EnumReference<E>,
         body: EnumWhenScope<R, E, T>.() -> Unit
-    ): Conditional<R, T> = notClosed {
+    ): ExhaustiveWhen<R, T> = notClosed {
         // The subject is read before the when block opens.
         val subject = value.once()
 
-        EnumWhenImpl<R, E, T>(scopeBlock.child("when"), subject).apply(body)
+        branches({ EnumWhenImpl(it, this, subject, absent = null) }, body)
     }
 
-    // An absent enum has a null position, which the switch sends to Else.
+    // An absent enum has a null position, which the switch sends past its branches.
     override fun <E : Enum<E>, T> When(
         value: OptionalReference<EnumReference<E>>,
-        body: EnumWhenScope<R, E, T>.() -> Unit
-    ): Conditional<R, T> = notClosed {
+        body: NullableEnumWhenScope<R, E, T>.() -> Unit
+    ): ExhaustiveWhen<R, T> = notClosed {
         val subject = optionalOf(value).value.once()
-        EnumWhenImpl<R, E, T>(scopeBlock.child("when"), subject).apply(body)
+        val absent = subject.ordinal.optional.IsNull()
+
+        branches({ EnumWhenImpl(it, this, subject, absent) }, body)
     }
 
     override fun <T> When(
         value: BooleanReference,
         body: SubjectWhenScope<R, BooleanReference, Boolean, T>.() -> Unit
-    ): Conditional<R, T> = notClosed {
+    ): ExhaustiveWhen<R, T> = notClosed {
         val subject = value.once()
-        val literal: (Boolean) -> BooleanReference = LiteralScopeImpl::Literal
+        val literal: (Boolean) -> BooleanReference = Literals::Literal
 
-        SubjectWhenImpl<R, BooleanReference, Boolean, T>(scopeBlock.child("when"), subject, literal)
-            .apply(body)
+        branches({ KnownWhenImpl(it, this, subject, literal, listOf(true, false)) }, body)
     }
 
     override fun <T> When(
         value: ByteReference,
         body: RangeWhenScope<R, ByteReference, Byte, T>.() -> Unit
-    ): Conditional<R, T> = rangeWhen(value, LiteralScopeImpl::Literal, ::numericWithin, body)
+    ): Conditional<R, T> = rangeWhen(value, Literals::Literal, ::numericWithin, body)
 
     override fun <T> When(
         value: ShortReference,
         body: RangeWhenScope<R, ShortReference, Short, T>.() -> Unit
-    ): Conditional<R, T> = rangeWhen(value, LiteralScopeImpl::Literal, ::numericWithin, body)
+    ): Conditional<R, T> = rangeWhen(value, Literals::Literal, ::numericWithin, body)
 
     override fun <T> When(
         value: IntReference,
         body: RangeWhenScope<R, IntReference, Int, T>.() -> Unit
-    ): Conditional<R, T> = rangeWhen(value, LiteralScopeImpl::Literal, ::numericWithin, body)
+    ): Conditional<R, T> = rangeWhen(value, Literals::Literal, ::numericWithin, body)
 
     override fun <T> When(
         value: LongReference,
         body: RangeWhenScope<R, LongReference, Long, T>.() -> Unit
-    ): Conditional<R, T> = rangeWhen(value, LiteralScopeImpl::Literal, ::numericWithin, body)
+    ): Conditional<R, T> = rangeWhen(value, Literals::Literal, ::numericWithin, body)
 
     override fun <T> When(
         value: FloatReference,
         body: RangeWhenScope<R, FloatReference, Float, T>.() -> Unit
-    ): Conditional<R, T> = rangeWhen(value, LiteralScopeImpl::Literal, ::numericWithin, body)
+    ): Conditional<R, T> = rangeWhen(value, Literals::Literal, ::numericWithin, body)
 
     override fun <T> When(
         value: DoubleReference,
         body: RangeWhenScope<R, DoubleReference, Double, T>.() -> Unit
-    ): Conditional<R, T> = rangeWhen(value, LiteralScopeImpl::Literal, ::numericWithin, body)
+    ): Conditional<R, T> = rangeWhen(value, Literals::Literal, ::numericWithin, body)
 
     override fun <T> When(
         value: CharReference,
         body: RangeWhenScope<R, CharReference, Char, T>.() -> Unit
-    ): Conditional<R, T> = rangeWhen(value, LiteralScopeImpl::Literal, ::charWithin, body)
+    ): Conditional<R, T> = rangeWhen(value, Literals::Literal, ::charWithin, body)
 
     override fun <T> When(
         value: StringReference,
         body: RangeWhenScope<R, StringReference, String, T>.() -> Unit
-    ): Conditional<R, T> = rangeWhen(value, LiteralScopeImpl::Literal, ::stringWithin, body)
+    ): Conditional<R, T> = rangeWhen(value, Literals::Literal, ::stringWithin, body)
+
+    override fun <V, K : Comparable<K>, T> BlockScope<R>.When(
+        value: OptionalReference<V>,
+        body: NullableWhenScope<R, V, K, T>.() -> Unit
+    ): Conditional<R, T> where V : ComparableReference<V>, V : TypedReference<K> =
+        this@BlockScopeImpl.nullableWhen(value, body)
 
     override fun <V : Reference, K, T> When(
         value: V,
@@ -515,7 +487,7 @@ internal class BlockScopeImpl<R : Any>(
         // The subject is read before the when block opens.
         val subject = value.once()
 
-        SubjectWhenImpl<R, V, K, T>(scopeBlock.child("when"), subject, literal).apply(body)
+        branches({ SubjectWhenImpl(it, this, subject, literal) }, body)
     }
 
     override fun <K : Comparable<K>, M : Mapper<*, *>, T> When(
@@ -523,6 +495,23 @@ internal class BlockScopeImpl<R : Any>(
         literal: (K) -> CompositeReference<K, M>,
         body: RangeWhenScope<R, CompositeReference<K, M>, K, T>.() -> Unit
     ): Conditional<R, T> = rangeWhen(value, literal, ::compositeWithin, body)
+
+    override fun <K : Comparable<K>, M : Mapper<*, *>, T> When(
+        value: CompositeReference<K, M>,
+        literal: (K) -> CompositeReference<K, M>,
+        entries: List<K>,
+        body: RangeWhenScope<R, CompositeReference<K, M>, K, T>.() -> Unit
+    ): ExhaustiveWhen<R, T> = notClosed {
+        // The subject is read before the when block opens.
+        val subject = value.once()
+
+        branches(
+            create = { block ->
+                KnownRangeWhenImpl(block, this, subject, literal, ::compositeWithin, entries)
+            },
+            body = body
+        )
+    }
 
     // The subject is read before the when block opens.
     private fun <V : Reference, K : Comparable<K>, T> rangeWhen(
@@ -533,21 +522,31 @@ internal class BlockScopeImpl<R : Any>(
     ): Conditional<R, T> = notClosed {
         val subject = value.once()
 
-        RangeWhenImpl<R, V, K, T>(scopeBlock.child("when"), subject, literal, within).apply(body)
+        branches({ RangeWhenImpl(it, this, subject, literal, within) }, body)
     }
 
-    // A value read once into locals, like the subject of a when, so each use sees the same value.
-    private fun <V> V.once(): V {
-        val variables = leavesOf(this).map { leaf ->
-            val variable = scopeBlock.variables.createLocal("when_subject", leaf.valueType)
+    // A builtin that may be null checks itself, so its value is the subject, null in its leaf.
+    // The extension receiver of When is a scope too, whose DSL marker hides the members of this.
+    private fun <V : ComparableReference<V>, K : Comparable<K>, T> nullableWhen(
+        value: OptionalReference<V>,
+        body: NullableWhenScope<R, V, K, T>.() -> Unit
+    ): Conditional<R, T> = notClosed {
+        val subject = optionalOf(value).value.once()
+        branches({ NullableWhenImpl(it, this, subject) }, body)
+    }
 
-            leaf.operand.emit(scopeBlock)
-            variable.store(scopeBlock)
+    // The branches of a when are written in its block by its scope, which also writes the calls of
+    // their conditions. An interruption in the scope, like a Return of an inline function, is
+    // written in that block too, and tells the when that its branches are never left.
+    private fun <S : GuardedWhenImpl<R, *>> branches(
+        create: (Block<R>) -> S,
+        body: S.() -> Unit
+    ): S {
+        val block = scopeBlock.child("when")
+        val scope = create(block)
 
-            variable
-        }
-
-        return readFrom(variables)
+        scope.written(block.scoped<Unit> { scope.use(body) })
+        return scope
     }
 
     private fun <N : NumberReference<N>> numericWithin(value: N, first: N, last: N) =
@@ -558,7 +557,7 @@ internal class BlockScopeImpl<R : Any>(
         first: CompositeReference<K, M>,
         last: CompositeReference<K, M>
     ): BooleanReference {
-        val zero = LiteralScopeImpl.Literal(0)
+        val zero = Literals.Literal(0)
         val afterFirst = value.impl.CompareTo(first).impl.GreaterThanOrEqual(zero)
 
         return afterFirst.impl.And(value.impl.CompareTo(last).impl.LessThanOrEqual(zero))
@@ -578,23 +577,47 @@ internal class BlockScopeImpl<R : Any>(
         objects: SealedObjectMapper<M>,
         literal: (M) -> CompositeReference<M, P>,
         body: SealedObjectWhenScope<R, M, CompositeReference<M, P>, T>.() -> Unit
-    ): Conditional<R, T> = notClosed {
+    ): ExhaustiveWhen<R, T> = notClosed {
         // The subject is read before the when block opens.
         val subject = value.once()
 
-        MappedObjectWhenImpl<R, M, P, T>(scopeBlock.child("when"), subject, objects, literal)
-            .apply(body)
+        branches({ MappedObjectWhenImpl(it, this, subject, objects, literal, null) }, body)
+    }
+
+    // The whole optional is read once, so the check of a transfer with several leaves is too.
+    override fun <M : Any, P : Mapper<M, *>, T> When(
+        value: OptionalReference<CompositeReference<M, P>>,
+        objects: SealedObjectMapper<M>,
+        literal: (M) -> CompositeReference<M, P>,
+        body: NullableSealedObjectWhenScope<R, M, CompositeReference<M, P>, T>.() -> Unit
+    ): ExhaustiveWhen<R, T> = notClosed {
+        val held = optionalOf(optionalOf(value).once())
+        val absent = held.IsNull()
+
+        branches({ MappedObjectWhenImpl(it, this, held.value, objects, literal, absent) }, body)
     }
 
     override fun <M : Any, T> When(
         value: SealedObjectReference<M>,
         objects: SealedObjectMapper<M>,
         body: SealedObjectWhenScope<R, M, SealedObjectReference<M>, T>.() -> Unit
-    ): Conditional<R, T> = notClosed {
+    ): ExhaustiveWhen<R, T> = notClosed {
         // The subject is read before the when block opens.
         val subject = value.once()
 
-        SealedObjectWhenImpl<R, M, T>(scopeBlock.child("when"), subject, objects).apply(body)
+        branches({ SealedObjectWhenImpl(it, this, subject, objects, absent = null) }, body)
+    }
+
+    // An absent object has a null position, which the switch sends past its branches.
+    override fun <M : Any, T> When(
+        value: OptionalReference<SealedObjectReference<M>>,
+        objects: SealedObjectMapper<M>,
+        body: NullableSealedObjectWhenScope<R, M, SealedObjectReference<M>, T>.() -> Unit
+    ): ExhaustiveWhen<R, T> = notClosed {
+        val subject = optionalOf(value).value.once()
+        val absent = subject.position.optional.IsNull()
+
+        branches({ SealedObjectWhenImpl(it, this, subject, objects, absent) }, body)
     }
 
     override fun Do(body: DoWhileScope<R>.(LoopControl) -> DoWhileCondition) = notClosed {
@@ -603,13 +626,14 @@ internal class BlockScopeImpl<R : Any>(
         var doWhileCondition: DoWhileCondition? = null
 
         flow.applyBody { control ->
-            doWhileCondition = DoWhileScopeImpl(this).use { scope ->
+            doWhileCondition = DoWhileScopeImpl(block, this@BlockScopeImpl).use { scope ->
                 body(scope, control)
             }
         }
 
+        @Suppress("UNCHECKED_CAST")
         val condition = when (val condition = doWhileCondition) {
-            is DoWhileConditionImpl -> condition.condition
+            is DoWhileConditionImpl<*> -> (condition as DoWhileConditionImpl<R>).condition
             null -> null
             else -> error("${condition::class.simpleName} is not a condition of the Remex client")
         }
@@ -622,14 +646,18 @@ internal class BlockScopeImpl<R : Any>(
 
         flow.applyCondition {
             if (condition != null) {
-                condition.impl.operand.emit(block)
-                block.addInstruction { IfTrueJumpInstruction(flow.bodyLabel.index) }
+                loopWhile(block, flow, condition)
             }
         }
     }
 
     override fun While(
         condition: Condition,
+        body: BlockScope<R>.(LoopControl) -> Unit
+    ) = While({ condition }, body)
+
+    override fun While(
+        condition: BlockScope<R>.() -> Condition,
         body: BlockScope<R>.(LoopControl) -> Unit
     ) = notClosed {
         val block = scopeBlock.child("while")
@@ -638,9 +666,18 @@ internal class BlockScopeImpl<R : Any>(
         // The condition comes after the body, so an iteration takes a single jump.
         block.addInstruction { ToJumpInstruction(flow.conditionLabel.index) }
         flow.applyBody(body)
+        flow.applyCondition { loopWhile(block, flow, condition) }
+    }
 
-        flow.applyCondition {
-            condition.impl.operand.emit(block)
+    // The condition runs where the loop tests it, so the functions it calls run at each test. One
+    // that never gives a value, like a Throw, leaves the loop.
+    private fun loopWhile(
+        block: Block<R>,
+        flow: IterationFlow<R>,
+        condition: BlockScope<R>.() -> Condition
+    ) {
+        block.scoped(condition).onSuccess { tested ->
+            tested.impl.operand.emit(block)
             block.addInstruction { IfTrueJumpInstruction(flow.bodyLabel.index) }
         }
     }
@@ -666,11 +703,24 @@ internal class BlockScopeImpl<R : Any>(
         collection.impl.asFlow().loop(scopeBlock.child("for"), body, closes = false)
     }
 
-    override fun <K, V> For(
+    override fun <K, V> BlockScope<R>.For(
+        map: MapReference<K, V>,
+        body: BlockScope<R>.(control: LoopControl, entry: Map.Entry<K, V>) -> Unit
+    ) = this@BlockScopeImpl.forEntries(map, body)
+
+    // The extension receiver of For is a scope too, whose DSL marker hides the members of this one.
+    private fun <K, V> forEntries(
         map: MapReference<K, V>,
         body: BlockScope<R>.(control: LoopControl, entry: Map.Entry<K, V>) -> Unit
     ) = notClosed {
         map.impl.asFlow().loop(scopeBlock.child("for"), body, closes = false)
+    }
+
+    override fun <K, V> For(
+        map: MutableMapReference<K, V>,
+        body: BlockScope<R>.(control: LoopControl, entry: MutableEntryReference<K, V>) -> Unit
+    ) = notClosed {
+        map.impl.mutableEntryView.asFlow().loop(scopeBlock.child("for"), body, closes = false)
     }
 
     override fun <T> For(
@@ -678,22 +728,5 @@ internal class BlockScopeImpl<R : Any>(
         body: BlockScope<R>.(control: LoopControl, value: T) -> Unit
     ) = notClosed {
         array.impl.asFlow().loop(scopeBlock.child("for"), body, closes = false)
-    }
-    ///////////////////////////////////////////////////////////////////////////
-    // Resources
-    ///////////////////////////////////////////////////////////////////////////
-
-    override fun ResourceReference<*>.Close() = notClosed {
-        referenceImpl.operand.emit(scopeBlock)
-        scopeBlock.addInstruction(CloseResourceInstruction)
-    }
-
-    // The resource is read once, like the receiver of Kotlin's use.
-    override fun <S : ResourceReference<*>, T> S.Use(
-        body: BlockScope<R>.(resource: S) -> T
-    ): Expression<T> = notClosed {
-        val resource = once()
-
-        Try { body(resource) }.Finally { resource.Close() }
     }
 }

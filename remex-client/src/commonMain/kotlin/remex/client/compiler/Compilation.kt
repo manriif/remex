@@ -21,6 +21,7 @@ import remex.internal.RemexBinary
 import remex.internal.bytecode.Bytecode
 import remex.internal.bytecode.Symbol
 import remex.internal.bytecode.Symbols
+import remex.internal.instruction.AddArithmeticOperationInstruction
 import remex.internal.instruction.CompareJumpInstruction
 import remex.internal.instruction.Comparison
 import remex.internal.instruction.ConstantLoadVariableInstruction
@@ -54,6 +55,7 @@ import remex.internal.instruction.NotLogicalOperationInstruction
 import remex.internal.instruction.NullLiteralInstruction
 import remex.internal.instruction.PullLocalStreamInstruction
 import remex.internal.instruction.PullStreamInstruction
+import remex.internal.instruction.SubArithmeticOperationInstruction
 import remex.internal.instruction.ToJumpInstruction
 import remex.internal.session.ProgramLayouts
 import remex.internal.value.Value
@@ -123,11 +125,23 @@ internal class Compilation<R : Any>(
         private var childBlock: BlockImpl<*>? = null
         private var childBlockCount = 0
 
+        // The probes running in this block, which its next write stops.
+        private var probes = 0
+
         override var closed: Boolean = false
             private set
 
         fun closeDetached() {
             childBlock?.close()?.also { childBlock = null }
+        }
+
+        // Before anything this block writes, a probe stops and its detached child closes.
+        private fun beforeWrite() {
+            if (probes > 0) {
+                throw Written(this)
+            }
+
+            closeDetached()
         }
 
         override fun addOnCloseListener(listener: () -> Unit): Unit = notClosed {
@@ -144,7 +158,7 @@ internal class Compilation<R : Any>(
             returnLabel: Label,
             exitHandler: ExitHandler?
         ): Block<E> = notClosed {
-            closeDetached()
+            beforeWrite()
 
             val childName = childName(name)
 
@@ -181,7 +195,7 @@ internal class Compilation<R : Any>(
                 "Reached the maximum number of instructions"
             }
 
-            closeDetached()
+            beforeWrite()
             state.instructionNodes.add(instructionNode)
         }
 
@@ -204,7 +218,7 @@ internal class Compilation<R : Any>(
                 state = state,
                 task = task,
                 owner = this,
-                beforePlace = ::closeDetached
+                beforePlace = ::beforeWrite
             )
 
             if (place) {
@@ -274,6 +288,24 @@ internal class Compilation<R : Any>(
             }
         }
 
+        // A body that writes always ends in success, since an interruption writes too. Nested
+        // probes all stop, so the outermost one runs again first.
+        override fun <T> probe(body: BlockScope<R>.() -> T): T? {
+            probes++
+
+            try {
+                return scoped(body).getOrThrow()
+            } catch (written: Written) {
+                if (written.block !== this) {
+                    throw written
+                }
+
+                return null
+            } finally {
+                probes--
+            }
+        }
+
         override fun close() {
             closeDetached()
             closeListeners.onEach { it.invoke() }.clear()
@@ -281,6 +313,10 @@ internal class Compilation<R : Any>(
             closed = true
         }
     }
+
+    // Stops a probe before the first write of its block. Like a block interruption, it is not an
+    // Exception, so a catch of one in the Kotlin code of a program lets it through.
+    private class Written(val block: BlockImpl<*>) : Throwable()
 
     ///////////////////////////////////////////////////////////////////////////
     // Variables
@@ -337,7 +373,9 @@ internal class Compilation<R : Any>(
 
     private sealed interface InstructionNode {
 
-        // The frames of the statement adding the instruction.
+        /**
+         * The frames of the statement adding the instruction.
+         */
         val frame: SourceFrame?
 
         fun resolve(resolver: InstructionResolver): Instruction
@@ -400,6 +438,12 @@ internal class Compilation<R : Any>(
 
         override val isPlaced: Boolean
             get() = notClosed { instructionIndex != null }
+
+        override val isFollowed: Boolean
+            get() = notClosed {
+                val index = checkNotNull(instructionIndex) { "Label is not placed" }
+                index < state.instructionNodes.size
+            }
 
         override fun place() = notClosed {
             check(!isPlaced) {
@@ -485,6 +529,14 @@ internal class Compilation<R : Any>(
             return true
         }
 
+        val stepped = first?.let { stepped(it, previous, last) }
+
+        if (stepped != null) {
+            kept.removeAt(kept.lastIndex)
+            kept[kept.lastIndex] = stepped
+            return true
+        }
+
         val paired = paired(previous, last, locals) ?: return false
 
         repeat(2) { kept.removeAt(kept.lastIndex) }
@@ -508,6 +560,30 @@ internal class Compilation<R : Any>(
 
             DecArithmeticOperationInstruction -> replaced(first, second.node.frame) {
                 LocalDecVariableInstruction(load.index)
+            }
+
+            else -> null
+        }
+    }
+
+    // A local plus or minus the Int 1 is stepped, when that keeps the type of the local. The local
+    // then steps in place, once stored back.
+    private fun InstructionResolver.stepped(first: Kept, second: Kept, third: Kept): Kept? {
+        val load = first.instruction as? LocalLoadVariableInstruction ?: return null
+        val constant = second.instruction as? ConstantLoadVariableInstruction ?: return null
+        val one = state.constants[constant.index.toInt()].value == Value.OfInt(1)
+
+        if (!one || state.locals[load.index.toInt()].type !in SteppedTypes) {
+            return null
+        }
+
+        return when (third.instruction) {
+            AddArithmeticOperationInstruction -> replaced(second, third.node.frame) {
+                IncArithmeticOperationInstruction
+            }
+
+            SubArithmeticOperationInstruction -> replaced(second, third.node.frame) {
+                DecArithmeticOperationInstruction
             }
 
             else -> null
@@ -579,7 +655,9 @@ internal class Compilation<R : Any>(
         val target: Boolean
     ) {
 
-        // The target of the jump, resolved once the labels moved.
+        /**
+         * The target of the jump, resolved once the labels moved.
+         */
         fun index(resolver: InstructionResolver): Short =
             (node.resolve(resolver) as JumpInstruction).index
     }
@@ -652,7 +730,9 @@ internal class Compilation<R : Any>(
         )
     }
 
-    // The names of the labels, the constants and the locals, which the listing of a program shows.
+    /**
+     * The names of the labels, the constants and the locals, which the listing of a program shows.
+     */
     fun symbols(): Symbols = notClosed {
         Symbols(
             instructions = state.placedLabels.groupBy(
@@ -664,7 +744,9 @@ internal class Compilation<R : Any>(
         )
     }
 
-    // The frames each instruction was written in, by index once compiled.
+    /**
+     * The frames each instruction was written in, by index once compiled.
+     */
     fun frames(): List<SourceFrame?> = notClosed { state.instructionNodes.map { it.frame } }
 
     ///////////////////////////////////////////////////////////////////////////
@@ -712,6 +794,15 @@ private val Comparison.negated: Comparison
         Greater -> LessOrEqual
         GreaterOrEqual -> Less
     }
+
+// Adding the Int 1 gives these types back, like stepping them. A Byte or a Short becomes an Int.
+private val SteppedTypes: Set<ValueType<*>> = setOf(
+    ValueType.OfInt,
+    ValueType.OfLong,
+    ValueType.OfFloat,
+    ValueType.OfDouble,
+    ValueType.OfChar
+)
 
 // Pushes a value and does nothing else.
 private val Instruction.pushesOnly: Boolean

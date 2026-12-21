@@ -374,7 +374,7 @@ public sealed class ValueType<T>(internal val id: Byte) : Codec<T> {
     public object OfMap : NonNullable<List<Pair<List<Leaf?>, List<Leaf?>>>>(MAP_ID) {
 
         override fun Writer.encode(value: List<Pair<List<Leaf?>, List<Leaf?>>>): Unit =
-            encodeCollection(value) { (key, entryValue) ->
+            encodeCollection(value) { [key, entryValue] ->
                 encodeLeaves(key)
                 encodeLeaves(entryValue)
             }

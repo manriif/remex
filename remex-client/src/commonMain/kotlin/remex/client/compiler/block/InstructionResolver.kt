@@ -7,6 +7,8 @@ internal interface InstructionResolver {
 
     val Label.index: Short
 
-    // The key a service of the client declared the composite of the mapper under.
+    /**
+     * The key a service of the client declared the composite of the mapper under.
+     */
     val Mapper<*, *>.compositeKey: Long
 }

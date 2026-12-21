@@ -1,6 +1,8 @@
+@file:Suppress("FunctionName", "PropertyName")
+
 package remex.client.compiler.reference
 
-import remex.client.compiler.literal.LiteralScopeImpl
+import remex.client.compiler.literal.Literals
 import remex.client.compiler.block.Operand
 import remex.client.compiler.reference.operand.operation
 import remex.client.compiler.range.CharReferenceRangeImpl
@@ -61,9 +63,7 @@ internal class CharReferenceImpl(operand: Operand) :
         CharReferenceRangeImpl(this, other, endExclusive = true)
 
     fun DownTo(other: CharReference): Progression<CharReference, IntReference> =
-        ProgressionImpl(this, other, LiteralScopeImpl.Literal(1), ProgressionKind.DownTo)
-
-    override fun toString(): String = referenceToString()
+        ProgressionImpl(this, other, Literals.Literal(1), ProgressionKind.DownTo)
 }
 
 internal val CharReference.impl: CharReferenceImpl

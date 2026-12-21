@@ -12,7 +12,9 @@ internal class IterationFlow<R>(private val block: Block<R>) : UnsafeCloseableSc
     val bodyLabel = block.label("loop_body")
     val endLabel = block.label("loop_end")
 
-    // Whether a Continue jumps to the condition.
+    /**
+     * Whether a Continue jumps to the condition.
+     */
     var continued = false
         private set
 

@@ -1,7 +1,7 @@
 package remex.client.compiler.reference.capability
 
 import remex.client.compiler.block.Operand
-import remex.client.compiler.literal.LiteralScopeImpl
+import remex.client.compiler.literal.Literals
 import remex.client.compiler.range.IntReferenceRangeImpl
 import remex.client.compiler.range.ProgressionImpl
 import remex.client.compiler.range.ProgressionKind
@@ -45,7 +45,7 @@ internal class IntRangeableImpl(private val operand: Operand) : IntRangeable {
         IntReferenceRangeImpl(self, other, endExclusive = true)
 
     override fun DownTo(other: IntReference): Progression<IntReference, IntReference> =
-        ProgressionImpl(self, other, LiteralScopeImpl.Literal(1), ProgressionKind.DownTo)
+        ProgressionImpl(self, other, Literals.Literal(1), ProgressionKind.DownTo)
 
     override fun RangeTo(other: LongReference): LongReferenceRange =
         self.impl.ToLong().impl.RangeTo(other)

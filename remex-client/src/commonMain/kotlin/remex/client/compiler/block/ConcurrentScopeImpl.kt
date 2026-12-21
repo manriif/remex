@@ -6,9 +6,11 @@ import remex.client.compiler.reference.DeferredReferenceImpl
 import remex.client.compiler.reference.JobReferenceImpl
 import remex.client.compiler.reference.MutexReferenceImpl
 import remex.client.compiler.reference.ReferenceInternal.Companion.referenceImpl
-import remex.client.compiler.reference.first
+import remex.client.compiler.reference.leavesOf
+import remex.client.compiler.reference.mapLeaves
 import remex.client.compiler.reference.presentOf
 import remex.client.compiler.variable.LocalVariable
+import remex.client.toShortChecking
 import remex.client.dsl.BlockScope
 import remex.client.dsl.Expression
 import remex.client.dsl.reference.DeferredReference
@@ -16,15 +18,18 @@ import remex.client.dsl.reference.JobReference
 import remex.client.dsl.reference.MutexReference
 import remex.internal.instruction.AwaitTaskInstruction
 import remex.internal.instruction.AwaitTimeoutTaskInstruction
+import remex.internal.instruction.AwaitValuesTaskInstruction
 import remex.internal.instruction.CancelTaskInstruction
 import remex.internal.instruction.CreateMutexInstruction
 import remex.internal.instruction.DropStackInstruction
 import remex.internal.instruction.EndTaskInstruction
+import remex.internal.instruction.Instruction
 import remex.internal.instruction.JoinTaskInstruction
 import remex.internal.instruction.LaunchTaskInstruction
 import remex.internal.instruction.LockMutexInstruction
 import remex.internal.instruction.NullLiteralInstruction
 import remex.internal.instruction.ReturnTaskInstruction
+import remex.internal.instruction.ReturnValuesTaskInstruction
 import remex.internal.instruction.UnlockMutexInstruction
 import remex.internal.value.ValueType
 import remex.reference.CompositeReference
@@ -32,8 +37,14 @@ import remex.reference.OptionalReference
 import remex.stdlib.DurationMapper
 import kotlin.time.Duration
 
-// The tasks a block scope launches, and the mutexes guarding what they share.
-internal interface ConcurrentScopeImpl<R : Any> : ScopeContext<R> {
+/**
+ * The tasks a block scope launches, and the mutexes guarding what they share.
+ */
+internal interface ConcurrentScopeImpl<R : Any> : ScopeContext<R>, BlockScope<R> {
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Jobs
+    ///////////////////////////////////////////////////////////////////////////
 
     private fun launchTask(
         name: String,
@@ -69,16 +80,20 @@ internal interface ConcurrentScopeImpl<R : Any> : ScopeContext<R> {
         supervised: Boolean,
         body: BlockScope<T>.() -> T
     ): DeferredReference<T> = notClosed {
-        val (handle, result) = asyncTask(supervised, body)
+        val [handle, result] = asyncTask(supervised, body, carried = true)
         DeferredReferenceImpl(handle, result)
     }
 
     // A task whose body gives a value, or returns it early. The leaves of the value go through
     // cells the task shares with this scope. Their number is only known once the body is built,
     // so the cells are declared after it, then the code jumps back to launch the task.
+    // A [carried] value leaves with its task instead, which returns its leaves. A variable may
+    // hold the deferred of one Async, then of another, so its Await reads the value from the task
+    // that it waited for. The cells are then locals of the task alone.
     private fun <T : Any> asyncTask(
         supervised: Boolean,
-        body: BlockScope<T>.() -> T
+        body: BlockScope<T>.() -> T,
+        carried: Boolean = false
     ): Pair<LocalVariable<Int>, T?> {
         val cellsLabel = scopeBlock.label("async_cells")
         val launchLabel = scopeBlock.label("async_launch")
@@ -95,8 +110,17 @@ internal interface ConcurrentScopeImpl<R : Any> : ScopeContext<R> {
             bodyBlock.scoped(body).onSuccess { value -> interceptor.intercept(bodyBlock, value) }
             returnLabel.place()
 
-            Literal(true).referenceImpl.operand.emit(block)
-            block.addInstruction(ReturnTaskInstruction)
+            val leaves = interceptor.result?.takeIf { carried }?.let(::leavesOf).orEmpty()
+
+            // The values are popped with the first one on top.
+            leaves.asReversed().forEach { it.operand.emit(block) }
+
+            // A task always returns something, which tells its end from a timeout that ran out.
+            if (leaves.isEmpty()) {
+                Literal(true).referenceImpl.operand.emit(block)
+            }
+
+            block.addInstruction(leaves.size.returning())
         }
 
         scopeBlock.jump(launchedLabel)
@@ -105,9 +129,14 @@ internal interface ConcurrentScopeImpl<R : Any> : ScopeContext<R> {
         // A body that never gives a value, like one that always throws, has no cells.
         val result = interceptor.result
 
+        interceptor.presence?.let { cell ->
+            Literal(true).referenceImpl.operand.emit(scopeBlock)
+            cell.initialize(shared = !carried)
+        }
+
         interceptor.cells.forEach { cell ->
             scopeBlock.addInstruction(NullLiteralInstruction)
-            cell.declare(scopeBlock)
+            cell.initialize(shared = !carried)
         }
 
         scopeBlock.jump(launchLabel)
@@ -131,15 +160,43 @@ internal interface ConcurrentScopeImpl<R : Any> : ScopeContext<R> {
         Join()
     }
 
-    // The task returns true, its value is in the cells. A task that never gives a value always
-    // fails, so nothing runs after its Await, like after a Kotlin call returning Nothing.
-    override fun <T> DeferredReference<T>.Await(): T = notClosed {
-        operand.emit(scopeBlock)
-        scopeBlock.addInstruction(AwaitTaskInstruction)
-        scopeBlock.addInstruction(DropStackInstruction)
-
-        result ?: throw UnreachableBlockInterruption(scopeBlock.frame)
+    // A cell that the task shares with this scope, or a local that the task gets its own copy of.
+    private fun LocalVariable<*>.initialize(shared: Boolean) {
+        if (shared) {
+            declare(scopeBlock)
+        } else {
+            store(scopeBlock)
+        }
     }
+
+    // The task returns the leaves of its value, see asyncTask. The deferred only tells how the
+    // value is laid out. The leaves come back on the stack, the first one on top, and go once
+    // into locals, so the value is used like any other one. A task that never gives a value
+    // always fails, so nothing runs after its Await, like after a Kotlin call returning Nothing.
+    // A value without a leaf, like Unit, is not carried, and its task returns true.
+    override fun <T> DeferredReference<T>.Await(): T = notClosed {
+        val shape = result
+        val leaves = shape?.let(::leavesOf).orEmpty()
+
+        operand.emit(scopeBlock)
+        scopeBlock.addInstruction(leaves.size.awaiting())
+
+        if (shape == null || leaves.isEmpty()) {
+            scopeBlock.addInstruction(DropStackInstruction)
+            return@notClosed shape ?: throw UnreachableBlockInterruption(scopeBlock.frame)
+        }
+
+        shape.mapLeaves { leaf ->
+            val local = scopeBlock.variables.createLocal("awaited", leaf.valueType)
+
+            local.store(scopeBlock)
+            local
+        }
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Mutex
+    ///////////////////////////////////////////////////////////////////////////
 
     override fun Mutex(): MutexReference = notClosed {
         val handle = scopeBlock.variables.createLocal("mutex", ValueType.OfMutex, temporary = true)
@@ -168,13 +225,17 @@ internal interface ConcurrentScopeImpl<R : Any> : ScopeContext<R> {
         TryImpl(scopeBlock.child("with_lock")) { it.scoped(body) }.Finally { mutex.Unlock() }
     }
 
+    ///////////////////////////////////////////////////////////////////////////
+    // Support
+    ///////////////////////////////////////////////////////////////////////////
+
     // A supervised task, so its failure reaches the awaiting task like in withTimeoutOrNull.
     // The task returns true, or the await gives null when the timeout runs out first.
     override fun <T : Any> WithTimeoutOrNull(
         timeout: CompositeReference<Duration, DurationMapper>,
         body: BlockScope<T>.() -> T
     ): OptionalReference<T> = notClosed {
-        val (handle, result) = asyncTask(supervised = true, body)
+        val [handle, result] = asyncTask(supervised = true, body)
         val type = ValueType.nullable(BuiltinType.Boolean.valueType)
         val completed = scopeBlock.variables.createLocal("timeout", type, temporary = true)
 
@@ -187,4 +248,22 @@ internal interface ConcurrentScopeImpl<R : Any> : ScopeContext<R> {
         @Suppress("UNCHECKED_CAST")
         presentOf(completed, result ?: Unit as T)
     }
+}
+
+///////////////////////////////////////////////////////////////////////////
+// Utilities
+///////////////////////////////////////////////////////////////////////////
+
+private const val TOO_MANY_LEAVES = "Reached the maximum number of leaves of a task result"
+
+// A task returns one value as it is, and several through the instructions that carry them, so
+// the most common result costs no more than the value itself.
+private fun Int.returning(): Instruction = when {
+    this <= 1 -> ReturnTaskInstruction
+    else -> ReturnValuesTaskInstruction(toShortChecking { TOO_MANY_LEAVES })
+}
+
+private fun Int.awaiting(): Instruction = when {
+    this <= 1 -> AwaitTaskInstruction
+    else -> AwaitValuesTaskInstruction(toShortChecking { TOO_MANY_LEAVES })
 }

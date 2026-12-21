@@ -1,8 +1,10 @@
+@file:Suppress("FunctionName", "PropertyName")
+
 package remex.client.compiler.reference
 
 import remex.client.compiler.block.Block
 import remex.client.compiler.block.Operand
-import remex.client.compiler.literal.LiteralScopeImpl
+import remex.client.compiler.literal.Literals
 import remex.client.compiler.reference.operand.operation
 import remex.client.compiler.reference.ReferenceInternal.Companion.referenceImpl
 import remex.internal.instruction.GetOperationInstruction
@@ -26,13 +28,13 @@ internal class ByteArrayReferenceImpl(operand: Operand) :
     fun Get(index: IntReference): ByteReference =
         BuiltinType.Byte(operation(index.referenceImpl, GetOperationInstruction))
 
-    fun Get(index: Int): ByteReference = Get(LiteralScopeImpl.Literal(index))
+    fun Get(index: Int): ByteReference = Get(Literals.Literal(index))
 
     fun IsEmpty(): BooleanReference =
-        Size.impl.Equals(LiteralScopeImpl.Literal(0))
+        Size.impl.Equals(Literals.Literal(0))
 
     fun IsNotEmpty(): BooleanReference =
-        Size.impl.NotEquals(LiteralScopeImpl.Literal(0))
+        Size.impl.NotEquals(Literals.Literal(0))
 
     // Replaces the byte at the index, now.
     fun write(block: Block<*>, index: IntReference, value: ByteReference) {
@@ -41,8 +43,6 @@ internal class ByteArrayReferenceImpl(operand: Operand) :
         value.referenceImpl.operand.emit(block)
         block.addInstruction(SetByteArrayInstruction)
     }
-
-    override fun toString(): String = referenceToString()
 }
 
 internal val ByteArrayReference.impl: ByteArrayReferenceImpl

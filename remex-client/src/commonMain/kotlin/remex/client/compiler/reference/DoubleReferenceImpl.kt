@@ -1,3 +1,5 @@
+@file:Suppress("FunctionName")
+
 package remex.client.compiler.reference
 
 import remex.client.compiler.block.Operand
@@ -17,8 +19,6 @@ internal class DoubleReferenceImpl(operand: Operand) :
 
     fun RangeUntil(other: DoubleReference): DoubleReferenceRange =
         DoubleReferenceRangeImpl(this, other, endExclusive = true)
-
-    override fun toString(): String = referenceToString()
 }
 
 internal val DoubleReference.impl: DoubleReferenceImpl

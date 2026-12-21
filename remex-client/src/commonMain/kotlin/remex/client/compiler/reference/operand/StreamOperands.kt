@@ -7,8 +7,10 @@ import remex.client.compiler.variable.LocalVariable
 import remex.internal.instruction.ImportNestedStreamInstruction
 import remex.internal.instruction.PullStreamInstruction
 
-// What pushes the handle of an element, read field by field: the current element of a flow loop,
-// or an element of a list.
+/**
+ * What pushes the handle of an element, read field by field: the current element of a flow loop,
+ * or an element of a list.
+ */
 internal fun interface ElementHandle {
 
     fun emitElement(block: Block<*>)

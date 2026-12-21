@@ -4,7 +4,6 @@ package remex.client.compiler.reference
 
 import remex.client.compiler.block.HasOperand
 import remex.client.compiler.block.Operand
-import remex.client.dsl.literal.LiteralScope
 import remex.internal.value.ValueType
 import remex.reference.BooleanReference
 import remex.reference.BuiltinReference
@@ -18,6 +17,10 @@ internal interface ReferenceInternal<out R : Reference> : Reference, HasOperand 
 
     fun withOperand(operand: Operand): R
 
+    ///////////////////////////////////////////////////////////////////////////
+    // Companion
+    ///////////////////////////////////////////////////////////////////////////
+
     companion object {
 
         @Suppress("UNCHECKED_CAST")
@@ -26,7 +29,9 @@ internal interface ReferenceInternal<out R : Reference> : Reference, HasOperand 
     }
 }
 
-// The operations of a nullable value, which a non-null builtin has too.
+/**
+ * The operations of a nullable value, which a non-null builtin has too.
+ */
 internal interface OptionalOperationsInternal<T> {
 
     fun IsNull(): BooleanReference
@@ -44,12 +49,12 @@ internal interface OptionalOperationsInternal<T> {
     fun OrElse(fallback: OptionalReference<T>): OptionalReference<T>
 
     fun OrThrow(): T
-
-    fun <M> Let(transform: LiteralScope.(T) -> M): OptionalReference<M>
 }
 
-// A nullable value. Its operand is its check, null when the value is absent.
-// A builtin checks itself, any other value has a presence before its leaves.
+/**
+ * A nullable value. Its operand is its check, null when the value is absent.
+ * A builtin checks itself, any other value has a presence before its leaves.
+ */
 internal interface OptionalReferenceInternal<T> :
     OptionalReference<T>,
     OptionalOperationsInternal<T>,
@@ -72,6 +77,10 @@ internal interface BuiltinReferenceInternal<P : BuiltinReference<P>> :
 
     val type: BuiltinType<*, P>
 
+    ///////////////////////////////////////////////////////////////////////////
+    // Companion
+    ///////////////////////////////////////////////////////////////////////////
+
     companion object {
 
         @Suppress("UNCHECKED_CAST")
@@ -84,6 +93,8 @@ internal interface BuiltinReferenceInternal<P : BuiltinReference<P>> :
 // Resolution
 ///////////////////////////////////////////////////////////////////////////
 
-// The client creates every reference of a program, so each one is of its implementation.
+/**
+ * The client creates every reference of a program, so each one is of its implementation.
+ */
 internal inline fun <reified I> Reference.resolved(): I =
     this as? I ?: error("${this::class.simpleName} is not a reference of the Remex client")

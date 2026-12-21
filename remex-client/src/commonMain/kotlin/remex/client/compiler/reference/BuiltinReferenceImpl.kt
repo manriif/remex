@@ -1,14 +1,15 @@
 package remex.client.compiler.reference
 
 import remex.client.compiler.block.Operand
-import remex.client.dsl.literal.LiteralScope
 import remex.internal.value.ValueType
 import remex.reference.OptionalReference
 import remex.reference.BuiltinReference
 import remex.reference.BooleanReference
 import remex.reference.StringReference
 
-// A non-null builtin, an optional of itself whose check is its value.
+/**
+ * A non-null builtin, an optional of itself whose check is its value.
+ */
 internal class BuiltinReferenceImpl<P : BuiltinReference<P>>(
     override val type: BuiltinType<*, P>,
     override val operand: Operand
@@ -38,9 +39,4 @@ internal class BuiltinReferenceImpl<P : BuiltinReference<P>>(
     override fun OrElse(fallback: OptionalReference<P>): OptionalReference<P> = optional
 
     override fun OrThrow(): P = type(operand)
-
-    override fun <M> Let(transform: LiteralScope.(P) -> M): OptionalReference<M> =
-        optional.Let(transform)
-
-    override fun toString(): String = referenceToString()
 }

@@ -16,10 +16,7 @@ internal class ByteReferenceImpl(operand: Operand) :
     BuiltinReferenceInternal<ByteReference> by BuiltinReferenceImpl(BuiltinType.Byte, operand),
     Numeric<ByteReference> by NumericImpl(BuiltinType.Byte, operand),
     IntegerNarrowable by IntegerNarrowableImpl(operand),
-    IntRangeable by IntRangeableImpl(UnaryOperationOperand(operand, IntConversionInstruction)) {
-
-    override fun toString(): String = referenceToString()
-}
+    IntRangeable by IntRangeableImpl(UnaryOperationOperand(operand, IntConversionInstruction))
 
 internal val ByteReference.impl: ByteReferenceImpl
     get() = resolved()

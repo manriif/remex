@@ -1,51 +1,53 @@
 package remex.client.compiler.block
 
 import remex.adapter.SealedTwin
-import remex.adapter.SealedType
+import remex.client.compiler.reference.Leaf
+import remex.client.compiler.reference.OptionalReferenceInternal
+import remex.client.compiler.reference.inShapeOf
+import remex.client.compiler.reference.leavesOf
 import remex.client.compiler.reference.mapLeaves
 import remex.client.compiler.reference.operand.ElementHandle
 import remex.client.compiler.reference.sealed
+import remex.client.compiler.reference.shapeOf
 import remex.client.compiler.reference.twinOf
 import remex.client.compiler.variable.LocalVariable
-import kotlin.reflect.KClass
 
-// The values of several branches stored into the same leaves, like the branches of an
-// expression or the Returns of a task. A value of a sealed hierarchy is stored as one leaf, read
-// back as a twin when every branch gives the same case.
-internal class BranchValues {
+/**
+ * The values of the branches of an expression stored into the same leaves, in the shape they
+ * share, so Null takes the shape of the others. A value of a sealed hierarchy is stored as one
+ * leaf, read back as a twin when every branch gives the same case.
+ */
+internal class BranchValues(private val values: List<Any?>) {
 
-    private var shape: Any? = null
-    private var case: SealedType<*>? = null
-    private val cases = mutableSetOf<KClass<*>?>()
+    private val shape = shapeOf(values)
 
-    // Whether no branch stored a value yet.
-    val isEmpty: Boolean
-        get() = shape == null
+    /**
+     * Whether the shared shape has a presence before the leaves of its value, like a model that
+     * may be null.
+     */
+    val hasPresence: Boolean
+        get() = shape is OptionalReferenceInternal<*> && !shape.checksItself
 
-    // The value a branch stores, a twin as its sealed value. The first one gives the shape.
-    fun stored(value: Any?): Any? {
-        val twin = value as? SealedTwin<*, *>
-        val sealed = twin?.sealed()
-        val stored = sealed ?: value
-        cases += twin?.let { it::class }
+    /**
+     * The leaves a branch stores. None when every branch gives Null, which has no shape.
+     */
+    fun leaves(value: Any?): List<Leaf> = shape?.let { leavesOf(value.inShapeOf(it)) }.orEmpty()
 
-        if (shape == null) {
-            shape = stored
-            case = sealed?.type
-        }
-
-        return stored
-    }
-
-    // The value read from the variables in order. Null when no branch stored one.
+    /**
+     * The value read from the variables in order. Null when every branch gives Null, and Kotlin's
+     * null when no branch gives a value.
+     */
     fun read(variables: List<LocalVariable<*>>): Any? {
+        val shape = shape ?: return values.firstOrNull()
         val remaining = variables.iterator()
-        val read = shape?.mapLeaves { remaining.next() } ?: return null
+        val read = shape.mapLeaves { remaining.next() }
+        val case = values.first() as? SealedTwin<*, *>
 
-        val twin = case?.takeIf { cases.size == 1 }?.let { type ->
-            twinOf(type.cases.single().adapter, ElementHandle(variables.first()::emit))
+        if (case == null || values.any { it == null || it::class != case::class }) {
+            return read
         }
 
-        return twin ?: read
+        val adapter = case.sealed().type.cases.single().adapter
+        return twinOf(adapter, ElementHandle(variables.first()::emit))
     }
 }

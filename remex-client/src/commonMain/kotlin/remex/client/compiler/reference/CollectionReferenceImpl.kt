@@ -16,22 +16,30 @@ import remex.reference.ListReference
 import remex.reference.MapReference
 import remex.reference.SetReference
 
-// A list, a set, a map or an array, mutable or not, a handle to its elements on the server. An
-// element is read field by field from its handle, like the element of a flow, so the collection
-// builds it the way its source does. Its value type tells the server which Kotlin collection
-// holds it.
+/**
+ * A list, a set, a map or an array, mutable or not, a handle to its elements on the server. An
+ * element is read field by field from its handle, like the element of a flow, so the collection
+ * builds it the way its source does. Its value type tells the server which Kotlin collection
+ * holds it.
+ */
 internal sealed class CollectionReferenceImpl<E>(
     final override val operand: Operand,
     private val createElement: (element: ElementHandle) -> E
 ) : ReferenceInternal<CollectionReferenceImpl<E>> {
 
-    // The element whose handle the operand pushes, read anew wherever it is used.
+    /**
+     * The element whose handle the operand pushes, read anew wherever it is used.
+     */
     fun element(handle: Operand): E = createElement { block -> handle.emit(block) }
 
-    // The same elements, read as a flow.
+    /**
+     * The same elements, read as a flow.
+     */
     fun asFlow(): FlowReferenceImpl<E> = FlowReferenceImpl(operand, createElement)
 
-    // Another collection of the same elements.
+    /**
+     * Another collection of the same elements.
+     */
     fun list(operand: Operand): ListReferenceImpl<E> = ListReferenceImpl(operand, createElement)
 
     fun set(operand: Operand): SetReferenceImpl<E> = SetReferenceImpl(operand, createElement)
@@ -48,8 +56,6 @@ internal sealed class CollectionReferenceImpl<E>(
 
     fun mutableView(operand: Operand): MutableCollectionViewImpl<E> =
         MutableCollectionViewImpl(operand, createElement)
-
-    final override fun toString(): String = referenceToString()
 }
 
 internal open class ListReferenceImpl<E>(
@@ -76,7 +82,9 @@ internal open class SetReferenceImpl<E>(
     override fun withOperand(operand: Operand): SetReferenceImpl<E> = set(operand)
 }
 
-// A collection that is neither a list nor a set, like the values of a map.
+/**
+ * A collection that is neither a list nor a set, like the values of a map.
+ */
 internal open class CollectionViewImpl<E>(
     operand: Operand,
     createElement: (element: ElementHandle) -> E
@@ -89,7 +97,9 @@ internal open class CollectionViewImpl<E>(
     override fun withOperand(operand: Operand): CollectionViewImpl<E> = view(operand)
 }
 
-// A list or a set a program changes. Each adds an element its own way.
+/**
+ * A list or a set a program changes. Each adds an element its own way.
+ */
 internal sealed interface MutableCollectionReferenceImpl<E> : MutableCollectionReference<E> {
 
     fun add(block: Block<*>, element: E): BooleanReference
@@ -107,8 +117,10 @@ internal class MutableListReferenceImpl<E>(
     override fun add(block: Block<*>, element: E): BooleanReference = addLast(block, element)
 }
 
-// The values of a mutable map, which removing a value changes. Like Kotlin, adding throws
-// UnsupportedOperationException.
+/**
+ * The values of a mutable map, which removing a value changes. Like Kotlin, adding throws
+ * UnsupportedOperationException.
+ */
 internal class MutableCollectionViewImpl<E>(
     operand: Operand,
     createElement: (element: ElementHandle) -> E
@@ -133,9 +145,11 @@ internal class MutableSetReferenceImpl<E>(
     override fun add(block: Block<*>, element: E): BooleanReference = addAbsent(block, element)
 }
 
-// A map, a handle to its keys and values. Read as a collection, it gives its entries. A key is
-// read from the first fields of its entry, the value from the fields after it. A value read alone
-// starts at the first field.
+/**
+ * A map, a handle to its keys and values. Read as a collection, it gives its entries. A key is
+ * read from the first fields of its entry, the value from the fields after it. A value read alone
+ * starts at the first field.
+ */
 internal open class MapReferenceImpl<K, V>(
     operand: Operand,
     val key: (element: ElementHandle) -> K,

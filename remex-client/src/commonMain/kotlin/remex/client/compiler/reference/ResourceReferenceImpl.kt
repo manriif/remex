@@ -13,6 +13,4 @@ internal class ResourceReferenceImpl<T>(override val operand: Operand) :
 
     override fun withOperand(operand: Operand): ResourceReference<T> =
         ResourceReferenceImpl(operand)
-
-    override fun toString(): String = referenceToString()
 }

@@ -16,10 +16,7 @@ internal class ShortReferenceImpl(operand: Operand) :
     BuiltinReferenceInternal<ShortReference> by BuiltinReferenceImpl(BuiltinType.Short, operand),
     Numeric<ShortReference> by NumericImpl(BuiltinType.Short, operand),
     IntegerNarrowable by IntegerNarrowableImpl(operand),
-    IntRangeable by IntRangeableImpl(UnaryOperationOperand(operand, IntConversionInstruction)) {
-
-    override fun toString(): String = referenceToString()
-}
+    IntRangeable by IntRangeableImpl(UnaryOperationOperand(operand, IntConversionInstruction))
 
 internal val ShortReference.impl: ShortReferenceImpl
     get() = resolved()

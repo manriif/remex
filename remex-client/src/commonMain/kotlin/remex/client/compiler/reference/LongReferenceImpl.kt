@@ -1,7 +1,9 @@
+@file:Suppress("FunctionName")
+
 package remex.client.compiler.reference
 
 import remex.client.compiler.reference.capability.BitwiseOperable
-import remex.client.compiler.literal.LiteralScopeImpl
+import remex.client.compiler.literal.Literals
 import remex.client.compiler.block.Operand
 import remex.client.compiler.range.LongReferenceRangeImpl
 import remex.client.compiler.range.ProgressionImpl
@@ -32,7 +34,7 @@ internal class LongReferenceImpl(operand: Operand) :
         LongReferenceRangeImpl(this, other, endExclusive = true)
 
     fun DownTo(other: LongReference): Progression<LongReference, LongReference> =
-        ProgressionImpl(this, other, LiteralScopeImpl.Literal(1L), ProgressionKind.DownTo)
+        ProgressionImpl(this, other, Literals.Literal(1L), ProgressionKind.DownTo)
 
     fun RangeTo(other: ByteReference): LongReferenceRange =
         RangeTo(other.impl.ToLong())
@@ -60,8 +62,6 @@ internal class LongReferenceImpl(operand: Operand) :
 
     fun DownTo(other: IntReference): Progression<LongReference, LongReference> =
         DownTo(other.impl.ToLong())
-
-    override fun toString(): String = referenceToString()
 }
 
 internal val LongReference.impl: LongReferenceImpl

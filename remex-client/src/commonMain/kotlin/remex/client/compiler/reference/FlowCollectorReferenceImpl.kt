@@ -1,19 +1,19 @@
 package remex.client.compiler.reference
 
-import remex.adapter.ExportAdapter
-import remex.client.field.leaves
+import remex.adapter.Adapter
 import remex.client.compiler.block.Block
 import remex.client.compiler.block.Operand
 import remex.client.compiler.block.Task
-import remex.client.compiler.reference.operand.emitLeaf
 import remex.client.compiler.variable.LocalVariable
 import remex.client.toShortChecking
 import remex.internal.instruction.EmitStreamInstruction
 import remex.internal.value.ValueType
 import remex.reference.FlowCollectorReference
 
-// Emits the leaves of each element. A produced flow lists them with its adapter, which also
-// writes Null as null leaves. A derived flow emits elements that have their shape already.
+/**
+ * Emits the leaves of each element. A produced flow lists them with its adapter, which also
+ * writes Null as null leaves. A derived flow emits elements that have their shape already.
+ */
 internal class FlowCollectorReferenceImpl<E>(
     override val operand: Operand,
     private val leaves: (element: E) -> List<Operand>
@@ -43,13 +43,16 @@ internal class FlowCollectorReferenceImpl<E>(
         block.addInstruction(EmitStreamInstruction(fields.size.toShortChecking()))
     }
 
-    override fun toString(): String = referenceToString()
+    ///////////////////////////////////////////////////////////////////////////
+    // Companion
+    ///////////////////////////////////////////////////////////////////////////
 
     companion object {
 
-        fun <E> of(operand: Operand, adapter: ExportAdapter<E, *>) =
+        // The elements are laid out like the type of the adapter.
+        fun <E> of(operand: Operand, adapter: Adapter<*, *>) =
             FlowCollectorReferenceImpl<E>(operand) { element ->
-                adapter.leaves(element).map { leaf -> Operand { block -> leaf.emitLeaf(block) } }
+                leavesOf(element.typedBy(adapter)).map { it.operand }
             }
 
         fun <E> derived(operand: Operand) = FlowCollectorReferenceImpl<E>(operand) { element ->
@@ -58,9 +61,11 @@ internal class FlowCollectorReferenceImpl<E>(
     }
 }
 
-// The collector of a producer. When only its own task emits through it, its collection may run
-// the producer in place. Any other use lets it escape: another task, a lambda or a function may
-// emit through it while the producer runs.
+/**
+ * The collector of a producer. When only its own task emits through it, its collection may run
+ * the producer in place. Any other use lets it escape: another task, a lambda or a function may
+ * emit through it while the producer runs.
+ */
 internal class ProducerCollector(private val local: LocalVariable<*>, val task: Task) : Operand {
 
     var escapes: Boolean = false
@@ -71,7 +76,9 @@ internal class ProducerCollector(private val local: LocalVariable<*>, val task: 
         local.emit(block)
     }
 
-    // An emit of its own task.
+    /**
+     * An emit of its own task.
+     */
     fun load(block: Block<*>) = local.emit(block)
 }
 

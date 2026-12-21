@@ -84,8 +84,6 @@ internal class FlowReferenceImpl<E>(
 
         iteration.active = false
     }
-
-    override fun toString(): String = referenceToString()
 }
 
 @Suppress("UNCHECKED_CAST")

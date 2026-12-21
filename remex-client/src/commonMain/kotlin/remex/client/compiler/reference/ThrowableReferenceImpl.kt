@@ -1,12 +1,12 @@
 package remex.client.compiler.reference
 
 import remex.client.compiler.block.Operand
+import remex.client.compiler.reference.operand.ThrowableSource
 import remex.client.dsl.reference.FaultReference
 import remex.client.dsl.reference.ThrowableReference
 import remex.client.fault.Catchable
 import remex.client.fault.CatchableImpl
 import remex.client.fault.CatchableImpl.Companion.impl
-import remex.client.field.pulledFrom
 import remex.internal.instruction.CastExceptionInstruction
 import remex.internal.instruction.CauseExceptionInstruction
 import remex.internal.instruction.CheckExceptionInstruction
@@ -63,11 +63,15 @@ private class ThrowableReferenceImpl(override val operand: Operand) : ThrowableR
     }
 }
 
-// A throwable of a known fault, whose data each field reads when used.
+/**
+ * A throwable of a known fault, whose data each field reads when used.
+ */
 internal class FaultReferenceImpl<T>(
     override val operand: Operand,
     private val catchable: CatchableImpl<*, T>,
-    override val data: T = catchable.pulledFrom(operand)
+    override val Data: T = ReferenceBuilder(
+        ThrowableSource(operand, catchable.namespace, catchable.identifier)
+    ).twin(catchable.exportDescriptor)
 ) : FaultReference<T>() {
 
     private val throwable = ThrowableReferenceImpl(operand)

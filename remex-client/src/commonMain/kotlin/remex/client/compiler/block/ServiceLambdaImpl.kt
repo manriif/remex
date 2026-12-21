@@ -1,19 +1,17 @@
 package remex.client.compiler.block
 
-import remex.adapter.Descriptor
-import remex.adapter.ExportAdapter
-import remex.client.adapter.DescriptorScopeImpl
-import remex.client.adapter.ExporterImpl
-import remex.client.compiler.reference.operand.emitLeaf
+import remex.adapter.Adapter
+import remex.client.adapter.Shape
+import remex.client.compiler.reference.ReferenceBuilder
+import remex.client.compiler.reference.leavesOf
+import remex.client.compiler.reference.operand.LocalsSource
+import remex.client.compiler.reference.widenedTo
+import remex.client.compiler.variable.LocalVariable
 import remex.client.dsl.BlockScope
 import remex.client.dsl.ServiceLambda
 import remex.client.dsl.ServiceLambdaScope
-import remex.client.field.ExportField
-import remex.client.field.ExportFields
-import remex.client.field.FieldGetter
 import remex.internal.instruction.CreateLambdaInstruction
 import remex.internal.instruction.EndTaskInstruction
-import remex.reference.Reference
 
 internal class ServiceLambdaImpl(
     private val suspend: Boolean,
@@ -21,7 +19,9 @@ internal class ServiceLambdaImpl(
     private val body: ServiceLambdaScope.() -> Unit
 ) : ServiceLambda {
 
-    // The lambda the program defined, or a new one created here.
+    /**
+     * The lambda the program defined, or a new one created here.
+     */
     fun emit(block: Block<*>) {
         when (val definition = block.definition(lambda)) {
             null -> create(block)
@@ -54,33 +54,24 @@ internal val ServiceLambda.impl: ServiceLambdaImpl
 // the arguments of one.
 private class LambdaBody(private val task: Block<Nothing>) : ServiceLambdaScope {
 
-    private val values = mutableListOf<ExportField<*>>()
+    private val values = mutableListOf<LocalVariable<*>>()
 
-    override fun <A> value(adapter: ExportAdapter<A, *>): A {
-        val fields = mutableListOf<ExportField<A>>()
+    override fun <A> value(adapter: Adapter<*, A>): A =
+        ReferenceBuilder(LocalsSource(task.variables, values)).build(adapter)
 
-        val value = ExporterImpl(
-            getter = FieldGetter.self(),
-            fields = ExportFields.locals(task.variables, fields)
-        ).use { scope ->
-            adapter.run { scope.describe() }
-        }
+    override fun <R> returning(
+        result: Adapter<*, R>?,
+        shape: Shape?,
+        body: BlockScope<Nothing>.() -> R
+    ) {
+        values.asReversed().forEach { it.store(task) }
 
-        values += fields
-        return value
-    }
-
-    override fun <R> returning(result: Descriptor<R>?, body: BlockScope<Nothing>.() -> R) {
-        values.asReversed().forEach { it.variable.store(task) }
-
-        val value = task.scoped(body).getOrNull() ?: return
+        val given = task.scoped(body).getOrNull() ?: return
         val descriptor = result ?: return
-        val getters = mutableListOf<FieldGetter<R, Reference?>>()
+        val value = if (shape == null) given else given.widenedTo(shape)
 
-        DescriptorScopeImpl(FieldGetter.self<R>(), getters).use { scope ->
-            descriptor.run { scope.describe() }
+        leavesOf(value, descriptor).asReversed().forEach { leaf ->
+            leaf.operand.emit(task)
         }
-
-        getters.asReversed().forEach { getter -> getter.get(value).emitLeaf(task) }
     }
 }

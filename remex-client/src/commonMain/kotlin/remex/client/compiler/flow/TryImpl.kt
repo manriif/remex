@@ -129,9 +129,9 @@ internal class TryImpl<R, T>(
     override fun <U> Catch(
         catchable: Catchable<*, U>,
         body: @BlockDsl (BlockScope<R>.(throwable: FaultReference<U>) -> T)
-    ): Try<R, T> = scope.notClosed {
+    ): Try<R, T> = scope.notClosed({ closedMessage("Try") }) {
         check(finallyBody == null) {
-            "Catch block cannot be set after finally block"
+            "The Try takes no Catch after its Finally"
         }
 
         catches.add(block.label("try_catch", true) to catchable)
@@ -148,15 +148,25 @@ internal class TryImpl<R, T>(
         finally { it.scoped(body) }
 
     @IgnorableReturnValue
-    fun finally(body: (Block<R>) -> Unit): Expression<T> = scope.notClosed {
+    fun finally(
+        body: (Block<R>) -> Unit
+    ): Expression<T> = scope.notClosed({ closedMessage("Try") }) {
         check(finallyBody == null) {
-            "Only one finally block is allowed per try"
+            "The Try takes one Finally"
         }
 
         finallyBody = body
         this
     }
 
-    override fun handleBranches(handle: (Block<R>, T) -> Unit) =
-        scope.notClosed { finalizeFlow(handle) }
+    override val values: List<T>
+        get() = completions.map { (_, value) -> value }
+
+    // The value writes the whole Try, so a later Catch or Finally would be lost.
+    override fun handleBranches(handle: (Block<R>, T) -> Unit) {
+        scope.notClosed({ closedMessage("Try") }) {
+            finalizeFlow(handle)
+            scope.close()
+        }
+    }
 }

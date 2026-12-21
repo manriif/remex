@@ -1,9 +1,12 @@
 package remex.client.compiler.range
 
 import remex.client.compiler.block.Block
+import remex.client.compiler.block.Operand
 import remex.client.compiler.flow.IterationFlow
 import remex.client.compiler.literal.LiteralOperand
 import remex.client.compiler.reference.BuiltinReferenceInternal.Companion.impl
+import remex.client.compiler.reference.Leaf
+import remex.client.compiler.reference.zipLeaves
 import remex.client.dsl.BlockScope
 import remex.client.dsl.flow.LoopControl
 import remex.client.dsl.range.Progression
@@ -13,19 +16,37 @@ import remex.internal.instruction.ToJumpInstruction
 import remex.internal.value.Value
 import remex.reference.BuiltinReference
 
-// A progression, or a range going through its values. Remex makes every progression.
+/**
+ * A progression, or a range going through its values. Remex makes every progression.
+ */
 internal open class ProgressionImpl<T : BuiltinReference<T>, S : BuiltinReference<S>>(
-    private val start: T,
-    private val end: T,
-    private val step: S,
+    protected val start: T,
+    protected val end: T,
+    protected val step: S,
     private val kind: ProgressionKind
-) : Progression<T, S> {
+) : Progression<T, S>,
+    RangeInternal {
 
     override fun Step(value: S): Progression<T, S> =
         ProgressionImpl(start, end, value, kind)
 
-    // The counter steps before every iteration but the first, so an iteration takes one jump. A
-    // literal step of one increments the counter without a local.
+    // A progression holds its step with its bounds, like a triple.
+    override fun zip(other: RangeInternal?, combine: (Leaf, Leaf?) -> Operand): RangeInternal {
+        @Suppress("UNCHECKED_CAST")
+        val progression = other as ProgressionImpl<T, S>?
+
+        return ProgressionImpl(
+            start = start.zipLeaves(progression?.start, combine),
+            end = end.zipLeaves(progression?.end, combine),
+            step = step.zipLeaves(progression?.step, combine),
+            kind = kind
+        )
+    }
+
+    /**
+     * The counter steps before every iteration but the first, so an iteration takes one jump. A
+     * literal step of one increments the counter without a local.
+     */
     fun <R> loop(
         block: Block<R>,
         body: BlockScope<R>.(control: LoopControl, value: T) -> Unit

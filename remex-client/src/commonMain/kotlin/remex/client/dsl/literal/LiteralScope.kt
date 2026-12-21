@@ -26,7 +26,7 @@ import remex.client.dsl.reference.CollectionOperations
 import remex.client.dsl.reference.ListOperations
 import remex.client.dsl.reference.SetOperations
 import remex.client.dsl.reference.MapOperations
-import remex.client.dsl.reference.PairOperations
+import remex.client.dsl.reference.TupleOperations
 import kotlin.reflect.KClass
 import remex.client.compiler.literal.Literals
 import remex.client.compiler.literal.NullLiteralsImpl
@@ -84,7 +84,7 @@ public interface LiteralScope :
     SetOperations,
     MapOperations,
     ArrayOperations,
-    PairOperations {
+    TupleOperations {
 
     ///////////////////////////////////////////////////////////////////////////
     // Null

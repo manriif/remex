@@ -3,56 +3,87 @@ package remex.client.compiler.flow
 import remex.adapter.Mapper
 import remex.adapter.SealedObjectMapper
 import remex.client.compiler.block.Block
+import remex.client.compiler.block.ExpressionScopeImpl
 import remex.client.compiler.reference.contains
 import remex.client.compiler.reference.equalsOf
 import remex.client.compiler.reference.impl
 import remex.client.compiler.reference.transfer
 import remex.client.dsl.BlockDsl
 import remex.client.dsl.BlockScope
-import remex.client.dsl.flow.SealedObjectWhenScope
+import remex.client.dsl.flow.NullableSealedObjectWhenScope
+import remex.client.dsl.flow.WhenBranch
+import remex.client.dsl.literal.NullLiterals
+import remex.client.dsl.mappedObjectIs
+import remex.client.dsl.reference.Condition
 import remex.reference.CollectionReference
 import remex.reference.CompositeReference
 
-// A when on a sealed hierarchy of objects a composite maps. The transfer of the subject, read once
-// before, is compared in order with what the composite maps each object of a branch to.
-internal class MappedObjectWhenImpl<R, M : Any, P : Mapper<M, *>, T>(
+/**
+ * A when on a sealed hierarchy of objects a composite maps. The transfer of the subject, read once
+ * before, is compared in order with what the composite maps each object of a branch to.
+ */
+internal class MappedObjectWhenImpl<R : Any, M : Any, P : Mapper<M, *>, T>(
     block: Block<R>,
+    around: ExpressionScopeImpl<R>,
     private val subject: CompositeReference<M, P>,
     private val objects: SealedObjectMapper<M>,
-    private val literal: (M) -> CompositeReference<M, P>
-) : SealedObjectWhenScope<R, M, CompositeReference<M, P>, T>,
-    ConditionalFlow<R, T>(block) {
+    private val literal: (M) -> CompositeReference<M, P>,
+    private val absent: Condition?
+) : GuardedWhenImpl<R, T>(block, around),
+    NullableSealedObjectWhenScope<R, M, CompositeReference<M, P>, T>,
+    ExhaustiveWhenInternal<R, T> {
 
-    override fun Is(first: M, vararg rest: M, body: @BlockDsl BlockScope<R>.() -> T) = notClosed {
+    private val coverage = Coverage()
+
+    override fun missing(): List<String> =
+        coverage.missing(objects.names(), nullable = absent != null)
+
+    override fun Is(first: M, vararg rest: M, body: @BlockDsl BlockScope<R>.() -> T) = writing {
         val positions = listOf(first, *rest).flatMap { objects.positions(it) }
-        branch(positions.map { objects.objects[it] }, body)
+        branch(positions, body)
     }
+
+    override fun Is(first: M, vararg rest: M): WhenBranch<R, T> =
+        guarded(listOf(first, *rest).map { mappedObjectIs(subject, objects, it, literal) })
 
     override fun Equals(
         first: M,
         vararg rest: M,
         body: @BlockDsl BlockScope<R>.() -> T
-    ) = notClosed {
-        branch(listOf(first, *rest), body)
+    ) = writing {
+        branch(listOf(first, *rest).map { objects.map(it) }, body)
     }
+
+    override fun Equals(first: M, vararg rest: M): WhenBranch<R, T> =
+        guarded(listOf(first, *rest).map(::equal))
 
     override fun In(
         first: CollectionReference<CompositeReference<M, P>>,
         vararg rest: CollectionReference<CompositeReference<M, P>>,
         body: @BlockDsl BlockScope<R>.() -> T
-    ) = notClosed {
-        val condition = listOf(first, *rest)
-            .map { it.impl.contains(subject) }
-            .reduce { any, next -> any.impl.Or(next) }
-
-        applyBranch(condition, body)
+    ) = writing {
+        tested(anyOf(listOf(first, *rest).map { it.impl.contains(subject) }), body)
     }
 
-    private fun branch(values: List<M>, body: @BlockDsl BlockScope<R>.() -> T) {
-        val condition = values
-            .map { equalsOf(subject.transfer, literal(it).transfer) }
-            .reduce { any, next -> any.impl.Or(next) }
+    override fun In(
+        first: CollectionReference<CompositeReference<M, P>>,
+        vararg rest: CollectionReference<CompositeReference<M, P>>
+    ): WhenBranch<R, T> = guarded(listOf(first, *rest).map { it.impl.contains(subject) })
 
-        applyBranch(condition, body)
+    override fun Is(value: NullLiterals, body: @BlockDsl BlockScope<R>.() -> T) = writing {
+        coverage.absent = true
+        tested(nullable(), body)
     }
+
+    override fun Is(value: NullLiterals): WhenBranch<R, T> = guarded(nullable())
+
+    private fun nullable(): Condition = checkNotNull(absent) { "The subject is never null" }
+
+    private fun branch(positions: List<Int>, body: @BlockDsl BlockScope<R>.() -> T) {
+        val _ = coverage.take(positions)
+
+        tested(anyOf(positions.map { equal(objects.objects[it]) }), body)
+    }
+
+    private fun equal(value: M): Condition = equalsOf(subject.transfer, literal(value).transfer)
 }

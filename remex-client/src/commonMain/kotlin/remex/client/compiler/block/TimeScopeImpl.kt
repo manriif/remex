@@ -18,8 +18,10 @@ import remex.stdlib.DurationMapper
 import remex.stdlib.DurationParts
 import kotlin.time.Duration
 
-// Durations a block scope measures, and the delays it waits.
-internal interface TimeScopeImpl<R : Any> : ScopeContext<R> {
+/**
+ * Durations a block scope measures, and the delays it waits.
+ */
+internal interface TimeScopeImpl<R : Any> : ScopeContext<R>, BlockScope<R> {
 
     // The body runs in place, like an inline lambda.
     override fun MeasureTime(
@@ -79,7 +81,7 @@ internal interface TimeScopeImpl<R : Any> : ScopeContext<R> {
         nanoseconds.store(scopeBlock)
         seconds.store(scopeBlock)
 
-        val transfer = DurationParts.Transfer(
+        val transfer = DurationParts.Reference(
             seconds = BuiltinType.Long(seconds),
             nanoseconds = BuiltinType.Int(nanoseconds)
         )

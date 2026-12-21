@@ -1,8 +1,6 @@
 package remex.client.compiler.block
 
-import remex.client.adapter.ReferenceImportAdapter
-import remex.client.compiler.flow.ExpressionInternal.Companion.impl
-import remex.client.compiler.range.impl
+import remex.adapter.Adapter
 import remex.client.compiler.reference.BuiltinType
 import remex.client.compiler.reference.CollectionReferenceImpl
 import remex.client.compiler.reference.StringBuilderImpl
@@ -19,7 +17,6 @@ import remex.client.compiler.reference.createdMap
 import remex.client.compiler.reference.emptyList
 import remex.client.compiler.reference.emptyMap
 import remex.client.compiler.reference.fill
-import remex.client.compiler.reference.first
 import remex.client.compiler.reference.impl
 import remex.client.compiler.reference.insertAll
 import remex.client.compiler.reference.listOfElements
@@ -50,8 +47,6 @@ import remex.client.dsl.reference.MutableListReference
 import remex.client.dsl.reference.MutableMapReference
 import remex.client.dsl.reference.MutableSetReference
 import remex.client.dsl.reference.StringBuilderReference
-import remex.client.fault.CatchableImpl.Companion.impl
-import remex.client.invocable.InvocableImpl.Companion.impl
 import remex.internal.value.ValueType.OfString
 import remex.reference.ArrayReference
 import remex.reference.BooleanReference
@@ -68,8 +63,10 @@ import remex.reference.ByteArrayReference
 import remex.reference.ByteReference
 import remex.reference.TypedReference
 
-// The collections a block scope makes and changes.
-internal interface CollectionScopeImpl<R : Any> : ScopeContext<R> {
+/**
+ * The collections a block scope makes and changes.
+ */
+internal interface CollectionScopeImpl<R : Any> : ScopeContext<R>, BlockScope<R> {
 
     ///////////////////////////////////////////////////////////////////////////
     // Mutable collections
@@ -84,7 +81,7 @@ internal interface CollectionScopeImpl<R : Any> : ScopeContext<R> {
         init: BlockScope<R>.(index: IntReference) -> E
     ): ArrayReference<E> = notClosed { arrayLoop(size, init) }
 
-    override fun <T, E> ArrayOf(adapter: ReferenceImportAdapter<T, E>): ArrayReference<E> =
+    override fun <T, E> ArrayOf(adapter: Adapter<T, E>): ArrayReference<E> =
         notClosed { emptyList(adapter).createdArray(scopeBlock) }
 
     override fun <E> CollectionReference<E>.ToTypedArray(): ArrayReference<E> = notClosed {
@@ -115,7 +112,7 @@ internal interface CollectionScopeImpl<R : Any> : ScopeContext<R> {
     }
 
     override fun <T, E> MutableListOf(
-        adapter: ReferenceImportAdapter<T, E>
+        adapter: Adapter<T, E>
     ): MutableListReference<E> = notClosed { emptyList(adapter).created(scopeBlock) }
 
     override fun <E> MutableSetOf(first: E, vararg rest: E): MutableSetReference<E> = notClosed {
@@ -123,7 +120,7 @@ internal interface CollectionScopeImpl<R : Any> : ScopeContext<R> {
     }
 
     override fun <T, E> MutableSetOf(
-        adapter: ReferenceImportAdapter<T, E>
+        adapter: Adapter<T, E>
     ): MutableSetReference<E> = notClosed { emptyList(adapter).toMutableSet(scopeBlock) }
 
     override fun <E> CollectionReference<E>.ToMutableList(): MutableListReference<E> = notClosed {
@@ -222,56 +219,6 @@ internal interface CollectionScopeImpl<R : Any> : ScopeContext<R> {
     }
 
     ///////////////////////////////////////////////////////////////////////////
-    // Mutable maps
-    ///////////////////////////////////////////////////////////////////////////
-
-    override fun <K, V> MutableMapOf(
-        first: PairReference<K, V>,
-        vararg rest: PairReference<K, V>
-    ): MutableMapReference<K, V> = notClosed {
-        mapOfEntries(listOf(first) + rest).impl.createdMap(scopeBlock)
-    }
-
-    override fun <KT, K, VT, V> MutableMapOf(
-        key: ReferenceImportAdapter<KT, K>,
-        value: ReferenceImportAdapter<VT, V>
-    ): MutableMapReference<K, V> = notClosed { emptyMap(key, value).createdMap(scopeBlock) }
-
-    override fun <K, V> MapReference<K, V>.ToMutableMap(): MutableMapReference<K, V> =
-        notClosed { impl.toMutableMap(scopeBlock) }
-
-    override fun <K, V> MutableMapReference<K, V>.Put(key: K, value: V): OptionalReference<V> =
-        notClosed { impl.put(scopeBlock, key, value) }
-
-    override fun <K, V> MutableMapReference<K, V>.set(key: K, value: V) {
-        val _ = Put(key, value)
-    }
-
-    override fun <K, V> MutableMapReference<K, V>.Remove(key: K): OptionalReference<V> =
-        notClosed { impl.remove(scopeBlock, key) }
-
-    override fun <K, V> MutableEntryReference<K, V>.SetValue(value: V): V = notClosed {
-        val entry = impl
-        entry.map.put(scopeBlock, entry.key, value).optional.OrThrow()
-    }
-
-    override fun <K, V> MutableMapReference<K, V>.PutAll(from: MapReference<K, V>) = notClosed {
-        impl.putAll(scopeBlock, from.impl)
-    }
-
-    override fun <K, V> MutableMapReference<K, V>.Clear() = notClosed { impl.clear(scopeBlock) }
-
-    override fun <K, V> MutableMapReference<K, V>.plusAssign(pair: PairReference<K, V>) {
-        val _ = Put(pair.First, pair.Second)
-    }
-
-    override fun <K, V> MutableMapReference<K, V>.plusAssign(map: MapReference<K, V>) = PutAll(map)
-
-    override fun <K, V> MutableMapReference<K, V>.minusAssign(key: K) {
-        val _ = Remove(key)
-    }
-
-    ///////////////////////////////////////////////////////////////////////////
     // In place
     ///////////////////////////////////////////////////////////////////////////
 
@@ -334,6 +281,75 @@ internal interface CollectionScopeImpl<R : Any> : ScopeContext<R> {
         impl.replaceAll(scopeBlock, impl.reversed().impl)
     }
 
+    // Sorts the elements by the keys the selector gives, then writes them back in that order.
+    private fun <T, K : TypedReference<Comparable<*>>> sortInPlace(
+        target: CollectionReferenceImpl<T>,
+        selector: BlockScope<R>.(value: T) -> K,
+        descending: Boolean
+    ) {
+        val sorted = sortedByLoop(target.list(target.operand), selector, descending)
+        target.replaceAll(scopeBlock, sorted.impl)
+    }
+
+    // Sorts the elements in the order of the comparator, then writes them back in that order.
+    private fun <T> sortWithInPlace(
+        target: CollectionReferenceImpl<T>,
+        comparator: ComparatorReference<T>
+    ) {
+        val sorted = sortedWithLoop(target.list(target.operand), comparator)
+        target.replaceAll(scopeBlock, sorted.impl)
+    }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Mutable maps
+    ///////////////////////////////////////////////////////////////////////////
+
+    override fun <K, V> MutableMapOf(
+        first: PairReference<K, V>,
+        vararg rest: PairReference<K, V>
+    ): MutableMapReference<K, V> = notClosed {
+        mapOfEntries(listOf(first) + rest).impl.createdMap(scopeBlock)
+    }
+
+    override fun <KT, K, VT, V> MutableMapOf(
+        key: Adapter<KT, K>,
+        value: Adapter<VT, V>
+    ): MutableMapReference<K, V> = notClosed { emptyMap(key, value).createdMap(scopeBlock) }
+
+    override fun <K, V> MapReference<K, V>.ToMutableMap(): MutableMapReference<K, V> =
+        notClosed { impl.toMutableMap(scopeBlock) }
+
+    override fun <K, V> MutableMapReference<K, V>.Put(key: K, value: V): OptionalReference<V> =
+        notClosed { impl.put(scopeBlock, key, value) }
+
+    override fun <K, V> MutableMapReference<K, V>.set(key: K, value: V) {
+        val _ = Put(key, value)
+    }
+
+    override fun <K, V> MutableMapReference<K, V>.Remove(key: K): OptionalReference<V> =
+        notClosed { impl.remove(scopeBlock, key) }
+
+    override fun <K, V> MutableEntryReference<K, V>.SetValue(value: V): V = notClosed {
+        val entry = impl
+        entry.map.put(scopeBlock, entry.key, value).optional.OrThrow()
+    }
+
+    override fun <K, V> MutableMapReference<K, V>.PutAll(from: MapReference<K, V>) = notClosed {
+        impl.putAll(scopeBlock, from.impl)
+    }
+
+    override fun <K, V> MutableMapReference<K, V>.Clear() = notClosed { impl.clear(scopeBlock) }
+
+    override fun <K, V> MutableMapReference<K, V>.plusAssign(pair: PairReference<K, V>) {
+        val _ = Put(pair.First, pair.Second)
+    }
+
+    override fun <K, V> MutableMapReference<K, V>.plusAssign(map: MapReference<K, V>) = PutAll(map)
+
+    override fun <K, V> MutableMapReference<K, V>.minusAssign(key: K) {
+        val _ = Remove(key)
+    }
+
     ///////////////////////////////////////////////////////////////////////////
     // Mutable collections by predicate
     ///////////////////////////////////////////////////////////////////////////
@@ -356,18 +372,18 @@ internal interface CollectionScopeImpl<R : Any> : ScopeContext<R> {
     ///////////////////////////////////////////////////////////////////////////
 
     override fun <T, E> BuildList(
-        adapter: ReferenceImportAdapter<T, E>,
+        adapter: Adapter<T, E>,
         builder: BlockScope<R>.(list: MutableListReference<E>) -> Unit
     ): ListReference<E> = notClosed { MutableListOf(adapter).also { builder(it) } }
 
     override fun <T, E> BuildSet(
-        adapter: ReferenceImportAdapter<T, E>,
+        adapter: Adapter<T, E>,
         builder: BlockScope<R>.(set: MutableSetReference<E>) -> Unit
     ): SetReference<E> = notClosed { MutableSetOf(adapter).also { builder(it) } }
 
     override fun <KT, K, VT, V> BuildMap(
-        key: ReferenceImportAdapter<KT, K>,
-        value: ReferenceImportAdapter<VT, V>,
+        key: Adapter<KT, K>,
+        value: Adapter<VT, V>,
         builder: BlockScope<R>.(map: MutableMapReference<K, V>) -> Unit
     ): MapReference<K, V> = notClosed { MutableMapOf(key, value).also { builder(it) } }
 
@@ -391,27 +407,4 @@ internal interface CollectionScopeImpl<R : Any> : ScopeContext<R> {
     }
 
     override fun StringBuilderReference.Append(value: String) = Append(Literal(value))
-
-    ///////////////////////////////////////////////////////////////////////////
-    // Sorting
-    ///////////////////////////////////////////////////////////////////////////
-
-    // Sorts the elements by the keys the selector gives, then writes them back in that order.
-    private fun <T, K : TypedReference<Comparable<*>>> sortInPlace(
-        target: CollectionReferenceImpl<T>,
-        selector: BlockScope<R>.(value: T) -> K,
-        descending: Boolean
-    ) {
-        val sorted = sortedByLoop(target.list(target.operand), selector, descending)
-        target.replaceAll(scopeBlock, sorted.impl)
-    }
-
-    // Sorts the elements in the order of the comparator, then writes them back in that order.
-    private fun <T> sortWithInPlace(
-        target: CollectionReferenceImpl<T>,
-        comparator: ComparatorReference<T>
-    ) {
-        val sorted = sortedWithLoop(target.list(target.operand), comparator)
-        target.replaceAll(scopeBlock, sorted.impl)
-    }
 }

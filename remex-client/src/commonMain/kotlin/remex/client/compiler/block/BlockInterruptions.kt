@@ -3,9 +3,12 @@ package remex.client.compiler.block
 import remex.client.compiler.Label
 import remex.client.compiler.SourceFrame
 import remex.internal.instruction.AbortRuntimeInstruction
+import remex.internal.instruction.NoWhenBranchRuntimeInstruction
 import remex.internal.instruction.ThrowExceptionInstruction
 
-// The frame is where the program left, which its instructions are written in.
+/**
+ * The frame is where the program left, which its instructions are written in.
+ */
 internal abstract class BlockInterruption(val frame: SourceFrame?) : Throwable() {
 
     abstract fun emit(block: Block<*>)
@@ -36,11 +39,22 @@ internal class JumpBlockInterruption(
     }
 }
 
-// Ends a block the program never goes on from, like after the Await of a task that never gives a
-// value, which always fails. Like code after a Kotlin call returning Nothing, nothing follows.
+/**
+ * Ends a block the program never goes on from, like after the Await of a task that never gives a
+ * value, which always fails. Like code after a Kotlin call returning Nothing, nothing follows.
+ */
 internal class UnreachableBlockInterruption(frame: SourceFrame?) : BlockInterruption(frame) {
 
     override fun emit(block: Block<*>) = Unit
+}
+
+/**
+ * Fails a When that covers every value of its subject when one still matches no branch, like
+ * Kotlin's when.
+ */
+internal class NoWhenBranchBlockInterruption(frame: SourceFrame?) : BlockInterruption(frame) {
+
+    override fun emit(block: Block<*>) = block.addInstruction(NoWhenBranchRuntimeInstruction)
 }
 
 internal class ThrowBlockInterruption(
@@ -77,6 +91,10 @@ internal class ReturnBlockInterruption private constructor(
         @Suppress("UNCHECKED_CAST")
         fun intercept(block: Block<*>) = interceptor.intercept(block as Block<R>, value)
     }
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Companion
+    ///////////////////////////////////////////////////////////////////////////
 
     companion object {
 

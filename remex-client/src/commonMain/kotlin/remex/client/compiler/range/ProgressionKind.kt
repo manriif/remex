@@ -10,7 +10,9 @@ import remex.internal.instruction.ProgressionOperationInstruction
 import remex.internal.instruction.ProgressionUntilOperationInstruction
 import remex.internal.instruction.SubArithmeticOperationInstruction
 
-// How a progression computes its last value, then steps by its step or by one.
+/**
+ * How a progression computes its last value, then steps by its step or by one.
+ */
 internal enum class ProgressionKind(
     val operation: OperationInstruction,
     val stepOperation: ArithmeticOperationInstruction,

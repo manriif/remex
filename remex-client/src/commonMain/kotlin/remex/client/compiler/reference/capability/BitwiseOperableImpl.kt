@@ -14,7 +14,9 @@ import remex.internal.instruction.XorBitwiseOperationInstruction
 import remex.reference.BuiltinReference
 import remex.reference.IntReference
 
-// The bitwise operations of an Int or a Long, which give a value of its type.
+/**
+ * The bitwise operations of an Int or a Long, which give a value of its type.
+ */
 internal class BitwiseOperableImpl<N : BuiltinReference<N>>(
     private val type: BuiltinType<*, N>,
     override val operand: Operand

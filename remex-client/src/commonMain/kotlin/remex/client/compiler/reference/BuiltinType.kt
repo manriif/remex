@@ -1,6 +1,7 @@
 package remex.client.compiler.reference
 
 import remex.client.compiler.block.Operand
+import remex.client.compiler.literal.LiteralOperand
 import remex.internal.value.ValueType
 import remex.reference.BuiltinReference
 import remex.reference.BooleanReference
@@ -20,6 +21,15 @@ internal class BuiltinType<T: Any, P : BuiltinReference<P>>(
 ) {
 
     operator fun invoke(operand: Operand): P = factory(operand)
+
+    /**
+     * The literal of a Kotlin value of this type, like `Literal(1)` for an Int.
+     */
+    fun literal(value: T): P = invoke(LiteralOperand(valueType.toValue(value)))
+
+    ///////////////////////////////////////////////////////////////////////////
+    // Companion
+    ///////////////////////////////////////////////////////////////////////////
 
     companion object {
 
